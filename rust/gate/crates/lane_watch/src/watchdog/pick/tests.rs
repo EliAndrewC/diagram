@@ -143,14 +143,14 @@ fn a_light_task_is_a_finding_only_where_nothing_fills_the_light_trees() {
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_live_reading_asks_the_runner_s_process_the_pool_and_the_lane_s_log() {
-    use l7r_base::builder_pool::{write, Tree};
+    use l7r_text::builder_pool::{write, Tree};
     let t = told::dir("lane-watchdog-pick");
     t.real_locks();
     let repo = t.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
     l7r_gate_core::ci::fixtures::git(&repo, &["init", "-q"]);
     let common = repo.join(".git");
-    let lane = l7r_base::names::lane_dir(&common);
+    let lane = l7r_text::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
     let names = l7r_lane::pool_hold::run::parse("495 T40").unwrap();
     l7r_lane::pool_hold::run::set(&common, &names, ("a set", "r"), (false, 2, 10)).unwrap();
@@ -191,8 +191,8 @@ fn the_live_reading_asks_the_runner_s_process_the_pool_and_the_lane_s_log() {
         transcript: None,
     };
     let picks = ["495 T40".to_owned()];
-    let at = |utc: &str| live.pick(&picks, l7r_base::iso::parse(utc).unwrap(), 600.0);
-    let held = l7r_base::tool::flock_within(&lane.join(l7r_lane_facts::runner::RUNNER_LOCK), 1.0);
+    let at = |utc: &str| live.pick(&picks, l7r_os::iso::parse(utc).unwrap(), 600.0);
+    let held = l7r_os::tool::flock_within(&lane.join(l7r_lane_facts::runner::RUNNER_LOCK), 1.0);
     let held = held.unwrap().unwrap();
     assert_eq!(at("2026-12-19T19:56:59Z"), None);
     let f = at("2026-12-19T19:57:00Z").unwrap();
@@ -211,7 +211,7 @@ fn the_live_reading_asks_the_runner_s_process_the_pool_and_the_lane_s_log() {
     )
     .unwrap();
     let docs = ["497 T41".to_owned()];
-    let light = |utc: &str| live.pick(&docs, l7r_base::iso::parse(utc).unwrap(), 600.0);
+    let light = |utc: &str| live.pick(&docs, l7r_os::iso::parse(utc).unwrap(), 600.0);
     let said = light("2026-12-19T11:00:00Z").unwrap();
     assert!(
         said.line
@@ -224,7 +224,7 @@ fn the_live_reading_asks_the_runner_s_process_the_pool_and_the_lane_s_log() {
     write(&common, &more).unwrap();
     assert_eq!(light("2026-12-19T11:00:00Z"), None);
     // the runner stopped: the session's pick, at once
-    assert!(l7r_base::tool::flock(&held, "-u"));
+    assert!(l7r_os::tool::flock(&held, "-u"));
     assert!(at("2026-12-19T19:47:30Z")
         .unwrap()
         .line

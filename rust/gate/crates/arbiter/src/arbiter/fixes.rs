@@ -2,11 +2,11 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::env::Rooted;
-use l7r_base::work_base;
 use l7r_check_rounds::checks;
 use l7r_check_rounds::checks::arbiter as core;
 use l7r_gate_core::spec_dir;
+use l7r_os::work_base;
+use l7r_text::env::Rooted;
 use serde_json::{json, Map, Value};
 
 use super::{
@@ -82,7 +82,7 @@ pub(super) fn fix_home(root: &Rooted, trigger: &str) -> Option<PathBuf> {
 fn git_output(root: &Path, args: &[&str]) -> Option<String> {
     let mut ask = std::process::Command::new("git");
     ask.arg("-C").arg(root).args(args);
-    let done = l7r_base::spawn::output(&mut ask).ok()?;
+    let done = l7r_os::spawn::output(&mut ask).ok()?;
     done.status
         .success()
         .then(|| String::from_utf8_lossy(&done.stdout).trim().to_owned())
@@ -99,7 +99,7 @@ fn committed_here(root: &Path, path: &str) -> bool {
             .is_some_and(|out| out.is_empty())
 }
 
-// On the branch work is compared with (`l7r_base::work_base`), or on main, where `make land-tooling` puts it, after a fetch, with the
+// On the branch work is compared with (`l7r_os::work_base`), or on main, where `make land-tooling` puts it, after a fetch, with the
 // same content as at the clone's HEAD.
 fn landed_as_here(root: &Path, path: &str) -> bool {
     let _ = git_output(root, &["fetch", "-q", "origin"]);
@@ -475,7 +475,7 @@ fn nit_body(root: &Path, check: &str, subject: &str) -> (String, String) {
         .filter(|_| check == "spec-fidelity")
     {
         let whole = l7r_records::features::archive::plan_parts::full(&spec_dir::dir(root, slug));
-        let section = l7r_base::plan_text::task_sections(&whole).remove(pass);
+        let section = l7r_os::plan_text::task_sections(&whole).remove(pass);
         return (
             format!("{}'s plan section {pass}", spec_dir::rel(root, slug)),
             section.unwrap_or_default(),

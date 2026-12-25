@@ -5,8 +5,8 @@
 
 use std::path::Path;
 
-use l7r_base::builder_pool;
-use l7r_base::names::own;
+use l7r_text::builder_pool;
+use l7r_text::names::own;
 
 use super::{opener, strip};
 use l7r_gate_core::plan::git_line;

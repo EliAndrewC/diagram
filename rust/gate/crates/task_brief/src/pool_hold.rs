@@ -198,7 +198,7 @@ fn list(common: &Path) -> Reply {
         // a hold is `make pool-hold`'s alone: a pick that a SCHED_OK passed over is none, and is listed below
         let until = h
             .until
-            .map_or_else(String::new, |t| format!(" until {}", l7r_base::iso::utc(t)));
+            .map_or_else(String::new, |t| format!(" until {}", l7r_os::iso::utc(t)));
         let until = match (h.on.is_empty(), h.until) {
             (false, _) => format!(" on {}", h.on.join(", ")),
             (true, None) => ", its end unnamed".to_owned(),
@@ -271,7 +271,7 @@ fn hold(
     let end = until.map_or_else(String::new, |t| {
         format!(
             "{}, when it lifts itself, or before then ",
-            l7r_base::iso::utc(t)
+            l7r_os::iso::utc(t)
         )
     });
     reply(

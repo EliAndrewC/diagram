@@ -71,7 +71,7 @@ impl Under {
 // Whether a tree of the pool is held for the pick `name`: `<feature> <tasks>`, a lane repair's with ` (repair r<n>)` after it.
 fn holds(common: &Path, name: &str) -> bool {
     let task = name.split(" (").next().unwrap_or(name);
-    l7r_base::builder_pool::read(common)
+    l7r_text::builder_pool::read(common)
         .iter()
         .any(|t| t.holder() == task)
 }
@@ -91,7 +91,7 @@ pub fn dispatch_all(
     let Some(run) = l7r_lane::pool_hold::run::dispatching(common) else {
         return Vec::new();
     };
-    let at = l7r_base::iso::parse(now).unwrap_or(0.0);
+    let at = l7r_os::iso::parse(now).unwrap_or(0.0);
     let starts = crate::locks::knob(env, "LANE_RUN_STARTS", STARTS).unwrap_or(STARTS);
     let mut under = Under {
         names: Vec::new(),

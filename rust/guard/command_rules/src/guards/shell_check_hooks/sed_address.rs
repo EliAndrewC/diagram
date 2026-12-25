@@ -6,14 +6,14 @@
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::spelled::{command_at, names};
+use l7r_text::spelled::{command_at, names};
 
 use super::{segments, Word};
 
 // A script's raw text opening on an expansion that may be empty: `$n`, `${n}` or `$(...)`, quoted or not. `${n:?}`, `${n:-1}` and
 // `$((...))` (arithmetic, never empty) are none.
 static BARE_OPENING: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r#"^"?\$(?:\w+|\{\w+\}|\((?!\())"#)
+    l7r_text::regex::build(r#"^"?\$(?:\w+|\{\w+\}|\((?!\())"#)
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -127,7 +127,7 @@ pub(super) fn empty_address(cmd: &str) -> Option<String> {
     if !cmd.contains("sed") || !cmd.contains('$') {
         return None;
     }
-    segments(&l7r_base::shape::strip_heredocs(cmd))
+    segments(&l7r_text::shape::strip_heredocs(cmd))
         .iter()
         .find_map(|seg| {
             let at = runs_sed(seg)?;

@@ -4,7 +4,7 @@
 
 use super::super::{hold_filed_as, hold_filed_by, holding, path, pause, paused, resume};
 use super::*;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn common(tag: &str) -> (TempDir, std::path::PathBuf) {
     let dir = TempDir::new(&format!("pool-run-{tag}"));

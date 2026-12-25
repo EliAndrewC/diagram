@@ -22,8 +22,8 @@
 use std::cmp::Ordering;
 use std::collections::{BinaryHeap, HashMap};
 
-use l7r_base::pyjson::truthy;
 use l7r_gate_research::Error;
+use l7r_text::pyjson::truthy;
 use serde_json::Value;
 
 use super::{get, items, number};

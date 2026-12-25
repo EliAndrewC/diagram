@@ -2,8 +2,8 @@
 
 use std::path::Path;
 
-use l7r_base::iso;
-use l7r_base::tempdir::TempDir;
+use l7r_os::iso;
+use l7r_os::tempdir::TempDir;
 use serde_json::{json, Map, Value};
 
 use super::{owner, WEEK, WEEKS};

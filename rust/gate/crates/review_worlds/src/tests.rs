@@ -1,20 +1,20 @@
 // Each world holds what it says, read back by the readers the reviews use, so that a fixture that drifts from what they read fails here
 // and not as a wrong answer in a review's test.
 
-use l7r_base::layout::{common_dir, Layout, Shape};
+use l7r_text::layout::{common_dir, Layout, Shape};
 
 use super::*;
 
 // What `git <args>` prints in `root`, trimmed.
 fn asked(root: &Path, args: &[&str]) -> String {
-    let o = l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(args)).unwrap();
+    let o = l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args)).unwrap();
     String::from_utf8_lossy(&o.stdout).trim().to_owned()
 }
 
 // What the gate's launcher answers `<engine>` in `root`: its exit and the path it names.
 fn launched(root: &Path, engine: &str) -> (Option<i32>, String) {
     let mut cmd = Command::new(root.join("scripts/gates/l7r-gate.sh"));
-    let o = l7r_base::spawn::output(cmd.arg(engine)).unwrap();
+    let o = l7r_os::spawn::output(cmd.arg(engine)).unwrap();
     let said = String::from_utf8_lossy(&o.stdout).trim().to_owned();
     (o.status.code(), said)
 }
@@ -51,7 +51,7 @@ fn a_held_repository_and_a_real_one_answer_alike() {
     let bin = h.join(".git/engine.bin").display().to_string();
     assert_eq!(launched(&h, "hamlet"), (Some(0), bin));
     assert_eq!(launched(&h, "mode-a").0, Some(1));
-    let lock = l7r_base::spawn::output(&mut Command::new("flock")).unwrap();
+    let lock = l7r_os::spawn::output(&mut Command::new("flock")).unwrap();
     assert_eq!(lock.status.code(), Some(0));
     let held = (
         asked(&h, &["rev-list", "--count", "origin/main..HEAD"]),
@@ -69,7 +69,7 @@ fn a_world_that_is_gone_answers_nothing() {
     let at = r.to_path_buf();
     drop(r);
     let mut cmd = Command::new(at.join("scripts/gates/l7r-gate.sh"));
-    assert!(l7r_base::spawn::output(cmd.arg("hamlet")).is_err());
+    assert!(l7r_os::spawn::output(cmd.arg("hamlet")).is_err());
 }
 
 #[test]
@@ -79,7 +79,7 @@ fn a_world_of_files_alone_has_the_layout_and_its_linked_tree() {
     assert_eq!(common_dir(&linked_files(&r)), Some(r.join(".git")));
     // named again, the coordinator's tree has one entry and not two
     let tree = coordinator_of(&r);
-    let named = l7r_base::builder_pool::read_all(&r.join(".git"));
+    let named = l7r_text::builder_pool::read_all(&r.join(".git"));
     assert_eq!(named.iter().filter(|t| t.tree == tree).count(), 1);
 }
 
@@ -133,7 +133,7 @@ fn a_feature_s_task_is_the_one_started_and_its_events_are_timed() {
     let rows: Vec<serde_json::Value> = rows.collect();
     assert_eq!((&rows[0]["ev"], rows[0].get("gm")), (&json!("Stop"), None));
     assert_eq!(rows[1]["gm"], json!(true));
-    let at = |v: &serde_json::Value| l7r_base::iso::epoch(v["t"].as_str().unwrap());
+    let at = |v: &serde_json::Value| l7r_os::iso::epoch(v["t"].as_str().unwrap());
     let apart = at(&rows[1]) - at(&rows[0]);
     assert!((59.0..=61.0).contains(&apart), "{apart}");
 }

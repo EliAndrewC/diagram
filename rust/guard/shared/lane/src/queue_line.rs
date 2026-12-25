@@ -18,8 +18,8 @@
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 
-use l7r_base::names::QUEUE_FILE;
-use l7r_base::py_text::is_task;
+use l7r_text::names::QUEUE_FILE;
+use l7r_text::py_text::is_task;
 
 // The kinds a queue line may name, as `make builder-brief` takes them.
 pub const KINDS: [&str; 4] = ["fix", "measurement", "build-half", "closing-half"];
@@ -265,7 +265,7 @@ pub fn parse(text: &str) -> Result<Vec<Entry>, String> {
 #[must_use]
 pub fn qualified(word: &str) -> Option<(&str, &str)> {
     let (feature, task) = word.split_once(':')?;
-    (l7r_base::names::is_key(feature) && is_task(task)).then_some((feature, task))
+    (l7r_text::names::is_key(feature) && is_task(task)).then_some((feature, task))
 }
 
 // A GM wait's word: `GM`, or `GM:<a question's id>`.

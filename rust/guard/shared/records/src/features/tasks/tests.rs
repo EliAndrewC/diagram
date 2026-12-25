@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use super::*;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn put(root: &Path, rel: &str, text: &str) {
     let path = root.join(rel);
@@ -143,7 +143,7 @@ fn ids_of_two_widths_are_one() {
 }
 
 fn git_at(at: &Path, args: &[&str]) {
-    let said = l7r_base::testkit::git::run(&at.to_string_lossy(), args);
+    let said = l7r_os::testkit::git::run(&at.to_string_lossy(), args);
     assert!(said.ok(), "git {args:?}");
 }
 
@@ -263,7 +263,7 @@ fn a_long_batch_is_asked_a_part_at_a_time_and_reads_every_name() {
     use std::os::unix::process::ExitStatusExt as _;
     let asked = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
     let seen = std::rc::Rc::clone(&asked);
-    let was = l7r_base::spawn::answering(Some(std::rc::Rc::new(
+    let was = l7r_os::spawn::answering(Some(std::rc::Rc::new(
         move |_: &std::process::Command, ask: &str| {
             seen.borrow_mut().push(ask.lines().count());
             let reply = ask.lines().map(|n| format!("1111 blob {}\n{n}\n", n.len()));
@@ -279,7 +279,7 @@ fn a_long_batch_is_asked_a_part_at_a_time_and_reads_every_name() {
     let mut out = std::collections::HashMap::new();
     batch(Path::new("/"), &mut out, &rels, &|r| format!("r:{r}"));
     batch(Path::new("/"), &mut out, &[], &str::to_owned);
-    l7r_base::spawn::answering(was);
+    l7r_os::spawn::answering(was);
     assert_eq!(*asked.borrow(), [ASKED_AT_ONCE, ASKED_AT_ONCE, 1]);
     assert!(rels
         .iter()
@@ -290,7 +290,7 @@ fn a_long_batch_is_asked_a_part_at_a_time_and_reads_every_name() {
 #[test]
 fn a_part_git_fails_on_reads_as_files_that_are_not_there() {
     use std::os::unix::process::ExitStatusExt as _;
-    let was = l7r_base::spawn::answering(Some(std::rc::Rc::new(
+    let was = l7r_os::spawn::answering(Some(std::rc::Rc::new(
         |_: &std::process::Command, _: &str| {
             Some(std::process::Output {
                 status: std::process::ExitStatus::from_raw(128 << 8),
@@ -300,7 +300,7 @@ fn a_part_git_fails_on_reads_as_files_that_are_not_there() {
         },
     )));
     let got = blobs(Path::new("/"), "main", "elsewhere", &["a.md"]);
-    l7r_base::spawn::answering(was);
+    l7r_os::spawn::answering(was);
     assert_eq!(got["a.md"], None);
 }
 

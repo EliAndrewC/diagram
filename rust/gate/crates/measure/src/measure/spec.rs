@@ -82,8 +82,8 @@ fn record(path: &Path, entries: Vec<(&str, Value)>) -> Result<(), Raised> {
     for (key, entry) in entries {
         rec.insert(key.to_owned(), entry);
     }
-    let text = l7r_base::pyjson::dumps(
-        &l7r_base::pyjson::sorted(&Value::Object(rec)),
+    let text = l7r_text::pyjson::dumps(
+        &l7r_text::pyjson::sorted(&Value::Object(rec)),
         Some(1),
         true,
     );

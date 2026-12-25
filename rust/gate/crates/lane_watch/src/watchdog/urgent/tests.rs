@@ -1,7 +1,7 @@
 // The wake for an urgent question, by the list and the watchdog's log.
 
-use l7r_base::iso::epoch;
-use l7r_base::tempdir::TempDir;
+use l7r_os::iso::epoch;
+use l7r_os::tempdir::TempDir;
 use l7r_records::gm_questions::{self as list, Level, New};
 use serde_json::json;
 

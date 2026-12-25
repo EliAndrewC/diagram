@@ -155,7 +155,7 @@ impl Land {
                 }
                 l7r_gate_claims::claims::carry_keys(&d, "", &keys, ruling).map(drop)
             } else {
-                rulings::append(&d, row, &l7r_base::pyjson::dumps(row, None, false)).map(drop)
+                rulings::append(&d, row, &l7r_text::pyjson::dumps(row, None, false)).map(drop)
             };
             if let Err(why) = wrote {
                 return Ok(Some(format!("{rel}: {why}")));

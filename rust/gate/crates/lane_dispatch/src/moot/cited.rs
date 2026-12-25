@@ -48,7 +48,7 @@ fn triggers(message: &str) -> Vec<String> {
 // PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done
 // The newest commit of `origin/main`, else of `staging`, since `filed` that names `r` and cites a closing ruling.
 pub(super) fn find(common: &Path, r: &Repair, filed: &str) -> Option<Cited> {
-    let coordinator = l7r_base::layout::Layout::from_common(common).coordinator();
+    let coordinator = l7r_text::layout::Layout::from_common(common).coordinator();
     let roots = roots(common, &coordinator);
     let since = format!("--since={filed}");
     for (base, on) in [(MAIN, ON_MAIN), (STAGING, ON_STAGING)] {

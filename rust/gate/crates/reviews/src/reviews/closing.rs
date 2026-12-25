@@ -27,7 +27,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::py_text::{split, strip};
+use l7r_text::py_text::{split, strip};
 use serde_json::Value;
 
 use super::gm_review::name;
@@ -37,7 +37,7 @@ use super::gm_review::name;
 pub const GRANDFATHERED: &str = "scripts/gates/closed-before-375.txt";
 
 static CARRY: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"`?Carried:\s*(SC-\d+)\s*->\s*(\d+)\s+([\w.-]+)`?")
+    l7r_text::regex::build(r"`?Carried:\s*(SC-\d+)\s*->\s*(\d+)\s+([\w.-]+)`?")
         .unwrap_or_else(|_| unreachable!("the carry pattern compiles"))
 });
 

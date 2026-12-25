@@ -148,7 +148,7 @@ pub(super) fn healed_under(
     let held: Vec<_> = found
         .profiles
         .iter()
-        .filter_map(|p| l7r_base::tool::flock_within(&p.join(".cargo-lock"), lock_s).ok()?)
+        .filter_map(|p| l7r_os::tool::flock_within(&p.join(".cargo-lock"), lock_s).ok()?)
         .collect();
     if found.sessions.is_empty() || held.len() < found.profiles.len() {
         let _ = writeln!(note, "; nothing was dropped (the linker names no crate with an incremental directory under this tree's target directory, or another cargo held the build directory for {lock_s} s). The repair: remove the crate's directories under <target>/debug/incremental/ (<crate>-*) and run again. The link's own words:");

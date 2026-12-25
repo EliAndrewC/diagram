@@ -95,7 +95,7 @@ fn walk_as<R>(
     // one memo for the whole walk, so the ranking's reads (its Makefiles) serve the walk's own `known_here` too
     let _memo = super::memo::Scope::begin();
     let common = common_of(clone);
-    let trees = l7r_base::builder_pool::read(&common);
+    let trees = l7r_text::builder_pool::read(&common);
     // the two sets of builders are asked apart - a Rust tree free (and the count not reached), a light builder's place
     let free = trees
         .iter()
@@ -217,9 +217,9 @@ fn placed<'a>(
 fn light_tree(
     light: Option<PathBuf>,
     common: &Path,
-    trees: &[l7r_base::builder_pool::Tree],
+    trees: &[l7r_text::builder_pool::Tree],
 ) -> PathBuf {
-    light.unwrap_or_else(|| light::fresh(&l7r_base::layout::Layout::from_common(common), trees))
+    light.unwrap_or_else(|| light::fresh(&l7r_text::layout::Layout::from_common(common), trees))
 }
 
 // The ranked `work` less each piece whose name the `SCHED_OK` reason `skip` names ([`named`]). Out of the generic walk for the
@@ -238,7 +238,7 @@ fn unpassed<'a>(work: &'a [policy::Ranked], skip: &str) -> Vec<&'a policy::Ranke
 #[must_use]
 pub fn fix_room(
     read: &l7r_lane::lane_wake::Reading,
-    trees: &[l7r_base::builder_pool::Tree],
+    trees: &[l7r_text::builder_pool::Tree],
     builders: usize,
 ) -> bool {
     let rust: Vec<_> = trees.iter().filter(|t| !t.light()).cloned().collect();
@@ -259,7 +259,7 @@ pub fn fix_room(
 #[must_use]
 pub fn held_at(
     read: &l7r_lane::lane_wake::Reading,
-    trees: &[l7r_base::builder_pool::Tree],
+    trees: &[l7r_text::builder_pool::Tree],
     builders: usize,
 ) -> Option<usize> {
     // the light builders' trees are no place of the Rust count's
@@ -281,8 +281,8 @@ pub fn held_at(
 // How many of `trees` are held idle (`handout::idle`), the repairs' and fix-ups' own `theirs` left out: each tree is passed over once.
 fn held_idle(
     read: &l7r_lane::lane_wake::Reading,
-    trees: &[l7r_base::builder_pool::Tree],
-    theirs: &[&l7r_base::builder_pool::Tree],
+    trees: &[l7r_text::builder_pool::Tree],
+    theirs: &[&l7r_text::builder_pool::Tree],
 ) -> usize {
     crate::handout::idle::held_idle_in(read.common(), Path::new(crate::handout::idle::PROC), trees)
         .into_iter()

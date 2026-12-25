@@ -46,7 +46,7 @@
       "why": "a parser's corner: what a command's head is read as, no rule's outcome"
     },
     {
-      "tests": "rust/guard/shared/base/src/builder_pool.rs::the_registry_is_parsed_once_for_each_text_it_holds",
+      "tests": "rust/guard/shared/text/src/builder_pool.rs::the_registry_is_parsed_once_for_each_text_it_holds",
       "why": "the registry file's parse kept for its text, a reading's cost and no rule's outcome"
     },
     {
@@ -167,19 +167,19 @@
       "why": "the handout's own steps (base, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
     },
     {
-      "tests": "rust/guard/shared/base/src/builder_pool.rs::a_held_tree_s_start_and_crates_last_while_its_hold_does",
+      "tests": "rust/guard/shared/text/src/builder_pool.rs::a_held_tree_s_start_and_crates_last_while_its_hold_does",
       "why": "the registry's record of holds, roles and bases, not which trees removed_by_pool protects"
     },
     {
-      "tests": "rust/guard/shared/base/src/builder_pool.rs::a_tree_named_for_a_tools_role_is_no_builder_s_free_or_held",
+      "tests": "rust/guard/shared/text/src/builder_pool.rs::a_tree_named_for_a_tools_role_is_no_builder_s_free_or_held",
       "why": "the registry's record of holds, roles and bases, not which trees removed_by_pool protects"
     },
     {
-      "tests": "rust/guard/shared/base/src/builder_pool.rs::a_held_task_names_its_builder_s_tree",
+      "tests": "rust/guard/shared/text/src/builder_pool.rs::a_held_task_names_its_builder_s_tree",
       "why": "the registry's record of holds, read for one task's tree, not which trees removed_by_pool protects"
     },
     {
-      "tests": "rust/guard/shared/base/src/builder_pool.rs::the_hand_in_s_base_is_origin_unless_the_knob_says_clone",
+      "tests": "rust/guard/shared/text/src/builder_pool.rs::the_hand_in_s_base_is_origin_unless_the_knob_says_clone",
       "why": "the registry's record of holds, roles and bases, not which trees removed_by_pool protects"
     },
     {
@@ -187,11 +187,11 @@
       "why": "the brief's line saying nothing compiles in a light tree (497 T07); its tree line instructs both rules, whose outcome the guard's tests assert"
     },
     {
-      "tests": "rust/guard/shared/base/src/builder_pool.rs::a_light_tree_is_named_so_and_is_no_tool_s",
+      "tests": "rust/guard/shared/text/src/builder_pool.rs::a_light_tree_is_named_so_and_is_no_tool_s",
       "why": "which names are a light builder's tree (497 T07), not which trees removed_by_pool protects"
     },
     {
-      "tests": "rust/guard/shared/base/src/builder_pool.rs::a_pages_tree_is_named_so",
+      "tests": "rust/guard/shared/text/src/builder_pool.rs::a_pages_tree_is_named_so",
       "why": "which names are a research queue's tree (501 T97), not which trees removed_by_pool protects"
     },
     {

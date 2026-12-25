@@ -13,7 +13,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::html_text::unescape;
+use l7r_os::html_text::unescape;
 use serde_json::{json, Map, Value};
 
 use super::fetch::Got;

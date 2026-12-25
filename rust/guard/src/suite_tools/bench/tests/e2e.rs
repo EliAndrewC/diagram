@@ -5,12 +5,12 @@ use std::path::Path;
 use serde_json::json;
 
 use super::{answer, base, strings, stub};
-use l7r_base::log::quiet;
+use l7r_os::log::quiet;
 
 fn exe(path: &Path, body: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     // written by `install`, never this process: a fake it wrote itself can be "Text file busy" when run
-    l7r_base::testkit::write_executable(path, &format!("#!/bin/bash\n{body}\n"));
+    l7r_os::testkit::write_executable(path, &format!("#!/bin/bash\n{body}\n"));
 }
 
 #[test]

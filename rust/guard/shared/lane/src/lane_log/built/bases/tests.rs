@@ -4,12 +4,12 @@ use serde_json::json;
 
 use super::Bases;
 use crate::lane_log::built::{built_on, rows};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn git(repo: &Path, args: &[&str]) -> String {
     let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
     let mut cmd = std::process::Command::new("git");
-    let o = l7r_base::spawn::output(cmd.arg("-C").arg(repo).args(who).args(args)).unwrap();
+    let o = l7r_os::spawn::output(cmd.arg("-C").arg(repo).args(who).args(args)).unwrap();
     assert!(o.status.success(), "{args:?}");
     String::from_utf8(o.stdout).unwrap().trim().to_owned()
 }

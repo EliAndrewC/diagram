@@ -5,8 +5,8 @@
 
 use std::path::Path;
 
-use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_text::builder_pool::{self, Tree};
 
 use super::super::tests::{files, has, ready};
 use super::super::ROLES;

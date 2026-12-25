@@ -4,10 +4,10 @@
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::py_text::{is_space, repr, strip, SPACE_CLASS};
 use l7r_gate_task_base::re;
 use l7r_lane_facts::switches::DEFERRED_ANSWER;
 use l7r_records::features::splitlines;
+use l7r_text::py_text::{is_space, repr, strip, SPACE_CLASS};
 
 // Why a tick cannot be made: `Value` is a refusal, exit 2 where `make tick` reports it; `Exit` is `--boxes` with no box to tick, exit 1.
 #[derive(Debug, PartialEq, Eq)]

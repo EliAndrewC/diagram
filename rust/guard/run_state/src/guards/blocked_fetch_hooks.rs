@@ -13,16 +13,16 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 use crate::guards::finished_run_hooks::runs::realpath;
-use l7r_base::blocked::{blocked, domains, refusal, Rule};
 use l7r_base::cited_url::url_id;
-use l7r_base::layout::{Layout, Shape};
 use l7r_base::listed;
-use l7r_base::log;
-use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_check_rounds::checks;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::blocked::{blocked, domains, refusal, Rule};
+use l7r_os::log;
+use l7r_os::session::Session;
 use l7r_records::attempts;
+use l7r_text::layout::{Layout, Shape};
 
 pub const GUARD: Guard = Guard {
     name: "blocked-fetch-hooks",
@@ -35,7 +35,7 @@ pub const GUARD: Guard = Guard {
 const SOUGHT_CHARS: usize = 300;
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static FETCHER: LazyLock<Regex> = LazyLock::new(|| {

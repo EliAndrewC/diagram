@@ -208,7 +208,7 @@ fn string_map(v: Option<&Value>, what: &str) -> Result<BTreeMap<String, String>,
 }
 
 fn regex(text: &str, what: &str) -> Result<Regex, String> {
-    l7r_base::regex::build(text).map_err(|e| format!("{what}: {e}"))
+    l7r_text::regex::build(text).map_err(|e| format!("{what}: {e}"))
 }
 
 fn norm(v: &Value) -> Result<Norm, String> {

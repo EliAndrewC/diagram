@@ -296,14 +296,14 @@ pub(super) struct Outside;
 
 impl Drop for Outside {
     fn drop(&mut self) {
-        l7r_base::spawn::answering(None);
+        l7r_os::spawn::answering(None);
     }
 }
 
 pub(super) fn outside() -> Outside {
     let answers =
         |cmd: &Command, _: &str| Some(silent(if cmd.get_program() == "git" { 128 } else { 0 }));
-    l7r_base::spawn::answering(Some(Rc::new(answers)));
+    l7r_os::spawn::answering(Some(Rc::new(answers)));
     Outside
 }
 
@@ -318,10 +318,10 @@ pub(super) fn bare(root: &Path) {
         let none = under && !init && root.exists() && !root.join(".git").exists();
         (cmd.get_program() == "git" && none).then(|| silent(128))
     };
-    l7r_base::spawn::answering(Some(Rc::new(answers)));
+    l7r_os::spawn::answering(Some(Rc::new(answers)));
 }
 
-// `git`, asked through `l7r_base::spawn` on this thread, answered of the repositories it holds in memory; of any other, the real one
+// `git`, asked through `l7r_os::spawn` on this thread, answered of the repositories it holds in memory; of any other, the real one
 // is asked. A lock's `flock` is free while `root`, the last held, stands: a test of the run lock itself stands in `runlock.rs`, which gives no repository.
 fn answered(root: &Path) {
     let root = root.to_path_buf();
@@ -331,7 +331,7 @@ fn answered(root: &Path) {
         }
         l7r_held_git::output(cmd, input)
     };
-    l7r_base::spawn::answering(Some(Rc::new(answers)));
+    l7r_os::spawn::answering(Some(Rc::new(answers)));
 }
 
 // `root` made a repository in memory, with no commit yet.
@@ -344,14 +344,14 @@ pub(super) fn held(root: &Path) {
 // answers stay those given before ([`held`]).
 pub(super) fn reads() -> Rc<RefCell<Vec<String>>> {
     let reads = Rc::new(RefCell::new(Vec::new()));
-    let (seen, inner) = (Rc::clone(&reads), l7r_base::spawn::answering(None).unwrap());
+    let (seen, inner) = (Rc::clone(&reads), l7r_os::spawn::answering(None).unwrap());
     let answers = move |cmd: &Command, input: &str| {
         if cmd.get_args().any(|w| w == "show" || w == "cat-file") {
             seen.borrow_mut().push(input.to_owned());
         }
         inner(cmd, input)
     };
-    l7r_base::spawn::answering(Some(Rc::new(answers)));
+    l7r_os::spawn::answering(Some(Rc::new(answers)));
     reads
 }
 
@@ -361,7 +361,7 @@ pub(super) fn git(root: &Path, words: &[&str]) -> String {
     git.arg("-C").arg(root);
     git.args(["-c", "user.name=t", "-c", "user.email=t@t"]);
     git.args(["-c", "core.hooksPath=/dev/null"]).args(words);
-    let done = l7r_base::spawn::output(&mut git).unwrap();
+    let done = l7r_os::spawn::output(&mut git).unwrap();
     assert!(done.status.success(), "git {words:?}: {done:?}");
     String::from_utf8_lossy(&done.stdout).trim().to_owned()
 }

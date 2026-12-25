@@ -123,7 +123,7 @@ fn active_features(
             found.insert(s.dir.clone());
         }
     }
-    let pointer = std::fs::read_to_string(l7r_base::tooling_home::pointer(root))
+    let pointer = std::fs::read_to_string(l7r_os::tooling_home::pointer(root))
         .ok()
         .and_then(|t| serde_json::from_str::<Value>(&t).ok())
         .and_then(|v| {

@@ -18,7 +18,6 @@
 use std::collections::HashSet;
 use std::path::Path;
 
-use l7r_base::builder_pool::Tree as Held;
 use l7r_lane::lane_wake::ancestry;
 use l7r_lane::pool_hold;
 use l7r_lane_facts::agent;
@@ -27,6 +26,7 @@ use l7r_queue::builder_queue::policy::{
     awaits::{awaits, Awaits},
     run::{left_out, mark, Mark},
 };
+use l7r_text::builder_pool::Tree as Held;
 use serde_json::Value;
 
 use super::{Asked, Shown, Tree, Waiting};
@@ -44,7 +44,7 @@ const MOVES: [&str; 4] = ["take", "brief", "done", "hand-in-conflict"];
 #[must_use]
 pub fn asked(common: &Path, proc: &Path, shown: &Shown, briefs: &[String], log: &[Value]) -> Asked {
     let clone = crate::git::pool_tree(common);
-    let held: Vec<Held> = l7r_base::builder_pool::read(common)
+    let held: Vec<Held> = l7r_text::builder_pool::read(common)
         .into_iter()
         .filter(|t| !t.free())
         .collect();
@@ -102,7 +102,7 @@ fn off(common: &Path) -> Option<String> {
 
 // Whether a process stands in the tree of `role`, where that stage's commands run.
 fn stands(common: &Path, proc: &Path, role: &str) -> bool {
-    let tree = l7r_base::layout::Layout::from_common(common).role_tree(role);
+    let tree = l7r_text::layout::Layout::from_common(common).role_tree(role);
     !orphan::standing(proc, &tree).is_empty()
 }
 
@@ -154,7 +154,7 @@ fn worked(held: &[Held], shown: &Shown, task: &str) -> bool {
             .chain(&shown.waiting)
             .chain(&shown.asking);
         let holds = |x: &String| {
-            let (k, id) = l7r_base::names::own(key, x);
+            let (k, id) = l7r_text::names::own(key, x);
             task == format!("{k} {id}")
         };
         t.tasks.iter().any(holds) && !idle.any(|n| *n == name(t))
@@ -312,7 +312,7 @@ pub fn explained(common: &Path, shown: &Shown, found: &[Finding]) -> Vec<(String
 
 // The time of the task `name`'s last move: its newest line of the pool's log `pool`, or of the lane's log naming its commit.
 fn moved(common: &Path, pool: &[Value], name: &str, commit: Option<&str>) -> Option<f64> {
-    let at = |l: &Value| l["utc"].as_str().and_then(l7r_base::iso::parse);
+    let at = |l: &Value| l["utc"].as_str().and_then(l7r_os::iso::parse);
     let own = pool
         .iter()
         .rev()

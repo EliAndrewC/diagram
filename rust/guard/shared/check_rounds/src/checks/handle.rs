@@ -15,13 +15,13 @@ use super::planhold;
 use super::rounds::{self, Dispatch, PAGE_CHECKS};
 use super::store::{self, holds_path, save_state};
 use super::{clone_root, common_dir, load, locked, map_mut, name_of, save, state_path, text};
-use l7r_base::iso::now;
-use l7r_base::pyjson::falsy;
+use l7r_os::iso::now;
+use l7r_text::pyjson::falsy;
 
 fn parent_of(p: &Path) -> &Path {
     p.parent().map_or(Path::new("."), |d| d)
 }
-use l7r_base::log;
+use l7r_os::log;
 
 mod part;
 use part::Row;
@@ -36,7 +36,7 @@ const MANIFEST_REASON_TOKENS: [&str; 2] = ["FREEZE_OK", "ARBITER_OK"];
 const USAGE_LOG_TOOL: &str = "planhold-restore";
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static MANIFEST_PATH: LazyLock<Regex> = LazyLock::new(|| re(r#"(/[^\s`"'<>)]*MANIFEST\.md)"#));
@@ -88,15 +88,15 @@ pub fn escaped(token: &str, body: &str) -> bool {
 }
 
 // The directory a call with no `cwd` ran in (Claude Code sends one with every hook; a test's call may not): the process's working
-// directory. In a test (`l7r_base::env::real`), the test thread's own `PWD`, or no tree where the test names none: by the process's
+// directory. In a test (`l7r_text::env::real`), the test thread's own `PWD`, or no tree where the test names none: by the process's
 // directory, a test's call with no `cwd` would reach a live clone's check state and could write a held plan section back.
 fn here() -> String {
-    if l7r_base::env::real() {
+    if l7r_text::env::real() {
         return std::env::current_dir()
             .map(|d| d.to_string_lossy().into_owned())
             .unwrap_or_default();
     }
-    l7r_base::env::opt("PWD").unwrap_or_else(|| "/nonexistent-l7r-test-cwd".to_owned())
+    l7r_text::env::opt("PWD").unwrap_or_else(|| "/nonexistent-l7r-test-cwd".to_owned())
 }
 
 // The tree a call's work is in, which the plan hold snapshots, judges and writes back. A Bash call's is where its command lands as the walk
@@ -109,7 +109,7 @@ pub(crate) fn call_root(payload: &Value) -> Option<std::path::PathBuf> {
     let command = text(&input, "command");
     if text(payload, "tool_name") == "Bash" && (command.contains("cd ") || command.contains("-C "))
     {
-        let home = l7r_base::env::var("HOME");
+        let home = l7r_text::env::var("HOME");
         let walk = l7r_tree_walk::tree::walk_judged(command, Some(&cwd), "", &home);
         let landed = walk
             .targets
@@ -217,7 +217,7 @@ fn str_values(ti: &Value) -> String {
     ti.as_object()
         .into_iter()
         .flatten()
-        .map(|(_, v)| l7r_base::pyjson::py_text(v))
+        .map(|(_, v)| l7r_text::pyjson::py_text(v))
         .collect::<Vec<_>>()
         .join(" ")
 }
@@ -415,7 +415,7 @@ fn dispatch_call(payload: &Value, path: &Path, t: f64) -> String {
     if check == "spec-fidelity" {
         let tid = text(payload, "tool_use_id");
         let id = if tid.is_empty() {
-            l7r_base::pyjson::py_float(t)
+            l7r_text::pyjson::py_float(t)
         } else {
             tid.to_owned()
         };
@@ -447,7 +447,7 @@ fn dispatch_call(payload: &Value, path: &Path, t: f64) -> String {
     }
     let tid_given = text(payload, "tool_use_id");
     let tid = if tid_given.is_empty() {
-        l7r_base::pyjson::py_float(t)
+        l7r_text::pyjson::py_float(t)
     } else {
         tid_given.to_owned()
     };

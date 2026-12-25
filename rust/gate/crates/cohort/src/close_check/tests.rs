@@ -13,7 +13,7 @@ use crate::Reply;
 fn git(root: &Path, args: &[&str]) {
     let who = ["-c", "user.email=t@t", "-c", "user.name=t"];
     let mut ask = Command::new("git");
-    let done = l7r_base::spawn::output(ask.arg("-C").arg(root).args(who).args(args)).unwrap();
+    let done = l7r_os::spawn::output(ask.arg("-C").arg(root).args(who).args(args)).unwrap();
     assert!(done.status.success(), "{args:?}");
 }
 
@@ -35,11 +35,11 @@ fn raises(_: &[&Path]) -> Result<Vec<Vec<String>>, String> {
 }
 
 // A repository whose `origin/main` is its first commit.
-fn repo(tag: &str) -> l7r_base::tempdir::Held<std::path::PathBuf> {
+fn repo(tag: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
     let tmp = scratch(tag);
     let root = std::fs::canonicalize(&tmp).unwrap();
     // held in memory, the files on disk
-    l7r_base::testkit::git::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
+    l7r_os::testkit::git::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
     put(&root, "specs/100-old/tasks.md", "- [x] T1\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "base"]);

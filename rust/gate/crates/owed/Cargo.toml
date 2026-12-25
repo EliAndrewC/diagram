@@ -10,6 +10,8 @@ fancy-regex = { workspace = true }
 l7r_gate_core = { path = "../core" }
 l7r_gate_registry = { path = "../registry" }
 l7r_gate_research = { path = "../research" }
+l7r_text = { path = "../../../guard/shared/text" }
+l7r_os = { path = "../../../guard/shared/os" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_records = { path = "../../../guard/shared/records" }
 # the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)

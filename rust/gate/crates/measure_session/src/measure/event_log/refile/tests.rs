@@ -6,7 +6,7 @@ use std::path::Path;
 use serde_json::Value;
 
 use super::write_back;
-use l7r_base::env::Rooted;
+use l7r_text::env::Rooted;
 
 // Each test reads its own environment, never the session's exports: this `cli` shadows the module's.
 fn cli(args: &[String]) -> crate::Reply {

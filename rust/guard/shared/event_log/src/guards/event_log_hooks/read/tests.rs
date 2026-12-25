@@ -14,7 +14,7 @@ fn evs(rows: &[Value]) -> Vec<Value> {
 
 #[test]
 fn a_log_reads_as_python_text_mode_reads_it() {
-    let d = l7r_base::tempdir::TempDir::new("guard-events-read");
+    let d = l7r_os::tempdir::TempDir::new("guard-events-read");
     let p = d.join("log.jsonl");
     std::fs::write(
         &p,

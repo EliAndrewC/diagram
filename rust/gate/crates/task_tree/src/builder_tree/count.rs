@@ -21,9 +21,9 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_base::builder_pool::Tree;
 use l7r_queue::builder_queue::{light, repairs};
 use l7r_queue::handout;
+use l7r_text::builder_pool::Tree;
 use serde_json::json;
 
 use super::{log_in, refused, Env};

@@ -3,10 +3,10 @@
 
 use std::path::PathBuf;
 
-use l7r_base::builder_pool;
 use l7r_gate_core::program::{answering, LAND, MEASURE};
 use l7r_lane::tiers;
 use l7r_lane_facts::knobs;
+use l7r_text::builder_pool;
 
 #[expect(
     clippy::struct_excessive_bools,

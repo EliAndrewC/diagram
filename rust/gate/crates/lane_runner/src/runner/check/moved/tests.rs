@@ -5,9 +5,9 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{commit, git, scratch};
 use l7r_gate_task_tree::told::Told;
+use l7r_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::outrun;
@@ -87,13 +87,13 @@ fn made(repo: Result<Told, TempDir>, clone: &Path) -> World {
     // The described tree writes its files with no executable bit, which git's checkout would keep.
     l7r_gate_core::write_executable(&land.join("scripts/gates/l7r-gate.sh"), STAMPED);
     let common = clone.join(".git");
-    let entry = l7r_base::builder_pool::Tree {
+    let entry = l7r_text::builder_pool::Tree {
         tree: land.clone(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::LANE.to_owned()],
+        tasks: vec![l7r_text::builder_pool::LANE.to_owned()],
         since: "2026-11-29T00:00:00Z".to_owned(),
     };
-    l7r_base::builder_pool::write(&common, &[entry]).unwrap();
+    l7r_text::builder_pool::write(&common, &[entry]).unwrap();
     let head = git(&land, &["rev-parse", "HEAD"]);
     std::fs::write(
         common.join("tool.build.json"),

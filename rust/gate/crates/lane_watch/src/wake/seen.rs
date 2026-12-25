@@ -96,7 +96,7 @@ fn needed(rows: Vec<Value>) -> Vec<Value> {
     // whether the lane moves is read from the time of its newest move
     let moved = |l: &Value| {
         let of = l["tier"] != TIER && l["event"].as_str().is_some_and(|e| MOVES.contains(&e));
-        of.then(|| l7r_base::iso::parse(l["utc"].as_str()?))?
+        of.then(|| l7r_os::iso::parse(l["utc"].as_str()?))?
     };
     let newest = rows
         .iter()

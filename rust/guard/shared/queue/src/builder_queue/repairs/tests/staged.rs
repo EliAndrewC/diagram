@@ -6,7 +6,7 @@ use std::path::PathBuf;
 
 use super::super::*;
 use super::{git, put, sha};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 const WHO: [&str; 4] = ["-c", "user.name=t", "-c", "user.email=t@t"];
 
@@ -75,7 +75,7 @@ fn a_main_conflict_is_offered_until_staging_holds_that_tip_of_main() {
     assert!(r.crates().is_empty());
     assert_eq!(ids(&offer(&common, &[]).ready), ["r1"]);
     // its tree held: in flight
-    let held = vec![l7r_base::builder_pool::Tree {
+    let held = vec![l7r_text::builder_pool::Tree {
         tree: common.join("x"),
         feature: "main".to_owned(),
         tasks: vec!["r1".to_owned()],
@@ -385,7 +385,7 @@ fn a_hold_entry_is_offered_until_answered_or_its_held_change_is_on_origin_main()
     };
     assert_eq!(no_rows.read(), "the first pass's output /a/x.log");
     // its task's tree held: in flight
-    let tree = l7r_base::builder_pool::Tree {
+    let tree = l7r_text::builder_pool::Tree {
         tree: common.join("x"),
         feature: "461".to_owned(),
         tasks: vec!["T01".to_owned()],
@@ -512,7 +512,7 @@ fn ancestry_answers_each_commit_as_is_ancestor_does_gathered_or_not() {
     let (_dir, common, base, main) = clone("ancestry");
     let is = |c: &str, b: &str| {
         !c.is_empty()
-            && l7r_base::spawn::output(
+            && l7r_os::spawn::output(
                 std::process::Command::new("git")
                     .arg("-C")
                     .arg(&common)

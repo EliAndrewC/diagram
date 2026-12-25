@@ -3,10 +3,10 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 use l7r_gate_task_tree::told::{repo, Told};
 use l7r_lane::lane_log::{lines_of, mooted};
+use l7r_os::tempdir::TempDir;
 use l7r_queue::builder_queue::repairs::open;
 use serde_json::{json, Value};
 
@@ -69,7 +69,7 @@ impl World {
     }
 
     fn pool(&self) -> Vec<Value> {
-        lines_of(&self.common.join(l7r_base::names::POOL_LOG))
+        lines_of(&self.common.join(l7r_text::names::POOL_LOG))
     }
 
     fn lane(&self) -> Vec<Value> {

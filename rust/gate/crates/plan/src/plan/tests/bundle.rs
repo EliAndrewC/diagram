@@ -10,7 +10,7 @@ const BUNDLE: &str = "# plan\n\n**D1 - a decision.** Each tub by a door.\n\n### 
 const BOXES: &str =
     "# Tasks\n\n- [ ] T05 the bath\n- [ ] T06 the well\n- [ ] T07 the gate\n- [ ] T08 the lane\n";
 
-fn bundle_feature(plan: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
+fn bundle_feature(plan: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
     let root = repo();
     let dir = feature_at(&root, Some(plan), None, "375-x");
     std::fs::write(dir.join("tasks.md"), BOXES).unwrap();

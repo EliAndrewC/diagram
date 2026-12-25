@@ -21,8 +21,8 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_base::builder_pool;
-use l7r_base::spawn::output;
+use l7r_os::spawn::output;
+use l7r_text::builder_pool;
 
 use super::{spec_of, task_line, STAGING};
 use crate::builder_tree::Env;
@@ -152,7 +152,7 @@ fn holder(common: &Path, key: &str, bundle: &[String]) -> Option<(std::path::Pat
     let t = pool
         .iter()
         .find(|t| !t.free() && t.feature == key && bundle.iter().any(|x| t.tasks.contains(x)))?;
-    let log = std::fs::read_to_string(common.join(l7r_base::names::POOL_LOG)).unwrap_or_default();
+    let log = std::fs::read_to_string(common.join(l7r_text::names::POOL_LOG)).unwrap_or_default();
     let last = log
         .lines()
         .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())

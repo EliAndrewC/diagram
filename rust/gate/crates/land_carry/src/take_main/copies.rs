@@ -53,7 +53,7 @@ fn changes(tree: &Path, span: &[&str]) -> Result<Vec<(String, String)>, String> 
 fn reverted(tree: &Path, old: &str) -> Result<BTreeSet<String>, String> {
     let common = common_dir(tree)?;
     let log = l7r_lane::lane_log::lines_of(&super::write::path(&common));
-    let pool = l7r_lane::lane_log::lines_of(&common.join(l7r_base::names::POOL_LOG));
+    let pool = l7r_lane::lane_log::lines_of(&common.join(l7r_text::names::POOL_LOG));
     let holds = |sha: &serde_json::Value| -> Result<bool, String> {
         let sha = sha.as_str().unwrap_or_default();
         Ok(git(tree, &["merge-base", "--is-ancestor", sha, old])?.0 == 0)

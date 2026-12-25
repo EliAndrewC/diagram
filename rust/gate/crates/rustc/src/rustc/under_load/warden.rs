@@ -72,12 +72,12 @@ pub(in crate::rustc) fn sentinel(shell: &str, after: f64) -> std::io::Result<Chi
         .spawn()
 }
 
-// `sig` to every process of `group`, by kill(2) through `l7r_base::signal`: a `kill` program cannot start at the container's process
+// `sig` to every process of `group`, by kill(2) through `l7r_os::signal`: a `kill` program cannot start at the container's process
 // limit, and that module never sends to group 0 (ours), 1 or one past `i32`. A group of 1 would be `kill -- -1`, every process there
 // is.
 pub(super) fn signal(group: i32, sig: i32) {
-    let target = l7r_base::signal::Target::Group(u32::try_from(group).unwrap_or(0));
-    l7r_base::signal::send(target, sig);
+    let target = l7r_os::signal::Target::Group(u32::try_from(group).unwrap_or(0));
+    l7r_os::signal::send(target, sig);
 }
 
 // Where a run's standard output and error go: both to its log, or both nowhere if the log cannot be made.
@@ -190,13 +190,13 @@ fn end(
         *g = true;
     }
     if ended != Ended::Done {
-        signal(group, l7r_base::signal::SIGTERM);
+        signal(group, l7r_os::signal::SIGTERM);
         let until = knobs.clock.now() + knobs.grace;
         while !copies.iter().all(JoinHandle::is_finished) && knobs.clock.now() < until {
             knobs.clock.sleep(knobs.poll);
         }
     }
-    signal(group, l7r_base::signal::SIGKILL);
+    signal(group, l7r_os::signal::SIGKILL);
     copies
         .into_iter()
         .flat_map(|h| h.join().unwrap_or_default())

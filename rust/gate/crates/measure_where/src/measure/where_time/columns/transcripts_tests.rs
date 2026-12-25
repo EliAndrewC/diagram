@@ -9,7 +9,7 @@ use super::*;
 
 fn iso(when: SystemTime) -> String {
     let epoch = when.duration_since(UNIX_EPOCH).unwrap().as_secs();
-    let (year, mo, day, hour, mi, sec) = l7r_base::log::civil(epoch);
+    let (year, mo, day, hour, mi, sec) = l7r_os::log::civil(epoch);
     format!("{year:04}-{mo:02}-{day:02}T{hour:02}:{mi:02}:{sec:02}Z")
 }
 
@@ -18,7 +18,7 @@ fn secs(t: SystemTime) -> f64 {
 }
 
 // A session `s` with an enqueue row and a call in its own transcript, a subagent written now and one last written a day ago.
-fn fixture(name: &str, now: SystemTime) -> l7r_base::tempdir::TempDir {
+fn fixture(name: &str, now: SystemTime) -> l7r_os::tempdir::TempDir {
     let d = crate::checks::scratch(name);
     let at = iso(now);
     let usage = |id: &str, t: &str| json!({"timestamp": t, "message": {"id": id, "model": "m", "usage": {"input_tokens": 1}}});

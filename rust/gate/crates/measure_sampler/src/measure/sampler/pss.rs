@@ -13,7 +13,7 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::Tree;
+use l7r_text::builder_pool::Tree;
 
 // PROCESS: BUILDER_MEMORY_WARNED.tree_sum_judged
 // The PSS of each of `trees` (the held ones) under `proc`, by holder; nothing read where none is held.

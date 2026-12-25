@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use super::{path, working, Launch};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 // A stand-in process `pid` under `proc`, running (`S`) or a zombie (`Z`), its environment holding the runner's marker `mark`.
 fn process(proc: &Path, pid: u64, state: &str, mark: &str) {

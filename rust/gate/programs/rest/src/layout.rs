@@ -1,5 +1,5 @@
 // `l7r-gate layout <name>`: the layout resolver for the shell scripts. A shell script cannot call the Rust resolver
-// (`l7r_base::layout`), so it asks this command where something is, rather than work it out from a tree's name. This reads through `l7r_base::layout` alone, so the scripts get the answers the guards and the gate's crates get.
+// (`l7r_text::layout`), so it asks this command where something is, rather than work it out from a tree's name. This reads through `l7r_text::layout` alone, so the scripts get the answers the guards and the gate's crates get.
 //
 // THE CONTRACT: asked in any directory of any tree (the working directory, which the wrapper keeps), it prints one path and a newline,
 // exit 0:
@@ -14,8 +14,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::layout::{Layout, Shape};
 use l7r_gate_core::Reply;
+use l7r_text::layout::{Layout, Shape};
 
 const USAGE: &str = "usage: l7r-gate layout common|main-checkout|coordinator|switch-home|carry-tree|shape|role-tree <role> - one path (shape: clone or layout) for the tree the working directory stands in\n";
 

@@ -22,6 +22,7 @@ use l7r_gate_plan::plan::folded;
 use l7r_lane::lane_log::kept::pool_lines;
 use l7r_records::features::tasks::{done_text, id_key};
 use l7r_records::features::{task_file, task_view};
+use l7r_text::names::POOL_LOG;
 
 // Every task id any of the feature's texts at `dir` names - `tasks` (its tasks.md as the tick read it), its archive and its plan
 // files - by its [`id_key`]: a quoted id taken too, so a new box never reuses a name the record already gives.

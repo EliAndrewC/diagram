@@ -1,13 +1,13 @@
 // The digests' stamp holds every file they call. The digest index on disk is stamped by the hash of the files `SOURCES` names, so a
 // digest computed by code outside them could stand stale after that code moved. Each hashed file is read here for what could reach
-// outside the set, and each such reach is a finding: a `use` or a path through `super`, `crate`, `l7r_base` or another crate but
+// outside the set, and each such reach is a finding: a `use` or a path through `super`, `crate`, a shared crate or another crate but
 // std and `fancy_regex` (pinned by `Cargo.lock`, hashed), a path from the crate root, a module file, a cfg but the test module's, a
 // macro neither std's nor the file's, a compiled-in file outside the set. So a function in another file that the digests come to
 // call fails `the_digests_reach_nothing_outside_their_hashed_sources` until its file is named in `SOURCES`. No rule asks about code
 // handed in, as the views cache's test does (`rustc/kept/code/tests/reach.rs`), since the one way in, `of`, takes a text alone.
 
 use super::{block_digest, digest, of, stamp, stamp_of, strip_archive, SOURCES};
-use l7r_base::regex::build;
+use l7r_text::regex::build;
 
 const STD_MACROS: [&str; 12] = [
     "format",
@@ -180,11 +180,19 @@ fn reach(path: &str, text: &str, sources: &[&str]) -> Vec<String> {
             code.truncate(at);
         }
     }
-    // a shared module is in the set where its file is; `crate` is `l7r_base` in a shared file
-    let shared = path.starts_with("rust/guard/shared/base/src/");
+    // a shared crate's module is in the set where its file is; `crate` is the shared crate a file under `shared/` stands in
+    let own = path
+        .strip_prefix("rust/guard/shared/")
+        .and_then(|p| p.split('/').next());
     let in_set = |root: &str, module: &str| {
-        (root == "l7r_base" || (root == "crate" && shared))
-            && sources.contains(&format!("rust/guard/shared/base/src/{module}.rs").as_str())
+        let piece = if root == "crate" {
+            own
+        } else {
+            root.strip_prefix("l7r_")
+        };
+        piece.is_some_and(|p| {
+            sources.contains(&format!("rust/guard/shared/{p}/src/{module}.rs").as_str())
+        })
     };
     let words = build(r"\b([A-Za-z_][A-Za-z0-9_]*)\b").unwrap();
     let all: Vec<(usize, String)> = words
@@ -304,15 +312,15 @@ fn each_reach_rule_fires_on_a_file_that_breaks_it() {
         ("fn f() { crate::g() }", "the path crate::"),
         ("use super::g;", "use super::g"),
         ("use crate::regex::build;", "use crate::regex::build"),
-        ("use l7r_base::regex;", "use l7r_base::regex"),
+        ("use l7r_text::regex;", "use l7r_text::regex"),
         ("use serde_json::Value;", "use serde_json::Value"),
         (
             "fn f() { serde_json::to_string(\"\") }",
             "the path serde_json::",
         ),
         (
-            "fn f() { l7r_base::regex::build(\"\") }",
-            "the path l7r_base::",
+            "fn f() { l7r_text::regex::build(\"\") }",
+            "the path l7r_text::",
         ),
         (
             "fn f() { ::fancy_regex::escape(\"\") }",

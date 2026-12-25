@@ -15,8 +15,8 @@ use super::sections::{re, task_sections};
 use super::status::{section_clear, section_current};
 use super::template::without_stub;
 
-// Each `Built here:` line of a section ([`l7r_base::plan_text::built_here`], the form's one reading).
-pub(super) use l7r_base::plan_text::built_here as named;
+// Each `Built here:` line of a section ([`l7r_os::plan_text::built_here`], the form's one reading).
+pub(super) use l7r_os::plan_text::built_here as named;
 
 // Each `Built here: T<n> - ` of `section` that stands where no tick reads it - mid-line, or indented - outside a code span: (its span to
 // its line's end, the task it names, the words from it to there). Written so, the line leaves the named task's tick no host
@@ -166,7 +166,7 @@ fn hosted(dir: &Path, pick: impl Fn(&str, &str) -> Option<String>) -> Option<Hos
 }
 
 // THE CARRIER OF A TASK BUILT UNDER `make builder-done ALSO=`: the first task of the last `done` line of the pool's log
-// (`l7r_base::names::POOL_LOG`, in the git common directory) whose `also` list names `task` of `dir`'s feature - bare, or as
+// (`l7r_text::names::POOL_LOG`, in the git common directory) whose `also` list names `task` of `dir`'s feature - bare, or as
 // `<feature>:T<n>` - its own task of that feature. ALSO writes its `Built here:` line in the commit alone, so a host's section may hold
 // none, and the task's tick would then be refused for its unfilled stub.
 fn carried_by(dir: &Path, task: &str) -> Option<String> {
@@ -202,7 +202,7 @@ fn also_lines(dir: &Path) -> Vec<(String, Vec<String>)> {
         return Vec::new();
     };
     let number = name.split('-').next().unwrap_or_default();
-    let Some(common) = l7r_base::layout::common_dir(dir) else {
+    let Some(common) = l7r_text::layout::common_dir(dir) else {
         return Vec::new();
     };
     let lines = l7r_lane::lane_log::kept::pool_lines(&common, &["\"also\""]);
@@ -212,7 +212,7 @@ fn also_lines(dir: &Path) -> Vec<(String, Vec<String>)> {
         .filter_map(|l| {
             let (feature, tasks) = l["detail"].as_str()?.split_once(' ')?;
             let own = |t: &str| {
-                let (f, t) = l7r_base::names::own(feature, t);
+                let (f, t) = l7r_text::names::own(feature, t);
                 (f == number).then(|| t.to_owned())
             };
             let also = l["also"]

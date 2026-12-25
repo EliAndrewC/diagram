@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use super::{folder, home, is_folder, is_split, listed, misplaced, name_of, new_file, place};
-use crate::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 // Catches a range whose edges fall in the wrong folder, and a name taken for a folder that no number gives.
 #[test]

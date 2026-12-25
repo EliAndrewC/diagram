@@ -4,8 +4,8 @@ use std::path::Path;
 
 use super::{cli, load, split};
 
-fn scratch(tag: &str) -> l7r_base::tempdir::TempDir {
-    let dir = l7r_base::tempdir::TempDir::new(&format!("gate-exempt-{tag}"));
+fn scratch(tag: &str) -> l7r_os::tempdir::TempDir {
+    let dir = l7r_os::tempdir::TempDir::new(&format!("gate-exempt-{tag}"));
     std::fs::create_dir_all(dir.join("docs/settings")).unwrap();
     dir
 }
@@ -41,7 +41,7 @@ const LIVE: &str = r#"{"path": "a.py", "stages": ["seat", "hem"]}"#;
 const DONE: &str = r#"{"path": "b.py", "stages": ["sink"]}"#;
 const GONE: &str = r#"{"path": "gone.py", "stages": ["seat"]}"#;
 
-fn three(tag: &str) -> l7r_base::tempdir::TempDir {
+fn three(tag: &str) -> l7r_os::tempdir::TempDir {
     let dir = scratch(tag);
     record(&dir, &[LIVE, DONE, GONE].join(","));
     file(&dir, "a.py");

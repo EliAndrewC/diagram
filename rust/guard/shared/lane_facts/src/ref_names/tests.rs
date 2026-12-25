@@ -1,7 +1,7 @@
 // The names a done ref and a task branch stand for.
 
 use super::{names, TASK_BRANCHES};
-use l7r_base::names::{branch_of, DONE_REFS};
+use l7r_text::names::{branch_of, DONE_REFS};
 
 // The names a branch reads back as, from the name `branch_of` gives it.
 fn back(feature: &str, tasks: &[&str]) -> Vec<String> {

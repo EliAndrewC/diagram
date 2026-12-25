@@ -402,7 +402,7 @@ fn an_integrate_repair_s_commit_in_the_snapshot_is_bundled_review_only_and_never
     let merge = w.on_develop("T02", "m.txt", "resolved\n");
     git(&w.clone, &["update-ref", "-d", "refs/l7r/done/461-T02"]);
     // its done line as `Found::integrated` writes it: the repair it answers, `base` `staged`, no `handed_in`
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     let text = std::fs::read_to_string(&log)
         .unwrap()
         .lines()

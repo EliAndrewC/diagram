@@ -97,7 +97,7 @@ fn every_tree_s_clone_is_the_shared_common_directory_and_none_outside_one() {
     let dir = l7r_gate_core::ci::fixtures::repo("clone-of-layout");
     let common = dir.path().join(".git");
     let coordinator = l7r_gate_core::ci::layout_world::coordinator_tree(dir.path());
-    let shared = l7r_base::layout::common_dir(&coordinator).unwrap();
+    let shared = l7r_text::layout::common_dir(&coordinator).unwrap();
     assert_eq!(shared, common.canonicalize().unwrap());
     let mut done = reply();
     for tree in [coordinator.as_path(), dir.path()] {

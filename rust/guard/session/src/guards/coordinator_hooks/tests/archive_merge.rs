@@ -5,14 +5,14 @@
 use serde_json::json;
 
 use super::{ask, bash, edit, event, put, refused};
-use l7r_base::layout::own_git_dir;
+use l7r_text::layout::own_git_dir;
 
 const PART: &str = "specs/477-lane-builder-followups/archive/plan-03.md";
 const ROUTE: &str =
     "git merge --abort, then make archive-split F=477 (it writes the parts and index.json whole)";
 
 // `world`'s layout with a merge begun in the coordinator's tree: `MERGE_HEAD` in the tree's own git directory.
-fn merging(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
+fn merging(tag: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
     let (dir, clone) = super::world(tag);
     put(&clone.join(PART), "x\n");
     put(&own_git_dir(&clone).join("MERGE_HEAD"), "abc\n");

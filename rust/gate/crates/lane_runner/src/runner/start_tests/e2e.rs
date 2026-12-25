@@ -37,7 +37,7 @@ const BUILDS_FROM_RUST: &str = "#!/bin/sh\n\
 // `origin/main`. `origin/main` and a hand-in's commit (the sha returned) each changed `rust/x.rs` in another way, so that commit,
 // picked onto the lane's tree, stops in conflict and leaves the tree as a stopped carry does.
 struct Stopped {
-    _dir: l7r_base::tempdir::TempDir,
+    _dir: l7r_os::tempdir::TempDir,
     checkout: PathBuf,
     common: PathBuf,
     land: PathBuf,
@@ -85,7 +85,7 @@ fn stopped_world(tag: &str) -> Stopped {
     git(&checkout, &["fetch", "-q", "origin"]);
     // The trees stand under `<checkout>/.worktrees/`, which the checkout's own status passes over.
     put(&checkout, ".git/info/exclude", "/.worktrees/\n");
-    let trees = checkout.join(l7r_base::layout::WORKTREES);
+    let trees = checkout.join(l7r_text::layout::WORKTREES);
     let [land, coordinator] = ["land", "coordinator"].map(|role| {
         let tree = trees.join(role);
         let at = tree.to_string_lossy().into_owned();
@@ -96,13 +96,13 @@ fn stopped_world(tag: &str) -> Stopped {
         tree
     });
     let common = checkout.join(".git");
-    let held = l7r_base::builder_pool::Tree {
+    let held = l7r_text::builder_pool::Tree {
         tree: land.clone(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::LANE.to_owned()],
+        tasks: vec![l7r_text::builder_pool::LANE.to_owned()],
         since: "2026-11-28T00:00:00Z".to_owned(),
     };
-    l7r_base::builder_pool::write(&common, &[held]).unwrap();
+    l7r_text::builder_pool::write(&common, &[held]).unwrap();
     l7r_gate_core::ci::layout_world::name_coordinator(&common, &coordinator);
     let w = Stopped {
         _dir: dir,

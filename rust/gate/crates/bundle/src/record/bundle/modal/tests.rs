@@ -22,8 +22,8 @@ fn run_on(root: &Path) -> Run {
 }
 
 // A root read with the test's own environment, never a session's exported `RECORD_CHECKS_DIR` or `CHECK_ORDER_OK`.
-fn own(root: &Path) -> l7r_base::env::Rooted {
-    l7r_base::env::Rooted::with(root, &[])
+fn own(root: &Path) -> l7r_text::env::Rooted {
+    l7r_text::env::Rooted::with(root, &[])
 }
 
 // [`super::bundle`] on [`own`].
@@ -102,7 +102,7 @@ fn the_prepass() {
 }
 
 // The scratch record the modal bundles below are built on: the glossary's variants and three questions, two of them on water.
-fn wells(tag: &str) -> l7r_base::tempdir::TempDir {
+fn wells(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = scratch(tag);
     put(
         &root,
@@ -459,7 +459,7 @@ fn the_rare_paths_of_a_modal_bundle() {
 }
 
 // The scratch record of the rare paths below: two questions that name the kind, and a well of the particular form.
-fn rare(tag: &str) -> l7r_base::tempdir::TempDir {
+fn rare(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = scratch(tag);
     put(
         &root,

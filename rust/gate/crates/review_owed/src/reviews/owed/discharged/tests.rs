@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::tempdir::Held;
+use l7r_os::tempdir::Held;
 
 use super::super::super::tests::{commit, compound, drawn, gits, hamlet, put, redraw, repo};
 use super::super::{all_owed, cli as owed_cli};

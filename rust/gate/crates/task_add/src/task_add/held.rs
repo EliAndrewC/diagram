@@ -11,9 +11,9 @@
 
 use std::path::Path;
 
-use l7r_base::builder_pool::{self, Base};
-use l7r_base::layout::Layout;
 use l7r_queue::builder_queue::repairs::FIXUP;
+use l7r_text::builder_pool::{self, Base};
+use l7r_text::layout::Layout;
 
 use crate::{reply, Reply};
 

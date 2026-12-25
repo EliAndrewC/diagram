@@ -520,7 +520,7 @@ fn boxed(text: &str, id: &str) -> usize {
 fn re_applied(
     tag: &str,
     [parent, commit_text, base]: [&str; 3],
-) -> (l7r_base::tempdir::TempDir, std::path::PathBuf, String) {
+) -> (l7r_os::tempdir::TempDir, std::path::PathBuf, String) {
     let (dir, root, builder) = trees(tag);
     commit(&root, "the parent", &[(R70_TASKS, parent)]);
     git(&builder, &["merge", "-q", "--ff-only", "main"]);
@@ -620,7 +620,7 @@ const R105_T641: &str = "T641 [bugfix] flaky lane test runner::tests::a_staged_h
 
 // The clone stands at the parent's tasks.md, a builder commits the filing of T641 over it, and the clone moves on to T641 ticked and
 // archived. Returns the sha of the builder's commit.
-fn r105(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf, String) {
+fn r105(tag: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf, String) {
     let (dir, root, builder) = trees(tag);
     let parent = "# Tasks\n\n- [ ] T647 git starts still unretried\n      research: rendering\n";
     commit(
@@ -691,7 +691,7 @@ fn a_re_applied_change_revives_no_box_the_base_archived() {
 fn withdrawn(
     tag: &str,
     withdrawn_here: bool,
-) -> (l7r_base::tempdir::TempDir, std::path::PathBuf, String) {
+) -> (l7r_os::tempdir::TempDir, std::path::PathBuf, String) {
     use l7r_gate_plan::plan::template::stubs;
     let (dir, root, builder) = trees(tag);
     let plan_md = R70_TASKS.replace("tasks.md", "plan.md");

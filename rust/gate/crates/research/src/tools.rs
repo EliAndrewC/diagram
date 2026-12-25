@@ -54,7 +54,7 @@ pub fn py_str(e: &Error) -> String {
         && ((e.message.starts_with('\'') && e.message.ends_with('\''))
             || (e.message.starts_with('"') && e.message.ends_with('"')));
     if e.kind == "KeyError" && !quoted {
-        l7r_base::py_text::repr(&e.message)
+        l7r_text::py_text::repr(&e.message)
     } else {
         e.message.clone()
     }
@@ -77,7 +77,7 @@ pub fn program_id() -> String {
 pub fn tree_of(cwd: &Path) -> PathBuf {
     let mut ask = std::process::Command::new("git");
     ask.args(["rev-parse", "--show-toplevel"]).current_dir(cwd);
-    let out = l7r_base::spawn::output(&mut ask);
+    let out = l7r_os::spawn::output(&mut ask);
     out.ok()
         .filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())

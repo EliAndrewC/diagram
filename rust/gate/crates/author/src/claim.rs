@@ -32,22 +32,22 @@ use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::layout;
-use l7r_base::py_text::{fmt_g, py_float_text, repr, strip};
-use l7r_base::pyjson::{dumps, py_str};
-use l7r_base::tooling_home;
 use l7r_check_rounds::checks::resolved;
 use l7r_gate_core::record::args::{parse_with, Spec};
 use l7r_gate_core::record::repo::{flock_within, mirror_of, utc_now};
 use l7r_gate_core::Reply;
+use l7r_os::tooling_home;
 use l7r_records::features::lookup;
 use l7r_records::features::{feature_dirs, py_name, py_path, splitlines};
+use l7r_text::layout;
+use l7r_text::py_text::{fmt_g, py_float_text, repr, strip};
+use l7r_text::pyjson::{dumps, py_str};
 use serde_json::{json, Value};
 
 use crate::{raised, read_strict, reply};
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // One newline at the end of a name is allowed, and only ASCII digits make a number.
@@ -311,7 +311,7 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
         renamed = Some((lookup::place_of(&old).1, lookup::place_of(&new).1));
         let mut mv = Command::new("git");
         mv.arg("-C").arg(root).arg("mv").arg(&old).arg(&new);
-        let moved = l7r_base::spawn::output(&mut mv).is_ok_and(|o| o.status.success());
+        let moved = l7r_os::spawn::output(&mut mv).is_ok_and(|o| o.status.success());
         if !moved {
             // untracked (a claim not yet committed): a plain rename is the same move
             std::fs::rename(&old, &new).map_err(raise)?;
@@ -369,7 +369,7 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
 fn repo_root(cwd: &Path) -> Result<PathBuf, String> {
     let mut ask = Command::new("git");
     ask.args(["rev-parse", "--show-toplevel"]).current_dir(cwd);
-    let out = l7r_base::spawn::output(&mut ask).map_err(|e| e.to_string())?;
+    let out = l7r_os::spawn::output(&mut ask).map_err(|e| e.to_string())?;
     if !out.status.success() {
         return Err(format!(
             "subprocess.CalledProcessError: Command '['git', 'rev-parse', '--show-toplevel']' returned non-zero exit status {}.",

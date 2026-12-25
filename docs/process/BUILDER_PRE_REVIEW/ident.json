@@ -28,35 +28,35 @@
       "value": 1.5,
       "date": "2026-12-10",
       "measurement": 1,
-      "at": "rust/guard/shared/base/src/change_kind.rs:KINDS#1"
+      "at": "rust/guard/shared/os/src/change_kind.rs:KINDS#1"
     },
     {
       "name": "KINDS",
       "value": 0.8,
       "date": "2026-12-10",
       "measurement": 1,
-      "at": "rust/guard/shared/base/src/change_kind.rs:KINDS#4"
+      "at": "rust/guard/shared/os/src/change_kind.rs:KINDS#4"
     },
     {
       "name": "KINDS",
       "value": 0.1,
       "date": "2026-12-10",
       "measurement": 1,
-      "at": "rust/guard/shared/base/src/change_kind.rs:KINDS#7"
+      "at": "rust/guard/shared/os/src/change_kind.rs:KINDS#7"
     },
     {
       "name": "KINDS",
       "value": 0.4,
       "date": "2026-12-10",
       "measurement": 1,
-      "at": "rust/guard/shared/base/src/change_kind.rs:KINDS#10"
+      "at": "rust/guard/shared/os/src/change_kind.rs:KINDS#10"
     },
     {
       "name": "KINDS",
       "value": 0.1,
       "date": "2026-12-10",
       "measurement": 1,
-      "at": "rust/guard/shared/base/src/change_kind.rs:KINDS#13"
+      "at": "rust/guard/shared/os/src/change_kind.rs:KINDS#13"
     }
   ],
   "triggers": [
@@ -80,7 +80,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/base/src/change_kind.rs and rust/gate/crates/core/src/change_kind.rs cite it: the kinds, their expected rates and the tag's reader, follow_ups_by_kind"
+      "what": "rust/guard/shared/os/src/change_kind.rs and rust/gate/crates/core/src/change_kind.rs cite it: the kinds, their expected rates and the tag's reader, follow_ups_by_kind"
     }
   ],
   "self_assessment": [
@@ -95,7 +95,7 @@
       "why": "every knob of make tiers read, set and refused; the_review_tier_reads_develop_to_main_by_default_each_value_set_and_builder_where_the_record_does_not_read and staged_to_develop_is_taken_once_the_correctness_tier_asks_its_review assert the knob PLAN_REVIEWED_BEFORE_TICK.builder_tier reads, not set_to_builder's value; the rest are other knobs' - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
     },
     {
-      "tests": "rust/guard/shared/base/src/change_kind/tests.rs",
+      "tests": "rust/guard/shared/os/src/change_kind/tests.rs",
       "why": "the tag's forms and a line read and written (plumbing); every_kind_has_its_expected_rate_and_a_local_fix_the_lowest asserts follow_ups_by_kind, a_task_s_kind_sets_its_follow_limits_and_no_kind_takes_the_default BUILDER_SCHEDULING_POLICY's limits - rule comments wait on 485 T148"
     },
     {

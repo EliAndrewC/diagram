@@ -12,7 +12,7 @@
 
 use super::disk_walk::KEYWORDS;
 use super::GIT_VALUED;
-use l7r_base::spelled::{command_at, name_of, names};
+use l7r_text::spelled::{command_at, name_of, names};
 use l7r_tree_walk::tree::fed_by;
 
 // The git commands that can stop on a conflict.

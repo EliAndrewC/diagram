@@ -9,8 +9,8 @@ use super::super::tests::{commit, Site};
 use super::{swept, ENDED, LEFT, REFUSED, SHELL, STARTED};
 use crate::dispatch::run::CGROUP;
 use crate::log;
-use l7r_base::builder_pool::COORDINATOR;
 use l7r_lane::lane_wake::INFO;
+use l7r_text::builder_pool::COORDINATOR;
 
 const AT: &str = "2026-12-24T20:00:00Z";
 const LATER: &str = "2026-12-24T20:20:00Z";
@@ -83,7 +83,7 @@ fn a_free_place_is_given_the_first_work_one_start_a_sweep_until_the_places_are_f
     let made = r.sweep(AT);
     assert_eq!(moves(&made), [STARTED]);
     assert_eq!(made[0]["tree"], pages.to_string_lossy().as_ref());
-    let brief = l7r_base::names::lane_dir(&common).join("research/pages.md");
+    let brief = l7r_text::names::lane_dir(&common).join("research/pages.md");
     assert_eq!(
         r.ran(),
         format!(
@@ -103,7 +103,7 @@ fn a_free_place_is_given_the_first_work_one_start_a_sweep_until_the_places_are_f
         (vec![STARTED], &json!("507 T05"))
     );
     assert!(r.ran().ends_with("TREE=pages2 TASKS='507 T05' key=\n"));
-    let lane = l7r_base::names::lane_dir(&common);
+    let lane = l7r_text::names::lane_dir(&common);
     assert!(std::fs::read_to_string(lane.join("research/pages2.md"))
         .unwrap()
         .ends_with("YOUR WORK: item 2, the task 507 T05, in pages2\n"));

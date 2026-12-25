@@ -79,7 +79,7 @@ fn held_as(tag: &str, state: &str, name: &'static str, first: &str) -> Held {
 // The pool's one tree `tree`, held by 477's `tasks` (free where none).
 fn pool(common: &Path, tree: &Path, tasks: &[&str]) {
     let pool = json!({"trees": [{"tree": tree, "feature": if tasks.is_empty() { "" } else { "477" }, "tasks": tasks, "since": RUN}]});
-    std::fs::write(common.join(l7r_base::builder_pool::FILE), pool.to_string()).unwrap();
+    std::fs::write(common.join(l7r_text::builder_pool::FILE), pool.to_string()).unwrap();
 }
 
 // A dispatch line of `h`'s name under the run, its builder long gone (a pid no fake `/proc` holds).

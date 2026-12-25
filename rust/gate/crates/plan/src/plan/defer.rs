@@ -52,7 +52,7 @@ pub(super) fn record_as(root: &Path, dir: &Path, what: &str, why: &str, rule: &s
 pub(super) fn decided_under(dir: &Path) -> BTreeSet<String> {
     let lead = format!("{} ", dir.file_name().unwrap_or_default().to_string_lossy());
     let mut out = BTreeSet::new();
-    let entries = std::fs::read_dir(l7r_base::log::dir())
+    let entries = std::fs::read_dir(l7r_os::log::dir())
         .into_iter()
         .flatten()
         .flatten();

@@ -4,9 +4,9 @@
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 use l7r_gate_core::write_executable;
+use l7r_text::builder_pool;
 
 use super::{run, Env};
 
@@ -813,7 +813,7 @@ fn a_git_that_did_not_start_is_never_read_as_no_repository() {
     assert!(super::NoPool::NotARepo.refusal("task-add").is_none());
     // a directory outside the one repository this thread holds
     let _told = crate::told::repo("builder-tree-elsewhere");
-    let dir = l7r_base::tempdir::TempDir::new("builder-tree-no-repo");
+    let dir = l7r_os::tempdir::TempDir::new("builder-tree-no-repo");
     let none = super::pool(dir.path()).err().unwrap();
     assert_eq!(none.to_string(), "not in a git repository");
     // a start's own error reads as one that did not start

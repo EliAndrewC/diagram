@@ -12,10 +12,10 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::py_text::{collapse, strip};
 use l7r_gate_research::pyre::py;
 use l7r_gate_research::sources::{question_text, research_questions};
 use l7r_gate_research::Result;
+use l7r_text::py_text::{collapse, strip};
 
 use crate::about::classes;
 
@@ -383,7 +383,7 @@ fn outside_guesses(files: &[(String, String)]) -> Vec<(String, usize, String)> {
 
 // The tracked files, as `git ls-files -z` lists them.
 fn tracked(root: &Path) -> Vec<String> {
-    let done = l7r_base::spawn::output(
+    let done = l7r_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(root)

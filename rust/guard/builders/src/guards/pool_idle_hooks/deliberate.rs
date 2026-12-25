@@ -15,11 +15,11 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use l7r_base::builder_pool;
 use l7r_base::state::field;
 use l7r_lane::deliberate;
 use l7r_lane::lane_hold::{self, Standing};
 use l7r_lane::lane_wake::Reading;
+use l7r_text::builder_pool;
 
 // The hold standing under the coordinator's `clone` at `now`, from the Stop's one reading `read`; none for a subagent (its `input`
 // carries an `agent_id`), with no clone, or with no hold.
@@ -57,7 +57,7 @@ pub(super) fn remind(
     stale: Option<f64>,
 ) -> Option<String> {
     coordinators(common, here).then_some(())?;
-    let due = deliberate::due(s, deliberate::bound(&l7r_base::env::opt), stale);
+    let due = deliberate::due(s, deliberate::bound(&l7r_text::env::opt), stale);
     deliberate::remind_once(common, clone, s, due).map(|r| format!("pool-idle: {r}"))
 }
 
@@ -73,5 +73,5 @@ pub(super) fn passing(
     if deliberate::gms(common, s) && !coordinators(common, here) {
         return None;
     }
-    deliberate::line_due(common, clone, s, l7r_base::iso::now())
+    deliberate::line_due(common, clone, s, l7r_os::iso::now())
 }

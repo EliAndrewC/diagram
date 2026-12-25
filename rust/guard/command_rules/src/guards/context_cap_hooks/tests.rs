@@ -11,10 +11,10 @@ use super::{
     tree_of, Said, Stale, CONTEXT_CAP_TOKENS, WRAP_UP_CEILING_TOKENS,
 };
 use crate::guards::guard_file_hooks::cli;
-use l7r_base::session::Session;
-use l7r_base::tempdir::TempDir;
-use l7r_base::testkit::worktree;
 use l7r_hooks::protocol::{run, Answer, Event};
+use l7r_os::session::Session;
+use l7r_os::tempdir::TempDir;
+use l7r_os::testkit::worktree;
 
 const PINNED: &str = include_str!("payloads.json");
 const AID: &str = "af3dc58915037d8d6";
@@ -55,13 +55,13 @@ impl Fixture {
             checkout.join(".worktrees/coordinator"),
         );
         worktree(&common, &tree, "coordinator");
-        let entry = l7r_base::builder_pool::Tree {
+        let entry = l7r_text::builder_pool::Tree {
             tree: tree.clone(),
             feature: String::new(),
-            tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+            tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
             since: String::new(),
         };
-        l7r_base::builder_pool::write(&common, &[entry]).unwrap();
+        l7r_text::builder_pool::write(&common, &[entry]).unwrap();
         std::fs::create_dir_all(tree.join(".claude/agents")).unwrap();
         std::fs::write(tree.join(".claude/agents/review-x.md"), "---\n").unwrap();
         if let Some(t) = task {
@@ -102,7 +102,7 @@ impl Fixture {
     // calls that asks nothing of the tree's own git directory, which [`Self::git`] writes for the real git.
     fn held(self) -> Self {
         for at in [self.checkout(), self.tree()] {
-            assert!(l7r_base::testkit::git::run(&at.to_string_lossy(), &["init", "-q"]).ok());
+            assert!(l7r_os::testkit::git::run(&at.to_string_lossy(), &["init", "-q"]).ok());
         }
         self
     }
@@ -111,7 +111,7 @@ impl Fixture {
     // --absolute-git-dir`: the checkout's repository initialized, and the tree's own git directory given its `HEAD` and
     // `gitdir` as `git worktree add` writes them.
     fn git(&self) {
-        let said = l7r_base::tool::ask(
+        let said = l7r_os::tool::ask(
             Path::new("/"),
             "git",
             &["init", "-q", &self.checkout().to_string_lossy()],
@@ -473,7 +473,7 @@ fn a_builder_in_its_wrap_up_band_finishes_its_stop_point() {
 // Asserts BUILDER_CONTEXT_CAP.cap.
 #[test]
 fn a_cap_set_on_the_record_is_the_one_the_next_call_is_held_to() {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let f = Fixture::new("cap-set", &[call(320_000)], None);
     let set = |cap: &str| json!({"builder-context-cap": {"state": cap}});
     let (t, _) = l7r_lane_facts::knobs::testkit::recorded("cap-set-record", &set("400000"));
@@ -501,7 +501,7 @@ fn a_cap_set_on_the_record_is_the_one_the_next_call_is_held_to() {
 #[test]
 fn the_bands_answers_and_records() {
     // Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let f = Fixture::new("band-answer", &[call(320_000)], None);
     let ask = |input: Value| {
         let e = Event {
@@ -612,7 +612,7 @@ fn the_handoff_path_compares_by_its_real_directory() {
 #[test]
 fn the_hook_entry_passes_the_main_session() {
     // Asserts BUILDER_CONTEXT_CAP.builders_only.
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let f = Fixture::new("entry", &[call(900_000)], None);
     let mut e = Event {
         name: "PreToolUse".to_owned(),
@@ -630,7 +630,7 @@ fn the_hook_entry_passes_the_main_session() {
 #[test]
 fn the_answers_and_their_records() {
     // Asserts BUILDER_CONTEXT_CAP.cap.
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let f = Fixture::new("answer", &[call(350_000)], None);
     let ask = |input: Value| {
         let e = Event {
@@ -824,7 +824,7 @@ fn a_tree_with_no_git_of_its_own_takes_the_event_log_s_common_directory() {
     std::fs::create_dir_all(&bare).unwrap();
     assert_eq!(
         super::common_of(&bare),
-        l7r_base::layout::common_git_dir(&bare)
+        l7r_text::layout::common_git_dir(&bare)
     );
 }
 

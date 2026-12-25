@@ -9,7 +9,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use l7r_base::layout::log_path_in;
+use l7r_text::layout::log_path_in;
 
 use super::{alive, shown, Ran, World};
 

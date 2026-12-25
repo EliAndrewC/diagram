@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::{last_word, reap, FINAL, TAIL};
@@ -33,7 +33,7 @@ fn the_final_message_is_read_past_a_sub_agent_s_lines_and_from_a_long_transcript
     assert_eq!(read(0.0), None);
     put(t.path(), "s.jsonl", "");
     assert_eq!(read(0.0), None);
-    let at = l7r_base::iso::parse("2026-12-19T14:50:55Z").unwrap();
+    let at = l7r_os::iso::parse("2026-12-19T14:50:55Z").unwrap();
     let mut side = said("2026-12-19T14:50:56Z", "a sub-agent's word");
     side["isSidechain"] = json!(true);
     let long = "x".repeat(usize::try_from(TAIL).unwrap());

@@ -2,9 +2,9 @@
 // its task first, the runner's sweep briefs it before any new pick, and the status line names its empty tree meanwhile. Otherwise the tree
 // stands with no builder until someone launches one by hand.
 
-use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::put;
 use l7r_lane::tiers::{set, By, LANE_DISPATCH, RUN_DISPATCH};
+use l7r_text::builder_pool;
 use serde_json::json;
 
 use super::World;
@@ -34,7 +34,7 @@ fn a_stopped_builder_s_task_is_named_first_and_briefed_again_in_its_tree() {
         json!({"utc": since, "event": "brief", "tree": w.tree, "detail": "900 T01", "kind": "fix", "hand": true}),
         json!({"utc": "2026-12-22T03:18:00Z", "event": "builder-ended", "tree": w.tree, "started": "2026-12-22T01:00:30Z", "transcript": gone}),
     ];
-    let log = format!(".git/{}", l7r_base::names::POOL_LOG);
+    let log = format!(".git/{}", l7r_text::names::POOL_LOG);
     put(&w.root, &log, &lines.map(|l| format!("{l}\n")).concat());
     let name = w.tree.file_name().unwrap().to_string_lossy().into_owned();
     let line = crate::segment::line(&w.common, &w.root, &crate::asks::Programs(&w.root));
@@ -135,7 +135,7 @@ fn a_repair_whose_runner_died_before_its_builder_s_start_is_started_again() {
     });
     builder_pool::write(&w.common, &trees).unwrap();
     let brief = json!({"utc": briefed, "event": "brief", "tree": b9, "detail": format!("main {repair}"), "kind": "fix", "repair": repair, "outside": true, "runner": true});
-    let log = format!(".git/{}", l7r_base::names::POOL_LOG);
+    let log = format!(".git/{}", l7r_text::names::POOL_LOG);
     put(&w.root, &log, &format!("{brief}\n"));
     // the killed runner's turn on the repair: its mark left, its lock gone with it
     let turn = l7r_lane::lane_wake::briefing::path(&w.common, &repair);

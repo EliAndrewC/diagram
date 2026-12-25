@@ -4,15 +4,15 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::py_text::is_space;
+use l7r_text::py_text::is_space;
 
 use crate::{Error, Result, MODEL};
 
 static COMMENT: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"(?s)<!--.*?-->").unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(r"(?s)<!--.*?-->").unwrap_or_else(|e| unreachable!("{e}"))
 });
 static TAG: LazyLock<Regex> =
-    LazyLock::new(|| l7r_base::regex::build(r"<[^>]+>").unwrap_or_else(|e| unreachable!("{e}")));
+    LazyLock::new(|| l7r_text::regex::build(r"<[^>]+>").unwrap_or_else(|e| unreachable!("{e}")));
 
 // A file's text: bad bytes as U+FFFD, `\r\n` and a lone `\r` as `\n`.
 //
@@ -49,8 +49,8 @@ pub fn squeeze(text: &str) -> String {
 pub fn strip_html(text: &str) -> String {
     let text = COMMENT.replace_all(text, " ");
     let text = TAG.replace_all(&text, " ");
-    let text = l7r_base::html_text::unescape(&text);
-    l7r_base::py_text::strip(&squeeze(&text)).to_owned()
+    let text = l7r_os::html_text::unescape(&text);
+    l7r_text::py_text::strip(&squeeze(&text)).to_owned()
 }
 
 // The (start, end) of each passage of `text`: each at most `size` characters, cut at the last space in its second half, or at `size` where
@@ -83,7 +83,7 @@ pub fn passages(text: &[char], size: usize) -> Vec<(usize, usize)> {
 // A passage's key, a hash of the model and its text, so that a changed passage or a new model is embedded again.
 #[must_use]
 pub fn fingerprint(text: &str) -> String {
-    let mut h = l7r_base::sha1::hex(format!("{MODEL}\n{text}").as_bytes());
+    let mut h = l7r_os::sha1::hex(format!("{MODEL}\n{text}").as_bytes());
     h.truncate(20);
     h
 }

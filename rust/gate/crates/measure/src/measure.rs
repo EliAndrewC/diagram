@@ -86,7 +86,7 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
             &stepback_bundle::Env {
                 home: home(),
                 now: tool_yield::now(),
-                base: l7r_base::env::Rooted::process("."),
+                base: l7r_text::env::Rooted::process("."),
             },
         ),
         Some("fix-yield") => fix_yield::cli(rest, &home()),
@@ -97,7 +97,7 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         // a transcript's task prompt, read past the frame a workflow puts around it
         Some("prompt-head") => prompt_head::cli(rest),
         // the usage log's lines for the tasks that have none, from the transcripts that still stand
-        Some("usage-fill") => usage_log::after::cli(rest, &l7r_base::env::var, now_secs()),
+        Some("usage-fill") => usage_log::after::cli(rest, &l7r_text::env::var, now_secs()),
         // what the tasks done on develop took and what used the week, from that log
         Some("task-time-turns-and-tokens") => usage_log::report::cli(rest, now_secs()),
         // the builder pre-review trial's five figures
@@ -157,7 +157,7 @@ fn a_week_ago() -> String {
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
-    let (y, m, d, ..) = l7r_base::log::civil(now.saturating_sub(7 * 86_400));
+    let (y, m, d, ..) = l7r_os::log::civil(now.saturating_sub(7 * 86_400));
     format!("{y:04}-{m:02}-{d:02}")
 }
 
@@ -238,7 +238,7 @@ mod tests {
     fn docs_audit_is_a_door_of_its_own() {
         let dir = crate::checks::scratch("measure-docs-audit-door");
         let git = |args: &[&str]| {
-            let done = l7r_base::spawn::output(
+            let done = l7r_os::spawn::output(
                 std::process::Command::new("git")
                     .arg("-C")
                     .arg(&*dir)

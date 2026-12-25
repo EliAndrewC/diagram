@@ -42,7 +42,7 @@ pub struct Lines {
 // The digest a changed line is named by: its text's sha1, the first 12 hex digits (as the event log's `old` and `new` are).
 #[must_use]
 pub fn line_digest(line: &str) -> String {
-    l7r_base::sha1::hex(line.as_bytes())[..12].to_owned()
+    l7r_os::sha1::hex(line.as_bytes())[..12].to_owned()
 }
 
 // What an Edit changed, as full lines, from its file AFTER the edit (`after`) and its `old` and `new` strings: the text around `new`
@@ -174,7 +174,7 @@ fn landed_floor() -> f64 {
 // `git <args>` in `dir`: its output, or None where it failed.
 fn git(dir: &Path, args: &[&str]) -> Option<String> {
     // its start retried
-    let out = l7r_base::spawn::output(
+    let out = l7r_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(dir)
@@ -186,7 +186,7 @@ fn git(dir: &Path, args: &[&str]) -> Option<String> {
         .then(|| String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
-// The delta of the tree holding `d` since it left the branch work is compared with (`l7r_base::work_base`), the feature at `rel`;
+// The delta of the tree holding `d` since it left the branch work is compared with (`l7r_os::work_base`), the feature at `rel`;
 // none where git cannot say.
 //
 // A LANDING IS READ AGAINST `develop` TOO, never main: what `develop` holds came by a hand-in or a filing, which took finished work
@@ -195,7 +195,7 @@ fn git(dir: &Path, args: &[&str]) -> Option<String> {
 // the lane for another task's landed commit of a file it is editing.
 #[must_use]
 pub fn delta_of(d: &Path, rel: &str) -> Option<Delta> {
-    let against = l7r_base::work_base::of(d);
+    let against = l7r_os::work_base::of(d);
     let names = git(d, &["diff", "--name-only", &format!("{against}...HEAD")])?;
     let judged = judged(names.lines().map(str::to_owned).collect(), rel);
     if judged.is_empty() {
@@ -340,7 +340,7 @@ fn edits(events: &Path, feature: &str) -> Vec<Edit> {
             };
             let task = v["task"].as_str().unwrap_or_default().to_owned();
             let when = v["t"].as_str().unwrap_or_default().to_owned();
-            let Some(secs) = l7r_base::iso::parse(&when.replace('Z', "+00:00")) else {
+            let Some(secs) = l7r_os::iso::parse(&when.replace('Z', "+00:00")) else {
                 continue;
             };
             if task.is_empty() || v["fallback"].as_bool() == Some(true) {

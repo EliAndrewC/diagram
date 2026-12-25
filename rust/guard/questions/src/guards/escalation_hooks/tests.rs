@@ -6,12 +6,12 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{classify, cli, decide, filtered_since_gm, judge, judge_ask, read_state, run_cli};
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
 
-fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-esc-{tag}"));
+fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-esc-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     std::fs::create_dir_all(d.join("specs/432-x")).unwrap();
     let held = d.canonicalize().unwrap();
@@ -549,7 +549,7 @@ fn outside_a_repository_nothing_is_said() {
 #[test]
 fn a_review_armed_in_a_linked_worktree_is_the_clones() {
     let d = world("linked");
-    let (clone, tree) = l7r_base::testkit::held_linked_worktree(&d);
+    let (clone, tree) = l7r_os::testkit::held_linked_worktree(&d);
     ledger(&tree, "");
     agent("building-review", "go", &tree);
     assert_eq!(armed(&clone), "building-review");
@@ -563,23 +563,23 @@ fn a_review_armed_in_a_linked_worktree_is_the_clones() {
 #[test]
 fn in_the_develop_branch_layout_the_state_is_the_checkout_s() {
     let d = world("layout");
-    let (checkout, coord) = l7r_base::testkit::held_linked_worktree(&d);
-    let entry = l7r_base::builder_pool::Tree {
+    let (checkout, coord) = l7r_os::testkit::held_linked_worktree(&d);
+    let entry = l7r_text::builder_pool::Tree {
         tree: coord.clone(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&checkout.join(".git"), &[entry]).unwrap();
-    let shape = l7r_base::layout::Layout::of(&coord).map(|l| l.shape());
-    assert_eq!(shape, Some(l7r_base::layout::Shape::Layout));
+    l7r_text::builder_pool::write(&checkout.join(".git"), &[entry]).unwrap();
+    let shape = l7r_text::layout::Layout::of(&coord).map(|l| l.shape());
+    assert_eq!(shape, Some(l7r_text::layout::Shape::Layout));
     ledger(&coord, "");
     agent("building-review", "go", &coord);
     assert_eq!(armed(&checkout), "building-review");
     assert_eq!(armed(&coord), "building-review");
     assert!(checkout.join(".git/escalation-state.json").is_file());
-    let nowhere = l7r_base::tempdir::TempDir::new("guard-esc-norepo");
-    assert!(l7r_base::layout::common_dir(&nowhere).is_none());
+    let nowhere = l7r_os::tempdir::TempDir::new("guard-esc-norepo");
+    assert!(l7r_text::layout::common_dir(&nowhere).is_none());
     super::arm(&nowhere, "building-review");
     assert_eq!(armed(&nowhere), "");
 }
@@ -594,9 +594,9 @@ fn a_session_the_lane_s_runner_started_neither_arms_nor_spends_the_coordinator_s
     ledger(&d, "");
     agent("settlement-review", "go", &d);
     back("settlement-review", "r1", 1, &d);
-    l7r_base::env::set(l7r_lane_facts::agent::ENV, "468-1");
+    l7r_text::env::set(l7r_lane_facts::agent::ENV, "468-1");
     let (its_stop, its_review) = (stop(&d), agent("building-review", "go", &d));
-    l7r_base::env::unset(l7r_lane_facts::agent::ENV);
+    l7r_text::env::unset(l7r_lane_facts::agent::ENV);
     // nor does a child session (`claude -p --agent builder`), which carries no runner's marker
     let builder = l7r_lane_facts::agent::testkit::hook(true);
     let (child_stop, child_review) = (stop(&d), agent("building-review", "go", &d));
@@ -692,7 +692,7 @@ fn a_gm_held_task_whose_waits_landed_is_named_once() {
 // Asserts GM_REVIEW_AFTER_LANDING.ready_task_named.
 #[test]
 fn a_gm_held_task_is_read_in_the_coordinator_s_tree() {
-    use l7r_base::builder_pool::{write, Tree, COORDINATOR};
+    use l7r_text::builder_pool::{write, Tree, COORDINATOR};
     let d = world("gm-ready-tree");
     let tree = d.join(".worktrees/coordinator");
     let own = d.join(".git/worktrees/coordinator");

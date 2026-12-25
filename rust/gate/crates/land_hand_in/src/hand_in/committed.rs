@@ -3,9 +3,9 @@
 
 use std::time::SystemTime;
 
-use l7r_base::builder_pool::Base;
 use l7r_gate_core::Reply;
 use l7r_hooks::guards::conflict_marker_hooks::has_conflict;
+use l7r_text::builder_pool::Base;
 
 use super::super::unfinished::lines;
 use super::{
@@ -229,7 +229,7 @@ fn kept(hand: &mut Hand, made: &Made, w: &Written, onto: bool) -> Result<Reply, 
         tasks: hand.f.tasks(),
     };
     let owed = claims_owed::owed(&commit);
-    let common = l7r_base::layout::common_dir(&hand.tree);
+    let common = l7r_text::layout::common_dir(&hand.tree);
     let mut kept = hand.f.kept(sha, Some(staged::word(hand.f, hand.knob)));
     let noted = || claims_owed::notice(&commit, common.as_deref(), &owed);
     let owing = (kept.code == 0).then(noted).unwrap_or_default();

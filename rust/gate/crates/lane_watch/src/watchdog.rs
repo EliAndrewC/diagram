@@ -106,7 +106,7 @@ pub struct Watch<'a> {
 
 // The clone's event logs' directory: where the coordinator's tree writes them (`event_log_hooks::log_path`).
 fn events_dir(common: &Path) -> std::path::PathBuf {
-    let log = l7r_base::layout::log_path(&crate::git::pool_tree(common), "");
+    let log = l7r_text::layout::log_path(&crate::git::pool_tree(common), "");
     log.parent().unwrap_or(common).to_path_buf()
 }
 
@@ -301,7 +301,7 @@ fn lane_stalls(
 ) -> Vec<Finding> {
     let log = lines(common);
     let mut found = stall::stalls(&stall::read(common, at, bounds.queued_s), &log, at, bounds);
-    let attempts = l7r_base::names::lane_dir(common).join(crate::ask::ATTEMPTS);
+    let attempts = l7r_text::names::lane_dir(common).join(crate::ask::ATTEMPTS);
     // a knob that is no number is the default
     let unswept = locks::knob(env, disk::STALE_KNOB, disk::STALE_S).unwrap_or(disk::STALE_S);
     found.extend(disk::found(common, &log, at, unswept, bounds.again_s));
@@ -355,14 +355,14 @@ fn line_faults(
 // refusal where another watch holds it. A session's own that finds the stand-in holding it asks for it and waits up to `wait`
 // seconds.
 fn take(common: &Path, unattended: bool, wait: f64) -> Result<std::fs::File, Reply> {
-    let lock = l7r_base::names::lane_dir(common).join(l7r_lane::lane_wake::WATCHDOG_LOCK);
+    let lock = l7r_text::names::lane_dir(common).join(l7r_lane::lane_wake::WATCHDOG_LOCK);
     let failed = |e: String| reply(String::new(), format!("{e}\n"), 1);
-    let mut got = l7r_base::tool::flock_within(&lock, 0.0);
+    let mut got = l7r_os::tool::flock_within(&lock, 0.0);
     if matches!(got, Ok(None)) && !unattended && state::unattended(common) {
         let now = real::now();
         let ask = json!({"utc": stamp(now), "t": now, "event": state::ATTEND});
         record(common, &ask).map_err(failed)?;
-        got = l7r_base::tool::flock_within(&lock, wait);
+        got = l7r_os::tool::flock_within(&lock, wait);
     }
     match got {
         Ok(Some(f)) => Ok(f),
@@ -575,9 +575,9 @@ fn watched(
 // Frees the held tree `t`, as `make builder-tree-release T=<its tasks> F=<its feature>` does, from `common`'s coordinator tree
 // ([`heal`]).
 #[must_use]
-pub fn release(common: &Path, t: &l7r_base::builder_pool::Tree) -> Reply {
+pub fn release(common: &Path, t: &l7r_text::builder_pool::Tree) -> Reply {
     let args = ["release".to_owned(), t.tasks.join(","), t.feature.clone()];
-    let coordinator = l7r_base::layout::Layout::from_common(common).coordinator();
+    let coordinator = l7r_text::layout::Layout::from_common(common).coordinator();
     l7r_gate_task_tree::builder_tree::cli(&args, &coordinator)
 }
 

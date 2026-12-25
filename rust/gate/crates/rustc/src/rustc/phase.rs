@@ -119,12 +119,12 @@ pub(super) fn asked(
     go: impl FnOnce(&Path) -> crate::Reply,
 ) -> crate::Reply {
     let goal = l7r_base::make::outermost_goal(Path::new("/proc"), std::process::id());
-    let root = l7r_base::env::Rooted::process(tree.to_path_buf());
+    let root = l7r_text::env::Rooted::process(tree.to_path_buf());
     asked_under(&root, goal.as_deref(), step, go)
 }
 
 pub(super) fn asked_under(
-    root: &l7r_base::env::Rooted,
+    root: &l7r_text::env::Rooted,
     goal: Option<&str>,
     step: &str,
     go: impl FnOnce(&Path) -> crate::Reply,

@@ -37,7 +37,7 @@ fn a_runner_that_does_not_stop_moves_nothing() {
     let common = dir.path().join(".git");
     std::fs::create_dir_all(common.join(crate::log::DIR)).unwrap();
     let held = std::fs::File::create(check_lock::lock_path(&common)).unwrap();
-    assert!(l7r_base::tool::flock(&held, "-n"));
+    assert!(l7r_os::tool::flock(&held, "-n"));
     let e = pause(&common, 0.1).unwrap_err();
     assert!(e.contains("did not stop"), "{e}");
 }

@@ -131,8 +131,7 @@ fn a_filing_s_scratch_tree_stands_and_its_build_directory_goes() {
     let w = World::new("file-staged-target", STAGED);
     put(&w.root, super::TASKS_MD, &super::with_task("T10"));
     let aside = standing(&w.root);
-    let bin =
-        l7r_base::tool::gate_binary_in(&aside.join("scripts/gates/l7r-gate.sh"), None).unwrap();
+    let bin = l7r_os::tool::gate_binary_in(&aside.join("scripts/gates/l7r-gate.sh"), None).unwrap();
     let target = bin.parent().and_then(Path::parent).unwrap().to_path_buf();
     let left = target.clone();
     let between = move || put(&left, "tool/l7r-gate", "built");

@@ -456,7 +456,7 @@ fn an_instrumented_binary_that_passed_coverage_clean_runs_no_test() {
 fn a_workspace_coverage_build_holds_one_wide_slot_at_its_own_jobs() {
     use super::super::cover::{EVERY_SLOT, JOBS, WIDE_CRATES};
     use super::pool::pooled;
-    use l7r_base::os_lock::{asked, LOCK_EX, LOCK_NB};
+    use l7r_os::os_lock::{asked, LOCK_EX, LOCK_NB};
     use std::time::Duration;
     let (root, g, mid, low) = nested_crates();
     // each world's slot files are its own, never opened before: a slot this test binary just let go can read held a moment (a fork
@@ -500,7 +500,7 @@ fn a_workspace_coverage_build_holds_one_wide_slot_at_its_own_jobs() {
             .collect();
         let slots = pooled(dir, 2);
         world_of(&root, cargo).map(move |w| super::World {
-            root: l7r_base::env::Rooted::with(
+            root: l7r_text::env::Rooted::with(
                 &root,
                 &vars
                     .iter()
@@ -592,7 +592,7 @@ fn the_joined_families_build_in_one_call_and_the_guard_apart() {
         "{got:?}"
     );
     let apart = world_with(&root, "exit 0").map(|w| super::World {
-        root: l7r_base::env::Rooted::with(&root, &[(JOINED, "")]),
+        root: l7r_text::env::Rooted::with(&root, &[(JOINED, "")]),
         ..w
     });
     assert_eq!(

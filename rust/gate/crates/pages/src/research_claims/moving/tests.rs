@@ -15,7 +15,7 @@ fn args(words: &[&str]) -> Vec<String> {
 }
 
 // A scratch directory holding the old sheet `old/s.md` (with `text`) and its lock, and the env that reads it.
-fn world(tag: &str, text: &str) -> (l7r_base::tempdir::TempDir, Env) {
+fn world(tag: &str, text: &str) -> (l7r_os::tempdir::TempDir, Env) {
     let d = l7r_gate_core::ci::fixtures::scratch(tag);
     let old = d.join("old");
     std::fs::create_dir_all(&old).unwrap();
@@ -94,7 +94,7 @@ fn a_held_lock_is_a_claim_mid_write_and_refuses_with_nothing_copied() {
         .append(true)
         .open(d.join("old/s.md.lock"))
         .unwrap();
-    assert!(l7r_base::tool::flock(&lock, "-x"));
+    assert!(l7r_os::tool::flock(&lock, "-x"));
     let to = d.join("new");
     let r = run(&env, &["move", "--to", &to.to_string_lossy()]);
     assert_eq!(r.code, 1, "{}", r.stdout);

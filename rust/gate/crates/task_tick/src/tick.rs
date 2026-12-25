@@ -28,9 +28,9 @@ pub mod text;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_base::pyjson::dumps;
 use l7r_gate_reviews::reviews::closing::landing::{self, Ticked};
 use l7r_records::features::{lookup::is_home_dir, shelf, task_view, tasks};
+use l7r_text::pyjson::dumps;
 use serde_json::{json, Value};
 
 use crate::{raised, read_strict, reply, Reply};
@@ -687,7 +687,7 @@ pub fn cli_with(words: &[String], cwd: &Path, env: Env) -> Reply {
     }
     let ticks = env("L7R_LAND_TICKS").unwrap_or_default();
     // `--landing` leaves the landed check out, so it is `make land`'s alone
-    if landing && !l7r_base::py_text::split(&ticks).contains(&task.as_str()) {
+    if landing && !l7r_text::py_text::split(&ticks).contains(&task.as_str()) {
         return reply(String::new(), format!("tick: refused - --landing is `make land`'s, for a task it names in L7R_LAND_TICKS; {task} is not one - make land F={feature} T={task}\n"), 2);
     }
     // PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing

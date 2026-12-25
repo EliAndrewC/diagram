@@ -7,8 +7,8 @@ use std::sync::LazyLock;
 use std::time::SystemTime;
 
 use fancy_regex::Regex;
-use l7r_base::py_text::strip;
 use l7r_records::features::splitlines;
+use l7r_text::py_text::strip;
 
 use super::{stop, Land};
 
@@ -21,7 +21,7 @@ static GATE_MACHINERY: LazyLock<Regex> =
     LazyLock::new(|| re(r"^(rust/gate/crates/land(_[a-z_]+)?/.*|scripts/gates/.*|Makefile)$"));
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // The delta's paths that decide how a landing and its gate run.
@@ -172,7 +172,7 @@ impl Land {
             // cost: a lint that a dependency's change raises in a dependent's unchanged code goes unlinted here
             .env("LINT_OWN", super::branches::MAIN)
             .process_group(0);
-        if let Some(given) = l7r_base::spawn::answered(&cmd, "") {
+        if let Some(given) = l7r_os::spawn::answered(&cmd, "") {
             return Ok(super::code_of(given.status));
         }
         let mut child = cmd
@@ -296,10 +296,7 @@ pub(super) fn end_group(pgid: u32, tries: u32) {
         }
         std::thread::sleep(GROUP_PAUSE);
     }
-    l7r_base::signal::send(
-        l7r_base::signal::Target::Group(pgid),
-        l7r_base::signal::SIGKILL,
-    );
+    l7r_os::signal::send(l7r_os::signal::Target::Group(pgid), l7r_os::signal::SIGKILL);
 }
 
 #[cfg(test)]

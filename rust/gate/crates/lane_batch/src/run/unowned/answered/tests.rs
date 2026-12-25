@@ -3,7 +3,7 @@
 use super::*;
 use crate::lines::MODE;
 use crate::run::fixup::tests::{lane, reds, row, strings};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 const IDENTS: &str = "push-checks: sync-with-main: idents found wrong, docs/i.md - it said: a/x.md:3 cites nothing | sync-with-main: spec-lint found something - it said: specs/1-a/spec.md:2: no label";
 

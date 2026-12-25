@@ -6,8 +6,8 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::py_text::SPACE_CLASS;
 use l7r_gate_reviews::reviews::closing::follow_ups::{filed, left, REFS};
+use l7r_text::py_text::SPACE_CLASS;
 // one home with the closing check, which files a standalone task itself
 pub(super) use l7r_gate_reviews::reviews::closing::follow_ups::{next_standalone, reserve};
 use l7r_records::features::lookup::{self, At};

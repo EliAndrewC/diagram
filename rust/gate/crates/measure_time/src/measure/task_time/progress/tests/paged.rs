@@ -3,7 +3,7 @@
 
 use super::*;
 
-fn page_world() -> l7r_base::tempdir::TempDir {
+fn page_world() -> l7r_os::tempdir::TempDir {
     let d = crate::checks::scratch("task-progress-paged");
     let of = |v: Value, sid: &str| with(v, &json!({"sid": sid}));
     let lines = vec![

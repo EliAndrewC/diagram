@@ -47,7 +47,7 @@ fn a_poll_rests_until_a_tip_or_a_log_moves() {
     assert_eq!(n.get(), settled);
     // a line on the pool's log, on the lane's, a repair entry: each read by one pass
     for (k, file) in [
-        w.common.join(l7r_base::names::POOL_LOG),
+        w.common.join(l7r_text::names::POOL_LOG),
         crate::log::path(&w.common),
         crate::repairs::path(&w.common),
     ]

@@ -1,7 +1,7 @@
 // A change laid onto another writer's text: the three-way merge where it is clean, the inserted lines beside their line where it is not,
 // and nothing where the change does more than insert or its place cannot be told.
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use crate::testkit::held;
 

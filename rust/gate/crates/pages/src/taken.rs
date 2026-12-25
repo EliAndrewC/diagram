@@ -12,9 +12,9 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::layout::Layout;
-use l7r_base::names::{is_key, lane_dir, STANDALONE};
-use l7r_base::py_text::{is_standalone, is_task};
+use l7r_text::layout::Layout;
+use l7r_text::names::{is_key, lane_dir, STANDALONE};
+use l7r_text::py_text::{is_standalone, is_task};
 
 // The record, in the lane's directory.
 pub const TAKEN: &str = "research-taken.txt";
@@ -110,7 +110,7 @@ pub fn claim(
     let said = |e: std::io::Error| format!("{}: {e}", lane.join(TAKEN).display());
     std::fs::create_dir_all(&lane).map_err(said)?;
     // a lock not had in time is passed: starts are held apart by page-session.sh's own, so only a session's own line could be lost
-    let _turn = l7r_base::tool::flock_within(&lane.join(LOCK), LOCK_S);
+    let _turn = l7r_os::tool::flock_within(&lane.join(LOCK), LOCK_S);
     let (tree, note) = take()?;
     let name = |t: &Path| {
         t.file_name()

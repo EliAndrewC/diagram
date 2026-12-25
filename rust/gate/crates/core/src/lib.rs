@@ -24,9 +24,9 @@ pub mod regresses;
 pub mod split_doc;
 pub mod word_origin;
 // A child's start made again where it failed for a passing reason; the landing's and the lane's git calls, this crate's own git
-// readers and the tests' start through it. Why, and how many tries: `rust/guard/shared/base/src/spawn.rs` and
+// readers and the tests' start through it. Why, and how many tries: `rust/guard/shared/os/src/spawn.rs` and
 // `docs/process/audits/spawn-tries.md`.
-pub use l7r_base::spawn;
+pub use l7r_os::spawn;
 // A feature's directory, by the one lookup; it lives in `l7r_records` so that the guard's callers ask it too.
 pub use l7r_records::features::spec_dir;
 
@@ -34,7 +34,7 @@ pub use l7r_records::features::spec_dir;
 // a live block, then `wait` runs the shell script it is given by the path under test and returns what it printed, this
 // process's own `RssAnon` line read by the child.
 //
-// The figure is the whole process's, and so is what `l7r_base::arena::settle`, which gives the memory back, holds its next trim
+// The figure is the whole process's, and so is what `l7r_os::arena::settle`, which gives the memory back, holds its next trim
 // to, so tests running beside this one would move both: the test is run again alone, in a child marked [`ALONE`], and is
 // measured there.
 //

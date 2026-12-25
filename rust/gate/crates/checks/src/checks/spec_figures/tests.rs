@@ -20,7 +20,7 @@ fn measured(
     recorded: &Value,
     research: Option<&str>,
     number: u32,
-) -> l7r_base::tempdir::Held<PathBuf> {
+) -> l7r_os::tempdir::Held<PathBuf> {
     let root = scratch("figures");
     let dir = root.join(format!("specs/{number}-a-feature"));
     std::fs::create_dir_all(&dir).unwrap();

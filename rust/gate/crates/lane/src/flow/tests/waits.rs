@@ -1,9 +1,9 @@
 // A task its builder ended as waiting on another (`make builder-done WAITS=`): its tree is free, and while the wait stands on `staging`
 // alone, the coordinator's own queue without it, the task is not handed out again; once the other has landed it is.
 
-use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_queue::builder_queue::Verdict;
+use l7r_text::builder_pool;
 
 use super::{World, DEVELOP, FEATURE, SPEC, STAGING, WORK};
 

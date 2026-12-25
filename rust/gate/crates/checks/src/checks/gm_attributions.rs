@@ -53,7 +53,7 @@ const NOT_CLAIMS: [&str; 5] = ["gate", "guard", "browser", "embed", "target"];
 const FIX: &str = "name the record that holds his words - F498/request.md (the feature's number), docs/gm-rulings.md, F498/gm-review.jsonl (a make gm-reviewed row) or a dated F498/rulings-YYYY-MM-DD.md; with none, it is not his ruling: say whose it is (docs/gm-rulings.md, 'NOT a ruling', the GM 2026-11-24)";
 
 fn compiled(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // The words that name a ruling of the GM's. A date after "GM" counts, since that is how a comment cites him.

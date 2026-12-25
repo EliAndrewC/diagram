@@ -6,7 +6,7 @@
 # builds, under <dir>: a bare `origin.git`; the main checkout `diagram`, a clone of it (its `.git` a directory, the git common
 # directory); the four trees of the new shape, `diagram/.worktrees/{coordinator,b1,check,land}`, each a git worktree (its `.git` a
 # file); and the pool's registry `diagram/.git/builder-pool.json` naming the coordinator's tree under the reserved holder
-# `coordinator` - the word that makes the shape the new one (463 plan D3; `rust/guard/shared/base/src/layout.rs`). It sets
+# `coordinator` - the word that makes the shape the new one (463 plan D3; `rust/guard/shared/text/src/layout.rs`). It sets
 #   LW_ORIGIN  the bare origin      LW_MAIN   the main checkout     LW_COORD  .worktrees/coordinator
 #   LW_B1      .worktrees/b1        LW_CHECK  .worktrees/check      LW_LAND   .worktrees/land
 #   LW_TREES   the four trees, in that order

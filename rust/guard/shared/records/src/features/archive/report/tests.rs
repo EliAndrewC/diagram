@@ -3,7 +3,7 @@
 use std::fmt::Write as _;
 
 use super::*;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 // A report far past [`MD_BOUND`]: a title, a small section, a large table of three-row runs per task, a small table and a large
 // section with no table.

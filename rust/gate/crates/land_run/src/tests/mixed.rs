@@ -188,7 +188,7 @@ fn main_reads_several_features_and_refuses_a_task_of_none_or_a_feature_it_cannot
     let fx = several("mixed-main", &["450-y"]);
     let scripts = |_: &Path| fx.dir.join("tree/scripts");
     let args = |a: &[&str]| a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
-    let env = || l7r_base::env::Rooted::with(".", &[]);
+    let env = || l7r_text::env::Rooted::with(".", &[]);
     let main = |a: &[&str]| super::super::main(&args(a), &fx.root, NOTE, &scripts, &|| {}, &env());
     // a task naming no feature, and a feature with no directory: refused before the landing, each `end` filed in the first feature's log
     assert_eq!(main(&["449 450", "449:T1 T1"]), Ok(2));

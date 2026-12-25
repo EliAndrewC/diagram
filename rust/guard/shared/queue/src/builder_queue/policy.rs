@@ -30,7 +30,7 @@
 // the tools that a session found by hand - ranks above blocking, first after an owed repair; `make prioritize`'s names stand before it.
 //
 // THE MEASUREMENT CLASS, a record line: where the record names `class measurement`, a measurement - a box tagged
-// [`l7r_base::names::MEASUREMENT_TAG`] or `[measure]`, a line [`l7r_lane_facts::builder_brief::measurement`] reads as one, a queue entry
+// [`l7r_text::names::MEASUREMENT_TAG`] or `[measure]`, a line [`l7r_lane_facts::builder_brief::measurement`] reads as one, a queue entry
 // briefed KIND=measurement ([`measurement`]) - ranks right after a feature `first`, ahead of every other class the record names. Its
 // place is fixed, so the line must stand first among the class lines.
 //
@@ -63,7 +63,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use super::{Board, Unlisted};
-use l7r_base::builder_pool::Tree;
+use l7r_text::builder_pool::Tree;
 
 // work already handed in, passed over and named owed its tick or its promotion
 pub mod on_main;
@@ -207,7 +207,7 @@ fn line(p: &mut Policy, raw: &str, classed: &mut bool) -> Result<(), String> {
             *classed = true;
             p.classes.extend(class);
         }
-        [key, ..] if l7r_base::names::is_key(key) => {
+        [key, ..] if l7r_text::names::is_key(key) => {
             return Err(format!(
                 "a feature's form is not kept in git: make feature-rank F={key} FORM=<first|all|floor <n>|share> WORDS=\"<the GM's words, dated>\", and drop the line"
             ))

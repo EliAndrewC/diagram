@@ -19,9 +19,9 @@ use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
-use l7r_base::builder_pool;
 use l7r_gate_plan::plan;
 use l7r_records::procedure::close_out;
+use l7r_text::builder_pool;
 
 use super::close::scope;
 
@@ -30,7 +30,7 @@ const STAGING: &str = "refs/heads/staging";
 
 // `git -C root <args>`: whether it succeeded, and its output.
 fn git(root: &Path, args: &[&str]) -> (bool, String) {
-    l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(args)).map_or(
+    l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args)).map_or(
         (false, String::new()),
         |o| {
             (
@@ -49,7 +49,7 @@ fn holds(root: &Path, of: &str, commit: &str) -> bool {
 // `scripts/take-tip.sh <tip>` run in `root`: its words, or its refusal's.
 fn take_tip(root: &Path, tip: &str) -> Result<String, String> {
     let script = root.join("scripts/take-tip.sh");
-    let out = l7r_base::spawn::output(Command::new(&script).arg(tip).current_dir(root))
+    let out = l7r_os::spawn::output(Command::new(&script).arg(tip).current_dir(root))
         .map_err(|e| format!("{} did not run: {e}", script.display()))?;
     let said = format!(
         "{}{}",

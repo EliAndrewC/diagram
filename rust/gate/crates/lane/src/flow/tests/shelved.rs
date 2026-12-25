@@ -99,12 +99,12 @@ fn starts_to_close(tag: &str, parts: usize) -> usize {
     git(c, &["commit", "-qm", "900 closed"]);
     let started = Rc::new(Cell::new(0));
     let count = Rc::clone(&started);
-    let before = l7r_base::spawn::answering(Some(Rc::new(move |_, _| {
+    let before = l7r_os::spawn::answering(Some(Rc::new(move |_, _| {
         count.set(count.get() + 1);
         None
     })));
     let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
-    l7r_base::spawn::answering(before);
+    l7r_os::spawn::answering(before);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     let all = specs(&w.root);
     let moved = all

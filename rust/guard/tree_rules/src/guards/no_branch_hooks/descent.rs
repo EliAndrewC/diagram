@@ -24,8 +24,8 @@
 use std::path::{Path, PathBuf};
 
 use super::tiers::{branch, git_sub, BRANCHES};
-use l7r_base::spelled;
-use l7r_base::tool;
+use l7r_os::tool;
+use l7r_text::spelled;
 use l7r_tree_walk::tree;
 
 // The escape for a move that drops the tip on purpose.
@@ -63,7 +63,7 @@ pub enum How {
 // `standing`.
 #[must_use]
 pub fn rewind(cmd: &str, standing: &str) -> Option<Rewind> {
-    let home = l7r_base::env::var("HOME");
+    let home = l7r_text::env::var("HOME");
     let mut dir = absolute(standing);
     tree::fed(cmd).iter().find_map(|(seg, feeder)| {
         let words: Vec<&str> = seg.split_whitespace().collect();

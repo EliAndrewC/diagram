@@ -1,5 +1,5 @@
 // A RESEARCH QUEUE'S OWN TREE, so that several queues can run at once: `l7r-gate page-session --take <brief>...` prints the pages tree a
-// queue runs in, one of the numbered set `pages`, `pages2`, `pages3` and so on (`l7r_base::builder_pool::pages_nth`), and `--idle` the
+// queue runs in, one of the numbered set `pages`, `pages2`, `pages3` and so on (`l7r_text::builder_pool::pages_nth`), and `--idle` the
 // trees with no queue, which `make file-pages` files.
 //
 // THE HOLD IS THE QUEUE'S OWN MARK (`l7r_gate_core::page_queue`), no second record: a tree is taken while a live runner's mark names it
@@ -18,10 +18,10 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::{pages_nth, pages_role};
-use l7r_base::layout::Layout;
 use l7r_gate_core::page_queue;
 use l7r_gate_core::Reply;
+use l7r_text::builder_pool::{pages_nth, pages_role};
+use l7r_text::layout::Layout;
 
 use crate::{reply, taken};
 
@@ -38,7 +38,7 @@ const STAGING: &str = "refs/heads/staging";
 // git in `tree`: its output, or its words where it failed.
 fn git(tree: &Path, args: &[&str]) -> Result<String, String> {
     let mut cmd = std::process::Command::new("git");
-    let out = l7r_base::spawn::output(cmd.arg("-C").arg(tree).args(args));
+    let out = l7r_os::spawn::output(cmd.arg("-C").arg(tree).args(args));
     let out = out.map_err(|e| format!("git: {e}"))?;
     if out.status.success() {
         Ok(String::from_utf8_lossy(&out.stdout).trim().to_owned())
@@ -214,7 +214,7 @@ fn claimed(w: &World, args: &[String]) -> Result<(PathBuf, String), String> {
     };
     let work = taken::work(tasks, briefs)?;
     let layout = Layout::of(w.cwd).ok_or("no git tree holds the working directory")?;
-    let now = l7r_base::iso::utc(l7r_base::iso::now() as u64);
+    let now = l7r_os::iso::utc(l7r_os::iso::now() as u64);
     taken::claim(&layout, &work, &now, &|| live(&layout, w.proc), &|| {
         take(w, rest)
     })

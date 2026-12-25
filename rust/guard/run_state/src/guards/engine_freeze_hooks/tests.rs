@@ -7,18 +7,18 @@ use serde_json::json;
 
 use super::{decide, judge, live_reviews, live_rolls, Ctx};
 use crate::guards::finished_run_hooks::runs::Procs;
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
 
 struct World {
-    root: l7r_base::tempdir::TempDir,
+    root: l7r_os::tempdir::TempDir,
     clone: PathBuf,
     sub: PathBuf,
 }
 
 fn world(tag: &str) -> World {
-    l7r_base::log::quiet();
-    let root = l7r_base::tempdir::TempDir::new(&format!("guard-freeze-{tag}"));
+    l7r_os::log::quiet();
+    let root = l7r_os::tempdir::TempDir::new(&format!("guard-freeze-{tag}"));
     let clone = root.join("clone");
     let sub = root.join("proj/sess/subagents");
     for d in [
@@ -34,8 +34,8 @@ fn world(tag: &str) -> World {
     let yes = root.join("yes");
     let script = root.join("tree/scripts/gates/l7r-gate.sh");
     std::fs::write(&script, "").unwrap();
-    l7r_base::testkit::launcher(&script, move |_| {
-        l7r_base::testkit::says(i32::from(!yes.is_file()), "")
+    l7r_os::testkit::launcher(&script, move |_| {
+        l7r_os::testkit::says(i32::from(!yes.is_file()), "")
     });
     World {
         clone: clone.canonicalize().unwrap(),
@@ -285,7 +285,7 @@ fn what_is_not_the_guards_business_passes() {
         json!({"tool_name": "NotebookEdit", "tool_input": {"notebook_path": notebook.to_string_lossy()}, "transcript_path": "not-a-transcript"}),
     );
     assert!(no_session.is_empty());
-    l7r_base::env::set("AGENT_STALE_S", "300"); // the test thread's own
+    l7r_text::env::set("AGENT_STALE_S", "300"); // the test thread's own
     let e = Event {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_name": "Edit", "tool_input": {"file_path": "/tmp/x"}}),
@@ -398,9 +398,9 @@ fn a_prompt_naming_no_usable_tree_holds_every_tree() {
 #[test]
 fn the_engine_edit_question_rides_an_earlier_fresh_gate_call() {
     let w = world("fresh");
-    l7r_base::env::set("L7R_GATE_TARGET", "/t504-target");
+    l7r_text::env::set("L7R_GATE_TARGET", "/t504-target");
     let launcher = w.root.join("tree/scripts/gates/l7r-gate.sh");
-    l7r_base::testkit::unlaunched(&launcher);
+    l7r_os::testkit::unlaunched(&launcher);
     std::fs::write(
         &launcher,
         "[ \"$1\" = warm ] || [ \"${L7R_GATE_FRESH:-}\" = /t504-target/tool/l7r-gate ]\n",
@@ -409,7 +409,7 @@ fn the_engine_edit_question_rides_an_earlier_fresh_gate_call() {
     w.agent("a1", "glyph-check", MID, "");
     let f = w.clone.join("lanes.py");
     assert!(w.edit(&f).is_empty());
-    assert!(l7r_base::tool::ask_gate(&w.root, &launcher, &["warm"], "").ok());
+    assert!(l7r_os::tool::ask_gate(&w.root, &launcher, &["warm"], "").ok());
     assert!(refused(&w.edit(&f), "a map review is still running"));
 }
 
@@ -432,15 +432,15 @@ fn in_the_develop_branch_layout_a_review_holds_its_own_worktree_alone() {
         t.canonicalize().unwrap()
     };
     let (coord, review) = (tree("coordinator"), tree("review"));
-    let entry = l7r_base::builder_pool::Tree {
+    let entry = l7r_text::builder_pool::Tree {
         tree: coord.clone(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&common, &[entry]).unwrap();
-    let layout = l7r_base::layout::Layout::of(&coord).unwrap();
-    assert_eq!(layout.shape(), l7r_base::layout::Shape::Layout);
+    l7r_text::builder_pool::write(&common, &[entry]).unwrap();
+    let layout = l7r_text::layout::Layout::of(&coord).unwrap();
+    assert_eq!(layout.shape(), l7r_text::layout::Shape::Layout);
     assert_eq!(layout.role_tree("review"), review);
     w.reviewing("l1", "building-review", &review);
     let free = w.edit(&coord.join("rust/guard/src/x.rs"));

@@ -35,7 +35,7 @@ pub(super) fn tip(ops: &[&str]) -> bool {
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.conflict_repairs`
 fn unmerged(clone: &Path) -> Vec<String> {
     let at = clone.to_string_lossy();
-    let said = l7r_base::tool::ask(clone, "git", &["-C", &at, "ls-files", "-u", "-z"], "");
+    let said = l7r_os::tool::ask(clone, "git", &["-C", &at, "ls-files", "-u", "-z"], "");
     said.out
         .split('\0')
         .filter_map(|e| e.split_once('\t'))

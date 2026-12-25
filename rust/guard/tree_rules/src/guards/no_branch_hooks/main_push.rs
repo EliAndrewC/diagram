@@ -11,10 +11,10 @@
 use std::path::Path;
 
 use super::tiers::git_sub;
-use l7r_base::builder_pool::Base;
-use l7r_base::layout;
-use l7r_base::spelled;
 use l7r_lane_facts::knobs;
+use l7r_text::builder_pool::Base;
+use l7r_text::layout;
+use l7r_text::spelled;
 use l7r_tree_walk::tree;
 
 // The escape.

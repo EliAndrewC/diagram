@@ -21,8 +21,8 @@ use serde_json::{json, Value};
 use crate::lane_hold::Standing;
 use crate::lane_log::follow::Mark;
 use crate::lane_wake::{CHECK_LOCK, SUPERVISE_CHECK_LOCK};
-use l7r_base::names::{lane_dir, LANE_LOG};
 use l7r_lane_facts::runner::lock_held;
+use l7r_text::names::{lane_dir, LANE_LOG};
 
 // GUESS knob (`DELIBERATE_STOP_REMIND_S`): how old a hold grows before the Stop is held once with a reminder. Two hours: a hold for a hand
 // landing ends with its one gate run, and the slowest gate attempt measured took under half an hour, so a hold past two hours is more
@@ -69,7 +69,7 @@ pub fn held(common: &Path, tier: Tier) -> bool {
     if tier == Tier::Promotion && lives() {
         return false;
     }
-    let Some(placed) = l7r_base::iso::parse(&hold.utc) else {
+    let Some(placed) = l7r_os::iso::parse(&hold.utc) else {
         return true;
     };
     !begun_since(&lane_dir(common).join(LANE_LOG), tier, placed)
@@ -85,7 +85,7 @@ fn begun_since(log: &Path, tier: Tier, placed: f64) -> bool {
             return;
         }
         let line: Value = serde_json::from_str(line).unwrap_or_default();
-        let at = line["utc"].as_str().and_then(l7r_base::iso::parse);
+        let at = line["utc"].as_str().and_then(l7r_os::iso::parse);
         begun = tier.begins(&line) && at.is_some_and(|t| t > placed);
     };
     let last = Mark::default().follow(log, &mut |l| take(l.unwrap_or_default()));

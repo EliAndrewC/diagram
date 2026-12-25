@@ -4,9 +4,9 @@
 use serde_json::{json, Value};
 
 use super::judge;
-use l7r_base::session::Session;
-use l7r_base::tempdir::TempDir;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
+use l7r_os::tempdir::TempDir;
 
 fn tree(body: Option<&str>) -> TempDir {
     let dir = TempDir::new("research-switch");
@@ -20,7 +20,7 @@ fn tree(body: Option<&str>) -> TempDir {
 const DEFERRED: &str = r#"{"research": {"state": "deferred", "why": "the GM: defer all of it", "who": "E", "utc": "2026-11-25T00:00:00Z"}}"#;
 
 fn run(dir: &TempDir, tool: &str, input: &Value) -> Vec<Answer> {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let e = Event {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_name": tool, "tool_input": input}),
@@ -130,7 +130,7 @@ fn the_escape_passes_with_a_reason_and_is_refused_bare() {
 // Asserts RESEARCH_WAITS_ON_SWITCH.starts_refused.
 #[test]
 fn the_hook_reads_the_switch_of_the_tree_it_runs_in() {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let dir = tree(Some(DEFERRED));
     std::fs::create_dir_all(dir.path().join(".git")).unwrap();
     let e = Event {
@@ -149,11 +149,11 @@ fn the_hook_reads_the_switch_of_the_tree_it_runs_in() {
 // Asserts RESEARCH_WAITS_ON_SWITCH.coordinator_record.
 #[test]
 fn in_the_develop_branch_layout_the_switch_is_the_coordinators_tree() {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let dir = TempDir::new("research-switch-layout");
     let main = std::fs::canonicalize(dir.path()).unwrap();
     let common = main.join(".git");
-    let coord = main.join(l7r_base::layout::WORKTREES).join("coordinator");
+    let coord = main.join(l7r_text::layout::WORKTREES).join("coordinator");
     let gd = common.join("worktrees/coordinator");
     std::fs::create_dir_all(&gd).unwrap();
     std::fs::create_dir_all(coord.join("docs/settings")).unwrap();
@@ -161,14 +161,14 @@ fn in_the_develop_branch_layout_the_switch_is_the_coordinators_tree() {
     // a worktree's `.git` is a FILE naming its git directory
     std::fs::write(coord.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
     std::fs::write(coord.join("docs/settings/switches.json"), DEFERRED).unwrap();
-    let entry = l7r_base::builder_pool::Tree {
+    let entry = l7r_text::builder_pool::Tree {
         tree: coord.clone(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&common, &[entry]).unwrap();
-    let b1 = main.join(l7r_base::layout::WORKTREES).join("b1");
+    l7r_text::builder_pool::write(&common, &[entry]).unwrap();
+    let b1 = main.join(l7r_text::layout::WORKTREES).join("b1");
     let gd1 = common.join("worktrees/b1");
     std::fs::create_dir_all(&gd1).unwrap();
     std::fs::create_dir_all(&b1).unwrap();

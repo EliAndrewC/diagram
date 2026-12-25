@@ -5,7 +5,7 @@
 // `l7r-gate reviews owed [--root DIR] [--why | --units | --undrawn | --check-declared | --check-drawn | --glyph-gate SLUG | --glyph-dispatched SLUG |
 // --landing-mark on|off] [--landing] [--escaped]`.
 
-use l7r_base::env::Rooted;
+use l7r_text::env::Rooted;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -53,7 +53,7 @@ pub(super) const DECLARED: [(&str, &[&str]); 8] = [
 const NOT_ELEMENTS: [&str; 2] = ["-", "place"];
 
 pub(super) fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static DATA_KIND: LazyLock<Regex> = LazyLock::new(|| re(r#"data-kind="([^"]+)""#));
@@ -132,7 +132,7 @@ pub fn base_of(root: &Path) -> (String, String) {
         return (String::new(), "no commits yet".to_owned());
     }
     let against = l7r_gate_core::delta_base::against(root);
-    let branch = l7r_base::work_base::word(against);
+    let branch = l7r_os::work_base::word(against);
     if let Some(mb) = git(root, &["merge-base", "HEAD", against]).filter(|m| !m.is_empty()) {
         let desc = format!("{branch} (merge base {})", head8(&mb));
         return (mb, desc);
@@ -279,7 +279,7 @@ impl<'a> AtBase<'a> {
 // An untracked render's text at the base: main's mirror copy, in the main checkout the layout resolver names for a session clone and a
 // pool tree alike. The main checkout itself reads none: the only render there is its own, which is its delta and never its base.
 fn mirror_copy(root: &Path, rel_path: &str) -> Option<String> {
-    let checkout = l7r_base::layout::Layout::of(root)?.main_checkout();
+    let checkout = l7r_text::layout::Layout::of(root)?.main_checkout();
     let own = std::fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
     if checkout == own {
         return None;

@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use l7r_base::layout::Layout;
+use l7r_text::layout::Layout;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Secrets {

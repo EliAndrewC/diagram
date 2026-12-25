@@ -22,7 +22,7 @@ const SITE: &str = "site";
 const GLOSSARY: &str = "l7r/diagram/interactive/assets/glossary.json";
 
 static STEM: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"^(\d{4})-[^.]+(?:\.drawing)?\.html$")
+    l7r_text::regex::build(r"^(\d{4})-[^.]+(?:\.drawing)?\.html$")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 

@@ -196,7 +196,7 @@ fn the_hand_in_diff_read_from_its_refs() {
     assert!(ok, "{got:?}");
     // declared in the queue entry, d.rs is in scope, and its code change is refused as more than comment lines
     std::fs::write(
-        dir.join(l7r_base::names::QUEUE_FILE),
+        dir.join(l7r_text::names::QUEUE_FILE),
         "T06 fix crates=- files=docs/process/X_Y,rust/d.rs\n",
     )
     .unwrap();
@@ -318,7 +318,7 @@ fn the_task_s_commits_read_by_their_subjects_when_no_ref_stands() {
     let none = refusals(&root, &dir, "T06", "X_Y");
     assert!(none[0].starts_with("no commit carries 375-T06"), "{none:?}");
     std::fs::write(
-        dir.join(l7r_base::names::QUEUE_FILE),
+        dir.join(l7r_text::names::QUEUE_FILE),
         "T06 fix crates=- files=docs/process/X_Y\n",
     )
     .unwrap();
@@ -659,7 +659,7 @@ fn a_standalone_conversion_s_commits_and_queue_file_are_its_own() {
         feature: "standalone-tasks",
         declared: &[],
     };
-    let queue = l7r_base::names::QUEUE_FILE;
+    let queue = l7r_text::names::QUEUE_FILE;
     assert!(scope.by_path(&format!("specs/open/standalone-tasks/{queue}")));
     assert!(!scope.by_path(&format!("specs/open/features/485-f/{queue}")));
 }

@@ -5,7 +5,7 @@ use super::{sweep, take, FILE};
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_hold_past_its_end_is_taken_out_and_said_once() {
-    let dir = l7r_base::tempdir::TempDir::new("hold-ended");
+    let dir = l7r_os::tempdir::TempDir::new("hold-ended");
     let c: &std::path::Path = &dir;
     let name = |n: &str| [n.to_owned()];
     set_until(c, &name("501 T1"), ("days of samples", "u"), Some(1)).unwrap();

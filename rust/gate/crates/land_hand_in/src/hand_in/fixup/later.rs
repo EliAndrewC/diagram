@@ -75,7 +75,7 @@ fn log_ended(at: &str) -> bool {
 // of its own will ever end it.
 fn own_runner_lives(common: &Path, pid: u64) -> bool {
     let named =
-        std::fs::read_to_string(l7r_base::names::lane_dir(common).join(runner::RUNNER_LOCK))
+        std::fs::read_to_string(l7r_text::names::lane_dir(common).join(runner::RUNNER_LOCK))
             .ok()
             .and_then(|t| t.trim().parse::<u64>().ok());
     named == Some(pid)
@@ -135,7 +135,7 @@ pub fn held(
     r: &Repair,
     briefed: Option<&str>,
 ) -> Result<Option<String>, String> {
-    let lane = lines_of(&l7r_base::names::lane_dir(common).join(l7r_base::names::LANE_LOG));
+    let lane = lines_of(&l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG));
     let lines: Vec<&Value> = lane
         .iter()
         .filter(|l| l["batch"] == r.batch.as_str())

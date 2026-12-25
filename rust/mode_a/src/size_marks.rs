@@ -8,8 +8,8 @@
 
 use std::collections::BTreeSet;
 
-use l7r_base::pyjson::py_float;
 use l7r_gate_research::Error;
+use l7r_text::pyjson::py_float;
 
 use crate::grids::FTPX;
 use crate::py::{fmt_g, hypot, round_to, sum};

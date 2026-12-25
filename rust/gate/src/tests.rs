@@ -36,7 +36,7 @@ fn every_area_s_verbs_are_answered_here() {
     assert_eq!(cli(&words(&["tick"])).code, 2);
     assert_eq!(cli(&words(&["task-add"])).code, 2);
     // `builder-next` asks the lane's close first, then the task crate's verb: outside a repository both answer alike
-    let root = l7r_base::tempdir::TempDir::new("gate-builder-next");
+    let root = l7r_os::tempdir::TempDir::new("gate-builder-next");
     let lane = l7r_gate_program_lane::InProcess {
         exe: l7r_gate_program_lane::exe(),
     };

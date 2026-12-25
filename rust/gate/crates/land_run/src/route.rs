@@ -20,10 +20,10 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::env::Rooted;
 use l7r_base::escape::enough;
-use l7r_base::log::Entry;
-use l7r_base::py_text::strip;
+use l7r_os::log::Entry;
+use l7r_text::env::Rooted;
+use l7r_text::py_text::strip;
 use serde_json::Value;
 
 // The escape: a landing outside the lane's tree, for the lane's own failure.
@@ -76,9 +76,9 @@ pub(super) enum Route {
 // The lane's tree as the registry of the clone whose common git directory is `common` names it, if one is adopted.
 // PROCESS: LANDING_ONLY_IN_LANE.tree_from_registry
 fn lane_tree(common: &Path) -> Option<PathBuf> {
-    l7r_base::builder_pool::read_all(common)
+    l7r_text::builder_pool::read_all(common)
         .into_iter()
-        .find(l7r_base::builder_pool::Tree::lane)
+        .find(l7r_text::builder_pool::Tree::lane)
         .map(|t| t.tree)
 }
 
@@ -94,7 +94,7 @@ fn in_lane(root: &Path, lane: Option<&Path>) -> bool {
 // PROCESS: LANDING_ONLY_IN_LANE.escape_for_lane_failure
 pub(super) fn rule(root: &Rooted, feature: &str, tasks: &[String]) -> Route {
     // the common directory by the layout resolver, from the files: a worktree's `.git` is a file
-    let lane = l7r_base::layout::common_dir(root).and_then(|c| lane_tree(&c));
+    let lane = l7r_text::layout::common_dir(root).and_then(|c| lane_tree(&c));
     if in_lane(root, lane.as_deref()) {
         return Route::Lane;
     }
@@ -140,8 +140,8 @@ fn record(root: &Rooted, event: &str, detail: &str, rule: &str) {
     let dir = root
         .opt("GUARD_LOG_DIR")
         .filter(|d| !d.is_empty())
-        .map_or_else(l7r_base::log::dir, PathBuf::from);
-    let _ = l7r_base::log::write_at(
+        .map_or_else(l7r_os::log::dir, PathBuf::from);
+    let _ = l7r_os::log::write_at(
         &dir,
         &Entry {
             guard: GUARD,

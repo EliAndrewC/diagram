@@ -2,7 +2,7 @@
 
 use std::io::Write;
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 use serde_json::Value;
 
 use super::serve;

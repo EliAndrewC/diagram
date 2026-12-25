@@ -11,9 +11,9 @@ use serde_json::json;
 use super::super::append;
 use super::clone;
 use super::reversal::rounds_on;
-use l7r_base::iso::now;
 use l7r_check_rounds::checks::arbiter::{owed, ENDED_S};
 use l7r_check_rounds::checks::{common_dir, with_owed};
+use l7r_os::iso::now;
 
 // With no `HOME` to look in, the hand-in of `b2` sweeps its own row alone. With one, the hand-in of `b5` sweeps its own, the old
 // row of `b1`, whose transcript is gone, and that of `b3`, whose transcript is old. The row of `b4`, whose transcript was written

@@ -61,7 +61,7 @@ Part 2 of [measurement-doc-reading.md](../measurement-doc-reading.md), which lis
 | E53 | 246 | the run log's path | HOLDS | rust/guard/shared/records/src/records.rs:4-27 | |
 | E54 | 246-247 | elapsed seconds, scope, result, commit | CANNOT-TELL | rust/gate/crates/core/src/logs.rs:126-146 (`run_record`: target, scope, seconds, result, commit) | checked by this builder: HOLDS; no text change |
 | E55 | 247 | a bypass log | HOLDS | audit.rs:2 | |
-| E56 | 247 | the guard log's path | HOLDS | rust/guard/shared/base/src/log.rs:2 | |
+| E56 | 247 | the guard log's path | HOLDS | rust/guard/shared/os/src/log.rs:2 | |
 | E57 | 247-248 | block, rewrite, reminder, escape | HOLDS | log.rs:16 | |
 | E58 | 248 | the review ledger and its cost cells | HOLDS | rust/guard/shared/records/src/ledger.rs:1-4 | |
 | E59 | 248 | the lane's log | HOLDS | rust/guard/shared/lane/src/lane_wake.rs:25 | |

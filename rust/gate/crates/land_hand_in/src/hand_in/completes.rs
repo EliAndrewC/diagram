@@ -15,7 +15,7 @@
 // easier route, and it loses no work. Whether a `Completes:` is true is the tier review's to judge, since that reads the record.
 
 use super::Asked;
-use l7r_base::names::own;
+use l7r_text::names::own;
 // the one reading of the two lines, which `make builder-next`'s owed tick uses too, so that the two never disagree
 pub use l7r_queue::builder_queue::policy::completes::ticked;
 use l7r_queue::builder_queue::policy::completes::{ids, owned, Task, COMPLETES, LEAVES};

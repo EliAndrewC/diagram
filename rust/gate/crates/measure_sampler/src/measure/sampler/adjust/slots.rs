@@ -36,7 +36,7 @@ fn name(path: &Path) -> String {
 impl Waits {
     // The lines written since the last scan read, under the clone whose git common directory is `common`.
     pub fn scan(&mut self, common: &Path) {
-        let trees: BTreeSet<String> = l7r_base::builder_pool::read(common)
+        let trees: BTreeSet<String> = l7r_text::builder_pool::read(common)
             .iter()
             .map(|t| name(&t.tree))
             .collect();

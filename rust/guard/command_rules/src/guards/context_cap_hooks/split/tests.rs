@@ -7,9 +7,9 @@ use serde_json::{json, Value};
 
 use super::super::{answer, judge as verdict_of, refusal as cap_refusal, Said, CONTEXT_CAP_TOKENS};
 use super::{code_builder, dispatch, judge, refusal, Split};
-use l7r_base::session::Session;
-use l7r_base::tempdir::TempDir;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
+use l7r_os::tempdir::TempDir;
 
 const AID: &str = "af3dc58915037d8d6";
 const CODE: &str = "Build feature 451 task T05.\n\nSTOP POINT. Your work ends when ALL of these hold:\n - make claims-triage";
@@ -177,7 +177,7 @@ fn the_verdict_and_its_escape() {
 #[test]
 fn the_guard_holds_a_code_builder_alone() {
     // Asserts BUILDER_CONTEXT_CAP.stop_point_split.
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let f = Fixture::new("guard");
     f.brief(&user(&json!(CODE)), 120_000);
     let claims = f.input("Agent", &agent("claims-triage", "Triage"));
@@ -257,7 +257,7 @@ fn the_guard_holds_a_code_builder_alone() {
 #[test]
 fn a_code_builder_forks_or_spawns_no_sub_agent() {
     // Asserts BUILDER_CONTEXT_CAP.no_sub_agent.
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let f = Fixture::new("spawn");
     f.brief(&user(&json!(CODE)), 120_000);
     let ask = |input: Value| {

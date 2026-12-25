@@ -114,7 +114,7 @@ fn objects(root: &Path, paths: &[String]) -> Vec<String> {
     });
     let mut ask = Command::new("git");
     ask.arg("-C").arg(root).args(["cat-file", "--batch-check"]);
-    let out = l7r_base::spawn::fed(&mut ask, input)
+    let out = l7r_os::spawn::fed(&mut ask, input)
         .map(|o| o.stdout)
         .unwrap_or_default();
     String::from_utf8_lossy(&out)

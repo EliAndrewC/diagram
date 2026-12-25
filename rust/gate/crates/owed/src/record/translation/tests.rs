@@ -187,11 +187,11 @@ fn a_note_an_edit_makes_stale_is_found_in_the_history_kept_from_before_it() {
     // the block puts the mended words in
     put(&root, other, &mended);
     delta.edited();
-    let before = l7r_base::testkit::git::asked();
+    let before = l7r_os::testkit::git::asked();
     let second = owed_in(&mut delta).unwrap();
-    let kept = l7r_base::testkit::git::asked() - before;
+    let kept = l7r_os::testkit::git::asked() - before;
     assert_eq!(second, owed(&root).unwrap());
-    let fresh = l7r_base::testkit::git::asked() - before - kept;
+    let fresh = l7r_os::testkit::git::asked() - before - kept;
     assert_eq!(words(second), ["the hedge rows", "a rampart"]);
     assert!(kept < fresh, "{kept} git calls against {fresh}");
 }
@@ -229,7 +229,7 @@ fn a_tree_that_is_no_repository_and_a_root_that_is_not_there() {
     );
     assert_eq!(owed(&plain).unwrap().len(), 1);
     // a directory with no record owes nothing
-    let empty = l7r_base::tempdir::TempDir::new("translation-empty-root");
+    let empty = l7r_os::tempdir::TempDir::new("translation-empty-root");
     let e = empty.to_string_lossy().into_owned();
     let none = cli(&args(&["--root", &e]));
     assert_eq!((none.code, none.stdout.as_str()), (0, "translation-owed: 0 translated quotation(s) new or changed since the merge base - each owes a translation-check\n"));

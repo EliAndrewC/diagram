@@ -38,7 +38,7 @@ fn a_prefix_strays_only_in_a_red_hook_suite_with_none_of_the_snapshot_s_cases() 
 
 // A snapshot whose attempt holds `output`, `held` against the run again `ran`.
 fn held(output: &str, ran: &[Ran]) -> Option<String> {
-    let dir = l7r_base::tempdir::TempDir::new("stray-holds");
+    let dir = l7r_os::tempdir::TempDir::new("stray-holds");
     let attempt = dir.join("check-1.log");
     std::fs::write(&attempt, output).unwrap();
     let (red, chain) = (vec!["hooks-test".to_owned()], Vec::new());

@@ -10,7 +10,7 @@
 use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
 
-use l7r_base::pyjson;
+use l7r_text::pyjson;
 use serde_json::{json, Map, Value};
 
 use crate::record::owed::answers;

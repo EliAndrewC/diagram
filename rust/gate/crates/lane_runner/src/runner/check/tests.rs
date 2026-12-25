@@ -4,10 +4,10 @@
 use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{commit, git};
 use l7r_gate_core::Reply;
 use l7r_gate_task_tree::told::Told;
+use l7r_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::{
@@ -207,7 +207,7 @@ fn a_stop_while_the_runner_writes_its_pid_waits_for_it() {
     let w = world("check-runner-stop-window", true);
     let lock = lock_path(&w.common);
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
-    let runner = l7r_base::tool::flock_within(&lock, 1.0).unwrap().unwrap();
+    let runner = l7r_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
     std::fs::create_dir_all(stop_path(&w.common)).unwrap();
     let said = std::thread::scope(|s| {
         s.spawn(|| {
@@ -289,8 +289,8 @@ fn the_detached_runner_takes_its_lock_runs_the_step_and_ends_idle() {
     );
     // The pool made the tier's tree under the tier's reserved name.
     assert!(w.root.with_file_name("clone-check").is_dir());
-    let pool = l7r_base::builder_pool::read_all(&w.common);
-    assert!(pool.iter().any(l7r_base::builder_pool::Tree::check));
+    let pool = l7r_text::builder_pool::read_all(&w.common);
+    assert!(pool.iter().any(l7r_text::builder_pool::Tree::check));
     assert!(!super::super::held_at(&lock_path(&w.common)));
     // A knob that is no number, and a directory that does not exist.
     let bad = |k: &str| (k == "LANE_POLL_S").then(|| "soon".to_owned());
@@ -314,7 +314,7 @@ fn the_detached_runner_takes_its_lock_runs_the_step_and_ends_idle() {
 fn the_detached_runner_adopts_the_lock_handed_down() {
     use std::os::fd::IntoRawFd as _;
     let w = world("check-runner-adopt", true);
-    let fd = l7r_base::tool::flock_within(&lock_path(&w.common), 1.0)
+    let fd = l7r_os::tool::flock_within(&lock_path(&w.common), 1.0)
         .unwrap()
         .unwrap()
         .into_raw_fd()
@@ -544,7 +544,7 @@ fn the_builders_steps_are_asked_after_the_knob_s_checks() {
     let (_, checks) = knobs(&w.common).unwrap();
     assert!(checks.len() > 1, "{checks:?}");
     assert_eq!(checks.last().unwrap(), STEPS);
-    let switches = l7r_base::layout::Layout::from_common(&w.common)
+    let switches = l7r_text::layout::Layout::from_common(&w.common)
         .switch_home()
         .join("docs/settings/switches.json");
     std::fs::create_dir_all(switches.parent().unwrap()).unwrap();

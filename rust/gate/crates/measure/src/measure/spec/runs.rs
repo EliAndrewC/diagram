@@ -8,10 +8,10 @@ use std::rc::Rc;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::py_text::{repr, split};
-use l7r_base::pyjson::dumps;
 use l7r_gate_core::record::bundle::today;
 use l7r_gate_core::record::repo::git_out;
+use l7r_text::py_text::{repr, split};
+use l7r_text::pyjson::dumps;
 use serde_json::{json, Map, Value};
 
 use super::super::events::{re, read_text, Raised};
@@ -263,7 +263,7 @@ fn batch_check(root: &Path, input: &str) -> std::io::Result<String> {
     ask.arg("-C")
         .arg(root)
         .args(["cat-file", "--batch-check=%(objectname) %(objecttype)"]);
-    let done = l7r_base::spawn::fed(&mut ask, input.to_owned())?;
+    let done = l7r_os::spawn::fed(&mut ask, input.to_owned())?;
     Ok(String::from_utf8_lossy(&done.stdout).into_owned())
 }
 

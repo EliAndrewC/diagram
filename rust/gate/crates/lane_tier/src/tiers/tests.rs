@@ -11,8 +11,8 @@ use crate::log;
 const NOW: &str = "2026-11-28T20:00:00Z";
 
 // A repository of real `git` with nothing in it, for the recipes `make` runs: they ask its top.
-fn made(tag: &str) -> l7r_base::tempdir::TempDir {
-    let dir = l7r_base::tempdir::TempDir::new(tag);
+fn made(tag: &str) -> l7r_os::tempdir::TempDir {
+    let dir = l7r_os::tempdir::TempDir::new(tag);
     git(dir.path(), &["init", "-q"]);
     dir
 }
@@ -50,7 +50,7 @@ fn the_record_is_shown_and_a_set_writes_it_with_a_knob_line_on_the_lane_s_log() 
     assert!(set.stdout.contains("  hand-in-base       clone                  since 2026-11-28T20:00:00Z by Tester: phase 1 again\n"), "{}", set.stdout);
     assert_eq!(
         l7r_lane_facts::knobs::hand_in_base(&common),
-        Ok(l7r_base::builder_pool::Base::Clone)
+        Ok(l7r_text::builder_pool::Base::Clone)
     );
     let line = log::read(&common).to_vec().pop().unwrap();
     let want = json!({"utc": NOW, "event": "knob", "knob": "hand-in-base", "from": "origin", "to": "clone", "why": "phase 1 again", "who": "Tester"});

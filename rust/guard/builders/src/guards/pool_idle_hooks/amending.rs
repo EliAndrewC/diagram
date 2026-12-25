@@ -33,10 +33,10 @@ use serde_json::Value;
 
 use super::re;
 use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::log::fire;
-use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::log::fire;
+use l7r_os::session::Session;
 
 // The escape token, in the dispatch's prompt or the resuming message.
 // PROCESS: ONE_AGENT_PER_JOB.one_drafter_a_feature

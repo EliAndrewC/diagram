@@ -6,10 +6,10 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{decide, refusal, verdict, Said};
-use l7r_base::builder_pool::{write, Tree};
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
 use l7r_lane_facts::builder_brief::Marker;
+use l7r_os::session::Session;
+use l7r_text::builder_pool::{write, Tree};
 
 const T271: &str = "/m/.worktrees/b1";
 
@@ -302,7 +302,7 @@ pub(super) fn layout_world(dir: &Path) -> (PathBuf, PathBuf, PathBuf) {
         tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
         since: String::new(),
     };
-    let coordinating = entry(&coordinator, "", &[l7r_base::builder_pool::COORDINATOR]);
+    let coordinating = entry(&coordinator, "", &[l7r_text::builder_pool::COORDINATOR]);
     write(&common, &[coordinating, entry(&tree, "451", &["T334"])]).unwrap();
     (main, coordinator, tree)
 }
@@ -314,8 +314,8 @@ pub(super) fn layout_world(dir: &Path) -> (PathBuf, PathBuf, PathBuf) {
 // Asserts BUILDER_BRIEF_FROM_TOOLING.marker_borne_out.
 #[test]
 fn the_new_layout_s_pool_trees_are_read_and_held() {
-    l7r_base::log::quiet();
-    let dir = l7r_base::tempdir::TempDir::new("builder-brief-layout");
+    l7r_os::log::quiet();
+    let dir = l7r_os::tempdir::TempDir::new("builder-brief-layout");
     let (main, coordinator, tree) = layout_world(&dir);
     let run = |prompt: &str| {
         let input = call("builder", prompt);
@@ -520,7 +520,7 @@ fn an_integrate_repair_s_own_line_passes() {
 #[test]
 fn a_marker_whose_tree_the_runner_s_live_builder_works_is_refused_naming_it() {
     use std::os::unix::process::CommandExt as _;
-    let dir = l7r_base::tempdir::TempDir::new("builder-brief-runner");
+    let dir = l7r_os::tempdir::TempDir::new("builder-brief-runner");
     let common = dir.path().join(".git");
     let tree = dir.path().join(".worktrees/b1");
     std::fs::create_dir_all(&tree).unwrap();
@@ -563,10 +563,7 @@ fn a_marker_whose_tree_the_runner_s_live_builder_works_is_refused_naming_it() {
     assert_eq!(rule, "runner-works-tree");
     assert!(text.starts_with(&format!("BLOCKED (builder-brief): builder {mark} (pid {pid}, launched 2026-12-16T08:44:47Z) works in {}: a second builder there\nwrites over its edits.\n\nWait: its report, or its end with none, wakes the session. Its output: /l/run.log\n", tree.display())), "{text}");
     // the group is the test's own child's, so the signal reaches nothing else
-    l7r_base::signal::send(
-        l7r_base::signal::Target::Group(pid),
-        l7r_base::signal::SIGKILL,
-    );
+    l7r_os::signal::send(l7r_os::signal::Target::Group(pid), l7r_os::signal::SIGKILL);
     let _ = child.wait();
     assert_eq!(verdict(&call("builder", &prompt), &pool), Said::Pass);
 }

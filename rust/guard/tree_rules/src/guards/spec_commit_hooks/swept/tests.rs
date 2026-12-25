@@ -6,18 +6,18 @@ use serde_json::{json, Value};
 
 use super::{add_specs, held, located, refusal, repo_of, taken, Held};
 use crate::guards::spec_commit_hooks::{Commit, GUARD};
-use l7r_base::session::Session;
-use l7r_base::tool::ask;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
+use l7r_os::tool::ask;
 
 // The repository is held in memory: no process is started, and the guard's own questions are answered from it.
 fn git(dir: &str, args: &[&str]) {
-    assert!(l7r_base::testkit::git::run(dir, args).ok(), "git {args:?}");
+    assert!(l7r_os::testkit::git::run(dir, args).ok(), "git {args:?}");
 }
 
-fn repo(tag: &str) -> l7r_base::tempdir::Held<String> {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-swept-{tag}"));
+fn repo(tag: &str) -> l7r_os::tempdir::Held<String> {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-swept-{tag}"));
     for dir in ["specs/477-a", "specs/479-b"] {
         std::fs::create_dir_all(d.join(dir)).unwrap();
     }
@@ -187,7 +187,7 @@ fn a_write_outside_any_repository_or_into_its_git_directory_records_nothing() {
     let r = repo("outside");
     let at = r.as_str();
     agent_edits("spec-amend", "Write", at, ".git/x");
-    let out = l7r_base::tempdir::TempDir::new("guard-swept-norepo");
+    let out = l7r_os::tempdir::TempDir::new("guard-swept-norepo");
     let got = call(
         json!({"tool_name": "Edit", "tool_input": {"file_path": out.join("f").to_string_lossy()},
         "agent_type": "spec-amend", "agent_id": "s1", "cwd": at}),
@@ -244,13 +244,13 @@ fn a_linked_tree_is_located_by_its_git_file_and_a_damaged_one_nowhere() {
     let at = r.as_str();
     let linked = format!("{at}/linked");
     // its files as `git worktree add` writes them
-    l7r_base::testkit::worktree(&Path::new(at).join(".git"), Path::new(&linked), "linked");
+    l7r_os::testkit::worktree(&Path::new(at).join(".git"), Path::new(&linked), "linked");
     std::fs::create_dir_all(Path::new(&linked).join("specs")).unwrap();
     let (top, common) = located(&Path::new(&linked).join("specs")).unwrap();
     assert_eq!(top, Path::new(&linked));
     assert_eq!(common.canonicalize().unwrap(), Path::new(at).join(".git"));
     // a git file naming no gitdir, and one whose gitdir holds no commondir (a submodule's), as git reads them
-    let odd = l7r_base::tempdir::TempDir::new("guard-swept-odd");
+    let odd = l7r_os::tempdir::TempDir::new("guard-swept-odd");
     std::fs::write(odd.join(".git"), "nonsense\n").unwrap();
     assert!(located(&odd).is_none());
     std::fs::write(odd.join(".git"), "gitdir: modules/x\n").unwrap();

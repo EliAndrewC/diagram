@@ -31,7 +31,7 @@ const MARK: &str = "@@commit ";
 fn id_of<'a>(line: &'a str, boxed: &str) -> Option<&'a str> {
     let rest = line.strip_prefix(boxed)?;
     let id = rest.split(' ').next()?;
-    l7r_base::py_text::is_task(id).then_some(id)
+    l7r_text::py_text::is_task(id).then_some(id)
 }
 
 // The feature directory of a path inside a feature, in either layout of `specs/`, and whether it is that feature's `tasks.md` or a part

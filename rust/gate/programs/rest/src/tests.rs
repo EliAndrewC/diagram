@@ -42,7 +42,7 @@ fn every_verb_named_has_its_arm_and_no_other() {
 #[test]
 fn the_state_rule_asks_the_close_check_the_program_hands_it() {
     let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
-    let root = l7r_base::tempdir::TempDir::new("gate-rest-close-owed");
+    let root = l7r_os::tempdir::TempDir::new("gate-rest-close-owed");
     let d = root.join("specs/200-a");
     std::fs::create_dir_all(&d).unwrap();
     std::fs::write(d.join("spec.md"), "# A\n").unwrap();
@@ -58,7 +58,7 @@ fn the_state_rule_asks_the_close_check_the_program_hands_it() {
 #[test]
 fn plan_delta_and_decide_run_the_spec_lint_over_the_feature() {
     let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
-    let root = l7r_base::tempdir::TempDir::new("gate-linted-plan");
+    let root = l7r_os::tempdir::TempDir::new("gate-linted-plan");
     std::fs::create_dir_all(root.join("specs/200-a-feature")).unwrap();
     let words = |w: &[&str]| w.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
     let asked = std::cell::RefCell::new(Vec::new());
@@ -110,7 +110,7 @@ fn plan_delta_and_decide_run_the_spec_lint_over_the_feature() {
 // The spec lint and the plan's verb share one reader a call, so a file both read is read once; the hold ends with the call.
 #[test]
 fn the_lint_and_the_plan_share_one_reader_a_call() {
-    let root = l7r_base::tempdir::TempDir::new("gate-linted-held");
+    let root = l7r_os::tempdir::TempDir::new("gate-linted-held");
     std::fs::create_dir_all(root.join("specs/200-a-feature")).unwrap();
     let file = root.join("specs/200-a-feature/tasks.md");
     std::fs::write(&file, "# Tasks\n").unwrap();
@@ -152,7 +152,7 @@ fn the_authoring_tools_are_subcommands() {
         assert_eq!(ask(&[verb]).code, 2, "{verb}");
     }
     assert_eq!(ask(&["patch", "--selftest"]).code, 0);
-    let dir = l7r_base::tempdir::TempDir::new("gate-cli-docs");
+    let dir = l7r_os::tempdir::TempDir::new("gate-cli-docs");
     assert_eq!(ask(&["make-docs", dir.to_str().unwrap()]).code, 2);
     // the tree the wrapper names, or the directory here where there is no repository
     let named = std::env::var_os("L7R_GATE_TREE").unwrap_or(".".into());
@@ -195,7 +195,7 @@ fn the_stamp_and_the_delta_are_subcommands() {
 #[test]
 fn content_ids_answers_each_file_and_names_what_it_cannot_read() {
     let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
-    let dir = l7r_base::tempdir::TempDir::new("gate-cli");
+    let dir = l7r_os::tempdir::TempDir::new("gate-cli");
     std::fs::write(dir.join("a.txt"), "x\n").unwrap();
     std::fs::write(dir.join("b.py"), "y = 1\n").unwrap();
     let names = |n: &[&str]| n.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();

@@ -5,9 +5,9 @@ use serde_json::{json, Value};
 
 use super::{decide, GUARD, SLOW};
 use crate::guards::builder_confine_hooks::tests::{put, world, World};
-use l7r_base::session::Session;
 use l7r_event_log::guards::event_log_hooks::own_git_dir;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
 
 const CHECK: &str = "make builder-checks CRATE=a";
 const HAND: &str = "make builder-done T=T06 F=470 MSG='a subject'";
@@ -20,7 +20,7 @@ fn built(tag: &str) -> World {
 }
 
 fn ask(w: &World, name: &str, agent: &str, cmd: &str) -> Vec<Answer> {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let mut input = json!({"tool_name": "Bash", "tool_use_id": "toolu_1-", "cwd": w.tree,
         "tool_input": {"command": cmd, "timeout": 9}, "transcript_path": w.base.join("s.jsonl")});
     if !agent.is_empty() {
@@ -70,7 +70,7 @@ fn a_child_session_builder_s_check_is_given_the_stand_in() {
     let row = json!({"type": "user", "message": {"role": "user", "content": brief}});
     put(&w.base.join("s.jsonl"), &format!("{row}\n"));
     let pre = |child: bool| {
-        l7r_base::log::quiet();
+        l7r_os::log::quiet();
         let e = Event {
             name: "PreToolUse".to_owned(),
             input: json!({"tool_name": "Bash", "tool_use_id": "toolu_2", "cwd": w.tree, "session_id": "c1",

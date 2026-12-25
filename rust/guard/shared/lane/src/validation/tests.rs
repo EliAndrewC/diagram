@@ -1,7 +1,7 @@
 // The validation switch: `off` only where the clone's record says so; said with its age, setter and reason.
 
 use super::{off, restore, said};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 // A clone with its own git directory and, where given, a record holding `validation` at `state`, set at `utc`.
 fn clone(state: Option<&str>, utc: &str) -> TempDir {
@@ -32,7 +32,7 @@ fn the_switch_is_off_only_where_the_record_says_off() {
 // Asserts VALIDATION_STOPS_APART.switch_said.
 #[test]
 fn an_off_switch_is_said_with_its_age_setter_and_reason_and_an_on_one_not_at_all() {
-    let at = l7r_base::iso::parse("2026-12-17T19:00:00Z").unwrap();
+    let at = l7r_os::iso::parse("2026-12-17T19:00:00Z").unwrap();
     let c = clone(Some("off"), "2026-12-17T19:00:00Z");
     assert_eq!(
         said(&c.join(".git"), at + 125.0 * 60.0).unwrap(),

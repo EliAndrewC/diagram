@@ -1,7 +1,7 @@
 // The map-work switch: `off` only where the clone's record says so; the map crates named; the skip line names the switch.
 
 use super::{is_map_crate, off_at, skipped, MAP_CRATES};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 // A clone with its own git directory and, where given, a record holding `map-work` at `state`.
 fn clone(state: Option<&str>) -> TempDir {

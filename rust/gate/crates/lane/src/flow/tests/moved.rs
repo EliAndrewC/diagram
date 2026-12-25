@@ -8,11 +8,11 @@
 
 use std::path::Path;
 
-use l7r_base::builder_pool;
-use l7r_base::plan_text::task_sections;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
+use l7r_os::plan_text::task_sections;
 use l7r_records::features::moved;
+use l7r_text::builder_pool;
 
 use super::{handed, World, DEVELOP, SPEC, STAGING, WORK};
 
@@ -67,7 +67,7 @@ fn moved_onto_staging(w: &World, removed: bool) -> (String, String, String) {
     put(&moving, &format!("{TO}/tasks.md"), TO_TASKS);
     put(&moving, &format!("{TO}/plan.md"), TO_PLAN);
     // its blocks reviewed CLEAR, as a successor's are before a move goes into it
-    let blocks: serde_json::Map<String, serde_json::Value> = l7r_base::plan_text::blocks(TO_PLAN)
+    let blocks: serde_json::Map<String, serde_json::Value> = l7r_os::plan_text::blocks(TO_PLAN)
         .into_iter()
         .map(|(key, body, _)| {
             let sha = l7r_base::sha256::hex(body.as_bytes());

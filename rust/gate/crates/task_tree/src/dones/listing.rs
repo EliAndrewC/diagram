@@ -9,7 +9,7 @@ use super::{carry_command, dones, uncarried_by, Done, REFS};
 use crate::builder_tree::{Env, Pool};
 
 // What `make builder-trees` says after the trees: each commit done and not yet carried, the tasks it is kept for and its carry.
-// Where the lane lands the hand-ins (`env.origin`: `hand-in-base` is `origin` or `staged`), "carried" is asked of `develop` (`l7r_base::work_base`) and
+// Where the lane lands the hand-ins (`env.origin`: `hand-in-base` is `origin` or `staged`), "carried" is asked of `develop` (`l7r_os::work_base`) and
 // not of the clone's HEAD, and no carry is named, because the lane carries; `make lane` says where each stands. Then the done
 // commits `staging` lacks ([`super::off_staging`]).
 #[must_use]
@@ -24,13 +24,13 @@ fn waiting(p: &Pool, env: &Env) -> String {
         Err(why) => return format!("builder-trees: {why}\n"),
     };
     let mut open: BTreeMap<&str, Vec<&Done>> = BTreeMap::new();
-    let landed = l7r_base::work_base::of(&p.clone);
+    let landed = l7r_os::work_base::of(&p.clone);
     let rev = if env.origin { landed } else { "HEAD" };
     for d in uncarried_by(&p.clone, rev, &dones) {
         open.entry(d.sha.as_str()).or_default().push(d);
     }
     if env.origin {
-        return lane_listed(&open, l7r_base::work_base::word(landed));
+        return lane_listed(&open, l7r_os::work_base::word(landed));
     }
     if open.is_empty() {
         return "builder-trees: no done commit waits on its carry\n".to_owned();

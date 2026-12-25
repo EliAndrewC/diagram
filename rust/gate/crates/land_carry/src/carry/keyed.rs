@@ -10,10 +10,10 @@
 use std::collections::{BTreeMap, HashSet};
 use std::process::Command;
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_claims::claims::process::{merge, BLOCKS, INDEX};
 use l7r_gate_claims::claims::{map_of, RESEARCH, STORE};
 use l7r_gate_core::Reply;
+use l7r_os::tempdir::TempDir;
 use l7r_records::features::moved::MAP;
 use l7r_records::features::rulings;
 
@@ -101,7 +101,7 @@ fn by_text(sides: [&str; 3]) -> Result<String, String> {
     let [base, ours, theirs] = &files;
     let mut git = Command::new("git");
     git.args(["merge-file", "-p"]).args([ours, base, theirs]);
-    let ran = l7r_base::spawn::output(&mut git).map_err(|e| e.to_string())?;
+    let ran = l7r_os::spawn::output(&mut git).map_err(|e| e.to_string())?;
     if !ran.status.success() {
         return Err("both sides changed the task's text in one place".to_owned());
     }

@@ -100,7 +100,7 @@ fn an_empty_log_says_none_and_the_door_says_how_to_use_it() {
         .code,
         2
     );
-    let dir = l7r_base::tempdir::TempDir::new("pool-count");
+    let dir = l7r_os::tempdir::TempDir::new("pool-count");
     let log = dir.path().join("builder-pool.log");
     std::fs::write(&log, LOG).unwrap();
     let path = log.display().to_string();

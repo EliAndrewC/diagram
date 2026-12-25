@@ -149,7 +149,7 @@ fn an_old_layout_ident_or_a_bad_argument_is_a_usage_error() {
 
 #[test]
 fn a_bundle_outside_a_repository_is_refused() {
-    let dir = l7r_base::tempdir::TempDir::new("pf-no-git");
+    let dir = l7r_os::tempdir::TempDir::new("pf-no-git");
     put(&dir, &format!("{DIR}/NEW_RULE/CLAUDE.md"), "the rule\n");
     put(&dir, &format!("{DIR}/NEW_RULE/why.md"), "why\n");
     let out = run(&dir, &["--format-bundle", "--idents", "NEW_RULE"]);

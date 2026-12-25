@@ -141,11 +141,11 @@ fn the_crates_built_for_a_run_are_counted_from_the_build_slots_log() {
     let t = told::dir("progress-holds");
     let common = t.path().join("clone/.git");
     std::fs::create_dir_all(&common).unwrap();
-    let tree = l7r_base::layout::Layout::from_common(&common).role_tree("check");
+    let tree = l7r_text::layout::Layout::from_common(&common).role_tree("check");
     let slots = t.path().join(".cache/l7r-build-slots");
     std::fs::create_dir_all(&slots).unwrap();
     let env = |k: &str| (k == "HOME").then(|| t.path().display().to_string());
-    let since = l7r_base::iso::parse("2026-12-22T17:00:00Z").unwrap();
+    let since = l7r_os::iso::parse("2026-12-22T17:00:00Z").unwrap();
     assert_eq!(built(&common, &env, &CHECK, since), None);
     assert_eq!(built(&common, &|_| None, &CHECK, since), None);
     let row = |ev: &str, t0: &str, tree: &std::path::Path, crates: &[&str]| {

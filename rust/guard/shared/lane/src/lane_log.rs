@@ -36,8 +36,8 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt;
 use std::path::Path;
 
-use l7r_base::names::own;
 use l7r_lane_facts::runner::OPEN_FIELD;
+use l7r_text::names::own;
 use serde_json::Value;
 
 pub mod built;

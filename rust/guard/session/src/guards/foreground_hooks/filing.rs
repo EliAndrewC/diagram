@@ -17,12 +17,12 @@ use serde_json::Value;
 
 use crate::guards::coordinator_hooks::common_of;
 use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::layout::Layout;
 use l7r_base::make::invoked;
-use l7r_base::shape::strip_heredocs;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event};
 use l7r_lane::quiet_job::{dir, FILING, FILINGS, RECORDS};
+use l7r_text::layout::Layout;
+use l7r_text::shape::strip_heredocs;
 
 // The escape's token, in the command.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`

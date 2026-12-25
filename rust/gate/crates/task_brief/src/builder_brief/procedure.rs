@@ -271,7 +271,7 @@ fn close_out_args(o: &Of, lines: &[(&String, String)]) -> Result<String, String>
     let own = l7r_queue::builder_queue::policy::on_main::written(other, own);
     let name = format!("{feature} {task}");
     let briefs = l7r_lane::lane_log::lines_with(
-        &o.common.join(l7r_base::names::POOL_LOG),
+        &o.common.join(l7r_text::names::POOL_LOG),
         &["\"brief\"", &format!("\"{name}\"")],
     );
     let at = briefs
@@ -319,7 +319,7 @@ fn conversion(o: &Of, task: &str, line: &str, notes: &mut String) -> Result<Stri
         return Err(format!("{dir}/ is no directory at the tree's base"));
     }
     let queue = lookup::dir_named(o.clone, o.name)
-        .and_then(|d| std::fs::read_to_string(d.join(l7r_base::names::QUEUE_FILE)).ok());
+        .and_then(|d| std::fs::read_to_string(d.join(l7r_text::names::QUEUE_FILE)).ok());
     let entries = builder_queue::parse(&queue.unwrap_or_default()).unwrap_or_default();
     let base = if o.staged { STAGING } else { "HEAD" };
     let scope = ident_scope::files(o.clone, base, id);
@@ -350,7 +350,7 @@ fn conversion(o: &Of, task: &str, line: &str, notes: &mut String) -> Result<Stri
 // PROCESS: PROCEDURE_BY_TASK_KIND.one_decision_in_scope
 fn once_held(clone: &Path, base: &str, id: &str, file: &str) -> Result<bool, String> {
     let pick = format!("-S{file}");
-    let queues = lookup::pathspecs(l7r_base::names::QUEUE_FILE);
+    let queues = lookup::pathspecs(l7r_text::names::QUEUE_FILE);
     let mut args = vec!["--format=%H", &pick, base, "--"];
     args.extend(queues.iter().map(String::as_str));
     let listed = Search::of(clone)
@@ -487,7 +487,7 @@ fn counted(count: usize, word: &str) -> String {
 pub(super) fn fixup_line(clone: &Path, staged: bool, key: &str, tasks: &[String]) -> String {
     let mut runs: Vec<(String, Vec<String>)> = Vec::new();
     for t in tasks {
-        let (f, id) = l7r_base::names::own(key, t.as_str());
+        let (f, id) = l7r_text::names::own(key, t.as_str());
         let Ok((_, text)) = super::spec_of(clone, f, false, staged) else {
             continue;
         };

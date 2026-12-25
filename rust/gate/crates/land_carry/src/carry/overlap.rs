@@ -17,10 +17,10 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::time::SystemTime;
 
-use l7r_base::env::Rooted;
 use l7r_event_log::guards::event_log_hooks::{
     append_row, append_row_for, append_row_with, phase_row,
 };
+use l7r_text::env::Rooted;
 use serde_json::{json, Map, Value};
 
 use super::super::run_target;

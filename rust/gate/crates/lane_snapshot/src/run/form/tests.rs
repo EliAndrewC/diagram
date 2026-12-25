@@ -164,7 +164,7 @@ fn a_hand_in_that_names_its_base_waits_on_the_unanswered_change_the_base_holds()
     b.append("landed", &end);
     let named = |commit: &str, task: &str, base: &str| {
         let line = json!({"utc": "u", "event": "done", "handed_in": true, "detail": format!("461 {task}"), "commit": commit, "base_at": base});
-        let at = b.common.join(l7r_base::names::POOL_LOG);
+        let at = b.common.join(l7r_text::names::POOL_LOG);
         let text = std::fs::read_to_string(&at).unwrap();
         std::fs::write(at, format!("{text}{line}\n")).unwrap();
     };

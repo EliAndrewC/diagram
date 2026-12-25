@@ -8,7 +8,7 @@ use super::Place;
 
 #[test]
 fn a_place_reads_its_tree_and_each_phase_line_s_clone_canonical_and_a_missing_one_as_named() {
-    let dir = l7r_base::tempdir::TempDir::new("lane-place");
+    let dir = l7r_os::tempdir::TempDir::new("lane-place");
     let root = std::fs::canonicalize(dir.path()).unwrap();
     let (real, link) = (root.join("real"), root.join("link"));
     std::fs::create_dir(&real).unwrap();

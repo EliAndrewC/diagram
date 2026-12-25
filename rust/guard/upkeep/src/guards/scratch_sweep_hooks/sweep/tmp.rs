@@ -18,7 +18,7 @@ use std::os::unix::fs::{FileTypeExt, MetadataExt};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use l7r_base::names::STANDALONE;
+use l7r_text::names::STANDALONE;
 
 use super::leftovers::feature_named;
 use super::{children, idle, worktrees, Config};
@@ -173,8 +173,8 @@ pub(super) fn landed(
                 let other = v["feature"]
                     .as_str()
                     .is_some_and(|f| f != feature && !f.starts_with(&format!("{feature}-")));
-                let recent = l7r_base::iso::parse(v["utc"].as_str().unwrap_or(""))
-                    .is_some_and(|t| t >= since);
+                let recent =
+                    l7r_os::iso::parse(v["utc"].as_str().unwrap_or("")).is_some_and(|t| t >= since);
                 other && recent && task.strip_prefix('T').and_then(|d| d.parse().ok()) == Some(*n)
             })
         })

@@ -212,7 +212,7 @@ fn a_plan_reviews_record_answers_by_task_or_block() {
 }
 
 // A plan review's record named after a line of many `recorded` words. Both patterns are searched under `fancy_regex`'s default limit of
-// a million steps, which `l7r_base::regex` lifts, so the test counts steps and waits on no clock: `each`, which tries every such word
+// a million steps, which `l7r_text::regex` lifts, so the test counts steps and waits on no clock: `each`, which tries every such word
 // to its line's end, meets the limit, and `PLAN_RECORDED`, which starts at the line's first, answers.
 #[test]
 fn a_plan_record_after_many_recordeds_is_seen_in_linear_time() {
@@ -221,7 +221,7 @@ fn a_plan_record_after_many_recordeds_is_seen_in_linear_time() {
         "recorded x ".repeat(3_000)
     );
     let search = |pattern: &str| {
-        let mut b = l7r_base::regex::builder(pattern);
+        let mut b = l7r_text::regex::builder(pattern);
         b.backtrack_limit(1_000_000)
             .build()
             .unwrap()

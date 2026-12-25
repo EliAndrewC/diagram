@@ -5,10 +5,10 @@ use serde_json::json;
 use std::path::{Path, PathBuf};
 
 use super::{may_answer, note, stop, RETURN};
-use l7r_base::iso::epoch;
-use l7r_base::session::Session;
-use l7r_base::tempdir::TempDir;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::iso::epoch;
+use l7r_os::session::Session;
+use l7r_os::tempdir::TempDir;
 use l7r_records::gm_questions::{ask, close, keep, open, read, Level, New};
 
 // 10 AM on the GM's clock.

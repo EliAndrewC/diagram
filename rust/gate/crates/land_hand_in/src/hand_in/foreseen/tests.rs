@@ -3,10 +3,10 @@
 
 use std::path::Path;
 
-use l7r_base::builder_pool::{self, Base};
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
 use l7r_gate_land_base::testkit::with_line;
+use l7r_text::builder_pool::{self, Base};
 
 use super::super::super::tests::has;
 use super::super::super::unfinished::unstartable;
@@ -287,7 +287,7 @@ fn a_moved_file_is_followed_and_an_unmerged_one_beside_it_hides_nothing() {
         .args(["update-index", "--index-info"]);
     let gone = format!("0 {}\t{CODE}\n", "0".repeat(blob.len()));
     let rows = gone + &stage(1) + &stage(2) + &stage(3);
-    let done = l7r_base::spawn::fed_bytes(&mut set, rows.into_bytes()).unwrap();
+    let done = l7r_os::spawn::fed_bytes(&mut set, rows.into_bytes()).unwrap();
     assert!(done.status.success());
     let said = ask(&tree, "refuse");
     assert_eq!(said.code, CONFLICT);

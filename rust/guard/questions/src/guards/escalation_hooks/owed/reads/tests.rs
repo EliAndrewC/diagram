@@ -9,9 +9,9 @@ use super::{at_prompt, file, make, start, start_by, Reads, HOW, LOST_S};
 use crate::guards::escalation_hooks::owed::{arbiter, note};
 
 // A clone whose list holds an item with no date, one due and one in hand, and which owes a ruling.
-fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-reads-{tag}"));
+fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-reads-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     let row = |note: &str, when: &str| json!({"utc": "1970-01-01T00:00:00Z", "at": 0, "note": note, "when": when, "state": "open", "reminded": 0});
     let rows = [
@@ -23,7 +23,7 @@ fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
     std::fs::write(d.join(".git/l7r-owed.jsonl"), text).unwrap();
     let owed = json!({"ask:x": {"kind": "ask", "t": 1.0}});
     std::fs::write(d.join(".git/arbiter-owed.json"), owed.to_string()).unwrap();
-    l7r_base::env::set("L7R_OWED_NOW", "1000000");
+    l7r_text::env::set("L7R_OWED_NOW", "1000000");
     let held = d.canonicalize().unwrap();
     d.hold(held)
 }
@@ -84,10 +84,10 @@ fn readings_that_never_come_are_made_in_the_prompt() {
     start_by(&d, "", Path::new("true"));
     assert_eq!(at_prompt(&d, ""), Reads::default());
     // asked again, the first asking still stands
-    l7r_base::env::set("L7R_OWED_NOW", (1_000_000 + LOST_S - 1).to_string());
+    l7r_text::env::set("L7R_OWED_NOW", (1_000_000 + LOST_S - 1).to_string());
     start(&d, "");
     assert_eq!(at_prompt(&d, ""), Reads::default());
-    l7r_base::env::set("L7R_OWED_NOW", (1_000_000 + LOST_S).to_string());
+    l7r_text::env::set("L7R_OWED_NOW", (1_000_000 + LOST_S).to_string());
     assert_eq!(at_prompt(&d, "").rule, ["ask:x"]);
     assert!(!file(&d, ".asked").exists());
 }
@@ -95,7 +95,7 @@ fn readings_that_never_come_are_made_in_the_prompt() {
 // Asserts STOP_HOOKS_TIME_BUDGET.prompt_reads_after.
 #[test]
 fn one_reading_is_made_at_a_time_and_a_test_may_have_it_in_the_prompt() {
-    use l7r_base::os_lock::{asked, LOCK_EX};
+    use l7r_os::os_lock::{asked, LOCK_EX};
     let d = world("one");
     let lock = std::fs::File::create(file(&d, ".lock")).unwrap();
     assert!(asked(&lock, LOCK_EX).unwrap());
@@ -105,7 +105,7 @@ fn one_reading_is_made_at_a_time_and_a_test_may_have_it_in_the_prompt() {
     make(&d, "");
     assert!(file(&d, "").exists());
     std::fs::remove_file(file(&d, "")).unwrap();
-    l7r_base::env::set(HOW, "now");
+    l7r_text::env::set(HOW, "now");
     start(&d, "");
     assert!(!file(&d, ".asked").exists());
     assert_eq!(at_prompt(&d, "").rule, ["ask:x"]);

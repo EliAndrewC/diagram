@@ -356,7 +356,7 @@ fn triggers(name: &str, v: &Value, problems: &mut Vec<String>) {
             ),
             "figure" => (
                 text(t, "target").is_some()
-                    && text(t, "figure").is_some_and(|f| l7r_base::regex::build(f).is_ok())
+                    && text(t, "figure").is_some_and(|f| l7r_text::regex::build(f).is_ok())
                     && (t.get("above").and_then(Value::as_f64).is_some() || t.get("below").and_then(Value::as_f64).is_some()),
                 "target: a make target, figure: a pattern whose first group is the number, above or below: the line it crosses",
             ),

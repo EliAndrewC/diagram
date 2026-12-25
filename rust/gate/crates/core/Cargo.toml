@@ -7,10 +7,12 @@ publish = false
 
 [features]
 # the base's repository in memory comes with it (491 T38), so every gate crate's test build has the one feature set
-testkit = ["l7r_base/testkit"]
+testkit = ["l7r_os/testkit"]
 
 [dependencies]
 fancy-regex = { workspace = true }
+l7r_text = { path = "../../../guard/shared/text" }
+l7r_os = { path = "../../../guard/shared/os" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_records = { path = "../../../guard/shared/records" }
 # the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)

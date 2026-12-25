@@ -14,7 +14,7 @@ pub(super) fn trees(root: &Path) -> Vec<PathBuf> {
         .arg("-C")
         .arg(root)
         .args(["worktree", "list", "--porcelain"]);
-    let listed = l7r_base::spawn::output(&mut asked)
+    let listed = l7r_os::spawn::output(&mut asked)
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
         .unwrap_or_default();
     listed

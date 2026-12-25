@@ -62,7 +62,7 @@ Tests are written with the code and both run together; the one case that runs a 
 
 - **No magic string and no constant that depends on the machine in production code.** The repository's root above all is asked of git,
   never written out: it was `/gm-assistant` and is now `/diagram`. No check; `/diagram` is still written in places, for one in
-  `rust/guard/shared/base/src/layout.rs` (seen 2026-12-19), which is no model for new code.
+  `rust/guard/shared/text/src/layout.rs` (seen 2026-12-19), which is no model for new code.
 
 ## Comments
 

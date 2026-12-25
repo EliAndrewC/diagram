@@ -292,13 +292,13 @@ pub fn builders_at(at: &Path) -> Option<usize> {
 // PROCESS: MEASURED_MAX_BUILDERS.light_counted_apart
 #[must_use]
 pub fn lights(common: &Path) -> usize {
-    count(common, BUILDERS_LIGHT, l7r_base::builder_pool::LIGHT)
+    count(common, BUILDERS_LIGHT, l7r_text::builder_pool::LIGHT)
 }
 
 // [`lights`] in the clone holding `at`, any tree of it; the default where `at` is in no git tree.
 #[must_use]
 pub fn lights_at(at: &Path) -> usize {
-    common_of(at).map_or(l7r_base::builder_pool::LIGHT, |common| lights(&common))
+    common_of(at).map_or(l7r_text::builder_pool::LIGHT, |common| lights(&common))
 }
 
 // The pool's spare trees ([`TREE_SPARE`]) recorded in the clone holding `at`, read as [`builders_at`] reads its count: None where

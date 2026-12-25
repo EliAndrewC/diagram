@@ -27,10 +27,10 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
-use l7r_base::names::LANE_DIR;
 use l7r_gate_core::program::{answering, is_gate, LAND};
 use l7r_gate_core::Reply;
 use l7r_lane::lane_log::write;
+use l7r_text::names::LANE_DIR;
 use serde_json::{json, Map, Value};
 
 use super::branches::{tip, MAIN};
@@ -129,7 +129,7 @@ struct Held(std::fs::File);
 
 impl Drop for Held {
     fn drop(&mut self) {
-        l7r_base::tool::flock_released(&self.0);
+        l7r_os::tool::flock_released(&self.0);
     }
 }
 
@@ -137,7 +137,7 @@ impl Drop for Held {
 // `flock` child never started) is an error, never read as another child's.
 fn lock_within(common: &Path, wait: f64) -> Result<Option<Held>, String> {
     let file = common.join(LANE_DIR).join(LOCK);
-    l7r_base::tool::flock_within(&file, wait)
+    l7r_os::tool::flock_within(&file, wait)
         .map(|lock| lock.map(Held))
         .map_err(|e| format!("backup-push: {}: {e}", file.display()))
 }
@@ -364,7 +364,7 @@ pub fn push_with(
     cmd.args(["push", "-q", "origin"])
         .arg(format!("{commit}:refs/heads/{branch}"))
         .envs(push_env(root, &token));
-    let out = l7r_base::spawn::output(&mut cmd).map_err(spawn_failed)?;
+    let out = l7r_os::spawn::output(&mut cmd).map_err(spawn_failed)?;
     let seconds = (began.elapsed().as_secs_f64() * 100.0).round() / 100.0;
     let ok = out.status.success();
     let out =

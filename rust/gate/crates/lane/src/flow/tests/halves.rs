@@ -15,7 +15,7 @@ fn a_build_half_handed_in_is_followed_by_the_pick_of_its_closing_half() {
     let since = ("the run", "2026-12-24T18:00:00Z");
     l7r_lane::pool_hold::run::set(&w.common, &names, since, (false, 2, 10)).unwrap();
     let brief = serde_json::json!({"utc": "2026-12-24T18:01:00Z", "event": "brief", "tree": w.tree, "detail": "900 T01", "kind": "build-half"});
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     let mut log = std::fs::OpenOptions::new()
         .create(true)
         .append(true)

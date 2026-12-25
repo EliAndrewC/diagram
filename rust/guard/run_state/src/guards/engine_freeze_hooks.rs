@@ -26,11 +26,11 @@ use serde_json::{json, Value};
 use crate::guards::agent_stall_hooks::last_record;
 use crate::guards::finished_run_hooks::runs::{owner, realpath, Procs};
 use crate::guards::pair_hooks::REVIEW_AGENTS;
-use l7r_base::log;
-use l7r_base::session::Session;
 use l7r_base::state::field;
-use l7r_base::tool::ask_gate;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_os::tool::ask_gate;
 
 pub const GUARD: Guard = Guard {
     name: "engine-freeze-hooks",
@@ -70,8 +70,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
                 root: PathBuf::from("/proc"),
                 mine: std::process::id(),
             },
-            // `l7r_base::env`, where a test sets its own
-            stale: l7r_base::env::opt("AGENT_STALE_S")
+            // `l7r_text::env`, where a test sets its own
+            stale: l7r_text::env::opt("AGENT_STALE_S")
                 .and_then(|v| v.parse().ok())
                 .unwrap_or(300),
             tree: std::env::var("L7R_GUARD_TREE")
@@ -142,7 +142,7 @@ fn review_tree(transcript: &Path) -> Option<PathBuf> {
             .0,
     );
     // a worktree in either layout: its own `.git`, a directory, or a file the resolver reads a git common directory from
-    let worktree = tree.join(".git").exists() && l7r_base::layout::common_dir(&tree).is_some();
+    let worktree = tree.join(".git").exists() && l7r_text::layout::common_dir(&tree).is_some();
     (tree.is_absolute() && worktree).then_some(tree)
 }
 

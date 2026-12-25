@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use serde_json::json;
 
 use super::{ask, bash, call_of, edit, event, put, refused, Call};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 const PLAN: &str = "specs/461-lane/plan.md";
 const CODE: &str = "rust/guard/src/lib.rs";
@@ -41,7 +41,7 @@ fn a_merge_of_staging_or_develop_takes_a_tip_and_passes_with_no_escape() {
 }
 
 fn git(dir: &Path, args: &[&str]) -> bool {
-    l7r_base::testkit::git::run(&dir.to_string_lossy(), args).ok()
+    l7r_os::testkit::git::run(&dir.to_string_lossy(), args).ok()
 }
 
 // A coordinator's tree that is a real repository with a builder pool, a merge stopped on `PLAN` and `CODE` (both sides changed

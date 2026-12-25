@@ -86,7 +86,7 @@ fn load_by(common: &Path, since: f64, first: u64) -> Vec<Phase> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use l7r_base::tempdir::TempDir;
+    use l7r_os::tempdir::TempDir;
 
     #[test]
     fn a_log_is_read_back_from_its_end_to_the_time_asked() {
@@ -117,7 +117,7 @@ mod tests {
         assert_eq!((one.sid.as_str(), one.tree), ("s1", "/t/b2".into()));
         assert!((one.span.1 - one.span.0 - 30.0).abs() < f64::EPSILON);
         // a log last written before the time asked is not read, and none at all is none
-        assert_eq!(load(&dir, l7r_base::iso::now() + 60.0), []);
+        assert_eq!(load(&dir, l7r_os::iso::now() + 60.0), []);
         assert_eq!(load(&dir.join("none"), since), []);
     }
 }

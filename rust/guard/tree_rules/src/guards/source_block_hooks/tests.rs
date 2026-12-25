@@ -4,15 +4,15 @@
 use serde_json::{json, Value};
 
 use super::{decide, report};
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
 
 const BLOCK: &str =
     "<!-- SOURCE: GM NOTES - DO NOT MODIFY -->\nThe color of the sky.\n<!-- END SOURCE -->";
 
-fn file(tag: &str, text: &str) -> l7r_base::tempdir::Held<String> {
-    l7r_base::log::quiet();
-    let dir = l7r_base::tempdir::TempDir::new(&format!("guard-source-{tag}"));
+fn file(tag: &str, text: &str) -> l7r_os::tempdir::Held<String> {
+    l7r_os::log::quiet();
+    let dir = l7r_os::tempdir::TempDir::new(&format!("guard-source-{tag}"));
     let path = dir.join("doc.md");
     std::fs::write(&path, text).unwrap();
     let held = path.to_string_lossy().into_owned();
@@ -288,7 +288,7 @@ fn a_git_write_over_a_directory_is_refused_and_says_the_way_past() {
     let dir = path.trim_end_matches("/doc.md");
     for args in [&["init", "-q"][..], &["add", "doc.md"]] {
         let mut git = std::process::Command::new("git");
-        let done = l7r_base::spawn::output(git.args(args).current_dir(dir)).unwrap();
+        let done = l7r_os::spawn::output(git.args(args).current_dir(dir)).unwrap();
         assert!(done.status.success());
     }
     let bash = |cmd: &str| {

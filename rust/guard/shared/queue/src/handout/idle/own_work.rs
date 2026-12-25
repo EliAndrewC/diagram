@@ -9,7 +9,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::Tree;
+use l7r_text::builder_pool::Tree;
 
 // What a run does for the tree it is in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

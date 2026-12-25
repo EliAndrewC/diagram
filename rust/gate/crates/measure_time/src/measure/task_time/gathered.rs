@@ -190,7 +190,7 @@ pub(super) fn booked(g: &mut Gathered, flown: &Flown) -> Result<(Ledger, Ledger)
         ..columns::Subagents::default()
     };
     // what the reading and that freed is given back before the booking adds its own
-    l7r_base::arena::trim();
+    l7r_os::arena::trim();
     let (got, runs, subs, batches, window) = (&g.got, &g.runs, &g.subs, &g.batches, g.window);
     let carry_of: HashMap<String, String> = g
         .carried
@@ -209,7 +209,7 @@ pub(super) fn booked(g: &mut Gathered, flown: &Flown) -> Result<(Ledger, Ledger)
         lanes: &g.lanes,
     };
     let mut whole = book::book(&world(&flown.agents, got.window))?;
-    l7r_base::arena::trim();
+    l7r_os::arena::trim();
     let mut l = book::book(&world(&flown.inside, window))?;
     // the correctness tier's checks, a category of their own on the landings' side, never blocking
     book::tier::check_tier(&mut whole, &got.aside, got.window);

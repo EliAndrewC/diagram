@@ -18,9 +18,9 @@ fn common(c: &Path) -> PathBuf {
 // The develop branch layout with a started feature: the checkout `m` (a real repository, one empty commit), the coordinator's tree
 // `m/.worktrees/coordinator` linked to it and named in the registry, answered as `c`, its feature's specs there and its task starts
 // in the checkout's `.git` ([`common`]).
-fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new(&format!("queue-readings-{tag}"));
+fn world(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new(&format!("queue-readings-{tag}"));
     let (keep, d) = {
         let canon = d.canonicalize().unwrap();
         (d, canon)
@@ -52,13 +52,13 @@ fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
         "--detach",
         &c.to_string_lossy(),
     ]);
-    let entry = l7r_base::builder_pool::Tree {
+    let entry = l7r_text::builder_pool::Tree {
         tree: c.clone(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&common(&c), &[entry]).unwrap();
+    l7r_text::builder_pool::write(&common(&c), &[entry]).unwrap();
     std::fs::create_dir_all(c.join("specs/385-x")).unwrap();
     std::fs::write(c.join("specs/385-x/tasks.md"), TASKS).unwrap();
     std::fs::write(common(&c).join("task-starts.jsonl"), START).unwrap();
@@ -189,8 +189,8 @@ fn every_open_performance_task_of_every_active_feature_is_listed() {
 #[test]
 fn task_start_s_performance_picker_skips_a_waiting_task() {
     let (_dir, c) = world("perf-waits");
-    l7r_base::env::set("L7R_EVENTS_DIR", c.join("events"));
-    l7r_base::env::unset("L7R_WAITS_NOW");
+    l7r_text::env::set("L7R_EVENTS_DIR", c.join("events"));
+    l7r_text::env::unset("L7R_WAITS_NOW");
     let write = |tasks: &str| std::fs::write(c.join("specs/385-x/tasks.md"), tasks).unwrap();
     let picked = || next(&c, "385-x").map(|t| t.id);
     let tasks = |second: &str| {
@@ -227,7 +227,7 @@ fn task_start_s_performance_picker_skips_a_waiting_task() {
     std::fs::create_dir_all(c.join("events")).unwrap();
     std::fs::write(c.join("events/385-x.jsonl"), b"\xff\xfe\n").unwrap();
     assert_eq!(picked().as_deref(), Some("T04"));
-    l7r_base::env::unset("L7R_EVENTS_DIR");
+    l7r_text::env::unset("L7R_EVENTS_DIR");
 }
 
 // ONE PICK, task-start's too. What the Stop names, `make task-start` takes ([`super::policy_departure`] names no departure for the
@@ -261,8 +261,8 @@ fn the_policy_pick_reads_a_feature_s_landings_once_for_every_wait() {
     let (_dir, c) = world("sched-lands");
     let events = c.join("events");
     std::fs::create_dir_all(&events).unwrap();
-    l7r_base::env::set("L7R_EVENTS_DIR", &events);
-    l7r_base::env::set("L7R_WAITS_NOW", "2026-11-21T20:00:00Z");
+    l7r_text::env::set("L7R_EVENTS_DIR", &events);
+    l7r_text::env::set("L7R_WAITS_NOW", "2026-11-21T20:00:00Z");
     let land = landed(r#""tasks":["T01"]"#, "2026-11-21T10:00:00Z", true);
     std::fs::write(events.join("385-x.jsonl"), format!("{land}\n")).unwrap();
     let day = "(waits: a full day after T01 lands)";
@@ -271,8 +271,8 @@ fn the_policy_pick_reads_a_feature_s_landings_once_for_every_wait() {
     );
     std::fs::write(c.join("specs/385-x/tasks.md"), boxes).unwrap();
     assert_eq!(next(&c, "385-x").map(|t| t.id).as_deref(), Some("T06"));
-    l7r_base::env::unset("L7R_WAITS_NOW");
-    l7r_base::env::unset("L7R_EVENTS_DIR");
+    l7r_text::env::unset("L7R_WAITS_NOW");
+    l7r_text::env::unset("L7R_EVENTS_DIR");
 }
 
 // The policy's pick reads the coordinator's tree, never the common directory's parent: the checkout's `.git` registry names the
@@ -300,9 +300,9 @@ fn the_policy_pick_reads_the_coordinator_s_tree() {
 // can place, or one that did not land, is none.
 #[test]
 fn a_feature_s_landings_are_its_tasks_latest_and_a_line_with_no_time_is_none() {
-    let dir = l7r_base::tempdir::TempDir::new("landings");
-    l7r_base::env::set("L7R_EVENTS_DIR", dir.join("events"));
-    let log = l7r_base::layout::log_path(&dir, "385-x");
+    let dir = l7r_os::tempdir::TempDir::new("landings");
+    l7r_text::env::set("L7R_EVENTS_DIR", dir.join("events"));
+    let log = l7r_text::layout::log_path(&dir, "385-x");
     std::fs::create_dir_all(log.parent().unwrap()).unwrap();
     let lines = [
         landed(r#""tasks":["T02","T03"]"#, "2026-11-21T08:00:00Z", true),
@@ -328,7 +328,7 @@ fn a_feature_s_landings_are_its_tasks_latest_and_a_line_with_no_time_is_none() {
 // Asserts SESSION_SET_DOWN_CHECKED.held_unnamed.
 #[test]
 fn a_feature_s_newest_set_down_ruling_is_the_one_that_holds_it() {
-    let dir = l7r_base::tempdir::TempDir::new("newest-ruling");
+    let dir = l7r_os::tempdir::TempDir::new("newest-ruling");
     let log = dir.join("specs/386-y/arbiter.jsonl");
     std::fs::create_dir_all(log.parent().unwrap()).unwrap();
     let row = |ruling: &str, day: u32| {

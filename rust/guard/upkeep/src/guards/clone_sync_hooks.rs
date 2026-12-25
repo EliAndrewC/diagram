@@ -13,13 +13,13 @@ use std::time::Duration;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use l7r_base::layout::{Layout, Shape};
-use l7r_base::log;
 use l7r_base::make::targets;
-use l7r_base::session::Session;
 use l7r_base::state::field;
-use l7r_base::tool::{ask, ask_gate_built, within, Said};
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_os::tool::{ask, ask_gate_built, within, Said};
+use l7r_text::layout::{Layout, Shape};
 
 #[cfg(test)]
 use claims::GITS;
@@ -50,7 +50,7 @@ const BEHIND_TEST_TARGETS: [&str; 9] = [
 
 static ENGINE_PATH: LazyLock<Regex> = LazyLock::new(|| {
     // a pool map's spec (`.spec.json`, `.compound.json`) or its hand-drawn sheet (`.svg`)
-    l7r_base::regex::build(r"^(l7r/.*\.py|pool/.*\.(json|svg))$")
+    l7r_text::regex::build(r"^(l7r/.*\.py|pool/.*\.(json|svg))$")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -308,12 +308,12 @@ fn routed(cx: &Ctx, fp: &str) -> Option<(PathBuf, bool)> {
 }
 
 // The edit refused where its clone is marked parked-pending: the move to the develop branch layout leaves the marker
-// [`l7r_base::layout::PARKED_PENDING`] in the clone's `.git`, its JSON naming the coordinator's tree and the time. It is asked before
+// [`l7r_text::layout::PARKED_PENDING`] in the clone's `.git`, its JSON naming the coordinator's tree and the time. It is asked before
 // the dirty test and every other, since a parked clone's work, dirty or clean and whoever's, belongs in the coordinator's tree;
 // `make layout-restore STEP=cutover` removes the marker. A marker that does not parse still refuses, naming the registry that holds
 // the tree.
 fn parked(cx: &Ctx, clone: &Path) -> Option<Answer> {
-    let marker = clone.join(".git").join(l7r_base::layout::PARKED_PENDING);
+    let marker = clone.join(".git").join(l7r_text::layout::PARKED_PENDING);
     let mark: Value =
         serde_json::from_str(&std::fs::read_to_string(marker).ok()?).unwrap_or_default();
     let (coord, since) = (text(&mark, "coordinator"), text(&mark, "since"));
@@ -324,7 +324,7 @@ fn parked(cx: &Ctx, clone: &Path) -> Option<Answer> {
         .unwrap_or_default();
     // a marker naming no tree points at the registry the coordinator's tree is read from
     let work = if coord.is_empty() {
-        let registry = cx.main.join(".git").join(l7r_base::builder_pool::FILE);
+        let registry = cx.main.join(".git").join(l7r_text::builder_pool::FILE);
         format!(
             "the coordinator's tree, the `coordinator` entry of {}",
             registry.display()
@@ -473,7 +473,7 @@ fn staged(cx: &Ctx) -> bool {
     Layout::of(&cx.main).is_some_and(|l| {
         l.shape() == Shape::Layout
             && l7r_lane_facts::knobs::hand_in_base(l.common())
-                == Ok(l7r_base::builder_pool::Base::Staged)
+                == Ok(l7r_text::builder_pool::Base::Staged)
     })
 }
 
@@ -587,7 +587,7 @@ fn hold_line(cx: &Ctx, clone: &Path, git_dir: &Path) -> Option<String> {
     let key = format!("{}\n{}\n{}", h.utc, h.who, h.reason);
     l7r_base::once::repeat(record.as_deref(), "lane-hold", &key, 0)
         .is_none()
-        .then(|| l7r_lane::lane_hold::standing(git_dir, l7r_base::iso::now()))
+        .then(|| l7r_lane::lane_hold::standing(git_dir, l7r_os::iso::now()))
         .flatten()
         .map(|s| format!("lane: {}", s.line(clone)))
 }

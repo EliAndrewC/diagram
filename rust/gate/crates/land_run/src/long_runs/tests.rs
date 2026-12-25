@@ -260,9 +260,9 @@ fn a_member_the_first_term_missed_is_ended_with_the_cohort() {
         !alive(member)
     });
     // the test's own member, never left running whatever the outcome
-    l7r_base::signal::send(
-        l7r_base::signal::Target::Process(member),
-        l7r_base::signal::SIGKILL,
+    l7r_os::signal::send(
+        l7r_os::signal::Target::Process(member),
+        l7r_os::signal::SIGKILL,
     );
     assert!(ended);
 }
@@ -310,9 +310,9 @@ fn a_member_that_ignores_term_is_killed_with_the_cohort() {
             .unwrap_or_default()
             .contains(" S ")
     });
-    l7r_base::signal::send(
-        l7r_base::signal::Target::Process(member),
-        l7r_base::signal::SIGKILL,
+    l7r_os::signal::send(
+        l7r_os::signal::Target::Process(member),
+        l7r_os::signal::SIGKILL,
     );
     assert!(gone);
 }

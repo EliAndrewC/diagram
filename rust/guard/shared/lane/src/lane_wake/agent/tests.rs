@@ -7,10 +7,10 @@ use serde_json::json;
 
 use super::{stranded, LOG, MOVED, PID};
 use crate::lane_wake::owed::{dispatch_owed, replied, FINDINGS};
-use l7r_base::names::lane_dir;
-use l7r_base::names::LANE_LOG;
-use l7r_base::tempdir::TempDir;
 use l7r_lane_facts::agent::ENV;
+use l7r_os::tempdir::TempDir;
+use l7r_text::names::lane_dir;
+use l7r_text::names::LANE_LOG;
 
 fn put(path: &Path, lines: &[serde_json::Value]) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();

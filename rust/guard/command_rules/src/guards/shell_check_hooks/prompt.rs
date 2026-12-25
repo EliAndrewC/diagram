@@ -13,7 +13,7 @@ use fancy_regex::Regex;
 
 // A heredoc whose delimiter is quoted or escaped: its delimiter in group 1, 2 or 3, its opener's line and body in group 4.
 static QUOTED_HEREDOC: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(
+    l7r_text::regex::build(
         r#"(?sm)<<-?\s*(?:'([^'\n]+)'|"([^"\n]+)"|\\((?>[^\s'"\\;&|<>()`]+)))(.*?)^[ \t]*(?:\1|\2|\3)[ \t]*$"#,
     )
     .unwrap_or_else(|e| unreachable!("{e}"))

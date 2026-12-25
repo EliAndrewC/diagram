@@ -1,5 +1,5 @@
 // The pool in the develop branch layout: every tree the pool makes or names is `<checkout>/.worktrees/<role>`, as the resolver
-// (`l7r_base::layout`) answers it - a builder's `b<N>`, the lane's `land`, the correctness tier's `check` - and the checkout and
+// (`l7r_text::layout`) answers it - a builder's `b<N>`, the lane's `land`, the correctness tier's `check` - and the checkout and
 // the coordinator's tree are no builder's to adopt. The rest of this suite stands in the same layout ([`super::layout_world`]);
 // these cases also ask from the checkout itself.
 

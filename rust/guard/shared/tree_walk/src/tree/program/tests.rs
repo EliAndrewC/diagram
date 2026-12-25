@@ -49,7 +49,7 @@ fn a_program_builds_only_the_patterns_it_reaches() {
         let names = all_program_names(&body.to_string_lossy(), Some(dir), true, true, &|p| {
             Path::new(p).is_file()
         });
-        let built = l7r_base::regex::BUILT.lock().unwrap().clone();
+        let built = l7r_text::regex::BUILT.lock().unwrap().clone();
         println!("T96 built {}", serde_json::to_string(&built).unwrap());
         println!("T96 names {}", serde_json::to_string(&names).unwrap());
         return;
@@ -394,7 +394,7 @@ fn each_gate_passes_wherever_its_pattern_matches() {
 // one among them), U+180E, U+200B and U+FEFF inside a literal, alone and beside a word.
 #[test]
 fn the_literals_are_what_the_literal_pattern_found() {
-    let pattern = l7r_base::regex::build(r#"(['"])([^'"\s\\]+)\1"#).unwrap();
+    let pattern = l7r_text::regex::build(r#"(['"])([^'"\s\\]+)\1"#).unwrap();
     let found = |body: &str| -> Vec<(usize, String)> {
         pattern
             .captures_iter(body)
@@ -443,7 +443,7 @@ fn the_literals_are_what_the_literal_pattern_found() {
 // or more also holds pairs it never reads.
 #[test]
 fn the_runs_hold_every_pair_the_joined_pattern_read() {
-    let pattern = l7r_base::regex::build(
+    let pattern = l7r_text::regex::build(
         r#"(?:\bjoin\(\s*(['"])([^'"\s\\]+)\1\s*,|(['"])([^'"\s\\]+)\3\s*\)?\s*/)\s*(['"])([^'"\s\\]+)\5"#,
     )
     .unwrap();
@@ -510,9 +510,9 @@ fn a_triple_quote_nothing_closes_is_read_in_time() {
 #[test]
 fn triple_quoted_text_is_blanked_as_the_pattern_blanked_it() {
     let pattern = r#"(?s)"""(?:\\.|(?!""").)*"""|'''(?:\\.|(?!''').)*'''"#;
-    let pattern = l7r_base::regex::build(pattern).unwrap();
+    let pattern = l7r_text::regex::build(pattern).unwrap();
     let pieces = ["\"\"\"", "'''", "\"", "'", "\\", "a", "\n", "é"];
-    let texts = l7r_base::testkit::texts_by(&pieces, 4);
+    let texts = l7r_os::testkit::texts_by(&pieces, 4);
     for text in &texts {
         let (scan, old) = (
             without_text(text),

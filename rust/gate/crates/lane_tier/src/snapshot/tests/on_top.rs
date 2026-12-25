@@ -26,7 +26,7 @@ fn world(tag: &str) -> World {
 }
 
 fn pool_line(w: &World, line: &Value) {
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     let text = std::fs::read_to_string(&log).unwrap_or_default();
     std::fs::write(&log, format!("{text}{line}\n")).unwrap();
 }

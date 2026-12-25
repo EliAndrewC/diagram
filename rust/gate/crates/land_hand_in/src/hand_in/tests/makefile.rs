@@ -5,8 +5,8 @@
 
 use super::super::run;
 use super::{commit, handed_out, has, landed, nothing_done, pool, put, CLONE};
-use l7r_base::builder_pool::Base;
 use l7r_gate_core::ci::fixtures::git;
+use l7r_text::builder_pool::Base;
 
 const MAKE: &str = "make builder-done T=T01 F=9001 MSG='9001 T01: the work'";
 

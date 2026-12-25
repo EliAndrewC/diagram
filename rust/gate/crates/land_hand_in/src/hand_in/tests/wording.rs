@@ -5,9 +5,9 @@
 
 use std::path::Path;
 
-use l7r_base::builder_pool::Base;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
+use l7r_text::builder_pool::Base;
 
 use super::super::super::tests::has;
 use super::super::run;

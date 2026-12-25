@@ -8,7 +8,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 static REFUSED: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r#"(?i)NOT[\s*_`"']+FAITHFUL"#).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(r#"(?i)NOT[\s*_`"']+FAITHFUL"#).unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // Whether `text` says NOT FAITHFUL, however the two words are marked up.

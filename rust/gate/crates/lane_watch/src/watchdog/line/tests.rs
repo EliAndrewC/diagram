@@ -223,7 +223,7 @@ fn a_priority_s_clock_starts_at_its_last_move_and_a_held_one_names_its_hold() {
 #[test]
 fn the_record_goes_from_one_watchdog_to_the_next_and_a_bad_one_reads_as_none() {
     let t = told::dir("line-record");
-    let dir = l7r_base::names::lane_dir(t.path());
+    let dir = l7r_text::names::lane_dir(t.path());
     std::fs::create_dir_all(&dir).unwrap();
     let (mut shown, asked) = quiet();
     shown.builders = 9;

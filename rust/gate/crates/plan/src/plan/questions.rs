@@ -18,7 +18,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_base::plan_text::blocks;
+use l7r_os::plan_text::blocks;
 use l7r_records::features::lookup::{features, At, Which};
 use l7r_records::features::task_file::listed;
 

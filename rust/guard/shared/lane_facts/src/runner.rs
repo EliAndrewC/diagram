@@ -3,8 +3,8 @@
 
 use std::path::Path;
 
-use l7r_base::names::lane_dir;
-use l7r_base::tool::flock;
+use l7r_os::tool::flock;
+use l7r_text::names::lane_dir;
 
 // The runner's lock, in the lane's directory (the `lane_base` crate's `locks::LOCK`): held by `flock` while a runner lives.
 pub const RUNNER_LOCK: &str = "lane.lock";

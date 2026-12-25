@@ -1,7 +1,7 @@
 // A record missing from a tree of this project is said; one present, or missing from a scratch world, is not.
 
 use super::{missing, PROJECT_MARK};
-use crate::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 // Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
 #[test]

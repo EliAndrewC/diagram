@@ -1,7 +1,7 @@
 use serde_json::{json, Map, Value};
 
 use super::refusal;
-use l7r_base::testkit::dir;
+use l7r_os::testkit::dir;
 
 fn rulings(rows: &[(&str, &str, &str)]) -> Map<String, Value> {
     rows.iter()

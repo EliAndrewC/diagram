@@ -3,8 +3,8 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_base::iso;
-use l7r_base::tempdir::TempDir;
+use l7r_os::iso;
+use l7r_os::tempdir::TempDir;
 use serde_json::{json, Map, Value};
 
 use super::{briefed, finished, moved, Homes, FILE, TAIL};
@@ -74,7 +74,7 @@ pub fn every(common: &Path) -> Vec<Value> {
 
 // `row` as a transcript holds it, stamped `t`.
 pub fn row(t: u64, mut row: Value) -> String {
-    row["timestamp"] = l7r_base::iso::utc(t).into();
+    row["timestamp"] = l7r_os::iso::utc(t).into();
     row.to_string()
 }
 
@@ -206,7 +206,7 @@ fn a_task_s_transcripts_are_read_from_its_first_brief_on() {
         row("2026-12-19T03:00:00Z", "494 T86,T87"),
         json!({"utc": "2026-12-19T04:00:00Z", "event": "done", "detail": "494 T89"}).to_string(),
     ];
-    put(&dir.join(l7r_base::names::POOL_LOG), &log.join("\n"));
+    put(&dir.join(l7r_text::names::POOL_LOG), &log.join("\n"));
     let at = |t: &[&str]| briefed(&dir, "494", &tasks(t));
     let hour = |h: &str| iso::parse(&format!("2026-12-19T{h}:00:00Z")).unwrap();
     for (asked, want) in [

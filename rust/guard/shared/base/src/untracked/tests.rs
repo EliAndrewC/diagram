@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use super::{files, git_z, held, lines, listed, scans, taken, under, with_tracked};
-use crate::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn put(root: &Path, names: &[&str]) {
     for name in names {

@@ -5,10 +5,11 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{cli, written};
-use l7r_base::names::lane_dir;
-use l7r_base::tempdir::TempDir;
 use l7r_lane::lane_wake::watchdog::guard::{AGAIN_KNOB, DOWN_KNOB, LOCK, LOG, POLL_KNOB};
-use l7r_lane_facts::{agent::testkit, agent::PROC_ENV};
+use l7r_lane_facts::agent::testkit;
+use l7r_os::session::PROC_ENV;
+use l7r_os::tempdir::TempDir;
+use l7r_text::names::lane_dir;
 
 // A clone whose coordinator's tree is its own directory, the guard's bounds a moment, and the hook's input there.
 fn world(tag: &str) -> (TempDir, PathBuf, Value) {
@@ -20,7 +21,7 @@ fn world(tag: &str) -> (TempDir, PathBuf, Value) {
     std::fs::write(coord.join(".git/builder-pool.json"), pool.to_string()).unwrap();
     std::fs::write(dir.path().join("t.jsonl"), "{}").unwrap();
     for (knob, s) in [(POLL_KNOB, "0.02"), (DOWN_KNOB, "0.05"), (AGAIN_KNOB, "0")] {
-        l7r_base::env::set(knob, s);
+        l7r_text::env::set(knob, s);
     }
     let input = json!({"hook_event_name": "Stop", "session_id": "s1", "cwd": coord, "transcript_path": dir.path().join("t.jsonl")});
     (dir, coord.join(".git"), input)
@@ -37,13 +38,13 @@ fn it_wakes_the_session_where_no_watchdog_runs_and_a_second_is_refused_by_the_lo
     assert!(woke
         .stderr
         .starts_with("watchdog-guard: NO WATCHDOG RUNS since "));
-    let _held = l7r_base::tool::flock_within(&lane_dir(&common).join(LOCK), 5.0)
+    let _held = l7r_os::tool::flock_within(&lane_dir(&common).join(LOCK), 5.0)
         .unwrap()
         .unwrap();
     let second = cli(&input.to_string());
     assert_eq!((second.code, second.stderr.as_str()), (0, ""));
     // a session's start waits past the running one's next look, and no longer
-    l7r_base::env::set(POLL_KNOB, "-4.9");
+    l7r_text::env::set(POLL_KNOB, "-4.9");
     input["hook_event_name"] = json!("SessionStart");
     assert_eq!(cli(&input.to_string()).code, 0);
 }
@@ -70,7 +71,7 @@ fn nothing_runs_for_another_session_or_once_its_own_has_ended() {
     let own =
         std::fs::read_to_string(proc.join(std::process::id().to_string()).join("stat")).unwrap();
     let session = own.split_whitespace().nth(3).unwrap();
-    l7r_base::env::set(DOWN_KNOB, "60");
+    l7r_text::env::set(DOWN_KNOB, "60");
     let ended = std::thread::scope(|s| {
         s.spawn(|| {
             std::thread::sleep(std::time::Duration::from_millis(300));

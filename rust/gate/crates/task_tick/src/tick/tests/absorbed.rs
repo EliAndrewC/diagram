@@ -3,7 +3,7 @@
 use super::*;
 
 // A repository whose T05 is built inside T01's section, reviewed CLEAR, its own stub unfilled: it, its root and the plan.
-pub(super) fn absorbed(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf, String) {
+pub(super) fn absorbed(tag: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf, String) {
     let dir = held_repo(tag);
     let root = root_of(&dir);
     let host = "## T01 the task\n\n### T01 Approach (checklist part A)\n\n1. **one** answered, for T05 too\n\nBuilt here: T05 - the half it absorbed\n\n";
@@ -12,7 +12,7 @@ pub(super) fn absorbed(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::Pat
     put(&root, "specs/9001-x/plan.md", &plan);
     let tasks = "- [ ] T01 host\n- [ ] T05 absorbed\n- [ ] T06 left open\n";
     put(&root, "specs/9001-x/tasks.md", tasks);
-    let sec = l7r_base::plan_text::task_sections(&plan)
+    let sec = l7r_os::plan_text::task_sections(&plan)
         .remove("T01")
         .unwrap();
     let digest = l7r_base::sha256::hex(sec.as_bytes());
@@ -115,7 +115,7 @@ fn a_task_built_inside_a_section_whose_approach_does_not_name_it_is_refused() {
     let unnamed = plan.replace(", for T05 too", "");
     put(&root, "specs/9001-x/plan.md", &unnamed);
     // the host's section is reviewed CLEAR as it stands, so its Approach alone refuses
-    let sec = l7r_base::plan_text::task_sections(&unnamed)
+    let sec = l7r_os::plan_text::task_sections(&unnamed)
         .remove("T01")
         .unwrap();
     let digest = l7r_base::sha256::hex(sec.as_bytes());
@@ -144,7 +144,7 @@ fn a_task_built_inside_an_archived_host_closes_and_an_unreadable_plan_raises() {
         "specs/9001-x/tasks.md",
         "- [x] T01 host\n- [ ] T05 absorbed\n- [ ] T06 left open\n",
     );
-    let sec = l7r_base::plan_text::task_sections(host)
+    let sec = l7r_os::plan_text::task_sections(host)
         .remove("T01")
         .unwrap();
     let digest = l7r_base::sha256::hex(sec.as_bytes());
@@ -167,7 +167,7 @@ fn a_task_built_inside_an_archived_host_closes_and_an_unreadable_plan_raises() {
     let stub = l7r_gate_plan::plan::template::stubs("T05")[1].clone();
     let plan = format!("{host}{stub}");
     put(&root, "specs/9001-x/plan.md", &plan);
-    let sec = l7r_base::plan_text::task_sections(&plan)
+    let sec = l7r_os::plan_text::task_sections(&plan)
         .remove("T01")
         .unwrap();
     let digest = l7r_base::sha256::hex(sec.as_bytes());

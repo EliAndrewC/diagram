@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::super::report::{checking, stops, Checking, CHECKING_S, OVERDUE};
@@ -42,7 +42,7 @@ impl World {
             .as_secs();
         let path = common.join("l7r-reports/497-T07.md");
         let mv = json!({"move": DISPATCHED, "task": "497 T07", "run": "u", "pid": builder, "agent_log": "/a/7.log", FIELD: tree.to_string_lossy(), "marker": MARK, "report": path.to_string_lossy()});
-        log::append(&common, &l7r_base::iso::utc(began - 60), moves::MOVE, &mv).unwrap();
+        log::append(&common, &l7r_os::iso::utc(began - 60), moves::MOVE, &mv).unwrap();
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(&path, report).unwrap();
         Self {
@@ -56,9 +56,9 @@ impl World {
 
     // A line of the pool's log: a hand-in from `tree`, `late` seconds after this world began.
     fn done(&self, tree: &Path, late: i64) {
-        let at = l7r_base::iso::utc(self.began.checked_add_signed(late).unwrap());
+        let at = l7r_os::iso::utc(self.began.checked_add_signed(late).unwrap());
         let line = json!({"utc": at, "event": "done", "tree": tree.to_string_lossy(), "detail": "497 T07"});
-        let file = self.common.join(l7r_base::names::POOL_LOG);
+        let file = self.common.join(l7r_text::names::POOL_LOG);
         let was = std::fs::read_to_string(&file).unwrap_or_default();
         std::fs::write(&file, format!("{was}{line}\n")).unwrap();
     }
@@ -70,7 +70,7 @@ impl World {
             clippy::cast_sign_loss,
             reason = "a test's own small count of seconds"
         )]
-        let now = l7r_base::iso::utc(self.began + late as u64);
+        let now = l7r_os::iso::utc(self.began + late as u64);
         outlived(&self.common, &now, &crate::dispatch::proc(), REAP_S)
     }
 }

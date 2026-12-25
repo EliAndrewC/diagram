@@ -4,7 +4,7 @@
 
 use std::fmt::Write as _;
 
-use l7r_base::env::Rooted;
+use l7r_text::env::Rooted;
 
 use super::super::readings::Readings;
 use super::super::{git, glyph, py_path, reply};

@@ -23,8 +23,8 @@ use serde_json::{json, Value};
 
 use super::promise::{boundary, detect, landing, parts, promises, read, Hit, Part};
 use super::top_of;
-use l7r_base::log;
 use l7r_hooks::protocol::Reply;
+use l7r_os::log;
 
 use l7r_base::state::field;
 pub(crate) use l7r_lane::owed_due::due;
@@ -79,24 +79,24 @@ const PLAIN: [&str; 24] = [
 const RULINGS: [&str; 4] = ["ALREADY-ENFORCED", "EXTEND", "FILE", "NOT-ENFORCED"];
 
 pub(crate) fn hold_minutes() -> u64 {
-    let set = l7r_base::env::opt("L7R_OWED_HOLD_MINUTES");
+    let set = l7r_text::env::opt("L7R_OWED_HOLD_MINUTES");
     set.and_then(|v| v.parse().ok()).unwrap_or(HOLD_MINUTES)
 }
 
 pub(crate) fn wait_minutes() -> u64 {
-    let set = l7r_base::env::opt("L7R_PROMISE_WAIT_MINUTES");
+    let set = l7r_text::env::opt("L7R_PROMISE_WAIT_MINUTES");
     set.and_then(|v| v.parse().ok()).unwrap_or(WAIT_MINUTES)
 }
 
 // Now, in seconds: a suite's `L7R_OWED_NOW`, else the clock.
 pub(crate) fn now() -> u64 {
-    let set = l7r_base::env::opt("L7R_OWED_NOW").and_then(|v| v.parse().ok());
+    let set = l7r_text::env::opt("L7R_OWED_NOW").and_then(|v| v.parse().ok());
     let clock = SystemTime::now().duration_since(UNIX_EPOCH);
     set.unwrap_or_else(|| clock.map_or(0, |d| d.as_secs()))
 }
 
 pub(crate) fn dir(clone: &Path) -> PathBuf {
-    l7r_base::layout::common_git_dir(clone)
+    l7r_text::layout::common_git_dir(clone)
 }
 
 fn owed_file(clone: &Path) -> PathBuf {
@@ -624,7 +624,7 @@ fn ruled(clone: &Path, ruling: &str, promise: &str, named: &str) -> Reply {
 // not take, so it files nothing itself.
 fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
     use l7r_queue::builder_queue::policy;
-    let key = l7r_base::env::opt("SPECIFY_FEATURE").unwrap_or_default();
+    let key = l7r_text::env::opt("SPECIFY_FEATURE").unwrap_or_default();
     let key: String = key.chars().take_while(char::is_ascii_digit).collect();
     let feature = if key.is_empty() {
         "<feature>"
@@ -638,7 +638,7 @@ fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
         |id: &str| format!("make promise-ruled RULING=FILE PROMISE=\"{promise}\" NAMED=\"{id}\"");
     let (f, id) = match words[..] {
         [f, id] if is_id(id) && digits(f) => (f, id),
-        [id] if l7r_base::py_text::is_standalone(id) => (l7r_base::names::STANDALONE, id),
+        [id] if l7r_text::py_text::is_standalone(id) => (l7r_text::names::STANDALONE, id),
         [id] if is_id(id) => {
             return Err(format!("make promise-ruled: RULING=FILE names its task with its feature, so the box can be ranked: {}", rerun(&format!("{feature} {id}"))));
         }

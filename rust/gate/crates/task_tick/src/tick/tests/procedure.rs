@@ -165,7 +165,7 @@ fn make_tick_of_a_procedure_host_ticks_what_its_hand_in_built_with_also() {
     ];
     put(
         &root,
-        &format!(".git/{}", l7r_base::names::POOL_LOG),
+        &format!(".git/{}", l7r_text::names::POOL_LOG),
         &(done.join("\n") + "\n"),
     );
     crate::tests::at_tier(&root, "builder");

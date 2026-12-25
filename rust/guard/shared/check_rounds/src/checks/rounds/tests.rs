@@ -12,8 +12,8 @@ use super::{
     subject_of_path, subject_of_unit, subjects_of_manifest, wave_key, window, Dispatch,
 };
 use crate::checks::{load, save, state_path};
-use l7r_base::testkit::{dir, memory_clone_at as clone_at};
-use l7r_base::tool::ask;
+use l7r_os::testkit::{dir, memory_clone_at as clone_at};
+use l7r_os::tool::ask;
 
 fn git(root: &Path, args: &[&str]) {
     let said = ask(root, "git", args, "");
@@ -486,7 +486,7 @@ fn first_looks_and_fresh_readings_are_no_repeat() {
     )
     .unwrap();
     let key = |s: &str| {
-        l7r_base::sha1::hex(s.as_bytes())
+        l7r_os::sha1::hex(s.as_bytes())
             .chars()
             .take(12)
             .collect::<String>()

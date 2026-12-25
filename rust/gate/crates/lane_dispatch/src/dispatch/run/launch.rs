@@ -79,7 +79,7 @@ pub fn own_hold(common: &Path, tree: &Path, u: &Unstarted) -> bool {
     let Unstarted::Worked(_, at) = u else {
         return false;
     };
-    l7r_base::builder_pool::read(common)
+    l7r_text::builder_pool::read(common)
         .iter()
         .any(|t| t.tree == tree && !t.free() && *at >= t.since)
 }
@@ -99,7 +99,7 @@ pub fn kept(resume: bool, before: bool, own: bool) -> Option<&'static str> {
 // The trees `common`'s pool holds for some task now.
 #[must_use]
 pub fn held(common: &Path) -> Vec<PathBuf> {
-    l7r_base::builder_pool::read(common)
+    l7r_text::builder_pool::read(common)
         .into_iter()
         .filter(|t| !t.free())
         .map(|t| t.tree)
@@ -147,7 +147,7 @@ pub fn unlaunched(
 
 // The tasks (comma-joined) and feature holding `tree` in `common`'s pool; where none holds it, those the block's marker names.
 fn holder(common: &Path, block: &str, tree: &Path) -> (String, String) {
-    l7r_base::builder_pool::read(common)
+    l7r_text::builder_pool::read(common)
         .into_iter()
         .find(|t| t.tree == tree && !t.tasks.is_empty())
         .map(|t| (t.tasks.join(","), t.feature))
@@ -170,7 +170,7 @@ pub fn release(
     let mut c = Command::new(shell);
     c.arg("-c")
         .arg(hand)
-        .current_dir(l7r_base::layout::Layout::from_common(common).coordinator())
+        .current_dir(l7r_text::layout::Layout::from_common(common).coordinator())
         .stdin(Stdio::null())
         .env_remove(agent::ENV)
         .process_group(0);

@@ -12,6 +12,8 @@ publish = false
 name = "l7r_guard_run_state"
 
 [dependencies]
+l7r_text = { path = "../shared/text" }
+l7r_os = { path = "../shared/os" }
 l7r_base = { path = "../shared/base" }
 l7r_records = { path = "../shared/records" }
 # the walk of a command and its parked stages, out of `l7r_records` (499 T97)
@@ -32,6 +34,8 @@ fancy-regex = "0.14"
 
 # the tests read their own environment map (feature 451 T32, T58), one feature set over the guard's crates (451 T325)
 [dev-dependencies]
+l7r_text = { path = "../shared/text", features = ["test-env"] }
+l7r_os = { path = "../shared/os", features = ["test-env"] }
 l7r_base = { path = "../shared/base", features = ["test-env"] }
 l7r_records = { path = "../shared/records", features = ["test-env"] }
 l7r_check_rounds = { path = "../shared/check_rounds", features = ["test-env"] }

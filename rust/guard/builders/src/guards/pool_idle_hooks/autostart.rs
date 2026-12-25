@@ -31,12 +31,12 @@ use serde_json::Value;
 
 use super::starting::{Clock, REAL};
 use super::{common_of, own_tree};
-use l7r_base::builder_pool;
 use l7r_base::state::field;
 use l7r_hooks::protocol::Reply;
 use l7r_lane::lane_wake::{self, watchdog};
 use l7r_lane_facts::agent;
 use l7r_lane_facts::runner;
+use l7r_text::builder_pool;
 
 // The test seam: the program run in place of the tree's `scripts/gates/l7r-gate.sh`.
 pub(crate) const GATE_VAR: &str = "L7R_WATCHDOG_GATE";
@@ -52,7 +52,7 @@ pub(crate) fn coordinator_tree(input: &Value, runner: bool) -> Option<PathBuf> {
     let tree = own_tree(field(input, "cwd"))?;
     let common = common_of(&tree);
     if l7r_lane::respawn::restarted(&common, field(input, "session_id")) {
-        return Some(l7r_base::layout::Layout::from_common(&common).coordinator());
+        return Some(l7r_text::layout::Layout::from_common(&common).coordinator());
     }
     let canon = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
     builder_pool::read_all(&common)
@@ -71,7 +71,7 @@ pub(crate) const STANDBY_VAR: &str = "L7R_WATCHDOG_STANDBY_S";
 
 // The stand-by's bound: [`STANDBY_VAR`]'s seconds, else [`STANDBY_S`].
 fn standby_s() -> f64 {
-    l7r_base::env::opt(STANDBY_VAR)
+    l7r_text::env::opt(STANDBY_VAR)
         .and_then(|s| s.trim().parse().ok())
         .unwrap_or(STANDBY_S)
 }
@@ -134,13 +134,13 @@ fn restarted(input: &Value) -> Option<String> {
     if field(input, "source") != "resume" || !field(input, "agent_id").is_empty() {
         return None;
     }
-    let common = l7r_base::layout::common_dir(Path::new(field(input, "cwd")))?;
+    let common = l7r_text::layout::common_dir(Path::new(field(input, "cwd")))?;
     let tried = l7r_lane::respawn::untold(&common, field(input, "session_id"))?;
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap_or_default();
-    l7r_lane::respawn::told(&common, &tried, &l7r_base::iso::utc(now.as_secs())).ok()?;
-    let tree = l7r_base::layout::Layout::from_common(&common).coordinator();
+    l7r_lane::respawn::told(&common, &tried, &l7r_os::iso::utc(now.as_secs())).ok()?;
+    let tree = l7r_text::layout::Layout::from_common(&common).coordinator();
     Some(l7r_lane::respawn::said(&tried, &tree))
 }
 
@@ -171,7 +171,7 @@ pub(super) fn cli_by(
     if watchdog::attended(&common_of(&tree)) && !stand_by(&common_of(&tree), standby_s(), clock) {
         return answer(None, "");
     }
-    let caps = l7r_base::soft_cap::cap_dir(&l7r_base::env::opt);
+    let caps = l7r_base::soft_cap::cap_dir(&l7r_text::env::opt);
     if let Some((why, _)) = watchdog::stop_standing(&common_of(&tree), caps.as_deref()) {
         // the stop is named, nothing started and no one woken (exit 0)
         return Reply {
@@ -180,7 +180,7 @@ pub(super) fn cli_by(
             code: 0,
         };
     }
-    let gate = l7r_base::env::opt(GATE_VAR)
+    let gate = l7r_text::env::opt(GATE_VAR)
         .map_or_else(|| tree.join("scripts/gates/l7r-gate.sh"), PathBuf::from);
     let run = || {
         let mut asked = Command::new(&gate);

@@ -102,7 +102,7 @@ fn the_switch_and_the_record() {
 
 // The carry's tree: the claims feature and the active one committed as `origin/main`. Each test of it builds its own, to keep
 // each under the tenth of a second a test may take.
-fn filing(tag: &str) -> l7r_base::tempdir::TempDir {
+fn filing(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = fixture(tag);
     feature(&root);
     commit_as_origin(&root, "features");
@@ -110,7 +110,7 @@ fn filing(tag: &str) -> l7r_base::tempdir::TempDir {
 }
 
 // [`filing`] with the switch at `clean`.
-fn filing_clean(tag: &str) -> l7r_base::tempdir::TempDir {
+fn filing_clean(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = filing(tag);
     put(
         &root,
@@ -246,12 +246,12 @@ const KNOWN_ROW: &str = "{\"kind\": \"known-drift\", \"claim\": \"rust/phases/sr
 const KNOWN_TASKS: &str = "# Tasks\n\n- [ ] T01 fix `reach` [lands-open]\n- [x] T02 done\n- [ ] T03 open one\n- [ ] GM review (make gm-reviewed F=405) [lands-open]\n      research: rendering\n      verify: the GM reviewed every row (make gm-review lists them)\n";
 
 // Every claim recorded on `origin/main`, then `reach` named for the claims feature's T01 in a commit of its own.
-fn pushed(tag: &str) -> l7r_base::tempdir::TempDir {
+fn pushed(tag: &str) -> l7r_os::tempdir::TempDir {
     pushed_naming(tag, "feature 405 T01")
 }
 
 // [`pushed`] with `task` named in that task's place.
-fn pushed_naming(tag: &str, task: &str) -> l7r_base::tempdir::TempDir {
+fn pushed_naming(tag: &str, task: &str) -> l7r_os::tempdir::TempDir {
     let root = crate::claims::tests::fixture(tag);
     feature(&root);
     // the recording written as `record_all` writes it, pinned by `the_recorded_rust_units_are_what_record_all_writes`: a real
@@ -269,12 +269,12 @@ fn pushed_naming(tag: &str, task: &str) -> l7r_base::tempdir::TempDir {
 }
 
 // [`pushed`] with `reach` checked DRIFTED and `GAP` recorded a DRIFTED finding outside the change.
-fn drifted(tag: &str) -> l7r_base::tempdir::TempDir {
+fn drifted(tag: &str) -> l7r_os::tempdir::TempDir {
     drifted_naming(tag, "feature 405 T01")
 }
 
 // [`drifted`] with `task` named in the claims feature's task's place.
-fn drifted_naming(tag: &str, task: &str) -> l7r_base::tempdir::TempDir {
+fn drifted_naming(tag: &str, task: &str) -> l7r_os::tempdir::TempDir {
     let root = pushed_naming(tag, task);
     let o = root.join("b").to_string_lossy().into_owned();
     claims(&root, &["bundle", "--units", REACH, "--out", &o]);
@@ -297,7 +297,7 @@ fn drifted_naming(tag: &str, task: &str) -> l7r_base::tempdir::TempDir {
 }
 
 // [`drifted`] with the switch at `clean`.
-fn at_clean(tag: &str) -> l7r_base::tempdir::TempDir {
+fn at_clean(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = drifted(tag);
     put(
         &root,
@@ -308,7 +308,7 @@ fn at_clean(tag: &str) -> l7r_base::tempdir::TempDir {
 }
 
 // [`at_clean`] with the known drift recorded for the GM, as `make claims-known` records it.
-fn known_recorded(tag: &str) -> l7r_base::tempdir::TempDir {
+fn known_recorded(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = at_clean(tag);
     put(&root, "specs/405-claims/tasks.md", KNOWN_TASKS);
     put(&root, "specs/405-claims/gm-review.jsonl", KNOWN_ROW);

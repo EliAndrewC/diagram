@@ -9,10 +9,10 @@ use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
-use l7r_base::iso;
-use l7r_base::log::civil;
-use l7r_base::py_text::{repr, strip};
 use l7r_event_log::guards::event_log_hooks::read::{from_transcript, read_jsonl, universal};
+use l7r_os::iso;
+use l7r_os::log::civil;
+use l7r_text::py_text::{repr, strip};
 use serde_json::{Map, Value};
 
 pub use l7r_gate_core::cohort::truthy;
@@ -30,7 +30,7 @@ pub const IDLE_CAP_S: f64 = 3600.0;
 // Compiles a pattern written in this source, which therefore cannot fail.
 #[must_use]
 pub fn re(pattern: &str) -> fancy_regex::Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // The value of `key`, [`Value::Null`] where it is missing.
@@ -203,7 +203,7 @@ pub fn hhmm(t: f64) -> String {
     format!("{h:02}:{m:02}")
 }
 
-pub use l7r_base::py_text::{py_float_of, py_float_text};
+pub use l7r_text::py_text::{py_float_of, py_float_text};
 
 // A text read as a whole number the way Python's `int()` reads it: white space around it and a sign are allowed, and an underscore
 // between two digits.
@@ -302,7 +302,7 @@ pub fn git(root: &Path, args: &[&str]) -> Result<String, Raised> {
 
 // [`git`] with the program named, so that a test can name one that does not exist.
 fn git_with(program: &str, root: &Path, args: &[&str]) -> Result<String, Raised> {
-    let done = l7r_base::spawn::output(Command::new(program).arg("-C").arg(root).args(args))
+    let done = l7r_os::spawn::output(Command::new(program).arg("-C").arg(root).args(args))
         .map_err(|e| format!("FileNotFoundError: {program}: {e}"))?;
     text_of(done)
 }
@@ -431,7 +431,7 @@ fn common_of(base: &Path) -> Option<PathBuf> {
     if !base.join(".git").exists() {
         return None;
     }
-    l7r_base::layout::common_dir(base)
+    l7r_text::layout::common_dir(base)
 }
 
 // The two kinds of turn line: a turn opens at its prompt and closes at its `Stop`.

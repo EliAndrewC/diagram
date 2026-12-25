@@ -125,7 +125,7 @@ pub fn git_writes_a_file(head: &str) -> bool {
     let (i, _) = subcommand_at(&toks);
     let git = toks
         .first()
-        .is_some_and(|t| l7r_base::spelled::name_of(t) == "git");
+        .is_some_and(|t| l7r_text::spelled::name_of(t) == "git");
     git && toks.get(i).is_some_and(|sub| {
         let args = &toks[i + 1..];
         !changes_the_repository(sub, args)

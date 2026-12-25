@@ -2,7 +2,7 @@
 // one.
 
 use crate::tree::{command_head, commands, fed, fed_by, steps, Step};
-use l7r_base::spelled::program_of;
+use l7r_text::spelled::program_of;
 
 fn programs(cmd: &str) -> Vec<String> {
     commands(cmd)

@@ -13,7 +13,7 @@ const T05: &str = "- the bath 10 x 8 ft (GUESS)";
 
 // A feature reviewed CLEAR whole - its preamble holding D1, a summary, the ticked T04, the open T05 and T06 - whose T05 section reads
 // `t05`; then its preamble, summary and T06 edited past a typo with nobody's review since, and that committed as the push's base.
-fn base_of(t05: &str) -> (l7r_base::tempdir::TempDir, PathBuf, String) {
+fn base_of(t05: &str) -> (l7r_os::tempdir::TempDir, PathBuf, String) {
     let root = repo();
     let plan = format!("# plan\n\n**D1 - a decision.** Each tub by a door.\n\n## Summary\n\n- the baths of one house\n\n## T04 the drain\n\n- one drain a tub\n\n## T05 the bath\n\n{t05}\n\n## T06 the wells\n\n- a well by the kitchen\n");
     let dir = feature_at(&root, Some(&plan), None, "375-x");

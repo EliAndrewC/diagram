@@ -148,7 +148,7 @@ gate_area() {
 if [ "$BIN" = "$TARGET/tool/l7r-gate" ]; then
   whole=
   # the fresh l7r-gate a run names answers every verb itself: hooks-test's (`L7R_GATE_FRESH_ALL`, the Makefile's), or a kept shared
-  # build the arms below exported; a tree's own l7r-gate a guard names after its first ask (`l7r_base::tool`'s `GATE_FRESH`) does
+  # build the arms below exported; a tree's own l7r-gate a guard names after its first ask (`l7r_os::tool`'s `GATE_FRESH`) does
   # not, since an area's program, not it, was what that ask built
   # A call that asked for the tree's own build is handed none: the lane's runner starts every builder with develop's l7r-gate named
   # here, and an own build of one check compiled the whole gate, 70 crates, for it (S134)

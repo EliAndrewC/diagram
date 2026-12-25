@@ -4,7 +4,8 @@
 
 use std::path::Path;
 
-use l7r_base::{layout, tool};
+use l7r_os::tool;
+use l7r_text::layout;
 use l7r_tree_walk::tree::{classify, normpath, walk, written::git_operands, GitRun};
 
 // The GM's repository, mounted from their laptop, and gm-assistant, a repository of its own under it.

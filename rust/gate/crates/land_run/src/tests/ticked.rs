@@ -99,7 +99,7 @@ fn a_hand_landing_whose_every_task_is_ticked_lands_tickless() {
 #[test]
 fn a_lane_batch_whose_every_task_was_ticked_at_its_promotion_lands_tickless() {
     let mut fx = lane_43("ticked-all-lane");
-    fx.land.root = l7r_base::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "450-1")]);
+    fx.land.root = l7r_text::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "450-1")]);
     let one = of(&fx, &[("450", &["T3", "T4"])]);
     let (kept, notes) = drop_ticked(&one, None);
     assert_eq!(kept.len(), 1);
@@ -147,7 +147,7 @@ fn a_lane_batch_whose_boxes_are_ticked_in_an_archive_part_lands_tickless() {
     git(&fx.root, &["push", "-q", "origin", "main"]);
     git(&fx.root, &["fetch", "-q", "origin"]);
     assert!(!fx.root.join("specs/450-y/tasks-done.md").exists());
-    fx.land.root = l7r_base::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "450-1")]);
+    fx.land.root = l7r_text::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "450-1")]);
     let one = of(&fx, &[("450", &["T3", "T4"])]);
     let (kept, notes) = drop_ticked(&one, None);
     assert!(kept[0].tasks.is_empty(), "{kept:?}");
@@ -246,7 +246,7 @@ fn a_lane_batch_task_ticked_at_its_promotion_in_the_snapshot_alone_is_dropped() 
     git(&fx.root, &["commit", "-qam", "449 T1's stub"]);
     let line = serde_json::json!({"event": "batch", "batch": "449-1", "mode": "snapshot", "changes": [], "snapshot": snap});
     put(&fx.root, ".git/l7r-lane/lane.jsonl", &format!("{line}\n"));
-    fx.land.root = l7r_base::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "449-1")]);
+    fx.land.root = l7r_text::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "449-1")]);
     let rc = fx
         .land
         .land(&fx.root.join("specs/449-x"), &tasks(&["T1"]), NOTE);

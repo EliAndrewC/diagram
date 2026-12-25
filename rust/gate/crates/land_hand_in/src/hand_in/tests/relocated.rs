@@ -33,7 +33,7 @@ fn handed(tree: &Path, moved: &str) -> Reply {
 fn moved_world(
     tag: &str,
 ) -> (
-    l7r_base::tempdir::TempDir,
+    l7r_os::tempdir::TempDir,
     std::path::PathBuf,
     std::path::PathBuf,
 ) {

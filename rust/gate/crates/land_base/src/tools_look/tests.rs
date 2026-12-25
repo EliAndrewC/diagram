@@ -2,8 +2,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::put;
+use l7r_os::tempdir::TempDir;
 
 use super::{check, SCRIPT};
 use crate::testkit::{coordinator, held};
@@ -41,6 +41,6 @@ fn the_look_runs_the_coordinator_s_script_for_the_coordinator() {
     let (_dir, root) = world("look-coordinator");
     let looks = stand_in(&root);
     check(&root.join(".git"));
-    let clone = l7r_base::layout::Layout::from_common(&root.join(".git")).switch_home();
+    let clone = l7r_text::layout::Layout::from_common(&root.join(".git")).switch_home();
     assert_eq!(said(&looks), format!("check {}\n", clone.display()));
 }

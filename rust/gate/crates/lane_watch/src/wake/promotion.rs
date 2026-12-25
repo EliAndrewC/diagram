@@ -44,7 +44,7 @@ pub struct Watch<'a> {
 
 // A line's `utc` as epoch seconds.
 fn at(l: &Value) -> Option<f64> {
-    l7r_base::iso::parse(l["utc"].as_str()?)
+    l7r_os::iso::parse(l["utc"].as_str()?)
 }
 
 // An open repair no builder works.
@@ -118,7 +118,7 @@ pub fn tier_alive_of(common: &Path) -> impl Fn() -> bool + '_ {
 pub fn unheld_of(common: &Path) -> impl Fn() -> Vec<Open> + '_ {
     use l7r_queue::builder_queue::repairs::{offer, RUNNER_DUE, RUNNER_OWNS};
     move || {
-        let held: Vec<_> = l7r_base::builder_pool::read(common)
+        let held: Vec<_> = l7r_text::builder_pool::read(common)
             .into_iter()
             .filter(|t| !t.free())
             .collect();

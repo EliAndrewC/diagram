@@ -20,7 +20,7 @@ fn a_hold_is_said_by_each_verb_with_its_age_holder_and_reason() {
     };
     lane_hold::write(common, &hold).unwrap();
     assert_eq!(standing(common), Some(hold.clone()));
-    let at = l7r_base::iso::parse("2026-11-28T03:05:00Z").unwrap();
+    let at = l7r_os::iso::parse("2026-11-28T03:05:00Z").unwrap();
     assert!(now() > at);
     let said = "5 min, by me: a hand landing";
     let line = status_line(common, at);

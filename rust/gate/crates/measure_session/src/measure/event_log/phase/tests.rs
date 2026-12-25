@@ -1,6 +1,6 @@
 // The shell's door to the Phase writer: each span a line in the one form, a bad span refused whole.
 
-use l7r_base::env::Rooted;
+use l7r_text::env::Rooted;
 use serde_json::Value;
 
 fn args(list: &[&str]) -> Vec<String> {

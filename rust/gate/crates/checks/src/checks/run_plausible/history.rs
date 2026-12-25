@@ -112,7 +112,7 @@ mod tests {
         rows
     }
 
-    fn tree(baseline: u32) -> l7r_base::tempdir::TempDir {
+    fn tree(baseline: u32) -> l7r_os::tempdir::TempDir {
         let dir = crate::checks::scratch("plausible-history");
         let table =
             format!("{{\"quick\": {{\"baseline\": 11}}, \"done\": {{\"baseline\": {baseline}}}}}");

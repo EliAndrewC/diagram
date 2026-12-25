@@ -26,7 +26,7 @@ fn reply(root: &Path, text: &str) -> String {
 
 // The fixture with its procedure's last section claimed: the coverage's and the accept's tree. Each test of it builds its own, to
 // keep each under the tenth of a second a test may take.
-fn covered(tag: &str) -> l7r_base::tempdir::TempDir {
+fn covered(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = fixture(tag);
     let buildings = std::fs::read_to_string(root.join("docs/guidance/maps/buildings.md")).unwrap();
     std::fs::write(
@@ -38,7 +38,7 @@ fn covered(tag: &str) -> l7r_base::tempdir::TempDir {
 }
 
 // [`covered`], every claim recorded, and `GAP` turned DRIFTED.
-fn accepting(tag: &str) -> l7r_base::tempdir::TempDir {
+fn accepting(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = covered(tag);
     record_all(&root);
     let mut ix = index(&root);
@@ -187,7 +187,7 @@ fn a_recorded_tree_owes_nothing_and_an_unparsable_claim_is_no_unit() {
 }
 
 // A recorded tree on `origin/main` whose Rust engine then changed.
-fn countered(tag: &str) -> l7r_base::tempdir::TempDir {
+fn countered(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = fixture(tag);
     // the recording written as `record_all` writes it, pinned by `the_recorded_rust_units_are_what_record_all_writes`
     write_recorded(&root, "{}", "{}");

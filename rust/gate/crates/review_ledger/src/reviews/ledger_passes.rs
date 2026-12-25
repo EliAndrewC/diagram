@@ -130,7 +130,7 @@ impl Env {
         let mut ask = Command::new("git");
         ask.args(["rev-parse", "--git-common-dir"])
             .current_dir(&self.cwd);
-        l7r_base::spawn::output(&mut ask)
+        l7r_os::spawn::output(&mut ask)
             .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
             .unwrap_or_default()
     }
@@ -198,7 +198,7 @@ fn required<'a>(p: &'a Pass, key: &str) -> Result<&'a str, String> {
 
 // A cell with each run of whitespace made one space and none at its ends.
 fn norm(cell: &str) -> String {
-    l7r_base::py_text::collapse(cell)
+    l7r_text::py_text::collapse(cell)
 }
 
 // A ledger row of these cells: each normalized, its pipes turned to slashes.

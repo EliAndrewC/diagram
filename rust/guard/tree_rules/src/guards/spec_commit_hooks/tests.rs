@@ -5,19 +5,19 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::{commits, feature_of, judge, strays, Commit, GUARD};
-use l7r_base::session::Session;
-use l7r_base::tool::ask;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
+use l7r_os::tool::ask;
 
 // The repository is held in memory: no process is started, and the guard's own questions are answered from it.
 fn git(dir: &str, args: &[&str]) {
-    assert!(l7r_base::testkit::git::run(dir, args).ok(), "git {args:?}");
+    assert!(l7r_os::testkit::git::run(dir, args).ok(), "git {args:?}");
 }
 
 // A clone with two features' specs and a code file, committed clean.
-fn repo(tag: &str) -> l7r_base::tempdir::Held<String> {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-spec-commit-{tag}"));
+fn repo(tag: &str) -> l7r_os::tempdir::Held<String> {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-spec-commit-{tag}"));
     for dir in [
         "specs/467-guard-hook-correctness",
         "specs/470-other",
@@ -287,7 +287,7 @@ fn the_readers_remaining_branches() {
         "<the directory of feature 999>/"
     );
     // a feature named where it stands, and a path read by its feature, in the new layout
-    let d = l7r_base::tempdir::TempDir::new("spec-commit-moved");
+    let d = l7r_os::tempdir::TempDir::new("spec-commit-moved");
     std::fs::create_dir_all(d.join("specs/open/features/999-x")).unwrap();
     let at = d.to_string_lossy().into_owned();
     assert_eq!(super::dir_named(&at, "999"), "specs/open/features/999-x/");

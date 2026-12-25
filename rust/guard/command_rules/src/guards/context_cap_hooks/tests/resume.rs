@@ -172,7 +172,7 @@ fn refused(answers: &[Answer]) -> String {
 #[test]
 fn a_resumes_refusal_names_the_fresh_dispatch_and_the_handoff() {
     // Asserts BUILDER_CONTEXT_CAP.resume_refused.
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let f = resumed("r-text", 310_000, Some("T05"));
     let ask = |input: Value| {
         let e = Event {
@@ -240,7 +240,7 @@ fn a_resumes_refusal_names_the_fresh_dispatch_and_the_handoff() {
 #[test]
 fn a_resume_escaped_then_permitted_lets_the_builders_next_call_through() {
     // Asserts BUILDER_CONTEXT_CAP.cap.
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let f = resumed("r-permit", 350_000, Some("T05"));
     f.git();
     // the resume, escaped
@@ -320,13 +320,13 @@ fn a_resume_escaped_then_permitted_lets_the_builders_next_call_through() {
 impl Fixture {
     // The registry's coordinator entry pointed at `tree` (the session's tree as the layout resolver answers it).
     fn coordinator_at(&self, tree: &Path) {
-        let entry = l7r_base::builder_pool::Tree {
+        let entry = l7r_text::builder_pool::Tree {
             tree: tree.to_path_buf(),
             feature: String::new(),
-            tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+            tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
             since: String::new(),
         };
-        l7r_base::builder_pool::write(&self.common(), &[entry]).unwrap();
+        l7r_text::builder_pool::write(&self.common(), &[entry]).unwrap();
     }
 
     // The session of `input`, its seams this fixture's: an empty sessions directory, no real `HOME`; its main checkout the one
@@ -349,7 +349,7 @@ impl Fixture {
 #[test]
 fn a_call_from_the_main_checkout_names_the_handoff_of_the_sessions_tree() {
     // Asserts BUILDER_CONTEXT_CAP.handoff_exit.
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let f = Fixture::new("checkout", &[call(350_000)], Some("T60"));
     f.briefed("T60", 350_000);
     let checkout = f.checkout();

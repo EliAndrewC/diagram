@@ -71,7 +71,7 @@ fn a_mention_builds_nothing() {
 // `mark` spares it by name. A new step that compiles nothing, as `rust base` does (it prints a commit), is spared there and never listed in
 // BUILDS, which would refuse a light builder a command that builds nothing.
 fn built(makefile: &str) -> BTreeSet<String> {
-    let re = |p: &str| l7r_base::regex::build(p).unwrap();
+    let re = |p: &str| l7r_text::regex::build(p).unwrap();
     let head = re(r"^([A-Za-z0-9_. -]+):(?!=)(.*)$");
     let mark = re(
         r#"(?:l7r-gate\.sh"?|"\$\$g") (?:rust (?!(?:base|comments|format|fn-length)\b)|mode-a|hamlet|pool maps? )|\$\(HAMLET_RUN\)|hookrun\.sh|static-run\.sh|closing-checks\.sh|rust-compiles\.sh|"\$\$cargo""#,

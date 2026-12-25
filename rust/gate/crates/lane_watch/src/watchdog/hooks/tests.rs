@@ -1,6 +1,6 @@
 // A slow hook is a finding with the step that took it, said once for its cause and again only after a day without it.
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::{found, log_dir, named, Places, KIND, OUTSIDE, QUIET_S, SLOW_S};

@@ -10,8 +10,8 @@
 use std::fmt::Write as _;
 use std::path::PathBuf;
 
-use l7r_base::builder_pool::Tree;
 use l7r_gate_core::Reply;
+use l7r_text::builder_pool::Tree;
 
 use super::{git, landed, refused, text, Env, Pool};
 

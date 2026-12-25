@@ -50,7 +50,7 @@ fn a_standing_tree_is_kept_and_brought_clean_to_the_next_commit() {
     let at = held.at().to_path_buf();
     assert!(crate::name_of(&at).starts_with("l7r-filing-0-"));
     assert_eq!(git(&at, &["rev-parse", "HEAD"]), first);
-    let bin = l7r_base::tool::gate_binary_in(&at.join("scripts/gates/l7r-gate.sh"), None).unwrap();
+    let bin = l7r_os::tool::gate_binary_in(&at.join("scripts/gates/l7r-gate.sh"), None).unwrap();
     let target = bin.parent().and_then(Path::parent).unwrap().to_path_buf();
     std::fs::create_dir_all(target.join("tool")).unwrap();
     // what a killed holder leaves: a merge begun, an edit, a file untracked and one ignored
@@ -136,7 +136,7 @@ fn the_fixtures_registry_keeps_one_coordinator() {
     let (_dir, root) = repo("base-fixtures");
     coordinator(&root);
     coordinator(&root);
-    let pool = l7r_base::builder_pool::read_all(&root.join(".git"));
+    let pool = l7r_text::builder_pool::read_all(&root.join(".git"));
     assert_eq!(pool.iter().filter(|t| t.coordinator()).count(), 1);
 }
 

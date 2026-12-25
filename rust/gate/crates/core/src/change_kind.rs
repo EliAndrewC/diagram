@@ -12,14 +12,14 @@
 // that is carried as a task, are counted under the kind of the change that caused them, never their own. The follow-up's own
 // tag counts its own follow-ups when it lands in turn, so a carried finding is filed tagged ([`carried`]).
 //
-// The tag's reading and writing, the kinds and their follow limits live in the shared crate ([`l7r_base::change_kind`]), since
+// The tag's reading and writing, the kinds and their follow limits live in the shared crate ([`l7r_os::change_kind`]), since
 // the pool's policy reads them there and the shared crate cannot build on this one. They are re-exported here beside the
 // readers of the tasks files ([`lines`], [`carried`]).
 
 use std::collections::BTreeMap;
 use std::path::Path;
 
-pub use l7r_base::change_kind::{follow, of, parse, tagged, Kind, Tag, DOMAINS, FORM, KINDS, OPEN};
+pub use l7r_os::change_kind::{follow, of, parse, tagged, Kind, Tag, DOMAINS, FORM, KINDS, OPEN};
 use l7r_records::features::tasks::id_key;
 
 // Every column-0 task line of feature `feature`'s tasks files under `root` - its `tasks.md`, the rolled-over `tasks/` parts,
@@ -79,7 +79,7 @@ pub fn carried(root: &Path, title: &str) -> Tag {
     let words: Vec<&str> = title.split_whitespace().collect();
     let alone = words.iter().filter_map(|w| {
         let id = w.trim_matches(['(', ';', ',', ')', ':', '.']);
-        l7r_base::py_text::is_standalone(id).then(|| tag_of(root, l7r_base::names::STANDALONE, id))
+        l7r_text::py_text::is_standalone(id).then(|| tag_of(root, l7r_text::names::STANDALONE, id))
     });
     let domain = words
         .windows(2)

@@ -72,7 +72,7 @@ fn kind_integrate_briefs_an_integrate_repair_as_its_fix() {
     );
     assert!(pool_of(&root)
         .iter()
-        .all(l7r_base::builder_pool::Tree::free));
+        .all(l7r_text::builder_pool::Tree::free));
     let r = run(
         &words(&["r2", "main", "integrate", "", "", "", "", "", "", "r2"]),
         &root,
@@ -112,7 +112,7 @@ fn a_brief_s_crates_are_kept_on_its_tree_s_entry() {
     assert_eq!(r.code, 0, "{}", r.stderr);
     let tree = pool_of(&root)[0].tree.clone();
     assert_eq!(
-        l7r_base::builder_pool::crates_of(&common, &tree),
+        l7r_text::builder_pool::crates_of(&common, &tree),
         ["rust/guard/shared", "rust/gate/crates/task"]
     );
     // a tree no hold names is not recorded, and says so

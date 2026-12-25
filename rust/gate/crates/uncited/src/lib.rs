@@ -71,7 +71,7 @@ pub fn squeeze(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut space = false;
     for c in text.chars() {
-        if l7r_base::py_text::is_space(c) {
+        if l7r_text::py_text::is_space(c) {
             if !space {
                 out.push(' ');
             }
@@ -87,7 +87,7 @@ pub fn squeeze(text: &str) -> String {
 // `str::trim`, but of the whitespace [`squeeze`] reads.
 #[must_use]
 pub fn strip(text: &str) -> &str {
-    l7r_base::py_text::strip(text)
+    l7r_text::py_text::strip(text)
 }
 
 #[must_use]
@@ -234,7 +234,7 @@ fn strerror(e: &std::io::Error) -> String {
 // # Errors
 // Not JSON: a `JSONDecodeError`, but in the words of the JSON library used here, not in Python's.
 pub fn loads(text: &str) -> Result<serde_json::Value> {
-    l7r_base::pyjson::loads(text).map_err(|e| Error::new("JSONDecodeError", e.to_string()))
+    l7r_text::pyjson::loads(text).map_err(|e| Error::new("JSONDecodeError", e.to_string()))
 }
 
 #[must_use]

@@ -7,10 +7,10 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::py_text::{repr, strip};
-use l7r_base::pyjson::{py_str, value_repr};
 use l7r_gate_research::pyre::py;
 use l7r_gate_research::{Error, Result};
+use l7r_text::py_text::{repr, strip};
+use l7r_text::pyjson::{py_str, value_repr};
 use serde_json::{Map, Value};
 
 // `[knob=value]` or `[knob=value|value]`, at the start of an item.

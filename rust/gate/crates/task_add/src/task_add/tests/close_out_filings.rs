@@ -8,8 +8,8 @@ use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
 use fancy_regex::Regex;
-use l7r_base::regex::build;
 use l7r_gate_core::ci::fixtures::put;
+use l7r_text::regex::build;
 use serde_json::{json, Value};
 
 use super::{landed, quick_repo};

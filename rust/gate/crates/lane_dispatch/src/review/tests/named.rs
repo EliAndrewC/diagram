@@ -36,7 +36,7 @@ fn an_integrate_repair_s_commit_is_shown_as_review_only_naming_the_repair() {
     let sha = git(&dir, &["rev-parse", "HEAD"]);
     let done =
         json!({"utc": "u", "event": "done", "detail": "main r9", "commit": sha, "repair_of": "r9"});
-    put(&common, l7r_base::names::POOL_LOG, &format!("{done}\n"));
+    put(&common, l7r_text::names::POOL_LOG, &format!("{done}\n"));
     let shown = shown(&common, &dir, &[sha]).unwrap();
     assert_eq!(shown[0].repair_of.as_deref(), Some("r9"));
     let said = text("lane-1", &shown, "");

@@ -246,7 +246,7 @@ fn a_wait_pulled_twice_or_in_no_feature_is_said_once_and_the_verb_wants_its_word
 // No repository, a follow-up knob that is no number, and a priority or run list that cannot be written: each refused, said.
 #[test]
 fn no_repository_a_bad_knob_or_an_unwritable_priority_is_refused() {
-    let none = l7r_base::tempdir::TempDir::new("prioritize-none");
+    let none = l7r_os::tempdir::TempDir::new("prioritize-none");
     let got = put_first(&none, ("T01", "9001", false), "u");
     assert!(
         got.code != 0 && got.stderr.starts_with("prioritize: "),
@@ -422,7 +422,7 @@ fn a_task_named_by_the_gm_is_marked_with_their_words_and_its_place_kept() {
     assert_eq!(ask("T99", "9001", true, "").code, 1);
     assert!(file.is_file());
     // and no clone, no mark
-    let nowhere = l7r_base::tempdir::TempDir::new("prioritize-named-nowhere");
+    let nowhere = l7r_os::tempdir::TempDir::new("prioritize-named-nowhere");
     assert_ne!(
         asked(nowhere.path(), ("T02", "9001", false), "w", "u").code,
         0

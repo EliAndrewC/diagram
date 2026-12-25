@@ -100,9 +100,9 @@ fn a_run_list_builder_is_stopped_held_and_never_briefed_again() {
     });
     let live = launched::working(&launched::path(&w.common), Path::new("/proc"), &w.tree);
     // the group of the builder the test itself started, ended whatever the asserts say
-    l7r_base::signal::send(
-        l7r_base::signal::Target::Group(f.pid),
-        l7r_base::signal::SIGKILL,
+    l7r_os::signal::send(
+        l7r_os::signal::Target::Group(f.pid),
+        l7r_os::signal::SIGKILL,
     );
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(live.is_none(), "{live:?}");

@@ -6,10 +6,10 @@ use std::path::Path;
 
 use super::{lane_world, stalled_world, stop};
 use crate::guards::pool_idle_hooks::{judge_lane, Lane};
-use l7r_base::names::lane_dir;
-use l7r_base::tool::flock_within;
 use l7r_lane::lane_wake::WATCHDOG_LOCK;
 use l7r_lane_facts::runner::RUNNER_LOCK;
+use l7r_os::tool::flock_within;
+use l7r_text::names::lane_dir;
 
 // The lock `name` of the clone's lane held for the returned file's life.
 fn hold(clone: &Path, name: &str) -> std::fs::File {
@@ -49,7 +49,7 @@ fn a_running_watchdog_passes_a_stall_a_runner_alive_or_not() {
     let _runner = hold(&clone, RUNNER_LOCK);
     assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);
     // Let go by `flock -u`, not by the drop alone: a forked child keeps a copy of the descriptor.
-    assert!(l7r_base::tool::flock(&watch, "-u"));
+    assert!(l7r_os::tool::flock(&watch, "-u"));
     drop(watch);
     let again = judge_lane(&stop("done"), Some(&clone), &proc);
     assert!(matches!(again, Lane::Stalled { .. }), "{again:?}");
@@ -79,7 +79,7 @@ fn a_watchdog_the_stop_is_starting_passes_an_open_batch_once_it_holds_its_lock()
         Lane::Quiet
     );
     // Neither a starter nor the lock: the stop is held.
-    assert!(l7r_base::tool::flock(&watch, "-u"));
+    assert!(l7r_os::tool::flock(&watch, "-u"));
     drop(watch);
     let held = judge_lane(&stop("The batch runs."), Some(&clone), &proc);
     assert!(matches!(held, Lane::Held { .. }), "{held:?}");

@@ -38,7 +38,7 @@ pub fn made(
     let names: Vec<&str> = tasks.iter().map(String::as_str).collect();
     let branch = at
         .and_then(|r| of_fixup(common, r))
-        .unwrap_or_else(|| l7r_base::names::branch_of(feature, &names));
+        .unwrap_or_else(|| l7r_text::names::branch_of(feature, &names));
     let at = tree.display();
     let full = format!("refs/heads/{branch}");
     let stands = git(tree, &["rev-parse", "-q", "--verify", &full]).0 == Some(0);
@@ -95,11 +95,11 @@ pub(super) fn dropped(
     (tasks, feature): (&[String], &str),
     stood: Option<String>,
 ) {
-    let Some(at) = l7r_base::builder_pool::started(common, tree) else {
+    let Some(at) = l7r_text::builder_pool::started(common, tree) else {
         return;
     };
     let names: Vec<&str> = tasks.iter().map(String::as_str).collect();
     let full = stood
-        .unwrap_or_else(|| format!("refs/heads/{}", l7r_base::names::branch_of(feature, &names)));
+        .unwrap_or_else(|| format!("refs/heads/{}", l7r_text::names::branch_of(feature, &names)));
     git(clone, &["update-ref", "-d", &full, &at.base]);
 }

@@ -10,7 +10,7 @@ fn words(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
 }
 
-fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
+fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
     crate::ci::fixtures::held(&root, &[]);
     crate::ci::fixtures::git(&root, &["commit", "-q", "--allow-empty", "-m", "a"]);
@@ -323,7 +323,7 @@ fn a_float_is_written_as_python_writes_it() {
         (-2.5e-7, "-2.5e-07"),
         (1e100, "1e+100"),
     ] {
-        assert_eq!(l7r_base::pyjson::py_float(f), want);
+        assert_eq!(l7r_text::pyjson::py_float(f), want);
     }
 }
 
@@ -340,7 +340,7 @@ fn every_value_is_written_in_its_python_form() {
 
 #[test]
 fn the_json_corners_are_pythons() {
-    assert_eq!(l7r_base::pyjson::py_float(-0.0), "-0.0");
+    assert_eq!(l7r_text::pyjson::py_float(-0.0), "-0.0");
     // DEL escaped, as Python's `ensure_ascii` escapes it
     assert_eq!(super::one_line(&json!("del\u{7f}")), "\"del\\u007f\"");
     assert_eq!(super::one_line_utf8(&json!("del\u{7f}")), "\"del\u{7f}\"");

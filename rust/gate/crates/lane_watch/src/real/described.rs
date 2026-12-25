@@ -4,7 +4,7 @@ use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 // The most sleeps a described host gives, so that a command whose line never comes fails and does not spin.
 // PROCESS: NONE: a bound of the tests alone.

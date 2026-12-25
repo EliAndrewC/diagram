@@ -132,7 +132,7 @@ fn the_refusal_names_each_file_and_is_empty_for_none() {
 #[test]
 fn a_section_in_a_rolled_over_part_is_read() {
     use l7r_records::features::archive::plan_parts::{END, MARK};
-    let dir = l7r_base::tempdir::TempDir::new("named-parts");
+    let dir = l7r_os::tempdir::TempDir::new("named-parts");
     let d = dir.path();
     std::fs::create_dir_all(d.join("plan")).unwrap();
     std::fs::write(

@@ -1,6 +1,6 @@
 // The snapshot batch's hold and its quiet rule on a bare directory's log: no git answers there.
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::*;
 use crate::run::bare::{lane, lane_at, of, strings};
@@ -237,7 +237,7 @@ fn a_red_base_s_open_repair_holds_the_step_and_a_taking_s_is_a_taking() {
     assert_eq!(main_waits(common, D, "feed"), None);
     assert!(taking(common));
     let moot = json!({"utc": "2026-12-09T15:00:00Z", "event": "moot", "repair_of": r});
-    std::fs::write(common.join(l7r_base::names::POOL_LOG), format!("{moot}\n")).unwrap();
+    std::fs::write(common.join(l7r_text::names::POOL_LOG), format!("{moot}\n")).unwrap();
     assert!(!taking(common));
 }
 
@@ -307,7 +307,7 @@ fn under_the_staged_setting_only_origin_s_hand_ins_are_the_lane_s_and_at_origin_
 #[test]
 fn a_hand_in_s_base_is_its_done_line_s() {
     let t = TempDir::new("lane-snapshot-bases");
-    let pool = t.path().join(l7r_base::names::POOL_LOG);
+    let pool = t.path().join(l7r_text::names::POOL_LOG);
     let lines = [
         r#"{"event": "done", "handed_in": true, "commit": "c-T01", "base": "staged"}"#,
         r#"{"event": "done", "handed_in": true, "commit": "c-T02"}"#,

@@ -205,7 +205,7 @@ pub fn spec_rounds(text: &str) -> Tally<String> {
             .find_map(|p| p.captures(line).ok().flatten());
         if let Some(c) = hit {
             out.add(
-                &c[1].trim_matches(l7r_base::py_text::is_space).to_owned(),
+                &c[1].trim_matches(l7r_text::py_text::is_space).to_owned(),
                 1.0,
             );
         }
@@ -294,7 +294,7 @@ pub fn task_starts(root: &Path, name: &str) -> Result<Vec<(String, f64)>, Raised
         root,
         &["rev-parse", "--path-format=absolute", "--git-common-dir"],
     )?;
-    let common = l7r_base::py_text::strip(&common);
+    let common = l7r_text::py_text::strip(&common);
     let mut out: Vec<(String, f64)> = Vec::new();
     if common.is_empty() {
         return Ok(out);

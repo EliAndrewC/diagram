@@ -4,8 +4,8 @@
 use std::cell::RefCell;
 use std::path::Path;
 
-use l7r_base::builder_pool::Base;
 use l7r_gate_core::Reply;
+use l7r_text::builder_pool::Base;
 
 use super::{land_or_hand_in, HeldLanding, LaneSteps};
 

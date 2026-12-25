@@ -1,6 +1,6 @@
 use super::*;
 // on disk: the reflog that names this tree's own commits is one the repository in memory does not keep
-use l7r_base::testkit::clone_at;
+use l7r_os::testkit::clone_at;
 
 // Where `develop` stands a round is counted in its tip. Would catch the cap lifted by this tree's own page reaching `develop`, and
 // held against another session's change of that page.

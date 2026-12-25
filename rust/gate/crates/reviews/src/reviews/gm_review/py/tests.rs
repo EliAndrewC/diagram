@@ -95,7 +95,7 @@ fn truth_and_int_and_slices() {
             py_int(s).unwrap_err(),
             Raised::Refused(format!(
                 "invalid literal for int() with base 10: {}",
-                l7r_base::py_text::repr(s)
+                l7r_text::py_text::repr(s)
             ))
         );
     }

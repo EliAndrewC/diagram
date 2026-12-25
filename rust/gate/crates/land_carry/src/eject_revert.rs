@@ -262,7 +262,7 @@ fn form_merged(tree: &Path, path: &str) -> Result<bool, String> {
     {
         return Ok(false);
     }
-    let scratch = l7r_base::tempdir::TempDir::new("l7r-eject-form");
+    let scratch = l7r_os::tempdir::TempDir::new("l7r-eject-form");
     let mut sides = Vec::new();
     for (stage, name) in [(2, "ours"), (1, "base"), (3, "theirs")] {
         let (rc, text) = git(tree, &["show", &format!(":{stage}:{path}")])?;
@@ -797,7 +797,7 @@ pub fn stop_list(common: &Path, e: &Ejection, stops: &[String]) -> Result<String
 // PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.ejected_by_revert
 pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
     // the layout resolver finds the common directory, since the `.git` of a worktree is a file
-    let common = l7r_base::layout::common_dir(tree)
+    let common = l7r_text::layout::common_dir(tree)
         .ok_or_else(|| format!("{} is no git tree", tree.display()))?;
     let done = taken_off(tree, &common, now, e)?;
     if !matches!(done, Ejected::Settled { .. }) {
@@ -916,7 +916,7 @@ pub(super) fn task_now(
     feature: &str,
     task: &str,
 ) -> (String, String) {
-    let (key, id) = l7r_base::names::own(feature, task);
+    let (key, id) = l7r_text::names::own(feature, task);
     l7r_records::features::moved::moved_in(&texts.moves(), key, id)
         .unwrap_or_else(|| (key.to_owned(), id.to_owned()))
 }

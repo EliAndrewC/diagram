@@ -21,12 +21,12 @@ pub(super) fn typed(key: &str, m: &Message) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::super::tests::{put, run};
-    use l7r_base::tempdir::TempDir;
+    use l7r_os::tempdir::TempDir;
 
     // Asserts GUARD_FIRINGS_LOGGED.no_typed_duration.
     #[test]
     fn a_message_that_types_a_run_time_fails_whatever_its_verdict() {
-        let _none = l7r_base::testkit::git::elsewhere();
+        let _none = l7r_os::testkit::git::elsewhere();
         let d = TempDir::new("messages-typed");
         let (c, rec) = (d.join("c"), d.join("guard-messages.tsv"));
         let (cs, rs) = (

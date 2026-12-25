@@ -1,5 +1,5 @@
 # Git in memory for the tests of the guards and of the gate (491 T37): a repository whose commits, refs and index are values, held to the
-# real git's answers by its own tests. Out of `l7r_base`'s testkit, because a gate crate's tests build the base without `test-env`
+# real git's answers by its own tests. Out of `l7r_os`'s testkit, because a gate crate's tests build that crate without `test-env`
 # (`checks`' `guard_deps/feature_sets.rs`, `APART`) and could not reach it there. It names no crate of ours, so the base can build on it.
 [package]
 name = "l7r_held_git"
@@ -16,11 +16,14 @@ fancy-regex = { workspace = true }
 
 # the tests alone: the scratch directory, and the real git its answers are held to
 [dev-dependencies]
-l7r_base = { path = "../base", features = ["test-env"] }
+# `default` on, as the crates built beside this one have it, so one build serves both (S1652)
+memchr = "2"
+l7r_text = { path = "../text", features = ["test-env"] }
+l7r_os = { path = "../os", features = ["test-env"] }
 
-# the base's SHA-1, one file compiled into both
+# `l7r_os`'s SHA-1, one file compiled into both
 [package.metadata.l7r]
-reads = ["rust/guard/shared/base/src/sha1.rs"]
+reads = ["rust/guard/shared/os/src/sha1.rs"]
 
 [lints.clippy]
 all = { level = "deny", priority = -1 }

@@ -6,7 +6,7 @@ use l7r_gate_core::ci::fixtures::{git, put, scratch};
 
 #[test]
 fn the_crate_s_helpers_read_as_python_reads() {
-    let _outside = l7r_base::testkit::git::elsewhere();
+    let _outside = l7r_os::testkit::git::elsewhere();
     let dir = scratch("task-helpers");
     put(&dir, "a.txt", "one\r\ntwo\rthree\n");
     assert_eq!(

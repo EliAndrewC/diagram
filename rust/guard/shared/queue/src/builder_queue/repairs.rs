@@ -20,7 +20,7 @@
 //    briefed without `REPAIR=`. One made while the batch was still open, before the eject, counts too: it waits for the open batch,
 //    then supersedes the ejected one, and asked against the eject alone the entry would be offered to a fresh builder beside the
 //    work that replaced it.
-// 4. LANDED - every one of its tasks ticked on `develop` (`l7r_base::work_base`): a task landed by another road while its
+// 4. LANDED - every one of its tasks ticked on `develop` (`l7r_os::work_base`): a task landed by another road while its
 //    hand-in's batch ran leaves an entry with nothing to repair. Never asked of an arbiter's entry (`why` `arbiter`), whose ruling
 //    may ask a repair of the process, which a tick does not answer; nor of one whose eject found its tasks ticked already
 //    (`ticked`, on the entry or on any of its `eject` lines), since the box ticked at its promotion onto develop and the later
@@ -62,8 +62,8 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use l7r_base::builder_pool::Tree;
 pub use l7r_lane::repair_type::{Repair, FILE, FIXUP, INTEGRATE, REFUSED};
+use l7r_text::builder_pool::Tree;
 
 // One line of an integrate repair's REST (the task tree crate's `dones/rest.rs` writes them): the change `sha` applied onto the builder's tree
 // uncommitted and stacked, through `make carry-stacked`. Through make, because the make-only guard refuses a builder's Bash call of
@@ -106,7 +106,7 @@ fn done_of(l: &Value) -> Option<(&str, Vec<String>)> {
 // `checks::arbiter::rulings_of` reads it, named by its file and line - the feature's directory where none holds it.
 fn ruled(r: &mut Repair, common: &Path, lane: &[Value], feature: &str) {
     // the coordinator's tree, where the ruling is recorded
-    let clone = l7r_base::layout::Layout::from_common(common).coordinator();
+    let clone = l7r_text::layout::Layout::from_common(common).coordinator();
     // the asked feature's file first (`checks::arbiter::asked_feature`), where the arbiter files the ruling, then the change's own
     // feature's
     let asked = l7r_check_rounds::checks::arbiter::asked_feature(&clone, &r.attempt);
@@ -169,8 +169,8 @@ fn fixup(
     {
         return None;
     }
-    // `l7r_base::spawn` tries a failed start again
-    let tip = l7r_base::spawn::output(
+    // `l7r_os::spawn` tries a failed start again
+    let tip = l7r_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(common)
@@ -184,7 +184,7 @@ fn fixup(
     let text = |k: &str| e[k].as_str().unwrap_or_default().to_owned();
     Some(Repair {
         id: id.to_owned(),
-        key: l7r_base::names::key_of(feature),
+        key: l7r_text::names::key_of(feature),
         tasks: strings(&e["tasks"]),
         kind: FIXUP.to_owned(),
         batch: batch.to_owned(),
@@ -324,7 +324,7 @@ fn by_batch(lane: &[Value]) -> std::collections::BTreeMap<&str, Vec<&Value>> {
 
 // A feature's key, the digits its spec directory or `F=` opens with: `464` of `464-develop-to-main-tier`.
 fn key_of(feature: &str) -> String {
-    l7r_base::names::key_of(feature)
+    l7r_text::names::key_of(feature)
 }
 
 // Whether task `t` of the feature `feature` is one of an entry's `tasks` under the entry's `key`: a bare id of the entry's feature,
@@ -355,14 +355,14 @@ fn ejects_by_repair(lane: &[Value]) -> std::collections::BTreeMap<&str, Vec<&Val
 pub fn open(common: &Path) -> Vec<Repair> {
     open_with(
         common,
-        &mut l7r_records::features::tasks::TextsAt::new(common, l7r_base::work_base::of(common)),
+        &mut l7r_records::features::tasks::TextsAt::new(common, l7r_os::work_base::of(common)),
     )
 }
 
 // [`open`], rule 4 reading `develop`'s tasks from `ticks`, a reader of that rev under the same repository.
 #[must_use]
 pub fn open_with(common: &Path, ticks: &mut l7r_records::features::tasks::TextsAt) -> Vec<Repair> {
-    let dir = common.join(l7r_base::names::LANE_DIR);
+    let dir = common.join(l7r_text::names::LANE_DIR);
     let entries = lines(&dir.join(FILE));
     if entries.is_empty() {
         return Vec::new();

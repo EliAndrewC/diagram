@@ -3,8 +3,8 @@
 // `make task-add` asks it of every filing. Two are not asked: a note under another box (`FOLD_INTO=`), which has no line of its own, and
 // the tier review's carry (`cli_wrote`), whose finding names the change it came from and counts under that change's kind.
 
-use l7r_base::py_text::strip;
 use l7r_gate_core::change_kind::{of, parse, tagged, FORM, OPEN};
+use l7r_text::py_text::strip;
 
 use crate::tick::Env;
 use crate::{reply, Reply};

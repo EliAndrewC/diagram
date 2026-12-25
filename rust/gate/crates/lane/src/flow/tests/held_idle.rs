@@ -5,7 +5,7 @@
 use serde_json::json;
 
 use super::World;
-use l7r_base::builder_pool;
+use l7r_text::builder_pool;
 
 // One JSON line appended to `path`, its directory made.
 fn append(path: &std::path::Path, line: &serde_json::Value) {
@@ -31,7 +31,7 @@ fn a_tree_held_idle_beside_a_full_count_is_passed_over_until_its_task_is_briefed
     // T01's builder at work: the count of 1 is full
     assert_eq!(count(), Some(1));
     let tree = w.tree.to_string_lossy();
-    let lane = l7r_base::names::lane_dir(&w.common).join(l7r_base::names::LANE_LOG);
+    let lane = l7r_text::names::lane_dir(&w.common).join(l7r_text::names::LANE_LOG);
     append(
         &lane,
         &json!({"utc": "2026-12-17T11:15:32Z", "event": "move", "move": "run-dispatch", "task": "900 T01", "agent_log": "/l/run.log", "builder": tree}),
@@ -44,7 +44,7 @@ fn a_tree_held_idle_beside_a_full_count_is_passed_over_until_its_task_is_briefed
     assert_eq!(count(), None);
     assert!(w.tree.is_dir());
     // T01 briefed again: counted once more
-    let pool = w.common.join(l7r_base::names::POOL_LOG);
+    let pool = w.common.join(l7r_text::names::POOL_LOG);
     append(
         &pool,
         &json!({"utc": "2026-12-17T12:40:00Z", "event": "brief", "tree": tree, "detail": "900 T01", "kind": "fix"}),
@@ -63,7 +63,7 @@ fn a_tree_a_hand_dispatched_builder_left_held_is_passed_over_as_the_runner_s_is(
         t.since = since.to_owned();
     }
     builder_pool::write(&w.common, &trees).unwrap();
-    let pool = w.common.join(l7r_base::names::POOL_LOG);
+    let pool = w.common.join(l7r_text::names::POOL_LOG);
     let tree = w.tree.to_string_lossy();
     append(
         &pool,

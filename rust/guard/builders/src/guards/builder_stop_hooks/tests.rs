@@ -5,10 +5,10 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{judge, judge_at, Said};
-use l7r_base::session::Session;
-use l7r_base::tempdir::TempDir;
 use l7r_guard_run_state::guards::finished_run_hooks::runs::Procs;
 use l7r_hooks::protocol::{run, Answer, Event};
+use l7r_os::session::Session;
+use l7r_os::tempdir::TempDir;
 
 // The develop branch layout from the files alone: a main checkout `m/` whose `.git` is the one registry, the coordinator's entry
 // first, and two worktrees under `.worktrees/` - the coordinator's (the session's tree, `tree`) and a builder's (`b1`). Feature
@@ -45,13 +45,13 @@ impl World {
         let builder = main.join(".worktrees/b1");
         worktree(&common, &tree, "coordinator");
         worktree(&common, &builder, "b1");
-        let entry = l7r_base::builder_pool::Tree {
+        let entry = l7r_text::builder_pool::Tree {
             tree: tree.clone(),
             feature: String::new(),
-            tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+            tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
             since: String::new(),
         };
-        l7r_base::builder_pool::write(&common, &[entry]).unwrap();
+        l7r_text::builder_pool::write(&common, &[entry]).unwrap();
         put(&tree.join(".claude/agents/spec-fidelity.md"), "agent\n");
         put(
             &tree.join("specs/451-x/tasks.md"),
@@ -431,7 +431,7 @@ fn a_task_started_and_unstarted_holds_no_stop() {
 #[test]
 fn the_decided_question_rides_an_earlier_fresh_gate_call() {
     let w = World::new("fresh");
-    l7r_base::env::set("L7R_GATE_TARGET", "/t504-target");
+    l7r_text::env::set("L7R_GATE_TARGET", "/t504-target");
     let said_file = w.tree.join("scripts/gates/said");
     put(&said_file, NOT_DECIDED);
     let launcher = w.tree.join("scripts/gates/l7r-gate.sh");
@@ -448,7 +448,7 @@ fn the_decided_question_rides_an_earlier_fresh_gate_call() {
     };
     let decide = || (super::GUARD.decide)(&e, &Session::with_env(&e.input, |_| None));
     assert!(decide().is_empty());
-    assert!(l7r_base::tool::ask_gate(&w.tree, &launcher, &["warm"], "").ok());
+    assert!(l7r_os::tool::ask_gate(&w.tree, &launcher, &["warm"], "").ok());
     assert!(
         matches!(&decide()[..], [Answer::StopBlock(r)] if r.contains("make decide F=451 T=T84"))
     );
@@ -730,7 +730,7 @@ fn a_builder_briefed_by_a_moved_task_is_held_where_the_task_stands_now() {
 fn a_task_handed_in_since_its_start_stops_unasked() {
     let w = World::new("handed-in");
     let held = |_: &Path, _: &[&str]| (1, NOT_DECIDED.to_owned());
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     let done = |detail: &str, utc: &str, commit: &str| {
         format!("{{\"utc\":\"{utc}\",\"event\":\"done\",\"tree\":\"/t\",\"detail\":\"{detail}\",\"commit\":\"{commit}\",\"handed_in\":true}}\n")
     };
@@ -775,14 +775,14 @@ fn a_task_handed_in_since_its_start_stops_unasked() {
 #[test]
 fn a_builder_s_standing_stop_is_recorded_as_its_end() {
     let w = World::new("end");
-    let mut trees = l7r_base::builder_pool::read_all(&w.common);
-    trees.push(l7r_base::builder_pool::Tree {
+    let mut trees = l7r_text::builder_pool::read_all(&w.common);
+    trees.push(l7r_text::builder_pool::Tree {
         tree: w.builder.clone(),
         feature: "451".to_owned(),
         tasks: vec!["T84".to_owned()],
         since: "2026-12-21T12:24:05Z".to_owned(),
     });
-    l7r_base::builder_pool::write(&w.common, &trees).unwrap();
+    l7r_text::builder_pool::write(&w.common, &trees).unwrap();
     let brief = format!(
         "BUILDER-BRIEF 451 T84 KIND=fix JOBS=1 TREE={}\nBlocks: none",
         w.builder.display()
@@ -794,7 +794,7 @@ fn a_builder_s_standing_stop_is_recorded_as_its_end() {
         &w.tree.join("scripts/gates/l7r-gate.sh"),
         "echo undecided\nexit 1\n",
     );
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     let ends = |input: Value| {
         let _ = std::fs::remove_file(&log);
         let e = Event {
@@ -834,14 +834,14 @@ fn a_builder_s_standing_stop_is_recorded_as_its_end() {
 #[test]
 fn a_headless_builder_s_own_stop_is_recorded_as_its_end() {
     let w = World::new("headless-end");
-    let mut trees = l7r_base::builder_pool::read_all(&w.common);
-    trees.push(l7r_base::builder_pool::Tree {
+    let mut trees = l7r_text::builder_pool::read_all(&w.common);
+    trees.push(l7r_text::builder_pool::Tree {
         tree: w.builder.clone(),
         feature: "451".to_owned(),
         tasks: vec!["T84".to_owned()],
         since: "2026-12-22T01:00:00Z".to_owned(),
     });
-    l7r_base::builder_pool::write(&w.common, &trees).unwrap();
+    l7r_text::builder_pool::write(&w.common, &trees).unwrap();
     // its transcript opens with its owner's rows and its queue's, as a `claude -p`'s does
     let rows = [
         json!({"type": "agent-setting"}),
@@ -852,7 +852,7 @@ fn a_headless_builder_s_own_stop_is_recorded_as_its_end() {
     let own = w.common.join("session.jsonl");
     put(&own, &rows.map(|r| format!("{r}\n")).concat());
     let input = json!({"hook_event_name": "Stop", "session_id": "s1", "transcript_path": own, "cwd": w.tree});
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     let ended = || std::fs::read_to_string(&log).unwrap_or_default();
     let before = ended();
     super::session_end(&input, false, Some(w.tree.clone()));

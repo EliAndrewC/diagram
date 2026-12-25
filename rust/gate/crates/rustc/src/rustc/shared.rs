@@ -24,8 +24,8 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::time::SystemTime;
 
-use l7r_base::builder_pool;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
+use l7r_text::builder_pool;
 use serde_json::{json, Value};
 
 use super::run::{run, Ran};
@@ -82,7 +82,7 @@ impl Shared {
             return Self::default();
         }
         let mark = target.join(MARK);
-        let since = l7r_base::layout::common_dir(tree).and_then(|common| taken(&common, tree));
+        let since = l7r_text::layout::common_dir(tree).and_then(|common| taken(&common, tree));
         let had = std::fs::read_to_string(&mark).unwrap_or_default();
         Self(since.filter(|s| *s != had).map(|since| First {
             exe,

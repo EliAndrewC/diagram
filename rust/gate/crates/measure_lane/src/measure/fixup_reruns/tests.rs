@@ -155,7 +155,7 @@ lane-4  repair r12  fixed dddd
 
 // `git -C dir <args>` with a fixed author, its stdout.
 fn git(dir: &Path, args: &[&str]) -> String {
-    let out = l7r_base::spawn::output(
+    let out = l7r_os::spawn::output(
         Command::new("git")
             .arg("-C")
             .arg(dir)

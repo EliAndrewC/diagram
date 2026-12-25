@@ -2,14 +2,14 @@
 
 use super::super::{corpus, prune, record, second_review, Message, Row};
 use super::{put, run};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 // Asserts GUARD_MESSAGE_TERSE.review_owed.
 // Catches a shorter rendering put over a longer one, a blank line of the record read as a row, a verdict of too many words taken, and
 // another guard's old wording shown as the text a message replaced.
 #[test]
 fn a_shorter_rendering_a_blank_row_and_a_long_verdict_change_nothing() {
-    let _none = l7r_base::testkit::git::elsewhere();
+    let _none = l7r_os::testkit::git::elsewhere();
     let d = TempDir::new("messages-arms");
     let (c, rec) = (d.join("c"), d.join("guard-messages.tsv"));
     let (cs, rs) = (

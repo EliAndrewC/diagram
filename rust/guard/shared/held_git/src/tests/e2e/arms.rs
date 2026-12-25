@@ -250,7 +250,7 @@ fn asked(
 #[test]
 fn an_index_named_and_a_list_on_stdin_are_answered_as_the_real_git_does() {
     let real = asked(&real_git, &|cmd, input| {
-        l7r_base::spawn::fed(cmd, input.to_owned()).unwrap()
+        l7r_os::spawn::fed(cmd, input.to_owned()).unwrap()
     });
     let held = asked(&crate::run, &|cmd, input| {
         crate::output(cmd, input).unwrap()

@@ -22,11 +22,11 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use l7r_base::builder_pool::Tree;
 use l7r_lane::lane_wake::{briefing, Reading};
 use l7r_queue::builder_queue::repairs::{self, Repair};
 use l7r_queue::handout::idle::own_work::{self, Work};
 use l7r_queue::handout::idle::{at_work, held_idle_in, stopped};
+use l7r_text::builder_pool::Tree;
 use serde_json::Value;
 
 use crate::watchdog::orphan;
@@ -91,7 +91,7 @@ pub(super) fn count(
     named: &BTreeSet<String>,
 ) -> Active {
     let common = logs.common();
-    let mut held: Vec<Tree> = l7r_base::builder_pool::read(common)
+    let mut held: Vec<Tree> = l7r_text::builder_pool::read(common)
         .into_iter()
         .filter(|t| !t.free())
         .collect();
@@ -127,7 +127,7 @@ pub(super) fn count(
     out.waiting = waiting.into_iter().map(name).collect();
     let secs = now.duration_since(SystemTime::UNIX_EPOCH);
     let secs = secs.unwrap_or_default().as_secs_f64();
-    let bound = asking_s(l7r_base::env::opt(ASKING_KNOB));
+    let bound = asking_s(l7r_text::env::opt(ASKING_KNOB));
     // PROCESS: STATUS_SEGMENT_KEPT.asking_not_empty
     for t in empty {
         match orphan::asked(common, &briefs, t) {
@@ -159,7 +159,7 @@ fn name(t: &Tree) -> String {
 
 // The brief lines of the pool's log under `common`.
 fn briefs(common: &Path) -> Vec<Value> {
-    let log = common.join(l7r_base::names::POOL_LOG);
+    let log = common.join(l7r_text::names::POOL_LOG);
     l7r_lane::lane_log::kept::lines_kept(&log, common, &["\"brief\""])
 }
 
@@ -173,7 +173,7 @@ fn empty<'a>(
 ) -> impl Iterator<Item = &'a Tree> {
     let secs = now.duration_since(SystemTime::UNIX_EPOCH);
     let since = secs.unwrap_or_default().as_secs_f64() - stopped::GRACE_S;
-    let recent = move |utc: &str| l7r_base::iso::parse(utc).is_some_and(|at| at > since);
+    let recent = move |utc: &str| l7r_os::iso::parse(utc).is_some_and(|at| at > since);
     idle.iter().filter(move |t| {
         let tree = t.tree.display().to_string();
         let mut own = briefs.iter().rev().filter(|l| l["tree"] == tree.as_str());

@@ -24,8 +24,8 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::Reply;
+use l7r_text::builder_pool::{self, Tree};
 
 use super::keep::{self, PICK};
 use super::{git, holds, lock, log_line, refused, save, text, Env, Pool};

@@ -54,18 +54,6 @@
       "citation": "// PROCESS: MEASURED_MAX_BUILDERS.repair_tree_uncounted"
     },
     {
-      "file": "rust/guard/shared/base/src/builder_pool.rs",
-      "citation": "// PROCESS: MEASURED_MAX_BUILDERS.cap_follows_count"
-    },
-    {
-      "file": "rust/guard/shared/base/src/builder_pool.rs",
-      "citation": "// PROCESS: MEASURED_MAX_BUILDERS.cap_follows_count"
-    },
-    {
-      "file": "rust/guard/shared/base/src/builder_pool.rs",
-      "citation": "// PROCESS: MEASURED_MAX_BUILDERS.light_counted_apart"
-    },
-    {
       "file": "rust/guard/shared/base/src/pids.rs",
       "citation": "// PROCESS: MEASURED_MAX_BUILDERS.stepped_by_sampler"
     },
@@ -124,6 +112,18 @@
     {
       "file": "rust/guard/shared/queue/src/handout/idle/hand.rs",
       "citation": "// PROCESS: MEASURED_MAX_BUILDERS.idle_hold_uncounted"
+    },
+    {
+      "file": "rust/guard/shared/text/src/builder_pool.rs",
+      "citation": "// PROCESS: MEASURED_MAX_BUILDERS.cap_follows_count"
+    },
+    {
+      "file": "rust/guard/shared/text/src/builder_pool.rs",
+      "citation": "// PROCESS: MEASURED_MAX_BUILDERS.cap_follows_count"
+    },
+    {
+      "file": "rust/guard/shared/text/src/builder_pool.rs",
+      "citation": "// PROCESS: MEASURED_MAX_BUILDERS.light_counted_apart"
     }
   ],
   "named_by": [
@@ -203,7 +203,6 @@
     "rust/gate/crates/task_tree/src/builder_tree/count.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/count.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/light.rs",
-    "rust/guard/shared/base/src/builder_pool.rs",
     "rust/guard/shared/base/src/pids.rs",
     "rust/guard/shared/lane/src/builder_auto.rs",
     "rust/guard/shared/lane/src/tiers.rs",
@@ -217,7 +216,8 @@
     "rust/guard/shared/queue/src/handout/idle/hand.rs",
     "rust/guard/shared/queue/src/handout/idle/hand/tests.rs",
     "rust/guard/shared/queue/src/handout/idle/tests.rs",
-    "rust/guard/shared/queue/src/handout/tests.rs"
+    "rust/guard/shared/queue/src/handout/tests.rs",
+    "rust/guard/shared/text/src/builder_pool.rs"
   ],
   "names": [
     {
@@ -402,10 +402,6 @@
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/ident.json",
-      "name": "rust/guard/shared/base/src/builder_pool.rs"
-    },
-    {
-      "file": "docs/process/MEASURED_MAX_BUILDERS/ident.json",
       "name": "rust/guard/shared/base/src/pids.rs"
     },
     {
@@ -439,6 +435,10 @@
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/ident.json",
       "name": "rust/guard/shared/queue/src/handout/tests.rs"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/ident.json",
+      "name": "rust/guard/shared/text/src/builder_pool.rs"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/results.md",
@@ -923,14 +923,6 @@
       "rule": "MEASURED_MAX_BUILDERS.light_counted_apart"
     },
     {
-      "file": "rust/guard/shared/base/src/builder_pool.rs",
-      "rule": "MEASURED_MAX_BUILDERS.cap_follows_count"
-    },
-    {
-      "file": "rust/guard/shared/base/src/builder_pool.rs",
-      "rule": "MEASURED_MAX_BUILDERS.light_counted_apart"
-    },
-    {
       "file": "rust/guard/shared/base/src/pids.rs",
       "rule": "MEASURED_MAX_BUILDERS.stepped_by_sampler"
     },
@@ -1029,6 +1021,14 @@
     {
       "file": "rust/guard/shared/queue/src/handout/tests.rs",
       "rule": "MEASURED_MAX_BUILDERS.refused_at_count"
+    },
+    {
+      "file": "rust/guard/shared/text/src/builder_pool.rs",
+      "rule": "MEASURED_MAX_BUILDERS.cap_follows_count"
+    },
+    {
+      "file": "rust/guard/shared/text/src/builder_pool.rs",
+      "rule": "MEASURED_MAX_BUILDERS.light_counted_apart"
     }
   ]
 }

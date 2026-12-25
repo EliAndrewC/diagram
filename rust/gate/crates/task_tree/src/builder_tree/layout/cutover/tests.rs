@@ -10,12 +10,12 @@
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::{self, Tree, LANE};
-use l7r_base::layout::{Layout, Shape, PARKED_PENDING};
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 use l7r_gate_review_ledger::reviews::ledger_passes::{settled, unanswered, Pass, SETTLED};
 use l7r_lane::lane_hold::{self, Hold};
 use l7r_records::ledger::MEASURED_HEADING;
+use l7r_text::builder_pool::{self, Tree, LANE};
+use l7r_text::layout::{Layout, Shape, PARKED_PENDING};
 
 use super::super::tests::{files, has, ready};
 use super::PAGES_REF;
@@ -193,7 +193,7 @@ fn every_ground_of_d7_not_standing_is_named_and_the_move_writes_nothing() {
         "l7r-lane/lane.jsonl",
         "{\"event\":\"batch\",\"batch\":\"lane-2\",\"changes\":[\"def\"]}\n",
     );
-    let tier = l7r_base::tool::flock_within(&common.join("l7r-lane/check.lock"), 1.0)
+    let tier = l7r_os::tool::flock_within(&common.join("l7r-lane/check.lock"), 1.0)
         .unwrap()
         .unwrap();
     let mut pool = builder_pool::read_all(&common);
@@ -734,7 +734,7 @@ fn the_settled_costs_merge_copies_into_an_absent_file_adds_nothing_twice_and_nam
 // coordinator's own git directory, the rest into the checkout's common one - never by a rule spelled beside it.
 #[test]
 fn every_moved_in_entry_s_home_is_home_of_s_answer() {
-    let dir = l7r_base::tempdir::TempDir::new("cutover-home");
+    let dir = l7r_os::tempdir::TempDir::new("cutover-home");
     let root = std::fs::canonicalize(dir.path()).unwrap();
     let dest = root.join("diagram/.git");
     let coordinator = root.join("diagram/.worktrees/coordinator");
@@ -763,6 +763,6 @@ fn every_moved_in_entry_s_home_is_home_of_s_answer() {
             common += 1;
         }
     }
-    assert_eq!(own, l7r_base::layout::TREE_RECORDS.len());
+    assert_eq!(own, l7r_text::layout::TREE_RECORDS.len());
     assert!(common > 80, "{common}");
 }

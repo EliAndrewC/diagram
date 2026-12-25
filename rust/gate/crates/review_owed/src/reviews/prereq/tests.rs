@@ -439,7 +439,7 @@ fn check_in(root: &Path, a: &[&str]) -> Reply {
 }
 
 // A pool map `m` whose folder holds every render but its manifest, and the prompt file `.git/p.md`.
-fn checked(name: &str) -> (l7r_base::tempdir::Held<std::path::PathBuf>, String) {
+fn checked(name: &str) -> (l7r_os::tempdir::Held<std::path::PathBuf>, String) {
     let r = bare(name);
     put(&r, ".git/owed", HAMLET);
     map(&r, "pool", "m", &["well"]);

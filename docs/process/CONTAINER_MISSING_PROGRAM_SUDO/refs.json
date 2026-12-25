@@ -37,10 +37,6 @@
     {
       "file": "docs/process/CONTAINER_MISSING_PROGRAM_SUDO/history.md",
       "name": "522 T29"
-    },
-    {
-      "file": "docs/process/CONTAINER_MISSING_PROGRAM_SUDO/measurements/results/2026-12-24T06-05-00Z/count.txt",
-      "name": "rust/guard/shared/base/src/testkit"
     }
   ],
   "rules": [

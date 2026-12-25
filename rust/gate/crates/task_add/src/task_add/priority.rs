@@ -15,9 +15,9 @@
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::py_text::strip;
 use l7r_gate_core::record::repo::utc_now;
 use l7r_gate_task_brief::pool_hold::run::prioritize;
+use l7r_text::py_text::strip;
 
 use crate::tick::Env;
 use crate::{reply, Reply};
@@ -36,7 +36,7 @@ const WORDS: [&str; 7] = [
 // His words as a title quotes them, up to a closing quote mark that no letter follows (an apostrophe closes nothing).
 static QUOTED: LazyLock<Regex> = LazyLock::new(|| {
     let form = r#"\bthe GM,? \d{4}-\d\d-\d\d[^:'"]{0,40}: *(['"])(.*?)\1(?!\w)"#;
-    l7r_base::regex::build(form).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(form).unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // The place a filing takes.
@@ -113,7 +113,7 @@ pub(super) fn put(
         Place::Unasked => return said,
     };
     let dir = d.file_name().unwrap_or_default().to_string_lossy();
-    let number = l7r_base::names::key_of(&dir);
+    let number = l7r_text::names::key_of(&dir);
     let put = prioritize::filed(root, (&number, tid, title), last, &utc_now());
     if put.code == 0 {
         said.stdout

@@ -37,7 +37,7 @@ fn missing_and_malformed_read_open() {
 // Asserts RESEARCH_WAITS_ON_SWITCH.open_is_silent.
 #[test]
 fn read_from_a_tree() {
-    let dir = l7r_base::tempdir::TempDir::new("switches");
+    let dir = l7r_os::tempdir::TempDir::new("switches");
     assert_eq!(research(dir.path()).state, "open");
     std::fs::create_dir_all(dir.path().join("docs/settings")).unwrap();
     std::fs::write(dir.path().join(FILE), "not json").unwrap();
@@ -54,7 +54,7 @@ fn read_from_a_tree() {
 // Asserts MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile.
 #[test]
 fn a_record_missing_from_a_tree_of_this_project_reads_open_and_says_it_is_missing() {
-    let dir = l7r_base::tempdir::TempDir::new("switches-missing");
+    let dir = l7r_os::tempdir::TempDir::new("switches-missing");
     // a scratch world: no manifest, so a missing record reads as never set
     assert_eq!(research(dir.path()), super::Research::open(String::new()));
     std::fs::create_dir_all(dir.path().join("rust")).unwrap();

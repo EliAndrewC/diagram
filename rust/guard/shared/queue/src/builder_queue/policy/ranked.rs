@@ -26,7 +26,7 @@ pub fn ranked_in(clone: &Path, prefer: &str, logs: &l7r_lane::lane_wake::Reading
     let _memo = super::super::memo::Scope::begin(); // what one ranking reads is kept for its length
                                                     // the common directory through the layout resolver, so it is right for the coordinator's worktree too
     let common = super::super::common_of(clone);
-    let trees = l7r_base::builder_pool::read(&common);
+    let trees = l7r_text::builder_pool::read(&common);
     let held: Vec<Tree> = trees.iter().filter(|t| !t.free()).cloned().collect();
     let (mut boards, mut unread) = (Vec::new(), Vec::new());
     // the logs, the done refs and the ancestry the boards ask, read once a ranking

@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 use super::{period, read, said, stalls, tier_red, Bounds, Lane, Red, HAND_IN, QUEUED, TIER_RED};
 
 fn at(utc: &str) -> f64 {
-    l7r_base::iso::parse(utc).unwrap()
+    l7r_os::iso::parse(utc).unwrap()
 }
 
 fn run(utc: &str, id: &str, red: &[&str]) -> Value {
@@ -237,11 +237,11 @@ fn validation_queued_with_no_batch_and_main_unmoved_wakes_with_what_it_waits_on(
 fn the_live_reading_reads_the_tier_s_lines() {
     let t = told::dir("lane-watchdog-stall");
     let common = t.path();
-    let dir = l7r_base::names::lane_dir(common);
+    let dir = l7r_text::names::lane_dir(common);
     std::fs::create_dir_all(&dir).unwrap();
     let lines: String = tier().iter().map(|l| l.to_string() + "\n").collect();
     std::fs::write(
-        dir.join(l7r_base::names::LANE_LOG),
+        dir.join(l7r_text::names::LANE_LOG),
         lines + "{\"event\":\"start\"}\n",
     )
     .unwrap();
@@ -301,7 +301,7 @@ fn the_live_reading_names_the_waiting_hand_in_the_stall_and_the_open_repair() {
     let eject = json!({"repair": "r1", "change": "abc", "branch": "staging", "batch": "check-7"});
     crate::log::append(&common, "2026-12-03T10:00:01Z", "eject", &eject).unwrap();
     let done = json!({"utc": "2026-12-03T11:02:00Z", "event": "done", "commit": sha, "detail": "485 T136", "handed_in": true});
-    std::fs::write(common.join(l7r_base::names::POOL_LOG), format!("{done}\n")).unwrap();
+    std::fs::write(common.join(l7r_text::names::POOL_LOG), format!("{done}\n")).unwrap();
     let (_, moved) = l7r_lane::lane_wake::heartbeat::develop_moved(&common).unwrap();
     let lane = read(&common, moved + 3600.0, 1800.0);
     assert_eq!(lane.waiting.len(), 1, "{lane:?}");
@@ -432,7 +432,7 @@ fn a_red_an_open_task_or_a_ruling_names_is_placed_and_not_said() {
 fn the_live_reading_reads_the_placings_only_while_a_red_stands() {
     let t = told::dir("lane-watchdog-stall-placed");
     let common = t.path().join(".git");
-    let dir = l7r_base::names::lane_dir(&common);
+    let dir = l7r_text::names::lane_dir(&common);
     std::fs::create_dir_all(&dir).unwrap();
     let d = t.path().join("specs/9501-x");
     std::fs::create_dir_all(&d).unwrap();
@@ -442,7 +442,7 @@ fn the_live_reading_reads_the_placings_only_while_a_red_stands() {
     )
     .unwrap();
     let red = run("2026-12-21T10:51:28Z", "check-3479", &["hooks-changed"]);
-    std::fs::write(dir.join(l7r_base::names::LANE_LOG), format!("{red}\n")).unwrap();
+    std::fs::write(dir.join(l7r_text::names::LANE_LOG), format!("{red}\n")).unwrap();
     let now = at("2026-12-21T13:12:42Z");
     assert_eq!(
         read(&common, now, 1800.0).placed,
@@ -450,7 +450,7 @@ fn the_live_reading_reads_the_placings_only_while_a_red_stands() {
     );
     let moved = json!({"utc": "2026-12-21T11:00:00Z", "event": "moved", "tier": "check"});
     std::fs::write(
-        dir.join(l7r_base::names::LANE_LOG),
+        dir.join(l7r_text::names::LANE_LOG),
         format!("{red}\n{moved}\n"),
     )
     .unwrap();

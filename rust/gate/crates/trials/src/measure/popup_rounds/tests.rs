@@ -60,7 +60,7 @@ fn a_tie_rounds_as_python_rounds() {
 // The develop branch layout: a main checkout holding the common directory and its open checks' state, with one commit, and the
 // coordinator's tree at `<checkout>/.worktrees/coordinator` (git's own `git worktree add`, so its `.git` is a FILE), the registry naming
 // it. The count is asked of that tree.
-fn world(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
+fn world(tag: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
     let root = crate::checks::scratch(tag);
     let tree = root.join(".worktrees/coordinator");
     let to = tree.display().to_string();
@@ -79,7 +79,7 @@ fn world(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
         ][..],
         &["worktree", "add", "-q", "--detach", &to][..],
     ] {
-        let said = l7r_base::testkit::git::run(&root.to_string_lossy(), args);
+        let said = l7r_os::testkit::git::run(&root.to_string_lossy(), args);
         assert!(said.ok(), "{args:?}: {}", said.err);
     }
     std::fs::write(
@@ -87,16 +87,16 @@ fn world(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
         json!({"feature": "375-x", "dispatches": dispatches()}).to_string(),
     )
     .unwrap();
-    let entry = l7r_base::builder_pool::Tree {
+    let entry = l7r_text::builder_pool::Tree {
         tree: tree.clone(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&root.join(".git"), &[entry]).unwrap();
+    l7r_text::builder_pool::write(&root.join(".git"), &[entry]).unwrap();
     assert!(tree.join(".git").is_file());
-    let layout = l7r_base::layout::Layout::of(&tree).unwrap();
-    assert_eq!(layout.shape(), l7r_base::layout::Shape::Layout);
+    let layout = l7r_text::layout::Layout::of(&tree).unwrap();
+    assert_eq!(layout.shape(), l7r_text::layout::Shape::Layout);
     (root, tree)
 }
 

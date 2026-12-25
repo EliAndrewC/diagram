@@ -5,8 +5,8 @@
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
 
-use l7r_base::pyjson::{dumps, sorted};
 use l7r_check_rounds::checks::pages::read_page;
+use l7r_text::pyjson::{dumps, sorted};
 use serde_json::{json, Map, Value};
 
 use super::super::index::{field, findings_of, Cur, Index, Store};
@@ -20,7 +20,7 @@ fn blob_map(qdir: &Path) -> Option<std::path::PathBuf> {
         qdir,
         &["rev-parse", "--path-format=absolute", "--git-common-dir"],
     );
-    let common = l7r_base::py_text::strip(&common);
+    let common = l7r_text::py_text::strip(&common);
     (!common.is_empty()).then(|| Path::new(common).join(BLOBS))
 }
 
@@ -66,7 +66,7 @@ fn keep_blobs(at: &Path, pick: &mut Pick) -> Result<usize, Fail> {
     for (key, text) in pick(&blobs)? {
         let sha = crate::claims::stdin_git(at, &["hash-object", "-w", "--stdin"], &text);
         if let Some(sha) = sha {
-            blobs.insert(key, json!(l7r_base::py_text::strip(&sha)));
+            blobs.insert(key, json!(l7r_text::py_text::strip(&sha)));
             kept += 1;
         }
     }

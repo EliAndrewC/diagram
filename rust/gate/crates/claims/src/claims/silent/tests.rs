@@ -16,7 +16,7 @@ const HOUSES: &str = "0091-samurai-residences.html";
 const GRAVES: &str = "0235-burial-grounds.drawing.html";
 
 // A record of four pages, one of them (0107) saying what [`ROW_210`] says no page says; a notes file, which is no page.
-fn record(tag: &str) -> l7r_base::tempdir::TempDir {
+fn record(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
     let q = "research/questions";
     put(&root, &format!("{q}/{KITCHENS}"), "<h1>Kitchens (daidokoro)</h1>\n<ul><li>The kitchen door (katteguchi) is recorded, often at the rear of the house.</li></ul>\n");
@@ -164,13 +164,13 @@ fn the_develop_branch_layout_s_trees_each_keep_their_own_searches() {
     let tree = checkout.join(".worktrees/coordinator");
     put(&tree, ".git", &format!("gitdir: {}\n", own.display()));
     // the registry names the coordinator's tree, by which the resolver knows this layout
-    let entry = l7r_base::builder_pool::Tree {
+    let entry = l7r_text::builder_pool::Tree {
         tree: tree.clone(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&common, &[entry]).unwrap();
+    l7r_text::builder_pool::write(&common, &[entry]).unwrap();
     assert_eq!(kept_at(&tree), own.join(super::SEARCHED));
     put(&tree, ".git", "gitdir: ../../.git/worktrees/coordinator\n");
     assert_eq!(
@@ -179,8 +179,8 @@ fn the_develop_branch_layout_s_trees_each_keep_their_own_searches() {
             .join(super::SEARCHED)
     );
     assert_eq!(kept_at(&checkout), common.join(super::SEARCHED));
-    let layout = l7r_base::layout::Layout::of(&tree).unwrap();
-    assert_eq!(layout.shape(), l7r_base::layout::Shape::Layout);
+    let layout = l7r_text::layout::Layout::of(&tree).unwrap();
+    assert_eq!(layout.shape(), l7r_text::layout::Shape::Layout);
     let dir = kept_at(&tree).parent().unwrap().canonicalize().unwrap();
     assert_eq!(dir, own.canonicalize().unwrap());
     assert_ne!(dir, layout.common());
@@ -206,15 +206,15 @@ fn step_8_moves_the_clone_s_searches_where_the_coordinator_reads_them() {
     put(&own, "commondir", "../..\n");
     let tree = checkout.join(".worktrees/coordinator");
     put(&tree, ".git", &format!("gitdir: {}\n", own.display()));
-    let entry = l7r_base::builder_pool::Tree {
+    let entry = l7r_text::builder_pool::Tree {
         tree: tree.clone(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&common, &[entry]).unwrap();
-    let layout = l7r_base::layout::Layout::of(&tree).unwrap();
-    assert_eq!(layout.shape(), l7r_base::layout::Shape::Layout);
+    l7r_text::builder_pool::write(&common, &[entry]).unwrap();
+    let layout = l7r_text::layout::Layout::of(&tree).unwrap();
+    assert_eq!(layout.shape(), l7r_text::layout::Shape::Layout);
 
     let bucket = MIGRATED
         .split("\n- **")
@@ -223,7 +223,7 @@ fn step_8_moves_the_clone_s_searches_where_the_coordinator_reads_them() {
     let into_own = bucket.contains("worktrees/coordinator");
     assert!(into_own, "moved into the common dir: {bucket}");
     // the move as the document says it: into the coordinator tree's own git directory
-    let moved = l7r_base::layout::own_git_dir(&layout.coordinator()).join(super::SEARCHED);
+    let moved = l7r_text::layout::own_git_dir(&layout.coordinator()).join(super::SEARCHED);
     put(moved.parent().unwrap(), super::SEARCHED, "{}\n");
     assert_eq!(kept_at(&tree), moved);
     assert_ne!(moved, layout.common().join(super::SEARCHED));

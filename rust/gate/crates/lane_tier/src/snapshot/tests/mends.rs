@@ -188,7 +188,7 @@ fn a_cut_is_carried_to_the_mend_and_past_a_moot_to_the_tip() {
     assert_eq!(past(&[], &c[2]), None);
     let moot = serde_json::json!({"event": "moot", "repair_of": "r7", "moot": "mended by hand"});
     std::fs::write(
-        w.common.join(l7r_base::names::POOL_LOG),
+        w.common.join(l7r_text::names::POOL_LOG),
         format!("{moot}\n"),
     )
     .unwrap();
@@ -217,7 +217,7 @@ fn a_cut_is_carried_past_a_moot_of_the_repair_s_own_repair() {
     write(crate::log::path(&w.common), &[eject]);
     let done = serde_json::json!({"event": "done", "commit": c[2], "detail": "main r7", "repair_of": "r7"});
     let moot = serde_json::json!({"event": "moot", "repair_of": "r8", "moot": "mended by hand"});
-    let pool = w.common.join(l7r_base::names::POOL_LOG);
+    let pool = w.common.join(l7r_text::names::POOL_LOG);
     let past = || super::super::mended::past(&w.common, &w.root, &[], (&d, &c[3]), &c[1]);
     write(pool.clone(), std::slice::from_ref(&done));
     assert_eq!(past(), None);

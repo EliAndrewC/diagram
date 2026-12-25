@@ -65,7 +65,7 @@ fn run(d: &Path, extra: &[&str]) -> crate::Reply {
         events.to_str().unwrap(),
     ];
     a.extend_from_slice(extra);
-    super::super::cli_in(&args(&a), l7r_base::env::Rooted::with(".", &[]).reader())
+    super::super::cli_in(&args(&a), l7r_text::env::Rooted::with(".", &[]).reader())
 }
 
 #[test]

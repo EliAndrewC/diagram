@@ -6,10 +6,10 @@
 use std::path::Path;
 use std::time::Duration;
 
-use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::record::repo::utc_now;
 use l7r_lane_facts::launched;
+use l7r_text::builder_pool;
 use serde_json::json;
 
 use super::{World, DEVELOP, FEATURE, STAGING};
@@ -52,7 +52,7 @@ fn a_withdrawn_builder_still_alive_at_the_next_pick_is_passed_over_then_reaped_a
     // the group of the builder the test itself started is killed whatever the asserts say, a failing one too
     let _killed = Killed(pid);
     // its builder withdraws the task: the pool's line, the tree freed, its report written
-    let pool = w.common.join(l7r_base::names::POOL_LOG);
+    let pool = w.common.join(l7r_text::names::POOL_LOG);
     let was = std::fs::read_to_string(&pool).unwrap_or_default();
     let line = json!({"utc": utc_now(), "event": "withdrawn", "tree": w.tree.to_string_lossy(), "detail": "900 T01", "commit": "abc"});
     std::fs::write(&pool, format!("{was}{line}\n")).unwrap();
@@ -83,7 +83,7 @@ fn a_withdrawn_builder_still_alive_at_the_next_pick_is_passed_over_then_reaped_a
     );
     // the runner's sweep ends it at once (its clock in whole seconds: one past the report's write)
     let after = std::time::UNIX_EPOCH.elapsed().unwrap().as_secs() + 2;
-    let now = l7r_base::iso::utc(after);
+    let now = l7r_os::iso::utc(after);
     let reaped = outlived(&w.common, &now, proc, crate::dispatch::reap::REAP_S);
     let ended = (0..250).any(|_| {
         std::thread::sleep(Duration::from_millis(20));
@@ -99,9 +99,9 @@ struct Killed(u32);
 
 impl Drop for Killed {
     fn drop(&mut self) {
-        l7r_base::signal::send(
-            l7r_base::signal::Target::Group(self.0),
-            l7r_base::signal::SIGKILL,
+        l7r_os::signal::send(
+            l7r_os::signal::Target::Group(self.0),
+            l7r_os::signal::SIGKILL,
         );
     }
 }

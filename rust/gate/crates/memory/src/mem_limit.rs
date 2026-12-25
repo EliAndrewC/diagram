@@ -171,7 +171,7 @@ mod tests {
     use super::{
         live, margin, of_row, quick, start_room, tokens, wide, write, FILE, FRESH_S, FULL, USED,
     };
-    use l7r_base::tempdir::TempDir;
+    use l7r_os::tempdir::TempDir;
     use std::time::{Duration, SystemTime};
 
     const GIB: u64 = 1 << 30;

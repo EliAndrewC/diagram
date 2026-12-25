@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use l7r_base::tempdir::Held;
+use l7r_os::tempdir::Held;
 
 use super::super::super::tests::{dir, put};
 use super::super::tests::run_with;

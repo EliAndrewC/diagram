@@ -98,7 +98,7 @@ pub struct Seen<'a> {
 
 // A line's `utc` as epoch seconds.
 fn at(l: &Value) -> Option<f64> {
-    l7r_base::iso::parse(l["utc"].as_str()?)
+    l7r_os::iso::parse(l["utc"].as_str()?)
 }
 
 // The tier's lines of `lines` from its last snapshot on, that snapshot first; all of them where it took none.

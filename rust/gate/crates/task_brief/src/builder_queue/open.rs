@@ -4,8 +4,8 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_base::builder_pool;
 use l7r_queue::builder_queue::{self as queue, State};
+use l7r_text::builder_pool;
 
 use super::word;
 use crate::builder_tree::Pool;

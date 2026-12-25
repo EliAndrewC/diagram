@@ -6,12 +6,12 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::py_text::py_lines;
-use l7r_base::py_text::{strip, SPACE_CLASS};
 use l7r_check_rounds::checks::reply::reply_of;
 use l7r_event_log::guards::event_log_hooks::verdict_of;
 use l7r_gate_core::change_kind;
 use l7r_records::features::{review_record, tasks::id_key};
+use l7r_text::py_text::py_lines;
+use l7r_text::py_text::{strip, SPACE_CLASS};
 use serde_json::Value;
 
 use super::settle::Transcripts;
@@ -20,7 +20,7 @@ use crate::record::bundle::head;
 use crate::reviews::census::FILLED;
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static BUNDLE: LazyLock<Regex> =
@@ -205,7 +205,7 @@ pub(super) fn filled_row(
     let first = py_lines(&reply)
         .into_iter()
         .find(|ln| {
-            let lead = ln.trim_start_matches(l7r_base::py_text::is_space);
+            let lead = ln.trim_start_matches(l7r_text::py_text::is_space);
             !strip(ln).is_empty() && !lead.starts_with('#') && !lead.starts_with("```")
         })
         .map_or("", |ln| ln.trim_matches([' ', '-', '*', '#']));
@@ -257,7 +257,7 @@ fn get<'a>(value: &'a Value, key: &str) -> Result<Option<&'a Value>, String> {
 // The value, or `empty` where it is missing or falsy; borrowed, since a record's whole `tasks` is too large to copy for each pass.
 fn or_empty<'a>(value: Option<&'a Value>, empty: &'a Value) -> &'a Value {
     value
-        .filter(|v| !l7r_base::pyjson::falsy(Some(v)))
+        .filter(|v| !l7r_text::pyjson::falsy(Some(v)))
         .unwrap_or(empty)
 }
 

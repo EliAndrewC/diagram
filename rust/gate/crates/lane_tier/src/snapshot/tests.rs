@@ -37,8 +37,8 @@ impl World {
     }
 
     // the checkout one directory down, so the side trees made beside it stay inside the scratch directory
-    fn place(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
-        let dir = l7r_base::tempdir::TempDir::new(tag);
+    fn place(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
+        let dir = l7r_os::tempdir::TempDir::new(tag);
         let root = dir.join("clone");
         std::fs::create_dir_all(&root).unwrap();
         (dir, root)
@@ -63,7 +63,7 @@ impl World {
 
     // The pool's `check` tree, the tier's: `<checkout>/.worktrees/check`.
     fn check_tree(&self) -> PathBuf {
-        l7r_base::layout::Layout::from_common(&self.common).role_tree("check")
+        l7r_text::layout::Layout::from_common(&self.common).role_tree("check")
     }
 
     // A hand-in's stand-in: a commit on `staging`'s tip, `staging` moved to it.
@@ -132,7 +132,7 @@ fn refreshes(w: &World) -> usize {
 // be brought to; every other ask puts it there by the pool's own three commands, without its registry and settings read again.
 fn brought(common: &Path, commit: &str) -> Result<PathBuf, String> {
     let at = common
-        .with_file_name(l7r_base::layout::WORKTREES)
+        .with_file_name(l7r_text::layout::WORKTREES)
         .join("check");
     let wanted = if commit.is_empty() { STAGING } else { commit };
     let steps = [
@@ -220,7 +220,7 @@ fn the_production_tree_is_the_pool_s_check_tree() {
     assert_eq!(made, w.check_tree());
     assert!(made.join(".git").is_file(), "{}", made.display());
     assert_eq!(
-        l7r_base::layout::common_dir(&made),
+        l7r_text::layout::common_dir(&made),
         Some(w.common.canonicalize().unwrap())
     );
     // asked again of a commit, what a run left in it gone; and [`brought`] as the pool itself does it, a commit it does not know

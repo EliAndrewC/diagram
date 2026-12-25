@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use l7r_base::names::lane_dir;
+use l7r_text::names::lane_dir;
 
 // The record's file, in the lane's directory.
 pub const LOG: &str = "respawn.jsonl";

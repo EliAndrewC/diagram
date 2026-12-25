@@ -39,7 +39,7 @@ fn blocked(r: &Repair, line: &str) -> String {
         ..Repair::default()
     };
     let own = line_over(&plain, &|| None);
-    let dir = l7r_base::tempdir::TempDir::new("brief-cap");
+    let dir = l7r_os::tempdir::TempDir::new("brief-cap");
     let out = block(
         &a,
         ("462", "462-efficiency-backlog"),

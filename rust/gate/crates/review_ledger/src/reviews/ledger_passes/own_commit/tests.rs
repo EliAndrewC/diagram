@@ -42,7 +42,7 @@ fn the_tree_keeps_the_other_rows_after_the_committed_text() {
 fn a_ledger_in_no_repository_or_with_no_head_is_refused() {
     let d = dir("own-commit-refused");
     let ledger = d.join("docs/records/review-ledger.md");
-    let _in_memory = l7r_base::testkit::git::elsewhere();
+    let _in_memory = l7r_os::testkit::git::elsewhere();
     std::fs::create_dir_all(ledger.parent().unwrap()).unwrap();
     std::fs::write(&ledger, "h\n").unwrap();
     let outside = commit(&ledger, &rows(&["r"]), "m").unwrap_err();

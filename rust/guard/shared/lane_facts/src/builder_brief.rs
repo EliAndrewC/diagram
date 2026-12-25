@@ -175,7 +175,7 @@ pub fn targets(makefile: &str) -> BTreeSet<String> {
 // PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split
 #[must_use]
 pub fn mechanism(line: &str, known: &BTreeSet<String>) -> Option<String> {
-    if matches!(l7r_base::change_kind::of(line), Some(Ok(t)) if t.kind.word == "docs") {
+    if matches!(l7r_os::change_kind::of(line), Some(Ok(t)) if t.kind.word == "docs") {
         return None;
     }
     let lower = line.to_lowercase();
@@ -221,7 +221,7 @@ pub fn measurement(line: &str) -> Option<usize> {
     let (tags, rest) = past_tags(line)?;
     let tagged = tags.iter().any(|t| {
         t.eq_ignore_ascii_case("[measure]")
-            || t.eq_ignore_ascii_case(l7r_base::names::MEASUREMENT_TAG)
+            || t.eq_ignore_ascii_case(l7r_text::names::MEASUREMENT_TAG)
     });
     let word = |w: &str| {
         w.trim_matches(|c: char| !c.is_ascii_alphanumeric() && c != '-')

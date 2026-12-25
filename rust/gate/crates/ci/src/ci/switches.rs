@@ -11,8 +11,8 @@ use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
-use l7r_base::layout::{self, Layout};
 use l7r_lane::pool_hold::category;
+use l7r_text::layout::{self, Layout};
 
 use serde_json::{json, Value};
 
@@ -72,7 +72,7 @@ impl Switches {
 
 // The state of the last committed file, the state in force when the working copy's port entry is malformed.
 fn committed_port(root: &Path) -> String {
-    let done = l7r_base::spawn::output(
+    let done = l7r_os::spawn::output(
         Command::new("git")
             .arg("-C")
             .arg(root)
@@ -193,7 +193,7 @@ pub fn read(root: &Path) -> Switches {
 }
 
 fn who_am_i(root: &Path) -> String {
-    let done = l7r_base::spawn::output(
+    let done = l7r_os::spawn::output(
         Command::new("git")
             .arg("-C")
             .arg(root)
@@ -421,7 +421,7 @@ pub fn cli(args: &[String], root: &Path, utc: &str) -> crate::Reply {
 }
 
 fn utc_of(secs: u64) -> String {
-    let (y, mo, d, h, mi, s) = l7r_base::log::civil(secs);
+    let (y, mo, d, h, mi, s) = l7r_os::log::civil(secs);
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 

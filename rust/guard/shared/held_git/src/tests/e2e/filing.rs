@@ -261,7 +261,7 @@ fn scratch_asked(at: &str, run: impl Fn(&mut Command, &str) -> Output) -> Vec<St
 #[test]
 fn it_answers_a_scratch_index_and_the_questions_on_stdin_as_the_real_git_does() {
     let (real, held) = (top("real"), top("held"));
-    let started = |cmd: &mut Command, input: &str| l7r_base::spawn::fed(cmd, input.to_owned());
+    let started = |cmd: &mut Command, input: &str| l7r_os::spawn::fed(cmd, input.to_owned());
     assert!(super::real_git(&real, &["init", "-q", "-b", "main"]).ok());
     let theirs = scratch_asked(&real, |cmd, input| started(cmd, input).unwrap());
     assert!(crate::run(&held, &["init", "-q", "-b", "main"]).ok());

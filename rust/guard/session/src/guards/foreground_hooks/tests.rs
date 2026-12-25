@@ -6,9 +6,9 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{judge, SLOW};
-use l7r_base::session::Session;
-use l7r_base::tempdir::TempDir;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
+use l7r_os::tempdir::TempDir;
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -34,7 +34,7 @@ fn knob(clone: &Path, seconds: &str) {
 }
 
 pub(super) fn ask(clone: &Path, input: &Value) -> Vec<Answer> {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let e = Event {
         name: "PreToolUse".to_owned(),
         input: input.clone(),

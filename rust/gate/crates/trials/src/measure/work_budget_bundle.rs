@@ -26,9 +26,9 @@ use std::path::{Path, PathBuf};
 use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
-use l7r_base::py_text::{is_space, SPACE_CLASS};
-use l7r_base::pyjson::dumps;
 use l7r_gate_core::record::args::{parse_with, Spec};
+use l7r_text::py_text::{is_space, SPACE_CLASS};
+use l7r_text::pyjson::dumps;
 
 mod code;
 mod derivation;
@@ -81,7 +81,7 @@ pub(crate) fn py_re(pattern: &str) -> Regex {
             _ => out.push(c),
         }
     }
-    l7r_base::regex::build(&out).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
+    l7r_text::regex::build(&out).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
 }
 
 // Whether `c` is whitespace to Python.

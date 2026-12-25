@@ -17,9 +17,9 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 use l7r_base::cited_url::clean;
-use l7r_base::pyjson::{dumps, py_str};
 use l7r_records::attempts;
 use l7r_records::consulted::{self, norm};
+use l7r_text::pyjson::{dumps, py_str};
 use serde_json::{json, Map, Value};
 
 use crate::backfill::{lane, lanes, Lane};
@@ -89,7 +89,7 @@ pub fn field(x: &Value, k: &str) -> Result<String> {
             "TypeError",
             format!(
                 "'{}' object is not subscriptable",
-                l7r_base::blocked::type_name(other)
+                l7r_os::blocked::type_name(other)
             ),
         )),
     }
@@ -106,7 +106,7 @@ pub fn get_text(x: &Value, k: &str) -> Result<String> {
             "AttributeError",
             format!(
                 "'{}' object has no attribute 'get'",
-                l7r_base::blocked::type_name(other)
+                l7r_os::blocked::type_name(other)
             ),
         )),
     }
@@ -285,7 +285,7 @@ pub fn decimal(c: char) -> Option<u32> {
 // underscores between them. None where it is no number; one too large for an `i64` becomes the largest there is.
 #[must_use]
 pub fn py_int(text: &str) -> Option<i64> {
-    let t = l7r_base::py_text::strip(text);
+    let t = l7r_text::py_text::strip(text);
     let (neg, digits) = match t.strip_prefix('-') {
         Some(d) => (true, d),
         None => (false, t.strip_prefix('+').unwrap_or(t)),
@@ -322,7 +322,7 @@ pub fn resolve_matches(root: &Path, raw: &[String]) -> std::result::Result<Match
         let Some((name, value)) = m.split_once('=') else {
             continue;
         };
-        let Some(eid) = entry_id(l7r_base::py_text::strip(value)) else {
+        let Some(eid) = entry_id(l7r_text::py_text::strip(value)) else {
             out.set(
                 name,
                 value
@@ -351,7 +351,7 @@ fn entry_mut<'a>(
             "TypeError",
             format!(
                 "'{}' object does not support item assignment",
-                l7r_base::blocked::type_name(other)
+                l7r_os::blocked::type_name(other)
             ),
         )),
     }

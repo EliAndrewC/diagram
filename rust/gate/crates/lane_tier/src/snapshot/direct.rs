@@ -201,7 +201,7 @@ pub fn completed(dir: &Path, h: &log::HandIn) -> log::HandIn {
         let kept = l7r_gate_land_hand_in::completed(&h.feature, &h.tasks, &message);
         let inside = on_main::inside(&h.feature, &message);
         let built = |t: &String| {
-            let (f, id) = l7r_base::names::own(&h.feature, t);
+            let (f, id) = l7r_text::names::own(&h.feature, t);
             inside.iter().any(|(g, u, _)| g == f && u == id)
         };
         // or left open only to rests the tree's HEAD holds closed (ticked, or withdrawn); a feature's open tasks are read only
@@ -215,7 +215,7 @@ pub fn completed(dir: &Path, h: &log::HandIn) -> log::HandIn {
                 .contains(t)
         };
         let rest_closed = |t: &String| {
-            let (f, id) = l7r_base::names::own(&h.feature, t);
+            let (f, id) = l7r_text::names::own(&h.feature, t);
             let own = (f.to_owned(), id.to_owned());
             l7r_queue::builder_queue::policy::completes::closed_rests(
                 &h.feature, &own, &message, &is_open,

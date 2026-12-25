@@ -62,7 +62,7 @@ fn a_ranking_keeps_the_count_but_not_over_a_run_list() {
 // A count is read back at the very moment it was made, whatever the part of the second, and to its last second, and not after.
 #[test]
 fn a_count_is_read_from_the_moment_it_is_made_to_its_last_second() {
-    let dir = l7r_base::tempdir::TempDir::new("count-moment");
+    let dir = l7r_os::tempdir::TempDir::new("count-moment");
     write(dir.path(), 7, 1_000.9);
     assert_eq!(read(dir.path(), 1_000.9), Some(7));
     assert_eq!(read(dir.path(), 1_000.0 + COUNT_KEPT_S), Some(7));

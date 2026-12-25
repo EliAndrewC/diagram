@@ -1,6 +1,6 @@
 // A repair's turn is one path's at a time and is given back when dropped, and a lock that cannot be made holds no dispatch up.
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::{path, turn};
 

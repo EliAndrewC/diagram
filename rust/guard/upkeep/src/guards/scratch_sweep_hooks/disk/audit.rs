@@ -21,8 +21,8 @@ use std::time::SystemTime;
 
 use super::super::{sweep, Config};
 use super::{gb, hours};
-use l7r_base::layout::WORKTREES;
 use l7r_hooks::protocol::Reply;
+use l7r_text::layout::WORKTREES;
 
 const GB: u64 = 1_000_000_000;
 // How many of a place's largest entries the audit names.

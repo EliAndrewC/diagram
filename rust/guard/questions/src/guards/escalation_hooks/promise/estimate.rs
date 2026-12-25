@@ -15,11 +15,11 @@ use std::path::Path;
 
 use super::{blank, gate, matches_any, re, said, short, words, Gate, Hit, Turn};
 use super::{CODE, FENCE, ITEM, QUOTED};
-use l7r_base::log;
-use l7r_base::regex::Lazy;
-use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::Event;
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_text::regex::Lazy;
 
 // A range of hours: `6 to 12 hours`, `6-12h`, `1.5 - 3 hrs`, `between 6 and 12 hours`.
 static RANGE: Lazy = Lazy::new(words::hours, || {

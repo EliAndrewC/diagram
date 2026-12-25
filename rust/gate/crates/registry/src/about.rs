@@ -10,9 +10,9 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::py_text::{repr, split, strip};
 use l7r_gate_research::pyre::py;
 use l7r_gate_research::{Error, Result};
+use l7r_text::py_text::{repr, split, strip};
 use serde_json::{json, Value};
 
 use crate::conditions;
@@ -528,7 +528,7 @@ pub fn not_highlighted(tree: &Path) -> Result<Rulings> {
             .into_iter()
             .flatten()
             .map(|r| {
-                std::array::from_fn(|i| r.get(i).map_or_else(String::new, l7r_base::pyjson::py_str))
+                std::array::from_fn(|i| r.get(i).map_or_else(String::new, l7r_text::pyjson::py_str))
             })
             .collect()
     };

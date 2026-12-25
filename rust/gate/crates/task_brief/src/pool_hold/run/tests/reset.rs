@@ -3,9 +3,9 @@
 // drops a ticked one with its open lane repair listed in its place, reads a feature only `staging` holds (a task filed there before the
 // coordinator's tree took it), and still refuses a name that is none of these.
 
-use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_lane::pool_hold;
+use l7r_text::builder_pool;
 
 use super::super::{run, Words};
 use crate::told::layout_world;

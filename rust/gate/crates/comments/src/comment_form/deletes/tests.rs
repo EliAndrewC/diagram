@@ -185,7 +185,7 @@ fn a_file_gone_is_searched_for_and_what_adds_is_named() {
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn a_search_that_fails_is_an_error() {
-    let dir = l7r_base::tempdir::TempDir::new("deletes-no-git");
+    let dir = l7r_os::tempdir::TempDir::new("deletes-no-git");
     let gone = ["old.sh".to_owned()];
     let said = stops(&dir.path().join("none"), "HEAD", &gone).unwrap_err();
     assert!(said.starts_with("git grep: "), "{said}");

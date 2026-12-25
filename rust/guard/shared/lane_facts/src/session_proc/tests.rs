@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use super::{child, runs_claude, session};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 const VAR: &str = "CLAUDE_CODE_CHILD_SESSION";
 

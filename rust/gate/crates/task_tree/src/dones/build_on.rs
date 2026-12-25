@@ -67,10 +67,10 @@ pub fn ejected_by(p: &Pool, repair: Option<&str>) -> Vec<String> {
 
 // The bases the registry records for the trees `tasks` of `feature` hold (`builder_pool::started`).
 fn held_bases(p: &Pool, tasks: &[String], feature: &str) -> Vec<String> {
-    l7r_base::builder_pool::read_all(&p.common)
+    l7r_text::builder_pool::read_all(&p.common)
         .iter()
         .filter(|t| builder_tree::holds(t, tasks, feature))
-        .filter_map(|t| l7r_base::builder_pool::started(&p.common, &t.tree))
+        .filter_map(|t| l7r_text::builder_pool::started(&p.common, &t.tree))
         .map(|s| s.base)
         .collect()
 }
@@ -167,8 +167,8 @@ pub fn apply_one(tree: &Path, sha: &str, stacked: bool, env: &Env) -> Option<Str
         .current_dir(tree)
         // the tree's own gate: with an inherited `L7R_GATE_TREE` it would read another tree's scripts
         .env_remove("L7R_GATE_TREE");
-    let applied = l7r_base::spawn::output(&mut door)
-        .map_err(|e| format!("it did not start ({program}: {e})"));
+    let applied =
+        l7r_os::spawn::output(&mut door).map_err(|e| format!("it did not start ({program}: {e})"));
     match applied {
         Ok(o) if o.status.success() => None,
         Ok(o) => Some(format!(

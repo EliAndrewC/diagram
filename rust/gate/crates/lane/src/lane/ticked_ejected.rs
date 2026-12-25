@@ -11,9 +11,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use l7r_base::names::own;
 use l7r_lane::lane_log::{HandIn, Mentions};
 use l7r_records::features::tasks::{archived, TextsAt};
+use l7r_text::names::own;
 use serde_json::Value;
 
 // The `make lane` line that names each such task, "" where there is none. `all` are the pool's hand-ins in their order, `log` the

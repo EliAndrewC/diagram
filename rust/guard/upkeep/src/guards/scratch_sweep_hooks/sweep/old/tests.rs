@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use super::plan;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 const HOUR: u64 = 3600;
 

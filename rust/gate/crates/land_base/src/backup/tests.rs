@@ -4,8 +4,8 @@
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_os::tempdir::TempDir;
 
 use super::super::branches::{advance, Swap, STAGING};
 use super::{
@@ -13,7 +13,7 @@ use super::{
     LOCK_WAIT_S, STAGE_BACKUP_COMMITS, STAGE_BACKUP_S, STATE,
 };
 use crate::testkit::held;
-use l7r_base::names::LANE_DIR;
+use l7r_text::names::LANE_DIR;
 
 // A clone with a bare `origin` holding its `main`, `origin/main` fetched, and `staging` at it, all held in memory.
 fn with_origin(tag: &str) -> (TempDir, PathBuf, PathBuf) {

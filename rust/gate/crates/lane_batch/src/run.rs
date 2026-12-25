@@ -65,9 +65,9 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::SystemTime;
 
-use l7r_base::layout::log_path_in;
 use l7r_event_log::guards::event_log_hooks::now_stamp;
 use l7r_gate_task_base::held::held_by;
+use l7r_text::layout::log_path_in;
 use serde_json::{json, Value};
 
 use crate::ask::{in_tree, outcome, ATTEMPTS};
@@ -92,11 +92,11 @@ pub struct Lane<'a> {
 }
 
 impl Lane<'_> {
-    // The coordinator's tree, as the layout resolver names it (`l7r_base::layout`): where `specs/`, its rulings and its
+    // The coordinator's tree, as the layout resolver names it (`l7r_text::layout`): where `specs/`, its rulings and its
     // `origin/main` are read. It is never the common directory's parent, which is the main checkout.
     #[must_use]
     pub fn coordinator_tree(&self) -> PathBuf {
-        l7r_base::layout::Layout::from_common(self.common).coordinator()
+        l7r_text::layout::Layout::from_common(self.common).coordinator()
     }
 
     pub fn append(&self, event: &str, fields: &Value) -> Result<(), String> {

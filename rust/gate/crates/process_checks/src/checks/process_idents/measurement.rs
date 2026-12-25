@@ -19,7 +19,7 @@ use super::place;
 
 // "measured", not "never measured", "not measured" or "unmeasured".
 static MEASURED: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"(?i)(?<!not )(?<!never )\bmeasured\b")
+    l7r_text::regex::build(r"(?i)(?<!not )(?<!never )\bmeasured\b")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -81,7 +81,7 @@ fn comment(root: &Path, at: &str) -> Option<String> {
     let (file, item) = at.split_once(':')?;
     let item = item.split('#').next().unwrap_or(item);
     let text = std::fs::read_to_string(root.join(file)).ok()?;
-    let decl = l7r_base::regex::build(&format!(
+    let decl = l7r_text::regex::build(&format!(
         r"\b(?:const|static|fn|let)\s+{}\b|^\s*(?:export\s+)?{}\s*[:?+]?=",
         fancy_regex::escape(item),
         fancy_regex::escape(item)

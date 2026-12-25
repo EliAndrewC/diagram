@@ -110,12 +110,12 @@ fn a_repair_s_tree_the_session_briefed_is_a_builder_active() {
     reason = "now is a positive count of seconds"
 )]
 pub(super) fn stamp_now() -> String {
-    stamp(l7r_base::iso::now() as u64)
+    stamp(l7r_os::iso::now() as u64)
 }
 
 // `secs` since the epoch as the event log stamps it (`2026-12-12T20:11:03.000Z`).
 pub(super) fn stamp(secs: u64) -> String {
-    l7r_base::iso::utc(secs).replace('Z', ".000Z")
+    l7r_os::iso::utc(secs).replace('Z', ".000Z")
 }
 
 // The head alone as the built-in format says it: `slots`' fields rendered, the line cut at its first part.

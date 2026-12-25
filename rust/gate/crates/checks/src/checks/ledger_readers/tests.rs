@@ -12,7 +12,7 @@ fn line(file: &str) -> String {
 }
 
 // A repository whose base holds one listed reader, `rust/a.rs`, and one that was never listed, `rust/old.rs`.
-fn world(tag: &str) -> l7r_base::tempdir::TempDir {
+fn world(tag: &str) -> l7r_os::tempdir::TempDir {
     let dir = repo(tag);
     put(&dir, "rust/a.rs", READS);
     put(&dir, "rust/old.rs", READS);

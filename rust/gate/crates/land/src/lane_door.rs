@@ -6,10 +6,10 @@
 use std::path::Path;
 use std::time::SystemTime;
 
-use l7r_base::builder_pool::Base;
 use l7r_gate_core::Reply;
 use l7r_gate_land_hand_in::{followed_base, lane_started, onto_staging_asked};
 use l7r_gate_land_run::HandHold;
+use l7r_text::builder_pool::Base;
 
 // A landing run under a hold: [`crate::cli_held`]'s shape.
 pub type HeldLanding<'a> = dyn Fn(&[String], &Path, &dyn HandHold) -> Reply + 'a;

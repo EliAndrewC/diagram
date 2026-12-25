@@ -24,7 +24,7 @@ fn filed(tasks: (&str, &str), t: &str) -> bool {
 // of another feature written bare is refused here and not looked for elsewhere; `<feature>:T<n>` is that feature's, read through the
 // task map as the queue's state reads it. `tasks` and `at` are the line's own feature's texts and queue.
 fn unfiled(p: &Pool, key: &str, tasks: (&str, &str), at: &str, w: &str) -> Option<String> {
-    let file = |at: &str| at.replace(l7r_base::names::QUEUE_FILE, "tasks.md");
+    let file = |at: &str| at.replace(l7r_text::names::QUEUE_FILE, "tasks.md");
     let Some((f, t)) = w.split_once(':') else {
         return (!filed(tasks, w)).then(|| format!(
             "waits={w}: {w} has no box in {} or tasks-done.md - a waits= task is its own feature's: file it first (make task-add F={key}), or name the task meant, where another feature's is <feature>:{w}",
@@ -32,7 +32,7 @@ fn unfiled(p: &Pool, key: &str, tasks: (&str, &str), at: &str, w: &str) -> Optio
         ));
     };
     let (f, t) = l7r_records::features::moved::resolve(&p.clone, f, t);
-    let f = l7r_base::names::key_for(&f, &t);
+    let f = l7r_text::names::key_for(&f, &t);
     let (found, at) = if f == key {
         (filed(tasks, &t), at.to_owned())
     } else {

@@ -188,7 +188,7 @@ fn crates(p: &Path, dir: bool) -> bool {
 
 // Every ref with its value and the tree it is checked out in; none where git gives no answer.
 fn refs(common: &Path) -> Option<String> {
-    let out = l7r_base::spawn::output(
+    let out = l7r_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(common)
@@ -390,7 +390,7 @@ pub fn ranked_by_as(clone: &Path, held: bool, rank: impl FnOnce() -> Ranking) ->
         clippy::cast_sign_loss,
         reason = "epoch seconds"
     )]
-    let now = l7r_base::iso::now() as u64;
+    let now = l7r_os::iso::now() as u64;
     ranked_at(clone, held, now, rank)
 }
 
@@ -456,7 +456,7 @@ pub fn verdict(
         clippy::cast_sign_loss,
         reason = "epoch seconds"
     )]
-    let now = l7r_base::iso::now() as u64;
+    let now = l7r_os::iso::now() as u64;
     let kept = HELD.with_borrow(|h| {
         let h = h.as_ref()?;
         let (_, v) = h.walked.as_ref().filter(|(g, _)| g == ground)?;

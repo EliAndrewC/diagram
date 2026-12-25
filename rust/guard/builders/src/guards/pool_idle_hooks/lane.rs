@@ -102,7 +102,7 @@ pub(super) fn judge_lane_in(
     let transcript = Path::new(field(input, "transcript_path"));
     // The dispatch may have been made by another session or by an agent, which this transcript does not show, so the clone's
     // event logs are read too.
-    let events = l7r_base::layout::log_path(clone, "");
+    let events = l7r_text::layout::log_path(clone, "");
     let events = events.parent().unwrap_or(clone);
     let owed = lane_wake::owed::dispatch_owed_in(read).filter(|o| {
         // Both are read back only to the time of the owed line.
@@ -112,7 +112,7 @@ pub(super) fn judge_lane_in(
     let stalled = |s: lane_wake::heartbeat::Stall| {
         // The block shows the stall's line, so this ceiling is recorded as said and the wait that the block asks for sleeps to
         // the next one. Where the log cannot be written, that wait only wakes the session once more, so the error is ignored.
-        let _ = s.record_shown_in(read, l7r_base::iso::now());
+        let _ = s.record_shown_in(read, l7r_os::iso::now());
         Lane::Stalled {
             line: s.line(),
             clone: clone.to_path_buf(),
@@ -124,7 +124,7 @@ pub(super) fn judge_lane_in(
         if held {
             return None;
         }
-        lane_wake::heartbeat::stall_in(read, l7r_base::iso::now(), lane_wake::heartbeat::bound())
+        lane_wake::heartbeat::stall_in(read, l7r_os::iso::now(), lane_wake::heartbeat::bound())
     };
     // A lane-wait that has just exited is gone from `/proc` while its notice, which wakes the session, is still on its way: the
     // transcript tells of that one.

@@ -88,7 +88,7 @@ fn named(common: &Path, title: &str) -> Option<(String, String)> {
 
 // `make task-add`'s refusal, nothing written, of a `title` naming a finding that a task already carries.
 pub(super) fn refusal(root: &Path, title: &str, env: Env) -> Option<Reply> {
-    let common = l7r_base::layout::common_dir(root)?;
+    let common = l7r_text::layout::common_dir(root)?;
     let (batch, finding) = named(&common, title)?;
     let task = line(Some(&common), root, &batch, &finding)?;
     let escape = env("DUPLICATE_OK")

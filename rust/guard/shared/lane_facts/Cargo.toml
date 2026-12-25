@@ -23,9 +23,11 @@ name = "l7r_lane_facts"
 
 [features]
 # the base's (`test-env`), and this crate's own fixtures, for what a dependent's test build reads here
-test-env = ["l7r_base/test-env"]
+test-env = ["l7r_text/test-env", "l7r_os/test-env", "l7r_base/test-env"]
 
 [dependencies]
+l7r_text = { path = "../text" }
+l7r_os = { path = "../os" }
 l7r_base = { path = "../base" }
 # `float_roundtrip`: floats read as Python's `json.loads` reads them, the workspace's set (feature 449 T139, `rust/Cargo.toml`)
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
@@ -33,6 +35,8 @@ serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 # ONE FEATURE SET (feature 451 T325): every piece with `test-env` is named here with it, itself included, so a test or coverage build
 # of the pieces and the guard together compiles each once (`checks`' `guard_deps/feature_sets.rs`)
 [dev-dependencies]
+l7r_text = { path = "../text", features = ["test-env"] }
+l7r_os = { path = "../os", features = ["test-env"] }
 l7r_base = { path = "../base", features = ["test-env"] }
 l7r_lane_facts = { path = ".", features = ["test-env"] }
 

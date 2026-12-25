@@ -3,8 +3,8 @@
 
 use std::path::Path;
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{put, scratch};
+use l7r_os::tempdir::TempDir;
 
 use super::{cli, cli_with, get, git_dir, truthy};
 use crate::tests::{env_of, held_repo, root_of};
@@ -460,13 +460,13 @@ fn in_the_new_layout_the_coordinator_s_tree_reads_and_writes_the_checkout_s_git_
     .status;
     assert!(added.success());
     assert!(coordinator.join(".git").is_file());
-    let entry = l7r_base::builder_pool::Tree {
+    let entry = l7r_text::builder_pool::Tree {
         tree: coordinator.clone(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&root.join(".git"), &[entry]).unwrap();
+    l7r_text::builder_pool::write(&root.join(".git"), &[entry]).unwrap();
     let common = std::fs::canonicalize(root.join(".git")).unwrap();
     assert_eq!(git_dir(&coordinator), Some(common.clone()));
     std::fs::write(

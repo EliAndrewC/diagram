@@ -12,8 +12,8 @@ use std::process::{Command, ExitStatus, Output};
 use serde_json::json;
 
 // A fresh directory for one test.
-pub fn dir(name: &str) -> l7r_base::tempdir::Held<std::path::PathBuf> {
-    let d = l7r_base::tempdir::TempDir::new(&format!("gate-reviews-{name}"));
+pub fn dir(name: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
+    let d = l7r_os::tempdir::TempDir::new(&format!("gate-reviews-{name}"));
     let root = std::fs::canonicalize(&d).unwrap();
     d.hold(root)
 }
@@ -40,7 +40,7 @@ pub fn put(root: &Path, rel: &str, text: &str) {
 // `git <args>` in `root`, which must succeed: answered from memory where the test holds a repository there ([`held`]), else started, directly
 // and not through `sh`, since a shell's start is a third of a commit's cost.
 fn git_ok(root: &Path, args: &[&str]) {
-    let o = l7r_base::spawn::output(Command::new("git").args(args).current_dir(root)).unwrap();
+    let o = l7r_os::spawn::output(Command::new("git").args(args).current_dir(root)).unwrap();
     let said = String::from_utf8_lossy(&o.stderr);
     assert!(o.status.success(), "git {args:?}: {said}");
 }
@@ -89,7 +89,7 @@ pub fn tools(root: &Path) {
 }
 
 // The repository `root`'s own steps, each `git ...` joined by ` && `, a word with a space in it in single quotes: a repository held in
-// memory (`l7r_base::testkit::git`), which the first `git init` of a thread makes.
+// memory (`l7r_os::testkit::git`), which the first `git init` of a thread makes.
 pub fn gits(root: &Path, steps: &str) {
     for step in steps.split(" && ") {
         let parts = step.split('\'').enumerate();
@@ -99,7 +99,7 @@ pub fn gits(root: &Path, steps: &str) {
         });
         let words: Vec<&str> = words.collect();
         assert_eq!(words[0], "git", "{step}");
-        let said = l7r_base::testkit::git::run(&root.to_string_lossy(), &words[1..]);
+        let said = l7r_os::testkit::git::run(&root.to_string_lossy(), &words[1..]);
         assert_eq!(said.code, 0, "{step}: {}", said.err);
     }
 }
@@ -122,14 +122,14 @@ pub fn held(root: &Path) {
             return None;
         }
         let engine = cmd.get_args().next()?.to_string_lossy().into_owned();
-        let own = l7r_base::layout::own_git_dir(program.ancestors().nth(3)?);
+        let own = l7r_text::layout::own_git_dir(program.ancestors().nth(3)?);
         Some(if own.join(format!("stale-{engine}")).exists() {
             answer(1, String::new())
         } else {
             answer(0, format!("{}\n", own.join("engine.bin").display()))
         })
     };
-    l7r_base::spawn::answering(Some(std::rc::Rc::new(answers)));
+    l7r_os::spawn::answering(Some(std::rc::Rc::new(answers)));
     gits(
         root,
         "git init -q && git config user.email t@t && git config user.name 'T Tester'",
@@ -149,7 +149,7 @@ fn answer(code: i32, out: String) -> Output {
 const UNTRACKED: &str = "scripts/\nMakefile\n.gencache/\n*.driver.json\n";
 
 // A repository held in memory ([`held`]) with one commit, `origin/main` at it.
-pub fn repo(name: &str) -> l7r_base::tempdir::Held<PathBuf> {
+pub fn repo(name: &str) -> l7r_os::tempdir::Held<PathBuf> {
     let d = dir(name);
     held(&d);
     put(&d, ".git/info/exclude", UNTRACKED);
@@ -165,7 +165,7 @@ pub fn repo(name: &str) -> l7r_base::tempdir::Held<PathBuf> {
 
 // [`repo`] on the real `git`, with the stubbed tools (untracked), for a module's `e2e` tests. It starts git as few times as it can: the
 // identity is written into the repository's config, and `origin/main` as its ref file, in process.
-pub fn real_repo(name: &str) -> l7r_base::tempdir::Held<PathBuf> {
+pub fn real_repo(name: &str) -> l7r_os::tempdir::Held<PathBuf> {
     let d = dir(name);
     git_ok(&d, &["init", "-q"]);
     let config = d.join(".git/config");
@@ -185,7 +185,7 @@ pub fn real_repo(name: &str) -> l7r_base::tempdir::Held<PathBuf> {
 
 // The clone's world by its files alone, no `git` started: a scratch directory whose `.git` holds the registry, the develop branch
 // layout's as [`repo`]'s is; the readings that take a command are handed in (`readings::tests::stub` of `l7r_gate_review_owed`).
-pub fn bare(name: &str) -> l7r_base::tempdir::Held<PathBuf> {
+pub fn bare(name: &str) -> l7r_os::tempdir::Held<PathBuf> {
     let d = dir(name);
     std::fs::create_dir_all(d.join(".git")).unwrap();
     coordinator_of(&d);
@@ -287,7 +287,7 @@ fn entry(root: &Path, tier: &str, name: &str, engine: &str, spec: &str, artifact
     use std::os::unix::fs::MetadataExt as _;
     let dir = root.join("pool").join(tier).join(name);
     // the tree's own git directory, a linked worktree's too, as the stand-in launcher names it
-    let bin = l7r_base::layout::own_git_dir(root).join("engine.bin");
+    let bin = l7r_text::layout::own_git_dir(root).join("engine.bin");
     std::fs::write(&bin, "a stand-in engine").unwrap();
     let spec = dir.join(format!("{name}{spec}"));
     let artifact = format!("{name}{artifact}");
@@ -374,7 +374,7 @@ pub fn unstarted(root: &Path) {
 
 // The feature's event log: one event a row, `(seconds ago, ev, gm)`.
 pub fn events(root: &Path, feature: &str, rows: &[(i64, &str, bool)]) {
-    let now = l7r_base::iso::now();
+    let now = l7r_os::iso::now();
     let lines: String = rows
         .iter()
         .map(|(ago, ev, gm)| {
@@ -387,7 +387,7 @@ pub fn events(root: &Path, feature: &str, rows: &[(i64, &str, bool)]) {
             )]
             let secs = at as u64;
             let (year, month, day, hour, minute, second) =
-                l7r_base::log::civil(secs);
+                l7r_os::log::civil(secs);
             let mut e =
                 json!({"t": format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}Z"), "ev": ev});
             if *gm {

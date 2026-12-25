@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use l7r_base::py_text::is_task;
+use l7r_text::py_text::is_task;
 
 // What was reviewed before the work began: a feature's spec, or the plan sections of the standalone tasks the push ticks.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -91,7 +91,7 @@ pub fn active_feature(root: &Path, from_env: Option<&str>) -> Option<String> {
     if let Some(name) = named {
         return Some(name.to_owned());
     }
-    let text = std::fs::read_to_string(l7r_base::tooling_home::pointer(root)).ok()?;
+    let text = std::fs::read_to_string(l7r_os::tooling_home::pointer(root)).ok()?;
     let data: serde_json::Value = serde_json::from_str(&text).ok()?;
     let dir = data["feature_directory"]
         .as_str()

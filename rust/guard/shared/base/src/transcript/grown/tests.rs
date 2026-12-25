@@ -23,8 +23,8 @@ impl Kept for Lines {
     }
 }
 
-fn world(tag: &str) -> (crate::tempdir::TempDir, PathBuf) {
-    let dir = crate::tempdir::TempDir::new(&format!("grown-{tag}"));
+fn world(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
+    let dir = l7r_os::tempdir::TempDir::new(&format!("grown-{tag}"));
     let t = dir.join("s.jsonl");
     std::fs::create_dir_all(dir.join("s")).unwrap();
     std::fs::write(&t, "").unwrap();

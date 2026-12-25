@@ -33,7 +33,7 @@ fn a_lane_repairs_commit_is_named_by_its_done_line() {
     let sha = w.hand_in("bad.txt");
     let line = serde_json::json!({"event": "done", "tree": "/x/b4", "detail": "main r674", "commit": sha,
         "repair_of": "r674", "utc": "2026-12-21T00:20:00Z"});
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     let _ = writeln!(text, "{line}");
     std::fs::write(&log, text).unwrap();

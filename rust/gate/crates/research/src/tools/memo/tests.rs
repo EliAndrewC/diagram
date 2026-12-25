@@ -19,14 +19,14 @@ fn args(a: &[&str]) -> Vec<String> {
 fn git(dir: &Path, a: &[&str]) {
     let who = ["-c", "user.email=t@t", "-c", "user.name=t"];
     let mut ask = Command::new("git");
-    let done = l7r_base::spawn::output(ask.arg("-C").arg(dir).args(who).args(a)).unwrap();
+    let done = l7r_os::spawn::output(ask.arg("-C").arg(dir).args(who).args(a)).unwrap();
     assert!(done.status.success());
 }
 
 fn repo() -> l7r_gate_core::checks::TempDir {
     let d = scratch("memo-repo");
     // held in memory, the files on disk
-    l7r_base::testkit::git::run(&d.to_string_lossy(), &["init", "-q"]);
+    l7r_os::testkit::git::run(&d.to_string_lossy(), &["init", "-q"]);
     d
 }
 
@@ -228,7 +228,7 @@ fn every_call_is_recorded_and_the_record_pass_is_kept_one_day() {
         "{\"a\": \"a bund under the ochiba\"}\n",
     );
     // held in memory, the files on disk
-    l7r_base::testkit::git::run(&t.to_string_lossy(), &["init", "-q"]);
+    l7r_os::testkit::git::run(&t.to_string_lossy(), &["init", "-q"]);
     git(&t, &["add", "-A"]);
     let r = cli(&[], &t, "p", "2026-11-16").unwrap();
     assert_eq!((r.code, r.stderr.as_str()), (2, USAGE));

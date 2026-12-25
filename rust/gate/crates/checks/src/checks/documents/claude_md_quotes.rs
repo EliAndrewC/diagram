@@ -51,7 +51,7 @@ fn quotes(root: &Path) -> Vec<(String, String, String)> {
             out.push((
                 rel(&p, root),
                 (*name).to_owned(),
-                l7r_base::py_text::strip(&caps[2]).to_owned(),
+                l7r_text::py_text::strip(&caps[2]).to_owned(),
             ));
         }
     }

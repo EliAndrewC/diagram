@@ -11,7 +11,7 @@ fn said(name: &str, lines: &[Value], read: fn(&std::path::Path, f64) -> String) 
     let dir = repo(name);
     let text: String = lines.iter().map(|l| l.to_string() + "\n").collect();
     put(dir.path(), ".git/l7r-lane/lane.jsonl", &text);
-    let now = l7r_base::iso::epoch("2026-12-20T11:00:59Z");
+    let now = l7r_os::iso::epoch("2026-12-20T11:00:59Z");
     read(&dir.path().join(".git"), now)
 }
 

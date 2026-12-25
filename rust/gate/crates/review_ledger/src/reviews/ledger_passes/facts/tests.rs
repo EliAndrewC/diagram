@@ -6,7 +6,7 @@ use super::{Facts, MOST};
 
 #[test]
 fn an_answer_is_read_once_and_kept_for_its_root_alone() {
-    let dir = l7r_base::tempdir::beside_binary("ledger-facts");
+    let dir = l7r_os::tempdir::beside_binary("ledger-facts");
     let costs = || Some(dir.join("cache/ledger-settled.json"));
     let mut facts = Facts::beside(costs(), "/a");
     assert_eq!(facts.or("k", || json!("read")), json!("read"));
@@ -31,7 +31,7 @@ fn an_answer_is_read_once_and_kept_for_its_root_alone() {
 
 #[test]
 fn past_its_bound_only_what_the_run_asked_is_kept() {
-    let dir = l7r_base::tempdir::beside_binary("ledger-facts-most");
+    let dir = l7r_os::tempdir::beside_binary("ledger-facts-most");
     let costs = || Some(dir.join("ledger-settled.json"));
     let mut facts = Facts::beside(costs(), "/a");
     for i in 0..MOST {

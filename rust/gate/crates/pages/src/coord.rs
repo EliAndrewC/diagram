@@ -18,8 +18,8 @@
 use std::io::{Read as _, Seek as _, SeekFrom, Write as _};
 use std::path::{Path, PathBuf};
 
-use l7r_base::py_text::strip;
 use l7r_records::features::{py_name, py_parent, splitlines};
+use l7r_text::py_text::strip;
 
 mod handoff;
 
@@ -86,7 +86,7 @@ fn py_pattern(key: &str) -> String {
 pub fn lines(path: &Path, key: &str) -> Result<Vec<String>, Result<String, String>> {
     let text = l7r_records::features::read_text(path).map_err(Ok)?;
     let all = splitlines(&text);
-    let rx = l7r_base::regex::build(&py_pattern(key)).map_err(|e| Err(e.to_string()))?;
+    let rx = l7r_text::regex::build(&py_pattern(key)).map_err(|e| Err(e.to_string()))?;
     let hits: Vec<String> = all
         .iter()
         .enumerate()
@@ -158,7 +158,7 @@ pub fn ledger_row_problems(path: &Path, line: &str) -> Vec<String> {
 // A ledger row closed with its cost cells: `line` (its cells up to `acted on`) then `wall | tokens |`.
 #[must_use]
 pub fn with_cost(line: &str, cells: &str) -> String {
-    let head = line.trim_end_matches(l7r_base::py_text::is_space);
+    let head = line.trim_end_matches(l7r_text::py_text::is_space);
     let bar = if head.ends_with('|') { "" } else { " |" };
     format!("{head}{bar} {cells} |")
 }

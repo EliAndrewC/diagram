@@ -172,14 +172,14 @@ fn the_filing_s_command_files_once_and_one_at_a_time() {
     let before = git(&root, &["rev-parse", STAGING]);
     let ask = || run(&words(&["file-head"]), &root, &e);
     let lock = common_of(&root).join(crate::builder_tree::filing::LOCK);
-    let held = l7r_base::tool::flock_within(&lock, 5.0).unwrap().unwrap();
+    let held = l7r_os::tool::flock_within(&lock, 5.0).unwrap().unwrap();
     let said = ask();
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     assert!(said
         .stdout
         .contains("another filing of the clone's HEAD is under way"));
     assert_eq!(git(&root, &["rev-parse", STAGING]), before);
-    l7r_base::tool::flock_released(&held);
+    l7r_os::tool::flock_released(&held);
     let said = ask();
     assert!(
         said.stdout.contains(&format!("file-staged: filed {head}")),

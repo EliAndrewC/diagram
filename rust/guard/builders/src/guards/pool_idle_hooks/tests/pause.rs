@@ -12,9 +12,9 @@ use l7r_hooks::protocol::{run, Event};
 // Asserts POOL_TREES_KEPT_BUSY.pause_silences.
 #[test]
 fn the_pools_pause_silences_the_stop() {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let (_dir, clone) = world("pause", "T3 fix crates=rust/guard files=-\n");
-    l7r_base::env::set("POOL_IDLE_ROOT", &clone);
+    l7r_text::env::set("POOL_IDLE_ROOT", &clone);
     let ask = |input: Value| {
         let mut event = Event {
             name: "Stop".to_owned(),
@@ -38,7 +38,7 @@ fn the_pools_pause_silences_the_stop() {
     l7r_lane::pool_hold::resume(&common).unwrap();
     let resumed = ask(stop("done"));
     assert!(!resumed.contains("make builder-brief"), "{resumed}");
-    l7r_base::env::unset("POOL_IDLE_ROOT");
+    l7r_text::env::unset("POOL_IDLE_ROOT");
 }
 
 // Under `make pool-pause SOFT_CAP=1` the coordinator's Stop over an open batch asks for no watchdog and no `LANE_WAIT_OK`, since
@@ -48,15 +48,15 @@ fn the_pools_pause_silences_the_stop() {
 // Asserts POOL_TREES_KEPT_BUSY.pause_silences.
 #[test]
 fn a_soft_cap_pause_ends_the_turn_quietly() {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let (dir, clone) = world("soft-cap-quiet", "T3 fix crates=rust/guard files=-\n");
-    l7r_base::env::set("POOL_IDLE_ROOT", &clone);
+    l7r_text::env::set("POOL_IDLE_ROOT", &clone);
     let caps = dir.join("usage-cap");
     std::fs::create_dir_all(&caps).unwrap();
     // The cap in force is not above the usage the pause was made at, so the pause stands.
     let at = json!({"acct": {"cap": 60}}).to_string();
     std::fs::write(caps.join("caps.json"), at).unwrap();
-    l7r_base::env::set("USAGE_CAP_DIR", &caps);
+    l7r_text::env::set("USAGE_CAP_DIR", &caps);
     let ask = |input: Value| {
         let mut event = Event {
             name: "Stop".to_owned(),
@@ -82,6 +82,6 @@ fn a_soft_cap_pause_ends_the_turn_quietly() {
     l7r_lane::pool_hold::resume(&common).unwrap();
     let lane = ask(stop("done"));
     assert!(lane.contains("watchdog"), "{lane}");
-    l7r_base::env::unset("USAGE_CAP_DIR");
-    l7r_base::env::unset("POOL_IDLE_ROOT");
+    l7r_text::env::unset("USAGE_CAP_DIR");
+    l7r_text::env::unset("POOL_IDLE_ROOT");
 }

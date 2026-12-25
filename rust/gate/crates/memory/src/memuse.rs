@@ -244,7 +244,7 @@ pub fn reading(samples: &Path, cgroup: &Path, now: u64) -> Option<Use> {
 #[cfg(test)]
 mod tests {
     use super::{fresh_row, gib, of_row, own, reading, reserve, Use, RESERVE_BYTES};
-    use l7r_base::tempdir::TempDir;
+    use l7r_os::tempdir::TempDir;
 
     fn put(path: &std::path::Path, text: &str) {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();

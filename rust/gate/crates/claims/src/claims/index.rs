@@ -8,9 +8,9 @@ use std::rc::Rc;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::pyjson::{dumps, sorted};
 use l7r_base::sha256;
 use l7r_check_rounds::checks::pages::read_page;
+use l7r_text::pyjson::{dumps, sorted};
 use serde_json::{Map, Value};
 
 use super::bundle::{cited_pages, follow_names, read_pages};
@@ -446,7 +446,7 @@ pub fn source_span(root: &Path, unit: &Unit) -> Result<Option<(usize, String)>, 
         && end < lines.len()
         && lstripped(&lines[end]).starts_with(['"', '\''])
     {
-        while end < lines.len() && !l7r_base::py_text::strip(&lines[end]).is_empty() {
+        while end < lines.len() && !l7r_text::py_text::strip(&lines[end]).is_empty() {
             end += 1;
         }
     }
@@ -497,7 +497,7 @@ pub fn relabeled_only(was: &Value, row: &Row, root: &Path) -> Result<bool, Fail>
 // the first ` - `; empty where there is none.
 fn account_of(line: &str) -> &str {
     let (_, _, rest) = super::grammar::partition(line, " - ");
-    l7r_base::py_text::strip(super::grammar::partition(rest, ": ").2)
+    l7r_text::py_text::strip(super::grammar::partition(rest, ": ").2)
 }
 
 // Does `was` hold a claim, and one that is not `text`?

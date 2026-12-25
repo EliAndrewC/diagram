@@ -203,8 +203,7 @@ impl History {
     }
 
     fn git(&self, args: &[&str]) -> String {
-        let done =
-            l7r_base::spawn::output(Command::new("git").arg("-C").arg(self.dir()).args(args));
+        let done = l7r_os::spawn::output(Command::new("git").arg("-C").arg(self.dir()).args(args));
         done.map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
             .unwrap_or_default()
     }
@@ -527,7 +526,7 @@ fn changed_files(dir: &Path, revs: &[&str], places: &[String]) -> Vec<(String, S
     args.extend(files.iter().map(String::as_str));
     let mut git = Command::new("git");
     git.arg("-C").arg(dir).args(args);
-    let said = l7r_base::spawn::output(&mut git).map(|o| o.stdout);
+    let said = l7r_os::spawn::output(&mut git).map(|o| o.stdout);
     let said = String::from_utf8_lossy(&said.unwrap_or_default()).into_owned();
     let mut commit = "";
     let mut out = Vec::new();
@@ -664,7 +663,7 @@ fn count(fetched: usize, parsed: usize) {
 fn batch(dir: &Path, input: &str) -> Option<Vec<u8>> {
     let mut git = Command::new("git");
     git.arg("-C").arg(dir).args(["cat-file", "--batch"]);
-    match l7r_base::spawn::given(&git, input) {
+    match l7r_os::spawn::given(&git, input) {
         Some(given) => Some(given.stdout),
         None => answered(git, input, LIMIT),
     }

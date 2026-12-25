@@ -11,12 +11,12 @@
 // While a path stands unmerged, as after a hand-in that stopped on a conflict, nothing is judged: the resume answers that first,
 // and its next run is judged against the base the work then stands on (`only::work_base`, which `make builder-checks` reads too).
 
-use l7r_base::builder_pool;
 use l7r_gate_comments::comment_form::deletes;
 use l7r_gate_comments::comment_form::only::{more_than, work_base};
 use l7r_gate_core::Reply;
 use l7r_gate_task_brief::builder_done::Found;
 use l7r_queue::builder_queue::light::Lights;
+use l7r_text::builder_pool;
 
 use super::super::unfinished::{git, git_dir, lines};
 use super::{must, said, scratch_ref, FILES};

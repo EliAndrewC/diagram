@@ -5,12 +5,12 @@ use std::path::{Path, PathBuf};
 use serde_json::json;
 
 use super::{deferred, rule};
-use l7r_base::session::Session;
 use l7r_hooks::protocol::Event;
+use l7r_os::session::Session;
 
-fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-defer-{tag}"));
+fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-defer-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     for (dir, tasks) in [
         ("specs/461-landing-lane", "- [ ] T58 a lane bug\n- [ ] T90 [blocking] the lane is down\n- [x] T91 done\n- [ ] T95 briefed\n"),
@@ -117,7 +117,7 @@ fn the_deferring_phrases() {
 
 // A git call in `d` that must succeed; its stdout, trimmed.
 fn git(d: &Path, args: &[&str]) -> String {
-    let said = l7r_base::testkit::git::run(&d.to_string_lossy(), args);
+    let said = l7r_os::testkit::git::run(&d.to_string_lossy(), args);
     assert!(said.ok(), "{args:?}: {}", said.err);
     said.out
 }
@@ -138,8 +138,8 @@ fn done(detail: &str, sha: &str) -> String {
 // Asserts CRUCIAL_DEFECT_NOT_DEFERRED.in_hand_passes.
 #[test]
 fn a_task_built_and_on_main_or_staging_is_not_deferred() {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new("guard-defer-landed");
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new("guard-defer-landed");
     git(&d, &["init", "-q", "-b", "main"]);
     std::fs::create_dir_all(d.join("specs/461-landing-lane")).unwrap();
     std::fs::create_dir_all(d.join("specs/464-tiers")).unwrap();
@@ -190,9 +190,9 @@ fn a_task_built_and_on_main_or_staging_is_not_deferred() {
 // Asserts CRUCIAL_DEFECT_NOT_DEFERRED.in_hand_passes.
 #[test]
 fn in_the_develop_branch_layout_the_registry_and_log_are_the_checkout_s() {
-    l7r_base::log::quiet();
-    let base = l7r_base::tempdir::TempDir::new("guard-defer-layout");
-    let (checkout, coord) = l7r_base::testkit::held_linked_worktree(&base);
+    l7r_os::log::quiet();
+    let base = l7r_os::tempdir::TempDir::new("guard-defer-layout");
+    let (checkout, coord) = l7r_os::testkit::held_linked_worktree(&base);
     let common = checkout.join(".git");
     std::fs::create_dir_all(coord.join("specs/461-landing-lane")).unwrap();
     std::fs::write(
@@ -200,19 +200,19 @@ fn in_the_develop_branch_layout_the_registry_and_log_are_the_checkout_s() {
         "- [ ] T58 a lane bug\n- [ ] T95 briefed\n- [ ] T237 on main\n",
     )
     .unwrap();
-    let tree = |path: PathBuf, task: &str| l7r_base::builder_pool::Tree {
+    let tree = |path: PathBuf, task: &str| l7r_text::builder_pool::Tree {
         tree: path,
         feature: "461-landing-lane".to_owned(),
         tasks: vec![task.to_owned()],
         since: String::new(),
     };
     let held = [
-        tree(coord.clone(), l7r_base::builder_pool::COORDINATOR),
+        tree(coord.clone(), l7r_text::builder_pool::COORDINATOR),
         tree(checkout.join(".worktrees/b1"), "T95"),
     ];
-    l7r_base::builder_pool::write(&common, &held).unwrap();
-    let layout = l7r_base::layout::Layout::of(&coord).unwrap();
-    assert_eq!(layout.shape(), l7r_base::layout::Shape::Layout);
+    l7r_text::builder_pool::write(&common, &held).unwrap();
+    let layout = l7r_text::layout::Layout::of(&coord).unwrap();
+    assert_eq!(layout.shape(), l7r_text::layout::Shape::Layout);
     assert_eq!(layout.common(), common.canonicalize().unwrap());
     let on_main = commit(&coord, "461 T237: the fix");
     git(&coord, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
@@ -232,8 +232,8 @@ fn in_the_develop_branch_layout_the_registry_and_log_are_the_checkout_s() {
 // Asserts CRUCIAL_DEFECT_NOT_DEFERRED.in_hand_passes.
 #[test]
 fn a_task_kept_on_its_task_branch_on_staging_is_not_deferred() {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new("guard-defer-branch");
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new("guard-defer-branch");
     git(&d, &["init", "-q", "-b", "main"]);
     std::fs::create_dir_all(d.join("specs/461-landing-lane")).unwrap();
     std::fs::create_dir_all(d.join("specs/464-tiers")).unwrap();

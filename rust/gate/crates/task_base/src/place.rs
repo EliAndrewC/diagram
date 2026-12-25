@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::py_text::strip;
+use l7r_text::py_text::strip;
 
 // A step's answer, or what it raised.
 pub type Raise<T> = Result<T, String>;
@@ -52,7 +52,7 @@ pub fn feature_key(f: &str) -> String {
         .rsplit('/')
         .next()
         .unwrap_or("");
-    let digits = l7r_base::names::key_of(name);
+    let digits = l7r_text::names::key_of(name);
     if digits.is_empty() {
         name.to_owned()
     } else {

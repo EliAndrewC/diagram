@@ -103,8 +103,7 @@ fn git(repo: &Path, args: &[&str], commits: &[&str]) -> Result<String, String> {
             args.join(" ")
         )
     };
-    let o =
-        l7r_base::spawn::output(&mut cmd).map_err(|e| failed(format!("did not start ({e})")))?;
+    let o = l7r_os::spawn::output(&mut cmd).map_err(|e| failed(format!("did not start ({e})")))?;
     if o.status.success() {
         return Ok(String::from_utf8_lossy(&o.stdout).into_owned());
     }

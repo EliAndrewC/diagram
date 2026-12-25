@@ -16,11 +16,11 @@
 use std::collections::BTreeSet;
 use std::path::{Component, Path, PathBuf};
 
-use l7r_base::log::civil;
-use l7r_base::py_text::split;
 use l7r_gate_core::measure::tool_inventory::targets;
 use l7r_gate_core::record::args::{parse_with, Spec};
+use l7r_os::log::civil;
 use l7r_records::features::{rulings, splitlines};
+use l7r_text::py_text::split;
 use serde_json::{json, Map, Value};
 
 use super::events::{field as or_s, git, py_str, re, truthy, Raised};

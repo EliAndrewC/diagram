@@ -131,7 +131,7 @@ pub(crate) fn pick_kept(common: &Path, back: &[String]) -> Option<String> {
 // is paused for the runner, the builder count, which a living sampler lowers and raises, which trees stand on disk, and what the
 // processes alive say, the trees held idle and the stopped builders to brief again. All else it reads is a file or a ref of the print.
 fn ground(common: &Path, back: &[String], keyed: bool) -> String {
-    let trees = l7r_base::builder_pool::read(common);
+    let trees = l7r_text::builder_pool::read(common);
     let there: Vec<bool> = trees.iter().map(|t| t.tree.is_dir()).collect();
     let idle = l7r_queue::handout::idle::held_idle_in(common, &super::proc(), &trees);
     let due: Vec<String> = stopped::due(common).iter().map(Stopped::name).collect();
@@ -201,7 +201,7 @@ pub fn held_back(lines: &[Value], run: &str, now: f64, retry_s: f64, heads: &str
     let slow = run == l7r_lane::pool_hold::run::STAND_IN;
     last.into_iter()
         .filter(|(_, l, n)| {
-            let at = l["utc"].as_str().and_then(l7r_base::iso::parse);
+            let at = l["utc"].as_str().and_then(l7r_os::iso::parse);
             let age = now - at.unwrap_or(0.0);
             let same = l["heads"] == heads;
             if slow && *n > FREE_TRIES {
@@ -613,7 +613,7 @@ pub const STALE: &str = "its report predates its start, another builder's of the
 fn started_at(d: &Value) -> f64 {
     d["utc"]
         .as_str()
-        .and_then(l7r_base::iso::parse)
+        .and_then(l7r_os::iso::parse)
         .unwrap_or(0.0)
 }
 
@@ -638,7 +638,7 @@ pub const ENDED_BY_RUNNER: &str = "its process outlived its report and the runne
 // PROCESS: LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it
 #[must_use]
 pub fn outlived(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value> {
-    let Some(clock) = l7r_base::iso::parse(now) else {
+    let Some(clock) = l7r_os::iso::parse(now) else {
         return Vec::new();
     };
     let lines = log::read(common);
@@ -701,7 +701,7 @@ pub fn outlived(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value>
 // The `withdrawn` lines of the pool's log under `common` (`make builder-done ALREADY_BUILT=`'s, the task crate's
 // `builder_done/withdrawn.rs`).
 fn withdrawals(common: &Path) -> Vec<Value> {
-    let log = common.join(l7r_base::names::POOL_LOG);
+    let log = common.join(l7r_text::names::POOL_LOG);
     let mut lines = l7r_lane::lane_log::lines_with(&log, &["\"withdrawn\""]);
     lines.retain(|l| l["event"] == "withdrawn");
     lines
@@ -713,7 +713,7 @@ fn withdrawn_at(pool: &[Value], d: &Value) -> Option<f64> {
     let start = started_at(d);
     pool.iter()
         .filter(|l| l["tree"] == d[FIELD])
-        .filter_map(|l| l["utc"].as_str().and_then(l7r_base::iso::parse))
+        .filter_map(|l| l["utc"].as_str().and_then(l7r_os::iso::parse))
         .filter(|t| *t >= start)
         .reduce(f64::max)
 }
@@ -791,7 +791,7 @@ pub fn handouts_until(
     // a stopped builder's task is briefed again before any new pick
     made.extend(stopped::again(common, env, (now, retry_s), keyed, stopping));
     // the light builders' places too, whose trees are made as they are first taken
-    let most = l7r_base::builder_pool::read(common).len() + l7r_lane::tiers::lights(common);
+    let most = l7r_text::builder_pool::read(common).len() + l7r_lane::tiers::lights(common);
     made.extend(dispatch_all(
         common,
         env,

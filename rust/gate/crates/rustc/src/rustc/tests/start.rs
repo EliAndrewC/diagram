@@ -5,8 +5,8 @@ use super::super::start::{base_of, of, run};
 use super::fakes::{commit, git, held};
 
 // A repository with one commit on `main`, the scratch directory kept alive by the returned guard.
-fn repo(name: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
-    let dir = l7r_base::tempdir::TempDir::new(name);
+fn repo(name: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
+    let dir = l7r_os::tempdir::TempDir::new(name);
     let root = std::fs::canonicalize(dir.path()).unwrap();
     held(&root);
     std::fs::write(root.join("lib.rs"), "fn f() {}\n").unwrap();
@@ -29,7 +29,7 @@ fn a_held_tree_s_delta_is_read_from_its_own_start_not_develop_s_merge_base() {
     assert_eq!(base_of(&root), develop);
     assert_eq!(run(&root, &[]).stdout, format!("{develop}\n"));
     let pool = serde_json::json!({"trees": [{"tree": root, "tasks": ["T43"], "start": "staging", "base": head}]});
-    let file = root.join(".git").join(l7r_base::builder_pool::FILE);
+    let file = root.join(".git").join(l7r_text::builder_pool::FILE);
     std::fs::write(file, pool.to_string()).unwrap();
     assert_eq!(of(&root), Some(head.clone()));
     assert_eq!(base_of(&root), head);

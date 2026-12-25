@@ -1,6 +1,6 @@
 // PROCESS: WORK_COMPARED_WITH_DEVELOP.base_from_helper
 // THE BASE A DELTA IS READ FROM. A check that works out its own delta reads it from the merge base of HEAD with `develop`
-// (`l7r_base::work_base`), what every tree starts from. A builder's tree may start past it, on `staging`'s commits, and the check
+// (`l7r_os::work_base`), what every tree starts from. A builder's tree may start past it, on `staging`'s commits, and the check
 // would judge those with the work and could refuse it for another task's owed record or claim. So the caller hands the base its
 // work stands on in [`VAR`] to the gates it runs, and each such check reads its delta from that commit where one is named.
 //
@@ -10,7 +10,7 @@
 
 use std::path::Path;
 
-use l7r_base::work_base;
+use l7r_os::work_base;
 
 use crate::record::repo::git;
 

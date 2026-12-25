@@ -26,7 +26,7 @@ pub fn launcher() -> PathBuf {
 //
 // The line that says the step could not be asked, or answered no reply.
 pub fn ask(launcher: &Path, step: &str, input: &Value, cwd: &Path) -> Result<Reply, String> {
-    let dir = l7r_base::tempdir::TempDir::new("gate-lane-step");
+    let dir = l7r_os::tempdir::TempDir::new("gate-lane-step");
     let file = dir.join("reply.json");
     let mut cmd = Command::new("bash");
     cmd.arg(launcher)
@@ -36,9 +36,9 @@ pub fn ask(launcher: &Path, step: &str, input: &Value, cwd: &Path) -> Result<Rep
         .stdin(Stdio::piped());
     let text = input.to_string();
     // a test answers the step here in place of a started launcher
-    let status = match l7r_base::spawn::answered(&cmd, &text) {
+    let status = match l7r_os::spawn::answered(&cmd, &text) {
         Some(told) => Ok(told.status),
-        None => l7r_base::spawn::spawn(&mut cmd).and_then(|mut child| {
+        None => l7r_os::spawn::spawn(&mut cmd).and_then(|mut child| {
             if let Some(mut stdin) = child.stdin.take() {
                 // a step that ends before reading its input is answered by its reply all the same
                 let _ = stdin.write_all(text.as_bytes());

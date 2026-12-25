@@ -1,4 +1,4 @@
-// The decider against a fixture clone whose `git`, gate and `make` answer in memory (`l7r_base::testkit`), the gate from files the test
+// The decider against a fixture clone whose `git`, gate and `make` answer in memory (`l7r_os::testkit`), the gate from files the test
 // writes, so no test starts a process. `tests/hooks/test-pair-hooks.sh` runs the guard as a hook, on a real launcher.
 
 use std::path::{Path, PathBuf};
@@ -6,10 +6,10 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{decide, find_root, is_gate_invocation, judge, resolved, Ctx};
-use l7r_base::session::Session;
-use l7r_base::testkit::{git, launcher, program, says};
-use l7r_base::tool::{Said, UNBUILT};
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
+use l7r_os::testkit::{git, launcher, program, says};
+use l7r_os::tool::{Said, UNBUILT};
 
 const GATE: &str = "scripts/gates/l7r-gate.sh";
 
@@ -60,14 +60,14 @@ fn gate(at: &Path, words: &[&str]) -> Said {
 }
 
 struct Fixture {
-    clone: l7r_base::tempdir::TempDir,
+    clone: l7r_os::tempdir::TempDir,
     input: Value,
 }
 
 impl Fixture {
     fn new(tag: &str, tool: &str, tool_input: &Value) -> Self {
-        l7r_base::log::quiet();
-        let clone = l7r_base::tempdir::TempDir::new(&format!("guard-pair-{tag}"));
+        l7r_os::log::quiet();
+        let clone = l7r_os::tempdir::TempDir::new(&format!("guard-pair-{tag}"));
         git::run(&clone.to_string_lossy(), &["init", "-q"]);
         let script = clone.join(GATE);
         std::fs::create_dir_all(script.parent().unwrap()).unwrap();
@@ -560,7 +560,7 @@ fn a_turn_may_not_end_with_a_dropped_dispatch() {
 
 #[test]
 fn the_clone_is_the_sessions_else_the_cwds_tree() {
-    let d = l7r_base::tempdir::TempDir::new("guard-pair-root");
+    let d = l7r_os::tempdir::TempDir::new("guard-pair-root");
     std::fs::create_dir_all(d.join(".clones/.session-clones")).unwrap();
     std::fs::create_dir_all(d.join(".clones/mine/.git")).unwrap();
     std::fs::create_dir_all(d.join(".git")).unwrap();
@@ -602,7 +602,7 @@ fn the_clone_is_the_sessions_else_the_cwds_tree() {
 // whether or not a `.clones/` stands in it, and the coordinator's tree, whose `.git` is a file, is not.
 #[test]
 fn in_the_develop_branch_layout_the_checkout_is_mains_tree_and_the_coordinators_is_not() {
-    let d = l7r_base::tempdir::TempDir::new("guard-pair-layout");
+    let d = l7r_os::tempdir::TempDir::new("guard-pair-layout");
     let root = std::fs::canonicalize(d.path()).unwrap();
     let main = root.join("diagram");
     let common = main.join(".git");
@@ -620,13 +620,13 @@ fn in_the_develop_branch_layout_the_checkout_is_mains_tree_and_the_coordinators_
     none.main_seam = Some(main.to_string_lossy().into_owned());
     // with no coordinator's entry, no layout is seen: a checkout without a `.clones/` is not main's tree
     assert_eq!(find_root(&none, &main), Some((main.clone(), false)));
-    let entry = l7r_base::builder_pool::Tree {
+    let entry = l7r_text::builder_pool::Tree {
         tree: tree.clone(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&common, &[entry]).unwrap();
+    l7r_text::builder_pool::write(&common, &[entry]).unwrap();
     assert_eq!(find_root(&none, &main), Some((main.clone(), true)));
     assert_eq!(
         find_root(&none, &tree.join("rust")),

@@ -10,8 +10,8 @@ use super::{
 };
 
 // A checkout with `rust/parked/src/` holding homesteads (a file and its directory), track and the crate's own lib.rs.
-fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
-    let d = l7r_base::tempdir::TempDir::new(&format!("parked-{tag}"));
+fn world(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
+    let d = l7r_os::tempdir::TempDir::new(&format!("parked-{tag}"));
     let c = d.canonicalize().unwrap().join("c");
     std::fs::create_dir_all(c.join("rust/parked/src/homesteads")).unwrap();
     std::fs::create_dir_all(c.join("rust/phases/src")).unwrap();
@@ -19,7 +19,7 @@ fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
         std::fs::write(c.join("rust/parked/src").join(f), "").unwrap();
     }
     // held in memory (`testkit::git`): each question a move asks of git is answered with no process
-    assert!(l7r_base::testkit::git::run(&c.to_string_lossy(), &["init", "-q"]).ok());
+    assert!(l7r_os::testkit::git::run(&c.to_string_lossy(), &["init", "-q"]).ok());
     (d, c)
 }
 
@@ -206,7 +206,7 @@ fn the_words_and_the_refusal() {
 // is read from the files alone, for the coordinator's tree as for a builder's, from its top or below it.
 #[test]
 fn a_tree_of_the_new_layout_reads_the_checkout_s_common_directory() {
-    let d = l7r_base::tempdir::TempDir::new("parked-layout");
+    let d = l7r_os::tempdir::TempDir::new("parked-layout");
     let main = d.canonicalize().unwrap().join("diagram");
     let common = main.join(".git");
     for role in ["coordinator", "b1"] {

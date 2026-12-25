@@ -87,7 +87,7 @@ pub(in crate::rustc) struct Memory {
 // Whose the tree is now: its task and the time of its handout, none for a tree no builder holds.
 pub(super) fn hold_of(root: &Path) -> Option<String> {
     let common = l7r_gate_core::codeid::common_git_dir(root)?;
-    l7r_base::builder_pool::read(&common)
+    l7r_text::builder_pool::read(&common)
         .into_iter()
         .find(|t| t.tree == root && !t.tasks.is_empty())
         .map(|t| format!("{} {} {}", t.feature, t.tasks.join(","), t.since))

@@ -5,14 +5,14 @@ use std::path::{Path, PathBuf};
 use serde_json::json;
 
 use super::{cli, decide, judge, run, with, Config};
-use l7r_base::session::Session;
-use l7r_base::tool::flock;
 use l7r_hooks::protocol::Event;
+use l7r_os::session::Session;
+use l7r_os::tool::flock;
 
 // A state directory and a fake wrapper that records each pass and writes to stderr.
-fn world(tag: &str) -> (l7r_base::tempdir::TempDir, Config) {
-    l7r_base::log::quiet();
-    let root = l7r_base::tempdir::TempDir::new(&format!("guard-stall-dog-{tag}"));
+fn world(tag: &str) -> (l7r_os::tempdir::TempDir, Config) {
+    l7r_os::log::quiet();
+    let root = l7r_os::tempdir::TempDir::new(&format!("guard-stall-dog-{tag}"));
     let lib = root.join("tree/scripts/hooks");
     std::fs::create_dir_all(&lib).unwrap();
     let passes = root.join("passes");
@@ -155,8 +155,8 @@ fn the_command_line_answers_each_mode() {
     let args = |a: &[&str]| a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
     let (root, c) = world("cli");
     // the test thread's own environment: set in the process's, these would stay set for every later test
-    l7r_base::env::set("STALL_SESSIONS_DIR", root.join("no-sessions"));
-    l7r_base::env::set("STALL_STATE_DIR", root.join("once-state"));
+    l7r_text::env::set("STALL_SESSIONS_DIR", root.join("no-sessions"));
+    l7r_text::env::set("STALL_STATE_DIR", root.join("once-state"));
     // the pass's every input the fixture's own: left to their defaults it judges the machine's projects, mirror and processes, and a
     // live finding there, or another test's old process under the scratch directory, makes `once` print
     for (k, d) in [
@@ -165,13 +165,13 @@ fn the_command_line_answers_each_mode() {
         ("STALL_MIRROR", "no-mirror"),
         ("STALL_PROC", "no-proc"),
     ] {
-        l7r_base::env::set(k, root.join(d));
+        l7r_text::env::set(k, root.join(d));
     }
     let once = with(&args(&["once"]), &c);
     assert!(once.code == 0 && once.stdout.is_empty());
     assert_eq!(with(&args(&["run"]), &c).code, 0);
     assert_eq!(cli(&args(&[])).code, 2);
     let e = event();
-    l7r_base::env::set("L7R_SELF_CHECK", "1");
+    l7r_text::env::set("L7R_SELF_CHECK", "1");
     assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }

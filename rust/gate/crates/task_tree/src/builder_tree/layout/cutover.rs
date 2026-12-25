@@ -23,7 +23,7 @@
 //    work in the new layout's `pages` tree from here.
 // 5. The registry of the main checkout naming the new trees, `.worktrees/coordinator`, `land` and `check` reserved: written after the
 //    state and the coordinator's tree, since this entry switches the resolver to the new layout.
-// 6. The old clone marked parked-pending: [`l7r_base::layout::PARKED_PENDING`] in its common directory, which the guard reads to refuse
+// 6. The old clone marked parked-pending: [`l7r_text::layout::PARKED_PENDING`] in its common directory, which the guard reads to refuse
 //    an edit there.
 // 7. The locks let go, one `layout` line on the lane's log - the moved one, the checkout's.
 //
@@ -33,12 +33,12 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::{self, Tree, CHECK, COORDINATOR, LANE};
-use l7r_base::layout::{Layout, PARKED_PENDING, TREE_RECORDS};
 use l7r_gate_core::Reply;
 use l7r_gate_review_ledger::reviews::ledger_passes::SETTLED;
 use l7r_lane::lane_hold;
 use l7r_lane::lane_log;
+use l7r_text::builder_pool::{self, Tree, CHECK, COORDINATOR, LANE};
+use l7r_text::layout::{Layout, PARKED_PENDING, TREE_RECORDS};
 use serde_json::{json, Map, Value};
 
 use super::super::{lock, refused, Env, Pool};
@@ -230,8 +230,8 @@ fn pages_clone(w: &World) -> Option<PathBuf> {
 
 // Whether the correctness tier's runner holds its lock: the file opened (never made) and the lock not to be had at once.
 fn tier_running(common: &Path) -> bool {
-    let path = common.join(l7r_base::names::LANE_DIR).join(TIER_LOCK);
-    std::fs::File::open(path).is_ok_and(|f| !l7r_base::tool::flock(&f, "-n"))
+    let path = common.join(l7r_text::names::LANE_DIR).join(TIER_LOCK);
+    std::fs::File::open(path).is_ok_and(|f| !l7r_os::tool::flock(&f, "-n"))
 }
 
 // Every precondition of the cutover, in order (the module's doc).
@@ -277,7 +277,7 @@ pub(crate) fn grounds(w: &World) -> Vec<Ground> {
 fn lane_grounds(w: &World, cut: &Cut) -> Vec<Ground> {
     let mut out = Vec::new();
     // the lane's log is read where it stands: the clone's, or - a move stopped after carrying it - the checkout's
-    let lane = if w.common.join(l7r_base::names::LANE_DIR).exists() {
+    let lane = if w.common.join(l7r_text::names::LANE_DIR).exists() {
         w.common.clone()
     } else {
         cut.dest.clone()

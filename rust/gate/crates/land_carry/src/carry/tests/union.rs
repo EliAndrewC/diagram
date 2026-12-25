@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::super::super::tests::has;
 use super::super::ledger::tests::{BASE, OURS, RESOLVED, THEIRS};

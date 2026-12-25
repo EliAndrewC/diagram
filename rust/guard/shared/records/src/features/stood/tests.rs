@@ -1,11 +1,11 @@
 // Where a feature stood at the base.
 
 use super::Stood;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn git(d: &std::path::Path, words: &str) -> String {
     let words: Vec<&str> = words.split(' ').collect();
-    let said = l7r_base::testkit::git::run(&d.to_string_lossy(), &words);
+    let said = l7r_os::testkit::git::run(&d.to_string_lossy(), &words);
     assert!(said.ok(), "{words:?}: {}", said.err);
     said.out
 }

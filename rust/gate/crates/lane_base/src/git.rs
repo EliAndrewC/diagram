@@ -27,7 +27,7 @@ pub fn git(cwd: &Path, args: &[&str]) -> Option<String> {
 // main checkout, whose `tasks.md` files lag behind the coordinator's filings.
 #[must_use]
 pub fn pool_tree(common: &Path) -> std::path::PathBuf {
-    l7r_base::layout::Layout::from_common(common).coordinator()
+    l7r_text::layout::Layout::from_common(common).coordinator()
 }
 
 #[cfg(test)]

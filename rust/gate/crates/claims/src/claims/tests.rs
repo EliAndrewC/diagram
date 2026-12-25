@@ -49,14 +49,14 @@ pub const PAGE: &str = "<h2 id=\"gap\">The gap</h2>\n<p class=\"intro\">Why.</p>
 pub const BUILDINGS: &str = "# Buildings\n\n## Walls\n<!-- Research: walls - CONVENTION -->\n<!-- Research: wall height - research/questions/0001-gap.html: 12 ft -->\n\nWalls stand.\n\n- a list item\n  continued\n| a | table |\n|---|---|\n\n### Deep\n\nNo claim here.\n\n##### Too deep\n";
 
 // A repository with a small Rust crate ([`LIB`]), a procedure document ([`BUILDINGS`]) and question pages ([`PAGE`] one of them),
-// committed and set as origin/main; its root. Its commits, refs and index are held in memory (`l7r_base::testkit::git`) and its files on
+// committed and set as origin/main; its root. Its commits, refs and index are held in memory (`l7r_os::testkit::git`) and its files on
 // disk, so every `git` this thread asks of it is answered with no process.
-pub fn fixture(tag: &str) -> l7r_base::tempdir::TempDir {
+pub fn fixture(tag: &str) -> l7r_os::tempdir::TempDir {
     fixture_with(tag, &|_| {})
 }
 
 // [`fixture`], `more` writing its own files into the tree before the one commit, which saves a test a commit of its own.
-pub fn fixture_with(tag: &str, more: &dyn Fn(&Path)) -> l7r_base::tempdir::TempDir {
+pub fn fixture_with(tag: &str, more: &dyn Fn(&Path)) -> l7r_os::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
     git_held(&root);
     unpacked_in_process();
@@ -86,7 +86,7 @@ pub fn fixture_with(tag: &str, more: &dyn Fn(&Path)) -> l7r_base::tempdir::TempD
 // files as a JSON list of path and text, read from the repository in memory, and the unpacking writes them. `report::tests::e2e` runs
 // the two programs.
 fn unpacked_in_process() {
-    l7r_base::spawn::answering(Some(std::rc::Rc::new(|cmd, _| {
+    l7r_os::spawn::answering(Some(std::rc::Rc::new(|cmd, _| {
         let words: Vec<&str> = cmd.get_args().filter_map(std::ffi::OsStr::to_str).collect();
         let stdout = match (cmd.get_program().to_str()?, words.as_slice()) {
             ("git", ["-C", root, "archive", "--format=tar", base, "--", paths @ ..]) => {

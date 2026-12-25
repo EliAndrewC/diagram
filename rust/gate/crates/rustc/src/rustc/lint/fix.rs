@@ -255,7 +255,7 @@ fn done(stands: bool, count: usize) -> String {
 // `found` in the order the call takes it: the crates whose lint the gate of the held repair found red, then the others, each group in
 // the order named.
 fn red_first(world: &World, found: &[PathBuf]) -> [Vec<PathBuf>; 2] {
-    let red = l7r_base::layout::common_dir(&world.root)
+    let red = l7r_text::layout::common_dir(&world.root)
         .map(|common| l7r_lane::lane_log::promotion::red_lints(&common, &world.root))
         .unwrap_or_default();
     let named = |m: &PathBuf| red.contains(&shown(world, m));

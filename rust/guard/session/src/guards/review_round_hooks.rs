@@ -18,14 +18,14 @@ use serde_json::{json, Value};
 
 use l7r_base::difflib::unified;
 use l7r_base::escape::{enough, reason};
-use l7r_base::layout;
-use l7r_base::log::{self, civil};
-use l7r_base::py_text::lines_kept;
-use l7r_base::session::Session;
 use l7r_base::state::field;
-use l7r_base::tool::{ask, ask_gate};
 use l7r_check_rounds::checks;
 use l7r_hooks::protocol::{Answer, Event, Guard, OnPass, Reply};
+use l7r_os::log::{self, civil};
+use l7r_os::session::Session;
+use l7r_os::tool::{ask, ask_gate};
+use l7r_text::layout;
+use l7r_text::py_text::lines_kept;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -54,7 +54,7 @@ const SNAP_SUFFIXES: [&str; 6] = ["md", "json", "txt", "py", "html", "csv"];
 const SNAP_MAX_BYTES: u64 = 2_000_000;
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 fn hit(pattern: &Regex, text: &str) -> bool {

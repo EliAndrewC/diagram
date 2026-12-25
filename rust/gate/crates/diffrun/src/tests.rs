@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use crate::{cli, Ctx};
@@ -581,7 +581,7 @@ fn a_git_revision_fingerprints_a_side() {
     let fx = Fx::new();
     let repo = fx.root().join("repo");
     let git = |args: &[&str]| {
-        let said = l7r_base::testkit::git::run(&repo.to_string_lossy(), args);
+        let said = l7r_os::testkit::git::run(&repo.to_string_lossy(), args);
         assert!(said.ok(), "{args:?}: {}", said.err);
     };
     std::fs::create_dir_all(&repo).unwrap();
@@ -872,11 +872,11 @@ fn a_bare_world_compares_everything_under_it() {
     assert_eq!(kept["result"]["files"]["out/a2/f"].as_str(), Some("two\n"));
     // a separator that can match nothing is passed over
     assert_eq!(
-        crate::norm::sorted("b\na", &l7r_base::regex::build("\n*").unwrap()),
+        crate::norm::sorted("b\na", &l7r_text::regex::build("\n*").unwrap()),
         "a\nb"
     );
     assert_eq!(
-        crate::norm::sorted("ba", &l7r_base::regex::build("x").unwrap()),
+        crate::norm::sorted("ba", &l7r_text::regex::build("x").unwrap()),
         "ba"
     );
 }

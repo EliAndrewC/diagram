@@ -643,7 +643,7 @@ impl Adjuster {
             )]
             let when = row["utc"]
                 .as_str()
-                .and_then(l7r_base::iso::parse)
+                .and_then(l7r_os::iso::parse)
                 .map(|t| t as u64);
             if when.is_some_and(|t| t < at) {
                 // whatever its age: a limit changed while no sampler ran is said by the next

@@ -32,7 +32,7 @@ pub fn load(tree: &Path) -> Result<Vec<Term>> {
             "AttributeError",
             format!(
                 "'{}' object has no attribute 'items'",
-                l7r_base::blocked::type_name(&data)
+                l7r_os::blocked::type_name(&data)
             ),
         ));
     };
@@ -58,7 +58,7 @@ fn term_of(term: &str, entry: &Value) -> Result<Term> {
         term: term.to_owned(),
         variants,
         definition: field("def")?.clone(),
-        cased: entry.get("cased").is_some_and(l7r_base::pyjson::truthy),
+        cased: entry.get("cased").is_some_and(l7r_text::pyjson::truthy),
     })
 }
 
@@ -90,7 +90,7 @@ pub fn record_glossary_js(terms: &[Term]) -> String {
         "// DERIVED FILE - written by `make glossary` from l7r/diagram/interactive/assets/glossary.json (features 207 and 209). Never\n\
          // edit here: add or change a term in glossary.json and run `make glossary`; the gate fails while the two differ.\n\
          window.RECORD_GLOSSARY = {};\n",
-        l7r_base::pyjson::dumps(&Value::Array(entries), Some(1), false)
+        l7r_text::pyjson::dumps(&Value::Array(entries), Some(1), false)
     )
 }
 

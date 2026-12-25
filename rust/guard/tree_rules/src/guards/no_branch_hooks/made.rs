@@ -9,9 +9,9 @@
 
 use std::path::Path;
 
-use l7r_base::spelled::names;
-use l7r_base::tool;
 use l7r_hooks::guards::conflict_marker_hooks::{each_command, git_call};
+use l7r_os::tool;
+use l7r_text::spelled::names;
 use l7r_tree_walk::tree::normpath;
 
 // The repository a session may branch in.

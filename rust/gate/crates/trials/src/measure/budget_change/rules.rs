@@ -9,9 +9,9 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
-use l7r_base::py_text::strip;
-use l7r_base::pyjson::py_str;
 use l7r_records::features::rulings;
+use l7r_text::py_text::strip;
+use l7r_text::pyjson::py_str;
 
 use super::super::work_budget_bundle::{loads, num};
 use super::{

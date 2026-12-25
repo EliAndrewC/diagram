@@ -25,7 +25,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use crate::lane_wake::Reading;
-use l7r_base::names::lane_dir;
+use l7r_text::names::lane_dir;
 
 // The hold's file, in the lane's directory.
 pub const FILE: &str = "hold.json";
@@ -58,7 +58,7 @@ impl Hold {
     // Its age in seconds at `now` (seconds since the epoch); none where its time does not parse.
     #[must_use]
     pub fn age_s(&self, now: f64) -> Option<f64> {
-        l7r_base::iso::parse(&self.utc).map(|at| (now - at).max(0.0))
+        l7r_os::iso::parse(&self.utc).map(|at| (now - at).max(0.0))
     }
 
     // The hold said in a few words, for every line that names it: its age, who and why.

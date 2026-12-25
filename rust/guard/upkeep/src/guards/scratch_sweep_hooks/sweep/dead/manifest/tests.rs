@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use super::{asked, bare, entries, written};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn put(rust: &Path, name: &str, text: &str) {
     let path = rust.join(name);

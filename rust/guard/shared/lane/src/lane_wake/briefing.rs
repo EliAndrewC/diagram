@@ -10,7 +10,7 @@
 use std::fs::File;
 use std::path::{Path, PathBuf};
 
-use l7r_base::tool::flock;
+use l7r_os::tool::flock;
 
 // The directory of the briefing locks, in the lane's agents' directory.
 pub const DIR: &str = "briefing";

@@ -6,8 +6,8 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::Tree;
 use l7r_gate_core::Reply;
+use l7r_text::builder_pool::Tree;
 
 use super::{dones, git, pool_log, rest, uncarried, Done};
 use crate::builder_tree::{self, stopped_merge, Env, NoPool, Pool};

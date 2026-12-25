@@ -6,20 +6,20 @@ use crate::task_refs::commits;
 use crate::task_refs::read;
 use crate::task_refs::read_of;
 use crate::task_refs::TaskRef;
-use l7r_base::names::branch_of;
-use l7r_base::names::DONE_REFS;
-use l7r_base::tempdir::TempDir;
 use l7r_lane_facts::ref_names::TASK_BRANCHES;
+use l7r_os::tempdir::TempDir;
+use l7r_text::names::branch_of;
+use l7r_text::names::DONE_REFS;
 
 mod e2e;
 
 // `git -C <root> <args>`'s trimmed stdout, a repository made here held in memory (`testkit::git`).
 fn git(root: &Path, args: &[&str]) -> String {
     if args.first() == Some(&"init") {
-        assert!(l7r_base::testkit::git::run(&root.to_string_lossy(), args).ok());
+        assert!(l7r_os::testkit::git::run(&root.to_string_lossy(), args).ok());
         return String::new();
     }
-    let ran = l7r_base::spawn::output(
+    let ran = l7r_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(root)

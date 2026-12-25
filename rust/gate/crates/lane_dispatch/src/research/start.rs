@@ -18,9 +18,9 @@ use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use l7r_base::layout::Layout;
 use l7r_gate_core::page_queue::occupied;
 use l7r_lane::lane_wake::INFO;
+use l7r_text::layout::Layout;
 use serde_json::{json, Value};
 
 use super::{look, name, Work, BRIEF};
@@ -76,7 +76,7 @@ fn swept(
 
 // Whether a start was refused within [`RETRY_S`] of `now`.
 fn refused_lately(lines: &[Value], now: &str) -> bool {
-    let time = |t: &str| l7r_base::iso::parse(t).unwrap_or(0.0);
+    let time = |t: &str| l7r_os::iso::parse(t).unwrap_or(0.0);
     of(lines, REFUSED)
         .next_back()
         .and_then(|l| l["utc"].as_str())
@@ -193,7 +193,7 @@ fn started(
 // The brief written for `work` in `tree`.
 fn brief(common: &Path, work: &Work, tree: &Path) -> Result<PathBuf, String> {
     let said = |e: std::io::Error| e.to_string();
-    let lane = l7r_base::names::lane_dir(common);
+    let lane = l7r_text::names::lane_dir(common);
     let general = Layout::from_common(common).coordinator().join(BRIEF);
     let text = std::fs::read_to_string(&general)
         .map_err(|e| format!("no brief at {}: {e}", general.display()))?;
@@ -272,7 +272,7 @@ fn ended(common: &Path, now: &str, proc: &Path) -> Vec<Value> {
         }
         let file = format!("l7r-reports/research-{}.md", name(&tree));
         let report = common.join(file);
-        let began = s["utc"].as_str().and_then(l7r_base::iso::parse);
+        let began = s["utc"].as_str().and_then(l7r_os::iso::parse);
         let (info, said) = owes(&report, began.unwrap_or(0.0));
         let work = s["work"].as_str().unwrap_or_default();
         let line = format!("lane: the research session on {work} ended: {said}");

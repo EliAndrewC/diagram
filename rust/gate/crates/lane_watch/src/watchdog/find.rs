@@ -47,9 +47,9 @@ pub struct Readers<'a> {
     // Whether anything runs that will wake the session: a builder's tree held, or an agent or task of the session's own.
     pub busy: &'a dyn Fn() -> bool,
     // The held trees whose builder has been gone past the limit, not said this hour ([`super::orphan`]).
-    pub orphans: &'a dyn Fn() -> Vec<l7r_base::builder_pool::Tree>,
+    pub orphans: &'a dyn Fn() -> Vec<l7r_text::builder_pool::Tree>,
     // The STATE line of the report that an orphan's hold left, if any ([`super::orphan::state`]).
-    pub state: &'a dyn Fn(&l7r_base::builder_pool::Tree) -> Option<String>,
+    pub state: &'a dyn Fn(&l7r_text::builder_pool::Tree) -> Option<String>,
     // The sessions' commands that have stood still past their bound, not said this hour ([`super::still`]).
     pub still: &'a dyn Fn() -> Vec<Finding>,
     // The lane's stalls and lack of progress past their bounds, not said this hour ([`super::stall`], [`super::progress`]).
@@ -242,7 +242,7 @@ impl Live<'_> {
         // the moves of this run, each naming it by its `utc`
         let of = format!("\"{}\"", run.utc);
         let lines = crate::log::holding(&crate::log::path(self.common), &[&of]);
-        let trees = l7r_base::builder_pool::read(self.common);
+        let trees = l7r_text::builder_pool::read(self.common);
         let tree = crate::git::pool_tree(self.common);
         let count = l7r_lane::tiers::lights(self.common);
         let lights = l7r_queue::builder_queue::light::Lights::at(&tree, self.common, count);
@@ -262,7 +262,7 @@ impl Live<'_> {
                         count,
                         // a take and a release both stamp the tree's `since`
                         changed: ours
-                            .filter_map(|t| l7r_base::iso::parse(&t.since))
+                            .filter_map(|t| l7r_os::iso::parse(&t.since))
                             .fold(0.0, f64::max),
                     }),
                     ..Stood::default()
@@ -274,7 +274,7 @@ impl Live<'_> {
                     .iter()
                     .filter(|t| t.free() && !t.light() && t.tree.is_dir())
                     .map(|t| {
-                        let since = l7r_base::iso::parse(&t.since).unwrap_or(0.0);
+                        let since = l7r_os::iso::parse(&t.since).unwrap_or(0.0);
                         (t.tree.display().to_string(), since)
                     })
                     .min_by(|a, b| a.1.total_cmp(&b.1)),
@@ -308,7 +308,7 @@ impl Live<'_> {
     // A builder's tree held, or an agent or background task of the session's own other than a watchdog running.
     #[must_use]
     pub fn busy(&self) -> bool {
-        let held = l7r_base::builder_pool::read(self.common)
+        let held = l7r_text::builder_pool::read(self.common)
             .iter()
             .any(|t| !t.free());
         let own = || {
@@ -330,7 +330,7 @@ impl Live<'_> {
         now: f64,
         ceiling: f64,
         proc: &Path,
-    ) -> Vec<l7r_base::builder_pool::Tree> {
+    ) -> Vec<l7r_text::builder_pool::Tree> {
         let gone = self.gone(
             now,
             ceiling,
@@ -360,7 +360,7 @@ impl Live<'_> {
         &self,
         (now, ceiling, proc): (f64, f64, &Path),
         clean: &dyn Fn(&Path) -> bool,
-        release: &dyn Fn(&Path, &l7r_base::builder_pool::Tree) -> l7r_gate_core::Reply,
+        release: &dyn Fn(&Path, &l7r_text::builder_pool::Tree) -> l7r_gate_core::Reply,
     ) -> Vec<Value> {
         let gone = self.gone(now, ceiling, proc, &[]);
         if gone.is_empty() {
@@ -403,7 +403,7 @@ impl Live<'_> {
         ceiling: f64,
         proc: &Path,
         said: &[(String, String)],
-    ) -> Vec<l7r_base::builder_pool::Tree> {
+    ) -> Vec<l7r_text::builder_pool::Tree> {
         use super::orphan::{named, orphaned, standing};
         let Some(Ok(briefs)) = self
             .transcript
@@ -411,7 +411,7 @@ impl Live<'_> {
         else {
             return Vec::new();
         };
-        let trees = l7r_base::builder_pool::read(self.common);
+        let trees = l7r_text::builder_pool::read(self.common);
         let lives = |t: &Path| !standing(proc, t).is_empty() || named(&briefs, t);
         orphaned(&trees, now, ceiling, &lives, said)
     }

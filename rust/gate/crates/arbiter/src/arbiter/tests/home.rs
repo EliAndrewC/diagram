@@ -489,13 +489,13 @@ pub(super) fn git_in(at: &Path, args: &[&str]) {
 
 // The develop branch layout: the main checkout `<tmp>/m` holds the common directory, and the coordinator's tree
 // `<tmp>/m/.worktrees/coordinator` (its `.git` a file) is the one the registry names.
-pub(super) fn checkout(tag: &str) -> (l7r_base::tempdir::Held<PathBuf>, PathBuf, PathBuf) {
-    let base = l7r_base::tempdir::TempDir::new(&format!("gate-arbiter-{tag}"));
+pub(super) fn checkout(tag: &str) -> (l7r_os::tempdir::Held<PathBuf>, PathBuf, PathBuf) {
+    let base = l7r_os::tempdir::TempDir::new(&format!("gate-arbiter-{tag}"));
     let top = std::fs::canonicalize(&base).unwrap();
     let m = top.join("m");
     std::fs::create_dir_all(&m).unwrap();
     // held in memory, the files on disk
-    l7r_base::testkit::git::run(&m.to_string_lossy(), &["init", "-q"]);
+    l7r_os::testkit::git::run(&m.to_string_lossy(), &["init", "-q"]);
     git_in(
         &m,
         &[
@@ -521,13 +521,13 @@ pub(super) fn checkout(tag: &str) -> (l7r_base::tempdir::Held<PathBuf>, PathBuf,
         ],
     );
     let coord = m.join(".worktrees/coordinator");
-    let entry = l7r_base::builder_pool::Tree {
+    let entry = l7r_text::builder_pool::Tree {
         tree: coord.clone(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&m.join(".git"), &[entry]).unwrap();
+    l7r_text::builder_pool::write(&m.join(".git"), &[entry]).unwrap();
     (base.hold(top), m, coord)
 }
 
@@ -557,7 +557,7 @@ fn in_the_develop_branch_layout_a_ruling_clears_the_one_owed_file() {
 // A tree outside any repository has no common directory to share, so its trigger is popped from its own owed file alone.
 #[test]
 fn a_tree_in_no_git_tree_pops_its_own_owed_file_alone() {
-    let d = l7r_base::tempdir::TempDir::new("arbiter-home-lone");
+    let d = l7r_os::tempdir::TempDir::new("arbiter-home-lone");
     let root = d.path().join("lone");
     std::fs::create_dir_all(&root).unwrap();
     assert_eq!(
@@ -570,7 +570,7 @@ fn a_tree_in_no_git_tree_pops_its_own_owed_file_alone() {
 // `<tmp>/m/.worktrees/check` beside it, which holds the specs too (as a batch's reset leaves them).
 pub(super) fn coordinator_and_check(
     tag: &str,
-) -> (l7r_base::tempdir::Held<PathBuf>, PathBuf, PathBuf, PathBuf) {
+) -> (l7r_os::tempdir::Held<PathBuf>, PathBuf, PathBuf, PathBuf) {
     let (held, m, coord) = checkout(tag);
     git_in(
         &m,

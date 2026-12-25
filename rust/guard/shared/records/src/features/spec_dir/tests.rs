@@ -2,7 +2,7 @@ use std::path::Path;
 use std::process::Command;
 
 use super::*;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn mk(root: &Path, rel: &str) {
     std::fs::create_dir_all(root.join(rel)).unwrap();
@@ -10,7 +10,7 @@ fn mk(root: &Path, rel: &str) {
 }
 
 fn git(root: &Path, args: &[&str]) {
-    let said = l7r_base::testkit::git::run(&root.to_string_lossy(), args);
+    let said = l7r_os::testkit::git::run(&root.to_string_lossy(), args);
     assert!(said.ok(), "git {args:?}");
 }
 
@@ -189,7 +189,7 @@ fn a_file_is_read_and_a_path_worded_wherever_its_feature_stands() {
 #[test]
 fn the_pattern_the_folders_and_a_path_read_agree() {
     let whole = [r"^", PATTERN, r"(498-x)/tasks\.md$"].concat();
-    let re = l7r_base::regex::build(&whole).unwrap();
+    let re = l7r_text::regex::build(&whole).unwrap();
     for folder in folders() {
         let path = format!("{folder}498-x/tasks.md");
         assert!(re.is_match(&path).unwrap(), "{path}");

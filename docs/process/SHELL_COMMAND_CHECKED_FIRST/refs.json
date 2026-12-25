@@ -118,7 +118,7 @@
       "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.sed_address"
     },
     {
-      "file": "rust/guard/shared/base/src/shape.rs",
+      "file": "rust/guard/shared/text/src/shape.rs",
       "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.executing_backtick"
     }
   ],
@@ -151,7 +151,7 @@
     "rust/guard/command_rules/src/guards/shell_check_hooks/sed_address.rs",
     "rust/guard/command_rules/src/guards/shell_check_hooks/sed_address/tests.rs",
     "rust/guard/command_rules/src/guards/shell_check_hooks/tests.rs",
-    "rust/guard/shared/base/src/shape.rs",
+    "rust/guard/shared/text/src/shape.rs",
     "rust/guard/src/guards/case_tables.rs",
     "rust/guard/src/guards/case_tables/shell_check.rs"
   ],
@@ -250,11 +250,11 @@
     },
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
-      "name": "rust/guard/shared/base/src/shape.rs"
+      "name": "rust/guard/shared/text/src/shape.rs"
     },
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
-      "name": "rust/guard/shared/base/src/shape/tests"
+      "name": "rust/guard/shared/text/src/shape/tests"
     },
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
@@ -443,7 +443,7 @@
       "rule": "SHELL_COMMAND_CHECKED_FIRST.parse"
     },
     {
-      "file": "rust/guard/shared/base/src/shape.rs",
+      "file": "rust/guard/shared/text/src/shape.rs",
       "rule": "SHELL_COMMAND_CHECKED_FIRST.executing_backtick"
     },
     {

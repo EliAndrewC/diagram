@@ -221,7 +221,7 @@ fn wrong_shapes(rows: &[Shape]) -> Vec<&'static str> {
 fn command_shapes() -> Vec<&'static str> {
     let dir = scratch("conflict");
     let (open, mid, close) = ("<".repeat(7), "=".repeat(7), ">".repeat(7));
-    let _ = l7r_base::spawn::output(
+    let _ = l7r_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(&dir)

@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
-use l7r_base::tempdir::Held;
+use l7r_os::tempdir::Held;
 use serde_json::{json, Value};
 
 use super::answer;
@@ -32,7 +32,7 @@ pub(super) fn within() -> Value {
 pub(super) fn quiet_census() -> PathBuf {
     static DIR: OnceLock<PathBuf> = OnceLock::new();
     DIR.get_or_init(|| {
-        let dir = l7r_base::tempdir::beside_binary("gate-plan-census");
+        let dir = l7r_os::tempdir::beside_binary("gate-plan-census");
         std::env::set_var("GUARD_LOG_DIR", &dir);
         dir
     })
@@ -73,20 +73,20 @@ pub(super) fn current(decisions: &[Value], verdict: &str, plan: &str) -> Value {
     json!({"plan_sha256": digest(plan.as_bytes()), "decisions": decisions, "verdict": verdict})
 }
 
-// `git -C root <args>` asked of the git in memory (`l7r_base::testkit::git`), `init` making the repository: no process is started for a
-// fixture, nor for what the code under test asks of it through `l7r_base::spawn`.
+// `git -C root <args>` asked of the git in memory (`l7r_os::testkit::git`), `init` making the repository: no process is started for a
+// fixture, nor for what the code under test asks of it through `l7r_os::spawn`.
 pub(super) fn git(root: &Path, args: &[&str]) -> String {
-    let said = l7r_base::testkit::git::run(&root.to_string_lossy(), args);
+    let said = l7r_os::testkit::git::run(&root.to_string_lossy(), args);
     assert!(said.ok(), "git {args:?}: {}", said.err);
     said.out.trim().to_owned()
 }
 
-pub(super) fn repo() -> l7r_base::tempdir::TempDir {
+pub(super) fn repo() -> l7r_os::tempdir::TempDir {
     repo_at("builder")
 }
 
 // A repository whose clone record sets the review tier to `tier`; `repo()` is the builder's.
-pub(super) fn repo_at(tier: &str) -> l7r_base::tempdir::TempDir {
+pub(super) fn repo_at(tier: &str) -> l7r_os::tempdir::TempDir {
     let root = scratch("plan-repo");
     git(&root, &["init", "-q", "-b", "main"]);
     std::fs::create_dir_all(root.join("docs/settings")).unwrap();

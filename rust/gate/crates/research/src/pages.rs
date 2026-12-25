@@ -1,4 +1,4 @@
-// The saved-page cache, keyed by URL: `page-cache/<h2>/<h>/` in the mirror's tooling home (`l7r_base::tooling_home`), `<h>` the SHA-256 of
+// The saved-page cache, keyed by URL: `page-cache/<h2>/<h>/` in the mirror's tooling home (`l7r_os::tooling_home`), `<h>` the SHA-256 of
 // the normalized URL and `<h2>` its first two characters. An entry holds the page's visible text as fetched (`text.txt`), its saved form in
 // parts (`page.txt`, or `page.p1.txt` ...) and `meta.json`.
 //
@@ -9,9 +9,9 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::py_text::{strip, SPACE_CLASS};
-use l7r_base::pyjson::{dumps, loads, py_str, truthy};
 use l7r_records::consulted::{self, norm};
+use l7r_text::py_text::{strip, SPACE_CLASS};
+use l7r_text::pyjson::{dumps, loads, py_str, truthy};
 use serde_json::{json, Map, Value};
 
 use crate::verbatim::fetch::{Got, Pages};
@@ -46,7 +46,7 @@ pub fn bot_check(text: &str) -> bool {
     text.chars().count() <= BOT_CHECK_MAX && BOT_CHECK.is_match(text).unwrap_or(false)
 }
 
-fn fault(f: l7r_base::blocked::Fault) -> Error {
+fn fault(f: l7r_os::blocked::Fault) -> Error {
     Error::new(f.kind, f.message)
 }
 
@@ -185,7 +185,7 @@ pub fn cached(home: &Path, url: &str, max_age_days: f64, exact: bool) -> Result<
     let stamp = fetched
         .as_str()
         .ok_or_else(|| Error::new("TypeError", "fromisoformat: argument must be str"))?;
-    let (at, zone) = l7r_base::iso::moment(stamp)
+    let (at, zone) = l7r_os::iso::moment(stamp)
         .ok_or_else(|| Error::new("ValueError", format!("Invalid isoformat string: '{stamp}'")))?;
     let zone = zone.ok_or_else(|| {
         Error::new(
@@ -391,11 +391,11 @@ impl CachedPages {
     // The blocked list or the cache unreadable, a store that failed, or a URL `urlsplit` refuses.
     pub fn get(&mut self, url: &str) -> Result<Got> {
         // PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused
-        let rules = l7r_base::blocked::domains(&self.record_dir).map_err(fault)?;
-        if let Some(rule) = l7r_base::blocked::blocked(url, &rules) {
+        let rules = l7r_os::blocked::domains(&self.record_dir).map_err(fault)?;
+        if let Some(rule) = l7r_os::blocked::blocked(url, &rules) {
             let mut got = Got::state(
                 "UNFETCHABLE",
-                &l7r_base::blocked::refusal(url, rule, "a fetch"),
+                &l7r_os::blocked::refusal(url, rule, "a fetch"),
             );
             got.blocked = true;
             return Ok(got);

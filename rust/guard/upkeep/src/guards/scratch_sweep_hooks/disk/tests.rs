@@ -7,8 +7,8 @@ use std::time::{Duration, SystemTime};
 
 use super::{cache, floor, free, hours, trees};
 use crate::guards::scratch_sweep_hooks::{with, Config};
-use l7r_base::tempdir::TempDir;
-use l7r_base::tool::flock;
+use l7r_os::tempdir::TempDir;
+use l7r_os::tool::flock;
 
 const HOUR: u64 = 3600;
 
@@ -44,7 +44,7 @@ fn put_age(top: &Path, path: &Path, h: u64) {
 }
 
 fn world() -> (TempDir, Config) {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let base = TempDir::new("guard-disk");
     let mut c = Config::from_env(&|_| None, 4242);
     c.cargo = base.join("cargo");
@@ -557,12 +557,12 @@ fn register(repo: &Path, id: &str, tree: &Path) {
 
 // The develop branch layout's switch: the mirror's registry names the coordinator's tree.
 fn coordinator_at(mirror: &Path, tree: &Path) {
-    l7r_base::builder_pool::write(
+    l7r_text::builder_pool::write(
         &mirror.join(".git"),
-        &[l7r_base::builder_pool::Tree {
+        &[l7r_text::builder_pool::Tree {
             tree: tree.to_path_buf(),
             feature: String::new(),
-            tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+            tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
             since: String::new(),
         }],
     )
@@ -608,9 +608,9 @@ fn a_tree_the_registry_names_free_is_never_named_as_scratch() {
     for (id, tree) in [("b1", own.join("b1")), ("m", scratch.clone())] {
         register(&c.mirror, id, &tree);
     }
-    l7r_base::builder_pool::write(
+    l7r_text::builder_pool::write(
         &c.mirror.join(".git"),
-        &[l7r_base::builder_pool::Tree {
+        &[l7r_text::builder_pool::Tree {
             tree: own.join("b1"),
             feature: String::new(),
             tasks: Vec::new(),

@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use super::*;
 use crate::builder_queue::{board, queues, State};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 const OWN: &str = "# head\nT1 fix crates=a files=- note=kept\nT2,T3 fix crates=- files=-\n";
 

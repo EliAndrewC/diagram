@@ -21,14 +21,14 @@
       "value": 4,
       "date": "2026-12-07",
       "measurement": null,
-      "at": "rust/guard/shared/base/src/builder_pool.rs:CAP"
+      "at": "rust/guard/shared/text/src/builder_pool.rs:CAP"
     },
     {
       "name": "LIGHT",
       "value": 2,
       "date": "2026-12-19",
       "measurement": null,
-      "at": "rust/guard/shared/base/src/builder_pool.rs:LIGHT"
+      "at": "rust/guard/shared/text/src/builder_pool.rs:LIGHT"
     }
   ],
   "triggers": [
@@ -52,7 +52,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/base/src/builder_pool.rs builds the pool's cap on the recorded count"
+      "what": "rust/guard/shared/text/src/builder_pool.rs builds the pool's cap on the recorded count"
     },
     {
       "kind": "tool",
@@ -111,7 +111,7 @@
       "why": "the order of two messages: a ticked task's held tree is named ahead of the refusal"
     },
     {
-      "tests": "rust/guard/shared/base/src/builder_pool.rs",
+      "tests": "rust/guard/shared/text/src/builder_pool.rs",
       "why": "the registry's reading and writing and the trees' roles and names, plumbing no rule of this card states; the cap's test names its rule"
     },
     {

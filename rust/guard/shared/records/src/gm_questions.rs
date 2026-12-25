@@ -15,10 +15,9 @@ use std::collections::BTreeMap;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::iso::epoch;
-use l7r_base::layout::{common_dir, Layout, Shape};
-use l7r_base::os_lock;
-use l7r_base::state::field;
+use l7r_os::iso::epoch;
+use l7r_os::os_lock;
+use l7r_text::layout::{common_dir, Layout, Shape};
 use serde_json::{json, Value};
 
 use crate::features::spec_dir;
@@ -312,13 +311,13 @@ pub fn sync(tree: &Path) -> Result<(), String> {
 fn old_rows(from: &Path) -> BTreeMap<String, (String, Value)> {
     let (mut own, mut copies) = (BTreeMap::new(), BTreeMap::new());
     for d in spec_dir::all(from) {
-        let key = l7r_base::names::key_of(&spec_dir::name(&d));
+        let key = l7r_text::names::key_of(&spec_dir::name(&d));
         let text = std::fs::read_to_string(d.join("gm-review.jsonl")).unwrap_or_default();
         let rows = text
             .lines()
             .filter_map(|l| serde_json::from_str::<Value>(l).ok());
         for (i, r) in rows.enumerate().filter(|(_, r)| is_question_row(r)) {
-            let old = l7r_base::names::key_of(field(&r["moved_from"], "feature"));
+            let old = l7r_text::names::key_of(field(&r["moved_from"], "feature"));
             match r["moved_from"]["row"].as_u64() {
                 Some(row) => copies.insert(format!("{old}#{row}"), (key.clone(), r)),
                 None => own.insert(format!("{key}#{i}"), (key.clone(), r)),
@@ -383,7 +382,7 @@ impl Question {
     fn feature(&self) -> &str {
         let word = self.about.split(['.', ' ', '-']).next().unwrap_or_default();
         let key = word.strip_prefix('F').unwrap_or(word);
-        if l7r_base::names::is_key(key) {
+        if l7r_text::names::is_key(key) {
             key
         } else {
             ""
@@ -429,6 +428,12 @@ pub fn gm_wrote(common: &Path) -> Option<f64> {
     let state: Value = serde_json::from_str(&text).ok()?;
     let at = field(&state, GM_AT);
     (!at.is_empty()).then(|| epoch(at))
+}
+
+// `v[k]` as text, or "". Its own, as `rulings.rs`'s is: `l7r_base::state::field` would tie this crate to `l7r_base`, whose every edit
+// then rebuilds the crates on this one.
+fn field<'a>(v: &'a Value, k: &str) -> &'a str {
+    v.get(k).and_then(Value::as_str).unwrap_or("")
 }
 
 #[cfg(test)]

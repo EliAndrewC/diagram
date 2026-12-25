@@ -55,9 +55,9 @@ pub fn again(
     held: File,
     exec: &dyn Fn(&mut Command) -> std::io::Error,
 ) -> Reply {
-    let tree = l7r_base::layout::Layout::from_common(common).coordinator();
+    let tree = l7r_text::layout::Layout::from_common(common).coordinator();
     let gate = env(GATE_VAR).map_or_else(|| tree.join("scripts/gates/l7r-gate.sh"), PathBuf::from);
-    l7r_base::tool::flock_released(&held);
+    l7r_os::tool::flock_released(&held);
     drop(held);
     let mut c = Command::new(&gate);
     c.args(["lane", "watchdog"])

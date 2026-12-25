@@ -7,7 +7,7 @@ use l7r_records::features::moved::MAP;
 
 // What `trigger`, its row in feature 490 given `more`, is about.
 fn about(trigger: &str, more: &Value) -> Vec<String> {
-    let root = l7r_base::tempdir::TempDir::new("ruled-tasks");
+    let root = l7r_os::tempdir::TempDir::new("ruled-tasks");
     let map = root.path().join(MAP);
     std::fs::create_dir_all(map.parent().unwrap()).unwrap();
     std::fs::write(
@@ -55,10 +55,10 @@ fn a_ruling_moved_with_its_task_is_about_the_task_s_new_id() {
 // A feature that moved is the active one still, by the name or the old path a tree or a session holds, and an ask finds it by its number.
 #[test]
 fn a_moved_feature_is_found_by_its_old_path_its_name_and_an_ask() {
-    let d = l7r_base::tempdir::TempDir::new("arbiter-moved");
+    let d = l7r_os::tempdir::TempDir::new("arbiter-moved");
     let now = d.join("specs/open/features/414-a");
     std::fs::create_dir_all(&now).unwrap();
-    let pointer = l7r_base::tooling_home::pointer(&d);
+    let pointer = l7r_os::tooling_home::pointer(&d);
     std::fs::create_dir_all(pointer.parent().unwrap()).unwrap();
     std::fs::write(&pointer, r#"{"feature_directory": "specs/414-a"}"#).unwrap();
     let found =

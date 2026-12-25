@@ -20,9 +20,10 @@
 use std::path::Path;
 use std::time::Duration;
 
-use l7r_base::tool::{ask_within, Said};
-use l7r_base::transcript::{backward, gm_wrote};
+use l7r_base::transcript::backward;
 use l7r_lane::{handover, respawn, tiers};
+use l7r_os::tool::{ask_within, Said};
+use l7r_os::transcript::gm_wrote;
 use serde_json::{json, Value};
 
 use crate::log;
@@ -72,7 +73,7 @@ pub fn sweep(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Option<Valu
         home: Path::new(&home),
         proc: &super::proc(),
         program: &program,
-        now: l7r_base::iso::now(),
+        now: l7r_os::iso::now(),
     })
 }
 
@@ -82,7 +83,7 @@ pub fn look(ask: &Ask) -> Option<Value> {
     let seen = handover::seen(ask.common)?;
     let (job, state) = job_of(ask.home, &seen.session)?;
     let from = state["cliVersion"].as_str()?;
-    let at = l7r_base::layout::Layout::from_common(ask.common).switch_home();
+    let at = l7r_text::layout::Layout::from_common(ask.common).switch_home();
     let version = asked(&at, ask.program, &["--version"]).out;
     let to = version.split_whitespace().next()?;
     if to == from || respawn::tried(ask.common, &seen.session, to) {
@@ -173,7 +174,7 @@ fn gm_lately(transcript: &Path, now: f64) -> bool {
         let Ok(rec) = serde_json::from_slice::<Value>(raw) else {
             return false;
         };
-        let at = rec["timestamp"].as_str().and_then(l7r_base::iso::parse);
+        let at = rec["timestamp"].as_str().and_then(l7r_os::iso::parse);
         let old = at.is_some_and(|t| now - t >= QUIET_S);
         lately = !old && gm_wrote(&rec);
         lately || (old && rec["type"] == "assistant")

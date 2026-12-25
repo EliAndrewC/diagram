@@ -2,7 +2,7 @@
 //
 // `fancy_regex` gives up a backtracking search past its step limit, a million by default. Its iterators then return an `Err` and repeat it
 // without advancing, so a `.flatten()` over a `find_iter` retries forever at 100% CPU, and a single search past the limit quietly reads as
-// no match. An ordinary long file is enough to reach the limit. So every pattern is built through `l7r_base::regex`, which lifts it, and
+// no match. An ordinary long file is enough to reach the limit. So every pattern is built through `l7r_text::regex`, which lifts it, and
 // every scan ends with `.map_while(Result::ok)`; this check refuses a new site of either kind, its message the compliant call.
 
 use std::path::Path;
@@ -12,7 +12,7 @@ use super::{files_under, read, rel};
 // The files the rules do not read, each with its reason.
 const EXEMPT: [(&str, &str); 3] = [
     (
-        "rust/guard/shared/base/src/regex.rs",
+        "rust/guard/shared/text/src/regex.rs",
         "the shared constructor itself, and its test of the bounded default",
     ),
     (
@@ -41,7 +41,7 @@ const SKIPS: [&str; 4] = [
     ".filter_map(|r| r.ok())",
 ];
 
-const BUILD_FIX: &str = "keeps fancy_regex's 1,000,000-step limit, past which a search errs (a scan spins, a single search reads as no match) - build it with `l7r_base::regex::build(pattern)`, or `regex::builder(pattern)` to set another option first";
+const BUILD_FIX: &str = "keeps fancy_regex's 1,000,000-step limit, past which a search errs (a scan spins, a single search reads as no match) - build it with `l7r_text::regex::build(pattern)`, or `regex::builder(pattern)` to set another option first";
 const SCAN_FIX: &str = "an error at the regex engine's limit repeats without advancing, so the scan can spin forever - end it on its first error with `.map_while(Result::ok)` (`.map_while(std::result::Result::ok)` where the crate's own `Result` shadows the standard one)";
 
 // The index of the `)` that closes the `(` at `open`, string and character literals skipped; None where it never closes.

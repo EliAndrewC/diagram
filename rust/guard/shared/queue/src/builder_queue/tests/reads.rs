@@ -2,7 +2,7 @@
 // flag, an ejected hand-in, `staging`'s tasks at `staged` and the develop layout's pool.
 
 use super::*;
-use l7r_base::names::POOL_LOG;
+use l7r_text::names::POOL_LOG;
 
 // A free tree belongs to no feature: a later queue's performance entry is named before an earlier queue's other one.
 // Asserts POOL_TREES_KEPT_BUSY.idle_pick.
@@ -47,7 +47,7 @@ fn a_done_line_names_the_entry_it_ends() {
     let (_dir, clone) = world("named", halves, POOL);
     let common = clone.join(".git");
     let dir = clone.join("specs/451-x");
-    let trees = l7r_base::builder_pool::read(&common);
+    let trees = l7r_text::builder_pool::read(&common);
     let built = State::Built("carried, its landing owed".to_owned());
     let with = |log: &str| {
         put(&common.join(POOL_LOG), log);
@@ -243,7 +243,7 @@ fn an_ejected_hand_in_is_not_carried_and_a_box_it_filed_waits_on_it() {
         format!("{{\"event\":\"done\",\"detail\":\"451 T3\",\"commit\":\"{sha}\",\"handed_in\":true}}\n")
     };
     put(&common.join(POOL_LOG), &done(&change));
-    let trees = l7r_base::builder_pool::read(&common);
+    let trees = l7r_text::builder_pool::read(&common);
     let dir = clone.join("specs/451-x");
     // nothing ejected: T7 and T8 wait on nothing of this rule (T8 on T3, never done)
     let f = facts(&clone, &common, &dir, &trees);
@@ -398,10 +398,10 @@ fn in_the_new_layout_the_coordinator_s_tree_reads_the_pool_of_the_checkout() {
     std::fs::create_dir_all(&b1).unwrap();
     let common = checkout.join(".git");
     let entry = |t: &Path, tasks: &[&str]| tree(&t.to_string_lossy(), "", tasks);
-    l7r_base::builder_pool::write(
+    l7r_text::builder_pool::write(
         &common,
         &[
-            entry(&coord, &[l7r_base::builder_pool::COORDINATOR]),
+            entry(&coord, &[l7r_text::builder_pool::COORDINATOR]),
             entry(&checkout.join(".worktrees/b0"), &["T5"]),
             entry(&b1, &[]),
         ],
@@ -714,7 +714,7 @@ fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
         p.to_string_lossy().into_owned()
     };
     let named = |trees: &[Tree], builders: usize| {
-        l7r_base::builder_pool::write(&common, trees).unwrap();
+        l7r_text::builder_pool::write(&common, trees).unwrap();
         let read = l7r_lane::lane_wake::Reading::new(common.clone());
         let walk = |v: Verdict| match v {
             Verdict::Idle(i) => {
@@ -796,7 +796,7 @@ fn a_light_task_s_owed_repair_is_walked_past_the_light_count() {
         tree(&at("light1"), "461", &["T81"]),
         tree(&at("b1"), "", &[]),
     ];
-    l7r_base::builder_pool::write(&common, &trees).unwrap();
+    l7r_text::builder_pool::write(&common, &trees).unwrap();
     let walk = || {
         let read = l7r_lane::lane_wake::Reading::new(common.clone());
         match runner_walk_in(&clone, (3, 1), &read, |_| None::<String>).verdict {

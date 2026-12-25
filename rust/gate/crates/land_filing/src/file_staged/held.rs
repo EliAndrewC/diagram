@@ -21,10 +21,10 @@ use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_base::tempdir::TempDir;
-use l7r_base::tooling_home::HOME;
 use l7r_gate_arbiter::arbiter::spec_owes;
 use l7r_gate_cohort::open_features::affects_problem;
+use l7r_os::tempdir::TempDir;
+use l7r_os::tooling_home::HOME;
 use l7r_records::features::archive::size_row;
 use l7r_records::features::{feature, vocabulary, AFFECTS};
 

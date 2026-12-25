@@ -278,7 +278,7 @@ fn matches(pat: &str, hay: &str, exact: bool, any_case: bool) -> bool {
     } else {
         format!("{case}{pat}")
     };
-    l7r_base::regex::build(&whole).map_or_else(
+    l7r_text::regex::build(&whole).map_or_else(
         |_| hay.contains(pat),
         |re| re.is_match(hay).unwrap_or(false),
     )

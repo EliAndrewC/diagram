@@ -1,7 +1,7 @@
 // The runner's briefs where a builder cannot start at once: a free tree it is refused, and a repair owed with no room in memory.
 
-use l7r_base::builder_pool;
 use l7r_lane::tiers::{set, By, LANE_DISPATCH};
+use l7r_text::builder_pool;
 use serde_json::json;
 
 use super::World;
@@ -34,10 +34,10 @@ fn a_free_tree_the_runner_is_refused_wakes_no_one_until_its_bound() {
         t.since = "2026-12-19T19:46:00Z".to_owned();
     }
     builder_pool::write(&w.common, &trees).unwrap();
-    let lane = l7r_base::names::lane_dir(&w.common);
+    let lane = l7r_text::names::lane_dir(&w.common);
     std::fs::create_dir_all(&lane).unwrap();
     // promotion's runner, which starts the builders at `staged`, alive
-    let lock = l7r_base::tool::flock_within(&lane.join(CHECK_LOCK), 1.0);
+    let lock = l7r_os::tool::flock_within(&lane.join(CHECK_LOCK), 1.0);
     let lock = lock.unwrap().unwrap();
     let env = |k: &str| (k == PROGRAM).then(|| "/no/such/claude".to_owned());
     let refusing = "echo 'builder-tree: refused - its builder still lives'; exit 2".to_owned();
@@ -51,7 +51,7 @@ fn a_free_tree_the_runner_is_refused_wakes_no_one_until_its_bound() {
             events: &events,
             transcript: None,
         };
-        let now = l7r_base::iso::parse(utc).unwrap();
+        let now = l7r_os::iso::parse(utc).unwrap();
         live.pick(&["900 T02".to_owned()], now, 600.0)
     };
     assert_eq!(swept("2026-12-19T19:46:10Z"), None);
@@ -62,7 +62,7 @@ fn a_free_tree_the_runner_is_refused_wakes_no_one_until_its_bound() {
     assert!(found.line.contains(why), "{}", found.line);
     let told = l7r_lane::lane_wake::take_unread_split(&w.common);
     assert!(told.len() == 1 && told[0].1, "{told:?}");
-    assert!(l7r_base::tool::flock(&lock, "-u"));
+    assert!(l7r_os::tool::flock(&lock, "-u"));
 }
 
 // A red promotion's repair met with no room in memory: no builder starts, no session is woken, and the first sweep with room briefs it
@@ -118,8 +118,8 @@ fn a_repair_owed_with_no_room_is_briefed_first_once_there_is() {
     in_use(1000);
     let made = sweep();
     let pid = made[0]["pid"].as_u64().and_then(|p| u32::try_from(p).ok());
-    let group = l7r_base::signal::Target::Group(pid.filter(|p| *p > 1).unwrap());
-    l7r_base::signal::send(group, l7r_base::signal::SIGKILL);
+    let group = l7r_os::signal::Target::Group(pid.filter(|p| *p > 1).unwrap());
+    l7r_os::signal::send(group, l7r_os::signal::SIGKILL);
     let briefs = std::fs::read_to_string(&asked).unwrap();
     let of_it = |l: &&str| l.contains(&format!("REPAIR={repair}"));
     assert!(briefs.lines().next().is_some_and(|l| of_it(&l)), "{briefs}");

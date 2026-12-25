@@ -1,4 +1,4 @@
-// A held tree whose work has reached `develop`, or main where there is no `develop` (`l7r_base::work_base`). A hand-in (`make builder-done`) releases its own tree, but work that lands by
+// A held tree whose work has reached `develop`, or main where there is no `develop` (`l7r_os::work_base`). A hand-in (`make builder-done`) releases its own tree, but work that lands by
 // any other route - carried by the session, say, and sent by `scripts/sync-with-main.sh done` - releases nothing, and trees held
 // so can fill the pool until every handout is refused.
 //
@@ -16,9 +16,9 @@
 
 use std::fmt::Write as _;
 
-use l7r_base::builder_pool::{self, Tree};
-use l7r_base::work_base;
 use l7r_gate_core::Reply;
+use l7r_os::work_base;
+use l7r_text::builder_pool::{self, Tree};
 
 use super::{git, held, text, tree_git_dir, Pool, BASE};
 use crate::reply;

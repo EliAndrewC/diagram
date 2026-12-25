@@ -31,11 +31,11 @@ pub use git_writes::{git_writes, GitWrite};
 // read past, its redirects left out; None where the head runs no git.
 #[must_use]
 pub fn git_args(head: &str) -> Option<(String, Vec<String>)> {
-    let words = l7r_base::shape::shlex(head)
+    let words = l7r_text::shape::shlex(head)
         .unwrap_or_else(|| head.split_whitespace().map(str::to_owned).collect());
     let mut it = words
         .into_iter()
-        .skip_while(|w| l7r_base::spelled::name_of(w) != "git")
+        .skip_while(|w| l7r_text::spelled::name_of(w) != "git")
         .skip(1);
     let sub = loop {
         let w = it.next()?;
@@ -109,11 +109,11 @@ fn diffed(t: &super::Target) -> Option<Vec<String>> {
         return None;
     }
     // where the diff runs: the shell's place, then each `-C` before the subcommand
-    let words = l7r_base::shape::shlex(&t.head)?;
+    let words = l7r_text::shape::shlex(&t.head)?;
     let mut dir = t.at.clone().filter(|d| d.starts_with('/'))?;
     let mut it = words
         .iter()
-        .skip_while(|w| l7r_base::spelled::name_of(w) != "git")
+        .skip_while(|w| l7r_text::spelled::name_of(w) != "git")
         .skip(1);
     while let Some(w) = it.next().filter(|w| *w != &sub) {
         if w == "-C" {
@@ -340,7 +340,7 @@ fn appends(t: &super::Target) -> bool {
     let words: Vec<&str> = t.whole.split_whitespace().collect();
     let tee = words
         .iter()
-        .position(|w| l7r_base::spelled::name_of(w) == "tee");
+        .position(|w| l7r_text::spelled::name_of(w) == "tee");
     tee.is_some_and(|k| super::python::tee_files(&words[k..]).1)
 }
 
@@ -442,7 +442,7 @@ pub fn changes(command: &str, cwd: &str, home: &str) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::{changes, discards, written};
-    use l7r_base::tempdir::TempDir;
+    use l7r_os::tempdir::TempDir;
 
     // An append and a git discard change no standing text; a truncation beside an append does.
     // Asserts COORDINATOR_ONLY_ORCHESTRATES.git_discards: the committed text put back is a discard, an older commit's is not.

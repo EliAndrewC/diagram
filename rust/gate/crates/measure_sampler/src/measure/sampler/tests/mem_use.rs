@@ -5,7 +5,7 @@ use serde_json::json;
 
 use super::super::{mem_use, slots_dir, work};
 use super::{put, world};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 #[test]
 fn a_sample_records_the_shared_reading_else_the_own_and_none_unread() {

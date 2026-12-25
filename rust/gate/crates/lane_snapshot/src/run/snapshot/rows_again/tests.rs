@@ -10,7 +10,7 @@ use crate::run::bare::lane;
 // A row over the fix-up's own delta ejects nothing though a change of the set holds the file too: the next attempt drops the fix-up.
 #[test]
 fn a_row_over_the_fix_up_s_own_delta_ejects_no_change() {
-    let dir = l7r_base::tempdir::TempDir::new("rows-again-own");
+    let dir = l7r_os::tempdir::TempDir::new("rows-again-own");
     let root = dir.join("clone");
     std::fs::create_dir_all(&root).unwrap();
     git(&root, &["init", "-q", "-b", "main"]);

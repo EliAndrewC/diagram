@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use l7r_base::poll::until;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::alone::{fixture, lane_of, put, since, A_BUILDS_FROM_B};
 use super::fakes::{passes, says};

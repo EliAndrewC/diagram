@@ -3,8 +3,8 @@
 
 use std::path::Path;
 
-use l7r_base::pyjson;
 use l7r_check_rounds::checks;
+use l7r_text::pyjson;
 use serde_json::{json, Value};
 
 const BATCHES: &str = "modal-batches.json";
@@ -18,7 +18,7 @@ const BATCHES: &str = "modal-batches.json";
 pub fn keep_batches(root: &Path, batches: &Value) -> Result<(), String> {
     let common = checks::common_dir(root);
     let body = pyjson::dumps(
-        &json!({"utc": l7r_base::iso::now(), "batches": batches}),
+        &json!({"utc": l7r_os::iso::now(), "batches": batches}),
         None,
         true,
     ) + "\n";

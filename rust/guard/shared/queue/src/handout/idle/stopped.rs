@@ -17,7 +17,7 @@
 use std::path::Path;
 use std::time::SystemTime;
 
-use l7r_base::builder_pool::Tree;
+use l7r_text::builder_pool::Tree;
 use serde_json::Value;
 
 use super::{at_work, held_idle_in, own_work};
@@ -122,7 +122,7 @@ pub fn stopped(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
 // crate's `wake::promotion`).
 #[must_use]
 pub fn standing(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
-    let mut held = l7r_base::builder_pool::read(common);
+    let mut held = l7r_text::builder_pool::read(common);
     held.retain(|t| !t.free() && !t.reserved());
     if held.is_empty() {
         return Vec::new();
@@ -134,7 +134,7 @@ pub fn standing(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
     let ended: Vec<_> = ends.iter().map(|(t, _)| t.clone()).collect();
     let working = at_work::at_work(common, (&at_work::dirs(proc), now), &held, &ended);
     let runs = own_work::runs(proc);
-    let log = common.join(l7r_base::names::POOL_LOG);
+    let log = common.join(l7r_text::names::POOL_LOG);
     let pool = l7r_lane::lane_log::lines_with(&log, &["\"brief\""]);
     let secs = now.duration_since(SystemTime::UNIX_EPOCH);
     let secs = secs.unwrap_or_default().as_secs_f64();
@@ -162,11 +162,11 @@ fn marked(l: &Value) -> bool {
 // record's (`l7r_lane_facts::launched`), which is taken as the builder starts: the log's line carries its sweep's, from before the
 // brief.
 fn launched(common: &Path, s: &Stopped) -> bool {
-    let at = |l: &Value| l["utc"].as_str().and_then(l7r_base::iso::parse);
+    let at = |l: &Value| l["utc"].as_str().and_then(l7r_os::iso::parse);
     let record = l7r_lane_facts::launched::path(common);
     let mut starts = l7r_lane::lane_log::lines_with(&record, &["\"agent_log\""]);
     starts.retain(|l| l["tree"] == s.brief["tree"] && at(l) >= at(&s.brief));
-    let log = l7r_base::names::lane_dir(common).join(l7r_base::names::LANE_LOG);
+    let log = l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG);
     let logged = l7r_lane::lane_log::lines_with(&log, &["\"run-dispatch\""]);
     let known = |l: &Value| logged.iter().any(|d| d["agent_log"] == l["agent_log"]);
     starts.iter().any(known)
@@ -175,9 +175,9 @@ fn launched(common: &Path, s: &Stopped) -> bool {
 // The hold `t` as a stopped one by the pool's log's brief lines `pool`, at `now`; none where its last brief was just made, or is a
 // run-list one under [`GRACE_S`] old.
 fn of(t: &Tree, pool: &[Value], ended: Option<String>, now: f64) -> Option<Stopped> {
-    let since = l7r_base::iso::parse(&t.since)?;
+    let since = l7r_os::iso::parse(&t.since)?;
     let tree = t.tree.display().to_string();
-    let at = |l: &Value| l["utc"].as_str().and_then(l7r_base::iso::parse);
+    let at = |l: &Value| l["utc"].as_str().and_then(l7r_os::iso::parse);
     let briefs: Vec<&Value> = pool
         .iter()
         .filter(|l| l["event"] == "brief" && l["tree"] == tree.as_str())
@@ -199,7 +199,7 @@ fn refused(common: &Path, s: &Stopped) -> bool {
     let repair = s.brief["repair"].as_str().unwrap_or_default();
     let name = report_name(&s.tree.feature, first, repair);
     let file = common.join("l7r-reports").join(format!("{name}.md"));
-    let briefed = s.brief["utc"].as_str().and_then(l7r_base::iso::parse);
+    let briefed = s.brief["utc"].as_str().and_then(l7r_os::iso::parse);
     let written = super::hand::moved(&file).filter(|m| Some(*m) >= briefed);
     let text = written.and_then(|_| std::fs::read_to_string(&file).ok());
     text.unwrap_or_default()

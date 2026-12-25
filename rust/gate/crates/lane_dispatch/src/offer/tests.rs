@@ -2,9 +2,9 @@
 
 use std::path::PathBuf;
 
-use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_task_tree::told;
 use l7r_queue::builder_queue::{Idle, Unlisted, Verdict};
+use l7r_text::builder_pool::{self, Tree};
 
 use super::{free_pick, named, pick, Offer, Seen};
 
@@ -214,10 +214,10 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
     };
     l7r_lane::tiers::set(&repo, l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
     assert_eq!(free_pick(&common), ["451 T3"]);
-    let lane = l7r_base::names::lane_dir(&common);
+    let lane = l7r_text::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
     let lock = lane.join(l7r_lane_facts::runner::RUNNER_LOCK);
-    let held = l7r_base::tool::flock_within(&lock, 1.0).unwrap();
+    let held = l7r_os::tool::flock_within(&lock, 1.0).unwrap();
     let held = held.unwrap();
     assert!(free_pick(&common).is_empty());
     assert_eq!(
@@ -238,7 +238,7 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
     let kept = |back: &str| crate::dispatch::run::pick_kept(&common, &[back.to_owned()]);
     assert_eq!(kept("451 T9").as_deref(), Some("451 T3"));
     assert_eq!(kept("451 T3"), None);
-    assert!(l7r_base::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
+    assert!(l7r_os::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
     drop(held);
 }
 

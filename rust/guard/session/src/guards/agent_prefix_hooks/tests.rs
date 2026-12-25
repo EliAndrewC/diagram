@@ -5,12 +5,12 @@ use std::path::Path;
 use serde_json::json;
 
 use super::{decide, finding, judge, shared_runs, switches, verdict, Said, SHARED};
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
 
-fn store(tag: &str) -> l7r_base::tempdir::TempDir {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-prefix-{tag}"));
+fn store(tag: &str) -> l7r_os::tempdir::TempDir {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-prefix-{tag}"));
     d
 }
 
@@ -220,8 +220,8 @@ fn a_prompt_of_blank_tail_shows_no_line() {
 
 #[test]
 fn inside_a_repository_the_decider_is_reached() {
-    let d = l7r_base::tempdir::TempDir::new("guard-decide-pref");
-    assert!(l7r_base::tool::ask(
+    let d = l7r_os::tempdir::TempDir::new("guard-decide-pref");
+    assert!(l7r_os::tool::ask(
         Path::new("/"),
         "git",
         &["init", "-q", &d.to_string_lossy()],

@@ -38,12 +38,12 @@ use serde_json::{Map, Value};
 
 use crate::guards::escalation_hooks::backward;
 use crate::guards::escalation_hooks::promise::boundary;
-use l7r_base::layout::common_git_dir;
-use l7r_base::log;
-use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_event_log::guards::event_log_hooks::append_row_with;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_text::layout::common_git_dir;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -191,16 +191,16 @@ fn coordinator(event: &Event, clone: Option<&Path>) -> bool {
     field(&event.input, "agent_id").is_empty()
         && !l7r_lane_facts::agent::headless_here()
         && clone.is_some_and(|c| {
-            l7r_base::builder_pool::read_all(&common_git_dir(c))
+            l7r_text::builder_pool::read_all(&common_git_dir(c))
                 .iter()
                 .any(|t| !t.coordinator())
         })
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
-    let root = l7r_base::env::opt("COORDINATOR_ROOT").map(std::path::PathBuf::from);
+    let root = l7r_text::env::opt("COORDINATOR_ROOT").map(std::path::PathBuf::from);
     let clone = root.as_deref().or(session.clone_dir());
-    judge(event, session, clone, &l7r_base::env::opt)
+    judge(event, session, clone, &l7r_text::env::opt)
 }
 
 // The text of the notice on the wake's count.

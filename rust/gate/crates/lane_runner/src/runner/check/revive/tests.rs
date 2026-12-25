@@ -17,14 +17,14 @@ use crate::tier::{lines, TIER};
 const MAX: u64 = 10_737_418_240;
 
 struct World {
-    _dir: l7r_base::tempdir::TempDir,
+    _dir: l7r_os::tempdir::TempDir,
     common: PathBuf,
     proc: PathBuf,
     cgroup: PathBuf,
 }
 
 fn world(tag: &str) -> World {
-    let dir = l7r_base::tempdir::TempDir::new(tag);
+    let dir = l7r_os::tempdir::TempDir::new(tag);
     let (common, proc, cgroup) = (dir.join("common"), dir.join("proc"), dir.join("cgroup"));
     for d in [&common, &proc, &cgroup] {
         std::fs::create_dir_all(d).unwrap();
@@ -90,7 +90,7 @@ fn said(stdout: &str, stderr: &str) -> Reply {
 fn hold(common: &Path) -> std::fs::File {
     let lock = super::super::lock_path(common);
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
-    let mut f = l7r_base::tool::flock_within(&lock, 1.0).unwrap().unwrap();
+    let mut f = l7r_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
     f.write_all(std::process::id().to_string().as_bytes())
         .unwrap();
     f
@@ -295,7 +295,7 @@ fn the_live_step_runs_its_step_and_looks_first() {
 
 #[test]
 fn the_live_start_is_the_tier_s_start() {
-    let dir = l7r_base::tempdir::TempDir::new("revive-live-start");
+    let dir = l7r_os::tempdir::TempDir::new("revive-live-start");
     l7r_gate_core::ci::fixtures::git(&dir, &["init", "-q", "-b", "main"]);
     let r = live_start(&dir.join(".git"), Path::new("/nonexistent/l7r-gate"))();
     let said = r.stdout;
@@ -362,7 +362,7 @@ fn a_death_a_live_tier_supervisor_watches_is_left_to_it() {
     };
     let lock = crate::supervised::lock_path(&w.common, crate::supervised::Which::Check);
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
-    let held = l7r_base::tool::flock_within(&lock, 1.0).unwrap().unwrap();
+    let held = l7r_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
     let mut watch = Watch::default();
     for now in [0.0, GRACE_S, 2.0 * GRACE_S] {
         assert_eq!(look(&w.ask(now, true, &start), &mut watch), None);
@@ -370,7 +370,7 @@ fn a_death_a_live_tier_supervisor_watches_is_left_to_it() {
     assert_eq!(calls.get(), 0);
     // Let go by `flock -u` and not by the drop alone: a child that another test's thread forked keeps a copy of the descriptor a
     // moment longer, and the supervisor would still read as live.
-    assert!(l7r_base::tool::flock(&held, "-u"));
+    assert!(l7r_os::tool::flock(&held, "-u"));
     drop(held);
     assert_eq!(look(&w.ask(3.0 * GRACE_S, true, &start), &mut watch), None);
     assert!(look(&w.ask(4.0 * GRACE_S, true, &start), &mut watch).is_some());

@@ -126,7 +126,7 @@ fn a_set_down_ruling_that_holds_new_work_is_read_as_a_hold() {
 #[test]
 fn a_held_feature_is_never_named_by_the_idle_check() {
     let (_dir, c, tr) = world("held", "no");
-    l7r_base::env::set("L7R_EVENTS_DIR", c.join("no-events"));
+    l7r_text::env::set("L7R_EVENTS_DIR", c.join("no-events"));
     std::fs::write(
         c.join("specs/385-x/tasks.md"),
         "- [ ] T02 the next thing\n- [ ] T03 later\n- [ ] T04 a fourth\n",
@@ -149,7 +149,7 @@ fn a_held_feature_is_never_named_by_the_idle_check() {
     );
     append(&tr, &super::notice("a1", super::FINISHED));
     assert_eq!(said(&c, &tr), None, "the idle check");
-    l7r_base::env::unset("L7R_EVENTS_DIR");
+    l7r_text::env::unset("L7R_EVENTS_DIR");
 }
 
 // A task that a ruling holds by name is never named. The do-not-start clause of the newest set-down ruling holds the tasks it
@@ -159,7 +159,7 @@ fn a_held_feature_is_never_named_by_the_idle_check() {
 #[test]
 fn a_task_a_ruling_holds_by_name_is_never_the_idle_check_s_next() {
     let (_dir, c, tr) = world("named-hold", "no");
-    l7r_base::env::set("L7R_EVENTS_DIR", c.join("no-events"));
+    l7r_text::env::set("L7R_EVENTS_DIR", c.join("no-events"));
     let pilot = "1. Do not start T150-T158. 2. Go on with T171, with both routes and their costs written in the task. 3. Make sure the pilot's report is complete (T169, T172, T173).";
     rule(
         &c,
@@ -196,7 +196,7 @@ fn a_task_a_ruling_holds_by_name_is_never_the_idle_check_s_next() {
     );
     let text = said(&c, &tr).unwrap();
     assert!(text.contains("start the next (T150 "), "{text}");
-    l7r_base::env::unset("L7R_EVENTS_DIR");
+    l7r_text::env::unset("L7R_EVENTS_DIR");
 }
 
 // The idle check (`l7r-guard --idle-check`) is silent for a sub-agent's stop and for a Stop whose `background_tasks` names a run.
@@ -206,8 +206,8 @@ fn a_task_a_ruling_holds_by_name_is_never_the_idle_check_s_next() {
 #[test]
 fn the_idle_check_speaks_only_when_idle_with_work() {
     let (_dir, c, tr) = world("idle", "no");
-    l7r_base::env::set("SET_DOWN_ROOT", &c);
-    l7r_base::env::set("L7R_IDLE_CHECK_SECS", "0");
+    l7r_text::env::set("SET_DOWN_ROOT", &c);
+    l7r_text::env::set("L7R_IDLE_CHECK_SECS", "0");
     let at = tr.to_string_lossy().into_owned();
     let stop = |extra: serde_json::Value| {
         let mut input = json!({"transcript_path": at, "cwd": c.to_string_lossy()});
@@ -224,8 +224,8 @@ fn the_idle_check_speaks_only_when_idle_with_work() {
     append(&tr, r#"{"toolUseResult": {"backgroundTaskId": "b2"}}"#);
     assert_eq!(stop(json!({})), None, "no list: the transcript's reading");
     assert!(stop(json!({"background_tasks": []})).is_some());
-    l7r_base::env::unset("L7R_IDLE_CHECK_SECS");
-    l7r_base::env::unset("SET_DOWN_ROOT");
+    l7r_text::env::unset("L7R_IDLE_CHECK_SECS");
+    l7r_text::env::unset("SET_DOWN_ROOT");
 }
 
 // While the idle check waits, a prompt, a notice or a reply in the transcript is a turn: silent. A turn's own end records
@@ -259,8 +259,8 @@ fn a_turn_while_the_idle_check_waits_silences_it() {
 #[test]
 fn a_reply_during_the_idle_check_s_wait_silences_it() {
     let (_dir, c, tr) = world("turned-live", "no");
-    l7r_base::env::set("SET_DOWN_ROOT", &c);
-    l7r_base::env::set("L7R_IDLE_CHECK_SECS", "1");
+    l7r_text::env::set("SET_DOWN_ROOT", &c);
+    l7r_text::env::set("L7R_IDLE_CHECK_SECS", "1");
     let input = json!({"transcript_path": tr.to_string_lossy(), "background_tasks": []});
     let at = tr.clone();
     // the reply is written as the wait passes, on the table's stand-in clock
@@ -269,8 +269,8 @@ fn a_reply_during_the_idle_check_s_wait_silences_it() {
     });
     assert_eq!(idle_check_with(&input, &replied), None);
     assert_eq!(replied.waits.borrow().len(), 1);
-    l7r_base::env::unset("L7R_IDLE_CHECK_SECS");
-    l7r_base::env::unset("SET_DOWN_ROOT");
+    l7r_text::env::unset("L7R_IDLE_CHECK_SECS");
+    l7r_text::env::unset("SET_DOWN_ROOT");
 }
 
 // Agent `id`'s meta as Claude Code writes it: the session's own dispatch (`spawnDepth` 1) or a sub-agent's.
@@ -293,8 +293,8 @@ fn the_idle_check_waits_its_seconds() {
     use super::super::Procs as _;
     use std::time::{Duration, Instant};
     let (_dir, c, tr) = world("waits", "no");
-    l7r_base::env::set("SET_DOWN_ROOT", &c);
-    l7r_base::env::set("L7R_IDLE_CHECK_SECS", "7");
+    l7r_text::env::set("SET_DOWN_ROOT", &c);
+    l7r_text::env::set("L7R_IDLE_CHECK_SECS", "7");
     let input = json!({"transcript_path": tr.to_string_lossy(), "background_tasks": []});
     let clock = table(&[&[]], &[]);
     assert!(idle_check_with(&input, &clock).is_some());
@@ -306,8 +306,8 @@ fn the_idle_check_waits_its_seconds() {
     assert!(t0.elapsed() >= Duration::from_millis(20));
     assert!(real.now() - before >= Duration::from_millis(20));
     assert!(before >= t0);
-    l7r_base::env::unset("L7R_IDLE_CHECK_SECS");
-    l7r_base::env::unset("SET_DOWN_ROOT");
+    l7r_text::env::unset("L7R_IDLE_CHECK_SECS");
+    l7r_text::env::unset("SET_DOWN_ROOT");
 }
 
 // A session the lane's runner started, known by its environment marker (`l7r_lane::lane_wake::agent`), is no coordinator, as a
@@ -316,13 +316,13 @@ fn the_idle_check_waits_its_seconds() {
 #[test]
 fn a_session_the_lane_s_runner_started_is_not_woken_idle() {
     let (_dir, c, tr) = world("runner-agent", "no");
-    l7r_base::env::set("SET_DOWN_ROOT", &c);
-    l7r_base::env::set("L7R_IDLE_CHECK_SECS", "0");
+    l7r_text::env::set("SET_DOWN_ROOT", &c);
+    l7r_text::env::set("L7R_IDLE_CHECK_SECS", "0");
     let input = json!({"transcript_path": tr.to_string_lossy(), "background_tasks": []});
     assert!(idle_check_with(&input, &table(&[&[]], &[])).is_some());
-    l7r_base::env::set(l7r_lane_facts::agent::ENV, "468-1");
+    l7r_text::env::set(l7r_lane_facts::agent::ENV, "468-1");
     let said = idle_check_with(&input, &table(&[&[]], &[]));
-    l7r_base::env::unset(l7r_lane_facts::agent::ENV);
+    l7r_text::env::unset(l7r_lane_facts::agent::ENV);
     assert_eq!(said, None);
     // nor is a child session (`claude -p --agent builder`), which carries no runner's marker
     let builder = l7r_lane_facts::agent::testkit::hook(true);
@@ -341,19 +341,19 @@ fn a_session_the_lane_s_runner_started_is_not_woken_idle() {
 #[test]
 fn a_headless_session_is_neither_waited_for_nor_woken_idle() {
     let (_dir, c, tr) = world("headless", "no");
-    l7r_base::env::set("SET_DOWN_ROOT", &c);
-    l7r_base::env::set("L7R_IDLE_CHECK_SECS", "7");
+    l7r_text::env::set("SET_DOWN_ROOT", &c);
+    l7r_text::env::set("L7R_IDLE_CHECK_SECS", "7");
     let input = json!({"transcript_path": tr.to_string_lossy(), "background_tasks": []});
-    l7r_base::env::set(super::super::idle::ENTRYPOINT, "cli");
+    l7r_text::env::set(super::super::idle::ENTRYPOINT, "cli");
     let attended = table(&[&[]], &[]);
     assert!(idle_check_with(&input, &attended).is_some());
     assert_eq!(attended.waits.borrow().len(), 1);
-    l7r_base::env::set(super::super::idle::ENTRYPOINT, "sdk-cli");
+    l7r_text::env::set(super::super::idle::ENTRYPOINT, "sdk-cli");
     let headless = table(&[&[]], &[]);
     let said = idle_check_with(&input, &headless);
-    l7r_base::env::unset(super::super::idle::ENTRYPOINT);
-    l7r_base::env::unset("L7R_IDLE_CHECK_SECS");
-    l7r_base::env::unset("SET_DOWN_ROOT");
+    l7r_text::env::unset(super::super::idle::ENTRYPOINT);
+    l7r_text::env::unset("L7R_IDLE_CHECK_SECS");
+    l7r_text::env::unset("SET_DOWN_ROOT");
     assert_eq!(said, None);
     assert!(headless.waits.borrow().is_empty());
 }

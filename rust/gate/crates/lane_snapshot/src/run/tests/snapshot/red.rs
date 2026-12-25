@@ -6,7 +6,7 @@
 // `snapshot/red/bisect`, `snapshot/red/tests`, `snapshot/out/step`, `snapshot/tests`.
 
 use super::*;
-use l7r_base::builder_pool::{self, Started, Tree};
+use l7r_text::builder_pool::{self, Started, Tree};
 
 // The landing and the gate (`make done`) red while the tree holds any path the common directory's `bad` file names - red in a unit,
 // a failing test in a file no change holds, so placed on no change and bisected (a red that names no unit is not).
@@ -204,7 +204,7 @@ fn a_placed_red_holds_its_change_out_fixed_on_top_and_staging_keeps_it() {
     assert!(ancestor(&w, &staging_only, &staging));
     // a `built-on-refused` line at an ejection, which only an older batch wrote, is answered at that tree's hand-in; this ejection
     // writes none
-    let pool = || log::lines_of(&w.common.join(l7r_base::names::POOL_LOG));
+    let pool = || log::lines_of(&w.common.join(l7r_text::names::POOL_LOG));
     let refused = |at: &str| -> Vec<Value> {
         pool()
             .into_iter()
@@ -216,7 +216,7 @@ fn a_placed_red_holds_its_change_out_fixed_on_top_and_staging_keeps_it() {
                      "detail": "461 T09", "base": two, "change": two, "batch": "lane-0"});
     let done = json!({"utc": "2026-11-29T01:00:00Z", "event": "done", "handed_in": true, "base": "start", "tree": other,
                       "detail": "461 T09", "commit": one});
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     let text = std::fs::read_to_string(&log).unwrap();
     std::fs::write(&log, format!("{text}{old}\n{done}\n")).unwrap();
     step(&l).unwrap();

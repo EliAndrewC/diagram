@@ -117,7 +117,7 @@ fn changed_in_what_runs(root: &Path, since: &str, free: Free) -> Vec<String> {
         ],
     );
     let revs = text_of(&revs);
-    changed_beyond_wording(root, &l7r_base::py_text::split(&revs), free)
+    changed_beyond_wording(root, &l7r_text::py_text::split(&revs), free)
 }
 
 // The commit of each of the task's own hand-ins, in the log's order; none where no line names it. They are the `done` lines of the pool's
@@ -237,10 +237,10 @@ fn asked(
     }
     // its own hand-ins' commits where the pool's log names any, else the commits since its start: a task the session built in its own tree
     // has no `done` line
-    let key = l7r_base::names::key_of(&name);
+    let key = l7r_text::names::key_of(&name);
     let own = own_hand_ins(Path::new(&common_text(root)?), &key, task);
     let files = if own.is_empty() {
-        changed_in_what_runs(root, &l7r_base::pyjson::py_str(&since), free)
+        changed_in_what_runs(root, &l7r_text::pyjson::py_str(&since), free)
     } else {
         changed_beyond_wording(root, &own, free)
     };

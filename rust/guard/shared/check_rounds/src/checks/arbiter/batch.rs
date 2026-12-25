@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use l7r_base::pyjson::{falsy, py_text};
+use l7r_text::pyjson::{falsy, py_text};
 use serde_json::Value;
 
 use super::{feature_dir_in, mine, name_of, owed, text, Env, Queues};
@@ -44,7 +44,7 @@ impl Whose {
 // it as `queue`.
 #[must_use]
 pub fn queue_of(root: &Path) -> String {
-    l7r_base::builder_pool::pages_role(root).unwrap_or_default()
+    l7r_text::builder_pool::pages_role(root).unwrap_or_default()
 }
 
 fn round_name(t: &str) -> bool {
@@ -61,7 +61,7 @@ fn round_row(t: &str, v: &Value) -> bool {
 // arbiter was sent over six of them (516 T67).
 #[must_use]
 pub fn batch_triggers(root: &Path, extra: &[String]) -> Vec<String> {
-    batch_triggers_in(root, extra, &l7r_base::env::opt)
+    batch_triggers_in(root, extra, &l7r_text::env::opt)
 }
 
 // [`batch_triggers`] with its environment given.

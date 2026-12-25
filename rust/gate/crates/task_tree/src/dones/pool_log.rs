@@ -204,7 +204,7 @@ pub fn carry_command(p: &Pool, sha: &str) -> String {
 // was 2,080 commits and 80 KB a hand-in by 2026-12-24, main having stood still for three days.
 #[must_use]
 pub fn base_at(p: &Pool, tree: &Path) -> Option<String> {
-    l7r_base::builder_pool::started(&p.common, tree).map(|at| at.base)
+    l7r_text::builder_pool::started(&p.common, tree).map(|at| at.base)
 }
 
 // Whether `tree` is held by `holder` with no builder ever briefed in it: a tree the session took to keep it from a handout. The

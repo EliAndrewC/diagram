@@ -31,8 +31,8 @@
 use std::path::Path;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use l7r_base::env::Reader;
 use l7r_event_log::guards::event_log_hooks::{append_row_with, phase_row};
+use l7r_text::env::Reader;
 use serde_json::Value;
 
 use super::super::reply;

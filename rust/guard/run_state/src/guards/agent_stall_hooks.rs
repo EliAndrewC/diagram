@@ -20,10 +20,10 @@ use std::time::{Duration, SystemTime};
 
 use serde_json::Value;
 
-use l7r_base::log;
-use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
+use l7r_os::log;
+use l7r_os::session::Session;
 
 pub const GUARD: Guard = Guard {
     name: "agent-stall-hooks",
@@ -55,9 +55,9 @@ impl Limits {
         }
     }
 
-    // The limits from the environment, read through `l7r_base::env`, where a test sets its own.
+    // The limits from the environment, read through `l7r_text::env`, where a test sets its own.
     fn read() -> Self {
-        Self::from_env(&l7r_base::env::opt)
+        Self::from_env(&l7r_text::env::opt)
     }
 }
 

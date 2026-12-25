@@ -38,7 +38,7 @@ pub(crate) fn hold(tree: &Path) -> Result<Option<std::fs::File>, String> {
         return Ok(None);
     };
     let path = dir.join(LOCK);
-    let held = l7r_base::tool::flock_within(&path, WAIT_S)
+    let held = l7r_os::tool::flock_within(&path, WAIT_S)
         .map_err(|e| format!("{}: {e}", path.display()))?;
     // made whether or not it is needed: a test that had to reach it would wait out the whole of [`WAIT_S`]
     let still = format!("{} is still held after {WAIT_S} s: a make task-add or a make builder-done in this tree has not ended (its process: fuser -v {})", path.display(), path.display());

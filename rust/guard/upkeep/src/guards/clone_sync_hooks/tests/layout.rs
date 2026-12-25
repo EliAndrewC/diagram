@@ -83,7 +83,7 @@ fn a_pool_tree_is_no_sessions_tree() {
 
 #[test]
 fn a_tree_with_no_git_above_it_keeps_its_own_git_dir() {
-    let bare = l7r_base::tempdir::TempDir::new("guard-cs-nogit");
+    let bare = l7r_os::tempdir::TempDir::new("guard-cs-nogit");
     let at = bare.join("t");
     assert_eq!(super::super::common(&at), at.join(".git"));
     assert!(!super::super::home(&at));

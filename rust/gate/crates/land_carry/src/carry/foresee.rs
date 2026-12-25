@@ -38,7 +38,7 @@ const ATTRIBUTES: &str = ".gitattributes";
 pub fn stops(root: &Path, sha: &str, onto: &str) -> Result<Vec<String>, String> {
     // a commit cut before the features moved is asked as the apply picks it
     let sha = &*super::relaid::onto(root, sha, onto)?;
-    let dir = l7r_base::tempdir::TempDir::new("l7r-foresee");
+    let dir = l7r_os::tempdir::TempDir::new("l7r-foresee");
     let tree = scratch(root, dir.path(), onto)?;
     let config = [NO_KEYED, NO_UNION, PLAN_AS_TEXT, "core.quotePath=false"];
     let merge = merge_tree(&tree, &config, Some(&format!("{sha}^")), [onto, sha])?;

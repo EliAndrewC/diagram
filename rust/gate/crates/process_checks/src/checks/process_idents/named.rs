@@ -11,7 +11,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::names::key_for;
+use l7r_text::names::key_for;
 
 use super::{capture, review};
 
@@ -21,7 +21,7 @@ const NOTES: &str = "docs/process/reviewer-notes";
 const BRIEFS: &str = "l7r-lane/agents";
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A feature's number, where what follows it is something a feature holds: `243 D1`, `375 plan amendment 1`, `379's amendment 2`.

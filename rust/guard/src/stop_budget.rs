@@ -126,7 +126,7 @@ fn the_stop_s_guards_together_take_under_the_budget() {
         child(Path::new(&input));
         return;
     }
-    let dir = l7r_base::tempdir::TempDir::new("guard-stop-budget");
+    let dir = l7r_os::tempdir::TempDir::new("guard-stop-budget");
     let (clone, transcript) = world(dir.path());
     let input = json!({"hook_event_name": "Stop", "session_id": "budget", "transcript_path": transcript, "cwd": clone,
         "stop_hook_active": false, "last_assistant_message": "The batch landed; the lane is quiet.",

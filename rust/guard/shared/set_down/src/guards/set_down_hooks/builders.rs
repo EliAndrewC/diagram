@@ -13,9 +13,9 @@ use l7r_event_log::agents::{meta, prompt_text};
 // that nothing runs while the runner's builders are at work.
 // PROCESS: SESSION_SET_DOWN_CHECKED.runner_counted
 pub(super) fn runner_builds(common: &Path) -> bool {
-    let proc = l7r_base::env::opt("SET_DOWN_PROC").unwrap_or_else(|| "/proc".to_owned());
+    let proc = l7r_text::env::opt("SET_DOWN_PROC").unwrap_or_else(|| "/proc".to_owned());
     let record = l7r_lane_facts::launched::path(common);
-    l7r_base::builder_pool::read(common).iter().any(|t| {
+    l7r_text::builder_pool::read(common).iter().any(|t| {
         !t.free() && l7r_lane_facts::launched::working(&record, Path::new(&proc), &t.tree).is_some()
     })
 }

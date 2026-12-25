@@ -19,7 +19,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_base::spawn;
+use l7r_os::spawn;
 use serde_json::{json, Value};
 
 use super::{complete, git, run_of, Run, BUNDLED};

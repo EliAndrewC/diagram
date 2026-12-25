@@ -4,8 +4,8 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use l7r_base::env::Rooted;
-use l7r_base::tempdir::{Held, TempDir};
+use l7r_os::tempdir::{Held, TempDir};
+use l7r_text::env::Rooted;
 use serde_json::{json, Value};
 
 use super::critical::{all_held, world};

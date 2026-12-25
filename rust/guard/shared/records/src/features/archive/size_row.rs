@@ -75,7 +75,7 @@ fn written(root: &Path, text: &str, now: &str) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
-    use l7r_base::tempdir::TempDir;
+    use l7r_os::tempdir::TempDir;
 
     use super::{remove, BASELINE};
 

@@ -18,10 +18,10 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use fancy_regex::Regex;
-use l7r_base::py_text::strip;
-use l7r_base::pyjson::dumps;
 use l7r_gate_core::record::args::{parse_with, Spec};
 use l7r_gate_core::record::py_lines;
+use l7r_text::py_text::strip;
+use l7r_text::pyjson::dumps;
 use serde_json::Value;
 
 use super::events::{

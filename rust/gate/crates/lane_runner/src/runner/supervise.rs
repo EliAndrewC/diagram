@@ -38,8 +38,8 @@ use std::fmt::Write as _;
 use std::io::{Seek as _, Write as _};
 use std::path::Path;
 
-use l7r_base::tool::flock_within;
 use l7r_gate_core::Reply;
+use l7r_os::tool::flock_within;
 use serde_json::{json, Value};
 
 use super::{reply, Clock, HELD, START_WAIT_S};
@@ -153,7 +153,7 @@ pub fn recent(own: &[Value], which: Which, now: f64, window_s: f64) -> Vec<&Valu
         .filter(|l| {
             l["utc"]
                 .as_str()
-                .and_then(l7r_base::iso::parse)
+                .and_then(l7r_os::iso::parse)
                 .is_some_and(|t| now - t < window_s)
         })
         .collect()

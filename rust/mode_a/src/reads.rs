@@ -71,7 +71,7 @@ mod tests {
     #[test]
     fn a_page_a_guesses_reference_read_is_taken_with_the_writer_s_reads() {
         let _log = super::taker();
-        let dir = l7r_base::tempdir::TempDir::new("reads-ref");
+        let dir = l7r_os::tempdir::TempDir::new("reads-ref");
         let page = dir
             .path()
             .join("research/questions/0218-the-compounds-own-shrine-yashikigami.drawing.html");
@@ -88,7 +88,7 @@ mod tests {
     // regenerates the sheet. A directory is no file the writer reads, and is not noted.
     #[test]
     fn a_file_and_a_missing_one_are_noted_and_a_directory_is_not() {
-        let dir = l7r_base::tempdir::TempDir::new("reads");
+        let dir = l7r_os::tempdir::TempDir::new("reads");
         let (here, gone) = (dir.path().join("here.css"), dir.path().join("gone.css"));
         std::fs::write(&here, "x").unwrap();
         note(&here);

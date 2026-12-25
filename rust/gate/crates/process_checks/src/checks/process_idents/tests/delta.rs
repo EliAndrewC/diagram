@@ -280,7 +280,7 @@ fn a_rule_taken_out_is_met_in_the_unchanged_file_naming_it() {
 // Catches a base git cannot read taken for a change of nothing.
 #[test]
 fn a_base_git_cannot_read_is_refused() {
-    let root = l7r_base::tempdir::TempDir::new("pi-delta-no-git");
+    let root = l7r_os::tempdir::TempDir::new("pi-delta-no-git");
     let out = super::super::delta(&root);
     assert_eq!(out.code, 1);
     assert!(

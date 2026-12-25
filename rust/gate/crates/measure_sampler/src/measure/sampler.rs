@@ -35,8 +35,8 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 // `began` gives a process's start time; the stepped count's reader tells a live sampler by the same one
-use l7r_base::builder_pool;
 use l7r_lane::builder_auto::{self, began};
+use l7r_text::builder_pool;
 use serde_json::{json, Value};
 
 use super::shared::samples::rotated;
@@ -165,7 +165,7 @@ impl Env {
     // is.
     fn ceiling(&self) -> usize {
         self.ceiling.unwrap_or_else(|| {
-            let home = l7r_base::layout::Layout::from_common(&self.common).switch_home();
+            let home = l7r_text::layout::Layout::from_common(&self.common).switch_home();
             l7r_lane::builder_auto::recorded(Some(&home), l7r_lane::builder_auto::BUILDERS)
         })
     }
@@ -326,7 +326,7 @@ fn running(env: &Env) -> Option<u32> {
 
 #[expect(clippy::many_single_char_names, reason = "the fields of a date")]
 fn utc(secs: u64) -> String {
-    let (y, m, d, h, mi, s) = l7r_base::log::civil(secs);
+    let (y, m, d, h, mi, s) = l7r_os::log::civil(secs);
     format!("{y:04}-{m:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
@@ -655,18 +655,18 @@ fn close_inherited() {
     }
 }
 
-// The sampler `pid` sent `TERM` by kill(2) through `l7r_base::signal`, no process started: at the container's process limit the
+// The sampler `pid` sent `TERM` by kill(2) through `l7r_os::signal`, no process started: at the container's process limit the
 // `kill` program cannot start, and the sampler would run on with nothing said. A sampler already gone is no fault, so a refusal is
 // ignored.
 fn term(pid: u32) {
-    l7r_base::signal::send(term_target(pid), l7r_base::signal::SIGTERM);
+    l7r_os::signal::send(term_target(pid), l7r_os::signal::SIGTERM);
 }
 
 // What [`term`] signals for `pid`: the process itself, never its group. A pid file can hold any number, and the shared guard sends
 // nothing to 0 (the caller's own group), 1 (init) or a pid no `i32` holds, which could be read as -1, every process. Kept apart so
-// that a test can read that refusal (`l7r_base::signal::arg`) without a signal sent.
-fn term_target(pid: u32) -> l7r_base::signal::Target {
-    l7r_base::signal::Target::Process(pid)
+// that a test can read that refusal (`l7r_os::signal::arg`) without a signal sent.
+fn term_target(pid: u32) -> l7r_os::signal::Target {
+    l7r_os::signal::Target::Process(pid)
 }
 
 // Whether process `pid`'s program is deleted, as a versioned tools' build is once pruned: the kernel's link to it then ends in
@@ -797,7 +797,7 @@ fn status(env: &Env) -> Reply {
 
 // The wait between two samples: what the last one read, its sweep of the transcripts above all, is freed by now and given back first.
 fn nap(s: u64) {
-    l7r_base::arena::settle();
+    l7r_os::arena::settle();
     std::thread::sleep(std::time::Duration::from_secs(s));
 }
 
@@ -831,7 +831,7 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
     };
     let Some(common) = flag("--common")
         .map(PathBuf::from)
-        .or_else(|| l7r_base::layout::common_dir(cwd))
+        .or_else(|| l7r_text::layout::common_dir(cwd))
     else {
         return reply("sampler: not in a git repository\n".to_owned(), 2);
     };

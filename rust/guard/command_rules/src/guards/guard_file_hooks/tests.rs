@@ -5,13 +5,13 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{decide, judge, now_from, permit_reason, read_context};
-use l7r_base::session::Session;
-use l7r_base::testkit::git;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
+use l7r_os::testkit::git;
 
-fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-gf-{tag}"));
+fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-gf-{tag}"));
     std::fs::create_dir_all(d.join("scripts/hooks")).unwrap();
     std::fs::create_dir_all(d.join("specs/x")).unwrap();
     std::fs::create_dir_all(d.join("tests")).unwrap();
@@ -23,7 +23,7 @@ fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
     std::fs::write(d.join("Makefile"), "all:\n").unwrap();
     // `CLONE_MAIN` makes this world a project tree. It lies under the temp directory, where a guard file's name would
     // otherwise be scratch and not held.
-    l7r_base::env::set("CLONE_MAIN", &d);
+    l7r_text::env::set("CLONE_MAIN", &d);
     keep.hold(d)
 }
 
@@ -220,7 +220,7 @@ fn an_input_with_no_file_passes() {
 #[test]
 fn make_guard_edit_grants_a_guard_file_with_a_reason_and_only_that() {
     // Asserts GUARD_EDIT_STATES_REASON.permit_an_hour.
-    let dir = l7r_base::tempdir::TempDir::new("guard-permit");
+    let dir = l7r_os::tempdir::TempDir::new("guard-permit");
     std::fs::create_dir_all(dir.join("scripts/hooks")).unwrap();
     git::run(&dir.to_string_lossy(), &["init", "-q"]);
     let hook = dir.join("scripts/hooks/x-hooks.sh");
@@ -284,7 +284,7 @@ fn tracked_makefiles(root: &str) -> Vec<String> {
 #[test]
 fn the_scan_lists_every_makefile_the_guard_reads() {
     // Asserts RECIPE_COMMENT_NEVER_RUNS.tree_scanned.
-    let d = l7r_base::tempdir::TempDir::new("guard-gf-scan-list");
+    let d = l7r_os::tempdir::TempDir::new("guard-gf-scan-list");
     std::fs::create_dir_all(d.join("specs/x")).unwrap();
     for name in [
         "Makefile",
@@ -619,9 +619,9 @@ fn the_guards_own_sources_are_held_and_granted_but_not_their_tests() {
 fn a_guard_file_name_in_scratch_is_not_held_but_one_in_a_project_tree_is() {
     // Asserts GUARD_EDIT_STATES_REASON.scratch_free.
     let d = world("scratch");
-    let place = l7r_base::tempdir::TempDir::new("guard-gf-scratch-place");
+    let place = l7r_os::tempdir::TempDir::new("guard-gf-scratch-place");
     let s = place.canonicalize().unwrap();
-    l7r_base::env::set("TMPDIR", std::env::temp_dir());
+    l7r_text::env::set("TMPDIR", std::env::temp_dir());
     std::os::unix::fs::symlink(&*d, s.join("link")).unwrap();
     let freed = [
         p(&s, "Makefile"),
@@ -631,7 +631,7 @@ fn a_guard_file_name_in_scratch_is_not_held_but_one_in_a_project_tree_is() {
     ];
     let got: Vec<bool> = freed.iter().map(|f| super::held(f)).collect();
     assert_eq!(got, [false; 4], "{freed:?}");
-    let home = l7r_base::env::var("HOME");
+    let home = l7r_text::env::var("HOME");
     let kept = [
         p(&d, "Makefile"),
         p(&s, "link/Makefile"),
@@ -654,16 +654,16 @@ fn a_guard_file_name_in_scratch_is_not_held_but_one_in_a_project_tree_is() {
 fn tmpdir_is_scratch_only_where_it_is_a_place_of_its_own() {
     // Asserts GUARD_EDIT_STATES_REASON.scratch_free.
     let d = world("tmpdir");
-    l7r_base::env::set("TMPDIR", "/var/t87-scratch");
+    l7r_text::env::set("TMPDIR", "/var/t87-scratch");
     let away = super::held("/var/t87-scratch/tmp.XXXXXXXXXX/Makefile");
     assert!(!away);
-    let home = l7r_base::env::var("HOME");
+    let home = l7r_text::env::var("HOME");
     for wide in ["/".to_owned(), home.clone(), "/home".to_owned()] {
-        l7r_base::env::set("TMPDIR", &wide);
+        l7r_text::env::set("TMPDIR", &wide);
         let kept = super::held(&format!("{home}/x/Makefile"));
         assert!(kept, "TMPDIR={wide}");
     }
-    l7r_base::env::set("TMPDIR", &*d);
+    l7r_text::env::set("TMPDIR", &*d);
     let inside = super::held(&p(&d, "tmp.XXXXXXXXXX/Makefile"));
     assert!(inside);
     let relative = super::held("x/Makefile");
@@ -678,9 +678,9 @@ fn tmpdir_is_scratch_only_where_it_is_a_place_of_its_own() {
 fn a_worktree_in_scratch_of_a_project_repository_is_held() {
     // Asserts GUARD_EDIT_STATES_REASON.scratch_free.
     let d = world("worktree");
-    let place = l7r_base::tempdir::TempDir::new("guard-gf-worktree-place");
+    let place = l7r_os::tempdir::TempDir::new("guard-gf-worktree-place");
     let s = place.canonicalize().unwrap();
-    l7r_base::env::set("TMPDIR", std::env::temp_dir());
+    l7r_text::env::set("TMPDIR", std::env::temp_dir());
     let name = d.file_name().unwrap().to_string_lossy().into_owned();
     for (common, pointed) in [
         (d.join(".git/worktrees/w"), "../.."),
@@ -717,9 +717,9 @@ fn a_worktree_in_scratch_of_a_project_repository_is_held() {
 #[test]
 fn a_guard_file_in_no_repository_is_refused_its_permit_and_nothing_is_written() {
     // Asserts GUARD_EDIT_STATES_REASON.permit_an_hour.
-    let place = l7r_base::tempdir::TempDir::new("guard-gf-norepo");
+    let place = l7r_os::tempdir::TempDir::new("guard-gf-norepo");
     let s = place.canonicalize().unwrap();
-    l7r_base::env::set("TMPDIR", std::env::temp_dir());
+    l7r_text::env::set("TMPDIR", std::env::temp_dir());
     let copy = s.join("rust/guard/src/guards/make_only_hooks/script.rs");
     std::fs::create_dir_all(copy.parent().unwrap()).unwrap();
     std::fs::write(&copy, "").unwrap();
@@ -755,9 +755,9 @@ fn a_read_of_a_scratch_copy_of_a_guard_file_is_told_nothing() {
     // Asserts GUARD_EDIT_STATES_REASON.told_on_read.
     // Asserts GUARD_EDIT_STATES_REASON.scratch_free.
     let d = world("read-scratch");
-    let place = l7r_base::tempdir::TempDir::new("guard-gf-read-scratch-place");
+    let place = l7r_os::tempdir::TempDir::new("guard-gf-read-scratch-place");
     let s = place.canonicalize().unwrap();
-    l7r_base::env::set("TMPDIR", std::env::temp_dir());
+    l7r_text::env::set("TMPDIR", std::env::temp_dir());
     std::os::unix::fs::symlink(&*d, s.join("link")).unwrap();
     std::fs::create_dir_all(s.join("wt")).unwrap();
     std::fs::create_dir_all(d.join(".git/worktrees/w")).unwrap();

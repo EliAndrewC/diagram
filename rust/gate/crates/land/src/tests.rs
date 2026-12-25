@@ -3,10 +3,10 @@
 use std::cell::RefCell;
 use std::path::Path;
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::git;
 use l7r_gate_land_base::testkit::held::{self, repo};
 use l7r_gate_land_run::testkit::{fx, NOTE};
+use l7r_os::tempdir::TempDir;
 
 fn asked(args: &[&str], cwd: &Path) -> l7r_gate_core::Reply {
     let args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();

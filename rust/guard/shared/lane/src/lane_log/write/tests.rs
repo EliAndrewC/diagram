@@ -3,7 +3,7 @@
 use serde_json::json;
 
 use super::{amend, append, edited, file, file_with, path, repairs, repairs_path, Entry};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 #[test]
 fn a_take_main_line_is_written_and_an_unknown_event_or_an_unwritable_directory_refused() {
@@ -162,8 +162,8 @@ fn a_repairs_writer_waits_for_the_lock_another_writer_holds() {
         attempt: "a".to_owned(),
     };
     assert_eq!(file(&common, "t1", &entry("b1")), Ok("r1".to_owned()));
-    let at = common.join(l7r_base::names::LANE_DIR).join("repairs.lock");
-    let held = l7r_base::tool::flock_within(&at, 5.0).unwrap().unwrap();
+    let at = common.join(l7r_text::names::LANE_DIR).join("repairs.lock");
+    let held = l7r_os::tool::flock_within(&at, 5.0).unwrap().unwrap();
     let c = common.clone();
     let amender = std::thread::spawn(move || amend(&c, "r1", &["review f116 edge".to_owned()]));
     let c = common.clone();
@@ -172,7 +172,7 @@ fn a_repairs_writer_waits_for_the_lock_another_writer_holds() {
     // both still wait: the file is as the first entry left it
     assert_eq!(repairs(&common).len(), 1);
     assert_eq!(repairs(&common)[0]["units"], json!(["lib lint"]));
-    assert!(l7r_base::tool::flock(&held, "-u"));
+    assert!(l7r_os::tool::flock(&held, "-u"));
     assert_eq!(
         amender.join().unwrap(),
         Ok(vec!["review f116 edge".to_owned()])
@@ -184,11 +184,11 @@ fn a_repairs_writer_waits_for_the_lock_another_writer_holds() {
     // free, the work runs under it; held past the wait: refused, naming the lock
     let nothing = || Ok::<(), String>(());
     assert_eq!(super::locked(&common, 5.0, nothing), Ok(()));
-    let held = l7r_base::tool::flock_within(&at, 5.0).unwrap().unwrap();
+    let held = l7r_os::tool::flock_within(&at, 5.0).unwrap().unwrap();
     let no = super::locked(&common, 0.05, nothing).unwrap_err();
     let held_said = no.contains("repairs.lock: held past 0.05 s");
     assert!(held_said, "{no}");
-    assert!(l7r_base::tool::flock(&held, "-u"));
+    assert!(l7r_os::tool::flock(&held, "-u"));
     // a file where the common directory should be: the lock cannot be made
     let blocked = dir.path().join("blocked");
     std::fs::write(&blocked, "").unwrap();

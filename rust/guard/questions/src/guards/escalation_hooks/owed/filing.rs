@@ -8,7 +8,7 @@
 // whose WHEN= says a landing in words passes this rule too, and `make owe` then refuses it with the condition to write. The
 // escape is `FILING_WAITS_OK="<reason>"` on the make call, two words or more, recorded.
 
-use l7r_base::regex::Lazy;
+use l7r_text::regex::Lazy;
 
 use super::{landing, record};
 use crate::guards::escalation_hooks::re;

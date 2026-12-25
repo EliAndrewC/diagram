@@ -192,7 +192,7 @@ fn changed_since(root: &Path, base: &str) -> Result<(Vec<String>, Vec<String>), 
 
 // `git <args>` in `root`, its output's lines; a failure is the error, git's own words in it.
 fn git_lines(root: &Path, args: &[&str]) -> Result<Vec<String>, String> {
-    let out = l7r_base::spawn::output(Command::new("git").current_dir(root).args(args))
+    let out = l7r_os::spawn::output(Command::new("git").current_dir(root).args(args))
         .map_err(|e| format!("git {}: {e}", args.join(" ")))?;
     if !out.status.success() {
         let why = String::from_utf8_lossy(&out.stderr);

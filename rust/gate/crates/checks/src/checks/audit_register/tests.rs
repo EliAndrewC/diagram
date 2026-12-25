@@ -18,7 +18,7 @@ const MAKE: &str = "# the chain\n.PHONY: done\nX := 1\ninclude other.mk\n\ndone:
 const ENTRY: &str = "---\nkind: adopted\ntitle: the x guard\nfor: x\nmeasured: 2026-11-25\nmeasurement: m\ncommand: make x\nfalsifier: f\nthreshold: t\ncost: c\nlast-audited: 2026-11-25\ncadence-days: 30\ncovers: rust/guard/src/guards/new_hooks.rs\n---\nwhy\n";
 
 // A repository at its base: a Makefile, a guard, a constant, an agent.
-fn base(tag: &str) -> l7r_base::tempdir::TempDir {
+fn base(tag: &str) -> l7r_os::tempdir::TempDir {
     let dir = repo(tag);
     put(&dir, "Makefile", MAKE);
     put(

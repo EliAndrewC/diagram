@@ -5,7 +5,7 @@
 
 use std::path::Path;
 
-use l7r_base::plan_text::leading_tasks;
+use l7r_os::plan_text::leading_tasks;
 use l7r_records::features::{archive, lookup::is_home_dir, task_view};
 
 // The feature directory's whole request, its parts too where it is split; of the standalone tasks' home, the title and the words before

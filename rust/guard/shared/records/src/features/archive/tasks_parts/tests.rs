@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::features::archive::MD_BOUND;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 // Task `n`'s block of about `bytes`: its box, a long title and its indented lines.
 fn task(n: usize, bytes: usize) -> String {

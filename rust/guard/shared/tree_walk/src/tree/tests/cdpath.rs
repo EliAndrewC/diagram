@@ -65,14 +65,14 @@ fn the_environments_cdpath_is_read_as_the_commands_is() {
     let (dir, main, clone) = mirror("cdpath-env");
     let q = dir.join("q").to_string_lossy().into_owned();
     std::fs::create_dir_all(format!("{q}/mine")).unwrap();
-    l7r_base::env::set("CDPATH", format!("{main}/.worktrees"));
+    l7r_text::env::set("CDPATH", format!("{main}/.worktrees"));
     let got = first_write("cd mine && printf x > Makefile", &q, &main);
-    l7r_base::env::unset("CDPATH");
+    l7r_text::env::unset("CDPATH");
     assert_eq!(got, (Some(format!("{clone}/Makefile")), "clone"));
     // the command's own assignment overrides the environment's
-    l7r_base::env::set("CDPATH", format!("{main}/.worktrees"));
+    l7r_text::env::set("CDPATH", format!("{main}/.worktrees"));
     let got = first_write(&format!("CDPATH={q} cd mine && touch f"), &q, &main);
-    l7r_base::env::unset("CDPATH");
+    l7r_text::env::unset("CDPATH");
     assert_eq!(got, (Some(format!("{q}/mine/f")), "elsewhere"));
 }
 

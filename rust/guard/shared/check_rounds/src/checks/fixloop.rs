@@ -18,7 +18,7 @@ use super::{map_mut, text};
 const HOLD_AT: u64 = 2;
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static FLAG: LazyLock<Regex> = LazyLock::new(|| {
@@ -221,7 +221,7 @@ fn owed_by(
     if !tripped && !holds(&due(state, unit, carried)) {
         return BTreeSet::new();
     }
-    let rulings = unit_rulings(state, root, unit, &l7r_base::env::opt);
+    let rulings = unit_rulings(state, root, unit, &l7r_text::env::opt);
     clear_ruled(state, unit, &rulings);
     let held = due(state, unit, carried);
     if !holds(&held) {

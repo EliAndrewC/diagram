@@ -3,7 +3,7 @@ use std::time::{Duration, SystemTime};
 
 use super::{pages, KEPT};
 use crate::attempts::UNCITED;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     crate::consulted::VARS.with(|v| v.borrow_mut().clear());

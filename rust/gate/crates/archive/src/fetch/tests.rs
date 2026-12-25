@@ -261,7 +261,7 @@ fn the_wayback_machine_names_its_newest_snapshot_or_none() {
 // What a session downloaded is read by its first bytes, then by its name; a file that is no copy of the source is refused.
 #[test]
 fn a_session_s_file_is_read_by_its_kind_and_an_error_page_is_refused() {
-    let dir = l7r_base::tempdir::TempDir::new("archive-session-file");
+    let dir = l7r_os::tempdir::TempDir::new("archive-session-file");
     let file = |name: &str, body: &[u8]| {
         let at = dir.path().join(name);
         std::fs::write(&at, body).unwrap();

@@ -8,9 +8,9 @@ use serde_json::json;
 
 use super::{decide, form_problem, is_new, judge, judge_staging, problem, standing, why};
 use crate::protocol::{Answer, Event};
-use l7r_base::session::Session;
-use l7r_base::testkit::launcher as launcher_says;
-use l7r_base::tool::ask;
+use l7r_os::session::Session;
+use l7r_os::testkit::launcher as launcher_says;
+use l7r_os::tool::ask;
 
 mod unreached;
 
@@ -18,7 +18,7 @@ const QUOTE: &str = "please file the widget cache";
 
 // The repository is held in memory: no process is started, and the guard's own questions to git are answered from it.
 fn git(dir: &str, args: &[&str]) {
-    assert!(l7r_base::testkit::git::run(dir, args).ok(), "git {args:?}");
+    assert!(l7r_os::testkit::git::run(dir, args).ok(), "git {args:?}");
 }
 
 fn spec(root: &str, feature: &str, text: &str) {
@@ -32,21 +32,21 @@ fn line(words: &str) -> String {
 }
 
 // A repository holding feature 376 and 377, and a transcript of what the GM typed.
-fn repo(tag: &str) -> (l7r_base::tempdir::TempDir, String, String) {
+fn repo(tag: &str) -> (l7r_os::tempdir::TempDir, String, String) {
     repo_with(tag, &[])
 }
 
 // `repo` with more specs in its first commit and `origin/main` at it. One commit rather than two for a push test's base keeps
 // each test under the tenth of a second a unit test may take.
-fn based(tag: &str, specs: &[(&str, &str)]) -> (l7r_base::tempdir::TempDir, String, String) {
+fn based(tag: &str, specs: &[(&str, &str)]) -> (l7r_os::tempdir::TempDir, String, String) {
     let made = repo_with(tag, specs);
     git(&made.1, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     made
 }
 
-fn repo_with(tag: &str, specs: &[(&str, &str)]) -> (l7r_base::tempdir::TempDir, String, String) {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-approval-{tag}"));
+fn repo_with(tag: &str, specs: &[(&str, &str)]) -> (l7r_os::tempdir::TempDir, String, String) {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-approval-{tag}"));
     let at = d.canonicalize().unwrap().to_string_lossy().into_owned();
     git(&at, &["init", "-q", "-b", "main"]);
     spec(&at, "376-older", "# 376\n");
@@ -318,7 +318,7 @@ fn an_issue_filed_for_the_gm_is_approved_by_his_standing_words() {
 const OVERFLOW: &str = "# x\n\n**Approved**: overflow of 477 (the GM, 2026-12-18)\n";
 
 // `repo` with a feature 477 of `n` tasks, half of them archived, its spec `spec_477`.
-fn overflowed(tag: &str, n: usize, spec_477: &str) -> (l7r_base::tempdir::TempDir, String, String) {
+fn overflowed(tag: &str, n: usize, spec_477: &str) -> (l7r_os::tempdir::TempDir, String, String) {
     let made = repo_with(tag, &[("477-long", spec_477)]);
     let boxes = |from: usize, to: usize| -> String {
         (from..=to).fold(String::new(), |mut folded, i| {
@@ -848,7 +848,7 @@ fn the_close_check_is_the_handed_one_else_the_launchers_and_only_nothing_owed_pa
     // time limit
     let script = std::path::PathBuf::from(format!("{at}/scripts/gates/l7r-gate.sh"));
     let says = |code: i32, out: &'static str, err: &'static str| {
-        launcher_says(&script, move |_| l7r_base::tool::Said {
+        launcher_says(&script, move |_| l7r_os::tool::Said {
             code,
             out: out.to_owned(),
             err: err.to_owned(),

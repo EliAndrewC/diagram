@@ -13,7 +13,7 @@ use std::process::Command;
 // The `LAST CHECK:` line of `tree`, held since `since`, where the builder before left work `open` or not; empty where the tree
 // keeps no check or cannot say.
 pub(super) fn line(tree: &Path, since: &str, open: bool) -> String {
-    let since = l7r_base::iso::parse(since).unwrap_or(0.0);
+    let since = l7r_os::iso::parse(since).unwrap_or(0.0);
     let script = tree.join("scripts/gates/last-run.sh");
     let mut ask = Command::new("bash");
     ask.arg(script).args(["--last", &since.to_string()]);

@@ -31,7 +31,7 @@ const USAGE: &str = "usage: l7r-gate reviews discharge [--root DIR] --ruling TRI
 // worktree's `.git` is a file and nothing can be joined onto it; None where no repository stands above.
 fn record_of(root: &Path, slug: &str) -> Option<PathBuf> {
     Some(
-        l7r_base::layout::common_dir(root)?
+        l7r_text::layout::common_dir(root)?
             .join("review-verdicts")
             .join(format!("{slug}{SUFFIX}")),
     )

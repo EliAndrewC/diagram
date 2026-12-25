@@ -4,7 +4,7 @@
 // Work is based on, compared with and checked against `develop`, or `staging`, where a hand-in goes. Main moves only when a validation
 // lands `develop` on it, so a check that reads its change from main judges everyone's work since the last landing with its own, and one
 // that asks main whether work is done is told no for as long as main stands still. The branch is asked of one helper,
-// `l7r_base::work_base`, or in a gate's check of `l7r_gate_core::delta_base`, which knows a landing.
+// `l7r_os::work_base`, or in a gate's check of `l7r_gate_core::delta_base`, which knows a landing.
 //
 // A file may name main itself only for a reason in [`LISTED`]: it validates, it lands on main, it reports on main itself, or it reads
 // main beside the other branches. Prose is not judged: a message that says `origin/main` asks git nothing.
@@ -113,7 +113,7 @@ const LISTED: &[(&str, &str)] = &[
     ),
     ("rust/gate/crates/task_tree/src/dones/whole.rs", BESIDE),
     ("rust/gate/crates/task_tree/src/told.rs", TESTS),
-    ("rust/guard/shared/base/src/work_base.rs", "the helper"),
+    ("rust/guard/shared/os/src/work_base.rs", "the helper"),
     (
         "rust/guard/shared/check_rounds/src/checks/rounds/cap.rs",
         "main's reflog, where there is no develop",
@@ -221,7 +221,7 @@ fn over(root: &Path, listed: &[(&str, &str)]) -> Vec<String> {
             continue;
         }
         for n in named {
-            bad.push(format!("{path}:{n}: names main - work is compared with develop: ask l7r_base::work_base (`of`, `merge_base`), in a gate's check l7r_gate_core::delta_base (`of`, `range`), in a script scripts/gates/work-range.sh; a file that lands on main or reports on it goes into LISTED in rust/gate/crates/checks/src/checks/main_refs.rs with its reason"));
+            bad.push(format!("{path}:{n}: names main - work is compared with develop: ask l7r_os::work_base (`of`, `merge_base`), in a gate's check l7r_gate_core::delta_base (`of`, `range`), in a script scripts/gates/work-range.sh; a file that lands on main or reports on it goes into LISTED in rust/gate/crates/checks/src/checks/main_refs.rs with its reason"));
         }
     }
     let gone = listed.iter().zip(&met).filter(|(_, met)| !**met);

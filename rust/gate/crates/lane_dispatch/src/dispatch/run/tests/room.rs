@@ -162,7 +162,7 @@ fn a_sweep_that_panics_is_said_and_the_next_one_runs() {
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn under_the_stand_in_a_pick_refused_again_and_again_waits_longer_each_time() {
-    let start = l7r_base::iso::parse(NOW).unwrap();
+    let start = l7r_os::iso::parse(NOW).unwrap();
     let line = |mv: &str, run: &str, stands: bool| json!({"utc": NOW, "event": "move", "move": mv, "task": "900 T1", "run": run, "heads": "a", refused::STANDS: stands});
     // whether `lines` hold the task back `after` seconds on, `staging` moved or not
     let held = |lines: &[serde_json::Value], after: f64, heads: &str| {

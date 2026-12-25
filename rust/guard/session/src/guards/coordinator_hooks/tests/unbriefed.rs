@@ -6,8 +6,8 @@ use serde_json::json;
 
 use super::{ask, common, event, put, refused, world};
 use crate::guards::coordinator_hooks::{judge, PERMIT_FILE};
-use l7r_base::session::Session;
 use l7r_hooks::protocol::Answer;
+use l7r_os::session::Session;
 
 // A subagent's Edit of `file` in `clone`, its type `kind`, dispatched with `brief` (its own transcript's first row; none written
 // where `brief` is None).
@@ -119,7 +119,7 @@ fn an_unbriefed_subagent_passes_with_no_clone_and_no_pool() {
     let input = json!({"file_path": clone.join("rust/guard/src/lib.rs"), "old_string": "x", "new_string": "y"});
     let mut e = event("Edit", &input, &clone);
     e.input["agent_id"] = json!("a5dd43c87068bca07");
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     assert!(judge(&e, &Session::from_input(&e.input), None, 0.0).is_empty());
     std::fs::remove_file(common(&clone).join("builder-pool.json")).unwrap();
     assert!(sub_edit(&clone, "rust/guard/src/lib.rs", "", Some(hand), 0.0).is_empty());

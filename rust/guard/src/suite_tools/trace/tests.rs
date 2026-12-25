@@ -6,12 +6,12 @@ use super::{answer, cli, fresh, reads, relpath, shim, stamp, trace_file};
 
 // Git is answered from memory: no git process is started.
 fn git(root: &Path, args: &[&str]) {
-    let done = l7r_base::testkit::git::run(&root.to_string_lossy(), args);
+    let done = l7r_os::testkit::git::run(&root.to_string_lossy(), args);
     assert!(done.ok(), "{args:?}");
 }
 
-fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {
-    let base = l7r_base::tempdir::TempDir::new(&format!("guard-trace-{tag}"));
+fn world(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf, PathBuf) {
+    let base = l7r_os::tempdir::TempDir::new(&format!("guard-trace-{tag}"));
     let (root, gitdir) = (base.join("repo"), base.join("gitdir"));
     std::fs::create_dir_all(&root).unwrap();
     git(&root, &["init", "-q"]);
@@ -21,7 +21,7 @@ fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {
 
 fn script(at: &Path, body: &str) -> String {
     // written by `install`, never this process: a script it wrote itself can be "Text file busy" when run
-    l7r_base::testkit::write_executable(at, &format!("#!/bin/bash\n{body}\n"));
+    l7r_os::testkit::write_executable(at, &format!("#!/bin/bash\n{body}\n"));
     at.to_string_lossy().into_owned()
 }
 

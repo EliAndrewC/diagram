@@ -682,7 +682,7 @@ fn touches(red: &Red, change: &Change) -> bool {
                     // a task as the landing's `T=` wrote it: `T12`, or `461:T12` in a landing of several features
                     let digits = |d: &str| !d.is_empty() && d.chars().all(|c| c.is_ascii_digit());
                     let id = t.split_once(':').map_or(*t, |(f, id)| {
-                        if l7r_base::names::is_key(f) {
+                        if l7r_text::names::is_key(f) {
                             id
                         } else {
                             ""

@@ -17,11 +17,11 @@ fn ask(args: &[&str], cwd: &Path) -> Reply {
 
 // A main checkout with main's `specs/` (195 twice), a fetched `origin/main`, a sibling tree's unpushed claim and the ledger, in
 // the develop branch layout: the coordinator's tree `a` under its `.worktrees/` (its `.git` a file), named in the registry.
-fn mirror(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {
+fn mirror(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf, PathBuf) {
     let dir = scratch(tag);
     let m = resolved(&dir);
     // held in memory, the files on disk
-    l7r_base::testkit::git::run(&m.to_string_lossy(), &["init", "-q", "-b", "main"]);
+    l7r_os::testkit::git::run(&m.to_string_lossy(), &["init", "-q", "-b", "main"]);
     git(&m, &["config", "user.email", "t@t"]);
     git(&m, &["config", "user.name", "t"]);
     commit(&m, "specs/104-fetched/spec.md", "x\n");
@@ -40,13 +40,13 @@ fn mirror(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {
     put(&m, ".tooling/feature-numbers.jsonl", ledger);
     git(&m, &["worktree", "add", "-q", "--detach", ".worktrees/a"]);
     let a = m.join(".worktrees/a");
-    let entry = l7r_base::builder_pool::Tree {
+    let entry = l7r_text::builder_pool::Tree {
         tree: a.clone(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&m.join(".git"), &[entry]).unwrap();
+    l7r_text::builder_pool::write(&m.join(".git"), &[entry]).unwrap();
     (dir, m, a)
 }
 

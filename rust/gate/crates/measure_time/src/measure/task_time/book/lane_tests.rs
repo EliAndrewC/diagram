@@ -240,11 +240,11 @@ fn the_lane_s_own_moves_are_counted_by_move_inside_the_window() {
     moves_line(&mut none, &moves, (t("13:00:00"), t("14:00:00")));
     assert!(none.is_empty());
     // read from each git directory once, a base with no lane log none
-    let dir = l7r_base::tempdir::TempDir::new("t77-moves");
+    let dir = l7r_os::tempdir::TempDir::new("t77-moves");
     let git = dir.path().join(".git");
     std::fs::create_dir_all(git.join("l7r-lane")).unwrap();
     std::fs::write(git.join("l7r-lane/lane.jsonl"), &text).unwrap();
-    let bare = l7r_base::tempdir::TempDir::new("t77-none");
+    let bare = l7r_os::tempdir::TempDir::new("t77-none");
     let bases = [
         dir.path().to_path_buf(),
         dir.path().to_path_buf(),

@@ -17,7 +17,7 @@ fn found(dir: &Path) -> Vec<String> {
     said.lines().map(str::to_owned).collect()
 }
 
-fn started(tag: &str) -> l7r_base::tempdir::TempDir {
+fn started(tag: &str) -> l7r_os::tempdir::TempDir {
     let dir = repo(tag);
     put(&dir, "docs/a.md", "old: specs/001-old/spec.md\n");
     commit(&dir);

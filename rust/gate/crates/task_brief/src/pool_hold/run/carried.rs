@@ -26,7 +26,7 @@ pub(super) fn carried(
     let Some(was) = was else {
         return names;
     };
-    let lane = l7r_base::names::lane_dir(common).join(l7r_base::names::LANE_LOG);
+    let lane = l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG);
     let lines = l7r_lane::lane_log::kept::lines_kept(&lane, common, &["\"run-refused\""]);
     let refused = |name: &str| {
         lines.iter().any(|l| {

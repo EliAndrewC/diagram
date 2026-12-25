@@ -57,7 +57,7 @@ fn the_command_line_as_bytes() {
 #[test]
 fn a_moved_task_is_read_where_it_moved() {
     let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
-    let root = l7r_base::tempdir::TempDir::new("program-moved");
+    let root = l7r_os::tempdir::TempDir::new("program-moved");
     std::fs::create_dir_all(root.join("specs")).unwrap();
     std::fs::write(
         root.join(l7r_records::features::moved::MAP),
@@ -84,7 +84,7 @@ fn a_moved_task_is_read_where_it_moved() {
 #[test]
 fn the_close_check_is_the_claims_crate_s() {
     let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
-    let root = l7r_base::tempdir::TempDir::new("program-close-owed");
+    let root = l7r_os::tempdir::TempDir::new("program-close-owed");
     let d = root.join("specs/200-a");
     std::fs::create_dir_all(&d).unwrap();
     std::fs::write(d.join("spec.md"), "# A\n").unwrap();

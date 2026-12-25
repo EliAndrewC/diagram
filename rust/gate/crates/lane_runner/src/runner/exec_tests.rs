@@ -17,7 +17,7 @@ pub(crate) fn in_a_child(test: &str, exec: impl FnOnce() -> std::io::Error) -> O
         std::fs::write(note, format!("{:?}", exec().kind())).unwrap();
         return None;
     }
-    let dir = l7r_base::tempdir::TempDir::new("lane-exec-child");
+    let dir = l7r_os::tempdir::TempDir::new("lane-exec-child");
     let note = dir.join("kind");
     let ran = Command::new(std::env::current_exe().unwrap())
         .args(["--exact", test, "--test-threads=1"])

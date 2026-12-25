@@ -55,7 +55,7 @@ fn the_figures_step_is_given_its_tokens_by_one_command() {
 // that writes a file another trial's step writes too: two trials' files, filed from one base, merge.
 #[test]
 fn two_trials_figures_steps_write_no_file_in_common() {
-    let dir = l7r_base::tempdir::TempDir::new("gate-reviews-two-trials");
+    let dir = l7r_os::tempdir::TempDir::new("gate-reviews-two-trials");
     let git = |args: &[&str]| {
         let mut call = Command::new("git");
         for name in ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"] {

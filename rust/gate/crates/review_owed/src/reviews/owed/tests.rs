@@ -799,7 +799,7 @@ fn at_a_hand_in_the_units_owed_are_the_work_s() {
 // checkout lacks.
 #[test]
 fn a_root_that_does_not_stand_reads_no_mirror_copy_the_checkout_lacks() {
-    let d = l7r_base::tempdir::TempDir::new("owed-mirror-gone");
+    let d = l7r_os::tempdir::TempDir::new("owed-mirror-gone");
     std::fs::create_dir_all(d.path().join(".git")).unwrap();
     crate::layout_world::name_coordinator(
         &d.path().join(".git"),

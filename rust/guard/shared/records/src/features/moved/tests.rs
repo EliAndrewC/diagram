@@ -2,7 +2,7 @@
 // process and an absent one moving nothing.
 
 use super::*;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn r(feature: &str, task: &str) -> Reference {
     (feature.to_owned(), task.to_owned())

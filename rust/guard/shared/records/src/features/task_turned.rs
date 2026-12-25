@@ -15,7 +15,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use l7r_base::plan_text::{leading_tasks, section_places};
+use l7r_os::plan_text::{leading_tasks, section_places};
 
 use super::task_view::{BUILT_INSIDE, VERIFY, WITHDRAWN};
 use super::tasks::{block_end, id_key, line_id, POINTER};

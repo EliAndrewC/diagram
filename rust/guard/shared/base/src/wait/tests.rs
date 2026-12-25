@@ -293,7 +293,7 @@ fn a_periodic_report_has_its_period() {
         periodic(&bg("while [ $SECONDS ]; do sleep 1; done"), "."),
         Some(3600)
     );
-    let d = crate::tempdir::TempDir::new("guard-wait");
+    let d = l7r_os::tempdir::TempDir::new("guard-wait");
     std::fs::write(d.join("r.sh"), "while true; do date; sleep 120; done\n").unwrap();
     assert_eq!(periodic(&bg("bash r.sh"), &d.to_string_lossy()), Some(120));
     // a loop in a script's single quotes is data, not its own; one an interpreter's -c runs, and double quotes, still count
@@ -434,9 +434,9 @@ fn a_loop_whose_quote_nothing_closes_is_read_in_time() {
 // Asserts WAIT_BOUNDED_BY_PRODUCER.no_self_match.
 #[test]
 fn a_condition_is_neutralized_as_the_pattern_neutralized_it() {
-    let quoted = crate::regex::build(r#"(?s)(["'])(?:\\.|(?!\1).)*\1"#).unwrap();
-    let punct = crate::regex::build(r"[|<>;&]").unwrap();
-    let texts = crate::testkit::texts_by(&["\"", "'", "\\", "a", "|", "é"], 4);
+    let quoted = l7r_text::regex::build(r#"(?s)(["'])(?:\\.|(?!\1).)*\1"#).unwrap();
+    let punct = l7r_text::regex::build(r"[|<>;&]").unwrap();
+    let texts = l7r_os::testkit::texts_by(&["\"", "'", "\\", "a", "|", "é"], 4);
     for text in &texts {
         let want = quoted.replace_all(text, |c: &fancy_regex::Captures| {
             let whole = c.get(0).map_or("", |m| m.as_str());

@@ -214,7 +214,7 @@ fn a_tree_freed_by_hand_with_its_work_in_it_is_held_again_by_its_tasks_past_the_
         based.stderr
     );
     assert_eq!(git(&root, &["rev-parse", "refs/l7r/base/9001-T01"]), head);
-    let started = l7r_base::builder_pool::started(&common_of(&root), &b1).unwrap();
+    let started = l7r_text::builder_pool::started(&common_of(&root), &b1).unwrap();
     assert_eq!(
         (started.start.as_str(), started.base.as_str()),
         ("develop", head.as_str())

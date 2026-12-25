@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use l7r_base::tempdir::TempDir;
 use l7r_lane::lane_hold::Hold;
+use l7r_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::{needed, Seen, MORE};
@@ -13,7 +13,7 @@ use crate::watchdog::idle;
 
 // The time of the `n`th line of [`lines`], a minute a line.
 fn at(n: usize) -> f64 {
-    l7r_base::iso::parse("2026-12-20T00:00:00Z").unwrap()
+    l7r_os::iso::parse("2026-12-20T00:00:00Z").unwrap()
         + 60.0 * f64::from(u32::try_from(n).unwrap())
 }
 
@@ -128,7 +128,7 @@ fn answers(common: &Path, full: &[Value], now: f64) -> String {
 fn the_lines_kept_answer_as_the_whole_log_does() {
     let all = lines(3);
     let t = TempDir::new("lane-seen-kept");
-    std::fs::create_dir_all(l7r_base::names::lane_dir(t.path())).unwrap();
+    std::fs::create_dir_all(l7r_text::names::lane_dir(t.path())).unwrap();
     // promotion idle said after the second of the three snapshots
     let said = at(all.len() / 2);
     let wake = json!({"event": "wake", "t": said, "found": [{"kind": idle::IDLE}]});

@@ -37,13 +37,13 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use fancy_regex::Regex;
 use serde_json::{Map, Value};
 
-use l7r_base::layout::log_path_in;
-use l7r_base::log::civil;
 use l7r_base::make;
-use l7r_base::session::Session;
-use l7r_base::sha1;
 use l7r_check_rounds::checks;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log::civil;
+use l7r_os::session::Session;
+use l7r_os::sha1;
+use l7r_text::layout::log_path_in;
 
 // PROCESS: HOOK_EVENTS_LOGGED.event_a_line
 pub const GUARD: Guard = Guard {
@@ -85,7 +85,7 @@ const REVIEW_CHECKS: [&str; 5] = [
 const EDIT_TOOLS: [&str; 4] = ["Edit", "Write", "NotebookEdit", "MultiEdit"];
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
 }
 
 macro_rules! pattern {
@@ -201,9 +201,9 @@ pub fn verdict_of(text: &str) -> String {
         };
     }
     // whitespace and line ends are Python's here, which are not quite Rust's
-    let first = l7r_base::py_text::py_lines(l7r_base::py_text::strip(text))
+    let first = l7r_text::py_text::py_lines(l7r_text::py_text::strip(text))
         .into_iter()
-        .find(|l| !l7r_base::py_text::strip(l).is_empty())
+        .find(|l| !l7r_text::py_text::strip(l).is_empty())
         .unwrap_or("");
     if found(&FINDING_COUNT, first) {
         return "findings".to_owned();
@@ -459,7 +459,7 @@ fn feature_of(root: &Path, env: &dyn Fn(&str) -> Option<String>) -> String {
     if !named.is_empty() && l7r_records::features::spec_dir::dir(root, named).is_dir() {
         return named.to_owned();
     }
-    std::fs::read_to_string(l7r_base::tooling_home::pointer(root))
+    std::fs::read_to_string(l7r_os::tooling_home::pointer(root))
         .ok()
         .and_then(|t| serde_json::from_str::<Value>(&t).ok())
         .map(|d| text_of(d.get("feature_directory")))
@@ -609,7 +609,7 @@ pub fn append(
             let _ = checks::arbiter::sweep_ended(
                 &common,
                 &Path::new(&home).join(".claude/projects"),
-                l7r_base::iso::now(),
+                l7r_os::iso::now(),
             );
         }
     }
@@ -703,7 +703,7 @@ fn write_line(path: &Path, row: Map<String, Value>) -> Option<PathBuf> {
 // PROCESS: HOOK_EVENTS_LOGGED.other_lines_kept
 #[must_use]
 pub fn append_row(root: &Path, row: Map<String, Value>) -> Option<PathBuf> {
-    append_row_with(root, None, row, &l7r_base::env::opt)
+    append_row_with(root, None, row, &l7r_text::env::opt)
 }
 
 // [`append_row`] for a tool that knows the line's feature, such as a landing by its `F=`. `feature` is a directory of `specs/` or
@@ -712,7 +712,7 @@ pub fn append_row(root: &Path, row: Map<String, Value>) -> Option<PathBuf> {
 // A word that names no one feature changes nothing.
 #[must_use]
 pub fn append_row_for(root: &Path, feature: &str, row: Map<String, Value>) -> Option<PathBuf> {
-    append_row_with(root, Some(feature), row, &l7r_base::env::opt)
+    append_row_with(root, Some(feature), row, &l7r_text::env::opt)
 }
 
 // [`append_row`] (`feature` None) or [`append_row_for`] with its environment given, so that a test's line never reaches the
@@ -791,9 +791,9 @@ pub(crate) fn append_row_in(
 
 // The payload's line appended now, from the process's directory and environment; nothing for a payload that is no object.
 pub fn record(payload: &Value) {
-    // the environment is read through `l7r_base::env`, here and in the writers above, so that a test reads its own and a session's
+    // the environment is read through `l7r_text::env`, here and in the writers above, so that a test reads its own and a session's
     // exported `L7R_EVENTS_DIR` never takes a test's lines into the real log
-    record_in(payload, &l7r_base::env::opt);
+    record_in(payload, &l7r_text::env::opt);
 }
 
 // [`record`] with its environment given.

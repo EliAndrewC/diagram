@@ -10,8 +10,8 @@
 
 use std::path::Path;
 
-use l7r_base::builder_pool::Tree;
 use l7r_lane::pool_hold::{holding, Held};
+use l7r_text::builder_pool::Tree;
 
 // GUESS knob (`LANE_WATCHDOG_ORPHAN_S`): how long a tree must have been held before a hold with no live builder is said. Ten
 // minutes is well past the seconds between `make builder-brief` taking a tree and its builder's launch, and is unmeasured.
@@ -34,7 +34,7 @@ pub fn orphaned(
     trees
         .iter()
         .filter(|t| !t.free())
-        .filter(|t| l7r_base::iso::parse(&t.since).is_some_and(|s| now - s >= ceiling))
+        .filter(|t| l7r_os::iso::parse(&t.since).is_some_and(|s| now - s >= ceiling))
         .filter(|t| {
             let key = (t.tree.display().to_string(), t.since.clone());
             !said.contains(&key)
@@ -95,7 +95,7 @@ pub fn said(lines: &[serde_json::Value], after: f64) -> Vec<(String, String)> {
 // The report that the hold `t` left under `common` (`<common>/l7r-reports/<feature number>-<task>.md`, its tasks tried in order), with
 // the time it was written. One older than the hold's `since` is an earlier run's and is not read.
 fn report(common: &Path, t: &Tree) -> Option<(f64, String)> {
-    let since = l7r_base::iso::parse(&t.since)?;
+    let since = l7r_os::iso::parse(&t.since)?;
     let number = t.feature.split('-').next().unwrap_or(&t.feature);
     let dir = common.join("l7r-reports");
     t.tasks.iter().find_map(|task| {
@@ -130,7 +130,7 @@ pub fn asked(common: &Path, pool: &[serde_json::Value], t: &Tree) -> Option<f64>
     let answered = pool
         .iter()
         .filter(|l| l["event"] == "brief" && l["tree"] == tree.as_str())
-        .filter_map(|l| l["utc"].as_str().and_then(l7r_base::iso::parse))
+        .filter_map(|l| l["utc"].as_str().and_then(l7r_os::iso::parse))
         .any(|b| b > at);
     (crate::dispatch::run::asks(&text) && !answered).then_some(at)
 }

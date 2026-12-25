@@ -11,9 +11,9 @@
 
 use std::path::Path;
 
-use l7r_base::names::POOL_LOG;
 use l7r_lane::lane_log::{state_of, BatchState};
 use l7r_lane::repair_type;
+use l7r_text::names::POOL_LOG;
 use serde_json::Value;
 
 // A JSON-lines file's objects: none for a missing file, a torn line skipped.
@@ -29,12 +29,12 @@ fn lines(file: &Path) -> Vec<Value> {
 // however, or stopped); none for another kind of entry, or a batch still running or awaiting its fix-up.
 #[must_use]
 pub fn batch_ended(common: &Path, id: &str) -> Option<String> {
-    let dir = l7r_base::names::lane_dir(common);
+    let dir = l7r_text::names::lane_dir(common);
     let entry = lines(&dir.join(repair_type::FILE))
         .into_iter()
         .find(|e| e["kind"] == repair_type::FIXUP && e["repair"] == id)?;
     let batch = entry["batch"].as_str()?.to_owned();
-    let own: Vec<Value> = lines(&dir.join(l7r_base::names::LANE_LOG))
+    let own: Vec<Value> = lines(&dir.join(l7r_text::names::LANE_LOG))
         .into_iter()
         .filter(|l| l["batch"] == batch.as_str())
         .collect();

@@ -14,9 +14,9 @@
 
 use std::path::Path;
 
-use l7r_base::py_text::strip;
 use l7r_queue::builder_queue::policy::{BLOCKING_TAG, BUGFIX_TAG};
 use l7r_records::features::{task_file, task_view};
+use l7r_text::py_text::strip;
 
 use crate::tick::text::task_line;
 use crate::tick::{repo_root, spec_dir, Env, Raise};

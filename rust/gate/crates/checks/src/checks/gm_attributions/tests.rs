@@ -15,7 +15,7 @@ const PAGE: &str = "research/questions/0001-a.drawing.html";
 const RUST: &str = "rust/phases/src/x.rs";
 
 // A page whose second comment attributes a rule to the GM with no record, and a claim that does the same.
-fn tree(tag: &str) -> l7r_base::tempdir::TempDir {
+fn tree(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = repo(tag);
     put(&root, PAGE, "<p>the GM's ruling in prose is not a comment</p>\n<!-- Grounds: a source -->\n<!-- the GM's ruling, 2026-07:\n dry plots are rectangles -->\n");
     put(&root, RUST, "// Research:\n//     square - CANON: the GM's ruling of 2026-07-25\n//     plain - research/questions/0001-a.drawing.html: the GM's ruling, not CANON\n");

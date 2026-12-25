@@ -137,7 +137,7 @@ fn a_path_s_stages_are_read_from_ls_files() {
 // rest is the fix-up's.
 #[test]
 fn a_carry_takes_head_s_side_of_a_conflict_and_leaves_a_path_as_it_was() {
-    let d = l7r_base::tempdir::TempDir::new("lane-hunks-carry");
+    let d = l7r_os::tempdir::TempDir::new("lane-hunks-carry");
     let run = |args: &[&str]| {
         let (code, out, err) = git(d.path(), args);
         assert_eq!(code, Some(0), "{args:?}: {err}");

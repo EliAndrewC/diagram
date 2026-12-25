@@ -144,18 +144,18 @@ fn the_correctness_tier_s_tree_is_made_again_where_gone_and_dropped_only_while_n
     let lock_dir = common_of(&root).join("l7r-lane");
     std::fs::create_dir_all(&lock_dir).unwrap();
     let lock = std::fs::File::create(lock_dir.join("check.lock")).unwrap();
-    assert!(l7r_base::tool::flock(&lock, "-n"));
+    assert!(l7r_os::tool::flock(&lock, "-n"));
     let while_held = run(&words(&["drop", &tree_text]), &root, &e);
     assert_eq!(while_held.code, 2);
     assert!(while_held.stderr.contains("is the correctness tier's tree and the correctness tier's runner lives - make lane-stop TIER=check first"), "{}", while_held.stderr);
-    let _ = l7r_base::tool::flock(&lock, "-u");
+    let _ = l7r_os::tool::flock(&lock, "-u");
     // its supervisor's lock held with the runner's free: a restart within its grace, refused as a living runner is
     let sup = std::fs::File::create(lock_dir.join("supervise-check.lock")).unwrap();
-    assert!(l7r_base::tool::flock(&sup, "-n"));
+    assert!(l7r_os::tool::flock(&sup, "-n"));
     let restarting = run(&words(&["drop", &tree_text]), &root, &e);
     assert_eq!(restarting.code, 2);
     assert!(restarting.stderr.contains("is the correctness tier's tree and the correctness tier's runner is restarting under its supervisor - wait for it, then make lane-stop TIER=check first"), "{}", restarting.stderr);
-    let _ = l7r_base::tool::flock(&sup, "-u");
+    let _ = l7r_os::tool::flock(&sup, "-u");
     let dropped = run(&words(&["drop", &tree_text]), &root, &e);
     assert_eq!(dropped.code, 0, "{}", dropped.stderr);
     assert!(!registry(&root).contains("\"check\""));

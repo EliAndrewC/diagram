@@ -174,7 +174,7 @@ fn a_cure_that_names_the_red_ends_it_as_mended() {
     };
     let at = l7r_gate_core::record::repo::utc_now();
     let repair = l7r_lane::lane_log::write::file(&w.common, &at, &entry).unwrap();
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     let commit = format!("\"commit\":\"{second}\"");
     let text = std::fs::read_to_string(&log).unwrap();
     let answers = text.replace(&commit, &format!("{commit},\"repair_of\":\"{repair}\""));

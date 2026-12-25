@@ -1,6 +1,6 @@
 // The marks of the tasks the GM named a priority: made, made again, taken off, and a file that cannot be read or written.
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::{clear, read, set, Named, FILE};
 

@@ -19,7 +19,7 @@ fn lock_of(tree: &Path) -> PathBuf {
 // Whether another writer could take the tree's commit lock within `wait` seconds. A lock let go reads held a moment longer, while a
 // child another test's thread forked holds its file, so the ask after a filing waits; the ask inside one does not.
 fn free(tree: &Path, wait: f64) -> bool {
-    l7r_base::tool::flock_within(&lock_of(tree), wait)
+    l7r_os::tool::flock_within(&lock_of(tree), wait)
         .unwrap()
         .is_some()
 }

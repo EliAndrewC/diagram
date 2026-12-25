@@ -45,7 +45,7 @@ const DOC: &str = "\
 
 const SIX: [Entry; 1] = [Entry::Subcommand("reviews census")];
 
-fn fixture(tag: &str) -> l7r_base::tempdir::TempDir {
+fn fixture(tag: &str) -> l7r_os::tempdir::TempDir {
     let dir = crate::checks::scratch(&format!("measurement-doc-{tag}"));
     put(&dir, "Makefile", MAKEFILE);
     put(&dir, "docs/records/measurement-ruled-out.jsonl", LIST);

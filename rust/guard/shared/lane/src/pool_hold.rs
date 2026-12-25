@@ -42,9 +42,9 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use l7r_base::names::STANDALONE;
-use l7r_base::py_text::is_standalone;
 use l7r_base::soft_cap;
+use l7r_text::names::STANDALONE;
+use l7r_text::py_text::is_standalone;
 
 // The hold's file, in the git common directory.
 pub const FILE: &str = "pool-hold.json";
@@ -90,7 +90,7 @@ impl Held {
         self.until.map_or_else(
             || format!("{go}, make pool-hold ({why}; make pool-hold CLEAR=1{named} lifts it)"),
             |t| {
-                let at = l7r_base::iso::utc(t);
+                let at = l7r_os::iso::utc(t);
                 format!("held until {at}, make pool-hold ({why}; it lifts itself then, make pool-hold CLEAR=1{named} before)")
             },
         )
@@ -108,7 +108,7 @@ pub fn path(common: &Path) -> PathBuf {
 // them each category on hold ([`category::held`]).
 #[must_use]
 pub fn read(common: &Path) -> Vec<Held> {
-    let now = l7r_base::iso::now();
+    let now = l7r_os::iso::now();
     let filing = on::Filing::of(common);
     let mut held = recorded(common);
     #[expect(clippy::cast_precision_loss, reason = "epoch seconds")]
@@ -198,7 +198,7 @@ pub fn parse(words: &str) -> Result<Vec<String>, String> {
             return Err(format!("{word} {FORMS}"));
         }
         for w in parts {
-            let key = l7r_base::names::key_of(w);
+            let key = l7r_text::names::key_of(w);
             let rest = &w[key.len()..];
             if !key.is_empty() && (rest.is_empty() || rest.starts_with('-')) {
                 out.extend(feature.take().filter(|_| bare));
@@ -310,7 +310,7 @@ fn write_full(
         .map(|h| {
             let mut v = json!({"name": h.name, "reason": h.reason, "utc": h.utc});
             if let Some(t) = h.until {
-                v["until"] = json!(l7r_base::iso::utc(t));
+                v["until"] = json!(l7r_os::iso::utc(t));
             }
             if !h.on.is_empty() {
                 v["on"] = json!(h.on);
@@ -440,7 +440,7 @@ pub const FILED: &str = "filed under the pool's pause";
 // ([`soft_cap`]; the cap's directory from the environment, `USAGE_CAP_DIR` or the home's).
 #[must_use]
 pub fn paused(common: &Path) -> Option<Pause> {
-    paused_in(common, soft_cap::cap_dir(&l7r_base::env::opt).as_deref())
+    paused_in(common, soft_cap::cap_dir(&l7r_text::env::opt).as_deref())
 }
 
 // [`paused`] with the cap's directory given (none: no soft cap's pause lifts).

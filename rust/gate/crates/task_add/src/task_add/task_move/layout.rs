@@ -13,10 +13,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::plan_text::{blocks, task_sections};
 use l7r_base::sha256;
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::split_doc::BAR;
+use l7r_os::plan_text::{blocks, task_sections};
+use l7r_os::tempdir::TempDir;
 use l7r_queue::builder_queue::policy::held::{named_in, Crates};
 use l7r_records::features::archive::{plan_parts, series::Series, tasks_parts};
 use l7r_records::features::lookup::{self, At, Folder, Which};
@@ -113,7 +113,7 @@ impl Report {
 // `git <args>` in `root`: its stdout.
 fn git(root: &Path, args: &[&str]) -> Result<String, String> {
     let mut cmd = std::process::Command::new("git");
-    let out = l7r_base::spawn::output(cmd.arg("-C").arg(root).args(args));
+    let out = l7r_os::spawn::output(cmd.arg("-C").arg(root).args(args));
     let out = out.map_err(|e| format!("git {}: {e}", args[0]))?;
     if out.status.success() {
         return Ok(String::from_utf8_lossy(&out.stdout).into_owned());
@@ -657,7 +657,7 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
 
 // The run asked for, and whether what it gives is the dry run's report: the real one makes the dry run first.
 fn made(root: &Path, dry_run: bool, given: &str) -> Result<(Report, bool), String> {
-    let common = l7r_base::layout::common_dir(root);
+    let common = l7r_text::layout::common_dir(root);
     if !dry_run && !git(root, &["status", "--porcelain"])?.is_empty() {
         return Err("refused, nothing written - the tree holds changes that are not committed: commit them or take them out".to_owned());
     }

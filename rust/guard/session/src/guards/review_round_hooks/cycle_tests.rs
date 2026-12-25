@@ -27,8 +27,8 @@ fn agent(sub: &Path, name: &str, agent_type: &str, prompt: &str, last: &str, whe
 
 // Round 2 of a spec-cycle's plan review, the cycle's own transcript the newest: the prompt it is rewritten to.
 fn round_two() -> String {
-    l7r_base::log::quiet();
-    let held = l7r_base::tempdir::TempDir::new("guard-round-cycle");
+    l7r_os::log::quiet();
+    let held = l7r_os::tempdir::TempDir::new("guard-round-cycle");
     let dir = held.canonicalize().unwrap();
     let feat = dir.join("specs/301-x");
     let sub = dir.join("sess/subagents");
@@ -36,8 +36,8 @@ fn round_two() -> String {
     std::fs::create_dir_all(&sub).unwrap();
     std::fs::create_dir_all(dir.join(".git")).unwrap();
     std::fs::create_dir_all(dir.join("scripts/gates")).unwrap();
-    l7r_base::testkit::launcher(&dir.join("scripts/gates/l7r-gate.sh"), |_| {
-        l7r_base::testkit::says(0, "")
+    l7r_os::testkit::launcher(&dir.join("scripts/gates/l7r-gate.sh"), |_| {
+        l7r_os::testkit::says(0, "")
     });
     std::fs::write(feat.join("plan.md"), "# Plan\n\nD1 stands.\n").unwrap();
     let ctx = Ctx { tree: dir.clone() };

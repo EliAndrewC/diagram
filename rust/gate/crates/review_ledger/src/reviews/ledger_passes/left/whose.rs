@@ -26,10 +26,10 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::layout::common_git_dir;
 use l7r_event_log::agents::builder_brief;
 use l7r_event_log::guards::event_log_hooks::{started, starts, Start};
 use l7r_gate_core::spec_dir;
+use l7r_text::layout::common_git_dir;
 use serde_json::{json, Value};
 
 use super::super::settle::Transcripts;

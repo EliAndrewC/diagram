@@ -12,12 +12,12 @@ use super::{
     agent_hooks, agent_type, call_end, calls, decide, judge, literal, prompt_of, refusal, verdict,
     Ctx, AGENT_CALL, WORKFLOW_CALL,
 };
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
 
-fn world(tag: &str, hook: &str) -> (l7r_base::tempdir::Held<PathBuf>, Ctx) {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-workflow-{tag}"));
+fn world(tag: &str, hook: &str) -> (l7r_os::tempdir::Held<PathBuf>, Ctx) {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-workflow-{tag}"));
     std::fs::create_dir_all(d.join(".claude/agents")).unwrap();
     std::fs::create_dir_all(d.join(".claude/workflows")).unwrap();
     let (keep, d) = {
@@ -59,7 +59,7 @@ fn shell(ctx: &Ctx, says: impl Fn(&str) -> (i32, &'static str) + 'static) {
             }
         })
     };
-    l7r_base::spawn::answering(Some(Rc::new(answers)));
+    l7r_os::spawn::answering(Some(Rc::new(answers)));
 }
 
 fn workflow(input: &Value, d: &Path) -> Event {
@@ -530,7 +530,7 @@ fn the_answers() {
     };
     let call = workflow(&json!({"script": "agent('x', {})"}), &d);
     assert!(judge(&call, &Session::from_input(&call.input), &none).is_empty());
-    let _git = l7r_base::testkit::git::elsewhere();
+    let _git = l7r_os::testkit::git::elsewhere();
     let outside = Event {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_name": "Workflow", "cwd": "/no/such/place"}),
@@ -561,13 +561,13 @@ fn a_builder_s_agent_call_is_held_to_the_builder_brief() {
     let main = d.join("m");
     std::fs::create_dir_all(main.join(".clones/c/.git")).unwrap();
     let tree = main.join(".clones/c-t271");
-    let held = l7r_base::builder_pool::Tree {
+    let held = l7r_text::builder_pool::Tree {
         tree: tree.clone(),
         feature: "451".to_owned(),
         tasks: vec!["T334".to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&main.join(".clones/c/.git"), &[held]).unwrap();
+    l7r_text::builder_pool::write(&main.join(".clones/c/.git"), &[held]).unwrap();
     let t = tree.display();
     let run = |text: &str| {
         let e = workflow(&json!({ "script": text }), &d);
@@ -660,16 +660,16 @@ fn the_new_layout_s_pool_trees_are_read_from_a_workflow() {
         ),
     )
     .unwrap();
-    let entry = |at: &PathBuf, feature: &str, task: &str| l7r_base::builder_pool::Tree {
+    let entry = |at: &PathBuf, feature: &str, task: &str| l7r_text::builder_pool::Tree {
         tree: at.clone(),
         feature: feature.to_owned(),
         tasks: vec![task.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(
+    l7r_text::builder_pool::write(
         &common,
         &[
-            entry(&coordinator, "", l7r_base::builder_pool::COORDINATOR),
+            entry(&coordinator, "", l7r_text::builder_pool::COORDINATOR),
             entry(&tree, "451", "T334"),
         ],
     )
@@ -702,8 +702,8 @@ fn the_new_layout_s_pool_trees_are_read_from_a_workflow() {
 
 #[test]
 fn inside_a_repository_the_decider_is_reached() {
-    let d = l7r_base::tempdir::TempDir::new("guard-decide-wflw");
-    assert!(l7r_base::testkit::git::run(&d.to_string_lossy(), &["init", "-q"]).ok());
+    let d = l7r_os::tempdir::TempDir::new("guard-decide-wflw");
+    assert!(l7r_os::testkit::git::run(&d.to_string_lossy(), &["init", "-q"]).ok());
     let bash = Event {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_name": "Bash", "cwd": d}),

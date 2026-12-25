@@ -4,9 +4,9 @@
 // ledger row - so that the landing moves main to `develop`'s snapshot and writes nothing of its own. A hand-in is some 130 git starts, so
 // these are asked of one walk, each question in a function of its own name.
 
-use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
+use l7r_text::builder_pool::{self, Tree};
 
 use super::{handed, World, DEVELOP, FEATURE, SPEC, SPEC_MD, STAGING, WORK};
 
@@ -168,7 +168,7 @@ fn past_a_held_lock(w: &World) -> (Reply, String) {
             let began = std::time::Instant::now();
             let pause = std::time::Duration::from_millis(20);
             // the tree's own HEAD, a commit's name while it stands detached: read from its file, no git started a look
-            let head = l7r_base::layout::own_git_dir(&w.tree).join("HEAD");
+            let head = l7r_text::layout::own_git_dir(&w.tree).join("HEAD");
             let was = std::fs::read_to_string(&head).unwrap();
             let base = w.tip(STAGING);
             let made = || {

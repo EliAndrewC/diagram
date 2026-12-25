@@ -425,7 +425,7 @@ mod e2e {
 
     // `git -C dir <args>` at the time `when` (its author, committer and reflog time), its stdout.
     fn git_at(dir: &std::path::Path, when: &str, args: &[&str]) -> String {
-        let out = l7r_base::spawn::output(
+        let out = l7r_os::spawn::output(
             std::process::Command::new("git")
                 .arg("-C")
                 .arg(dir)

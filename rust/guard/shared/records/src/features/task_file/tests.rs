@@ -2,8 +2,8 @@
 
 use super::super::lookup::{feature, At};
 use super::*;
-use l7r_base::tempdir::TempDir;
-use l7r_base::tool::ask;
+use l7r_os::tempdir::TempDir;
+use l7r_os::tool::ask;
 
 const GOOD: &str = "---\nid: F498.T06\ntitle: the task's file: one parser\ntype: mechanism\nwaits-on: F498.T04, S118 F123\ntouches: rust/a, rust/b\nkind: mechanism/tooling\ncolor: red\n---\n\nThe rest.\n---\nmore\n";
 
@@ -125,7 +125,7 @@ fn a_list_holds_every_task_file_the_malformed_ones_with_their_faults() {
     let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
     let commit = [&who[..], &["commit", "-qm", "x"]].concat();
     for words in [&["init", "-q"][..], &["add", "-A"], &commit] {
-        assert!(l7r_base::testkit::git::run(&d.to_string_lossy(), words).ok());
+        assert!(l7r_os::testkit::git::run(&d.to_string_lossy(), words).ok());
     }
     let shown = |listed: Vec<Listed>| -> Vec<String> {
         let each = listed.iter().map(|l| {
@@ -178,7 +178,7 @@ fn a_list_holds_every_task_file_the_malformed_ones_with_their_faults() {
 fn no_feature_asks_git_nothing() {
     let asked = std::rc::Rc::new(std::cell::Cell::new(0));
     let seen = std::rc::Rc::clone(&asked);
-    let was = l7r_base::spawn::answering(Some(std::rc::Rc::new(
+    let was = l7r_os::spawn::answering(Some(std::rc::Rc::new(
         move |_: &std::process::Command, _: &str| {
             seen.set(seen.get() + 1);
             Some(std::process::Output {
@@ -198,7 +198,7 @@ fn no_feature_asks_git_nothing() {
     };
     assert_eq!(listed_at(at, "main", &[home]), [Vec::new()]);
     assert_eq!(asked.get(), 1);
-    l7r_base::spawn::answering(was);
+    l7r_os::spawn::answering(was);
 }
 
 // Would catch: an open task with no type, or one of no known type, passed as good after the move; a finished one refused for it, which
@@ -215,9 +215,7 @@ fn an_open_task_of_the_new_layout_with_no_type_is_listed_with_that_fault() {
     };
     let git = |words: &[&str]| {
         let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
-        assert!(
-            l7r_base::testkit::git::run(&d.to_string_lossy(), &[&who[..], words].concat()).ok()
-        );
+        assert!(l7r_os::testkit::git::run(&d.to_string_lossy(), &[&who[..], words].concat()).ok());
     };
     let faulty = |listed: Vec<Listed>| -> Vec<String> {
         let all = listed.into_iter();

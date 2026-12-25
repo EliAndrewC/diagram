@@ -1,6 +1,6 @@
 // `l7r-gate measure audit runs|guards|claims`: three of `make audit`'s sections. They are the gate runs and the bypasses (the run
 // records' store, `l7r_records::records`), the guard firings (`~/.claude/guard-log/`), and the feature numbers claimed
-// (`feature-numbers.jsonl` in the main checkout's tooling home, `l7r_base::tooling_home`).
+// (`feature-numbers.jsonl` in the main checkout's tooling home, `l7r_os::tooling_home`).
 //
 // The output and the failures keep the form of the Python recipes this replaced. So a value prints as Python prints it, and a
 // record that is no JSON, or lacks a field its line cannot do without, or holds a value of the wrong type ends the section: what
@@ -13,7 +13,7 @@ use std::collections::HashSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::pyjson::{py_float, py_str};
+use l7r_text::pyjson::{py_float, py_str};
 use serde_json::Value;
 
 use crate::Reply;
@@ -310,7 +310,7 @@ fn runs(cwd: &Path, out: &mut Out) -> Result<(), String> {
             pad(field(r, "seconds")?, false, 4)?,
             pad(field(r, "result")?, true, 22)?,
             s(field(r, "commit")?),
-            l7r_base::py_text::strip(&tail)
+            l7r_text::py_text::strip(&tail)
         ));
     }
     if last.is_empty() {
@@ -577,16 +577,16 @@ fn guards(dir: &Path, cwd: &Path, out: &mut Out) -> Result<(), String> {
 // checkout is found by reading files, with no git process.
 fn claims(cwd: &Path, out: &mut Out) -> Result<(), String> {
     // outside a repository the path is relative to `cwd`
-    let mirror = l7r_base::layout::Layout::of(cwd)
+    let mirror = l7r_text::layout::Layout::of(cwd)
         .map(|l| l.main_checkout())
         .unwrap_or_default();
-    let p = l7r_base::tooling_home::path(&mirror, "feature-numbers.jsonl");
+    let p = l7r_os::tooling_home::path(&mirror, "feature-numbers.jsonl");
     let mut rows = Vec::new();
     if cwd.join(&p).is_file() {
         let bytes = std::fs::read(cwd.join(&p)).map_err(io)?;
         let text = String::from_utf8(bytes).map_err(|e| format!("UnicodeDecodeError: {e}"))?;
         for l in l7r_records::features::splitlines(&text) {
-            if !l7r_base::py_text::strip(l).is_empty() {
+            if !l7r_text::py_text::strip(l).is_empty() {
                 rows.push(
                     serde_json::from_str::<Value>(l)
                         .map_err(|e| format!("json.decoder.JSONDecodeError: {e}"))?,

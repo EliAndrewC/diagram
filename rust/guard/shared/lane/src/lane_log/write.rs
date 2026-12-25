@@ -14,8 +14,8 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
 
-use l7r_base::names::LANE_DIR;
-use l7r_base::names::LANE_LOG;
+use l7r_text::names::LANE_DIR;
+use l7r_text::names::LANE_LOG;
 
 // The lane log's events, the only ones [`append`] writes, many with the main fields of their line. The files named are under
 // `rust/gate/crates/`. The correctness tier is the run over a frozen tip of `staging` that moves `develop`.
@@ -221,7 +221,7 @@ fn locked<T>(common: &Path, secs: f64, f: impl FnOnce() -> Result<T, String>) ->
     let at = common.join(LANE_DIR).join(REPAIRS_LOCK);
     // each refusal names the repairs' file, as a failed write does, and the lock
     let of = repairs_path(common);
-    let lock = match l7r_base::tool::flock_within(&at, secs) {
+    let lock = match l7r_os::tool::flock_within(&at, secs) {
         Ok(Some(lock)) => lock,
         Ok(None) => {
             return Err(format!(
@@ -239,7 +239,7 @@ fn locked<T>(common: &Path, secs: f64, f: impl FnOnce() -> Result<T, String>) ->
         }
     };
     let out = f();
-    let _ = l7r_base::tool::flock(&lock, "-u");
+    let _ = l7r_os::tool::flock(&lock, "-u");
     out
 }
 

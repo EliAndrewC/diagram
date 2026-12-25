@@ -20,10 +20,10 @@ use std::time::UNIX_EPOCH;
 
 mod touched;
 
-use l7r_base::builder_pool::{self, Base};
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::Reply;
 use l7r_gate_task_brief::builder_done::{self, Found, Words};
+use l7r_os::tempdir::TempDir;
+use l7r_text::builder_pool::{self, Base};
 
 use super::super::branches::{self, short, STAGING};
 use super::super::carry::foresee;

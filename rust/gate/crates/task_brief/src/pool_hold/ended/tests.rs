@@ -6,7 +6,7 @@ use super::lines;
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn the_holds_past_their_end_are_said_by_their_end_and_once() {
-    let dir = l7r_base::tempdir::TempDir::new("hold-ended-said");
+    let dir = l7r_os::tempdir::TempDir::new("hold-ended-said");
     let c: &std::path::Path = &dir;
     let run = ["run".to_owned()];
     let names = |n: &[&str]| n.iter().map(|n| (*n).to_owned()).collect::<Vec<_>>();

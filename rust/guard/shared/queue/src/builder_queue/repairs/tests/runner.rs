@@ -83,7 +83,7 @@ fn a_taking_of_main_s_conflict_is_the_tier_runner_s_before_its_owed_line_while_i
             .join(l7r_lane::lane_wake::CHECK_LOCK),
     )
     .unwrap();
-    assert!(l7r_base::tool::flock(&lock, "-x"));
+    assert!(l7r_os::tool::flock(&lock, "-x"));
     let o = offer(&common, &[]);
     let (_, why) = o.passed.iter().find(|(r, _)| r.id == "r213").unwrap();
     assert_eq!(
@@ -165,7 +165,7 @@ fn a_repair_the_runner_is_briefing_is_outside_the_count_before_its_moved_line() 
     let outside = || runner_held(&common, &trees).len();
     assert_eq!(outside(), 0);
     let turn = briefing::path(&common, "r1");
-    let lock = l7r_base::tool::flock_within(&turn, 0.0).unwrap().unwrap();
+    let lock = l7r_os::tool::flock_within(&turn, 0.0).unwrap().unwrap();
     // the run list's turn of it, unmarked: its tree counts until its `run-dispatch` move
     assert_eq!(outside(), 0);
     std::fs::write(&turn, briefing::MARK).unwrap();
@@ -180,7 +180,7 @@ fn a_repair_the_runner_is_briefing_is_outside_the_count_before_its_moved_line() 
     assert_eq!(outside(), 0);
     runner(&common, "runner");
     lane_with(&common, &[]);
-    assert!(l7r_base::tool::flock(&lock, "-u"));
+    assert!(l7r_os::tool::flock(&lock, "-u"));
     assert_eq!(outside(), 0);
     assert_eq!(ready(&common), ["r1", "r2", "r3"]);
 }
@@ -258,7 +258,7 @@ fn a_stop_s_runner_held_and_lane_rule_parse_each_log_once() {
     let _ = (r.lane().len(), r.waiting().len());
     let counts = (
         parsed("lane.jsonl"),
-        parsed(l7r_base::names::POOL_LOG.rsplit('/').next().unwrap()),
+        parsed(l7r_text::names::POOL_LOG.rsplit('/').next().unwrap()),
         parsed("repairs.jsonl"),
     );
     assert_eq!(counts, (1, 1, 1));
@@ -271,7 +271,7 @@ fn a_stop_s_runners_and_ranking_build_the_open_repairs_once() {
     let (_dir, clone, common) = super::coordinator_with_queue("runner-offer");
     runner(&common, "runner");
     lane_with(&common, &[OWED_MOVED]);
-    let trees = l7r_base::builder_pool::read(&common);
+    let trees = l7r_text::builder_pool::read(&common);
     l7r_lane::lane_log::PARSED.with_borrow_mut(Vec::clear);
     let r = l7r_lane::lane_wake::Reading::new(common.clone());
     assert!(runner_held_in(&r, &trees).is_empty());
@@ -295,7 +295,7 @@ fn a_stop_s_offers_and_runners_count_read_the_runner_s_repairs_once() {
     let (_dir, clone, common) = super::coordinator_with_queue("runner-owned-once");
     runner(&common, "runner");
     lane_with(&common, &[OWED_MOVED]);
-    let trees = l7r_base::builder_pool::read(&common);
+    let trees = l7r_text::builder_pool::read(&common);
     let r = l7r_lane::lane_wake::Reading::new(common.clone());
     super::super::runner::OWNED_READS.set(0);
     assert!(runner_held_in(&r, &trees).is_empty());
@@ -324,14 +324,14 @@ fn pool_idle_counts_no_tree_the_runner_s_builder_holds() {
     let (_dir, clone, common) = super::coordinator_with_queue("runner-idle");
     let b2 = common.parent().unwrap().join(".worktrees/b2");
     std::fs::create_dir_all(&b2).unwrap();
-    let mut trees = l7r_base::builder_pool::read_all(&common);
-    trees.push(l7r_base::builder_pool::Tree {
+    let mut trees = l7r_text::builder_pool::read_all(&common);
+    trees.push(l7r_text::builder_pool::Tree {
         tree: b2,
         feature: "461".to_owned(),
         tasks: vec!["T13".to_owned()],
         since: "2026-12-05T12:00:00Z".to_owned(),
     });
-    l7r_base::builder_pool::write(&common, &trees).unwrap();
+    l7r_text::builder_pool::write(&common, &trees).unwrap();
     runner(&common, "runner");
     lane_with(&common, &[OWED_MOVED]);
     assert!(matches!(idle(&clone, 1), Verdict::Idle(_)));
@@ -360,15 +360,15 @@ fn with_no_tree_free_a_fix_s_tree_outside_the_count_is_room_for_a_new_one() {
     lane_with(&common, &[OWED_MOVED]);
     assert_eq!(idle(&clone, 1), Verdict::Quiet);
     // b2 holds r1's task for the runner's builder: outside the count, so a tree beyond it is room
-    let mut trees = l7r_base::builder_pool::read_all(&common);
+    let mut trees = l7r_text::builder_pool::read_all(&common);
     trees.push(held(&b2.to_string_lossy(), "461", &["T13"]));
-    l7r_base::builder_pool::write(&common, &trees).unwrap();
+    l7r_text::builder_pool::write(&common, &trees).unwrap();
     let Verdict::Idle(i) = idle(&clone, 1) else {
         panic!("{:?}", idle(&clone, 1))
     };
     assert_eq!(i.tree, std::path::PathBuf::new(), "{i:?}");
     let read = l7r_lane::lane_wake::Reading::new(common.clone());
-    let pool = l7r_base::builder_pool::read(&common);
+    let pool = l7r_text::builder_pool::read(&common);
     assert!(crate::builder_queue::fix_room(&read, &pool, 1));
     // a tree for the builders and one for the fix already stand: no more room
     assert!(!crate::builder_queue::fix_room(&read, &pool, 0));
@@ -405,7 +405,7 @@ fn a_lint_only_early_fix_up_is_the_runner_s_while_its_head_start_runs_and_pool_i
             .join(l7r_lane_facts::runner::RUNNER_LOCK),
     )
     .unwrap();
-    assert!(l7r_base::tool::flock(&lock, "-x"));
+    assert!(l7r_os::tool::flock(&lock, "-x"));
     let fixup = r#"{"utc": "2026-12-05T23:48:34Z", "event": "fixup", "batch": "461-7", "n": 1, "repair": "r1", "base": "b", "ref": "refs/l7r/batch/461-7"}"#;
     lane_with(&common, &[fixup]);
     let o = offer(&common, &[]);
@@ -456,7 +456,7 @@ fn a_fix_up_s_head_start_is_the_runner_s_only_while_it_lives_and_until_its_batch
             .join(l7r_lane_facts::runner::RUNNER_LOCK),
     )
     .unwrap();
-    assert!(l7r_base::tool::flock(&lock, "-x"));
+    assert!(l7r_os::tool::flock(&lock, "-x"));
     assert_eq!(runner_owned(&common), ["r1"]);
     // the batch's fix-up owed unbuilt past the ceiling: the session's to brief, the runner alive
     let unbuilt = r#"{"utc": "2026-12-06T00:33:40Z", "event": "owed", "batch": "461-7", "why": "fixup-unbuilt", "at": 1.0, "line": "lane: batch 461-7's fix-up r1 is owed 45 minutes"}"#;
@@ -478,7 +478,7 @@ fn a_runner_owned_repair_is_owed_a_tree_until_a_tree_holds_its_tasks() {
     let (_dir, common) = world("runner-owed-tree");
     runner(&common, "runner");
     lane_with(&common, &[OWED_MOVED]);
-    let owed = |held: &[l7r_base::builder_pool::Tree]| -> Vec<String> {
+    let owed = |held: &[l7r_text::builder_pool::Tree]| -> Vec<String> {
         crate::handout::owed(&common, held)
             .into_iter()
             .map(|r| r.id)
@@ -491,7 +491,7 @@ fn a_runner_owned_repair_is_owed_a_tree_until_a_tree_holds_its_tasks() {
         .find(|(r, _)| r.id == "r1")
         .unwrap()
         .0;
-    let tree = |feature: &str| l7r_base::builder_pool::Tree {
+    let tree = |feature: &str| l7r_text::builder_pool::Tree {
         tree: "/diagram/.worktrees/b1".into(),
         feature: feature.to_owned(),
         tasks: r1.tasks.clone(),

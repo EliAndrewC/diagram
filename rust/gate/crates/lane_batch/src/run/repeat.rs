@@ -184,7 +184,7 @@ pub fn before(lines: &[Value], id: &str, set: &[String], content: &str, now: f64
         return repeat;
     }
     let began = runs.first().and_then(|x| {
-        let at = x["utc"].as_str().and_then(l7r_base::iso::parse)?;
+        let at = x["utc"].as_str().and_then(l7r_os::iso::parse)?;
         Some(at - x["minutes"].as_f64().unwrap_or_default() * 60.0)
     });
     let minutes = began.map_or(0.0, |b| ((now - b).max(0.0) / 6.0).round() / 10.0);

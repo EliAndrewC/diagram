@@ -2,7 +2,7 @@
 // The builder's start base. At `start-base` = `develop` (`l7r_lane::tiers`) the tree of a handout with no `at=`, held and out of the
 // registry's turn, stands at `develop`'s tip, or at `staging`'s where the task needs what only `staging` holds (`start.rs`), the commit
 // kept at `refs/l7r/base/<feature>-<tasks>` until the tree's release. `develop` itself never moves here: only the correctness tier moves
-// it. The registry's entry records each such handout's start and its base's sha (`l7r_base::builder_pool::Started`), the word `origin`
+// it. The registry's entry records each such handout's start and its base's sha (`l7r_text::builder_pool::Started`), the word `origin`
 // standing for every start but those two, so a hand-in follows its tree's start whatever the knob says later.
 //
 // Nothing is asked of main: a handout that merged it would be refused whenever the merge failed, and no builder could start until that
@@ -17,7 +17,7 @@ use std::process::Command;
 
 use l7r_gate_core::Reply;
 
-use l7r_base::builder_pool::{self, Started};
+use l7r_text::builder_pool::{self, Started};
 
 use super::start::{Start, STAGING};
 use super::{git, lock, refused, text, Env, Pool};
@@ -76,7 +76,7 @@ pub(super) fn door(land: &[String], tree: &Path, args: &[&str]) -> (i32, String,
     };
     let mut door = Command::new(exe);
     door.args(first).args(args).current_dir(tree);
-    match l7r_base::spawn::output(&mut door) {
+    match l7r_os::spawn::output(&mut door) {
         Ok(o) => (
             o.status.code().unwrap_or(2),
             String::from_utf8_lossy(&o.stdout).into_owned(),

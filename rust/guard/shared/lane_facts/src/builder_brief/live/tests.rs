@@ -19,7 +19,7 @@ fn agent(dir: &Path, id: &str, first: &str, ago: u64) {
 // marker, a meta file and an unreadable directory give none.
 #[test]
 fn a_briefed_agent_whose_transcript_moved_within_the_bound_is_live() {
-    let d = l7r_base::tempdir::TempDir::new("live-builders");
+    let d = l7r_os::tempdir::TempDir::new("live-builders");
     let dir = d.join("s1/subagents");
     std::fs::create_dir_all(&dir).unwrap();
     let marked = |tree: &str| {

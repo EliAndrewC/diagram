@@ -1,4 +1,4 @@
-// NOTHING COMPILES IN A LIGHT BUILDER'S TREE: a light tree (`l7r_base::builder_pool::is_light`) has no build cache and is for documents and
+// NOTHING COMPILES IN A LIGHT BUILDER'S TREE: a light tree (`l7r_text::builder_pool::is_light`) has no build cache and is for documents and
 // comments. A builder that holds one is refused cargo, rustc and each make target that builds ([`BUILDS`], held to the Makefile by a
 // test), and the refusal says what to run instead. This is the first of three layers: the compiling steps of `l7r-gate rust` refuse there
 // too (`rust/gate/crates/rustc/src/rustc/light.rs`), and the tool wrappers run a kept build and make none (`scripts/gates/l7r-gate.sh`), so
@@ -9,15 +9,15 @@ use std::path::Path;
 
 use l7r_base::light_builds::BUILDS;
 use l7r_base::make::{invoked, POS};
-use l7r_base::regex::Lazy;
-use l7r_base::shape::{strip_heredocs, strip_quotes};
+use l7r_text::regex::Lazy;
+use l7r_text::shape::{strip_heredocs, strip_quotes};
 
 // Asked of every builder's command, so built only for one that names either.
 static CARGO: Lazy = Lazy::new(
     |t| t.contains("cargo") || t.contains("rustc"),
     || {
         let pattern = format!(r"{POS}\\?(?:\S*/)?(cargo|rustc)(?:\W|$)");
-        l7r_base::regex::build(&pattern).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
+        l7r_text::regex::build(&pattern).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
     },
 );
 

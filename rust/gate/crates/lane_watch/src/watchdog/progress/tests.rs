@@ -13,7 +13,7 @@ const TIER: &str = include_str!("fixtures/tier-2026-12-21.jsonl");
 const CHECK_3485: &str = include_str!("fixtures/check-3485.log");
 
 fn at(s: &str) -> f64 {
-    l7r_base::iso::parse(s).unwrap()
+    l7r_os::iso::parse(s).unwrap()
 }
 
 // The recorded tier lines up to (not including) the first `event` line of `id`.

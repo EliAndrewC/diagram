@@ -72,7 +72,7 @@ fn a_hand_in_spanning_features_is_blocking_by_its_other_feature_s_box() {
     let line = serde_json::json!({"utc": "2026-11-30T00:00:00Z", "event": "done", "tree": "t", "detail": "77 T02,78:T01",
         "commit": sha, "handed_in": true});
     std::fs::write(
-        w.common.join(l7r_base::names::POOL_LOG),
+        w.common.join(l7r_text::names::POOL_LOG),
         format!("{line}\n"),
     )
     .unwrap();

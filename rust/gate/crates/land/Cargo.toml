@@ -13,9 +13,10 @@ l7r_gate_land_filing = { path = "../land_filing" }
 l7r_gate_land_hand_in = { path = "../land_hand_in" }
 l7r_gate_land_run = { path = "../land_run" }
 l7r_gate_task_base = { path = "../task_base" }
-l7r_base = { path = "../../../guard/shared/base" }
+l7r_text = { path = "../../../guard/shared/text" }
 
 [dev-dependencies]
+l7r_os = { path = "../../../guard/shared/os" }
 l7r_gate_core = { path = "../core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
 l7r_gate_owed = { path = "../owed", features = ["testkit"] }

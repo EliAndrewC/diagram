@@ -4,7 +4,7 @@
 // else is asked again for up to [`WAIT_S`] and then said.
 //
 // "The clone" here is the git common directory, the one directory every tree of the clone shares, with the lane's home
-// (`l7r-lane/`) under it. It names no tree: a caller wanting one asks `l7r_base::layout` with it. Git is asked, although
+// (`l7r-lane/`) under it. It names no tree: a caller wanting one asks `l7r_text::layout` with it. Git is asked, although
 // `layout::common_dir` reads the same answer from the files, because git's own words are what tells no clone from no answer
 // ([`read`]).
 

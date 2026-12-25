@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use super::super::{idle, Idle, Verdict};
 use super::*;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -62,7 +62,7 @@ pub(super) fn registry(common: &Path, free: &[&str]) {
     };
     let mut trees = vec![tree(
         coordinator(common),
-        l7r_base::builder_pool::COORDINATOR,
+        l7r_text::builder_pool::COORDINATOR,
     )];
     let checkout = common.parent().unwrap();
     trees.extend(
@@ -70,7 +70,7 @@ pub(super) fn registry(common: &Path, free: &[&str]) {
             .map(|r| tree(checkout.join(".worktrees").join(r), "")),
     );
     std::fs::create_dir_all(common).unwrap();
-    l7r_base::builder_pool::write(common, &trees).unwrap();
+    l7r_text::builder_pool::write(common, &trees).unwrap();
 }
 
 // A lane's repairs, ejects and done lines in the develop branch layout: the checkout `diagram` holds the common directory, the
@@ -438,7 +438,7 @@ fn an_integrate_entry_is_briefed_as_a_fix_with_its_log_and_its_conflicting_files
 pub(super) fn coordinator_with_queue(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let (dir, common) = world(tag);
     let coord = coordinator(&common);
-    l7r_base::testkit::worktree(&common, &coord, "coordinator");
+    l7r_os::testkit::worktree(&common, &coord, "coordinator");
     put(&coord.join("specs/451-x/tasks.md"), "- [ ] T3 open\n");
     put(
         &coord.join("specs/451-x/queue.txt"),

@@ -1,6 +1,6 @@
 // A red that an open task or a recorded ruling names is placed.
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::{by, names, placings};
 

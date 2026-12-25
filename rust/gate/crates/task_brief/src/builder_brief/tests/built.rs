@@ -57,7 +57,7 @@ fn the_2026_12_08_case_a_task_whose_line_names_its_standing_evidence_is_refused_
     drop(dir);
 }
 
-fn builder_pool_free(t: &l7r_base::builder_pool::Tree) -> bool {
+fn builder_pool_free(t: &l7r_text::builder_pool::Tree) -> bool {
     t.free()
 }
 

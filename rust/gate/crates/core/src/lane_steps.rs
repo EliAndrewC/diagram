@@ -34,7 +34,7 @@ pub fn answered(reply: Option<&'static str>) -> Asked {
             stderr: Vec::new(),
         })
     };
-    l7r_base::spawn::answering(Some(Rc::new(answer)));
+    l7r_os::spawn::answering(Some(Rc::new(answer)));
     asked
 }
 
@@ -47,19 +47,19 @@ mod tests {
     // Would catch an answer given to a program that is no step, which would then never be started.
     #[test]
     fn a_step_is_answered_and_kept_and_no_other_command_is() {
-        let dir = l7r_base::tempdir::TempDir::new("core-lane-steps");
+        let dir = l7r_os::tempdir::TempDir::new("core-lane-steps");
         let file = dir.join("reply.json");
         let ask = |verb: &str| {
             let mut cmd = Command::new("bash");
             cmd.args(["l7r-gate.sh", verb, "before-next"]).arg(&file);
-            l7r_base::spawn::answered(&cmd, "{}").map(|o| o.status.code())
+            l7r_os::spawn::answered(&cmd, "{}").map(|o| o.status.code())
         };
         let asked = answered(Some("the reply"));
         assert_eq!(ask("lane-step"), Some(Some(0)));
         assert_eq!(std::fs::read_to_string(&file).unwrap(), "the reply");
         assert_eq!(*asked.borrow(), "before-next {}\n");
         assert_eq!(ask("land"), None);
-        assert_eq!(l7r_base::spawn::answered(&Command::new("bash"), ""), None);
+        assert_eq!(l7r_os::spawn::answered(&Command::new("bash"), ""), None);
         let unanswered = answered(None);
         assert_eq!(ask("lane-step"), Some(Some(127)));
         assert_eq!(*unanswered.borrow(), "before-next {}\n");

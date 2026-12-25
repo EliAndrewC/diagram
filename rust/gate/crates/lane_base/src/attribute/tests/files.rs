@@ -174,7 +174,7 @@ const REGEX_SCANS: &str = "\
 
 thread 'checks::documents::regex_scans::every_regex_is_built_unlimited_and_every_scan_ends_on_its_error' panicked at gate/crates/checks/src/checks/documents/regex_scans.rs:129:5:
 assertion `left == right` failed
-  left: [\"rust/guard/src/suite_tools/deps/own/readers.rs:94: `Regex::new` keeps fancy_regex's 1,000,000-step limit, past which a search errs (a scan spins, a single search reads as no match) - build it with `l7r_base::regex::build(pattern)` (in the guard crate `l7r_base::regex::build`), or `regex::builder(pattern)` to set another option first\"]
+  left: [\"rust/guard/src/suite_tools/deps/own/readers.rs:94: `Regex::new` keeps fancy_regex's 1,000,000-step limit, past which a search errs (a scan spins, a single search reads as no match) - build it with `l7r_text::regex::build(pattern)` (in the guard crate `l7r_text::regex::build`), or `regex::builder(pattern)` to set another option first\"]
  right: []
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 ";
@@ -241,7 +241,7 @@ fn a_repo_wide_check_s_red_names_the_change_holding_a_path_its_failure_names_ove
     // an absolute path under the tree is read from its root; a URL, a bare word and a module path are no path
     let other = FILE_SCALE.replace(
         "\"rust/guard/shared/records/src/tree.rs\"",
-        "\"/lane/rust/guard/shared/records/src/tree.rs\", https://example.org/a.rs l7r_base::regex",
+        "\"/lane/rust/guard/shared/records/src/tree.rs\", https://example.org/a.rs l7r_text::regex",
     );
     let r = reds(&events, SPAN, &at("/lane"), &other);
     assert_eq!(

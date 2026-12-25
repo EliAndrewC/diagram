@@ -5,12 +5,12 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::{decide, judge, Config};
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
 
-fn dir(tag: &str) -> l7r_base::tempdir::TempDir {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-batching-{tag}"));
+fn dir(tag: &str) -> l7r_os::tempdir::TempDir {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-batching-{tag}"));
     d
 }
 
@@ -197,8 +197,8 @@ fn each_session_keeps_its_own_window() {
         matches!(&got[..], [Answer::Print(t)] if t.contains("tool=unknown") && t.contains("a_b.state3"))
     );
     // the test thread's own environment: the process's, set here, would stay set for every later batching test
-    l7r_base::env::set("BATCH_THRESHOLD", "3");
-    l7r_base::env::set("BATCH_STATE_DIR", d.join("real"));
+    l7r_text::env::set("BATCH_THRESHOLD", "3");
+    l7r_text::env::set("BATCH_STATE_DIR", d.join("real"));
     let real = Event {
         name: "status".to_owned(),
         input: json!({}),

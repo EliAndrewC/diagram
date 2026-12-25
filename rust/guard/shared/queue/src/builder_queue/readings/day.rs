@@ -33,7 +33,7 @@ pub fn until_waits(title: &str) -> Option<String> {
     let ahead = now() < i64::try_from(at).ok()?.saturating_mul(1_000_000);
     ahead.then(|| {
         crate::builder_queue::policy::kept::lapses_at(at);
-        l7r_base::iso::utc(at)
+        l7r_os::iso::utc(at)
     })
 }
 

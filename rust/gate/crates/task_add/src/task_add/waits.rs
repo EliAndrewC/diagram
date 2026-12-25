@@ -30,8 +30,8 @@ pub(super) fn read(title: String, performance: bool) -> Result<String, Reply> {
         return no("a PERF=1 task's line waits on no time (451 T102)".to_owned());
     }
     #[expect(clippy::cast_precision_loss, reason = "epoch seconds")]
-    if at as f64 <= l7r_base::iso::now() {
-        let at = l7r_base::iso::utc(at);
+    if at as f64 <= l7r_os::iso::now() {
+        let at = l7r_os::iso::utc(at);
         return no(format!(
             "its wait until {at} is past, so the task would wait on nothing"
         ));

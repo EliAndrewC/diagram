@@ -9,7 +9,7 @@ use super::brought;
 const DIR: &str = "specs/300-x";
 
 // A copy holding the feature's spec, `plan` its plan, and the record's one question.
-fn copy(tag: &str, plan: &str) -> l7r_base::tempdir::TempDir {
+fn copy(tag: &str, plan: &str) -> l7r_os::tempdir::TempDir {
     let dir = scratch(tag);
     put(&dir, &format!("{DIR}/spec.md"), "# Spec\n");
     put(&dir, &format!("{DIR}/plan.md"), plan);

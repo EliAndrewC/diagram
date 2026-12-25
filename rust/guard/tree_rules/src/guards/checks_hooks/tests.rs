@@ -1,9 +1,9 @@
 use serde_json::json;
 
 use super::GUARD;
-use l7r_base::session::Session;
-use l7r_base::testkit::clone_at;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
+use l7r_os::testkit::clone_at;
 
 fn run(name: &str, input: &serde_json::Value) -> Vec<Answer> {
     (GUARD.decide)(
@@ -54,12 +54,12 @@ fn a_call_with_no_cwd_reads_only_the_tree_its_test_names() {
     std::fs::write(&state_file, &planted).unwrap();
     let unnamed = run("PostToolUse", &bare);
     let untouched = std::fs::read_to_string(&state_file).unwrap();
-    l7r_base::env::set("PWD", root.as_os_str());
+    l7r_text::env::set("PWD", root.as_os_str());
     let log = root.join("guard-log");
-    l7r_base::env::set("GUARD_LOG_DIR", log.as_os_str());
+    l7r_text::env::set("GUARD_LOG_DIR", log.as_os_str());
     let named = run("PostToolUse", &bare);
-    l7r_base::env::unset("GUARD_LOG_DIR");
-    l7r_base::env::unset("PWD");
+    l7r_text::env::unset("GUARD_LOG_DIR");
+    l7r_text::env::unset("PWD");
     let plan = std::fs::read_to_string(root.join("specs/900-a/plan.md")).unwrap();
     assert!(unnamed.is_empty() && untouched == planted, "{untouched}");
     let refused = matches!(&named[..], [Answer::Refuse(t)] if t.contains("written back"));
@@ -205,7 +205,7 @@ fn a_hold_kept_by_record_edit_is_written_back_by_checks_hooks() {
     let plan = root.join("specs/900-a/plan.md");
     std::fs::create_dir_all(root.join("specs/900-a")).unwrap();
     std::fs::write(&plan, "# p\n\n## T01 x\n\nbefore\n").unwrap();
-    let now = l7r_base::iso::now();
+    let now = l7r_os::iso::now();
     std::fs::write(
         &state_file,
         json!({"plan_holds": {"h": {"feature": "900-a", "task": "T01", "t": now,

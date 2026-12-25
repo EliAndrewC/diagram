@@ -1,7 +1,7 @@
 // The filings step's road on descriptions, and its lines on a bare directory, where every git call fails and what is then written
 // is the case.
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::*;
 use crate::run::bare::{lane, lane_at, of};
@@ -160,9 +160,9 @@ fn a_filings_batch_pushed_ends_owing_the_session_nothing_its_mirror_s_refresh_sa
 // An engine file `develop` moves out of the engine is an engine path it changes.
 #[test]
 fn an_engine_file_moved_out_of_the_engine_is_named() {
-    let dir = l7r_base::tempdir::TempDir::new("filings-moved");
+    let dir = l7r_os::tempdir::TempDir::new("filings-moved");
     let git = |args: &[&str]| {
-        let said = l7r_base::testkit::git::run(&dir.to_string_lossy(), args);
+        let said = l7r_os::testkit::git::run(&dir.to_string_lossy(), args);
         assert!(said.ok(), "{args:?}: {}", said.err);
     };
     git(&["init", "-q", "-b", "main"]);

@@ -122,7 +122,7 @@ pub fn ticked_by_task(d: &Path) -> Vec<String> {
 // directories, to refuse a hand-in's fix whose ruling stands there.
 #[must_use]
 pub fn held_homes(root: &Path) -> Vec<PathBuf> {
-    let clone = l7r_base::layout::Layout::of(root)
+    let clone = l7r_text::layout::Layout::of(root)
         .map(|l| l.coordinator())
         .filter(|c| !same_tree(c, root));
     // `all` gives both the open features and the archived ones

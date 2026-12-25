@@ -109,13 +109,13 @@ fn a_tree_its_task_held_before_the_brief_is_kept_and_said_so() {
     let (t, common) = repo("t613-held");
     let tree = t.path().join("b6");
     std::fs::create_dir_all(&tree).unwrap();
-    let held = l7r_base::builder_pool::Tree {
+    let held = l7r_text::builder_pool::Tree {
         tree: tree.clone(),
         feature: "485".to_owned(),
         tasks: vec!["T147".to_owned()],
         since: "2026-12-16T08:00:00Z".to_owned(),
     };
-    l7r_base::builder_pool::write(&common, &[held]).unwrap();
+    l7r_text::builder_pool::write(&common, &[held]).unwrap();
     let shell = logging_shell(t.path());
     let env = |k: &str| match k {
         PROGRAM => Some("/no/such/claude".to_owned()),
@@ -200,14 +200,14 @@ fn doubled(tag: &str, since: &str) -> (Value, Vec<String>, Vec<String>) {
     )
     .unwrap();
     // the registry as the other path's take leaves it, set in place by the brief: not held before it
-    let taken = l7r_base::builder_pool::Tree {
+    let taken = l7r_text::builder_pool::Tree {
         tree: tree.clone(),
         feature: "main".to_owned(),
         tasks: vec!["r621".to_owned()],
         since: since.to_owned(),
     };
-    l7r_base::builder_pool::write(&common, &[taken]).unwrap();
-    let registry = common.join(l7r_base::builder_pool::FILE);
+    l7r_text::builder_pool::write(&common, &[taken]).unwrap();
+    let registry = common.join(l7r_text::builder_pool::FILE);
     let aside = t.path().join("taken.json");
     std::fs::rename(&registry, &aside).unwrap();
     let shell = logging_shell(t.path());

@@ -26,9 +26,9 @@ fn a_pass_older_than_its_bound_lapses_at_the_ranking_and_a_fresh_one_stands() {
         clippy::cast_sign_loss,
         reason = "epoch seconds"
     )]
-    let now = l7r_base::iso::now() as u64;
-    let old = l7r_base::iso::utc(now - crate::sched_pass::LAPSE_SECS - 60);
-    let fresh = l7r_base::iso::utc(now - 60);
+    let now = l7r_os::iso::now() as u64;
+    let old = l7r_os::iso::utc(now - crate::sched_pass::LAPSE_SECS - 60);
+    let fresh = l7r_os::iso::utc(now - 60);
     crate::sched_pass::record(
         &common,
         &[("451 T3".to_owned(), state("451 T3"))],

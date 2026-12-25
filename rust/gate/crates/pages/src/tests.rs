@@ -118,7 +118,7 @@ fn realpath_resolves_each_link_as_it_meets_it() {
 // git writes them). The registry names the coordinator's tree, which is what makes the layout read as this one. Returned: the checkout
 // and the role's tree, canonical.
 pub(crate) fn layout_tree(d: &Path, role: &str) -> (std::path::PathBuf, std::path::PathBuf) {
-    use l7r_base::builder_pool::{write, Tree, COORDINATOR};
+    use l7r_text::builder_pool::{write, Tree, COORDINATOR};
     let checkout = std::fs::canonicalize(d).unwrap().join("diagram");
     let common = checkout.join(".git");
     for name in [COORDINATOR, role] {

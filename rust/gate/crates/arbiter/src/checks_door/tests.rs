@@ -5,7 +5,7 @@ use super::{close_cli, close_in};
 fn quiet_log() {
     static DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
     DIR.get_or_init(|| {
-        let dir = l7r_base::tempdir::beside_binary("gate-arbiter-log");
+        let dir = l7r_os::tempdir::beside_binary("gate-arbiter-log");
         std::env::set_var("GUARD_LOG_DIR", &dir);
         dir
     });

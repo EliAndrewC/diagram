@@ -22,10 +22,10 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use l7r_base::signal::{Target, SIGKILL};
-use l7r_base::spawn::{answering, Answers};
-use l7r_base::tempdir::TempDir;
 use l7r_gate_task_tree::told::{self, Told};
+use l7r_os::signal::{Target, SIGKILL};
+use l7r_os::spawn::{answering, Answers};
+use l7r_os::tempdir::TempDir;
 
 pub mod sh;
 
@@ -74,7 +74,7 @@ impl Table {
         let at = self.at(p.pid);
         std::fs::create_dir_all(&at).unwrap();
         // the fields after the state: parent, group, session, then up to the 22nd, the start in ticks since the boot
-        let ticks = (l7r_base::iso::now() - BOOTED) * 100.0;
+        let ticks = (l7r_os::iso::now() - BOOTED) * 100.0;
         let zeros = "0 ".repeat(15);
         let stat = format!(
             "{} (described) S {} {} {} {zeros}{ticks:.0} 0\n",
@@ -209,12 +209,12 @@ fn answers(inner: Option<Rc<Answers>>) -> Rc<Answers> {
 }
 
 // What `program args` run in `dir` answers in the stand in force; none where none is in force and it is to be started.
-pub fn asked(dir: &Path, program: &str, args: &[&str]) -> Option<l7r_base::tool::Said> {
+pub fn asked(dir: &Path, program: &str, args: &[&str]) -> Option<l7r_os::tool::Said> {
     in_force()?;
     let mut sh = sh::Sh::of(Command::new(program).args(args).current_dir(dir)).unwrap();
     sh.run_program();
     let text = |t: &str| t.trim_end_matches('\n').to_owned();
-    Some(l7r_base::tool::Said {
+    Some(l7r_os::tool::Said {
         code: sh.status,
         out: text(&sh.out),
         err: text(&sh.err),

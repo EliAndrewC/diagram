@@ -17,13 +17,13 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use fancy_regex::Regex;
 use serde_json::{json, Value};
 
-use l7r_base::log::civil;
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
+use l7r_os::log::civil;
+use l7r_os::session::Session;
 
-use l7r_base::signal::{send, Target, SIGKILL, SIGTERM};
 use l7r_base::state::field;
-use l7r_base::tool::{ask, flock};
+use l7r_os::signal::{send, Target, SIGKILL, SIGTERM};
+use l7r_os::tool::{ask, flock};
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -40,10 +40,10 @@ pub const GUARD: Guard = Guard {
 pub const DEF_ARM: bool = false;
 
 static FAILED: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"^\s*FAIL\S*\s+(\S+)").unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(r"^\s*FAIL\S*\s+(\S+)").unwrap_or_else(|e| unreachable!("{e}"))
 });
 static TRIPWIRE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"tripwire seed\s+(\d+): (?!ok|expected)(.+)")
+    l7r_text::regex::build(r"tripwire seed\s+(\d+): (?!ok|expected)(.+)")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -219,9 +219,9 @@ fn locate(cwd: &str) -> Option<(PathBuf, String)> {
     if !Path::new(cwd).is_dir() {
         return None;
     }
-    let layout = l7r_base::layout::Layout::of(Path::new(cwd))?;
+    let layout = l7r_text::layout::Layout::of(Path::new(cwd))?;
     let top = match layout.shape() {
-        l7r_base::layout::Shape::Layout => {
+        l7r_text::layout::Shape::Layout => {
             let own = Path::new(cwd)
                 .ancestors()
                 .find(|d| d.join(".git").exists())?;
@@ -230,7 +230,7 @@ fn locate(cwd: &str) -> Option<(PathBuf, String)> {
             }
             layout.coordinator()
         }
-        l7r_base::layout::Shape::Clone => {
+        l7r_text::layout::Shape::Clone => {
             let top = layout.common().parent()?.to_path_buf();
             if !top.to_string_lossy().contains("/.clones/") {
                 return None;
@@ -245,7 +245,7 @@ fn locate(cwd: &str) -> Option<(PathBuf, String)> {
 // A file of the idle run's state in the clone's git common directory, never joined onto the tree: the `.git` of the develop branch
 // layout's coordinator tree is a file.
 fn state_file(clone: &Path, name: &str) -> PathBuf {
-    l7r_base::layout::common_dir(clone)
+    l7r_text::layout::common_dir(clone)
         .unwrap_or_else(|| clone.join(".git"))
         .join(name)
 }
@@ -788,7 +788,7 @@ fn timer_pid(pid: &str) -> u32 {
 }
 
 // What an abort signals: the group the timer leads, which the run is in, then the timer itself - each held to a pid above 1 by
-// `l7r_base::signal`.
+// `l7r_os::signal`.
 fn abort_targets(pid: &str) -> [Target; 2] {
     let p = timer_pid(pid);
     [Target::Group(p), Target::Process(p)]

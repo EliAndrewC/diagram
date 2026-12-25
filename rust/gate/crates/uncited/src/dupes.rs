@@ -33,7 +33,7 @@ pub fn fingerprint(text: Option<&str>) -> String {
         return String::new();
     }
     let tail: String = body[200..].iter().collect();
-    l7r_base::sha1::hex(tail.as_bytes())
+    l7r_os::sha1::hex(tail.as_bytes())
 }
 
 // The 4-grams of a text's first `limit` characters, its whitespace squeezed first.

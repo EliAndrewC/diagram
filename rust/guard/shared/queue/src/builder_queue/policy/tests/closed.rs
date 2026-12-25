@@ -190,12 +190,12 @@ fn a_close_is_kept_until_its_feature_moves_on_staging() {
     staging();
     let r = ranked(&clone, "");
     let read = || {
-        let before = l7r_base::testkit::git::asked();
+        let before = l7r_os::testkit::git::asked();
         let names: Vec<String> = policy_closed::passed(&clone, &r)
             .into_iter()
             .map(|p| p.name)
             .collect();
-        (names, l7r_base::testkit::git::asked() - before)
+        (names, l7r_os::testkit::git::asked() - before)
     };
     let (first, walked) = read();
     assert_eq!(first, ["9137 T6"]);

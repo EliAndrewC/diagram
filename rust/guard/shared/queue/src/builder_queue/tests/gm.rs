@@ -29,7 +29,7 @@ fn answered(clone: &Path, id: &str) {
 }
 
 fn board_of(clone: &Path) -> Board {
-    let trees = l7r_base::builder_pool::read(&clone.join(".git"));
+    let trees = l7r_text::builder_pool::read(&clone.join(".git"));
     board(
         clone,
         &clone.join(".git"),

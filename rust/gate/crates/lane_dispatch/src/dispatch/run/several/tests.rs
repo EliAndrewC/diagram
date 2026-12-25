@@ -6,9 +6,9 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering::SeqCst};
 use std::sync::Mutex;
 
-use l7r_base::builder_pool::{self, Tree};
-use l7r_base::tempdir::TempDir;
 use l7r_lane::tiers::{set, START_ROOM_MIB};
+use l7r_os::tempdir::TempDir;
+use l7r_text::builder_pool::{self, Tree};
 use serde_json::{json, Value};
 
 use super::super::tests::{moves_named, run_list, BY};

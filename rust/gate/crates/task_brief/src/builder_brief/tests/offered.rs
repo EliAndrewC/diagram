@@ -73,19 +73,19 @@ fn a_run_list_pick_the_runner_takes_is_no_pick_a_session_s_brief_departs_from() 
         utc: "2026-12-16T12:00:00Z",
     };
     l7r_lane::tiers::set(&root, l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
-    let lane = l7r_base::names::lane_dir(&common);
+    let lane = l7r_text::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
     // the runner gave T06 back; T05 is still its own
     put(
         &lane,
-        l7r_base::names::LANE_LOG,
+        l7r_text::names::LANE_LOG,
         &format!(
             "{}\n",
             serde_json::json!({"utc": "t", "event": "move", "move": l7r_queue::builder_queue::policy::run::RUNNER_REFUSED, "task": "9002 T06", "run": "t"})
         ),
     );
     let lock = lane.join(l7r_lane_facts::runner::RUNNER_LOCK);
-    let held = l7r_base::tool::flock_within(&lock, 1.0).unwrap().unwrap();
+    let held = l7r_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
     let next = crate::builder_queue::run("builder-next", &[], &root, "", 3).stdout;
     assert_eq!(
         first_brief(&next),
@@ -96,7 +96,7 @@ fn a_run_list_pick_the_runner_takes_is_no_pick_a_session_s_brief_departs_from() 
     let e = env(&dir);
     let taken = run(&words(&["T06", "9002", "fix"]), &root, &e, "");
     assert_eq!(taken.code, 0, "{}", taken.stderr);
-    assert!(l7r_base::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
+    assert!(l7r_os::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
     drop(held);
     drop(dir);
 }
@@ -143,19 +143,19 @@ fn a_run_list_pick_the_brief_refuses_as_built_is_said_so_not_as_the_runner_s() {
         "docs/records/guard-messages.tsv",
         &format!("key\tverdict\tchars\tguard\tkind\tby\tover\thead\n{KEY}\tPASS\t387\tx\trefuse\tad2f28\t\tBLOCKED\n"),
     );
-    let lane = l7r_base::names::lane_dir(&common);
+    let lane = l7r_text::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
     // the runner gave T06 back, so it is the session's pick; T07 is the runner's
     put(
         &lane,
-        l7r_base::names::LANE_LOG,
+        l7r_text::names::LANE_LOG,
         &format!(
             "{}\n",
             serde_json::json!({"utc": "t", "event": "move", "move": l7r_queue::builder_queue::policy::run::RUNNER_REFUSED, "task": "9002 T06", "run": "t"})
         ),
     );
     let lock = lane.join(l7r_lane_facts::runner::RUNNER_LOCK);
-    let held = l7r_base::tool::flock_within(&lock, 1.0).unwrap().unwrap();
+    let held = l7r_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
     let next = crate::builder_queue::run("builder-next", &[], &root, "", 3).stdout;
     assert_eq!(
         first_brief(&next),
@@ -177,7 +177,7 @@ fn a_run_list_pick_the_brief_refuses_as_built_is_said_so_not_as_the_runner_s() {
         next.contains("passed over: 9002 T07 - the lane's runner takes it"),
         "{next}"
     );
-    assert!(l7r_base::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
+    assert!(l7r_os::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
     drop(held);
     drop(dir);
 }

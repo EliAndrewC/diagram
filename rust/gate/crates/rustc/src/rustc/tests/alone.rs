@@ -19,7 +19,7 @@ use crate::rustc::kept::alone::{DIR, STEP};
 use crate::rustc::run::Ran;
 use crate::rustc::slot::{around_small, take, Slots, COUNT, MARK, SMALL, USE};
 use crate::rustc::{Kept, Told};
-use l7r_base::tempdir::{Held, TempDir};
+use l7r_os::tempdir::{Held, TempDir};
 
 const ARGS: [&str; 2] = ["test", "--no-run"];
 pub(super) const A_BUILDS_FROM_B: &str = "[package]\n[dependencies]\nb = { path = \"../b\" }\n";
@@ -188,7 +188,7 @@ fn a_build_is_told_alone_only_while_its_key_stands_and_no_input_is_newer() {
     let featured = ["test", "--no-run", "--all-features"];
     assert!(!Told::of(&world, "test", &a, &kept(&world, &a), &featured).alone());
     let flagged = world.map(|w| World {
-        root: l7r_base::env::Rooted::with(root.to_path_buf(), &[("RUSTFLAGS", "-g")]),
+        root: l7r_text::env::Rooted::with(root.to_path_buf(), &[("RUSTFLAGS", "-g")]),
         ..w
     });
     assert!(!alone(&flagged, &a));

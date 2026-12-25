@@ -74,7 +74,7 @@ fn a_resumed_session_stands_by_its_tree_s_claims_unless_another_took_them_since(
 #[test]
 fn a_record_that_cannot_be_written_starts_nothing() {
     let s = Site::new("claims-unwritten");
-    let lane = l7r_base::names::lane_dir(&s.main.join(".git"));
+    let lane = l7r_text::names::lane_dir(&s.main.join(".git"));
     std::fs::create_dir_all(lane.join(crate::taken::TAKEN)).unwrap();
     let (got, said) = s.starts("521 T03", &[]);
     assert_eq!(got, Err(2));

@@ -14,6 +14,8 @@ l7r_gate_ci = { path = "../ci" }
 l7r_gate_comments = { path = "../comments" }
 l7r_gate_core = { path = "../core" }
 l7r_gate_plan = { path = "../plan" }
+l7r_text = { path = "../../../guard/shared/text" }
+l7r_os = { path = "../../../guard/shared/os" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_records = { path = "../../../guard/shared/records" }
 l7r_lane = { path = "../../../guard/shared/lane" }

@@ -127,7 +127,7 @@ fn the_run_file_sorts_its_keys() {
     assert_eq!(got["rows"][0]["stages"]["field"]["ops"]["cells"], 7);
 }
 
-fn world(tag: &str, body: &str) -> l7r_base::tempdir::TempDir {
+fn world(tag: &str, body: &str) -> l7r_os::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
     std::fs::create_dir_all(root.join("docs/records/work-budget")).unwrap();
@@ -142,7 +142,7 @@ fn world(tag: &str, body: &str) -> l7r_base::tempdir::TempDir {
 }
 
 fn git_init(root: &std::path::Path) {
-    let said = l7r_base::testkit::git::run(&root.to_string_lossy(), &["init", "-q"]);
+    let said = l7r_os::testkit::git::run(&root.to_string_lossy(), &["init", "-q"]);
     assert!(said.ok(), "{}", said.err);
 }
 

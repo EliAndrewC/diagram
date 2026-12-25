@@ -63,7 +63,7 @@ fn a_section_runs_to_the_next_heading_of_its_level() {
 
 #[test]
 fn a_notes_page_is_read_from_the_mount() {
-    let d = l7r_base::tempdir::TempDir::new("canon-read");
+    let d = l7r_os::tempdir::TempDir::new("canon-read");
     std::fs::create_dir_all(d.join("setting")).unwrap();
     std::fs::write(
         d.join("setting/l7r.md"),

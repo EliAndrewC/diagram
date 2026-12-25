@@ -7,13 +7,13 @@ use std::process::Command;
 use serde_json::json;
 
 use super::super::stall;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 // `git -C repo <args>`, its committer and author time `at` (epoch seconds) where given; its trimmed stdout.
 fn git_at(repo: &Path, at: Option<f64>, args: &[&str]) -> String {
     // the repository is held in memory (`testkit::git`)
     if args.first() == Some(&"init") {
-        assert!(l7r_base::testkit::git::run(&repo.to_string_lossy(), args).ok());
+        assert!(l7r_os::testkit::git::run(&repo.to_string_lossy(), args).ok());
         return String::new();
     }
     let mut cmd = Command::new("git");
@@ -26,7 +26,7 @@ fn git_at(repo: &Path, at: Option<f64>, args: &[&str]) -> String {
         cmd.env("GIT_COMMITTER_DATE", &date)
             .env("GIT_AUTHOR_DATE", &date);
     }
-    let out = l7r_base::spawn::output(&mut cmd).unwrap();
+    let out = l7r_os::spawn::output(&mut cmd).unwrap();
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
@@ -106,7 +106,7 @@ fn a_hand_in_develop_holds_is_no_work_though_main_lacks_it() {
     set(t.path(), "refs/l7r/done/468-T1", &tip);
     let done = json!({"event": "done", "handed_in": true, "detail": "468 T1", "commit": tip, "utc": "2027-01-15T08:00:00Z"});
     std::fs::write(
-        t.path().join(l7r_base::names::POOL_LOG),
+        t.path().join(l7r_text::names::POOL_LOG),
         done.to_string() + "\n",
     )
     .unwrap();

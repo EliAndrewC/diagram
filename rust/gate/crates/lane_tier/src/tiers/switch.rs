@@ -26,12 +26,12 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_base::builder_pool;
-use l7r_base::layout::Layout;
 use l7r_gate_core::Reply;
 use l7r_lane::{tiers, tiers::By, tiers::START_BASE};
 use l7r_lane_facts::knobs;
 use l7r_lane_facts::knobs::HAND_IN_BASE;
+use l7r_text::builder_pool;
+use l7r_text::layout::Layout;
 
 use super::{changed, in_clone, logged, reply, user};
 use crate::git::git;

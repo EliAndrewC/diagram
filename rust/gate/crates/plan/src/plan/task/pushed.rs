@@ -208,7 +208,7 @@ pub fn unreviewed(root: &Path, range: &str, reference: &str) -> Vec<(String, Opt
 // review still owes its close-out, as [`newly_held`] keeps.
 #[must_use]
 pub fn standalone_held(root: &Path, range: &str, reference: &str) -> Option<String> {
-    let home = spec_dir::rel(root, l7r_base::names::STANDALONE);
+    let home = spec_dir::rel(root, l7r_text::names::STANDALONE);
     let base = range_base(root, range);
     let builder = l7r_lane_facts::knobs::review_tier_at(root).at_builder();
     super::held_row(root, base.as_deref(), reference, &home)

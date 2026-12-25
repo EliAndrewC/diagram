@@ -36,9 +36,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_base::layout::common_git_dir;
 use l7r_gate_core::record::args::{parse_with, Spec};
 use l7r_gate_core::record::repo::git;
+use l7r_text::layout::common_git_dir;
 use serde_json::Value;
 
 use super::events::{fixed, ts};
@@ -451,7 +451,7 @@ pub fn cli(args: &[String], root: &Path, projects: &Path, now: f64) -> Reply {
                 .collect();
             // the events are read and let go before the logs are, so that the two are never held at once
             let waited = task_time::waited(root, &cut, back_h, projects);
-            l7r_base::arena::trim();
+            l7r_os::arena::trim();
             let mut logs = read(&common);
             logs.main = reached(&common, &logs.pool, w.0);
             match waited {

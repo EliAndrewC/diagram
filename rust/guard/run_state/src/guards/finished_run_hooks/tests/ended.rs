@@ -6,9 +6,9 @@ use serde_json::{json, Value};
 
 use super::super::background::{launched, Launch};
 use super::{judge, passed, printed, report, world, World};
-use l7r_base::session::Session;
 use l7r_hooks::protocol::Answer;
 use l7r_hooks::protocol::Event;
+use l7r_os::session::Session;
 
 impl World {
     // A prompt whose lines reach the session.

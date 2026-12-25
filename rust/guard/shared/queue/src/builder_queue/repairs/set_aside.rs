@@ -30,9 +30,9 @@ use serde_json::Value;
 
 use super::{staged, Repair, FIXUP};
 use crate::builder_queue::branches::DEVELOP;
-use l7r_base::names::STAGING;
 use l7r_lane::fix_task::{self, Fix};
 use l7r_lane::pool_hold::{self, Held};
+use l7r_text::names::STAGING;
 // PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept
 use crate::sched_pass::{self, Pass};
 
@@ -190,7 +190,7 @@ impl<'a> Reader<'a> {
         tasks: &[String],
     ) -> bool {
         let common = self.common;
-        let root = l7r_base::layout::Layout::from_common(common).coordinator();
+        let root = l7r_text::layout::Layout::from_common(common).coordinator();
         let fix = Fix {
             root: &root,
             home: key,
@@ -220,7 +220,7 @@ impl<'a> Reader<'a> {
     fn cited(&mut self, key: &str, tasks: &[String]) -> Vec<String> {
         let common = self.common;
         let text = self.lines.entry(key.to_owned()).or_insert_with(|| {
-            let tree = l7r_base::layout::Layout::from_common(common).coordinator();
+            let tree = l7r_text::layout::Layout::from_common(common).coordinator();
             l7r_records::features::spec_dir::matching(&tree, key)
                 .first()
                 .and_then(|d| l7r_records::features::tasks::all_text(d).ok())
@@ -269,18 +269,14 @@ impl<'a> Reader<'a> {
             .clone()
     }
 
-    // Feature `key`'s open tooling fixes as `staging` (`l7r_base::work_base::handed_in`) holds them, read in the coordinator's tree; none where it
+    // Feature `key`'s open tooling fixes as `staging` (`l7r_os::work_base::handed_in`) holds them, read in the coordinator's tree; none where it
     // cannot be read. A hand-in's tick reads it there, and an ejection reopens a fix there that `develop` may still hold settled.
     fn open_fixes(&mut self, key: &str) -> Vec<(String, String)> {
         if let Some(read) = self.open.get(key) {
             return read.clone();
         }
-        let rows = rows_at(
-            self.common,
-            key,
-            l7r_base::work_base::handed_in(self.common),
-        )
-        .map_or_else(String::new, |(_, r)| r);
+        let rows = rows_at(self.common, key, l7r_os::work_base::handed_in(self.common))
+            .map_or_else(String::new, |(_, r)| r);
         let open = l7r_check_rounds::checks::arbiter::open_fixes_in(&rows);
         self.rows.insert(key.to_owned(), rows);
         self.open.insert(key.to_owned(), open.clone());
@@ -306,7 +302,7 @@ impl<'a> Reader<'a> {
 
 // Feature `key`'s directory and its rulings at `at`, read in the coordinator's tree; none where it has none or either cannot be read.
 fn rows_at(common: &Path, key: &str, at: &str) -> Option<(String, String)> {
-    let tree = l7r_base::layout::Layout::from_common(common).coordinator();
+    let tree = l7r_text::layout::Layout::from_common(common).coordinator();
     let dir = l7r_records::features::spec_dir::name(
         l7r_records::features::spec_dir::matching(&tree, key).first()?,
     );

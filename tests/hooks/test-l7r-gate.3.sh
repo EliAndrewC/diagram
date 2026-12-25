@@ -37,7 +37,7 @@ trap 'rm -rf "$TMP"; for p in $(servers); do kill "$p"; done' EXIT
 TOP=$(git -C "$HERE" rev-parse --show-toplevel)
 MIRROR=$(cd "$TOP" && "$STAMP" layout main-checkout 2>/dev/null </dev/null)
 [ -n "$MIRROR" ] || case $TOP in */.worktrees/*) MIRROR=${TOP%%/.worktrees/*} ;; *) MIRROR=$TOP ;; esac
-# where the cache stands, as `l7r_base::tooling_home::path` answers it
+# where the cache stands, as `l7r_os::tooling_home::path` answers it
 CACHE=${L7R_MODEL_CACHE:-$MIRROR/.tooling/model-cache}
 [ -d "$CACHE/models--Xenova--bge-m3" ] || echo "test-l7r-gate.3: no model in $CACHE (the main checkout's, $MIRROR) - copy the host mirror's model cache there, or name one with L7R_MODEL_CACHE=<dir>"
 VEC=$(printf '["the largest single paddy field"]\n' | "$STAMP" embed serve --cache "$CACHE" | python3 -c '

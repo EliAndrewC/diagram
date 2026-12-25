@@ -1,7 +1,7 @@
 // The marks of the open tasks, read from a list, from files and from a commit.
 
 use super::*;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 use std::path::Path;
 
 fn put(root: &Path, rel: &str, text: &str) {

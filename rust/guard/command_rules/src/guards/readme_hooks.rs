@@ -18,12 +18,12 @@ use fancy_regex::Regex;
 
 use crate::guards::make_only_hooks::interp;
 use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::layout;
-use l7r_base::log;
-use l7r_base::session::Session;
-use l7r_base::shape::{shlex, triple_quoted_spans};
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_text::layout;
+use l7r_text::shape::{shlex, triple_quoted_spans};
 use l7r_tree_walk::tree::{classify, git_valued, normpath, walk_judged, Target};
 
 pub const GUARD: Guard = Guard {
@@ -34,7 +34,7 @@ pub const GUARD: Guard = Guard {
 };
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static FILE: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)(^|/)README(\.[A-Za-z0-9]+)?$"));
@@ -654,7 +654,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         }
         Escape::None => {}
     }
-    let home = l7r_base::env::opt("HOME").unwrap_or_default();
+    let home = l7r_text::env::opt("HOME").unwrap_or_default();
     let Some(found) = hit(event, &session.main().to_string_lossy(), &home) else {
         return Vec::new();
     };

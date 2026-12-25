@@ -20,7 +20,7 @@ fn row(slot: f64) -> serde_json::Value {
 #[test]
 fn a_step_on_build_slot_waits_comes_back_once_they_have_stayed_under_their_line_whatever_the_host_reads(
 ) {
-    let dir = l7r_base::tempdir::TempDir::new("adjust-reasons");
+    let dir = l7r_os::tempdir::TempDir::new("adjust-reasons");
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
     // a record that holds no owed reasons: its why names the slot waits, so one step is owed

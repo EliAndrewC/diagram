@@ -211,7 +211,7 @@ fn stamp(t: f64) -> String {
         clippy::cast_sign_loss,
         reason = "epoch seconds of the window, whole and after 1970"
     )]
-    let (year, month, day, hour, min, sec) = l7r_base::log::civil(t as u64);
+    let (year, month, day, hour, min, sec) = l7r_os::log::civil(t as u64);
     format!("{year:04}-{month:02}-{day:02}T{hour:02}:{min:02}:{sec:02}Z")
 }
 

@@ -3,7 +3,7 @@
 use std::fmt::Write as _;
 
 use super::*;
-use l7r_base::names::POOL_LOG;
+use l7r_text::names::POOL_LOG;
 
 // A board's ejection reading asks the lane's log of each hand-in through one index by commit ([`l7r_lane::lane_log::Mentions`]), so the
 // lines read grow with the lines that name a hand-in, not with hand-ins times the log. Both number in the thousands, and asked over the
@@ -39,7 +39,7 @@ fn a_board_reads_the_lane_log_once_through_its_index_not_once_a_hand_in() {
         commit(0)
     );
     put(&common.join("l7r-lane/lane.jsonl"), &lane);
-    let trees = l7r_base::builder_pool::read(&common);
+    let trees = l7r_text::builder_pool::read(&common);
     l7r_lane::lane_log::READ.set(0);
     let b = board(&clone, &common, &clone.join("specs/451-x"), &trees).unwrap();
     let read = l7r_lane::lane_log::READ.get();

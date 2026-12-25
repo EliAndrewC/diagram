@@ -2,8 +2,8 @@
 // opens and closes, so a reader that follows `cd` leaves a subshell's own behind, and with the text its stdin holds where the
 // command itself writes it - a heredoc, a `<<<`, an `echo` or a `printf` piped in - so a reader can follow a script a shell is fed.
 
-use l7r_base::shape::shlex;
-use l7r_base::spelled;
+use l7r_text::shape::shlex;
+use l7r_text::spelled;
 
 use super::quoted::{held, nested_spans, shown};
 use super::split::{segments, Piece};

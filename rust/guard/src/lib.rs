@@ -275,7 +275,7 @@ mod tests {
     use super::protocol::{Answer, Event, Guard};
     use super::{cli, guards};
 
-    fn refuse(_: &Event, _: &l7r_base::session::Session) -> Vec<Answer> {
+    fn refuse(_: &Event, _: &l7r_os::session::Session) -> Vec<Answer> {
         vec![Answer::Refuse("refused".to_owned())]
     }
 
@@ -312,28 +312,28 @@ mod tests {
     #[test]
     fn the_idle_check_s_block_is_exit_2() {
         let g: [Guard; 0] = [];
-        let d = l7r_base::tempdir::TempDir::new("cli-idle-check");
+        let d = l7r_os::tempdir::TempDir::new("cli-idle-check");
         let c = d.join("c");
         std::fs::create_dir_all(c.join("specs/385-x")).unwrap();
-        assert!(l7r_base::testkit::git::run(&c.to_string_lossy(), &["init", "-q"]).ok());
+        assert!(l7r_os::testkit::git::run(&c.to_string_lossy(), &["init", "-q"]).ok());
         std::fs::write(c.join("specs/385-x/tasks.md"), "- [ ] T02 the next thing\n").unwrap();
         std::fs::write(c.join("specs/385-x/spec.md"), "# F\n\n**Status**: Draft\n").unwrap();
         let start = r#"{"feature": "385-x", "task": "T02", "utc": "2026-10-18T23:00:00Z"}"#;
         std::fs::write(c.join(".git/task-starts.jsonl"), format!("{start}\n")).unwrap();
         std::fs::write(d.join("tr.jsonl"), "").unwrap();
-        l7r_base::env::set("SET_DOWN_ROOT", &c);
-        l7r_base::env::set("L7R_IDLE_CHECK_SECS", "0");
+        l7r_text::env::set("SET_DOWN_ROOT", &c);
+        l7r_text::env::set("L7R_IDLE_CHECK_SECS", "0");
         // the idle check runs `writer-alive.sh` on each stale waiter it finds in the real process table: here a stand-in, since the main
         // checkout's script can start a detached build of a stale guard that outlives the run
         let lib = d.join("tree/scripts/hooks/lib");
         std::fs::create_dir_all(&lib).unwrap();
         std::fs::write(lib.join("writer-alive.sh"), "exit 0\n").unwrap();
-        l7r_base::env::set("L7R_GUARD_TREE", d.join("tree"));
+        l7r_text::env::set("L7R_GUARD_TREE", d.join("tree"));
         let idle = serde_json::json!({"transcript_path": d.join("tr.jsonl"), "background_tasks": [], "session_id": "tr"});
         // its block is kept in a suite's corpus under set-down-hooks, as a hook's answer is
-        l7r_base::env::set("L7R_MESSAGE_CORPUS", d.join("m"));
+        l7r_text::env::set("L7R_MESSAGE_CORPUS", d.join("m"));
         let said = cli(&args(&["--idle-check"]), &idle.to_string(), &g);
-        l7r_base::env::unset("L7R_MESSAGE_CORPUS");
+        l7r_text::env::unset("L7R_MESSAGE_CORPUS");
         let kept = std::fs::read_to_string(d.join("m/messages.jsonl")).unwrap_or_default();
         let line = serde_json::json!({"guard": "set-down-hooks", "event": "Stop", "kind": "refuse", "text": said.stderr});
         assert_eq!(kept, format!("{line}\n"));
@@ -350,34 +350,34 @@ mod tests {
             "{}",
             status.stdout
         );
-        l7r_base::env::unset("L7R_IDLE_CHECK_SECS");
-        l7r_base::env::unset("SET_DOWN_ROOT");
-        l7r_base::env::unset("L7R_GUARD_TREE");
+        l7r_text::env::unset("L7R_IDLE_CHECK_SECS");
+        l7r_text::env::unset("SET_DOWN_ROOT");
+        l7r_text::env::unset("L7R_GUARD_TREE");
         assert_eq!(said.code, 2, "{}", said.stderr);
     }
 
     // A lapse admitted to the GM is said by the same entry, before the idle check's wait, and kept under escalation-hooks.
     #[test]
     fn the_idle_check_says_a_lapse_first() {
-        let d = l7r_base::tempdir::TempDir::new("cli-lapse");
+        let d = l7r_os::tempdir::TempDir::new("cli-lapse");
         std::fs::create_dir_all(d.join(".git")).unwrap();
         let gm = serde_json::json!({"type": "user", "origin": {"kind": "human"}, "message": {"content": "How is it going?"}});
         std::fs::write(d.join("tr.jsonl"), format!("{gm}\n")).unwrap();
-        l7r_base::testkit::program("claude", |_, args| {
+        l7r_os::testkit::program("claude", |_, args| {
             let first = args.last().is_some_and(|s| s.contains("\"problems\""));
             let answer = if first {
                 r#"{"problems":[{"sentence":"That was too slow on my part.","answer":"none"}]}"#
             } else {
                 r#"{"fault":"slow","whose":"session","dealt":"none","verdict":"HOLD"}"#
             };
-            l7r_base::testkit::says(0, &serde_json::json!({ "result": answer }).to_string())
+            l7r_os::testkit::says(0, &serde_json::json!({ "result": answer }).to_string())
         });
         let stop = serde_json::json!({"transcript_path": d.join("tr.jsonl"), "session_id": "s1", "cwd": d.path(), "last_assistant_message": "It waited 20 minutes. That was too slow on my part."});
-        l7r_base::env::set("SET_DOWN_ROOT", d.path());
-        l7r_base::env::set("L7R_MESSAGE_CORPUS", d.join("m"));
+        l7r_text::env::set("SET_DOWN_ROOT", d.path());
+        l7r_text::env::set("L7R_MESSAGE_CORPUS", d.join("m"));
         let said = cli(&args(&["--idle-check"]), &stop.to_string(), &[]);
-        l7r_base::env::unset("L7R_MESSAGE_CORPUS");
-        l7r_base::env::unset("SET_DOWN_ROOT");
+        l7r_text::env::unset("L7R_MESSAGE_CORPUS");
+        l7r_text::env::unset("SET_DOWN_ROOT");
         assert_eq!(said.code, 2, "{}", said.stderr);
         assert!(said.stderr.contains("  That was too slow on my part.\n"));
         let kept = std::fs::read_to_string(d.join("m/messages.jsonl")).unwrap_or_default();

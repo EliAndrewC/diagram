@@ -30,7 +30,7 @@ fn a_simple_command_builds_none_of_the_walk_s_patterns() {
         let _ = walk_judged(&cmd, Some("/w"), "", "/home/u");
         let mine = Some("/diagram/.worktrees/mine");
         let _ = judge(&input(&cmd, "/w"), "/diagram", mine, "/home/u");
-        let built = l7r_base::regex::BUILT.lock().unwrap().clone();
+        let built = l7r_text::regex::BUILT.lock().unwrap().clone();
         println!("T97 built {}", serde_json::to_string(&built).unwrap());
         return;
     }
@@ -60,7 +60,7 @@ fn a_simple_command_builds_none_of_the_walk_s_patterns() {
 // among them), U+180E (`White_Space` before Unicode 6.3), U+200B and U+FEFF, alone and inside a word, and on the empty body.
 #[test]
 fn a_plain_quote_body_is_read_as_its_pattern_read_it() {
-    let pattern = l7r_base::regex::build(r"^[^\s;|&()<>`\n]*$").unwrap();
+    let pattern = l7r_text::regex::build(r"^[^\s;|&()<>`\n]*$").unwrap();
     let chars = (0..=0x3100_u32)
         .chain([0x180E, 0x200B, 0xFEFF])
         .filter_map(char::from_u32);

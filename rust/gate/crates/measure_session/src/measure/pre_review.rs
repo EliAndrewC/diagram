@@ -31,10 +31,10 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::names::STANDALONE;
 use l7r_check_rounds::checks::arbiter::epoch_iso;
 use l7r_gate_core::record::args::{parse, Spec};
 use l7r_records::features::task_diff;
+use l7r_text::names::STANDALONE;
 use serde_json::Value;
 
 use super::events::re;
@@ -206,7 +206,7 @@ fn in_sample(named: Option<&str>, first: &BTreeMap<String, f64>, start: Option<f
 
 // The change `sha`'s subject's feature and tasks, and the boxes its `tasks.md` diff adds.
 fn subject_and_boxes(root: &Path, sha: &str) -> (Option<String>, usize) {
-    let shown = l7r_base::spawn::output(
+    let shown = l7r_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(root)

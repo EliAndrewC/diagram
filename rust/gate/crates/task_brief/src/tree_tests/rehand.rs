@@ -32,7 +32,7 @@ fn plain_first(tag: &str) -> (Told, PathBuf, PathBuf, [String; 2]) {
 }
 
 // [`plain_first`] in the fixture given, described or real, its brief under `env` of its directory.
-fn plain_in<D: std::ops::Deref<Target = l7r_base::tempdir::TempDir>>(
+fn plain_in<D: std::ops::Deref<Target = l7r_os::tempdir::TempDir>>(
     (dir, root): (D, PathBuf),
     env: fn(&Path) -> Env,
 ) -> (D, PathBuf, PathBuf, [String; 2]) {
@@ -92,7 +92,7 @@ fn a_repair_s_brief_hands_a_clean_tree_a_plain_brief_took_out_again_at_staging_w
     assert!(holds, "{log}");
     // its start recorded as the repair's, so that its hand-in goes where the `hand-in-base` knob says and not by the rule for a tree
     // started at `develop`
-    let started = l7r_base::builder_pool::started(&common_of(&root), &held).unwrap();
+    let started = l7r_text::builder_pool::started(&common_of(&root), &held).unwrap();
     assert_eq!(started.start, "origin");
     // asked again, the repair's own hold: handed back as it stands
     let again = brief(&root, "r1", &staged(&dir));

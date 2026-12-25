@@ -20,12 +20,12 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use super::{blank, gate, matches_any, re, said, short, words, Gate, Hit, Turn, FENCE, QUOTED};
-use l7r_base::log;
-use l7r_base::regex::Lazy;
-use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::Event;
+use l7r_os::log;
+use l7r_os::session::Session;
 use l7r_queue::builder_queue::policy::{self, on_main};
+use l7r_text::regex::Lazy;
 
 // CONVENTION: the features whose open tasks are defects of the lane or the tools every session runs: 461 is the landing lane, 464 the
 // checks a change passes on its way through `staging`, `develop` and `main`.
@@ -95,7 +95,7 @@ fn open_ids(clone: &Path, feature: &str) -> Vec<String> {
 // Does `rev` exist and hold `commit`?
 fn holds(clone: &Path, rev: &str, commit: &str) -> bool {
     let asked = ["merge-base", "--is-ancestor", commit, rev];
-    l7r_base::tool::ask(clone, "git", &asked, "").ok()
+    l7r_os::tool::ask(clone, "git", &asked, "").ok()
 }
 
 // THE TASKS OF [`FEATURES`] ALREADY BUILT, as `<feature> T<n>`: each whose last hand-in [`on_main::read`] places on origin/main,
@@ -103,7 +103,7 @@ fn holds(clone: &Path, rev: &str, commit: &str) -> bool {
 // origin/main or staging holds.
 fn built(clone: &Path) -> BTreeSet<String> {
     // the pool's log in the git common directory the resolver reads, in either layout; none outside a repository
-    let common = l7r_base::layout::common_dir(clone);
+    let common = l7r_text::layout::common_dir(clone);
     let open_of = |k: &str| {
         FEATURES
             .contains(&k)
@@ -123,7 +123,7 @@ fn built(clone: &Path) -> BTreeSet<String> {
         .filter_map(|r| Some((r.name.split_once('-')?, r.commit.as_str())));
     for ((key, id), commit) in done {
         if FEATURES.contains(&key)
-            && [on_main::MAIN, l7r_base::names::STAGING]
+            && [on_main::MAIN, l7r_text::names::STAGING]
                 .iter()
                 .any(|rev| holds(clone, rev, commit))
         {
@@ -136,8 +136,8 @@ fn built(clone: &Path) -> BTreeSet<String> {
 // The open, unranked, unbriefed, unbuilt tasks `line` names; `done` the built ones ([`built`]), read at the first open task named.
 fn owed(clone: &Path, line: &str, done: &OnceCell<BTreeSet<String>>) -> Vec<Owed> {
     // the registry in the git common directory the resolver reads, in either layout
-    let trees = l7r_base::layout::common_dir(clone)
-        .map(|c| l7r_base::builder_pool::read(&c))
+    let trees = l7r_text::layout::common_dir(clone)
+        .map(|c| l7r_text::builder_pool::read(&c))
         .unwrap_or_default();
     let mut out = Vec::new();
     for c in TASK.captures_iter(line).map_while(Result::ok) {

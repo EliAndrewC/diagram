@@ -40,7 +40,7 @@ pub(super) const TOKEN: &str = "BACKGROUND_STOP_OK";
 const WAIT_S: u32 = 170;
 
 static OUTPUT: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(
+    l7r_text::regex::build(
         r#"Output is being written to: ([^\s"\\]+/tasks/([A-Za-z0-9]+)\.output)"#,
     )
     .unwrap_or_else(|e| unreachable!("{e}"))

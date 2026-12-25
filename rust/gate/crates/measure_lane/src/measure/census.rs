@@ -14,8 +14,8 @@
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::names::is_gate;
 use l7r_gate_core::record::args::{parse_with, Spec};
+use l7r_text::names::is_gate;
 use serde_json::{json, Value};
 
 use super::reply;

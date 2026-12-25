@@ -335,7 +335,7 @@ fn commit_at(root: &Path, seconds: u64) {
             git.arg("c")
                 .env("GIT_COMMITTER_DATE", format!("@{seconds} +0000"));
         }
-        assert!(l7r_base::spawn::output(&mut git).unwrap().status.success());
+        assert!(l7r_os::spawn::output(&mut git).unwrap().status.success());
     }
 }
 

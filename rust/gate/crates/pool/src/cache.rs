@@ -111,7 +111,7 @@ impl Options {
             skip_render: matches!(std::env::var("DIAGRAM_SKIP_RENDER").as_deref(), Ok("1")),
             lock_wait: 3600.0,
             font_roots: fonts::system_roots(),
-            env: l7r_base::env::opt,
+            env: l7r_text::env::opt,
         }
     }
 }
@@ -282,7 +282,7 @@ pub fn run(
     let io = at(&dir);
     std::fs::create_dir_all(&dir).map_err(&io)?;
     let wait = opts.lock_wait;
-    let lock = l7r_base::tool::flock_within(&dir.join(LOCK), wait)
+    let lock = l7r_os::tool::flock_within(&dir.join(LOCK), wait)
         .map_err(&io)?
         .ok_or_else(|| {
             format!(

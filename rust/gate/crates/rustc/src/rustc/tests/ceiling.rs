@@ -38,7 +38,7 @@ fn slow(root: &Path, secs: &str) -> String {
 fn ceiled(root: &Path) -> Held<World> {
     let gate = gate(root).display().to_string();
     fakes::world_of(root, one_binary).map(|w| World {
-        root: l7r_base::env::Rooted::with(
+        root: l7r_text::env::Rooted::with(
             root,
             &[
                 ("L7R_RUST_ALIVE_MS", "1"),

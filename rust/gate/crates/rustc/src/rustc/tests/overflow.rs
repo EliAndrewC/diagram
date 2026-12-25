@@ -13,7 +13,7 @@ use super::slot::{quick, quiet, telling};
 use super::{world_with, World};
 use crate::checks::scratch;
 use crate::rustc::slot::{around_small, take, take_or, Slots, SMALL, USE};
-use l7r_base::tempdir::Held;
+use l7r_os::tempdir::Held;
 
 // A world of two wide slots and a lane one wide under `dir`, the lane's waits looked at by `lane` (its ceiling `ceiling` s).
 fn world(root: &Path, dir: &Path, lane: Slots, ceiling: u64) -> Held<World> {

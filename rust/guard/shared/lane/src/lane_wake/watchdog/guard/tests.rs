@@ -8,8 +8,8 @@ use serde_json::json;
 use super::{watch, why, Bounds, Guard, Why, AGAIN_S, DOWN_S, LOG, POLL_S};
 use crate::lane_wake::watchdog::{record, see};
 use crate::lane_wake::WATCHDOG_LOCK;
-use l7r_base::names::lane_dir;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
+use l7r_text::names::lane_dir;
 
 fn lane(tag: &str) -> (TempDir, PathBuf) {
     let t = TempDir::new(&format!("lane-guard-{tag}"));
@@ -19,7 +19,7 @@ fn lane(tag: &str) -> (TempDir, PathBuf) {
 }
 
 fn hold(common: &Path) -> std::fs::File {
-    l7r_base::tool::flock_within(&lane_dir(common).join(WATCHDOG_LOCK), 5.0)
+    l7r_os::tool::flock_within(&lane_dir(common).join(WATCHDOG_LOCK), 5.0)
         .unwrap()
         .unwrap()
 }
@@ -58,7 +58,7 @@ fn a_watchdog_that_died_is_said_three_minutes_after_it_was_last_seen() {
     // seen until 1300, then killed
     let each = |t: f64| {
         if t > 1300.0 {
-            l7r_base::tool::flock_released(&held);
+            l7r_os::tool::flock_released(&held);
         }
     };
     let (at, line) = guard(&common, (1000.0, 9e9), None, &each).unwrap();

@@ -3,9 +3,9 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_base::session::Session;
-use l7r_base::tempdir::TempDir;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
+use l7r_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::super::own_build::{refusal, spare, typed};

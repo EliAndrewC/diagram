@@ -4,15 +4,15 @@
 // WHY. Those two caps are enforced by a tool and not by a hook, yet every escape owes a reason of at least two words and eight characters
 // and is counted by `make audit`. So the reason is held to the floor every hook uses (`l7r_base::escape::enough`), and the entry is
 // written in the guard log's own format, JSON with every non-ASCII character escaped, one file per entry, linked into place, never over
-// another entry, by the log's one writer (`l7r_base::log::place`).
+// another entry, by the log's one writer (`l7r_os::log::place`).
 
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
 use l7r_base::escape::enough;
-use l7r_base::log::civil;
-use l7r_base::py_text::strip;
-use l7r_base::pyjson::dumps;
+use l7r_os::log::civil;
+use l7r_text::py_text::strip;
+use l7r_text::pyjson::dumps;
 use serde_json::{json, Value};
 
 // What the process reads of its environment for one escape, handed in so a test runs without touching the process's own.
@@ -115,7 +115,7 @@ fn log_at(
         "transcript": "", "detail": detail.chars().take(200).collect::<String>(), "command": env.command,
         "context": context.cloned().unwrap_or(Value::Null),
     });
-    let _ = l7r_base::log::place(&log_dir(env), &dumps(&entry, Some(2), true), now);
+    let _ = l7r_os::log::place(&log_dir(env), &dumps(&entry, Some(2), true), now);
 }
 
 #[cfg(test)]

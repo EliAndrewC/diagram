@@ -32,14 +32,14 @@ type Shape = (
 );
 
 // A repository at `start-base` `develop`, `staging` and `develop` at its HEAD, the tree detached.
-pub(super) fn tiers(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
+pub(super) fn tiers(tag: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
     tiers_in(held::repo(tag))
 }
 
 // The same in the repository `made`.
 fn tiers_in(
-    (dir, root): (l7r_base::tempdir::TempDir, std::path::PathBuf),
-) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
+    (dir, root): (l7r_os::tempdir::TempDir, std::path::PathBuf),
+) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
     put(
         &root,
         "docs/settings/switches.json",

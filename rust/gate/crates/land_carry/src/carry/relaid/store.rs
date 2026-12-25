@@ -4,8 +4,8 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::spawn;
+use l7r_os::tempdir::TempDir;
 
 use super::Sides;
 

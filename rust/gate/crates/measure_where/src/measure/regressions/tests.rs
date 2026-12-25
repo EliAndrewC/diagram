@@ -111,8 +111,8 @@ fn window_text(root: &Path, w: (f64, f64), landed: &[(String, String)]) -> Strin
     window(root, w, "", landed).unwrap()
 }
 
-fn tempfile_dir() -> l7r_base::tempdir::TempDir {
-    l7r_base::tempdir::TempDir::new("regressions")
+fn tempfile_dir() -> l7r_os::tempdir::TempDir {
+    l7r_os::tempdir::TempDir::new("regressions")
 }
 
 #[test]

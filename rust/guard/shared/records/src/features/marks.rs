@@ -81,10 +81,10 @@ pub fn starts_text(common: &Path) -> String {
 // The git common directory and the top of the tree holding `dir`, as git names them; none outside a repository.
 #[must_use]
 pub fn places(dir: &Path) -> Option<(PathBuf, PathBuf)> {
-    places_of(&l7r_base::spawn::output(&mut places_ask(dir)).ok()?)
+    places_of(&l7r_os::spawn::output(&mut places_ask(dir)).ok()?)
 }
 
-// The git command [`places`] asks, unstarted: a caller that must tell a start that failed (its tries spent, [`l7r_base::spawn`])
+// The git command [`places`] asks, unstarted: a caller that must tell a start that failed (its tries spent, [`l7r_os::spawn`])
 // from no repository starts it itself and reads its answer with [`places_of`].
 #[must_use]
 pub fn places_ask(dir: &Path) -> std::process::Command {
@@ -138,7 +138,7 @@ pub fn gone(common: &Path, mark: &Value) -> bool {
 // cost: one read of the pool's registry a call.
 #[must_use]
 pub fn main_top(common: &Path) -> PathBuf {
-    l7r_base::layout::Layout::from_common(common).coordinator()
+    l7r_text::layout::Layout::from_common(common).coordinator()
 }
 
 // The tree a mark names (`""` for none).
@@ -195,7 +195,7 @@ pub fn write(common: &Path, tree: &Path, mut value: Value, utc: &str) -> Result<
     let path = dir.join(tree_key(tree));
     std::fs::write(
         &path,
-        format!("{}\n", l7r_base::pyjson::dumps(&value, None, true)),
+        format!("{}\n", l7r_text::pyjson::dumps(&value, None, true)),
     )
     .map_err(|e| format!("{}: {e}", path.display()))?;
     if same_tree(tree, &main_top(common)) {

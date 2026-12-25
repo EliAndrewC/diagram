@@ -45,7 +45,7 @@ pub fn parse(text: &str) -> Option<Result<Cond, String>> {
     let tasks = |words: &[&str]| -> Option<(String, Vec<String>)> {
         let (feature, ids) = words.split_first()?;
         let digits = |w: &str| !w.is_empty() && w.bytes().all(|b| b.is_ascii_digit());
-        let ok = l7r_base::names::is_key(feature)
+        let ok = l7r_text::names::is_key(feature)
             && !ids.is_empty()
             && ids
                 .iter()

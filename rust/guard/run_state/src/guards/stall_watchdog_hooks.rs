@@ -13,10 +13,10 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::Duration;
 
-use l7r_base::log;
-use l7r_base::session::Session;
-use l7r_base::tool::flock;
 use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_os::tool::flock;
 
 pub mod pass;
 
@@ -60,9 +60,9 @@ impl Config {
         }
     }
 
-    // The configuration from the environment, through `l7r_base::env`, so that a test sets its own alone.
+    // The configuration from the environment, through `l7r_text::env`, so that a test sets its own alone.
     fn read() -> Self {
-        Self::from_env(&l7r_base::env::opt)
+        Self::from_env(&l7r_text::env::opt)
     }
 
     fn wrapper(&self) -> String {
@@ -158,7 +158,7 @@ pub(crate) fn with(args: &[String], c: &Config) -> Reply {
             code: run(c),
         },
         Some("once") => {
-            let lines = pass::run_pass(&pass::Paths::from_env(&l7r_base::env::opt), pass::now());
+            let lines = pass::run_pass(&pass::Paths::from_env(&l7r_text::env::opt), pass::now());
             Reply {
                 code: 0,
                 stdout: lines.join("\n") + if lines.is_empty() { "" } else { "\n" },

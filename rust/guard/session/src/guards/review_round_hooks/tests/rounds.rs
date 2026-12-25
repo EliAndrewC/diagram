@@ -72,7 +72,7 @@ fn a_tasks_plan_rounds_count_through_its_own_clear() {
 fn a_blank_stub_s_rounds_count_nothing_and_its_written_section_counts_from_zero() {
     let d = world("plan-stub");
     let dir = d.join("specs/301-x");
-    let stub = format!("### T48 {}", l7r_base::plan_text::STUB_TITLE);
+    let stub = format!("### T48 {}", l7r_os::plan_text::STUB_TITLE);
     let both = |v: &str| json!({"verdict": v, "blocks": ["### T05 D", stub, "### T48 Approach (checklist part A)"]});
     let stub_era = [both("BLOCKED"), both("BLOCKED"), both("BLOCKED")];
     let reviews = json!({"block_reviews": stub_era});
@@ -111,7 +111,7 @@ fn plan_rounds_whole(feature_dir: &std::path::Path, task: &str) -> u64 {
 fn a_plan_round_count_is_the_whole_parse_s_on_every_shape() {
     let d = world("plan-shapes");
     let dir = d.join("specs/301-x");
-    let stub = format!("### T48 {}", l7r_base::plan_text::STUB_TITLE);
+    let stub = format!("### T48 {}", l7r_os::plan_text::STUB_TITLE);
     let good = json!({"feature": "301-x", "blocks": {"### T14 D": "x"}, "block_reviews": [
         {"verdict": "CLEAR", "blocks": ["### T14 D"], "decisions": [{"id": "a"}]},
         {"verdict": "BLOCKED", "blocks": ["### T14 D", "### T48 D"], "tasks": ["T14"], "declared": {"a": [1, 2.5, null, true]}},
@@ -323,7 +323,7 @@ fn t87_s_five_rounds_count_through_their_clears() {
     let dir = d.join("specs/301-x");
     let other = format!("[\"{}\", \"T01\"]", dir.display());
     let c = ctx(&d, NO_STALE, &other);
-    let stub = format!("### T87 {}", l7r_base::plan_text::STUB_TITLE);
+    let stub = format!("### T87 {}", l7r_os::plan_text::STUB_TITLE);
     let accept = json!({"verdict": "CLEAR", "declared": "round-arbiter", "tasks": ["T79"], "blocks": ["### T79 D", stub, "### T87 Approach (checklist part A)"]});
     let own = |v: &str| json!({"verdict": v, "blocks": ["## Decisions", "### T87 (make-only refused a guard file's name)", "### T87 Approach (checklist part A)"]});
     let rounds = [own("CLEAR"), own("BLOCKED"), own("CLEAR"), own("CLEAR")];

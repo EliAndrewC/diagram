@@ -438,7 +438,7 @@ fn the_truth_of_a_recorded_digest() {
 
 const BLOCKS: &str = "# Plan\n\n**D1 - shared.** Every gate is checked once.\n\n## Batch 1\n\n### Wave 1 (T01)\n\n**D2 - the sty.** The sty stands by the house (FR-001).\n\n## Batch 2\n\n### Wave 2 (T02)\n\n**D3 - the well.** The well stands by the lane (FR-002).\n\n## Notes\n\nA note on the waves, 3 items.\n";
 
-fn reviewed() -> l7r_base::tempdir::Held<std::path::PathBuf> {
+fn reviewed() -> l7r_os::tempdir::Held<std::path::PathBuf> {
     let dir = feature(Some(BLOCKS), None);
     let root = dir.parent().unwrap().parent().unwrap().to_owned();
     git(&root, &["init", "-q", "-b", "main"]);
@@ -719,13 +719,13 @@ fn an_archived_task_s_rewritten_block_is_owed_by_its_own_task_alone() {
     let gone = format!("{REMOVED}### T23 the well");
     let both = vec![own.clone(), gone.clone()];
     let held = |feature: &str, tasks: &[&str]| {
-        let tree = l7r_base::builder_pool::Tree {
+        let tree = l7r_text::builder_pool::Tree {
             tree: root.to_path_buf(),
             feature: feature.to_owned(),
             tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
             since: String::new(),
         };
-        l7r_base::builder_pool::write(&root.join(".git"), &[tree]).unwrap();
+        l7r_text::builder_pool::write(&root.join(".git"), &[tree]).unwrap();
         super::delta_keys(&dir, &history)
     };
     assert_eq!(super::delta_keys(&dir, &history), both);

@@ -552,7 +552,7 @@ fn bundle(
 // registry entry that is the common directory's parent; in the develop branch layout it is the registry's entry, never the main
 // checkout holding `common`. The prompts name it `TREE=`.
 fn tree_of(common: &Path) -> PathBuf {
-    l7r_base::layout::Layout::from_common(common).coordinator()
+    l7r_text::layout::Layout::from_common(common).coordinator()
 }
 
 // The batch review's ONE dispatch, as the command and the snapshot batch's ask both say it: the [`CYCLE`] agent on the bundle `file`.

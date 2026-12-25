@@ -5,9 +5,9 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, SystemTime};
 
-// Run git in `dir`, its repository held in memory (`l7r_base::testkit::git`); panics where it fails.
+// Run git in `dir`, its repository held in memory (`l7r_os::testkit::git`); panics where it fails.
 pub(crate) fn git(dir: &Path, args: &[&str]) {
-    let ran = l7r_base::testkit::git::run(&dir.to_string_lossy(), args);
+    let ran = l7r_os::testkit::git::run(&dir.to_string_lossy(), args);
     assert!(ran.ok(), "{args:?}");
 }
 

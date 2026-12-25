@@ -65,7 +65,7 @@ pub(super) fn verdict(root: &Path, base: &str) -> (String, String) {
 // Why no crate's tests are asked of the `code` changed in the light tree at `root`: it only deletes. None in a Rust builder's tree, or where
 // its hand-in would be turned back.
 fn deleted(root: &Path, from: &str, code: &[String]) -> Option<String> {
-    if !l7r_base::builder_pool::is_light(root) || !deletes::stops(root, from, code).ok()?.is_empty()
+    if !l7r_text::builder_pool::is_light(root) || !deletes::stops(root, from, code).ok()?.is_empty()
     {
         return None;
     }

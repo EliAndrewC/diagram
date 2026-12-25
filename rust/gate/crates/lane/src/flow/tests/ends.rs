@@ -3,10 +3,10 @@
 
 use std::time::Duration;
 
-use l7r_base::builder_pool;
 use l7r_gate_core::record::repo::utc_now;
 use l7r_lane::pool_hold;
 use l7r_lane::tiers::{set, By, RUN_DISPATCH};
+use l7r_text::builder_pool;
 use serde_json::json;
 
 use super::World;

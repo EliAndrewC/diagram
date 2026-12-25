@@ -28,16 +28,16 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool;
 use l7r_base::escape::enough;
-use l7r_base::names::STANDALONE;
-use l7r_base::py_text::{is_standalone, strip};
 use l7r_event_log::guards::event_log_hooks::append_row_with;
 use l7r_gate_plan::plan::template::without_stub;
 use l7r_queue::builder_queue::policy::completes;
 use l7r_records::features::archive::{plan_parts, tasks_parts};
 use l7r_records::features::moved::{self, ids, Move};
 use l7r_records::features::{lookup::is_home_dir, marks, task_view, tasks as archive};
+use l7r_text::builder_pool;
+use l7r_text::names::STANDALONE;
+use l7r_text::py_text::{is_standalone, strip};
 use serde_json::{json, Value};
 
 use crate::tick::text::task_line;
@@ -141,7 +141,7 @@ fn carried(read: &Read, task: &str) -> Result<Vec<String>, String> {
         read.own.is_some() && git(root, &ask).0 == Some(0)
     };
     if let Some((Commit { subject, .. }, _)) = code.iter().find(|(c, _)| !staged(c)) {
-        return Err(format!("{task}'s code is carried in the clone (the commit \"{subject}\", since {}): a task with code closes by a landing - make land F={number} T={task}", l7r_base::work_base::word(l7r_base::work_base::of(root))));
+        return Err(format!("{task}'s code is carried in the clone (the commit \"{subject}\", since {}): a task with code closes by a landing - make land F={number} T={task}", l7r_os::work_base::word(l7r_os::work_base::of(root))));
     }
     if let Some((Commit { sha, subject }, (n, t))) = code.first() {
         let message = git(root, &["log", "-1", "--format=%B", sha]).1;
@@ -294,7 +294,7 @@ fn read_of(root: &Path, d: &Path, tasks: &[String], own: Option<&Path>) -> Raise
     } else {
         String::new()
     };
-    // A withdrawal asks the commits not on `develop` yet (`l7r_base::work_base`). A builder closing its own task asks every one naming
+    // A withdrawal asks the commits not on `develop` yet (`l7r_os::work_base`). A builder closing its own task asks every one naming
     // it in the history, by each id it has had, since a commit is what the task was built by whether or not `develop` has it already. A
     // map that cannot be read moves nothing, as its every reader takes it.
     let moves = moved::read(root).unwrap_or_default();
@@ -303,7 +303,7 @@ fn read_of(root: &Path, d: &Path, tasks: &[String], own: Option<&Path>) -> Raise
         .flat_map(|t| ids(&moves, &number, t))
         .flat_map(patterns)
         .collect();
-    let unlanded = format!("{}..HEAD", l7r_base::work_base::of(root));
+    let unlanded = format!("{}..HEAD", l7r_os::work_base::of(root));
     let mut log = vec!["log", "--format=%x01%H %s", "--name-only"];
     if own.is_some() {
         log.extend(subjects.iter().map(String::as_str));
@@ -422,7 +422,7 @@ fn withdraw(
     let mut changed = holders.iter().map(|h| rel(h)).collect::<Vec<_>>().join(" ");
     let closed: Vec<&str> = tasks.iter().map(|(t, _)| t.as_str()).collect();
     if l7r_lane::queue_line::take_out(&d, &closed)? {
-        let _ = write!(changed, " {}", rel(&d.join(l7r_base::names::QUEUE_FILE)));
+        let _ = write!(changed, " {}", rel(&d.join(l7r_text::names::QUEUE_FILE)));
     }
     for (path, plan, _) in plans.iter().filter(|p| p.2) {
         write_file(path, plan.as_bytes())?;

@@ -3,10 +3,10 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_lane_facts::{builder_brief::parse, builder_brief::Marker};
 use l7r_queue::builder_queue::repairs::Repair;
+use l7r_text::builder_pool;
 
 use super::{run, task_line};
 use crate::builder_tree::Env;

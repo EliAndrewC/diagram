@@ -431,10 +431,10 @@ pub fn runners<'a>(
     let Some(run) = run.filter(|_| serves) else {
         return (work, Vec::new());
     };
-    let clone = l7r_base::layout::Layout::from_common(common).coordinator();
+    let clone = l7r_text::layout::Layout::from_common(common).coordinator();
     let lights = Lights::new(&clone, common);
     // its own kept lines: a `run-refused` move holds no token of the reading's `LANE_READ`
-    let lane = l7r_base::names::lane_dir(common).join(l7r_base::names::LANE_LOG);
+    let lane = l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG);
     let refused = l7r_lane::lane_log::kept::lines_kept(&lane, common, &["\"run-refused\""]);
     let given_back = |name: &str| {
         !run.stands_in()

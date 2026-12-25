@@ -280,7 +280,7 @@ fn every_type_the_close_out_names_is_one_the_workflow_guard_admits_there() {
         .filter_map(|l| l.trim().strip_prefix('"')?.strip_suffix("\","))
         .collect();
     assert!(admitted.contains(&"close-out-runner"), "{list}");
-    let named = l7r_base::regex::build(r"agentType: '([\w-]+)'").unwrap();
+    let named = l7r_text::regex::build(r"agentType: '([\w-]+)'").unwrap();
     let mut types: Vec<String> = named
         .captures_iter(&script)
         .map_while(Result::ok)

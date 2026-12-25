@@ -5,10 +5,10 @@
 
 use std::path::Path;
 
-use l7r_base::builder_pool::Tree;
 use l7r_lane::lane_wake::Reading;
 use l7r_queue::builder_queue::held_at;
 use l7r_queue::handout::idle::stopped::Stopped;
+use l7r_text::builder_pool::Tree;
 
 use super::stopped;
 
@@ -35,7 +35,7 @@ pub(super) fn has(common: &Path, rest: &[Stopped]) -> bool {
     if rest.first().is_none_or(apart) {
         return true;
     }
-    let trees = without(&l7r_base::builder_pool::read(common), rest);
+    let trees = without(&l7r_text::builder_pool::read(common), rest);
     let builders = l7r_queue::builder_queue::builders(Some(&crate::git::pool_tree(common)));
     held_at(&Reading::new(common.to_path_buf()), &trees, builders).is_none()
 }

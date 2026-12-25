@@ -483,8 +483,8 @@ impl Found {
     }
 
     // The tree and its hold, as the registry names them.
-    fn hold(&self) -> l7r_base::builder_pool::Tree {
-        l7r_base::builder_pool::Tree {
+    fn hold(&self) -> l7r_text::builder_pool::Tree {
+        l7r_text::builder_pool::Tree {
             tree: self.tree.clone(),
             feature: self.feature.clone(),
             tasks: self.held.clone(),
@@ -558,7 +558,7 @@ impl Found {
         let done = |t: &String| format!("{REFS}{}", a.ref_of(t));
         let mut kept: Vec<String> = if l7r_lane::tiers::hand_in_branch(&self.p.common) {
             let names: Vec<&str> = a.tasks.iter().map(String::as_str).collect();
-            let branch = l7r_base::names::branch_of(a.feature, &names);
+            let branch = l7r_text::names::branch_of(a.feature, &names);
             vec![format!("refs/heads/{branch}")]
         } else {
             a.tasks.iter().map(done).collect()
@@ -588,7 +588,7 @@ impl Found {
         // a light tree's deletion of code, taken with nothing built: the reason it is safe, by which such hand-ins are counted
         let message = self.message();
         let deletion = l7r_gate_comments::comment_form::deletes::reason(&message);
-        if let Some(said) = deletion.filter(|_| l7r_base::builder_pool::is_light(tree)) {
+        if let Some(said) = deletion.filter(|_| l7r_text::builder_pool::is_light(tree)) {
             line["deletion"] = json!(said);
         }
         if let Some(base) = handed_in {

@@ -5,9 +5,9 @@
 
 use std::path::PathBuf;
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::put;
 use l7r_gate_core::Reply;
+use l7r_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::{eject, eject_on, EVENT};
@@ -39,7 +39,7 @@ fn lane292(tag: &str, mode: &str) -> Shape {
     std::fs::create_dir_all(&common).unwrap();
     let done = |sha: &str, task: &str| json!({"event": "done", "handed_in": true, "detail": task, "commit": sha, "base": "staged", "utc": "2026-12-07T22:00:00Z"});
     std::fs::write(
-        common.join(l7r_base::names::POOL_LOG),
+        common.join(l7r_text::names::POOL_LOG),
         format!(
             "{}\n{}\n{}\n",
             done(&a, "454 T15"),
@@ -165,7 +165,7 @@ fn a_ruling_unrecorded_or_naming_another_batch_or_not_the_change_s_task_is_refus
 fn a_ruling_ejecting_the_task_of_another_feature_is_refused() {
     // the ruling ejects 454 T17, not 999 T17, though the bare task id matches
     let s = lane292("lane-eject-feature", "snapshot");
-    let pool = s.common.join(l7r_base::names::POOL_LOG);
+    let pool = s.common.join(l7r_text::names::POOL_LOG);
     let text = std::fs::read_to_string(&pool).unwrap();
     std::fs::write(&pool, text.replace("454 T17", "999 T17")).unwrap();
     s.refused(("lane-292", &s.b, REASON), 1, "(999 T17)");
@@ -223,7 +223,7 @@ fn a_lane_log_that_cannot_be_written_refuses_the_ask_naming_it() {
 #[test]
 fn a_live_runner_refuses_the_ask() {
     let s = lane292("lane-eject-live", "snapshot");
-    let lock = l7r_base::tool::flock_within(&crate::locks::lock_path(&s.common), 0.0)
+    let lock = l7r_os::tool::flock_within(&crate::locks::lock_path(&s.common), 0.0)
         .unwrap()
         .unwrap();
     s.refused(
@@ -231,7 +231,7 @@ fn a_live_runner_refuses_the_ask() {
         1,
         "make lane-stop NOW=1 TIER=lane",
     );
-    let _ = l7r_base::tool::flock(&lock, "-u");
+    let _ = l7r_os::tool::flock(&lock, "-u");
 }
 
 // Asserts RED_CHARGED_TO_ITS_CAUSE.hand_eject_on_ruling_alone.

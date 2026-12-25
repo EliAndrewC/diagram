@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use super::super::resolve;
 use super::RULE;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 const D: &str = "specs/465-x";
 const TASKS: &str = "specs/465-x/tasks-done.md";
@@ -15,7 +15,7 @@ const TASKS_HEAD: &str = "# 465-x - the ticked tasks, archived by `make tick`\n\
 const PLAN_HEAD: &str = "# 465-x - the plan's finished sections\n\n";
 
 fn git(root: &Path, args: &[&str]) -> (bool, String) {
-    let said = l7r_base::testkit::git::run(&root.to_string_lossy(), args);
+    let said = l7r_os::testkit::git::run(&root.to_string_lossy(), args);
     (said.ok(), said.out.trim().to_owned())
 }
 

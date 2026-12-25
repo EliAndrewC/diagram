@@ -4,7 +4,7 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_base::builder_pool::{self, Tree, COORDINATOR};
+use l7r_text::builder_pool::{self, Tree, COORDINATOR};
 
 use super::{filed_by, row_filed};
 
@@ -13,7 +13,7 @@ const ROW: &str = "specs/491-x/arbiter.jsonl";
 fn git(dir: &Path, args: &[&str]) {
     let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
     let mut ask = Command::new("git");
-    let ran = l7r_base::spawn::output(ask.arg("-C").arg(dir).args(who).args(args)).unwrap();
+    let ran = l7r_os::spawn::output(ask.arg("-C").arg(dir).args(who).args(args)).unwrap();
     let err = String::from_utf8_lossy(&ran.stderr);
     assert!(ran.status.success(), "{args:?}: {err}");
 }
@@ -40,12 +40,12 @@ fn a_ruling_s_row_in_the_new_layout_is_committed_where_it_stands() {
 }
 
 // A checkout whose coordinator's tree stands at `staging`, `hand-in-base` at `base`: that tree.
-fn world(tag: &str, base: &str) -> l7r_base::tempdir::Held<PathBuf> {
-    let d = l7r_base::tempdir::TempDir::new(&format!("gate-arbiter-filed-{tag}"));
+fn world(tag: &str, base: &str) -> l7r_os::tempdir::Held<PathBuf> {
+    let d = l7r_os::tempdir::TempDir::new(&format!("gate-arbiter-filed-{tag}"));
     let main = d.canonicalize().unwrap().join("diagram");
     std::fs::create_dir_all(&main).unwrap();
     // held in memory, the files on disk
-    l7r_base::testkit::git::run(&main.to_string_lossy(), &["init", "-q", "-b", "main"]);
+    l7r_os::testkit::git::run(&main.to_string_lossy(), &["init", "-q", "-b", "main"]);
     git(&main, &["config", "user.name", "t"]);
     git(&main, &["config", "user.email", "t@t"]);
     write(&main, ROW, "{}\n");
@@ -147,7 +147,7 @@ fn a_ruling_s_row_in_the_coordinator_s_tree_is_filed_at_once() {
 }
 
 fn out(dir: &Path, args: &[&str]) -> String {
-    let ran = l7r_base::spawn::output(Command::new("git").arg("-C").arg(dir).args(args));
+    let ran = l7r_os::spawn::output(Command::new("git").arg("-C").arg(dir).args(args));
     String::from_utf8(ran.unwrap().stdout).unwrap()
 }
 

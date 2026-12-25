@@ -157,7 +157,7 @@ fn diffs(tree: &Path, asked: &[(String, Option<String>)]) -> Result<Vec<Vec<Stri
         "--no-renames",
     ]);
     let out =
-        l7r_base::spawn::fed(&mut git, lines).map_err(|e| format!("git diff-tree --stdin: {e}"))?;
+        l7r_os::spawn::fed(&mut git, lines).map_err(|e| format!("git diff-tree --stdin: {e}"))?;
     if !out.status.success() {
         return Err(format!("git diff-tree --stdin failed: {}", out.status));
     }

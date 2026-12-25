@@ -15,8 +15,8 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::builder_pool::{self, Tree};
 use l7r_records::features::marks;
+use l7r_text::builder_pool::{self, Tree};
 use serde_json::Value;
 
 use crate::{git, reply, Reply};
@@ -28,7 +28,7 @@ const WINDOW: f64 = 7.0 * 86_400.0;
 
 // A landing's commit subject: `<feature>: T.. T.. ticked (make land)`.
 static LANDED: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"^(\S+): ((?:T\d+ )+)ticked \(make land\)")
+    l7r_text::regex::build(r"^(\S+): ((?:T\d+ )+)ticked \(make land\)")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -171,7 +171,7 @@ pub(crate) fn claims(w: &World) -> BTreeMap<String, BTreeSet<Claim>> {
             let Some(at) = d["t"]
                 .as_str()
                 .map(|t| t.replace('Z', "+00:00"))
-                .and_then(|t| l7r_base::iso::parse(&t))
+                .and_then(|t| l7r_os::iso::parse(&t))
             else {
                 continue;
             };

@@ -13,10 +13,10 @@ use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
 use crate::consulted::{self, get, norm, text};
-use l7r_base::blocked::{blocked, domains, type_name, Fault};
-use l7r_base::html_text::unescape;
-use l7r_base::py_text::{repr, strip};
-use l7r_base::pyjson::{dumps, loads, py_str, truthy};
+use l7r_os::blocked::{blocked, domains, type_name, Fault};
+use l7r_os::html_text::unescape;
+use l7r_text::py_text::{repr, strip};
+use l7r_text::pyjson::{dumps, loads, py_str, truthy};
 
 pub const LOG: &str = "research/source-attempts.jsonl";
 pub const NOT_KEPT: &str = "research/not-kept.jsonl";
@@ -33,7 +33,7 @@ pub const UNKNOWN_SOUGHT: &str = "unknown - recorded before feature 312";
 pub const SEED: &str = "ledger-2026-10-02";
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // `\n?`: a final newline is let by, as Python's `$` lets one by
@@ -54,7 +54,7 @@ pub fn base(root: &Path) -> PathBuf {
 // The local date, asked of `date(1)`, since this crate reads no time zone itself.
 #[must_use]
 pub fn today() -> String {
-    l7r_base::tool::ask(Path::new("/"), "date", &["+%Y-%m-%d"], "").out
+    l7r_os::tool::ask(Path::new("/"), "date", &["+%Y-%m-%d"], "").out
 }
 
 // The log's lines, or those of another file of the record's, `rel`.

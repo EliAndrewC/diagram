@@ -40,7 +40,7 @@ const SIGNALS: [&str; 16] = [
 const SONNET: &str = "claude-sonnet-5-5";
 
 fn compiled(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static WORDS: LazyLock<Vec<(&str, Regex)>> = LazyLock::new(|| {
@@ -54,7 +54,7 @@ static WORDS: LazyLock<Vec<(&str, Regex)>> = LazyLock::new(|| {
 static OUTSIDE: LazyLock<Regex> = LazyLock::new(|| {
     compiled(&format!(
         r#"(?:/tmp/|/diagram/(?:{}/[\w-]+/)?\.git/)[^\s`'")]+"#,
-        fancy_regex::escape(l7r_base::layout::CLONES)
+        fancy_regex::escape(l7r_text::layout::CLONES)
     ))
 });
 static REFLOG: LazyLock<Regex> = LazyLock::new(|| compiled(r"@\{(\d+)\}"));

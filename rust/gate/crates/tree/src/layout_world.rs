@@ -1,14 +1,14 @@
 // The develop branch layout for the tree crate's test worlds; other crates have copies of their own, which this one cannot reach. It is
-// a repository held in memory (`l7r_base::testkit::git`), its files on disk, whose main checkout holds the git common directory, every tree a linked worktree under
+// a repository held in memory (`l7r_os::testkit::git`), its files on disk, whose main checkout holds the git common directory, every tree a linked worktree under
 // `<checkout>/.worktrees/<role>`, with a registry naming the coordinator's tree: the world that the resolver reads as
-// [`Shape::Layout`] (`l7r_base::layout`).
+// [`Shape::Layout`] (`l7r_text::layout`).
 
 use std::ops::Deref;
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::{self, Tree, COORDINATOR};
-use l7r_base::layout::{Layout, Shape, WORKTREES};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
+use l7r_text::builder_pool::{self, Tree, COORDINATOR};
+use l7r_text::layout::{Layout, Shape, WORKTREES};
 
 // A main checkout in a scratch directory and its coordinator's tree, which the value derefs to: the tree a test runs in.
 pub(crate) struct Checkout {
@@ -25,7 +25,7 @@ impl Deref for Checkout {
 }
 
 fn git(dir: &Path, args: &[&str]) {
-    let said = l7r_base::testkit::git::run(&dir.to_string_lossy(), args);
+    let said = l7r_os::testkit::git::run(&dir.to_string_lossy(), args);
     assert!(said.ok(), "{args:?}: {}", said.err);
 }
 
@@ -60,7 +60,7 @@ fn role_tree(checkout: &Path, role: &str) -> PathBuf {
 
 // The git common directory of the repository holding `at`, canonical: the main checkout's `.git`.
 pub(crate) fn common(at: &Path) -> PathBuf {
-    std::fs::canonicalize(l7r_base::layout::common_dir(at).unwrap()).unwrap()
+    std::fs::canonicalize(l7r_text::layout::common_dir(at).unwrap()).unwrap()
 }
 
 // `tree` held by `holder` (the coordinator, the lane) in the registry of the common directory `common`, the holder's earlier entry

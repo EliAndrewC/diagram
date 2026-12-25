@@ -789,11 +789,11 @@ fn a_sleep_gives_back_what_the_poll_freed() {
 #[test]
 fn the_owed_lines_are_read_from_the_mark_on() {
     let t = told::dir("lane-wake-from-mark");
-    let d = l7r_base::names::lane_dir(t.path());
+    let d = l7r_text::names::lane_dir(t.path());
     assert!(super::unread_owed(t.path()).is_empty());
     std::fs::create_dir_all(&d).unwrap();
     let owed = |n: usize| format!("{}\n", json!({"event": "owed", "line": n}));
-    let log = d.join(l7r_base::names::LANE_LOG);
+    let log = d.join(l7r_text::names::LANE_LOG);
     std::fs::write(
         &log,
         format!("{}{}{}", owed(1), owed(2), owed(3).trim_end()),

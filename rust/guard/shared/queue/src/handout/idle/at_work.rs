@@ -10,8 +10,8 @@ use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use l7r_base::builder_pool::Tree;
 use l7r_lane_facts::session_proc::runs_claude;
+use l7r_text::builder_pool::Tree;
 use serde_json::Value;
 
 // How recent, in seconds, an in-process builder's last event-log line must be for it to count as at work: past the 600 s a builder's
@@ -61,7 +61,7 @@ pub fn at_work<'a>(
 
 // The event log's directory: `L7R_EVENTS_DIR` over `<common>/l7r-events`, as its writer reads it (`event_log_hooks::log_path`).
 fn events_dir(common: &Path) -> PathBuf {
-    Some(l7r_base::env::var("L7R_EVENTS_DIR"))
+    Some(l7r_text::env::var("L7R_EVENTS_DIR"))
         .filter(|e| !e.is_empty())
         .map_or_else(|| common.join("l7r-events"), PathBuf::from)
 }
@@ -81,7 +81,7 @@ fn carried(dir: &Path, since: SystemTime) -> Vec<PathBuf> {
         let text = tail(&path).unwrap_or_default();
         let lines = text.lines().filter(|l| l.contains("\"tree\""));
         for v in lines.filter_map(|l| serde_json::from_str::<Value>(l).ok()) {
-            let stamped = v["t"].as_str().and_then(l7r_base::iso::parse);
+            let stamped = v["t"].as_str().and_then(l7r_os::iso::parse);
             if let Some(tree) = v["tree"].as_str().filter(|_| stamped >= Some(at)) {
                 out.push(PathBuf::from(tree));
             }

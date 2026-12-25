@@ -48,7 +48,7 @@ pub(super) fn out_of_scope(
 ) -> Vec<String> {
     let mut why = Vec::new();
     for task in tasks {
-        let (feature, id) = l7r_base::names::own(feature, task);
+        let (feature, id) = l7r_text::names::own(feature, task);
         let dir =
             spec_dir(tree, feature).filter(|d| l7r_gate_plan::plan::replaces_plan_review(d, id));
         let Some(dir) = dir else { continue };
@@ -71,7 +71,7 @@ pub(super) fn out_of_scope(
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked
 pub(super) fn unanswered(tree: &Path, feature: &str, tasks: &[String]) -> Vec<String> {
     let ours = tasks.iter().filter_map(|task| {
-        let (feature, id) = l7r_base::names::own(feature, task);
+        let (feature, id) = l7r_text::names::own(feature, task);
         let dir = spec_dir(tree, feature)?;
         l7r_gate_plan::plan::replaces_plan_review(&dir, id)
             .then(|| l7r_gate_plan::plan::questions::refusal(&dir, id, None, true))?

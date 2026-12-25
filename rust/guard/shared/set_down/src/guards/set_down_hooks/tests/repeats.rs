@@ -7,8 +7,8 @@ use serde_json::json;
 
 use super::super::still_running;
 use super::{append, judge, notice, world, FINISHED};
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
 
 fn stop(c: &Path, tr: &Path, input: serde_json::Value) -> String {
     hook(c, tr, "Stop", input)
@@ -38,11 +38,11 @@ fn hook(c: &Path, tr: &Path, name: &str, input: serde_json::Value) -> String {
 #[test]
 fn an_unchanged_idle_block_is_said_once_until_it_changes_or_a_check_passes_without_it() {
     let (_dir, c, tr) = world("once", "no");
-    l7r_base::env::set("L7R_WAITS_NOW", "2026-11-23T05:45:00Z");
+    l7r_text::env::set("L7R_WAITS_NOW", "2026-11-23T05:45:00Z");
     let me = json!({"session_id": "s1"});
     let first = stop(&c, &tr, me.clone());
     assert!(first.contains("make set-down F=385 WHY="), "{first}");
-    l7r_base::env::set("L7R_WAITS_NOW", "2026-11-23T06:10:00Z");
+    l7r_text::env::set("L7R_WAITS_NOW", "2026-11-23T06:10:00Z");
     assert_eq!(stop(&c, &tr, me.clone()), "");
     // another session, or none, is said the block in full
     assert_eq!(stop(&c, &tr, json!({"session_id": "s2"})), first);
@@ -62,7 +62,7 @@ fn an_unchanged_idle_block_is_said_once_until_it_changes_or_a_check_passes_witho
     assert_eq!(stop(&c, &tr, me.clone()), "");
     append(&tr, "<task-id>b1</task-id>");
     assert_eq!(stop(&c, &tr, me.clone()), changed);
-    l7r_base::env::unset("L7R_WAITS_NOW");
+    l7r_text::env::unset("L7R_WAITS_NOW");
 }
 
 // After a compaction the context may no longer hold the block said in full, so a `SessionStart` whose source is `compact`,

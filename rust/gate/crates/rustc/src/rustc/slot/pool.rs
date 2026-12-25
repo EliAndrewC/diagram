@@ -148,7 +148,7 @@ const TOKEN: u8 = b'+';
 extern "C" {
     fn mkfifo(path: *const std::ffi::c_char, mode: u32) -> i32;
 }
-pub(in crate::rustc) use l7r_base::os_lock::{LOCK_EX, LOCK_NB, LOCK_SH, LOCK_UN};
+pub(in crate::rustc) use l7r_os::os_lock::{LOCK_EX, LOCK_NB, LOCK_SH, LOCK_UN};
 // Linux's `O_NONBLOCK` (the same on x86_64 and aarch64).
 // PROCESS: NONE
 const O_NONBLOCK: i32 = 0o4000;
@@ -464,7 +464,7 @@ impl Pool {
                 ));
                 idle = super::orphan::swept(Path::new("/proc"), &self.dir, &idle, w.say);
             }
-            l7r_base::arena::settle();
+            l7r_os::arena::settle();
             std::thread::sleep(w.poll);
         };
         drop((want, own));
@@ -487,7 +487,7 @@ fn index(file: &File) -> Option<usize> {
 }
 
 pub(in crate::rustc) fn locked(file: &File, op: i32) -> bool {
-    l7r_base::os_lock::asked(file, op).unwrap_or(false)
+    l7r_os::os_lock::asked(file, op).unwrap_or(false)
 }
 
 // A call joined to the pool: its first token and its fifo's broker, which frees every token it holds and removes the fifo when

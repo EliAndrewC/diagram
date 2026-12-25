@@ -16,13 +16,15 @@ fancy-regex = { workspace = true }
 l7r_gate_core = { path = "../core" }
 l7r_gate_downloads = { path = "../downloads" }
 l7r_gate_research = { path = "../research" }
+l7r_text = { path = "../../../guard/shared/text" }
+l7r_os = { path = "../../../guard/shared/os" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_records = { path = "../../../guard/shared/records" }
 serde_json = { workspace = true }
 
 [features]
 # the tests' world and browser, for the crates whose tests drive the archive (feature 449 T147: the `uncited` crate)
-testkit = ["l7r_gate_research/testkit", "l7r_base/testkit"]
+testkit = ["l7r_gate_research/testkit", "l7r_os/testkit"]
 
 [dev-dependencies]
 l7r_gate_core = { path = "../core", features = ["testkit"] }

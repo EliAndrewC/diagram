@@ -171,7 +171,7 @@ fn main_s_refusal_is_filed_by_its_feature_word() {
             " ",
             &super::super::scripts_of,
             &nothing,
-            &l7r_base::env::Rooted::with(".", &[])
+            &l7r_text::env::Rooted::with(".", &[])
         ),
         Ok(2)
     );
@@ -293,7 +293,7 @@ fn main_s_refusals_write_an_end() {
             NOTE,
             &scripts,
             &nothing,
-            &l7r_base::env::Rooted::with(".", &[])
+            &l7r_text::env::Rooted::with(".", &[])
         ),
         Ok(2)
     );
@@ -305,7 +305,7 @@ fn main_s_refusals_write_an_end() {
             " ",
             &scripts,
             &nothing,
-            &l7r_base::env::Rooted::with(".", &[])
+            &l7r_text::env::Rooted::with(".", &[])
         ),
         Ok(2)
     );
@@ -321,7 +321,7 @@ fn main_s_refusals_write_an_end() {
             NOTE,
             &scripts,
             &nothing,
-            &l7r_base::env::Rooted::with(".", &[])
+            &l7r_text::env::Rooted::with(".", &[])
         ),
         Ok(2)
     );
@@ -433,7 +433,7 @@ fn a_comma_list_names_every_task_it_lists() {
                 " ",
                 &super::super::scripts_of,
                 &nothing,
-                &l7r_base::env::Rooted::with(".", &[])
+                &l7r_text::env::Rooted::with(".", &[])
             ),
             Ok(2)
         );
@@ -453,7 +453,7 @@ fn a_comma_list_names_every_task_it_lists() {
             NOTE,
             &super::super::scripts_of,
             &nothing,
-            &l7r_base::env::Rooted::with(".", &[])
+            &l7r_text::env::Rooted::with(".", &[])
         ),
         Ok(2)
     );

@@ -203,10 +203,10 @@ fn changed(root: &Path) -> Vec<String> {
 
 // Is `root` a tree of the builders' pool, whose changes are one task's work? The coordinator's holds several tasks'.
 pub(super) fn builders(root: &Path) -> bool {
-    let Some(common) = l7r_base::layout::common_dir(root) else {
+    let Some(common) = l7r_text::layout::common_dir(root) else {
         return false;
     };
-    l7r_base::builder_pool::read(&common)
+    l7r_text::builder_pool::read(&common)
         .iter()
         .any(|t| t.tree == root)
 }

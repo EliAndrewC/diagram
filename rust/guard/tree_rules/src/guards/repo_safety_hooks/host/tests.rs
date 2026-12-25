@@ -4,8 +4,8 @@
 use std::path::Path;
 
 use super::{write, HOST};
-use l7r_base::tempdir::TempDir;
-use l7r_base::tool;
+use l7r_os::tempdir::TempDir;
+use l7r_os::tool;
 
 fn at(cmd: &str, cwd: &str) -> Option<String> {
     write(cmd, Some(cwd), "/home/u", HOST).map(|h| format!("{} {}", h.sub, h.place))

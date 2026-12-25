@@ -96,8 +96,8 @@ pub(super) fn task_add_s(tree: &Path, path: &str) -> Result<bool, String> {
 
 #[cfg(test)]
 mod tests {
-    use l7r_base::tempdir::TempDir;
     use l7r_gate_core::ci::fixtures::{git, put};
+    use l7r_os::tempdir::TempDir;
 
     use super::{ids, task_add_s, without};
 

@@ -1,7 +1,7 @@
 // The session's plan reviews' rows written by `make file-staged` before its commit.
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_os::tempdir::TempDir;
 
 use super::super::super::tests::has;
 use super::written;

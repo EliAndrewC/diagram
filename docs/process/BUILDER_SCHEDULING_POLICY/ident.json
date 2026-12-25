@@ -77,7 +77,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/base/src/change_kind.rs and pool_hold/run.rs cite it: a run list's follow-ups limited by each kind"
+      "what": "rust/guard/shared/os/src/change_kind.rs and pool_hold/run.rs cite it: a run list's follow-ups limited by each kind"
     },
     {
       "kind": "tool",
@@ -223,7 +223,7 @@
       "why": "a remembered SCHED_OK's pick state and its waits, pass_kept: each test asserts it - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
     },
     {
-      "tests": "rust/guard/shared/base/src/change_kind/tests.rs",
+      "tests": "rust/guard/shared/os/src/change_kind/tests.rs",
       "why": "the tag's forms and a line read and written (plumbing); every_kind_has_its_expected_rate_and_a_local_fix_the_lowest asserts BUILDER_PRE_REVIEW.follow_ups_by_kind, a_task_s_kind_sets_its_follow_limits_and_no_kind_takes_the_default asserts follow_by_kind - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
     },
     {

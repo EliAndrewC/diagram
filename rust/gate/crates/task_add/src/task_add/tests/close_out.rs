@@ -27,7 +27,7 @@ fn a_close_out_s_fix_round_is_held_from_the_run_list_until_its_brief() {
     // it ends by itself a day on, where its close-out never briefs it.
     let day = pool_hold::read(&common)[0].until.unwrap();
     #[expect(clippy::cast_precision_loss, reason = "epoch seconds")]
-    let left = day as f64 - l7r_base::iso::now();
+    let left = day as f64 - l7r_os::iso::now();
     assert!((86_000.0..=86_400.0).contains(&left), "{left}");
     // the brief's take of a tree lifts it
     let lifted = l7r_gate_task_tree::go::go(&common, &[id.to_owned()], "9001-x");

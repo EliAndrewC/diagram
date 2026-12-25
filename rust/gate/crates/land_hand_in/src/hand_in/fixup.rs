@@ -36,12 +36,12 @@
 
 use std::time::SystemTime;
 
-use l7r_base::builder_pool::Base;
 use l7r_gate_core::Reply;
 use l7r_gate_task_brief::builder_done::Found;
 use l7r_gate_task_tree::builder_tree::stopped_merge::{self, Owed, OWED};
 use l7r_lane::repair_type::Repair;
 use l7r_queue::builder_queue::repairs;
+use l7r_text::builder_pool::Base;
 
 use super::super::unfinished::{git, git_dir};
 use super::{confirmed, io, lined, must, pass, said, staging, stepped, Asked, FirstPass, Hand};

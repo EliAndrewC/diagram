@@ -13,10 +13,10 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::layout;
-use l7r_base::py_text::{fmt_g, split, strip};
-use l7r_base::pyjson::{dumps, py_str};
 use l7r_records::features::{rulings, splitlines};
+use l7r_text::layout;
+use l7r_text::py_text::{fmt_g, split, strip};
+use l7r_text::pyjson::{dumps, py_str};
 use serde_json::{json, Map, Value};
 
 use crate::{git, now_secs, raised, read_strict, reply, utc_text, Reply};

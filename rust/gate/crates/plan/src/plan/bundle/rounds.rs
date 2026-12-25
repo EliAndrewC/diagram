@@ -18,8 +18,8 @@ static LISTED: LazyLock<Regex> =
     LazyLock::new(|| re(r"^(?:\(removed\) )?#{2,4}\s+((?:[ST]\d+[a-z]?,\s*)*[ST]\d+[a-z]?)\b"));
 // What `earlier.md` says when no block's earlier text is kept (`build`).
 const NONE_KEPT: &str = "(none - every block here is new)\n";
-// The stub's title `make task-add` writes (`l7r_base::plan_text::STUB_TITLE`): a round of it is no round of a section.
-const STUB: &str = l7r_base::plan_text::STUB_TITLE;
+// The stub's title `make task-add` writes (`l7r_os::plan_text::STUB_TITLE`): a round of it is no round of a section.
+const STUB: &str = l7r_os::plan_text::STUB_TITLE;
 
 // Whether review row `r` judged a block of `task`: a block key listing it, or its `tasks`.
 fn names(r: &Value, task: &str) -> bool {

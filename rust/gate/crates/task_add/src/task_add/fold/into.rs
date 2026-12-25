@@ -27,12 +27,12 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool;
-use l7r_base::layout::common_dir;
-use l7r_base::py_text::strip;
 use l7r_gate_plan::plan::folded::{at, in_file, FOLDED, LATE};
 use l7r_records::features::task_view;
 use l7r_records::features::tasks::line_id;
+use l7r_text::builder_pool;
+use l7r_text::layout::common_dir;
+use l7r_text::py_text::strip;
 
 use super::super::checked::{checked, Put};
 use super::super::wrote::{Moved, Wrote};
@@ -284,7 +284,7 @@ impl Put for FileNote<'_> {
 
     fn again(&self) -> String {
         let name = self.note.d.file_name().unwrap_or_default();
-        let key = l7r_base::names::key_of(&name.to_string_lossy());
+        let key = l7r_text::names::key_of(&name.to_string_lossy());
         format!("F={key} FOLD_INTO={}", self.note.into)
     }
 }

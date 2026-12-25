@@ -68,7 +68,7 @@ fn a_model_the_session_names_is_written_by_its_name() {
 
 #[test]
 fn the_session_transcript_s_last_assistant_turn_names_the_model() {
-    let dir = l7r_base::tempdir::TempDir::new("trailer-transcript");
+    let dir = l7r_os::tempdir::TempDir::new("trailer-transcript");
     let config = dir.path().join("config");
     let id = "c6fd72d1-0000";
     transcript(
@@ -109,7 +109,7 @@ fn the_session_transcript_s_last_assistant_turn_names_the_model() {
 // Catches a read that stops at the shorter of the two tails, or one that takes an earlier turn from the longer.
 #[test]
 fn a_turn_before_the_shorter_tail_is_found_by_the_longer() {
-    let dir = l7r_base::tempdir::TempDir::new("trailer-tails");
+    let dir = l7r_os::tempdir::TempDir::new("trailer-tails");
     let turn = |model: &str| serde_json::json!({"type": "assistant", "message": {"model": model}});
     let long = serde_json::json!({"type": "user", "text": "x".repeat(100 << 10)});
     let c = dir.path().to_string_lossy().into_owned();

@@ -32,8 +32,8 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_base::builder_pool::Base;
 use l7r_gate_land_base::branches::STAGING;
+use l7r_text::builder_pool::Base;
 
 use crate::run::fixup::{of_ended, Ended};
 
@@ -308,7 +308,7 @@ pub fn carried(common: &Path, lines: &[serde_json::Value], id: &str, trigger: &s
 // The tree the carry runs in: the carry tree that the layout resolver names, which is the coordinator's and never the main checkout
 // that holds `common`.
 fn tree_of(common: &Path) -> std::path::PathBuf {
-    l7r_base::layout::Layout::from_common(common).carry_tree()
+    l7r_text::layout::Layout::from_common(common).carry_tree()
 }
 
 // The fix-up `fix` of batch `id`, ended `how`, carried onto `staging` or kept: the words the `owed` line adds.

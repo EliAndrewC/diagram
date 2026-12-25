@@ -20,7 +20,7 @@ fn without() -> String {
 
 #[test]
 fn a_box_the_other_side_rolled_into_a_part_is_merged_and_its_edit_carried_there() {
-    let dir = l7r_base::tempdir::TempDir::new("carry-rolled");
+    let dir = l7r_os::tempdir::TempDir::new("carry-rolled");
     let part = format!("<!-- Part 9 -->\n\n{T83}");
     let (ours, theirs) = (folded(), without());
     let (sides, moved) = unrolled([BASE, &ours, &theirs], ["", &part]);
@@ -54,7 +54,7 @@ fn a_box_the_other_side_rolled_into_a_part_is_merged_and_its_edit_carried_there(
 
 #[test]
 fn a_box_ticked_on_the_other_side_still_stops_the_merge_that_would_lose_its_finding() {
-    let dir = l7r_base::tempdir::TempDir::new("carry-rolled-ticked");
+    let dir = l7r_os::tempdir::TempDir::new("carry-rolled-ticked");
     // moved to tasks-done.md by the tick, or ticked in the part it was rolled into: no open box in a part
     let ours = folded();
     for part in ["", "- [x] T83 eighty-three\n      research: rendering\n"] {
@@ -67,7 +67,7 @@ fn a_box_ticked_on_the_other_side_still_stops_the_merge_that_would_lose_its_find
 
 #[test]
 fn a_box_withdrawn_on_the_other_side_still_stops_the_merge_that_would_lose_its_finding() {
-    let dir = l7r_base::tempdir::TempDir::new("carry-rolled-withdrawn");
+    let dir = l7r_os::tempdir::TempDir::new("carry-rolled-withdrawn");
     // withdrawn: in no part of its side, though that side rolled other boxes
     let part = "- [ ] T84 eighty-four\n      research: rendering\n";
     let (ours, theirs) = (folded(), without());

@@ -60,7 +60,7 @@ pub(super) fn owe(
         short(s),
         owing.join("; "),
         short(d),
-        l7r_base::layout::Layout::from_common(t.common)
+        l7r_text::layout::Layout::from_common(t.common)
             .coordinator()
             .display()
     );

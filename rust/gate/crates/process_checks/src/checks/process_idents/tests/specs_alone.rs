@@ -12,7 +12,7 @@ use crate::checks::Outcome;
 const TASKS: &str = "specs/483-some-feature/tasks.md";
 
 // A tree with one new-layout ident and one feature, committed.
-fn standing(slug: &str) -> l7r_base::tempdir::TempDir {
+fn standing(slug: &str) -> l7r_os::tempdir::TempDir {
     let root = repo(slug);
     new_ident(&root, "NEW_RULE");
     put(&root, TASKS, "- [ ] T1 open\n");

@@ -48,13 +48,13 @@ pub const IDLE: &str = "idle-log";
 pub const LOGS: [&str; 6] = [BYPASS, RUN, PERF, COHORT, RUST_GATE, IDLE];
 
 // The store of the tree at `root`: `<its git common dir>/l7r-records`. A `.git` file is read by the layout resolver
-// ([`common_dir`](l7r_base::layout::common_dir)); a `.git` directory, or none, is `root/.git` as written. A root with no `.git` of its
+// ([`common_dir`](l7r_text::layout::common_dir)); a `.git` directory, or none, is `root/.git` as written. A root with no `.git` of its
 // own is never resolved upward, so a scratch world inside a checkout never writes that checkout's store.
 #[must_use]
 pub fn store(root: &Path) -> PathBuf {
     let own = root.join(".git");
     let common = if own.is_file() {
-        l7r_base::layout::common_dir(root).unwrap_or(own)
+        l7r_text::layout::common_dir(root).unwrap_or(own)
     } else {
         own
     };
@@ -75,7 +75,7 @@ mod tests {
     // Asserts LOG_ENTRY_IN_ITS_OWN_FILE.one_store.
     #[test]
     fn the_checkout_keeps_its_store_in_its_git_directory() {
-        let d = l7r_base::tempdir::TempDir::new("records-checkout");
+        let d = l7r_os::tempdir::TempDir::new("records-checkout");
         std::fs::create_dir_all(d.path().join(".git")).unwrap();
         assert_eq!(store(d.path()), d.path().join(".git/l7r-records"));
         assert_eq!(
@@ -90,17 +90,17 @@ mod tests {
     // Asserts LOG_ENTRY_IN_ITS_OWN_FILE.one_store.
     #[test]
     fn every_tree_of_the_new_layout_writes_the_checkout_s_store() {
-        let d = l7r_base::tempdir::TempDir::new("records-layout");
+        let d = l7r_os::tempdir::TempDir::new("records-layout");
         let main = std::fs::canonicalize(d.path()).unwrap().join("diagram");
         let common = main.join(".git");
         std::fs::create_dir_all(&common).unwrap();
-        let coordinator = l7r_base::builder_pool::Tree {
+        let coordinator = l7r_text::builder_pool::Tree {
             tree: main.join(".worktrees/coordinator"),
             feature: String::new(),
-            tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+            tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
             since: String::new(),
         };
-        l7r_base::builder_pool::write(&common, &[coordinator]).unwrap();
+        l7r_text::builder_pool::write(&common, &[coordinator]).unwrap();
         assert_eq!(store(&main), common.join(STORE));
         for role in ["coordinator", "land", "b1"] {
             let gd = common.join("worktrees").join(role);

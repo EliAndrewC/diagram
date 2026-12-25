@@ -15,7 +15,7 @@ fn process(proc: &Path, pid: u32, args: &[&str]) {
 // Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn a_job_that_went_well_wakes_no_one_and_any_other_wakes() {
-    let d = l7r_base::tempdir::TempDir::new("quiet-job-ended");
+    let d = l7r_os::tempdir::TempDir::new("quiet-job-ended");
     for (id, code, woke, says) in [
         (
             "a",
@@ -50,7 +50,7 @@ fn a_job_that_went_well_wakes_no_one_and_any_other_wakes() {
 // Asserts COORDINATOR_KEPT_AWAKE.quiet_job.
 #[test]
 fn a_job_whose_process_is_gone_is_said_once_and_one_at_work_is_not() {
-    let d = l7r_base::tempdir::TempDir::new("quiet-job-fallen");
+    let d = l7r_os::tempdir::TempDir::new("quiet-job-fallen");
     let proc = d.join("proc");
     assert!(!running(&d, &proc));
     write(&d, "live", "land it", 41).unwrap();
@@ -71,7 +71,7 @@ fn a_job_whose_process_is_gone_is_said_once_and_one_at_work_is_not() {
 // Asserts COORDINATOR_KEPT_AWAKE.quiet_job.
 #[test]
 fn a_record_or_a_line_that_cannot_be_written_is_an_error() {
-    let d = l7r_base::tempdir::TempDir::new("quiet-job-unwritable");
+    let d = l7r_os::tempdir::TempDir::new("quiet-job-unwritable");
     std::fs::write(d.join("l7r-lane"), "a file").unwrap();
     assert!(write(&d, "a", "x", 1)
         .unwrap_err()
@@ -83,7 +83,7 @@ fn a_record_or_a_line_that_cannot_be_written_is_an_error() {
 // Asserts COORDINATOR_KEPT_AWAKE.quiet_job.
 #[test]
 fn a_filing_that_failed_under_a_good_exit_wakes_and_is_named() {
-    let d = l7r_base::tempdir::TempDir::new("quiet-job-unfiled");
+    let d = l7r_os::tempdir::TempDir::new("quiet-job-unfiled");
     for (how, says) in [
         (
             End::Unfiled("tick T=a\nfile-staged\n"),

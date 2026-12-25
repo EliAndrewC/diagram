@@ -21,7 +21,7 @@ fn newest<T>(common: &Path, read: impl FnOnce(&[&str]) -> T) -> T {
 
 // The whole minutes from `utc` to `now` (seconds since the epoch), none below 0.
 fn minutes(utc: &Value, now: f64) -> String {
-    let from = l7r_base::iso::epoch(utc.as_str().unwrap_or_default());
+    let from = l7r_os::iso::epoch(utc.as_str().unwrap_or_default());
     format!("{:.0} min", ((now - from) / 60.0).max(0.0).floor())
 }
 

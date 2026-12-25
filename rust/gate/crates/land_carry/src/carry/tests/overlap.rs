@@ -198,7 +198,7 @@ fn a_clean_apply_writes_its_line() {
 #[test]
 fn a_held_landing_writes_one_held_line_naming_each_file() {
     let (_dir, root) = crate::held::repo("overlap-held");
-    let rooted = l7r_base::env::Rooted::with(&root, &[]);
+    let rooted = l7r_text::env::Rooted::with(&root, &[]);
     let tasks = ["T1".to_owned()];
     super::super::overlap::held(&rooted, ("451", &tasks), &std::collections::BTreeMap::new());
     assert!(lines(&root).is_empty());

@@ -273,7 +273,7 @@ mod tests {
     // The glob's blanks are read where the shell stands, and each way they cannot be read counts as a split.
     #[test]
     fn a_glob_splits_where_a_match_holds_a_blank_or_nothing_is_known() {
-        let d = l7r_base::tempdir::TempDir::new("guard-t18-marks");
+        let d = l7r_os::tempdir::TempDir::new("guard-t18-marks");
         let at = d.path().to_string_lossy().into_owned();
         std::fs::write(d.path().join("a b.txt"), "").unwrap();
         std::fs::write(d.path().join("c.txt"), "").unwrap();

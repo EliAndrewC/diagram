@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use super::{held_by, spec_text, spec_texts};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn set(ids: &[&str]) -> BTreeSet<String> {
     ids.iter().map(|t| (*t).to_owned()).collect()
@@ -52,7 +52,7 @@ fn held_by_answers_each_commit_as_is_ancestor_does_and_spec_texts_as_spec_text_d
     assert_eq!(holding, set(&[&one, &two[..10]]));
     for c in asked {
         let is = !c.is_empty()
-            && l7r_base::spawn::output(
+            && l7r_os::spawn::output(
                 std::process::Command::new("git")
                     .arg("-C")
                     .arg(&clone)
@@ -168,7 +168,7 @@ fn preload_reads_the_archived_tasks_so_done_starts_no_git() {
     let want: Vec<String> = dirs.iter().map(|d| super::done_text(d)).collect();
     assert!(want[1].contains("T7") && want[1].contains("T8"), "{want:?}");
     let reads = super::Reads::of(&clone, &clone.join(".git"));
-    let asked = l7r_base::testkit::git::asked;
+    let asked = l7r_os::testkit::git::asked;
     let before = asked();
     reads.preload(&dirs);
     let preloaded = asked();

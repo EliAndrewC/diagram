@@ -3,8 +3,8 @@
 // task, so the repair is handed in as the task from that tree. A builder who asks by the repair's id would be told only that it "holds
 // no pool tree"; this adds the tree and the commands that hand the repair in from it.
 
-use l7r_base::builder_pool::Tree;
 use l7r_queue::builder_queue::repairs;
+use l7r_text::builder_pool::Tree;
 
 use super::pool_log::briefs;
 use crate::builder_tree::{self, feature_key, Pool};

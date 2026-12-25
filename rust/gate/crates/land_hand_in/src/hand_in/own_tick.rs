@@ -28,12 +28,12 @@ use std::fmt::Write as _;
 use std::path::Path;
 use std::time::SystemTime;
 
-use l7r_base::names::own;
 use l7r_gate_core::Reply;
 use l7r_gate_task_add::task_add::lookups;
 use l7r_gate_task_tick::tick;
 use l7r_queue::builder_queue::policy::{completes, on_main};
 use l7r_records::features::{lookup, shelf};
+use l7r_text::names::own;
 
 use super::super::closing_report;
 use super::super::unfinished::lines;
@@ -171,7 +171,7 @@ pub(super) fn tasks_of(feature: &str, tasks: &[String], message: &str) -> Vec<(S
     let mut out: Vec<(String, String)> = Vec::new();
     let mut add = |f: &str, t: &str| {
         let pair = (f.to_owned(), t.to_owned());
-        if l7r_base::py_text::is_task(t) && !out.contains(&pair) {
+        if l7r_text::py_text::is_task(t) && !out.contains(&pair) {
             out.push(pair);
         }
     };
@@ -219,7 +219,7 @@ fn waits(tasks: &[String], done: &[String]) -> bool {
     done.is_empty()
         && tasks
             .iter()
-            .any(|t| l7r_base::py_text::is_task(own("", t).1))
+            .any(|t| l7r_text::py_text::is_task(own("", t).1))
 }
 
 // Each of `pairs` still open in `tree` ticked there, feature by feature, the tick's own lines returned; `Err` the first refusal,

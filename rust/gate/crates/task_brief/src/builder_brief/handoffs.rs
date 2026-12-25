@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::{self, Tree};
+use l7r_text::builder_pool::{self, Tree};
 
 // The build half's handoff for feature `key`'s `bundle`: `<key>-<tasks>-build.md`, the feature in it so that two features'
 // same-numbered tasks never write over each other's. A handoff left under the older name without the feature, `<tasks>-build.md`,
@@ -42,13 +42,13 @@ pub(super) fn sources_of(common: &Path, key: &str, bundle: &[String]) -> Option<
 pub(super) fn earlier(key: &str, tasks: &[String], common: &Path) -> Option<Tree> {
     let ours = |t: &Tree| t.feature == key && tasks.iter().any(|x| t.tasks.contains(x));
     let held = builder_pool::read(common).into_iter().find(ours)?;
-    let since = l7r_base::iso::parse(&held.since)?;
-    let log = common.join(l7r_base::names::POOL_LOG);
+    let since = l7r_os::iso::parse(&held.since)?;
+    let log = common.join(l7r_text::names::POOL_LOG);
     let tree = held.tree.display().to_string();
     let briefed = l7r_lane::lane_log::lines_with(&log, &["\"brief\""])
         .iter()
         .filter(|l| l["event"] == "brief" && l["tree"] == tree.as_str())
-        .filter_map(|l| l["utc"].as_str().and_then(l7r_base::iso::parse))
+        .filter_map(|l| l["utc"].as_str().and_then(l7r_os::iso::parse))
         .any(|at| at >= since);
     briefed.then_some(held)
 }
@@ -79,7 +79,7 @@ const HEAD: usize = 1_500;
 // opening is read because a context cap's exit is named by its session or by the task alone (`T<n>-<session>.md`), which another
 // feature's task of the same number shares.
 fn left(common: &Path, held: &Tree) -> Vec<PathBuf> {
-    let since = l7r_base::iso::parse(&held.since).unwrap_or(f64::MAX);
+    let since = l7r_os::iso::parse(&held.since).unwrap_or(f64::MAX);
     let tree = held.tree.display().to_string();
     let ours = |name: &str| {
         let of = |t: &String| name.starts_with(&format!("{}-{t}-", held.feature));

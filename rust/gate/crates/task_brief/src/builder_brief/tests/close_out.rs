@@ -105,7 +105,7 @@ fn a_close_out_brief_is_refused_where_it_names_no_close_out_s_round() {
     }
     assert!(pool_of(&root)
         .iter()
-        .all(l7r_base::builder_pool::Tree::free));
+        .all(l7r_text::builder_pool::Tree::free));
 }
 
 // A round filed in its feature's successor, the feature at the task cap, is briefed there by `CLOSE_OUT=<feature>:T<n>`.
@@ -311,7 +311,7 @@ fn a_close_out_s_round_is_refused_where_its_own_commits_cannot_be_filed() {
     }
     assert!(pool_of(&root)
         .iter()
-        .all(l7r_base::builder_pool::Tree::free));
+        .all(l7r_text::builder_pool::Tree::free));
 }
 
 // A ROUND FILED WHERE ONLY THE ASKING TREE HOLDS IT: `staging` lacks its line. Committed there, it is filed by the tree's door and

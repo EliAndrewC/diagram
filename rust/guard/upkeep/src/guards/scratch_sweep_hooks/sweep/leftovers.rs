@@ -25,8 +25,8 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::SystemTime;
 
-use l7r_base::layout::Layout;
-use l7r_base::names::STANDALONE;
+use l7r_text::layout::Layout;
+use l7r_text::names::STANDALONE;
 
 use super::{children, idle, Config};
 

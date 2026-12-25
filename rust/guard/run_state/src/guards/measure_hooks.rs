@@ -10,12 +10,12 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde_json::Value;
 
 use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::log::fire;
-use l7r_base::session::Session;
-use l7r_base::shape::{strip_heredocs, strip_quotes};
 use l7r_base::state::{field, session_file};
-use l7r_base::tool::ask_gate;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log::fire;
+use l7r_os::session::Session;
+use l7r_os::tool::ask_gate;
+use l7r_text::shape::{strip_heredocs, strip_quotes};
 use l7r_tree_walk::tree::written::written;
 use l7r_tree_walk::tree::{realpath, walk};
 
@@ -23,7 +23,7 @@ use l7r_tree_walk::tree::{realpath, walk};
 // A make call that only prints its recipes: `-n` alone or in a cluster (`-sn`), `--dry-run`, `--just-print` or `--recon`, anywhere
 // among its words (`make -C <tree> -n done`).
 static DRY_RUN: std::sync::LazyLock<fancy_regex::Regex> = std::sync::LazyLock::new(|| {
-    l7r_base::regex::build(
+    l7r_text::regex::build(
         r"\bmake\b[^;&|\n]*?\s(?:-[a-zA-Z]*n|--dry-run|--just-print|--recon)(?=\s|$)",
     )
     .unwrap_or_else(|e| unreachable!("{e}"))
@@ -31,7 +31,7 @@ static DRY_RUN: std::sync::LazyLock<fancy_regex::Regex> = std::sync::LazyLock::n
 
 // `FULL=` with a value, among a call's words or before its make; an empty one is the plain gate, as the Makefile reads it.
 static FULL: std::sync::LazyLock<fancy_regex::Regex> = std::sync::LazyLock::new(|| {
-    l7r_base::regex::build(r#"(?:^|\s)FULL=["']?[^\s"']"#).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(r#"(?:^|\s)FULL=["']?[^\s"']"#).unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 pub const GUARD: Guard = Guard {
@@ -184,7 +184,7 @@ fn standing(event: &Event) -> PathBuf {
 }
 
 fn home() -> String {
-    l7r_base::env::opt("HOME").unwrap_or_default()
+    l7r_text::env::opt("HOME").unwrap_or_default()
 }
 
 // One full gate a command runs: the directory it runs in, None where the command does not tell it, and whether it is `FULL=1`.

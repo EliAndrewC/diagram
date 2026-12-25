@@ -10,8 +10,8 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 use super::{invoked, re, POS};
-use crate::regex::Lazy;
-use crate::shape::{strip_heredocs, strip_quotes};
+use l7r_text::regex::Lazy;
+use l7r_text::shape::{strip_heredocs, strip_quotes};
 
 // A make or cargo run at a command position. `invoked` names only a make run's targets, so it finds nothing in a goal it cannot read
 // (`make $t`) or in a cargo run; cargo counts by its path or behind a `\` too.

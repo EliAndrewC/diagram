@@ -12,7 +12,7 @@ use super::{feature_at, git, repo, run};
 const SECTION: &str = "## T01 - a count\n\n- **Approach**: a count.\n\n### T01 Filing checklist (in place of the plan review)\n\n1. **Every figure the line names.** Both counts, in results.md's table.\n2. **The population and the share sampled.** All 596 landed tasks,\n   none sampled.\n3. **What it must run before.** T02, which reads its counts.\n4. **What is left and where filed.** The rest, filed as T02.\n";
 
 // A repository holding feature 375-x with `section` as its plan, everything committed.
-fn committed(section: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
+fn committed(section: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
     let root = repo();
     let dir = feature_at(&root, Some(section), None, "375-x");
     git(&root, &["add", "-A"]);
@@ -131,13 +131,13 @@ fn the_attempts_log_a_fetch_writes_is_no_code() {
 #[test]
 fn the_attempts_log_alone_is_no_work_done() {
     let (root, _dir) = committed("## T01 - a count\n\n- **Approach**: a count.\n");
-    let held = l7r_base::builder_pool::Tree {
+    let held = l7r_text::builder_pool::Tree {
         tree: root.to_path_buf(),
         feature: "375".to_owned(),
         tasks: vec!["T01".to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&root.join(".git"), &[held]).unwrap();
+    l7r_text::builder_pool::write(&root.join(".git"), &[held]).unwrap();
     put(&root, l7r_records::attempts::LOG);
     let alone = run(&root, &["decide", "375", "T01"]);
     assert!(
@@ -163,13 +163,13 @@ fn a_builder_s_tree_with_no_code_is_given_the_checklist() {
         "{}",
         outside.stderr
     );
-    let held = l7r_base::builder_pool::Tree {
+    let held = l7r_text::builder_pool::Tree {
         tree: root.to_path_buf(),
         feature: "375".to_owned(),
         tasks: vec!["T01".to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&root.join(".git"), &[held]).unwrap();
+    l7r_text::builder_pool::write(&root.join(".git"), &[held]).unwrap();
     let said = run(&root, &["decide", "375", "T01"]);
     assert_eq!(said.code, 2, "{}", said.stdout);
     let heading = "### T01 Filing checklist (in place of the plan review)\n\n1. **Every figure the line names.** <";

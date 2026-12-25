@@ -40,8 +40,8 @@ fn hand_ins<'a>(pool: &'a [Value], by: &str) -> Vec<&'a Value> {
 fn ejected_at(common: &Path, changes: &[String]) -> String {
     l7r_lane::lane_log::lines_of(
         &common
-            .join(l7r_base::names::LANE_DIR)
-            .join(l7r_base::names::LANE_LOG),
+            .join(l7r_text::names::LANE_DIR)
+            .join(l7r_text::names::LANE_LOG),
     )
     .iter()
     .filter(|l| l["event"] == "eject")
@@ -94,7 +94,7 @@ pub fn moot_by(
     let pool = crate::log::pool(common);
     let found = hand_ins(&pool, by);
     let [done] = found.as_slice() else {
-        return refuse(format!("repair-moot: {} hand-in done lines of {} name a commit beginning {by} - BY= names the one commit make builder-done printed\n", found.len(), common.join(l7r_base::names::POOL_LOG).display()), 1);
+        return refuse(format!("repair-moot: {} hand-in done lines of {} name a commit beginning {by} - BY= names the one commit make builder-done printed\n", found.len(), common.join(l7r_text::names::POOL_LOG).display()), 1);
     };
     let commit = done["commit"].as_str().unwrap_or_default();
     let detail = done["detail"].as_str().unwrap_or_default();

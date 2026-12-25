@@ -16,8 +16,8 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool;
 use l7r_gate_core::Reply;
+use l7r_text::builder_pool;
 use serde_json::{json, Value};
 
 use super::{lock, note, reply, Env, Pool};

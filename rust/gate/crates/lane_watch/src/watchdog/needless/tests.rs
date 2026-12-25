@@ -1,12 +1,12 @@
 // A tool built in a builder's tree that had not changed it is said once.
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::{found, KIND, SHOWN, WINDOW_S};
 
 fn at(t: &str) -> f64 {
-    l7r_base::iso::parse(&format!("2026-12-25T{t}Z")).unwrap()
+    l7r_os::iso::parse(&format!("2026-12-25T{t}Z")).unwrap()
 }
 
 // A build's `Phase` line that ended at `to` after a minute, its reason `why`.

@@ -123,14 +123,14 @@ fn archive_one_from(
     l7r_records::attempts::add(root, url, "unknown", &sought, "unknown", &more, &research)?;
     let text = |k: &str| {
         row.get(k)
-            .map_or_else(String::new, l7r_base::pyjson::py_str)
+            .map_or_else(String::new, l7r_text::pyjson::py_str)
     };
     let reason = text("reason");
     let _ = write!(out, "archive: {} - {url}", text("outcome"));
     if !reason.is_empty() {
         let _ = write!(out, " ({reason})");
     }
-    if row.get("path").is_some_and(l7r_base::pyjson::truthy) {
+    if row.get("path").is_some_and(l7r_text::pyjson::truthy) {
         let _ = write!(out, "\n  {}", rec::copy_link(&Value::Object(row)));
     }
     out.push('\n');

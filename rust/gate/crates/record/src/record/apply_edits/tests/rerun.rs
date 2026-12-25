@@ -9,7 +9,7 @@ use super::{edit, run};
 use crate::record::owed::{self, answers};
 
 // A scratch record whose `check` unit on hamlet/well was answered twice at its text, so a re-run; its store.
-fn rerun_of(tag: &str, check: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
+fn rerun_of(tag: &str, check: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
     rerun_on(tag, check, "hamlet/well")
 }
 
@@ -18,11 +18,11 @@ fn rerun_on(
     tag: &str,
     check: &str,
     subject: &str,
-) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
+) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
     let root = l7r_gate_core::record::testkit::held(tag);
     l7r_gate_core::record::testkit::edit_everything(&root);
     super::assemblable(&root);
-    let store = answers::store_in(&l7r_base::env::Rooted::with(&*root, &[]));
+    let store = answers::store_in(&l7r_text::env::Rooted::with(&*root, &[]));
     let slug = format!("{check}:{subject}");
     // the mark is read against the unit's recorded fingerprint, which its next answer moves before any EDIT of it applies
     let fp = owed::fingerprints(&root, &[check.to_owned()])
@@ -199,7 +199,7 @@ fn a_re_run_s_wording_edit_on_a_research_page_answered_before_is_held_and_listed
 fn a_re_run_s_factual_edit_on_a_research_page_applies() {
     use l7r_gate_core::record::testkit::PAGE;
     let (root, _) = rerun_on("apply-edits-rerun-page-fact", "quote-check", "0094#k");
-    let store = answers::store_in(&l7r_base::env::Rooted::with(&*root, &[]));
+    let store = answers::store_in(&l7r_text::env::Rooted::with(&*root, &[]));
     answers::answer_unit(
         &store,
         "quote-check:0094",

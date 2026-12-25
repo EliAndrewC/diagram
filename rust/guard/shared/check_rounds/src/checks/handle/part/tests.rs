@@ -4,7 +4,7 @@ use serde_json::Value;
 
 use super::{rows_at, rows_in, rows_of, Row, Skip, Top};
 use crate::checks::parsed;
-use l7r_base::pyjson::falsy;
+use l7r_text::pyjson::falsy;
 
 // A dispatch's `wave` and `reply` read as their truth, for every kind of JSON value: the truth is `!falsy`.
 #[test]

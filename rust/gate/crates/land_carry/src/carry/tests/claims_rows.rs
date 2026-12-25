@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::super::apply::{apply, Applied};
 use super::{commit, git, trees};

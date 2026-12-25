@@ -578,7 +578,7 @@ fn closing_events(dir: &Path) {
 }
 
 // A repository whose event logs hold cohort test runs, and a guard log of `closing-owes` rows.
-fn closing_world() -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
+fn closing_world() -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
     let dir = scratch("audit-closing");
     l7r_gate_core::ci::fixtures::held(&dir, &[]);
     let log = dir.join("guard-log");
@@ -706,16 +706,16 @@ fn in_the_new_layout_the_feature_numbers_are_main_s_checkout_s() {
     );
     git(&main, &["worktree", "add", "-q", ".worktrees/coordinator"]);
     let tree = main.join(".worktrees/coordinator");
-    let entry = l7r_base::builder_pool::Tree {
+    let entry = l7r_text::builder_pool::Tree {
         tree: tree.clone(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&main.join(".git"), &[entry]).unwrap();
+    l7r_text::builder_pool::write(&main.join(".git"), &[entry]).unwrap();
     assert_eq!(
-        l7r_base::layout::Layout::of(&tree).unwrap().shape(),
-        l7r_base::layout::Shape::Layout
+        l7r_text::layout::Layout::of(&tree).unwrap().shape(),
+        l7r_text::layout::Shape::Layout
     );
     let none = dir.join("none");
     assert!(run(&["claims"], &tree, &none)

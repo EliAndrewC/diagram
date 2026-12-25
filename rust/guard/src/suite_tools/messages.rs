@@ -99,7 +99,7 @@ struct Masks {
 
 impl Masks {
     fn new() -> Self {
-        let b = |p: &str| l7r_base::regex::build(p).expect("a fixed pattern");
+        let b = |p: &str| l7r_text::regex::build(p).expect("a fixed pattern");
         Self {
             ansi: b(r"\x1b\[[0-9;]*m"),
             path: b(r"(?<![\w.])(?:~|\.{1,2})?/(?:[\w.@+~-]+/)*[\w.@+~-]+/?"),

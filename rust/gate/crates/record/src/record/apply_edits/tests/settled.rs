@@ -11,11 +11,11 @@ use super::{assemblable, edit, page, run};
 use crate::record::owed::{self, answers};
 
 // A record with every kind of owed edit, an assembled registry, and every modal-accuracy unit answered where it stands.
-fn answered(tag: &str) -> l7r_base::tempdir::TempDir {
+fn answered(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = l7r_gate_core::record::testkit::held(tag);
     l7r_gate_core::record::testkit::edit_everything(&root);
     assemblable(&root);
-    let store = answers::store_in(&l7r_base::env::Rooted::with(&*root, &[]));
+    let store = answers::store_in(&l7r_text::env::Rooted::with(&*root, &[]));
     for (slug, fp) in owed::fingerprints(&root, &["modal-accuracy".to_owned()]).unwrap() {
         answers::write_answer(&store, &slug, &fp, "0 findings", None).unwrap();
     }
@@ -147,9 +147,9 @@ fn an_edit_that_puts_back_nothing_and_a_tree_with_no_check_state_are_let_through
 }
 
 // `answered`'s record with its record-format unit answered too, where it stands.
-fn format_answered(tag: &str) -> l7r_base::tempdir::TempDir {
+fn format_answered(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = answered(tag);
-    let store = answers::store_in(&l7r_base::env::Rooted::with(&*root, &[]));
+    let store = answers::store_in(&l7r_text::env::Rooted::with(&*root, &[]));
     let rec = owed::read_at(&root, None, Some(&std::collections::HashSet::new())).unwrap();
     let unit = "record-format:0094";
     let fp = crate::record::units::fingerprint(&rec, unit);

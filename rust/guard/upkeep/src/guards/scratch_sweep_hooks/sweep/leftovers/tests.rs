@@ -12,7 +12,7 @@ use super::{
 };
 use crate::guards::scratch_sweep_hooks::sweep::{landed_leftovers, remove, Item};
 use crate::guards::scratch_sweep_hooks::Config;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 const DAY: u64 = 86_400;
 
@@ -176,7 +176,7 @@ fn stub_gate(base: &Path) -> PathBuf {
     let gate = base.join("gate");
     // written by `install`, never this process: a parallel test's fork can hold this process's write descriptor open, and the stub's
     // run then fails `Text file busy`, every tree's ask unanswered and nothing taken
-    l7r_base::testkit::write_executable(
+    l7r_os::testkit::write_executable(
         &gate,
         "#!/bin/sh\n[ \"$1 $2 $3 $5 $6\" = 'reviews owed --root --units --landing' ] || exit 9\n\
          [ -f \"$4/rc\" ] && exit \"$(cat \"$4/rc\")\"\n\
@@ -564,12 +564,12 @@ fn an_entry_with_an_unreadable_directory_is_kept() {
 // The coordinator's entry in the registry of the common directory `common`, which is what makes a tree read as the develop branch
 // layout.
 fn name_coordinator(common: &Path, tree: &Path) {
-    l7r_base::builder_pool::write(
+    l7r_text::builder_pool::write(
         common,
-        &[l7r_base::builder_pool::Tree {
+        &[l7r_text::builder_pool::Tree {
             tree: tree.to_path_buf(),
             feature: String::new(),
-            tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+            tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
             since: String::new(),
         }],
     )
@@ -635,7 +635,7 @@ fn in_the_develop_branch_layout_the_open_boxes_are_the_coordinator_s() {
     std::fs::write(&starts, "").unwrap();
     assert_eq!(open_elsewhere(&starts, "451", &[163]), [163]);
     // no coordinator's entry: the common directory's parent
-    std::fs::remove_file(git.join(l7r_base::builder_pool::FILE)).unwrap();
+    std::fs::remove_file(git.join(l7r_text::builder_pool::FILE)).unwrap();
     assert!(open_elsewhere(&starts, "451", &[163]).is_empty());
 }
 

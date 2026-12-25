@@ -3,13 +3,13 @@
 use serde_json::{json, Value};
 
 use super::{decide, hit};
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
 
 const F: &str = "/host-l7r-repo/academic-sources/TO-DOWNLOAD.md";
 
 fn event(tool: &str, input: &Value) -> Event {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     Event {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_name": tool, "tool_input": input}),

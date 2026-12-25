@@ -10,7 +10,7 @@
       "citation": "// PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
     },
     {
-      "file": "rust/guard/shared/base/src/tool.rs",
+      "file": "rust/guard/shared/os/src/tool.rs",
       "citation": "// PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles"
     },
     {
@@ -127,7 +127,7 @@
     "rust/gate/crates/lane_watch/src/watchdog/needless.rs",
     "rust/gate/crates/lane_watch/src/watchdog/needless/tests.rs",
     "rust/gate/crates/measure_lane/src/measure/tool_builds/tests.rs",
-    "rust/guard/shared/base/src/tool.rs",
+    "rust/guard/shared/os/src/tool.rs",
     "scripts/gates/l7r-gate.sh",
     "scripts/hooks/l7r-guard.sh",
     "scripts/hooks/lib/suite-build.sh",
@@ -152,10 +152,6 @@
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
       "name": "docs/records/measurements/2026-12-23/501-t19-tool-keep/results.md"
-    },
-    {
-      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
-      "name": "rust/guard/shared/base/src/env.rs"
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
@@ -243,7 +239,7 @@
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
-      "name": "rust/guard/shared/base/src/tool.rs"
+      "name": "rust/guard/shared/os/src/tool.rs"
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
@@ -312,7 +308,7 @@
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
     },
     {
-      "file": "rust/guard/shared/base/src/tool.rs",
+      "file": "rust/guard/shared/os/src/tool.rs",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles"
     },
     {

@@ -8,7 +8,7 @@ use super::super::super::hold_filed_by;
 use super::*;
 
 // A run of `477 T1` to `477 T5`, FOLLOW on at depth 2.
-fn five(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
+fn five(tag: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
     let (d, common) = common(tag);
     set(
         &common,

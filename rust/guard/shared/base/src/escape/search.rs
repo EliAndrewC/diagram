@@ -6,7 +6,7 @@ use std::sync::LazyLock;
 use fancy_regex::{Captures, Regex};
 
 use super::comment_at;
-use crate::spelled::{command_at, name_of};
+use l7r_text::spelled::{command_at, name_of};
 
 const SEARCHERS: [&str; 8] = [
     "grep", "egrep", "fgrep", "ugrep", "rg", "ack", "ag", "ripgrep",
@@ -24,24 +24,25 @@ const GIT_SEARCHES: [&str; 3] = ["-S", "-G", "--grep"];
 const EXECS: [&str; 4] = ["-exec", "-execdir", "-ok", "-okdir"];
 
 static SEGMENT: LazyLock<Regex> =
-    LazyLock::new(|| crate::regex::build(r";|\|\||\||&&|\n").expect("the segment pattern"));
+    LazyLock::new(|| l7r_text::regex::build(r";|\|\||\||&&|\n").expect("the segment pattern"));
 static ASSIGN: LazyLock<Regex> = LazyLock::new(|| {
-    crate::regex::build(r"^[A-Za-z_][A-Za-z0-9_]*=\S*$").expect("the assignment pattern")
+    l7r_text::regex::build(r"^[A-Za-z_][A-Za-z0-9_]*=\S*$").expect("the assignment pattern")
 });
-static REDIRECT: LazyLock<Regex> =
-    LazyLock::new(|| crate::regex::build(r"^\d*[<>]+&?(\S*)$").expect("the redirection pattern"));
+static REDIRECT: LazyLock<Regex> = LazyLock::new(|| {
+    l7r_text::regex::build(r"^\d*[<>]+&?(\S*)$").expect("the redirection pattern")
+});
 static ESCAPED: LazyLock<Regex> = LazyLock::new(|| {
-    crate::regex::build(r#"\\[\n|;&()`"'#]"#).expect("the escaped operator pattern")
+    l7r_text::regex::build(r#"\\[\n|;&()`"'#]"#).expect("the escaped operator pattern")
 });
 static BLANKED: LazyLock<Regex> =
-    LazyLock::new(|| crate::regex::build(r#"""|''"#).expect("the blanked string pattern"));
+    LazyLock::new(|| l7r_text::regex::build(r#"""|''"#).expect("the blanked string pattern"));
 static BACKTICKS: LazyLock<Regex> =
-    LazyLock::new(|| crate::regex::build(r"`([^`]*)`").expect("the backtick pattern"));
+    LazyLock::new(|| l7r_text::regex::build(r"`([^`]*)`").expect("the backtick pattern"));
 static BRACKET: LazyLock<Regex> = LazyLock::new(|| {
-    crate::regex::build(r"([$<>@?*+=!]?)\(([^()]*)\)").expect("the bracket pattern")
+    l7r_text::regex::build(r"([$<>@?*+=!]?)\(([^()]*)\)").expect("the bracket pattern")
 });
 static STARTS: LazyLock<Regex> = LazyLock::new(|| {
-    crate::regex::build(r#"["'()`]|(?<![<>&])&(?![>&])"#).expect("the command start pattern")
+    l7r_text::regex::build(r#"["'()`]|(?<![<>&])&(?![>&])"#).expect("the command start pattern")
 });
 
 // `clean`, a command whose quoted strings are blanked, with every place a command starts in it made a `;`: a lone `&`, a bracket, a

@@ -7,8 +7,6 @@ use std::collections::{BTreeMap, HashSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::py_text::repr;
-use l7r_base::pyjson::dumps;
 use l7r_gate_research::pages::{CachedPages, Inner};
 use l7r_gate_research::prepass;
 use l7r_gate_research::source_pages::{self, Ledger};
@@ -21,6 +19,8 @@ use l7r_gate_research::verbatim::{
 };
 use l7r_gate_research::{record::notes::render_note, record::site_notes, record::store};
 use l7r_records::consulted;
+use l7r_text::py_text::repr;
+use l7r_text::pyjson::dumps;
 use serde_json::{json, Map, Value};
 
 use crate::record::args::{parse_with, Spec};
@@ -262,7 +262,7 @@ fn write_report(
     let out = if json_arg.is_empty() {
         let safe = UNSAFE.replace_all(name, "-");
         // the COMMON git dir: in a linked worktree `<root>/.git` is a file, and no directory can be made under it
-        l7r_base::layout::common_git_dir(&py_path(root_arg))
+        l7r_text::layout::common_git_dir(&py_path(root_arg))
             .join("quote-verbatim")
             .join(format!("{safe}.json"))
     } else {
@@ -425,7 +425,7 @@ pub fn style_prepass(args: &[String], cwd: &Path) -> Reply {
     let variants = root.join("research/assets/glossary-variants.txt");
     let words: HashSet<String> = if variants.is_file() {
         match read(&variants) {
-            Ok(t) => l7r_base::py_text::py_lines(&t)
+            Ok(t) => l7r_text::py_text::py_lines(&t)
                 .into_iter()
                 .map(|l| l.split('\t').next().unwrap_or("").to_owned())
                 .collect(),
@@ -474,7 +474,7 @@ fn source_refusal(
         ));
     }
     // PROCESS: PAGE_FETCH_CHECKED_FIRST.every_read_recorded
-    if ledger && (question.is_empty() || l7r_base::py_text::strip(sought).is_empty()) {
+    if ledger && (question.is_empty() || l7r_text::py_text::strip(sought).is_empty()) {
         return Some(reply(
             String::new(),
             format!("{}\n", source_pages::NEEDS_SOUGHT),
@@ -497,7 +497,7 @@ fn source_refusal(
         for x in closed {
             let f = |k: &str| {
                 x.get(k)
-                    .map_or_else(|| "None".to_owned(), l7r_base::pyjson::py_str)
+                    .map_or_else(|| "None".to_owned(), l7r_text::pyjson::py_str)
             };
             let _ = writeln!(
                 err,
@@ -578,7 +578,7 @@ pub fn source_pages(args: &[String], cwd: &Path) -> Reply {
                 ctx,
                 questions,
                 root: here.clone(),
-                sought: l7r_base::py_text::strip(sought).to_owned(),
+                sought: l7r_text::py_text::strip(sought).to_owned(),
             }),
             Err(e) => return reply(String::new(), format!("{}: {}\n", e.kind, e.message), 1),
         }

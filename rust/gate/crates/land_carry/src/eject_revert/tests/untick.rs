@@ -341,7 +341,7 @@ fn git_status(w: &World) -> String {
 // Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
 fn a_write_that_fails_is_named_with_its_path() {
-    let dir = l7r_base::tempdir::TempDir::new("eject-untick-put");
+    let dir = l7r_os::tempdir::TempDir::new("eject-untick-put");
     let why = put(dir.path(), "no/such/dir/tasks.md", "x").unwrap_err();
     assert!(why.starts_with("no/such/dir/tasks.md: "), "{why}");
 }

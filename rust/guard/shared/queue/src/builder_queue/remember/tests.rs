@@ -9,7 +9,7 @@ use crate::testkit::git;
 
 #[test]
 fn a_task_s_state_names_its_hand_in_and_the_lane_lines_naming_it() {
-    let dir = l7r_base::tempdir::TempDir::new("builder-queue-remember");
+    let dir = l7r_os::tempdir::TempDir::new("builder-queue-remember");
     let clone = dir.join("c");
     std::fs::create_dir_all(&clone).unwrap();
     git(&clone, &["init", "-q", "-b", "main"]);
@@ -39,7 +39,7 @@ fn a_task_s_state_names_its_hand_in_and_the_lane_lines_naming_it() {
 // remembered over the moved task would not end when that hand-in moves.
 #[test]
 fn a_moved_task_s_state_names_the_hand_in_its_old_name_keeps() {
-    let dir = l7r_base::tempdir::TempDir::new("builder-queue-remember-moved");
+    let dir = l7r_os::tempdir::TempDir::new("builder-queue-remember-moved");
     let clone = dir.join("c");
     std::fs::create_dir_all(clone.join("specs")).unwrap();
     std::fs::write(
@@ -64,7 +64,7 @@ fn a_moved_task_s_state_names_the_hand_in_its_old_name_keeps() {
 // lane unchanged, keeps it; its landing changes it.
 #[test]
 fn a_run_or_push_over_a_held_hand_in_keeps_its_state_its_landing_moves_it() {
-    let dir = l7r_base::tempdir::TempDir::new("builder-queue-remember-runs");
+    let dir = l7r_os::tempdir::TempDir::new("builder-queue-remember-runs");
     let clone = dir.join("c");
     std::fs::create_dir_all(&clone).unwrap();
     git(&clone, &["init", "-q", "-b", "main"]);
@@ -77,7 +77,7 @@ fn a_run_or_push_over_a_held_hand_in_keeps_its_state_its_landing_moves_it() {
     std::fs::create_dir_all(common.join("l7r-lane")).unwrap();
     // its hand-in on the pool's log, read as the lane reads it
     std::fs::write(
-        common.join(l7r_base::names::POOL_LOG),
+        common.join(l7r_text::names::POOL_LOG),
         format!("{{\"event\": \"done\", \"handed_in\": true, \"detail\": \"468 T7\", \"commit\": \"{sha}\"}}\n"),
     )
     .unwrap();
@@ -122,7 +122,7 @@ fn a_run_or_push_over_a_held_hand_in_keeps_its_state_its_landing_moves_it() {
 // the repair holding its tree, that tree.
 #[test]
 fn a_line_naming_an_owed_repair_holding_no_tree_waits_on_it_until_it_holds_one() {
-    let dir = l7r_base::tempdir::TempDir::new("builder-queue-remember-waits");
+    let dir = l7r_os::tempdir::TempDir::new("builder-queue-remember-waits");
     crate::testkit::no_repository(dir.path());
     let clone = dir.join("c");
     let common = clone.join(".git");
@@ -143,7 +143,7 @@ fn a_line_naming_an_owed_repair_holding_no_tree_waits_on_it_until_it_holds_one()
     assert_eq!(w.on(line), " waits on r266");
     assert_eq!(w.on("451 T3 waits on the GM's word"), "");
     assert_eq!(w.on("451 T3 refused for r12"), "");
-    let held = [l7r_base::builder_pool::Tree {
+    let held = [l7r_text::builder_pool::Tree {
         tree: dir.join("c-b2"),
         feature: "451".to_owned(),
         tasks: vec!["T9".to_owned()],
@@ -161,10 +161,10 @@ fn a_line_naming_an_owed_repair_holding_no_tree_waits_on_it_until_it_holds_one()
 // inside a longer word add nothing.
 #[test]
 fn a_line_naming_a_held_tree_or_its_task_waits_on_that_tree() {
-    let dir = l7r_base::tempdir::TempDir::new("builder-queue-remember-tree");
+    let dir = l7r_os::tempdir::TempDir::new("builder-queue-remember-tree");
     let common = dir.join("c/.git");
     std::fs::create_dir_all(&common).unwrap();
-    let tree = |name: &str, feature: &str, tasks: &[&str]| l7r_base::builder_pool::Tree {
+    let tree = |name: &str, feature: &str, tasks: &[&str]| l7r_text::builder_pool::Tree {
         tree: dir.join("c/.worktrees").join(name),
         feature: feature.to_owned(),
         tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),

@@ -34,7 +34,7 @@ pub fn held(tag: &str) -> Fx {
         Some("flock") => Some(said(0, "")),
         _ => stub(cmd).or_else(|| l7r_held_git::output(cmd, input)),
     };
-    l7r_base::spawn::answering(Some(Rc::new(answers)));
+    l7r_os::spawn::answering(Some(Rc::new(answers)));
     l7r_held_git::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
     reviewed(&root);
     over_origin(&dir);
@@ -66,13 +66,13 @@ fn said(code: i32, why: &str) -> Output {
 impl Fx {
     // Every `git <sub>` from here on fails, saying `refused`, as a commit does whose hook refuses it: the repository in memory runs no hook.
     pub fn refuses(&self, sub: &'static str) {
-        let before = l7r_base::spawn::answering(None).unwrap();
+        let before = l7r_os::spawn::answering(None).unwrap();
         let answers = move |cmd: &Command, input: &str| {
             let git = cmd.get_program() == "git" && cmd.get_args().any(|a| a == sub);
             git.then(|| said(1, "refused\n"))
                 .or_else(|| before(cmd, input))
         };
-        l7r_base::spawn::answering(Some(Rc::new(answers)));
+        l7r_os::spawn::answering(Some(Rc::new(answers)));
     }
 
     // The stub's call `line` does `act` before it answers, and prints what `act` gives: of a [`held`] fixture's stubs, in this process.

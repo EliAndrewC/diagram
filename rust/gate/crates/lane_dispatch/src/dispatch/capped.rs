@@ -29,10 +29,10 @@ pub fn path(
     tree: &Path,
     path: Option<OsString>,
 ) -> Result<Option<OsString>, String> {
-    if !l7r_base::builder_pool::is_light(tree) {
+    if !l7r_text::builder_pool::is_light(tree) {
         return Ok(None);
     }
-    let dir = l7r_base::names::lane_dir(common).join(DIR);
+    let dir = l7r_text::names::lane_dir(common).join(DIR);
     written(&dir).map_err(|e| format!("its capped programs could not be written: {e}"))?;
     let rest = path.unwrap_or_else(|| "/usr/local/bin:/usr/bin:/bin".into());
     let all = std::iter::once(dir).chain(std::env::split_paths(&rest).collect::<Vec<PathBuf>>());

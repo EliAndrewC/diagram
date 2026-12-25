@@ -2,7 +2,7 @@
 // builders they took about three times as long. The token pool bounds how many compilers run at once, not whose get the cores: without
 // this file a builder's test runs, its cargo and its rustc stand level with promotion's under the scheduler.
 //
-// So a run of `l7r-rust` in a BUILDER'S TREE - one the builders' pool holds for a task (`l7r_base::builder_pool::read`, which leaves
+// So a run of `l7r-rust` in a BUILDER'S TREE - one the builders' pool holds for a task (`l7r_text::builder_pool::read`, which leaves
 // out the lane's, the correctness tier's, the coordinator's and the tools' trees) - lowers its CPU priority at its start, and
 // everything it starts inherits it: its cargo, every rustc on its tokens, its test binaries. The shell's tool builds of a
 // builder's tree ask the same of the launcher through `l7r-rust nice <pid>` ([`STEP`], `build-slot.sh`'s `build_slot_critical_of`). A
@@ -24,7 +24,7 @@
 
 use std::path::Path;
 
-use l7r_base::env::Rooted;
+use l7r_text::env::Rooted;
 
 use super::slot::critical;
 use crate::Reply;
@@ -64,8 +64,8 @@ pub(in crate::rustc) fn of(root: &Rooted) -> Option<i32> {
 fn builders(tree: &Path) -> bool {
     let same = |p: &Path| std::fs::canonicalize(p).ok();
     let here = same(tree);
-    l7r_base::layout::common_dir(tree).is_some_and(|common| {
-        l7r_base::builder_pool::read(&common)
+    l7r_text::layout::common_dir(tree).is_some_and(|common| {
+        l7r_text::builder_pool::read(&common)
             .iter()
             .any(|t| !t.free() && here.is_some() && same(&t.tree) == here)
     })

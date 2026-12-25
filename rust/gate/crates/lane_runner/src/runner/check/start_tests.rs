@@ -7,8 +7,8 @@ use std::cell::Cell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::Reply;
+use l7r_os::tempdir::TempDir;
 
 use super::{holder, lock_path, stand, start_by, verified};
 use crate::locks::LAUNCHER;

@@ -1,7 +1,7 @@
 // The shards' format.
 
 use crate::testkit::q;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::{dos_time, f32_to_half, half_to_f32, read, write, Shard};
 

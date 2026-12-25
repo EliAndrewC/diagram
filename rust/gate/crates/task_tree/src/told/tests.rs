@@ -13,9 +13,9 @@ fn ask(dir: &Path, args: &[&str], input: &str) -> (Option<i32>, String) {
     let mut cmd = Command::new("git");
     cmd.arg("-C").arg(dir).args(args);
     let o = if input.is_empty() {
-        l7r_base::spawn::output(&mut cmd)
+        l7r_os::spawn::output(&mut cmd)
     } else {
-        l7r_base::spawn::fed(&mut cmd, input.to_owned())
+        l7r_os::spawn::fed(&mut cmd, input.to_owned())
     };
     let o = o.unwrap();
     (
@@ -28,7 +28,7 @@ fn ask(dir: &Path, args: &[&str], input: &str) -> (Option<i32>, String) {
 // times by a word: what is left is the answer's form and which objects are the same.
 fn plain(text: &str, root: &Path, seen: &mut Vec<String>) -> String {
     let text = text.replace(&*root.to_string_lossy(), "ROOT");
-    let hex = l7r_base::regex::build(r"\b[0-9a-f]{40}\b").unwrap();
+    let hex = l7r_text::regex::build(r"\b[0-9a-f]{40}\b").unwrap();
     let named = hex.replace_all(&text, |c: &fancy_regex::Captures<'_>| {
         let id = c[0].to_owned();
         if id.bytes().all(|b| b == b'0') {
@@ -40,7 +40,7 @@ fn plain(text: &str, root: &Path, seen: &mut Vec<String>) -> String {
         });
         format!("<{n}>")
     });
-    let time = l7r_base::regex::build(r"\b\d{10}\b").unwrap();
+    let time = l7r_text::regex::build(r"\b\d{10}\b").unwrap();
     time.replace_all(&named, "TIME").into_owned()
 }
 
@@ -927,9 +927,9 @@ fn an_undescribed_question_is_refused_and_git_is_started_again_after() {
     let words = "no answer for: git [\"bisect\", \"start\"]";
     assert!(why.contains(words), "{why}");
     // its locks: free here, a held one read as held once real `flock`s are asked again
-    let at = l7r_base::tempdir::TempDir::new("told-lock");
+    let at = l7r_os::tempdir::TempDir::new("told-lock");
     let lock = at.path().join("t.lock");
-    let ask = || l7r_base::tool::flock_within(&lock, 0.0).unwrap();
+    let ask = || l7r_os::tool::flock_within(&lock, 0.0).unwrap();
     let held = ask();
     assert!(held.is_some() && ask().is_some());
     drop(held);
@@ -937,6 +937,6 @@ fn an_undescribed_question_is_refused_and_git_is_started_again_after() {
     let held = ask();
     assert!(held.is_some() && ask().is_none());
     drop(told);
-    let version = l7r_base::spawn::output(Command::new("git").arg("--version")).unwrap();
+    let version = l7r_os::spawn::output(Command::new("git").arg("--version")).unwrap();
     assert!(version.stdout.starts_with(b"git version"));
 }

@@ -46,7 +46,7 @@ pub fn status_line(common: &Path, cwd: &Path, now: f64) -> String {
 
 // The age of a filing at `utc` at `now`: `<h> h <m> min`, `<m> min` under an hour, `age unread` where its time does not parse.
 fn age(utc: &str, now: f64) -> String {
-    let Some(at) = l7r_base::iso::parse(utc) else {
+    let Some(at) = l7r_os::iso::parse(utc) else {
         return "age unread".to_owned();
     };
     #[expect(

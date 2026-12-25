@@ -6,7 +6,7 @@ use std::path::Path;
 use serde_json::json;
 
 use super::{logged, CHUNK};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 const BUNDLE: &str = "/c/.git/l7r-lane/reviews/464-1.md";
 const SINCE: &str = "2026-11-30T02:06:53Z";
@@ -94,7 +94,7 @@ fn a_log_written_before_the_owed_line_no_directory_or_no_bundle_name_reads_as_no
 #[test]
 fn the_owed_dispatch_is_the_open_batch_s_unanswered_review_or_fix_up_check() {
     use super::{dispatch_owed, Owed, FINDINGS};
-    use l7r_base::names::lane_dir;
+    use l7r_text::names::lane_dir;
     let d = TempDir::new("t155-dispatch-owed");
     let common = d.path();
     assert_eq!(dispatch_owed(common), None);
@@ -104,10 +104,10 @@ fn the_owed_dispatch_is_the_open_batch_s_unanswered_review_or_fix_up_check() {
     let owed = json!({"event": "owed", "batch": "464-1", "line": "review it", "review": BUNDLE, "utc": SINCE})
         .to_string();
     // carrying: no review owed yet
-    put(&lane.join(l7r_base::names::LANE_LOG), &[batch.clone()]);
+    put(&lane.join(l7r_text::names::LANE_LOG), &[batch.clone()]);
     assert_eq!(dispatch_owed(common), None);
     put(
-        &lane.join(l7r_base::names::LANE_LOG),
+        &lane.join(l7r_text::names::LANE_LOG),
         &[batch.clone(), owed],
     );
     let want = Owed {
@@ -125,7 +125,7 @@ fn the_owed_dispatch_is_the_open_batch_s_unanswered_review_or_fix_up_check() {
     assert_eq!(dispatch_owed(common), None);
     // a fix-up's check: answered only by its own commit's `fixed` or `voided`
     let fixup = json!({"event": "owed", "batch": "464-1", "line": "check it", "review": BUNDLE, "fixup": "fff"}).to_string();
-    put(&lane.join(l7r_base::names::LANE_LOG), &[batch, fixup]);
+    put(&lane.join(l7r_text::names::LANE_LOG), &[batch, fixup]);
     let check = Owed {
         line: "check it".to_owned(),
         since: String::new(),

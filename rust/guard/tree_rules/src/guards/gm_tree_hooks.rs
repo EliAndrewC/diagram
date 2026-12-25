@@ -7,10 +7,10 @@
 // route is a clone.
 
 use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::log;
-use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log;
+use l7r_os::session::Session;
 use l7r_tree_walk::tree::{classify, git_writes_a_file, normpath, walk_judged, Target};
 
 // The guard.
@@ -54,7 +54,7 @@ pub(crate) fn offending(event: &Event, tree: &str, home: &str) -> Option<String>
 // subcommand's output option names, since repo-safety refuses git's writing verbs alone and passes both.
 // PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.git_writes_left
 fn gits_own(t: &Target) -> bool {
-    l7r_base::spelled::program_of(&t.head) == "git" && !t.redirect && !git_writes_a_file(&t.head)
+    l7r_text::spelled::program_of(&t.head) == "git" && !t.redirect && !git_writes_a_file(&t.head)
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {

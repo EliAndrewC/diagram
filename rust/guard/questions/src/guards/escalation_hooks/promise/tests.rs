@@ -6,8 +6,8 @@ use serde_json::{json, Value};
 
 use super::{boundary, detect, turn, CHANGE, DEFERRAL};
 use crate::guards::escalation_hooks::{judge, owed};
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
 
 fn rules(text: &str) -> Vec<&'static str> {
     detect(text).into_iter().map(|h| h.rule).collect()
@@ -158,12 +158,12 @@ fn next_documents_and_offers_to_the_gm_are_not_read() {
     }
 }
 
-fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-promise-{tag}"));
+fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-promise-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     let held = d.canonicalize().unwrap();
-    l7r_base::env::set("L7R_OWED_NOW", "1000000");
+    l7r_text::env::set("L7R_OWED_NOW", "1000000");
     d.hold(held)
 }
 
@@ -264,10 +264,10 @@ fn a_deferred_one_off_is_held_until_it_is_owed() {
     rows.push(feedback());
     assert!(refused(&stop(&d, &rows, "Briefed."), "NOT OWED"));
     // owed before the turn began: not this promise's
-    l7r_base::env::set("L7R_OWED_NOW", "999999");
+    l7r_text::env::set("L7R_OWED_NOW", "999999");
     assert_eq!(run(&d, &["owe", "an older thing", "later"]).code, 0);
     assert!(refused(&stop(&d, &rows, "Briefed."), "NOT OWED"));
-    l7r_base::env::set("L7R_OWED_NOW", "1000000");
+    l7r_text::env::set("L7R_OWED_NOW", "1000000");
     let said = run(&d, &["owe", "tag T117 [bugfix]", "r9's hand-in lands"]);
     assert_eq!(said.stdout, "owed #2: tag T117 [bugfix] (when: r9's hand-in lands)\nclose it with: make owed-done ID=2\n");
     assert!(stop(&d, &rows, "Briefed.").is_empty());
@@ -342,9 +342,9 @@ fn an_open_item_is_named_once_its_date_has_come() {
     run(&d, &["owe", "the three-week check", "1970-01-13T06:00"]);
     assert!(stop(&d, &rows, "Waiting.").is_empty());
     // a date alone is a day of the GM's, on Eastern time: the 13th begins at 05:00Z
-    l7r_base::env::set("L7R_OWED_NOW", "1054799");
+    l7r_text::env::set("L7R_OWED_NOW", "1054799");
     assert!(stop(&d, &rows, "Waiting.").is_empty());
-    l7r_base::env::set("L7R_OWED_NOW", "1054800");
+    l7r_text::env::set("L7R_OWED_NOW", "1054800");
     let got = stop(&d, &rows, "Waiting.");
     assert!(refused(
         &got,
@@ -354,14 +354,14 @@ fn an_open_item_is_named_once_its_date_has_come() {
     assert!(refused(&got, "make owed-done ID=<n>"));
     assert!(refused(&got, "named again in 60 minutes"));
     assert!(stop(&d, &rows, "Waiting.").is_empty());
-    l7r_base::env::set("L7R_OWED_HOLD_MINUTES", "1");
-    l7r_base::env::set("L7R_OWED_NOW", "1058400");
+    l7r_text::env::set("L7R_OWED_HOLD_MINUTES", "1");
+    l7r_text::env::set("L7R_OWED_NOW", "1058400");
     let got = stop(&d, &rows, "Waiting.");
     assert!(refused(&got, "#2 add") && refused(&got, "#3 the three-week"));
     assert!(refused(&got, "named again in 1 minutes") && !refused(&got, "#1"));
     run(&d, &["owed-done", "2"]);
     run(&d, &["owed-done", "3"]);
-    l7r_base::env::set("L7R_OWED_NOW", "9000000");
+    l7r_text::env::set("L7R_OWED_NOW", "9000000");
     assert!(stop(&d, &rows, "Waiting.").is_empty());
 }
 
@@ -417,22 +417,22 @@ fn a_standing_change_is_held_across_the_check_s_return() {
     rows.push(filter());
     assert!(stop(&d, &rows, last).is_empty());
     // the check is waited for ten minutes and no longer (killed, it never returns): held again, saying so, until dispatched again
-    l7r_base::env::set("L7R_OWED_NOW", "1000599");
+    l7r_text::env::set("L7R_OWED_NOW", "1000599");
     assert!(stop(&d, &rows, last).is_empty());
-    l7r_base::env::set("L7R_OWED_NOW", "1000600");
+    l7r_text::env::set("L7R_OWED_NOW", "1000600");
     let got = stop(&d, &rows, last);
     assert!(refused(
         &got,
         "STANDING PROMISE, ITS CHECK NOT BACK: escalation-check, dispatched over 10 minutes ago"
     ));
     assert!(refused(&got, "  **What I'll change, starting now:**\n"));
-    l7r_base::env::set("L7R_PROMISE_WAIT_MINUTES", "11");
+    l7r_text::env::set("L7R_PROMISE_WAIT_MINUTES", "11");
     assert!(stop(&d, &rows, last).is_empty());
-    l7r_base::env::set("L7R_PROMISE_WAIT_MINUTES", "1");
+    l7r_text::env::set("L7R_PROMISE_WAIT_MINUTES", "1");
     assert!(refused(&stop(&d, &rows, last), "over 1 minutes ago"));
     dispatch(&d);
     assert!(stop(&d, &rows, last).is_empty());
-    l7r_base::env::set("L7R_OWED_NOW", "1000000");
+    l7r_text::env::set("L7R_OWED_NOW", "1000000");
     dispatch(&d);
     // another agent's return starts a turn while the check is still out: passed
     rows.push(user("1970-01-12T13:46:50Z", "<task-notification>"));
@@ -448,7 +448,7 @@ fn a_standing_change_is_held_across_the_check_s_return() {
     let got = stop(&d, &rows, "The check is back.");
     assert!(refused(&got, "NOT RULED"));
     assert!(refused(&got, "  **What I'll change, starting now:**\n"));
-    l7r_base::env::set("L7R_OWED_NOW", "1000030");
+    l7r_text::env::set("L7R_OWED_NOW", "1000030");
     run(
         &d,
         &["promise-ruled", "NOT-ENFORCED", "amendments go to an agent"],
@@ -545,8 +545,8 @@ fn the_promise_escape_takes_a_reason_and_both_rules_answer() {
 #[test]
 fn detections_holds_and_rulings_are_recorded() {
     let d = world("log");
-    let log = l7r_base::tempdir::TempDir::new("guard-promise-log-dir");
-    l7r_base::env::set("GUARD_LOG_DIR", &*log);
+    let log = l7r_os::tempdir::TempDir::new("guard-promise-log-dir");
+    l7r_text::env::set("GUARD_LOG_DIR", &*log);
     let rows = [user("1970-01-12T13:46:40Z", json!("go"))];
     let last = "From now on, I check the lane hourly. I'll file the gap afterwards.";
     stop(&d, &rows, last);
@@ -616,8 +616,8 @@ fn result(id: &str, failed: bool) -> Value {
 #[test]
 fn a_filing_done_in_its_own_turn_is_released() {
     let d = world("filed");
-    let log = l7r_base::tempdir::TempDir::new("guard-promise-filed-log");
-    l7r_base::env::set("GUARD_LOG_DIR", &*log);
+    let log = l7r_os::tempdir::TempDir::new("guard-promise-filed-log");
+    l7r_text::env::set("GUARD_LOG_DIR", &*log);
     let said = says("I'll file the gap afterwards. And I'll tag T117 once that lands.");
     let start = user("1970-01-12T13:46:40Z", "go");
     let filed = [
@@ -768,11 +768,11 @@ fn a_filing_whose_status_is_hidden_releases_nothing() {
 #[test]
 fn a_promise_an_open_item_holds_passes() {
     let d = world("held");
-    l7r_base::env::set("L7R_OWED_NOW", "999000");
+    l7r_text::env::set("L7R_OWED_NOW", "999000");
     let note = "Once T129 and T130 (both halves) are on main, brief round two's nine at the full builder count and record per-task stage times";
     run(&d, &["owe", note, "468 T129 and T130 on main"]);
     run(&d, &["owe", "an older thing", "later"]);
-    l7r_base::env::set("L7R_OWED_NOW", "1000000");
+    l7r_text::env::set("L7R_OWED_NOW", "1000000");
     let start = user("1970-01-12T13:46:40Z", "go");
     let said = "T129 is in batch 136, whose fix-up the runner started itself at 12:16Z. T130 goes in the batch after it. Once both are on main I'll record the round-two hold and start round two.";
     assert!(stop(&d, &[start.clone(), says(said)], "Waiting on batch 136.").is_empty());
@@ -821,10 +821,10 @@ fn an_item_owed_and_done_this_turn_still_counts() {
     assert!(stop(&d, &[start.clone(), said.clone()], "Waiting.").is_empty());
     // an item of an earlier turn, closed, answers nothing
     let e = world("owed-done-earlier");
-    l7r_base::env::set("L7R_OWED_NOW", "999000");
+    l7r_text::env::set("L7R_OWED_NOW", "999000");
     run(&e, &["owe", "tag the release", "later"]);
     run(&e, &["owed-done", "1", "tagged"]);
-    l7r_base::env::set("L7R_OWED_NOW", "1000000");
+    l7r_text::env::set("L7R_OWED_NOW", "1000000");
     assert!(refused(
         &stop(&e, &[start, said], "Waiting."),
         "holds 0 written this turn"
@@ -837,11 +837,11 @@ fn an_item_owed_and_done_this_turn_still_counts() {
 #[test]
 fn a_named_item_takes_only_what_the_words_left() {
     let d = world("named-last");
-    l7r_base::env::set("L7R_OWED_NOW", "999000");
+    l7r_text::env::set("L7R_OWED_NOW", "999000");
     run(&d, &["owe", "an older thing", "later"]);
     let note = "Once T129 and T130 (both halves) are on main, brief round two's nine at the full builder count and record per-task stage times";
     run(&d, &["owe", note, "468 T129 and T130 on main"]);
-    l7r_base::env::set("L7R_OWED_NOW", "1000000");
+    l7r_text::env::set("L7R_OWED_NOW", "1000000");
     let start = user("1970-01-12T13:46:40Z", "go");
     let a =
         says("Once T129 and T130 are on main I'll record the round-two hold and start round two.");

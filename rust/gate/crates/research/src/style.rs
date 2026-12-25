@@ -8,7 +8,7 @@ use std::hash::BuildHasher;
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_base::py_text::{split, strip};
+use l7r_text::py_text::{split, strip};
 
 use crate::pyre::py;
 use crate::re;

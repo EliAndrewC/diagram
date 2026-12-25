@@ -37,7 +37,7 @@ pub(super) fn run(root: &Path, reply: &str, extra: &[&str]) -> l7r_gate_core::Re
     ];
     args.extend(extra.iter().map(|s| (*s).to_owned()));
     // the test's own environment: its round settles into its own store, never a session's exported one
-    super::cli_in(&args, &l7r_base::env::Rooted::with(root, &[]))
+    super::cli_in(&args, &l7r_text::env::Rooted::with(root, &[]))
 }
 
 pub(super) fn page(root: &Path) -> String {

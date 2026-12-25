@@ -27,6 +27,8 @@ l7r_gate_core = { path = "../core" }
 # a plan decision's block, as `make plan-section T=D<n>` finds it, for a history entry's source (490 T41)
 l7r_gate_plan = { path = "../plan" }
 l7r_gate_tree = { path = "../tree" }
+l7r_text = { path = "../../../guard/shared/text" }
+l7r_os = { path = "../../../guard/shared/os" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_records = { path = "../../../guard/shared/records" }
 # the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)

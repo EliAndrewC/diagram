@@ -13,8 +13,8 @@
 
 use std::path::Path;
 
-use l7r_base::log::Entry;
 use l7r_gate_review_ledger::reviews::ledger_passes::{cli, Env};
+use l7r_os::log::Entry;
 
 // The days a pass is left to whatever ran it before the session's filing refuses on it. The day is a GUESS.
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses
@@ -75,7 +75,7 @@ fn record(log: &Path, event: &str, detail: &str, rule: &str) {
         input: &serde_json::Value::Null,
         session_name: "",
     };
-    let _ = l7r_base::log::write_at(log, &entry, std::time::SystemTime::now());
+    let _ = l7r_os::log::write_at(log, &entry, std::time::SystemTime::now());
 }
 
 #[cfg(test)]

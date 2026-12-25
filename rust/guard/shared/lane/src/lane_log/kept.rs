@@ -20,7 +20,7 @@ pub fn lines_kept(file: &Path, common: &Path, tokens: &[&str]) -> Vec<Value> {
         return kept;
     }
     // what a hand-in was built on is asked of [`super::built`] alone, so an older `done` line's list is not read from disk here
-    let list = file.ends_with(l7r_base::names::POOL_LOG);
+    let list = file.ends_with(l7r_text::names::POOL_LOG);
     super::parse_lines(&l7r_base::kept_file::text_kept_without(
         file,
         common,
@@ -32,7 +32,7 @@ pub fn lines_kept(file: &Path, common: &Path, tokens: &[&str]) -> Vec<Value> {
 // The lines of the pool's log under `common` holding one of `tokens`, as [`lines_kept`] keeps them.
 #[must_use]
 pub fn pool_lines(common: &Path, tokens: &[&str]) -> Vec<Value> {
-    lines_kept(&common.join(l7r_base::names::POOL_LOG), common, tokens)
+    lines_kept(&common.join(l7r_text::names::POOL_LOG), common, tokens)
 }
 
 // The lines of the pool's log under `common` that its hand-ins, their kinds and the moots are read from ([`super::hand_ins`],

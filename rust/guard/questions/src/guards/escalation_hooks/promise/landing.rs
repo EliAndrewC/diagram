@@ -17,16 +17,16 @@ use std::path::Path;
 
 use super::{blank, gate, matches_any, owed, re, said, short, words, Gate, Hit, Turn};
 use super::{FENCE, QUOTED};
-use l7r_base::log;
-use l7r_base::names::STANDALONE;
-use l7r_base::py_text::is_standalone;
-use l7r_base::regex::Lazy;
-use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::Event;
 use l7r_lane::wait_for;
 use l7r_lane_facts::wait_cond;
 use l7r_lane_facts::wait_cond::Cond;
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_text::names::STANDALONE;
+use l7r_text::py_text::is_standalone;
+use l7r_text::regex::Lazy;
 
 // A task as its feature and id (`490`, `T54`).
 type Task = (String, String);

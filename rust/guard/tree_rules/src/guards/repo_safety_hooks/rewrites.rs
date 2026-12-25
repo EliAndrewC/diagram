@@ -2,8 +2,8 @@
 // A pattern over the command's text knows no option bundle, no option's value and no separator it does not list, so each spelling it
 // leaves out walks past a refusal that has no escape.
 
-use l7r_base::shape::shlex;
 use l7r_hooks::guards::conflict_marker_hooks::{each_command, git_call};
+use l7r_text::shape::shlex;
 
 use crate::guards::discard_hooks::{git_at, read, Words};
 

@@ -27,7 +27,7 @@ const SKIP: [&str; 6] = [
 const PROVEN_FATES: [&str; 4] = ["one for one", "partial", "rewritten", "replaced"];
 
 fn pattern(text: &str) -> Regex {
-    l7r_base::regex::build(text).unwrap()
+    l7r_text::regex::build(text).unwrap()
 }
 
 // What marks a reader: Python's syntax tree imported, a `.py` glob or suffix test, a `.rs` one. Compiled once a process, since compiling

@@ -1,4 +1,4 @@
-// A git start whose tries are spent (`l7r_base::spawn`) is never read as an empty answer where that answer steers a write: a tree's
+// A git start whose tries are spent (`l7r_os::spawn`) is never read as an empty answer where that answer steers a write: a tree's
 // held paths, a branch's tip.
 
 use std::io;
@@ -139,7 +139,7 @@ fn a_config_setting_git_could_not_read_is_left_never_rewritten() {
 #[test]
 fn a_git_directory_git_could_not_start_to_name_is_said_never_guessed() {
     // the crate's git given as a program that cannot start ([`l7r_gate_task_base::with_git`])
-    let dir = l7r_base::tempdir::TempDir::new("gate-task-no-git");
+    let dir = l7r_os::tempdir::TempDir::new("gate-task-no-git");
     let named = l7r_gate_task_base::with_git(dir.path().join("no-such-git"), || {
         super::super::tree_git_dir(dir.path())
     });
@@ -177,9 +177,9 @@ fn a_tree_s_paths_are_asked_together_and_those_the_target_holds_are_no_loss() {
             put(&dir, &format!("f{n:02}.md"), &format!("{n}\n"));
         }
         put(&dir, "f01.md", "mine\n");
-        let before = l7r_base::testkit::git::asked();
+        let before = l7r_os::testkit::git::asked();
         assert_eq!(held(&dir, "target"), ["f01.md"]);
-        l7r_base::testkit::git::asked() - before
+        l7r_os::testkit::git::asked() - before
     };
     assert_eq!(asked_of("held-few", 3), asked_of("held-many", 30));
 }

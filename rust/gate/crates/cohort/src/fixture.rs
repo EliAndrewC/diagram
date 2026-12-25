@@ -1,8 +1,8 @@
-// The repositories the crate's tests build, held in memory (`l7r_base::testkit::git`), their files on disk.
+// The repositories the crate's tests build, held in memory (`l7r_os::testkit::git`), their files on disk.
 
-use l7r_base::tempdir::TempDir;
-use l7r_base::testkit::git::{dated, run};
 use l7r_gate_core::ci::fixtures::{git, put, scratch};
+use l7r_os::tempdir::TempDir;
+use l7r_os::testkit::git::{dated, run};
 
 // A repository whose history is `commits` on `main`, each a commit of its files a second after the last, with `origin/main` at the
 // commit of index `main_at` and the work tree and index at `main`. Answers each commit's id, oldest first.

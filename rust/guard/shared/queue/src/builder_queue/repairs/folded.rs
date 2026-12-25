@@ -44,8 +44,8 @@ pub fn into(common: &Path, lines: &[Value], id: &str) -> Vec<Folded> {
 
 // The commit a late hand-in of `batch`'s folded fix-up was parked at, none where no such ref stands.
 fn kept(common: &Path, batch: &str) -> Option<String> {
-    // `l7r_base::spawn` tries a failed start again
-    let out = l7r_base::spawn::output(
+    // `l7r_os::spawn` tries a failed start again
+    let out = l7r_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(common)

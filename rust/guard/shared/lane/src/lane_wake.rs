@@ -17,9 +17,9 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use l7r_base::names::{lane_dir, LANE_LOG, POOL_LOG};
-use l7r_base::tool::{flock, flock_within};
 use l7r_lane_facts::runner::{lock_held, runner_lives};
+use l7r_os::tool::{flock, flock_within};
+use l7r_text::names::{lane_dir, LANE_LOG, POOL_LOG};
 
 // The read mark: the byte offset into [`LANE_LOG`] up to which every `owed` line was shown.
 pub const MARK: &str = "read-mark";
@@ -192,8 +192,8 @@ pub const CHECK_LOCK: &str = "check.lock";
 // gate crate. The value is the clone's switch record's, never the environment's: the Stop hook and `make lane-wait` never see a
 // `HAND_IN_BASE=` given on `make builder-done`'s command line.
 #[must_use]
-pub fn serves_hand_ins(base: &Result<l7r_base::builder_pool::Base, String>) -> bool {
-    use l7r_base::builder_pool::Base;
+pub fn serves_hand_ins(base: &Result<l7r_text::builder_pool::Base, String>) -> bool {
+    use l7r_text::builder_pool::Base;
     matches!(base, Ok(Base::Origin | Base::Staged))
 }
 
@@ -239,7 +239,7 @@ fn holds_at_in(r: &Reading, origin: bool) -> Option<String> {
     // waits only until `develop` holds it.
     let waits = |c: &str| if off { !r.on_develop(c) } else { !r.on_main(c) };
     let switch = off
-        .then(|| crate::validation::said(common, l7r_base::iso::now()))
+        .then(|| crate::validation::said(common, l7r_os::iso::now()))
         .flatten()
         .map(|s| format!(" to reach develop - {s}"))
         .unwrap_or_default();

@@ -82,10 +82,10 @@ fn the_refusal_names_ten_words_and_counts_the_rest() {
 // Catches a British spelling that stood before the commit laid to the lines it adds.
 #[test]
 fn a_british_spelling_on_a_line_the_commit_does_not_add_is_no_hit() {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new("guard-style-old");
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new("guard-style-old");
     let at = d.canonicalize().unwrap().to_string_lossy().into_owned();
-    let git = |args: &[&str]| assert!(l7r_base::testkit::git::run(&at, args).ok(), "{args:?}");
+    let git = |args: &[&str]| assert!(l7r_os::testkit::git::run(&at, args).ok(), "{args:?}");
     let (path, british) = ("plan.md", word("col"));
     let write = |text: &str| std::fs::write(d.join(path), text).unwrap();
     git(&["init", "-q"]);

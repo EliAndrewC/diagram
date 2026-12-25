@@ -76,7 +76,7 @@ fn end(
     let env = |k: &str| (k == SHELL).then(|| sh.to_string_lossy().into_owned());
     assert!(!ended(&common, &env, NOW, Path::new("/no/proc")).is_empty());
     let pool =
-        l7r_lane::lane_log::lines_with(&common.join(l7r_base::names::POOL_LOG), &["light-back"]);
+        l7r_lane::lane_log::lines_with(&common.join(l7r_text::names::POOL_LOG), &["light-back"]);
     (
         take_unread(&common),
         moves_named(&common, EARLY).len(),

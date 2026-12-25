@@ -71,12 +71,12 @@ const LOG_B: &str = r#"{"t":"2026-12-01T10:05:00.000Z","sid":"sess1","ev":"Subag
 "#;
 
 struct Fixture {
-    dir: l7r_base::tempdir::TempDir,
+    dir: l7r_os::tempdir::TempDir,
 }
 
 impl Fixture {
     fn new() -> Self {
-        let dir = l7r_base::tempdir::TempDir::new("tree-idle");
+        let dir = l7r_os::tempdir::TempDir::new("tree-idle");
         let events = dir.path().join("l7r-events");
         std::fs::create_dir_all(events.join("samples")).unwrap();
         std::fs::write(events.join("461-a.jsonl"), LOG_A).unwrap();
@@ -192,7 +192,7 @@ fn a_bad_ask_is_refused_with_its_usage() {
         "{}",
         missing.stderr
     );
-    let empty = l7r_base::tempdir::TempDir::new("tree-idle-empty");
+    let empty = l7r_os::tempdir::TempDir::new("tree-idle-empty");
     let no_logs = cli(&[
         "--transcript".to_owned(),
         fx.dir.path().join("sess1.jsonl").display().to_string(),

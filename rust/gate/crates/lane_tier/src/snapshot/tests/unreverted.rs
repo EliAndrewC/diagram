@@ -22,7 +22,7 @@ fn moot(key: &str, of: &str) -> Value {
 // The change `X`, its repair r1 fixed on top, where it stands: the commit that answers it, none where none does. `Err` where it
 // stands no longer.
 fn standing(pool: &[Value], lane: &[Value]) -> Result<Option<String>, ()> {
-    let dir = l7r_base::tempdir::TempDir::new("unreverted");
+    let dir = l7r_os::tempdir::TempDir::new("unreverted");
     let file = crate::repairs::path(&dir);
     std::fs::create_dir_all(file.parent().unwrap()).unwrap();
     let entry = json!({"utc": "2026-12-24T01:21:11Z", "repair": "r1", "feature": "", "tasks": [], "kind": "integrate",

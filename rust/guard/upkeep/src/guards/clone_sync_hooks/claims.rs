@@ -202,8 +202,8 @@ pub(super) fn live_claim(
     sessions: &std::cell::OnceCell<Sessions>,
 ) -> Option<String> {
     let listed = || sessions.get_or_init(|| Sessions::read(&cx.session.sessions_dir));
-    // `l7r_base::env`: a test reads its own environment, never a session's export
-    let mut dispatcher = l7r_base::env::var("L7R_DISPATCHER");
+    // `l7r_text::env`: a test reads its own environment, never a session's export
+    let mut dispatcher = l7r_text::env::var("L7R_DISPATCHER");
     if dispatcher.is_empty() {
         dispatcher = forked_from(sid, listed());
     }

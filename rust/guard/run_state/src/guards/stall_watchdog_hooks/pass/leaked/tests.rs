@@ -8,13 +8,13 @@ use crate::guards::stall_watchdog_hooks::pass::{now, whole, Paths};
 const HOUR: u64 = 3600;
 
 struct Proc {
-    _dir: l7r_base::tempdir::TempDir,
+    _dir: l7r_os::tempdir::TempDir,
     p: Paths,
     at: u64,
 }
 
 fn fake(tag: &str) -> Proc {
-    let dir = l7r_base::tempdir::TempDir::new(&format!("guard-leaked-{tag}"));
+    let dir = l7r_os::tempdir::TempDir::new(&format!("guard-leaked-{tag}"));
     let proc = dir.join("proc");
     std::fs::create_dir_all(proc.join("self")).unwrap();
     let at = whole(now());

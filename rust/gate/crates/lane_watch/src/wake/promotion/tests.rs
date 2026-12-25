@@ -30,7 +30,7 @@ fn a_repair_no_builder_holds_past_its_bound_wakes_the_wait_once() {
     std::fs::create_dir_all(&dir).unwrap();
     let entry = json!({"utc": "2026-12-07T14:05:26Z", "repair": "r329", "kind": "integrate"});
     std::fs::write(dir.join(crate::repairs::FILE), format!("{entry}\n")).unwrap();
-    let filed = l7r_base::iso::parse("2026-12-07T14:05:26Z").unwrap();
+    let filed = l7r_os::iso::parse("2026-12-07T14:05:26Z").unwrap();
     let clock = Cell::new(filed + UNHELD_S + 5.0);
     let sleeps = Cell::new(0);
     let now = || clock.get();
@@ -193,7 +193,7 @@ fn a_repair_whose_held_tree_has_no_builder_is_open() {
         {"tree": b9, "feature": "main", "tasks": ["r690"], "since": since},
         {"tree": b1, "feature": "477", "tasks": ["T1"], "since": since},
     ]});
-    std::fs::write(common.join(l7r_base::builder_pool::FILE), pool.to_string()).unwrap();
+    std::fs::write(common.join(l7r_text::builder_pool::FILE), pool.to_string()).unwrap();
     let briefed = "2026-12-22T00:46:42Z";
     let mut lines = vec![
         json!({"utc": briefed, "event": "brief", "tree": b9, "detail": "main r690", "kind": "fix", "repair": "r690", "runner": true}),
@@ -201,14 +201,14 @@ fn a_repair_whose_held_tree_has_no_builder_is_open() {
     ];
     let write = |lines: &[Value]| {
         let text: String = lines.iter().map(|l| format!("{l}\n")).collect();
-        std::fs::write(common.join(l7r_base::names::POOL_LOG), text).unwrap();
+        std::fs::write(common.join(l7r_text::names::POOL_LOG), text).unwrap();
     };
     write(&lines);
     let why = format!("{} holds it with no builder in it - ", b9.display());
     let died = stands(
         "r690",
         &format!("{why}it died or never started"),
-        l7r_base::iso::parse(briefed),
+        l7r_os::iso::parse(briefed),
     );
     assert_eq!(unheld_of(&common)(), [died]);
     let end = "2026-12-22T00:56:00Z";
@@ -217,7 +217,7 @@ fn a_repair_whose_held_tree_has_no_builder_is_open() {
     let ended = stands(
         "r690",
         &format!("{why}it ended {end}"),
-        l7r_base::iso::parse(end),
+        l7r_os::iso::parse(end),
     );
     assert_eq!(unheld_of(&common)(), [ended]);
     // the run list's builder of it ended after its runner was killed: no one reads the end, its output's last write is the clock's
@@ -259,7 +259,7 @@ fn the_readers_on_a_bare_clone_find_nothing() {
     );
     // a builder's tree held for another task, passed over by the held trees' filter, and a free one
     let pool = json!({"trees": [{"tree": "/x/b1", "feature": "477", "tasks": ["T1"], "since": ""}, {"tree": "/x/b2", "feature": "", "tasks": [], "since": ""}]});
-    std::fs::write(common.join(l7r_base::builder_pool::FILE), pool.to_string()).unwrap();
+    std::fs::write(common.join(l7r_text::builder_pool::FILE), pool.to_string()).unwrap();
     let found = unheld_of(&common)();
     let ids: Vec<&str> = found.iter().map(|o| o.id.as_str()).collect();
     assert_eq!(ids, ["r9"], "{found:?}");
@@ -289,7 +289,7 @@ fn an_unheld_repair_under_a_lane_hold_is_written_owing_nothing_and_under_a_pause
         unheld: &unheld,
     };
     let mut asked = f64::MIN;
-    let now = l7r_base::iso::parse(filed).unwrap() + 2.0 * UNHELD_S;
+    let now = l7r_os::iso::parse(filed).unwrap() + 2.0 * UNHELD_S;
     let mut step = |now: f64| {
         let full = log::read(&common);
         super::step(&common, &watch, &full, now, &mut asked).unwrap()

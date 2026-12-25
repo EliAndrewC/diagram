@@ -25,7 +25,7 @@ use super::{git_text, Outcome};
 pub(super) const USAGE_LOG_TOOL: &str = "check-coverage-marks";
 
 fn pattern(text: &str) -> Regex {
-    l7r_base::regex::build(text).unwrap()
+    l7r_text::regex::build(text).unwrap()
 }
 
 // The attributes of one item together, or a file's or block's own (`#![...]`), their brackets nested two deep at most.

@@ -13,8 +13,8 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_base::py_text::strip;
 use l7r_records::procedure::{find, of, tagged, OPEN};
+use l7r_text::py_text::strip;
 
 use crate::builder_brief::procedure::{apply_is_no_task, backticked, ident, APPLY, CONVERSION};
 use crate::tick::Env;
@@ -177,7 +177,7 @@ pub(super) fn queued(
     let args: Vec<String> = [tid, feature, "fix", "", "", "", &dir, waits, "", ""]
         .map(str::to_owned)
         .into();
-    let queue = d.join(l7r_base::names::QUEUE_FILE);
+    let queue = d.join(l7r_text::names::QUEUE_FILE);
     let before = std::fs::read_to_string(&queue).unwrap_or_default();
     let r = crate::builder_queue::run("queue-add", &args, root, "", 0);
     let after = std::fs::read_to_string(&queue).unwrap_or_default();

@@ -2,7 +2,7 @@
 // at its hand-in.
 
 use super::*;
-use l7r_base::names::POOL_LOG;
+use l7r_text::names::POOL_LOG;
 
 // A `waits=` on a task handed in but not landed keeps the line WAITING, naming the done commit, until that commit is on
 // origin/main - not merely once its done ref is gone (the carry onto `staging`): its repair may still be waiting in the lane.
@@ -29,7 +29,7 @@ fn a_wait_on_a_task_handed_in_but_not_on_origin_main_is_not_met() {
         "{{\"event\":\"done\",\"detail\":\"451 T3\",\"commit\":\"{change}\",\"handed_in\":true}}\n"
     );
     put(&common.join(POOL_LOG), &done);
-    let trees = l7r_base::builder_pool::read(&common);
+    let trees = l7r_text::builder_pool::read(&common);
     let dir = clone.join("specs/451-x");
     let b = board(&clone, &common, &dir, &trees).unwrap();
     let short = &change[..10];
@@ -100,7 +100,7 @@ fn a_wait_on_a_task_its_feature_lacks_waits_naming_it_and_a_done_line_reads_each
     let common = clone.join(".git");
     let done = "{\"event\":\"done\",\"detail\":\"451 451:T3,470:T27\",\"repair_of\":\"r1\"}\n";
     put(&common.join(POOL_LOG), done);
-    let trees = l7r_base::builder_pool::read(&common);
+    let trees = l7r_text::builder_pool::read(&common);
     let b = board(&clone, &common, &clone.join("specs/451-x"), &trees).unwrap();
     assert_eq!(b.facts.dones, [("T3".to_owned(), 1)].into());
     assert!(matches!(b.states[0], State::Built(_)), "{:?}", b.states);
@@ -148,7 +148,7 @@ fn at_staged_a_wait_on_a_task_staging_archived_is_met_before_the_clone_catches_u
         &clone.join("docs/settings/switches.json"),
         "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
     );
-    let trees = l7r_base::builder_pool::read(&common);
+    let trees = l7r_text::builder_pool::read(&common);
     let b = board(&clone, &common, &spec, &trees).unwrap();
     assert!(b.facts.ticked.contains("T12"), "{:?}", b.facts.ticked);
     assert_eq!(b.states[1], State::Ready, "{:?}", b.states);
@@ -193,7 +193,7 @@ fn at_start_base_develop_a_wait_on_a_task_develop_holds_is_met() {
         "{{\"event\":\"done\",\"detail\":\"451 T3\",\"commit\":\"{change}\",\"handed_in\":true}}\n"
     );
     put(&common.join(POOL_LOG), &done);
-    let trees = l7r_base::builder_pool::read(&common);
+    let trees = l7r_text::builder_pool::read(&common);
     let dir = clone.join("specs/451-x");
     // start-base origin (the default): a tree starts at origin/main, which lacks it - waiting
     let b = board(&clone, &common, &dir, &trees).unwrap();
@@ -257,7 +257,7 @@ fn a_wait_a_staging_start_holds_is_met() {
         "{{\"event\":\"done\",\"detail\":\"451 T3\",\"commit\":\"{change}\",\"handed_in\":true}}\n"
     );
     put(&common.join(POOL_LOG), &done);
-    let trees = l7r_base::builder_pool::read(&common);
+    let trees = l7r_text::builder_pool::read(&common);
     let short = &change[..10];
     // start-base origin: no staging start - both wait
     let b = board(&clone, &common, &dir, &trees).unwrap();
@@ -322,7 +322,7 @@ fn a_wait_on_a_task_ticked_on_staging_is_met_once_develop_holds_its_tick() {
         &clone.join("docs/settings/switches.json"),
         "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
     );
-    let trees = l7r_base::builder_pool::read(&common);
+    let trees = l7r_text::builder_pool::read(&common);
     let b = board(&clone, &common, &spec, &trees).unwrap();
     assert_eq!(b.states[0], State::Landed, "{:?}", b.states);
     let why = "T3 (ticked on staging, not yet promoted to develop)";

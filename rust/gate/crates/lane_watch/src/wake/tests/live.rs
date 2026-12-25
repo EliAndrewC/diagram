@@ -64,7 +64,7 @@ fn a_batch_gating_past_the_stall_bound_with_no_line_is_said_once() {
     let attempts = c.join(log::DIR).join("attempts");
     std::fs::create_dir_all(&attempts).unwrap();
     std::fs::write(attempts.join("461-4-1.log"), "gate\n").unwrap();
-    let at = l7r_base::iso::parse("2026-11-28T03:00:00Z").unwrap();
+    let at = l7r_os::iso::parse("2026-11-28T03:00:00Z").unwrap();
     let sentinel = |n: usize| {
         if n == 3 {
             owed(c, "lane: sentinel");
@@ -100,7 +100,7 @@ fn a_resumed_batch_counts_its_silence_from_the_runners_start() {
         json!({"utc": "2026-11-28T00:00:00Z", "event": "batch", "batch": "461-6", "changes": ["7072da6aee"]}),
         json!({"utc": "2026-11-28T03:00:00Z", "event": "start", "pid": 9, "why": "resume 461-6"}),
     ];
-    let at = l7r_base::iso::parse("2026-11-28T03:00:00Z").unwrap();
+    let at = l7r_os::iso::parse("2026-11-28T03:00:00Z").unwrap();
     // the batch's own line is three hours old, the runner started a minute ago: no stall
     assert_eq!(super::super::stalled(&lane, at + 60.0, STALL_S), None);
     // the resume silent past the bound is one, the stall said before its start not this one's
@@ -133,7 +133,7 @@ fn a_batch_awaiting_its_fix_up_is_neither_dead_nor_stalled_and_is_said_once_past
         ),
         ev("2026-11-28T02:50:00Z", "run", json!({"n": 1, "code": 2})),
     ];
-    let at = l7r_base::iso::parse(asked).unwrap();
+    let at = l7r_os::iso::parse(asked).unwrap();
     // no fix-up asked: nothing awaited
     assert_eq!(super::super::awaiting(&lane, at + 1e6, FIXUP_STALL_S), None);
     lane.push(ev(asked, "fixup", json!({"n": 1, "repair": "r3"})));
@@ -215,7 +215,7 @@ fn the_wait_is_quiet_over_a_batch_awaiting_its_fix_up_and_says_it_once_past_the_
         (got.unwrap(), sleeps),
         (vec!["lane: sentinel".to_owned()], 8)
     );
-    let at = l7r_base::iso::parse("2026-11-28T03:00:00Z").unwrap();
+    let at = l7r_os::iso::parse("2026-11-28T03:00:00Z").unwrap();
     let got = run_live_at(c, at + FIXUP_STALL_S, &sentinel).unwrap();
     assert_eq!(got.len(), 1);
     assert!(got[0].starts_with(
@@ -378,7 +378,7 @@ fn validation_off_reads_a_parked_batch_as_no_stall() {
             owed(c, "lane: sentinel");
         }
     };
-    let at = l7r_base::iso::parse("2026-11-28T03:00:00Z").unwrap();
+    let at = l7r_os::iso::parse("2026-11-28T03:00:00Z").unwrap();
     line(c, "start", &json!({"pid": 7, "why": "make lane-start"}));
     line(
         c,
@@ -443,7 +443,7 @@ fn a_batch_the_live_runner_parked_is_no_stall_and_its_silence_counts_from_its_un
             owed(c, "lane: sentinel");
         }
     };
-    let at = l7r_base::iso::parse("2026-11-28T03:00:00Z").unwrap();
+    let at = l7r_os::iso::parse("2026-11-28T03:00:00Z").unwrap();
     line(c, "start", &json!({"pid": 7, "why": "make lane-start"}));
     line(
         c,

@@ -199,7 +199,7 @@ fn inside(spans: &[(f64, f64)], t: f64) -> bool {
     reason = "a window's epoch second, positive"
 )]
 fn civil(t: f64) -> (String, String) {
-    let (year, month, day, hour, min, sec) = l7r_base::log::civil(t as u64);
+    let (year, month, day, hour, min, sec) = l7r_os::log::civil(t as u64);
     (
         format!("{hour:02}:{min:02}"),
         format!("{year:04}-{month:02}-{day:02}T{hour:02}:{min:02}:{sec:02}Z"),

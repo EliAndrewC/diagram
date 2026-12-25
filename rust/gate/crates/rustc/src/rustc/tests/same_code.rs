@@ -4,9 +4,9 @@ use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use l7r_base::builder_pool::{write as register, Tree};
-use l7r_base::os_lock::{asked, LOCK_EX, LOCK_NB, LOCK_UN};
-use l7r_base::tempdir::TempDir;
+use l7r_os::os_lock::{asked, LOCK_EX, LOCK_NB, LOCK_UN};
+use l7r_os::tempdir::TempDir;
+use l7r_text::builder_pool::{write as register, Tree};
 
 use super::runlock::taker;
 use super::{fakes, world_at, World};

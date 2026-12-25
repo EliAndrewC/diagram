@@ -8,7 +8,7 @@ use super::{
     judge, staged_by,
 };
 use crate::protocol::{Answer, Event};
-use l7r_base::session::Session;
+use l7r_os::session::Session;
 
 mod e2e;
 
@@ -23,13 +23,13 @@ fn triple() -> String {
 
 // The repository is held in memory: no process is started, and the guard's own questions to git are answered from it.
 fn git(dir: &str, args: &[&str]) {
-    assert!(l7r_base::testkit::git::run(dir, args).ok(), "git {args:?}");
+    assert!(l7r_os::testkit::git::run(dir, args).ok(), "git {args:?}");
 }
 
 // A repository with a tracked file, committed clean.
-fn repo(tag: &str) -> l7r_base::tempdir::Held<String> {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-conflict-{tag}"));
+fn repo(tag: &str) -> l7r_os::tempdir::Held<String> {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-conflict-{tag}"));
     std::fs::create_dir_all(d.join("sub")).unwrap();
     let at = d.canonicalize().unwrap().to_string_lossy().into_owned();
     git(&at, &["init", "-q", "-b", "main"]);

@@ -529,7 +529,7 @@ impl Reading {
             .collect();
         let staged = matches!(
             l7r_lane_facts::knobs::hand_in_base(common),
-            Ok(l7r_base::builder_pool::Base::Staged)
+            Ok(l7r_text::builder_pool::Base::Staged)
         );
         let held = staged.then(|| asks.held("refs/heads/develop", &commits).0);
         let promoted = held

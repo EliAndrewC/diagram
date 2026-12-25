@@ -10,12 +10,12 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_base::escape::enough;
-use l7r_base::log::Entry;
-use l7r_base::plan_text::task_sections;
-use l7r_base::py_text::strip;
+use l7r_os::log::Entry;
+use l7r_os::plan_text::task_sections;
 use l7r_queue::builder_queue::readings::policy_departure;
 use l7r_queue::sched_escape;
 use l7r_records::features::py_path;
+use l7r_text::py_text::strip;
 use serde_json::{json, Value};
 
 use crate::re;
@@ -50,7 +50,7 @@ fn record(event: &str, detail: &str, rule: &str) {
 // One guard-log entry under `guard` (`perf-first` or `parked-stage`); never fails.
 fn record_as(guard: &str, event: &str, detail: &str, rule: &str) {
     let detail: String = detail.chars().take(400).collect();
-    let _ = l7r_base::log::write(&Entry {
+    let _ = l7r_os::log::write(&Entry {
         guard,
         event,
         detail: &detail,
@@ -65,7 +65,7 @@ fn record_as(guard: &str, event: &str, detail: &str, rule: &str) {
 // Then its brief ranked the work when it handed the tree out, and the start is not ranked again: by then the policy's pick may be another
 // task.
 fn held_here(common: &Path, root: &Path, number: &str, tasks: &[String]) -> bool {
-    let pool = l7r_base::builder_pool::read(common);
+    let pool = l7r_text::builder_pool::read(common);
     pool.iter().filter(|t| t.tree == root).any(|t| {
         tasks.iter().all(|x| {
             (t.feature == number && t.tasks.contains(x))

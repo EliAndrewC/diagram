@@ -35,7 +35,7 @@ pub fn reply(stdout: String, stderr: String, code: i32) -> Reply {
 // What `git -C root args...` prints, trimmed, or None where git cannot start or refuses.
 #[must_use]
 pub fn git(root: &Path, args: &[&str]) -> Option<String> {
-    let done = l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(args)).ok()?;
+    let done = l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args)).ok()?;
     done.status.success().then(|| {
         universal(&String::from_utf8_lossy(&done.stdout))
             .trim()
@@ -48,7 +48,7 @@ pub fn git(root: &Path, args: &[&str]) -> Option<String> {
 // pairing state, the glyph clock and landing marker, the checkpoint's mark, the feature's event log - is written there and nowhere
 // else. The layout resolver reads it from the files and starts no `git`, since every reader asks for it at every call.
 pub fn gitdir(root: &Path) -> Option<PathBuf> {
-    l7r_base::layout::common_dir(root)
+    l7r_text::layout::common_dir(root)
 }
 
 // The top of the work tree `path` stands in, as `git rev-parse --show-toplevel` answers but with no process started: the nearest
@@ -122,7 +122,7 @@ pub fn local_time(at: f64, fmt: &str) -> String {
 // The epoch time now, in seconds with their fraction.
 #[must_use]
 pub fn now() -> f64 {
-    l7r_base::iso::now()
+    l7r_os::iso::now()
 }
 
 // Writes `value` to `path` as JSON indented by one space, with a newline at the end.
@@ -131,7 +131,7 @@ pub fn now() -> f64 {
 //
 // The file cannot be written.
 pub fn write_json(path: &Path, value: &Value) -> std::io::Result<()> {
-    std::fs::write(path, l7r_base::pyjson::dumps(value, Some(1), true) + "\n")
+    std::fs::write(path, l7r_text::pyjson::dumps(value, Some(1), true) + "\n")
 }
 
 // An ISO time's epoch seconds, a trailing `Z` read as UTC; None where the value is no such time.

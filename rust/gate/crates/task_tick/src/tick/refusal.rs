@@ -7,9 +7,9 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::plan_text::task_sections;
-use l7r_base::py_text::{split, strip};
-use l7r_base::pyjson::py_str;
+use l7r_os::plan_text::task_sections;
+use l7r_text::py_text::{split, strip};
+use l7r_text::pyjson::py_str;
 use serde_json::Value;
 
 use super::text::boxes_refusal;
@@ -184,7 +184,7 @@ pub(crate) fn ejected_refusal(
         return String::new();
     }
     let name = d.file_name().unwrap_or_default().to_string_lossy();
-    let key = l7r_base::names::key_of(&name);
+    let key = l7r_text::names::key_of(&name);
     let all = l7r_lane::lane_log::hand_ins(&pool);
     let Some((h, repair)) = l7r_lane::lane_log::ejected_task(&all, &lane, &key, task) else {
         return String::new();
@@ -197,9 +197,9 @@ pub(crate) fn ejected_refusal(
     if !repair.is_empty() && repair_of_hand_in == Some(repair.as_str()) {
         return String::new();
     }
-    // a repair whose done commit is on `develop` (`l7r_base::work_base`) is answered. An integrate repair can be answered only so, since it hands nothing in to
+    // a repair whose done commit is on `develop` (`l7r_os::work_base`) is answered. An integrate repair can be answered only so, since it hands nothing in to
     // the lane
-    let develop = l7r_base::work_base::of(root);
+    let develop = l7r_os::work_base::of(root);
     let landed =
         |c: &str| crate::git(root, &["merge-base", "--is-ancestor", c, develop]).0 == Some(0);
     if l7r_lane::lane_log::answered_on_main(&pool, &repair, landed) {
@@ -285,7 +285,7 @@ pub(crate) fn on_main(root: &Path) -> Option<String> {
     };
     if common.is_empty()
         || l7r_lane_facts::knobs::hand_in_base(Path::new(&common))
-            != Ok(l7r_base::builder_pool::Base::Staged)
+            != Ok(l7r_text::builder_pool::Base::Staged)
     {
         return None;
     }
@@ -299,10 +299,10 @@ pub(crate) fn on_main(root: &Path) -> Option<String> {
     ))
 }
 
-// Does `f` differ from what has landed: from the branch landed work stands on (`l7r_base::work_base`) and from main, where `make
+// Does `f` differ from what has landed: from the branch landed work stands on (`l7r_os::work_base`) and from main, where `make
 // land-tooling` puts it (`git diff --quiet` exits nonzero)?
 fn unlanded(root: &Path, f: &str) -> bool {
-    [l7r_base::work_base::of(root), l7r_base::work_base::MAIN]
+    [l7r_os::work_base::of(root), l7r_os::work_base::MAIN]
         .iter()
         .all(|branch| git(root, &["diff", "--quiet", branch, "--", f]).0 != Some(0))
 }
@@ -337,7 +337,7 @@ fn own_ahead(root: &Path, feature: &str, task: &str) -> String {
             "--cherry-pick",
             "--right-only",
             "--format=%H %s",
-            &format!("{}...HEAD", l7r_base::work_base::of(root)),
+            &format!("{}...HEAD", l7r_os::work_base::of(root)),
         ],
     );
     let mut files = String::new();
@@ -394,7 +394,7 @@ fn landed_refusal(root: &Path, feature: &str, task: &str, note: &str) -> Raise<S
             .collect();
         off.sort_unstable();
         off.dedup();
-        return Ok(off.first().map_or(String::new(), |f| format!("the NOTE says landed, but {f} is committed here and not on {} - land it (scripts/sync-with-main.sh done, or make land F= T=<task> NOTE=, which lands it and ticks nothing), then tick", l7r_base::work_base::word(l7r_base::work_base::of(root)))));
+        return Ok(off.first().map_or(String::new(), |f| format!("the NOTE says landed, but {f} is committed here and not on {} - land it (scripts/sync-with-main.sh done, or make land F= T=<task> NOTE=, which lands it and ticks nothing), then tick", l7r_os::work_base::word(l7r_os::work_base::of(root)))));
     };
     let mut last = &every[at];
     // a later run of the same files lands them, whichever task was active when it ran
@@ -423,7 +423,7 @@ fn landed_refusal(root: &Path, feature: &str, task: &str, note: &str) -> Raise<S
         ));
     }
     Ok(off.first().map_or(String::new(), |f| {
-        format!("the NOTE says landed, but {f} differs from {} - land it (make land-tooling FILES=...), then tick", l7r_base::work_base::word(l7r_base::work_base::of(root)))
+        format!("the NOTE says landed, but {f} differs from {} - land it (make land-tooling FILES=...), then tick", l7r_os::work_base::word(l7r_os::work_base::of(root)))
     }))
 }
 

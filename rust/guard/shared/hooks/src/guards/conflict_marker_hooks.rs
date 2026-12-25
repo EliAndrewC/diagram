@@ -18,12 +18,12 @@ use fancy_regex::{Captures, Regex};
 use crate::protocol::{Answer, Event, Guard};
 use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::listed::capped;
-use l7r_base::log;
-use l7r_base::session::Session;
-use l7r_base::shape::shlex;
-use l7r_base::spelled::{command_at, names};
 use l7r_base::state::field;
-use l7r_base::tool::{ask, ask_git_private, Said};
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_os::tool::{ask, ask_git_private, Said};
+use l7r_text::shape::shlex;
+use l7r_text::spelled::{command_at, names};
 use l7r_tree_walk::tree::written::{acts, Act};
 use l7r_tree_walk::tree::{normpath, printed, steps, Step};
 
@@ -43,7 +43,7 @@ pub const EXEMPT: &str = "CONFLICT_MARKERS_OK:";
 pub const HEAD_LINES: usize = 40;
 
 static VARIABLE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))")
+    l7r_text::regex::build(r"\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -407,7 +407,7 @@ fn resolved(cmd: &str, base: &str) -> BTreeSet<PathBuf> {
     if commits {
         return BTreeSet::new();
     }
-    let home = l7r_base::env::opt("HOME").unwrap_or_default();
+    let home = l7r_text::env::opt("HOME").unwrap_or_default();
     let real = |p: String| std::fs::canonicalize(p).ok();
     let (mut changed, mut early) = (BTreeSet::new(), BTreeSet::new());
     for act in acts(cmd, base, &home) {

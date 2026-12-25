@@ -8,7 +8,7 @@ use std::sync::LazyLock;
 
 use crate::record::triage::change;
 use fancy_regex::Regex;
-use l7r_base::pyjson::{dumps, sorted};
+use l7r_text::pyjson::{dumps, sorted};
 use serde_json::{json, Map, Value};
 
 use super::bundle::read_pages;
@@ -203,13 +203,13 @@ fn gather_code(
     }
     let entry = g.codes.get_mut(&uid).unwrap_or_else(|| unreachable!());
     entry.1.push(key.to_owned());
-    let line = l7r_base::py_text::strip(&row.claim.line);
+    let line = l7r_text::py_text::strip(&row.claim.line);
     let added = entry
         .0
         .iter()
         .flat_map(|h| h.split('\n'))
         .filter_map(|x| x.strip_prefix('+'))
-        .map(l7r_base::py_text::strip);
+        .map(l7r_text::py_text::strip);
     let mut hit = false;
     for x in added {
         if !line.is_empty() && x.contains(line) {
@@ -632,7 +632,7 @@ pub fn refused(reply: &str, units: &Map<String, Value>) -> Option<String> {
     let mut bad: Vec<String> = Vec::new();
     let (mut none, mut named) = (false, false);
     for (i, raw) in reply.split('\n').enumerate() {
-        let line = l7r_base::py_text::strip(raw);
+        let line = l7r_text::py_text::strip(raw);
         if line.is_empty() {
             continue;
         }
@@ -826,7 +826,7 @@ pub fn vet(
     let keys: Vec<&str> = units.keys().map(String::as_str).collect();
     said.push_str(
         &crate::record::owed::answers::file_outside_home(
-            &l7r_base::env::Rooted::process(root),
+            &l7r_text::env::Rooted::process(root),
             "impl-drift",
             reply,
             &keys.join(", "),
@@ -852,7 +852,7 @@ pub fn read_reply(
     warned: &mut String,
 ) -> Result<String, Fail> {
     let reply = crate::record::owed::answers::reply_of(root, path)?;
-    if l7r_base::py_text::strip(&reply).is_empty() {
+    if l7r_text::py_text::strip(&reply).is_empty() {
         let _ = writeln!(
             warned,
             "{cmd}: refused - no reply text in {path}; {nothing}"

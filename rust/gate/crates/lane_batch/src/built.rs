@@ -32,7 +32,7 @@ const OWED: &str = "owed";
 
 // Runs the launcher `exe` as `L7R_GATE_PRINT_FRESH=1 <exe>` and waits for it: it builds its tree's `l7r-gate` where stale and
 // prints the binary's path or, where the runners take develop's tools ([`TOOLS`]), waits for that build and prints its path. A
-// start that fails for a passing reason, such as a full process table, is made again (`l7r_base::spawn`): read as a failed build,
+// start that fails for a passing reason, such as a full process table, is made again (`l7r_os::spawn`): read as a failed build,
 // it would stop the lane's runner, and leave the correctness tier's on its old build until the commit it follows moved again.
 pub fn build(exe: &Path) -> std::io::Result<std::process::Output> {
     asked(exe, false)
@@ -54,7 +54,7 @@ fn asked(exe: &Path, ahead: bool) -> std::io::Result<std::process::Output> {
     if ahead {
         c.env(AHEAD, "1");
     }
-    l7r_base::spawn::output(&mut c)
+    l7r_os::spawn::output(&mut c)
 }
 
 // The build before the spawn. Where `exe` is the launcher ([`LAUNCHER`], as the runner's `runner_exe` chose it), it is run first,
@@ -339,12 +339,12 @@ fn line(common: &Path, tier: Option<&str>, event: &str, extra: &serde_json::Valu
 // reaches no runner there, because the launcher then runs `develop`'s build ([`TOOLS`]).
 #[must_use]
 pub fn launcher_tree(common: &Path) -> Option<PathBuf> {
-    if l7r_lane_facts::knobs::hand_in_base(common) == Ok(l7r_base::builder_pool::Base::Staged) {
-        return Some(l7r_base::layout::Layout::from_common(common).coordinator());
+    if l7r_lane_facts::knobs::hand_in_base(common) == Ok(l7r_text::builder_pool::Base::Staged) {
+        return Some(l7r_text::layout::Layout::from_common(common).coordinator());
     }
-    l7r_base::builder_pool::read_all(common)
+    l7r_text::builder_pool::read_all(common)
         .into_iter()
-        .find(l7r_base::builder_pool::Tree::lane)
+        .find(l7r_text::builder_pool::Tree::lane)
         .map(|t| t.tree)
 }
 
@@ -352,7 +352,7 @@ pub fn launcher_tree(common: &Path) -> Option<PathBuf> {
 // `origin/main`.
 #[must_use]
 pub fn tools_ref(common: &Path) -> (&'static str, &'static str) {
-    if l7r_lane_facts::knobs::hand_in_base(common) == Ok(l7r_base::builder_pool::Base::Staged) {
+    if l7r_lane_facts::knobs::hand_in_base(common) == Ok(l7r_text::builder_pool::Base::Staged) {
         ("develop", "refs/heads/develop")
     } else {
         ("origin/main", "origin/main")

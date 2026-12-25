@@ -30,8 +30,8 @@
 
 use std::path::Path;
 
-use l7r_base::tool::{flock, flock_within};
 use l7r_gate_core::Reply;
+use l7r_os::tool::{flock, flock_within};
 use serde_json::json;
 
 use crate::batch_ref::REF as BATCH_REF;

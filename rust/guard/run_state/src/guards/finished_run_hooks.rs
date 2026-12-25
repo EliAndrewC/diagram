@@ -14,10 +14,10 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use l7r_base::log;
-use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard, OnPass, Reply};
+use l7r_os::log;
+use l7r_os::session::Session;
 
 mod background;
 mod recorded;
@@ -57,9 +57,9 @@ impl Ctx {
                 root: PathBuf::from("/proc"),
                 mine: std::process::id(),
             },
-            // `l7r_base::env`, where a test sets its own: a test of the real process table must run its own tree's
+            // `l7r_text::env`, where a test sets its own: a test of the real process table must run its own tree's
             // `writer-alive.sh`, since the main checkout's, its guard stale, would start a build that outlives the test run
-            tree: l7r_base::env::opt("L7R_GUARD_TREE")
+            tree: l7r_text::env::opt("L7R_GUARD_TREE")
                 .map_or_else(|| PathBuf::from("/diagram"), l7r_base::kept_tree::files),
             now: std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -197,7 +197,7 @@ fn clone_of(dir: &str) -> Option<PathBuf> {
 // from a tree under `.worktrees/`, whose `.git` is a file. `tree` holds a `.git` (`clone_of`), so the resolver's walk stops at it.
 // Where that file names no `gitdir:`, the answer is the `.git` itself.
 fn common_of(tree: &Path) -> PathBuf {
-    l7r_base::layout::common_dir(tree).unwrap_or_else(|| tree.join(".git"))
+    l7r_text::layout::common_dir(tree).unwrap_or_else(|| tree.join(".git"))
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
@@ -442,7 +442,7 @@ fn hold(
         let _ = std::fs::remove_file(&told);
         return None;
     }
-    let logs = l7r_base::layout::log_path(clone, "_");
+    let logs = l7r_text::layout::log_path(clone, "_");
     let logs = logs.parent().unwrap_or(clone);
     let known = std::cell::RefCell::default();
     let roots = c

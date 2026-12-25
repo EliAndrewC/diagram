@@ -40,22 +40,22 @@ pub fn cli(stdin: &str) -> Reply {
         return answer(None, "");
     };
     let common = common_of(&tree);
-    let bounds = guard::Bounds::of(&l7r_base::env::opt);
+    let bounds = guard::Bounds::of(&l7r_text::env::opt);
     let wait = if field(&input, "hook_event_name") == "SessionStart" {
         bounds.poll_s + HANDOVER_S
     } else {
         0.0
     };
-    let lock = l7r_base::names::lane_dir(&common).join(guard::LOCK);
-    let Ok(Some(_held)) = l7r_base::tool::flock_within(&lock, wait) else {
+    let lock = l7r_text::names::lane_dir(&common).join(guard::LOCK);
+    let Ok(Some(_held)) = l7r_os::tool::flock_within(&lock, wait) else {
         return answer(None, "");
     };
-    let proc = l7r_base::env::opt(agent::PROC_ENV).unwrap_or_else(|| "/proc".to_owned());
+    let proc = l7r_text::env::opt(l7r_os::session::PROC_ENV).unwrap_or_else(|| "/proc".to_owned());
     let session = session_proc::session(Path::new(&proc), std::process::id());
     let said = guard::watch(&guard::Guard {
         common: &common,
         bounds,
-        now: &l7r_base::iso::now,
+        now: &l7r_os::iso::now,
         sleep: &|s| std::thread::sleep(Duration::from_secs_f64(s.max(0.0))),
         active: &|| written(field(&input, "transcript_path")),
         live: &|| session.is_none_or(|pid| Path::new(&proc).join(pid.to_string()).is_dir()),

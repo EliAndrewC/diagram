@@ -1,8 +1,8 @@
 // The arbiter bundle's sections, each on a scratch repository.
 
 // A root carrying an empty environment, so that a test never reads the session's exports.
-fn own(root: &std::path::Path) -> l7r_base::env::Rooted {
-    l7r_base::env::Rooted::with(root.to_path_buf(), &[])
+fn own(root: &std::path::Path) -> l7r_text::env::Rooted {
+    l7r_text::env::Rooted::with(root.to_path_buf(), &[])
 }
 
 use serde_json::{json, Value};
@@ -194,7 +194,7 @@ fn the_cascade_and_the_oscillation() {
         .map(|e| e.to_string() + "\n")
         .collect::<String>()
         + "not json\n\n";
-    let path = l7r_base::layout::log_path_in(&root, "500-f", own(&root).reader());
+    let path = l7r_text::layout::log_path_in(&root, "500-f", own(&root).reader());
     put(
         &root,
         &path.strip_prefix(&root).unwrap().to_string_lossy(),

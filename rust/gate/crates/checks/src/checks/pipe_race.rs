@@ -25,7 +25,7 @@ const SCOPE: [&str; 2] = ["tests", "scripts"];
 const ESCAPE: &str = "# pipe-ok:";
 
 fn pattern(text: &str) -> Regex {
-    l7r_base::regex::build(text).unwrap()
+    l7r_text::regex::build(text).unwrap()
 }
 
 // A pipe (not `||`) into grep, and the grep's words up to the next separator.

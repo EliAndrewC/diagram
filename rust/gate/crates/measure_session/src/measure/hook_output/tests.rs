@@ -52,8 +52,8 @@ fn window() -> (f64, f64) {
 #[test]
 fn the_window_counts_notes_holds_and_their_forms() {
     let (note, hold) = (
-        l7r_base::regex::build(NOTE).unwrap(),
-        l7r_base::regex::build(HOLD).unwrap(),
+        l7r_text::regex::build(NOTE).unwrap(),
+        l7r_text::regex::build(HOLD).unwrap(),
     );
     let f = tally(transcript().as_bytes(), window(), &note, &hold);
     assert_eq!((f.prompts, f.stop_summaries, f.alone), (4, 3, 1));
@@ -83,7 +83,7 @@ fn a_block_is_read_as_the_session_reads_it() {
     assert_eq!(form("owed: 3 open"), "owed");
     assert_eq!(form("Hold 12 - x"), "Hold NN");
     assert_eq!(form("plain"), "plain");
-    let whole = l7r_base::regex::build("x+").unwrap();
+    let whole = l7r_text::regex::build("x+").unwrap();
     assert_eq!(first(&whole, "axxb"), Some("xx"));
     assert_eq!(stamp("{\"timestamp\":\"t1\"}"), Some("t1"));
     assert_eq!(stamp("{}"), None);

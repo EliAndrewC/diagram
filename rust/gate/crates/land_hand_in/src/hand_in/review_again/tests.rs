@@ -3,8 +3,8 @@
 
 use std::path::Path;
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_os::tempdir::TempDir;
 
 use super::super::tests::begun;
 use super::{refusal, unchanged};
@@ -58,7 +58,7 @@ fn a_repair_handed_in_with_the_ejected_change_s_section_unchanged_is_refused() {
     // no lane log, or the builder's tier not asked: nothing
     assert_eq!(refusal(&asked(&root, &tasks), &d, true), None);
     let done = format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9001 T03\", \"commit\": \"{change}\", \"handed_in\": true}}\n");
-    std::fs::write(common.join(l7r_base::names::POOL_LOG), done).unwrap();
+    std::fs::write(common.join(l7r_text::names::POOL_LOG), done).unwrap();
     let eject =
         serde_json::json!({"batch": "check-1", "change": change, "repair": "r5", "why": "red"});
     l7r_lane::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject).unwrap();
@@ -101,7 +101,7 @@ fn a_repair_spanning_features_is_asked_its_other_feature_s_section() {
     let change = git(&root, &["rev-parse", "HEAD"]);
     let common = root.join(".git");
     let done = format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9002 T03\", \"commit\": \"{change}\", \"handed_in\": true}}\n");
-    std::fs::write(common.join(l7r_base::names::POOL_LOG), done).unwrap();
+    std::fs::write(common.join(l7r_text::names::POOL_LOG), done).unwrap();
     let eject =
         serde_json::json!({"batch": "check-1", "change": change, "repair": "r6", "why": "red"});
     l7r_lane::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject).unwrap();
@@ -143,7 +143,7 @@ fn a_procedure_task_s_repair_owes_its_close_out_again_not_its_section() {
     let change = git(&root, &["rev-parse", "HEAD"]);
     let common = root.join(".git");
     let done = format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9001 T03\", \"commit\": \"{change}\", \"handed_in\": true}}\n");
-    std::fs::write(common.join(l7r_base::names::POOL_LOG), done).unwrap();
+    std::fs::write(common.join(l7r_text::names::POOL_LOG), done).unwrap();
     let eject =
         serde_json::json!({"batch": "check-1", "change": change, "repair": "r5", "why": "red"});
     l7r_lane::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject).unwrap();

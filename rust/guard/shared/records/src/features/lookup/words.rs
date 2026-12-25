@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_base::py_text::{is_feature_task, is_standalone};
+use l7r_text::py_text::{is_feature_task, is_standalone};
 
 use super::{Folder, FEATURES, SPECS, STANDALONE};
 use crate::features::tasks::id_key;

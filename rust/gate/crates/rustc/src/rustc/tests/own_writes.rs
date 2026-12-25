@@ -13,12 +13,12 @@ use super::slot::{quiet, telling};
 use super::{
     dispatch, fmtfile::e2e::scripted_rustfmt, kept_crates, scratch, two_crates, world_with,
 };
-use l7r_base::spawn::{answering, Answers};
-use l7r_base::tempdir::TempDir;
+use l7r_os::spawn::{answering, Answers};
+use l7r_os::tempdir::TempDir;
 
 mod e2e;
 
-// This thread's `last-run.sh --state` answered in place of the script, till it is dropped (`l7r_base::spawn::answering`).
+// This thread's `last-run.sh --state` answered in place of the script, till it is dropped (`l7r_os::spawn::answering`).
 struct Told(Option<Rc<Answers>>);
 
 impl Drop for Told {
@@ -65,7 +65,7 @@ fn a_rewrite_of_the_checks_own_is_followed_and_an_edit_between_two_is_not() {
     // outside a stand-in's run nothing is asked or written
     assert_eq!(own(&world, || 7), 7);
     assert!(!file.exists());
-    world.root = l7r_base::env::Rooted::with(&*root, &[(STATE, file.to_str().unwrap())]);
+    world.root = l7r_text::env::Rooted::with(&*root, &[(STATE, file.to_str().unwrap())]);
     let said = || std::fs::read_to_string(&file).unwrap_or_default();
     // no script to ask: the code cannot be read
     std::fs::write(&file, "x").unwrap();
@@ -92,7 +92,7 @@ fn a_rewrite_whose_code_cannot_be_read_is_said_to_be_unread() {
     let _told = told(&root);
     let (file, broken) = (root.join("state"), root.join("broken"));
     let mut world = world_with(&root, "exit 0");
-    world.root = l7r_base::env::Rooted::with(&*root, &[(STATE, file.to_str().unwrap())]);
+    world.root = l7r_text::env::Rooted::with(&*root, &[(STATE, file.to_str().unwrap())]);
     let breaks = || std::fs::write(&broken, "").unwrap();
     let pass = |code| {
         breaks();
@@ -132,7 +132,7 @@ fn followed(root: &TempDir, words: &[&str], cargo: &str) {
     let mut world = world_with(root, &cargo.replace("$LIB", lib.to_str().unwrap()));
     scripted_rustfmt(&world);
     let file = root.join("state");
-    world.root = l7r_base::env::Rooted::with(&**root, &[(STATE, file.to_str().unwrap())]);
+    world.root = l7r_text::env::Rooted::with(&**root, &[(STATE, file.to_str().unwrap())]);
     let began = state(&world);
     std::fs::write(&file, &began).unwrap();
     let args: Vec<String> = words.iter().map(|s| (*s).to_owned()).collect();
@@ -184,7 +184,7 @@ fn a_fix_pass_vouches_for_no_edit_made_in_its_wait() {
     let _told = told(&root);
     let mut world = world_with(&root, "exit 0");
     let file = world.path_dir.join("state");
-    world.root = l7r_base::env::Rooted::with(&*root, &[(STATE, file.to_str().unwrap())]);
+    world.root = l7r_text::env::Rooted::with(&*root, &[(STATE, file.to_str().unwrap())]);
     std::fs::write(&file, state(&world)).unwrap();
     let args = ["lint", "--fix", "--crate", "rust/a"].map(str::to_owned);
     let dir = scratch("own-writes-lane");

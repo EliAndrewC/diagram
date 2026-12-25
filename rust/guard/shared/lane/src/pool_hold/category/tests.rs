@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::pool_hold;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn put(root: &Path, rel: &str, text: &str) {
     let path = root.join(rel);

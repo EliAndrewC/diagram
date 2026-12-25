@@ -12,9 +12,9 @@
 use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 
-use l7r_base::py_text::repr;
-use l7r_base::pyjson::{py_str, truthy, value_repr};
 use l7r_gate_research::Error;
+use l7r_text::py_text::repr;
+use l7r_text::pyjson::{py_str, truthy, value_repr};
 use serde_json::{Map, Value};
 
 use crate::py::{iterate, os_error, type_name};
@@ -176,7 +176,7 @@ fn non_empty_text(v: &Value) -> bool {
 // regex crate's.
 fn compiled(pattern: &str) -> Result<(), Error> {
     let translated = l7r_gate_research::pyre::translate(&format!("(?i){pattern}"));
-    l7r_base::regex::build(&translated)
+    l7r_text::regex::build(&translated)
         .map(|_| ())
         .map_err(|e| Error::new("re.PatternError", e.to_string()))
 }

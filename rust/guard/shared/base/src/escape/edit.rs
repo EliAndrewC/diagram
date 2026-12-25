@@ -86,7 +86,7 @@ mod tests {
     // Asserts GM_SOURCE_BLOCKS_UNEDITABLE.gm_instruction_escape.
     #[test]
     fn a_write_is_read_against_the_file_on_disk() {
-        let dir = crate::tempdir::TempDir::new("escape-write");
+        let dir = l7r_os::tempdir::TempDir::new("escape-write");
         let path = dir.join("a.rs");
         std::fs::write(&path, "// A_OK: the old why\na\n").unwrap();
         let of = |file: &std::path::Path, content: &str| {

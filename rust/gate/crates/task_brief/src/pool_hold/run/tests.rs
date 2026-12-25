@@ -257,7 +257,7 @@ fn a_bad_word_a_bad_knob_or_no_repository_is_refused() {
         "{}",
         bad.stderr
     );
-    let none = l7r_base::tempdir::TempDir::new("pool-run-none");
+    let none = l7r_os::tempdir::TempDir::new("pool-run-none");
     assert_eq!(run(&none, &Words::default(), "u").code, 2);
     // the binary's verb (no POOL_RUN_* in a test: the listing)
     assert_eq!(crate::pool_hold::run::cli(&root).code, 0);

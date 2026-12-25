@@ -13,12 +13,12 @@ use serde_json::Value;
 
 use crate::guards::finished_run_hooks::runs::realpath;
 use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::layout::Layout;
-use l7r_base::log;
 use l7r_base::number_ranges;
-use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_text::layout::Layout;
 
 pub const GUARD: Guard = Guard {
     name: "new-file-hooks",
@@ -35,7 +35,7 @@ const KIND_OF: [(&str, &str); 3] = [
 ];
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A prefix is four or five digits, the registry's having passed 9990. The lookbehind keeps a five-digit name from being read as its
@@ -177,7 +177,7 @@ fn mirror_of(root: PathBuf) -> PathBuf {
 
 // Whether the ledger holds this prefix for this kind and this key: a number taken by hand that collides is another key on a reserved prefix.
 fn reserved(kind: &str, prefix: u64, mirror: &Path, key: &str) -> bool {
-    let ledger = l7r_base::tooling_home::path(mirror, "prefixes.jsonl");
+    let ledger = l7r_os::tooling_home::path(mirror, "prefixes.jsonl");
     let text = std::fs::read_to_string(ledger).unwrap_or_default();
     text.lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())

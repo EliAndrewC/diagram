@@ -32,7 +32,7 @@ static RULE: LazyLock<Regex> =
 static MARKER: LazyLock<Regex> = LazyLock::new(|| compiled(r"\bchanges `?[A-Z][A-Z0-9_]*\.[a-z]"));
 
 fn compiled(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]

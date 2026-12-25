@@ -27,17 +27,17 @@ use super::super::unfinished::{git, lines};
 use super::{common_dir, filing, ground, moved, must, refused, said, Door};
 
 // Whether `tree` is one of the pages role's trees of the layout its common directory `common` reads
-// ([`l7r_base::builder_pool::pages_role`], [`l7r_base::layout::Layout::role_tree`]).
+// ([`l7r_text::builder_pool::pages_role`], [`l7r_text::layout::Layout::role_tree`]).
 //
 // Several queues run at once, in `pages`, `pages2` and `pages3`, and each one's end files its own tree; two that end together meet at
 // the swap, as two hand-ins do. `make file-pages` runs this door in every pages tree with no queue.
 pub(super) fn is_pages_tree(tree: &Path, common: &Path) -> Result<bool, String> {
     let top = must(tree, &["rev-parse", "--show-toplevel"])?;
     let top = Path::new(&top);
-    let Some(role) = l7r_base::builder_pool::pages_role(top) else {
+    let Some(role) = l7r_text::builder_pool::pages_role(top) else {
         return Ok(false);
     };
-    let role = l7r_base::layout::Layout::from_common(common).role_tree(&role);
+    let role = l7r_text::layout::Layout::from_common(common).role_tree(&role);
     let real = |p: &Path| std::fs::canonicalize(p).ok();
     Ok(real(&role).is_some_and(|r| real(top) == Some(r)))
 }

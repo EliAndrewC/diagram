@@ -8,8 +8,8 @@ const THEIRS: &str = include_str!("../fixtures/t240-tasks/tasks.md.theirs");
 const RESOLVED: &str = include_str!("../fixtures/t240-tasks/tasks.md.resolved");
 
 // The driver's three sides written under a scratch directory: the paths git would give it, `%O %A %B`.
-fn sides(tag: &str, [b, o, t]: [&str; 3]) -> (l7r_base::tempdir::TempDir, [String; 3]) {
-    let dir = l7r_base::tempdir::TempDir::new(tag);
+fn sides(tag: &str, [b, o, t]: [&str; 3]) -> (l7r_os::tempdir::TempDir, [String; 3]) {
+    let dir = l7r_os::tempdir::TempDir::new(tag);
     let files = [("base", b), ("ours", o), ("theirs", t)].map(|(name, text)| {
         let f = dir.path().join(name);
         std::fs::write(&f, text).unwrap();
@@ -119,7 +119,7 @@ fn a_withdrawn_box_and_the_other_side_s_open_copy_stand_once_withdrawn() {
 // A side the driver cannot read (a race once `git merge-file` has read it): said, naming the file.
 #[test]
 fn a_side_that_cannot_be_read_is_said() {
-    let dir = l7r_base::tempdir::TempDir::new("t240-side");
+    let dir = l7r_os::tempdir::TempDir::new("t240-side");
     let gone = dir.path().join("gone").to_string_lossy().into_owned();
     let why = super::side(&gone).unwrap_err();
     assert!(why.starts_with(&format!("cannot read {gone}: ")), "{why}");

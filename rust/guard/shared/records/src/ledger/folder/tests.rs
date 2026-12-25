@@ -1,6 +1,6 @@
 use super::{append, files, head, is_ledger, month_of, name, part, read, roll, target, CAP, DIR};
 use crate::ledger::{measured_rows, MEASURED_HEADING};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn row(date: &str, subject: &str) -> String {
     format!("| {date} | glyph-check | {subject} | CLEAR | - | nothing | - | verified | 5 s | 1k in (0k cached) / 0.1k out |")

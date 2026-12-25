@@ -58,7 +58,7 @@ pub fn extra(proc: &Path, below: &[u32]) -> f64 {
 // written. `proc` is the `/proc` read, `home` where the transcripts are and `bound` the seconds of silence.
 #[must_use]
 pub fn reap(common: &Path, now: &str, proc: &Path, home: &Path, bound: f64) -> Vec<Value> {
-    let Some(clock) = l7r_base::iso::parse(now) else {
+    let Some(clock) = l7r_os::iso::parse(now) else {
         return Vec::new();
     };
     let lines = log::read(common);

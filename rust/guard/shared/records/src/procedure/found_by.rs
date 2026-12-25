@@ -7,7 +7,7 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use l7r_base::names::STANDALONE;
+use l7r_text::names::STANDALONE;
 
 use crate::features::lookup::{feature, word, At, Word};
 use crate::features::moved;

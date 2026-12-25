@@ -194,7 +194,7 @@ fn a_speed_up_is_asked_by_its_types_whether_or_not_it_is_map_work() {
     assert!(page.contains("whose types name both Map and Speed-up is map work"));
 
     // a table with no column for the work the types show
-    let dir = l7r_base::tempdir::TempDir::new("questions-speed");
+    let dir = l7r_os::tempdir::TempDir::new("questions-speed");
     let path = dir.path().join(speed.page());
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(&path, page.replace("| Map work |", "| Maps |")).unwrap();
@@ -230,7 +230,7 @@ fn every_type_has_its_list_and_a_section_that_carries_it_is_seen() {
 #[test]
 fn a_page_that_does_not_read_as_a_list_is_an_error() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
-    let dir = l7r_base::tempdir::TempDir::new("questions-page");
+    let dir = l7r_os::tempdir::TempDir::new("questions-page");
     let hook = of("Hook");
     assert!(hook
         .sorts(dir.path())
@@ -262,7 +262,7 @@ fn a_list_is_part_of_the_stub_until_a_place_is_filled() {
         block("Hook", &["changed"]),
         block("Measurement", &["a tool"])
     );
-    let blocks = l7r_base::plan_text::blocks(&written);
+    let blocks = l7r_os::plan_text::blocks(&written);
     assert_eq!(blocks.len(), 3);
     for (_, text, _) in &blocks[1..] {
         assert!(stub_block("T07", text) && !stub_block("T08", text));
@@ -292,7 +292,7 @@ fn a_list_is_part_of_the_stub_until_a_place_is_filled() {
 #[test]
 fn the_words_of_the_lists_pass_the_plan_lint() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
-    let dir = l7r_base::tempdir::TempDir::new("questions-lint");
+    let dir = l7r_os::tempdir::TempDir::new("questions-lint");
     for list in &LISTS {
         let filed = list.attached(&root(), ("", &[]), true).unwrap();
         let section = filed
@@ -337,7 +337,7 @@ fn a_shown_list_has_what_settles_each_question_under_it() {
         "\n1. **Is it needed at all?**\n   What would go wrong without it? Can that still happen?"
     ));
     assert!(!seen.contains("](") && !seen.contains("What happened"));
-    let nowhere = l7r_base::tempdir::TempDir::new("questions-shown");
+    let nowhere = l7r_os::tempdir::TempDir::new("questions-shown");
     assert_eq!(shown(nowhere.path(), &text), text);
 }
 
@@ -345,7 +345,7 @@ fn a_shown_list_has_what_settles_each_question_under_it() {
 #[test]
 fn the_trial_is_noted_until_twenty_tasks_of_its_two_lists_have_been_filed() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.first_tasks_noted.
-    let dir = l7r_base::tempdir::TempDir::new("questions-trial");
+    let dir = l7r_os::tempdir::TempDir::new("questions-trial");
     let home = |folder: &str| dir.path().join(format!("specs/{folder}/standalone-tasks"));
     for folder in ["open", "closed"] {
         std::fs::create_dir_all(home(folder)).unwrap();

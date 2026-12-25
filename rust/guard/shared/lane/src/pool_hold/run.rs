@@ -17,9 +17,9 @@
 // on with its list: the cap limits which follow-ups are worked, never the list itself. With FOLLOW off a follow-up is held as any
 // filing is.
 //
-// Each task's kind sets its limits ([`l7r_base::change_kind::follow`]): a listed task with a kind tag takes its kind's depth (the
+// Each task's kind sets its limits ([`l7r_os::change_kind::follow`]): a listed task with a kind tag takes its kind's depth (the
 // gate's `make pool-run` reads its line, [`kinds`] records the kind), and the follow-ups joined are counted under the kind of the
-// task that shook them out, against that kind's [`l7r_base::change_kind::Kind::follow_cap`] ([`joined`]); a follow-up's own kind,
+// task that shook them out, against that kind's [`l7r_os::change_kind::Kind::follow_cap`] ([`joined`]); a follow-up's own kind,
 // given as it is filed, counts its own follow-ups in turn. The system-wide pair (the knobs above) is for a task with no kind alone,
 // the follow-ups of every such task counted together against its cap.
 //
@@ -101,13 +101,13 @@ impl Run {
         self.stands_in() || self.place(name).is_some()
     }
 
-    // The kind `name`'s follow-ups are counted under and that kind's cap: its own kind's [`l7r_base::change_kind::Kind::follow_cap`],
+    // The kind `name`'s follow-ups are counted under and that kind's cap: its own kind's [`l7r_os::change_kind::Kind::follow_cap`],
     // else none and the run's system-wide cap (a task with no kind, or a word no kind is).
     #[must_use]
     pub fn cap_of(&self, name: &str) -> (Option<&'static str>, u64) {
         self.kind
             .get(name)
-            .and_then(|w| l7r_base::change_kind::KINDS.iter().find(|k| k.word == w))
+            .and_then(|w| l7r_os::change_kind::KINDS.iter().find(|k| k.word == w))
             .map_or((None, self.cap), |k| (Some(k.word), k.follow_cap))
     }
 }
@@ -573,7 +573,7 @@ pub(super) fn session(
     name: &str,
     (kind, domain): (Option<&str>, Option<&str>),
 ) -> Option<String> {
-    let k = kind.and_then(|w| l7r_base::change_kind::KINDS.iter().find(|k| k.word == w))?;
+    let k = kind.and_then(|w| l7r_os::change_kind::KINDS.iter().find(|k| k.word == w))?;
     let domain = domain?;
     if k.word != "local" && domain != "tooling" {
         return None;

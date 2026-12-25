@@ -75,14 +75,14 @@ pub fn at_cap(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) ->
     if pool_hold::paused_in(common, Some(&dir)).is_some() {
         return Vec::new();
     }
-    let clock = l7r_base::iso::parse(now).unwrap_or(0.0);
+    let clock = l7r_os::iso::parse(now).unwrap_or(0.0);
     let Some(r) = newest(&dir, clock) else {
         return Vec::new();
     };
     let cap = soft_cap::cap_in_force(&dir, &r.account);
     let week = r.resets.unwrap_or(clock) - WEEK_S;
     let lapsed = |l: &Value| {
-        let at = l["utc"].as_str().and_then(l7r_base::iso::parse);
+        let at = l["utc"].as_str().and_then(l7r_os::iso::parse);
         run.stands_in() && at.is_some_and(|t| t < week)
     };
     let told = log::read(common).iter().any(|l| {

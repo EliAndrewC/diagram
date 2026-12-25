@@ -1,7 +1,7 @@
 // Make's task arguments read through the task map at each command's places, and left alone where none moved.
 
 use super::resolved;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 use l7r_records::features::moved::MAP;
 
 fn words(w: &[&str]) -> Vec<String> {

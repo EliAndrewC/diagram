@@ -18,7 +18,7 @@ fn put(w: &World, file: &str, subject: &str, of: Option<&Value>) -> String {
         for (k, v) in of.as_object().unwrap() {
             line[k] = v.clone();
         }
-        let log = w.common.join(l7r_base::names::POOL_LOG);
+        let log = w.common.join(l7r_text::names::POOL_LOG);
         let text = std::fs::read_to_string(&log).unwrap_or_default();
         std::fs::write(&log, format!("{text}{line}\n")).unwrap();
     }

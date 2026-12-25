@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Map, Value};
 
 use super::{load, locked, map_mut, save, text};
-use l7r_base::pyjson::falsy;
+use l7r_text::pyjson::falsy;
 
 // The plan reviews' holds and the texts kept for them: read by every Bash call while it is there, so kept small and under its own lock.
 pub const HOLDS: &str = "plan-holds.json";

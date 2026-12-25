@@ -8,10 +8,10 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::blocked::type_name;
-use l7r_base::html_text::escape;
-use l7r_base::py_text::strip;
-use l7r_base::pyjson::py_str;
+use l7r_os::blocked::type_name;
+use l7r_os::html_text::escape;
+use l7r_text::py_text::strip;
+use l7r_text::pyjson::py_str;
 use serde_json::Value;
 
 use crate::{caps, re, Error, Result};

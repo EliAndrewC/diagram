@@ -4,10 +4,10 @@
 use std::path::Path;
 use std::time::SystemTime;
 
-use l7r_base::builder_pool::{self, Base};
 use l7r_gate_core::Reply;
 use l7r_gate_task_brief::builder_done::Found;
 use l7r_gate_task_tree::builder_tree;
+use l7r_text::builder_pool::{self, Base};
 
 use super::super::unfinished::git;
 use super::{base_of, common_of, lined, must, said, staged, stepped};

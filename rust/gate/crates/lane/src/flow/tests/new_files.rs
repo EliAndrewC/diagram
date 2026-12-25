@@ -20,7 +20,7 @@ fn two_trees(tag: &str) -> (World, PathBuf) {
     };
     let clone = l7r_lane_facts::knobs::clone_of(&w.common);
     l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
-    let other = w.root.join(l7r_base::layout::WORKTREES).join("paperwork-t");
+    let other = w.root.join(l7r_text::layout::WORKTREES).join("paperwork-t");
     let at = other.to_string_lossy().into_owned();
     git(
         &w.root,

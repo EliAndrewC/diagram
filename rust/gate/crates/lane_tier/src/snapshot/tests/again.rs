@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-use l7r_base::tool::Said;
+use l7r_os::tool::Said;
 use serde_json::{json, Value};
 
 use super::super::{again, step, Tier};
@@ -54,7 +54,7 @@ fn on_staging(root: &Path, path: &str, text: Option<&str>) {
 fn filer(w: &World) -> Rc<Filer> {
     let filer = Rc::new(Filer::default());
     let (own, root) = (Rc::clone(&filer), w.root.clone());
-    l7r_base::testkit::program("timeout", move |dir, args| {
+    l7r_os::testkit::program("timeout", move |dir, args| {
         assert!(dir.ends_with("coordinator"), "{}", dir.display());
         let words: Vec<String> = args.iter().map(|&a| a.to_owned()).collect();
         assert_eq!(words[..4], ["-k", "10", "600", "env"]);
@@ -69,14 +69,14 @@ fn filer(w: &World) -> Rc<Filer> {
         let n = own.asked.borrow().len();
         if let Some(into) = own.told(n - 1, "TASK_FOLD_INTO") {
             let out = format!("task-add: folded into {into} - a note\n");
-            return l7r_base::testkit::says(0, &out);
+            return l7r_os::testkit::says(0, &out);
         }
         let at = words.iter().position(|a| a == "--section").unwrap();
         let text = std::fs::read_to_string(&words[at + 1]).unwrap();
         let id = format!("S{n}");
         let file = format!("{TASKS}/{id}.md");
         on_staging(&root, &file, Some(&text.replace("{T}", &id)));
-        l7r_base::testkit::says(0, &format!("task-add: {id} filed in {file}\n"))
+        l7r_os::testkit::says(0, &format!("task-add: {id} filed in {file}\n"))
     });
     filer
 }
@@ -331,7 +331,7 @@ fn a_test_that_failed_again_has_a_row_and_no_task() {
 // Asserts RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone.
 #[test]
 fn a_filing_past_its_limit_is_ended_with_what_it_started() {
-    let dir = l7r_base::tempdir::TempDir::new("again-limit");
+    let dir = l7r_os::tempdir::TempDir::new("again-limit");
     let start = Instant::now();
     let words = ["sh", "-c", "sleep 60 & echo begun; wait"];
     let said = again::within(&dir, "0.5", &words);

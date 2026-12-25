@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::{self, Tree};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
+use l7r_text::builder_pool::{self, Tree};
 use serde_json::{json, Value};
 
 use crate::measure::usage_log::{self, Homes};
@@ -722,7 +722,7 @@ mod stale;
 // signal is sent whatever the answer.
 #[test]
 fn a_sampler_s_term_targets_no_pid_but_its_own() {
-    use l7r_base::signal::{arg, Target};
+    use l7r_os::signal::{arg, Target};
     for refused in [0, 1, u32::MAX, 1 << 31] {
         assert_eq!(arg(super::term_target(refused)), None, "{refused}");
     }
@@ -861,8 +861,7 @@ fn the_sampler_logs_the_work_after_a_hand_in() {
     let path = dir.join(".claude/projects/-diagram/s1.jsonl");
     let wrote = |n: u64| {
         let row = |t: u64, kind: &str, message: Value| {
-            json!({"type": kind, "timestamp": l7r_base::iso::utc(t), "message": message})
-                .to_string()
+            json!({"type": kind, "timestamp": l7r_os::iso::utc(t), "message": message}).to_string()
         };
         let usage = json!({"input_tokens": 1, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0, "output_tokens": 1});
         let turn = |i: u64| {

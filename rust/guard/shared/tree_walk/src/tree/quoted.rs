@@ -57,7 +57,7 @@ fn stood_for(c: char) -> Option<char> {
 // `'it'\''s'`, the shell's one way to put a quote in a single-quoted word, is read right; with the escaped quote taken for an opening
 // one, the rest of the word would be walked as code.
 pub(super) fn nested_spans(cmd: &str) -> Vec<(usize, usize)> {
-    use l7r_base::shape::escaped_close;
+    use l7r_text::shape::escaped_close;
     let b = cmd.as_bytes();
     let mut nest = Nest {
         b,

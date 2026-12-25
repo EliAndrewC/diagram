@@ -21,7 +21,7 @@ fn a_task_whose_hand_in_is_on_origin_main_is_listed_as_owed_its_tick() {
     };
     let sha = git(&["rev-parse", "HEAD"]);
     git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    let log = common_of(&root).join(l7r_base::names::POOL_LOG);
+    let log = common_of(&root).join(l7r_text::names::POOL_LOG);
     let lines = std::fs::read_to_string(&log).unwrap()
         + &format!(
             "{{\"event\":\"done\",\"detail\":\"9001 T05\",\"commit\":\"{sha}\",\"handed_in\":true}}\n"
@@ -64,7 +64,7 @@ fn a_task_whose_hand_in_is_on_staging_is_owed_its_promotion_and_on_develop_its_t
     ]);
     let sha = git(&["rev-parse", "HEAD"]);
     git(&["update-ref", "refs/heads/staging", "HEAD"]);
-    let log = common_of(&root).join(l7r_base::names::POOL_LOG);
+    let log = common_of(&root).join(l7r_text::names::POOL_LOG);
     let lines = std::fs::read_to_string(&log).unwrap()
         + &format!(
             "{{\"event\":\"done\",\"detail\":\"9001 T05\",\"commit\":\"{sha}\",\"handed_in\":true}}\n"

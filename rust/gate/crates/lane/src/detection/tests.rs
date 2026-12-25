@@ -3,8 +3,8 @@
 
 use std::path::Path;
 
-use l7r_base::tempdir::TempDir;
 use l7r_lane::pool_hold::detection::detected;
+use l7r_os::tempdir::TempDir;
 
 use super::{age, status_line};
 
@@ -27,7 +27,7 @@ fn the_open_detection_tasks_are_listed_with_their_age() {
     std::fs::create_dir_all(repo.join("specs/477-x")).unwrap();
     git(&repo, &["init", "-q", "-b", "staging"]);
     let common = repo.join(".git");
-    let now = l7r_base::iso::parse("2026-12-16T18:52:00Z").unwrap();
+    let now = l7r_os::iso::parse("2026-12-16T18:52:00Z").unwrap();
     assert_eq!(status_line(&common, &repo, now), "");
     std::fs::write(
         repo.join("specs/477-x/tasks.md"),

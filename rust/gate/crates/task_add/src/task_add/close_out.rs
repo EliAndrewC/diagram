@@ -98,7 +98,7 @@ fn put(
     id::reserve(d, &own)?;
     task_view::open_new(d, &own, &close_out::title(number, task, ident), "Rule text")?;
     let mut said = format!("hand-in: {home} {own} filed, the close-out of {number} {task}\n");
-    if let Some(common) = l7r_base::layout::common_dir(root) {
+    if let Some(common) = l7r_text::layout::common_dir(root) {
         let parent = [format!("{number} {task}")];
         let kind = (&parent[..], Some("docs"), Some("tooling"));
         let joined = pool_hold::hold_filed_as(&common, &format!("{home} {own}"), utc, kind)?;

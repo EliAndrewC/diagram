@@ -4,8 +4,8 @@
 use std::io::{self, Read};
 use std::path::Path;
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, held};
+use l7r_os::tempdir::TempDir;
 
 use super::cli;
 

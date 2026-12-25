@@ -156,7 +156,7 @@ fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
     // its headings open with the bare id, so its section is the whole of it, not the title alone (T34)
     assert!(!task.text.contains("### F9001"), "{}", task.text);
     let plan = l7r_records::features::archive::plan_parts::full(&root.join("specs/9001-x"));
-    let section = l7r_base::plan_text::task_sections(&plan)["T10"].clone();
+    let section = l7r_os::plan_text::task_sections(&plan)["T10"].clone();
     for part in [
         "(<why:",
         "Approach (checklist part A)",
@@ -370,7 +370,7 @@ fn a_file_gets_the_waits_the_hint_and_the_hold_a_line_gets() {
         "specs/9001-x/tasks.md",
         "- [ ] T01 mend rust/a/b.rs\n",
     );
-    let common = l7r_base::layout::common_dir(&root).unwrap();
+    let common = l7r_text::layout::common_dir(&root).unwrap();
     let env = [
         KIND,
         ("TASK_WAITS", "S4"),

@@ -4,7 +4,7 @@
 use super::*;
 
 // Builder `xxxxxxxx1` of T1 with a background `make builder-checks` launched at 20:28; `extra` lines after it.
-fn shells(tag: &str, extra: &[Value], queued: Option<&str>) -> l7r_base::tempdir::TempDir {
+fn shells(tag: &str, extra: &[Value], queued: Option<&str>) -> l7r_os::tempdir::TempDir {
     let d = crate::checks::scratch(tag);
     let mut lines = vec![
         agent(

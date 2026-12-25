@@ -1,8 +1,8 @@
 // A tree named for a tools' role is never a builder's. The registry may list such a tree free, as the move to the branch layout
 // listed `review` and `pages`; a handout must not give it to a builder, nor the count include it.
 
-use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::ci::fixtures::git;
+use l7r_text::builder_pool::{self, Tree};
 
 use super::{common_of, coordinator_entry, env, layout_world, pool_of, words};
 use crate::builder_tree::run;

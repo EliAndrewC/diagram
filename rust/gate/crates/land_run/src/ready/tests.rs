@@ -321,7 +321,7 @@ fn the_readings_take_what_the_ruling_needs_and_pass_over_the_rest() {
 #[test]
 fn a_file_whose_committed_hunks_are_the_landing_tasks_own_lands_beside_anothers_uncommitted_edit() {
     // Asserts LANDING_TAKES_FINISHED_WORK.ready_beside.
-    let digest = |s: &str| l7r_base::sha1::hex(s.as_bytes())[..12].to_owned();
+    let digest = |s: &str| l7r_os::sha1::hex(s.as_bytes())[..12].to_owned();
     let fx = fx("ready-own-hunks");
     *fx.answers.holding.borrow_mut() = HELD.to_owned();
     started(&fx, &["T1", "T2"]);

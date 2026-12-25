@@ -138,7 +138,7 @@ impl Runs {
         // on a bundle has its files written after it. A run whose name is no time bounds nothing.
         let unjudged = all.iter().filter(|r| !judged.contains(r));
         let oldest = unjudged
-            .map(|r| l7r_base::iso::parse(r).unwrap_or(f64::MIN))
+            .map(|r| l7r_os::iso::parse(r).unwrap_or(f64::MIN))
             .reduce(f64::min);
         if let Some(oldest) = oldest {
             let prompts = prompts(projects, oldest);
@@ -366,7 +366,7 @@ fn new_ground(seen: &[Seen], (file, words): &(Option<&str>, Option<&str>)) -> bo
 // What joins two passages quoted on one `WORDS:` line: the first's closing quote, a comma or semicolon or `and`, the second's
 // opening one.
 static JOINED: std::sync::LazyLock<fancy_regex::Regex> = std::sync::LazyLock::new(|| {
-    l7r_base::regex::build(r#""\s*(?:[,;]\s*(?:and\s+)?|and\s+)""#)
+    l7r_text::regex::build(r#""\s*(?:[,;]\s*(?:and\s+)?|and\s+)""#)
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -564,12 +564,12 @@ fn waiver(
     {
         return Err(format!("RULED={trigger} names no {number} {task} in its asked, why or what ({task}, {number} {task} or F={number} T={task}) - the waiver is the ruled task's alone"));
     }
-    let layout = l7r_base::layout::Layout::of(root);
+    let layout = l7r_text::layout::Layout::of(root);
     let main = layout.as_ref().map_or_else(
         || root.to_path_buf(),
-        l7r_base::layout::Layout::main_checkout,
+        l7r_text::layout::Layout::main_checkout,
     );
-    let trees = layout.map_or_else(|| root.join(l7r_base::layout::WORKTREES), |l| l.trees_dir());
+    let trees = layout.map_or_else(|| root.join(l7r_text::layout::WORKTREES), |l| l.trees_dir());
     Ok(Waiver {
         trigger: trigger.to_owned(),
         what: text("what"),

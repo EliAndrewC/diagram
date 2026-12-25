@@ -6,8 +6,8 @@ use std::path::Path;
 use std::process::{Child, Command, Stdio};
 use std::time::Duration;
 
-use l7r_base::env::Rooted;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
+use l7r_text::env::Rooted;
 use serde_json::json;
 
 use crate::rustc::nice::{

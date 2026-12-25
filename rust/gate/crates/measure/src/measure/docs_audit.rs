@@ -96,7 +96,7 @@ pub fn cli(args: &[String], root: &Path) -> Reply {
 
 // The tracked files, in git's order, or `None` outside a work tree.
 fn tracked(root: &Path) -> Option<Vec<String>> {
-    let out = l7r_base::spawn::output(
+    let out = l7r_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(root)

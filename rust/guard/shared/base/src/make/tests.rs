@@ -79,7 +79,7 @@ fn quick_and_done_together_become_done_alone() {
 // cases by its own crate (`l7r_event_log`).
 #[test]
 fn t02_every_form_yields_its_targets_through_every_reader() {
-    for (cmd, want) in crate::testkit::T02_CASES {
+    for (cmd, want) in l7r_os::testkit::T02_CASES {
         assert_eq!(invoked(cmd), want, "{cmd}");
         assert_eq!(targets(cmd), set(want), "{cmd}");
     }
@@ -98,7 +98,7 @@ fn proc(dir: &std::path::Path, pid: u32, parent: u32, comm: &str, cmdline: &[&st
 // The run a Phase line names is the outermost make's first goal.
 #[test]
 fn the_run_is_the_outermost_make_s_first_goal() {
-    let d = crate::tempdir::TempDir::new("make-proc");
+    let d = l7r_os::tempdir::TempDir::new("make-proc");
     let p = d.path();
     proc(p, 40, 1, "bash", &["bash"]);
     let outer_make = ["make", "land-batch", "F=451", "NOTE=two words", "T=T1"];
@@ -184,8 +184,8 @@ fn time_with_its_options_runs_the_make_after_it() {
 // lookahead in it, the call's was 141 engines and five times the instructions of a hook's reading of a make command.
 #[test]
 fn the_command_position_is_built_as_one_engine() {
-    assert!(crate::regex::whole(super::POS));
-    assert!(crate::regex::whole(super::CALL.as_str()));
+    assert!(l7r_text::regex::whole(super::POS));
+    assert!(l7r_text::regex::whole(super::CALL.as_str()));
 }
 
 // time's options are told apart letter by letter: `-f`, `-o`, `--format` and `--output` take the next word as their value, which is
@@ -294,8 +294,8 @@ fn a_mention_or_another_goal_gives_no_value() {
 fn a_value_after_many_makes_is_read_without_trying_each() {
     let cmd = format!("{}; make apply-edits MANY=r.md", "make x ".repeat(1_000));
     assert_eq!(values(&cmd, "apply-edits", "MANY"), ["r.md"]);
-    let built = crate::regex::BUILT.lock().unwrap().clone();
+    let built = l7r_text::regex::BUILT.lock().unwrap().clone();
     let own: Vec<_> = built.iter().filter(|p| p.contains("MANY=")).collect();
-    assert!(!own.is_empty() && own.iter().all(|p| crate::regex::whole(p)));
-    assert!(crate::regex::whole(super::CALL.as_str()));
+    assert!(!own.is_empty() && own.iter().all(|p| l7r_text::regex::whole(p)));
+    assert!(l7r_text::regex::whole(super::CALL.as_str()));
 }

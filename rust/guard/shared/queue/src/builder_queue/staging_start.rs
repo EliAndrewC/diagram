@@ -23,8 +23,8 @@
 use std::path::Path;
 
 use super::facts::git_ok;
-use l7r_base::names::STANDALONE;
-use l7r_base::py_text::{is_standalone, is_task};
+use l7r_text::names::STANDALONE;
+use l7r_text::py_text::{is_standalone, is_task};
 
 // `staging`'s branch.
 pub const STAGING: &str = "refs/heads/staging";
@@ -68,7 +68,7 @@ pub fn staging_start_waiting(
     let tip = format!("{STAGING}^{{commit}}");
     git_ok(clone, &["rev-parse", "-q", "--verify", &tip])?;
     tasks.iter().find_map(|t| {
-        let (f, id) = l7r_base::names::own(key, t);
+        let (f, id) = l7r_text::names::own(key, t);
         let all = l7r_records::features::tasks::all_text_at(clone, STAGING, f);
         let line = task_line(&all, id)?;
         if line.contains("[blocking]") {
@@ -156,8 +156,8 @@ fn named_tasks(key: &str, own: &str, line: &str) -> Vec<(String, String)> {
         let f = i
             .checked_sub(1)
             .map(|j| words[j])
-            .filter(|p| l7r_base::names::is_key(p))
-            .unwrap_or(l7r_base::names::key_for(key, w));
+            .filter(|p| l7r_text::names::is_key(p))
+            .unwrap_or(l7r_text::names::key_for(key, w));
         let pair = (f.to_owned(), (*w).to_owned());
         if (f, *w) != (key, own) && !named.contains(&pair) {
             named.push(pair);
@@ -178,7 +178,7 @@ pub fn subject_tasks(subject: &str) -> Vec<(String, String)> {
     let mut tasks = Vec::new();
     for item in head.split(',').map(str::trim) {
         let (f, t) = match item.split_once(' ') {
-            Some((f, t)) if l7r_base::names::is_key(f) => (Some(f), t),
+            Some((f, t)) if l7r_text::names::is_key(f) => (Some(f), t),
             _ => (feature, item),
         };
         let f = match f {
@@ -197,7 +197,7 @@ fn now(clone: &Path, f: &str, t: &str) -> (String, String) {
     // the map names a standalone task by its id alone
     let f = if f == STANDALONE { "" } else { f };
     let (f, t) = l7r_records::features::moved::resolve(clone, f, t);
-    (l7r_base::names::key_for(&f, &t).to_owned(), t)
+    (l7r_text::names::key_for(&f, &t).to_owned(), t)
 }
 
 // The first task `line` names (other than `id` of `key`) whose done commit `staging` holds and `develop` lacks: by its done ref

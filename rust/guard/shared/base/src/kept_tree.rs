@@ -53,7 +53,7 @@ mod tests {
     // Asserts HOOK_AND_GUARD_BRANCH.shell_from_develop.
     #[test]
     fn a_kept_build_s_files_are_read_for_its_own_main_checkout_alone_and_named_by_the_link() {
-        let d = crate::tempdir::TempDir::new("kept-tree");
+        let d = l7r_os::tempdir::TempDir::new("kept-tree");
         let (main, build) = (Path::new("/repo"), d.path().join("good.0123"));
         let exe = build.join("l7r-guard");
         std::fs::create_dir_all(&build).unwrap();

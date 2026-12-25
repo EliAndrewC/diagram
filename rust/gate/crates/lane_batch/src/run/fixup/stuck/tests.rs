@@ -4,7 +4,7 @@
 
 use std::cell::RefCell;
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::*;
 use crate::log::BatchState;
@@ -15,7 +15,7 @@ fn no_env(_: &str) -> Option<String> {
 
 // Far past any ceiling of the lines below.
 fn late() -> f64 {
-    l7r_base::iso::parse("2026-11-29T00:00:00Z").unwrap()
+    l7r_os::iso::parse("2026-11-29T00:00:00Z").unwrap()
 }
 
 fn lane_at(common: &Path) -> Lane<'_> {
@@ -151,7 +151,7 @@ fn a_dispatched_builder_gone_past_the_ceiling_is_the_unbuilt_line_as_before() {
             fake(&proc, 4242, 1, e, "claude -p x");
         }
         let _ = std::fs::remove_file(
-            l7r_base::names::lane_dir(t.path()).join(l7r_base::names::LANE_LOG),
+            l7r_text::names::lane_dir(t.path()).join(l7r_text::names::LANE_LOG),
         );
         assert_eq!(reowe_in(&l, &dispatched(), &proc), Ok(()));
         let said = owed(t.path());
@@ -218,7 +218,7 @@ fn a_stop_wait_beside_a_make_is_still_at_work() {
 // A pool `brief` line of repair r9 at `utc`, its tree `tree`, written to the pool's log under `common`.
 fn briefed(common: &Path, tree: &Path, utc: &str) -> Value {
     let line = json!({"utc": utc, "event": "brief", "tree": tree.to_string_lossy(), "detail": "461 T01,T02", "repair": "r9"});
-    let pool = common.join(l7r_base::names::POOL_LOG);
+    let pool = common.join(l7r_text::names::POOL_LOG);
     std::fs::write(pool, format!("{line}\n")).unwrap();
     line
 }
@@ -233,13 +233,13 @@ fn the_fix_up_s_tree_is_said_held_with_how_to_free_it_or_no_longer_held() {
     let brief = briefed(t.path(), &tree, "2026-11-28T00:00:02Z");
     let at = tree.display();
     assert_eq!(kept(&l, Some(&brief)), format!("{at} is no longer held for 461 T01,T02 (its builder handed in or released it) - nothing to free"));
-    let held = l7r_base::builder_pool::Tree {
+    let held = l7r_text::builder_pool::Tree {
         tree: tree.clone(),
         feature: "461".to_owned(),
         tasks: vec!["T01".to_owned(), "T02".to_owned()],
         since: "2026-11-28T00:00:02Z".to_owned(),
     };
-    l7r_base::builder_pool::write(t.path(), &[held]).unwrap();
+    l7r_text::builder_pool::write(t.path(), &[held]).unwrap();
     assert_eq!(kept(&l, Some(&brief)), format!("{at} stays held for 461 T01,T02 - its builder may still be at work there: tell it to hand in what it has now (make builder-done), since the next fix-up the lane asks takes its reds and that commit as a head start, never a carry (468 T58); free it by name once that builder has stopped: make builder-tree-release T=T01,T02 F=461"));
 }
 
@@ -288,7 +288,7 @@ fn a_superseded_batch_s_end_names_its_fix_up_its_ejections_and_the_gate_main_ove
 fn a_fix_up_owed_past_the_ceiling_is_said_again_each_ceiling_and_a_new_brief_restarts_its_clock() {
     let t = TempDir::new("lane-stuck-ceiling");
     let asked = "2026-11-28T00:00:00Z";
-    let t0 = l7r_base::iso::parse(asked).unwrap();
+    let t0 = l7r_os::iso::parse(asked).unwrap();
     let mut b = batch(
         &["c1"],
         vec![

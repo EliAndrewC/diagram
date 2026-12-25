@@ -11,10 +11,10 @@ use serde::Serialize;
 use serde_json::{json, Value};
 
 use crate::suite_tools::deps::tool_root;
-use l7r_base::session::Session;
-use l7r_base::tool::ask;
 use l7r_hooks::guards::house_style_hooks::has_mark;
 use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
+use l7r_os::session::Session;
+use l7r_os::tool::ask;
 use l7r_tree_walk::tree::walk;
 
 // silent | corrected | reported | blocked, from what a decision answered.
@@ -287,7 +287,7 @@ pub fn cli(args: &[String]) -> Reply {
 
 pub(crate) fn answer(root: &Path, args: &[String], all: &[Guard], projects: &Path) -> Reply {
     // the bench is not a guard firing: no case of it reaches the real log, and its own log goes when the bench returns
-    let own_log = l7r_base::tempdir::TempDir::new("hookbench-log");
+    let own_log = l7r_os::tempdir::TempDir::new("hookbench-log");
     let fallback = own_log.as_os_str().to_owned();
     std::env::set_var(
         "GUARD_LOG_DIR",

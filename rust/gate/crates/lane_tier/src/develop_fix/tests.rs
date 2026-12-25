@@ -16,7 +16,7 @@ use crate::tier::{line, lines};
 const CRATE: &str = "rust/gate/crates/core";
 
 struct World {
-    _dir: l7r_base::tempdir::TempDir,
+    _dir: l7r_os::tempdir::TempDir,
     root: PathBuf,
     common: PathBuf,
     // The change that waits on `staging`, and the fix after it.
@@ -37,7 +37,7 @@ fn on(root: &Path, at: &str, files: &[(&str, &str)], subject: &str) -> String {
 
 impl World {
     fn new(tag: &str) -> Self {
-        let dir = l7r_base::tempdir::TempDir::new(tag);
+        let dir = l7r_os::tempdir::TempDir::new(tag);
         let root = dir.join("clone");
         std::fs::create_dir_all(&root).unwrap();
         git(&root, &["init", "-q", "-b", "main"]);
@@ -165,7 +165,7 @@ fn rival(root: &Path, to: [&str; 2], swaps: usize) {
         }
         None
     };
-    l7r_base::spawn::answering(Some(std::rc::Rc::new(answers)));
+    l7r_os::spawn::answering(Some(std::rc::Rc::new(answers)));
 }
 
 fn afresh() -> String {
@@ -448,13 +448,13 @@ fn promotion_is_started_again_whatever_came_of_the_move_and_only_where_it_ran() 
     let other = on(&w.root, &d, &[("specs/9-x/b.md", "b\n")], "another");
     rival(&w.root, [&filed, &other], usize::MAX);
     let (r, _) = w.run(&w.ask());
-    l7r_base::spawn::answering(None);
+    l7r_os::spawn::answering(None);
     w.refused(&r, 1, "was lost 3 times running");
     // none ran, so none is started; the one swap lost is made again
     git(&w.root, &["update-ref", DEVELOP, &d]);
     rival(&w.root, [&d, &filed], 1);
     let (r, did) = w.run_with(&w.ask(), &|_, _| 0, &|| Ok(false));
-    l7r_base::spawn::answering(None);
+    l7r_os::spawn::answering(None);
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(r.stdout.contains("is left so"), "{}", r.stdout);
     assert_eq!(did.last().unwrap(), "refresh");

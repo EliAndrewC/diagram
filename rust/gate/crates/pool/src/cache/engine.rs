@@ -75,7 +75,7 @@ impl Binaries for Launcher {
             cmd.env("L7R_GATE_STALE_OK", "1")
                 .env("L7R_GATE_NO_BUILD", "1");
         }
-        let done = l7r_base::spawn::output(&mut cmd)
+        let done = l7r_os::spawn::output(&mut cmd)
             .map_err(|e| format!("the {} engine's launcher did not start: {e}", engine.word()))?;
         let path = String::from_utf8_lossy(&done.stdout).trim().to_owned();
         if done.status.success() && !path.is_empty() {
@@ -187,7 +187,7 @@ pub struct Ran {
 pub fn run(root: &Path, binary: &Path, args: &[String]) -> Result<Ran, String> {
     let mut cmd = Command::new(binary);
     cmd.args(args).env("L7R_GATE_TREE", root).current_dir(root);
-    let done = l7r_base::spawn::output(&mut cmd)
+    let done = l7r_os::spawn::output(&mut cmd)
         .map_err(|e| format!("{} did not start: {e}", binary.display()))?;
     Ok(Ran {
         code: done.status.code().unwrap_or(-1),

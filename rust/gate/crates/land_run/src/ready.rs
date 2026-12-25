@@ -14,7 +14,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-use l7r_base::py_text::strip;
+use l7r_text::py_text::strip;
 use serde_json::Value;
 
 use super::{head, name_of, rel_of, Group, Land};
@@ -206,7 +206,7 @@ impl Land {
         let mut found = touch::touched(&events, &name, &prefixes, &delta, &wanted);
         // a task moved here from another feature keeps its claims: its edits logged under its old feature's slug and id read as the
         // moved task's, for each feature the map moved a task of this one's from, by its old ids
-        let number = l7r_base::names::key_of(&name);
+        let number = l7r_text::names::key_of(&name);
         let moves = l7r_records::features::moved::moves(&self.root);
         for (from, logged) in old_logs(&events, &moves, &number) {
             let id_now = |t: &str| {

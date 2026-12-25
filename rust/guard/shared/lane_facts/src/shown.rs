@@ -45,7 +45,7 @@ pub fn marked(text: &str) -> Option<String> {
 
 // The figure of the day that ended, kept until the GM's next prompt.
 fn day_file(common: &Path) -> PathBuf {
-    l7r_base::names::lane_dir(common).join("turns-day.txt")
+    l7r_text::names::lane_dir(common).join("turns-day.txt")
 }
 
 // Keeps `line`, the figure of the day that ended.

@@ -254,9 +254,9 @@ pub fn release(common: &Path) {
 // one which a writer rewrites in place is never read stale.
 // The hand-ins' lists stand third: a runner asks them at each poll that reads what a hand-in was built on.
 pub const KEPT_LOGS: [&str; 3] = [
-    l7r_base::names::LANE_LOG,
-    l7r_base::names::POOL_LOG,
-    l7r_base::names::POOL_BUILT,
+    l7r_text::names::LANE_LOG,
+    l7r_text::names::POOL_LOG,
+    l7r_text::names::POOL_BUILT,
 ];
 
 // Whether `file` is read through the kept rows: the switch on and `file` one of [`KEPT_LOGS`] by its name.

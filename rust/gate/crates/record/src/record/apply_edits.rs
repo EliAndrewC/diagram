@@ -15,13 +15,13 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::env::Rooted;
 use l7r_base::number_ranges;
-use l7r_base::py_text::{repr, strip};
-use l7r_base::pyjson::{dumps, py_str};
 use l7r_gate_research::prepass::prepass_words;
 use l7r_gate_research::pyre::py;
 use l7r_hooks::guards::house_style_hooks::americanize_within;
+use l7r_text::env::Rooted;
+use l7r_text::py_text::{repr, strip};
+use l7r_text::pyjson::{dumps, py_str};
 use serde_json::{json, Value};
 
 use super::reserve::{reserve, Ask, Refused};
@@ -38,7 +38,7 @@ const ROOTS: [&str; 4] = [RECORD, MODALS, SHEET_MODALS, MODAL_FILES];
 const TERMS: &str = "l7r/diagram/interactive/assets/glossary/";
 
 static EDIT: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(
+    l7r_text::regex::build(
         r"(?sm)^(?P<ind>[ \t]*)EDIT[ \t]+(?:\((?P<cat>[A-Za-z][A-Za-z -]*)\)[ \t]+)?`?(?P<path>[^\n`]+?)`?[ \t]*\n\k<ind><<<\n(?P<old>.*?)\n\k<ind>===\n(?:(?P<new>.*?)\n)??\k<ind>>>>[ \t]*$",
     )
     .unwrap_or_else(|e| unreachable!("{e}"))
@@ -312,7 +312,7 @@ fn apply_term(root: &Path, b: &Term, dry: bool) -> Result<String, String> {
     let mut have = HashSet::new();
     for path in number_ranges::listed(&root.join(TERMS)) {
         if path.extension().is_some_and(|x| x == "json") {
-            let data: Value = l7r_base::pyjson::loads(&read(&path)?)
+            let data: Value = l7r_text::pyjson::loads(&read(&path)?)
                 .map_err(|e| format!("JSONDecodeError: {e}"))?;
             let t = data.get("term").map_or_else(String::new, |v| {
                 v.as_str().map(str::to_lowercase).unwrap_or_default()
@@ -428,7 +428,7 @@ pub fn cli_in(args: &[String], cwd: &Rooted) -> Reply {
         return Reply { stdout: String::new(), stderr: format!("apply-edits: refused, nothing applied - each EDIT block is {} (451 T195); these lines stand in no block it reads:\n  {}\nput each in the form and run it again\n", l7r_check_rounds::checks::reply::EDIT_FORM, unread.join("\n  ")), code: 2 };
     }
     let found = blocks(&report);
-    let form = l7r_base::py_text::py_lines(&report)
+    let form = l7r_text::py_text::py_lines(&report)
         .into_iter()
         .map(strip)
         .find(|l| !l.is_empty())

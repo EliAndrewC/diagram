@@ -214,7 +214,7 @@ impl StubBlock {
 // their hundreds of files as one. Writing the wordings for the task and parsing them at each ask was most of a tick (2026-12-25).
 static STUB_BLOCKS: LazyLock<Vec<StubBlock>> = LazyLock::new(|| {
     let wordings = wordings();
-    let blocks = wordings.iter().flat_map(|w| l7r_base::plan_text::blocks(w));
+    let blocks = wordings.iter().flat_map(|w| l7r_os::plan_text::blocks(w));
     let bodies: std::collections::BTreeSet<String> = blocks
         .filter(|(key, ..)| key != "preamble")
         .map(|(_, body, _)| bare(&body).to_owned())
@@ -235,7 +235,7 @@ static STUB_BLOCKS: LazyLock<Vec<StubBlock>> = LazyLock::new(|| {
     reason = "the one answer its callers read is whether the section is the stub alone; there is nothing more to say"
 )]
 pub fn without_stub(plan: &str, task: &str) -> Result<Option<String>, ()> {
-    let heading = l7r_base::regex::build(&format!(
+    let heading = l7r_text::regex::build(&format!(
         r"(?m)^#{{2,6}} (?:[ST][0-9]+[a-z]?, )*{}\b",
         fancy_regex::escape(task)
     ))
@@ -277,12 +277,12 @@ mod tests {
     fn a_block_is_a_stub_s_exactly_where_a_wording_written_for_its_task_holds_it() {
         let held = |task: &str, block: &str| {
             let stubs = stubs(task);
-            let mut theirs = stubs.iter().flat_map(|s| l7r_base::plan_text::blocks(s));
+            let mut theirs = stubs.iter().flat_map(|s| l7r_os::plan_text::blocks(s));
             theirs.any(|(key, body, _)| key != "preamble" && bare(&body) == bare(block))
         };
         let mut asked = 0;
         for stub in stubs("S15") {
-            for (_, body, _) in l7r_base::plan_text::blocks(&stub) {
+            for (_, body, _) in l7r_os::plan_text::blocks(&stub) {
                 let end = bare(&body);
                 let cut = end.replacen(' ', "", 1);
                 let changed = [
@@ -354,7 +354,7 @@ mod tests {
             stub_block("T07", old_block) && old_block != &plain[plain.find(approach).unwrap()..]
         );
         // the guard's copy of the first heading's title is this template's
-        let first = format!("### T07 {}\n", l7r_base::plan_text::STUB_TITLE);
+        let first = format!("### T07 {}\n", l7r_os::plan_text::STUB_TITLE);
         assert!(now.starts_with(&first), "{now}");
         assert_eq!(
             perf,

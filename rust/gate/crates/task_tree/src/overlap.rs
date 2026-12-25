@@ -3,8 +3,8 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_base::builder_pool;
 use l7r_queue::builder_queue::{self as queue, policy, Board, State};
+use l7r_text::builder_pool;
 
 use crate::builder_tree::Pool;
 use crate::tasks_of::{spec_of, task_line};
@@ -110,7 +110,7 @@ pub(crate) fn overlapping(p: &Pool, tasks: &[String], feature: &str, staged: boo
 // `dir` as a reader names it: its path under the clone.
 #[must_use]
 pub fn under(p: &Pool, dir: &Path) -> String {
-    let file = dir.join(l7r_base::names::QUEUE_FILE);
+    let file = dir.join(l7r_text::names::QUEUE_FILE);
     file.strip_prefix(&p.clone)
         .unwrap_or(&file)
         .display()

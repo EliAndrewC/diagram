@@ -35,9 +35,9 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_base::builder_pool;
 use l7r_lane::lane_log::kept::lines_kept;
 use l7r_lane::lane_log::promotion;
+use l7r_text::builder_pool;
 use serde_json::Value;
 
 use super::format::Value as Field;
@@ -155,7 +155,7 @@ impl<'a> Repairs<'a> {
     fn status(&mut self, repair: &str) -> &'static str {
         let common = self.common;
         let pool = self.pool.get_or_insert_with(|| {
-            let log = common.join(l7r_base::names::POOL_LOG);
+            let log = common.join(l7r_text::names::POOL_LOG);
             lines_kept(&log, common, &REPAIR_READ)
         });
         // the newest of its own lines: (utc, what, tree)

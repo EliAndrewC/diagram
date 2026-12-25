@@ -30,12 +30,13 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use l7r_base::names::STAGING;
-use l7r_base::{builder_pool, change_kind};
 use l7r_lane_facts::{knobs, switches};
+use l7r_os::change_kind;
 use l7r_records::features::lookup::At;
 use l7r_records::features::open_work::{self, OpenWork};
 use l7r_records::features::work_type;
+use l7r_text::builder_pool;
+use l7r_text::names::STAGING;
 
 use super::Held;
 
@@ -231,7 +232,7 @@ pub fn open_tasks(common: &Path) -> Vec<OpenWork> {
     let mut cmd = std::process::Command::new("git");
     cmd.arg("-C").arg(&clone);
     cmd.args(["rev-parse", "--verify", "-q", STAGING]);
-    let said = l7r_base::spawn::output(&mut cmd).ok();
+    let said = l7r_os::spawn::output(&mut cmd).ok();
     let Some(said) = said.filter(|o| o.status.success()) else {
         return open_work::open_work(At::Tree(&clone)).unwrap_or_default();
     };
@@ -330,7 +331,7 @@ pub fn lines(common: &Path, held: &[Held]) -> String {
             c.lifts
         );
         let of = |t: &&builder_pool::Tree| {
-            let key = l7r_base::names::key_of(&t.feature);
+            let key = l7r_text::names::key_of(&t.feature);
             let own = |id: &String| c.tasks.contains(&format!("{key} {id}"));
             t.tasks.iter().any(own)
         };

@@ -7,8 +7,8 @@ use serde_json::{json, Map, Value};
 
 use super::super::{arbiter, git_stdout, map_mut, text};
 use super::{open_round, subject_of_path, subject_of_unit, Dispatch, ROUND_CAP, UNIT_FP};
-use l7r_base::pyjson::falsy;
-use l7r_base::work_base;
+use l7r_os::work_base;
+use l7r_text::pyjson::falsy;
 
 // The feature directory a unit's rounds are filed and ruled in: that of the feature its count began in (`round_home`, else the state's),
 // so a ruling is read there whatever feature is active. It is looked for in this tree, then in the home tree, where every ruling is
@@ -52,7 +52,7 @@ pub fn unit_rulings(
     out
 }
 
-// The batch a round is counted in: the tip of the branch work is compared with (`l7r_base::work_base`).
+// The batch a round is counted in: the tip of the branch work is compared with (`l7r_os::work_base`).
 #[must_use]
 pub fn batch_of(root: Option<&Path>) -> String {
     root.map_or_else(String::new, |r| {
@@ -152,8 +152,8 @@ fn moved_on_main(root: &Path, subject: &str, from: &str, to: &str) -> bool {
 // answered at its words whose link no answer read; "" where every one is answered.
 // PROCESS: RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes
 fn moved_since_answer(root: &Path, text_of: &str, subject: &str) -> String {
-    // Read through `l7r_base::env`, so that a test sees its own environment and never a session's export.
-    let store = record_store(root, l7r_base::env::opt("RECORD_CHECKS_DIR").as_deref());
+    // Read through `l7r_text::env`, so that a test sees its own environment and never a session's export.
+    let store = record_store(root, l7r_text::env::opt("RECORD_CHECKS_DIR").as_deref());
     UNIT_FP
         .captures_iter(text_of)
         .map_while(Result::ok)

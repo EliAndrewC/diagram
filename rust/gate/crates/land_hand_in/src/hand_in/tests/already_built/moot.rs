@@ -113,7 +113,7 @@ fn a_refused_tick_leaves_the_moot_and_says_the_tick_owed() {
         &args,
         &tree,
         ("fixed by 9b15", ""),
-        &Ok(l7r_base::builder_pool::Base::Staged),
+        &Ok(l7r_text::builder_pool::Base::Staged),
         &close,
     );
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
@@ -145,7 +145,7 @@ fn a_base_off_staging_says_the_tick_owed() {
         &args,
         &tree,
         ("fixed by 9b15", ""),
-        &Ok(l7r_base::builder_pool::Base::Origin),
+        &Ok(l7r_text::builder_pool::Base::Origin),
         &close,
     );
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);

@@ -16,11 +16,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-use l7r_base::layout::Layout;
 use l7r_gate_core::page_queue::occupied;
 use l7r_gate_pages::trees;
 use l7r_lane::pool_hold;
 use l7r_queue::builder_queue::{light::RESEARCH, policy, readings};
+use l7r_text::layout::Layout;
 
 // The brief of a research session, from the coordinator's tree's top.
 pub const BRIEF: &str = "scripts/container/research-any.md";
@@ -121,7 +121,7 @@ fn open(common: &Path, taken: &BTreeSet<String>) -> Vec<String> {
         if closed || readings::holds::held(&clone, dir).is_some() {
             continue;
         }
-        let key = l7r_base::names::key_of(dir);
+        let key = l7r_text::names::key_of(dir);
         for (k, (id, title)) in boxes.iter().enumerate() {
             let name = format!("{key} {id}");
             if !research(title)
@@ -156,7 +156,7 @@ fn open(common: &Path, taken: &BTreeSet<String>) -> Vec<String> {
 
 // Whether a task's `title` says it is research: its kind tag ([`RESEARCH`]).
 fn research(title: &str) -> bool {
-    matches!(l7r_base::change_kind::of(title), Some(Ok(t)) if t.written() == RESEARCH)
+    matches!(l7r_os::change_kind::of(title), Some(Ok(t)) if t.written() == RESEARCH)
 }
 
 // The words of `text`, each run of letters and digits.

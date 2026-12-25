@@ -1,6 +1,6 @@
 // The shell's door to the guard log: `l7r-gate log guard <guard> <event> <detail> <sid> [rule] [context]`, the hook input on
 // stdin, is what `scripts/hooks/lib/guardlog.sh`'s `guard_log` runs - over the guard's one writer
-// (`l7r_base::log::write_entry`) and its one resolver of the session (`l7r_base::session`), since the shell cannot reach the
+// (`l7r_os::log::write_entry`) and its one resolver of the session (`l7r_os::session`), since the shell cannot reach the
 // guard's functions but by a command.
 //
 // WHY THE GATE'S BINARY, NOT THE GUARD'S: every caller but `scripts/hooks/l7r-guard.sh` is a gate, `sync-with-main.sh` or
@@ -15,9 +15,9 @@ use std::os::unix::ffi::OsStrExt as _;
 use std::path::Path;
 use std::time::SystemTime;
 
-use l7r_base::log::{surrogate_escaped, write_entry, Entry};
-use l7r_base::pyjson::{loads, plain};
-use l7r_base::session::Session;
+use l7r_os::log::{surrogate_escaped, write_entry, Entry};
+use l7r_os::session::Session;
+use l7r_text::pyjson::{loads, plain};
 use serde_json::{json, Value};
 
 use crate::Reply;

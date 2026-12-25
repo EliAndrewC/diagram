@@ -5,8 +5,8 @@
 use std::path::Path;
 use std::time::{Duration, UNIX_EPOCH};
 
-use l7r_base::builder_pool::Tree;
 use l7r_gate_core::ci::fixtures::put;
+use l7r_text::builder_pool::Tree;
 
 use super::{checked, common_of, env, pool_of, run, words, world};
 use crate::builder_brief::handoffs::{earlier, go_on};
@@ -17,7 +17,7 @@ const WORD: &str = "\nGO ON FROM IT: ";
 fn handoff(common: &Path, name: &str, text: &str, secs: i32) {
     let file = format!("l7r-handoffs/{name}");
     put(common, &file, text);
-    let at = l7r_base::iso::parse("2026-11-26T12:00:00Z").unwrap() + f64::from(secs);
+    let at = l7r_os::iso::parse("2026-11-26T12:00:00Z").unwrap() + f64::from(secs);
     let f = std::fs::File::options()
         .append(true)
         .open(common.join(file))
@@ -86,7 +86,7 @@ fn a_brief_again_is_not_sized_again_and_its_line_keeps_its_arguments() {
     let r = run(&words(&args), &root, &e, ok);
     assert_eq!(r.code, 0, "{}", r.stderr);
     let last = || {
-        let log = common_of(&root).join(l7r_base::names::POOL_LOG);
+        let log = common_of(&root).join(l7r_text::names::POOL_LOG);
         let lines = l7r_lane::lane_log::lines_with(&log, &["\"brief\""]);
         lines.last().unwrap().clone()
     };
@@ -104,7 +104,7 @@ fn a_brief_again_is_not_sized_again_and_its_line_keeps_its_arguments() {
 // Catches a fix-up's brief again left without its handoff: its hold is of a batch's tasks, its handoff named by its session alone.
 #[test]
 fn a_fix_up_s_hold_finds_the_handoff_its_session_named() {
-    let dir = l7r_base::tempdir::TempDir::new("brief-again-fixup");
+    let dir = l7r_os::tempdir::TempDir::new("brief-again-fixup");
     let common = dir.path();
     let hold = Tree {
         tree: common.join("b11"),
@@ -112,12 +112,12 @@ fn a_fix_up_s_hold_finds_the_handoff_its_session_named() {
         tasks: vec!["491:T19".to_owned(), "500:T04".to_owned()],
         since: "2026-11-26T12:00:00Z".to_owned(),
     };
-    l7r_base::builder_pool::write(common, std::slice::from_ref(&hold)).unwrap();
+    l7r_text::builder_pool::write(common, std::slice::from_ref(&hold)).unwrap();
     let tasks = ["491:T19".to_owned()];
     assert_eq!(earlier("491", &tasks, common), None);
     let brief = |utc: &str| {
         let line = serde_json::json!({"utc": utc, "event": "brief", "tree": hold.tree});
-        put(common, l7r_base::names::POOL_LOG, &format!("{line}\n"));
+        put(common, l7r_text::names::POOL_LOG, &format!("{line}\n"));
     };
     // a brief of an earlier hold of the tree is none of this one's
     brief("2026-11-26T11:00:00Z");

@@ -8,8 +8,8 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::py_text::{py_float_of, repr};
-use l7r_base::pyjson::py_float;
+use l7r_text::py_text::{py_float_of, repr};
+use l7r_text::pyjson::py_float;
 use serde_json::Value;
 
 use super::super::events::{py_str, read_text, truthy, Raised};
@@ -380,7 +380,7 @@ pub(super) fn row_spread(args: &[String], cwd: &Path, out: &mut String) -> Ran {
         ),
         _ => (None, args),
     };
-    let top = l7r_base::spawn::output(
+    let top = l7r_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(cwd)
@@ -393,7 +393,7 @@ pub(super) fn row_spread(args: &[String], cwd: &Path, out: &mut String) -> Ran {
     for m in maps {
         let map: Value = match rev.filter(|r| !r.is_empty()) {
             Some(r) => {
-                let shown = l7r_base::spawn::output(std::process::Command::new("git").args([
+                let shown = l7r_os::spawn::output(std::process::Command::new("git").args([
                     "-C",
                     &root,
                     "show",

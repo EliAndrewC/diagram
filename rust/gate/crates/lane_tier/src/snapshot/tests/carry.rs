@@ -34,7 +34,7 @@ fn side(w: &World) -> PathBuf {
 }
 
 fn pool_line(w: &World, line: &Value) {
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     text.push_str(&line.to_string());
     text.push('\n');
@@ -72,7 +72,7 @@ pub(super) fn keep(w: &World, task: &str, file: &str, own: &Value) -> String {
 }
 
 fn of_pool(w: &World) -> usize {
-    std::fs::read_to_string(w.common.join(l7r_base::names::POOL_LOG))
+    std::fs::read_to_string(w.common.join(l7r_text::names::POOL_LOG))
         .unwrap_or_default()
         .lines()
         .count()

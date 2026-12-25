@@ -2,13 +2,13 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::{write, Tree, COORDINATOR};
 use l7r_gate_core::ci::fixtures::{git, put, scratch};
+use l7r_text::builder_pool::{write, Tree, COORDINATOR};
 
 use super::{look, name, queue, waits, Look, Work};
 
 pub(super) struct Site {
-    dir: l7r_base::tempdir::TempDir,
+    dir: l7r_os::tempdir::TempDir,
     pub(super) main: PathBuf,
 }
 
@@ -42,7 +42,7 @@ impl Site {
         };
         write(&s.common(), &[coordinator]).unwrap();
         s.set(r#"{"research": {"state": "open"}, "research-trees": {"state": "2"}}"#);
-        std::fs::create_dir_all(l7r_base::names::lane_dir(&s.common())).unwrap();
+        std::fs::create_dir_all(l7r_text::names::lane_dir(&s.common())).unwrap();
         s
     }
 
@@ -85,7 +85,7 @@ impl Site {
     }
 
     pub(super) fn takes(&self, lines: &str) {
-        let at = l7r_base::names::lane_dir(&self.common()).join(l7r_gate_pages::taken::TAKEN);
+        let at = l7r_text::names::lane_dir(&self.common()).join(l7r_gate_pages::taken::TAKEN);
         std::fs::write(at, lines).unwrap();
     }
 

@@ -126,7 +126,7 @@ fn samples(text: &str, since: &str, until: &str) -> (Vec<Sample>, usize) {
     for line in text.lines().filter(|l| !l.trim().is_empty()) {
         let read = fields(line).and_then(|row| {
             let utc = row.get("utc")?.as_str()?.to_owned();
-            let at = l7r_base::iso::epoch(&utc);
+            let at = l7r_os::iso::epoch(&utc);
             row.get("anon")?.as_f64()?;
             (at > 0.0).then(|| Sample {
                 held: row.get("held_n").and_then(Value::as_u64),

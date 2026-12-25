@@ -91,7 +91,7 @@ fn an_owed_item_coming_due_wakes_the_wait_once() {
 // checkout, whose tasks lag the coordinator's filings.
 #[test]
 fn the_wait_reads_the_coordinator_s_tree() {
-    use l7r_base::builder_pool::{self, Tree, COORDINATOR};
+    use l7r_text::builder_pool::{self, Tree, COORDINATOR};
     let t = told::dir("lane-wake-pool-tree");
     let common = t.path().join("repo").join(".git");
     std::fs::create_dir_all(&common).unwrap();

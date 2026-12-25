@@ -109,7 +109,7 @@ fn answering(w: &World, file: &str, of: &serde_json::Value) -> String {
     let fix = onto_staging(w, &[file], "900 T01 repair: the red mended on top");
     let done = serde_json::json!({"utc": "2026-12-20T06:17:42Z", "event": "done", "tree": "t", "detail": "900 T01", "commit": fix,
         "repair_of": of, "base": "staged"});
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     let text = std::fs::read_to_string(&log).unwrap_or_default();
     std::fs::write(&log, format!("{text}{done}\n")).unwrap();
     fix
@@ -189,7 +189,7 @@ fn built_on(w: &World, change: &str, file: &str) -> String {
     git(&w.root, &["update-ref", STAGING, &told]);
     let done = serde_json::json!({"utc": "2026-12-19T02:06:00Z", "event": "done", "tree": "t", "detail": "900 T02", "commit": told,
         "handed_in": true, "base": "staged", "built_on": [change]});
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     let text = std::fs::read_to_string(&log).unwrap_or_default();
     std::fs::write(&log, format!("{text}{done}\n")).unwrap();
     told
@@ -248,7 +248,7 @@ fn a_red_mended_by_a_hand_in_during_its_bisection_ejects_nothing_and_the_next_sn
             let fix = put("notes/fix.txt", "900 T02: check-1's red mended");
             let done = serde_json::json!({"utc": "2026-12-20T09:42:53Z", "event": "done", "tree": "t", "detail": "900 T02",
                 "commit": fix, "handed_in": true, "base": "staged"});
-            let log = w.common.join(l7r_base::names::POOL_LOG);
+            let log = w.common.join(l7r_text::names::POOL_LOG);
             let text = std::fs::read_to_string(&log).unwrap_or_default();
             std::fs::write(&log, format!("{text}{done}\n")).unwrap();
         }
@@ -336,7 +336,7 @@ fn promoted_but_the_red_change(tag: &str, mends: bool) {
     let blocking = put("specs/901-b/tasks.md", tasks, "901 T01: the blocking work");
     let done = serde_json::json!({"utc": "2026-12-24T00:00:00Z", "event": "done", "tree": "t", "detail": "901 T01",
         "commit": blocking, "handed_in": true, "base": "staged", "built_on": [base]});
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     let text = std::fs::read_to_string(&log).unwrap_or_default();
     std::fs::write(&log, format!("{text}{done}\n")).unwrap();
     let red = |tree: &Path, _: &str| {
@@ -378,7 +378,7 @@ fn a_hand_in_before_a_blocking_one_that_waits_is_not_blamed_for_the_red_it_mends
     let done = |detail: &str, commit: &str, on: &[&str]| {
         let line = serde_json::json!({"utc": "2026-12-24T00:00:00Z", "event": "done", "tree": "t", "detail": detail,
             "commit": commit, "handed_in": true, "base": "staged", "built_on": on});
-        let log = w.common.join(l7r_base::names::POOL_LOG);
+        let log = w.common.join(l7r_text::names::POOL_LOG);
         let text = std::fs::read_to_string(&log).unwrap_or_default();
         std::fs::write(&log, format!("{text}{line}\n")).unwrap();
     };
@@ -605,7 +605,7 @@ fn a_blocking_hand_in_with_no_audit_entry_is_promoted_and_kept_off_main() {
         git(&lane, &["update-ref", STAGING, "HEAD"]);
         let done = serde_json::json!({"utc": "2026-12-25T00:00:00Z", "event": "done", "tree": "t",
             "detail": format!("901 {task}"), "commit": git(&lane, &["rev-parse", "HEAD"]), "handed_in": true});
-        let log = w.common.join(l7r_base::names::POOL_LOG);
+        let log = w.common.join(l7r_text::names::POOL_LOG);
         let text = std::fs::read_to_string(&log).unwrap_or_default();
         std::fs::write(&log, format!("{text}{done}\n")).unwrap();
         assert!(w.promote_by(&|_, _| 0));

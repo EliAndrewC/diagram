@@ -4,8 +4,8 @@ use super::super::archive::plan_parts;
 use super::super::tasks::{all_text, all_text_at, done_text, done_text_at, open_text};
 use super::super::waits::landing;
 use super::*;
-use l7r_base::tempdir::TempDir;
-use l7r_base::tool::ask;
+use l7r_os::tempdir::TempDir;
+use l7r_os::tool::ask;
 
 const OPEN: &str = "---\nid: F498.T06\ntitle: the parser\ntype: Task handling\nwaits-on: F498.T04, F498.T05, S118\ntouches: rust/a, rust/b\nkind: speed/tooling\nbugfix: yes\nresearch: rendering\n---\n\nWhy it is.\n";
 const LINE: &str = "- [ ] T06 [kind: speed/tooling] [bugfix] [touches: rust/a, rust/b] [waits-on: S118] (waits: T04, T05 land) the parser\n      research: rendering\n";
@@ -55,7 +55,7 @@ fn a_feature_s_files_join_its_lines_and_its_plan_in_the_tree_and_at_a_revision()
         assert_eq!(plan_parts::full(&d), plan);
 
         let git = |words: &[&str]| {
-            assert!(l7r_base::testkit::git::run(&t.path().to_string_lossy(), words).ok())
+            assert!(l7r_os::testkit::git::run(&t.path().to_string_lossy(), words).ok())
         };
         git(&["init", "-q", "-b", "main"]);
         git(&["add", "."]);
@@ -163,7 +163,7 @@ fn the_standalone_tasks_are_read_from_their_home_and_closed_out_of_it() {
         std::fs::write(p, own(id)).unwrap();
     }
     let git = |words: &[&str]| {
-        assert!(l7r_base::testkit::git::run(&t.path().to_string_lossy(), words).ok())
+        assert!(l7r_os::testkit::git::run(&t.path().to_string_lossy(), words).ok())
     };
     git(&["init", "-q", "-b", "main"]);
     git(&["add", "."]);

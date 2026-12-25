@@ -11,7 +11,7 @@
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use l7r_base::names::lane_dir;
+use l7r_text::names::lane_dir;
 
 use crate::locks::knob;
 

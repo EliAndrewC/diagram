@@ -76,7 +76,7 @@ fn world(tag: &str, handed: &str, done_of_change: bool) -> World {
 
 impl World {
     fn pool(&self) -> Vec<Value> {
-        lines_of(&self.common.join(l7r_base::names::POOL_LOG))
+        lines_of(&self.common.join(l7r_text::names::POOL_LOG))
     }
 
     fn add(&self, rel: &str, l: &Value) {
@@ -206,7 +206,7 @@ fn a_hand_in_on_neither_base_is_refused() {
 fn an_unwritable_log_writes_nothing_and_says_so() {
     use std::os::unix::fs::PermissionsExt;
     let w = world("moot-by-unwritable", "2026-12-08T06:51:59Z", false);
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     std::fs::set_permissions(&log, std::fs::Permissions::from_mode(0o444)).unwrap();
     let r = moot_by(&w.common, Some("r359"), Some(REASON), &w.by, NOW);
     assert_eq!(r.code, 1);

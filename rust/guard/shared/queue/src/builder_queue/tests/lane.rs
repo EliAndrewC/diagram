@@ -4,7 +4,7 @@
 use super::*;
 
 fn board_of(clone: &Path) -> Board {
-    let trees = l7r_base::builder_pool::read(&clone.join(".git"));
+    let trees = l7r_text::builder_pool::read(&clone.join(".git"));
     board(
         clone,
         &clone.join(".git"),
@@ -113,7 +113,7 @@ fn a_ranking_s_lane_waits_take_the_stop_s_batches_formed_once() {
     let r = l7r_lane::lane_wake::Reading::new(clone.join(".git"));
     l7r_lane::lane_log::FORMED.set(0);
     assert_eq!(r.batches().len(), 1);
-    let trees = l7r_base::builder_pool::read(&clone.join(".git"));
+    let trees = l7r_text::builder_pool::read(&clone.join(".git"));
     let reads = facts::Reads::over(&clone, &r);
     let b = board_in(&clone, &clone.join("specs/451-x"), &trees, &reads).unwrap();
     assert_eq!(l7r_lane::lane_log::FORMED.get(), 1);

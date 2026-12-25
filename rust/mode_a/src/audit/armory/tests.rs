@@ -123,7 +123,7 @@ fn a_generated_sheet_with_its_armory_off_its_roll_is_refused() {
     let room = r#"{"kind": "armory", "caption": "armory", "x": 0, "y": 0, "w": 14, "h": 20}"#;
     let moved = real.replace(room, &room.replace(r#""x": 0,"#, r#""x": 92.5,"#));
     assert_ne!(moved, real);
-    let scratch = l7r_base::tempdir::TempDir::new("mode-a-armory-off-roll");
+    let scratch = l7r_os::tempdir::TempDir::new("mode-a-armory-off-roll");
     let at = scratch.path().join(format!("{name}.compound.json"));
     std::fs::write(&at, moved).unwrap();
     let text = crate::sweep::compose(&tree, &at).unwrap();

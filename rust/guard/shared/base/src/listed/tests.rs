@@ -40,7 +40,7 @@ fn a_short_list_is_said_whole_and_a_long_one_its_first_few_and_the_command_for_t
 // Asserts GUARD_MESSAGE_TERSE.list_capped.
 #[test]
 fn the_rest_kept_in_a_file_is_one_cat_away_and_an_unwritable_one_says_every_item() {
-    let tmp = crate::tempdir::TempDir::new("listed");
+    let tmp = l7r_os::tempdir::TempDir::new("listed");
     let dir = tmp.path().to_path_buf();
     let all = long_items(9);
     let said = capped_kept(&all, "  ", &dir);

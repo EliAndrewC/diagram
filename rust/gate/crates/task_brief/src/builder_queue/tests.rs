@@ -54,7 +54,7 @@ fn the_queue_is_listed_with_each_state_computed() {
     assert_eq!(ask("queue", &[], &tree).stdout, want);
     assert_eq!(ask("queue", &[""], &root).stdout, want);
     // an entry whose make builder-done commit is on the pool's log reads built, its landing owed
-    let log = common_of(&root).join(l7r_base::names::POOL_LOG);
+    let log = common_of(&root).join(l7r_text::names::POOL_LOG);
     let mut lines = std::fs::read_to_string(&log).unwrap();
     lines.push_str("{\"event\":\"done\",\"detail\":\"9001 T02\"}\n");
     std::fs::write(&log, lines).unwrap();
@@ -178,7 +178,7 @@ fn a_queue_that_is_missing_or_malformed_is_an_error_naming_the_line() {
         .stderr
         .contains("specs/9001-x/queue.txt line 3: 2 field(s) found, at least 3 expected"));
     // outside a repository
-    let out = l7r_base::tempdir::TempDir::new("task-queue-nowhere");
+    let out = l7r_os::tempdir::TempDir::new("task-queue-nowhere");
     assert_eq!(
         ask("queue", &[], &out).stderr,
         "queue: not in a git repository\n"
@@ -559,7 +559,7 @@ fn a_handout_by_hand_names_a_held_tree_its_brief_s_crates_overlap() {
     let quiet = builder_tree::run(&words(&["take", "T23", "9001"]), &root, &e);
     assert!(!quiet.stderr.contains("NOTICE"), "{}", quiet.stderr);
     builder_tree::run(&words(&["release", "T23", "9001"]), &root, &e);
-    l7r_base::builder_pool::set_crates(&common_of(&root), &t24, &["docs".to_owned()]).unwrap();
+    l7r_text::builder_pool::set_crates(&common_of(&root), &t24, &["docs".to_owned()]).unwrap();
     let took = builder_tree::run(&words(&["take", "T23", "9001"]), &root, &e);
     let notice = format!(
         "builder-tree: NOTICE - 9001 T23's task line overlaps 9001 T24 in flight at docs ({}): ",
@@ -778,7 +778,7 @@ fn an_open_repair_entry_is_named_where_the_policy_ranks_it_first() {
     let answered = ["r1", "r2", "r3", "r4"]
         .map(|r| format!("{{\"event\":\"moot\",\"repair_of\":\"{r}\"}}\n"))
         .concat();
-    let log = common_of(&root).join(l7r_base::names::POOL_LOG);
+    let log = common_of(&root).join(l7r_text::names::POOL_LOG);
     let logged = std::fs::read_to_string(&log).unwrap();
     std::fs::write(&log, logged + &answered).unwrap();
     let quiet = ask("builder-next", &["9001"], &root).stdout;

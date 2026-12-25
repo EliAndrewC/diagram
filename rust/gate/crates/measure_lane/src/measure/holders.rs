@@ -304,7 +304,7 @@ fn is_jsonl(name: &str) -> bool {
     reason = "a window's end, a positive epoch second"
 )]
 fn stamp(at: f64) -> String {
-    let (y, mo, d, h, mi, s) = l7r_base::log::civil(at as u64);
+    let (y, mo, d, h, mi, s) = l7r_os::log::civil(at as u64);
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 

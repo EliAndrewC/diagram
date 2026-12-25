@@ -4,14 +4,14 @@
 use std::path::Path;
 
 use super::store;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn run(args: &[&str]) -> l7r_hooks::protocol::Reply {
     super::super::cli(&args.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>())
 }
 
 fn git(at: &Path, args: &[&str]) {
-    let done = l7r_base::testkit::git::run(&at.to_string_lossy(), args);
+    let done = l7r_os::testkit::git::run(&at.to_string_lossy(), args);
     assert!(done.ok(), "{args:?}");
 }
 

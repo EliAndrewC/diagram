@@ -32,7 +32,7 @@ fn an_unlisted_task_whose_paths_a_held_tree_touches_is_held_back() {
             .to_string_lossy()
             .into_owned()
     };
-    l7r_base::builder_pool::write(
+    l7r_text::builder_pool::write(
         &clone.join(".git"),
         &[
             tree(&at("b0"), "461", &["T76"]),
@@ -78,7 +78,7 @@ fn an_unlisted_task_whose_paths_a_held_tree_touches_is_held_back() {
         r.passed
     );
     // T12's tree released: T13 and T301 are offered again
-    l7r_base::builder_pool::write(
+    l7r_text::builder_pool::write(
         &clone.join(".git"),
         &[
             tree(&at("b0"), "461", &["T76"]),
@@ -172,7 +172,7 @@ fn two_tasks_of_one_kind_that_share_no_path_do_not_overlap() {
         "- [ ] T12 [kind: docs/tooling] a guide, docs/a.md\n- [ ] T34 [kind: docs/tooling] another, docs/b.md\n- [ ] T35 [kind: docs/tooling] the first again, docs/a.md\n",
     );
     let b1 = clone.join(".worktrees/b1").to_string_lossy().into_owned();
-    l7r_base::builder_pool::write(&clone.join(".git"), &[tree(&b1, "9101", &["T12"])]).unwrap();
+    l7r_text::builder_pool::write(&clone.join(".git"), &[tree(&b1, "9101", &["T12"])]).unwrap();
     let all = names(&ranked(&clone, "").work);
     assert!(all.contains(&"9101 T34".to_owned()), "{all:?}");
     assert!(!all.contains(&"9101 T35".to_owned()), "{all:?}");
@@ -333,7 +333,7 @@ fn an_unlisted_task_naming_its_crate_by_a_rust_name_is_held_back() {
             .to_string_lossy()
             .into_owned()
     };
-    l7r_base::builder_pool::write(&clone.join(".git"), &[tree(&at("b1"), "9101", &["T14"])])
+    l7r_text::builder_pool::write(&clone.join(".git"), &[tree(&at("b1"), "9101", &["T14"])])
         .unwrap();
     let all = names(&ranked(&clone, "").work);
     // neither line names a repository path: only the crate behind their Rust names shows that T37 clashes with T14's tree
@@ -358,16 +358,16 @@ fn a_held_tree_whose_line_names_nothing_is_read_by_its_brief_s_crates() {
     );
     let common = clone.join(".git");
     let b1 = clone.join(".worktrees/b1");
-    l7r_base::builder_pool::write(&common, &[tree(&b1.to_string_lossy(), "9101", &["T15"])])
+    l7r_text::builder_pool::write(&common, &[tree(&b1.to_string_lossy(), "9101", &["T15"])])
         .unwrap();
     // T15's line names nothing: only its brief's crates show that T12 clashes with its tree
     let crates = ["rust/guard/shared".to_owned()];
-    l7r_base::builder_pool::set_crates(&common, &b1, &crates).unwrap();
+    l7r_text::builder_pool::set_crates(&common, &b1, &crates).unwrap();
     let all = names(&ranked(&clone, "").work);
     assert!(!all.contains(&"9101 T12".to_owned()), "{all:?}");
     assert!(all.contains(&"9101 T14".to_owned()), "{all:?}");
     // with no crates kept, the line is all there is
-    l7r_base::builder_pool::set_crates(&common, &b1, &[]).unwrap();
+    l7r_text::builder_pool::set_crates(&common, &b1, &[]).unwrap();
     let all = names(&ranked(&clone, "").work);
     assert!(all.contains(&"9101 T12".to_owned()), "{all:?}");
 }
@@ -401,7 +401,7 @@ fn an_unlisted_blocking_or_detection_task_is_never_held_back_by_a_path_its_line_
         "T52 fix crates=rust/gate/crates/checks files=-\n",
     );
     let at = clone.join(".worktrees/b2").to_string_lossy().into_owned();
-    l7r_base::builder_pool::write(&clone.join(".git"), &[tree(&at, "9101", &["T24"])]).unwrap();
+    l7r_text::builder_pool::write(&clone.join(".git"), &[tree(&at, "9101", &["T24"])]).unwrap();
     let r = ranked(&clone, "");
     let all = names(&r.work);
     for kept in ["9101 T49", "9101 T50"] {

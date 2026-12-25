@@ -21,12 +21,12 @@
 use std::path::Path;
 
 use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::log;
-use l7r_base::names::is_gate;
-use l7r_base::session::Session;
-use l7r_base::shape::shlex;
-use l7r_base::spelled;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_text::names::is_gate;
+use l7r_text::shape::shlex;
+use l7r_text::spelled;
 use l7r_tree_walk::tree::{commands, shown};
 
 use super::whole::search::{unredirected, Asked, Word};
@@ -232,7 +232,7 @@ pub(super) fn decide(cmd: &str, event: &Event, session: &Session) -> Option<Vec<
         }
         Escape::None => {}
     }
-    let proc = l7r_base::env::opt("BUILDER_POOL_PROC");
+    let proc = l7r_text::env::opt("BUILDER_POOL_PROC");
     let text = refusal(cmd, Path::new(proc.as_deref().unwrap_or("/proc")))?;
     fire("blocked", &shown, "lane-runner-killed");
     Some(vec![Answer::Refuse(text)])

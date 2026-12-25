@@ -243,7 +243,7 @@ fn the_single_answers_come_first_in_mains_order() {
 fn clone(dir: &Path, name: &str, hours: u64) -> PathBuf {
     let c = dir.join(".clones").join(name);
     std::fs::create_dir_all(&c).unwrap();
-    l7r_base::testkit::git::run(&c.to_string_lossy(), &["init", "-q", "-b", "main"]);
+    l7r_os::testkit::git::run(&c.to_string_lossy(), &["init", "-q", "-b", "main"]);
     git(&c, &["config", "user.email", "t@t"]);
     git(&c, &["config", "user.name", "t"]);
     tree(&c);
@@ -264,7 +264,7 @@ fn clone(dir: &Path, name: &str, hours: u64) -> PathBuf {
 // The develop branch's layout: the main checkout `diagram` holding the common directory, and the coordinator's worktree
 // `.worktrees/coordinator` (its `.git` a file) named by the registry. Answers the world, the checkout, and the coordinator's tree
 // with its features written as [`tree`] writes them.
-fn layout(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {
+fn layout(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf, PathBuf) {
     let world = scratch(tag);
     let checkout = world.join("diagram");
     let common = checkout.join(".git");
@@ -276,13 +276,13 @@ fn layout(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {
         ".git",
         &format!("gitdir: {}\n", own.display()),
     );
-    let entry = l7r_base::builder_pool::Tree {
+    let entry = l7r_text::builder_pool::Tree {
         tree: coordinator.clone(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&common, &[entry]).unwrap();
+    l7r_text::builder_pool::write(&common, &[entry]).unwrap();
     tree(&coordinator);
     put(&coordinator, "specs/4-done/tasks.md", "- [x] T1\n");
     (world, checkout, coordinator)

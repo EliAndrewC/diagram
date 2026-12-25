@@ -14,7 +14,7 @@ const SCRIPT: &str = "scripts/hooks/lib/tool-source.sh";
 // next snapshot would check out under a running bash. "The clone" is the layout resolver's switch home, the tree whose
 // `docs/settings/switches.json` `tools_check` reads, never the main checkout.
 pub fn check(common: &Path) {
-    let clone = &l7r_base::layout::Layout::from_common(common).switch_home();
+    let clone = &l7r_text::layout::Layout::from_common(common).switch_home();
     let _ = Command::new("bash")
         .arg(clone.join(SCRIPT))
         .arg("check")

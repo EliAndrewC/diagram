@@ -102,7 +102,7 @@ fn recorded<T>(f: impl FnOnce(&super::At) -> T) -> (T, Vec<String>) {
 // [`recorded`]'s one place to stand, its record of the refs kept out of the generic function, so the recording closure is one
 // function every test calls: `run` given the place, each ref kept as `<name> <commit>`.
 fn kept_by(run: &mut dyn FnMut(&super::At)) -> Vec<String> {
-    let dir = l7r_base::tempdir::TempDir::new("lane-end-recorded");
+    let dir = l7r_os::tempdir::TempDir::new("lane-end-recorded");
     let refs = RefCell::new(Vec::new());
     let keep = |name: &str, commit: &str| refs.borrow_mut().push(format!("{name} {commit}"));
     run(&super::At {
@@ -189,7 +189,7 @@ fn a_stopped_carry_that_cannot_be_filed_keeps_the_hand_words() {
 // the commit kept and said.
 #[test]
 fn an_ended_batch_s_fix_up_is_said_and_one_never_asked_is_not() {
-    let dir = l7r_base::tempdir::TempDir::new("lane-end-carried");
+    let dir = l7r_os::tempdir::TempDir::new("lane-end-carried");
     assert_eq!(
         super::carried(dir.path(), &[], "lane-13", "ask:lane-13"),
         ""

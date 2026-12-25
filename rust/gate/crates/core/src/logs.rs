@@ -5,9 +5,9 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use l7r_base::log::civil;
-use l7r_base::pyjson::dumps;
 use l7r_base::sha256;
+use l7r_os::log::civil;
+use l7r_text::pyjson::dumps;
 use serde_json::{json, Map, Value};
 
 use crate::cohort::git;

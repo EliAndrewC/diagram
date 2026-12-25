@@ -26,7 +26,7 @@ fn run(root: &Path, args: &[&str]) -> crate::Reply {
     let mut all = vec!["--root".to_owned(), root.to_string_lossy().into_owned()];
     all.extend(args.iter().map(|s| (*s).to_owned()));
     // its own environment, never the session's
-    super::cli_in(&all, &l7r_base::env::Rooted::with(".", &[]))
+    super::cli_in(&all, &l7r_text::env::Rooted::with(".", &[]))
 }
 
 fn none() -> Named<'static> {
@@ -169,7 +169,7 @@ fn the_store_keeps_every_answer_and_settles() {
         ["modal-accuracy", "modal-references", "modal-gaps"]
     );
     assert!(reply_checks("nothing").is_empty());
-    let own = l7r_base::env::Rooted::with(&root, &[]);
+    let own = l7r_text::env::Rooted::with(&root, &[]);
     assert!(file_outside(&root, "c", "no heading", "")
         .unwrap()
         .filed
@@ -209,7 +209,7 @@ fn the_store_keeps_every_answer_and_settles() {
 #[test]
 fn an_outside_note_is_filed_only_where_it_names_a_wrong_outcome_its_reader_meets() {
     let root = crate::checks::scratch("owed-outside-effect");
-    let own = l7r_base::env::Rooted::with(&root, &[]);
+    let own = l7r_text::env::Rooted::with(&root, &[]);
     let row_178 = "- docs/guidance/maps/building-programs.md | types.json:magistracies row `armory`, why column | \"14 by 16.7 to 14 by 20 ft in a hall\" names only the drawn back-row size, while the band's default form runs to 18 by 41 ft; effect: none on the map, but the table's why does not cover the band it sits beside";
     let row_170 = "- rust/mode_a/src/place.rs | windbreak_default, the \"declared\" arm | A record with a declared wind from NW prints \"a local wind from the northwest that departs from the region's northwesterly winter wind\" | effect: map - the place card a reader sees contradicts itself";
     let silent = "- research/questions/0019-x.drawing.html | the fringe | the page is silent on the fringe's width";
@@ -240,7 +240,7 @@ fn an_outside_note_is_filed_only_where_it_names_a_wrong_outcome_its_reader_meets
     );
     let bare = crate::checks::scratch("owed-outside-none");
     let none = file_outside_in(
-        &l7r_base::env::Rooted::with(&bare, &[]),
+        &l7r_text::env::Rooted::with(&bare, &[]),
         "c",
         &format!("## OUTSIDE THE CHANGE\n{silent}\n"),
     )
@@ -637,12 +637,12 @@ fn the_store_with_the_test_variable_given() {
     );
     assert!(store_given(&root, Some("".into())).ends_with(".git/record-checks"));
     // the store a root's own environment names, and none named there though the process may export one
-    let rooted = l7r_base::env::Rooted::with(&*root, &[("RECORD_CHECKS_DIR", "/x/z")]);
+    let rooted = l7r_text::env::Rooted::with(&*root, &[("RECORD_CHECKS_DIR", "/x/z")]);
     assert_eq!(
         super::answers::store_in(&rooted),
         std::path::PathBuf::from("/x/z")
     );
-    let unnamed = l7r_base::env::Rooted::with(&*root, &[]);
+    let unnamed = l7r_text::env::Rooted::with(&*root, &[]);
     assert!(super::answers::store_in(&unnamed).ends_with(".git/record-checks"));
     let main = checkout_at(&top.join("main"));
     assert_eq!(entry_base(&main), git(&main, &["rev-parse", "HEAD"]));

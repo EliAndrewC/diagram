@@ -6,7 +6,7 @@ use super::tool_paths;
 // The place of the destination among the paths `tool_paths` finds in an `mv`'s words: the word after `-t` (alone or ending a
 // cluster) or `--target-directory`, else the last; None for another program, and where an option holds it in its own word.
 pub(super) fn into(toks: &[&str]) -> Option<usize> {
-    if l7r_base::spelled::name_of(toks.first()?) != "mv" {
+    if l7r_text::spelled::name_of(toks.first()?) != "mv" {
         return None;
     }
     let short = |t: &str| t.starts_with('-') && !t.starts_with("--");

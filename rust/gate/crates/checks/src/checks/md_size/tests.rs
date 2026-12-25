@@ -12,7 +12,7 @@ fn bytes(n: usize) -> String {
 }
 
 // A tree committed and taken as the base: `files` at the base, `origin/main` at HEAD.
-fn at_base(tag: &str, files: &[(&str, &str)]) -> l7r_base::tempdir::TempDir {
+fn at_base(tag: &str, files: &[(&str, &str)]) -> l7r_os::tempdir::TempDir {
     let dir = repo(tag);
     put(&dir, "README.md", "a");
     for (rel, text) in files {

@@ -149,7 +149,7 @@ pub fn fingerprint(tree: &Path, code: &[u8]) -> String {
 #[must_use]
 pub fn read_stamp(site_dir: &Path) -> String {
     crate::read(&site_dir.join(STAMP))
-        .map(|t| l7r_base::py_text::strip(&t).to_owned())
+        .map(|t| l7r_text::py_text::strip(&t).to_owned())
         .unwrap_or_default()
 }
 

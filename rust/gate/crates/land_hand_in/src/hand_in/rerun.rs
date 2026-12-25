@@ -1,7 +1,7 @@
 // The command a stopped hand-in prints to run it again.
 
-use l7r_base::builder_pool::Base;
 use l7r_hooks::guards::conflict_marker_hooks::has_conflict;
+use l7r_text::builder_pool::Base;
 
 use super::{onto_staging, Hand};
 
@@ -21,7 +21,7 @@ pub(super) fn rerun(hand: &Hand) -> String {
     let staged = hand.knob == Base::Staged;
     // the coordinator's tree by the layout resolver, never the common directory's parent, which can be the main checkout instead
     let top = if staged {
-        l7r_base::layout::Layout::from_common(hand.f.common()).coordinator()
+        l7r_text::layout::Layout::from_common(hand.f.common()).coordinator()
     } else {
         hand.tree.clone()
     };

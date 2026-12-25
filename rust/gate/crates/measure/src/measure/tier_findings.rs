@@ -12,7 +12,7 @@ use crate::Reply;
 #[must_use]
 pub fn cli(_rest: &[String], root: &Path) -> Reply {
     let common =
-        l7r_base::spawn::output(std::process::Command::new("git").arg("-C").arg(root).args([
+        l7r_os::spawn::output(std::process::Command::new("git").arg("-C").arg(root).args([
             "rev-parse",
             "--path-format=absolute",
             "--git-common-dir",

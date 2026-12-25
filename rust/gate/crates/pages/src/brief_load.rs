@@ -38,7 +38,7 @@ pub const CAP: usize = 4;
 pub const KINDS: [&str; 4] = ["check", "assertions", "split", "handover"];
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A pattern that must match from the start or to the end says so itself, by `^` and `\z`, the regex crate's word for the end of the text.
@@ -124,7 +124,7 @@ fn assignment_lists(text: &str) -> (String, String) {
         if BLOCK_HEAD.is_match(line).unwrap_or(false) {
             let mut block = vec![*line];
             for nxt in &lines[i + 1..] {
-                if l7r_base::py_text::strip(nxt).is_empty()
+                if l7r_text::py_text::strip(nxt).is_empty()
                     || BLOCK_END.is_match(nxt).unwrap_or(false)
                 {
                     break;
@@ -193,7 +193,7 @@ pub fn count(text: &str, record: &Path) -> Result<(usize, Vec<String>), String> 
                 }
                 new.extend(ids);
             } else {
-                let word = l7r_base::py_text::split(rest)
+                let word = l7r_text::py_text::split(rest)
                     .first()
                     .map(|w| (*w).to_owned())
                     .ok_or_else(|| "IndexError: list index out of range".to_owned())?;

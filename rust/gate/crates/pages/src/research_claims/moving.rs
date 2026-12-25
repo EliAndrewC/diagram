@@ -263,7 +263,7 @@ pub fn relocate(
         return Ok(refused(&format!("no sheet at {}", sheet.display())));
     }
     let lock_path = PathBuf::from(format!("{}.lock", sheet.display()));
-    let Some(lock) = l7r_base::tool::flock_within(&lock_path, hold_wait).map_err(io(&lock_path))?
+    let Some(lock) = l7r_os::tool::flock_within(&lock_path, hold_wait).map_err(io(&lock_path))?
     else {
         return Ok(refused(&format!(
             "{} is held past {hold_wait} s: a claim is mid-write - rerun once it is free",

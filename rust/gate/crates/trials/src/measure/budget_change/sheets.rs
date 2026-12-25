@@ -274,7 +274,7 @@ pub(super) fn change_cli(a: &Args) -> R<(String, String)> {
     if let Some(arg) = hamlet {
         return refused(format!("`{phase}` is budgeted per sheet (feature 449 T201), so `{arg}` - a hamlet stage's - is not taken; give TO=\"<sheet>=<ops> ...\", or DERIVATION= and VERDICT=, with WORDS"));
     }
-    if l7r_base::py_text::strip(&words).is_empty() {
+    if l7r_text::py_text::strip(&words).is_empty() {
         return refused(rules::NO_WORDS.to_owned());
     }
     let table = load(root)?;

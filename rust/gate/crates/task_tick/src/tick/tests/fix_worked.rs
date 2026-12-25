@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::ci::fixtures::put;
+use l7r_text::builder_pool::{self, Tree};
 
 use super::{checks, words, Section};
 use crate::tests::{env_of, held_repo, root_of, REASON};

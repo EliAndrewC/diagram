@@ -4,7 +4,7 @@ use serde_json::{json, Value};
 
 use crate::checks::arbiter::{batch_triggers_in, rounds_left_in};
 use crate::checks::{common_dir, OWED};
-use l7r_base::testkit::memory_clone_at as clone_at;
+use l7r_os::testkit::memory_clone_at as clone_at;
 
 fn put(at: &Path, text: &str) {
     std::fs::create_dir_all(at.parent().unwrap()).unwrap();
@@ -52,7 +52,7 @@ fn a_batch_made_outside_the_pages_trees_leaves_a_running_queue_its_rounds() {
     let at = proc.display().to_string();
     let env = |k: &str| match k {
         "SPECIFY_FEATURE" => Some("998-pages".to_owned()),
-        l7r_lane_facts::agent::PROC_ENV => Some(at.clone()),
+        l7r_os::session::PROC_ENV => Some(at.clone()),
         _ => None,
     };
     std::fs::create_dir_all(d.join("specs/998-pages")).unwrap();

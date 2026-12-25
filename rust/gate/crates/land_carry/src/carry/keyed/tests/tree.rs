@@ -121,10 +121,11 @@ fn ruled(path: &str) -> bool {
 }
 
 // A file of a feature's directory: its archive's index has the archive's rule, and the rest are its own runs' files. Of an
-// ident's directory: a run's own files, under `measurements/`.
+// ident's directory: a run's own files, under `measurements/` or `assessments/`.
 fn ones_own(path: &str) -> bool {
     (path.starts_with("specs/") && path.matches('/').count() > 1)
-        || (path.starts_with("docs/process/") && path.contains("/measurements/"))
+        || (path.starts_with("docs/process/")
+            && (path.contains("/measurements/") || path.contains("/assessments/")))
 }
 
 // The files of `paths` that have neither.

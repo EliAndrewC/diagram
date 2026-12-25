@@ -18,8 +18,8 @@
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::html_text::unescape;
 use l7r_check_rounds::checks::pages::words;
+use l7r_os::html_text::unescape;
 
 use crate::re;
 

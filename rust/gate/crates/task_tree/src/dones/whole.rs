@@ -60,7 +60,7 @@ fn closing(feature: &str, tasks: &str) -> String {
 
 // The command that briefs the closing half of the tasks the ref `refname` stands for in `all` (a task branch may stand for
 // several). The first task's feature is the brief's; a task of another feature is named `<feature>:<task>`, as
-// `l7r_base::names::own` reads it.
+// `l7r_text::names::own` reads it.
 fn closing_of(all: &[Done], refname: &str) -> String {
     let split = |n: &str| {
         n.rsplit_once('-')
@@ -117,12 +117,12 @@ fn done_lines(common: Option<&Path>) -> Vec<Value> {
 fn ended(common: Option<&Path>, id: &str) -> Option<String> {
     use l7r_lane::lane_log::{lines_of, state_of, BatchState};
     use l7r_queue::builder_queue::repairs;
-    let dir = l7r_base::names::lane_dir(common?);
+    let dir = l7r_text::names::lane_dir(common?);
     let entry = lines_of(&dir.join(repairs::FILE))
         .into_iter()
         .find(|e| e["kind"] == repairs::FIXUP && e["repair"] == id)?;
     let batch = entry["batch"].as_str()?.to_owned();
-    let own: Vec<Value> = lines_of(&dir.join(l7r_base::names::LANE_LOG))
+    let own: Vec<Value> = lines_of(&dir.join(l7r_text::names::LANE_LOG))
         .into_iter()
         .filter(|l| l["batch"] == batch.as_str())
         .collect();
@@ -169,11 +169,11 @@ pub fn off_staging_of(clone: &Path, read: Result<Vec<Done>, String>) -> String {
     if off.is_empty() {
         return String::new();
     }
-    let common = l7r_base::layout::common_dir(clone);
+    let common = l7r_text::layout::common_dir(clone);
     let lines = done_lines(common.as_deref());
     let pool = common
         .as_deref()
-        .map(l7r_base::builder_pool::read)
+        .map(l7r_text::builder_pool::read)
         .unwrap_or_default();
     let ahead = Ahead::of(clone, &off);
     let mut open = BTreeMap::new();
@@ -309,7 +309,7 @@ impl Ahead {
 // A held tree can stand detached in the middle of its hand-in, so its branch may look abandoned when it is not. A merge is left out
 // because the content of a merge that takes main in reaches `staging` through the hand-in. A git that cannot answer reads as lost,
 // so that the notice is given and not dropped.
-fn lost(ahead: &Ahead, all: &[Done], d: &Done, pool: &[l7r_base::builder_pool::Tree]) -> bool {
+fn lost(ahead: &Ahead, all: &[Done], d: &Done, pool: &[l7r_text::builder_pool::Tree]) -> bool {
     let held = all.iter().filter(|o| o.refname == d.refname).any(|o| {
         let (f, t) = o.name.rsplit_once('-').unwrap_or_default();
         pool.iter().any(|h| {

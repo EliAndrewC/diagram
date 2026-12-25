@@ -23,12 +23,12 @@ use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_base::layout::WORKTREES;
 use l7r_hooks::guards::feature_approval_hooks::{
     form_problem, FIRST as APPROVAL_FIRST, FORM as APPROVAL_FORM,
 };
 use l7r_records::features::stood::Stood;
 use l7r_records::features::task_view;
+use l7r_text::layout::WORKTREES;
 use serde_json::Value;
 
 use super::spec_figures::{check_measured_figures, figure_source, is_check5, FIGURE};
@@ -51,7 +51,7 @@ const FIGURE_SECTIONS: [&str; 4] = [
 const NARRATING_SECTIONS: [&str; 2] = ["decisions recorded", "review history"];
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static POINTER: LazyLock<Regex> =
@@ -668,7 +668,7 @@ fn at_base(root: &Path, base: &str, spec_dir: &Path) -> Option<Vec<String>> {
     }
     let dir = scratch("spec-lint-base");
     for name in listing.split_whitespace() {
-        let shown = l7r_base::spawn::output(
+        let shown = l7r_os::spawn::output(
             Command::new("git")
                 .arg("-C")
                 .arg(root)
@@ -734,7 +734,7 @@ fn touched_spec_dirs(root: &Path) -> Vec<PathBuf> {
 // So a file the hand-in touches is the hand-in's to leave clean, and one it does not touch is not.
 //
 // What `develop` already holds in a touched file is subtracted: it was judged there. It is read at HEAD's merge base with that branch
-// (`l7r_base::work_base`), and never at the base the hand-in names, on `staging`, whose faults are the ones this is here to find.
+// (`l7r_os::work_base`), and never at the base the hand-in names, on `staging`, whose faults are the ones this is here to find.
 // PROCESS: SPEC_LINTED_BEFORE_REVIEW.touched_files_whole
 fn touched(root: &Path) -> Vec<String> {
     let (top, files) = touched_spec_files(root);
@@ -742,7 +742,7 @@ fn touched(root: &Path) -> Vec<String> {
         let at = finding.split(':').next().unwrap_or_default();
         files.iter().any(|n| Path::new(at).ends_with(n))
     };
-    let develop = l7r_base::work_base::merge_base(&top);
+    let develop = l7r_os::work_base::merge_base(&top);
     let mut bad = Vec::new();
     for dir in dirs_of(&top, &files) {
         let found: Vec<String> = lint(&dir, &top).into_iter().filter(names_touched).collect();

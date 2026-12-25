@@ -2,9 +2,9 @@
 
 use std::path::Path;
 
-use l7r_base::tempdir::TempDir;
 pub use l7r_gate_core::ci::fixtures::{git_at as git, put};
 use l7r_gate_review_ledger::reviews::ledger_passes::Env;
+use l7r_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::{cli, report, Ask, Stop};
@@ -430,16 +430,16 @@ fn a_new_layout_tree_reports_from_the_checkout_s_log() {
     );
     let wt = d.join(".worktrees/coordinator");
     // the registry names the worktree as the coordinator's tree
-    let entry = l7r_base::builder_pool::Tree {
+    let entry = l7r_text::builder_pool::Tree {
         tree: wt.clone(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&d.join(".git"), &[entry]).unwrap();
+    l7r_text::builder_pool::write(&d.join(".git"), &[entry]).unwrap();
     assert_eq!(
-        l7r_base::layout::Layout::of(&wt).unwrap().shape(),
-        l7r_base::layout::Shape::Layout
+        l7r_text::layout::Layout::of(&wt).unwrap().shape(),
+        l7r_text::layout::Shape::Layout
     );
     let e = env(&wt);
     let (text, dir) = report(&ask(&wt, "901", &e)).ok().unwrap();

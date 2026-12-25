@@ -23,7 +23,7 @@ pub const RESUMED: &str = "parked-resumed.jsonl";
 pub const RULING: &str = "The GM, 2026-11-21 (docs/gm-rulings.md, \"Stop before homesteads, and talk first\"): \"When you get to the point where you have ported everything else and then we're ready to go back to homesteads, then don't actually proceed. Why don't you go ahead and stop, and then we can talk more after everything else is done before you get started on that.\"";
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A task's stage: its box line's title opening `phase: <stage>`, or a line of its block that is `phase: <stage>`.
@@ -35,8 +35,8 @@ static PHASE: LazyLock<Regex> = LazyLock::new(|| {
 static GIT_MV: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
         r#"^\s*(?:\w+=\S*\s+|{})*{}git["']?\s+(?:-[Cc]\s+\S+\s+|--?\S+\s+)*mv\s"#,
-        l7r_base::spelled::WRAPPER_WORDS,
-        l7r_base::spelled::before("git")
+        l7r_text::spelled::WRAPPER_WORDS,
+        l7r_text::spelled::before("git")
     ))
 });
 static WORDS: LazyLock<Regex> =
@@ -95,7 +95,7 @@ pub fn record(common: &Path, row: &Value) -> std::io::Result<()> {
         .create(true)
         .append(true)
         .open(common.join(RESUMED))?;
-    file.write_all(format!("{}\n", l7r_base::pyjson::dumps(row, None, true)).as_bytes())
+    file.write_all(format!("{}\n", l7r_text::pyjson::dumps(row, None, true)).as_bytes())
 }
 
 // The parked stage a task's text names and that no row has resumed, or None.
@@ -106,11 +106,11 @@ pub fn held_task(root: &Path, common: &Path, text: &str) -> Option<String> {
 }
 
 // The git common directory of the checkout at `root`, or `root/.git` where `root` is no directory or no `.git` stands above it. The
-// layout resolver ([`common_dir`](l7r_base::layout::common_dir)) reads it from the files alone, so the hook spawns no git.
+// layout resolver ([`common_dir`](l7r_text::layout::common_dir)) reads it from the files alone, so the hook spawns no git.
 #[must_use]
 pub fn common_of(root: &Path) -> std::path::PathBuf {
     root.is_dir()
-        .then(|| l7r_base::layout::common_dir(root))
+        .then(|| l7r_text::layout::common_dir(root))
         .flatten()
         .unwrap_or_else(|| root.join(".git"))
 }
@@ -242,9 +242,9 @@ pub fn shell_hits(cmd: &str, start: &str, home: &str) -> Vec<Hit> {
 // taken, as when a command appends a line naming the escape to a document.
 #[must_use]
 pub fn words(cmd: &str) -> Option<String> {
-    let cmd = l7r_base::shape::strip_heredocs(cmd);
+    let cmd = l7r_text::shape::strip_heredocs(cmd);
     // nor is one a quoted argument names, as a task's title may
-    let spans = l7r_base::shape::quoted_spans(&cmd);
+    let spans = l7r_text::shape::quoted_spans(&cmd);
     let found = WORDS.captures_iter(&cmd).map_while(Result::ok).find(|c| {
         c.get(0)
             .is_some_and(|m| !spans.iter().any(|&(a, b)| a <= m.start() && m.start() < b))

@@ -92,7 +92,7 @@ pub fn not_forward(
 
 // Does the feature directory `dir` hold a `queue.txt` of another form than the builders' (a page session's), which walks it out?
 pub(crate) fn foreign_queue(dir: &Path) -> bool {
-    std::fs::read_to_string(dir.join(l7r_base::names::QUEUE_FILE))
+    std::fs::read_to_string(dir.join(l7r_text::names::QUEUE_FILE))
         .is_ok_and(|t| super::parse(&t).is_err())
 }
 
@@ -118,7 +118,7 @@ fn read_features(clone: &Path) -> Vec<String> {
         .filter_map(|(d, _)| d.file_name().map(|n| n.to_string_lossy().into_owned()))
         .collect();
     // the standalone tasks have no spec to be ruled on: each is put forward as it is filed (498 T24)
-    let home = l7r_records::features::spec_dir::dir(clone, l7r_base::names::STANDALONE);
+    let home = l7r_records::features::spec_dir::dir(clone, l7r_text::names::STANDALONE);
     if home.is_dir() {
         out.push(l7r_records::features::spec_dir::name(&home));
     }

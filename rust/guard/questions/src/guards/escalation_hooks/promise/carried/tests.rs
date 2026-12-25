@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 
 use super::{by, makes, scripted};
 use l7r_hooks::protocol::Event;
-use l7r_lane_facts::agent::PROC_ENV;
+use l7r_os::session::PROC_ENV;
 
 fn process(proc: &Path, pid: u32, argv: &str, env: &str, cwd: &Path) {
     let at = proc.join(pid.to_string());
@@ -29,14 +29,14 @@ fn event(sid: &str, tasks: &Value) -> Event {
 // Asserts GM_ESCALATIONS_FILTERED.one_off_owed.
 #[test]
 fn a_job_an_agent_or_a_hand_session_carries_the_work() {
-    let d = l7r_base::tempdir::TempDir::new("guard-carried");
+    let d = l7r_os::tempdir::TempDir::new("guard-carried");
     let proc = d.join("proc");
     let mine = "A=1 CLAUDE_CODE_SESSION_ID=s1";
     process(&proc, 11, "/usr/bin/claude", mine, &d);
     process(&proc, 12, "claude -p go", "CLAUDE_CODE_SESSION_ID=s10", &d);
     process(&proc, 13, "vim -p x", mine, &d);
     std::fs::create_dir_all(proc.join("self-less")).unwrap();
-    l7r_base::env::set(PROC_ENV, proc.display().to_string());
+    l7r_text::env::set(PROC_ENV, proc.display().to_string());
     let shell = |c: &str| json!([{"id": "b1", "type": "shell", "command": c}]);
     let said = |sid: &str, tasks: &Value| by(&event(sid, tasks));
     assert_eq!(said("s1", &json!([])), None);
@@ -55,7 +55,7 @@ fn a_job_an_agent_or_a_hand_session_carries_the_work() {
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn a_filing_is_found_detached_or_in_a_script() {
-    let d = l7r_base::tempdir::TempDir::new("guard-carried-filing");
+    let d = l7r_os::tempdir::TempDir::new("guard-carried-filing");
     let (proc, tree, other) = (d.join("proc"), d.join("tree"), d.join("other"));
     for at in [tree.join("rust"), other.clone()] {
         std::fs::create_dir_all(at).unwrap();

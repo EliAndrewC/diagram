@@ -1,7 +1,7 @@
 // The decider on the shapes of `tests/hooks/test-clone-sync-hooks.sh`, which drives the hook itself. Each world is the develop branch
 // layout: a checkout `diagram` with one commit, its coordinator's tree `.worktrees/coordinator` (its `.git` a file naming
 // `diagram/.git`) and the pool's registry naming it, the repository held in memory; the sync script and the gate launcher are stood in
-// for (`l7r_base::testkit`), steered by marker files, so no process is started for them. The rules only a session clone reaches have
+// for (`l7r_os::testkit`), steered by marker files, so no process is started for them. The rules only a session clone reaches have
 // their cases in `clones.rs` and `parked.rs`, on the same checkout with no registry.
 
 use std::path::{Path, PathBuf};
@@ -10,11 +10,11 @@ use serde_json::{json, Value};
 
 use super::claims::{forbidden, forked_from, parked_by, sid_is_live, Sessions, LISTINGS};
 use super::{decide, judge, Ctx};
-use l7r_base::builder_pool::{self, Tree, COORDINATOR};
-use l7r_base::session::Session;
-use l7r_base::testkit::{self, says};
-use l7r_base::tool::{ask, Said};
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
+use l7r_os::testkit::{self, says};
+use l7r_os::tool::{ask, Said};
+use l7r_text::builder_pool::{self, Tree, COORDINATOR};
 
 fn git(dir: &Path, args: &[&str]) -> Said {
     let d = dir.to_string_lossy();
@@ -93,7 +93,7 @@ struct World {
     sessions: PathBuf,
     // The session clone's shape: `advance` fetches, as a clone's own objects need.
     old: bool,
-    _root: l7r_base::tempdir::TempDir,
+    _root: l7r_os::tempdir::TempDir,
 }
 
 impl World {
@@ -137,8 +137,8 @@ impl World {
 
     // The checkout, with one commit and `origin/main` at it, and its coordinator's tree; no registry.
     fn made(tag: &str) -> Self {
-        l7r_base::log::quiet();
-        let root = l7r_base::tempdir::TempDir::new(&format!("guard-cs-{tag}"));
+        l7r_os::log::quiet();
+        let root = l7r_os::tempdir::TempDir::new(&format!("guard-cs-{tag}"));
         let main = root.join("diagram");
         let sessions = root.join("sessions");
         std::fs::create_dir_all(&main).unwrap();
@@ -306,8 +306,8 @@ fn told(got: &[Answer], words: &str) -> bool {
 #[test]
 fn the_world_is_the_develop_branch_layout() {
     let w = World::new("shape");
-    let l = l7r_base::layout::Layout::of(&w.clone).unwrap();
-    assert_eq!(l.shape(), l7r_base::layout::Shape::Layout);
+    let l = l7r_text::layout::Layout::of(&w.clone).unwrap();
+    assert_eq!(l.shape(), l7r_text::layout::Shape::Layout);
     assert_eq!(l.coordinator(), w.clone);
     assert_eq!(
         git(&w.clone, &["rev-parse", "--absolute-git-dir"]).out,
@@ -819,9 +819,9 @@ fn a_session_the_lane_s_runner_started_takes_no_lane_line_at_its_prompt() {
     std::fs::create_dir_all(&lane).unwrap();
     let owed = json!({"utc": "2026-12-02T03:00:00Z", "event": "owed", "batch": "468-1", "line": "lane: for the coordinator"});
     std::fs::write(lane.join("lane.jsonl"), format!("{owed}\n")).unwrap();
-    l7r_base::env::set(l7r_lane_facts::agent::ENV, "468-1");
+    l7r_text::env::set(l7r_lane_facts::agent::ENV, "468-1");
     let said = w.prompt("s", "");
-    l7r_base::env::unset(l7r_lane_facts::agent::ENV);
+    l7r_text::env::unset(l7r_lane_facts::agent::ENV);
     assert!(said.is_empty(), "{said}");
     // nor does a child session (`claude -p --agent builder`), which carries no runner's marker
     let builder = l7r_lane_facts::agent::testkit::hook(true);

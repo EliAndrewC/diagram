@@ -6,13 +6,13 @@ use std::path::Path;
 use super::{delta_of, edit_lines, touched, Delta};
 
 fn git(at: &Path, args: &[&str]) {
-    let said = l7r_base::testkit::git::run(&at.to_string_lossy(), args);
+    let said = l7r_os::testkit::git::run(&at.to_string_lossy(), args);
     assert!(said.ok(), "git {args:?}");
 }
 
 #[test]
 fn only_a_task_tagged_write_with_a_time_is_an_edit_line() {
-    let dir = l7r_base::tempdir::TempDir::new("touch-lines");
+    let dir = l7r_os::tempdir::TempDir::new("touch-lines");
     let lines = [
         r#"{"ev":"PreToolUse","cat":"edit","task":"T1","t":"2026-11-25T10:00:00Z","path":"/t/a"}"#,
         r#"{"ev":"PostToolUse","cat":"read","task":"T1","t":"2026-11-25T10:00:00Z","path":"/t/a"}"#,
@@ -40,7 +40,7 @@ fn only_a_task_tagged_write_with_a_time_is_an_edit_line() {
 
 #[test]
 fn a_file_is_touched_only_by_a_wanted_tasks_edit_under_a_known_tree() {
-    let dir = l7r_base::tempdir::TempDir::new("touch-found");
+    let dir = l7r_os::tempdir::TempDir::new("touch-found");
     let lines = [
         r#"{"ev":"PostToolUse","cat":"edit","task":"T1","t":"2026-11-25T10:00:00Z","path":"/elsewhere/a.rs"}"#,
         r#"{"ev":"PostToolUse","cat":"edit","task":"T2","t":"2026-11-25T10:00:00Z","path":"/t/a.rs"}"#,
@@ -61,7 +61,7 @@ fn a_file_is_touched_only_by_a_wanted_tasks_edit_under_a_known_tree() {
 
 #[test]
 fn a_delta_of_only_sectioned_files_judges_nothing() {
-    let dir = l7r_base::tempdir::TempDir::new("touch-delta");
+    let dir = l7r_os::tempdir::TempDir::new("touch-delta");
     git(&dir, &["init", "-q"]);
     git(&dir, &["commit", "-q", "--allow-empty", "-m", "base"]);
     git(&dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
@@ -113,7 +113,7 @@ fn a_diff_is_read_per_file_by_its_changed_lines() {
 #[test]
 fn an_edit_naming_its_lines_touches_only_a_diff_carrying_one() {
     use super::{line_digest, Lines};
-    let dir = l7r_base::tempdir::TempDir::new("touch-named");
+    let dir = l7r_os::tempdir::TempDir::new("touch-named");
     let t = r#""ev":"PostToolUse","task":"T1","t":"2026-11-25T10:00:00Z""#;
     let a = line_digest("mine");
     let write = |lines: &[String]| std::fs::write(dir.join("9-x.jsonl"), lines.join("\n")).unwrap();
@@ -162,7 +162,7 @@ fn an_edit_naming_its_lines_touches_only_a_diff_carrying_one() {
 // `delta_of` reads the delta's diff by lines.
 #[test]
 fn a_delta_carries_its_diff_by_lines() {
-    let dir = l7r_base::tempdir::TempDir::new("touch-delta-lines");
+    let dir = l7r_os::tempdir::TempDir::new("touch-delta-lines");
     git(&dir, &["init", "-q"]);
     std::fs::write(dir.join("m"), "base\n").unwrap();
     git(&dir, &["add", "-A"]);

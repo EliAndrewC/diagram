@@ -7,7 +7,7 @@
 // It is asked at `staged` alone. There no first pass is asked, so only the lane's tick would refuse the work, once it is on `staging`.
 // At the other bases the first pass asks the tick's own refusal.
 
-use l7r_base::plan_text::task_sections;
+use l7r_os::plan_text::task_sections;
 use l7r_records::features::archive::plan_parts;
 
 use super::Asked;

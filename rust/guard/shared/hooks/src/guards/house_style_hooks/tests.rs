@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 
 use super::{cased, decide, exempt, plan, report, Report, EM, SPAN};
 use crate::protocol::{Answer, Event};
-use l7r_base::session::Session;
+use l7r_os::session::Session;
 
 const WORD: &str = concat!("col", "our");
 const WORD_FIXED: &str = "color";
@@ -30,7 +30,7 @@ fn edit(path: &str, new: &str) -> Event {
 }
 
 fn answers(e: &Event) -> Vec<Answer> {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     decide(e, &Session::from_input(&e.input))
 }
 
@@ -292,7 +292,7 @@ fn the_table_is_asked_of_whole_words_and_builds_no_pattern_a_row() {
             [*british]
         );
     }
-    let built = l7r_base::regex::BUILT.lock().unwrap().clone();
+    let built = l7r_text::regex::BUILT.lock().unwrap().clone();
     let a_row = |p: &&String| super::PAIRS.iter().any(|(b, _)| p.contains(b));
     assert_eq!(built.iter().find(a_row), None);
 }
@@ -454,8 +454,8 @@ fn a_pattern_argument_nothing_closes_is_held_in_time() {
 // double and a single quote, a backslash, a letter, a newline and a character of two bytes.
 #[test]
 fn the_mask_blanks_the_quoted_strings_the_pattern_found() {
-    let pattern = l7r_base::regex::build(r#"(?s)(["'])(?:\\.|(?!\1).)*\1"#).unwrap();
-    for text in l7r_base::testkit::texts_by(&["\"", "'", "\\", "a", "\n", "é"], 4) {
+    let pattern = l7r_text::regex::build(r#"(?s)(["'])(?:\\.|(?!\1).)*\1"#).unwrap();
+    for text in l7r_os::testkit::texts_by(&["\"", "'", "\\", "a", "\n", "é"], 4) {
         let mut bytes = text.as_bytes().to_vec();
         for m in pattern.find_iter(&text).map_while(Result::ok) {
             bytes[m.start() + 1..m.end() - 1].fill(b' ');
@@ -470,7 +470,7 @@ fn the_mask_blanks_the_quoted_strings_the_pattern_found() {
 #[test]
 fn a_pattern_argument_is_held_where_the_shape_held_it() {
     // Asserts HOUSE_STYLE_CORRECTED.names_left.
-    let shape = l7r_base::regex::build(r#"(?s)re\.(?:compile|search|match|fullmatch|split|sub|subn|findall|finditer)\(\s*[rbuf]{0,2}(['"])(?:\\.|(?!\1).)*\1"#).unwrap();
+    let shape = l7r_text::regex::build(r#"(?s)re\.(?:compile|search|match|fullmatch|split|sub|subn|findall|finditer)\(\s*[rbuf]{0,2}(['"])(?:\\.|(?!\1).)*\1"#).unwrap();
     let pieces = [
         "re.compile(",
         "re.subn( ",
@@ -482,7 +482,7 @@ fn a_pattern_argument_is_held_where_the_shape_held_it() {
         "\n",
         "é",
     ];
-    let texts = l7r_base::testkit::texts_by(&pieces, 3);
+    let texts = l7r_os::testkit::texts_by(&pieces, 3);
     let called = texts.iter().map(|t| format!("re.compile({t}"));
     for text in texts.iter().cloned().chain(called) {
         let want: Vec<(usize, usize)> = shape

@@ -1,7 +1,7 @@
 # `task_tree`: the builders' pool of worktrees
 
 A tree taken, kept, released and listed. A file's head comment says how it works and why; the opening of `builder_tree.rs` describes each
-command of the pool. The registry on disk is the guard's `l7r_base::builder_pool`. Under `src/`:
+command of the pool. The registry on disk is the guard's `l7r_text::builder_pool`. Under `src/`:
 
 | open | for |
 |---|---|

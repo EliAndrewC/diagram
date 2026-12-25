@@ -78,7 +78,7 @@ fn a_held_task_is_not_briefed_again_its_tree_kept_and_its_end_says_so() {
             w[0]
         );
         // its tree its task's still, its report where it was, and the hold standing
-        assert!(!l7r_base::builder_pool::read(&h.common)[0].free());
+        assert!(!l7r_text::builder_pool::read(&h.common)[0].free());
         assert!(h.report.is_file());
         assert_eq!(pool_hold::read(&h.common).len(), 1);
     }

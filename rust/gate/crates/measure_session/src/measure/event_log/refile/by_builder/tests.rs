@@ -107,7 +107,7 @@ fn run(d: &Path, extra: &[&str]) -> crate::Reply {
     let projects = d.join("projects").display().to_string();
     let mut a = vec!["--root", &root, "--dir", &dir, "--projects", &projects];
     a.extend_from_slice(extra);
-    super::super::cli_in(&args(&a), l7r_base::env::Rooted::with(".", &[]).reader())
+    super::super::cli_in(&args(&a), l7r_text::env::Rooted::with(".", &[]).reader())
 }
 
 #[test]

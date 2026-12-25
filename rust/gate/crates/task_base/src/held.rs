@@ -6,7 +6,7 @@ use std::path::Path;
 
 // Where a done commit is kept: `refs/l7r/done/<feature>-<task>`. The carry deletes the ref at its verified end
 // (`rust/gate/crates/land_carry/src/carry/standing.rs`, `spent`).
-pub const REFS: &str = l7r_base::names::DONE_REFS;
+pub const REFS: &str = l7r_text::names::DONE_REFS;
 
 // `git -C dir args`: whether it succeeded, what it printed, and what it said on stderr.
 #[expect(

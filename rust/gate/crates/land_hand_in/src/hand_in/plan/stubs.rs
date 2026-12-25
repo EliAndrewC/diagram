@@ -29,7 +29,7 @@ use super::super::super::unfinished::{git, lines};
 // other files); `None` where `plan` holds no stub block of it, or the stub's blocks are the task's only ones. By block, not the stub
 // whole: the apply's section merge puts a task's sections together, so the builder's section lands between the stub's blocks.
 fn beside(plan: &str, rest: &str, task: &str) -> Option<String> {
-    let heading = l7r_base::regex::build(&format!(
+    let heading = l7r_text::regex::build(&format!(
         r"^#{{2,6}} (?:[ST][0-9]+[a-z]?, )*{}\b",
         fancy_regex::escape(task)
     ))

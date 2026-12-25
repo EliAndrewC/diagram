@@ -35,7 +35,7 @@ fn a_pressure_line_gives_its_three_averages_and_the_host_and_own_are_read_apart(
     assert_eq!(avgs(text, "some"), Some([1.0, 2.0, 3.0]));
     assert_eq!(avgs("some avg10=1.00\n", "some"), None);
     assert_eq!(avgs(text, "fullish"), None);
-    let dir = l7r_base::tempdir::TempDir::new("others-psi");
+    let dir = l7r_os::tempdir::TempDir::new("others-psi");
     let (proc, cg) = (dir.join("proc"), dir.join("cg"));
     put(&proc.join("pressure/io"), text);
     put(&proc.join("pressure/cpu"), text);
@@ -246,7 +246,7 @@ fn each_other_s_process_memory_is_anon_and_kernel_and_the_shared_cap_s_use_is_it
 fn the_host_s_command_reads_every_scope_s_memory_stat_and_their_slice_once() {
     // the command run by sh over a fixture tree laid out as the host's is: two container scopes and a conmon one under
     // user-1001.slice/user@1001.service/claude.slice/claude-containers.slice
-    let dir = l7r_base::tempdir::TempDir::new("others-script");
+    let dir = l7r_os::tempdir::TempDir::new("others-script");
     let slice = dir.join("user-1001.slice/user@1001.service/claude.slice/claude-containers.slice");
     put(&slice.join("memory.max"), "10737418240\n");
     put(

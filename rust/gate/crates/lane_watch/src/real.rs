@@ -19,7 +19,7 @@ pub fn now() -> f64 {
 // A sleep of `s` seconds, none below zero. The memory a poll freed is given back first: glibc keeps it otherwise, and the watchdog slept
 // on over 400 MB of it.
 pub fn sleep(s: f64) {
-    l7r_base::arena::settle();
+    l7r_os::arena::settle();
     let s = s.max(0.0);
     #[cfg(test)]
     if described::sleeps(s) {

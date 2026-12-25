@@ -482,7 +482,7 @@ pub fn cli(args: &[String]) -> crate::Reply {
         &Host {
             proc: PathBuf::from("/proc"),
             sys: PathBuf::from("/sys"),
-            env: l7r_base::env::opt,
+            env: l7r_text::env::opt,
         },
     )
 }

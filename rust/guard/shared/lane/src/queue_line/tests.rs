@@ -170,7 +170,7 @@ fn a_lane_wait_names_a_batch_or_a_repair() {
 // Asserts POOL_TREES_KEPT_BUSY.queue_file.
 #[test]
 fn a_closed_task_s_entries_are_taken_out_and_every_other_line_stays() {
-    let dir = l7r_base::tempdir::TempDir::new("queue-line-out");
+    let dir = l7r_os::tempdir::TempDir::new("queue-line-out");
     let d = dir.path();
     assert_eq!(take_out(d, &["S1"]), Ok(false));
     let at = d.join(QUEUE_FILE);

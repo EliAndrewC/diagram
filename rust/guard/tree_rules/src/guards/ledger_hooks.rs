@@ -11,15 +11,15 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::log;
-use l7r_base::session::Session;
-use l7r_base::shape::shlex;
-use l7r_base::spelled::names;
 use l7r_base::state::field;
-use l7r_base::tool::{ask, ask_git_private};
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_os::tool::{ask, ask_git_private};
 use l7r_records::ledger::cost::last_cells;
 use l7r_records::ledger::problems;
+use l7r_text::shape::shlex;
+use l7r_text::spelled::names;
 
 mod apart;
 use apart::ask_gate_apart;
@@ -203,7 +203,7 @@ fn stages_ledger(cmd: &str, root: &str, row: bool, c: &Ctx) -> bool {
 // PROCESS: GUARD_MESSAGE_TERSE.list_capped
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.commit_told, CHECK_PASS_OWES_LEDGER_ROW.slow_listing_told_late
 fn owed(root: &Path, ledger: &Path, c: &Ctx) -> String {
-    let common = l7r_base::layout::common_dir(root).unwrap_or_else(|| root.join(".git"));
+    let common = l7r_text::layout::common_dir(root).unwrap_or_else(|| root.join(".git"));
     let kept = common.join(KEPT);
     let written = std::fs::metadata(&kept).and_then(|m| m.modified());
     if written.is_ok_and(|t| t.elapsed().is_ok_and(|age| age < KEPT_FOR)) {
@@ -234,7 +234,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
             tree,
             projects,
             // a hook suite's own, since its cases read the words of the listing at the commit itself, whatever the load
-            wait: l7r_base::env::opt("L7R_LEDGER_OWED_WAIT_SECS")
+            wait: l7r_text::env::opt("L7R_LEDGER_OWED_WAIT_SECS")
                 .and_then(|s| s.parse().ok())
                 .map_or(WAIT, Duration::from_secs),
         },

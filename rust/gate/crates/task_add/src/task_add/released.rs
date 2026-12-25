@@ -11,9 +11,9 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_base::builder_pool::{self, Base};
-use l7r_base::layout::Layout;
 use l7r_gate_core::program::{answering_in, LAND};
+use l7r_text::builder_pool::{self, Base};
+use l7r_text::layout::Layout;
 
 use crate::tick::Env;
 use crate::{git, reply, Reply};
@@ -29,7 +29,7 @@ pub(super) struct Released {
 // itself, whose hand-in never comes. `None` for the coordinator's tree and a builder's held one.
 pub(super) fn of(root: &Path) -> Option<Released> {
     // read from the files and not by asking git, whose failure would read as no registry
-    let common = l7r_base::layout::common_dir(root)?;
+    let common = l7r_text::layout::common_dir(root)?;
     let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
     let here = canon(root);
     let t = builder_pool::read(&common)
@@ -143,7 +143,7 @@ pub(super) fn commit(
     let mut land = Command::new(&exe);
     land.args(["land", "--file-onto-staging", "HEAD"])
         .current_dir(root);
-    let ran = l7r_base::spawn::output(&mut land);
+    let ran = l7r_os::spawn::output(&mut land);
     let (code, out) = ran.map_or_else(
         |e| (2, format!("{} could not run: {e}\n", exe.display())),
         |o| {

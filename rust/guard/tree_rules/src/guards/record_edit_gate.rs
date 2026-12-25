@@ -13,7 +13,7 @@ use l7r_check_rounds::checks;
 use l7r_hooks::protocol::Event;
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // The files a running check may freeze (`checks::rounds::subject_of_path` names their subject) and the gate's `record edit-route` re-aims.

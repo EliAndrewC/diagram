@@ -189,7 +189,7 @@ fn a_ref_from_before_a_task_became_standalone_keeps_its_unlanded_file_in_sight()
 
 // The fixture with `scripts/a.py` changed and committed here, not on `origin/main`: where the landed note's other tests start. Each
 // `landed` reading fetches `origin`, so the readings are split among several tests to keep each one fast.
-fn worked(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
+fn worked(tag: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
     let dir = held_repo(tag);
     let root = root_of(&dir);
     put(&root, "scripts/a.py", "x = 2\n");

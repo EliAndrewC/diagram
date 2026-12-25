@@ -11,7 +11,7 @@ use super::{world_with, World};
 use crate::checks::scratch;
 use crate::rustc::slot::critical;
 use crate::rustc::slot::{around, around_small, take, Hold, Slots, SMALL};
-use l7r_base::tempdir::Held;
+use l7r_os::tempdir::Held;
 
 fn args() -> Vec<String> {
     ["test", "--no-run"].map(str::to_owned).to_vec()

@@ -4,8 +4,8 @@
 use std::path::Path;
 
 use l7r_base::escape::{enough, reason};
-use l7r_base::tool::{ask_gate, Said};
 use l7r_hooks::protocol::Answer;
+use l7r_os::tool::{ask_gate, Said};
 
 use super::{first_chars, no_reason, refused, stale_refusal, Ctx, Outcome, STALE_TOKEN};
 

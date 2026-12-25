@@ -1,6 +1,6 @@
 // The tokenizer, set up as `fastembed` sets it up.
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 use tokenizers::{PaddingDirection, TruncationDirection};
 
 use super::{encode, load};

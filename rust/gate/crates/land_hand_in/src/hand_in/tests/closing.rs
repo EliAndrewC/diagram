@@ -1,10 +1,10 @@
 // A conversion's hand-in files its own close-out task, a light builder's, and leaves the conversion open to it; that task's hand-in
 // ticks both in its one commit.
 
-use l7r_base::builder_pool::{self, Base, Tree};
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_records::features::tasks;
 use l7r_records::procedure::close_out;
+use l7r_text::builder_pool::{self, Base, Tree};
 
 use super::super::super::tests::has;
 use super::super::run;
@@ -89,7 +89,7 @@ fn closes_out(tag: &str, more: &str, home: &str) {
 
     // its own builder, in a tree at staging's tip, the conversion's record written
     git(&tree, &["checkout", "-q", "--detach", "refs/heads/staging"]);
-    let common = l7r_base::layout::common_dir(&tree).unwrap();
+    let common = l7r_text::layout::common_dir(&tree).unwrap();
     let held = Tree {
         tree: tree.clone(),
         feature: home.to_owned(),

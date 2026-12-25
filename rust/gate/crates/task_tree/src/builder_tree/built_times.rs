@@ -21,7 +21,7 @@ use std::fs::{metadata, read_to_string, remove_file, rename, write, File};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use l7r_base::os_lock::{asked, LOCK_NB, LOCK_SH};
+use l7r_os::os_lock::{asked, LOCK_NB, LOCK_SH};
 
 use super::{git, tree_git_dir};
 

@@ -39,16 +39,16 @@ use serde_json::{json, Value};
 
 use crate::guards::guard_file_hooks::permit_reason;
 use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::layout::{common_git_dir, log_path_in};
-use l7r_base::log::fire;
-use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_event_log::guards::event_log_hooks::filed_at;
 use l7r_event_log::guards::event_log_hooks::read::read_jsonl;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_lane_facts::{agent::headless_by, agent::ENV as LANE_ENV};
 use l7r_lane_facts::{context::builder_transcript, context::context, context::own_transcript};
+use l7r_os::log::fire;
+use l7r_os::session::Session;
 use l7r_records::features::tasks::{all_text, archived};
+use l7r_text::layout::{common_git_dir, log_path_in};
 
 pub const GUARD: Guard = Guard {
     name: "context-cap-hooks",
@@ -567,7 +567,7 @@ fn handoff_of(tree: &Path, task: Option<&str>, agent: &str, brief: &str) -> Path
 fn common_of(root: &Path) -> PathBuf {
     Some(root)
         .filter(|r| r.join(".git").exists())
-        .and_then(l7r_base::layout::common_dir)
+        .and_then(l7r_text::layout::common_dir)
         .unwrap_or_else(|| common_git_dir(root))
 }
 

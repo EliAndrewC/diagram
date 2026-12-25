@@ -34,7 +34,7 @@ fn usage(verb: &str, said: &str) -> Reply {
 
 // An integer argument: whitespace around it, a sign, and an underscore between digits are taken.
 fn py_int(flag: &str, raw: &str) -> Result<i64, String> {
-    let t = l7r_base::py_text::strip(raw);
+    let t = l7r_text::py_text::strip(raw);
     let digits = t.strip_prefix(['+', '-']).unwrap_or(t);
     let b = digits.as_bytes();
     let ok = !b.is_empty()
@@ -215,7 +215,7 @@ fn header(
             out,
             ", {} already shown under key {}",
             found.held,
-            l7r_base::py_text::repr(key)
+            l7r_text::py_text::repr(key)
         );
     }
     if found.found - found.held > found.rows.len() {
@@ -270,7 +270,7 @@ pub fn search_with(args: &[String], cwd: &Path, reach: &Reach<'_>) -> Reply {
         (Ok(a), Ok(b)) => (a, b),
         (Err(e), _) | (_, Err(e)) => return usage("search", &e),
     };
-    let strip = l7r_base::py_text::strip;
+    let strip = l7r_text::py_text::strip;
     let questions: Vec<String> = p
         .all("--q")
         .into_iter()

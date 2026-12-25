@@ -6,7 +6,7 @@
 
 use std::path::Path;
 
-use l7r_base::names::{SWEEP_LITTLE_GB, SWEEP_LITTLE_KNOB};
+use l7r_text::names::{SWEEP_LITTLE_GB, SWEEP_LITTLE_KNOB};
 use serde_json::{json, Value};
 
 use super::super::{stall, stamp, Finding};
@@ -67,7 +67,7 @@ fn passes<'a>(record: &'a [Value], disk: &str, free: &str) -> Vec<Pass<'a>> {
         .iter()
         .filter_map(|l| {
             Some(Pass {
-                t: l7r_base::iso::parse(l["utc"].as_str()?)?,
+                t: l7r_os::iso::parse(l["utc"].as_str()?)?,
                 freed: gb(&l["freed"][disk])?,
                 free: gb(&l[free])?,
                 passed: &l["passed"][disk],

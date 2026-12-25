@@ -14,7 +14,7 @@ const HEIGHT: &str = "docs/guidance/maps/buildings.md::Walls#wall height";
 
 // [`changed`] with every claim its change owes cleared by a build holding another builder's file: the tool's clear of the walls'
 // claim and a `NONE` reply for the four sent on.
-fn mixed_clears(tag: &str) -> l7r_base::tempdir::TempDir {
+fn mixed_clears(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = changed(tag);
     let to = root.join("t").to_string_lossy().into_owned();
     let r = reply(&root, "NONE\n");

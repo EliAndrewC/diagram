@@ -3,7 +3,7 @@
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 
 use super::*;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
@@ -258,7 +258,7 @@ fn the_hold_on_filing_holds_each_filing_while_handouts_run() {
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_remembered_sched_ok_holds_nothing_and_the_next_write_drops_it() {
-    let dir = l7r_base::tempdir::TempDir::new("pool-hold-remembered");
+    let dir = l7r_os::tempdir::TempDir::new("pool-hold-remembered");
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
     std::fs::write(

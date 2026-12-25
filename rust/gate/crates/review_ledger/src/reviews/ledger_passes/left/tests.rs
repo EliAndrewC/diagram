@@ -179,10 +179,7 @@ fn record_world(
     tag: &str,
     log: &[String],
     metas: &[(&str, &str, serde_json::Value)],
-) -> (
-    l7r_base::tempdir::Held<std::path::PathBuf>,
-    super::super::Env,
-) {
+) -> (l7r_os::tempdir::Held<std::path::PathBuf>, super::super::Env) {
     let (d, env) = world(tag, log);
     put(
         &env.cwd,

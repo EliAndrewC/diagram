@@ -50,7 +50,7 @@ fn a_line_that_starts_past_the_most_read_is_not_handed_over() {
 // A file read by its path; a visit that answers stops the read, a step's bytes and not the file's; an absent file is an error.
 #[test]
 fn a_visit_that_answers_stops_the_read() {
-    let dir = crate::tempdir::TempDir::new("backward-stop");
+    let dir = l7r_os::tempdir::TempDir::new("backward-stop");
     let path = dir.join("t.jsonl");
     std::fs::write(&path, "one\ntwo\n").unwrap();
     let mut seen = Vec::new();

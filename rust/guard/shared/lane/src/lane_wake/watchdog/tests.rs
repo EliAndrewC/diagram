@@ -8,9 +8,9 @@ use super::{
     attended, down, lane_runs, lines, log_path, record, see, seen, stop_standing, unattended, Down,
 };
 use crate::{lane_wake::CHECK_LOCK, lane_wake::WATCHDOG_LOCK};
-use l7r_base::names::lane_dir;
-use l7r_base::tempdir::TempDir;
 use l7r_lane_facts::runner::RUNNER_LOCK;
+use l7r_os::tempdir::TempDir;
+use l7r_text::names::lane_dir;
 
 fn lane(tag: &str) -> (TempDir, PathBuf) {
     let t = TempDir::new(&format!("lane-watchdog-{tag}"));
@@ -20,7 +20,7 @@ fn lane(tag: &str) -> (TempDir, PathBuf) {
 }
 
 fn hold(common: &Path, name: &str) -> std::fs::File {
-    l7r_base::tool::flock_within(&lane_dir(common).join(name), 5.0)
+    l7r_os::tool::flock_within(&lane_dir(common).join(name), 5.0)
         .unwrap()
         .unwrap()
 }
@@ -50,7 +50,7 @@ fn it_is_down_past_ten_minutes_only_while_the_lane_runs_and_a_stop_that_stands_i
     let watch = hold(&common, WATCHDOG_LOCK);
     assert_eq!(down(&common, 5700.0, None), None);
     // let go outright: a child another test starts meanwhile holds the file open too, and with it a lock merely dropped
-    assert!(l7r_base::tool::flock(&watch, "-u"));
+    assert!(l7r_os::tool::flock(&watch, "-u"));
     // stopped on purpose: named with its time, until a cap set since lifts the stop
     let stop = json!({"t": 6000.0, "event": "stop", "reason": "the GM's stop"});
     record(&common, &stop).unwrap();

@@ -50,9 +50,9 @@ fn left(
 //
 // The tree's git directory that git could not name.
 pub fn lane_tree(l: &Lane, id: &str, wait_s: f64) -> Result<Option<(PathBuf, PathBuf)>, String> {
-    let Some(t) = l7r_base::builder_pool::read_all(l.common)
+    let Some(t) = l7r_text::builder_pool::read_all(l.common)
         .into_iter()
-        .find(l7r_base::builder_pool::Tree::lane)
+        .find(l7r_text::builder_pool::Tree::lane)
     else {
         return Ok(None);
     };

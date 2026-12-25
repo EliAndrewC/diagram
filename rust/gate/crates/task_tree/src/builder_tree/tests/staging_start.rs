@@ -5,8 +5,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::{self, Started};
 use l7r_gate_core::ci::fixtures::{commit, git};
+use l7r_text::builder_pool::{self, Started};
 
 use super::develop::at_develop;
 use super::{common_of, layout_world, words};

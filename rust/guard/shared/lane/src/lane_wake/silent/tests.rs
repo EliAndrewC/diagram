@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 
 use super::{bound, builders, repairs_sent, silent, transcript_written, Builder, Silent, SILENT_S};
 use crate::lane_log::batches;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 // A stand-in builder the test started itself (`sleep 300` under `sh`, its own group), marker `mark`; its group killed when dropped.
 struct Child(u32, Option<std::thread::JoinHandle<()>>);
@@ -38,9 +38,9 @@ impl Child {
 impl Drop for Child {
     fn drop(&mut self) {
         // the test's own child's group, its pid above 1
-        l7r_base::signal::send(
-            l7r_base::signal::Target::Group(self.0),
-            l7r_base::signal::SIGKILL,
+        l7r_os::signal::send(
+            l7r_os::signal::Target::Group(self.0),
+            l7r_os::signal::SIGKILL,
         );
         if let Some(w) = self.1.take() {
             let _ = w.join();

@@ -63,7 +63,7 @@ fn a_feature_directory_the_delta_removes_holds_nothing_back() {
 fn filed_then_handed_in(
     tag: &str,
     hand_in: (&str, &str),
-) -> (l7r_base::tempdir::TempDir, [String; 3]) {
+) -> (l7r_os::tempdir::TempDir, [String; 3]) {
     let dir = repo(tag);
     commit(&dir, "rust/a.rs", "fn a() {}\n");
     let tip = git(&dir, &["rev-parse", "HEAD"]);

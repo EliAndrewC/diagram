@@ -19,10 +19,10 @@ use std::process::{Command, Stdio};
 
 use serde_json::{json, Value};
 
-use l7r_base::os_lock::{asked, LOCK_EX, LOCK_NB};
 use l7r_base::state::field;
 use l7r_lane::owed_due::due;
 use l7r_lane::wait_for::row_holds;
+use l7r_os::os_lock::{asked, LOCK_EX, LOCK_NB};
 
 use super::{dir, in_hand, now, open_rows, running};
 
@@ -63,7 +63,7 @@ impl Reads {
             let briefs = running(transcript);
             taken.retain(|id| in_hand(&briefs, *id));
         }
-        let rule = l7r_check_rounds::checks::arbiter::to_rule(clone, &l7r_base::env::opt);
+        let rule = l7r_check_rounds::checks::arbiter::to_rule(clone, &l7r_text::env::opt);
         Self {
             held,
             taken,
@@ -108,7 +108,7 @@ fn lost(clone: &Path) -> bool {
 
 // The readings a prompt's lines go by: those kept, or made here where their maker is broken or a test asks it.
 pub(crate) fn at_prompt(clone: &Path, transcript: &str) -> Reads {
-    if !lost(clone) && l7r_base::env::opt(HOW).as_deref() != Some("now") {
+    if !lost(clone) && l7r_text::env::opt(HOW).as_deref() != Some("now") {
         return Reads::kept(clone, transcript);
     }
     let reads = Reads::made(clone, transcript);
@@ -118,7 +118,7 @@ pub(crate) fn at_prompt(clone: &Path, transcript: &str) -> Reads {
 
 // Starts a reading beside the session, which ends by itself; none where a test makes them in the prompt.
 pub(crate) fn start(clone: &Path, transcript: &str) {
-    if l7r_base::env::opt(HOW).as_deref() == Some("now") {
+    if l7r_text::env::opt(HOW).as_deref() == Some("now") {
         return;
     }
     // a test's own binary is no guard, so a test starts a program that does nothing

@@ -33,7 +33,7 @@ fn handed_in_saying(w: &World, task: &str, box_lines: &str, message: &str) -> St
 fn done_line(w: &World, detail: &str, sha: &str) {
     let line = serde_json::json!({"utc": "2026-11-30T00:00:00Z", "event": "done", "tree": "t", "detail": detail,
         "commit": sha, "handed_in": true});
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     let all = format!(
         "{}{line}\n",
         std::fs::read_to_string(&log).unwrap_or_default()

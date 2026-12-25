@@ -3,8 +3,8 @@
 use serde_json::json;
 
 use super::decide;
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
 
 fn bash(cmd: &str) -> Event {
     Event {
@@ -14,7 +14,7 @@ fn bash(cmd: &str) -> Event {
 }
 
 fn run(e: &Event) -> Vec<Answer> {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     decide(e, &Session::from_input(&json!({})))
 }
 

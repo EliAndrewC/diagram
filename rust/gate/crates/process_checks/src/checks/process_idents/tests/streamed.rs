@@ -29,7 +29,7 @@ fn a_git_call_s_lines_are_given_one_by_one_and_its_end_told() {
 
 #[test]
 fn an_answer_given_whole_is_read_the_same() {
-    let given = l7r_base::spawn::answering(Some(Rc::new(|_, _| {
+    let given = l7r_os::spawn::answering(Some(Rc::new(|_, _| {
         Some(std::process::Output {
             status: std::process::ExitStatus::default(),
             stdout: b"one\ntwo\n".to_vec(),
@@ -37,7 +37,7 @@ fn an_answer_given_whole_is_read_the_same() {
         })
     })));
     let read = lines(std::path::Path::new("."), &["log"]);
-    l7r_base::spawn::answering(given);
+    l7r_os::spawn::answering(given);
     let want = ["one", "two"].map(str::to_owned).to_vec();
     assert_eq!(read, (want, true));
 }

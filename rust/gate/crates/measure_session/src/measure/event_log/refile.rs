@@ -44,7 +44,7 @@
 // is appended to (`O_APPEND`, as the hooks write), since its readers sort by `t` or read a log as a set. The source is rewritten through
 // a temporary file, any line a live hook appended meanwhile carried over before the rename.
 
-use l7r_base::env::Reader;
+use l7r_text::env::Reader;
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -53,8 +53,8 @@ use std::path::{Path, PathBuf};
 use fancy_regex::Regex;
 use serde_json::{Map, Value};
 
-use l7r_base::names::STANDALONE;
 use l7r_event_log::guards::event_log_hooks::{self as writer, brief_feature, Start};
+use l7r_text::names::STANDALONE;
 
 use l7r_records::features::spec_dir;
 
@@ -79,7 +79,7 @@ const WRITER_SINCE: &str = "2026-11-21T08:32:51Z";
 const STAGING: &str = "refs/heads/staging";
 
 fn re(p: &str) -> Regex {
-    l7r_base::regex::build(p).unwrap_or_else(|e| unreachable!("a fixed pattern: {e}"))
+    l7r_text::regex::build(p).unwrap_or_else(|e| unreachable!("a fixed pattern: {e}"))
 }
 
 // What the run is given.
@@ -119,7 +119,7 @@ fn given(args: &[String], env: &Reader) -> Option<Given> {
     }
     let root = root?;
     let dir = dir.unwrap_or_else(|| {
-        l7r_base::layout::log_path_in(&root, "x", env)
+        l7r_text::layout::log_path_in(&root, "x", env)
             .parent()
             .map_or_else(PathBuf::new, Path::to_path_buf)
     });
@@ -607,7 +607,7 @@ fn write_back(path: &Path, mut kept: Vec<u8>, mut read: usize) -> Result<(), Str
 // The command: every log in the directory re-filed (or, `--dry-run`, only counted), the counts printed.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
-    cli_in(args, &l7r_base::env::opt)
+    cli_in(args, &l7r_text::env::opt)
 }
 
 // [`cli`] reading the environment `env`: a test passes its own, never a session's exports.

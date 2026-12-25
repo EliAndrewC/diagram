@@ -9,21 +9,21 @@ use super::{
     asking_gm, clone_of, host_pane, human, in_retry_wait, input_empty, judge, lane_works,
     live_sessions, now, resume_command, run_pass, unfinished, whole, Paths,
 };
-use l7r_base::testkit::{git::run, held_clone, program, says};
+use l7r_os::testkit::{git::run, held_clone, program, says};
 
 fn git(dir: &Path, args: &[&str]) {
     assert!(run(&dir.to_string_lossy(), args).ok(), "{args:?}");
 }
 
 struct World {
-    root: l7r_base::tempdir::TempDir,
+    root: l7r_os::tempdir::TempDir,
     clone: PathBuf,
     p: Paths,
 }
 
 // A mirror on main, a clone of it, an empty registry and projects, and a fake tmux.
 fn world(tag: &str) -> World {
-    let root = l7r_base::tempdir::TempDir::new(&format!("guard-pass-{tag}"));
+    let root = l7r_os::tempdir::TempDir::new(&format!("guard-pass-{tag}"));
     let (mirror, clone) = (root.join("mirror"), root.join("clone"));
     for d in [
         &mirror,

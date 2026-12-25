@@ -2,9 +2,9 @@
 // code under test reads them. A fixture that runs the real `git init`, `add` and `commit` starts a process for each; here the fixture
 // calls [`run`] with the same words, and every `git` the code then asks is answered from the values.
 //
-// Two places give its answers. In the guards' test builds `l7r_base` does, at its `tool` and its `spawn` (`testkit::git`), since every one
-// of the guards' git questions passes one of the two. A gate crate's tests build `l7r_base` without its test parts, so there the fixture
-// gives [`output`] to `l7r_base::spawn::answering`. This is a crate of its own, naming none of ours, so that both can reach it.
+// Two places give its answers. In the guards' test builds `l7r_os` does, at its `tool` and its `spawn` (`testkit::git`), since every one
+// of the guards' git questions passes one of the two. A gate crate's tests build `l7r_os` without its test parts, so there the fixture
+// gives [`output`] to `l7r_os::spawn::answering`. This is a crate of its own, naming none of ours, so that both can reach it.
 //
 // A test thread with no such repository asks the real git. A subcommand not known here goes to the real git where it is started through
 // `spawn` ([`output`]). A command or option not known here panics, so a new question is never answered wrongly. `tests/e2e.rs` and
@@ -34,7 +34,7 @@ mod pick;
 mod read;
 mod remote;
 mod runs;
-#[path = "../../base/src/sha1.rs"]
+#[path = "../../os/src/sha1.rs"]
 mod sha1;
 mod stash;
 mod state;
@@ -377,7 +377,7 @@ fn innermost<'a>(repos: &'a mut [Repo], at: &Path) -> Option<&'a mut Repo> {
     holds.max_by_key(|(deep, _)| *deep).map(|(_, r)| r)
 }
 
-// What `cmd`, a git command made by hand and started through `l7r_base::spawn` with `input` on its stdin, prints by [`asked`]. None where
+// What `cmd`, a git command made by hand and started through `l7r_os::spawn` with `input` on its stdin, prints by [`asked`]. None where
 // this thread holds no repository, or for a subcommand not known here (`bisect`): that goes to the real git.
 pub fn output(cmd: &Command, input: &str) -> Option<Output> {
     if cmd.get_program() != "git" {

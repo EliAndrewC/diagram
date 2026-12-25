@@ -4,7 +4,7 @@ use super::super::sections::{block_digest, digest};
 use super::super::tests::{git, repo};
 use super::{answered, counted, git_dirs, keep, recall, History, CHUNK};
 use crate::checks::scratch;
-use l7r_base::testkit::git::sharing;
+use l7r_os::testkit::git::sharing;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Duration;

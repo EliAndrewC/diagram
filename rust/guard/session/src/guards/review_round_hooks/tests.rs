@@ -6,17 +6,17 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{answer, classify_mode, cli, decide, plan_rounds, verdict, verdict_of, Ctx, Outcome};
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
 
 mod rounds;
 
 pub(super) const NO_STALE: &str = "";
 const NO_ACTIVE: &str = "";
 
-pub(super) fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-round-{tag}"));
+pub(super) fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-round-{tag}"));
     std::fs::create_dir_all(d.join("specs/301-x")).unwrap();
     std::fs::create_dir_all(d.join("specs/302-y")).unwrap();
     std::fs::create_dir_all(d.join(".git")).unwrap();
@@ -35,11 +35,11 @@ pub(super) fn ctx(d: &Path, stale: &str, active: &str) -> Ctx {
 fn ctx_ending(d: &Path, stale: &str, (code, active): (i32, &str)) -> Ctx {
     let (stale, active) = (stale.to_owned(), active.to_owned());
     let gate = d.join("scripts/gates/l7r-gate.sh");
-    l7r_base::testkit::launcher(&gate, move |words| {
+    l7r_os::testkit::launcher(&gate, move |words| {
         if words.starts_with(&["plan", "door", "active-task"]) {
-            l7r_base::testkit::says(code, &active)
+            l7r_os::testkit::says(code, &active)
         } else {
-            l7r_base::testkit::says(0, &stale)
+            l7r_os::testkit::says(0, &stale)
         }
     });
     Ctx {
@@ -561,7 +561,7 @@ fn inside_a_repository_the_clone_is_its_top_level() {
     let d = world("repo");
     let at = d.to_string_lossy().into_owned();
     std::fs::remove_dir_all(d.join(".git")).unwrap();
-    assert!(l7r_base::tool::ask(Path::new("/"), "git", &["init", "-q", &at], "").ok());
+    assert!(l7r_os::tool::ask(Path::new("/"), "git", &["init", "-q", &at], "").ok());
     let e = Event {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_name": "Agent", "cwd": at, "tool_input": {"subagent_type": "spec-fidelity", "prompt": "MODE 1"}}),
@@ -575,7 +575,7 @@ fn inside_a_repository_the_clone_is_its_top_level() {
 #[test]
 fn a_round_taken_in_a_linked_worktree_is_the_clones() {
     let d = world("linked");
-    let (clone, tree) = l7r_base::testkit::held_linked_worktree(&d);
+    let (clone, tree) = l7r_os::testkit::held_linked_worktree(&d);
     std::fs::create_dir_all(tree.join("specs/301-x")).unwrap();
     std::fs::write(tree.join("specs/301-x/spec.md"), "# 301\n").unwrap();
     let c = plain(&tree);
@@ -602,7 +602,7 @@ fn in_the_develop_branch_layout_a_round_is_the_main_checkouts() {
     let d = world("layout");
     let common = d.join(".git");
     let tree = |role: &str| {
-        let t = d.join(l7r_base::layout::WORKTREES).join(role);
+        let t = d.join(l7r_text::layout::WORKTREES).join(role);
         let gd = common.join("worktrees").join(role);
         std::fs::create_dir_all(&gd).unwrap();
         std::fs::create_dir_all(t.join("specs/301-x")).unwrap();
@@ -616,13 +616,13 @@ fn in_the_develop_branch_layout_a_round_is_the_main_checkouts() {
         t
     };
     let (coord, b1) = (tree("coordinator"), tree("b1"));
-    let entry = l7r_base::builder_pool::Tree {
+    let entry = l7r_text::builder_pool::Tree {
         tree: coord.clone(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&common, &[entry]).unwrap();
+    l7r_text::builder_pool::write(&common, &[entry]).unwrap();
     assert_eq!(
         spec("MODE 2 of specs/301-x", &coord, &plain(&coord)).rule,
         "first-round"

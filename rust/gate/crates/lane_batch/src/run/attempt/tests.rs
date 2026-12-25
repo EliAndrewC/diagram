@@ -1,6 +1,6 @@
 // A red attempt's first-pass refusal, read on reds held in memory: no git, no `make`.
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::super::bare::{bare, hand_in, sha, Bare};
 use super::super::fixup::tests::{changes, lane, redden, reds, row, strings};
@@ -440,20 +440,20 @@ fn a_wind_down_parks_the_open_batch_before_its_gate_and_a_plain_hold_parks_nothi
 // read.
 #[test]
 fn a_check_s_phase_line_in_the_lane_s_tree_is_filed_where_the_attribution_reads_it() {
-    use l7r_base::layout::log_path_in;
     use l7r_event_log::guards::event_log_hooks::{append_row_with, now_stamp, phase_row};
+    use l7r_text::layout::log_path_in;
     let b = bare("lane-attempt-filed");
     let own = b.common.join("worktrees/land");
     std::fs::create_dir_all(&own).unwrap();
     std::fs::write(own.join("commondir"), "../..\n").unwrap();
     std::fs::write(b.tree.join(".git"), format!("gitdir: {}\n", own.display())).unwrap();
-    let lane = l7r_base::builder_pool::Tree {
+    let lane = l7r_text::builder_pool::Tree {
         tree: b.tree.clone(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::LANE.to_owned()],
+        tasks: vec![l7r_text::builder_pool::LANE.to_owned()],
         since: "2026-11-28T00:00:00Z".to_owned(),
     };
-    l7r_base::builder_pool::write(&b.common, &[lane]).unwrap();
+    l7r_text::builder_pool::write(&b.common, &[lane]).unwrap();
     let land = &b.tree;
     std::fs::create_dir_all(land.join("specs/999-other")).unwrap();
     std::fs::write(land.join("specs/999-other/tasks.md"), "- [ ] T01 x\n").unwrap();

@@ -9,9 +9,9 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 pub use l7r_base::cited_url::{clean, url_id};
-use l7r_base::html_text::escape;
-use l7r_base::py_text::is_space;
-use l7r_base::pyjson::{py_str, truthy};
+use l7r_os::html_text::escape;
+use l7r_text::py_text::is_space;
+use l7r_text::pyjson::{py_str, truthy};
 use serde_json::{Map, Value};
 
 use crate::record::questions::QUESTIONS;
@@ -207,7 +207,7 @@ fn iso_day(text: &str) -> Result<i64> {
             "ValueError",
             format!(
                 "Invalid isoformat string: {}",
-                l7r_base::py_text::repr(text)
+                l7r_text::py_text::repr(text)
             ),
         )
     };

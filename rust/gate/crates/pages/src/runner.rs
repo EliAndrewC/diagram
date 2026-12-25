@@ -102,7 +102,7 @@ pub fn uuid4() -> String {
 //
 // No repository stands above `root`.
 pub fn git_dir(root: &str, name: &str) -> Result<String, String> {
-    l7r_base::layout::common_dir(Path::new(root))
+    l7r_text::layout::common_dir(Path::new(root))
         .map(|common| py_join(&text(&common), name))
         .ok_or_else(|| format!("{root}: no git directory above it"))
 }
@@ -121,20 +121,20 @@ pub fn floor_flags(root: &str) -> Vec<String> {
     let root = root.trim_end_matches('/');
     let mut excludes = vec![format!("{root}/CLAUDE.md")];
     // the main checkout's, where the tree is not it: `/diagram` above a `.worktrees/` tree
-    if let Some(main) = l7r_base::layout::Layout::of(Path::new(root)).map(|l| l.main_checkout()) {
+    if let Some(main) = l7r_text::layout::Layout::of(Path::new(root)).map(|l| l.main_checkout()) {
         if main != Path::new(root) {
             excludes.insert(0, format!("{}/CLAUDE.md", text(&main)));
         }
     }
     flags.push("--settings".to_owned());
-    flags.push(l7r_base::pyjson::dumps(
+    flags.push(l7r_text::pyjson::dumps(
         &json!({"claudeMdExcludes": excludes}),
         None,
         true,
     ));
     let appended: Vec<String> = PROMPT_FILES
         .iter()
-        .map(|f| l7r_base::py_text::strip(&read_lossy(Path::new(&py_join(root, f)))).to_owned())
+        .map(|f| l7r_text::py_text::strip(&read_lossy(Path::new(&py_join(root, f)))).to_owned())
         .filter(|t| !t.is_empty())
         .collect();
     if !appended.is_empty() {
@@ -389,7 +389,7 @@ fn launch(args: &[String], exe: &Path, escape: &escape_log::Env, launcher: &str)
     if let Err(e) = std::fs::File::create(&run_log) {
         return raised("page-session", out, &format!("{run_log}: {e}"));
     }
-    let dumps = |v: &Value| l7r_base::pyjson::dumps(v, None, true);
+    let dumps = |v: &Value| l7r_text::pyjson::dumps(v, None, true);
     let work = [
         root.clone(),
         name.clone(),

@@ -236,7 +236,7 @@ fn ranks_of_houses() {
     assert!(groups(&[json!("a")]).is_err());
     let root = crate::checks::scratch("spec-row-spread");
     let git = |args: &[&str]| {
-        let out = l7r_base::spawn::output(
+        let out = l7r_os::spawn::output(
             std::process::Command::new("git")
                 .arg("-C")
                 .arg(&*root)

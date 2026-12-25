@@ -16,7 +16,7 @@ pub fn with_beside<T>(common: &Path, which: Which, poll_s: f64, work: impl FnOnc
     with_beside_as(
         common,
         which,
-        &|k: &str| l7r_base::env::opt(k),
+        &|k: &str| l7r_text::env::opt(k),
         poll_s,
         work,
     )
@@ -55,7 +55,7 @@ pub fn with_beside_as<T>(
     work: impl FnOnce() -> T,
 ) -> T {
     // the runner's memory arenas are capped before its sweeps' threads are started (`l7r_base`'s `arena.rs`)
-    l7r_base::arena::cap();
+    l7r_os::arena::cap();
     let stop = std::sync::atomic::AtomicBool::new(false);
     let starts = || l7r_lane::lane_wake::in_promotion(common) == (which == Which::Check);
     let poll_s = poll_s.max(POLL_MIN_S);
@@ -143,7 +143,7 @@ pub(super) fn beside(
             }
         }
         // the sweep's parsed logs are freed; this gives their pages back (`l7r_base`'s `arena.rs`)
-        l7r_base::arena::trim();
+        l7r_os::arena::trim();
         let until = std::time::Instant::now() + poll;
         while !stop.load(Ordering::Relaxed) {
             let left = until.saturating_duration_since(std::time::Instant::now());

@@ -7,13 +7,13 @@ use super::reads::Reads;
 use super::{cli_held, list, note, remind};
 
 fn git(repo: &Path, args: &[&str]) -> String {
-    l7r_base::testkit::git::run(&repo.to_string_lossy(), args).out
+    l7r_os::testkit::git::run(&repo.to_string_lossy(), args).out
 }
 
 // A repository with two commits, `develop` at the first: the clone, and the commits.
-fn world(tag: &str) -> (l7r_base::tempdir::Held<PathBuf>, String, String) {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-owed-wait-{tag}"));
+fn world(tag: &str) -> (l7r_os::tempdir::Held<PathBuf>, String, String) {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-owed-wait-{tag}"));
     let at = d.canonicalize().unwrap();
     git(&at, &["init", "-q"]);
     let mut shas = Vec::new();
@@ -23,8 +23,8 @@ fn world(tag: &str) -> (l7r_base::tempdir::Held<PathBuf>, String, String) {
     }
     git(&at, &["update-ref", "refs/heads/develop", &shas[0]]);
     // a wait that does not hold gives up after a second's ceiling, read once
-    l7r_base::env::set("L7R_WAIT_FOR_POLL_S", "1");
-    l7r_base::env::set("L7R_WAIT_FOR_CEILING_S", "1");
+    l7r_text::env::set("L7R_WAIT_FOR_POLL_S", "1");
+    l7r_text::env::set("L7R_WAIT_FOR_CEILING_S", "1");
     let (a, b) = (shas[0].clone(), shas[1].clone());
     (d.hold(at), a, b)
 }
@@ -75,7 +75,7 @@ fn a_wait_whose_condition_comes_to_hold_while_it_sleeps_says_so_without_already(
     let (d, _, b) = world("later");
     let at = d.to_string_lossy().into_owned();
     // develop reaches b in the wait's first sleep, after its first reading; the ceiling stands past that sleep
-    l7r_base::env::set("L7R_WAIT_FOR_CEILING_S", "60");
+    l7r_text::env::set("L7R_WAIT_FOR_CEILING_S", "60");
     let lands = || {
         git(&d, &["update-ref", "refs/heads/develop", &b]);
     };
@@ -146,7 +146,7 @@ fn an_owe_on_a_condition_is_recorded_read_at_once_and_waits_on_nothing() {
 fn the_list_the_prompt_and_the_stop_name_an_item_whose_condition_holds() {
     let (d, a, b) = world("named");
     let at = d.to_string_lossy().into_owned();
-    l7r_base::env::set("L7R_OWED_NOW", "86400");
+    l7r_text::env::set("L7R_OWED_NOW", "86400");
     let row = |note: &str, when: &str| {
         serde_json::json!({"utc": "1970-01-02T00:00:00Z", "at": 86400, "note": note, "when": when, "state": "open", "reminded": 0}).to_string()
     };

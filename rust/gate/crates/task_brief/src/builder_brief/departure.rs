@@ -3,10 +3,10 @@
 
 use std::path::Path;
 
-use l7r_base::builder_pool;
 use l7r_queue::builder_queue::light::Lights;
 use l7r_queue::builder_queue::policy;
 use l7r_queue::sched_escape;
+use l7r_text::builder_pool;
 
 use super::offered;
 use crate::builder_tree::Env;

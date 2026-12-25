@@ -10,7 +10,7 @@ use super::{
 };
 use crate::record::testkit::{commit, git_held};
 
-fn tree(tag: &str) -> l7r_base::tempdir::TempDir {
+fn tree(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
     let q = root.join("research/questions");
     std::fs::create_dir_all(&q).unwrap();

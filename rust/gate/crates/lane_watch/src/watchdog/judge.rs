@@ -44,7 +44,7 @@ fn filings(common: &Path, since: f64, until: f64) -> Vec<f64> {
     git.args(l7r_gate_core::spec_dir::pathspecs("tasks.md"));
     git.args(l7r_gate_core::spec_dir::pathspecs(task_diff::FILES[0]));
     git.arg(task_diff::STANDALONE_FILES[0]);
-    let out = l7r_base::spawn::output(&mut git)
+    let out = l7r_os::spawn::output(&mut git)
         .map(|o| task_diff::as_lines(&String::from_utf8_lossy(&o.stdout)))
         .unwrap_or_default();
     let mut at = 0.0;
@@ -83,7 +83,7 @@ fn acted(
         .iter()
         .any(|r| within(r, "done"));
     let briefed = || {
-        read(&common.join(l7r_base::names::POOL_LOG))
+        read(&common.join(l7r_text::names::POOL_LOG))
             .iter()
             .any(|r| r["event"] == "brief" && within(r, "utc"))
     };
@@ -179,7 +179,7 @@ fn restarts(common: &Path, watch: &[Value]) -> Vec<String> {
         .filter(|l| l["event"] == RESTART || l["event"] == GAVE_UP)
         .filter_map(|l| {
             let at = l["utc"].as_str()?;
-            (l7r_base::iso::parse(at)? >= since).then_some((at, l))
+            (l7r_os::iso::parse(at)? >= since).then_some((at, l))
         })
         .map(|(at, l)| {
             let which = if l["tier"] == crate::tier::TIER {

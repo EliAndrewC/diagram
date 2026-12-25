@@ -5,8 +5,8 @@
 use std::path::{Path, PathBuf};
 
 use super::*;
-use l7r_base::names::POOL_LOG;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
+use l7r_text::names::POOL_LOG;
 
 fn tree(path: &str, feature: &str, tasks: &[&str]) -> Tree {
     Tree {
@@ -270,7 +270,7 @@ fn the_facts_are_read_from_the_clone() {
         &common.join(POOL_LOG),
         "{\"event\":\"take\",\"detail\":\"451 T6\"}\nnot json\n{\"event\":\"done\",\"detail\":\"451 T6,T7\"}\n{\"event\":\"done\",\"detail\":\"451 T6\"}\n{\"event\":\"done\",\"detail\":\"9 T8\"}\n{\"event\":\"done\"}\n",
     );
-    let trees = l7r_base::builder_pool::read(&common);
+    let trees = l7r_text::builder_pool::read(&common);
     let f = facts(&clone, &common, &clone.join("specs/451-x"), &trees);
     assert_eq!(f.key, "451");
     // a box the tick archived is ticked too
@@ -323,7 +323,7 @@ fn the_facts_are_read_from_the_clone() {
 #[test]
 fn the_counts_are_the_record_s_whatever_the_environment_says() {
     for name in ["L7R_BUILDERS", "L7R_BUILDER_POOL", "L7R_BUILDERS_LIGHT"] {
-        l7r_base::env::set(name, "15");
+        l7r_text::env::set(name, "15");
     }
     assert_eq!(builders(None), BUILDERS);
     let t = TempDir::new("queue-builders-recorded");
@@ -336,12 +336,12 @@ fn the_counts_are_the_record_s_whatever_the_environment_says() {
     .unwrap();
     assert_eq!(builders(Some(t.path())), 6);
     assert_eq!(
-        l7r_base::builder_pool::cap(l7r_lane::tiers::builders_at(t.path()), None),
-        6 + l7r_base::builder_pool::SPARE
+        l7r_text::builder_pool::cap(l7r_lane::tiers::builders_at(t.path()), None),
+        6 + l7r_text::builder_pool::SPARE
     );
     assert_eq!(
-        l7r_base::builder_pool::cap(None, None),
-        l7r_base::builder_pool::CAP + l7r_base::builder_pool::SPARE
+        l7r_text::builder_pool::cap(None, None),
+        l7r_text::builder_pool::CAP + l7r_text::builder_pool::SPARE
     );
     assert_eq!(recorded(None, 9), 9);
     // a count the clone's living sampler stepped to lowers the queue's count, never the pool's cap, and never raises it
@@ -356,13 +356,13 @@ fn the_counts_are_the_record_s_whatever_the_environment_says() {
     std::fs::write(common.join(l7r_lane::builder_auto::FILE), r#"{"count": 3}"#).unwrap();
     assert_eq!(builders(Some(t.path())), 3);
     assert_eq!(
-        l7r_base::builder_pool::cap(l7r_lane::tiers::builders_at(t.path()), None),
-        6 + l7r_base::builder_pool::SPARE
+        l7r_text::builder_pool::cap(l7r_lane::tiers::builders_at(t.path()), None),
+        6 + l7r_text::builder_pool::SPARE
     );
     std::fs::write(common.join(l7r_lane::builder_auto::FILE), r#"{"count": 9}"#).unwrap();
     assert_eq!(builders(Some(t.path())), 6);
     for name in ["L7R_BUILDERS", "L7R_BUILDER_POOL", "L7R_BUILDERS_LIGHT"] {
-        l7r_base::env::unset(name);
+        l7r_text::env::unset(name);
     }
 }
 
@@ -495,7 +495,7 @@ fn an_open_performance_task_s_entry_is_offered_before_an_earlier_one() {
         &dir.join("tasks.md"),
         "- [ ] T3 open\n- [ ] T6 open\n- [ ] T7 [perf] the faster gate\n",
     );
-    let trees = l7r_base::builder_pool::read(&common);
+    let trees = l7r_text::builder_pool::read(&common);
     let b = board(&clone, &common, &dir, &trees).unwrap();
     assert_eq!(b.next.pick, Some(2));
     let said: Vec<String> = b

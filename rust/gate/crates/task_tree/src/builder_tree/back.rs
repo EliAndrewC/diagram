@@ -17,9 +17,9 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use l7r_base::builder_pool::Tree;
 use l7r_gate_core::Reply;
 use l7r_queue::builder_queue::light::BACK;
+use l7r_text::builder_pool::Tree;
 
 use super::{git, keep, log_line, pin, release, some, Env, Pool, LOG};
 use crate::dones::{apply_one, builds_on, built_on, rest};
@@ -90,7 +90,7 @@ fn kept(
     // a repair spanning features names another's task `<feature>:<task>`: a line for each feature, as the reader asks
     let mut features: Vec<(String, Vec<String>)> = Vec::new();
     for t in &held.tasks {
-        let (key, task) = l7r_base::names::own(&held.feature, t);
+        let (key, task) = l7r_text::names::own(&held.feature, t);
         match features.iter_mut().find(|(k, _)| k == key) {
             Some((_, ts)) => ts.push(task.to_owned()),
             None => features.push((key.to_owned(), vec![task.to_owned()])),

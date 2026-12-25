@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::{write, Tree, COORDINATOR, LANE};
-use l7r_base::env::Rooted;
+use l7r_text::builder_pool::{write, Tree, COORDINATOR, LANE};
+use l7r_text::env::Rooted;
 
 use super::super::tests::{fx, has, NOTE};
 use super::{rule, HandHold as _, Route, ESCAPE, GUARD};
@@ -18,7 +18,7 @@ pub(in super::super) fn adopt(root: &Path, tree: &Path) {
         tasks: vec![LANE.to_owned()],
         since: "2026-11-28T00:00:00Z".to_owned(),
     };
-    let mut trees = l7r_base::builder_pool::read_all(&root.join(".git"));
+    let mut trees = l7r_text::builder_pool::read_all(&root.join(".git"));
     trees.retain(|t| !t.lane());
     trees.push(lane);
     write(&root.join(".git"), &trees).unwrap();

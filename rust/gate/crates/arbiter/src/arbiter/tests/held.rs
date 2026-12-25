@@ -4,8 +4,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::{self, Tree};
 use l7r_check_rounds::checks::arbiter::rulings_of;
+use l7r_text::builder_pool::{self, Tree};
 use serde_json::{json, Value};
 
 use super::home::{accept, checkout, git_in, owed_at, tasks};
@@ -24,7 +24,7 @@ fn review(verdicts: &[(&str, &str)]) -> String {
 
 // [`checkout`] with builder tree `b1` holding a task, T78: its section and two BLOCKED rounds there, the stub and another task's one
 // CLEAR round in the coordinator's tree, the round owed. `(held, main checkout, coordinator, b1)`.
-fn t78(tag: &str) -> (l7r_base::tempdir::Held<PathBuf>, PathBuf, PathBuf, PathBuf) {
+fn t78(tag: &str) -> (l7r_os::tempdir::Held<PathBuf>, PathBuf, PathBuf, PathBuf) {
     let (held, m, coord) = checkout(tag);
     git_in(&m, &["worktree", "add", "-q", "--detach", ".worktrees/b1"]);
     let b1 = m.join(".worktrees/b1");

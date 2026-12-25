@@ -6,19 +6,16 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{greedy_command, judge, last_gate, parse_utc, standing, tree_of, Seams};
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
 
 // A tree with a `.git`, its streak file and seams; the clock at 1,000,000 s.
-fn tree(tag: &str) -> (l7r_base::tempdir::TempDir, Seams) {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-measure-{tag}"));
+fn tree(tag: &str) -> (l7r_os::tempdir::TempDir, Seams) {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-measure-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     std::fs::create_dir_all(d.join("scripts/gates")).unwrap();
-    l7r_base::testkit::write_executable(
-        &d.join("scripts/gates/l7r-gate.sh"),
-        "#!/bin/sh\necho 70\n",
-    );
+    l7r_os::testkit::write_executable(&d.join("scripts/gates/l7r-gate.sh"), "#!/bin/sh\necho 70\n");
     let seams = Seams {
         streak: d.join("s.measures"),
         budget: 1,
@@ -74,7 +71,7 @@ fn the_second_expensive_measurement_is_refused_once() {
 #[test]
 fn the_reminder_carries_no_median_when_the_tool_answers_none() {
     let (root, s) = tree("nocost");
-    l7r_base::testkit::write_executable(
+    l7r_os::testkit::write_executable(
         &root.join("scripts/gates/l7r-gate.sh"),
         "#!/bin/sh\nexit 1\n",
     );
@@ -410,7 +407,7 @@ fn the_streak_counts_the_full_gates_a_command_runs_however_they_are_spelled() {
 }
 
 // Two trees of one repository, each with its own git directory and one store between them: the first gated green 45 minutes ago.
-fn two_trees(tag: &str) -> (l7r_base::tempdir::TempDir, Seams, PathBuf, PathBuf) {
+fn two_trees(tag: &str) -> (l7r_os::tempdir::TempDir, Seams, PathBuf, PathBuf) {
     let (d, s) = tree(tag);
     let root = std::fs::canonicalize(d.path()).unwrap();
     let made = ["a", "b"].map(|name| {

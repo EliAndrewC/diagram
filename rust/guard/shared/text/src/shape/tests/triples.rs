@@ -1,0 +1,67 @@
+// A triple-quoted string read in time. The pattern `(?s)"""(?:\\.|(?!""").)*"""|'''(?:\\.|(?!''').)*'''` takes a backslash and the
+// character after it, or the backslash alone, so an opening nothing closes, followed by n backslashes, costs its backtracking
+// search 2^n tries; the scan must not. The text is read here in a process of its own - this test run again as that process - under
+// a deadline.
+
+use std::process::Command;
+use std::time::{Duration, Instant};
+
+use super::super::triple_quoted_spans;
+
+// The variable that makes a child run read the text.
+const CHILD: &str = "L7R_SHAPE_TRIPLE_IN_TIME";
+
+// An opening nothing closes, then forty escapes and a lone quote: 2^40 tries for the backtracking search.
+fn unclosed() -> String {
+    format!("s = '''it {} '", "\\n".repeat(40))
+}
+
+#[test]
+fn a_triple_quote_nothing_closes_is_read_in_time() {
+    if std::env::var_os(CHILD).is_some() {
+        println!("T113 read {:?}", triple_quoted_spans(&unclosed()));
+        return;
+    }
+    let mut child = Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "shape::tests::triples::a_triple_quote_nothing_closes_is_read_in_time",
+            "--nocapture",
+        ])
+        .env(CHILD, "1")
+        .stdout(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    let deadline = Instant::now() + Duration::from_secs(30);
+    let done = loop {
+        let status = child.try_wait().unwrap();
+        if status.is_some() || Instant::now() > deadline {
+            break status;
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    };
+    let _ = child.kill();
+    let out = child.wait_with_output().unwrap();
+    let said = String::from_utf8_lossy(&out.stdout);
+    let answered = done.is_some_and(|s| s.success());
+    assert!(answered, "the read did not answer in 30 s: {said}");
+    assert!(said.contains("T113 read []"), "{said}");
+}
+
+// The scan finds the spans that the pattern built here finds, on every text of up to 4 pieces of a double quote, three, a single
+// quote, three, a backslash, a letter, a newline and a character of two bytes, and on the empty text.
+#[test]
+fn the_scan_finds_the_triple_quoted_strings_the_pattern_found() {
+    let pattern =
+        crate::regex::build(r#"(?s)"""(?:\\.|(?!""").)*"""|'''(?:\\.|(?!''').)*'''"#).unwrap();
+    let pieces = ["\"", "\"\"\"", "'", "'''", "\\", "a", "\n", "é"];
+    let texts = l7r_os::testkit::texts_by(&pieces, 4);
+    for text in &texts {
+        let found: Vec<(usize, usize)> = pattern
+            .find_iter(text)
+            .map_while(Result::ok)
+            .map(|m| (m.start(), m.end() - 1))
+            .collect();
+        assert_eq!(triple_quoted_spans(text), found, "{text:?}");
+    }
+}

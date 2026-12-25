@@ -227,7 +227,7 @@ fn owed_cli(root: &Path) -> Outcome {
 // The git common directory of `root`, absolute.
 pub(super) fn common(root: &Path) -> Option<PathBuf> {
     let asked = ["rev-parse", "--path-format=absolute", "--git-common-dir"];
-    let done = l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(asked))
+    let done = l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args(asked))
         .ok()
         .filter(|o| o.status.success())?;
     Some(PathBuf::from(String::from_utf8_lossy(&done.stdout).trim()))

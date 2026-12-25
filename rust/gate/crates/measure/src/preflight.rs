@@ -17,7 +17,7 @@ use std::time::Instant;
 
 use serde_json::Value;
 
-use l7r_base::tool::ask_git_private;
+use l7r_os::tool::ask_git_private;
 
 use crate::cohort::git as git_said;
 use crate::Reply;
@@ -68,7 +68,7 @@ fn hash_paths(root: &Path, paths: &[String]) -> Option<Vec<String>> {
     ask.arg("-C")
         .arg(root)
         .args(["hash-object", "-w", "--stdin-paths"]);
-    let done = l7r_base::spawn::fed(&mut ask, paths.join("\n")).ok()?;
+    let done = l7r_os::spawn::fed(&mut ask, paths.join("\n")).ok()?;
     done.status.success().then(|| {
         String::from_utf8_lossy(&done.stdout)
             .split_whitespace()
@@ -115,7 +115,7 @@ pub fn tree_moved(
 }
 
 fn blob(root: &Path, spec: &str) -> Option<Vec<u8>> {
-    let done = l7r_base::spawn::output(
+    let done = l7r_os::spawn::output(
         Command::new("git")
             .arg("-C")
             .arg(root)
@@ -127,7 +127,7 @@ fn blob(root: &Path, spec: &str) -> Option<Vec<u8>> {
 
 // `FEATURE_RECORDS` as paths in the active feature's folder (`.tooling/feature.json`).
 fn active_records(root: &Path) -> BTreeSet<String> {
-    let parsed: Option<Value> = std::fs::read_to_string(l7r_base::tooling_home::pointer(root))
+    let parsed: Option<Value> = std::fs::read_to_string(l7r_os::tooling_home::pointer(root))
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok());
     let dir = parsed

@@ -28,7 +28,7 @@ use super::{boxes, keep_both, merge_file, once, Kind};
 pub fn tasks_union(root: &Path, base: &str, ours: &str, theirs: &str) -> Result<String, String> {
     let sides = pointed_sides(vec![base.to_owned(), ours.to_owned(), theirs.to_owned()]);
     let (base, ours, theirs) = (sides[0].as_str(), sides[1].as_str(), sides[2].as_str());
-    let dir = l7r_base::tempdir::TempDir::new("l7r-land-tasks-union");
+    let dir = l7r_os::tempdir::TempDir::new("l7r-land-tasks-union");
     let mut files = Vec::new();
     for (name, text) in [("1", base), ("2", ours), ("3", theirs)] {
         let file = dir.path().join(name);

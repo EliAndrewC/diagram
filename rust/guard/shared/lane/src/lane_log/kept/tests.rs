@@ -1,6 +1,6 @@
 use super::{lines_kept, lines_slim};
 use crate::lane_log::{batch_states, batches};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 // The slim reading holds every line the kept one does, each less the fields it names and no other; a line that is no object is none.
 #[test]
@@ -53,7 +53,7 @@ fn a_hand_in_s_questions_are_answered_the_same_from_the_kept_lines() {
     use std::io::Write;
     let t = TempDir::new("kept-hand-in");
     let common = t.path();
-    let pool = common.join(l7r_base::names::POOL_LOG);
+    let pool = common.join(l7r_text::names::POOL_LOG);
     let lane = write::path(common);
     std::fs::create_dir_all(lane.parent().unwrap()).unwrap();
     let grow = |file: &std::path::Path, text: &str| {

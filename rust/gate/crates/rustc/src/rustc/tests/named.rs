@@ -8,7 +8,7 @@ fn words(w: &[&str]) -> Vec<String> {
 }
 
 // `rust/a`, `rust/b`, and under a family `rust/g/crates/a` (a second `a`) and `rust/g/crates/c`.
-fn family() -> l7r_base::tempdir::TempDir {
+fn family() -> l7r_os::tempdir::TempDir {
     let (root, ..) = two_crates();
     for name in ["a", "c"] {
         let dir = root.join(format!("rust/g/crates/{name}"));

@@ -59,7 +59,7 @@ const HELD: &str = "promotion-held";
 
 // When promotion was last seen held on purpose under `common`; none where it never was.
 fn held(common: &Path) -> Option<f64> {
-    let kept = std::fs::read_to_string(l7r_base::names::lane_dir(common).join(HELD)).ok()?;
+    let kept = std::fs::read_to_string(l7r_text::names::lane_dir(common).join(HELD)).ok()?;
     kept.trim().parse().ok()
 }
 
@@ -67,7 +67,7 @@ fn held(common: &Path) -> Option<f64> {
 // promotion is said too soon, never missed.
 fn holding(common: &Path, now: f64) {
     let _ = std::fs::write(
-        l7r_base::names::lane_dir(common).join(HELD),
+        l7r_text::names::lane_dir(common).join(HELD),
         now.to_string(),
     );
 }

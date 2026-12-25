@@ -51,7 +51,7 @@ pub(super) fn parents(common: &Path, root: &Path, env: Env) -> Vec<String> {
         .collect();
     let same =
         |t: &Path| t == root || std::fs::canonicalize(t).ok() == std::fs::canonicalize(root).ok();
-    l7r_base::builder_pool::read(common)
+    l7r_text::builder_pool::read(common)
         .into_iter()
         .filter(|t| !t.free() && same(&t.tree))
         .flat_map(|t| {

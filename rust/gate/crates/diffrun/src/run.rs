@@ -86,12 +86,9 @@ fn env(
 
 fn kill_group(pid: u32) {
     // the whole process group: a step's own children (a loopback server, a browser) die with it, so none outlives its world. A system
-    // call and not the `kill` program, whose start after every command would be much of a side's time; sent through `l7r_base::signal`,
+    // call and not the `kill` program, whose start after every command would be much of a side's time; sent through `l7r_os::signal`,
     // which refuses group 0 and 1, since a signal to either reaches far more than the step
-    l7r_base::signal::send(
-        l7r_base::signal::Target::Group(pid),
-        l7r_base::signal::SIGKILL,
-    );
+    l7r_os::signal::send(l7r_os::signal::Target::Group(pid), l7r_os::signal::SIGKILL);
 }
 
 fn reader(pipe: Option<impl Read + Send + 'static>) -> std::thread::JoinHandle<Vec<u8>> {

@@ -25,17 +25,17 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use fancy_regex::Regex;
 use serde_json::{Map, Value};
 
-use l7r_base::log::{self, civil};
-use l7r_base::py_text::lines_kept;
-use l7r_base::regex::Lazy;
-use l7r_base::session::Session;
-use l7r_base::sha1;
 use l7r_base::state::field;
 use l7r_hooks::protocol::timing::part;
 use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
 use l7r_lane_facts::shown;
+use l7r_os::log::{self, civil};
+use l7r_os::session::Session;
+use l7r_os::sha1;
 use l7r_records::gm_questions::{self, Level, Status};
 use l7r_records::ledger;
+use l7r_text::py_text::lines_kept;
+use l7r_text::regex::Lazy;
 use words::said;
 
 pub const GUARD: Guard = Guard {
@@ -61,7 +61,7 @@ const FILTER: &str = "escalation-check";
 const TOLD_AT_DISPATCH: &str = "A review is running, so its findings will need the escalation-check filter before any of them reach the GM: dispatch `escalation-check` with your DRAFT writeup as the prompt, and it returns keep/cut/rewrite per item with the norms it could not verify. The GM asked for this after three findings reached them that no project norm supported (2026-09-12). If you will relay nothing, say so with ESCALATION_OK=\"<reason>\".";
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // Each pattern is built only for a text that passes its word check, a necessary condition of a match (`words`).
@@ -543,7 +543,7 @@ pub(crate) fn judge_ask(input: &Value, clone: &Path) -> Option<(&'static str, St
 // The state's file: the session's, so every tree keeps it in the git common directory the layout resolver reads - `<clone>/.git`,
 // or the main checkout's `.git` in the develop branch layout; none where no `.git` stands above `clone`.
 fn state_path(clone: &Path) -> Option<PathBuf> {
-    l7r_base::layout::common_dir(clone).map(|c| c.join("escalation-state.json"))
+    l7r_text::layout::common_dir(clone).map(|c| c.join("escalation-state.json"))
 }
 
 fn read_state(clone: &Path) -> Map<String, Value> {
@@ -759,7 +759,7 @@ const UNSHOWN: &str = "unshown_message";
 // Whether the turn is one the GM did not start, in the session's own words and not a subagent's.
 fn quiet_turn(event: &Event, clone: &Path) -> bool {
     field(&event.input, "agent_id").is_empty()
-        && l7r_base::layout::common_dir(clone)
+        && l7r_text::layout::common_dir(clone)
             .is_some_and(|c| shown::is_quiet(&c, field(&event.input, "session_id")))
 }
 
@@ -774,7 +774,7 @@ fn displayed(event: &Event, clone: &Path) -> Vec<Answer> {
         field(input, "message_id"),
         input.get("index").and_then(Value::as_u64).unwrap_or(0),
     );
-    let common = l7r_base::layout::common_dir(clone).unwrap_or_default();
+    let common = l7r_text::layout::common_dir(clone).unwrap_or_default();
     shown::display(
         &common,
         field(input, "session_id"),
@@ -844,7 +844,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
         let unasked = part("unasked", || unasked::note(prompt, transcript));
         let his = unasked.is_none() && !prompt.trim().is_empty() && !unasked::sent(prompt);
         let unstarted = unasked.is_some();
-        let common = l7r_base::layout::common_dir(&clone).unwrap_or_default();
+        let common = l7r_text::layout::common_dir(&clone).unwrap_or_default();
         if unstarted {
             shown::quiet(&common, field(&event.input, "session_id"));
         }

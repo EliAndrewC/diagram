@@ -5,7 +5,7 @@ use std::cell::Cell;
 use std::time::Duration;
 
 use super::{named, stands, stands_by, until};
-use crate::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 // A condition true at the first look: no sleep is taken, and the wait answers at once.
 #[test]

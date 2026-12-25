@@ -158,7 +158,7 @@ pub fn built(
 ) -> Option<usize> {
     let home = || Some(Path::new(&env("HOME")?).join(".cache/l7r-build-slots"));
     let dir = env(SLOT_DIR).map(PathBuf::from).or_else(home)?;
-    let tree = l7r_base::layout::Layout::from_common(common).role_tree(tier.tree);
+    let tree = l7r_text::layout::Layout::from_common(common).role_tree(tier.tree);
     let tree = tree.display().to_string();
     let from = crate::watchdog::stamp(since);
     let texts: Vec<String> = HOLDS

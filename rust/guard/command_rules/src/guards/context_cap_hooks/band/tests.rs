@@ -254,7 +254,7 @@ fn a_program_that_only_reads_passes_and_one_that_writes_is_refused() {
 fn an_edit_of_its_own_plan_section_passes_and_a_code_edit_is_refused() {
     // Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
     use l7r_records::features::archive::plan_parts::{END, MARK};
-    let dir = l7r_base::tempdir::TempDir::new("t82-band-plan");
+    let dir = l7r_os::tempdir::TempDir::new("t82-band-plan");
     let tree = dir.path();
     let plan = tree.join("specs/497-x/plan.md");
     let part = tree.join("specs/497-x/plan/26-t81-to-t83.md");
@@ -330,7 +330,7 @@ fn an_edit_of_its_own_plan_section_passes_and_a_code_edit_is_refused() {
 #[test]
 fn an_edit_of_a_task_s_own_file_passes_past_its_header_and_notes_alone() {
     // Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
-    let dir = l7r_base::tempdir::TempDir::new("s104-band-own-file");
+    let dir = l7r_os::tempdir::TempDir::new("s104-band-own-file");
     let tree = dir.path();
     let write = |at: &str, text: &str| {
         let p = tree.join("specs").join(at);

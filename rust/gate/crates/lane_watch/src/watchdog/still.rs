@@ -319,7 +319,7 @@ pub fn still(
     transcript: &dyn Fn(&str) -> Option<PathBuf>,
 ) -> Vec<Finding> {
     let found = commands(proc, common.parent().unwrap_or(common));
-    let file = l7r_base::names::lane_dir(common).join(FILE);
+    let file = l7r_text::names::lane_dir(common).join(FILE);
     let kept = std::fs::read_to_string(&file)
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok())

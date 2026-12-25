@@ -19,7 +19,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use l7r_base::builder_pool::Tree;
+use l7r_text::builder_pool::Tree;
 
 pub mod hand;
 
@@ -73,9 +73,9 @@ pub fn restarting(lane: &[Value], log: &Value) -> bool {
 // the tree is free, its `since` does not parse, no such end is logged, or a brief followed it.
 #[must_use]
 pub fn ended(lane: &[Value], pool: &[Value], t: &Tree) -> Option<String> {
-    let since = l7r_base::iso::parse(&t.since).filter(|_| !t.free())?;
+    let since = l7r_os::iso::parse(&t.since).filter(|_| !t.free())?;
     let (holder, tree) = (t.holder(), t.tree.display().to_string());
-    let at = |l: &Value| l["utc"].as_str().and_then(l7r_base::iso::parse);
+    let at = |l: &Value| l["utc"].as_str().and_then(l7r_os::iso::parse);
     let is = |l: &Value, m: &str| l["event"] == "move" && l["move"] == m;
     // a repair's dispatch names `<holder> (repair <id>)`
     let named = |d: &Value| {
@@ -151,7 +151,7 @@ pub fn held_idle_in<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<(&
         return Vec::new();
     }
     let lane = l7r_lane::lane_log::kept::lines_kept(
-        &l7r_base::names::lane_dir(common).join(l7r_base::names::LANE_LOG),
+        &l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG),
         common,
         &[
             "\"run-dispatch\"",
@@ -163,7 +163,7 @@ pub fn held_idle_in<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<(&
         ],
     );
     let pool = l7r_lane::lane_log::kept::lines_kept(
-        &common.join(l7r_base::names::POOL_LOG),
+        &common.join(l7r_text::names::POOL_LOG),
         common,
         &["\"brief\"", "\"builder-ended\""],
     );

@@ -43,7 +43,7 @@ fn line(raw: &str) -> Result<(String, Form), String> {
         return Err("it carries no note=<the GM's words, dated>".to_owned());
     }
     let (key, words) = head.split_once(' ').unwrap_or((head, ""));
-    if !l7r_base::names::is_key(key) {
+    if !l7r_text::names::is_key(key) {
         return Err(format!("`{key}` is no feature's number"));
     }
     Ok((key.to_owned(), form(words.trim())?))

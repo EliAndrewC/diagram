@@ -4,8 +4,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::{self, Tree, COORDINATOR};
-use l7r_base::layout::{Layout, Shape, WORKTREES};
+use l7r_text::builder_pool::{self, Tree, COORDINATOR};
+use l7r_text::layout::{Layout, Shape, WORKTREES};
 
 // A tree `<checkout>/.worktrees/<role>` linked to the main checkout `checkout` as `git worktree add` links one (its `.git` a file
 // naming `<checkout>/.git/worktrees/<role>`, whose `commondir` is the checkout's `.git`), with no git run; the registry names

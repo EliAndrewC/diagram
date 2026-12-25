@@ -55,7 +55,7 @@ fn no_workspace() -> std::process::Output {
 #[test]
 fn over_an_empty_repository_only_the_scans_with_nothing_to_find_are_green() {
     let dir = repo("tree-scans-empty");
-    let git = l7r_base::spawn::answering(None);
+    let git = l7r_os::spawn::answering(None);
     let fixture = git.clone();
     let given = move |cmd: &std::process::Command, input: &str| {
         if cmd.get_program().to_string_lossy().ends_with("cargo") {
@@ -63,13 +63,13 @@ fn over_an_empty_repository_only_the_scans_with_nothing_to_find_are_green() {
         }
         fixture.as_ref().and_then(|answers| answers(cmd, input))
     };
-    l7r_base::spawn::answering(Some(std::rc::Rc::new(given)));
+    l7r_os::spawn::answering(Some(std::rc::Rc::new(given)));
     let green: Vec<&str> = SCANS
         .iter()
         .filter(|(_, scan)| scan(&dir).is_empty())
         .map(|(name, _)| *name)
         .collect();
-    l7r_base::spawn::answering(git);
+    l7r_os::spawn::answering(git);
     assert_eq!(
         green,
         [

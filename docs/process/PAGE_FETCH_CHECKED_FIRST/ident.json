@@ -15,7 +15,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/guard/shared/base/src/blocked.rs reads the list for every route; rust/gate/crates/research/src/record/blocked.rs refuses a store and a citation; rust/gate/crates/bundle/src/record/helpers.rs refuses a read with no SOUGHT= and a judged page with no REREAD="
+      "what": "rust/guard/shared/os/src/blocked.rs reads the list for every route; rust/gate/crates/research/src/record/blocked.rs refuses a store and a citation; rust/gate/crates/bundle/src/record/helpers.rs refuses a read with no SOUGHT= and a judged page with no REREAD="
     }
   ],
   "self_assessment": [
@@ -30,7 +30,7 @@
       "why": "the archive's notice, the cut of a long list of attempts and which tree a command runs in; asserts no rule of this card but those its tests name"
     },
     {
-      "tests": "rust/guard/shared/base/src/blocked/tests.rs",
+      "tests": "rust/guard/shared/os/src/blocked/tests.rs",
       "why": "how the list's file is parsed; asserts no rule of this card but those its tests name"
     },
     {

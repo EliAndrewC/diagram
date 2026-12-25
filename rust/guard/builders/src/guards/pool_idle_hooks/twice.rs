@@ -20,14 +20,14 @@ use serde_json::Value;
 
 use super::{common_of, re};
 use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::log::fire;
-use l7r_base::names::lane_dir;
-use l7r_base::names::LANE_LOG;
-use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event};
 use l7r_lane::lane_log::{batches, lines_of, REVIEW_FIELD};
 use l7r_lane::lane_wake::{agent, owed};
+use l7r_os::log::fire;
+use l7r_os::session::Session;
+use l7r_text::names::lane_dir;
+use l7r_text::names::LANE_LOG;
 
 // The escape token, in the dispatch's prompt.
 // PROCESS: ONE_AGENT_PER_JOB.one_tier_cycle_a_batch
@@ -96,7 +96,7 @@ pub(crate) fn decide(event: &Event, session: &Session, clone: Option<&Path>) -> 
     let Some(batch) = named(&BATCH, prompt) else {
         return Vec::new();
     };
-    let proc = l7r_base::env::opt("POOL_IDLE_PROC");
+    let proc = l7r_text::env::opt("POOL_IDLE_PROC");
     let bundle = named(&BUNDLE, prompt);
     let Some((hold, work)) = held(
         &common_of(clone),

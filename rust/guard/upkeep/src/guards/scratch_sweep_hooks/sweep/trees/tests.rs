@@ -6,7 +6,7 @@ use std::time::{Duration, SystemTime};
 use super::fixture::{age, git, pipe, worktree, worktree_of};
 use super::remove_clean;
 use crate::guards::scratch_sweep_hooks::Config;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 // Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
 #[test]
@@ -89,12 +89,12 @@ fn in_the_develop_branch_layout_the_main_checkout_s_own_trees_are_never_scratch(
     let coordinator = worktree_of(&c.mirror, &own.join("coordinator"));
     let b1 = worktree_of(&c.mirror, &own.join("b1"));
     let scratch = worktree_of(&c.mirror, &base.join("tmp/t9/scratch"));
-    l7r_base::builder_pool::write(
+    l7r_text::builder_pool::write(
         &c.mirror.join(".git"),
-        &[l7r_base::builder_pool::Tree {
+        &[l7r_text::builder_pool::Tree {
             tree: coordinator.clone(),
             feature: String::new(),
-            tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+            tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
             since: String::new(),
         }],
     )
@@ -131,9 +131,9 @@ fn a_tree_the_registry_names_free_is_never_swept() {
     c.mirror = base.join("diagram");
     let b1 = worktree_of(&c.mirror, &c.mirror.join(".worktrees/b1"));
     let scratch = worktree_of(&c.mirror, &base.join("tmp/t9/m"));
-    l7r_base::builder_pool::write(
+    l7r_text::builder_pool::write(
         &c.mirror.join(".git"),
-        &[l7r_base::builder_pool::Tree {
+        &[l7r_text::builder_pool::Tree {
             tree: b1.clone(),
             feature: String::new(),
             tasks: Vec::new(),

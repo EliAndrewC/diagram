@@ -105,7 +105,7 @@ fn a_repair_is_open_until_a_hand_in_names_it_and_is_listed_once() {
     let mut answer = done("t0", "461 T01", A);
     answer["repair_of"] = json!("r1");
     std::fs::write(
-        common.join(l7r_base::names::POOL_LOG),
+        common.join(l7r_text::names::POOL_LOG),
         format!("{answer}\n"),
     )
     .unwrap();
@@ -184,7 +184,7 @@ fn the_pool_s_log_is_read_from_the_common_directory() {
     let dir = l7r_gate_core::ci::fixtures::scratch("lane-log-pool");
     assert!(super::pool(dir.path()).is_empty());
     let line = done("t1", "461 T01", A);
-    let file = dir.path().join(l7r_base::names::POOL_LOG);
+    let file = dir.path().join(l7r_text::names::POOL_LOG);
     std::fs::write(file, format!("{line}\n")).unwrap();
     assert_eq!(super::pool(dir.path()).to_vec(), [line]);
 }
@@ -198,7 +198,7 @@ fn the_pool_s_lean_reading_leaves_out_built_on_alone() {
     let plain = done("2026-12-24T03:00:00Z", "461 T01", A);
     let mut long = done("2026-12-24T03:01:00Z", "461 T02", B);
     long["built_on"] = json!([A, C]);
-    let log = common.join(l7r_base::names::POOL_LOG);
+    let log = common.join(l7r_text::names::POOL_LOG);
     std::fs::write(log, format!("{plain}\n[1]\n{long}\n{{\"utc\": \"torn")).unwrap();
     let mut whole = pool(common).to_vec();
     assert_eq!(whole[1]["built_on"], json!([A, C]));
@@ -206,11 +206,11 @@ fn the_pool_s_lean_reading_leaves_out_built_on_alone() {
     assert_eq!(pool_lean(common), whole);
     // only a line holding a token is read, the unended last one too
     assert_eq!(pool_holding(common, &["461 T02", "461 T03"]), whole[1..]);
-    let file = common.join(l7r_base::names::POOL_LOG);
+    let file = common.join(l7r_text::names::POOL_LOG);
     let full = super::holding(&file, &["461 T02", "461 T03"]);
     assert_eq!(full.len(), whole.len() - 1);
     assert!(full[0]["built_on"].is_array(), "the lists too");
-    let log = common.join(l7r_base::names::POOL_LOG);
+    let log = common.join(l7r_text::names::POOL_LOG);
     std::fs::write(log, format!("{long}\n{plain}")).unwrap();
     assert_eq!(pool_holding(common, &["461 T01"]), [plain]);
 }

@@ -193,7 +193,7 @@ pub(super) fn briefs_at_start(events: &Path, payload: &Value, now: &str) -> Vec<
     let Some(file) = path(events, &text_of(payload.get("session_id"))) else {
         return Vec::new();
     };
-    let Some(at) = l7r_base::iso::parse(now) else {
+    let Some(at) = l7r_os::iso::parse(now) else {
         return Vec::new();
     };
     let rows = tail(&file);
@@ -221,8 +221,7 @@ pub(super) fn briefs_at_start(events: &Path, payload: &Value, now: &str) -> Vec<
         .filter(|r| !returned(r) && !done.contains(&text_of(r.get("id"))))
         .filter(|r| compatible(&text_of(r.get("type")), &started))
         .filter(|r| {
-            l7r_base::iso::parse(&text_of(r.get("t")))
-                .is_some_and(|t| t <= at && at - t <= WINDOW_S)
+            l7r_os::iso::parse(&text_of(r.get("t"))).is_some_and(|t| t <= at && at - t <= WINDOW_S)
         })
         .map(|r| text_of(r.get("brief")))
         .collect()

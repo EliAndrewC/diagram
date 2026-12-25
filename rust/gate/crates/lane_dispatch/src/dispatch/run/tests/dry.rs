@@ -4,11 +4,11 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::ci::fixtures::put;
 use l7r_lane::lane_wake::take_unread;
 use l7r_lane::pool_hold;
 use l7r_lane::tiers::{set, RUN_DISPATCH};
+use l7r_text::builder_pool::{self, Tree};
 use serde_json::Value;
 
 use super::super::dry::{said, DRY};

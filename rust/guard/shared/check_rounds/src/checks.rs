@@ -20,8 +20,8 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde_json::{Map, Value};
 
-use l7r_base::pyjson;
-use l7r_base::tool::{ask, flock};
+use l7r_os::tool::{ask, flock};
+use l7r_text::pyjson;
 
 // The state file's name in the git common directory.
 pub const STATE: &str = "checks-open.json";
@@ -50,7 +50,7 @@ pub fn state_path(cwd: &str) -> Option<PathBuf> {
     let mut at = resolved(Path::new(start));
     loop {
         let tree = at.ancestors().find(|d| d.join(".git").exists())?;
-        if let Some(common) = l7r_base::layout::common_dir(tree) {
+        if let Some(common) = l7r_text::layout::common_dir(tree) {
             return Some(common.join(STATE));
         }
         at = tree.parent()?.to_path_buf();
@@ -63,7 +63,7 @@ pub fn state_path(cwd: &str) -> Option<PathBuf> {
 pub fn common_dir(root: &Path) -> PathBuf {
     let g = root.join(".git");
     if g.is_file() {
-        return l7r_base::layout::common_dir(root).unwrap_or(g);
+        return l7r_text::layout::common_dir(root).unwrap_or(g);
     }
     g
 }

@@ -24,7 +24,7 @@ use std::path::{Path, PathBuf};
 use fancy_regex::Regex;
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap()
+    l7r_text::regex::build(pattern).unwrap()
 }
 
 // A file's text with `\r\n` and `\r` read as `\n`, or "" where it cannot be read: a missing file fails the check that asked for its words.

@@ -38,7 +38,7 @@ fn with_commas(n: usize) -> String {
 
 fn is_question(rel: &str) -> bool {
     let (dirs, name) = rel.rsplit_once('/').unwrap_or(("", rel));
-    let pattern = l7r_base::regex::build(r"^[0-9]{4}-[^.]+(?:\.drawing)?\.html$").unwrap();
+    let pattern = l7r_text::regex::build(r"^[0-9]{4}-[^.]+(?:\.drawing)?\.html$").unwrap();
     pattern.is_match(name).unwrap_or(false) && dirs.split('/').any(|p| p == "questions")
 }
 
@@ -55,7 +55,7 @@ fn question_of(rel: &str) -> String {
 // and the size-edit rule all read this one measure: by the file's bytes, a page's item tags could make a plain correction read as an edit
 // to fit the cap.
 fn prose(text: &str) -> usize {
-    let money = l7r_base::regex::build(r#"(?s)<span class="money"[^>]*>(.*?)</span>"#).unwrap();
+    let money = l7r_text::regex::build(r#"(?s)<span class="money"[^>]*>(.*?)</span>"#).unwrap();
     l7r_gate_research::record::items::strip(&money.replace_all(text, "$1")).len()
 }
 
@@ -146,7 +146,7 @@ fn size_edit_refusal(root: &Path, base: &str, q: &str, limit: usize) -> Option<S
     // Only a split's pointer, `<a class="moved" href=...>`, carries a token: the triage (POINTER in
     // `rust/gate/crates/owed/src/record/triage/change.rs`) follows no other link, so a section kept behind a plain link would pass here and be
     // owed as removed there.
-    let link = l7r_base::regex::build(
+    let link = l7r_text::regex::build(
         r#"<a\s+class="moved"\s+href="(\d{4}-[a-z0-9-]+(?:\.drawing)?\.html)(?:#[^"]*)?""#,
     )
     .unwrap();

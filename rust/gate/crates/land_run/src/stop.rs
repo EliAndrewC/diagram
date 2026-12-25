@@ -2,11 +2,11 @@
 // ignores a second TERM, ends the process group of every gate and cohort it started ([`hold`]) and its own group, where `make done`
 // and the other runs it waits on run, and exits 143. `make land-stop` ([`stop`]) sends that TERM to this tree's landing.
 //
-// The catch is the guard's one INT and TERM handler (`l7r_base::tempdir::before_exit`), which runs [`stopped`] first and then
+// The catch is the guard's one INT and TERM handler (`l7r_os::tempdir::before_exit`), which runs [`stopped`] first and then
 // removes the process's scratch directories and exits as the signal would. A handler of the land's own would be replaced the moment
 // an in-process call made its first `TempDir`. An INT (a Ctrl-C) stops nothing more than the guard's handler does.
 //
-// Every TERM is sent through `l7r_base::signal`: a group by its id - this process's own by `getpgrp(2)`, never kill(0) - and never
+// Every TERM is sent through `l7r_os::signal`: a group by its id - this process's own by `getpgrp(2)`, never kill(0) - and never
 // to pid 0, 1 or one past `i32`.
 //
 // The crate's one use of `unsafe`: `signal(2)` and `getpgrp(2)` from the C library std already links, there being no safe form of
@@ -18,7 +18,7 @@ use std::sync::Mutex;
 // The process groups this landing started and still runs: its gates and its cohort.
 static RUNNING: Mutex<Vec<u32>> = Mutex::new(Vec::new());
 
-use l7r_base::signal::{Target, SIGTERM};
+use l7r_os::signal::{Target, SIGTERM};
 
 // `SIG_IGN`.
 const IGNORE: usize = 1;
@@ -30,7 +30,7 @@ extern "C" {
 
 // The process group `pgid` (a child started in its own) sent TERM; false where none is left to signal.
 pub(super) fn kill_group(pgid: u32) -> bool {
-    l7r_base::signal::send(Target::Group(pgid), SIGTERM)
+    l7r_os::signal::send(Target::Group(pgid), SIGTERM)
 }
 
 // A process group the landing started, stopped with it.
@@ -49,7 +49,7 @@ pub fn release(pgid: u32) {
 
 // TERM caught for the rest of the process.
 pub(super) fn catch_term() {
-    l7r_base::tempdir::before_exit(stopped);
+    l7r_os::tempdir::before_exit(stopped);
 }
 
 // On TERM: TERM ignored from here, every held group stopped, and the landing's own group (the gate's `make` and every run it waits
@@ -76,7 +76,7 @@ fn stop_groups() {
     }
     // SAFETY: getpgrp(2) only reads the caller's process group id
     let own = unsafe { getpgrp() };
-    l7r_base::signal::send(Target::Group(own.unsigned_abs()), SIGTERM);
+    l7r_os::signal::send(Target::Group(own.unsigned_abs()), SIGTERM);
     for pgid in held {
         super::long_runs::end_group(pgid, super::long_runs::GROUP_TRIES);
     }
@@ -161,7 +161,7 @@ pub(super) fn stop_within(
 ) -> Result<i32, String> {
     let pids = landing_pids(root, proc);
     for pid in &pids {
-        if !l7r_base::signal::send(Target::Process(pid.unsigned_abs()), SIGTERM) {
+        if !l7r_os::signal::send(Target::Process(pid.unsigned_abs()), SIGTERM) {
             return Err(format!(
                 "ProcessLookupError: [Errno 3] No such process: {pid}"
             ));

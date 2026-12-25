@@ -10,8 +10,8 @@
 
 use std::path::Path;
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_checks::checks::{spec_rows_brought, SPEC_ROWS_RECORD};
+use l7r_os::tempdir::TempDir;
 
 use super::super::must_raw;
 use super::{write_at, written, written_before, Held};

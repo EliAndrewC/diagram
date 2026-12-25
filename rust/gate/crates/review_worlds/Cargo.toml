@@ -12,7 +12,9 @@ publish = false
 # with `testkit`: this crate stands in test builds alone
 l7r_gate_core = { path = "../core", features = ["testkit"] }
 l7r_gate_pool = { path = "../pool" }
-l7r_base = { path = "../../../guard/shared/base", features = ["testkit"] }
+l7r_text = { path = "../../../guard/shared/text" }
+l7r_os = { path = "../../../guard/shared/os", features = ["testkit"] }
+l7r_base = { path = "../../../guard/shared/base" }
 l7r_records = { path = "../../../guard/shared/records" }
 serde_json = { workspace = true }
 

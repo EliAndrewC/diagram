@@ -22,7 +22,7 @@ use l7r_base::state::field;
 use l7r_hooks::protocol::Reply;
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static BUNDLE: LazyLock<Regex> =
@@ -34,7 +34,7 @@ const DROPPED: &str = "dropped-dispatches.jsonl";
 // The git common directory of the tree at `root`, where the drops are kept: the layout resolver's answer from the files alone,
 // since a worktree's `.git` is a file; `<root>/.git` where no `.git` stands at or above it.
 fn gitdir(root: &Path) -> PathBuf {
-    l7r_base::layout::common_dir(root).unwrap_or_else(|| root.join(".git"))
+    l7r_text::layout::common_dir(root).unwrap_or_else(|| root.join(".git"))
 }
 
 fn key_of(input: &Value) -> String {
@@ -222,7 +222,7 @@ fn drop_one(root: &Path, kind: &str, bundle: &str, why: &str) -> Reply {
     if !enough(why) {
         return Reply { stdout: String::new(), stderr: "dispatch-dropped: WHY=\"<reason>\" needs two words and eight characters, so the audit says why\n".to_owned(), code: 2 };
     }
-    let t = l7r_base::iso::utc(u64::try_from(super::state::wall()).unwrap_or(0));
+    let t = l7r_os::iso::utc(u64::try_from(super::state::wall()).unwrap_or(0));
     let row = json!({"type": kind, "bundle": bundle, "why": why, "t": t});
     let path = gitdir(root).join(DROPPED);
     let kept = std::fs::read_to_string(&path).unwrap_or_default();

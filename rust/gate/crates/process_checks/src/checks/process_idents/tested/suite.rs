@@ -19,7 +19,7 @@ use fancy_regex::Regex;
 use super::Listed;
 
 fn built(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A case line whose outcome is named: an optional environment, its check function, the quoted label and the outcome it expects.

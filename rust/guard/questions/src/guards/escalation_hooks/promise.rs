@@ -29,17 +29,17 @@
 
 use std::path::Path;
 
-use l7r_base::regex::Lazy;
+use l7r_text::regex::Lazy;
 use serde_json::Value;
 
 use super::{backward, blank, get, matches_any, owed, re, read_state, short, write_fields};
 use super::{said, words, CODE, FENCE, FILTER, ITEM, QUOTED};
 use l7r_base::escape::enough;
-use l7r_base::log;
-use l7r_base::session::Session;
-use l7r_base::sha1;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_os::sha1;
 
 // The rest of a clause: anything up to a `.`, `!`, `?`, `;` or `:` that ends it (one before a blank or the line's end, so `report.md`
 // ends none). The colon too: `I'll add it to T294: when a landing proceeds ...` names what is added, no trigger.

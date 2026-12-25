@@ -11,9 +11,9 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_base::layout::WORKTREES;
 use l7r_records::features::lookup::{self, Unit};
 use l7r_records::features::rulings;
+use l7r_text::layout::WORKTREES;
 use serde_json::Value;
 
 use super::{git_text, py_lines, Outcome};
@@ -97,7 +97,7 @@ const FIXTURES: [&str; 31] = [
 const EXEMPT_EXT: [&str; 5] = [".png", ".webp", ".jpg", ".pdf", ".gz"];
 
 fn pattern(text: &str) -> Regex {
-    l7r_base::regex::build(text).unwrap()
+    l7r_text::regex::build(text).unwrap()
 }
 
 // The forms every line is asked about. A path may be followed by a full stop, the end of its sentence, but not by one with a word after

@@ -10,7 +10,7 @@ use super::events;
 // `f.txt` written `x` by `e`, then `y`, then `z`; each of `r1` (made at `y`) and `r2` (made at `z`) its deletion, the revert's
 // stand-in: (the tree, e, the commit at y, r1, r2).
 fn chain(tag: &str) -> (Told, String, String, String, String) {
-    let dir = l7r_base::tempdir::TempDir::new(tag);
+    let dir = l7r_os::tempdir::TempDir::new(tag);
     let root = dir.join("r");
     let dir = told::empty(dir, &root);
     let at = |rel: &str, text: &str| {
@@ -53,7 +53,7 @@ fn a_revert_whose_diff_stops_falls_back_to_the_ejected_commit_s_revert_and_else_
 // held at once take the tier's runner past a gigabyte of memory until its next exec.
 #[test]
 fn only_the_red_phase_lines_inside_the_span_are_kept_from_the_event_logs() {
-    let dir = l7r_base::tempdir::TempDir::new("check-red-events");
+    let dir = l7r_os::tempdir::TempDir::new("check-red-events");
     let logs = dir.join("l7r-events");
     std::fs::create_dir_all(&logs).unwrap();
     let phase = |code: i32, t0: &str, t1: &str| {

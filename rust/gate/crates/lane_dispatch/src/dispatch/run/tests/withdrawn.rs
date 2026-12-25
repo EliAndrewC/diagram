@@ -23,7 +23,7 @@ fn a_run_builder_whose_task_is_withdrawn_is_reaped_once_its_report_is_written() 
     let report = reports.join("477-T687.md");
     let mv = json!({"move": DISPATCHED, "task": "477 T687", "run": "u", "pid": a, "agent_log": out.to_string_lossy(), FIELD: "/pool/b2", "marker": "run-477-T687", "report": report.to_string_lossy()});
     log::append(&common, "2026-12-17T03:30:00Z", moves::MOVE, &mv).unwrap();
-    let pool = common.join(l7r_base::names::POOL_LOG);
+    let pool = common.join(l7r_text::names::POOL_LOG);
     let line = |utc: &str, tree: &str| {
         json!({"utc": utc, "event": "withdrawn", "tree": tree, "detail": "477 T687", "commit": "abc"}).to_string() + "\n"
     };
@@ -41,7 +41,7 @@ fn a_run_builder_whose_task_is_withdrawn_is_reaped_once_its_report_is_written() 
     text.push_str(&line(&now, "/pool/b2"));
     std::fs::write(&pool, text).unwrap();
     // the clock read in whole seconds: one past the report's write
-    let after = l7r_base::iso::utc(l7r_base::iso::parse(&utc_now()).unwrap() as u64 + 2);
+    let after = l7r_os::iso::utc(l7r_os::iso::parse(&utc_now()).unwrap() as u64 + 2);
     let made = outlived(&common, &after, proc, REAP_S);
     assert_eq!(made.len(), 1, "{made:?}");
     let got = (
@@ -67,7 +67,7 @@ fn a_withdrawn_builder_whose_report_is_unwritten_keeps_its_grace() {
     let mv = json!({"move": DISPATCHED, "task": "477 T688", "run": "u", "pid": a, "agent_log": t.path().join("o.log").to_string_lossy(), FIELD: "/pool/b3", "marker": "run-477-T688", "report": report.to_string_lossy()});
     log::append(&common, "2026-12-17T03:30:00Z", moves::MOVE, &mv).unwrap();
     let w = json!({"utc": utc_now(), "event": "withdrawn", "tree": "/pool/b3"});
-    std::fs::write(common.join(l7r_base::names::POOL_LOG), format!("{w}\n")).unwrap();
+    std::fs::write(common.join(l7r_text::names::POOL_LOG), format!("{w}\n")).unwrap();
     // its last step, the report, still to come: not ended under it
     assert!(outlived(&common, &utc_now(), proc, REAP_S).is_empty());
     assert!(l7r_lane_facts::agent::lives(

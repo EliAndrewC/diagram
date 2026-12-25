@@ -150,7 +150,7 @@ mod tests {
         let _log = crate::reads::taker();
         // a tree of its own, and one kind for a registry: reading the whole registry's modal files would take the test past the tenth of a
         // second it may last
-        let dir = l7r_base::tempdir::TempDir::new("sheet-page-cli");
+        let dir = l7r_os::tempdir::TempDir::new("sheet-page-cli");
         let tree = dir.path();
         let assets = tree.join(crate::page::ASSETS);
         std::fs::create_dir_all(&assets).unwrap();

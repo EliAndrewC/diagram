@@ -6,12 +6,12 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::env::Rooted;
-use l7r_base::py_text::split;
 use l7r_check_rounds::checks::arbiter as core;
 use l7r_check_rounds::checks::reply;
 use l7r_check_rounds::checks::rounds::subject_of_path;
 use l7r_check_rounds::checks::{load, state_path, store::load_all};
+use l7r_text::env::Rooted;
+use l7r_text::py_text::split;
 use serde_json::{Map, Value};
 
 use crate::record::args::{parse_with, Spec};
@@ -376,7 +376,7 @@ fn gaps_of(
         .collect();
     if trigger.starts_with("reversal:")
         && rounds.is_empty()
-        && l7r_base::py_text::strip(diff).is_empty()
+        && l7r_text::py_text::strip(diff).is_empty()
     {
         let what = if !subject.is_empty() {
             subject
@@ -840,7 +840,7 @@ pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
         let s = dashed(&trigger.to_lowercase());
         s[s.len().saturating_sub(60)..].to_owned()
     };
-    let missing_ok = l7r_base::py_text::strip(p.text("--missing-ok", "")).to_owned();
+    let missing_ok = l7r_text::py_text::strip(p.text("--missing-ok", "")).to_owned();
     if !missing_ok.is_empty() && split(p.text("--missing-ok", "")).len() < 2 {
         return reply_of_run(String::new(), "arbiter-bundle: MISSING_OK needs a reason of two words or more - MISSING_OK=\"<why the reply is gone>\"\n".to_owned(), 2);
     }

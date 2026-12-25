@@ -61,7 +61,7 @@ pub fn is_engine(path: &str) -> bool {
 
 fn git(root: &Path, args: &[&str]) -> Result<String, String> {
     let done = stated(
-        l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(args)),
+        l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args)),
         "cannot start git",
     )?;
     if done.status.success() {
@@ -78,7 +78,7 @@ fn git(root: &Path, args: &[&str]) -> Result<String, String> {
 // What `git <args>` prints, fed `input`.
 fn git_fed(root: &Path, args: &[&str], input: String) -> Result<Vec<u8>, String> {
     let mut cmd = Command::new("git");
-    let fed = l7r_base::spawn::fed(cmd.arg("-C").arg(root).args(args), input);
+    let fed = l7r_os::spawn::fed(cmd.arg("-C").arg(root).args(args), input);
     let done = stated(fed, "cannot start git")?;
     if done.status.success() {
         Ok(done.stdout)

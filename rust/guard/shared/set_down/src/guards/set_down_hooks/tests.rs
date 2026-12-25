@@ -6,9 +6,9 @@ use std::path::{Path, PathBuf};
 use serde_json::json;
 
 use super::{decide, judge, open_boxes, policy_pick, verdict};
-use l7r_base::session::Session;
-use l7r_base::tool::ask;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
+use l7r_os::tool::ask;
 use l7r_queue::builder_queue::readings::{policy_departure, OpenTask};
 
 const TASKS: &str = "- [x] T01 done\n- [ ] T02 the next thing\n- [ ] T03 later\n- [ ] GM review (make gm-reviewed F=385)\n";
@@ -23,18 +23,18 @@ fn common(c: &Path) -> PathBuf {
 // empty commit) and the coordinator's tree `m/.worktrees/coordinator`, linked to it, named in the registry and answered as `c`.
 // The feature's specs are in that tree and its task starts in the checkout's `.git` ([`common`]). `closed` gives its spec a
 // status line that closes it.
-fn world(tag: &str, closed: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {
-    l7r_base::log::quiet();
+fn world(tag: &str, closed: &str) -> (l7r_os::tempdir::TempDir, PathBuf, PathBuf) {
+    l7r_os::log::quiet();
     // the idle check looks again for up to `WAIT_SECS` while a builder may yet stall; a test that means it to says so
-    l7r_base::env::set("L7R_IDLE_WAIT_SECS", "0");
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-setdown-{tag}"));
+    l7r_text::env::set("L7R_IDLE_WAIT_SECS", "0");
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-setdown-{tag}"));
     let (keep, d) = {
         let canon = d.canonicalize().unwrap();
         (d, canon)
     };
     let m = d.join("m");
     let c = m.join(".worktrees/coordinator");
-    let git = |args: &[&str]| assert!(l7r_base::testkit::git::run("/", args).ok(), "{args:?}");
+    let git = |args: &[&str]| assert!(l7r_os::testkit::git::run("/", args).ok(), "{args:?}");
     let at = m.to_string_lossy().into_owned();
     git(&["init", "-q", &at]);
     git(&[
@@ -59,13 +59,13 @@ fn world(tag: &str, closed: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathB
         "--detach",
         &c.to_string_lossy(),
     ]);
-    let entry = l7r_base::builder_pool::Tree {
+    let entry = l7r_text::builder_pool::Tree {
         tree: c.clone(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&common(&c), &[entry]).unwrap();
+    l7r_text::builder_pool::write(&common(&c), &[entry]).unwrap();
     std::fs::create_dir_all(c.join("specs/385-x")).unwrap();
     std::fs::write(c.join("specs/385-x/tasks.md"), TASKS).unwrap();
     std::fs::write(common(&c).join("task-starts.jsonl"), START).unwrap();
@@ -604,8 +604,8 @@ fn the_next_named_skips_a_task_whose_wait_is_not_met() {
     let (_dir, c, tr) = world("roll-waits", "no");
     let events = c.join("events");
     std::fs::create_dir_all(&events).unwrap();
-    l7r_base::env::set("L7R_EVENTS_DIR", &events);
-    l7r_base::env::set("L7R_WAITS_NOW", "2026-11-21T20:00:00Z");
+    l7r_text::env::set("L7R_EVENTS_DIR", &events);
+    l7r_text::env::set("L7R_WAITS_NOW", "2026-11-21T20:00:00Z");
     std::fs::write(
         events.join("385-x.jsonl"),
         [
@@ -632,12 +632,12 @@ fn the_next_named_skips_a_task_whose_wait_is_not_met() {
     // the seventh landed: its follow-up and the task its line held are free, performance work first
     named("x", " ", "T06");
     // a full day after the latest landing of T11-T13 (T12's, 08:00:27.560Z): not met 0.56 s short of it, met at it
-    l7r_base::env::set("L7R_WAITS_NOW", "2026-11-22T08:00:27Z");
+    l7r_text::env::set("L7R_WAITS_NOW", "2026-11-22T08:00:27Z");
     named("x", "x", "T09");
-    l7r_base::env::set("L7R_WAITS_NOW", "2026-11-22T08:00:27.560Z");
+    l7r_text::env::set("L7R_WAITS_NOW", "2026-11-22T08:00:27.560Z");
     named("x", "x", "T04");
-    l7r_base::env::unset("L7R_WAITS_NOW");
-    l7r_base::env::unset("L7R_EVENTS_DIR");
+    l7r_text::env::unset("L7R_WAITS_NOW");
+    l7r_text::env::unset("L7R_EVENTS_DIR");
 }
 
 // With nothing running, the refusal names the first task that can start, and says that none can where every one waits.
@@ -645,7 +645,7 @@ fn the_next_named_skips_a_task_whose_wait_is_not_met() {
 #[test]
 fn nothing_running_names_the_first_task_that_can_start() {
     let (_dir, c, tr) = world("waits-none", "no");
-    l7r_base::env::unset("L7R_WAITS_NOW");
+    l7r_text::env::unset("L7R_WAITS_NOW");
     std::fs::write(
         c.join("specs/385-x/tasks.md"),
         "- [ ] T02 (waits: T03 lands) the third's follow-up\n- [ ] T03 later\n",

@@ -46,8 +46,8 @@ pub mod template;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
-use l7r_base::log::{civil, write as log_write, Entry};
 use l7r_base::{escape, sha256};
+use l7r_os::log::{civil, write as log_write, Entry};
 use l7r_records::features::review_record;
 use serde_json::{json, Value};
 
@@ -393,7 +393,7 @@ fn bundle_refusal(
     }
     let heading = section.lines().next().unwrap_or_default();
     let title = heading.trim_start_matches('#').trim();
-    let listed = l7r_base::plan_text::leading_tasks(title);
+    let listed = l7r_os::plan_text::leading_tasks(title);
     let same =
         listed.len() == members.len() && listed.iter().all(|t| members.iter().any(|m| m == t));
     if !same {
@@ -866,7 +866,7 @@ pub fn tier_review_owed_for(
     };
     if !matches!(
         l7r_lane_facts::knobs::hand_in_base(&common),
-        Ok(l7r_base::builder_pool::Base::Staged)
+        Ok(l7r_text::builder_pool::Base::Staged)
     ) {
         return Vec::new();
     }

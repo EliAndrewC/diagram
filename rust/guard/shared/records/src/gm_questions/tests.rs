@@ -4,8 +4,8 @@ use super::{
     ask, close, due, gm_wrote, holds, keep, open, read, say, sync, Level, New, Question, Status,
     Turn, BACK_S, FILE, URGENT_S,
 };
-use l7r_base::iso::epoch;
-use l7r_base::tempdir::TempDir;
+use l7r_os::iso::epoch;
+use l7r_os::tempdir::TempDir;
 use std::path::PathBuf;
 
 const T0: &str = "2026-12-20T15:00:00Z";
@@ -176,7 +176,7 @@ fn at(level: Level, kept: f64, said: Option<f64>, now: f64, (his, back): (bool, 
         clippy::cast_sign_loss,
         reason = "a time after 1970"
     )]
-    let when = |h: f64| l7r_base::iso::utc((since + h * 3600.0) as u64);
+    let when = |h: f64| l7r_os::iso::utc((since + h * 3600.0) as u64);
     let (_d, common) = world("gm-due");
     ask(&common, &new("which?", level), &when(kept)).unwrap();
     keep(&common, "Q1", "his", None, &when(kept)).unwrap();

@@ -7,7 +7,7 @@ use std::process::Command;
 use serde_json::json;
 
 use super::{path, read, remove, standing, write, Hold, FILE, STALE_S};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 // 2026-11-28T19:00:00Z, the hold's time in these tests, in seconds since the epoch.
 const AT: f64 = 1_795_892_400.0;
@@ -24,10 +24,10 @@ fn hold() -> Hold {
 // `git -C <repo> <args>`'s trimmed stdout, the repository held in memory (`testkit::git`).
 fn git(repo: &Path, args: &[&str]) -> String {
     if args.first() == Some(&"init") {
-        assert!(l7r_base::testkit::git::run(&repo.to_string_lossy(), args).ok());
+        assert!(l7r_os::testkit::git::run(&repo.to_string_lossy(), args).ok());
         return String::new();
     }
-    let out = l7r_base::spawn::output(Command::new("git").arg("-C").arg(repo).args(args)).unwrap();
+    let out = l7r_os::spawn::output(Command::new("git").arg("-C").arg(repo).args(args)).unwrap();
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 

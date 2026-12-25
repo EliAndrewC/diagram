@@ -322,7 +322,7 @@ fn untagged<'a>(root: &Path, listed: &'a [Feature]) -> Vec<&'a Feature> {
 // refuses there.
 #[must_use]
 pub fn affects_problem(root: &Path, f: &Feature) -> Option<String> {
-    let owes = l7r_base::tooling_home::path(root, l7r_records::features::AFFECTS).is_file()
+    let owes = l7r_os::tooling_home::path(root, l7r_records::features::AFFECTS).is_file()
         && f.state != "closed"
         && (f.affects.is_empty() || !f.unknown.is_empty());
     owes.then(|| problem(f))

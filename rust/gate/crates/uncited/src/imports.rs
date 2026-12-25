@@ -10,11 +10,11 @@ use std::path::Path;
 use std::sync::{LazyLock, Mutex};
 
 use fancy_regex::Regex;
-use l7r_base::pyjson::py_str;
 use l7r_gate_archive::backfill::lanes;
 use l7r_gate_archive::fetch::fetch;
 use l7r_gate_research::pages::{cached, entry_dir, put, Stored};
 use l7r_records::consulted::{self, norm};
+use l7r_text::pyjson::py_str;
 use serde_json::{json, Value};
 
 use crate::fetch::{live_text, Lazy, Start};

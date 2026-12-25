@@ -50,9 +50,9 @@ use serde_json::Value;
 
 use super::{dispatches, feature_of, first_group, make_target, re, text_of, TASK, TASK_NAMED};
 use crate::agents::{agent_builder, page_session_brief, page_session_listed};
-use l7r_base::layout::common_git_dir;
-use l7r_base::layout::log_path_in;
-use l7r_base::shape::strip_heredocs;
+use l7r_text::layout::common_git_dir;
+use l7r_text::layout::log_path_in;
+use l7r_text::shape::strip_heredocs;
 
 // GUESS knob: how old a task start may be and still name the feature of a brief that gives a bare task (`T47 plan review`). Without
 // a bound, such a brief in a clone that never started that task is filed by another feature's start of the same number, weeks old.
@@ -320,7 +320,7 @@ fn starts_where(root: &Path, keep: &dyn Fn(&Value) -> bool) -> Vec<Start> {
         .filter_map(|l| serde_json::from_str::<Value>(l.trim()).ok())
         .filter(|e| keep(e))
         .map(|e| {
-            let at = l7r_base::iso::parse(&text_of(e.get("utc")));
+            let at = l7r_os::iso::parse(&text_of(e.get("utc")));
             (text_of(e.get("feature")), text_of(e.get("task")), at)
         })
         .filter(|(f, t, _)| !f.is_empty() && !t.is_empty())
@@ -351,11 +351,11 @@ pub fn in_force(starts: &[Start], feature: &str) -> Option<String> {
 // check and the time breakdown. Taking it back at the tree's release would also erase the builder's own starts of the task.
 // PROCESS: HOOK_EVENTS_LOGGED.own_task_filed
 fn pool_task(root: &Path, feature: &str, starts: &[Start]) -> Option<String> {
-    let held = l7r_base::builder_pool::read(&common_git_dir(root))
+    let held = l7r_text::builder_pool::read(&common_git_dir(root))
         .into_iter()
         .find(|t| l7r_records::features::marks::same_tree(&t.tree, root))
         .filter(|t| feature == t.feature || feature.starts_with(&format!("{}-", t.feature)))?;
-    let since = l7r_base::iso::parse(&held.since);
+    let since = l7r_os::iso::parse(&held.since);
     starts
         .iter()
         .rev()
@@ -373,7 +373,7 @@ fn pool_task(root: &Path, feature: &str, starts: &[Start]) -> Option<String> {
 // where the registry names this tree's holder.
 // PROCESS: HOOK_EVENTS_LOGGED.own_task_filed
 fn pool_feature(root: &Path, specs: &Specs) -> Option<String> {
-    l7r_base::builder_pool::read(&common_git_dir(root))
+    l7r_text::builder_pool::read(&common_git_dir(root))
         .into_iter()
         .find(|t| l7r_records::features::marks::same_tree(&t.tree, root))
         .filter(|t| !t.feature.trim().is_empty())
@@ -537,7 +537,7 @@ pub(super) fn filed(
     .or(theirs)
     .or_else(|| {
         task.as_deref()
-            .and_then(|t| started(&starts, t, l7r_base::iso::parse(now)))
+            .and_then(|t| started(&starts, t, l7r_os::iso::parse(now)))
     })
     .or_else(|| pool_feature(root, &specs));
     let (feature, fallback) = match feature {
@@ -569,7 +569,7 @@ mod moved_tests {
     // Asserts HOOK_EVENTS_LOGGED.own_task_filed.
     #[test]
     fn a_word_names_its_feature_in_either_layout() {
-        let d = l7r_base::tempdir::TempDir::new("filed-specs-moved");
+        let d = l7r_os::tempdir::TempDir::new("filed-specs-moved");
         for f in [
             "451-a",
             "open/features/498-b",

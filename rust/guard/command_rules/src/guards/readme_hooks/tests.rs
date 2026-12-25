@@ -3,15 +3,15 @@
 use serde_json::{json, Value};
 
 use super::{decide, hit};
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
 
 // The tree the cases are judged against, and a clone of it.
 const MAIN: &str = "/repo";
 const CLONE: &str = "/repo/.clones/c";
 
 fn event(tool: &str, input: &Value) -> Event {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     Event {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_name": tool, "tool_input": input}),
@@ -633,7 +633,7 @@ fn a_triple_quote_nothing_closes_is_judged_in_time() {
         println!("T113 answered {:?}", bash(&cmd));
         return;
     }
-    let (passed, said) = l7r_base::testkit::passes_in_time(
+    let (passed, said) = l7r_os::testkit::passes_in_time(
         "guards::readme_hooks::tests::a_triple_quote_nothing_closes_is_judged_in_time",
         CHILD,
         30,
@@ -645,13 +645,13 @@ fn a_triple_quote_nothing_closes_is_judged_in_time() {
 
 // The program's text without its triple-quoted strings is what a pattern would leave with `replace_all`, on every text of up to 3
 // pieces of a double quote, three, a single quote, three, a backslash, a letter, a newline and a character of two bytes and a spread of
-// longer ones; the spans themselves are held to the pattern in `l7r_base::shape`'s tests.
+// longer ones; the spans themselves are held to the pattern in `l7r_text::shape`'s tests.
 #[test]
 fn the_text_without_its_triples_is_the_patterns() {
     let pattern =
-        l7r_base::regex::build(r#"(?s)"""(?:\\.|(?!""").)*"""|'''(?:\\.|(?!''').)*'''"#).unwrap();
+        l7r_text::regex::build(r#"(?s)"""(?:\\.|(?!""").)*"""|'''(?:\\.|(?!''').)*'''"#).unwrap();
     let pieces = ["\"", "\"\"\"", "'", "'''", "\\", "a", "\n", "é"];
-    for text in l7r_base::testkit::texts_by(&pieces, 3) {
+    for text in l7r_os::testkit::texts_by(&pieces, 3) {
         let without = super::without_triples(&text);
         assert_eq!(without, pattern.replace_all(&text, "\"\""), "{text:?}");
     }
@@ -693,13 +693,13 @@ fn in_the_develop_branch_layout_a_tree_and_a_worktree_of_the_mirror_are_the_tree
     .unwrap();
     std::fs::create_dir_all(root.join("scratch/.git")).unwrap();
     let main = p("main");
-    let entry = l7r_base::builder_pool::Tree {
+    let entry = l7r_text::builder_pool::Tree {
         tree: root.join("main/.worktrees/coordinator"),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&root.join("main/.git"), &[entry]).unwrap();
+    l7r_text::builder_pool::write(&root.join("main/.git"), &[entry]).unwrap();
     let at = |cmd: &str, standing: &str| {
         let mut e = event("Bash", &json!({"command": cmd}));
         e.input["cwd"] = json!(standing);

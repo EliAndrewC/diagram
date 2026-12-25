@@ -6,9 +6,9 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{judge, notice, read, Wake, SRC};
-use l7r_base::session::Session;
-use l7r_base::tempdir::TempDir;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
+use l7r_os::tempdir::TempDir;
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -71,8 +71,8 @@ fn transcript(clone: &Path, wake: &str, turns: usize) -> String {
 }
 
 fn ask(clone: &Path, name: &str, input: &Value) -> Vec<Answer> {
-    l7r_base::log::quiet();
-    l7r_base::env::set("L7R_EVENTS_DIR", clone.join("events"));
+    l7r_os::log::quiet();
+    l7r_text::env::set("L7R_EVENTS_DIR", clone.join("events"));
     let e = Event {
         name: name.to_owned(),
         input: input.clone(),
@@ -81,7 +81,7 @@ fn ask(clone: &Path, name: &str, input: &Value) -> Vec<Answer> {
         &e,
         &Session::from_input(&e.input),
         Some(clone),
-        &l7r_base::env::opt,
+        &l7r_text::env::opt,
     )
 }
 
@@ -162,7 +162,7 @@ fn the_notice_speaks_past_the_bar_on_a_turns_first_call_alone() {
     assert!(said.starts_with(head), "{said}");
     assert!(said.ends_with("ONE message.\")]"), "{said}");
     assert!(pre(&clone, &past, "u5b").is_empty());
-    l7r_base::env::set("WAKE_CALLS_BAR", "8");
+    l7r_text::env::set("WAKE_CALLS_BAR", "8");
     assert!(pre(&clone, &past, "u5").is_empty());
 }
 
@@ -288,9 +288,9 @@ fn a_stop_reprompts_meta_record_is_a_wake_of_its_own_logged_once() {
 fn the_hook_reads_its_clone_from_coordinator_root() {
     let (_dir, clone) = world("decide");
     let path = transcript(&clone, "<task-notification>", 6);
-    l7r_base::log::quiet();
-    l7r_base::env::set("COORDINATOR_ROOT", &clone);
-    l7r_base::env::set("L7R_EVENTS_DIR", clone.join("events"));
+    l7r_os::log::quiet();
+    l7r_text::env::set("COORDINATOR_ROOT", &clone);
+    l7r_text::env::set("L7R_EVENTS_DIR", clone.join("events"));
     let input = json!({"tool_name": "Bash", "tool_use_id": "u6", "transcript_path": path, "session_id": "s1"});
     let e = Event {
         name: "PreToolUse".to_owned(),
@@ -333,11 +333,11 @@ fn a_session_the_lane_s_runner_started_is_not_counted() {
     let (_dir, clone) = world("runner-agent");
     let path = transcript(&clone, "<task-notification>", 6);
     assert!(!pre(&clone, &path, "u6").is_empty());
-    l7r_base::env::set(l7r_lane_facts::agent::ENV, "468-1");
+    l7r_text::env::set(l7r_lane_facts::agent::ENV, "468-1");
     let said = pre(&clone, &path, "u6");
     let stop = json!({"transcript_path": path, "session_id": "s1", "cwd": clone});
     let stopped = ask(&clone, "Stop", &stop);
-    l7r_base::env::unset(l7r_lane_facts::agent::ENV);
+    l7r_text::env::unset(l7r_lane_facts::agent::ENV);
     // Nor is a child session (`claude -p --agent builder`), which carries no runner's marker.
     let builder = l7r_lane_facts::agent::testkit::hook(true);
     let (child, child_stop) = (pre(&clone, &path, "u6"), ask(&clone, "Stop", &stop));

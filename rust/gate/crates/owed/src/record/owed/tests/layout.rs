@@ -1,9 +1,9 @@
-// The answer store, read through the layout resolver (`l7r_base::layout`) in the develop branch layout. The worlds are files alone - a
+// The answer store, read through the layout resolver (`l7r_text::layout`) in the develop branch layout. The worlds are files alone - a
 // `.git` directory, or a worktree's `.git` FILE naming its git directory - so no git runs.
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool;
+use l7r_text::builder_pool;
 
 use crate::record::testkit::held_at;
 
@@ -81,7 +81,7 @@ fn a_repository_with_no_coordinator_keeps_its_own_store() {
 fn no_repository_keeps_today_s_store() {
     let top = crate::checks::scratch("owed-layout-none");
     let root = dir(&top.join("bare"));
-    if l7r_base::layout::common_dir(&root).is_some() {
+    if l7r_text::layout::common_dir(&root).is_some() {
         return; // the temp directory stands inside a repository: no world without one here
     }
     assert_eq!(store_given(&root, None), root.join(".git/record-checks"));

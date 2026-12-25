@@ -7,8 +7,8 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::super::GUARD;
-use l7r_base::tempdir::TempDir;
 use l7r_hooks::protocol::{run, Event, Reply};
+use l7r_os::tempdir::TempDir;
 
 fn put(path: &Path, lines: &[Value]) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -61,14 +61,14 @@ fn owed(bundle: &str, moved: Option<u64>, fixup: Option<&str>) -> Value {
 // another batch pass; the escape passes with its reason and is refused bare.
 #[test]
 fn a_session_tier_cycle_over_the_runner_s_running_or_recorded_one_is_refused() {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let dir = TempDir::new("guard-pool-idle-twice");
     let clone = dir.join("c");
     std::fs::create_dir_all(clone.join(".git")).unwrap();
     let proc = dir.join("proc");
     std::fs::create_dir_all(&proc).unwrap();
-    l7r_base::env::set("POOL_IDLE_ROOT", &clone);
-    l7r_base::env::set("POOL_IDLE_PROC", &proc);
+    l7r_text::env::set("POOL_IDLE_ROOT", &clone);
+    l7r_text::env::set("POOL_IDLE_PROC", &proc);
     let lane = clone.join(".git/l7r-lane");
     let batch = json!({"utc": "2026-12-08T17:55:55Z", "event": "batch", "batch": "lane-9", "changes": ["a"]});
     let review = format!("MODE review: TREE=/t BATCH=lane-9 BUNDLE={REVIEW}");
@@ -165,6 +165,6 @@ fn a_session_tier_cycle_over_the_runner_s_running_or_recorded_one_is_refused() {
         .contains("batch lane-9's fix-up check reply is already recorded"));
     // its review's own line, named by its bundle, has no reply now: the review passes
     assert_eq!(dispatch("tier-cycle", &review).code, 0);
-    l7r_base::env::unset("POOL_IDLE_ROOT");
-    l7r_base::env::unset("POOL_IDLE_PROC");
+    l7r_text::env::unset("POOL_IDLE_ROOT");
+    l7r_text::env::unset("POOL_IDLE_PROC");
 }

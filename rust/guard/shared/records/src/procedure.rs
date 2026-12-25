@@ -2,7 +2,7 @@
 // pitfall, a close-out - in place of the default's plan section, `make decide` and plan review.
 //
 // - The tag, `[procedure: <name>]`, stands on a task's line, written by `make task-add PROCEDURE=<name>` after the line's leading tags,
-//   beside `[kind: <change kind>/<domain>]` ([`l7r_base::change_kind`]). `make queue-add` copies it onto the entry as `procedure=<name>`.
+//   beside `[kind: <change kind>/<domain>]` ([`l7r_os::change_kind`]). `make queue-add` copies it onto the entry as `procedure=<name>`.
 //   A line with no tag runs the default.
 // - The file, `docs/process/procedures/<name>.md`, has the `## ` headings [`PARTS`] in that order, the first holding one `replaces:` line
 //   (`replaces: plan review` or `replaces: nothing`), each part at least one step (a list line; its pitfall is a nested list line under
@@ -288,7 +288,7 @@ pub fn is_conversion_record(feature: &str, path: &str) -> bool {
 // `title` with the tag of procedure `name` written after its leading bracketed tags, as the kind tag is.
 #[must_use]
 pub fn tagged(title: &str, name: &str) -> String {
-    l7r_base::change_kind::placed(title, &format!("{OPEN}{name}]"))
+    l7r_os::change_kind::placed(title, &format!("{OPEN}{name}]"))
 }
 
 #[cfg(test)]

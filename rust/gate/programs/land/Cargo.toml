@@ -8,7 +8,7 @@ edition = "2021"
 publish = false
 
 [dependencies]
-l7r_base = { path = "../../../guard/shared/base" }
+l7r_text = { path = "../../../guard/shared/text" }
 l7r_gate_core = { path = "../../crates/core" }
 l7r_gate_land = { path = "../../crates/land" }
 l7r_gate_land_base = { path = "../../crates/land_base" }
@@ -18,6 +18,7 @@ l7r_lane = { path = "../../../guard/shared/lane" }
 serde_json = { workspace = true }
 
 [dev-dependencies]
+l7r_os = { path = "../../../guard/shared/os" }
 l7r_gate_core = { path = "../../crates/core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
 l7r_gate_owed = { path = "../../crates/owed", features = ["testkit"] }

@@ -392,7 +392,7 @@ for k in b1 b12 tool-rule; do
   mkdir -p "$TMP/as/.worktrees/$k" "$TMP/as/.git/worktrees/$k"; echo "gitdir: $TMP/as/.git/worktrees/$k" > "$TMP/as/.worktrees/$k/.git"
   is "$k is a tree work is done in" yes "$(builder "$TMP/as/.worktrees/$k")"
 done
-roles=$(sed -n 's/^pub const ROLES: .*= \[\(.*\)\];/\1/p' "$ROOT/rust/guard/shared/base/src/builder_pool.rs" | tr -d '",' | sed 's/COORDINATOR/coordinator/; s/CHECK/check/')
+roles=$(sed -n 's/^pub const ROLES: .*= \[\(.*\)\];/\1/p' "$ROOT/rust/guard/shared/text/src/builder_pool.rs" | tr -d '",' | sed 's/COORDINATOR/coordinator/; s/CHECK/check/')
 is "the roles are read from the pool's own list" 6 "$(wc -w <<< "$roles")"
 for k in $roles pages2; do
   mkdir -p "$TMP/as/.worktrees/$k" "$TMP/as/.git/worktrees/$k"; echo "gitdir: $TMP/as/.git/worktrees/$k" > "$TMP/as/.worktrees/$k/.git"

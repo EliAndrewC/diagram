@@ -3,7 +3,7 @@
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::{due, free, guard, look, sweep, AGAIN_S, EVERY_S, LOW_GB, STARTED};
 

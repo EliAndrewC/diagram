@@ -19,15 +19,15 @@ use fancy_regex::Regex;
 
 use crate::guards::conflict_marker_hooks::{copies_by, each_command, LEADING};
 use crate::protocol::{Answer, Event, Guard};
-use l7r_base::log;
-use l7r_base::session::Session;
+use l7r_os::log;
+use l7r_os::session::Session;
 use l7r_tree_walk::tree::realpath;
 // the status line, the closing words and the task box are the ones `make open-features` reads
-use l7r_base::spelled::{names, script_at};
 use l7r_base::state::field;
-use l7r_base::tool::{ask, ask_gate_within, Said};
-use l7r_base::transcript::norm;
+use l7r_os::tool::{ask, ask_gate_within, Said};
+use l7r_os::transcript::norm;
 use l7r_records::features::{gm_box_alone, gm_box_open, BOX, CLOSING, STATUS};
+use l7r_text::spelled::{names, script_at};
 
 pub mod overflow;
 
@@ -50,7 +50,7 @@ const STANDING: &str =
     "you should treat features that I have asked to be filed as automatic approval";
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static LINE: LazyLock<Regex> =
@@ -432,7 +432,7 @@ pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
 // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.hidden_task
 // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.landed_open
 fn reopened<'m>(top: &str, messages: impl Fn() -> &'m [String]) -> Vec<(String, String)> {
-    let base = l7r_base::work_base::merge_base(Path::new(top));
+    let base = l7r_os::work_base::merge_base(Path::new(top));
     if base.is_empty() {
         return Vec::new();
     }

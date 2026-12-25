@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::Tree;
 use l7r_gate_core::ci::fixtures::{commit, git, put};
+use l7r_text::builder_pool::Tree;
 
 use crate::builder_tree::{run, Env};
 use crate::told::{layout_world, Told};

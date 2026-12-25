@@ -800,7 +800,7 @@ fn render(read: &Read, rows: &[Row], window: (f64, f64), now: f64) -> String {
 
 // The report of `root`'s repository over `since` to `until` (none: `now`).
 fn run(root: &Path, (since, until): (&str, &str), now: u64) -> Result<String, String> {
-    let common = l7r_base::layout::common_dir(root)
+    let common = l7r_text::layout::common_dir(root)
         .ok_or_else(|| format!("{} is in no repository", root.display()))?;
     let hi = if until.is_empty() {
         secs(now)

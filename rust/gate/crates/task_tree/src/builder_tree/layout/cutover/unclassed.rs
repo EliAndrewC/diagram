@@ -10,8 +10,8 @@
 use std::path::Path;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use l7r_base::builder_pool;
-use l7r_base::layout::PARKED_PENDING;
+use l7r_text::builder_pool;
+use l7r_text::layout::PARKED_PENDING;
 
 use super::super::Ground;
 use super::{entries, MOVED, PRE};

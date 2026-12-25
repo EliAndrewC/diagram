@@ -74,7 +74,7 @@ fn a_task_s_refusals_are_counted_from_its_last_builder_under_the_standing_list()
     lines.push(mv("2026-12-19T19:10:00Z", REFUSED, "497 T16", "r", "first"));
     let mut told = mv("2026-12-19T19:20:00Z", REFUSED, "497 T16", "r", "second");
     told[TOLD] = json!(true);
-    let since = l7r_base::iso::parse("2026-12-19T19:10:00Z").unwrap();
+    let since = l7r_os::iso::parse("2026-12-19T19:10:00Z").unwrap();
     let want = |said: &str, told: bool| Standing {
         since,
         said: said.to_owned(),
@@ -99,10 +99,10 @@ fn the_runner_hands_out_only_with_its_knob_and_its_process() {
     let (t, common) = repo("t16-hands-out");
     t.real_locks();
     run_list(&common, &["497 T16"], "2026-12-19T19:00:00Z");
-    let lane = l7r_base::names::lane_dir(&common);
+    let lane = l7r_text::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
     let path = lane.join(l7r_lane_facts::runner::RUNNER_LOCK);
-    let held = l7r_base::tool::flock_within(&path, 1.0).unwrap().unwrap();
+    let held = l7r_os::tool::flock_within(&path, 1.0).unwrap().unwrap();
     // the knob at the session's, its default
     assert_eq!(hands_out(&common), None);
     l7r_lane::tiers::set(
@@ -114,14 +114,14 @@ fn the_runner_hands_out_only_with_its_knob_and_its_process() {
     .unwrap();
     assert_eq!(hands_out(&common).unwrap().tasks, ["497 T16"]);
     // the runner stopped
-    assert!(l7r_base::tool::flock(&held, "-u"));
+    assert!(l7r_os::tool::flock(&held, "-u"));
     assert_eq!(hands_out(&common), None);
     // no list standing: the ranking, under the list's stand-in, and that only while the runner lives
     l7r_lane::pool_hold::run::clear(&common).unwrap();
     assert_eq!(hands_out(&common), None);
-    assert!(l7r_base::tool::flock(&held, "-n"));
+    assert!(l7r_os::tool::flock(&held, "-n"));
     assert!(hands_out(&common).unwrap().stands_in());
-    assert!(l7r_base::tool::flock(&held, "-u"));
+    assert!(l7r_os::tool::flock(&held, "-u"));
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
@@ -170,7 +170,7 @@ fn a_refusal_no_time_clears_is_said_at_once_and_passed_over_until_the_heads_move
     // an hour on it is held back still, till the heads move
     let held = |heads: &str| {
         let lines = crate::log::read(&common);
-        let hour = l7r_base::iso::parse("2026-12-20T16:36:43Z").unwrap();
+        let hour = l7r_os::iso::parse("2026-12-20T16:36:43Z").unwrap();
         held_back(&lines, run, hour, 60.0, heads)
     };
     assert_eq!(held(&heads(&common)), ["494 T98"]);

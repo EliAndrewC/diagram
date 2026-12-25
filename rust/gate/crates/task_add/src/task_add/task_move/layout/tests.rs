@@ -3,9 +3,9 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_base::plan_text::task_sections;
 use l7r_base::sha256;
-use l7r_base::tempdir::TempDir;
+use l7r_os::plan_text::task_sections;
+use l7r_os::tempdir::TempDir;
 use l7r_records::features::archive::plan_parts;
 use l7r_records::features::lookup::{path, At};
 use l7r_records::features::task_view;

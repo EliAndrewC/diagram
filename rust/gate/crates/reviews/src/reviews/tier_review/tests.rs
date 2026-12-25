@@ -809,7 +809,7 @@ fn a_carrying_lock_that_cannot_be_taken_refuses_the_record_and_reads_as_no_recor
     use super::{carrying, record_carrying};
     let dir = scratch("tier-review-carrying-unlockable");
     let common = dir.path();
-    let lane = common.join(l7r_base::names::LANE_DIR);
+    let lane = common.join(l7r_text::names::LANE_DIR);
     std::fs::create_dir_all(&lane).unwrap();
     std::fs::write(lane.join(carrying::FIELD), "").unwrap();
     let refused = record_carrying(common, "t", "464-1", &three(), REPLY).unwrap_err();
@@ -827,10 +827,10 @@ fn a_carrying_lock_that_cannot_be_taken_refuses_the_record_and_reads_as_no_recor
 // forked holds its file.
 fn freed(common: &std::path::Path, batch: &str) {
     let at = common
-        .join(l7r_base::names::LANE_DIR)
+        .join(l7r_text::names::LANE_DIR)
         .join(super::carrying::FIELD)
         .join(format!("{batch}.lock"));
-    assert!(l7r_base::tool::flock_within(&at, 10.0).unwrap().is_some());
+    assert!(l7r_os::tool::flock_within(&at, 10.0).unwrap().is_some());
 }
 
 // The first finding ends with its line in `in:` and lists the places on the lines below, which are its text too.

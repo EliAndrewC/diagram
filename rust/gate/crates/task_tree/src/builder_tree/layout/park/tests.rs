@@ -6,9 +6,9 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::layout::PARKED_PENDING;
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 use l7r_lane::lane_log;
+use l7r_text::layout::PARKED_PENDING;
 use serde_json::json;
 
 use super::super::tests::{files, has};

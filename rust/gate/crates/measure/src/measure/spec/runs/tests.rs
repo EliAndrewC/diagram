@@ -14,7 +14,7 @@ fn words(w: &[&str]) -> Vec<String> {
 
 // `git args...` in `dir`, author and committer dated `date`.
 fn git_at(dir: &Path, date: &str, args: &[&str]) -> String {
-    let out = l7r_base::spawn::output(
+    let out = l7r_os::spawn::output(
         Command::new("git")
             .arg("-C")
             .arg(dir)

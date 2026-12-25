@@ -2,9 +2,9 @@
 // hand-in, which in most cases compiles none of the work. AND A CHANGE WHOSE CODE THE BASE REVERTED: a change to code the base has since
 // reverted is stopped with the revert named and the answer offered, not refused as dropped with neither.
 
-use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
+use l7r_text::builder_pool;
 
 use super::{handed, World, FEATURE, MSG, STAGING};
 

@@ -10,11 +10,11 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::html_text::unescape;
 use l7r_base::number_ranges;
-use l7r_base::py_text::collapse;
-use l7r_base::pyjson;
 use l7r_check_rounds::checks::pages::read_page;
+use l7r_os::html_text::unescape;
+use l7r_text::py_text::collapse;
+use l7r_text::pyjson;
 use serde_json::Value;
 
 use super::owed::{self as bo};
@@ -356,7 +356,7 @@ fn changed_section(root: &Path, fragments: &[String]) -> Result<String, Fail> {
 //
 // Where what it reads, writes or runs fails: the error says which and why.
 pub fn with_earlier(root: &Path, out: &Path, text: &str) -> Result<String, Fail> {
-    earlier::headed_in(&l7r_base::env::Rooted::process(root), out, text)
+    earlier::headed_in(&l7r_text::env::Rooted::process(root), out, text)
 }
 
 // A helper's output and exit, each run in this process: `translation-owed` and the four of `record::helpers`.
@@ -825,7 +825,7 @@ fn main(run: &mut Run, root: &Path, p: &Parsed) -> Result<i32, Fail> {
     let mut wanted: HashSet<String> = p
         .text("--notes", "")
         .split(',')
-        .map(|k| k.trim_matches(l7r_base::py_text::is_space).to_owned())
+        .map(|k| k.trim_matches(l7r_text::py_text::is_space).to_owned())
         .filter(|k| !k.is_empty())
         .collect();
     if p.on("--print-notes") {

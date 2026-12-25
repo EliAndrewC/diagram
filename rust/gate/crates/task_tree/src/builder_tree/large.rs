@@ -30,7 +30,7 @@ pub fn set(clone: &Path) {
 }
 
 // Is `value` owed a write, by the `git config --get` run that read the setting. Where git did not start (its tries spent,
-// `l7r_base::spawn`) nothing is known of the setting, so it is left to the next handout, as a failed write is.
+// `l7r_os::spawn`) nothing is known of the setting, so it is left to the next handout, as a failed write is.
 pub fn owed(read: std::io::Result<std::process::Output>, value: &str) -> bool {
     read.is_ok_and(|o| String::from_utf8_lossy(&o.stdout).trim() != value)
 }

@@ -66,7 +66,7 @@ fn host(
     }
 }
 
-fn scratch(tag: &str) -> l7r_base::tempdir::TempDir {
+fn scratch(tag: &str) -> l7r_os::tempdir::TempDir {
     crate::checks::scratch(&format!("runstats-{tag}"))
 }
 
@@ -342,6 +342,6 @@ fn a_gate_phase_with_its_tree_writes_its_phase_line() {
         rows[0]["t0"].as_str().unwrap(),
         rows[0]["t1"].as_str().unwrap(),
     );
-    let secs = l7r_base::iso::parse(t1).unwrap() - l7r_base::iso::parse(t0).unwrap();
+    let secs = l7r_os::iso::parse(t1).unwrap() - l7r_os::iso::parse(t0).unwrap();
     assert!((secs - 4.0).abs() < 0.01, "{secs}");
 }

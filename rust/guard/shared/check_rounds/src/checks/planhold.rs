@@ -11,7 +11,7 @@ use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
 use super::{map_mut, resolved, text};
-use l7r_base::plan_text::blocks;
+use l7r_os::plan_text::blocks;
 use l7r_records::features::lookup;
 
 // PROCESS: CHECKS_DECIDE_THEN_FREEZE.dead_hold_dropped
@@ -21,7 +21,7 @@ const HOLD_MAX_S: f64 = 1800.0;
 const PENDING_S: f64 = 60.0;
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A task's bundle is `plan-<feature>-<task>-<8 hex>`, the hex its tree's, or the bare `plan-<feature>-<task>`.
@@ -256,7 +256,7 @@ pub fn snapshot(state: &mut Value, root: Option<&Path>, now: f64) {
 fn places(body: &str, h: &Value) -> Vec<(usize, usize)> {
     let task = text(h, "task");
     if !task.is_empty() {
-        return l7r_base::plan_text::section_places(body, task);
+        return l7r_os::plan_text::section_places(body, task);
     }
     let want: Vec<&str> = h
         .get("blocks")

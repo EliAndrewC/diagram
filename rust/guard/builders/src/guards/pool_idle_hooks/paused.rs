@@ -6,11 +6,11 @@
 
 use std::path::Path;
 
-use l7r_base::log::fire;
-use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::Event;
 use l7r_lane::pool_hold;
+use l7r_os::log::fire;
+use l7r_os::session::Session;
 
 use super::common_of;
 
@@ -25,7 +25,7 @@ pub(super) fn read(
     let Some(common) = clone.filter(|_| coordinator).map(common_of) else {
         return (None, None);
     };
-    let caps = l7r_base::soft_cap::cap_dir(&l7r_base::env::opt);
+    let caps = l7r_base::soft_cap::cap_dir(&l7r_text::env::opt);
     // A write that fails is ignored: the pause then stays in the file, but every reader takes it as lifted (`pool_hold::paused`),
     // and the next Stop tries again and says it.
     let lifted = pool_hold::lift_raised(&common, caps.as_deref())

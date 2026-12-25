@@ -133,12 +133,12 @@ fn the_runner_s_verbs_are_asked_of_the_clone_s_common_directory() {
     assert_eq!(worked.stdout, "lane: the runner stopped (idle)\n");
     // the watchdog's verbs, asked of the clone's common directory: a second watch is refused while one holds its lock (so none
     // runs here), a stop with no REASON= is refused, and the report is read
-    let lock = l7r_base::names::lane_dir(&common).join(l7r_lane::lane_wake::WATCHDOG_LOCK);
-    let held = l7r_base::tool::flock_within(&lock, 5.0).unwrap().unwrap();
+    let lock = l7r_text::names::lane_dir(&common).join(l7r_lane::lane_wake::WATCHDOG_LOCK);
+    let held = l7r_os::tool::flock_within(&lock, 5.0).unwrap().unwrap();
     let second = ask(&["watchdog"], dir.path());
     assert_eq!(second.code, 2);
     assert!(second.stderr.contains("already runs"), "{}", second.stderr);
-    assert!(l7r_base::tool::flock(&held, "-u"));
+    assert!(l7r_os::tool::flock(&held, "-u"));
     drop(held);
     let bare = ask(&["watchdog", "stop"], dir.path());
     assert_eq!(bare.code, 2);
@@ -242,7 +242,7 @@ fn status_closes_a_repair_a_later_hand_in_of_its_task_superseded_as_the_queue_do
         done("2026-11-28T03:00:00Z", "T03", 3, Some("r3")),
     ]
     .concat();
-    std::fs::write(common.join(l7r_base::names::POOL_LOG), pool).unwrap();
+    std::fs::write(common.join(l7r_text::names::POOL_LOG), pool).unwrap();
     let said = ask(&["status"], dir.path());
     assert_eq!(said.code, 0, "{}", said.stderr);
     let last = said.stdout.lines().last();
@@ -504,7 +504,7 @@ fn status_drops_an_ejected_hand_in_whose_repair_landed_on_main() {
     .iter()
     .map(|l| l.to_string() + "\n")
     .collect();
-    std::fs::write(common.join(l7r_base::names::POOL_LOG), pool).unwrap();
+    std::fs::write(common.join(l7r_text::names::POOL_LOG), pool).unwrap();
     for (event, fields) in [
         ("batch", json!({"batch": "lane-1", "changes": [&one, &two]})),
         (
@@ -543,7 +543,7 @@ fn status_lists_a_hand_in_kept_on_a_task_branch_as_waiting() {
     let sha = commit(root, "461 T01: on its branch");
     let line = json!({"utc": "2026-11-28T01:00:00Z", "event": "done", "detail": "461 T01,T02", "commit": sha, "handed_in": true});
     std::fs::write(
-        root.join(".git").join(l7r_base::names::POOL_LOG),
+        root.join(".git").join(l7r_text::names::POOL_LOG),
         format!("{line}\n"),
     )
     .unwrap();

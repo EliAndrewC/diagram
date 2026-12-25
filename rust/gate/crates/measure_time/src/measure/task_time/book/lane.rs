@@ -86,13 +86,13 @@ pub fn read(text: &str, tree: &str) -> Vec<LaneRun> {
 pub fn of(bases: &[PathBuf]) -> Vec<LaneRun> {
     let mut out = Vec::new();
     for base in bases {
-        let git = l7r_base::layout::common_git_dir(base);
+        let git = l7r_text::layout::common_git_dir(base);
         let git = std::fs::canonicalize(&git).unwrap_or(git);
         let Ok(text) = std::fs::read_to_string(git.join("l7r-lane/lane.jsonl")) else {
             continue;
         };
         // the tree by the layout's own word: a name spelled out here would match no line once the layout moves the tree
-        let tree = l7r_base::layout::Layout::from_common(&git).role_tree("land");
+        let tree = l7r_text::layout::Layout::from_common(&git).role_tree("land");
         out.extend(read(&text, &dir_name(&tree.display().to_string())));
     }
     out
@@ -249,7 +249,7 @@ pub fn moves_of(bases: &[PathBuf]) -> Vec<(f64, String)> {
     let mut seen = Vec::new();
     let mut out = Vec::new();
     for base in bases {
-        let git = l7r_base::layout::common_git_dir(base);
+        let git = l7r_text::layout::common_git_dir(base);
         let git = std::fs::canonicalize(&git).unwrap_or(git);
         if seen.contains(&git) {
             continue;

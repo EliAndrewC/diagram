@@ -9,10 +9,10 @@ use std::time::{Duration, Instant};
 use serde_json::Value;
 
 use super::{judge, rows, stalls};
-use l7r_base::session::Session;
 use l7r_base::state::field;
-use l7r_base::tool::ask;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
+use l7r_os::tool::ask;
 
 // The clone's git common directory with the feature and time of its last `make task-start`, or None where it has none. An Err
 // where git cannot name the directory or the start log cannot be read.
@@ -170,7 +170,7 @@ pub fn idle_check_after(
         return None;
     }
     // a headless `claude -p` ends with its turn, so nothing is left to wake, and its process would stay up for the whole wait
-    if l7r_base::env::opt(ENTRYPOINT).as_deref() == Some(HEADLESS) {
+    if l7r_text::env::opt(ENTRYPOINT).as_deref() == Some(HEADLESS) {
         return None;
     }
     let listed: Option<Vec<Value>> = input
@@ -186,7 +186,7 @@ pub fn idle_check_after(
     let session = Session::from_input(input);
     if let (Some(listed), Some(root)) = (
         &listed,
-        super::root_of(&event, &session, l7r_base::env::opt("SET_DOWN_ROOT")),
+        super::root_of(&event, &session, l7r_text::env::opt("SET_DOWN_ROOT")),
     ) {
         keep_list(&root, field(input, "session_id"), listed);
     }
@@ -213,7 +213,7 @@ pub fn idle_check_after(
         event.input["background_tasks"] = Value::Array(now);
     }
     // a Stop's answer is its refusal or none (`judge`)
-    match judge(&event, &session, l7r_base::env::opt("SET_DOWN_ROOT")).pop() {
+    match judge(&event, &session, l7r_text::env::opt("SET_DOWN_ROOT")).pop() {
         Some(Answer::Refuse(text)) => Some(text),
         _ => None,
     }
@@ -221,7 +221,7 @@ pub fn idle_check_after(
 
 // Where the list of the session's last Stop is kept for [`status`]: `<git common dir>/idle-listed/<session>.json`.
 fn kept_list(root: &Path, session: &str) -> PathBuf {
-    l7r_base::layout::common_git_dir(root)
+    l7r_text::layout::common_git_dir(root)
         .join("idle-listed")
         .join(format!("{session}.json"))
 }
@@ -251,7 +251,7 @@ pub fn status(input: &Value, procs: &dyn Procs) -> String {
         input: input.clone(),
     };
     let session = Session::from_input(input);
-    let Some(root) = super::root_of(&event, &session, l7r_base::env::opt("SET_DOWN_ROOT")) else {
+    let Some(root) = super::root_of(&event, &session, l7r_text::env::opt("SET_DOWN_ROOT")) else {
         return "builder-status: no clone to read the open tasks from".to_owned();
     };
     let sid = field(input, "session_id");
@@ -308,7 +308,7 @@ pub fn status(input: &Value, procs: &dyn Procs) -> String {
 
 // The seconds of a knob: `name` from the environment, else `default`.
 fn secs_of(name: &str, default: u64) -> u64 {
-    l7r_base::env::opt(name)
+    l7r_text::env::opt(name)
         .and_then(|v| v.trim().parse().ok())
         .unwrap_or(default)
 }
@@ -405,14 +405,14 @@ fn watched(
     procs: &dyn Procs,
 ) -> Watched {
     let who = field(&event.input, "session_id");
-    let Some(root) = super::root_of(event, session, l7r_base::env::opt("SET_DOWN_ROOT")) else {
+    let Some(root) = super::root_of(event, session, l7r_text::env::opt("SET_DOWN_ROOT")) else {
         return Watched::Quiet(reread(listed, who, procs).0);
     };
     let bound = secs_of("L7R_STALL_SECS", stalls::STALL_SECS);
     let bound_for = Duration::from_secs(bound);
     let recheck = Duration::from_secs(secs_of("L7R_IDLE_RECHECK_SECS", RECHECK_SECS));
     let deadline = procs.now() + Duration::from_secs(secs_of("L7R_IDLE_WAIT_SECS", WAIT_SECS));
-    let said = l7r_base::once::file(&l7r_base::layout::common_git_dir(&root), &event.input);
+    let said = l7r_base::once::file(&l7r_text::layout::common_git_dir(&root), &event.input);
     loop {
         let (now_listed, waiters) = reread(listed, who, procs);
         let live: HashSet<String> = now_listed
@@ -444,7 +444,7 @@ fn watched(
                 .collect(),
         );
         if let Some(text) = notice(&waiting, &stalled, bound) {
-            l7r_base::log::fire(
+            l7r_os::log::fire(
                 "set-down",
                 "reminded",
                 "idle: stalled agent",
@@ -467,7 +467,7 @@ fn watched(
             // never. This one short wake makes a Stop, which arms the next check. It is said every time, since each is a check of
             // its own and no repeat
             if found.watched {
-                l7r_base::log::fire(
+                l7r_os::log::fire(
                     "set-down",
                     "reminded",
                     "idle: handed on",

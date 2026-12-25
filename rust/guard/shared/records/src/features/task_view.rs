@@ -12,7 +12,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::plan_text::leading_tasks;
+use l7r_os::plan_text::leading_tasks;
 
 use super::archive::plan_parts::PLAN;
 use super::archive::tasks_parts;
@@ -198,7 +198,7 @@ pub fn open_new(d: &Path, own: &str, title: &str, or_type: &str) -> Result<PathB
     let (dir, id) = if is_home_dir(d) {
         (d.to_path_buf(), own.to_owned())
     } else {
-        let key = l7r_base::names::key_of(&py_name(d));
+        let key = l7r_text::names::key_of(&py_name(d));
         (d.join(tasks_parts::DIR), format!("F{key}.{own}"))
     };
     let path = dir.join(format!("{id}.md"));

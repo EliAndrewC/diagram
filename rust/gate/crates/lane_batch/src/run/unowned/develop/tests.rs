@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::*;
 use crate::lines::MODE;

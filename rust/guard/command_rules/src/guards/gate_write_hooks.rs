@@ -17,12 +17,12 @@ use fancy_regex::Regex;
 
 use crate::guards::make_only_hooks::interp;
 use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::log;
-use l7r_base::session::Session;
 use l7r_base::state::field;
-use l7r_base::tool::{ask, ask_gate_within};
 use l7r_guard_run_state::guards::finished_run_hooks::runs::Procs;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_os::tool::{ask, ask_gate_within};
 use l7r_tree_walk::tree::program::{bound_literals, writes_computed};
 use l7r_tree_walk::tree::realpath;
 
@@ -38,13 +38,13 @@ const FILE_TOOLS: [&str; 3] = ["Edit", "Write", "NotebookEdit"];
 // `git commit` or `git add`: the subcommand, past git's own options. The word alone would also take `git notes add`,
 // `git worktree add`, `git remote add` and a Python `moved.add(`, which write no index and no HEAD.
 static GIT_WRITE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(
+    l7r_text::regex::build(
         r"(?:\A|(?<=[;&|]))[^;&|]*?\bgit(?:\s+(?:-[Cc]\s+\S+|-\S+))*\s+(commit|add)\b",
     )
     .unwrap_or_else(|e| unreachable!("{e}"))
 });
 static OWN_DEF: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"\bdef\s+([A-Za-z_]\w*)\s*\(").unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(r"\bdef\s+([A-Za-z_]\w*)\s*\(").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // The program with every string literal handed to a function of its own blanked to `$`. Such a function may put the
@@ -69,7 +69,7 @@ fn own_args(body: &str) -> String {
     if names.is_empty() {
         return body.to_owned();
     }
-    let call = l7r_base::regex::build(&format!(r"(?<![\w.])(?:{})\s*\(", names.join("|")))
+    let call = l7r_text::regex::build(&format!(r"(?<![\w.])(?:{})\s*\(", names.join("|")))
         .unwrap_or_else(|e| unreachable!("{e}"));
     let mut out = body.as_bytes().to_vec();
     for m in call.find_iter(&text).map_while(Result::ok) {
@@ -159,7 +159,7 @@ fn flagged(event: &Event, cmd: &str, c: &Gate, target: &str, flag: &str) -> bool
         .any(|t| {
             // The head is read because the segment is cut at 120 characters, the segment because the head drops the
             // `VAR=` words.
-            let head = l7r_base::shape::shlex(&t.head).unwrap_or_default();
+            let head = l7r_text::shape::shlex(&t.head).unwrap_or_default();
             let lead = t.segment.split_whitespace().map(str::to_owned);
             head.into_iter().chain(lead).any(|w| {
                 w.strip_prefix(flag)
@@ -316,7 +316,7 @@ fn gate_refusal(event: &Event, c: &Gate) -> Option<String> {
         let rel = relative_in(&c.top, file)
             .filter(|r| !r.is_empty() && r != ".git" && !r.starts_with(".git/"))?;
         let invisible = after_edit(event, file).is_some_and(|text| {
-            let dir = l7r_base::tempdir::TempDir::new("gate-write");
+            let dir = l7r_os::tempdir::TempDir::new("gate-write");
             let scratch = dir.join("after-edit");
             let wrote = std::fs::write(&scratch, text).is_ok();
             let said = wrote
@@ -374,9 +374,9 @@ fn gate_refusal(event: &Event, c: &Gate) -> Option<String> {
 // walk cuts at 120 characters: a `make` behind a longer prefix would be lost, and refused as a shell write.
 fn head_of(head: &str) -> (&str, &str) {
     let all: Vec<&str> = head.split_whitespace().collect();
-    let at = l7r_base::spelled::command_at(&all);
+    let at = l7r_text::spelled::command_at(&all);
     let mut words = all.into_iter().skip(at);
-    let head = l7r_base::spelled::name_of(words.next().unwrap_or(""));
+    let head = l7r_text::spelled::name_of(words.next().unwrap_or(""));
     if head != "git" {
         return (head, "");
     }

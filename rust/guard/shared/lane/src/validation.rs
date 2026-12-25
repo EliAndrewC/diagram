@@ -40,7 +40,7 @@ pub fn said(common: &Path, now: f64) -> Option<String> {
     }
     let e = tiers::entry(&knobs::clone_of(common), tiers::VALIDATION).unwrap_or_default();
     let field = |k: &str, or: &str| e[k].as_str().unwrap_or(or).to_owned();
-    let age = l7r_base::iso::parse(&field("utc", "")).map_or_else(
+    let age = l7r_os::iso::parse(&field("utc", "")).map_or_else(
         || "since an unread time".to_owned(),
         |at| format!("{:.0} min", ((now - at).max(0.0) / 60.0).floor()),
     );

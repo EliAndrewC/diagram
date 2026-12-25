@@ -3,7 +3,7 @@ use std::time::{Duration, UNIX_EPOCH};
 use serde_json::json;
 
 use super::{kept, record, rows, timed, write_rows, FILE, ROLL_BYTES, ROW_SECS, SLOW_SECS, TOTAL};
-use l7r_base::session::Session;
+use l7r_os::session::Session;
 
 // Asserts STOP_HOOKS_TIME_BUDGET.guard_seconds_kept.
 #[test]
@@ -27,9 +27,9 @@ fn a_row_is_one_line_a_guard_its_fields_kept_to_their_columns() {
 #[test]
 fn every_event_outside_a_suite_is_timed() {
     assert!(timed());
-    l7r_base::env::set("L7R_MESSAGE_CORPUS", "/c");
+    l7r_text::env::set("L7R_MESSAGE_CORPUS", "/c");
     assert!(!timed());
-    l7r_base::env::unset("L7R_MESSAGE_CORPUS");
+    l7r_text::env::unset("L7R_MESSAGE_CORPUS");
 }
 
 // A call of any other event under `SLOW_SECS` in all keeps no row, and one at or past it none of a guard under `ROW_SECS`, while a Stop
@@ -84,10 +84,10 @@ fn a_prompt_keeps_its_total_beside_the_guards_that_took_it() {
 // Asserts STOP_HOOKS_TIME_BUDGET.guard_seconds_kept.
 #[test]
 fn no_guard_timed_writes_nothing() {
-    let d = l7r_base::tempdir::TempDir::new("timing-none");
-    l7r_base::env::set("GUARD_LOG_DIR", d.path().as_os_str());
+    let d = l7r_os::tempdir::TempDir::new("timing-none");
+    l7r_text::env::set("GUARD_LOG_DIR", d.path().as_os_str());
     record("Stop", &Session::from_input(&json!({})), &[]);
-    l7r_base::env::unset("GUARD_LOG_DIR");
+    l7r_text::env::unset("GUARD_LOG_DIR");
     assert!(!d.join(FILE).exists());
 }
 
@@ -96,7 +96,7 @@ fn no_guard_timed_writes_nothing() {
 // Asserts STOP_HOOKS_TIME_BUDGET.guard_seconds_kept.
 #[test]
 fn the_file_rolls_past_its_size_and_an_unwritable_one_is_dropped() {
-    let d = l7r_base::tempdir::TempDir::new("timing-roll");
+    let d = l7r_os::tempdir::TempDir::new("timing-roll");
     write_rows(d.path(), "first\n");
     assert_eq!(std::fs::read_to_string(d.join(FILE)).unwrap(), "first\n");
     let big = "x".repeat(usize::try_from(ROLL_BYTES).unwrap() + 1);
@@ -135,8 +135,8 @@ fn quiet(_: &crate::protocol::Event, _: &Session) -> Vec<crate::protocol::Answer
 // Asserts STOP_HOOKS_TIME_BUDGET.whole_time_kept.
 #[test]
 fn a_guards_parts_leave_rows_after_its_own() {
-    let d = l7r_base::tempdir::TempDir::new("timing-parts");
-    l7r_base::env::set("GUARD_LOG_DIR", d.path().as_os_str());
+    let d = l7r_os::tempdir::TempDir::new("timing-parts");
+    l7r_text::env::set("GUARD_LOG_DIR", d.path().as_os_str());
     super::part("stray", || ());
     let guard = |name, decide| crate::protocol::Guard {
         name,
@@ -152,7 +152,7 @@ fn a_guards_parts_leave_rows_after_its_own() {
         &mut stop,
         &[guard("parted-hooks", parted), guard("quiet-hooks", quiet)],
     );
-    l7r_base::env::unset("GUARD_LOG_DIR");
+    l7r_text::env::unset("GUARD_LOG_DIR");
     let text = std::fs::read_to_string(d.join(FILE)).unwrap_or_default();
     let rows: Vec<Vec<&str>> = text.lines().map(|l| l.split('\t').collect()).collect();
     let names: Vec<&str> = rows.iter().map(|r| r[2]).collect();

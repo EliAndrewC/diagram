@@ -477,7 +477,7 @@ fn the_push_s_table_and_the_record_gate_are_asked_in_the_first_pass() {
     );
     // a CLOSE_OK that states a reason skips the closing row, as the push skips it
     let escaped = [("CLOSE_OK", "its report is carried by 450")];
-    fx.land.root = l7r_base::env::Rooted::with(fx.root.clone(), &escaped);
+    fx.land.root = l7r_text::env::Rooted::with(fx.root.clone(), &escaped);
     fx.land
         .cheap_refusals(&d, &tasks(&["T1"]), NOTE, &crate::Pass::Landing, None)
         .unwrap();

@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use crate::fetch::{Client, Fetched};
 use crate::store::Archive;
@@ -71,13 +71,13 @@ fn tree_of(m: &Path, tree: &Path) {
     std::fs::create_dir_all(&own).unwrap();
     std::fs::write(own.join("commondir"), "../..\n").unwrap();
     std::fs::write(tree.join(".git"), format!("gitdir: {}\n", own.display())).unwrap();
-    let entry = l7r_base::builder_pool::Tree {
+    let entry = l7r_text::builder_pool::Tree {
         tree: tree.to_path_buf(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&m.join(".git"), &[entry]).unwrap();
+    l7r_text::builder_pool::write(&m.join(".git"), &[entry]).unwrap();
 }
 
 // The output of `git` in `dir`.
@@ -92,7 +92,7 @@ fn tree_of(m: &Path, tree: &Path) {
     )
 )]
 pub fn git(dir: &Path, args: &[&str]) -> String {
-    let out = l7r_base::spawn::output(Command::new("git").arg("-C").arg(dir).args(args)).unwrap();
+    let out = l7r_os::spawn::output(Command::new("git").arg("-C").arg(dir).args(args)).unwrap();
     assert!(out.status.success());
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
@@ -108,7 +108,7 @@ pub struct World {
 impl World {
     // A new world, its working copy tracking a bare remote with one commit.
     //
-    // Both repositories are held in memory (`l7r_base::testkit::git`), their files on disk, so no git runs. A lane, which is a thread of
+    // Both repositories are held in memory (`l7r_os::testkit::git`), their files on disk, so no git runs. A lane, which is a thread of
     // its own, is given them by the browser's start ([`World::joined`]).
     //
     // # Panics
@@ -126,7 +126,7 @@ impl World {
         let wc = home.join("source-archive");
         for (at, how) in [(&remote, "--bare"), (&wc, "-q")] {
             std::fs::create_dir_all(at).unwrap();
-            let made = l7r_base::testkit::git::run(
+            let made = l7r_os::testkit::git::run(
                 &at.to_string_lossy(),
                 &["init", "-q", how, "-b", "main"],
             );
@@ -168,7 +168,7 @@ impl World {
         &self,
         start: &'a Start,
     ) -> impl Fn(&Path) -> crate::Result<Box<dyn Client>> + Sync + 'a {
-        let share = l7r_base::testkit::git::sharing();
+        let share = l7r_os::testkit::git::sharing();
         move |root| {
             share();
             start(root)
@@ -185,7 +185,7 @@ impl World {
         if !self.root.join(".git").is_dir() {
             std::fs::remove_file(self.root.join(".git")).unwrap();
             let at = self.root.to_string_lossy();
-            let made = l7r_base::testkit::git::run(&at, &["init", "-q", "-b", "main"]);
+            let made = l7r_os::testkit::git::run(&at, &["init", "-q", "-b", "main"]);
             assert_eq!(made.code, 0);
             git(&self.root, &["config", "user.name", "a run"]);
             git(&self.root, &["config", "user.email", "run@example.org"]);

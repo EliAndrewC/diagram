@@ -68,7 +68,7 @@ impl Holds {
             let Ok(e) = serde_json::from_str::<Value>(line) else {
                 continue;
             };
-            let Some(at) = l7r_base::iso::parse(&field(&e, "utc")) else {
+            let Some(at) = l7r_os::iso::parse(&field(&e, "utc")) else {
                 continue;
             };
             let hold = TAKES
@@ -107,7 +107,7 @@ pub(super) fn first_record(transcript: &Path) -> (Option<f64>, String) {
         .or_else(|| content[0]["text"].as_str())
         .unwrap_or_default();
     (
-        record["timestamp"].as_str().and_then(l7r_base::iso::parse),
+        record["timestamp"].as_str().and_then(l7r_os::iso::parse),
         prompt.lines().next().unwrap_or_default().to_owned(),
     )
 }

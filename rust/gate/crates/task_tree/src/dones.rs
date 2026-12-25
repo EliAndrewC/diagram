@@ -99,7 +99,7 @@ pub fn uncarried_by<'a>(clone: &Path, rev: &str, dones: &'a [Done]) -> Vec<&'a D
     // a done commit that was reverted on a shared branch is still in its history and yet waits, so the lane's log is asked which
     // were ejected. The log is found from the clone's git common directory; where there is none, it is read as empty and never
     // looked for relative to the working directory
-    let lane = l7r_base::layout::common_dir(clone)
+    let lane = l7r_text::layout::common_dir(clone)
         .map(|c| l7r_lane::lane_log::tail::rows(&l7r_lane::lane_log::write::path(&c)))
         .unwrap_or_default();
     not_held(dones, &held, &lane)

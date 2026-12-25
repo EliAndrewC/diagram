@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_base::tool::ask;
+use l7r_os::tool::ask;
 
 use super::top;
 use crate::{output, run, Said};
@@ -529,8 +529,8 @@ fn a_git_started_by_hand_prints_what_the_real_one_prints() {
         cmd.arg("-C").arg(at).args(words);
         let done = output(&cmd, asks.unwrap_or_default());
         let done = done.unwrap_or_else(|| match asks {
-            Some(asks) => l7r_base::spawn::fed(&mut cmd, asks.to_owned()).unwrap(),
-            None => l7r_base::spawn::output(&mut cmd).unwrap(),
+            Some(asks) => l7r_os::spawn::fed(&mut cmd, asks.to_owned()).unwrap(),
+            None => l7r_os::spawn::output(&mut cmd).unwrap(),
         });
         let text = String::from_utf8(done.stdout).unwrap();
         (done.status.code(), text.replace(at, "<top>"))
@@ -587,7 +587,7 @@ fn a_history_s_refs_and_reach_are_told_as_the_real_git_tells_them() {
             .env("GIT_COMMITTER_DATE", format!("@{date} +0000"));
         let done = match output(&cmd, asks) {
             Some(done) => done,
-            None => l7r_base::spawn::fed(&mut cmd, asks.to_owned()).unwrap(),
+            None => l7r_os::spawn::fed(&mut cmd, asks.to_owned()).unwrap(),
         };
         let text = String::from_utf8(done.stdout).unwrap();
         (done.status.success(), text)
@@ -800,7 +800,7 @@ fn a_change_made_again_is_found_by_its_patch_as_the_real_git_finds_it() {
             cmd.args(["-C", at, "-c", "user.name=t", "-c", "user.email=t@t"])
                 .args(words);
             let done = output(&cmd, input)
-                .unwrap_or_else(|| l7r_base::spawn::fed(&mut cmd, input.to_owned()).unwrap());
+                .unwrap_or_else(|| l7r_os::spawn::fed(&mut cmd, input.to_owned()).unwrap());
             assert!(done.status.success(), "{words:?}");
             String::from_utf8(done.stdout).unwrap()
         };

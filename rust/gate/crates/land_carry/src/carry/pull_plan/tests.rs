@@ -3,8 +3,8 @@
 use std::path::{Path, PathBuf};
 
 use crate::held::repo;
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_os::tempdir::TempDir;
 
 use super::{driver, USAGE};
 

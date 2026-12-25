@@ -4,8 +4,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_text::builder_pool;
 
 use super::super::tests::{fx, has, Fx, NOTE};
 
@@ -170,7 +170,7 @@ fn a_lane_batch_carries_only_the_commits_its_batch_line_names() {
     let named = kept(&fx, &tree, "T1", "notes/named.txt", 1_600_000_000);
     let later = kept(&fx, &tree, "T2", "notes/later.txt", 1_700_000_000);
     batch_line(&fx, &[&named[..10]]);
-    fx.land.root = l7r_base::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "449-1")]);
+    fx.land.root = l7r_text::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "449-1")]);
     *fx.answers.holding.borrow_mut() = "T9 nine  <- the active task\n".to_owned();
     assert_eq!(landed(&fx, &["T1", "T2"]), Ok(2));
     assert_eq!(fx.subjects(), "notes/named.txt");
@@ -183,7 +183,7 @@ fn a_lane_batch_carries_only_the_commits_its_batch_line_names() {
     let tree = side(&all);
     let one = kept(&all, &tree, "T1", "notes/one.txt", 1_600_000_000);
     batch_line(&all, &[&one]);
-    all.land.root = l7r_base::env::Rooted::with(all.root.clone(), &[("L7R_LANE_BATCH", "449-1")]);
+    all.land.root = l7r_text::env::Rooted::with(all.root.clone(), &[("L7R_LANE_BATCH", "449-1")]);
     *all.answers.holding.borrow_mut() = "T9 nine  <- the active task\n".to_owned();
     assert_eq!(landed(&all, &["T1"]), Ok(2));
     assert!(!all.said().0.contains("lane batch"));
@@ -198,7 +198,7 @@ fn a_batch_no_line_names_carries_as_before() {
     let tree = side(&fx);
     kept(&fx, &tree, "T1", "notes/a.txt", 1_600_000_000);
     kept(&fx, &tree, "T2", "notes/b.txt", 1_700_000_000);
-    fx.land.root = l7r_base::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "449-9")]);
+    fx.land.root = l7r_text::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "449-9")]);
     *fx.answers.holding.borrow_mut() = "T9 nine  <- the active task\n".to_owned();
     assert_eq!(landed(&fx, &["T1", "T2"]), Ok(2));
     assert_eq!(fx.subjects(), "notes/b.txt\nnotes/a.txt");
@@ -217,7 +217,7 @@ fn a_batch_no_line_names_carries_as_before() {
         std::fs::read_to_string(&log).unwrap() + &landed_line + "\n",
     )
     .unwrap();
-    done.land.root = l7r_base::env::Rooted::with(done.root.clone(), &[("L7R_LANE_BATCH", "449-1")]);
+    done.land.root = l7r_text::env::Rooted::with(done.root.clone(), &[("L7R_LANE_BATCH", "449-1")]);
     *done.answers.holding.borrow_mut() = "T9 nine  <- the active task\n".to_owned();
     assert_eq!(landed(&done, &["T1", "T2"]), Ok(2));
     assert_eq!(done.subjects(), "notes/two.txt\nnotes/one.txt");
@@ -231,7 +231,7 @@ fn a_batch_no_line_names_carries_as_before() {
 fn done_refs_git_could_not_read_stop_the_landing() {
     let root = PathBuf::from("/r155\0root");
     let land = super::super::Land::new_in(
-        &l7r_base::env::Rooted::with(root, &[]),
+        &l7r_text::env::Rooted::with(root, &[]),
         Path::new("/r155-scripts"),
     );
     let said = land.carry_done(Path::new("specs/449-x"), &["T1".to_owned()]);

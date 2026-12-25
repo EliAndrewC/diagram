@@ -1,6 +1,6 @@
 // WHEN A QUESTION IS SAID TO THE GM AGAIN. Nothing counts as seen because it was sent, since a message in a long session is easily missed.
 
-use l7r_base::iso::epoch;
+use l7r_os::iso::epoch;
 
 use super::{Level, Question};
 
@@ -29,7 +29,7 @@ pub struct Turn {
 // The day of `t` on the GM's clock.
 fn day(t: f64) -> f64 {
     #[expect(clippy::cast_precision_loss, reason = "a few hours")]
-    let offset = l7r_base::iso::gm_utc_offset_hours() as f64 * 3600.0;
+    let offset = l7r_os::iso::gm_utc_offset_hours() as f64 * 3600.0;
     ((t + offset) / 86_400.0).floor()
 }
 

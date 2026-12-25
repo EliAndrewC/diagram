@@ -24,7 +24,7 @@ const SESSION: &str = "CLAUDE_CODE_SESSION_ID";
 // Where the processes are read: a test's own table, else `/proc`.
 pub(super) fn proc() -> PathBuf {
     PathBuf::from(
-        l7r_base::env::opt(l7r_lane_facts::agent::PROC_ENV).unwrap_or_else(|| "/proc".to_owned()),
+        l7r_text::env::opt(l7r_os::session::PROC_ENV).unwrap_or_else(|| "/proc".to_owned()),
     )
 }
 

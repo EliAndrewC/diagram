@@ -73,7 +73,7 @@ use words::{fix_for, parse, COMMANDS};
 // The name each run is recorded under for `make tool-yield` (`usage_log`).
 const USAGE_LOG_TOOL: &str = "rust_checks";
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static BUILD_HASH: LazyLock<Regex> = LazyLock::new(|| re(r"Cs[0-9A-Za-z]+_|17h[0-9a-f]{16}E"));
@@ -82,7 +82,7 @@ static BUILD_HASH: LazyLock<Regex> = LazyLock::new(|| re(r"Cs[0-9A-Za-z]+_|17h[0
 pub struct World {
     // The tree, and the environment the checks read their variables from: the process's own in a run; in a test the one the test gives,
     // so that nothing a session exports reaches it.
-    root: l7r_base::env::Rooted,
+    root: l7r_text::env::Rooted,
     target: PathBuf,
     cargo: String,
     path_dir: PathBuf,
@@ -763,7 +763,7 @@ fn world_here(make: String) -> World {
         .into_owned();
     let cargo_bin = home.join(".cargo/bin/cargo");
     let var = |k: &str| std::env::var(k).unwrap_or_default();
-    let root = l7r_base::env::Rooted::process(tree.clone());
+    let root = l7r_text::env::Rooted::process(tree.clone());
     nice::at_start(&root, 0, &nice::to_stderr);
     let [slots, small, critical] = slot::critical::sets(&root, &home);
     let set = std::env::var("CARGO_TARGET_DIR").ok();

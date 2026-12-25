@@ -10,11 +10,11 @@ use serde_json::{json, Value};
 
 use super::reply::read_lossy;
 use super::text;
-use l7r_base::py_text::py_lines;
-use l7r_base::pyjson;
-use l7r_base::tool::ask;
+use l7r_os::tool::ask;
 use l7r_records::ledger::cost::{cells, cost, segments, transcript};
 use l7r_records::ledger::CHECKS;
+use l7r_text::py_text::py_lines;
+use l7r_text::pyjson;
 
 const PASS_LOG: &str = "check-passes.jsonl";
 

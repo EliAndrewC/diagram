@@ -97,7 +97,7 @@ pub const RESERVED: &str = "task-ids.txt";
 // for among them.
 #[must_use]
 pub fn reserved_path(d: &Path) -> Option<std::path::PathBuf> {
-    l7r_base::layout::common_dir(d).map(|c| c.join(RESERVED))
+    l7r_text::layout::common_dir(d).map(|c| c.join(RESERVED))
 }
 
 // The ids [`RESERVED`] holds for `d`'s feature, as numbers; none where it cannot be read.
@@ -377,7 +377,7 @@ fn batch(
         let mut cmd = std::process::Command::new("git");
         cmd.arg("-C").arg(dir).args(["cat-file", "--batch"]);
         // git that cannot be started or waited on reads as an empty reply: every file of it `None`
-        let done = l7r_base::spawn::fed(&mut cmd, ask).ok();
+        let done = l7r_os::spawn::fed(&mut cmd, ask).ok();
         if !done.as_ref().is_some_and(|d| d.status.success()) {
             listed::failed();
         }
@@ -445,7 +445,7 @@ pub fn ticked_ids(text: &str) -> std::collections::BTreeSet<String> {
 pub fn all_ticked(ticks: &mut TextsAt, tasks: &[String], key: &str) -> bool {
     !tasks.is_empty()
         && tasks.iter().all(|t| {
-            let (k, id) = l7r_base::names::own(key, t.as_str());
+            let (k, id) = l7r_text::names::own(key, t.as_str());
             let moves = ticks.moves();
             let from = (k.to_owned(), id.to_owned());
             if let Some((k, id)) = super::moved::follow(&moves, &from) {

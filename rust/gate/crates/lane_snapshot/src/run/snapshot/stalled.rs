@@ -72,7 +72,7 @@ fn spell(
     (d, main): (&str, &str),
     stood: f64,
 ) -> Result<(), String> {
-    let trees: Vec<_> = l7r_base::builder_pool::read(l.common)
+    let trees: Vec<_> = l7r_text::builder_pool::read(l.common)
         .into_iter()
         .filter(|t| !t.free())
         .collect();

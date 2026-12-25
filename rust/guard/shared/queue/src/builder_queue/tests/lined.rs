@@ -4,7 +4,7 @@
 use super::*;
 
 fn board_of(clone: &Path) -> Board {
-    let trees = l7r_base::builder_pool::read(&clone.join(".git"));
+    let trees = l7r_text::builder_pool::read(&clone.join(".git"));
     board(
         clone,
         &clone.join(".git"),
@@ -73,14 +73,14 @@ fn a_day_after_clause_holds_its_entry_through_the_day() {
         &events.join("451-x.jsonl"),
         "{\"src\":\"land\",\"step\":\"end\",\"landed\":true,\"t1\":\"2026-11-21T08:00:00Z\",\"tasks\":[\"T12\"]}\n",
     );
-    l7r_base::env::set("L7R_EVENTS_DIR", &events);
-    l7r_base::env::set("L7R_WAITS_NOW", "2026-11-21T20:00:00Z");
+    l7r_text::env::set("L7R_EVENTS_DIR", &events);
+    l7r_text::env::set("L7R_WAITS_NOW", "2026-11-21T20:00:00Z");
     let held = "T11's own line (waits: a full day after T12 lands)";
     assert_eq!(board_of(&clone).states[0], State::Waiting(held.to_owned()));
-    l7r_base::env::set("L7R_WAITS_NOW", "2026-11-22T08:00:00Z");
+    l7r_text::env::set("L7R_WAITS_NOW", "2026-11-22T08:00:00Z");
     assert_eq!(board_of(&clone).states[0], State::Ready);
-    l7r_base::env::unset("L7R_WAITS_NOW");
-    l7r_base::env::unset("L7R_EVENTS_DIR");
+    l7r_text::env::unset("L7R_WAITS_NOW");
+    l7r_text::env::unset("L7R_EVENTS_DIR");
 }
 
 // A `(waits: <UTC time>)` clause holds its entry until the clock reaches it, and no longer.
@@ -92,10 +92,10 @@ fn a_time_clause_holds_its_entry_until_the_time() {
         &clone.join("specs/451-x/tasks.md"),
         "- [ ] T11 [kind: speed/tooling] (waits: 2026-12-25T00:00Z) the cap\n",
     );
-    l7r_base::env::set("L7R_WAITS_NOW", "2026-12-24T23:59:59Z");
+    l7r_text::env::set("L7R_WAITS_NOW", "2026-12-24T23:59:59Z");
     let held = "T11's own line (waits: 2026-12-25T00:00Z)";
     assert_eq!(board_of(&clone).states[0], State::Waiting(held.to_owned()));
-    l7r_base::env::set("L7R_WAITS_NOW", "2026-12-25T00:00:00Z");
+    l7r_text::env::set("L7R_WAITS_NOW", "2026-12-25T00:00:00Z");
     assert_eq!(board_of(&clone).states[0], State::Ready);
-    l7r_base::env::unset("L7R_WAITS_NOW");
+    l7r_text::env::unset("L7R_WAITS_NOW");
 }

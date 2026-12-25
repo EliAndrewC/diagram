@@ -45,7 +45,7 @@ fn the_gate_s_arbiter_command_line_as_the_make_recipe_runs_it() {
 
 // A run at the cap in a repository holding the real Makefile, a stub gate running
 // [`the_gate_s_arbiter_command_line_as_the_make_recipe_runs_it`], and feature 999 active.
-fn real_arbiter(tag: &str) -> l7r_base::tempdir::TempDir {
+fn real_arbiter(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = to_cap(closed_in(repo(tag)));
     let makefile = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../Makefile");
     std::fs::copy(&makefile, root.join("Makefile")).unwrap();

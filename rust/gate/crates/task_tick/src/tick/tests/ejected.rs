@@ -10,7 +10,7 @@ fn an_ejected_task_is_not_ticked_until_its_repair_hands_in() {
     let d = root.join("specs/9001-x");
     let common = root.join(".git");
     let a = "aaaaaaaaaa1111111111111111111111111111111";
-    let pool = common.join(l7r_base::names::POOL_LOG);
+    let pool = common.join(l7r_text::names::POOL_LOG);
     let done = |sha: &str| {
         format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9001 T03\", \"commit\": \"{sha}\", \"handed_in\": true}}\n")
     };
@@ -64,7 +64,7 @@ fn an_ejected_task_is_ticked_by_a_repair_handed_in_under_another_feature() {
     let common = root.join(".git");
     let a = "aaaaaaaaaa1111111111111111111111111111111";
     let b = "bbbbbbbbbb2222222222222222222222222222222";
-    let pool = common.join(l7r_base::names::POOL_LOG);
+    let pool = common.join(l7r_text::names::POOL_LOG);
     let done = |detail: &str, sha: &str| {
         format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"{detail}\", \"commit\": \"{sha}\", \"handed_in\": true}}\n")
     };
@@ -85,7 +85,7 @@ fn an_ejected_task_whose_repair_is_moot_is_ticked() {
     let d = root.join("specs/9001-x");
     let common = root.join(".git");
     let a = "aaaaaaaaaa1111111111111111111111111111111";
-    let pool = common.join(l7r_base::names::POOL_LOG);
+    let pool = common.join(l7r_text::names::POOL_LOG);
     let done = format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9001 T03\", \"commit\": \"{a}\", \"handed_in\": true}}\n");
     let moot = "{\"event\": \"moot\", \"repair_of\": \"r3\", \"moot\": \"its code is on main\"}\n";
     std::fs::write(&pool, done + moot).unwrap();
@@ -105,7 +105,7 @@ fn an_ejected_task_whose_integrate_repair_s_commit_is_on_main_is_ticked() {
     let d = root.join("specs/9001-x");
     let common = root.join(".git");
     let a = "aaaaaaaaaa1111111111111111111111111111111";
-    let pool = common.join(l7r_base::names::POOL_LOG);
+    let pool = common.join(l7r_text::names::POOL_LOG);
     let hand_in = format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9001 T03\", \"commit\": \"{a}\", \"handed_in\": true}}\n");
     let repaired = |sha: &str| {
         format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9001 T03\", \"commit\": \"{sha}\", \"repair_of\": \"r75\", \"base\": \"staged\"}}\n")

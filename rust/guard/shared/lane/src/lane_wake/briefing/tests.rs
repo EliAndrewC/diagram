@@ -1,8 +1,8 @@
 // A repair's brief is under way only while its turn's lock is both marked and held.
 
 use super::{path, under_way, MARK};
-use l7r_base::tempdir::TempDir;
-use l7r_base::tool::{flock, flock_within};
+use l7r_os::tempdir::TempDir;
+use l7r_os::tool::{flock, flock_within};
 
 #[test]
 fn a_brief_is_under_way_while_its_turn_is_marked_and_held() {

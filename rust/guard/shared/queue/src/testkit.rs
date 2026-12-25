@@ -3,10 +3,10 @@
 use std::path::Path;
 
 // `git -C <at> <args>` of a fixture, which must succeed: what it said, trimmed. `init` makes the repository in memory
-// (`l7r_base::testkit::git`), its files on disk, and every `git` the code under test then asks is answered from it with no process
+// (`l7r_os::testkit::git`), its files on disk, and every `git` the code under test then asks is answered from it with no process
 // started.
 pub fn git(at: &Path, args: &[&str]) -> String {
-    let said = l7r_base::testkit::git::run(&at.to_string_lossy(), args);
+    let said = l7r_os::testkit::git::run(&at.to_string_lossy(), args);
     assert!(said.ok(), "{args:?}: {}", said.err);
     said.out.trim().to_owned()
 }

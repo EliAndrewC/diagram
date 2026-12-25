@@ -9,7 +9,7 @@ use super::{
     append, by_key, check, context, earlier, get, home, line, locked, norm, now, read, read_lines,
     repo_root, show, text, unquote, valid_outcome, VARS,
 };
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 const LIST: &str = r#"{"domains": [{"domain": "bad.example", "reason": "machine text", "approved": {"date": "2026-10-02", "words": "block it"}}]}"#;
 
@@ -68,7 +68,7 @@ fn the_ledger_lives_under_the_checkout() {
 fn the_ledger_lives_under_the_main_checkout_from_every_tree() {
     clear();
     // the registry naming the coordinator: every tree, and the checkout, reads the checkout's `.tooling/`
-    let checkout = l7r_base::testkit::new_layout("consulted-home-new", true);
+    let checkout = l7r_os::testkit::new_layout("consulted-home-new", true);
     for tree in [".worktrees/coordinator", ".worktrees/b1"] {
         std::fs::create_dir_all(checkout.join(tree).join("sub")).unwrap();
         let root = repo_root(Some(&checkout.join(tree).join("sub")));

@@ -1,5 +1,5 @@
 // The decider on the shapes of `tests/hooks/test-idle-tests-hooks.sh`, which drives the hook itself: the timer runs in-process on a
-// tick of a millisecond, its clock and its question for a running make stood in for (`l7r_base::testkit`).
+// tick of a millisecond, its clock and its question for a running make stood in for (`l7r_os::testkit`).
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
@@ -10,21 +10,21 @@ use super::{
     cksum, cli, decide, failures, judge, launch, locate, make_in, sid_is_live, state_of, timer,
     verdict, write_json, Config, Timer, DEF_ARM,
 };
-use l7r_base::session::Session;
-use l7r_base::testkit::{git, program, says};
-use l7r_base::tool::flock;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
+use l7r_os::testkit::{git, program, says};
+use l7r_os::tool::flock;
 
-fn dir(tag: &str) -> l7r_base::tempdir::TempDir {
-    l7r_base::tempdir::TempDir::new(&format!("guard-idle-{tag}"))
+fn dir(tag: &str) -> l7r_os::tempdir::TempDir {
+    l7r_os::tempdir::TempDir::new(&format!("guard-idle-{tag}"))
 }
 
 fn script(p: &Path, body: &str) {
-    l7r_base::testkit::write_executable(p, &format!("#!/bin/sh\n{body}\n"));
+    l7r_os::testkit::write_executable(p, &format!("#!/bin/sh\n{body}\n"));
 }
 
 // A clone in a mirror's `.clones/`, and a fixture's configuration: no waiting, a fixed clock.
-fn world(tag: &str) -> (l7r_base::tempdir::Held<PathBuf>, Config) {
+fn world(tag: &str) -> (l7r_os::tempdir::Held<PathBuf>, Config) {
     let root = dir(tag);
     let clone = root.join("main/.clones/sess");
     std::fs::create_dir_all(clone.join(".git")).unwrap();
@@ -525,7 +525,7 @@ fn a_state_file_being_rewritten_is_read_whole() {
 #[test]
 fn a_linked_worktree_is_located_at_its_clone() {
     let (sess, mut c) = world("linked");
-    let (clone, tree) = l7r_base::testkit::held_linked_worktree(sess.parent().unwrap());
+    let (clone, tree) = l7r_os::testkit::held_linked_worktree(sess.parent().unwrap());
     assert_eq!(
         locate(tree.to_str().unwrap()),
         Some((clone.clone(), "clone".to_owned()))
@@ -538,7 +538,7 @@ fn a_linked_worktree_is_located_at_its_clone() {
     assert!(judge(&event("UserPromptSubmit", &clone), &c, "/").is_empty());
     assert!(!sf.exists());
     let (_, other) =
-        l7r_base::testkit::held_linked_worktree(&sess.ancestors().nth(3).unwrap().join("outside"));
+        l7r_os::testkit::held_linked_worktree(&sess.ancestors().nth(3).unwrap().join("outside"));
     assert_eq!(locate(other.to_str().unwrap()), None);
 }
 
@@ -574,13 +574,13 @@ fn in_the_develop_branch_layout_a_session_is_located_at_the_coordinator_s_tree()
     for at in [&main, &coordinator, &b1] {
         assert_eq!(locate(at.to_str().unwrap()), None, "{}", at.display());
     }
-    let entry = l7r_base::builder_pool::Tree {
+    let entry = l7r_text::builder_pool::Tree {
         tree: coordinator.clone(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&common, &[entry]).unwrap();
+    l7r_text::builder_pool::write(&common, &[entry]).unwrap();
     let here = Some((coordinator.clone(), "coordinator".to_owned()));
     assert_eq!(locate(coordinator.to_str().unwrap()), here);
     assert_eq!(locate(b1.to_str().unwrap()), here);
@@ -611,7 +611,7 @@ fn in_the_develop_branch_layout_a_session_is_located_at_the_coordinator_s_tree()
 // targets are read through the signal guard's `arg`, and nothing is sent.
 #[test]
 fn an_abort_never_targets_init_or_every_process() {
-    use l7r_base::signal::arg;
+    use l7r_os::signal::arg;
     for pid in ["1", "0", "", "x", "-1", "4294967295"] {
         let sent: Vec<i32> = super::abort_targets(pid)
             .into_iter()

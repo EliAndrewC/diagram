@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::tempdir::Held;
+use l7r_os::tempdir::Held;
 use l7r_records::gm_questions::{self as list, Level, Question, Status};
 use serde_json::json;
 
@@ -18,7 +18,7 @@ fn world(name: &str) -> Held<PathBuf> {
 }
 
 fn listed(d: &Path) -> Vec<Question> {
-    list::read(&l7r_base::layout::common_dir(d).unwrap())
+    list::read(&l7r_text::layout::common_dir(d).unwrap())
 }
 
 fn refused(d: &Path, words: &[&str], why: &str) {
@@ -208,7 +208,7 @@ fn his_word_that_he_has_seen_them_closes_only_those_he_need_only_see() {
         done(&d, &["seen", "all", "seen them"]),
         "gm-seen: none closed\n"
     );
-    let common = l7r_base::layout::common_dir(&d).unwrap();
+    let common = l7r_text::layout::common_dir(&d).unwrap();
     list::say(
         &common,
         &["Q1".to_owned(), "Q4".to_owned()],

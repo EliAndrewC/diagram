@@ -49,7 +49,7 @@ const SHELL: &str = "its exit";
 const UNCHANGED: &str = "Rule unchanged:";
 
 fn build(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // How many of the delta's files are read of git at once, which bounds the texts held.

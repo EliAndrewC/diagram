@@ -27,11 +27,11 @@ use serde_json::{json, Map, Value};
 
 use super::{calls, carried, quoted, Commit};
 use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::log;
-use l7r_base::session::Session;
 use l7r_base::state::field;
-use l7r_base::tool::{ask, ask_git_private};
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_os::tool::{ask, ask_git_private};
 use l7r_tree_walk::tree::realpath;
 
 // The agents whose edits are recorded, each of which edits in the coordinator's tree: the two spec agents, the tier review's
@@ -122,7 +122,7 @@ fn edited(event: &Event, base: &str) -> Vec<PathBuf> {
         "Edit" | "Write" => vec![field(&ti, "file_path").to_owned()],
         "NotebookEdit" => vec![field(&ti, "notebook_path").to_owned()],
         "Bash" => {
-            let home = l7r_base::env::opt("HOME").unwrap_or_default();
+            let home = l7r_text::env::opt("HOME").unwrap_or_default();
             l7r_tree_walk::tree::written::written(field(&ti, "command"), base, &home)
         }
         _ => Vec::new(),

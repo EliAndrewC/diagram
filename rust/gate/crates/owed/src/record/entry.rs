@@ -51,7 +51,7 @@ pub fn base_of(root: &Path) -> (String, String) {
     if head.is_empty() {
         return (String::new(), "no commits yet".to_owned());
     }
-    let branch = l7r_base::work_base::word(l7r_gate_core::delta_base::against(root));
+    let branch = l7r_os::work_base::word(l7r_gate_core::delta_base::against(root));
     let mb = l7r_gate_core::delta_base::of(root);
     if !mb.is_empty() {
         let short: String = mb.chars().take(8).collect();

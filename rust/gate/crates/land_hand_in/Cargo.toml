@@ -28,6 +28,8 @@ l7r_gate_task_base = { path = "../task_base" }
 l7r_gate_task_brief = { path = "../task_brief" }
 l7r_gate_task_tick = { path = "../task_tick" }
 l7r_gate_task_tree = { path = "../task_tree" }
+l7r_text = { path = "../../../guard/shared/text" }
+l7r_os = { path = "../../../guard/shared/os" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_records = { path = "../../../guard/shared/records" }
 l7r_hooks = { path = "../../../guard/shared/hooks" }

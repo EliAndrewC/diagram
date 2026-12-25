@@ -122,9 +122,9 @@ fn backquotes_become_a_substitution_outside_single_quotes() {
 // The guard's whole answer, the same with the runner's escape on the command.
 #[test]
 fn the_guard_refuses_it_and_takes_no_escape() {
-    use l7r_base::session::Session;
     use l7r_hooks::protocol::{Answer, Event};
-    l7r_base::log::quiet();
+    use l7r_os::session::Session;
+    l7r_os::log::quiet();
     for cmd in [
         "pkill -P $(pgrep -f x || echo 1)",
         "kill 1  # LANE_KILL_OK: a fixture for a guard test",

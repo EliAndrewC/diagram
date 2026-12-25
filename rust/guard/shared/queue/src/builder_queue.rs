@@ -52,8 +52,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::Tree;
-use l7r_base::names::QUEUE_FILE;
+use l7r_text::builder_pool::Tree;
+use l7r_text::names::QUEUE_FILE;
 
 // the lane's repair entries, offered before the queue's
 pub mod repairs;
@@ -643,7 +643,7 @@ pub fn unlisted(clone: &Path, common: &Path, prefer: &str) -> Vec<Unlisted> {
 #[must_use]
 pub fn builders(at: Option<&Path>) -> usize {
     let stepped = at
-        .and_then(l7r_base::layout::common_dir)
+        .and_then(l7r_text::layout::common_dir)
         .and_then(|c| l7r_lane::builder_auto::read(&c));
     l7r_lane::builder_auto::within(recorded(at, BUILDERS), stepped)
 }
@@ -692,13 +692,13 @@ pub enum Verdict {
 }
 
 // THE GIT COMMON DIRECTORY OF THE TREE `clone`, where the pool's registry, its log and the lane's log are: the main checkout holds
-// it as its own `.git` directory; a worktree holds a `.git` FILE, resolved by [`l7r_base::layout::common_dir`]. A tree with no
+// it as its own `.git` directory; a worktree holds a `.git` FILE, resolved by [`l7r_text::layout::common_dir`]. A tree with no
 // `.git` of its own is never resolved upward, where a scratch directory would reach whatever repository holds it: `<clone>/.git`.
 pub(crate) fn common_of(clone: &Path) -> PathBuf {
     memo::kept("common", clone, || {
         let own = clone.join(".git");
         if own.is_file() {
-            l7r_base::layout::common_dir(clone).unwrap_or(own)
+            l7r_text::layout::common_dir(clone).unwrap_or(own)
         } else {
             own
         }

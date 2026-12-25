@@ -25,11 +25,11 @@ readers = [
 name = "l7r_tree_walk"
 
 [features]
-# the base's (`l7r_base`, `test-env`), for what a dependent's test build reads here
-test-env = ["l7r_base/test-env"]
+# the lower shared crates' `test-env`, for what a dependent's test build reads here
+test-env = ["l7r_text/test-env"]
 
 [dependencies]
-l7r_base = { path = "../base" }
+l7r_text = { path = "../text" }
 # the hook protocol's JSON, read and written (feature 449 plan, Complexity Tracking); `float_roundtrip`, the workspace's set
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 # the guards' patterns, 43 of them with lookaround or backreferences (research R8)
@@ -38,7 +38,10 @@ fancy-regex = "0.14"
 # ONE FEATURE SET (feature 451 T325): every piece with `test-env` is named here with it, itself included, so a test or coverage build
 # of the pieces and the guard together compiles each once (`checks`' `guard_deps/feature_sets.rs`)
 [dev-dependencies]
-l7r_base = { path = "../base", features = ["test-env"] }
+# `default` on, as the crates built beside this one have it, so one build serves both (S1652)
+memchr = "2"
+l7r_text = { path = "../text", features = ["test-env"] }
+l7r_os = { path = "../os", features = ["test-env"] }
 l7r_tree_walk = { path = ".", features = ["test-env"] }
 
 [lints.clippy]

@@ -6,8 +6,8 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::super::GUARD;
-use l7r_base::tempdir::TempDir;
 use l7r_hooks::protocol::{run, Event, Reply};
+use l7r_os::tempdir::TempDir;
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -30,14 +30,14 @@ fn ask(tool: &str, command: &str, transcript: &Path) -> Reply {
 // Asserts COORDINATOR_KEPT_AWAKE.one_wake_up.
 #[test]
 fn a_second_lane_wait_of_the_clone_is_refused_while_one_runs() {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let dir = TempDir::new("guard-pool-idle-again");
     let clone = dir.join("c");
     std::fs::create_dir_all(clone.join(".git")).unwrap();
     let proc = dir.join("proc");
     std::fs::create_dir_all(proc.join("self")).unwrap();
-    l7r_base::env::set("POOL_IDLE_ROOT", &clone);
-    l7r_base::env::set("POOL_IDLE_PROC", &proc);
+    l7r_text::env::set("POOL_IDLE_ROOT", &clone);
+    l7r_text::env::set("POOL_IDLE_PROC", &proc);
     let t = dir.join("t.jsonl");
     let wait = format!("make -C {} -s lane-wait", clone.display());
     let first = ask("Bash", &wait, &t);
@@ -83,7 +83,7 @@ fn a_second_lane_wait_of_the_clone_is_refused_while_one_runs() {
         "toolUseResult": {"backgroundTaskId": "bq1"}});
     put(&t, &format!("{call}\n{started}\n"));
     // the machine's own `/proc` read where POOL_IDLE_PROC is unset: no wait of this scratch clone runs there
-    l7r_base::env::unset("POOL_IDLE_PROC");
+    l7r_text::env::unset("POOL_IDLE_PROC");
     let pending = ask("Bash", &wait, &t);
     assert!(
         pending.code == 2 && pending.stderr.contains("(background task bq1)"),
@@ -95,17 +95,17 @@ fn a_second_lane_wait_of_the_clone_is_refused_while_one_runs() {
     // the clone's watchdog running (its lock held), a lane-wait beside it is refused - it would wake the session a second time for the
     // lane's lines the watchdog already takes
     let lock =
-        l7r_base::names::lane_dir(&clone.join(".git")).join(l7r_lane::lane_wake::WATCHDOG_LOCK);
+        l7r_text::names::lane_dir(&clone.join(".git")).join(l7r_lane::lane_wake::WATCHDOG_LOCK);
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
-    let watch = l7r_base::tool::flock_within(&lock, 5.0).unwrap().unwrap();
+    let watch = l7r_os::tool::flock_within(&lock, 5.0).unwrap().unwrap();
     let beside = ask("Bash", &wait, &t);
     assert!(
         beside.code == 2 && beside.stderr.contains("the watchdog of this clone runs"),
         "{}",
         beside.stderr
     );
-    assert!(l7r_base::tool::flock(&watch, "-u"));
-    l7r_base::env::unset("POOL_IDLE_ROOT");
+    assert!(l7r_os::tool::flock(&watch, "-u"));
+    l7r_text::env::unset("POOL_IDLE_ROOT");
 }
 
 // A hand start of the clone's `make watchdog` while one that wakes the session runs is refused before it launches, saying one runs and
@@ -113,22 +113,22 @@ fn a_second_lane_wait_of_the_clone_is_refused_while_one_runs() {
 // Asserts COORDINATOR_KEPT_AWAKE.one_wake_up.
 #[test]
 fn a_second_watchdog_of_the_clone_is_refused_while_one_runs() {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let dir = TempDir::new("guard-pool-idle-watchdog-again");
     let clone = dir.join("c");
     std::fs::create_dir_all(clone.join(".git")).unwrap();
     let proc = dir.join("proc");
     std::fs::create_dir_all(proc.join("self")).unwrap();
-    l7r_base::env::set("POOL_IDLE_ROOT", &clone);
-    l7r_base::env::set("POOL_IDLE_PROC", &proc);
+    l7r_text::env::set("POOL_IDLE_ROOT", &clone);
+    l7r_text::env::set("POOL_IDLE_PROC", &proc);
     let t = dir.join("t.jsonl");
     let start = format!("make -C {} watchdog", clone.display());
     let free = ask("Bash", &start, &t);
     assert_eq!((free.code, free.stderr.as_str()), (0, ""));
     let lock =
-        l7r_base::names::lane_dir(&clone.join(".git")).join(l7r_lane::lane_wake::WATCHDOG_LOCK);
+        l7r_text::names::lane_dir(&clone.join(".git")).join(l7r_lane::lane_wake::WATCHDOG_LOCK);
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
-    let watch = l7r_base::tool::flock_within(&lock, 5.0).unwrap().unwrap();
+    let watch = l7r_os::tool::flock_within(&lock, 5.0).unwrap().unwrap();
     let second = ask("Bash", &start, &t);
     assert!(
         second.code == 2
@@ -160,7 +160,7 @@ fn a_second_watchdog_of_the_clone_is_refused_while_one_runs() {
         assert_eq!(ask("Bash", &passes, &t).code, 0, "{passes}");
     }
     assert_eq!(ask("Read", &start, &t).code, 0);
-    assert!(l7r_base::tool::flock(&watch, "-u"));
-    l7r_base::env::unset("POOL_IDLE_ROOT");
-    l7r_base::env::unset("POOL_IDLE_PROC");
+    assert!(l7r_os::tool::flock(&watch, "-u"));
+    l7r_text::env::unset("POOL_IDLE_ROOT");
+    l7r_text::env::unset("POOL_IDLE_PROC");
 }

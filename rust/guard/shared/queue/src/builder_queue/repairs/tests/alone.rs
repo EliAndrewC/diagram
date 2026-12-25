@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use super::super::*;
 use super::{git, put, sha};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 const WHO: [&str; 4] = ["-c", "user.name=t", "-c", "user.email=t@t"];
 
@@ -87,7 +87,7 @@ fn a_red_alone_batch_s_repair_is_offered_until_answered_or_main_holds_its_snapsh
     );
     assert_eq!(r.read(), "the gate's output /a/lane-48-1.log");
     // its tree held: in flight
-    let held = vec![l7r_base::builder_pool::Tree {
+    let held = vec![l7r_text::builder_pool::Tree {
         tree: common.join("x"),
         feature: "main".to_owned(),
         tasks: vec!["r5".to_owned()],

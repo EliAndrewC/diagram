@@ -79,8 +79,8 @@ fn line(before: &[String], pick: &str, stood: f64) -> String {
 // Whether no tree of the pool is held and no pause stands on it: [`pick`] offers nothing of any other pool, and ranks nothing.
 #[must_use]
 pub fn idle_pool(common: &Path) -> bool {
-    let trees = l7r_base::builder_pool::read(common);
-    trees.iter().all(l7r_base::builder_pool::Tree::free)
+    let trees = l7r_text::builder_pool::read(common);
+    trees.iter().all(l7r_text::builder_pool::Tree::free)
         && l7r_lane::pool_hold::paused(common).is_none()
 }
 
@@ -173,7 +173,7 @@ fn grounded(i: &mut Idle, above: &[&str]) {
 // With no tree free, whether there is room for a new one because a repair's or fix-up's tree, or a tree held idle, stands outside the
 // count (`l7r_queue::builder_queue::fix_room`, which the pool-idle Stop's walk asks too): the pool makes a tree for each of those
 // beyond the builders' own.
-fn fix_room(common: &Path, trees: &[l7r_base::builder_pool::Tree]) -> bool {
+fn fix_room(common: &Path, trees: &[l7r_text::builder_pool::Tree]) -> bool {
     let builders = l7r_queue::builder_queue::builders(Some(&crate::git::pool_tree(common)));
     let read = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
     l7r_queue::builder_queue::fix_room(&read, trees, builders)
@@ -197,7 +197,7 @@ fn free_walk(
     lights: usize,
     keyed: bool,
 ) -> Option<Walk<Option<handout::Refusal>>> {
-    let trees = l7r_base::builder_pool::read(common);
+    let trees = l7r_text::builder_pool::read(common);
     let free = trees
         .iter()
         .any(|t| t.free() && !t.light() && t.tree.is_dir());
@@ -232,7 +232,7 @@ fn free_walk(
 // is never named in the ground a Rust task is briefed on: the two sets rank apart, and the brief asks no ground for the other's.
 fn walked(
     common: &Path,
-    held: &[l7r_base::builder_pool::Tree],
+    held: &[l7r_text::builder_pool::Tree],
     counted: &dyn Fn(&l7r_lane::lane_wake::Reading, usize) -> usize,
     runner: Option<&dyn Fn(&handout::Pick) -> bool>,
     lights: usize,
@@ -253,7 +253,7 @@ fn walked(
     let back = runner.unwrap_or(&|_| false);
     // A pick the brief refuses as built already is passed over, as `make builder-next` passes it (`offered.rs`).
     let staged =
-        l7r_lane_facts::knobs::hand_in_base(common) == Ok(l7r_base::builder_pool::Base::Staged);
+        l7r_lane_facts::knobs::hand_in_base(common) == Ok(l7r_text::builder_pool::Base::Staged);
     let mut specs = std::collections::BTreeMap::new();
     let run = runner.and_then(|_| l7r_lane::pool_hold::run::dispatching(common));
     let left = |p: &handout::Pick| {

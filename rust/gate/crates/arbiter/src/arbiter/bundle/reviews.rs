@@ -106,7 +106,7 @@ pub fn plan_rounds(d: &Path, task: Option<&str>) -> (Vec<String>, PathBuf) {
                     field(x, "summary", ""),
                     field(x, "why", "")
                 );
-                s.trim_end_matches(l7r_base::py_text::is_space).to_owned()
+                s.trim_end_matches(l7r_text::py_text::is_space).to_owned()
             })
             .collect();
         if found.is_empty() {
@@ -164,7 +164,7 @@ fn first_prompt(transcript: &Path) -> String {
 
 // The feature a review's dispatch reviews.
 fn reviewed_feature(prompt: &str) -> String {
-    let p = prompt.trim_start_matches(l7r_base::py_text::is_space);
+    let p = prompt.trim_start_matches(l7r_text::py_text::is_space);
     REVIEWS
         .captures(p)
         .ok()
@@ -363,7 +363,7 @@ fn sheet_edits(root: &Path, out: &Path, rec: &Path, name: &str) -> Result<(), Fa
 // A review unit's earlier rounds from its verdict record and its ledger rows, where the check state holds none. The record and its
 // dispositions are in the common git directory, where the review wrote them: a builder's tree's own git directory holds none.
 pub fn review_verdicts(root: &Path, out: &Path, subject: &str) -> Result<Vec<String>, Fail> {
-    let git_dir = l7r_base::layout::common_git_dir(root);
+    let git_dir = l7r_text::layout::common_git_dir(root);
     let rec = git_dir
         .join("review-verdicts")
         .join(format!("{subject}.json"));

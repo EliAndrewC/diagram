@@ -11,7 +11,7 @@
 // `<feature number> T<n>` (also given as `<n>:T<n>`), or `S<n>` for a standalone task. It stands here and not beside the class tags in the guards' shared crate,
 // because that crate is guard files and this is no guard.
 
-use l7r_base::names::STANDALONE;
+use l7r_text::names::STANDALONE;
 
 // The tag's opening; it closes at the next `]`.
 pub const OPEN: &str = "[regresses: ";

@@ -129,7 +129,7 @@ mod tests {
     // A refs file the scratch tree does not hold is an error naming it, never a silent skip.
     #[test]
     fn a_copy_that_fails_names_its_file() {
-        let t = l7r_base::tempdir::TempDir::new("process-refs-copy");
+        let t = l7r_os::tempdir::TempDir::new("process-refs-copy");
         let got = super::copy_in(&t.join("aside"), &t, "docs/process/X/refs.json");
         assert!(got.unwrap_err().starts_with("docs/process/X/refs.json: "));
     }
@@ -140,7 +140,7 @@ mod tests {
     #[test]
     fn a_hand_in_touching_no_ident_writes_no_refs() {
         use l7r_gate_core::ci::fixtures::{commit, put};
-        let t = l7r_base::tempdir::TempDir::new("process-refs-written");
+        let t = l7r_os::tempdir::TempDir::new("process-refs-written");
         l7r_gate_land_base::testkit::held::init(&t);
         commit(&t, "a.md", "a\n");
         put(&t, "a.md", "b\n");

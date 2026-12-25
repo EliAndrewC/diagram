@@ -9,7 +9,7 @@ use super::{
     seed_lines, seen, show, today, verdict, write, Ask, More, LOG,
 };
 use crate::consulted::VARS;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 const LIST: &str = r#"{"domains": [{"domain": "bad.example", "reason": "machine text", "approved": {"date": "2026-10-02", "words": "block it"}}]}"#;
 

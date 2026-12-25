@@ -56,7 +56,7 @@ fn run(
     .unwrap();
 }
 
-fn root() -> l7r_base::tempdir::TempDir {
+fn root() -> l7r_os::tempdir::TempDir {
     let t = crate::checks::scratch("subagent-cache");
     run(
         &t,

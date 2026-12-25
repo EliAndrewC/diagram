@@ -2,8 +2,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::iso;
 use l7r_lane::{handover, respawn, tiers};
+use l7r_os::iso;
 use serde_json::{json, Value};
 
 use super::{look, sweep, Ask};
@@ -216,7 +216,7 @@ fn a_session_at_work_is_never_restarted() {
     w.claude("", 0);
     assert_eq!(w.look(), None);
     w.claude("2.1.353 (Claude Code)", 0);
-    let record = l7r_base::names::lane_dir(&w.common).join(respawn::LOG);
+    let record = l7r_text::names::lane_dir(&w.common).join(respawn::LOG);
     std::fs::create_dir_all(&record).unwrap();
     assert_eq!(w.look(), None);
     assert_eq!(w.ran(), "");

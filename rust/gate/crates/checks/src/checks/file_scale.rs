@@ -9,7 +9,7 @@ use std::fmt::Write as _;
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::layout::WORKTREES;
+use l7r_text::layout::WORKTREES;
 
 use super::{delta_files, Outcome};
 

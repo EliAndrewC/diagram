@@ -30,13 +30,13 @@ fn word(line: &str, n: &str) -> bool {
 // line naming none adds nothing. The owed list is read once, and only for a line naming an `r<n>`. The trees are [`Self::trees`]'s.
 pub(super) struct Waits<'a> {
     common: &'a Path,
-    held: &'a [l7r_base::builder_pool::Tree],
+    held: &'a [l7r_text::builder_pool::Tree],
     owed: Option<Vec<String>>,
 }
 
 impl<'a> Waits<'a> {
     // Over the git common directory `common`, `held` the pool's trees (a free one is left out).
-    pub(super) fn new(common: &'a Path, held: &'a [l7r_base::builder_pool::Tree]) -> Self {
+    pub(super) fn new(common: &'a Path, held: &'a [l7r_text::builder_pool::Tree]) -> Self {
         Self {
             common,
             held,
@@ -133,7 +133,7 @@ impl<'a> HandIns<'a> {
     pub(super) fn state(&mut self, key: &str, task: &str, command: &str) -> String {
         let (clone, all, lane) = (self.clone, self.all, self.lane);
         let refs = self.read.get_or_insert_with(|| on_lane(clone, all, lane));
-        let (f, t) = l7r_base::names::own(key, task);
+        let (f, t) = l7r_text::names::own(key, task);
         let name = format!("{f}-{t}");
         let mut out = command.to_owned();
         for (r, state) in refs.iter().filter(|(r, _)| r.name == name) {

@@ -5,8 +5,8 @@ use std::path::Path;
 
 use super::{refusal, KILL};
 
-fn proc(tag: &str) -> l7r_base::tempdir::TempDir {
-    let dir = l7r_base::tempdir::TempDir::new(&format!("lane-kill-{tag}"));
+fn proc(tag: &str) -> l7r_os::tempdir::TempDir {
+    let dir = l7r_os::tempdir::TempDir::new(&format!("lane-kill-{tag}"));
     for (pid, argv, comm) in [
         (
             "100",
@@ -265,11 +265,11 @@ fn a_pkill_by_terminal_or_pid_file_reaches_the_runner_it_names() {
 fn the_guard_refuses_a_runner_s_kill_and_takes_its_escape() {
     use serde_json::json;
 
-    use l7r_base::session::Session;
     use l7r_hooks::protocol::{Answer, Event};
-    l7r_base::log::quiet();
+    use l7r_os::session::Session;
+    l7r_os::log::quiet();
     let p = proc("decide");
-    l7r_base::env::set("BUILDER_POOL_PROC", &*p);
+    l7r_text::env::set("BUILDER_POOL_PROC", &*p);
     let run = |cmd: &str| {
         let input = json!({"cwd": "/", "tool_input": {"command": cmd}});
         let s = Session::from_input(&input);

@@ -249,7 +249,7 @@ fn the_run_list_s_brief_runs_under_the_task_s_briefing_lock_let_go_after_its_dis
         format!("{} the lane's runner's brief of it", std::process::id())
     );
     // let go; waited for, since it reads held a moment longer while a child another test's thread forked holds its file
-    assert!(l7r_base::tool::flock_within(&lock, 10.0).unwrap().is_some());
+    assert!(l7r_os::tool::flock_within(&lock, 10.0).unwrap().is_some());
 }
 
 // A brief whose task's lock another command still holds past the wait (a hand brief running) is not run.
@@ -510,7 +510,7 @@ fn nothing_is_swept_at_the_knob_s_default_and_the_sweep_runs_at_runner() {
     run_list(&common, &["477 T1"], "u");
     let pool =
         json!({"trees": [{"tree": t.path().join("b1"), "feature": "", "tasks": [], "since": ""}]});
-    std::fs::write(common.join(l7r_base::builder_pool::FILE), pool.to_string()).unwrap();
+    std::fs::write(common.join(l7r_text::builder_pool::FILE), pool.to_string()).unwrap();
     assert!(sweep(&common, &env, "2026-12-12T21:00:00Z", &proc).is_empty());
     // a wind-down briefs no listed task: the sweep reads the ends and stops before the pick
     let hold = l7r_lane::lane_hold::Hold {
@@ -620,7 +620,7 @@ fn a_run_builder_that_outlives_its_report_is_ended_and_its_end_says_so() {
     .unwrap();
     // its task handed in from its tree, since a report alone may be a draft
     let done = json!({"utc": "2026-12-13T12:30:00Z", "event": "done", "tree": "/pool/b1", "detail": "477 T1"});
-    std::fs::write(common.join(l7r_base::names::POOL_LOG), format!("{done}\n")).unwrap();
+    std::fs::write(common.join(l7r_text::names::POOL_LOG), format!("{done}\n")).unwrap();
     // its report just written: within the grace, left
     let now = l7r_gate_core::record::repo::utc_now();
     assert!(super::outlived(&common, &now, proc, crate::dispatch::reap::REAP_S).is_empty());

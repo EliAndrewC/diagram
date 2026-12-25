@@ -39,7 +39,7 @@ impl Drop for Standing {
     // child another thread is starting holds a copy of the open file until its exec, and the next taker would find the tree still held.
     fn drop(&mut self) {
         target_gone(&self.at);
-        l7r_base::tool::flock_released(&self.lock);
+        l7r_os::tool::flock_released(&self.lock);
     }
 }
 
@@ -68,7 +68,7 @@ pub fn standing(tree: &Path, commit: &str) -> Result<Standing, String> {
     let (at, lock) = loop {
         let at = standing_at(&common, n);
         let lock = at.with_file_name(format!("{}.lock", super::name_of(&at)));
-        match l7r_base::tool::flock_within(&lock, 0.0).map_err(super::io)? {
+        match l7r_os::tool::flock_within(&lock, 0.0).map_err(super::io)? {
             Some(held) => break (at, held),
             None => n += 1,
         }
@@ -108,7 +108,7 @@ fn made(tree: &Path, at: &Path, commit: &str) -> Result<(), String> {
 
 // The build directory of the scratch tree at `at`, named for it as the launcher names one, removed where it stands.
 pub fn target_gone(at: &Path) {
-    let bin = l7r_base::tool::gate_binary_in(&at.join("scripts/gates/l7r-gate.sh"), None);
+    let bin = l7r_os::tool::gate_binary_in(&at.join("scripts/gates/l7r-gate.sh"), None);
     if let Some(target) = bin.as_deref().and_then(Path::parent).and_then(Path::parent) {
         let _ = std::fs::remove_dir_all(target);
     }

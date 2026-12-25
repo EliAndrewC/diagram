@@ -37,7 +37,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use l7r_base::tool::flock_within;
+use l7r_os::tool::flock_within;
 
 use super::cargo::BUILT_INTO;
 use super::{bytes, children, Config, Item};

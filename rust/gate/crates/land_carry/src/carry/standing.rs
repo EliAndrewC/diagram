@@ -101,7 +101,7 @@ pub(super) fn spent(root: &Path, sha: &str) -> Result<String, String> {
     if refs.is_empty() {
         return Ok(String::new());
     }
-    let clone = l7r_base::layout::Layout::of(root).map(|l| l.carry_tree());
+    let clone = l7r_text::layout::Layout::of(root).map(|l| l.carry_tree());
     // no carry into the coordinator's tree will come for a fix-up whose batch has ended, so this one closes it
     let common = git(
         root,

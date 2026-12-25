@@ -4,9 +4,9 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::{write_executable, Reply};
+use l7r_os::tempdir::TempDir;
 use l7r_queue::builder_queue::repairs;
 
 use super::phases::{named, steps};
@@ -415,7 +415,7 @@ fn owed_early(tag: &str, appended: &[&str]) -> (TempDir, PathBuf, PathBuf, Strin
         std::process::id().to_string(),
     )
     .unwrap();
-    assert!(l7r_base::tool::flock(&lock, "-x"));
+    assert!(l7r_os::tool::flock(&lock, "-x"));
     (dir, root, tree, base, lock)
 }
 
@@ -454,14 +454,14 @@ fn a_fix_up_owed_while_its_gate_runs_is_handed_in_only_once_that_gate_ends_and_e
     let said = handed(&tree, "origin", &clear);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     assert_eq!(git(&root, &["rev-parse", &format!("{AT}^")]), base);
-    l7r_base::tool::flock_released(&lock);
+    l7r_os::tool::flock_released(&lock);
 }
 
 #[test]
 fn a_fix_up_owed_early_is_handed_in_where_no_runner_lives_to_append_to_it() {
     // a runner gone mid-gate appends nothing more: no wait for a gate no line will end
     let (_dir, root, tree, base, lock) = owed_early("fixup-early-dead", &[]);
-    l7r_base::tool::flock_released(&lock);
+    l7r_os::tool::flock_released(&lock);
     put(&tree, REACH, "fn reach() {}\n");
     let said = handed(&tree, "origin", &clear);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
@@ -475,7 +475,7 @@ fn a_fix_up_whose_message_claims_a_task_closed_is_refused() {
     let (_dir, root, tree, base) = awaiting("fixup-closes");
     put(&tree, REACH, "fn reach() {}\n");
     let args = ["T01".to_owned(), "9001".to_owned()];
-    let at = l7r_base::builder_pool::hand_in_base(Some("origin"));
+    let at = l7r_text::builder_pool::hand_in_base(Some("origin"));
     for (msg, claim) in [
         (
             "lane-125 fix-up r1: lint; closes 472 T36's warning",

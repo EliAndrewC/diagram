@@ -20,8 +20,8 @@ use std::path::Path;
 
 use crate::builder_queue::repairs::{self, Repair};
 use crate::sched_escape;
-use l7r_base::builder_pool::Tree;
 use l7r_lane::clone_refused;
+use l7r_text::builder_pool::Tree;
 
 // THE REPAIRS THE LANE OWES A TREE NOW under `common`, `held` the trees not free: `repairs::offer`'s ready entries, then each
 // entry it passes over only because the lane's runner briefs it (`repairs::runner_owned`) and that no tree in `held` holds. The runner's

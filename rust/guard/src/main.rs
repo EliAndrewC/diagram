@@ -2,10 +2,10 @@
 
 use std::io::Read;
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn main() {
-    l7r_base::env::started();
+    l7r_text::env::started();
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mut stdin = String::new();
     if l7r_guard::reads_input(args.first().map(String::as_str)) {

@@ -12,7 +12,7 @@ use crate::checks::scratch;
 
 const PLAN: &str = "# Plan\n\n## Task sections\n\n### T87 (make-only refused a guard file's name)\n\nThe scratch tree is no guard file.\n\n### T87 Approach (checklist part A)\n\n1. **The goal.** The lane.\n\n### T90 (another)\n\nElse.\n";
 
-fn feature() -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
+fn feature() -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
     let root = repo();
     let dir = root.join("specs/999-x");
     std::fs::create_dir_all(&dir).unwrap();
@@ -49,7 +49,7 @@ fn row(verdict: &str, decisions: &Value) -> Value {
 fn t87_s_fifth_round_names_the_four_before() {
     let (_root, dir) = feature();
     let out = scratch("rounds-out");
-    let stub = format!("### T87 {}", l7r_base::plan_text::STUB_TITLE);
+    let stub = format!("### T87 {}", l7r_os::plan_text::STUB_TITLE);
     let within = json!([{"id": "T87-scratch", "class": "within", "summary": "s"}]);
     let blocked = json!([{"id": "D6 worktree", "class": "narrowing", "ruling": "NOT LEGITIMATE", "summary": "a worktree is held"}]);
     let review = json!({

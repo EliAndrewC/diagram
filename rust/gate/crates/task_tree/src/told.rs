@@ -1,5 +1,5 @@
 // The pool fixture's clone on the git in memory (`l7r_held_git`): its commits, refs, worktrees and indexes are values, and what `git` would
-// print of them is given to every reader on the test's thread through `l7r_base::spawn::answering`. A test of the queue, the run list
+// print of them is given to every reader on the test's thread through `l7r_os::spawn::answering`. A test of the queue, the run list
 // or the pool's holds then starts no `git`, where the real fixture would start one many times over.
 //
 // The files stand on disk as `git` leaves them (a tree's own, its `.git`, the refs), since the code under test reads those itself.
@@ -13,9 +13,9 @@ use std::process::{Command, ExitStatus, Output};
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use l7r_base::spawn::{answering, Answers};
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{commit, git, scratch};
+use l7r_os::spawn::{answering, Answers};
+use l7r_os::tempdir::TempDir;
 
 use crate::tests::{root_of, written};
 

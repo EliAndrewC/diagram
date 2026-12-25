@@ -35,7 +35,7 @@ fn each_form_parses_and_anything_else_is_no_condition() {
         "batch:lane-423"
     );
     // the standalone list's own tasks, `S<n>`, are a feature's like any
-    let own = format!("on-develop:{} S3", l7r_base::names::STANDALONE);
+    let own = format!("on-develop:{} S3", l7r_text::names::STANDALONE);
     assert_eq!(parse(&own).unwrap().unwrap().to_string(), own);
     // a date, a trigger in words and an unknown word before a colon are no condition
     for plain in [

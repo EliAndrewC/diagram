@@ -10,8 +10,8 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::Reply;
+use l7r_text::builder_pool::{self, Tree};
 use serde_json::Value;
 
 use super::occupied::{standing, HAND_RELEASE};

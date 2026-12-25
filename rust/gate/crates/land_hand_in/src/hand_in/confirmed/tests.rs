@@ -3,9 +3,9 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::write_executable;
+use l7r_os::tempdir::TempDir;
 
 use super::super::super::tests::has;
 use super::super::tests::staged::{second, two};

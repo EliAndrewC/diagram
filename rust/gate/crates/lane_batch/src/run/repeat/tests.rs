@@ -37,7 +37,7 @@ fn lane_628() -> Vec<Value> {
 }
 
 fn now() -> f64 {
-    l7r_base::iso::parse(AT).unwrap()
+    l7r_os::iso::parse(AT).unwrap()
 }
 
 // Asserts EXPENSIVE_RUN_NOT_REPEATED.refused_batch_not_rerun.

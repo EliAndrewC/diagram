@@ -4,15 +4,15 @@ use std::cell::{Cell, RefCell};
 use std::path::Path;
 use std::process::Command;
 
-use l7r_base::tempdir::TempDir;
 use l7r_lane::lane_wake::WATCHDOG_LOCK;
+use l7r_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::{again, asked, cli, cli_by, live, state, EVENT, GATE_VAR, TAKEN};
 
 fn hold(common: &Path) -> std::fs::File {
-    let lock = l7r_base::names::lane_dir(common).join(WATCHDOG_LOCK);
-    l7r_base::tool::flock_within(&lock, 5.0).unwrap().unwrap()
+    let lock = l7r_text::names::lane_dir(common).join(WATCHDOG_LOCK);
+    l7r_os::tool::flock_within(&lock, 5.0).unwrap().unwrap()
 }
 
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_guarded.
@@ -42,7 +42,7 @@ fn the_new_watch_runs_in_the_old_one_s_place_with_its_lock_free_and_its_build_un
 fn a_running_watch_that_is_asked_gives_its_place() {
     let t = l7r_gate_task_tree::told::dir("lane-watchdog-restart-run");
     let common = t.path().join("repo/.git");
-    std::fs::create_dir_all(l7r_base::names::lane_dir(&common)).unwrap();
+    std::fs::create_dir_all(l7r_text::names::lane_dir(&common)).unwrap();
     let gate = t.path().join("no-gate").display().to_string();
     let env = |n: &str| match n {
         "LANE_WATCHDOG_S" => Some("0.05".to_owned()),
@@ -70,7 +70,7 @@ fn a_running_watch_that_is_asked_gives_its_place() {
 fn the_command_waits_for_the_new_one_s_start_and_its_lock_and_says_where_none_came() {
     let t = TempDir::new("lane-watchdog-restart-cli");
     let common = t.path();
-    std::fs::create_dir_all(l7r_base::names::lane_dir(common)).unwrap();
+    std::fs::create_dir_all(l7r_text::names::lane_dir(common)).unwrap();
     let none = cli(common);
     assert_eq!(none.code, 1);
     assert!(none.stderr.contains("none runs"), "{}", none.stderr);
@@ -101,13 +101,13 @@ fn the_command_waits_for_the_new_one_s_start_and_its_lock_and_says_where_none_ca
     // a start whose lock was let go again is none
     let dying = |s: f64| {
         clock.set(clock.get() + s);
-        l7r_base::tool::flock_released(&held);
+        l7r_os::tool::flock_released(&held);
         state::record(common, &json!({"t": clock.get(), "event": "start"})).unwrap();
     };
     assert_eq!(cli_by(common, &now, &dying).code, 1);
     // a log that takes no write is the error
     let full = t.path().join("full");
-    std::fs::create_dir_all(l7r_base::names::lane_dir(&full)).unwrap();
+    std::fs::create_dir_all(l7r_text::names::lane_dir(&full)).unwrap();
     std::os::unix::fs::symlink("/dev/full", state::log_path(&full)).unwrap();
     let _held = hold(&full);
     assert_eq!(cli_by(&full, &now, &idle).code, 1);

@@ -16,7 +16,7 @@
 // - An `rm` or `mv` that takes away a pool tree, its build cache, a directory holding either, or what the cache holds: a directory
 //   in it, or a glob of every file of one (`chill.rs`).
 //
-// A pool tree is one that a registry names (`l7r_base::builder_pool`), never one whose name has the shape. The lane's own tree is
+// A pool tree is one that a registry names (`l7r_text::builder_pool`), never one whose name has the shape. The lane's own tree is
 // among them, though a reading of the pool for builders leaves it out.
 //
 // The command is read by the shared walk (`l7r_tree_walk::tree::walk`), which gives each write with where it lands, its variables
@@ -28,15 +28,15 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool;
 use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::layout::{self, Layout, Shape};
-use l7r_base::log;
-use l7r_base::session::Session;
-use l7r_base::shape::shlex;
-use l7r_base::spelled;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_text::builder_pool;
+use l7r_text::layout::{self, Layout, Shape};
+use l7r_text::shape::shlex;
+use l7r_text::spelled;
 use l7r_tree_walk::tree::walk;
 
 pub const GUARD: Guard = Guard {
@@ -155,8 +155,8 @@ pub(crate) fn refusal(
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
-    let home = l7r_base::env::var("HOME");
-    let cache = l7r_base::env::opt("L7R_BUILDER_CACHE").map_or_else(
+    let home = l7r_text::env::var("HOME");
+    let cache = l7r_text::env::opt("L7R_BUILDER_CACHE").map_or_else(
         || Path::new(&home).join(".cache/l7r-cargo-target"),
         PathBuf::from,
     );

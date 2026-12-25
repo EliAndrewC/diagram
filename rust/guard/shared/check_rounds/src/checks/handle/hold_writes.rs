@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 use super::handle;
 use crate::checks::store::holds_path;
 use crate::checks::{load, locked, save};
-use l7r_base::testkit::memory_clone_at as clone_at;
+use l7r_os::testkit::memory_clone_at as clone_at;
 
 const PLAN: &str = "# p\n\n## T01 x\n\nbody long enough to hold\n\n## T02 y\n\nother\n";
 
@@ -26,8 +26,8 @@ fn inode(root: &Path) -> [u64; 2] {
     [state_file(root), holds_file(root)].map(|p| std::fs::metadata(p).unwrap().ino())
 }
 
-fn held(tag: &str) -> l7r_base::tempdir::Held<std::path::PathBuf> {
-    l7r_base::log::quiet();
+fn held(tag: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
+    l7r_os::log::quiet();
     let root = clone_at(tag);
     std::fs::create_dir_all(root.join("specs/900-a")).unwrap();
     std::fs::write(root.join("specs/900-a/plan.md"), PLAN).unwrap();

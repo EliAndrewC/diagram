@@ -20,7 +20,7 @@ fn mine(t: &[&str]) -> Vec<Ticked> {
 
 // A clone with open fixes `t1` and `t2` in 200-a, its log's last line unterminated, and feature 477-z's tasks: T175 open, T187
 // ticked and archived.
-fn clone(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
+fn clone(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
     let root = dir(tag);
     std::fs::create_dir_all(root.join(".git")).unwrap();
     put(
@@ -202,7 +202,7 @@ fn a_fix_whose_task_is_worked_holds_no_other_tick() {
     let pool = |tasks: &[&str]| {
         let held =
             json!({"trees": [{"tree": "/w/b1", "feature": "477", "tasks": tasks, "since": "now"}]});
-        let file = root.join(".git").join(l7r_base::builder_pool::FILE);
+        let file = root.join(".git").join(l7r_text::builder_pool::FILE);
         std::fs::write(file, held.to_string()).unwrap();
     };
     let ticks = ["T25".to_owned()];

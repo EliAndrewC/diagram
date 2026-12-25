@@ -22,7 +22,7 @@ fn brief(dir: &Path, description: &str) -> Option<(String, Vec<String>)> {
 
 #[test]
 fn every_task_id_before_the_colon_is_read_words_between_and_ranges_expanded() {
-    let d = l7r_base::tempdir::TempDir::new("guard-setdown-briefs");
+    let d = l7r_os::tempdir::TempDir::new("guard-setdown-briefs");
     let s = |v: &[&str]| v.iter().map(|t| (*t).to_owned()).collect::<Vec<_>>();
     let got = brief(&d, "449 bundle T259, T277: the two bundle follow-ups");
     assert_eq!(got, Some(("449".to_owned(), s(&["T259", "T277"]))));
@@ -56,7 +56,7 @@ fn every_task_id_before_the_colon_is_read_words_between_and_ranges_expanded() {
 // An agent at depth 2 is another agent's dispatch, and one with no meta file is nobody's that can be told.
 #[test]
 fn only_an_agent_at_depth_one_is_the_session_s_dispatch() {
-    let d = l7r_base::tempdir::TempDir::new("guard-session-dispatched");
+    let d = l7r_os::tempdir::TempDir::new("guard-session-dispatched");
     for (id, depth) in [("a", 1), ("b", 2)] {
         let meta = serde_json::json!({"spawnDepth": depth}).to_string();
         std::fs::write(d.join(format!("agent-{id}.meta.json")), meta).unwrap();

@@ -1,6 +1,6 @@
 use super::{at, here};
 use crate::ci::fixtures::{commit, held_repo, put};
-use l7r_base::testkit::git::asked;
+use l7r_os::testkit::git::asked;
 
 // `git hash-object` of "a" and a line end
 const A: &str = "78981922613b2afb6025042ff6bd878ac1994e85";
@@ -59,11 +59,11 @@ fn an_answer_that_is_not_whole_is_an_error_never_an_absent_file() {
     assert_eq!(why, "git hash-object: \"a\\nb.md\" holds a line end");
     let why = at(&dir, "no-such", &["a.md"]).unwrap_err();
     assert!(why.starts_with("git ls-tree no-such: fatal"), "{why}");
-    let silent = l7r_base::spawn::answering(Some(std::rc::Rc::new(|_, _| {
+    let silent = l7r_os::spawn::answering(Some(std::rc::Rc::new(|_, _| {
         std::process::Command::new("true").output().ok()
     })));
     let said = here(&dir, &["a.md"]);
-    l7r_base::spawn::answering(silent);
+    l7r_os::spawn::answering(silent);
     let why = "git hash-object answered 0 of 1 paths".to_owned();
     assert_eq!(said, Err(why));
 }

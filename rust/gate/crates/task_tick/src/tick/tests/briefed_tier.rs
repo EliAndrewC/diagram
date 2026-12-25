@@ -48,7 +48,7 @@ fn a_tick_asks_the_plan_review_only_of_a_task_briefed_at_builder() {
     .join("\n");
     put(
         &root,
-        &format!(".git/{}", l7r_base::names::POOL_LOG),
+        &format!(".git/{}", l7r_text::names::POOL_LOG),
         &(log + "\n"),
     );
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);

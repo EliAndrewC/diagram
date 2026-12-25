@@ -19,7 +19,7 @@ fn a_hand_tick_of_a_task_owed_its_tick_goes_with_no_lane_line() {
     let head = git(&root, &["rev-parse", "HEAD"]);
     let head = head.trim();
     let done = format!("{{\"utc\": \"2026-12-12T21:00:00Z\", \"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9001 T02\", \"commit\": \"{head}\", \"handed_in\": true, \"base\": \"staged\"}}\n");
-    put(&root, &format!(".git/{}", l7r_base::names::POOL_LOG), &done);
+    put(&root, &format!(".git/{}", l7r_text::names::POOL_LOG), &done);
     let env = env_of(&[
         ("PLAN_REVIEW_OK", REASON),
         ("L7R_GATE_TREE", &root.to_string_lossy()),

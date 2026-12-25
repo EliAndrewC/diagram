@@ -38,8 +38,8 @@ use super::super::{elsewhere, facts, gm, lined, staged_waits, states, Entry, Fac
 use super::on_main::{self, Left};
 use super::{blocked, boxes, dir_of, refusal, run};
 use crate::builder_queue::readings;
-use l7r_base::builder_pool::Tree;
 use l7r_lane::pool_hold;
+use l7r_text::builder_pool::Tree;
 
 // One feature as the count reads it.
 struct Feature {
@@ -103,7 +103,7 @@ pub fn queued(clone: &Path, logs: &l7r_lane::lane_wake::Reading) -> Vec<String> 
         on_main::read_from(clone, reads.fix_ups(), reads.pool(), reads.lane(), &open_of);
     let mut walk = Walk {
         clone,
-        trees: l7r_base::builder_pool::read(common),
+        trees: l7r_text::builder_pool::read(common),
         listed: list.tasks.iter().cloned().collect(),
         holds: super::passed::holds(clone, common)
             .into_iter()

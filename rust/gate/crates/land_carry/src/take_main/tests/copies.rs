@@ -129,7 +129,7 @@ fn a_reverted_change_its_repair_put_back_is_a_copy_again() {
     ejected(&w, &two, Some(&revert));
     let back = change(&w, "T2: put back", &[(CODE, "fn code() { 5 }\n")]);
     let done = json!({"event": "done", "commit": back, "repair_of": "r9"});
-    let pool = w.common().join(l7r_base::names::POOL_LOG);
+    let pool = w.common().join(l7r_text::names::POOL_LOG);
     std::fs::write(pool, format!("{done}\n")).unwrap();
     let took = take_main(&w.tree, NOW).unwrap();
     assert!(matches!(took, Took::Merged { .. }), "{took:?}");

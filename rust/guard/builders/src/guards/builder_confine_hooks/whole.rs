@@ -27,9 +27,9 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use l7r_base::shape::shlex;
-use l7r_base::spelled::{command_at, name_of};
 use l7r_base::state::field;
+use l7r_text::shape::shlex;
+use l7r_text::spelled::{command_at, name_of};
 use l7r_tree_walk::tree::{fed_by, shown};
 
 // The escape's token, in a Bash command or opening a line of the brief.

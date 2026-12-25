@@ -9,8 +9,8 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
-use l7r_base::names::{key_for, STANDALONE};
 use l7r_records::features::{lookup, rulings, task_file, task_view, tasks};
+use l7r_text::names::{key_for, STANDALONE};
 
 use super::index::{field, is, live_rows, owed, Cur, Index, INDEX};
 use super::report::{base_tree, classify, load_deferred, open_findings, Base};
@@ -45,7 +45,7 @@ fn canon(p: &Path) -> PathBuf {
 fn git_lines(root: &Path, args: &[&str]) -> Vec<String> {
     git(root, args)
         .lines()
-        .map(|l| l7r_base::py_text::strip(l).to_owned())
+        .map(|l| l7r_text::py_text::strip(l).to_owned())
         .filter(|l| !l.is_empty())
         .collect()
 }
@@ -110,7 +110,7 @@ pub fn rows(d: &Path) -> Result<Vec<Value>, Fail> {
 // The rows of a carry record's `text`.
 fn rows_in(text: &str) -> Result<Vec<Value>, Fail> {
     text.lines()
-        .filter(|l| !l7r_base::py_text::strip(l).is_empty())
+        .filter(|l| !l7r_text::py_text::strip(l).is_empty())
         .map(|l| serde_json::from_str(l).map_err(|e| format!("json.decoder.JSONDecodeError: {e}")))
         .collect()
 }
@@ -395,7 +395,7 @@ pub fn file_keys(d: &Path, task: &str, keys: &[String], ruling: &str) -> Result<
 // The claim key a classified line names (the verdict padded to 14 characters, then `<key> - <note>`).
 pub fn key_of(line: &str) -> String {
     let rest: String = line.chars().skip(14).collect();
-    l7r_base::py_text::strip(rest.split(" - ").next().unwrap_or_default()).to_owned()
+    l7r_text::py_text::strip(rest.split(" - ").next().unwrap_or_default()).to_owned()
 }
 
 // key -> `<feature> <task>` for every DRIFTED claim whose text names an open task row naming its unit; key -> [`BY_ARBITER`] for
@@ -562,7 +562,7 @@ pub fn classified(root: &Path, at: &Reading) -> Result<Classified, Fail> {
         .clone()
         .unwrap_or_else(|| l7r_gate_core::delta_base::of(root));
     if mb.is_empty() {
-        l7r_base::py_text::strip(&git(root, &["rev-parse", "HEAD"])).clone_into(&mut mb);
+        l7r_text::py_text::strip(&git(root, &["rev-parse", "HEAD"])).clone_into(&mut mb);
     }
     let base_index = if mb.is_empty() {
         Index::new()
@@ -750,10 +750,10 @@ pub fn record_known(root: &Path, at: &Reading) -> Result<Vec<String>, Fail> {
         .filter_map(|l| KNOWN_LINE.captures(l).ok().flatten());
     for m in found {
         let (key, feat, task) = (key_of(&m[1]), m[2].to_owned(), m[3].to_owned());
-        let finding: String = l7r_base::py_text::strip(&m[1]).chars().take(400).collect();
+        let finding: String = l7r_text::py_text::strip(&m[1]).chars().take(400).collect();
         for spec in spec_glob(root, &feat, None).into_iter().take(1) {
             let row = json!({"kind": KNOWN_KIND, "claim": key, "task": task, "finding": finding, "utc": crate::record::repo::utc_now()});
-            rulings::append(&spec, &row, &l7r_base::pyjson::dumps(&row, None, false))?;
+            rulings::append(&spec, &row, &l7r_text::pyjson::dumps(&row, None, false))?;
             let name = spec.file_name().unwrap_or_default().to_string_lossy();
             written.push(format!("{name} {task}: {key}"));
         }

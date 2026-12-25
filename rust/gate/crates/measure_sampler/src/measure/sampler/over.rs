@@ -9,8 +9,8 @@
 
 use std::collections::BTreeMap;
 
-use l7r_base::builder_pool;
 use l7r_lane_facts::{knobs, tree_memory};
+use l7r_text::builder_pool;
 use serde_json::{json, Value};
 
 use super::{args_of, pss, utc, Env};

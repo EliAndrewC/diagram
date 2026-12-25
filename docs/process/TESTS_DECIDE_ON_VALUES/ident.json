@@ -19,7 +19,7 @@
     }
   ],
   "untested_by_design": [
-    {"tests": "rust/guard/shared/base/src/spawn/tests.rs", "why": "how a start that failed is tried again and a child is fed and read, which no card rule states"},
+    {"tests": "rust/guard/shared/os/src/spawn/tests.rs", "why": "how a start that failed is tried again and a child is fed and read, which no card rule states"},
     {"tests": "rust/guard/shared/held_git/src/tests.rs", "why": "single answers of the git in memory, a tree's, a date's or a lock's, which the scripts run on both gits hold to the real one"}
   ]
 }

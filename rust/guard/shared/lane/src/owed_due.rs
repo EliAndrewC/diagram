@@ -7,9 +7,9 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use l7r_base::iso::gm_utc_offset_hours;
-use l7r_base::log::civil;
 use l7r_base::state::field;
+use l7r_os::iso::gm_utc_offset_hours;
+use l7r_os::log::civil;
 
 // The owed list's file, in the git common directory.
 pub const FILE: &str = "l7r-owed.jsonl";
@@ -22,7 +22,7 @@ pub fn stamp(secs: u64) -> String {
 }
 
 // Whether `row`'s trigger has come by `now`: its `when` opens with a date (`YYYY-MM-DD`, optionally `THH:MM` or ` HH:MM`) at or
-// before `now`'s stamp - a date alone read on the GM's clock ([`l7r_base::iso::gm_utc_offset_hours`]), a time as UTC, the clock of every stamp the
+// before `now`'s stamp - a date alone read on the GM's clock ([`l7r_os::iso::gm_utc_offset_hours`]), a time as UTC, the clock of every stamp the
 // list writes. A `when` that names an event is never due here - the hook cannot see an event come.
 #[must_use]
 pub fn due(row: &Value, now: u64) -> bool {

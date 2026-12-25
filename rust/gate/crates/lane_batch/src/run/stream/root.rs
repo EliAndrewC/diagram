@@ -91,7 +91,7 @@ mod tests {
     use std::fmt::Write as _;
 
     // A tree of crates, each `(dir, its path dependencies)`.
-    fn tree(crates: &[(&str, &[&str])]) -> l7r_base::tempdir::TempDir {
+    fn tree(crates: &[(&str, &[&str])]) -> l7r_os::tempdir::TempDir {
         let t = scratch("lane-root");
         for (dir, deps) in crates {
             let lines = deps.iter().fold(String::new(), |mut out, d| {

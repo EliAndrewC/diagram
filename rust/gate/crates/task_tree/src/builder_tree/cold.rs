@@ -4,9 +4,9 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::Reply;
 use l7r_queue::builder_queue::light;
+use l7r_text::builder_pool::{self, Tree};
 
 use super::start::{cold_at, Start};
 use super::{

@@ -2,7 +2,7 @@
 // tip, a cleared record, no record or a damaged one holds nothing.
 
 use super::{clear, path, record, standing, tip, tips, Refused, MAIN, STAGING};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 const S: &str = "1111111111111111111111111111111111111111";
 const M: &str = "2222222222222222222222222222222222222222";

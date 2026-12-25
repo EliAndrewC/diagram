@@ -5,7 +5,7 @@ use std::path::Path;
 use super::{cat_blobs, cli, compute, engine_key, engine_key_worktree, is_engine, worktree_key};
 
 fn git(dir: &Path, args: &[&str]) -> String {
-    let said = l7r_base::testkit::git::run(&dir.to_string_lossy(), args);
+    let said = l7r_os::testkit::git::run(&dir.to_string_lossy(), args);
     assert!(said.ok(), "{args:?}: {}", said.err);
     said.out.trim().to_owned()
 }
@@ -22,8 +22,8 @@ fn commit(dir: &Path) {
 }
 
 // A repository with one engine module and a branch `base` at its first commit.
-fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
-    let dir = l7r_base::tempdir::TempDir::new(&format!("gate-delta-{tag}"));
+fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
+    let dir = l7r_os::tempdir::TempDir::new(&format!("gate-delta-{tag}"));
     git(&dir, &["init", "-q", "-b", "main"]);
     put(&dir, "rust/phases/m.rs", "fn f() -> u8 {\n    1\n}\n");
     put(&dir, "docs/a.md", "a\n");
@@ -189,7 +189,7 @@ fn a_key_over_some_paths_moves_with_them_alone() {
 
 #[test]
 fn a_tree_with_no_engine_keys_on_nothing() {
-    let dir = l7r_base::tempdir::TempDir::new("gate-delta-empty");
+    let dir = l7r_os::tempdir::TempDir::new("gate-delta-empty");
     git(&dir, &["init", "-q"]);
     assert_eq!(
         engine_key_worktree(&dir).unwrap(),

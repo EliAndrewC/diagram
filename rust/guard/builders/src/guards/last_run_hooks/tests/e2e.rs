@@ -9,9 +9,9 @@ use std::process::{Child, Command, Output, Stdio};
 use super::{ask, left, put, CHECK, HAND};
 use crate::guards::builder_confine_hooks::tests::{real_world, World};
 use l7r_base::poll;
-use l7r_base::signal::{send, Target, SIGKILL, SIGTERM};
-use l7r_base::testkit::write_executable;
 use l7r_event_log::guards::event_log_hooks::own_git_dir;
+use l7r_os::signal::{send, Target, SIGKILL, SIGTERM};
+use l7r_os::testkit::write_executable;
 
 // A pool tree holding the real stand-in and a Makefile whose `goals` count their run, do `first`, say `one`, wait for the gate and do
 // `then`.

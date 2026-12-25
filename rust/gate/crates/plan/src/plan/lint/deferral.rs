@@ -14,8 +14,8 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::names::STANDALONE;
 use l7r_records::features::lookup::{self, is_standalone, At, Folder, Missed};
+use l7r_text::names::STANDALONE;
 
 use super::super::sections::re;
 use super::{has_label, shown};

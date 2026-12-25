@@ -4,8 +4,8 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::{self, Tree};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
+use l7r_text::builder_pool::{self, Tree};
 
 use super::{concerns, uncited, worked, Fix, Named};
 use crate::pool_hold::run;

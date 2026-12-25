@@ -12,9 +12,9 @@ use std::fmt::Write as _;
 use std::io::Read;
 use std::path::Path;
 
-use l7r_base::env::Reader;
 use l7r_event_log::guards::event_log_hooks::read::{from_transcript, read_jsonl};
 use l7r_event_log::guards::event_log_hooks::record_in;
+use l7r_text::env::Reader;
 use serde_json::Value;
 
 use super::reply;
@@ -25,7 +25,7 @@ const USAGE: &str = "    l7r-gate measure event-log hook                        
 // The command line. `hook` never refuses and never prints, since a hook on every tool call must not be able to stop one.
 #[must_use]
 pub fn cli(args: &[String], stdin: &mut dyn Read) -> Reply {
-    cli_in(args, stdin, &l7r_base::env::opt)
+    cli_in(args, stdin, &l7r_text::env::opt)
 }
 
 // [`cli`] reading the environment `env`: a test passes its own, so that its hook line never reaches the `L7R_EVENTS_DIR` a session

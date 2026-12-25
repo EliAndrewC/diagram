@@ -8,7 +8,7 @@ use super::*;
 // `world` told `vars`, its target and calls kept.
 fn told(world: Held<World>, vars: &[(&str, &str)]) -> Held<World> {
     world.map(|w| World {
-        root: l7r_base::env::Rooted::with(w.root.path().to_path_buf(), vars),
+        root: l7r_text::env::Rooted::with(w.root.path().to_path_buf(), vars),
         ..w
     })
 }

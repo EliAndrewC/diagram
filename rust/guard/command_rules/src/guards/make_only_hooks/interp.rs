@@ -19,7 +19,7 @@ use crate::guards::guard_file_hooks::{held, named};
 pub(crate) use l7r_tree_walk::tree::program::{code, program_names};
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
 }
 
 // A shell's `-c` program, single- or double-quoted.

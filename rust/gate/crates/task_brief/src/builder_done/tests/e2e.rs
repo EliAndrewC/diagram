@@ -13,7 +13,7 @@ use crate::world::{common_of, env, layout_world, pool_of, words};
 
 // The fixture's coordinator's tree, `*.profraw` ignored as the project ignores it, its environment, and the tree `tasks` took (under
 // `.worktrees/` beside it).
-fn held(tag: &str, tasks: &str) -> (l7r_base::tempdir::TempDir, PathBuf, Env, PathBuf) {
+fn held(tag: &str, tasks: &str) -> (l7r_os::tempdir::TempDir, PathBuf, Env, PathBuf) {
     let (dir, root) = layout_world(tag);
     commit(&root, ".gitignore", "*.profraw\n");
     let e = env(&dir);

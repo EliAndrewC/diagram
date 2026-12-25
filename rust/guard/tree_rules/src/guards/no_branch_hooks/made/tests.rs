@@ -192,12 +192,12 @@ fn only_a_git_call_acting_in_the_other_repository_passes() {
 // Asserts NO_LOCAL_BRANCHES.hand_branch_refused.
 #[test]
 fn a_ref_that_stands_is_moved_and_not_made() {
-    let dir = l7r_base::tempdir::TempDir::new("no-branch-made");
+    let dir = l7r_os::tempdir::TempDir::new("no-branch-made");
     let repo = dir.path().to_string_lossy().into_owned();
     let commit = ["commit", "-q", "--allow-empty", "-m", "a"];
     let update = ["update-ref", "refs/heads/old", "HEAD"];
     for args in [&["init", "-q"][..], &commit, &update] {
-        assert!(l7r_base::testkit::git::run(&repo, args).ok());
+        assert!(l7r_os::testkit::git::run(&repo, args).ok());
     }
     for make in [
         "git update-ref refs/heads/@ HEAD",
@@ -213,7 +213,7 @@ fn a_ref_that_stands_is_moved_and_not_made() {
     }
     // a handout's branch is refused where it stands too
     let task = ["update-ref", "refs/heads/task/1-T1", "HEAD"];
-    assert!(l7r_base::testkit::git::run(&repo, &task).ok());
+    assert!(l7r_os::testkit::git::run(&repo, &task).ok());
     let moved = made("git push . HEAD:task/1-T1", &repo);
     assert_eq!(moved.as_deref(), Some("task/1-T1"));
 }
@@ -223,14 +223,14 @@ fn a_ref_that_stands_is_moved_and_not_made() {
 // Asserts NO_LOCAL_BRANCHES.creation_alone.
 #[test]
 fn a_switch_to_a_remotes_branch_makes_it_here() {
-    let dir = l7r_base::tempdir::TempDir::new("no-branch-guess");
+    let dir = l7r_os::tempdir::TempDir::new("no-branch-guess");
     let repo = dir.path().to_string_lossy().into_owned();
     let commit = ["commit", "-q", "--allow-empty", "-m", "a"];
     let ours = ["update-ref", "refs/heads/old", "HEAD"];
     let theirs = ["update-ref", "refs/remotes/origin/x", "HEAD"];
     let both = ["update-ref", "refs/remotes/origin/old", "HEAD"];
     for args in [&["init", "-q"][..], &commit, &ours, &theirs, &both] {
-        assert!(l7r_base::testkit::git::run(&repo, args).ok());
+        assert!(l7r_os::testkit::git::run(&repo, args).ok());
     }
     for cmd in [
         "git switch x",

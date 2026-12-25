@@ -6,7 +6,7 @@ use std::time::SystemTime;
 
 use super::{due, held, moved, plan, remove, split, stable_id, Lock, RETRY, WHY};
 use crate::guards::scratch_sweep_hooks::{with, Config};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 // The removed crate still in the lock, every crate depending as it did.
 const OLD: &str = r#"
@@ -180,7 +180,7 @@ fn tree(c: &Config, name: &str, lock: &str) -> PathBuf {
 }
 
 fn world() -> (TempDir, Config) {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let base = TempDir::new("guard-sweep-dead");
     let mut c = Config::from_env(&|_| None, 4242);
     for (at, d) in [
@@ -239,7 +239,7 @@ fn a_build_in_the_profile_or_a_cargo_lock_moved_stops_it_and_the_tree_stays_due(
     assert!(due(&c, now));
     assert!(!due(&c, now + RETRY / 2), "started within the ten minutes");
     // cargo holds the profile's lock
-    let cargo = l7r_base::tool::flock_within(&p.join(".cargo-lock"), 60.0);
+    let cargo = l7r_os::tool::flock_within(&p.join(".cargo-lock"), 60.0);
     let cargo = cargo.unwrap().unwrap();
     c.cargo_wait = 0.02;
     let held = run(&mut c, "dead");
@@ -269,7 +269,7 @@ fn a_build_in_the_profile_or_a_cargo_lock_moved_stops_it_and_the_tree_stays_due(
     assert!(again.stdout.contains("0 entries"), "{}", again.stdout);
     put(&at, NEW);
     // another sweep holds the lock
-    let other = l7r_base::tool::flock_within(&c.state.join("lock"), 60.0);
+    let other = l7r_os::tool::flock_within(&c.state.join("lock"), 60.0);
     let _other = other.unwrap().unwrap();
     c.lock_wait = 0.0;
     assert_eq!(run(&mut c, "dead").code, 1);
@@ -441,7 +441,7 @@ fn a_prompt_starts_it_and_the_floor_and_the_eviction_take_it_first() {
     let p = tree(&c, "b1", NEW);
     let marker = base.join("spawned");
     let exe = base.join("sweeper");
-    l7r_base::testkit::write_executable(
+    l7r_os::testkit::write_executable(
         &exe,
         &format!("#!/bin/sh\necho \"$@\" >> {}\n", marker.display()),
     );

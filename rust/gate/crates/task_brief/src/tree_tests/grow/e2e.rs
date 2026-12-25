@@ -10,7 +10,7 @@ use super::{brief, hold, joined_in, STAGING};
 use crate::world::{common_of, layout_world, pool_of, staged, words};
 
 // [`super::joined`] on real `git`.
-fn joined(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf, [String; 3]) {
+fn joined(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf, PathBuf, [String; 3]) {
     let (dir, root) = layout_world(tag);
     let (held, root, tree, commits) = joined_in((Box::new(dir), root), staged, false);
     (*held, root, tree, commits)
@@ -89,5 +89,5 @@ fn a_task_handed_in_before_a_grow_stays_handed_in_and_the_last_hand_in_releases_
     assert!(!last.stdout.contains("stays held"), "{}", last.stdout);
     assert!(pool_of(&root)
         .iter()
-        .all(l7r_base::builder_pool::Tree::free));
+        .all(l7r_text::builder_pool::Tree::free));
 }

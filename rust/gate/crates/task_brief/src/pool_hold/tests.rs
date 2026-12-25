@@ -87,7 +87,7 @@ fn a_hold_is_set_listed_and_lifted() {
         (0, "pool-hold: nothing held\n")
     );
     // no repository: refused
-    let none = l7r_base::tempdir::TempDir::new("pool-hold-none");
+    let none = l7r_os::tempdir::TempDir::new("pool-hold-none");
     assert_eq!(run(&none, "", "", false, "t").code, 2);
 }
 
@@ -185,7 +185,7 @@ fn the_pool_is_paused_listed_and_resumed() {
     std::fs::create_dir_all(pool_hold::path(&common).join("x")).unwrap();
     assert_eq!(super::pause(&root, "the GM stopped the run", "t").code, 1);
     // no repository: refused
-    let none = l7r_base::tempdir::TempDir::new("pool-pause-none");
+    let none = l7r_os::tempdir::TempDir::new("pool-pause-none");
     assert_eq!(super::pause(&none, "the GM stopped the run", "t").code, 2);
     assert_eq!(super::resume(&none).code, 2);
 }
@@ -258,7 +258,7 @@ fn the_hold_on_filing_is_set_listed_and_lifted() {
     assert_eq!(f("off", "").code, 1);
     std::fs::remove_dir_all(&scratch).unwrap();
     // no repository: refused
-    let none = l7r_base::tempdir::TempDir::new("pool-hold-filings-none");
+    let none = l7r_os::tempdir::TempDir::new("pool-hold-filings-none");
     assert_eq!(
         super::filings(&none, "on", "the GM decides each filing", "t").code,
         2
@@ -378,7 +378,7 @@ fn a_hold_set_during_a_brief_of_its_task_is_written_after_it() {
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_hold_of_a_task_with_a_tree_names_the_command_that_stops_its_builder() {
-    use l7r_base::names::{lane_dir, LANE_LOG, POOL_LOG};
+    use l7r_text::names::{lane_dir, LANE_LOG, POOL_LOG};
     let (dir, root) = layout_world("pool-hold-tree");
     let common = common_of(&root);
     let take = builder_tree::run(&words(&["take", "T01", "9001-x"]), &root, &env(&dir));

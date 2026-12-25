@@ -21,7 +21,7 @@ fn big() -> String {
 }
 
 // Feature 375-x holding [`big`] reviewed CLEAR whole, its tasks `tasks`, then rolled over: (root, dir, the plan as it stood).
-fn rolled(tasks: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf, String) {
+fn rolled(tasks: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf, String) {
     let root = repo();
     let text = big();
     let dir = feature_at(&root, Some(&text), None, "375-x");

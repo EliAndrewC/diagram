@@ -22,7 +22,7 @@ fn the_same_bytes_at_a_new_path_are_moved_and_an_edit_is_not() {
 }
 
 // Would catch an id given to another path than its own: each of many paths, asked in one go, has its own answer. That a list longer than
-// a pipe holds is written while its answers are read is `l7r_base::spawn::fed`'s, tested there on a real pipe.
+// a pipe holds is written while its answers are read is `l7r_os::spawn::fed`'s, tested there on a real pipe.
 #[test]
 fn many_paths_are_hashed_in_one_question_each_with_its_own_answer() {
     let dir = repo("moves-many");

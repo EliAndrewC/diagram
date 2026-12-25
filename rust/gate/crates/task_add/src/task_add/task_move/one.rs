@@ -17,11 +17,11 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use l7r_base::names::{key_for, own, STANDALONE};
 use l7r_records::features::archive::stage_paths;
 use l7r_records::features::lookup::is_home_dir;
 use l7r_records::features::tasks::id_key;
 use l7r_records::features::{feature_dirs, moved, task_file, task_view};
+use l7r_text::names::{key_for, own, STANDALONE};
 
 use super::records::FILES;
 use super::rewrite::{once, said, waited, waited_in, Moved};
@@ -75,7 +75,7 @@ pub(super) fn cli(args: &[String], root: &Path, env: Env) -> Reply {
             Err(no) => return no,
         }
     }
-    let common = l7r_base::layout::common_dir(root);
+    let common = l7r_text::layout::common_dir(root);
     if let Err(no) = may_move(root, (&d, &to), task, common.as_deref()) {
         return no;
     }

@@ -33,6 +33,8 @@ l7r_gate_lane_runner = { path = "../lane_runner" }
 # the correctness tier takes main into staging and moves develop through the land crate's own functions (461 T135)
 # the tier review's findings log and its classes (464 T06)
 l7r_gate_reviews = { path = "../reviews" }
+l7r_text = { path = "../../../guard/shared/text" }
+l7r_os = { path = "../../../guard/shared/os" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_records = { path = "../../../guard/shared/records" }
 l7r_lane = { path = "../../../guard/shared/lane" }

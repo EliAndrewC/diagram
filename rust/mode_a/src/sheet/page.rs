@@ -82,7 +82,7 @@ fn walk<'a>(
     out: &mut Vec<Piece>,
 ) {
     if node.name.is_empty() {
-        if !l7r_base::py_text::strip(node.text).is_empty() {
+        if !l7r_text::py_text::strip(node.text).is_empty() {
             out.push((
                 wrapped(node.text, chain, seen),
                 tag(inherited),

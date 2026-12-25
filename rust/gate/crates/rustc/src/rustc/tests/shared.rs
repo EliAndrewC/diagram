@@ -4,7 +4,7 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use l7r_base::tempdir::{Held, TempDir};
+use l7r_os::tempdir::{Held, TempDir};
 use serde_json::{json, Value};
 
 use super::phases::phases;

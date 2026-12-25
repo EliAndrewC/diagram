@@ -8,9 +8,9 @@ use std::time::{Duration, SystemTime};
 use serde_json::json;
 
 use super::{commit_root, decide, judge, stages_ledger, Ctx};
-use l7r_base::session::Session;
-use l7r_base::testkit::{launcher, says};
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
+use l7r_os::testkit::{launcher, says};
 
 mod e2e;
 
@@ -23,19 +23,19 @@ const OPEN: &str = "| 2026-10-02 | glyph-check | privy | PASS | reads | nothing 
 
 // The repository is held in memory: no process is started, and the guard's own questions are answered from it.
 fn git(dir: &str, args: &[&str]) {
-    assert!(l7r_base::testkit::git::run(dir, args).ok(), "git {args:?}");
+    assert!(l7r_os::testkit::git::run(dir, args).ok(), "git {args:?}");
 }
 
 // A repository with a whole ledger, a tree whose gate wrapper prints a file's words as the owed report, and a projects directory where
 // agent `a1` has a transcript.
-fn world(tag: &str) -> (l7r_base::tempdir::TempDir, String, PathBuf) {
+fn world(tag: &str) -> (l7r_os::tempdir::TempDir, String, PathBuf) {
     world_by(tag, git)
 }
 
 // [`world`], its repository made by `git`: the one held in memory, or `e2e.rs`'s real one.
-fn world_by(tag: &str, git: fn(&str, &[&str])) -> (l7r_base::tempdir::TempDir, String, PathBuf) {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-ledger-{tag}"));
+fn world_by(tag: &str, git: fn(&str, &[&str])) -> (l7r_os::tempdir::TempDir, String, PathBuf) {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-ledger-{tag}"));
     let repo = d.join("repo");
     let gates = d.join("tree/scripts/gates");
     let subagents = d.join("projects/p/s/subagents");

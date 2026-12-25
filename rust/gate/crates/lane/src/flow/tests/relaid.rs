@@ -146,7 +146,7 @@ fn a_tree_cut_before_the_move_lands_each_thing_in_its_file() {
     assert_eq!(found.unwrap(), format!("{HOME}/note.md"));
     // a pattern in code reaches a closed feature as an open one
     let code = at(&w, "rust/b.rs");
-    let pattern = l7r_base::regex::build(code.split('"').nth(1).unwrap()).unwrap();
+    let pattern = l7r_text::regex::build(code.split('"').nth(1).unwrap()).unwrap();
     for folder in ["open", "closed"] {
         let path = format!("specs/{folder}/features/312-b");
         assert!(pattern.is_match(&path).unwrap(), "{code}");

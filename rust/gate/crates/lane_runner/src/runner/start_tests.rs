@@ -6,8 +6,8 @@ use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::Reply;
+use l7r_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::stand_in::{answer, holding, ok, on_clock, Answered, Said, Up};
@@ -64,13 +64,13 @@ fn world(tag: &str, tree: Tree, builds: bool) -> World {
     let dir = TempDir::new(tag);
     let (common, land) = (dir.join("repo/.git"), dir.join("land"));
     std::fs::create_dir_all(&common).unwrap();
-    let held = l7r_base::builder_pool::Tree {
+    let held = l7r_text::builder_pool::Tree {
         tree: land.clone(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::LANE.to_owned()],
+        tasks: vec![l7r_text::builder_pool::LANE.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&common, &[held]).unwrap();
+    l7r_text::builder_pool::write(&common, &[held]).unwrap();
     let asked = Rc::new(RefCell::new(Vec::new()));
     let said = Rc::clone(&asked);
     let answered = answer(move |program, words| match program {

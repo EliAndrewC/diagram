@@ -6,10 +6,10 @@ use serde_json::Value;
 
 use super::list::LIST;
 use crate::switches::FILE;
-use l7r_base::tempdir::Held;
+use l7r_os::tempdir::Held;
 
 // A repository of the develop branch layout: the checkout holding the git common directory, its trees under `.worktrees/`, the
-// registry naming the coordinator's tree (`l7r_base::testkit::new_layout`), whose `docs/settings/switches.json` is the record
+// registry naming the coordinator's tree (`l7r_os::testkit::new_layout`), whose `docs/settings/switches.json` is the record
 // every reader reads.
 pub struct Repo {
     pub checkout: Held<PathBuf>,
@@ -28,7 +28,7 @@ impl Repo {
 // A repository of the new layout with no record.
 #[must_use]
 pub fn repo(name: &str) -> Repo {
-    let checkout = l7r_base::testkit::new_layout(name, true);
+    let checkout = l7r_os::testkit::new_layout(name, true);
     let common = checkout.join(".git");
     let coordinator = checkout.join(".worktrees/coordinator");
     Repo {

@@ -74,7 +74,7 @@ pub fn parse(args: &[String]) -> Option<Call> {
 }
 
 fn git_z(root: &Path, args: &[String]) -> Vec<String> {
-    let out = l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(args));
+    let out = l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args));
     out.ok()
         .filter(|o| o.status.success())
         .map(|o| {
@@ -275,7 +275,7 @@ impl Memo {
     // Keep a pass, written whole. A file that cannot be written is ignored: the check has passed all the same, and is only run again.
     pub fn keep(&self, out: &str, err: &str) {
         let Some(path) = &self.path else { return };
-        let row = l7r_base::pyjson::dumps(
+        let row = l7r_text::pyjson::dumps(
             &json!({"key": self.key, "out": out, "err": err}),
             None,
             true,

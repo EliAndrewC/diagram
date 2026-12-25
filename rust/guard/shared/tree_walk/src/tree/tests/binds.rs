@@ -197,12 +197,12 @@ fn what_stays_unknown_lands_where_the_shell_was_last_known() {
 #[test]
 fn the_environment_and_the_bindings_places() {
     let (_d, m, _c) = mirror("environ");
-    l7r_base::env::set("T79_SCRATCH", "/s/e f");
+    l7r_text::env::set("T79_SCRATCH", "/s/e f");
     assert_eq!(
         writes("echo x > $T79_SCRATCH/g", &m, &m),
         [at("/s/e_f/g", "elsewhere", "named")]
     );
-    l7r_base::env::unset("T79_SCRATCH");
+    l7r_text::env::unset("T79_SCRATCH");
     let w = walk(
         "for d in /s/a /s/b; do cd $d; done",
         Some(&m),
@@ -385,9 +385,9 @@ fn a_straight_reassignment_reads_its_last_value() {
     // a read before any assignment reads the environment or nothing, as bash does: `${D}f` is `f` where the shell stands
     let early = writes("echo x > ${D}f; D=/s/a/; D=/s/b/", &m, &m);
     assert_eq!(early, [at(&format!("{m}/f"), "main", "shell")]);
-    l7r_base::env::set("D", "/s/e/");
+    l7r_text::env::set("D", "/s/e/");
     let from_env = writes("echo x > ${D}f; D=/s/a/; D=/s/b/", &m, &m);
-    l7r_base::env::unset("D");
+    l7r_text::env::unset("D");
     let want = [at("/s/e/f", "elsewhere", "named")];
     assert_eq!(from_env, want);
 }

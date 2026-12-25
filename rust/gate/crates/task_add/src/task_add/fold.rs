@@ -10,9 +10,9 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_base::names::QUEUE_FILE;
 use l7r_queue::builder_queue::policy::held::{named_in, Crates};
 use l7r_queue::builder_queue::{overlap, parse, Entry};
+use l7r_text::names::QUEUE_FILE;
 
 use crate::tick::Env;
 use crate::Reply;

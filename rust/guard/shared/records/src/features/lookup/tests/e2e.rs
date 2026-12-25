@@ -1,6 +1,6 @@
 // What the real git takes by a feature's pathspecs: no description of it stands in for how git reads a pattern.
 
-use l7r_base::tool::ask;
+use l7r_os::tool::ask;
 
 use super::{pathspecs, put, TempDir};
 

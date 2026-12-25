@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::put;
+use l7r_os::tempdir::TempDir;
 
 use super::concurrent::own_lines;
 use super::own_file::{file, STANDALONE};

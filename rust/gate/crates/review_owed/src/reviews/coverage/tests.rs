@@ -18,7 +18,7 @@ const LEDGER_TEXT: &str = concat!(
 );
 
 // A tree holding the notes, the ledger and one ident's directory (`TOKEN_COST_FIRST` has none).
-fn world(name: &str) -> l7r_base::tempdir::Held<std::path::PathBuf> {
+fn world(name: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
     let d = dir(name);
     put(&d, NOTES, NOTES_TEXT);
     put(&d, LEDGER, LEDGER_TEXT);

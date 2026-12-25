@@ -5,7 +5,7 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::{append, lines, restarted, said, told, tried, untold, LOG};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn attempt(session: &str, to: &str) -> Value {
     json!({"utc": "2026-12-19T18:42:25Z", "event": "try", "session": session, "job": "c82709dc", "from": "2.1.352", "to": to, "running": []})
@@ -43,7 +43,7 @@ fn an_update_is_tried_once_a_session_and_told_once() {
     .unwrap();
     assert_eq!(untold(&common, "s1"), None);
     // a torn line is passed over
-    let file = l7r_base::names::lane_dir(&common).join(LOG);
+    let file = l7r_text::names::lane_dir(&common).join(LOG);
     let text = std::fs::read_to_string(&file).unwrap();
     std::fs::write(&file, format!("{text}{{\"event\"\n")).unwrap();
     assert_eq!(lines(&common).len(), 5);

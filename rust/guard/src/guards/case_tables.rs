@@ -8,8 +8,8 @@ mod shell_check;
 use serde_json::{json, Value};
 
 use crate::cli;
-use l7r_base::log::quiet;
 use l7r_hooks::protocol::Reply;
+use l7r_os::log::quiet;
 
 // (label, the hook input, the verdict wanted): `blocked`, `ok`, `rewritten:<text>` or `warned:<word>`.
 pub(super) type Case = (&'static str, String, &'static str);
@@ -27,11 +27,11 @@ pub(super) fn write(path: &str, content: &str) -> String {
 }
 
 // A table's messages reach the budget check only through this: its suite (`tests/hooks/guard-cases.sh`, under `hookrun.sh`) runs this
-// crate's tests, whose environment is the test thread's own (`l7r_base::env`), so the corpus directory that `hookrun.sh` exports to
+// crate's tests, whose environment is the test thread's own (`l7r_text::env`), so the corpus directory that `hookrun.sh` exports to
 // the process is named in the thread's too. Without it the tables' messages would be kept nowhere and never judged.
 fn kept(corpus: Option<std::ffi::OsString>) {
     if let Some(dir) = corpus {
-        l7r_base::env::set("L7R_MESSAGE_CORPUS", dir);
+        l7r_text::env::set("L7R_MESSAGE_CORPUS", dir);
     }
 }
 
@@ -84,9 +84,9 @@ fn replay(guard: &str, cases: &[Case]) {
 
 #[test]
 fn a_suites_corpus_keeps_what_a_table_renders() {
-    let dir = l7r_base::tempdir::TempDir::new("case-table-corpus");
+    let dir = l7r_os::tempdir::TempDir::new("case-table-corpus");
     kept(None);
-    assert_eq!(l7r_base::env::opt("L7R_MESSAGE_CORPUS"), None);
+    assert_eq!(l7r_text::env::opt("L7R_MESSAGE_CORPUS"), None);
     kept(Some(dir.join("m").into_os_string()));
     assert_eq!(
         verdict(&drive("repo-safety-hooks", &cmd("git push -f"))),
@@ -126,7 +126,7 @@ fn shell_check_cases() {
 
 #[test]
 fn source_block_cases() {
-    let dir = l7r_base::tempdir::TempDir::new("guard-case-tables");
+    let dir = l7r_os::tempdir::TempDir::new("guard-case-tables");
     let doc = dir.join("doc.md");
     let open = "<!-- SOURCE: GM NOTES - DO NOT MODIFY -->";
     let held = ["The col", "our of the sky was gr", "ey."].concat();
@@ -208,7 +208,7 @@ fn source_block_cases() {
 // writes. Its name opens as the first table's, so the suite's one filter runs both.
 #[test]
 fn source_block_cases_of_the_two_open_routes() {
-    let dir = l7r_base::tempdir::TempDir::new("guard-case-routes");
+    let dir = l7r_os::tempdir::TempDir::new("guard-case-routes");
     let (doc, none) = (dir.join("doc.md"), dir.join("none.md"));
     let open = "<!-- SOURCE: GM NOTES - DO NOT MODIFY -->";
     let held = ["The col", "our of the sky was gr", "ey."].concat();
@@ -218,7 +218,7 @@ fn source_block_cases_of_the_two_open_routes() {
     // a repository tracking both, for the git writes that name no file
     for args in [&["init", "-q"][..], &["add", "doc.md", "none.md"]] {
         let mut git = std::process::Command::new("git");
-        let done = l7r_base::spawn::output(git.args(args).current_dir(dir.path())).unwrap();
+        let done = l7r_os::spawn::output(git.args(args).current_dir(dir.path())).unwrap();
         assert!(done.status.success());
     }
     let at = dir.path().display();
@@ -315,7 +315,7 @@ fn the_r6_corpus_replayed() {
     );
     let data: Value = serde_json::from_str(&std::fs::read_to_string(file).unwrap()).unwrap();
     let (expected, rows) = (&data["expected"], data["commands"].as_array().unwrap());
-    let rule = l7r_base::regex::build(r#"rule "([a-z-]+)""#).unwrap();
+    let rule = l7r_text::regex::build(r#"rule "([a-z-]+)""#).unwrap();
     // Each of the 239 commands goes through the guard and its real `bash -O extglob -n`, eight at a time: one after another they
     // take 0.39 s, the bash starts being the whole of it, where a test may take a tenth of a second. It is not declared as the one
     // end-to-end test that a crate may have over that limit: it replays a recorded corpus, not the live tree, and it is not the only

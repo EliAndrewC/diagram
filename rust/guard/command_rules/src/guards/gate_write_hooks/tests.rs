@@ -1,4 +1,4 @@
-// The guard on a stand-in `/proc`, with `git` and the gate answering in memory (`l7r_base::testkit`): the gate's tree check says "unseen"
+// The guard on a stand-in `/proc`, with `git` and the gate answering in memory (`l7r_os::testkit`): the gate's tree check says "unseen"
 // while the file `unseen` stands in the tree. The suite (`tests/hooks/test-gate-write-hooks.sh`) drives the binary.
 
 use std::path::{Path, PathBuf};
@@ -6,16 +6,16 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{decide, judge, top_of, Ctx};
-use l7r_base::session::Session;
-use l7r_base::testkit::{git, launcher, says, unlaunched};
-use l7r_base::tool::UNBUILT;
 use l7r_guard_run_state::guards::finished_run_hooks::runs::Procs;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
+use l7r_os::testkit::{git, launcher, says, unlaunched};
+use l7r_os::tool::UNBUILT;
 
 struct World {
     top: PathBuf,
     proc: PathBuf,
-    _root: l7r_base::tempdir::TempDir,
+    _root: l7r_os::tempdir::TempDir,
 }
 
 // A repository held in memory at `at`.
@@ -34,8 +34,8 @@ fn unseen_by_mark(tree: &Path) {
 const GATE: &str = "scripts/gates/l7r-gate.sh";
 
 fn world(tag: &str) -> World {
-    l7r_base::log::quiet();
-    let root = l7r_base::tempdir::TempDir::new(&format!("guard-gate-write-{tag}"));
+    l7r_os::log::quiet();
+    let root = l7r_os::tempdir::TempDir::new(&format!("guard-gate-write-{tag}"));
     let top = root.join("tree");
     std::fs::create_dir_all(top.join("scripts/gates")).unwrap();
     std::fs::create_dir_all(top.join("l7r/x")).unwrap();
@@ -758,7 +758,7 @@ mod shell;
 fn in_the_develop_branch_layout_a_write_is_its_nearest_tree_s() {
     let w = world("layout");
     let base = w.top.parent().unwrap().join("diagram");
-    let (main, coordinator, land) = l7r_base::testkit::layout_trees(&base);
+    let (main, coordinator, land) = l7r_os::testkit::layout_trees(&base);
     for t in [&main, &coordinator, &land] {
         unseen_by_mark(t);
     }

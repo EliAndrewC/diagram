@@ -36,7 +36,7 @@ fn a_task_an_open_gm_question_names_is_never_the_next() {
         .contains("(T05 five: make task-start F=385 T=T05)");
     assert!(still);
     // his answer closes it on the list, whatever its old row says
-    let common = l7r_base::layout::common_dir(&c).unwrap();
+    let common = l7r_text::layout::common_dir(&c).unwrap();
     l7r_records::gm_questions::close(&common, "385#0", "answered", &[], "").unwrap();
     let text = said(&c, &tr).unwrap();
     let fourth = text.contains("(T04 on the GM's answer: make task-start F=385 T=T04)");

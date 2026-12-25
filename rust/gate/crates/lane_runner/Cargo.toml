@@ -16,13 +16,15 @@ l7r_gate_lane_batch = { path = "../lane_batch" }
 l7r_gate_lane_snapshot = { path = "../lane_snapshot" }
 l7r_gate_lane_dispatch = { path = "../lane_dispatch" }
 l7r_gate_lane_tier = { path = "../lane_tier" }
-l7r_base = { path = "../../../guard/shared/base" }
+l7r_text = { path = "../../../guard/shared/text" }
+l7r_os = { path = "../../../guard/shared/os" }
 l7r_lane = { path = "../../../guard/shared/lane" }
 l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
 serde_json = { workspace = true }
 l7r_gate_task_tree = { path = "../task_tree" }
 
 [dev-dependencies]
+l7r_base = { path = "../../../guard/shared/base" }
 # `testkit` as `l7r_gate_lane_snapshot`'s tests build it (499 T99; one feature set a library, 451 T325)
 l7r_gate_lane_batch = { path = "../lane_batch", features = ["testkit"] }
 # the critical slot's mark (477 T676), read off the tier's and the gate's `make`s

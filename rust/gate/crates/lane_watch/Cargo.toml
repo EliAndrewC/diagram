@@ -10,6 +10,8 @@ l7r_gate_core = { path = "../core" }
 l7r_gate_lane_base = { path = "../lane_base" }
 l7r_gate_lane_dispatch = { path = "../lane_dispatch" }
 l7r_gate_memory = { path = "../memory" }
+l7r_text = { path = "../../../guard/shared/text" }
+l7r_os = { path = "../../../guard/shared/os" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_lane = { path = "../../../guard/shared/lane" }
 l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }

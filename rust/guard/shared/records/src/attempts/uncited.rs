@@ -10,7 +10,7 @@ use serde_json::{json, Value};
 
 use super::{base, UNCITED};
 use crate::consulted::{self, norm};
-use l7r_base::blocked::Fault;
+use l7r_os::blocked::Fault;
 
 // The kept list, in the tree's own git directory.
 const KEPT: &str = "uncited-urls.json";
@@ -68,7 +68,7 @@ fn kept(file: &Path, dir: &Path) -> Option<(String, Pages)> {
 // A page that cannot be read, or is not UTF-8.
 pub(super) fn pages(root: &Path) -> Result<Vec<(String, Vec<String>)>, Fault> {
     let dir = base(root).join(UNCITED);
-    let file = l7r_base::layout::own_git_dir(root).join(KEPT);
+    let file = l7r_text::layout::own_git_dir(root).join(KEPT);
     let meta = std::fs::metadata(&dir).ok();
     let stamp = changed(meta.as_ref());
     let (was, mut old) = kept(&file, &dir).unwrap_or_default();

@@ -5,9 +5,9 @@
 // Research:
 //     the program's labels - NONE: a declared item found on a sheet by its tag or its label, deciding nothing the declaration does not
 
-use l7r_base::py_text::split;
 use l7r_gate_research::pyre::py;
 use l7r_gate_research::Error;
+use l7r_text::py_text::split;
 
 use super::checks::first_max;
 use crate::grids::FTPX;

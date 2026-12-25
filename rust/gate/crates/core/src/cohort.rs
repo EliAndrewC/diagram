@@ -9,7 +9,7 @@ use serde_json::Value;
 // `git <args>`: whether it succeeded, and its stdout.
 #[must_use]
 pub fn git(root: &Path, args: &[&str]) -> (bool, String) {
-    let done = l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(args));
+    let done = l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args));
     done.map_or((false, String::new()), |o| {
         (
             o.status.success(),

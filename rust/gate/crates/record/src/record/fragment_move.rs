@@ -41,7 +41,7 @@ const SUFFIXES: [&str; 6] = [
 const USAGE: &str = "usage: make fragment-move FROM=research/questions/NNNN-<slug>.html TO=research/questions/NNNN-<new slug>.html\n";
 
 fn compiled(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A question's page. One newline at the end of the name is allowed.

@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 use l7r_records::features::archive::tasks_parts::{END, MARK};
 
 use super::super::super::super::tests::has;

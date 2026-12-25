@@ -59,9 +59,9 @@ fn a_flaky_test_is_filed_once_and_noted_the_next_time_its_batches_promoted() {
     let w = World::new("flow-again");
     let gate = w.root.parent().unwrap().join("gate.sh");
     l7r_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
-    l7r_base::testkit::program("timeout", move |c, words| {
+    l7r_os::testkit::program("timeout", move |c, words| {
         let said = file(c, &gate, words);
-        l7r_base::testkit::says(said.code, &said.stdout)
+        l7r_os::testkit::says(said.code, &said.stdout)
     });
     let run = |_: &Path, _: &str| (0, SAID.to_owned());
     handed(&w.hand_in());

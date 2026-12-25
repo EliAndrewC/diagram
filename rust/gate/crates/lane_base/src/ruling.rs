@@ -27,7 +27,7 @@ pub fn names_batch(text: &str, id: &str) -> bool {
 pub fn roots(common: &Path, cwd: &Path) -> Vec<PathBuf> {
     let top = git(cwd, &["rev-parse", "--show-toplevel"])
         .map_or_else(|| cwd.to_path_buf(), |t| PathBuf::from(t.trim()));
-    let clone = l7r_base::layout::Layout::from_common(common).coordinator();
+    let clone = l7r_text::layout::Layout::from_common(common).coordinator();
     let mut out = vec![top];
     if !out.contains(&clone) {
         out.push(clone);

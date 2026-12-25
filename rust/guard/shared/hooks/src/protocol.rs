@@ -5,7 +5,7 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use l7r_base::session::Session;
+use l7r_os::session::Session;
 
 // A hook event: its name (`PreToolUse`, `Stop`, ...) and the input Claude Code handed it, rewritten in place as guards rewrite it.
 pub struct Event {
@@ -92,7 +92,7 @@ pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
     let takers: Vec<&Guard> = guards.iter().filter(|g| g.takes(event)).collect();
     // the session's facts, read once for every guard
     let session = Session::from_input(&event.input);
-    let corpus = l7r_base::env::opt("L7R_MESSAGE_CORPUS");
+    let corpus = l7r_text::env::opt("L7R_MESSAGE_CORPUS");
     let timed = timing::timed();
     let mut timings = Vec::new();
     for guard in takers {
@@ -223,7 +223,7 @@ fn keep(dir: &Path, guard: &str, event: &str, answer: &Answer) {
 // --idle-check`) speaks the block of set-down-hooks with no hook run, so without this its messages could be neither judged nor
 // pruned in `docs/records/guard-messages.tsv`.
 pub fn keep_said(guard: &str, event: &str, answer: &Answer) {
-    if let Some(dir) = l7r_base::env::opt("L7R_MESSAGE_CORPUS") {
+    if let Some(dir) = l7r_text::env::opt("L7R_MESSAGE_CORPUS") {
         keep(Path::new(&dir), guard, event, answer);
     }
 }

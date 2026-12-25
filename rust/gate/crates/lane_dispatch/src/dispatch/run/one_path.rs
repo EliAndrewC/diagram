@@ -60,7 +60,7 @@ impl Drop for Turn {
         // would keep the lock
         if let Some(f) = &self.0 {
             let _ = f.set_len(0);
-            let _ = l7r_base::tool::flock(f, "-u");
+            let _ = l7r_os::tool::flock(f, "-u");
         }
     }
 }
@@ -68,7 +68,7 @@ impl Drop for Turn {
 // Repair `repair`'s turn, waited for `wait` seconds; none where another path still holds it then.
 #[must_use]
 pub fn turn(common: &Path, repair: &str, wait: f64) -> Option<Turn> {
-    match l7r_base::tool::flock_within(&path(common, repair), wait) {
+    match l7r_os::tool::flock_within(&path(common, repair), wait) {
         Ok(None) => None,
         got => {
             let lock = got.ok().flatten();

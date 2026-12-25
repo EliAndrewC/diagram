@@ -42,8 +42,9 @@ mod weeks;
 use std::io::{Read as _, Seek as _, SeekFrom, Write as _};
 use std::path::{Path, PathBuf};
 
+use l7r_base::sha256;
 use l7r_base::soft_cap::object;
-use l7r_base::{iso, sha256};
+use l7r_os::iso;
 use serde_json::{json, Map, Value};
 
 use phases::Phase;
@@ -106,7 +107,7 @@ pub fn finished(common: &Path, (feature, tasks): (&str, &[String]), homes: &Home
 // When the pool's log first names one of `tasks` of `feature` (epoch seconds), before which none of their transcripts was last
 // written: a builder starts once its brief is logged, a close-out after its task. The start of time where one of them is not named.
 fn briefed(common: &Path, feature: &str, tasks: &[String]) -> f64 {
-    let log = std::fs::read(common.join(l7r_base::names::POOL_LOG)).unwrap_or_default();
+    let log = std::fs::read(common.join(l7r_text::names::POOL_LOG)).unwrap_or_default();
     let log = String::from_utf8_lossy(&log);
     let words = |t: &str| -> Vec<String> {
         let split = t.split(|c: char| !c.is_ascii_alphanumeric());

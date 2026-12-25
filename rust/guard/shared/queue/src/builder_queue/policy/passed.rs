@@ -33,7 +33,7 @@ pub(super) fn held_over(
     out: &mut Vec<super::Work>,
     clone: &std::path::Path,
     reads: &super::super::Reads,
-    held: &[l7r_base::builder_pool::Tree],
+    held: &[l7r_text::builder_pool::Tree],
     passed: &mut Vec<Passed>,
 ) {
     let common = super::super::common_of(clone);
@@ -61,7 +61,7 @@ pub(super) fn held_over(
         clippy::cast_sign_loss,
         reason = "epoch seconds"
     )]
-    let now = l7r_base::iso::now() as u64;
+    let now = l7r_os::iso::now() as u64;
     let lapsed = crate::sched_pass::lapsed(&sched, now);
     let done: Vec<String> = sched
         .iter()

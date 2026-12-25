@@ -54,7 +54,7 @@ fn few(root: &Path) -> Result<Loaded, Fail> {
 
 // The repository every test starts from, its commits held in memory: the four kinds written from questions 0001, 0005 and 0006, committed
 // once and set as its own origin/main.
-fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
+fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
     git_held(&root);
     for (registry, keys) in [

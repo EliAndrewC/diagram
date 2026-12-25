@@ -8,8 +8,8 @@ use crate::guards::escalation_hooks::write_fields;
 // Asserts GM_ESCALATIONS_FILTERED.one_off_owed.
 #[test]
 fn a_pass_is_one_hold_s() {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new("guard-stop-pass");
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new("guard-stop-pass");
     std::fs::create_dir_all(d.join(".git")).unwrap();
     let no = |rule: &str, why: &str, words: &str| {
         let said = pass(&d, rule, why);

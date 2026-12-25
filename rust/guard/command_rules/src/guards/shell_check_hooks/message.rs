@@ -6,7 +6,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::spelled;
+use l7r_text::spelled;
 use l7r_tree_walk::tree::{printed, steps, Step};
 
 use super::disk_walk::{command_words, KEYWORDS};

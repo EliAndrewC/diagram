@@ -40,16 +40,16 @@ use std::time::Duration;
 use serde_json::Value;
 
 use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::layout;
-use l7r_base::log::fire;
-use l7r_base::session::Session;
 use l7r_base::state::field;
-use l7r_base::tool::ask_gate_within;
 use l7r_event_log::agents::builder_brief;
 use l7r_guard_run_state::guards::finished_run_hooks::runs::Procs;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_lane_facts::{context::context, context::headless, context::own_transcript};
+use l7r_os::log::fire;
+use l7r_os::session::Session;
+use l7r_os::tool::ask_gate_within;
 use l7r_queue::handout::idle::hand;
+use l7r_text::layout;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -392,7 +392,7 @@ fn started_and_open(tree: &Path, dir: &Path, task: &str) -> Option<String> {
 // nothing more. The gate asked after it would be wrong: the clone may stand behind `staging`, where the task is still open with its
 // unfilled stub, and a builder whose work is done would be held for a review.
 fn handed_in(tree: &Path, feature: &str, task: &str, since: &str) -> Option<String> {
-    let log = layout::common_dir(tree)?.join(l7r_base::names::POOL_LOG);
+    let log = layout::common_dir(tree)?.join(l7r_text::names::POOL_LOG);
     let lines = l7r_lane::lane_log::lines_with(&log, &["\"handed_in\""]);
     l7r_lane::lane_log::hand_ins(&lines)
         .into_iter()

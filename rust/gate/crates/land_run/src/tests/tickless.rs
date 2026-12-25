@@ -32,16 +32,16 @@ fn main_takes_an_empty_t_only_for_a_lane_batch_in_the_lane_s_tree() {
     let fx = fx("land-tickless-main");
     let scripts = |_: &Path| fx.dir.join("tree/scripts");
     let args = ["449".to_owned(), String::new()];
-    let batch = l7r_base::env::Rooted::with(".", &[("L7R_LANE_BATCH", "449-1")]);
-    let none = l7r_base::env::Rooted::with(".", &[]);
-    let escaped = l7r_base::env::Rooted::with(
+    let batch = l7r_text::env::Rooted::with(".", &[("L7R_LANE_BATCH", "449-1")]);
+    let none = l7r_text::env::Rooted::with(".", &[]);
+    let escaped = l7r_text::env::Rooted::with(
         ".",
         &[
             ("L7R_LANE_BATCH", "449-1"),
             ("LAND_HERE_OK", "the lane is down"),
         ],
     );
-    let main = |base: &l7r_base::env::Rooted| {
+    let main = |base: &l7r_text::env::Rooted| {
         super::super::main(&args, &fx.root, NOTE, &scripts, &nothing, base)
     };
     assert_eq!(main(&none), Ok(2));

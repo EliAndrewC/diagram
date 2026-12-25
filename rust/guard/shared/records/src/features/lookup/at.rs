@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::rc::Rc;
 
-use l7r_base::py_text::is_standalone;
+use l7r_text::py_text::is_standalone;
 
 use super::words::same_standalone;
 use super::{At, Feature, Folder, FEATURES, SPECS, STANDALONE};
@@ -52,7 +52,7 @@ fn ls_tree(dir: &Path, rev: &str, words: &[&str]) -> Result<Vec<(String, bool)>,
         .args(["ls-tree", "-z", "--full-tree"])
         .args(words);
     // its start retried, as the revision's other reads are
-    let out = l7r_base::spawn::output(&mut git);
+    let out = l7r_os::spawn::output(&mut git);
     if !out.as_ref().is_ok_and(|o| o.status.success()) {
         listed::failed();
     }

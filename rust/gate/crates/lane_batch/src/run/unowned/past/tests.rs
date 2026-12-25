@@ -1,6 +1,6 @@
 // A stop on a stale snapshot, on a bare directory's log, `develop`'s tip given.
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::*;
 use crate::lines::MODE;

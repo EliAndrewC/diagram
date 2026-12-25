@@ -23,12 +23,12 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 use crate::suite_tools::pylex;
-use l7r_base::py_text::lines_kept;
 use l7r_base::sha256;
 use l7r_hooks::protocol::Reply;
+use l7r_text::py_text::lines_kept;
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 fn found(pattern: &Regex, text: &str) -> bool {

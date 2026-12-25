@@ -30,13 +30,13 @@ pub(in super::super) struct Scope {
 // other tree, and in one held for a repair or a fix-up, whose own ids do not say which tasks its hand-in asks.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
 pub(super) fn held_here(root: &Path, number: &str) -> Option<BTreeSet<String>> {
-    let common = l7r_base::layout::common_dir(root)?;
-    let tree = l7r_base::builder_pool::read(&common)
+    let common = l7r_text::layout::common_dir(root)?;
+    let tree = l7r_text::builder_pool::read(&common)
         .into_iter()
         .find(|t| t.tree == root && !t.free())?;
     let mut here = BTreeSet::new();
     for held in &tree.tasks {
-        let (feature, task) = l7r_base::names::own(&tree.feature, held);
+        let (feature, task) = l7r_text::names::own(&tree.feature, held);
         if leading_task(task) != Some(task) {
             return None;
         }

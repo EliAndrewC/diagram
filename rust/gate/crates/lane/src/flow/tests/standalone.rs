@@ -1,10 +1,10 @@
 // A STANDALONE TASK THROUGH THE FLOW: `S2.md`, filed under `specs/open/standalone-tasks`, is handed in, promoted or ejected by its id as a
 // feature's task is. Its key is the word `standalone` where a feature's is its number, as the Makefile gives it for `T=S2`.
 
-use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
 use l7r_gate_land_carry::eject_revert::{eject, Ejection};
+use l7r_text::builder_pool;
 
 use super::{handed, World, DEVELOP, STAGING, WORK};
 
@@ -334,7 +334,7 @@ fn a_started_standalone_task_holds_another_s_landing_that_touches_their_home() {
     // started in another tree instead, its edit of the file S2's commit carries logged: what `develop` holds was handed in, so T01's goes
     l7r_records::features::marks::write(&w.common, &filing, started.clone(), utc).unwrap();
     let at = git(&w.root, &["log", "-1", "--format=%ct", DEVELOP, "--", WORK]);
-    let edited = l7r_base::iso::utc(at.trim().parse().unwrap()).replace('Z', ".500Z");
+    let edited = l7r_os::iso::utc(at.trim().parse().unwrap()).replace('Z', ".500Z");
     let edit = serde_json::json!({"ev": "PostToolUse", "cat": "edit", "task": "S3", "t": edited,
         "path": filing.join(WORK).to_string_lossy()});
     let log = "l7r-events/standalone-tasks.jsonl";

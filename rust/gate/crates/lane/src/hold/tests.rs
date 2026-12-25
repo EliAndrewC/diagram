@@ -403,7 +403,7 @@ fn make_lane_shows_a_standing_hold_on_its_first_line_with_its_age_and_reason() {
     assert_eq!(ask("hold", &env).code, 0);
     let h = standing(&common).unwrap();
     assert_eq!(
-        status_line(&common, l7r_base::iso::parse(&h.utc).unwrap() + 754.0),
+        status_line(&common, l7r_os::iso::parse(&h.utc).unwrap() + 754.0),
         "lane: HELD (12 min, by the coordinator: the hand landing of T101) - no lane runner starts and make lane-start starts only the correctness tier's until make lane-release\n"
     );
     let status = ask("status", &none).stdout;

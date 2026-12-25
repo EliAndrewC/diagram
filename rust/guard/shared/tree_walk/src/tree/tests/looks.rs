@@ -7,7 +7,7 @@ use std::ops::Range;
 
 use fancy_regex::{Captures, Regex};
 
-use l7r_base::testkit::texts_by;
+use l7r_os::testkit::texts_by;
 
 use super::super::bind::{printf_v_names, sourced, PRINTF_V, SOURCED};
 use super::super::{assignments, joined, mktemp_call, ASSIGN, CONTINUED, MKTEMP};
@@ -35,7 +35,7 @@ fn spans(c: &Captures) -> Vec<Option<Range<usize>>> {
 // the `{`, and no `export `, so every opening's look is refused somewhere and each of a value's three forms is read.
 #[test]
 fn the_assignment_scan_reads_each_assignment_as_the_pattern_read_it() {
-    let pattern = l7r_base::regex::build(OLD_ASSIGN).unwrap();
+    let pattern = l7r_text::regex::build(OLD_ASSIGN).unwrap();
     let wide = texts_by(&["$", "{", "do ", "x", "é", "²", ";", "A=", "export "], 3);
     let quoted = texts_by(&["then ", "else ", "x", "é", "²", ";", "A=", "\"", "'"], 3);
     for text in wide.iter().chain(&quoted) {
@@ -53,7 +53,7 @@ fn the_assignment_scan_reads_each_assignment_as_the_pattern_read_it() {
 // of up to 5 pieces: a backslash, a newline, a letter and a character of two bytes.
 #[test]
 fn the_continued_line_scan_joins_each_line_as_the_pattern_joined_it() {
-    let pattern = l7r_base::regex::build(OLD_CONTINUED).unwrap();
+    let pattern = l7r_text::regex::build(OLD_CONTINUED).unwrap();
     for text in &texts_by(&["\\", "\n", "a", "é"], 5) {
         let old = pattern.replace_all(text, "${1}").into_owned();
         let scan = joined(text);
@@ -66,7 +66,7 @@ fn the_continued_line_scan_joins_each_line_as_the_pattern_joined_it() {
 // `then` and an `else` for the `do` and no separator or `{`.
 #[test]
 fn the_sourced_scan_answers_as_the_pattern_answered() {
-    let pattern = l7r_base::regex::build(OLD_SOURCED).unwrap();
+    let pattern = l7r_text::regex::build(OLD_SOURCED).unwrap();
     let wide = texts_by(&["do", " ", ".", "x", "é", "²", ";", "{"], 4);
     let words = texts_by(&["then", "else", " ", ".", "x", "é", "²"], 3);
     for text in wide.iter().chain(&words) {
@@ -81,7 +81,7 @@ fn the_sourced_scan_answers_as_the_pattern_answered() {
 // character, a blank, a `)` and a double quote.
 #[test]
 fn the_mktemp_scan_reads_each_call_as_the_pattern_read_it() {
-    let pattern = l7r_base::regex::build(OLD_MKTEMP).unwrap();
+    let pattern = l7r_text::regex::build(OLD_MKTEMP).unwrap();
     let pieces = ["$(", "`", "mktemp", "x", "é", "²", " ", ")", "\""];
     for text in &texts_by(&pieces, 4) {
         let old = pattern.captures(text).unwrap().map(|c| spans(&c));
@@ -95,7 +95,7 @@ fn the_mktemp_scan_reads_each_call_as_the_pattern_read_it() {
 // separator.
 #[test]
 fn the_printf_v_scan_reads_each_name_as_the_pattern_read_it() {
-    let pattern = l7r_base::regex::build(OLD_PRINTF_V).unwrap();
+    let pattern = l7r_text::regex::build(OLD_PRINTF_V).unwrap();
     for text in &texts_by(&["printf", " -v ", "n", "x", "é", "²", ";"], 3) {
         let old: Vec<(String, usize)> = pattern
             .captures_iter(text)
@@ -109,7 +109,7 @@ fn the_printf_v_scan_reads_each_name_as_the_pattern_read_it() {
 
 // The pattern built with a backtracking limit of one step.
 fn limited(pattern: &str) -> Regex {
-    let mut b = l7r_base::regex::builder(pattern);
+    let mut b = l7r_text::regex::builder(pattern);
     b.backtrack_limit(1);
     b.build().unwrap()
 }

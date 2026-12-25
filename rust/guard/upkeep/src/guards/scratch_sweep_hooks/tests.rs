@@ -11,10 +11,10 @@ use serde_json::json;
 
 use super::sweep::{plan, remove, Item};
 use super::{cli, decide, judge, size, start, with, Config};
-use l7r_base::session::Session;
-use l7r_base::tempdir::TempDir;
-use l7r_base::tool::flock;
 use l7r_hooks::protocol::Event;
+use l7r_os::session::Session;
+use l7r_os::tempdir::TempDir;
+use l7r_os::tool::flock;
 
 const DAY: u64 = 86_400;
 
@@ -23,7 +23,7 @@ fn now() -> SystemTime {
 }
 
 fn world(tag: &str) -> (TempDir, Config) {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let base = TempDir::new(&format!("guard-sweep-{tag}"));
     for d in ["root", "projects", "elsewhere", "sessions"] {
         std::fs::create_dir_all(base.join(d)).unwrap();
@@ -234,7 +234,7 @@ fn a_finished_sessions_scratch_goes_and_everything_live_stays() {
     // no symlink followed
     assert!(base.join("elsewhere/precious").exists());
     assert!(c.state.join("stamp").exists());
-    let logged = std::fs::read_dir(l7r_base::log::dir())
+    let logged = std::fs::read_dir(l7r_os::log::dir())
         .unwrap()
         .flatten()
         .any(|e| {
@@ -257,7 +257,7 @@ fn a_day_passes_between_sweeps_and_one_sweep_holds_the_lock() {
     put(&c.root.join("old.log"), false);
     let marker = base.join("spawned");
     let exe = base.join("sweeper");
-    l7r_base::testkit::write_executable(
+    l7r_os::testkit::write_executable(
         &exe,
         &format!("#!/bin/sh\necho \"$@\" > {}\n", marker.display()),
     );
@@ -417,7 +417,7 @@ fn the_environment_sets_the_paths_and_the_command_line_its_modes() {
     assert!(set.age == Duration::from_secs(3 * DAY) && !set.off);
     assert_eq!(cli(&args(&["bogus"])).code, 2);
     assert_eq!(size(12_345_678), "12.3 MB");
-    l7r_base::env::set("L7R_SELF_CHECK", "1"); // the test thread's own
+    l7r_text::env::set("L7R_SELF_CHECK", "1"); // the test thread's own
     let e = Event {
         name: "UserPromptSubmit".to_owned(),
         input: json!({}),

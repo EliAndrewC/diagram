@@ -38,8 +38,8 @@ use std::path::Path;
 
 // the branch refs stand in `builder_queue::branches`, so the queue's facts and repairs name no policy module
 pub use crate::builder_queue::branches::{DEVELOP, MAIN};
-use l7r_base::names::STAGING;
 use l7r_lane::lane_log::HandIn;
+use l7r_text::names::STAGING;
 
 // Where a task's last hand-in stands: on [`MAIN`] or [`DEVELOP`], owed its tick; or on [`STAGING`] only, owed its promotion.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -127,18 +127,18 @@ impl Owed {
 }
 
 // A task id at the head of `word` (`T32's`, `T38)`, `T23,`, a late note's `T07a`), and another feature's (`481:T22`, the form
-// [`l7r_base::names::own`] reads off a done line spanning features): its feature where it names one (digits, then a colon), and
-// its alphanumeric head a task id ([`l7r_base::py_text::is_task`]), then the word's end or a mark that is no letter or digit.
+// [`l7r_text::names::own`] reads off a done line spanning features): its feature where it names one (digits, then a colon), and
+// its alphanumeric head a task id ([`l7r_text::py_text::is_task`]), then the word's end or a mark that is no letter or digit.
 #[must_use]
 pub fn task_at(word: &str) -> Option<(Option<String>, String)> {
     let (feature, rest) = match word.split_once(':') {
-        Some((f, rest)) if l7r_base::names::is_key(f) => (Some(f), rest),
+        Some((f, rest)) if l7r_text::names::is_key(f) => (Some(f), rest),
         _ => (None, word),
     };
     let head = rest
         .find(|c: char| !c.is_alphanumeric())
         .map_or(rest, |n| &rest[..n]);
-    l7r_base::py_text::is_task(head).then(|| (feature.map(str::to_owned), head.to_owned()))
+    l7r_text::py_text::is_task(head).then(|| (feature.map(str::to_owned), head.to_owned()))
 }
 
 // A task as a `Built here:` line or `ALSO=` writes it: `T22`, or `481:T22` where it names its feature.
@@ -381,7 +381,7 @@ pub fn left(
 // A git call's stdout in `clone`, `commits` after `args`; none where it fails.
 fn git(clone: &Path, args: &[&str], commits: &[&String]) -> Option<String> {
     // its start is retried
-    let o = l7r_base::spawn::output(
+    let o = l7r_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(clone)
@@ -397,11 +397,11 @@ fn git(clone: &Path, args: &[&str], commits: &[&String]) -> Option<String> {
 // THE ONE READER: the tasks of the clone at `clone` (its git common directory `common`) owed their tick, the hand-ins read from the
 // pool's log and each key's open boxes by `open_of` (in `tasks.md`'s order, none for a key with no directory).
 pub fn read(clone: &Path, common: &Path, open_of: &dyn Fn(&str) -> Vec<String>) -> Vec<Owed> {
-    let pool = l7r_lane::lane_log::tail::rows(&common.join(l7r_base::names::POOL_LOG));
+    let pool = l7r_lane::lane_log::tail::rows(&common.join(l7r_text::names::POOL_LOG));
     let lane = l7r_lane::lane_log::tail::rows(
         &common
-            .join(l7r_base::names::LANE_DIR)
-            .join(l7r_base::names::LANE_LOG),
+            .join(l7r_text::names::LANE_DIR)
+            .join(l7r_text::names::LANE_LOG),
     );
     let all = l7r_lane::lane_log::hand_ins_and_fix_ups(&pool);
     read_from(clone, all, &pool, &lane, open_of).0
@@ -544,7 +544,7 @@ fn known(
     out
 }
 
-// EACH `done` LINE'S FEATURES by its commit: its own and each of its tasks' and its `also` list's ([`l7r_base::names::own`]: `477
+// EACH `done` LINE'S FEATURES by its commit: its own and each of its tasks' and its `also` list's ([`l7r_text::names::own`]: `477
 // 477:T121,481:T05` is 477 and 481) - which a fix-up's bare `Built here:` id is read among ([`bare_key`]), and the features whose
 // open boxes a `481:T22` it names may be.
 fn spans(pool: &[serde_json::Value]) -> BTreeMap<String, BTreeSet<String>> {
@@ -562,7 +562,7 @@ fn spans(pool: &[serde_json::Value]) -> BTreeMap<String, BTreeSet<String>> {
             .flatten()
             .filter_map(serde_json::Value::as_str);
         let named = tasks.split(',').chain(also);
-        let features = named.map(|t| l7r_base::names::own(feature, t).0.to_owned());
+        let features = named.map(|t| l7r_text::names::own(feature, t).0.to_owned());
         out.entry(commit.to_owned())
             .or_default()
             .extend(std::iter::once(feature.to_owned()).chain(features));

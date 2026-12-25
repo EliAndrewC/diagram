@@ -4,10 +4,10 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::Tree as Held;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_task_tree::told::{repo, Told};
 use l7r_lane::pool_hold;
+use l7r_text::builder_pool::Tree as Held;
 use serde_json::{json, Value};
 
 use super::super::{Shown, Tree, Waiting};
@@ -17,7 +17,7 @@ use crate::watchdog::line::PRIORITY;
 const SINCE: &str = "2026-12-22T20:00:00Z";
 
 fn at(utc: &str) -> Option<f64> {
-    Some(l7r_base::iso::parse(utc).unwrap())
+    Some(l7r_os::iso::parse(utc).unwrap())
 }
 
 // A clone with an empty lane's directory and no process, its git common directory and its `/proc`.
@@ -40,7 +40,7 @@ impl World {
     fn new(tag: &str) -> Self {
         let dir = repo(tag);
         let common = dir.path().join(".git");
-        std::fs::create_dir_all(l7r_base::names::lane_dir(&common)).unwrap();
+        std::fs::create_dir_all(l7r_text::names::lane_dir(&common)).unwrap();
         let proc = dir.path().join("proc");
         std::fs::create_dir_all(&proc).unwrap();
         Self { dir, common, proc }
@@ -62,7 +62,7 @@ impl World {
 
     // Where the tree of `role` stands: beside a plain repository's directory, not in it.
     fn place(&self, role: &str) -> PathBuf {
-        l7r_base::layout::Layout::from_common(&self.common).role_tree(role)
+        l7r_text::layout::Layout::from_common(&self.common).role_tree(role)
     }
 
     // The tree of `role`, made.
@@ -82,7 +82,7 @@ impl World {
                 since: SINCE.to_owned(),
             })
             .collect();
-        l7r_base::builder_pool::write(&self.common, &trees).unwrap();
+        l7r_text::builder_pool::write(&self.common, &trees).unwrap();
     }
 
     fn lane(&self, rows: &[Value]) {
@@ -98,7 +98,7 @@ impl World {
             let _ = writeln!(folded, "{l}");
             folded
         });
-        std::fs::write(self.common.join(l7r_base::names::POOL_LOG), text).unwrap();
+        std::fs::write(self.common.join(l7r_text::names::POOL_LOG), text).unwrap();
     }
 
     fn ask(&self, shown: &Shown, briefs: &[&str], log: &[Value]) -> super::Asked {
@@ -192,7 +192,7 @@ fn validation_switched_off_is_named_by_what_switched_it() {
     assert_eq!(w.ask(&shown, &[], &[]).idle.len(), 1);
     let hold = json!({"utc": SINCE, "reason": "until we work through it", "who": "E"});
     std::fs::write(
-        l7r_base::names::lane_dir(&w.common).join("hold.json"),
+        l7r_text::names::lane_dir(&w.common).join("hold.json"),
         hold.to_string(),
     )
     .unwrap();

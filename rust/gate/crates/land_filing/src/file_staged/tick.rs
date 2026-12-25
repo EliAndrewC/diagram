@@ -14,12 +14,12 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_base::builder_pool::{self, Base};
-use l7r_base::names::QUEUE_FILE;
 use l7r_gate_core::Reply;
 use l7r_gate_reviews::reviews::clone_kept;
 use l7r_gate_task_tick::tick::{self, Env};
 use l7r_records::features::archive;
+use l7r_text::builder_pool::{self, Base};
+use l7r_text::names::QUEUE_FILE;
 
 use super::{common_dir, git, ground, lines, must, said, Door};
 

@@ -5,8 +5,8 @@
 
 use std::path::Path;
 
-use l7r_base::names::PAPERWORK_PREFIX;
 use l7r_records::procedure::close_out;
+use l7r_text::names::PAPERWORK_PREFIX;
 
 use super::passed::Passed;
 

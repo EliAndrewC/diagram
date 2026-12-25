@@ -214,7 +214,7 @@ pub fn brief_as(
     let mut c = Command::new(shell);
     c.arg("-c")
         .arg(brief)
-        .current_dir(l7r_base::layout::Layout::from_common(common).coordinator())
+        .current_dir(l7r_text::layout::Layout::from_common(common).coordinator())
         .stdin(Stdio::null())
         .process_group(0);
     match marker {
@@ -572,7 +572,7 @@ pub fn descendants(proc: &Path, pid: u32) -> Vec<u32> {
 
 // Sends TERM to `pids`, the first's process group with them (the runner starts each agent leading a group of its own). It is sent
 // by `kill(2)` itself: a `kill` program cannot start where the container stands at its process limit, and the builder would run
-// on, with nothing said, beside the one restarted in its tree. `l7r_base::signal` holds each target to a pid above 1, since a 1
+// on, with nothing said, beside the one restarted in its tree. `l7r_os::signal` holds each target to a pid above 1, since a 1
 // as a group would reach every process and a 0 the runner's own group.
 pub fn stop(pids: &[u32]) {
     signal(&stop_targets(pids), SIGTERM);
@@ -587,7 +587,7 @@ fn stop_targets(pids: &[u32]) -> Vec<Target> {
         .collect()
 }
 
-// Sends `sig` to each of `targets` by `kill(2)` through `l7r_base::signal`, never by a `kill` program (see [`stop`]) and never to
+// Sends `sig` to each of `targets` by `kill(2)` through `l7r_os::signal`, never by a `kill` program (see [`stop`]) and never to
 // pid 0, 1 or one past `i32`, which is refused and said once. The lane's other stops (`runner.rs`'s group, `stream.rs`'s gate)
 // send through it too. A target already gone (ESRCH) is ignored, since it is what the signal was for.
 pub fn signal(targets: &[Target], sig: i32) {
@@ -595,10 +595,10 @@ pub fn signal(targets: &[Target], sig: i32) {
     if super::stand::signalled(targets, sig) {
         return;
     }
-    l7r_base::signal::send_all(targets, sig);
+    l7r_os::signal::send_all(targets, sig);
 }
 
-pub use l7r_base::signal::{Target, SIGKILL, SIGTERM};
+pub use l7r_os::signal::{Target, SIGKILL, SIGTERM};
 
 // Reds that ride the line of the runner's builder ([`Appended::Rides`], [`Appended::AtWork`]): `fields`, the appended reds'
 // `owed` line, are given the builder fields of the repair's last owed line (moved, its pid, output and tree), so no session is

@@ -5,13 +5,13 @@ use std::path::Path;
 
 use super::git;
 use crate::task_refs::read;
-use l7r_base::names::{branch_of, DONE_REFS};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
+use l7r_text::names::{branch_of, DONE_REFS};
 
 fn init(clone: &Path) {
     let mut cmd = std::process::Command::new("git");
     cmd.args(["init", "-q", "-b", "main"]).arg(clone);
-    assert!(l7r_base::spawn::output(&mut cmd).unwrap().status.success());
+    assert!(l7r_os::spawn::output(&mut cmd).unwrap().status.success());
 }
 
 // A task branch a worktree's HEAD names, as a held tree's is before any hand-in, is passed over, whichever tree asks; once the
@@ -90,7 +90,7 @@ fn delete_keeps_a_task_branch_stood_on_or_held_and_deletes_a_free_one_at_its_com
         let text = format!(
             r#"{{"trees": [{{"tree": "{at}", "feature": "463-x", "tasks": [{held}], "since": ""}}, {{"tree": "/l", "feature": "", "tasks": ["lane"], "since": ""}}]}}"#
         );
-        std::fs::write(clone.join(".git").join(l7r_base::builder_pool::FILE), text).unwrap();
+        std::fs::write(clone.join(".git").join(l7r_text::builder_pool::FILE), text).unwrap();
     };
     pool(r#""T6""#);
     assert!(!delete(&clone, &six, &a).unwrap());

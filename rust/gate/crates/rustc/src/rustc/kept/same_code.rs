@@ -24,8 +24,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use l7r_base::os_lock::{asked, LOCK_NB, LOCK_SH};
-use l7r_base::{builder_pool, layout};
+use l7r_os::os_lock::{asked, LOCK_NB, LOCK_SH};
+use l7r_text::{builder_pool, layout};
 
 use super::super::{rust_sources, World};
 use super::code::{compiled, compiled_in};
@@ -183,7 +183,7 @@ impl Record {
 fn blobs(root: &Path, ids: &[&str]) -> Vec<Option<String>> {
     let mut git = Command::new("git");
     git.arg("-C").arg(root).args(["cat-file", "--batch"]);
-    let done = l7r_base::spawn::fed(&mut git, ids.join("\n") + "\n");
+    let done = l7r_os::spawn::fed(&mut git, ids.join("\n") + "\n");
     let out = done.map(|o| o.stdout).unwrap_or_default();
     let mut rest = out.as_slice();
     let mut next = || {

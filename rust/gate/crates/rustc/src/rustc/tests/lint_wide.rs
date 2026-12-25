@@ -13,7 +13,7 @@ use super::phases::phases;
 use crate::checks::scratch;
 use crate::rustc::slot::mark::FILE;
 use crate::rustc::{Ran, World};
-use l7r_base::tempdir::Held;
+use l7r_os::tempdir::Held;
 
 // A fake cargo whose clippy call, while none has yet had another running beside it, waits for one (30 s at the most: it is woken as the
 // next starts), and notes `overlap` or `alone` in `seen` and its target directory, slot mark and jobserver (`pool` where it has one) in
@@ -82,7 +82,7 @@ fn holds(path: &Path) -> Vec<String> {
 // `world` with the knob `L7R_LINT_WIDE` set to `width`; it is off by default.
 fn wide(world: Held<World>, root: &Path, width: &str) -> Held<World> {
     world.map(|w| World {
-        root: l7r_base::env::Rooted::with(root, &[("L7R_LINT_WIDE", width)]),
+        root: l7r_text::env::Rooted::with(root, &[("L7R_LINT_WIDE", width)]),
         ..w
     })
 }

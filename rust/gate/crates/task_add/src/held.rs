@@ -12,9 +12,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Output};
 use std::rc::Rc;
 
-use l7r_base::spawn::answering;
 use l7r_gate_core::ci::fixtures::{git, scratch};
 use l7r_gate_task_tree::told::{self, Told};
+use l7r_os::spawn::answering;
 
 use crate::tests::{quiet_census, written};
 

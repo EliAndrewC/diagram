@@ -3,7 +3,7 @@
 use std::time::Duration;
 
 use super::{decision, display, gm_wrote, is_quiet, marked, quiet};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 // Would catch a mark not read in bold, one read inside a sentence, or the mark left before the words.
 // Asserts GM_ESCALATIONS_FILTERED.unasked_turn_quiet.

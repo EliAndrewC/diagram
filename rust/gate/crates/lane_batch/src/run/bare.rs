@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::fixup::{head, one_pass, stray};
@@ -109,7 +109,7 @@ impl Bare {
     pub fn handed_in(&self, h: &HandIn, built_on: &[&str]) {
         let detail = format!("{} {}", h.feature, h.tasks.join(","));
         let line = json!({"utc": h.at, "event": "done", "handed_in": true, "detail": detail, "commit": h.commit, "built_on": built_on});
-        let at = self.common.join(l7r_base::names::POOL_LOG);
+        let at = self.common.join(l7r_text::names::POOL_LOG);
         let mut text = std::fs::read_to_string(&at).unwrap_or_default();
         let _ = writeln!(text, "{line}");
         std::fs::write(at, text).unwrap();

@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock};
 
 use fancy_regex::Regex;
-use l7r_base::pyjson::py_str;
+use l7r_text::pyjson::py_str;
 use serde_json::{json, Map, Value};
 
 use crate::capture::{files_of, record_of, with, Capture, Held};

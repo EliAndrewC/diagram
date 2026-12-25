@@ -3,11 +3,11 @@
 
 use std::path::Path;
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::lane_steps::{answered, Asked};
 use l7r_gate_core::Reply;
 use l7r_gate_land::lane_door::LaneSteps as _;
 use l7r_gate_land_run::HandHold;
+use l7r_os::tempdir::TempDir;
 
 use super::{dispatch, dispatch_with, Remote, VERBS};
 
@@ -98,7 +98,7 @@ fn each_step_after_a_hand_in_is_asked_where_the_lane_would_act() {
         *asked.borrow(),
         format!("on-hand-in {{\"args\":[\"--hand-in\",\"a\"],{done},\"serves\":true}}\ncheck-tier {{\"args\":[\"--hand-in\",\"a\"],{done},\"staged\":true}}\n")
     );
-    assert!(lane.serves_hand_ins(&Ok(l7r_base::builder_pool::Base::Origin)));
+    assert!(lane.serves_hand_ins(&Ok(l7r_text::builder_pool::Base::Origin)));
 }
 
 #[test]

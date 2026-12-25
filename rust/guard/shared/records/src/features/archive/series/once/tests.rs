@@ -3,8 +3,8 @@
 use std::path::{Path, PathBuf};
 
 use crate::features::archive::plan_parts::{full, listed, once, END, MARK, PLAN};
-use l7r_base::plan_text::STUB_TITLE;
-use l7r_base::tempdir::TempDir;
+use l7r_os::plan_text::STUB_TITLE;
+use l7r_os::tempdir::TempDir;
 
 const MARKER: &str =
     "<!-- plan-archive: T9 to T9 moved to plan-done.md, 2026-12-13 (feature 375 FR-044) -->\n";

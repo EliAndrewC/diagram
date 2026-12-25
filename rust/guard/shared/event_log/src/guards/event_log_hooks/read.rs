@@ -10,8 +10,8 @@ use fancy_regex::Regex;
 use serde_json::{Map, Value};
 
 use super::{first_group, line, now_stamp, re, truthy, typed_prompt};
-use l7r_base::py_text::strip;
-use l7r_base::pyjson::py_str;
+use l7r_text::py_text::strip;
+use l7r_text::pyjson::py_str;
 
 static NOTIFICATION: LazyLock<Regex> = LazyLock::new(|| re(r"<task-id>([^<]+)</task-id>"));
 // the end of the text, or the place before its last newline, which Rust's `\z` alone does not match

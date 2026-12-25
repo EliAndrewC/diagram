@@ -22,7 +22,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::layout::{own_git_dir, Layout, Shape};
+use l7r_text::layout::{own_git_dir, Layout, Shape};
 use serde_json::json;
 
 use crate::{reply, Reply};
@@ -31,7 +31,7 @@ use crate::{reply, Reply};
 pub const MARK: &str = "l7r-paperwork";
 
 // The tree's name under `.worktrees/`: this prefix and the dispatch's name.
-pub const PREFIX: &str = l7r_base::names::PAPERWORK_PREFIX;
+pub const PREFIX: &str = l7r_text::names::PAPERWORK_PREFIX;
 
 // A paperwork tree's mark: the dispatch it was made for and when.
 #[derive(Debug, PartialEq, Eq)]

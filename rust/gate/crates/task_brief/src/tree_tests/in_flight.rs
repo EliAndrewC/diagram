@@ -1,7 +1,7 @@
 // `make builder-next`'s count over the pool's trees: the light builders, and those of the repairs and fix-ups (the lane's runners' and
 // those briefed by hand), are said apart.
 
-use l7r_base::builder_pool;
+use l7r_text::builder_pool;
 
 use crate::builder_tree::run;
 use crate::told::layout_world;

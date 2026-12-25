@@ -1,6 +1,6 @@
 // A page as the index reads it, its passages and their keys.
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::{fingerprint, first, passages, read_lossy, slice, squeeze, strip_html};
 

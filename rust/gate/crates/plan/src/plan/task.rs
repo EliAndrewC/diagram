@@ -27,7 +27,7 @@ fn review_of(dir: &Path) -> Value {
 // another worktree's) when it names this feature and its box is open, else the first open task of `.tooling/feature.json`'s feature.
 pub(super) fn active_task(root: &Path) -> (Option<PathBuf>, String) {
     let parsed: Value =
-        serde_json::from_str(&read(&l7r_base::tooling_home::pointer(root))).unwrap_or(Value::Null);
+        serde_json::from_str(&read(&l7r_os::tooling_home::pointer(root))).unwrap_or(Value::Null);
     let named = parsed["feature_directory"]
         .as_str()
         .unwrap_or("")
@@ -357,7 +357,7 @@ fn pieces_of(split: &fancy_regex::Regex, sec: &str) -> Vec<String> {
 }
 
 fn show(root: &Path, reference: &str, path: &str) -> Option<Vec<u8>> {
-    let done = l7r_base::spawn::output(
+    let done = l7r_os::spawn::output(
         Command::new("git")
             .arg("-C")
             .arg(root)
@@ -465,7 +465,7 @@ fn held_row(
         now
     };
     let number = if home {
-        l7r_base::names::STANDALONE
+        l7r_text::names::STANDALONE
     } else {
         let name = lookup::read(feature).map_or("", |r| r.unit.name());
         name.split('-').next().unwrap_or_default()

@@ -2,8 +2,8 @@
 
 use std::path::PathBuf;
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::checks::scratch;
+use l7r_os::tempdir::TempDir;
 
 use super::*;
 

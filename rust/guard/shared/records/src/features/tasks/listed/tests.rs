@@ -1,7 +1,7 @@
 // The spec files read by object id over a scratch repository, held to git's own answer by name.
 
 use super::*;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn run(root: &Path, args: &[&str]) {
     let name = ["-c", "user.name=t", "-c", "user.email=t@t"];
@@ -95,20 +95,19 @@ fn two_commits_read_in_turn_are_listed_and_read_once_each() {
     let two = head();
     let counted = std::rc::Rc::new(Cell::new((0, 0)));
     let count = std::rc::Rc::clone(&counted);
-    let before =
-        l7r_base::spawn::answering(Some(std::rc::Rc::new(move |cmd: &Command, _: &str| {
-            let has = |word: &str| usize::from(cmd.get_args().any(|a| a == word));
-            let (lists, reads) = count.get();
-            count.set((lists + has("ls-tree"), reads + has("cat-file")));
-            None
-        })));
+    let before = l7r_os::spawn::answering(Some(std::rc::Rc::new(move |cmd: &Command, _: &str| {
+        let has = |word: &str| usize::from(cmd.get_args().any(|a| a == word));
+        let (lists, reads) = count.get();
+        count.set((lists + has("ls-tree"), reads + has("cat-file")));
+        None
+    })));
     for _ in 0..3 {
         for (rev, held) in [(&one, "turn one\n"), (&two, "turn two\n")] {
             let got = text(read(root, rev, &many()), "9-x/tasks.md");
             assert_eq!(got.as_deref(), Some(held));
         }
     }
-    l7r_base::spawn::answering(before);
+    l7r_os::spawn::answering(before);
     assert_eq!(counted.get(), (2, 2));
 }
 
@@ -184,13 +183,12 @@ fn the_standalone_tasks_of_a_branch_are_listed_and_read_once() {
     );
     let counted = std::rc::Rc::new(Cell::new((0, 0)));
     let count = std::rc::Rc::clone(&counted);
-    let before =
-        l7r_base::spawn::answering(Some(std::rc::Rc::new(move |cmd: &Command, _: &str| {
-            let has = |word: &str| usize::from(cmd.get_args().any(|a| a == word));
-            let (lists, reads) = count.get();
-            count.set((lists + has("ls-tree"), reads + has("cat-file")));
-            None
-        })));
+    let before = l7r_os::spawn::answering(Some(std::rc::Rc::new(move |cmd: &Command, _: &str| {
+        let has = |word: &str| usize::from(cmd.get_args().any(|a| a == word));
+        let (lists, reads) = count.get();
+        count.set((lists + has("ls-tree"), reads + has("cat-file")));
+        None
+    })));
     let stands = || task_file::listed(At::Tree(root), None).unwrap();
     let read = || task_file::listed(At::Rev(root, "main"), None).unwrap();
     for _ in 0..3 {
@@ -198,7 +196,7 @@ fn the_standalone_tasks_of_a_branch_are_listed_and_read_once() {
     }
     // the folder's own listing, asked before any is kept, then the spec root's; the open files in one read, the closed one in another
     assert_eq!(counted.get(), (2, 2));
-    l7r_base::spawn::answering(before);
+    l7r_os::spawn::answering(before);
     let text = |rel: &str| {
         let dir = "specs/closed/standalone-tasks/";
         super::super::blobs(root, "main", dir, &[rel])[rel].clone()

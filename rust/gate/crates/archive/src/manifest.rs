@@ -9,8 +9,8 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::pyjson::{dumps, py_str, sorted, truthy};
 use l7r_gate_research::record::archive::{self as rec, Cited};
+use l7r_text::pyjson::{dumps, py_str, sorted, truthy};
 use serde_json::{json, Map, Value};
 
 use crate::capture::{split_large, Held, PART};
@@ -105,14 +105,14 @@ pub fn load_row(path: &Path) -> Result<Value> {
             format!("'utf-8' codec can't decode: {e}"),
         )
     })?;
-    l7r_base::pyjson::loads(&text).map_err(|e| Error::new("JSONDecodeError", e.to_string()))
+    l7r_text::pyjson::loads(&text).map_err(|e| Error::new("JSONDecodeError", e.to_string()))
 }
 
 // The URL's row; none where it is missing, or is no JSON object.
 #[must_use]
 pub fn read_row(root: &Path, url: &str) -> Option<Map<String, Value>> {
     let text = std::fs::read_to_string(row_path(root, url)).ok()?;
-    match l7r_base::pyjson::loads(&text).ok()? {
+    match l7r_text::pyjson::loads(&text).ok()? {
         Value::Object(m) => Some(m),
         _ => None,
     }
@@ -246,7 +246,7 @@ pub fn stamp() -> String {
     let secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
-    let (y, mo, d, h, mi, s) = l7r_base::log::civil(secs);
+    let (y, mo, d, h, mi, s) = l7r_os::log::civil(secs);
     format!("{y:04}{mo:02}{d:02}T{h:02}{mi:02}{s:02}Z")
 }
 
@@ -256,7 +256,7 @@ pub fn now_iso() -> String {
     let secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
-    let (y, mo, d, h, mi, s) = l7r_base::log::civil(secs);
+    let (y, mo, d, h, mi, s) = l7r_os::log::civil(secs);
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}+00:00")
 }
 

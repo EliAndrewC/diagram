@@ -6,8 +6,8 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::py_text::strip;
 use l7r_records::features::splitlines;
+use l7r_text::py_text::strip;
 
 use super::{py_re, read, R};
 

@@ -24,9 +24,9 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::py_text::strip;
-use l7r_base::pyjson::dumps;
 use l7r_records::features::splitlines;
+use l7r_text::py_text::strip;
+use l7r_text::pyjson::dumps;
 use serde_json::Value;
 
 use super::index::{current, owed, QUESTIONS};
@@ -41,7 +41,7 @@ const RECORD: &str = "implementation-check.md";
 const USAGE: &str = "impl_check.py <feature dir>           what is owed and what is missing; exit 1 if anything is missing";
 
 fn re(p: &str) -> Regex {
-    l7r_base::regex::build(p).unwrap_or_else(|_| unreachable!("a pattern of the code's own"))
+    l7r_text::regex::build(p).unwrap_or_else(|_| unreachable!("a pattern of the code's own"))
 }
 
 // A findings page, also under the directory where older commits have the research pages.
@@ -91,7 +91,7 @@ fn read_replace(path: &Path) -> Option<String> {
 // The stdout of `git -C root args...`, whatever its exit code.
 fn git(root: &Path, args: &[&str]) -> String {
     let mut ask = std::process::Command::new("git");
-    l7r_base::spawn::output(ask.arg("-C").arg(root).args(args))
+    l7r_os::spawn::output(ask.arg("-C").arg(root).args(args))
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
         .unwrap_or_default()
 }
@@ -118,7 +118,7 @@ fn py_int(s: &str) -> Result<i128, String> {
     let bad = || {
         format!(
             "ValueError: invalid literal for int() with base 10: {}",
-            l7r_base::py_text::repr(s)
+            l7r_text::py_text::repr(s)
         )
     };
     if !ok {
@@ -156,7 +156,7 @@ fn changed_questions(root: &Path, number: i128) -> Vec<String> {
         "--name-only",
         "--no-renames",
     ]);
-    let said = l7r_base::spawn::fed(&mut ask, own).map(|o| o.stdout);
+    let said = l7r_os::spawn::fed(&mut ask, own).map(|o| o.stdout);
     let said = String::from_utf8_lossy(&said.unwrap_or_default()).into_owned();
     let mut found: Vec<String> = said
         .split(['\0', '\n'])
@@ -193,7 +193,7 @@ fn shown(v: &Value) -> Result<String, String> {
         Value::Null | Value::Bool(false) | Value::String(_) => "-".to_owned(),
         Value::Number(n) if n.as_f64() == Some(0.0) => "-".to_owned(),
         Value::Bool(true) => "1".to_owned(),
-        Value::Number(_) => l7r_base::pyjson::py_str(v),
+        Value::Number(_) => l7r_text::pyjson::py_str(v),
         Value::Array(a) if a.is_empty() => "-".to_owned(),
         Value::Object(o) if o.is_empty() => "-".to_owned(),
         _ => {

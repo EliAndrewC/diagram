@@ -47,7 +47,7 @@ pub const HEAD: &str = "## The guidelines (generated - `make agent-sync` writes 
 
 // A generated section left inside the agent's own part. The match is the shortest, so two sections are never taken as one.
 static SECTION: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"(?s)\n<!-- generated: [^>]*-->.*?<!-- /generated: [^>]*-->\n?")
+    l7r_text::regex::build(r"(?s)\n<!-- generated: [^>]*-->.*?<!-- /generated: [^>]*-->\n?")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 

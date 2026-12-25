@@ -100,7 +100,7 @@ fn a_ranking_that_read_an_event_log_is_kept_till_a_landing_or_the_day_s_end() {
     let common = clone.join(".git");
     let log = common.join("l7r-events/451-x.jsonl");
     let land = |at: u64| {
-        let at = l7r_base::iso::utc(at);
+        let at = l7r_os::iso::utc(at);
         format!("{{\"src\":\"land\",\"step\":\"end\",\"landed\":true,\"t1\":\"{at}\",\"tasks\":[\"T4\"]}}\n")
     };
     let add = |line: &str| {
@@ -204,7 +204,7 @@ fn a_first_event_log_moves_a_ranking_that_found_none() {
         policy::kept::made() - before
     };
     assert_eq!((ranked(), ranked()), (1, 0), "kept with no log");
-    let at = l7r_base::iso::utc(now() - 60);
+    let at = l7r_os::iso::utc(now() - 60);
     put(
         &common.join("l7r-events/451-x.jsonl"),
         &format!("{{\"src\":\"land\",\"step\":\"end\",\"landed\":true,\"t1\":\"{at}\",\"tasks\":[\"T4\"]}}\n"),
@@ -264,9 +264,9 @@ fn a_brief_under_way_moves_the_print() {
     age(&clone);
     let print = policy::kept::Print::take(&clone, &common, now());
     assert!(print.still(&clone, &common, now()));
-    let held = l7r_base::tool::flock_within(&at, 1.0).unwrap().unwrap();
+    let held = l7r_os::tool::flock_within(&at, 1.0).unwrap().unwrap();
     assert!(!print.still(&clone, &common, now()));
-    assert!(l7r_base::tool::flock(&held, "-u"));
+    assert!(l7r_os::tool::flock(&held, "-u"));
     drop(held);
 }
 
@@ -382,13 +382,13 @@ fn a_change_to_any_input_moves_the_print() {
         "supervise-lane.lock",
         "supervise-check.lock",
     ] {
-        let held = l7r_base::tool::flock_within(&common.join("l7r-lane").join(lock), 1.0)
+        let held = l7r_os::tool::flock_within(&common.join("l7r-lane").join(lock), 1.0)
             .unwrap()
             .unwrap();
         assert!(!print.still(&clone, &common, t), "{lock} held");
         // let go by `flock -u`, not the close: a child another test's thread forks holds a copy of the descriptor until its exec, and the
         // next print would read the lock as held
-        assert!(l7r_base::tool::flock(&held, "-u"));
+        assert!(l7r_os::tool::flock(&held, "-u"));
         drop(held);
     }
     // a pass lapsing: the clock is read only through the passes' bound
@@ -396,7 +396,7 @@ fn a_change_to_any_input_moves_the_print() {
         &common.join(crate::sched_pass::FILE),
         &format!(
             "{{\"passes\": [{{\"name\": \"451 T3\", \"line\": \"a b\", \"utc\": \"{}\", \"state\": \"s\"}}]}}\n",
-            l7r_base::iso::utc(t)
+            l7r_os::iso::utc(t)
         ),
     );
     age(&clone);

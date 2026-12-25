@@ -95,11 +95,11 @@ fn a_tooling_fix_being_worked_passes_over_the_ruling_s_task_alone() {
     assert!(!offered("9102 T92") && !offered("9102 T94"));
     let common = clone.join(".git");
     let b1 = clone.join(".worktrees/b1").to_string_lossy().into_owned();
-    l7r_base::builder_pool::write(&common, &[tree(&b1, "9103", &["T21"])]).unwrap();
+    l7r_text::builder_pool::write(&common, &[tree(&b1, "9103", &["T21"])]).unwrap();
     assert!(!offered("9102 T92"));
     assert!(offered("9102 T94"));
     // prioritized, no builder on it yet: the same
-    l7r_base::builder_pool::write(&common, &[]).unwrap();
+    l7r_text::builder_pool::write(&common, &[]).unwrap();
     assert!(!offered("9102 T94"));
     let first = ["9103 T21".to_owned()];
     l7r_lane::pool_hold::run::write_priority(&common, &first, "now").unwrap();

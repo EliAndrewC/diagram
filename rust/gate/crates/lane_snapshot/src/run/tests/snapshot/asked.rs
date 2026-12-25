@@ -24,7 +24,7 @@ fn a_change_asked_ejected_on_the_ruling_is_held_out_and_filed_as_its_repair_and_
     assert!(log::batches(&w.lane()).pop().is_some_and(|b| b.open()));
     // the ruling, recorded uncommitted in the coordinator's tree, names the batch and the task to eject
     let ruled = json!({"trigger": TRIGGER, "kind": "ask", "asked": "Batch lane-1 was refused", "ruling": "continue", "what": "Eject 461 T02 to a repair."});
-    let coordinator = l7r_base::layout::Layout::from_common(&w.common).coordinator();
+    let coordinator = l7r_text::layout::Layout::from_common(&w.common).coordinator();
     put(
         &coordinator,
         "specs/461-x/arbiter.jsonl",

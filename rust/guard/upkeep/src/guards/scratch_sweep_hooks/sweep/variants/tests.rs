@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use crate::guards::scratch_sweep_hooks::{with, Config};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 const LOCK: &str =
     "[[package]]\nname = \"l7r-a\"\ndependencies = [\n \"serde\",\n]\n\n[[package]]\nname = \"serde\"\n";
@@ -28,7 +28,7 @@ fn age(top: &Path, path: &Path, hours: u64) {
 }
 
 fn world() -> (TempDir, Config) {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let base = TempDir::new("guard-sweep-variants");
     let mut c = Config::from_env(&|_| None, 4242);
     c.cargo = base.join("cargo");

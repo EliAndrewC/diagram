@@ -70,7 +70,7 @@ pub fn unread(title: &str) -> Option<&str> {
 )]
 pub fn time(text: &str) -> Option<u64> {
     TIME.is_match(text).ok().filter(|m| *m)?;
-    l7r_base::iso::parse(text)
+    l7r_os::iso::parse(text)
         .filter(|t| *t >= 0.0)
         .map(|t| t as u64)
 }

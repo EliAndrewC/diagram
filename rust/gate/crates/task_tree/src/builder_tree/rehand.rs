@@ -6,8 +6,8 @@
 // take goes on as the repair's handout ([`stale`]). Where it does carry work, the take is refused and the tree untouched: the
 // work is its builder's to hand in or let go, never moved under them.
 
-use l7r_base::builder_pool;
 use l7r_gate_core::Reply;
+use l7r_text::builder_pool;
 
 use super::{freed, git, holds, occupied, refused, start, stopped_merge, text, Env, Pool};
 

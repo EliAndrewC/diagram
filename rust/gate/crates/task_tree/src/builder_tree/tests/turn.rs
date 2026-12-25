@@ -9,7 +9,7 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
-use l7r_base::builder_pool::{self, Tree};
+use l7r_text::builder_pool::{self, Tree};
 
 use super::{common_of, coordinator_entry, env, words};
 use crate::builder_tree::turn::lock_by;
@@ -188,7 +188,7 @@ fn a_first_wait_with_no_flock_started_waits_on_for_a_turn_still_held() {
         if first.replace(false) {
             return Err(std::io::Error::other("no flock child started"));
         }
-        l7r_base::tool::flock_within(path, timeout)
+        l7r_os::tool::flock_within(path, timeout)
     });
     assert!(got.0.is_some() && ended.load(Ordering::Relaxed));
 }

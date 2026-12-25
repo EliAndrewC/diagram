@@ -87,7 +87,7 @@ pub(super) fn handed_in_to(
     git(&w.root, &["update-ref", STAGING, &sha]);
     let line = serde_json::json!({"utc": "2026-11-30T00:00:00Z", "event": "done", "tree": "t", "detail": format!("{feature} {task}"),
         "commit": sha, "handed_in": true});
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     let all = format!(
         "{}{line}\n",
         std::fs::read_to_string(&log).unwrap_or_default()
@@ -422,7 +422,7 @@ fn a_bisections_green_prefix_over_a_blocking_hand_in_fast_forwards_main_to_it() 
 // Asserts SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout.
 #[test]
 fn the_production_push_and_mirror_say_their_failures() {
-    let dir = l7r_base::tempdir::TempDir::new("direct-prod");
+    let dir = l7r_os::tempdir::TempDir::new("direct-prod");
     let tree = dir.join("t");
     std::fs::create_dir_all(&tree).unwrap();
     git(&tree, &["init", "-q", "-b", "main"]);

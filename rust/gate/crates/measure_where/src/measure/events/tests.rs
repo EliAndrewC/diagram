@@ -12,10 +12,10 @@ fn ev(v: &Value) -> Event {
     v.as_object().unwrap().clone().into()
 }
 
-fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
+fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
     let d = crate::checks::scratch(tag);
     let run = |args: &[&str]| {
-        assert!(l7r_base::spawn::output(
+        assert!(l7r_os::spawn::output(
             std::process::Command::new("git")
                 .arg("-C")
                 .arg(&*d)
@@ -328,16 +328,16 @@ fn a_new_layout_tree_reads_the_checkout_s_log() {
     std::fs::create_dir_all(&tree).unwrap();
     std::fs::write(gd.join("commondir"), "../..\n").unwrap();
     std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
-    let entry = l7r_base::builder_pool::Tree {
+    let entry = l7r_text::builder_pool::Tree {
         tree: tree.clone(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&common, &[entry]).unwrap();
+    l7r_text::builder_pool::write(&common, &[entry]).unwrap();
     assert_eq!(
-        l7r_base::layout::Layout::of(&tree).unwrap().shape(),
-        l7r_base::layout::Shape::Layout
+        l7r_text::layout::Layout::of(&tree).unwrap().shape(),
+        l7r_text::layout::Shape::Layout
     );
     let log = |c: &Path| c.join("l7r-events/012-a.jsonl");
     std::fs::create_dir_all(log(&common).parent().unwrap()).unwrap();

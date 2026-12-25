@@ -119,7 +119,7 @@ pub fn found(
     now: f64,
     b: &Bounds,
 ) -> Vec<Finding> {
-    let trees = l7r_base::layout::Layout::from_common(common).trees_dir();
+    let trees = l7r_text::layout::Layout::from_common(common).trees_dir();
     let built = unowned(tools, now, b.builds);
     if !built.is_empty() {
         // a settled process may name the folder found now, which was not looked for before
@@ -247,7 +247,7 @@ fn behind(common: &Path, proc: &Path, trees: &Path, live: &Live, at: (f64, f64))
     if by.is_empty() {
         return Vec::new();
     }
-    let held = l7r_base::builder_pool::read(common);
+    let held = l7r_text::builder_pool::read(common);
     let stood: Vec<PathBuf> = live
         .sessions
         .iter()
@@ -282,7 +282,7 @@ fn behind(common: &Path, proc: &Path, trees: &Path, live: &Live, at: (f64, f64))
 fn why_behind(common: &Path, tree: &Path, (now, bound): (f64, f64)) -> Option<String> {
     const DEVELOP: &str = "refs/heads/develop";
     let lane = || {
-        l7r_base::builder_pool::read_all(common)
+        l7r_text::builder_pool::read_all(common)
             .iter()
             .any(|t| t.lane() && t.tree == tree)
     };
@@ -313,7 +313,7 @@ fn unowned(tools: &Path, now: f64, least: f64) -> Vec<Built> {
     let mut by: BTreeMap<&str, (usize, &str)> = BTreeMap::new();
     // the log is in the order of time, so the reading ends at the first line past the hour; a torn line has no time
     let old = |l: &str| {
-        let at = l.split('\t').next().and_then(l7r_base::iso::parse);
+        let at = l.split('\t').next().and_then(l7r_os::iso::parse);
         at.is_some_and(|t| now - t >= BUILDS_S)
     };
     for line in text.lines().rev().take_while(|l| !old(l)) {
@@ -349,7 +349,7 @@ fn unowned(tools: &Path, now: f64, least: f64) -> Vec<Built> {
 fn owned(tools: &Path, tree: &Path) -> bool {
     SOURCES.iter().any(|s| tree == tools.join(s))
         || !tree.is_dir()
-        || l7r_base::layout::settled_git_dir(tree).is_some()
+        || l7r_text::layout::settled_git_dir(tree).is_some()
 }
 
 // The last [`TAIL`] bytes of `file`; its first line may be a part of one.

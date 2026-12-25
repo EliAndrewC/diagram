@@ -8,12 +8,12 @@ use serde_json::{json, Value};
 
 use super::{feature_of, merged, rename, resolve, run, seq, spawn_failed, RULE};
 use crate::features::archive::{fold, INDEX, NOTE};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 const D: &str = "specs/461-x";
 
 fn sh(root: &Path, args: &[&str]) -> (bool, String) {
-    let said = l7r_base::testkit::git::run(&root.to_string_lossy(), args);
+    let said = l7r_os::testkit::git::run(&root.to_string_lossy(), args);
     (said.ok(), said.out.trim().to_owned())
 }
 
@@ -119,7 +119,7 @@ fn a_side_that_is_not_json_is_refused_and_a_path_of_no_archive_is_left() {
     let t = TempDir::new("archive-merge-bad");
     let (root, unmerged) = stopped(&t);
     let index = format!("{D}/{INDEX}");
-    l7r_base::testkit::git::stage(&root, &index, [Some("{}"), Some("not json"), Some("{}")]);
+    l7r_os::testkit::git::stage(&root, &index, [Some("{}"), Some("not json"), Some("{}")]);
     let why = resolve(&root, &unmerged).unwrap_err();
     assert!(why.starts_with(&format!("{D}/{INDEX} (stage 2 is not JSON")));
     assert_eq!(
@@ -653,7 +653,7 @@ fn a_part_the_incoming_side_deleted_keeps_the_stopped_sides_copy_and_one_with_no
     // the same stop with its stopped side's stage gone too: no side to check out, the part left unmerged and unnamed
     git(&root, &["merge", "--abort"]);
     assert!(!sh(&root, &["merge", "-q", "--no-edit", "main"]).0);
-    l7r_base::testkit::git::stage(&root, &at, [Some("A\n"), None, None]);
+    l7r_os::testkit::git::stage(&root, &at, [Some("A\n"), None, None]);
     let staged = |root: &Path| git(root, &["ls-files", "-u", "--", &at]);
     assert!(staged(&root).ends_with(&format!(" 1\t{at}")));
     assert_eq!(resolve(&root, &unmerged), Ok(Vec::new()));

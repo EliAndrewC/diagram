@@ -3,7 +3,7 @@
 // The push's refusal marks the work as landing (`glyph-landing`), and the pair guard's dispatches are `pairing-state.json`'s
 // `dispatched`.
 
-use l7r_base::env::Rooted;
+use l7r_text::env::Rooted;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
@@ -276,7 +276,7 @@ pub fn mark_landing(root: &Rooted, on: bool, by: &Readings) {
         let body = json!({"feature": active_feature(root, by), "at": now()});
         let _ = std::fs::write(
             g.join(LANDING),
-            l7r_base::pyjson::dumps(&body, None, true) + "\n",
+            l7r_text::pyjson::dumps(&body, None, true) + "\n",
         );
     } else {
         let _ = std::fs::remove_file(g.join(LANDING));

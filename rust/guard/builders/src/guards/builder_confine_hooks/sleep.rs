@@ -11,7 +11,7 @@
 // The screen is the command's words: a call that is not only a sleep reads no transcript. The escape, recorded:
 // `REVIEW_SLEEP_OK="<reason>"` in the command, for a sleep that waits on something else.
 
-use l7r_base::shape::shlex;
+use l7r_text::shape::shlex;
 use l7r_tree_walk::tree::commands;
 
 // The escape's token, in a Bash command.

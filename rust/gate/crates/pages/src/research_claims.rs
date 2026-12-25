@@ -32,8 +32,8 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::py_text::strip;
 use l7r_records::features::{py_name, py_parent, splitlines};
+use l7r_text::py_text::strip;
 use serde_json::Value;
 
 use crate::{py_path, raised, reply, text};
@@ -43,14 +43,14 @@ use l7r_gate_core::Reply;
 pub const SHEET: &str = "/diagram/.clones/RESEARCH-CLAIMS.md";
 
 // The sheet: `L7R_CLAIMS_SHEET` where it is set (an empty value is the directory `.`), else the layout's sheet seen from `cwd`
-// (`l7r_base::layout::claims_sheet`: the main checkout's, or [`SHEET`] outside any repository).
+// (`l7r_text::layout::claims_sheet`: the main checkout's, or [`SHEET`] outside any repository).
 #[must_use]
 pub fn sheet(var: Option<String>, cwd: &Path) -> PathBuf {
-    var.map_or_else(|| l7r_base::layout::claims_sheet(cwd), |v| py_path(&v))
+    var.map_or_else(|| l7r_text::layout::claims_sheet(cwd), |v| py_path(&v))
 }
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static RELEASED: LazyLock<Regex> =
@@ -99,7 +99,7 @@ fn root(cwd: &Path) -> PathBuf {
 // The main checkout the tree at `top` belongs to, as the layout resolver answers it - `/diagram` of a tree `/diagram/.worktrees/<role>`;
 // the tree itself where no repository stands above it.
 fn mirror(top: &Path) -> PathBuf {
-    l7r_base::layout::Layout::of(top).map_or_else(|| top.to_path_buf(), |l| l.main_checkout())
+    l7r_text::layout::Layout::of(top).map_or_else(|| top.to_path_buf(), |l| l.main_checkout())
 }
 
 // (old page, old section number) -> the question's number, from `research/moved-303.json`; nothing where it cannot be read.
@@ -166,7 +166,7 @@ pub fn parse(line: &str) -> Option<Row> {
 }
 
 fn strip_start(text: &str) -> &str {
-    text.trim_start_matches(l7r_base::py_text::is_space)
+    text.trim_start_matches(l7r_text::py_text::is_space)
 }
 
 // The number of every feature `make open-features` reads as closed, or as done with a review pending, in the main checkout's `specs/` and
@@ -287,7 +287,7 @@ fn locked(sheet: &Path) -> Result<std::fs::File, String> {
         .open(&lock)
         .map_err(fail)?;
     let refused = format!("{}: flock failed", lock.display());
-    l7r_base::tool::flock(&file, "-x")
+    l7r_os::tool::flock(&file, "-x")
         .then_some(file)
         .ok_or(refused)
 }

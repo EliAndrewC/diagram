@@ -1,7 +1,7 @@
 // A taking of main stalled past the bound, on a bare directory's logs: no git answers there, so a repair naming both tips stays
 // open, as one `develop` does not hold yet does.
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::*;
 use crate::run::bare::{lane, lane_at, of, strings};
@@ -39,14 +39,14 @@ fn took(l: &Lane, main: &str, r: &str) {
 
 // The pool's trees: one holding repair `id` under `main`, or none.
 fn pool(common: &Path, id: Option<&str>) {
-    let tree = |id: &str| l7r_base::builder_pool::Tree {
+    let tree = |id: &str| l7r_text::builder_pool::Tree {
         tree: common.join("b9"),
         feature: "main".to_owned(),
         tasks: strings(&[id]),
         since: "2026-12-13T11:40:00Z".to_owned(),
     };
     let trees: Vec<_> = id.map(tree).into_iter().collect();
-    l7r_base::builder_pool::write(common, &trees).unwrap();
+    l7r_text::builder_pool::write(common, &trees).unwrap();
 }
 
 // The bound: under it, or with no decline standing, the step reads and writes nothing more; at it the entry is filed.
@@ -104,7 +104,7 @@ fn a_stalled_taking_no_repair_names_files_one_said_once_a_spell_and_never_filed_
     past(&l);
     assert_eq!(of(common, "owed").len(), 2);
     let moot = json!({"utc": "2026-12-13T13:00:00Z", "event": "moot", "repair_of": "r1", "moot": "the GM's word"});
-    std::fs::write(common.join(l7r_base::names::POOL_LOG), format!("{moot}\n")).unwrap();
+    std::fs::write(common.join(l7r_text::names::POOL_LOG), format!("{moot}\n")).unwrap();
     assert!(open(common).is_empty());
     past(&l);
     assert_eq!(

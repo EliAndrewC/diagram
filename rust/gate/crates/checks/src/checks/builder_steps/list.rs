@@ -213,7 +213,7 @@ fn unjudged(r: &Value, before: Option<&Value>) -> Option<String> {
 // PROCESS: BUILDER_STEP_WEIGHED.taken_out_stays_out
 // A step taken out on the GM's word, back with none of his.
 fn back(step: &str, now: Option<&Value>) -> Option<String> {
-    let his = l7r_base::regex::build(r#"(?i)the GM,? 20\d\d-\d\d-\d\d.*".+""#)
+    let his = l7r_text::regex::build(r#"(?i)the GM,? 20\d\d-\d\d-\d\d.*".+""#)
         .expect("a pattern of this file");
     let returned = now.map_or("", |r| r["returned"].as_str().unwrap_or_default());
     let stands = now.is_some_and(out) || his.is_match(returned).unwrap_or(false);

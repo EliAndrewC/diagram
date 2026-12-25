@@ -7,7 +7,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use l7r_base::env::Rooted;
+use l7r_text::env::Rooted;
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();

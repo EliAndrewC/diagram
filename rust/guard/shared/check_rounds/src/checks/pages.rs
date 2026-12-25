@@ -6,11 +6,11 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use l7r_base::html_text::unescape;
-use l7r_base::py_text;
+use l7r_os::html_text::unescape;
+use l7r_text::py_text;
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // The page is read by hand, for speed: the patterns `(?s)<!--.*?-->`, `<sup class="fn" data-note="([^"]+)"></sup>`, `(?i)<br[\s]*/?>`,
@@ -357,7 +357,7 @@ pub fn subject_blocks(root: &Path, subject: &str) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::{read_page, subject_blocks, words};
-    use l7r_base::testkit::dir;
+    use l7r_os::testkit::dir;
 
     #[test]
     fn a_page_reads_its_heading_marks_and_intro() {
@@ -423,11 +423,11 @@ mod tests {
 
         use fancy_regex::{Captures, Regex};
 
-        use l7r_base::html_text::unescape;
-        use l7r_base::py_text::{self, SPACE_CLASS};
+        use l7r_os::html_text::unescape;
+        use l7r_text::py_text::{self, SPACE_CLASS};
 
         fn re(p: &str) -> Regex {
-            l7r_base::regex::build(p).unwrap()
+            l7r_text::regex::build(p).unwrap()
         }
         static COMMENT: LazyLock<Regex> = LazyLock::new(|| re(r"(?s)<!--.*?-->"));
         static MARK: LazyLock<Regex> =

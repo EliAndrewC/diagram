@@ -49,9 +49,9 @@ pub fn rows(text: &str) -> impl Iterator<Item = Row<'_>> {
 
 // The kept file for `rev` as `clone` asks it; none where its history is not kept.
 fn file(clone: &Path, rev: &str) -> Option<PathBuf> {
-    let common = l7r_base::layout::common_dir(clone)?;
+    let common = l7r_text::layout::common_dir(clone)?;
     let name = if rev == "HEAD" {
-        let own = l7r_base::layout::Layout::from_common(&common).coordinator();
+        let own = l7r_text::layout::Layout::from_common(&common).coordinator();
         (own.canonicalize().ok()? == clone.canonicalize().ok()?).then_some("coordinator")?
     } else {
         BRANCHES.contains(&rev).then_some(rev)?

@@ -5,7 +5,7 @@ use serde_json::{json, Map, Value};
 
 use super::super::append_row_in;
 use super::{last_line, none, Builders};
-use l7r_base::builder_pool::{self, Tree};
+use l7r_text::builder_pool::{self, Tree};
 
 fn phase() -> Map<String, Value> {
     let mut row = Map::new();

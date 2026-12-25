@@ -96,7 +96,7 @@ impl Kept {
 }
 
 fn git(dir: &Path, args: &[&str]) -> Option<String> {
-    let out = l7r_base::spawn::output(Command::new("git").arg("-C").arg(dir).args(args)).ok()?;
+    let out = l7r_os::spawn::output(Command::new("git").arg("-C").arg(dir).args(args)).ok()?;
     let said = out.status.success().then_some(out.stdout)?;
     Some(String::from_utf8_lossy(&said).into_owned())
 }

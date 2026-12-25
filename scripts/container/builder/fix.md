@@ -40,7 +40,7 @@ out-of-range, 0 or 1 pid handed to the old code, which may have no guard: show t
 pulled out as a pure function, its output asserted; or signal 0, which reaches no process), and test the guard on the new code.
 WHY: on 2026-12-05 at 14:04:14Z and 14:08:04Z 468 T189's red-first handed the old pre-warm kill 4294967295, which procps-ng's
 `/bin/kill` read as -1, and kill(-1, SIGKILL) ended every process in the container, twice. Every send since goes through
-`l7r_base::signal` (a pid above 1 or its group, refused otherwise and said once).
+`l7r_os::signal` (a pid above 1 or its group, refused otherwise and said once).
 
 The block's CHECKS line names the coverage-repair exception in a fix's block alone (a repair is briefed as a fix): with the
 hand-in line, a build half's block with every option given ran past the 2,000-character cap (2,256 in the test, 2026-11-27).

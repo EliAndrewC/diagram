@@ -79,14 +79,14 @@ fn until(lower: &str) -> Option<String> {
     let t = [joined.as_str(), words.first().copied().unwrap_or_default()]
         .into_iter()
         .map(str::to_uppercase)
-        .filter(|w| l7r_base::iso::moment(w).is_some_and(|(_, zone)| zone.is_some()))
-        .find_map(|w| l7r_base::iso::parse(&w))?;
+        .filter(|w| l7r_os::iso::moment(w).is_some_and(|(_, zone)| zone.is_some()))
+        .find_map(|w| l7r_os::iso::parse(&w))?;
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
         reason = "a time past the epoch, in whole seconds"
     )]
-    Some(l7r_base::iso::utc(t as u64))
+    Some(l7r_os::iso::utc(t as u64))
 }
 
 // The task of `until <feature> T<n> lands` in the STATE `state`, `<feature> T<n>`, or the lane repair of `until r<n> lands`, `r<n>`.
@@ -101,7 +101,7 @@ fn after(state: &str) -> Option<String> {
     };
     let until = |w: &str| w.eq_ignore_ascii_case("until");
     let task = words.windows(4).find_map(|w| {
-        let feature = l7r_base::names::is_key(w[1]);
+        let feature = l7r_text::names::is_key(w[1]);
         (until(w[0]) && feature && (numbered(w[2], 'T') || numbered(w[2], 'S')) && w[3] == "lands")
             .then(|| format!("{} {}", w[1], w[2]))
     });

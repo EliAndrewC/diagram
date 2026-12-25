@@ -31,7 +31,7 @@ fn promoted(t: &Tier, tree: &Path, (from, to): (&str, &str)) -> Result<bool, Str
     let owns = |h: &log::HandIn| {
         h.tasks
             .iter()
-            .any(|t| l7r_base::py_text::is_task(l7r_base::names::own(&h.feature, t).1))
+            .any(|t| l7r_text::py_text::is_task(l7r_text::names::own(&h.feature, t).1))
     };
     Ok(on.into_iter().any(|h| !held.contains(&h.commit) && owns(h)))
 }

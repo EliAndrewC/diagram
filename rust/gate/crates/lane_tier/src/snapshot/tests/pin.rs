@@ -31,7 +31,7 @@ fn hand_in_as(w: &World, task: &str, file: &str) -> String {
     let sha = w.hand_in(file);
     let line = serde_json::json!({"event": "done", "handed_in": true, "detail": format!("461 {task}"), "commit": sha,
         "utc": l7r_gate_core::record::repo::utc_now()});
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     text.push_str(&line.to_string());
     text.push('\n');

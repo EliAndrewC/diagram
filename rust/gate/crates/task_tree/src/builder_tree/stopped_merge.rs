@@ -13,8 +13,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::Reply;
+use l7r_text::builder_pool::{self, Tree};
 use serde_json::json;
 
 use super::{base, git, lock, log_line, refused, save, tree_git_dir, Env, Pool};

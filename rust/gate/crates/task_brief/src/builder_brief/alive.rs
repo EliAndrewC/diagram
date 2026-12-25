@@ -7,10 +7,10 @@
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
-use l7r_base::builder_pool;
 use l7r_lane_facts::{
     builder_brief::live::live, builder_brief::live::session_dir, builder_brief::live::LIVE_SECS,
 };
+use l7r_text::builder_pool;
 
 use crate::builder_tree::Env;
 

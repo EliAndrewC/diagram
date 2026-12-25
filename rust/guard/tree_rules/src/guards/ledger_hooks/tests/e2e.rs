@@ -4,7 +4,7 @@ use std::path::Path;
 
 use super::super::stages_ledger;
 use super::{ctx, world_by, GOOD, HEAD};
-use l7r_base::tool::ask;
+use l7r_os::tool::ask;
 
 fn git(dir: &str, args: &[&str]) {
     let set = [
@@ -25,7 +25,7 @@ fn git(dir: &str, args: &[&str]) {
 #[test]
 fn what_a_commit_stages_is_read_without_rewriting_the_index() {
     let (_d, at, tree) = world_by("stale", git);
-    l7r_base::tool::stale(&Path::new(&at).join("other.md"));
+    l7r_os::tool::stale(&Path::new(&at).join("other.md"));
     std::fs::write(
         format!("{at}/docs/records/review-ledger/2026-10.md"),
         format!("{HEAD}{GOOD}\n{GOOD}\n"),

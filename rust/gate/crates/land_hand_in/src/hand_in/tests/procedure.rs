@@ -1,10 +1,10 @@
 // A hand-in whose every task runs a procedure that replaces the plan review puts its section's asks off, as a build half's are: the
 // close-out is the session's dispatch after the hand-in. A hand-in with any other task owes them as its kind does.
 
-use l7r_base::builder_pool::Base;
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_task_tick::tick::Section;
+use l7r_os::tempdir::TempDir;
+use l7r_text::builder_pool::Base;
 
 use super::super::super::tests::has;
 use super::super::procedure::{out_of_scope, section_for, unanswered};

@@ -16,7 +16,7 @@ struct World {
 
 // A repository of one commit holding `crate_b`, a package, and `output` as the snapshot's attempt file.
 fn world(tag: &str, output: &str) -> World {
-    let dir = l7r_base::tempdir::TempDir::new(tag);
+    let dir = l7r_os::tempdir::TempDir::new(tag);
     let root = dir.path().to_path_buf();
     let dir = l7r_gate_task_tree::told::empty(dir, &root);
     commit(dir.path(), "rust/crate_b/Cargo.toml", "[package]\n");
@@ -179,7 +179,7 @@ fn a_taken_turn_or_a_tree_that_cannot_be_read_runs_nothing() {
     let r = w.filed(&units);
     let (ran, line) = w.owed(&r, &units, &Err("no tree".to_owned()), &|_| 0);
     assert_eq!((ran.len(), &line["info"]), (0, &json!(null)));
-    let nowhere = l7r_base::tempdir::TempDir::new("tip-nowhere");
+    let nowhere = l7r_os::tempdir::TempDir::new("tip-nowhere");
     let (ran, _) = w.owed(&r, &units, &Ok(nowhere.path().to_path_buf()), &|_| 0);
     assert!(ran.is_empty());
     let (ran, _) = w.owed(&r, &words(&["docs/a.md"]), &Err(String::new()), &|_| 0);

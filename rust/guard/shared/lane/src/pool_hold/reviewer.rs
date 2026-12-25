@@ -32,8 +32,8 @@ pub fn read(clone: &Path) -> Vec<Held> {
         .is_ok_and(|v| v == "staged");
     let mut out = Vec::new();
     if staged {
-        let staging = l7r_base::names::STAGING;
-        let o = l7r_base::spawn::output(
+        let staging = l7r_text::names::STAGING;
+        let o = l7r_os::spawn::output(
             std::process::Command::new("git")
                 .arg("-C")
                 .arg(clone)

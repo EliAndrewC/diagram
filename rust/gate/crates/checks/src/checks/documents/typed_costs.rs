@@ -93,7 +93,7 @@ pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use l7r_base::tempdir::TempDir;
+    use l7r_os::tempdir::TempDir;
 
     fn at(name: &str, text: &str) -> Vec<String> {
         let d = TempDir::new("typed-costs");

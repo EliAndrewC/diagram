@@ -19,7 +19,7 @@ fn procedure_file(replaces: &str) -> String {
 
 // A repository with procedures `conv` (replaces the plan review) and `keep` (replaces nothing), feature 375's plan reviewed CLEAR
 // block by block and committed, and `tasks` its tasks.md.
-fn reviewed(tasks: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
+fn reviewed(tasks: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
     let root = repo();
     let procedures = root.join("docs/process/procedures");
     std::fs::create_dir_all(&procedures).unwrap();

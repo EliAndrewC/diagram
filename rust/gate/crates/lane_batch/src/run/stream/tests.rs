@@ -1,7 +1,7 @@
 // The stream's reader and actor on a bare directory, its log and its attempt's file written by hand and the gate a real `true` or
 // `sleep`. What the stream decides is tested in `step/tests.rs`.
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::super::fixup::tests::{entry, lane, of, strings};

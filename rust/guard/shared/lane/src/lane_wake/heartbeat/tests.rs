@@ -7,7 +7,7 @@ use std::process::Command;
 use serde_json::json;
 
 use super::{stall, Quiet, WHY};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 // The time every commit and ref move of these cases is made at (epoch seconds), so a clock reads the same on every run.
 const AT: f64 = 1_800_000_000.0;
@@ -15,11 +15,11 @@ const AT: f64 = 1_800_000_000.0;
 // `git -C <repo> <args>`'s trimmed stdout, the repository held in memory (`testkit::git`).
 fn git(repo: &Path, args: &[&str]) -> String {
     if args.first() == Some(&"init") {
-        assert!(l7r_base::testkit::git::run(&repo.to_string_lossy(), args).ok());
+        assert!(l7r_os::testkit::git::run(&repo.to_string_lossy(), args).ok());
         return String::new();
     }
     let date = format!("@{AT:.0} +0000");
-    let out = l7r_base::spawn::output(
+    let out = l7r_os::spawn::output(
         Command::new("git")
             .arg("-C")
             .arg(repo)
@@ -58,10 +58,10 @@ fn repo(t: &TempDir, ahead: usize) -> (String, f64) {
 }
 
 fn lane(common: &Path, lines: &[serde_json::Value]) {
-    std::fs::create_dir_all(l7r_base::names::lane_dir(common)).unwrap();
+    std::fs::create_dir_all(l7r_text::names::lane_dir(common)).unwrap();
     let text: String = lines.iter().map(|l| l.to_string() + "\n").collect();
     std::fs::write(
-        l7r_base::names::lane_dir(common).join(l7r_base::names::LANE_LOG),
+        l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG),
         text,
     )
     .unwrap();
@@ -170,7 +170,7 @@ fn a_waiting_hand_in_develop_lacks_stands_and_a_hold_is_named_beside_it() {
     git(t.path(), &["update-ref", "refs/l7r/done/464-T1", &main]);
     git(t.path(), &["update-ref", "refs/l7r/done/464-T2", &tip]);
     let log = done(&main, "464 T1") + &done(&tip, "464 T2");
-    std::fs::write(t.path().join(l7r_base::names::POOL_LOG), log).unwrap();
+    std::fs::write(t.path().join(l7r_text::names::POOL_LOG), log).unwrap();
     lane(t.path(), &[json!({"event": "start"})]);
     let hold = crate::lane_hold::Hold {
         utc: "2026-11-28T01:00:00Z".to_owned(),
@@ -199,10 +199,10 @@ fn the_ceiling_is_its_knob_where_that_is_a_positive_number() {
         ("-5", super::HEARTBEAT_S),
         ("x", super::HEARTBEAT_S),
     ] {
-        l7r_base::env::set(super::KNOB, value);
+        l7r_text::env::set(super::KNOB, value);
         assert!((super::bound() - want).abs() < f64::EPSILON);
     }
-    l7r_base::env::unset(super::KNOB);
+    l7r_text::env::unset(super::KNOB);
     assert!((super::bound() - super::HEARTBEAT_S).abs() < f64::EPSILON);
 }
 
@@ -213,12 +213,12 @@ fn the_ceiling_is_its_knob_where_that_is_a_positive_number() {
 fn a_runner_its_supervisor_restarts_is_said_restarting() {
     let t = TempDir::new("heartbeat-restarting");
     let (_, at) = repo(&t, 2);
-    let lanes = l7r_base::names::lane_dir(t.path());
+    let lanes = l7r_text::names::lane_dir(t.path());
     std::fs::create_dir_all(&lanes).unwrap();
     let lock = std::fs::File::create(lanes.join("supervise-lane.lock")).unwrap();
-    assert!(l7r_base::tool::flock(&lock, "-x"));
+    assert!(l7r_os::tool::flock(&lock, "-x"));
     let s = stall(t.path(), at + 7300.0, 3600.0).unwrap();
-    assert!(l7r_base::tool::flock(&lock, "-u"));
+    assert!(l7r_os::tool::flock(&lock, "-u"));
     assert_eq!(
         s.waits_on,
         vec![
@@ -246,7 +246,7 @@ fn a_shown_stall_is_recorded_once_a_ceiling() {
     };
     let log = || {
         crate::lane_log::lines_of(
-            &l7r_base::names::lane_dir(t.path()).join(l7r_base::names::LANE_LOG),
+            &l7r_text::names::lane_dir(t.path()).join(l7r_text::names::LANE_LOG),
         )
     };
     s.record_shown(t.path(), 0.0).unwrap();
@@ -273,7 +273,7 @@ fn utc(s: f64) -> String {
         clippy::cast_sign_loss,
         reason = "a test's clock, positive"
     )]
-    let (y, mo, d, h, mi, s) = l7r_base::log::civil(s as u64);
+    let (y, mo, d, h, mi, s) = l7r_os::log::civil(s as u64);
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
@@ -292,7 +292,7 @@ fn a_hand_in_that_arrived_minutes_ago_does_not_stand_as_develop_s_long_idle() {
     let arrived = at + 737.0 * 60.0;
     let done = json!({"event": "done", "handed_in": true, "detail": "468 T143", "commit": tip, "utc": utc(arrived)});
     std::fs::write(
-        t.path().join(l7r_base::names::POOL_LOG),
+        t.path().join(l7r_text::names::POOL_LOG),
         done.to_string() + "\n",
     )
     .unwrap();
@@ -359,20 +359,20 @@ fn the_ancestry_of_many_waiting_hand_ins_costs_what_a_few_cost() {
             t.path(),
             &["update-ref", "refs/heads/develop", &shas[k - 2]],
         );
-        std::fs::write(t.path().join(l7r_base::names::POOL_LOG), log).unwrap();
+        std::fs::write(t.path().join(l7r_text::names::POOL_LOG), log).unwrap();
         let tip = &shas[k - 1];
         // each git the two readings ask is counted, then answered as it would be
         let asked = std::rc::Rc::new(std::cell::Cell::new(0_usize));
         let count = asked.clone();
         let counted =
-            l7r_base::spawn::answering(Some(std::rc::Rc::new(move |_: &Command, _: &str| {
+            l7r_os::spawn::answering(Some(std::rc::Rc::new(move |_: &Command, _: &str| {
                 count.set(count.get() + 1);
                 None
             })));
         let held = crate::lane_wake::holds_at(t.path(), true);
         let r = crate::lane_wake::Reading::new(t.path().to_path_buf());
         let s = super::stall_in(&r, 1e12, 3600.0).unwrap();
-        l7r_base::spawn::answering(counted);
+        l7r_os::spawn::answering(counted);
         assert_eq!(
             held,
             Some(format!("hand-in 477 T{} ({}) waiting", k - 1, &tip[..10]))
@@ -410,19 +410,16 @@ fn a_stall_names_the_runner_s_builder_whose_transcript_stands_silent() {
         l7r_lane_facts::agent::lives(proc, u64::from(pid), "lane-469")
     });
     let home = t.path().join("home");
-    l7r_base::env::set("HOME", &home);
+    l7r_text::env::set("HOME", &home);
     let started = utc(at);
     let batch = json!({"event": "batch", "batch": "lane-469", "changes": ["abcdef1"]});
     let fixup = json!({"event": "fixup", "batch": "lane-469", "repair": "r515"});
     let owed = json!({"utc": started, "event": "owed", "batch": "lane-469", "repair": "r515", "line": "x", "moved": true, "pid": pid, "agent_log": "/a/2.log", "builder": "/diagram/.worktrees/b4"});
     lane(t.path(), &[batch, fixup, owed]);
     let s = stall(t.path(), at + 19_200.0, 3600.0).unwrap();
-    l7r_base::env::unset("HOME");
+    l7r_text::env::unset("HOME");
     // the test's own child's group, its pid above 1
-    l7r_base::signal::send(
-        l7r_base::signal::Target::Group(pid),
-        l7r_base::signal::SIGKILL,
-    );
+    l7r_os::signal::send(l7r_os::signal::Target::Group(pid), l7r_os::signal::SIGKILL);
     let _ = child.wait();
     let named = "the runner's builder for the fix-up of lane-469 (repair r515) in /diagram/.worktrees/b4 (pid";
     let line = s.line();
@@ -474,7 +471,7 @@ fn validation_off_parks_an_open_batch_and_names_the_switch_beside_the_promotion_
 fn a_batch_develop_holds_is_no_work_and_the_clock_starts_no_earlier_than_develop_s_last_move() {
     let t = TempDir::new("heartbeat-611");
     let (develop, _) = repo(&t, 0);
-    let day = l7r_base::iso::epoch("2026-12-19T00:00:00Z");
+    let day = l7r_os::iso::epoch("2026-12-19T00:00:00Z");
     let at = |h: f64, m: f64, s: f64| day + h * 3600.0 + m * 60.0 + s;
     let opened = at(14.0, 10.0, 45.0);
     let batch = json!({"event": "batch", "batch": "lane-611", "mode": "snapshot", "changes": [develop], "utc": utc(opened)});
@@ -496,7 +493,7 @@ fn a_batch_develop_holds_is_no_work_and_the_clock_starts_no_earlier_than_develop
     let handed = at(16.0, 16.0, 0.0);
     let done = json!({"event": "done", "handed_in": true, "detail": "494 T83", "commit": tip, "utc": utc(handed)});
     std::fs::write(
-        t.path().join(l7r_base::names::POOL_LOG),
+        t.path().join(l7r_text::names::POOL_LOG),
         done.to_string() + "\n",
     )
     .unwrap();

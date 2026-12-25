@@ -6,7 +6,7 @@
 
 use std::path::Path;
 
-use l7r_base::tool::{ask, ask_git_private, Said};
+use l7r_os::tool::{ask, ask_git_private, Said};
 use l7r_tree_walk::tree::written::{conflict_side, git_operands, git_writes, source_of, GitWrite};
 
 use super::{blocks, text_of};

@@ -16,7 +16,7 @@ fn asked(at: &str, words: &[&str], input: &str) -> (bool, String) {
         .env("GIT_INDEX_FILE", format!("{at}/.git/own"));
     let done = match output(&cmd, input) {
         Some(done) => done,
-        None => l7r_base::spawn::fed(&mut cmd, input.to_owned()).unwrap(),
+        None => l7r_os::spawn::fed(&mut cmd, input.to_owned()).unwrap(),
     };
     let text = String::from_utf8(done.stdout).unwrap();
     (done.status.success(), text)

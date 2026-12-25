@@ -433,7 +433,7 @@ fn a_start_below_the_scheduling_policy_s_class_pick_is_refused_naming_it() {
 // start in a tree held for other work, is ranked as any other.
 #[test]
 fn a_start_of_the_task_its_own_tree_is_held_for_is_not_ranked_again() {
-    use l7r_base::builder_pool::{write, Tree};
+    use l7r_text::builder_pool::{write, Tree};
     let dir = held_repo("start-held");
     let root = root_of(&dir);
     let tree = root.to_string_lossy().into_owned();

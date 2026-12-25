@@ -7,11 +7,11 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 
 use super::ensure;
-use l7r_base::builder_pool::{self, Tree, COORDINATOR};
+use l7r_text::builder_pool::{self, Tree, COORDINATOR};
 
 // The checkout (canonical) and its coordinator's tree, the registry naming the tree.
-fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {
-    let dir = l7r_base::tempdir::TempDir::new(&format!("guard-settings-{tag}"));
+fn world(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf, PathBuf) {
+    let dir = l7r_os::tempdir::TempDir::new(&format!("guard-settings-{tag}"));
     let checkout = dir.canonicalize().unwrap();
     let common = checkout.join(".git");
     let gd = common.join("worktrees").join(COORDINATOR);
@@ -40,8 +40,8 @@ fn read(tree: &Path) -> Value {
 #[test]
 fn the_world_is_the_develop_branch_layout() {
     let (_dir, checkout, tree) = world("shape");
-    let l = l7r_base::layout::Layout::of(&tree).unwrap();
-    assert_eq!(l.shape(), l7r_base::layout::Shape::Layout);
+    let l = l7r_text::layout::Layout::of(&tree).unwrap();
+    assert_eq!(l.shape(), l7r_text::layout::Shape::Layout);
     assert_eq!(l.main_checkout(), checkout);
 }
 
@@ -94,7 +94,7 @@ fn the_checkout_is_left_alone_and_a_bad_file_is_reported() {
 // develop branch layout reaches it, and a path in no `.clones/` names no checkout.
 #[test]
 fn a_tree_with_no_git_above_it_is_cut_at_its_clones_component() {
-    let dir = l7r_base::tempdir::TempDir::new("guard-settings-cut");
+    let dir = l7r_os::tempdir::TempDir::new("guard-settings-cut");
     let mirror = dir.canonicalize().unwrap();
     let clone = mirror.join(".clones/c");
     std::fs::create_dir_all(&clone).unwrap();

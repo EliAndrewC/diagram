@@ -70,7 +70,7 @@ fn live(common: &Path, lines: &[Value], proc: &Path) -> Vec<Live> {
             pid: u32::try_from(l[PID].as_u64()?).ok()?,
             tree: text(&l[FIELD]),
             out: text(&l[LOG]),
-            started: l7r_base::iso::parse(&text(&l["utc"])).unwrap_or(0.0),
+            started: l7r_os::iso::parse(&text(&l["utc"])).unwrap_or(0.0),
             key: ("repair", text(&l["repair"])),
         })
     });
@@ -81,7 +81,7 @@ fn live(common: &Path, lines: &[Value], proc: &Path) -> Vec<Live> {
 // transcripts are and `grace` the seconds a final message stands. Returns the move lines written, one a signal sent.
 #[must_use]
 pub fn reap(common: &Path, now: &str, proc: &Path, home: &Path, grace: f64) -> Vec<Value> {
-    let Some(clock) = l7r_base::iso::parse(now) else {
+    let Some(clock) = l7r_os::iso::parse(now) else {
         return Vec::new();
     };
     let lines = log::read(common);
@@ -130,7 +130,7 @@ pub fn last_word(common: &Path, home: &Path, tree: &str, since: f64) -> Option<f
     if last["type"] != "assistant" || last["message"]["stop_reason"] != "end_turn" {
         return None;
     }
-    let at = l7r_base::iso::parse(last["timestamp"].as_str()?)?;
+    let at = l7r_os::iso::parse(last["timestamp"].as_str()?)?;
     (at >= since && (states(&last) || handoff_of(common, &file).is_some())).then_some(at)
 }
 

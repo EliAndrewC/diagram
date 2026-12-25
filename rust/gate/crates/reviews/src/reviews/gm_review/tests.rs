@@ -55,7 +55,7 @@ fn read(root: &Path, rel: &str) -> String {
 fn add_row(d: &Path, row: &Value) -> super::R<bool> {
     let file = d.join("gm-review.jsonl");
     let was = std::fs::read_to_string(&file).unwrap_or_default();
-    let line = l7r_base::pyjson::dumps(row, None, false);
+    let line = l7r_text::pyjson::dumps(row, None, false);
     std::fs::write(file, format!("{was}{line}\n")).unwrap();
     ensure_box(d)
 }

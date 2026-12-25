@@ -13,7 +13,8 @@ publish = false
 fancy-regex = { workspace = true }
 l7r_gate_core = { path = "../core" }
 l7r_gate_research = { path = "../research" }
-l7r_base = { path = "../../../guard/shared/base" }
+l7r_text = { path = "../../../guard/shared/text" }
+l7r_os = { path = "../../../guard/shared/os" }
 serde_json = { workspace = true }
 
 [features]

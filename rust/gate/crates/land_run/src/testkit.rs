@@ -8,10 +8,10 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::Duration;
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put, scratch};
 use l7r_gate_core::write_executable;
 pub use l7r_gate_land_base::testkit::{coordinator, has, hook, layout};
+use l7r_os::tempdir::TempDir;
 
 mod held;
 
@@ -266,7 +266,7 @@ const TOOLS: [&str; 8] = [
 pub fn quiet_census() -> PathBuf {
     static DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
     DIR.get_or_init(|| {
-        let dir = l7r_base::tempdir::beside_binary("land-census");
+        let dir = l7r_os::tempdir::beside_binary("land-census");
         std::env::set_var("GUARD_LOG_DIR", &dir);
         dir
     })
@@ -280,7 +280,7 @@ fn files() -> &'static Path {
     static DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
     DIR.get_or_init(|| {
         quiet_census();
-        let dir = l7r_base::tempdir::beside_binary("land-files");
+        let dir = l7r_os::tempdir::beside_binary("land-files");
         let root = dir.join("repo");
         put(&root, "specs/449-x/tasks.md", TASKS);
         put(&root, "specs/449-x/plan.md", PLAN);
@@ -349,7 +349,7 @@ fn uncommitted() -> &'static Path {
 
 // [`files`] in a directory `name` of its own, the clone a repository with nothing committed.
 fn laid(name: &str) -> PathBuf {
-    let dir = l7r_base::tempdir::beside_binary(name);
+    let dir = l7r_os::tempdir::beside_binary(name);
     copy_tree(files(), &dir);
     let root = dir.join("repo");
     // the repository as `git init -b main` lays out what git reads of it - its HEAD, its object and ref directories and its
@@ -435,7 +435,7 @@ fn landing(dir: TempDir) -> Fx {
     let scripts = dir.join("tree/scripts");
     let bin = dir.join("bin");
     let answers = Rc::new(Answers::default());
-    let mut land = Land::new_in(&l7r_base::env::Rooted::with(root.clone(), &[]), &scripts);
+    let mut land = Land::new_in(&l7r_text::env::Rooted::with(root.clone(), &[]), &scripts);
     land.make = bin.join("make").to_string_lossy().into_owned();
     land.said = Some(RefCell::default());
     // a clock that moves only when the wait sleeps: a wait that runs out does so after its two polls, never after 400 real ms

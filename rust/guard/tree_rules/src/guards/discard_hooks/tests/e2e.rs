@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use super::{refused, run};
-use l7r_base::tool::ask;
+use l7r_os::tool::ask;
 
 fn git(dir: &str, args: &[&str]) -> bool {
     let set = ["-C", dir, "-c", "user.name=t", "-c", "user.email=t@t"];
@@ -12,9 +12,9 @@ fn git(dir: &str, args: &[&str]) -> bool {
 }
 
 // A repository stopped in a merge, `f.txt` in conflict and `mine.txt` holding an edit not staged.
-fn merging(tag: &str) -> l7r_base::tempdir::Held<String> {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-discard-e2e-{tag}"));
+fn merging(tag: &str) -> l7r_os::tempdir::Held<String> {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-discard-e2e-{tag}"));
     let at = d.to_string_lossy().into_owned();
     let write = |file: &str, text: &str| std::fs::write(d.join(file), text).unwrap();
     assert!(git(&at, &["init", "-q", "-b", "main"]));

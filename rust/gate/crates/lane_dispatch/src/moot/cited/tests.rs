@@ -65,7 +65,7 @@ impl World {
     }
 
     fn pool(&self) -> Vec<Value> {
-        lines_of(&self.common.join(l7r_base::names::POOL_LOG))
+        lines_of(&self.common.join(l7r_text::names::POOL_LOG))
     }
 
     // A commit of `message` on `branch` (moved to it), its parent that branch's tip.
@@ -183,7 +183,7 @@ fn an_unwritable_log_writes_nothing_and_says_so() {
         "refs/heads/staging",
         &format!("464 T01: repair r60 on {TRIGGER}"),
     );
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     std::fs::remove_file(&log).unwrap();
     std::fs::create_dir_all(&log).unwrap();
     let r = w.moot("r60");

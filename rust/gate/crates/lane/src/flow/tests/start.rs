@@ -6,9 +6,9 @@ use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
-use l7r_base::builder_pool;
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_os::tempdir::TempDir;
+use l7r_text::builder_pool;
 
 use super::{DEVELOP, FEATURE, PLAN, SPEC, SPEC_MD, STAGING, TASKS, TOOL};
 

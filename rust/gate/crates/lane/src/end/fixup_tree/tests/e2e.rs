@@ -1,8 +1,8 @@
 // A fix-up's tree whose work is kept, or cannot be: real, since the work is kept by `git` as a commit made from a worktree's own files,
 // at a ref that `git` will not make twice.
 
-use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{commit, git, repo};
+use l7r_text::builder_pool;
 
 use super::{answer, fixup, held, never, tree};
 use crate::end::fixup_tree::freed;

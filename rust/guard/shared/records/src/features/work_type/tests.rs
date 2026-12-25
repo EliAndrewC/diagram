@@ -1,7 +1,7 @@
 // A task's type: read by the signs of its line, or as it is given, and where one is owed.
 
 use super::*;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 #[test]
 fn a_type_is_read_by_the_signs_of_a_line_and_as_it_is_given() {

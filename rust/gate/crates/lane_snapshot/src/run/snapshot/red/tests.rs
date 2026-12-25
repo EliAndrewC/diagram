@@ -90,7 +90,7 @@ fn a_merge_that_took_main_found_red_files_one_integrate_entry() {
     // a second red merge while that repair is open is its duplicate - filed, mooted at once, said as owing nothing
     let again = main_red(&l, &snap(&b), &[&h], &sha("e"), &red).unwrap();
     assert!(again.contains(crate::moot::duplicate::SAID), "{again}");
-    let pool = l7r_lane::lane_log::lines_of(&b.common.join(l7r_base::names::POOL_LOG));
+    let pool = l7r_lane::lane_log::lines_of(&b.common.join(l7r_text::names::POOL_LOG));
     assert_eq!(pool.last().unwrap()["duplicate_of"], entry["repair"]);
 }
 
@@ -194,7 +194,7 @@ fn a_red_merge_s_builder_that_does_not_start_leaves_one_line_the_session_s() {
 #[test]
 fn the_pool_s_line_that_cannot_be_written() {
     let b = bare("lane-red-pool");
-    let log = b.common.join(l7r_base::names::POOL_LOG);
+    let log = b.common.join(l7r_text::names::POOL_LOG);
     std::fs::create_dir_all(&log).unwrap();
     assert!(pool_line(&b.common, &json!({}))
         .unwrap_err()
@@ -251,7 +251,7 @@ const LANE_535: &str = "land: the green-gate stamp does not cover this content -
 // without them the line would say `red in` and name nothing.
 #[test]
 fn a_preflight_red_with_no_unit_names_its_check_and_first_refusal() {
-    let dir = l7r_base::tempdir::TempDir::new("t606-cause");
+    let dir = l7r_os::tempdir::TempDir::new("t606-cause");
     let attempt = dir.join("lane-535-1.log");
     std::fs::write(&attempt, LANE_535).unwrap();
     let attempt = attempt.to_string_lossy().into_owned();

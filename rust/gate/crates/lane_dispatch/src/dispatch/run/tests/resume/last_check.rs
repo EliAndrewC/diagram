@@ -10,7 +10,7 @@ pub(super) const WHERE: &str = "\\t/k/1.log\\tmake builder-checks '\\''CRATE=b a
 
 // `h`'s tree given a `last-run.sh` that prints `said` (a printf format) where it is asked of the time the tree was taken.
 pub(super) fn keeps(h: &Held, said: &str) {
-    let since = l7r_base::iso::parse(RUN).unwrap();
+    let since = l7r_os::iso::parse(RUN).unwrap();
     let sh = h.tree.join("scripts/gates/last-run.sh");
     std::fs::create_dir_all(sh.parent().unwrap()).unwrap();
     let text = format!("#!/bin/bash\n[ \"$*\" = '--last {since}' ] || exit 2\nprintf '{said}'\n");

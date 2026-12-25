@@ -4,7 +4,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_base::env::Rooted;
+use l7r_text::env::Rooted;
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -12,7 +12,7 @@ fn put(path: &Path, text: &str) {
 }
 
 fn git(d: &Path, args: &[&str]) {
-    let ok = l7r_base::spawn::output(
+    let ok = l7r_os::spawn::output(
         Command::new("git")
             .arg("-C")
             .arg(d)

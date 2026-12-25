@@ -17,7 +17,7 @@ use std::process::Command;
 fn piped(common: &Path, args: &[&str], ask: String) -> Option<String> {
     let mut cmd = Command::new("git");
     cmd.arg("-C").arg(common).args(args);
-    l7r_base::spawn::fed(&mut cmd, ask)
+    l7r_os::spawn::fed(&mut cmd, ask)
         .ok()
         .filter(|d| d.status.success())
         .map(|d| String::from_utf8_lossy(&d.stdout).into_owned())

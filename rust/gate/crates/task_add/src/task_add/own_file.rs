@@ -25,13 +25,13 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::py_text::strip;
 use l7r_gate_plan::plan::questions::{FIELD, SPEED};
 use l7r_records::features::archive::tasks_parts;
 use l7r_records::features::lookup::{self, At, Kind};
 use l7r_records::features::open_work::RESEARCH;
 use l7r_records::features::task_turned::{known, tags};
 use l7r_records::features::{task_file, tasks, waits, work_type};
+use l7r_text::py_text::strip;
 
 use super::id::{free, next_id, next_standalone, release, reserve};
 use super::wrote::{Moved, Wrote};

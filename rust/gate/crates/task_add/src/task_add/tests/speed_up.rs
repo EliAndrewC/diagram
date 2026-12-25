@@ -95,9 +95,7 @@ fn the_line_it_quotes_stands_in_its_page() {
 
 // The `speed-up:` rules counted for the title `of`, a row's whole detail, in the crate's scratch guard log, sorted.
 fn counted(of: &str) -> Vec<String> {
-    let rows = std::fs::read_dir(l7r_base::log::dir())
-        .into_iter()
-        .flatten();
+    let rows = std::fs::read_dir(l7r_os::log::dir()).into_iter().flatten();
     let rows = rows.map(|e| std::fs::read_to_string(e.unwrap().path()).unwrap_or_default());
     let rows = rows.filter(|row| row.contains(&format!("\"{of}\"")));
     let rules = ["asked", "no", "program", "yes"].map(|r| format!("speed-up:{r}"));

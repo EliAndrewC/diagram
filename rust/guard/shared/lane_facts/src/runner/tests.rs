@@ -1,9 +1,9 @@
 // A runner lives while its lock is held, and only then.
 
 use super::{lock_held, runner_lives, RUNNER_LOCK};
-use l7r_base::names::lane_dir;
-use l7r_base::tempdir::TempDir;
-use l7r_base::tool::flock;
+use l7r_os::tempdir::TempDir;
+use l7r_os::tool::flock;
+use l7r_text::names::lane_dir;
 
 // What it would catch: a lock file left by a runner that ended read as a runner alive, or the asking leaving the lock held.
 #[test]

@@ -13,9 +13,9 @@ use std::process::{Command, Stdio};
 use serde_json::json;
 
 use super::{whole, Paths};
-use l7r_base::layout::{common_dir, Layout};
 use l7r_lane::{lane_wake::watchdog, lane_wake::WATCHDOG_LOCK};
 use l7r_lane_facts::runner::lock_held;
+use l7r_text::layout::{common_dir, Layout};
 
 // The variables of the session whose prompt started this loop, taken off the stand-in: it is no session's.
 const SESSIONS: [&str; 3] = [
@@ -52,7 +52,7 @@ fn start(p: &Paths, common: &Path) -> bool {
 // What is said of a watchdog down `d` at `now`, and the stand-in started where no stop stands; a dry pass starts none.
 fn act(p: &Paths, common: &Path, now: f64, d: &watchdog::Down) -> String {
     let minutes = whole(now - d.since) / 60;
-    let utc = |t: f64| l7r_base::iso::utc(whole(t));
+    let utc = |t: f64| l7r_os::iso::utc(whole(t));
     if let Some((why, at)) = &d.stop {
         return format!(
             "the lane's watchdog has been down {minutes} minutes while the lane runs: make watchdog-stop stopped it at {} ({why}) - \
@@ -78,7 +78,7 @@ fn act(p: &Paths, common: &Path, now: f64, d: &watchdog::Down) -> String {
 // PROCESS: `STALLED_SESSION_MARKED.lane_watchdog_watched`
 pub(super) fn line(p: &Paths, now: f64) -> Option<String> {
     let common = common_dir(&p.mirror)?;
-    if !l7r_base::names::lane_dir(&common).is_dir() {
+    if !l7r_text::names::lane_dir(&common).is_dir() {
         return None;
     }
     let (up, said) = watchdog::seen(&common);
@@ -97,7 +97,7 @@ pub(super) fn line(p: &Paths, now: f64) -> Option<String> {
         return None;
     }
     let owed = json!({"line": format!("lane: {line}")});
-    let at = l7r_base::iso::utc(whole(now));
+    let at = l7r_os::iso::utc(whole(now));
     // said only once it is on the log: a line that could not be written is tried again at the next pass
     if l7r_lane::lane_log::write::append(&common, &at, "owed", &owed).is_ok() {
         watchdog::see(&common, up, Some(now));

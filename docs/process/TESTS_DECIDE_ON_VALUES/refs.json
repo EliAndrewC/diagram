@@ -34,14 +34,6 @@
       "citation": "<!-- PROCESS: TESTS_DECIDE_ON_VALUES.unknown_git_stops_test -->"
     },
     {
-      "file": "rust/guard/shared/base/src/spawn.rs",
-      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started"
-    },
-    {
-      "file": "rust/guard/shared/base/src/testkit/git.rs",
-      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started"
-    },
-    {
       "file": "rust/guard/shared/held_git/src/lib.rs",
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started"
     },
@@ -52,6 +44,14 @@
     {
       "file": "rust/guard/shared/held_git/src/state.rs",
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
+    },
+    {
+      "file": "rust/guard/shared/os/src/spawn.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "rust/guard/shared/os/src/testkit/git.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started"
     }
   ],
   "named_by": [
@@ -66,10 +66,6 @@
     "docs/process/process-decisions/part-10.md",
     "docs/process/question-lists/checks.md",
     "rust/guard/guide/04-writing-a-guard.md",
-    "rust/guard/shared/base/src/spawn.rs",
-    "rust/guard/shared/base/src/spawn/tests.rs",
-    "rust/guard/shared/base/src/testkit/git.rs",
-    "rust/guard/shared/base/src/testkit/git/tests.rs",
     "rust/guard/shared/held_git/src/lib.rs",
     "rust/guard/shared/held_git/src/state.rs",
     "rust/guard/shared/held_git/src/tests.rs",
@@ -85,7 +81,11 @@
     "rust/guard/shared/held_git/src/tests/e2e/picks.rs",
     "rust/guard/shared/held_git/src/tests/e2e/pool.rs",
     "rust/guard/shared/held_git/src/tests/e2e/remotes.rs",
-    "rust/guard/shared/held_git/src/tests/e2e/store.rs"
+    "rust/guard/shared/held_git/src/tests/e2e/store.rs",
+    "rust/guard/shared/os/src/spawn.rs",
+    "rust/guard/shared/os/src/spawn/tests.rs",
+    "rust/guard/shared/os/src/testkit/git.rs",
+    "rust/guard/shared/os/src/testkit/git/tests.rs"
   ],
   "names": [
     {
@@ -126,15 +126,15 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
-      "name": "rust/guard/shared/base/src/spawn/tests.rs"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "rust/guard/shared/held_git/src/state.rs"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "rust/guard/shared/held_git/src/tests.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/guard/shared/os/src/spawn/tests.rs"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/CLAUDE.md",
@@ -474,10 +474,6 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
-      "name": "rust/guard/shared/base/src/tool.rs"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
       "name": "rust/guard/shared/check_rounds/src/checks/handle/tests.rs"
     },
     {
@@ -611,22 +607,6 @@
       "rule": "TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
     },
     {
-      "file": "rust/guard/shared/base/src/spawn.rs",
-      "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
-    },
-    {
-      "file": "rust/guard/shared/base/src/spawn/tests.rs",
-      "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
-    },
-    {
-      "file": "rust/guard/shared/base/src/testkit/git.rs",
-      "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
-    },
-    {
-      "file": "rust/guard/shared/base/src/testkit/git/tests.rs",
-      "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
-    },
-    {
       "file": "rust/guard/shared/held_git/src/lib.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
     },
@@ -697,6 +677,22 @@
     {
       "file": "rust/guard/shared/held_git/src/tests/e2e/store.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
+    },
+    {
+      "file": "rust/guard/shared/os/src/spawn.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "rust/guard/shared/os/src/spawn/tests.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "rust/guard/shared/os/src/testkit/git.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "rust/guard/shared/os/src/testkit/git/tests.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
     }
   ]
 }

@@ -4,8 +4,8 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::{self, Tree};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
+use l7r_text::builder_pool::{self, Tree};
 use serde_json::json;
 
 use super::{briefing_path, briefing_within, enter, turn, unended, BRIEFS, HOLDS, STOPS};
@@ -66,7 +66,7 @@ fn t01() -> Vec<String> {
 #[test]
 fn a_hand_brief_is_refused_beside_a_living_run_list_builder() {
     let (_t, common, proc) = world("run-held-dispatch");
-    let lane = l7r_base::names::lane_dir(&common).join(l7r_base::names::LANE_LOG);
+    let lane = l7r_text::names::lane_dir(&common).join(l7r_text::names::LANE_LOG);
     let dispatch = |task: &str, pid: u64, marker: &str, out: &str| json!({"event": "move", "move": super::DISPATCHED, "task": task, "pid": pid, "marker": marker, "agent_log": out, "builder": "b1", "utc": "2026-12-20T00:00:00Z"});
     logged(
         &lane,
@@ -140,7 +140,7 @@ fn a_lock_another_holds_refuses_and_the_runner_s_own_brief_is_held_to_a_hand_bri
     // ...refused where a hand brief handed the task's held tree out last, until a report of its builder is written since
     let tree = t.path().join("b1");
     held(&common, &tree);
-    let pool_log = common.join(l7r_base::names::POOL_LOG);
+    let pool_log = common.join(l7r_text::names::POOL_LOG);
     let brief = |hand: bool| json!({"event": "brief", "tree": tree, "utc": "2020-01-01T00:00:00Z", "hand": hand});
     logged(&pool_log, &[brief(false)]);
     assert!(enter(&common, &proc, "9001", &t01()).is_ok());

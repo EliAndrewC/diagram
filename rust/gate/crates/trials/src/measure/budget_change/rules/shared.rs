@@ -5,7 +5,7 @@
 use l7r_gate_core::spec_dir::resolve;
 use std::path::Path;
 
-use l7r_base::pyjson::py_str;
+use l7r_text::pyjson::py_str;
 use serde_json::Value;
 
 use super::super::{fixed, verdict_of, LEEWAY, MISSED, R, RAISE_CAP, SOUND};

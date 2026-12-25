@@ -8,7 +8,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::tempdir::Held;
+use l7r_os::tempdir::Held;
 use serde_json::Value;
 
 // The checkout, its git common directory in it, and the coordinator's tree, the record's home.
@@ -25,7 +25,7 @@ impl Repo {
 
 // A repository whose record is `record`, and the git common directory every reader is given.
 pub(in crate::measure::sampler) fn recorded(name: &str, record: &Value) -> (Repo, PathBuf) {
-    let checkout = l7r_base::testkit::new_layout(name, true);
+    let checkout = l7r_os::testkit::new_layout(name, true);
     let common = checkout.join(".git");
     let coordinator = checkout.join(".worktrees/coordinator");
     write(&coordinator, &record.to_string());

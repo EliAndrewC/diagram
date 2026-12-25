@@ -7,7 +7,7 @@
 // WHO IS CONFINED: a subagent (a payload with `agent_id`) whose brief, the first row of its own transcript (`l7r_lane_facts::context::brief`),
 // holds the `BUILDER-BRIEF` marker `make builder-brief` prints (`l7r_lane_facts::builder_brief::parse`); and a headless builder
 // (`l7r_lane_facts::context::headless`), which has no `agent_id`: a session that the lane's runner or another session started, with the marker
-// in its first prompt. Its tree is the one the pool's registry (`l7r_base::builder_pool`, in the common git directory of the marker's
+// in its first prompt. Its tree is the one the pool's registry (`l7r_text::builder_pool`, in the common git directory of the marker's
 // tree) holds for the marker's feature and any of its tasks. The marker's word alone is not enough: a tree released at the hand-in and
 // handed to another task is no longer this builder's. The main session and an agent with no marker pass. So do a brief that cannot be
 // read, a marker whose tree has no git directory and a clone with no registry: a guard that cannot see the pool does not guess at it.
@@ -46,15 +46,15 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use l7r_base::builder_pool;
 use l7r_base::escape::{enough, escape_or_refuse, Escape};
-use l7r_base::layout;
-use l7r_base::log;
-use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_lane_facts::builder_brief;
 use l7r_lane_facts::{context::brief, context::builder_transcript};
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_text::builder_pool;
+use l7r_text::layout;
 use l7r_tree_walk::tree::realpath;
 use l7r_tree_walk::tree::written::written;
 
@@ -81,7 +81,7 @@ pub(crate) const TOKEN: &str = "BUILDER_CONFINE_OK";
 const OPEN: [&str; 3] = ["/tmp/claude-", "/tmp/l7r-check", "/dev/"];
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
-    let home = l7r_base::env::opt("HOME").unwrap_or_default();
+    let home = l7r_text::env::opt("HOME").unwrap_or_default();
     let open: Vec<String> = OPEN.iter().map(|p| (*p).to_owned()).collect();
     judge(event, session, &open, &home)
 }

@@ -5,9 +5,9 @@
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn the_runner_that_starts_the_builders_is_promotion_s_at_staged_and_validation_s_elsewhere() {
-    let dir = l7r_base::tempdir::TempDir::new("lane-dispatcher");
+    let dir = l7r_os::tempdir::TempDir::new("lane-dispatcher");
     let common = dir.join("c/.git");
-    let lane = l7r_base::names::lane_dir(&common);
+    let lane = l7r_text::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
     let by = crate::tiers::By {
         why: "511 T23",
@@ -24,10 +24,10 @@ fn the_runner_that_starts_the_builders_is_promotion_s_at_staged_and_validation_s
         let clone = l7r_lane_facts::knobs::clone_of(&common);
         crate::tiers::set(&clone, l7r_lane_facts::knobs::HAND_IN_BASE, base, by).unwrap();
         locks.map(|name| {
-            let held = l7r_base::tool::flock_within(&lane.join(name), 1.0).unwrap();
+            let held = l7r_os::tool::flock_within(&lane.join(name), 1.0).unwrap();
             let held = held.unwrap();
             let lives = super::dispatcher_lives(&common);
-            assert!(l7r_base::tool::flock(&held, "-u"));
+            assert!(l7r_os::tool::flock(&held, "-u"));
             lives
         })
     };

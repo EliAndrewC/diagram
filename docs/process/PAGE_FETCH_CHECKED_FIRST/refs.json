@@ -74,11 +74,11 @@
       "citation": "// PROCESS: PAGE_FETCH_CHECKED_FIRST.every_read_recorded"
     },
     {
-      "file": "rust/guard/shared/base/src/blocked.rs",
+      "file": "rust/guard/shared/os/src/blocked.rs",
       "citation": "// PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused"
     },
     {
-      "file": "rust/guard/shared/base/src/blocked.rs",
+      "file": "rust/guard/shared/os/src/blocked.rs",
       "citation": "// PROCESS: PAGE_FETCH_CHECKED_FIRST.gm_adds_a_domain"
     },
     {
@@ -125,8 +125,8 @@
     "rust/gate/crates/uncited/src/lists/tests.rs",
     "rust/guard/run_state/src/guards/blocked_fetch_hooks.rs",
     "rust/guard/run_state/src/guards/blocked_fetch_hooks/tests.rs",
-    "rust/guard/shared/base/src/blocked.rs",
-    "rust/guard/shared/base/src/blocked/tests.rs",
+    "rust/guard/shared/os/src/blocked.rs",
+    "rust/guard/shared/os/src/blocked/tests.rs",
     "rust/guard/shared/records/src/attempts.rs",
     "rust/guard/shared/records/src/attempts/tests.rs",
     "rust/guard/shared/records/src/consulted.rs",
@@ -208,11 +208,11 @@
     },
     {
       "file": "docs/process/PAGE_FETCH_CHECKED_FIRST/ident.json",
-      "name": "rust/guard/shared/base/src/blocked.rs"
+      "name": "rust/guard/shared/os/src/blocked.rs"
     },
     {
       "file": "docs/process/PAGE_FETCH_CHECKED_FIRST/ident.json",
-      "name": "rust/guard/shared/base/src/blocked/tests.rs"
+      "name": "rust/guard/shared/os/src/blocked/tests.rs"
     },
     {
       "file": "docs/process/PAGE_FETCH_CHECKED_FIRST/ident.json",
@@ -409,19 +409,19 @@
       "rule": "PAGE_FETCH_CHECKED_FIRST.every_read_recorded"
     },
     {
-      "file": "rust/guard/shared/base/src/blocked.rs",
+      "file": "rust/guard/shared/os/src/blocked.rs",
       "rule": "PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused"
     },
     {
-      "file": "rust/guard/shared/base/src/blocked.rs",
+      "file": "rust/guard/shared/os/src/blocked.rs",
       "rule": "PAGE_FETCH_CHECKED_FIRST.gm_adds_a_domain"
     },
     {
-      "file": "rust/guard/shared/base/src/blocked/tests.rs",
+      "file": "rust/guard/shared/os/src/blocked/tests.rs",
       "rule": "PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused"
     },
     {
-      "file": "rust/guard/shared/base/src/blocked/tests.rs",
+      "file": "rust/guard/shared/os/src/blocked/tests.rs",
       "rule": "PAGE_FETCH_CHECKED_FIRST.gm_adds_a_domain"
     },
     {

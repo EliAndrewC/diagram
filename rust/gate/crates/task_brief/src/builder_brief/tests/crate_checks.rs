@@ -45,8 +45,8 @@ fn made(root: &Path, red: &str, goal: &[&str]) -> (Option<i32>, Vec<String>) {
 
 // A repository holding the real Makefile, committed: a builder's tree always has a HEAD, and with none `make builder-checks` reads
 // every path as the tree's own work, l7r-gate's sources among them, and asks a fresh build's process-idents first.
-fn with_makefile(tag: &str) -> l7r_base::tempdir::TempDir {
-    let dir = l7r_base::tempdir::TempDir::new(tag);
+fn with_makefile(tag: &str) -> l7r_os::tempdir::TempDir {
+    let dir = l7r_os::tempdir::TempDir::new(tag);
     git(dir.path(), &["init", "-q", "."]);
     let makefile = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../Makefile");
     std::fs::copy(&makefile, dir.path().join("Makefile")).unwrap();

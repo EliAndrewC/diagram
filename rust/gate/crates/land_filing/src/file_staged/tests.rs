@@ -5,8 +5,8 @@
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_os::tempdir::TempDir;
 
 use super::super::branches::STAGING;
 use super::super::take_main::TAKE_TRIES;
@@ -122,7 +122,7 @@ fn off_staged_on_each_ground_nothing_is_done() {
         said.stderr
     );
     // a registry naming no coordinator (the clone's shape): no linked tree is the coordinator's, still refused
-    l7r_base::builder_pool::write(&w.root.join(".git"), &[]).unwrap();
+    l7r_text::builder_pool::write(&w.root.join(".git"), &[]).unwrap();
     let said = file(&w.tool, "file it", &[], None);
     assert!(
         said.stderr.contains(
@@ -143,13 +143,13 @@ fn off_staged_on_each_ground_nothing_is_done() {
             &other.to_string_lossy(),
         ],
     );
-    let coordinator = l7r_base::builder_pool::Tree {
+    let coordinator = l7r_text::builder_pool::Tree {
         tree: w.tool.clone(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&w.root.join(".git"), &[coordinator]).unwrap();
+    l7r_text::builder_pool::write(&w.root.join(".git"), &[coordinator]).unwrap();
     let said = file(&w.tool, "file it", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     let said = file(&other, "file it", &[], None);

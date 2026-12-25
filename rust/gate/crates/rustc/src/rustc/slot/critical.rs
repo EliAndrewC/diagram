@@ -28,7 +28,7 @@
 use std::fs::File;
 use std::path::Path;
 
-use l7r_base::env::Rooted;
+use l7r_text::env::Rooted;
 // the mark the lane's runners set, named in a crate that both they and this one build on
 pub(in crate::rustc) use l7r_gate_rustc_base::BUILD_CRITICAL as MARK;
 
@@ -60,7 +60,7 @@ pub(in crate::rustc) fn answer(tree: &Path) -> Reply {
 }
 
 fn awaited(tree: &Path) -> bool {
-    l7r_base::layout::common_dir(tree)
+    l7r_text::layout::common_dir(tree)
         .is_some_and(|common| l7r_lane::lane_log::promotion::awaited(&common, tree).is_some())
 }
 

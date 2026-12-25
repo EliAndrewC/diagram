@@ -87,7 +87,7 @@ impl Git {
 
     // `git <args>` on the directory: whether it succeeded, and its output.
     fn git(&self, args: &[&str]) -> (bool, String) {
-        let done = l7r_base::spawn::output(
+        let done = l7r_os::spawn::output(
             Command::new("git")
                 .arg("--git-dir")
                 .arg(&self.dir)

@@ -13,7 +13,7 @@
 use std::io::{Seek as _, Write as _};
 use std::path::{Path, PathBuf};
 
-use l7r_base::tool::flock;
+use l7r_os::tool::flock;
 
 // The lock's file, in the git common directory. Its name is that of a script since retired, `land-alone.sh`; nothing else is
 // meant by it.

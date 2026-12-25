@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/shared/base/src/work_base.rs and rust/gate/crates/core/src/delta_base.rs give the base; rust/gate/crates/checks/src/checks/main_refs.rs refuses a source that names main past them"
+      "what": "rust/guard/shared/os/src/work_base.rs and rust/gate/crates/core/src/delta_base.rs give the base; rust/gate/crates/checks/src/checks/main_refs.rs refuses a source that names main past them"
     },
     {
       "kind": "tool",

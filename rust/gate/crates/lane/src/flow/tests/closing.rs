@@ -1,11 +1,11 @@
 // A process-decision conversion handed in files its own close-out, which the scheduler offers in place of the conversion, for a light tree;
 // run there, its one hand-in ticks both. Without it the conversion, still open by its bare `Leaves open:`, would be offered a second time.
 
-use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
 use l7r_queue::builder_queue::Verdict;
 use l7r_records::procedure::close_out;
+use l7r_text::builder_pool::{self, Tree};
 
 use super::standalone::{filed_beside, files, KEY};
 use super::{handed, World, FEATURE, SPEC, STAGING};
@@ -65,7 +65,7 @@ fn a_conversion_handed_in_is_closed_out_in_a_light_tree_and_one_hand_in_ticks_bo
             Some(Verdict::Idle(i)) => Some((i.pick.tasks, i.tree)),
             _ => None,
         };
-    let light = w.root.join(l7r_base::layout::WORKTREES).join("light1");
+    let light = w.root.join(l7r_text::layout::WORKTREES).join("light1");
     assert_eq!(picked(), Some((vec![own.clone()], light.clone())));
     let script = w.common.join("worktrees/paperwork-close-out-900-T01");
     std::fs::create_dir_all(&script).unwrap();

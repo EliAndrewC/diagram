@@ -17,7 +17,7 @@
 use std::collections::HashSet;
 use std::path::Path;
 
-use l7r_base::py_text::strip;
+use l7r_text::py_text::strip;
 
 use super::{name_of, rel_of, Land};
 
@@ -57,7 +57,7 @@ impl Land {
         let root = self.root.display();
         // the main checkout, the shell's `$MAIN`: the common git directory's parent, by the layout resolver (HEAD was verified
         // above, so the root is a repository's)
-        let main = l7r_base::layout::Layout::of(&self.root)
+        let main = l7r_text::layout::Layout::of(&self.root)
             .map(|l| l.main_checkout())
             .unwrap_or_default();
         let main = main.display();
@@ -142,7 +142,7 @@ then cherry-pick into it any unpushed commits that record does not list (git -C 
 
     // `.tooling/feature.json`'s `feature_directory`, its trailing slashes dropped, '' for none - as the push's `json-field` reads it.
     fn pointer(&self) -> String {
-        let file = l7r_base::tooling_home::pointer(&self.root);
+        let file = l7r_os::tooling_home::pointer(&self.root);
         let got = l7r_gate_core::logs::json_field(&[
             file.to_string_lossy().into_owned(),
             "feature_directory".to_owned(),

@@ -40,7 +40,7 @@ pattern!(BLOCKS_ENV, r#"\bL7R_BLOCKS=(?:"([^"]*)"|'([^']*)'|(\S+))"#);
 // and the static-runs guard's refusal of a bare `make closing-checks` share this one reading.
 #[must_use]
 pub fn own_task(command: &str) -> Option<String> {
-    first_group(&TASK, &l7r_base::shape::strip_heredocs(command))
+    first_group(&TASK, &l7r_text::shape::strip_heredocs(command))
 }
 
 // The task that a dispatch's or a page's brief says is waiting on this work, from its line `Blocks: <feature> T<n>`, `Blocks: T<n>`
@@ -69,7 +69,7 @@ pattern!(A_TASK, r"^[ST]\d+[a-z]?$");
 // The task ids that the hand-in refs in `command` name: each done ref's and each task branch's, in order, without the feature. A
 // name with no `T<n>` in it gives none.
 fn hand_in_tasks(command: &str) -> Vec<String> {
-    use l7r_base::names::DONE_REFS;
+    use l7r_text::names::DONE_REFS;
     HAND_IN_REF
         .captures_iter(command)
         .map_while(Result::ok)
@@ -110,7 +110,7 @@ pub fn session_names(tool: &str, input: &Value) -> Vec<String> {
     };
     let named: Vec<String> = match tool {
         "Bash" => {
-            let command = l7r_base::shape::strip_heredocs(&field("command"));
+            let command = l7r_text::shape::strip_heredocs(&field("command"));
             let given: Vec<String> = T_ARGS
                 .captures_iter(&command)
                 .map_while(Result::ok)
@@ -336,7 +336,7 @@ fn bash_writes(out: &mut Map<String, Value>, payload: &Value) {
         return;
     }
     let cwd = text_of(payload.get("cwd"));
-    let home = l7r_base::env::opt("HOME").unwrap_or_default();
+    let home = l7r_text::env::opt("HOME").unwrap_or_default();
     let paths = l7r_tree_walk::tree::written::written(&command, &cwd, &home);
     if !paths.is_empty() {
         out.insert("writes".into(), Value::from(paths));

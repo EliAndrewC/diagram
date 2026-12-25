@@ -1,6 +1,6 @@
 // The one-time import from the GM's file, and `add`: the draft's entries appended under the next numbers, taken under a lock that every
 // tree of the checkout shares, so that no two take the same number. The lock and the ledger of numbers given are in the tooling home of
-// the main checkout, which the code calls the mirror (`l7r_base::tooling_home`).
+// the main checkout, which the code calls the mirror (`l7r_os::tooling_home`).
 
 use std::fs::{File, OpenOptions};
 use std::io::Write as _;
@@ -288,7 +288,7 @@ fn iso_utc() -> String {
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap_or_default();
-    let (y, mo, d, h, mi, s) = l7r_base::log::civil(now.as_secs());
+    let (y, mo, d, h, mi, s) = l7r_os::log::civil(now.as_secs());
     format!(
         "{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}.{:06}+00:00",
         now.subsec_micros()
@@ -300,7 +300,7 @@ fn iso_utc() -> String {
 fn highest_held(root: &Path, mirror: &Path, ledger: &Path) -> Result<u64, String> {
     let mut trees = vec![mirror.to_owned(), root.to_owned()];
     trees.extend(
-        std::fs::read_dir(mirror.join(l7r_base::layout::WORKTREES))
+        std::fs::read_dir(mirror.join(l7r_text::layout::WORKTREES))
             .into_iter()
             .flatten()
             .flatten()
@@ -326,8 +326,8 @@ pub(super) fn add(ctx: &Ctx, draft: &str) -> Result<Vec<String>, String> {
     let items = drafts(draft, &record)?;
     let resolved = std::fs::canonicalize(&ctx.root).map_err(text_err)?;
     let mirror = crate::record::repo::mirror_of(&resolved);
-    let ledger_path = l7r_base::tooling_home::path(&mirror, LEDGER);
-    let _held = lock(&l7r_base::tooling_home::path(&mirror, LOCK), ctx.timeout)?;
+    let ledger_path = l7r_os::tooling_home::path(&mirror, LEDGER);
+    let _held = lock(&l7r_os::tooling_home::path(&mirror, LOCK), ctx.timeout)?;
     let mut n = highest_held(&ctx.root, &mirror, &ledger_path)?;
     let mut new = Vec::new();
     let mut rows = String::new();

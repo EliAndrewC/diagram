@@ -86,7 +86,7 @@ fn a_large_log_and_a_long_transcript_are_read_in_little_memory() {
         println!("{}", std::fs::read_to_string("/proc/self/status").unwrap());
         return;
     }
-    let dir = l7r_base::tempdir::TempDir::new("task-time-memory");
+    let dir = l7r_os::tempdir::TempDir::new("task-time-memory");
     made(&dir);
     for p in ["root/.git/l7r-events/451-x.jsonl", "home/p/s.jsonl"] {
         let long = std::fs::metadata(dir.join(p)).unwrap().len();

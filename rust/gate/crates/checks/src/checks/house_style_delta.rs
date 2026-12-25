@@ -10,8 +10,8 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::diff::{Reader, Row};
-use l7r_base::layout::WORKTREES;
 use l7r_records::features::lookup::PATTERN;
+use l7r_text::layout::WORKTREES;
 
 use super::moves::moved_only;
 use super::{git_text, Outcome};
@@ -23,11 +23,11 @@ const EXEMPT_DIRS: [&str; 2] = ["/host-l7r-repo/", "/tests/hooks/fixtures/"];
 // A directory of this name anywhere on a path holds other trees' copies of the files.
 const TREE_DIRS: [&str; 1] = [WORKTREES];
 
-// A pattern with no step limit (`l7r_base::regex`). With a limit, a word-boundary pattern's search over a long line gives up with an
+// A pattern with no step limit (`l7r_text::regex`). With a limit, a word-boundary pattern's search over a long line gives up with an
 // `Err`, which `find_iter` repeats without advancing, so a `.flatten()` over it never ends: a one-line JSON file is enough to hang
 // `make quick`. Every scan here therefore also ends at its first `Err`.
 fn pattern(text: &str) -> Regex {
-    l7r_base::regex::build(text).unwrap()
+    l7r_text::regex::build(text).unwrap()
 }
 
 // PROCESS: HOUSE_STYLE_CORRECTED.delta_fails_quick
@@ -133,7 +133,7 @@ fn delta_lines(root: &Path, base: &str) -> (Added, BTreeSet<String>) {
 // PROCESS: HOUSE_STYLE_CORRECTED.delta_fails_quick
 fn already_in_base(root: &Path, line: &str, base: &str) -> bool {
     let stripped = line.trim();
-    l7r_base::spawn::output(
+    l7r_os::spawn::output(
         Command::new("git")
             .arg("-C")
             .arg(root)
@@ -239,7 +239,7 @@ fn findings(root: &Path) -> Vec<String> {
 fn selftest() -> Outcome {
     let root = super::scratch("house-style");
     let git = |args: &[&str]| {
-        let _ = l7r_base::spawn::output(Command::new("git").arg("-C").arg(&root).args(args));
+        let _ = l7r_os::spawn::output(Command::new("git").arg("-C").arg(&root).args(args));
     };
     let write = |name: &str, text: &str| {
         let _ = std::fs::write(root.join(name), text);

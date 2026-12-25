@@ -11,11 +11,11 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::py_text::{strip, SPACE_CLASS};
 use l7r_lane::pool_hold;
 use l7r_queue::builder_queue::hold_on;
 use l7r_records::features::lookup;
 use l7r_records::features::splitlines;
+use l7r_text::py_text::{strip, SPACE_CLASS};
 
 use crate::re;
 use crate::tick::text::lstrip;
@@ -103,8 +103,8 @@ fn engine_modules(tree: &Path) -> BTreeSet<String> {
 // hold of it stands.
 fn holder(d: &Path) -> Option<String> {
     let root = lookup::place_of(d).0;
-    let common = l7r_base::layout::common_dir(&root)?;
-    let key = l7r_base::names::key_of(&d.file_name()?.to_string_lossy());
+    let common = l7r_text::layout::common_dir(&root)?;
+    let key = l7r_text::names::key_of(&d.file_name()?.to_string_lossy());
     let hold = pool_hold::read(&common)
         .into_iter()
         .find(|h| h.name == key)?;

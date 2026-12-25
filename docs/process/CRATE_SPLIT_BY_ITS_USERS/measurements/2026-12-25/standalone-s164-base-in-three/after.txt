@@ -1,0 +1,7 @@
+before: 1109 commits since 2026-12-20, 347909 modeled s, 39972 crate builds
+before: crates above l7r_base 87
+after: 1109 commits since 2026-12-20, 345333 modeled s, 39767 crate builds
+after: crates above l7r_base 85 - library lines 5115
+after: crates above l7r_text 89 - library lines 2677
+after: crates above l7r_os 87 - library lines 3686
+9395 builds, 6859 min; spared 142 min (2.07%), crate builds +376, by day {'2026-12-22': 24, '2026-12-23': 7, '2026-12-24': 87, '2026-12-25': 23}

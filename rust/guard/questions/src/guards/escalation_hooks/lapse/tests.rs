@@ -10,8 +10,8 @@ use super::{
     asked_by_gm, every, judge, marker, object, shown, unanswered, unmended, Reader, FAULT, FIRST,
     LAPSE, SECOND, TOOLING,
 };
-use l7r_base::tempdir::TempDir;
-use l7r_base::testkit;
+use l7r_os::tempdir::TempDir;
+use l7r_os::testkit;
 
 const SLOW: &str = "That was too slow on my part.";
 
@@ -29,7 +29,7 @@ fn notice() -> Value {
 
 // A clone holding the transcript `records`.
 fn world(records: &[Value]) -> TempDir {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let d = TempDir::new("guard-lapse");
     std::fs::create_dir_all(d.join(".git")).unwrap();
     let lines: Vec<String> = records.iter().map(Value::to_string).collect();
@@ -74,7 +74,7 @@ fn judged(read: Reader) -> Result<Held, &'static str> {
 
 // Whether the tests' guard log names `words`.
 fn logged(words: &str) -> bool {
-    let files = std::fs::read_dir(l7r_base::log::dir()).unwrap();
+    let files = std::fs::read_dir(l7r_os::log::dir()).unwrap();
     files
         .filter_map(|f| std::fs::read_to_string(f.unwrap().path()).ok())
         .any(|t| t.contains(words))

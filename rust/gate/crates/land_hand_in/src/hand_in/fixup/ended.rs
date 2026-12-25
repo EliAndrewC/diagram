@@ -43,12 +43,12 @@ fn lines(file: &Path) -> Vec<Value> {
 // The batch the fix-up entry `id` was filed for under the git common directory `common`, where the lane ended it as superseded
 // (the module's doc, 1).
 pub fn superseded(common: &Path, id: &str) -> Option<String> {
-    let dir = common.join(l7r_base::names::LANE_DIR);
+    let dir = common.join(l7r_text::names::LANE_DIR);
     let entry = lines(&dir.join(repairs::FILE))
         .into_iter()
         .find(|e| e["kind"] == repairs::FIXUP && e["repair"] == id)?;
     let batch = entry["batch"].as_str()?.to_owned();
-    lines(&dir.join(l7r_base::names::LANE_LOG))
+    lines(&dir.join(l7r_text::names::LANE_LOG))
         .iter()
         .any(|l| {
             l["event"] == "landed"

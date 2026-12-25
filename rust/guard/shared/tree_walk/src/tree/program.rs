@@ -28,8 +28,8 @@ use std::cell::OnceCell;
 use fancy_regex::Regex;
 
 use super::normpath;
-use l7r_base::regex::Lazy;
-use l7r_base::shape::triple_quoted_spans;
+use l7r_text::regex::Lazy;
+use l7r_text::shape::triple_quoted_spans;
 
 mod parse;
 mod root;
@@ -40,7 +40,7 @@ use root::scratch_rooted;
 use uses::{chain_read, only_read, tested};
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
 }
 
 // Each string literal of a program (one line, no whitespace inside: a path), in order, its text and where that starts: what

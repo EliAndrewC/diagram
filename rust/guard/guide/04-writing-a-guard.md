@@ -43,7 +43,7 @@ escape marker in a command every hook message repeats.
 ## Writing a guard
 
 **A PROGRAM IS READ BY ITS NAME, HOWEVER IT IS SPELLED, BY ONE READER, AND WHAT IT CANNOT READ IS A LIMIT ACCEPTED** (451 T295,
-T306). `rust/guard/shared/base/src/spelled.rs` names a command's program by its word's last path part, past a `\`, its quotes, its
+T306). `rust/guard/shared/text/src/spelled.rs` names a command's program by its word's last path part, past a `\`, its quotes, its
 `VAR=` words and its wrappers with their options - `xargs` among them since T306, past `-I {}`, `-n 50` and the rest (`xargs -0
 git add --` ran five times in the week to 2026-11-27 and was a write no reader saw); a guard that asks "is this git" asks it there.
 What no guard reads, each accepted as a limit with its count over the 71,565 Bash calls of 2026-11-20 to 11-27 (the session
@@ -58,8 +58,8 @@ which also read `git -C <dir> commit` as no commit, 456 real calls in the week, 
 <!-- PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started -->
 <!-- PROCESS: TESTS_DECIDE_ON_VALUES.unknown_git_stops_test -->
 <!-- PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few -->
-**A GUARD'S TEST STARTS NO PROCESS** (491 T58): a fixture that wants a repository calls `l7r_base::testkit::git::run(<dir>, &["init"])`
-and the rest with git's own words, and every `git` the guard then asks through `l7r_base::tool` is answered from memory; a gate
+**A GUARD'S TEST STARTS NO PROCESS** (491 T58): a fixture that wants a repository calls `l7r_os::testkit::git::run(<dir>, &["init"])`
+and the rest with git's own words, and every `git` the guard then asks through `l7r_os::tool` is answered from memory; a gate
 launcher is stood in for by `testkit::launcher(<script>, |words| testkit::says(<exit>, <out>))`. A command or option the in-memory
 git does not know stops the test: add it in `rust/guard/shared/held_git/` with its line in its `src/tests/e2e.rs`, `e2e/picks.rs`, `e2e/pool.rs` or `e2e/store.rs`,
 which hold both gits to one answer. A test of the real git stands in its module's `tests/e2e.rs`.
@@ -151,7 +151,7 @@ or the guard cannot be repaired through the channel it guards; and prove it FIRE
 watching a test go red.
 
 - **To match an invocation**: anchor to a command's position, ask for the operator beside its target, and read calls from the syntax,
-  never by searching the text. The shared readers do it (`rust/guard/shared/base/src/shape.rs`, `spelled.rs`); use them.
+  never by searching the text. The shared readers do it (`rust/guard/shared/text/src/shape.rs`, `spelled.rs`); use them.
 - **The test goes both ways**: the guard fires on the case it is for, and stays quiet on correct work. The second half protects the
   project, since a guard that fires on correct work teaches a session that the escape is part of the routine.
 - **The case that fooled a guard goes into its table of cases**, so that it cannot fool it again.

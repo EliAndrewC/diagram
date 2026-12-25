@@ -7,11 +7,11 @@ use std::cell::Cell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use l7r_base::builder_pool::{self, Base};
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
+use l7r_os::tempdir::TempDir;
 use l7r_queue::builder_queue::repairs;
+use l7r_text::builder_pool::{self, Base};
 use serde_json::Value;
 
 use super::super::super::carry::apply::Applied;

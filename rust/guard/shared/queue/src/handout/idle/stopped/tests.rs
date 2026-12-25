@@ -4,13 +4,13 @@ use std::path::PathBuf;
 use std::time::{Duration, UNIX_EPOCH};
 
 use super::*;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 use serde_json::json;
 
 const NOW: &str = "2026-12-22T03:58:00Z";
 
 fn secs(utc: &str) -> f64 {
-    l7r_base::iso::parse(utc).unwrap()
+    l7r_os::iso::parse(utc).unwrap()
 }
 
 // A git common directory with a pool, its log and a fake `/proc`.
@@ -44,13 +44,13 @@ impl World {
             tasks: vec![task.to_owned()],
             since: since.to_owned(),
         });
-        l7r_base::builder_pool::write(self.common(), &self.trees).unwrap();
+        l7r_text::builder_pool::write(self.common(), &self.trees).unwrap();
     }
 
     fn line(&self, mut line: Value, name: &str, utc: &str) {
         line["utc"] = json!(utc);
         line["tree"] = json!(self.tree(name));
-        let log = self.common().join(l7r_base::names::POOL_LOG);
+        let log = self.common().join(l7r_text::names::POOL_LOG);
         let was = std::fs::read_to_string(&log).unwrap_or_default();
         std::fs::write(&log, format!("{was}{line}\n")).unwrap();
     }
@@ -76,7 +76,7 @@ impl World {
     fn start(&self, name: &str, utc: &str, log: &str) {
         self.launch(name, utc, log);
         let line = json!({"utc": "2026-12-22T00:59:00Z", "event": "move", "move": "run-dispatch", "builder": self.tree(name), "agent_log": log});
-        let lane = l7r_base::names::lane_dir(self.common()).join(l7r_base::names::LANE_LOG);
+        let lane = l7r_text::names::lane_dir(self.common()).join(l7r_text::names::LANE_LOG);
         std::fs::write(lane, format!("{line}\n")).unwrap();
     }
 

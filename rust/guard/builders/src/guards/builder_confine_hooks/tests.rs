@@ -7,9 +7,9 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{judge, GUARD};
-use l7r_base::session::Session;
-use l7r_base::tempdir::TempDir;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
+use l7r_os::tempdir::TempDir;
 
 pub(crate) struct World {
     _dir: TempDir,
@@ -25,13 +25,13 @@ pub(crate) fn put(path: &Path, text: &str) {
 
 // A clone with a pool tree held by task T06 of feature 470, and the builder `a1`'s brief naming it (`extra` lines after the marker).
 pub(crate) fn world(tag: &str, holder: &[&str], extra: &str) -> World {
-    let trees = l7r_base::testkit::held_linked_worktree;
+    let trees = l7r_os::testkit::held_linked_worktree;
     world_on(trees, tag, holder, extra)
 }
 
 // [`world`] on the real git, for a test whose child asks git itself.
 pub(crate) fn real_world(tag: &str, holder: &[&str], extra: &str) -> World {
-    world_on(l7r_base::testkit::linked_worktree, tag, holder, extra)
+    world_on(l7r_os::testkit::linked_worktree, tag, holder, extra)
 }
 
 fn world_on(
@@ -72,7 +72,7 @@ impl World {
     }
 
     fn ask(&self, agent: &str, tool: &str, input: &Value, cwd: &Path) -> Vec<Answer> {
-        l7r_base::log::quiet();
+        l7r_os::log::quiet();
         let mut payload = json!({"tool_name": tool, "tool_input": input, "cwd": cwd,
             "transcript_path": self.base.join("s.jsonl")});
         if !agent.is_empty() {
@@ -548,7 +548,7 @@ fn the_lane_runner_s_headless_builder_is_confined() {
             .collect::<String>(),
     );
     let ask = || {
-        l7r_base::log::quiet();
+        l7r_os::log::quiet();
         let input = json!({"file_path": w.clone.join("x.txt"), "content": "x"});
         let e = Event {
             name: "PreToolUse".to_owned(),
@@ -558,9 +558,9 @@ fn the_lane_runner_s_headless_builder_is_confined() {
         judge(&e, &Session::from_input(&e.input), &w.open(), "/home/x")
     };
     assert!(ask().is_empty());
-    l7r_base::env::set("L7R_LANE_AGENT", "lane-9");
+    l7r_text::env::set("L7R_LANE_AGENT", "lane-9");
     let refused = ask();
-    l7r_base::env::unset("L7R_LANE_AGENT");
+    l7r_text::env::unset("L7R_LANE_AGENT");
     assert!(refusal(&refused).is_some_and(|t| t.contains(&w.tree.display().to_string())));
     // a child session (`claude -p --agent builder`, no lane marker) is confined the same
     let builder = l7r_lane_facts::agent::testkit::hook(true);

@@ -160,7 +160,7 @@ fn a_red_develop_shows_alone_ejects_nothing_and_owes_one_repair() {
 
 // `repair`'s hand-in of `commit`: the pool log's `done` line.
 fn answered(w: &World, repair: &str, commit: &str) {
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     let text = std::fs::read_to_string(&log).unwrap_or_default();
     let line = serde_json::json!({"event": "done", "tree": "/x/b2", "detail": format!("main {repair}"), "commit": commit,
         "repair_of": repair, "base": "staged", "utc": l7r_gate_core::record::repo::utc_now()});

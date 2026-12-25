@@ -158,7 +158,7 @@ pub fn dead(lane: &[serde_json::Value]) -> Option<Batch> {
 // the same way, so it counts from that move.
 #[must_use]
 pub fn stalled(lane: &[serde_json::Value], now: f64, bound: f64) -> Option<(Batch, f64)> {
-    let at = |l: &serde_json::Value| l7r_base::iso::parse(l["utc"].as_str()?);
+    let at = |l: &serde_json::Value| l7r_os::iso::parse(l["utc"].as_str()?);
     let open = log::batches(lane).pop().filter(Batch::open)?;
     // a batch awaiting its fix-up is waiting, not silent, and has a bound of its own ([`awaiting`])
     let open = Some(open).filter(|b| b.state != log::BatchState::Fixing)?;
@@ -182,7 +182,7 @@ pub fn stalled(lane: &[serde_json::Value], now: f64, bound: f64) -> Option<(Batc
 pub fn awaiting(lane: &[serde_json::Value], now: f64, bound: f64) -> Option<(Batch, f64, String)> {
     let open = log::batches(lane).pop()?;
     let asked = open.lines.iter().rposition(|l| l["event"] == "fixup")?;
-    let from = l7r_base::iso::parse(open.lines[asked]["utc"].as_str()?)?;
+    let from = l7r_os::iso::parse(open.lines[asked]["utc"].as_str()?)?;
     let told = open.lines[asked..].iter().any(|l| l["why"] == STALLED);
     let repair = open.lines[asked]["repair"].as_str().unwrap_or_default();
     (open.state == log::BatchState::Fixing && now - from >= bound && !told)
@@ -369,7 +369,7 @@ fn settling(common: &Path, now: f64, settle: f64) -> bool {
         .map(|l| {
             l["appended"]
                 .is_array()
-                .then(|| l7r_base::iso::parse(l["utc"].as_str()?))
+                .then(|| l7r_os::iso::parse(l["utc"].as_str()?))
                 .flatten()
         })
         .collect::<Option<Vec<f64>>>()
@@ -380,7 +380,7 @@ fn settling(common: &Path, now: f64, settle: f64) -> bool {
 // The `owed` lines of `common` past the read mark that ask something of the session, the mark not moved; none where the lane has no
 // log.
 fn unread_owed(common: &Path) -> Vec<serde_json::Value> {
-    let d = l7r_base::names::lane_dir(common);
+    let d = l7r_text::names::lane_dir(common);
     let Some((unread, _)) = l7r_lane::lane_wake::past_mark(&d) else {
         return Vec::new();
     };
@@ -425,7 +425,7 @@ const MOVES: [&str; 14] = [
 fn moving(lane: &[serde_json::Value], now: f64, bound: f64) -> bool {
     lane.iter()
         .filter(|l| l["event"].as_str().is_some_and(|e| MOVES.contains(&e)))
-        .filter_map(|l| l7r_base::iso::parse(l["utc"].as_str()?))
+        .filter_map(|l| l7r_os::iso::parse(l["utc"].as_str()?))
         .any(|t| now - t < bound)
 }
 
@@ -601,7 +601,7 @@ pub fn live<R>(
     f: &mut dyn FnMut(&Wait) -> R,
 ) -> Result<R, String> {
     // a log is parsed on several threads, and each new thread's own arena would keep what its part took
-    l7r_base::arena::cap();
+    l7r_os::arena::cap();
     let knobs = locks::knob(env, "LANE_WAIT_POLL_S", WAIT_POLL_S).and_then(|poll| {
         Ok((
             poll,

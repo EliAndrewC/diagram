@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::Duration;
 
-use l7r_base::signal::{send, Target, SIGKILL};
+use l7r_os::signal::{send, Target, SIGKILL};
 
 use super::{handed, World, STAGING};
 

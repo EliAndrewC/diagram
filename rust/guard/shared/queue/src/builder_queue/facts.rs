@@ -6,13 +6,13 @@ use std::path::Path;
 use serde_json::Value;
 
 use super::{list, Entry, Facts, State};
-use l7r_base::builder_pool::Tree;
-use l7r_base::py_text::is_task;
 use l7r_records::features::task_view;
+use l7r_text::builder_pool::Tree;
+use l7r_text::py_text::is_task;
 
 // A feature directory's key: the number its name opens with.
 pub(super) fn key_of(dir: &Path) -> String {
-    l7r_base::names::key_of(&dir.file_name().unwrap_or_default().to_string_lossy())
+    l7r_text::names::key_of(&dir.file_name().unwrap_or_default().to_string_lossy())
 }
 
 // The repairs answered moot, and each repair's `done` commits ([`Reads`]' `answered`).
@@ -40,7 +40,7 @@ pub struct Reads {
     // The repairs a `moot` line answers and each repair's `done` commits, from the pool's log in one pass the first time a board asks
     // ([`l7r_lane::lane_log::moots`], [`l7r_lane::lane_log::answers`]).
     answered: std::cell::OnceCell<Answered>,
-    // The pool log's `done` lines, each its tasks with their own features ([`l7r_base::names::own`]) and the entry it names, read
+    // The pool log's `done` lines, each its tasks with their own features ([`l7r_text::names::own`]) and the entry it names, read
     // the first time a board asks: splitting every line of the log for each board was a fifth of a ranking's work.
     dones: std::cell::OnceCell<Vec<Done>>,
     // Each spec file read ([`Reads::spec`]), by its path in the clone: a ranking asks for one feature's `tasks.md` and `plan.md`
@@ -149,7 +149,7 @@ impl Reads {
                     let (feature, ids) = detail.split_once(' ').unwrap_or_default();
                     let tasks = list(ids)
                         .iter()
-                        .map(|t| l7r_base::names::own(feature, t))
+                        .map(|t| l7r_text::names::own(feature, t))
                         .map(|(f, t)| (f.to_owned(), t.to_owned()))
                         .collect();
                     let entry = row["entry"].as_u64().and_then(|k| usize::try_from(k).ok());
@@ -363,7 +363,7 @@ impl Reads {
                     .filter(|l| l["event"] == "done" && l["repair_of"].as_str().is_some())
                     .filter_map(|l| l["commit"].as_str())
                     .collect();
-                held_by(clone, &asked, l7r_base::work_base::of(clone))
+                held_by(clone, &asked, l7r_os::work_base::of(clone))
             })
             .contains(c)
     }
@@ -582,7 +582,7 @@ fn promoted_text(clone: &Path, dir: &Path) -> String {
 // wait reads it), each whose LAST `done` line of the pool's log carrying a commit - a repair's after the change it repairs - names a
 // commit that is not an ancestor of origin/main ([`super::branches::MAIN`]), or of `develop` where `develop` says the start base is
 // `develop` ([`develop_start`]), with that commit. WHY: the done ref goes at the carry onto `staging`, so by the refs alone a task would be
-// offered while the work it waits on still stood in the lane. Each task's feature read by [`l7r_base::names::own`] (`9 T1,451:T3` is
+// offered while the work it waits on still stood in the lane. Each task's feature read by [`l7r_text::names::own`] (`9 T1,451:T3` is
 // 451's T3). A commit the clone lacks, or a base it cannot read, is not on it: the line waits (the safe side), naming the commit.
 // Every waited commit is asked in one [`held_by`]; no git call where nothing is waited on.
 pub(super) fn unlanded(
@@ -602,7 +602,7 @@ pub(super) fn unlanded(
         };
         let (feature, ids) = detail.split_once(' ').unwrap_or_default();
         for t in list(ids) {
-            let (f, t) = l7r_base::names::own(feature, &t);
+            let (f, t) = l7r_text::names::own(feature, &t);
             if f == key && waited.contains(t) {
                 last.insert(t.to_owned(), commit.to_owned());
             }
@@ -679,7 +679,7 @@ pub fn filed_in(diff: &str) -> Vec<String> {
 }
 
 // Where the queue reads a feature's `tasks.md` and `plan.md` at `hand-in-base` `staged`: where the brief reads a task's line.
-pub const STAGING: &str = l7r_base::names::STAGING;
+pub const STAGING: &str = l7r_text::names::STAGING;
 
 // THE QUEUE'S READING OF A SPEC FILE: `name` of the feature directory `dir` - at `hand-in-base` `staged` as [`STAGING`] holds it,
 // where the coordinator files (`make file-staged`) and the brief reads; else the clone's own file. The knob is read from the clone's
@@ -803,7 +803,7 @@ pub fn spec_texts(dirs: &[std::path::PathBuf], name: &str) -> Vec<String> {
 
 pub(super) fn git_ok(clone: &Path, args: &[&str]) -> Option<String> {
     // spawned through the helper that tries a failed start again
-    let o = l7r_base::spawn::output(
+    let o = l7r_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(clone)

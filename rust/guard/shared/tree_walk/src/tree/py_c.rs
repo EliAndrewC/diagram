@@ -25,10 +25,10 @@ use std::path::Path;
 use fancy_regex::Regex;
 
 use super::{marks, path_write, program_of, quoted, substituted, Env, Known, Program, Write};
-use l7r_base::regex::Lazy;
+use l7r_text::regex::Lazy;
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
 }
 
 // Each pattern is built only for a text that could match it (`Lazy`): its gate is the literals one of which every match holds, or none

@@ -218,11 +218,11 @@ fn work_that_conflicts_with_staging_s_tip_is_kept_for_the_builder_and_the_joined
         std::fs::read_to_string(l7r_gate_task_tree::dones::rest::path(&tree).unwrap()).unwrap();
     assert_eq!(rest, format!("make carry-stacked COMMIT={c2}\n"));
     // a tree holding an unmerged path is not grown again: its builder resolves it first
-    let mut held = l7r_base::builder_pool::read_all(&common_of(&root));
+    let mut held = l7r_text::builder_pool::read_all(&common_of(&root));
     for t in held.iter_mut().filter(|t| t.tree == tree) {
         t.tasks = vec!["T01".to_owned()];
     }
-    l7r_base::builder_pool::write(&common_of(&root), &held).unwrap();
+    l7r_text::builder_pool::write(&common_of(&root), &held).unwrap();
     let r = brief(&root, "T01,T02", &staged(&dir));
     assert_eq!(r.code, 2, "{}", r.stderr);
     assert!(

@@ -69,7 +69,7 @@ fn look(dir: &Path, count: usize, who: &str) -> std::io::Result<Result<File, Vec
     let mut holders = Vec::new();
     for i in 0..count {
         let at = dir.join(format!("place-{i}"));
-        if let Some(mut file) = l7r_base::tool::flock_within(&at, 0.0)? {
+        if let Some(mut file) = l7r_os::tool::flock_within(&at, 0.0)? {
             file.set_len(0)?;
             file.rewind()?;
             file.write_all(who.as_bytes())?;

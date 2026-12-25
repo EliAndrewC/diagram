@@ -8,11 +8,11 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use l7r_base::builder_pool::{self, Started, Tree};
-use l7r_base::layout::Layout;
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::put;
 use l7r_gate_core::Reply;
+use l7r_os::tempdir::TempDir;
+use l7r_text::builder_pool::{self, Started, Tree};
+use l7r_text::layout::Layout;
 use serde_json::{json, Value};
 
 use super::super::doors::Doors;

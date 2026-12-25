@@ -15,7 +15,7 @@ use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 // The file of the rows, in the guard log's directory. The readers of the log's own entries there glob for `.json` alone.
-pub const FILE: &str = l7r_base::names::STOP_TIMING;
+pub const FILE: &str = l7r_text::names::STOP_TIMING;
 
 // Past this size the file is moved to `stop-timing.1.tsv`, over the one before it, before the next rows are written. At about 100
 // bytes a row it holds some 40,000.
@@ -70,7 +70,7 @@ pub fn parts() -> Vec<(&'static str, f64)> {
 // Whether this run's guards are timed: those of every event are, except in a suite's run.
 #[must_use]
 pub fn timed() -> bool {
-    l7r_base::env::opt("L7R_MESSAGE_CORPUS").is_none()
+    l7r_text::env::opt("L7R_MESSAGE_CORPUS").is_none()
 }
 
 // What all the Stop work that asks no LLM may take in total: every Stop entry together, this guard's and the user-level hooks'.
@@ -110,16 +110,16 @@ fn kept<'a>(event: &str, timings: &[(&'a str, f64)]) -> Vec<(&'a str, f64)> {
 
 // Appends one row for each guard of `timings` (its name and seconds) that `event` keeps ([`kept`]) for `session`, in the guard
 // log's directory.
-pub fn record(event: &str, session: &l7r_base::session::Session, timings: &[(&str, f64)]) {
+pub fn record(event: &str, session: &l7r_os::session::Session, timings: &[(&str, f64)]) {
     let timings = kept(event, timings);
     if timings.is_empty() {
         return;
     }
     // a test build's rows go to the crate's shared test log where the test names none, never to a session's
     #[cfg(any(test, feature = "test-env"))]
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     write_rows(
-        &l7r_base::log::dir(),
+        &l7r_os::log::dir(),
         &rows(event, session, &timings, SystemTime::now()),
     );
 }
@@ -127,12 +127,12 @@ pub fn record(event: &str, session: &l7r_base::session::Session, timings: &[(&st
 // The text of the rows, one line a guard.
 fn rows(
     event: &str,
-    session: &l7r_base::session::Session,
+    session: &l7r_os::session::Session,
     timings: &[(&str, f64)],
     now: SystemTime,
 ) -> String {
     let secs = now.duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
-    let (y, mo, d, h, mi, s) = l7r_base::log::civil(secs);
+    let (y, mo, d, h, mi, s) = l7r_os::log::civil(secs);
     let utc = format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z");
     let clean = |t: &str| t.replace(['\t', '\n'], " ");
     let (id, cwd) = (clean(&session.id), clean(&session.cwd));

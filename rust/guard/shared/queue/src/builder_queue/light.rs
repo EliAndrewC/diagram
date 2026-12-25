@@ -1,5 +1,5 @@
 // WHICH TASKS A LIGHT BUILDER TAKES, one whose tree compiles nothing: a task whose line says its change compiles nothing - the kind
-// tag `docs` (`l7r_base::change_kind`), the process-decision conversion's `[procedure: ...]` tag (`l7r_records::procedure`) or a
+// tag `docs` (`l7r_os::change_kind`), the process-decision conversion's `[procedure: ...]` tag (`l7r_records::procedure`) or a
 // measurement ([`line`]) - and nothing else read from the prose, so a line with none of them is a Rust builder's. A bundle is light
 // where every one of its tasks is.
 //
@@ -15,9 +15,9 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use l7r_base::builder_pool::{Tree, LIGHT_NAME};
-use l7r_base::layout::Layout;
 use l7r_records::procedure::close_out::NAME as CLOSE_OUT;
+use l7r_text::builder_pool::{Tree, LIGHT_NAME};
+use l7r_text::layout::Layout;
 
 use super::staging_start::{task_line, STAGING};
 
@@ -36,7 +36,7 @@ pub const RESEARCH: &str = "docs/map";
 // back and is turned back ([`BACK`]).
 #[must_use]
 pub fn line(line: &str) -> bool {
-    let docs = matches!(l7r_base::change_kind::of(line), Some(Ok(t)) if t.kind.word == DOCS);
+    let docs = matches!(l7r_os::change_kind::of(line), Some(Ok(t)) if t.kind.word == DOCS);
     docs || l7r_records::procedure::of(line) == Some(Ok(CONVERSION.to_owned()))
         || l7r_lane_facts::builder_brief::measurement(line).is_some()
 }
@@ -88,7 +88,7 @@ impl Lights {
             && !tasks.is_empty()
             && tasks.iter().all(|t| {
                 // a repair spanning features names another's task `<feature>:<task>`
-                let (key, t) = l7r_base::names::own(key, t);
+                let (key, t) = l7r_text::names::own(key, t);
                 self.tagged(key, t) && !self.back(key, t)
             })
     }
@@ -104,7 +104,7 @@ impl Lights {
     #[must_use]
     pub fn converts(&self, key: &str, tasks: &[String]) -> bool {
         tasks.iter().any(|t| {
-            let (key, t) = l7r_base::names::own(key, t);
+            let (key, t) = l7r_text::names::own(key, t);
             self.line_of(key, t)
                 .and_then(|l| l7r_records::procedure::of(&l))
                 .is_some_and(|p| p.is_ok_and(|n| n == CONVERSION || n == CLOSE_OUT))
@@ -114,10 +114,10 @@ impl Lights {
     // Whether every one of `tasks` of feature `key` is research, its kind tag [`RESEARCH`], read at any light count.
     #[must_use]
     pub fn research(&self, key: &str, tasks: &[String]) -> bool {
-        let tagged = |l: String| matches!(l7r_base::change_kind::of(&l), Some(Ok(t)) if t.written() == RESEARCH);
+        let tagged = |l: String| matches!(l7r_os::change_kind::of(&l), Some(Ok(t)) if t.written() == RESEARCH);
         !tasks.is_empty()
             && tasks.iter().all(|t| {
-                let (key, t) = l7r_base::names::own(key, t);
+                let (key, t) = l7r_text::names::own(key, t);
                 self.line_of(key, t).is_some_and(tagged)
             })
     }
@@ -145,7 +145,7 @@ impl Lights {
     fn back(&self, key: &str, task: &str) -> bool {
         let lines = self.back.get_or_init(|| {
             l7r_lane::lane_log::lines_with(
-                &self.common.join(l7r_base::names::POOL_LOG),
+                &self.common.join(l7r_text::names::POOL_LOG),
                 &["\"light-back\""],
             )
         });

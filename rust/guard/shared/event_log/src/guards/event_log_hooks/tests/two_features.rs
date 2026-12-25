@@ -9,7 +9,7 @@ use super::{clone, last_line, none, session_files};
 // One clone working two features, `.tooling/feature.json` naming `449-b`, the one whose task started last; a `451 T26` builder, a
 // `449 T236` builder, briefs naming only a task, only a feature, or neither.
 pub(super) struct Builders {
-    pub(super) d: l7r_base::tempdir::TempDir,
+    pub(super) d: l7r_os::tempdir::TempDir,
     pub(super) cwd: String,
     pub(super) transcript: String,
 }

@@ -179,7 +179,7 @@ fn a_directory_is_read_as_text_alone() {
     assert_eq!(read_dir(&d).keys().collect::<Vec<_>>(), ["deep/a.md"]);
 }
 
-fn clone(tag: &str) -> l7r_base::tempdir::TempDir {
+fn clone(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
     testkit::git_held(&root);
     write(&root, "specs/449-x/spec.md", OLD.as_bytes());

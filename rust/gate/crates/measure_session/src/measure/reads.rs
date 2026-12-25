@@ -186,7 +186,7 @@ pub fn matched_by(
 
 // `git -C root <args>`'s output, read lossily; empty where it fails.
 fn git(root: &Path, args: &[&str]) -> String {
-    l7r_base::spawn::output(
+    l7r_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(root)
@@ -509,7 +509,7 @@ pub fn cli(args: &[String], home: &Path) -> Reply {
     if p.on("--rank") {
         return rank::cli(&p, &projects, usage);
     }
-    let build = |s: &str| l7r_base::regex::build(s).map_err(|e| format!("not a pattern: {s}: {e}"));
+    let build = |s: &str| l7r_text::regex::build(s).map_err(|e| format!("not a pattern: {s}: {e}"));
     let names: Result<Vec<Regex>, String> = p.all("--name").into_iter().map(build).collect();
     let also = p
         .has("--also")

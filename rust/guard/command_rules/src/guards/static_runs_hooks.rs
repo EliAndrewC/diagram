@@ -25,16 +25,16 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 
 use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::layout::common_git_dir;
-use l7r_base::log::fire;
 use l7r_base::make::invoked;
-use l7r_base::session::Session;
 use l7r_base::state::field;
-use l7r_base::tool::ask_git_private;
 use l7r_check_rounds::checks::git_stdout;
 use l7r_event_log::guards::event_log_hooks::read::read_jsonl;
 use l7r_event_log::guards::event_log_hooks::{filed_at, own_task};
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log::fire;
+use l7r_os::session::Session;
+use l7r_os::tool::ask_git_private;
+use l7r_text::layout::common_git_dir;
 use l7r_tree_walk::tree::walk;
 
 mod order;
@@ -427,7 +427,7 @@ fn runs(lines: &[Value], starts: &str, feature: &str, task: &str, own: &str) -> 
 // The crates the delta of the tree `root` changes: the files `git diff --name-only` of `develop`'s merge base names, and the
 // untracked ones, each under `rust/` mapped to the nearest directory above it whose `Cargo.toml` is a package's.
 fn delta_crates(root: &Path) -> Vec<String> {
-    let base = l7r_base::work_base::merge_base(root);
+    let base = l7r_os::work_base::merge_base(root);
     let mut paths = String::new();
     if !base.is_empty() {
         // on a private index: a work-tree diff takes the tree's index lock where an entry is stale

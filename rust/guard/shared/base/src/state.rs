@@ -40,7 +40,7 @@ mod tests {
 
     #[test]
     fn a_sessions_file_is_named_safely_in_its_directory() {
-        let d = crate::tempdir::TempDir::new("guard-state");
+        let d = l7r_os::tempdir::TempDir::new("guard-state");
         assert_eq!(
             session_file(
                 &json!({"session_id": "a/b c"}),

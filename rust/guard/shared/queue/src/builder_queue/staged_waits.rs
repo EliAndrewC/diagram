@@ -14,8 +14,8 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use l7r_base::names::QUEUE_FILE;
 use l7r_records::features::spec_dir;
+use l7r_text::names::QUEUE_FILE;
 
 use super::{facts, parse, Entry};
 

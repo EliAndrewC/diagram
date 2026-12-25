@@ -4,10 +4,10 @@ use serde_json::{json, Value};
 
 use super::cli;
 use crate::record::testkit::{put, WELL};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn git(root: &std::path::Path, args: &[&str]) {
-    let said = l7r_base::testkit::git::run(&root.to_string_lossy(), args);
+    let said = l7r_os::testkit::git::run(&root.to_string_lossy(), args);
     assert!(said.ok(), "{args:?}: {}", said.err);
 }
 

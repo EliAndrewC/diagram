@@ -1,4 +1,4 @@
-// The make targets a light builder's tree refuses, where nothing compiles ([`crate::builder_pool::is_light`]). The guard on a builder's
+// The make targets a light builder's tree refuses, where nothing compiles ([`l7r_text::builder_pool::is_light`]). The guard on a builder's
 // commands refuses them (`rust/guard/builders/src/guards/builder_confine_hooks/light.rs`, whose test holds the list to the Makefile),
 // and the brief's tests hold what a light tree's brief and checklists name against it
 // (`rust/gate/crates/task_brief/src/builder_brief/tests/light.rs`). Both read this one list, or a builder could be sent to a command

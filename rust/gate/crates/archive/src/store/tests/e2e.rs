@@ -6,7 +6,7 @@ use crate::testkit::git;
 
 #[test]
 fn an_empty_remote_is_cloned_onto_main_and_its_push_is_no_failure() {
-    let w = l7r_base::tempdir::TempDir::new("archive-store-empty");
+    let w = l7r_os::tempdir::TempDir::new("archive-store-empty");
     let empty = w.path().join("empty.git");
     git(w.path(), &["init", "-q", "--bare", empty.to_str().unwrap()]);
     let mut fresh = Archive::new(

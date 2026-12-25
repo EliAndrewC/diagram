@@ -8,9 +8,9 @@ use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_base::builder_pool::Base;
-use l7r_base::layout::Layout;
 use l7r_lane_facts::knobs;
+use l7r_text::builder_pool::Base;
+use l7r_text::layout::Layout;
 use serde_json::{Map, Value};
 
 use crate::git::git;

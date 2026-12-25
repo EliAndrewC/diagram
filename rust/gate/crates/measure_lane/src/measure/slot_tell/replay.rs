@@ -47,7 +47,7 @@ impl Git {
     }
 
     fn git(&self, args: &[&str]) -> String {
-        l7r_base::spawn::output(
+        l7r_os::spawn::output(
             Command::new("git")
                 .arg("--git-dir")
                 .arg(&self.dir)

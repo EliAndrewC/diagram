@@ -14,7 +14,7 @@ const TEST: &str = "rust/x/src/tests.rs";
 const FIX: &str = "rust/x/src/x.rs";
 
 // An open fix `ask:e1` in 999-x, whose T01 is open and T02 ticked, and the fix's file and test written but not committed.
-fn fixture(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
+fn fixture(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
     let root = clone_at(tag);
     std::fs::write(
         root.join("specs/999-x/arbiter.jsonl"),
@@ -138,7 +138,7 @@ fn a_fix_committed_with_its_task_waits_for_that_landing() {
 
 // The task's own hand-in records the fix where it stands uncommitted, the hand-in's commit carrying it.
 fn at_hand_in(root: &Path, trigger: &str, note: &str, test: &str) -> Result<(), String> {
-    let rooted = l7r_base::env::Rooted::with(root, &[]);
+    let rooted = l7r_text::env::Rooted::with(root, &[]);
     let files = [FIX.to_owned(), TEST.to_owned()];
     crate::arbiter::pend_at_hand_in(&rooted, trigger, (note, test), ("999", "T01"), &files)
 }
@@ -174,7 +174,7 @@ fn a_hand_in_pends_a_fix_that_stands_uncommitted_in_its_tree() {
         assert_eq!(rows(&root, "999-x").len(), 1);
     }
     // a ticked task settles a committed fix at once, never a hand-in's, which stands uncommitted
-    let rooted = l7r_base::env::Rooted::with(&root, &[]);
+    let rooted = l7r_text::env::Rooted::with(&root, &[]);
     let said = ("the fix built here", TEST);
     let why =
         crate::arbiter::pend_at_hand_in(&rooted, "ask:e1", said, ("999", "T02"), &[FIX.to_owned()])
@@ -199,14 +199,14 @@ fn a_hand_in_pends_a_fix_that_stands_uncommitted_in_its_tree() {
     );
     assert_eq!(rows(&root, "999-x").len(), 2);
     // ...but another task's hand-in of it, the fix done, is refused
-    let rooted = l7r_base::env::Rooted::with(&root, &[]);
+    let rooted = l7r_text::env::Rooted::with(&root, &[]);
     let other = crate::arbiter::pend_at_hand_in(&rooted, "ask:e1", said, ("999", "T03"), &[]);
     assert!(other.unwrap_err().contains("no open tooling fix"));
 }
 
 // [`fixture`] with the fix committed and a second feature, 998-y, whose T05 is open and T06 ticked (archived): the fix's ruling
 // stands in 999-x, its task in 998-y.
-fn across(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
+fn across(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
     let root = fixture(tag);
     committed(&root, FIX);
     committed(&root, TEST);
@@ -354,7 +354,7 @@ fn a_hand_in_finds_a_ruling_held_back_in_the_clone_and_names_its_route() {
     )
     .unwrap();
     let pool = pool_of(&root, "pool");
-    let rooted = l7r_base::env::Rooted::with(&pool, &[]);
+    let rooted = l7r_text::env::Rooted::with(&pool, &[]);
     let said = ("the fix built here", TEST);
     let files = [TEST.to_owned()];
     // found in the clone, and refused: its done row cannot ride the hand-in's commit, whose tree has no 998-y, and the route is named

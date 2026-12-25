@@ -20,24 +20,24 @@
 
 use std::path::Path;
 
-use l7r_base::regex::Lazy;
+use l7r_text::regex::Lazy;
 use serde_json::Value;
 
 use super::{carried, holds, re, short, Hit, Turn};
-use l7r_base::builder_pool::Base;
-use l7r_base::layout::{Layout, Shape};
 use l7r_base::listed;
-use l7r_base::log;
 use l7r_base::make;
-use l7r_base::session::Session;
 use l7r_base::state::field;
-use l7r_base::tool;
 use l7r_check_rounds::checks::git_stdout;
 use l7r_hooks::protocol::Event;
 use l7r_lane_facts::builder_brief::live::prompt;
 use l7r_lane_facts::knobs;
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_os::tool;
 use l7r_paths::behind;
 use l7r_paths::coordinator;
+use l7r_text::builder_pool::Base;
+use l7r_text::layout::{Layout, Shape};
 
 // The make targets that file the tree onto `staging`.
 const FILERS: [&str; 4] = ["file-staged", "task-add", "task-withdraw", "tick"];

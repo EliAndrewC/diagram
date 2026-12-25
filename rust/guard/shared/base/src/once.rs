@@ -111,7 +111,7 @@ mod tests {
     // Asserts GUARD_MESSAGE_TERSE.repeat_shortened.
     #[test]
     fn a_block_is_said_once_then_summarized_until_it_changes_or_a_stop_passes_without_it() {
-        let d = crate::tempdir::TempDir::new("guard-once");
+        let d = l7r_os::tempdir::TempDir::new("guard-once");
         let f = file(&d, &json!({"session_id": "s/1"})).unwrap();
         assert_eq!(f, d.join("l7r-said/s_1.json"));
         // 05:45 UTC on 2026-11-23
@@ -139,7 +139,7 @@ mod tests {
     // Asserts GUARD_MESSAGE_TERSE.repeat_shortened.
     #[test]
     fn repeat_gives_the_time_an_unchanged_text_was_said_and_records_a_changed_one() {
-        let d = crate::tempdir::TempDir::new("guard-once-repeat");
+        let d = l7r_os::tempdir::TempDir::new("guard-once-repeat");
         let f = file(&d, &json!({"session_id": "s1"})).unwrap();
         assert_eq!(repeat(Some(&f), "clone-sync", "MID", 60), None);
         assert_eq!(repeat(Some(&f), "clone-sync", "MID", 900), Some(60));
@@ -152,7 +152,7 @@ mod tests {
     // Asserts GUARD_MESSAGE_TERSE.repeat_shortened.
     #[test]
     fn a_compaction_clear_or_resume_forgets_the_record_and_a_startup_keeps_it() {
-        let d = crate::tempdir::TempDir::new("guard-once-forget");
+        let d = l7r_os::tempdir::TempDir::new("guard-once-forget");
         let f = file(&d, &json!({"session_id": "s1"})).unwrap();
         for source in ["compact", "clear", "resume"] {
             assert_eq!(say(Some(&f), "set-down", BLOCK, 0), BLOCK);
@@ -171,7 +171,7 @@ mod tests {
     // Asserts GUARD_MESSAGE_TERSE.repeat_shortened.
     #[test]
     fn no_session_or_an_unreadable_record_says_the_block_in_full() {
-        let d = crate::tempdir::TempDir::new("guard-once-none");
+        let d = l7r_os::tempdir::TempDir::new("guard-once-none");
         assert_eq!(file(&d, &json!({})), None);
         assert_eq!(say(None, "set-down", BLOCK, 0), BLOCK);
         assert_eq!(say(None, "set-down", BLOCK, 0), BLOCK);

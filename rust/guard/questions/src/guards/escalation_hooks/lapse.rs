@@ -20,10 +20,10 @@ use std::time::Duration;
 use serde_json::Value;
 
 use super::{backward, message_key, top_of};
-use l7r_base::log;
-use l7r_base::session::Session;
 use l7r_base::state::field;
-use l7r_base::tool;
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_os::tool;
 
 const FIRST: &str = include_str!("lapse/first.txt");
 const SECOND: &str = include_str!("lapse/second.txt");
@@ -218,7 +218,7 @@ fn judge(
 // Whether the session's message `key` is taken to be read now, once each: the last is kept in `<git common dir>/lapse-read/<session>`.
 // Where it cannot be kept the message is not read, since it could then be held at every Stop.
 fn taken(clone: &Path, session: &str, key: &str) -> bool {
-    let Some(common) = l7r_base::layout::common_dir(clone) else {
+    let Some(common) = l7r_text::layout::common_dir(clone) else {
         return false;
     };
     let dir = common.join("lapse-read");

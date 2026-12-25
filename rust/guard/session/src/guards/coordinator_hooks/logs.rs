@@ -11,7 +11,7 @@
 // when the command runs an interpreter and names a log anywhere, its program's text among it (`python3 -c "open('...')"`, a
 // heredoc program).
 
-use l7r_base::spelled::{command_at, name_of};
+use l7r_text::spelled::{command_at, name_of};
 use l7r_tree_walk::tree::{commands, fed};
 
 // The path words that name the logs: the event logs' directory (and its `-dispatches` sibling), the pool's log, the lane's

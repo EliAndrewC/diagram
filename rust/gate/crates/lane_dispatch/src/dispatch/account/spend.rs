@@ -79,7 +79,7 @@ pub fn spent(common: &Path, projects: Option<&Path>, account: &str, month: &str)
 #[must_use]
 pub fn transcript(projects: &Path, tree: &str, utc: &str) -> Option<PathBuf> {
     let dir = projects.join(tree.replace(['/', '.'], "-"));
-    let t0 = l7r_base::iso::epoch(utc);
+    let t0 = l7r_os::iso::epoch(utc);
     let entries = std::fs::read_dir(dir).ok()?;
     entries
         .filter_map(Result::ok)
@@ -102,7 +102,7 @@ fn first_at(file: &Path) -> Option<f64> {
         .find_map(|v| {
             let t = v["timestamp"].as_str()?;
             let whole = format!("{}Z", t.get(..19)?);
-            Some(l7r_base::iso::epoch(&whole)).filter(|e| *e > 0.0)
+            Some(l7r_os::iso::epoch(&whole)).filter(|e| *e > 0.0)
         })
 }
 

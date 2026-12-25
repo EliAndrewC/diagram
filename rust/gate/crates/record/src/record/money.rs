@@ -14,7 +14,7 @@ use serde_json::Value;
 
 use super::reply;
 use crate::Reply;
-use l7r_base::html_text::unescape;
+use l7r_os::html_text::unescape;
 use l7r_records::features::archive::backfill_parts;
 
 const QUESTIONS: &str = "research/questions";
@@ -47,7 +47,7 @@ const CENTS: (&str, &str) = ("cents", "dollar");
 const NUMBER: &str = r"\d[\d,]*(?:\.\d+)?(?:\s*-\s*\d[\d,]*(?:\.\d+)?)?";
 const DOLLAR: &str = r"\d[\d,]*(?:\.\d+)?(?:\s*-\s*\$?\d[\d,]*(?:\.\d+)?)?";
 fn compiled(p: &str) -> Regex {
-    l7r_base::regex::build(p).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(p).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static MACRON: LazyLock<Regex> = LazyLock::new(|| compiled(r"\b(?:ryō|shū)(?![\w])"));

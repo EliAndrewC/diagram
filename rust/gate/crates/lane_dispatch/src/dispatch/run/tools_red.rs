@@ -206,7 +206,7 @@ fn failed(common: &Path, now: &str, tip: &str, good: &str, f: &Failed) -> Result
 
 // `develop`'s `tip` builds: the repair `id`, where it is still open, answered moot and said. False while a builder holds it.
 fn closed(common: &Path, now: &str, tip: &str, id: &str) -> Result<bool, String> {
-    let held = l7r_base::builder_pool::read(common);
+    let held = l7r_text::builder_pool::read(common);
     if held.iter().any(|t| t.tasks.iter().any(|k| k == id)) {
         return Ok(false);
     }
@@ -248,7 +248,7 @@ pub fn look(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> R
     if same && !due {
         return Ok(());
     }
-    let clone = l7r_base::layout::Layout::from_common(common).switch_home();
+    let clone = l7r_text::layout::Layout::from_common(common).switch_home();
     if first(&tools.join("on")) != clone.to_string_lossy() {
         return Ok(());
     }

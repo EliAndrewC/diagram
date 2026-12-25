@@ -13,9 +13,9 @@ use serde_json::Value;
 
 use super::owed;
 use crate::lane_log::{batches, tail::rows, BatchState, REVIEW_FIELD};
-use l7r_base::names::lane_dir;
-use l7r_base::names::LANE_LOG;
 use l7r_lane_facts::agent::lives;
+use l7r_text::names::lane_dir;
+use l7r_text::names::LANE_LOG;
 
 // The `owed` line's field, true where the runner dispatched the agent itself.
 pub const MOVED: &str = "moved";

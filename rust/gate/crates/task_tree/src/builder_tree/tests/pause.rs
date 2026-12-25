@@ -31,7 +31,7 @@ fn a_pause_refuses_a_new_handout_hands_a_held_tree_back_and_ends_at_the_unpause(
     assert_eq!(ended.code, 0, "{}", ended.stderr);
     assert_eq!(ended.stderr, "builder-tree: handouts unpaused - paused since 2026-11-26T12:00:00Z, 47 minutes with no new tree handed out (463 D7's drain)\n");
     assert_eq!(run(&words(&["take", "T02", "9001-x"]), &root, &e).code, 0);
-    let log = std::fs::read_to_string(common_of(&root).join(l7r_base::names::POOL_LOG)).unwrap();
+    let log = std::fs::read_to_string(common_of(&root).join(l7r_text::names::POOL_LOG)).unwrap();
     assert!(log.contains("\"event\":\"pause\"") && log.contains("\"event\":\"unpause\""));
     assert!(log.contains("\"detail\":\"47 minutes\""), "{log}");
     // nothing paused: said, exit 0

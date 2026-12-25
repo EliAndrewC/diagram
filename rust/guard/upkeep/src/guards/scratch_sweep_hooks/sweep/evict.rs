@@ -33,7 +33,7 @@
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use l7r_base::layout::{self, Layout};
+use l7r_text::layout::{self, Layout};
 
 use super::cargo::{in_use, BUILT_INTO};
 use super::{bytes, children, newest, Config};
@@ -114,7 +114,7 @@ fn kept(c: &Config) -> Vec<String> {
     let mut out = Vec::new();
     for (clone, common) in registries(c) {
         let mut handed = 0;
-        let cap = l7r_base::builder_pool::cap(
+        let cap = l7r_text::builder_pool::cap(
             l7r_lane::tiers::builders_at(&clone),
             l7r_lane::tiers::tree_spare_at(&clone),
         );
@@ -122,7 +122,7 @@ fn kept(c: &Config) -> Vec<String> {
         // layout)
         let land_tree = Layout::from_common(&common).role_tree("land");
         // the registry whole: `read` leaves the lane's tree out
-        for t in l7r_base::builder_pool::read_all(&common) {
+        for t in l7r_text::builder_pool::read_all(&common) {
             let Some(name) = t.tree.file_name().map(|n| n.to_string_lossy().into_owned()) else {
                 continue;
             };

@@ -4,8 +4,8 @@ use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::Reply;
+use l7r_text::builder_pool::{self, Tree};
 
 use super::{Done, Doors, Found, USAGE};
 use crate::builder_tree::{self, feature_key, refused, task_list, Pool};

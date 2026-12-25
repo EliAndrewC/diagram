@@ -11,8 +11,8 @@ use l7r_base::state::field;
 // Asserts GM_REVIEW_AFTER_LANDING.ready_task_named.
 #[test]
 fn a_gm_held_task_whose_waits_landed_is_ready_for_him() {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new("queue-gm-ready");
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new("queue-gm-ready");
     let f = d.join("specs/385-x");
     std::fs::create_dir_all(&f).unwrap();
     std::fs::create_dir_all(d.join("specs/386-none")).unwrap();

@@ -6,7 +6,7 @@ use std::path::Path;
 use super::{parse, run, seen_moves, stray_probes, tree, tree_moved, unseen, Asked, Tools};
 
 fn git(dir: &Path, args: &[&str]) -> String {
-    let done = l7r_base::spawn::output(
+    let done = l7r_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(dir)
@@ -19,7 +19,7 @@ fn git(dir: &Path, args: &[&str]) -> String {
 
 const A: &str = "l7r/diagram/a.py";
 
-fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
+fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
     std::fs::create_dir_all(root.join("l7r/diagram")).unwrap();
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();

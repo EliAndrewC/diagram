@@ -6,11 +6,11 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::ci::fixtures::put;
 use l7r_gate_core::record::repo::utc_now;
 use l7r_lane::tiers::{set, By, LANE_DISPATCH};
 use l7r_queue::builder_queue::repairs::runner_held;
+use l7r_text::builder_pool::{self, Tree};
 use serde_json::json;
 
 use super::World;

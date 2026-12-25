@@ -6,21 +6,21 @@ use serde_json::json;
 
 use super::runs::Procs;
 use super::{cli, decide, hold, human, judge, report, with, Ctx};
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
 
 mod tracked;
 
 // A clone with a `.git`, and an empty stand-in process table.
 pub(super) struct World {
-    pub root: l7r_base::tempdir::TempDir,
+    pub root: l7r_os::tempdir::TempDir,
     pub clone: PathBuf,
     pub proc: PathBuf,
 }
 
 pub(super) fn world(tag: &str) -> World {
-    l7r_base::log::quiet();
-    let root = l7r_base::tempdir::TempDir::new(&format!("guard-finished-{tag}"));
+    l7r_os::log::quiet();
+    let root = l7r_os::tempdir::TempDir::new(&format!("guard-finished-{tag}"));
     let clone = root.join("clone");
     std::fs::create_dir_all(clone.join(".git")).unwrap();
     std::fs::create_dir_all(root.join("proc")).unwrap();
@@ -557,7 +557,7 @@ fn a_running_command_is_found_by_its_command_line() {
 #[test]
 fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
     let mut w = world("linked");
-    let (clone, tree) = l7r_base::testkit::held_linked_worktree(&w.root.join("git"));
+    let (clone, tree) = l7r_os::testkit::held_linked_worktree(&w.root.join("git"));
     let own = l7r_event_log::guards::event_log_hooks::own_git_dir(&tree);
     w.clone = tree.clone();
     w.record("a.json", "2001-09-09T01:46:40Z", "green");
@@ -614,7 +614,7 @@ fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
 #[test]
 fn a_tree_that_names_no_run_of_its_own_is_told_of_none() {
     let w = world("unnamed");
-    let (clone, tree) = l7r_base::testkit::held_linked_worktree(&w.root.join("git"));
+    let (clone, tree) = l7r_os::testkit::held_linked_worktree(&w.root.join("git"));
     let log = l7r_records::records::log_dir(&clone, "run-log").join("2026-11");
     std::fs::create_dir_all(&log).unwrap();
     std::fs::write(
@@ -633,9 +633,9 @@ fn a_tree_that_names_no_run_of_its_own_is_told_of_none() {
 // Asserts LIVE_RUN_NOT_ABANDONED.once_per_root.
 #[test]
 fn in_the_develop_branch_layout_a_run_is_its_own_tree_s_and_the_common_dir_the_checkout_s() {
-    use l7r_base::layout::{Layout, Shape};
+    use l7r_text::layout::{Layout, Shape};
     let mut w = world("layout");
-    let (main, coordinator, land) = l7r_base::testkit::layout_trees(&w.root.join("diagram"));
+    let (main, coordinator, land) = l7r_os::testkit::layout_trees(&w.root.join("diagram"));
     assert_eq!(Layout::of(&coordinator).unwrap().shape(), Shape::Layout);
     assert_eq!(super::common_of(&coordinator), main.join(".git"));
     assert_eq!(super::common_of(&land), main.join(".git"));
@@ -678,9 +678,9 @@ fn in_the_develop_branch_layout_a_run_is_its_own_tree_s_and_the_common_dir_the_c
 // start a build that outlives the test run.
 #[test]
 fn the_real_context_reads_its_tree_from_the_test_s_own_environment() {
-    l7r_base::env::set("L7R_GUARD_TREE", "/t145-tree");
+    l7r_text::env::set("L7R_GUARD_TREE", "/t145-tree");
     let tree = Ctx::real().tree;
-    l7r_base::env::unset("L7R_GUARD_TREE");
+    l7r_text::env::unset("L7R_GUARD_TREE");
     assert_eq!(tree, Path::new("/t145-tree"));
     assert_eq!(Ctx::real().tree, Path::new("/diagram"));
 }

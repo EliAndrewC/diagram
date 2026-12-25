@@ -4,8 +4,8 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::{self, Tree};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
+use l7r_text::builder_pool::{self, Tree};
 use serde_json::{json, Value};
 
 use super::awaited;
@@ -17,11 +17,11 @@ const SINCE: &str = "2026-12-19T01:56:45Z";
 // `git -C <root> <args>`'s trimmed stdout, the repository held in memory (`testkit::git`).
 fn git(root: &Path, args: &[&str]) -> String {
     if args.first() == Some(&"init") {
-        assert!(l7r_base::testkit::git::run(&root.to_string_lossy(), args).ok());
+        assert!(l7r_os::testkit::git::run(&root.to_string_lossy(), args).ok());
         return String::new();
     }
     let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
-    let said = l7r_base::tool::ask(root, "git", &[&who[..], args].concat(), "");
+    let said = l7r_os::tool::ask(root, "git", &[&who[..], args].concat(), "");
     assert!(said.ok(), "{args:?}: {}", said.err);
     said.out.trim().to_owned()
 }
@@ -72,7 +72,7 @@ fn hold(w: &World, tasks: &[&str]) {
 }
 
 fn pool(w: &World, lines: &[Value]) {
-    write(&w.common.join(l7r_base::names::POOL_LOG), lines);
+    write(&w.common.join(l7r_text::names::POOL_LOG), lines);
 }
 
 fn brief(w: &World, utc: &str, repair: Option<&str>) -> Value {

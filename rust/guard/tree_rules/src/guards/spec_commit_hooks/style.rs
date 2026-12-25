@@ -9,8 +9,8 @@
 use std::path::Path;
 
 use l7r_base::diff::{rows, Row};
-use l7r_base::tool::ask_git_private;
 use l7r_hooks::guards::house_style_hooks::british_outside_quotes;
+use l7r_os::tool::ask_git_private;
 
 use super::{pathspecs, short_flag, Commit};
 

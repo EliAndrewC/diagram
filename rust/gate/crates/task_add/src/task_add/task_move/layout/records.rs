@@ -6,9 +6,9 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use l7r_base::names::LANE_DIR;
 use l7r_lane::lane_log::write::{edited, REPAIRS};
 use l7r_lane::pool_hold;
+use l7r_text::names::LANE_DIR;
 use serde_json::Value;
 
 use super::at;

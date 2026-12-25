@@ -90,7 +90,7 @@ impl Hasher {
             "--quiet",
             &format!("{rev}^{{tree}}"),
         ]);
-        let tree = l7r_base::spawn::output(&mut asked)
+        let tree = l7r_os::spawn::output(&mut asked)
             .ok()
             .filter(|o| o.status.success())
             .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())

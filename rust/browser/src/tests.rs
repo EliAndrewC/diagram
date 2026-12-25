@@ -1,6 +1,6 @@
 // The command line.
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::{cli, Reply};
 use crate::testkit::{fake_chrome, var_for};

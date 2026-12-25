@@ -20,11 +20,11 @@ fn a_snapshot_batch_formed_since_the_spent_end_holds_the_next_snapshot_no_longer
 // A repair answered by a commit `develop`'s tip lacks holds the next snapshot; one whose commit the tip has holds it no longer.
 #[test]
 fn a_repair_answered_on_staging_alone_holds_the_next_snapshot_until_develop_has_its_commit() {
-    let dir = l7r_base::tempdir::TempDir::new("lane-spent-answered");
+    let dir = l7r_os::tempdir::TempDir::new("lane-spent-answered");
     let at = dir.path();
     let spent = [json!({"event": EVENT, "batch": "lane-1", "repair": "r2"})];
     let done = json!({"utc": "u", "event": "done", "repair_of": "r2", "commit": "mend"});
-    let log = at.join(l7r_base::names::POOL_LOG);
+    let log = at.join(l7r_text::names::POOL_LOG);
     std::fs::write(log, format!("{done}\n")).unwrap();
     assert!(waits_by(at, (&spent, EVENT), &|_| false));
     assert!(!waits_by(at, (&spent, EVENT), &|c| c == "mend"));
@@ -37,7 +37,7 @@ fn a_repair_answered_on_staging_alone_holds_the_next_snapshot_until_develop_has_
 // Asserts RED_BATCH_SEARCH.unnamed_red_not_split.
 #[test]
 fn the_end_of_a_red_that_names_no_unit_holds_the_next_snapshot_while_its_repair_is_open() {
-    let dir = l7r_base::tempdir::TempDir::new("lane-whole-open");
+    let dir = l7r_os::tempdir::TempDir::new("lane-whole-open");
     let at = dir.path();
     let entry = crate::repairs::Entry {
         feature: "499".to_owned(),

@@ -1,7 +1,7 @@
 // The request's cut over scratch feature directories.
 
 use super::*;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 // A dated section of `bytes` or so: its heading, a `### ` subsection and prose.
 fn section(n: usize, bytes: usize) -> String {

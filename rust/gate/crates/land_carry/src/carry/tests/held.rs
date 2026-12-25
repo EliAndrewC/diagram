@@ -7,7 +7,7 @@ use std::fmt::Write as _;
 use std::path::PathBuf;
 use std::rc::Rc;
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::super::super::tests::has;
 use super::super::apply::{apply, verified, Applied};
@@ -279,12 +279,12 @@ fn asked_for(tag: &str, files: usize, form: Form, ruled: bool) -> usize {
     // every start is counted and none answered here
     let started = Rc::new(Cell::new(0));
     let count = Rc::clone(&started);
-    let before = l7r_base::spawn::answering(Some(Rc::new(move |_, _| {
+    let before = l7r_os::spawn::answering(Some(Rc::new(move |_, _| {
         count.set(count.get() + 1);
         None
     })));
     let said = missing(&root, &sha, "HEAD", &kept, form);
-    l7r_base::spawn::answering(before);
+    l7r_os::spawn::answering(before);
     assert_eq!(said, Ok((files + 1, lost)));
     started.get()
 }

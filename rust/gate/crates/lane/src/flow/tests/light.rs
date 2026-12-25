@@ -4,8 +4,8 @@
 
 use std::path::PathBuf;
 
-use l7r_base::builder_pool::{self, Tree};
 use l7r_queue::builder_queue::Verdict;
+use l7r_text::builder_pool::{self, Tree};
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_task_tree::told::{self, Told};
@@ -23,7 +23,7 @@ pub(super) struct World {
 
 pub(super) fn world(tag: &str, lines: &str) -> World {
     let (told, coordinator) = told::layout_world(tag);
-    let common = l7r_base::layout::common_dir(&coordinator).unwrap();
+    let common = l7r_text::layout::common_dir(&coordinator).unwrap();
     let root = common.parent().unwrap().to_path_buf();
     put(
         &coordinator,
@@ -43,7 +43,7 @@ pub(super) fn world(tag: &str, lines: &str) -> World {
         utc: "2026-12-13T00:00:00Z",
     };
     tiers::set(&knobs::clone_of(&common), knobs::HAND_IN_BASE, "staged", by).unwrap();
-    let tree = root.join(l7r_base::layout::WORKTREES).join("t01");
+    let tree = root.join(l7r_text::layout::WORKTREES).join("t01");
     let at = tree.to_string_lossy().into_owned();
     git(
         &coordinator,
@@ -81,7 +81,7 @@ fn a_light_task_listed_beside_a_full_rust_set_is_the_runner_s_next_pick() {
         Some((i.pick.tasks, i.tree))
     };
     assert_eq!(picked(0), None);
-    let light = |n: &str| w.root.join(l7r_base::layout::WORKTREES).join(n);
+    let light = |n: &str| w.root.join(l7r_text::layout::WORKTREES).join(n);
     assert_eq!(picked(2), Some((vec!["T09".to_owned()], light("light1"))));
     // two light builders at work: its own count, not the Rust one, holds it back
     let mut trees = builder_pool::read_all(&w.common);
@@ -114,7 +114,7 @@ fn a_light_task_turned_back_is_offered_to_the_rust_builders() {
         };
     assert_eq!(picked(), Some((vec!["T09".to_owned()], true)));
     let line = "{\"event\": \"light-back\", \"feature\": \"900\", \"tasks\": [\"T09\"], \"commit\": \"x\", \"ref\": \"y\"}\n";
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     let was = std::fs::read_to_string(&log).unwrap_or_default();
     std::fs::write(&log, was + line).unwrap();
     // 900 T01 holds the pool's one Rust tree: nothing to offer until it is freed

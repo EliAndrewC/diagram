@@ -403,8 +403,8 @@ fn main_evidence(
     missing: &mut Vec<String>,
 ) {
     let lane = l7r_lane::lane_log::tail::rows(
-        &dir.join(l7r_base::names::LANE_DIR)
-            .join(l7r_base::names::LANE_LOG),
+        &dir.join(l7r_text::names::LANE_DIR)
+            .join(l7r_text::names::LANE_LOG),
     );
     if lane
         .iter()
@@ -448,8 +448,8 @@ fn main_evidence(
 // snapshot holding the red one its batch names (the lane's `run` line of that id). Else what is missing.
 fn develop_evidence(dir: &Path, r: &Repair, filed: &str) -> Result<Value, String> {
     let lane = l7r_lane::lane_log::tail::rows(
-        &dir.join(l7r_base::names::LANE_DIR)
-            .join(l7r_base::names::LANE_LOG),
+        &dir.join(l7r_text::names::LANE_DIR)
+            .join(l7r_text::names::LANE_LOG),
     );
     let Some(red) = lane
         .iter()
@@ -562,7 +562,7 @@ fn where_found(found: &[Value]) -> String {
 
 // One line appended to the pool's log under `common`: the error's words where it cannot be written.
 pub(crate) fn append(common: &Path, line: &Value) -> Result<std::path::PathBuf, String> {
-    let file = common.join(l7r_base::names::POOL_LOG);
+    let file = common.join(l7r_text::names::POOL_LOG);
     std::fs::OpenOptions::new()
         .create(true)
         .append(true)
@@ -822,8 +822,8 @@ pub fn moot_change(common: &Path, change: Option<&str>, reason: Option<&str>, no
     let full = full.trim().to_owned();
     let lane_lines = l7r_lane::lane_log::tail::rows(
         &common
-            .join(l7r_base::names::LANE_DIR)
-            .join(l7r_base::names::LANE_LOG),
+            .join(l7r_text::names::LANE_DIR)
+            .join(l7r_text::names::LANE_LOG),
     );
     if !l7r_lane::lane_log::ejected(&full, &lane_lines) {
         return refuse(

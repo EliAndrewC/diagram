@@ -66,7 +66,7 @@ fn a_wording_only_task_is_refused_only_for_a_change_in_what_runs() {
 
 // A repository whose wording-only task T01 started before the commits the test makes. The cases of the commits since a start are tests of
 // their own, because one test holding them all is slow.
-fn started_before(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
+fn started_before(tag: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
     let dir = held_repo(tag);
     let root = root_of(&dir);
     start(&root, &json!("2029-12-31T00:00:00Z"));
@@ -117,7 +117,7 @@ fn code_a_new_file_and_anything_else_change_what_runs_until_a_later_start() {
     // a start's time not text is read as Python's `str` of it, `True`, a date git takes for the time it is asked: the commits of 2030 are
     // after it
     start(&root, &json!(true));
-    let was = l7r_base::spawn::answering(Some(std::rc::Rc::new(|cmd, _| {
+    let was = l7r_os::spawn::answering(Some(std::rc::Rc::new(|cmd, _| {
         cmd.get_args().find(|a| *a == "--since=True")?;
         let words = cmd.get_args().map(|a| match a.to_str() {
             Some("--since=True") => "--since=2029-12-31T00:00:00Z".as_ref(),
@@ -126,7 +126,7 @@ fn code_a_new_file_and_anything_else_change_what_runs_until_a_later_start() {
         l7r_gate_core::spawn::output(std::process::Command::new("git").args(words)).ok()
     })));
     let said = ask(Some(SECTION));
-    l7r_base::spawn::answering(was);
+    l7r_os::spawn::answering(was);
     assert!(said.contains("changed in what runs"), "{said}");
 }
 

@@ -15,13 +15,13 @@ use serde_json::{json, Value};
 
 use crate::guards::guard_file_hooks::{held, named, root_makefile};
 use l7r_base::escape::{enough, escape_or_refuse, reasons_used, Escape};
-use l7r_base::log;
 use l7r_base::make::{POS, PY};
-use l7r_base::regex::Lazy;
-use l7r_base::session::Session;
-use l7r_base::shape::{quoted_spans, strip_heredocs, strip_quotes};
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_text::regex::Lazy;
+use l7r_text::shape::{quoted_spans, strip_heredocs, strip_quotes};
 use l7r_tree_walk::tree::{uncommented, walk_scripts, Target, Walk};
 
 mod own_build;
@@ -83,7 +83,7 @@ const NOT_TEXT: [&str; 5] = ["chmod", "chown", "touch", "mkdir", "rmdir"];
 const SUITE_NAME: &str = "<a-suite>";
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
 }
 
 fn hit(pattern: &Regex, text: &str) -> bool {
@@ -128,7 +128,7 @@ lazy!(
     RUSTFMT_INFO,
     r"(?:\S*/)?rustfmt\s+(?:--version|-V|--help|-h)(?=\s*(?:$|[;&|\n)]))"
 );
-// Every program the workspace builds, the gate's one an area (`l7r-gate-land`, as `l7r_base::names::is_gate` reads them) by their form;
+// Every program the workspace builds, the gate's one an area (`l7r-gate-land`, as `l7r_text::names::is_gate` reads them) by their form;
 // `tests/programs.rs` holds this to the workspace's manifests, so a program added outside that form is red there until it is named here.
 const BINARIES: &str = r"(?:l7r-guard|l7r-gate(?:-[a-z]+)?|l7r-pool|l7r-rust|l7r-browser|l7r-embed|l7r-mode-a|hamlet)(?:[^\w.-]|$)";
 // a path's directories hold no `=`: `b=$d/tool/l7r-guard` binds the path and runs nothing. A whole `$(...)` can be part of a path, so

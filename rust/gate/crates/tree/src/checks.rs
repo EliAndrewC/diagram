@@ -5,8 +5,8 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::process::Command;
 
-use l7r_base::py_text::strip;
 use l7r_records::features::splitlines;
+use l7r_text::py_text::strip;
 
 pub use l7r_gate_core::checks::*;
 
@@ -65,7 +65,7 @@ impl Outcome {
 // `git <args>`'s NUL-separated output, or None where git cannot answer (not a repository).
 #[must_use]
 pub fn git_z(root: &Path, args: &[&str]) -> Option<Vec<String>> {
-    let done = l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(args))
+    let done = l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args))
         .ok()
         .filter(|o| o.status.success())?;
     Some(
@@ -99,7 +99,7 @@ pub fn delta_files(root: &Path) -> Vec<String> {
 // none (the documents checks' agent tiers and the decision quiz's agent types read it).
 #[must_use]
 pub fn frontmatter(text: &str) -> Option<BTreeMap<String, String>> {
-    let caps = l7r_base::regex::build(r"(?s)\A---\n(.*?)\n---")
+    let caps = l7r_text::regex::build(r"(?s)\A---\n(.*?)\n---")
         .ok()?
         .captures(text)
         .ok()??;

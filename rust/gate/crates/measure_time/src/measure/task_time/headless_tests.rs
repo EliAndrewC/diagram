@@ -32,7 +32,7 @@ fn line(at: &str, ev: &str, tool: &str, id: &str) -> Value {
     v
 }
 
-fn world(first: &Value) -> (l7r_base::tempdir::TempDir, String) {
+fn world(first: &Value) -> (l7r_os::tempdir::TempDir, String) {
     let d = l7r_gate_core::ci::fixtures::no_repo("task-time-headless");
     put(
         &d,

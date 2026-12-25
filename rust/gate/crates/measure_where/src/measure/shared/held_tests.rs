@@ -233,7 +233,7 @@ fn a_task_qualified_by_its_own_feature_s_number_is_read_as_its_plain_id() {
 // Red if what a hand-in was built on were kept (46 MB of a pool log's 50), or any other word of the log lost.
 #[test]
 fn a_pool_log_is_read_without_what_a_hand_in_was_built_on() {
-    let d = l7r_base::tempdir::TempDir::new("held-unread");
+    let d = l7r_os::tempdir::TempDir::new("held-unread");
     let done = "{\"utc\":\"u\",\"event\":\"done\",\"built_on\":[\"a\",\"b\"],\"commit\":\"c\"}\n";
     let take = row("10:00", "take", "/c/b1", "451 T1");
     let base = clone_with(

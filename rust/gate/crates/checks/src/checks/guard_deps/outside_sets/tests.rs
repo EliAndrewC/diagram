@@ -409,9 +409,9 @@ fn the_metadata_is_read_and_a_failed_run_s_words_are_told() {
             stderr: err.as_bytes().to_vec(),
         };
         let given = move |_: &std::process::Command, _: &str| Some(answer.clone());
-        let before = l7r_base::spawn::answering(Some(std::rc::Rc::new(given)));
+        let before = l7r_os::spawn::answering(Some(std::rc::Rc::new(given)));
         let got = metadata(std::path::Path::new("/top"));
-        l7r_base::spawn::answering(before);
+        l7r_os::spawn::answering(before);
         got
     };
     assert_eq!(said(0, "{\"a\": 1}", ""), Ok(json!({"a": 1})));

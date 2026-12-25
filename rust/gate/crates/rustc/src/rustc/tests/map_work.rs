@@ -7,7 +7,7 @@ use super::{answer, calls, two_crates, world_with};
 use crate::rustc::map_work::{kept, left_out};
 
 // `rust/a`, `rust/b` and the two map crates, in a clone with its own git directory whose record holds `map-work` at `state`.
-fn clone(state: &str) -> l7r_base::tempdir::TempDir {
+fn clone(state: &str) -> l7r_os::tempdir::TempDir {
     let (root, ..) = two_crates();
     for dir in ["rust/mode_a", "rust/phases"] {
         std::fs::create_dir_all(root.join(dir).join("src")).unwrap();

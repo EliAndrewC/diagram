@@ -11,7 +11,7 @@ use std::collections::{BTreeMap, HashSet};
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_base::env::Rooted;
+use l7r_text::env::Rooted;
 
 use l7r_check_rounds::checks::reply::factual;
 

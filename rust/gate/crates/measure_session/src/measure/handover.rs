@@ -8,7 +8,7 @@
 // - the builders in flight (`make task-progress`) and the pool (`make builder-trees`);
 // - the landing lane's batches and repairs (`make lane`), the queues (`make queue`) and the knobs (`make tiers`);
 // - each held pool tree's task with its brief's file, the newest brief in the session's scratchpad whose marker line names that task;
-// - the GM's own messages (`l7r_base::transcript::gm_messages`), newest last: his standing directions as he gave them, since a reader
+// - the GM's own messages (`l7r_os::transcript::gm_messages`), newest last: his standing directions as he gave them, since a reader
 //   needs his words and not a summary of them.
 //
 // Each state's section is the make target's own output, so there is one reading of each state and never a second. A section is cut at
@@ -107,7 +107,7 @@ pub fn cli(args: &[String], now: u64) -> Reply {
 // The handover written and logged for `ask` at `now`.
 fn write(ask: &Ask, now: u64) -> Reply {
     // (eager: every test's clone has its git directory, so a closure here is a line no test reaches)
-    let common = l7r_base::layout::common_dir(&ask.root).unwrap_or(ask.root.join(".git"));
+    let common = l7r_text::layout::common_dir(&ask.root).unwrap_or(ask.root.join(".git"));
     let seen = handover::seen(&common);
     let session = ask
         .session
@@ -120,7 +120,7 @@ fn write(ask: &Ask, now: u64) -> Reply {
         .or_else(|| seen.as_ref().map(|s| s.transcript.clone()))
         .unwrap_or_default();
     let tokens = l7r_lane_facts::context::context(Path::new(&transcript)).unwrap_or(0);
-    let utc = l7r_base::iso::utc(now);
+    let utc = l7r_os::iso::utc(now);
     let log = handover::log(&common);
     let own = log
         .iter()
@@ -228,7 +228,7 @@ fn transcript_gm(path: &str, since: &str) -> Option<Vec<String>> {
             let _ = writeln!(s, "{l}");
             s
         });
-    Some(l7r_base::transcript::gm_messages(&kept))
+    Some(l7r_os::transcript::gm_messages(&kept))
 }
 
 fn since_words(since: &str) -> String {
@@ -277,7 +277,7 @@ fn section(ask: &Ask, target: &str) -> String {
 
 // Each held pool tree's task and the newest brief in the session's scratchpad whose marker line names it.
 fn briefs(common: &Path, tmp: &Path, session: &str) -> String {
-    let held: Vec<_> = l7r_base::builder_pool::read(common)
+    let held: Vec<_> = l7r_text::builder_pool::read(common)
         .into_iter()
         .filter(|t| !t.free())
         .collect();

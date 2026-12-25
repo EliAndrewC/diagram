@@ -7,8 +7,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::pyjson::{py_str, truthy};
 use l7r_gate_research::{Error, Result};
+use l7r_text::pyjson::{py_str, truthy};
 use serde_json::{json, Map, Value};
 
 use crate::about::{about_feature, parse_explanation, FeatureClass, MODALS};

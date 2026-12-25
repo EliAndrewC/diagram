@@ -6,7 +6,7 @@
 
 use std::path::Path;
 
-use l7r_base::pyjson;
+use l7r_text::pyjson;
 use serde_json::{json, Map, Value};
 
 use crate::record::args::{parse, Spec};
@@ -144,7 +144,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     s.insert("since".to_owned(), json!(since));
     s.insert(
         "until".to_owned(),
-        json!(l7r_base::py_text::strip(&git_out(
+        json!(l7r_text::py_text::strip(&git_out(
             &tree,
             &["rev-parse", "--short", until]
         ))),

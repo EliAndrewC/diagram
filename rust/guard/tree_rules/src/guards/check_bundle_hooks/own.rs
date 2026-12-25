@@ -29,7 +29,7 @@ pub(super) struct Own {
 }
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A task id, and the feature number before it where one stands there; or a standalone task's id, with the word `standalone` or `task`
@@ -53,7 +53,7 @@ fn named(text: &str, root: &Path) -> Option<Own> {
     let c = NAMED.captures(text).ok().flatten()?;
     if let Some(own) = c.get(3) {
         return Some(Own {
-            feature: l7r_base::names::STANDALONE.to_owned(),
+            feature: l7r_text::names::STANDALONE.to_owned(),
             tasks: vec![own.as_str().to_owned()],
         });
     }
@@ -70,7 +70,7 @@ fn named(text: &str, root: &Path) -> Option<Own> {
 
 // `.tooling/feature.json`'s feature directory's name.
 fn feature_json(root: &Path) -> Option<String> {
-    let text = std::fs::read_to_string(l7r_base::tooling_home::pointer(root)).ok()?;
+    let text = std::fs::read_to_string(l7r_os::tooling_home::pointer(root)).ok()?;
     let parsed: Value = serde_json::from_str(&text).ok()?;
     let dir = parsed["feature_directory"].as_str()?.trim_end_matches('/');
     let name = dir.rsplit('/').next().unwrap_or_default();
@@ -92,7 +92,7 @@ fn builder(input: &Value) -> Option<Own> {
 
 // The feature and task the page session's brief names, where the hook runs in a page session. The event log uses the same reader.
 fn page_session(root: &Path) -> Option<Own> {
-    let sid = l7r_base::env::var("L7R_PAGE_SESSION");
+    let sid = l7r_text::env::var("L7R_PAGE_SESSION");
     if sid.is_empty() {
         return None;
     }

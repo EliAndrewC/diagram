@@ -15,8 +15,8 @@ use std::process::{Command, Output};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::spawn;
 use l7r_gate_core::delta_base;
+use l7r_os::spawn;
 
 use crate::re;
 

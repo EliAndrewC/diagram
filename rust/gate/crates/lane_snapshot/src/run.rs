@@ -53,7 +53,7 @@ pub fn step(l: &Lane) -> Result<bool, String> {
     let ran = form(l, &mut asked)?;
     declines::after(l, asked.declined.as_deref())?;
     // the logs parsed in this step are freed by now: their pages are given back, or a runner that polls for days would keep them
-    l7r_base::arena::trim();
+    l7r_os::arena::trim();
     Ok(ran)
 }
 

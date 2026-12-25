@@ -16,7 +16,7 @@ const BRANCHES: [&str; 2] = ["refs/heads/staging", "refs/heads/develop"];
 
 // Whether `origin/main` (`main`) holds commit `c` under `common`.
 fn holds(common: &Path, c: &str, main: &str) -> bool {
-    l7r_base::spawn::output(Command::new("git").arg("-C").arg(common).args([
+    l7r_os::spawn::output(Command::new("git").arg("-C").arg(common).args([
         "merge-base",
         "--is-ancestor",
         c,
@@ -31,7 +31,7 @@ fn holds(common: &Path, c: &str, main: &str) -> bool {
 // questions come first, because this is asked at every poll.
 #[must_use]
 pub fn idle(common: &Path, pick: &dyn Fn() -> Vec<String>) -> Option<String> {
-    let held = l7r_base::builder_pool::read(common)
+    let held = l7r_text::builder_pool::read(common)
         .iter()
         .any(|t| !t.free());
     // the log is read only past the held trees, since builders are at work through most polls

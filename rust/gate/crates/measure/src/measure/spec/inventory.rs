@@ -11,9 +11,9 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::py_text::{repr, strip, SPACE_CLASS};
-use l7r_base::pyjson::py_float;
 use l7r_records::features::splitlines;
+use l7r_text::py_text::{repr, strip, SPACE_CLASS};
+use l7r_text::pyjson::py_float;
 use serde_json::{json, Value};
 
 use super::super::events::{re, read_text, Raised};

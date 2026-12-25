@@ -18,7 +18,7 @@ pub fn hms(t: f64) -> String {
         clippy::cast_sign_loss,
         reason = "seconds since the epoch, after it"
     )]
-    let (_, _, _, h, mi, s) = l7r_base::log::civil(t.max(0.0) as u64);
+    let (_, _, _, h, mi, s) = l7r_os::log::civil(t.max(0.0) as u64);
     format!("{h:02}:{mi:02}:{s:02}")
 }
 

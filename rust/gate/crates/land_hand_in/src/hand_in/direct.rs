@@ -104,7 +104,7 @@ pub fn landed(
     if !tooling(&files) || !blocking(tree, sha, f) {
         return Ok(None);
     }
-    let coordinator: PathBuf = l7r_base::layout::Layout::from_common(f.common()).coordinator();
+    let coordinator: PathBuf = l7r_text::layout::Layout::from_common(f.common()).coordinator();
     let short = sha.get(..10).unwrap_or(sha);
     Ok(Some(match run(&coordinator, &files, sha) {
         Ok(last) => format!("hand-in: [blocking] and tooling only - landed on main at once by land-tooling's route ({short}; {last})\n"),

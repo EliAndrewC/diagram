@@ -339,7 +339,7 @@ fn hold_out(l: &Lane, s: &Snap, held: &[String], spent: bool) -> Result<HeldOut,
 // The pool log's line `line`, stamped now, appended.
 fn pool_line(common: &Path, line: &Value) -> Result<(), String> {
     use std::io::Write as _;
-    let path = common.join(l7r_base::names::POOL_LOG);
+    let path = common.join(l7r_text::names::POOL_LOG);
     let mut line = line.clone();
     line["utc"] = json!(l7r_gate_core::record::repo::utc_now());
     std::fs::OpenOptions::new()

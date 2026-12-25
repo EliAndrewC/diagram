@@ -127,7 +127,7 @@ pub fn said(names: &[Name]) -> String {
 #[cfg(test)]
 mod tests {
     use super::{read, said, top, Name, Slots};
-    use crate::tempdir::TempDir;
+    use l7r_os::tempdir::TempDir;
 
     fn put(path: &std::path::Path, text: &str) {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();

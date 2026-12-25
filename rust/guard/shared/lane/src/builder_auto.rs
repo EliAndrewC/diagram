@@ -5,7 +5,7 @@
 // Stop guard for an idle pool, the handout's line) takes the recorded count (`make builders-set`) lowered to it, never raised past it,
 // and no environment variable is over either.
 //
-// It does not lower the pool's cap or the trees the cache sweep keeps warm (`l7r_base::builder_pool::cap`,
+// It does not lower the pool's cap or the trees the cache sweep keeps warm (`l7r_text::builder_pool::cap`,
 // [`recorded`]). A step down is one builder fewer for a while, not one tree fewer: a tree's warm cache is about 10
 // GB and its first cold checks take about three minutes (`docs/process/audits/builder-count.md`), and a step of ten minutes would throw
 // both away.
@@ -121,7 +121,7 @@ mod tests {
         began, holding, read, read_in, record, recorded, sampler_alive, within, BUILDERS, FILE,
         SAMPLER_PID,
     };
-    use l7r_base::tempdir::TempDir;
+    use l7r_os::tempdir::TempDir;
     use std::path::Path;
 
     fn me() -> String {
@@ -198,7 +198,7 @@ mod tests {
         let at = Path::new("/nowhere");
         let knob = l7r_lane_facts::knobs::knob(at, crate::tiers::BUILDER_COUNT).unwrap();
         assert_eq!(knob.default.parse::<usize>(), Ok(BUILDERS));
-        assert_eq!(l7r_base::builder_pool::CAP, BUILDERS);
+        assert_eq!(l7r_text::builder_pool::CAP, BUILDERS);
         assert_eq!(recorded(None, 9), 9);
         let t = TempDir::new("builder-auto-recorded");
         let file = t.path().join(l7r_lane_facts::switches::FILE);

@@ -14,7 +14,7 @@ const SCRIPT: &str = "scripts/sync-with-main.sh";
 // The checkout of `common` set to follow `develop`. A script missing or failing stops nothing: the next promotion or sync asks again. The
 // script is the coordinator's own copy, as [`l7r_gate_land_base::tools_look::check`]'s is, never the tier's tree's.
 pub fn follow(common: &Path) {
-    let clone = &l7r_base::layout::Layout::from_common(common).coordinator();
+    let clone = &l7r_text::layout::Layout::from_common(common).coordinator();
     let _ = Command::new("bash")
         .arg(clone.join(SCRIPT))
         .arg("follow")

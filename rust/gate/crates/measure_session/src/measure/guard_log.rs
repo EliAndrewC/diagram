@@ -18,7 +18,7 @@ const EVENTS: [&str; 5] = ["blocked", "rewrote", "escaped", "reminded", "passed"
 // this one file and only the entries written since the last; `--full` reads the matched entries alone (for a packed day, its whole
 // archive). Without it every listing read and parsed every entry, which took about two minutes for some 200,000 of them.
 //
-// It is safe because an entry is linked into place whole and never rewritten (`l7r_base::log`'s `place`). An entry that was removed drops
+// It is safe because an entry is linked into place whole and never rewritten (`l7r_os::log`'s `place`). An entry that was removed drops
 // out, since only the directory's own names are listed; a line cut by a crash is read past, and one written twice by two listings at once
 // is read once. The version is in the file's name: a change of its fields is a new file, the old one ignored.
 const INDEX: &str = "guard-log-index.v1.jsonl";

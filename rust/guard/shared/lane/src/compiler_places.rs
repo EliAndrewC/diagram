@@ -155,7 +155,7 @@ impl Laid {
 #[cfg(test)]
 mod tests {
     use super::{dir, read, Laid, ALL, CRITICAL, PLACES, SHORT, WIDE};
-    use l7r_base::tempdir::TempDir;
+    use l7r_os::tempdir::TempDir;
 
     // Only one or two digits are a count, a leading zero none; the shell's suite holds the same words (`test-l7r-gate.18.sh`).
     // Asserts COMPILER_PLACES_SHARED.one_pool.

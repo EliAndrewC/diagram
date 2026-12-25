@@ -1,7 +1,7 @@
 // The report of time, turns and tokens, over a log and a repository of its own.
 
-use l7r_base::iso::utc;
-use l7r_base::tempdir::TempDir;
+use l7r_os::iso::utc;
+use l7r_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::super::tests::{put, NOW};

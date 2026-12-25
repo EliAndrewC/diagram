@@ -156,7 +156,9 @@ pub const RECORD: &[&str] = &[
     "rust/guard/shared/held_git",
     "rust/guard/shared/hooks",
     "rust/guard/shared/lane_facts",
+    "rust/guard/shared/os",
     "rust/guard/shared/records",
+    "rust/guard/shared/text",
     "rust/guard/shared/tree_walk",
 ];
 // The crates [`RECORD`] is the path-dependency closure of; what it holds beside that closure is [`RECORD_BESIDE`].
@@ -186,7 +188,9 @@ pub const CLAIMS: &[&str] = &[
     "rust/guard/shared/hooks",
     "rust/guard/shared/lane",
     "rust/guard/shared/lane_facts",
+    "rust/guard/shared/os",
     "rust/guard/shared/records",
+    "rust/guard/shared/text",
     "rust/guard/shared/tree_walk",
 ];
 // The crate [`CLAIMS`] is the path-dependency closure of.

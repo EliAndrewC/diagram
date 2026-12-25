@@ -61,12 +61,12 @@ const LABELS: [&str; 5] = ["Weighed", "Taken", "Rejected", "Reopens", "Measureme
 
 // The word for the trees of an older system, which the prose must not use.
 static CLONE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"(?i)\bclones?\b").unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(r"(?i)\bclones?\b").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // An escape token, the word that lets a refused call through a guard: it ends in `_OK`.
 static ESCAPE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"\b[A-Z][A-Z0-9_]*_OK\b").unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(r"\b[A-Z][A-Z0-9_]*_OK\b").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // A refusal's closing words, naming its rule.

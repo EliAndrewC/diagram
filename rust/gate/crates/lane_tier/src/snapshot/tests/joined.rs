@@ -16,7 +16,7 @@ fn world(tag: &str) -> World {
 
 // A line appended to the pool's log.
 fn pool_line(w: &World, line: &Value) {
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     text.push_str(&line.to_string());
     text.push('\n');

@@ -122,7 +122,7 @@ pub fn review(at: At<'_>, program: &str, (lines, d): (&[Value], &Value)) -> resu
     let tries = attempts(lines, d);
     let mark =
         super::marker(d["task"].as_str().unwrap_or_default()).replacen("run-", "restart-", 1);
-    let coordinator = l7r_base::layout::Layout::from_common(at.common).coordinator();
+    let coordinator = l7r_text::layout::Layout::from_common(at.common).coordinator();
     let started = bundle(at, lines, &tries, &mark).and_then(|file| {
         let prompt = format!(
             "Read {} and reply as your instructions say.",
@@ -361,7 +361,7 @@ pub fn sweep(at: At<'_>, proc: &Path) -> Vec<Value> {
 // ended before its reply is read.
 fn read(at: At<'_>, proc: &Path) -> Vec<Value> {
     let lines = log::read(at.common);
-    let clock = l7r_base::iso::parse(at.now).unwrap_or(0.0);
+    let clock = l7r_os::iso::parse(at.now).unwrap_or(0.0);
     let reaped: Vec<&Value> = lines.iter().filter(|l| is(l, reap::REAP)).collect();
     let bound = (at.env)("LANE_RESTART_REVIEW_S")
         .and_then(|v| v.trim().parse::<f64>().ok())

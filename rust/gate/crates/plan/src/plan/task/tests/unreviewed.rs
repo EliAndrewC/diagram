@@ -10,7 +10,7 @@ use super::super::{newly_held, push_owed, standalone_held, unreviewed};
 const DONE: &str = "## T04 the drain\n\n- one drain a tub\n\n";
 
 // Feature 476, its T04 ticked and its section still in plan.md, T05 open, no review of it, committed at review-tier `tier`.
-fn world(root: l7r_base::tempdir::TempDir) -> (l7r_base::tempdir::TempDir, PathBuf) {
+fn world(root: l7r_os::tempdir::TempDir) -> (l7r_os::tempdir::TempDir, PathBuf) {
     let plan = format!("# plan\n\nThe yard.\n\n{DONE}## T05 the bath\n\n- by the kitchen\n");
     let dir = feature_at(&root, Some(&plan), None, "476-x");
     let tasks = "# Tasks\n\n- [x] T04 the drain\n- [ ] T05 once R0 lands: the bath\n";
@@ -356,8 +356,8 @@ fn a_feature_that_only_moved_is_not_judged() {
         seen.set(seen.get() + usize::from(walks));
         None
     };
-    let before = l7r_base::spawn::answering(Some(std::rc::Rc::new(count)));
+    let before = l7r_os::spawn::answering(Some(std::rc::Rc::new(count)));
     let held = newly_held(&root, "HEAD^", "HEAD");
-    l7r_base::spawn::answering(before);
+    l7r_os::spawn::answering(before);
     assert_eq!((held, walked.get()), (Vec::new(), 0));
 }

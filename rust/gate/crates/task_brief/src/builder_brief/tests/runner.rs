@@ -347,7 +347,7 @@ fn a_brief_while_another_hand_brief_of_the_task_runs_is_refused() {
 #[test]
 fn a_briefing_lock_held_past_the_wait_is_missed_and_one_that_cannot_be_asked_holds_no_one() {
     use crate::run_held::{briefing_path, briefing_within, turn};
-    let dir = l7r_base::tempdir::TempDir::new("brief-missed");
+    let dir = l7r_os::tempdir::TempDir::new("brief-missed");
     let common = dir.path();
     let first = briefing_within(common, "9001 T01", (1, "a"), 0.0);
     assert!(!first.missed());
@@ -355,7 +355,7 @@ fn a_briefing_lock_held_past_the_wait_is_missed_and_one_that_cannot_be_asked_hol
     drop(first);
     assert!(!briefing_within(common, "9001 T01,T02", (2, "b"), 0.0).missed());
 
-    let dir = l7r_base::tempdir::TempDir::new("brief-unasked");
+    let dir = l7r_os::tempdir::TempDir::new("brief-unasked");
     let locks = briefing_path(dir.path(), "9001", "T01");
     let locks = locks.parent().unwrap();
     std::fs::create_dir_all(locks.parent().unwrap()).unwrap();

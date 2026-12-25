@@ -14,7 +14,7 @@ use l7r_base::sha256;
 fn git(repo: &Path, args: &[&str]) -> String {
     let who = ["-c", "user.email=t@t", "-c", "user.name=t"];
     let mut ask = Command::new("git");
-    let done = l7r_base::spawn::output(ask.arg("-C").arg(repo).args(who).args(args)).unwrap();
+    let done = l7r_os::spawn::output(ask.arg("-C").arg(repo).args(who).args(args)).unwrap();
     assert!(done.status.success(), "{args:?}");
     String::from_utf8_lossy(&done.stdout).trim().to_owned()
 }
@@ -24,7 +24,7 @@ fn git(repo: &Path, args: &[&str]) -> String {
 fn quiet_log() {
     static DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
     DIR.get_or_init(|| {
-        let dir = l7r_base::tempdir::beside_binary("gate-cohort-log");
+        let dir = l7r_os::tempdir::beside_binary("gate-cohort-log");
         std::env::set_var("GUARD_LOG_DIR", &dir);
         dir
     });
@@ -33,7 +33,7 @@ fn quiet_log() {
 // A clone at its first commit with `origin/main` there, written by `crate::fixture::built`. The ref is written directly, with no
 // origin to push to: the push reads only the ref, and each git process costs time in a test that must end within a tenth of a
 // second.
-fn repo() -> l7r_base::tempdir::Held<PathBuf> {
+fn repo() -> l7r_os::tempdir::Held<PathBuf> {
     quiet_log();
     let (dir, _) = crate::fixture::built(
         "push",
@@ -186,7 +186,7 @@ fn a_pass_stored_after_the_gate_s_own_scripts_move_is_served() {
 fn with_no_merge_base_nothing_is_skipped() {
     let tmp = scratch("nobase");
     // held in memory, the files on disk
-    l7r_base::testkit::git::run(&tmp.to_string_lossy(), &["init", "-q", "-b", "main"]);
+    l7r_os::testkit::git::run(&tmp.to_string_lossy(), &["init", "-q", "-b", "main"]);
     std::fs::write(tmp.join("a.txt"), "a\n").unwrap();
     git(&tmp, &["add", "-A"]);
     git(&tmp, &["commit", "-qm", "only"]);
@@ -223,7 +223,7 @@ fn tools(tree: &Path, off: bool) -> Tools {
     }
 }
 
-fn tree() -> l7r_base::tempdir::Held<PathBuf> {
+fn tree() -> l7r_os::tempdir::Held<PathBuf> {
     let root = repo();
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
     crate::write_executable(
@@ -515,7 +515,7 @@ fn a_closing_refusal_ends_the_run() {
         run_checks(&tools(&root, true), &[CLOSING], &root, &[]).code,
         1
     );
-    let dir = l7r_base::log::dir();
+    let dir = l7r_os::log::dir();
     let home = std::env::var("HOME").unwrap_or_default();
     let outside = home.is_empty() || !dir.starts_with(&home);
     assert!(outside, "{}", dir.display());
@@ -718,7 +718,7 @@ static PLACE: std::sync::Mutex<Option<PathBuf>> = std::sync::Mutex::new(None);
 // another test's thread forked holds its file, so the ask after a row waits; the ask inside a row does not.
 fn place_free(wait: f64) -> bool {
     let at = PLACE.lock().unwrap().clone().unwrap();
-    l7r_base::tool::flock_within(&at, wait).unwrap().is_some()
+    l7r_os::tool::flock_within(&at, wait).unwrap().is_some()
 }
 
 // A row asked in process holds what the caller hands it for its command form, from before its check to its end, and a row run as a
@@ -744,7 +744,7 @@ fn a_row_in_process_holds_its_place_while_its_check_runs() {
         hold: |words| {
             ASKED.lock().unwrap().push(words.join(" "));
             let at = PLACE.lock().unwrap().clone()?;
-            l7r_base::tool::flock_within(&at, 0.0).unwrap()
+            l7r_os::tool::flock_within(&at, 0.0).unwrap()
         },
         ..tools(&root, true)
     };

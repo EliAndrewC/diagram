@@ -2,7 +2,7 @@
 // decisions with the readings - the code, the locks, the pauses, git - given as shell functions of the test's own. What git and the
 // kernel really say is `e2e`'s.
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 // What `body` prints in an empty directory, the script sourced ahead of it. Its environment is a PATH alone, so no knob of the check
 // these tests run in is one of theirs.

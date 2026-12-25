@@ -24,11 +24,11 @@ use std::path::Path;
 use serde_json::Value;
 
 use crate::guards::coordinator_hooks::{common_of, coordinating};
-use l7r_base::log;
-use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_lane_facts::{knobs::foreground_s, knobs::COORDINATOR_FOREGROUND_S};
+use l7r_os::log;
+use l7r_os::session::Session;
 
 mod filing;
 
@@ -45,7 +45,7 @@ pub const GUARD: Guard = Guard {
 pub(crate) const SLOW: [&str; 5] = ["file-staged", "task-add", "prioritize", "owe", "wait-for"];
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
-    let root = l7r_base::env::opt("COORDINATOR_ROOT").map(std::path::PathBuf::from);
+    let root = l7r_text::env::opt("COORDINATOR_ROOT").map(std::path::PathBuf::from);
     judge(event, session, root.as_deref().or(session.clone_dir()))
 }
 

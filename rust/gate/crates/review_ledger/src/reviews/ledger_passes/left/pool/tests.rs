@@ -21,7 +21,7 @@ fn day(
     log: &[String],
     passes: &[(&str, &str, serde_json::Value)],
 ) -> (
-    l7r_base::tempdir::Held<std::path::PathBuf>,
+    l7r_os::tempdir::Held<std::path::PathBuf>,
     super::super::super::Env,
 ) {
     let (d, env) = world(tag, log);
@@ -97,7 +97,7 @@ fn by(builder: &str) -> serde_json::Value {
 fn nine(
     tag: &str,
 ) -> (
-    l7r_base::tempdir::Held<std::path::PathBuf>,
+    l7r_os::tempdir::Held<std::path::PathBuf>,
     super::super::super::Env,
 ) {
     let main = json!({"description": "Message check", "spawnDepth": 1});

@@ -5,8 +5,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use l7r_base::names::own;
 use l7r_lane::lane_log::HandIn;
+use l7r_text::names::own;
 
 use crate::builder_queue::State;
 

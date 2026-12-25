@@ -10,9 +10,9 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::py_text::py_lines;
-use l7r_base::py_text::strip;
 use l7r_records::features::lookup::PATTERN;
+use l7r_text::py_text::py_lines;
+use l7r_text::py_text::strip;
 use serde_json::Value;
 
 use super::settle::Transcripts;
@@ -20,7 +20,7 @@ use super::{py_path, text, Env, Pass};
 use crate::record::bundle::py_str;
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static FEATURE_DIR: LazyLock<Regex> = LazyLock::new(|| re(&[PATTERN, r"(\d{3})-"].concat()));
@@ -92,7 +92,7 @@ pub fn feature_questions(num: &str, repo: &Path, env: &Env) -> Result<BTreeSet<S
     let mut out = BTreeSet::new();
     // `L7R_CLAIMS_SHEET` against the cwd, else the layout's sheet, the one `make research-claim` writes
     let sheet = env.claims_sheet.as_deref().map_or_else(
-        || l7r_base::layout::claims_sheet(&env.cwd),
+        || l7r_text::layout::claims_sheet(&env.cwd),
         |named| env.cwd.join(py_path(named)),
     );
     if sheet.is_file() {
@@ -177,14 +177,14 @@ fn said_in(transcript: Option<&Path>) -> Result<Vec<String>, String> {
             continue;
         }
         let content = match rec.get("message") {
-            Some(m) if !l7r_base::pyjson::falsy(Some(m)) => {
+            Some(m) if !l7r_text::pyjson::falsy(Some(m)) => {
                 m.as_object().ok_or_else(|| no_get(m))?.get("content")
             }
             _ => None,
         };
         match content {
             None => {}
-            c if l7r_base::pyjson::falsy(c) => {}
+            c if l7r_text::pyjson::falsy(c) => {}
             Some(Value::String(s)) => out.push(s.clone()),
             Some(Value::Array(items)) => {
                 let mut said = Vec::new();
@@ -209,7 +209,7 @@ fn said_in(transcript: Option<&Path>) -> Result<Vec<String>, String> {
 
 // The number of this tree's active feature, by its feature pointer, or "".
 fn active_feature(repo: &Path) -> Result<String, String> {
-    let Some(rec) = std::fs::read_to_string(l7r_base::tooling_home::pointer(repo))
+    let Some(rec) = std::fs::read_to_string(l7r_os::tooling_home::pointer(repo))
         .ok()
         .and_then(|t| serde_json::from_str::<Value>(&t).ok())
     else {

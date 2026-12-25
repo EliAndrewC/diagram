@@ -17,7 +17,7 @@ limit is a GUESS, as `ident.json` says.
 - **`leaks_named`: what a test leaves fails its crate, by name, where it is found.** Checks and tests that never removed their
   scratch directories had left about 329,000 of them, roughly 126 GB, in `/tmp` (2026-11-11); so each crate's tests get a
   fresh `TMPDIR` the runner removes whole after every run, a killed test's leftovers with it, and an entry left in it fails
-  the crate with the fix (hold the directory in an `l7r_base::tempdir::TempDir`). Every way the checks run a crate's tests is
+  the crate with the fix (hold the directory in an `l7r_os::tempdir::TempDir`). Every way the checks run a crate's tests is
   held so: its built binary, its `cargo test` and its coverage binary. A file a test leaves outside that `TMPDIR` is not seen, a
   limit no source explains. A process is found by that `TMPDIR` in its
   environment, which every process a test starts inherits wherever it is reparented. A process that

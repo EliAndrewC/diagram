@@ -170,7 +170,7 @@ pub(super) fn record_task(
         .unwrap_or_default()
         .trim_start_matches('#')
         .trim();
-    let shared: Vec<&str> = l7r_base::plan_text::leading_tasks(title)
+    let shared: Vec<&str> = l7r_os::plan_text::leading_tasks(title)
         .into_iter()
         .filter(|t| *t != task && sections.get(*t) == Some(&section))
         .collect();
@@ -568,7 +568,7 @@ static ANY_CASE_ID: std::sync::LazyLock<fancy_regex::Regex> =
 // The offsets of `task`'s section in `plan`, as `task_sections` joins it: each heading whose title opens with the id, to the next heading
 // at its level or above; or, with none, the first heading that names it.
 fn section_spans(plan: &str, task: &str) -> Vec<(usize, usize)> {
-    let heads: Vec<(usize, usize, String)> = l7r_base::plan_text::HEAD
+    let heads: Vec<(usize, usize, String)> = l7r_os::plan_text::HEAD
         .captures_iter(plan)
         .map_while(Result::ok)
         .map(|c| {

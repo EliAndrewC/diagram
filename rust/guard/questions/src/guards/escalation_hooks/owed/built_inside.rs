@@ -10,8 +10,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use l7r_base::plan_text::{built_here, task_sections};
-use l7r_base::tool::ask;
+use l7r_os::plan_text::{built_here, task_sections};
+use l7r_os::tool::ask;
 use l7r_records::features::tasks::{line_id, ticked_ids, TextsAt};
 
 const DEVELOP: &str = "refs/heads/develop";

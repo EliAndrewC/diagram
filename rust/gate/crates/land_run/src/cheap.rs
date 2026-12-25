@@ -7,14 +7,14 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::py_text::strip;
 use l7r_gate_task_tick::tick::Section;
 use l7r_records::features::{rulings, splitlines};
+use l7r_text::py_text::strip;
 
 use super::{head, name_of, py_read, rel_of, Group, Land};
 use crate::Reply;
 
-// Its name in the tooling home (`l7r_base::tooling_home`).
+// Its name in the tooling home (`l7r_os::tooling_home`).
 const PHASE_TEMPLATE: &str = "templates/phase-checklist.md";
 static PHASE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\s*phase:\s*([a-z_]+)\s*$"));
 static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[([ xX])\] (\d\. \*\*[^*]+\*\*)"));
@@ -22,7 +22,7 @@ static FILED_INTO: LazyLock<Regex> =
     LazyLock::new(|| re(r"filed into (\S+) [ST]\d+(?:; commit (\S+) and)?"));
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A reply as a command's run is read: its code, its stdout then its stderr.
@@ -195,7 +195,7 @@ impl Land {
     fn stale_exempt_refusal(&self) -> Result<String, String> {
         let gate = self.gate();
         let mut cmd = self.command(&[&gate, "coverage-exempt", "stale"]);
-        let out = l7r_base::spawn::answered(&cmd, "")
+        let out = l7r_os::spawn::answered(&cmd, "")
             .map_or_else(|| cmd.stdin(std::process::Stdio::inherit()).output(), Ok)
             .map_err(|e| super::spawn_error(&gate, &e))?;
         if !out.status.success() {
@@ -573,7 +573,7 @@ impl Land {
             return Ok(String::new());
         };
         let rel = format!("{}/phases/{stage}.md", rel_of(&self.root, d));
-        let at = l7r_base::tooling_home::path(&self.root, PHASE_TEMPLATE);
+        let at = l7r_os::tooling_home::path(&self.root, PHASE_TEMPLATE);
         let template = py_read(&at)?;
         let boxes = boxes_in(&template);
         if !self.root.join(&rel).is_file() {
@@ -693,7 +693,7 @@ fn task_block(text: &str, task: &str) -> String {
         r"(?ms)^- \[[ xX]\] {}\b.*?(?=^- \[|\z)",
         fancy_regex::escape(task)
     );
-    l7r_base::regex::build(&pattern)
+    l7r_text::regex::build(&pattern)
         .ok()
         .and_then(|r| r.find(text).ok().flatten())
         .map_or_else(String::new, |m| m.as_str().to_owned())

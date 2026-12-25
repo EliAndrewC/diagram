@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::names::STANDALONE;
-use l7r_base::py_text::is_standalone;
+use l7r_text::names::STANDALONE;
+use l7r_text::py_text::is_standalone;
 
 use crate::features::lookup::{feature as found, At};
 use crate::features::{successors, tasks::open_text};
@@ -102,7 +102,7 @@ mod tests {
 
     #[test]
     fn a_close_out_is_found_in_its_conversion_s_feature_and_in_the_successors_that_stand() {
-        let dir = l7r_base::tempdir::TempDir::new("close-out-homes");
+        let dir = l7r_os::tempdir::TempDir::new("close-out-homes");
         let put = |p: &str, text: &str| {
             let to = dir.join("specs").join(p);
             std::fs::create_dir_all(to.parent().unwrap()).unwrap();
@@ -124,7 +124,7 @@ mod tests {
     // 502 named 511, 511 named 516 and 516 named 519, where the close-out of 502 T61 stood unfound (2026-12-24)
     #[test]
     fn a_close_out_is_found_at_the_end_of_a_chain_of_successors_and_a_ring_of_them_ends() {
-        let dir = l7r_base::tempdir::TempDir::new("close-out-chain");
+        let dir = l7r_os::tempdir::TempDir::new("close-out-chain");
         let put = |p: &str, text: &str| {
             let to = dir.join("specs").join(p);
             std::fs::create_dir_all(to.parent().unwrap()).unwrap();
@@ -165,7 +165,7 @@ mod tests {
     fn a_standalone_conversion_s_close_out_is_found_among_the_standalone_tasks() {
         let own = title(STANDALONE, "S50", "SOME_RULE");
         assert_eq!(closes(&own), Some((STANDALONE.into(), "S50".into())));
-        let dir = l7r_base::tempdir::TempDir::new("close-out-standalone");
+        let dir = l7r_os::tempdir::TempDir::new("close-out-standalone");
         let home = dir.join("specs/open/standalone-tasks");
         assert_eq!(open_task(&dir, STANDALONE, "S50"), None);
         std::fs::create_dir_all(&home).unwrap();

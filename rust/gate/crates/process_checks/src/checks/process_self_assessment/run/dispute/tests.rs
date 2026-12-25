@@ -12,12 +12,12 @@ const TRIGGER: &str = "ask:sa-SOME_RULE-2026-12-07-1";
 
 // A closed run: two items the copies differ on (the second only the assessor's copy holds), one proposed item, the copies and the
 // figures beside them.
-fn closed(tag: &str) -> l7r_base::tempdir::TempDir {
+fn closed(tag: &str) -> l7r_os::tempdir::TempDir {
     closed_in(held(tag))
 }
 
 // [`closed`]'s run written in the repository `root`.
-fn closed_in(root: l7r_base::tempdir::TempDir) -> l7r_base::tempdir::TempDir {
+fn closed_in(root: l7r_os::tempdir::TempDir) -> l7r_os::tempdir::TempDir {
     put(
         &root,
         &format!("{RUN}/findings.jsonl"),
@@ -66,12 +66,12 @@ fn say(root: &Path, by: &str, verdict: &str, why: &str) -> Result<String, String
 }
 
 // Two rounds, each side keeping its verdict: the dispute stands at the cap.
-fn at_cap(tag: &str) -> l7r_base::tempdir::TempDir {
+fn at_cap(tag: &str) -> l7r_os::tempdir::TempDir {
     to_cap(closed(tag))
 }
 
 // The rounds of [`at_cap`] on the closed run in `root`.
-fn to_cap(root: l7r_base::tempdir::TempDir) -> l7r_base::tempdir::TempDir {
+fn to_cap(root: l7r_os::tempdir::TempDir) -> l7r_os::tempdir::TempDir {
     for round in 1..=DISPUTE_CAP {
         say(
             &root,

@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::{self, Started};
 use l7r_gate_core::ci::fixtures::{commit, git};
+use l7r_text::builder_pool::{self, Started};
 
 use super::{common_of, env, pool_of, words};
 use crate::builder_tree::{run, Env};

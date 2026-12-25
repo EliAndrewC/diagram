@@ -483,7 +483,7 @@ fn the_replay_tells_each_build_both_ways() {
 // The real git: a scratch repository with a pool tree `b1`, its reflog and its event log.
 fn scratch_repo(dir: &Path) -> String {
     let git = |args: &[&str]| {
-        let done = l7r_base::spawn::output(
+        let done = l7r_os::spawn::output(
             std::process::Command::new("git")
                 .arg("-C")
                 .arg(dir)

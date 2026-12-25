@@ -12,7 +12,7 @@
 
 use std::path::Path;
 
-use l7r_base::spelled::program_of;
+use l7r_text::spelled::program_of;
 use l7r_tree_walk::tree::walk_judged;
 use l7r_tree_walk::tree::written::git_args;
 

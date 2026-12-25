@@ -231,7 +231,7 @@ fn a_tree_made_by_hand_answers_as_the_real_one_does() {
                 .args(words);
             let done = match held {
                 true => output(&cmd, input).unwrap(),
-                false => l7r_base::spawn::fed(&mut cmd, input.to_owned()).unwrap(),
+                false => l7r_os::spawn::fed(&mut cmd, input.to_owned()).unwrap(),
             };
             let out = String::from_utf8(done.stdout).unwrap();
             (done.status.code().unwrap(), out.trim_end().to_owned())

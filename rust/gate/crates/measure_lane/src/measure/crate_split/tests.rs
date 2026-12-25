@@ -24,7 +24,7 @@ fn write(root: &Path, files: &[(&str, &str)]) {
 }
 
 fn git(root: &Path, args: &[&str]) -> String {
-    let out = l7r_base::spawn::output(
+    let out = l7r_os::spawn::output(
         Command::new("git")
             .arg("-C")
             .arg(root)

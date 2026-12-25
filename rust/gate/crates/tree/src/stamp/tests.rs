@@ -20,7 +20,7 @@ fn common(at: &Path) -> PathBuf {
 }
 
 fn git(dir: &Path, args: &[&str]) -> String {
-    let said = l7r_base::testkit::git::run(&dir.to_string_lossy(), args);
+    let said = l7r_os::testkit::git::run(&dir.to_string_lossy(), args);
     assert!(said.ok(), "{args:?}: {}", said.err);
     said.out
 }
@@ -473,7 +473,7 @@ fn what_git_cannot_answer_refuses_rather_than_passes() {
     let refused = call(&dir, &["--check", "no-such-base"]);
     assert_eq!(refused.code, 1);
     assert!(refused.stderr.contains("git diff"));
-    let not_a_repo = l7r_base::tempdir::TempDir::new("gate-stamp-none");
+    let not_a_repo = l7r_os::tempdir::TempDir::new("gate-stamp-none");
     std::fs::create_dir_all(&not_a_repo).unwrap();
     for args in [
         ["--key", "diagram"],
@@ -651,13 +651,13 @@ fn layout_world(dir: &Path) -> PathBuf {
             &format!("gitdir: {}\n", gitdir.display()),
         );
     }
-    let coordinator = l7r_base::builder_pool::Tree {
+    let coordinator = l7r_text::builder_pool::Tree {
         tree: dir.join(".worktrees/coordinator"),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: "2026-12-01T00:00:00Z".to_owned(),
     };
-    l7r_base::builder_pool::write(&common, &[coordinator]).unwrap();
+    l7r_text::builder_pool::write(&common, &[coordinator]).unwrap();
     std::fs::canonicalize(common).unwrap()
 }
 
@@ -665,16 +665,16 @@ fn layout_world(dir: &Path) -> PathBuf {
 // alike. They are found from the files, as the resolver reads them, with no git asked; and a real checkout gives the same answer.
 #[test]
 fn in_the_new_layout_every_tree_keeps_its_stamps_in_the_checkout_s_common_directory() {
-    let dir = l7r_base::tempdir::TempDir::new("gate-stamp-layout");
+    let dir = l7r_os::tempdir::TempDir::new("gate-stamp-layout");
     let common = layout_world(&dir);
     let diagram = area_named("diagram").unwrap();
     let want = (
-        Some(l7r_base::layout::Shape::Layout),
+        Some(l7r_text::layout::Shape::Layout),
         Some(common.join("gate-green-diagram")),
     );
     for role in ["coordinator", "b1"] {
         let tree = dir.join(".worktrees").join(role);
-        let shape = l7r_base::layout::Layout::of(&tree).map(|l| l.shape());
+        let shape = l7r_text::layout::Layout::of(&tree).map(|l| l.shape());
         let got = (shape, stamp_path(&tree, diagram));
         assert_eq!(got, want, "{role}");
     }

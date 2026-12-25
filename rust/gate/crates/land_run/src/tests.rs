@@ -4,8 +4,8 @@ use std::path::Path;
 use std::rc::Rc;
 use std::time::Duration;
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put, scratch};
+use l7r_os::tempdir::TempDir;
 
 pub use crate::testkit::*;
 
@@ -358,7 +358,7 @@ fn the_helpers_read_as_the_python_did() {
     assert_eq!(super::name_of(Path::new("/")), "");
     assert!(super::decode(&[0xff]).is_err());
     assert!(super::spawn_error("p", &std::io::Error::other("x")).contains("'p'"));
-    let blank = l7r_base::env::Rooted::with(".", &[("LAND_BOXES", "  ")]);
+    let blank = l7r_text::env::Rooted::with(".", &[("LAND_BOXES", "  ")]);
     assert!(!super::set(&blank, "LAND_BOXES"));
     let dir = scratch("land-read");
     put(&dir, "a.txt", "a\r\nb\rc");
@@ -380,7 +380,7 @@ fn main_refuses_what_land_py_refused_before_it_landed() {
             NOTE,
             &scripts,
             &nothing,
-            &l7r_base::env::Rooted::with(".", &[])
+            &l7r_text::env::Rooted::with(".", &[])
         ),
         Ok(2)
     );
@@ -391,7 +391,7 @@ fn main_refuses_what_land_py_refused_before_it_landed() {
             NOTE,
             &scripts,
             &nothing,
-            &l7r_base::env::Rooted::with(".", &[])
+            &l7r_text::env::Rooted::with(".", &[])
         ),
         Ok(2)
     );
@@ -402,7 +402,7 @@ fn main_refuses_what_land_py_refused_before_it_landed() {
             "  ",
             &scripts,
             &nothing,
-            &l7r_base::env::Rooted::with(".", &[])
+            &l7r_text::env::Rooted::with(".", &[])
         ),
         Ok(2)
     );
@@ -413,7 +413,7 @@ fn main_refuses_what_land_py_refused_before_it_landed() {
             NOTE,
             &scripts,
             &nothing,
-            &l7r_base::env::Rooted::with(".", &[])
+            &l7r_text::env::Rooted::with(".", &[])
         ),
         Ok(2)
     );
@@ -426,7 +426,7 @@ fn main_refuses_what_land_py_refused_before_it_landed() {
         NOTE,
         &scripts,
         &nothing,
-        &l7r_base::env::Rooted::with(".", &[])
+        &l7r_text::env::Rooted::with(".", &[])
     )
     .is_err());
 }
@@ -459,7 +459,7 @@ pub(super) fn nothing() {}
 fn a_landing_with_nothing_captured_prints_its_lines() {
     let fx = fx("land-print");
     let mut land = Land::new_in(
-        &l7r_base::env::Rooted::with(fx.root.clone(), &[]),
+        &l7r_text::env::Rooted::with(fx.root.clone(), &[]),
         &fx.dir.join("tree/scripts"),
     );
     land.said = None;
@@ -525,22 +525,22 @@ fn a_landing_reads_its_own_escapes_and_logs_to_the_census() {
     let refused = pass(&fx);
     has(&refused, "plan decisions have no current CLEAR review");
     // read before this test names the census itself: the fixture's own build set it, or the check wrote the live log
-    let logged = l7r_base::log::dir();
+    let logged = l7r_os::log::dir();
     let census = quiet_census();
     assert_eq!(logged, census);
     let why = "a test's own escape, 451 T94 pin";
-    fx.land.root = l7r_base::env::Rooted::with(fx.root.clone(), &[("PLAN_REVIEW_OK", why)]);
+    fx.land.root = l7r_text::env::Rooted::with(fx.root.clone(), &[("PLAN_REVIEW_OK", why)]);
     let passed = pass(&fx);
     assert!(!passed.contains("no current CLEAR review"), "{passed}");
     let escaped = census_holding(why);
     assert_eq!(escaped, 1);
     let named = [("LAND_BOXES", "1"), ("ARBITER_OK", "a test's own")];
     let own = Land::new_in(
-        &l7r_base::env::Rooted::with(fx.root.clone(), &named),
+        &l7r_text::env::Rooted::with(fx.root.clone(), &named),
         Path::new("/s"),
     );
     let none = Land::new_in(
-        &l7r_base::env::Rooted::with(fx.root.clone(), &[]),
+        &l7r_text::env::Rooted::with(fx.root.clone(), &[]),
         Path::new("/s"),
     );
     let read = (own.boxes, own.arbiter_ok, none.boxes, none.arbiter_ok);
@@ -550,7 +550,7 @@ fn a_landing_reads_its_own_escapes_and_logs_to_the_census() {
 // Catches a landing on the tree's own tools that still passes on the hand-in's tool pins: each pin is taken out of what it runs.
 #[test]
 fn a_landing_on_its_own_tools_inherits_no_tool_pin() {
-    let t = l7r_base::tempdir::TempDir::new("land-own-tools");
+    let t = l7r_os::tempdir::TempDir::new("land-own-tools");
     let land = crate::Land::own_tools(t.path());
     assert_eq!(
         std::path::PathBuf::from(land.gate()),

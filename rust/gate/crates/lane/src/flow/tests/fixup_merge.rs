@@ -2,10 +2,10 @@
 // then finds nothing to resolve and files no repair. Left to the landing, main would stop on the same conflict and `staging` would lack
 // main until another builder had mended it.
 
-use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
 use l7r_lane::lane_log::write::repairs;
+use l7r_text::builder_pool;
 
 use super::{handed, World, DEVELOP, FEATURE, GATES, STAGING, WORK};
 

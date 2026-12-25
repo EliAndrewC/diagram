@@ -4,13 +4,13 @@ use serde_json::{json, Value};
 
 use super::{decide, GUARD};
 use crate::guards::builder_confine_hooks::tests::{put, world, World};
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
 use l7r_lane_facts::tree_memory;
+use l7r_os::session::Session;
 
 // What the guard says after a Bash call of `agent` (the main session where empty).
 fn ask(w: &World, agent: &str) -> Vec<String> {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let mut input = json!({"tool_name": "Bash", "cwd": w.tree, "tool_input": {"command": "ls"},
         "transcript_path": w.base.join("s.jsonl")});
     if !agent.is_empty() {

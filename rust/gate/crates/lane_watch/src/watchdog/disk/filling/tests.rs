@@ -2,7 +2,7 @@
 
 use std::fmt::Write as _;
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::{found, Bounds, FALL_GB, KIND, TMP_LOW_GB};
@@ -34,7 +34,7 @@ fn ask(lines: &[Value], log: &[Value], hour: f64) -> Vec<super::Finding> {
         folded
     });
     std::fs::write(common.join("l7r-lane/disk-sweep.jsonl"), text).unwrap();
-    let now = l7r_base::iso::parse("2026-12-24T00:00:00Z").unwrap() + hour * HOUR;
+    let now = l7r_os::iso::parse("2026-12-24T00:00:00Z").unwrap() + hour * HOUR;
     found(&common, log, now, BOUNDS, &Bounds::of(&|_| None))
 }
 

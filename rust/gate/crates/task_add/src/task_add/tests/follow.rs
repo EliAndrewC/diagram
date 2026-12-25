@@ -6,8 +6,8 @@ use super::*;
 // tree it is held as it is filed.
 #[test]
 fn a_filing_by_a_listed_task_s_builder_joins_a_follow_run() {
-    use l7r_base::builder_pool;
     use l7r_lane::pool_hold;
+    use l7r_text::builder_pool;
     let (_dir, root) = quick_repo("task-add-follow");
     put(&root, "specs/9001-x/tasks.md", "- [ ] T01 listed\n");
     landed(&root);

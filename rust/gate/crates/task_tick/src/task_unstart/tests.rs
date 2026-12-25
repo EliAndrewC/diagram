@@ -230,13 +230,13 @@ fn a_released_pool_tree_s_start_outlives_the_clone_s_undo_until_the_landing() {
     let common = root.join(".git");
     let (other, theirs) = other_tree(&dir, &root);
     let pool = |tasks: &[&str]| {
-        let tree = l7r_base::builder_pool::Tree {
+        let tree = l7r_text::builder_pool::Tree {
             tree: other.clone(),
             feature: "9001".to_owned(),
             tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
             since: "2026-11-26T00:00:00Z".to_owned(),
         };
-        l7r_base::builder_pool::write(&common, &[tree]).unwrap();
+        l7r_text::builder_pool::write(&common, &[tree]).unwrap();
     };
     pool(&["T01"]);
     assert_eq!(start(&words(&["9001", "T01"]), &other, &env).code, 0);

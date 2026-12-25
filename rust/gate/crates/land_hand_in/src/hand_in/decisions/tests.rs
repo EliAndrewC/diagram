@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::{listed, refusal, Asked};
 
@@ -119,7 +119,7 @@ fn the_list_is_asked_by_the_tier_the_task_was_briefed_at() {
     let mut wrong = Vec::new();
     for (in_force, owes, owes_none) in cases {
         let t = tree(Some(in_force));
-        let pool = t.path().join(".git").join(l7r_base::names::POOL_LOG);
+        let pool = t.path().join(".git").join(l7r_text::names::POOL_LOG);
         std::fs::write(&pool, format!("{log}\n")).unwrap();
         let judged = owes
             .iter()

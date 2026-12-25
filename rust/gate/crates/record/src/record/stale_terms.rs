@@ -32,7 +32,7 @@ const SKIP_DIR: &str = "measure";
 const COMMON: &str = "the and for that this with from are was were has have had not but its their they them then than into onto over each when where which while will would should could may must can one two all any more most some such only also both here there what how why who does did done being been same other after before under between against about";
 
 fn compiled(p: &str) -> Regex {
-    l7r_base::regex::build(p).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(p).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static TOKEN: LazyLock<Regex> =
@@ -462,7 +462,7 @@ fn read_ref(clone: &Path, reference: &str, feature: &str) -> Files {
     for full in names.split_whitespace() {
         let mut ask = Command::new("git");
         ask.arg("-C").arg(clone);
-        let shown = l7r_base::spawn::output(ask.args(["show", &format!("{reference}:{full}")]));
+        let shown = l7r_os::spawn::output(ask.args(["show", &format!("{reference}:{full}")]));
         if let Some(text) = shown.ok().and_then(|o| String::from_utf8(o.stdout).ok()) {
             out.insert(full[base.len()..].to_owned(), text);
         }
@@ -517,7 +517,7 @@ pub fn cli(args: &[String]) -> Reply {
         .to_string_lossy()
         .into_owned();
     // the review-round guard keeps its snapshot in the common git directory, so `--clone` may name a linked worktree
-    let snap = l7r_base::layout::common_git_dir(&clone)
+    let snap = l7r_text::layout::common_git_dir(&clone)
         .join("review-round")
         .join(&name)
         .join("snapshot");

@@ -13,8 +13,8 @@ use super::{
     EMBED_PLACES, HAND_IN_BASE, REVIEW_TIER,
 };
 use crate::switches::FILE;
-use l7r_base::builder_pool::Base;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
+use l7r_text::builder_pool::Base;
 
 // The knob `name` of a tree with no list of its own: the built-in row.
 fn built_in(name: &str) -> Knob {

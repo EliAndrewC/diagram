@@ -71,8 +71,10 @@
   builds as well as over the commits. The replay by commits charges everything above an edit; a builder compiles only what its own
   crates need.
 - **Taken**: `l7r_base` in three, filed as S164: 1.74% of 6,859 build minutes, and 0.57% of the modeled seconds by commits.
+  Built 2026-12-25 as `l7r_text`, `l7r_os` and what is left of `l7r_base`, and replayed on the moved tree: 2.07%, so it stays.
 - **Rejected**: a cut of any of the other seven: 0.1% of those minutes at most. A builder mostly compiles them again after taking a
   newer develop, which has often moved several of them at once.
-- **Measurements**: `measurements/2026-12-25/standalone-s157-eight-crates/results.md`.
-- **Reopens**: S164's replay on the moved tree showing no saving, or a later week in which a cut of one of the seven spares more than
+- **Measurements**: `measurements/2026-12-25/standalone-s157-eight-crates/results.md`, and
+  `measurements/2026-12-25/standalone-s164-base-in-three/results.md` on the moved tree.
+- **Reopens**: a later week in which a cut of one of the seven spares more than
   0.45% of the build minutes.

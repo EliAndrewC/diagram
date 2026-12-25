@@ -21,7 +21,7 @@ pub const KIND: &str = "disk-unswept";
 
 // The lines of the sweeps' record under `common` that read, in order; none where there is no record.
 fn record(common: &Path) -> Vec<Value> {
-    let record = l7r_base::names::lane_dir(common).join(l7r_base::names::DISK_SWEEP);
+    let record = l7r_text::names::lane_dir(common).join(l7r_text::names::DISK_SWEEP);
     let text = std::fs::read_to_string(record).unwrap_or_default();
     text.lines()
         .filter_map(|l| serde_json::from_str(l).ok())
@@ -33,14 +33,14 @@ fn ended(lines: &[Value]) -> Option<f64> {
     lines
         .iter()
         .rev()
-        .find_map(|l| l7r_base::iso::parse(l["utc"].as_str()?))
+        .find_map(|l| l7r_os::iso::parse(l["utc"].as_str()?))
 }
 
 // The last sweep in `lines` that died, as its start and the seconds it had: begun after `last`, the last end, with no later line of its own
 // and its time up at `now`.
 fn died(lines: &[Value], last: Option<f64>, now: f64) -> Option<(f64, f64)> {
     lines.iter().enumerate().rev().find_map(|(i, l)| {
-        let start = l7r_base::iso::parse(l["started"].as_str()?)?;
+        let start = l7r_os::iso::parse(l["started"].as_str()?)?;
         let limit = l["limit"].as_f64()?;
         let closed = lines[i + 1..]
             .iter()

@@ -7,8 +7,8 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use l7r_base::log::{write as log_write, Entry};
 use l7r_base::sha256;
+use l7r_os::log::{write as log_write, Entry};
 use serde_json::{json, Value};
 
 use crate::plan::{git_line, pretty};

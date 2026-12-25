@@ -1,8 +1,8 @@
 // A tree git cannot name: its credential file not copied, what its last holder left not dropped, and
 // its work never read as landed. Each is said or passed over, and none fails the handout.
 
-use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::git;
+use l7r_text::builder_pool;
 
 use super::{common_of, coordinator_entry, env, layout_world, words};
 use crate::builder_tree::{credentials, forget, run, tree_git_dir};

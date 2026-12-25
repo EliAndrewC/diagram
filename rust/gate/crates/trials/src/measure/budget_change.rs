@@ -26,9 +26,9 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value};
 
-use l7r_base::py_text::strip;
-use l7r_base::pyjson::py_float;
 use l7r_gate_core::record::args::{parse_with, Spec};
+use l7r_text::py_text::strip;
+use l7r_text::pyjson::py_float;
 
 use super::work_budget_bundle::{
     dumps_py, glob, loads, nonfinite, pool_sheets, py_re, read, sizes, R, RUNS,
@@ -118,12 +118,12 @@ fn verdict_of(path: &Path) -> R<String> {
         .map(strip)
         .find(|l| !l.is_empty());
     Ok(first.map_or_else(String::new, |l| {
-        let word = l7r_base::py_text::split(l)[0];
+        let word = l7r_text::py_text::split(l)[0];
         word.trim_matches(['*', ':', '`']).to_uppercase()
     }))
 }
 
-use l7r_base::py_text::py_float_text;
+use l7r_text::py_text::py_float_text;
 
 // An integer as Python's `int()` reads it: whitespace around it, a sign, `_` between digits.
 fn py_int_text(text: &str) -> Option<i64> {

@@ -142,7 +142,7 @@ impl Record {
     // The record under `common`; empty where none is kept or it does not parse.
     #[must_use]
     pub fn read(common: &Path) -> Self {
-        let file = l7r_base::names::lane_dir(common).join(FILE);
+        let file = l7r_text::names::lane_dir(common).join(FILE);
         let text = std::fs::read_to_string(file).unwrap_or_default();
         let v: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
         let stood = v["stood"].as_object().into_iter().flatten();
@@ -167,7 +167,7 @@ impl Record {
     // The record written under `common`, through a scratch file and a rename. A write that fails is passed over: the next check
     // counts from what was last kept, so a fault is said late and never wrongly.
     pub fn write(&self, common: &Path) {
-        let dir = l7r_base::names::lane_dir(common);
+        let dir = l7r_text::names::lane_dir(common);
         let stood: BTreeMap<&String, Value> = self
             .stood
             .iter()

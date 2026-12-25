@@ -39,7 +39,7 @@ fn refusal(task: &str, run: &str, utc: &str, heads: &str) -> serde_json::Value {
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_refused_task_is_held_back_a_minute_or_until_the_heads_move() {
-    let at = |utc: &str| l7r_base::iso::parse(utc).unwrap();
+    let at = |utc: &str| l7r_os::iso::parse(utc).unwrap();
     let lines = vec![
         refusal("477 T446", "r", "2026-12-13T04:39:29Z", "a b"),
         refusal("483 T59", "r", "2026-12-13T04:38:00Z", "a b"),

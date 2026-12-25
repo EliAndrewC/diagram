@@ -4,8 +4,8 @@
 
 use std::path::Path;
 
-use l7r_base::py_text::strip;
 use l7r_records::features::splitlines;
+use l7r_text::py_text::strip;
 use serde_json::Value;
 
 use super::truthy;

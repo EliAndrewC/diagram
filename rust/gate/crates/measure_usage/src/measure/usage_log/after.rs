@@ -176,7 +176,7 @@ pub fn sweep(common: &Path, homes: &Homes, now: u64) {
 
 // [`sweep`], waiting `wait` seconds for the lock.
 fn sweep_within(common: &Path, homes: &Homes, now: u64, wait: f64) {
-    let lock = l7r_base::tool::flock_within(&common.join(LOCK), wait);
+    let lock = l7r_os::tool::flock_within(&common.join(LOCK), wait);
     let (Ok(Some(_lock)), Some(projects)) = (lock, homes.projects.as_deref()) else {
         return;
     };
@@ -283,7 +283,7 @@ fn fill_within(
         .projects
         .as_deref()
         .ok_or("no HOME, so no transcripts")?;
-    let _lock = l7r_base::tool::flock_within(&common.join(LOCK), wait)
+    let _lock = l7r_os::tool::flock_within(&common.join(LOCK), wait)
         .map_err(|e| e.to_string())?
         .ok_or("the sampler is writing the log - run it again")?;
     let rows = log(common);
@@ -356,7 +356,7 @@ pub fn cli(args: &[String], var: &dyn Fn(&str) -> String, now: u64) -> Reply {
         let usage = "usage: l7r-gate measure usage-fill --root <tree>\n";
         return super::super::reply(String::new(), usage.to_owned(), 2);
     };
-    let done = l7r_base::layout::common_dir(Path::new(root))
+    let done = l7r_text::layout::common_dir(Path::new(root))
         .filter(|_| flag == "--root")
         .ok_or_else(|| format!("{flag} {root} names no repository"))
         .and_then(|common| fill(&common, &Homes::of(var), now).map(|got| (common, got)));

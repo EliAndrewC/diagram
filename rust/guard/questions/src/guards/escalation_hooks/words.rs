@@ -1,4 +1,4 @@
-// The word checks a pattern of these rules is gated by (`l7r_base::regex::Lazy`'s `could`). Every Stop is a process of its own and
+// The word checks a pattern of these rules is gated by (`l7r_text::regex::Lazy`'s `could`). Every Stop is a process of its own and
 // builds each pattern it reaches, so a pattern is reached only by a text that holds the words its every match holds. Each check is a
 // necessary condition: it may pass a text the pattern does not match, never refuse one it does. `builds.rs` holds both halves: a text
 // for each branch of each pattern, and what a Stop builds.

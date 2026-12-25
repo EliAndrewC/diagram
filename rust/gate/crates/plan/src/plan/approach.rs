@@ -14,9 +14,9 @@ use serde_json::{json, Value};
 use super::now_utc as rfc3339_now;
 use super::sections::re;
 use super::task::active_task;
-use l7r_base::layout;
 use l7r_records::features::archive::tasks_parts;
 use l7r_records::features::spec_dir;
+use l7r_text::layout;
 
 // The name each run is recorded under in the `usage_log`, for `make tool-yield`.
 pub(super) const USAGE_LOG_TOOL: &str = "approach_gate";
@@ -113,7 +113,7 @@ fn part_items(list: &str, part: &str) -> Vec<u32> {
 // PROCESS: TASK_APPROACH_ANSWERED.tooling_asked_less
 #[must_use]
 pub fn tooling_line(line: &str) -> bool {
-    matches!(l7r_base::change_kind::of(line), Some(Ok(t)) if t.domain == "tooling")
+    matches!(l7r_os::change_kind::of(line), Some(Ok(t)) if t.domain == "tooling")
 }
 
 // [`tooling_line`] of `task` of the feature at `dir`, open or closed.

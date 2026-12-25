@@ -46,7 +46,7 @@ fn git(common: &Path, args: &[&str]) -> (Option<i32>, String, String) {
 
 // [`git`] by the program `program`, so a test can name one that cannot start.
 fn run(program: &str, common: &Path, args: &[&str]) -> (Option<i32>, String, String) {
-    let ran = l7r_base::spawn::output(
+    let ran = l7r_os::spawn::output(
         Command::new(program)
             .arg("--git-dir")
             .arg(common)
@@ -173,7 +173,7 @@ fn read_once(file: &Path, tokens: &[&str]) -> Rc<Vec<Value>> {
 
 // The lane log's lines a `landed` condition reads: its `landed` and `eject` lines.
 fn lane_lines(common: &Path) -> Rc<Vec<Value>> {
-    let log = l7r_base::names::lane_dir(common).join(l7r_base::names::LANE_LOG);
+    let log = l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG);
     read_once(&log, &["\"landed\"", "\"eject\""])
 }
 
@@ -189,7 +189,7 @@ fn landed_lines(common: &Path) -> Vec<Value> {
 // Each task's hand-in held by [`MAIN`] (ancestry) or listed by a `landed` line; a task with several hand-ins (a repair's) holds
 // where any one does. An ejected hand-in (`lane_log::ejected`) has not landed, though main's ancestry keeps it beside its revert.
 fn landed(common: &Path, feature: &str, tasks: &[String]) -> Result<Option<String>, String> {
-    let pool = read_once(&common.join(l7r_base::names::POOL_LOG), &["\"done\""]);
+    let pool = read_once(&common.join(l7r_text::names::POOL_LOG), &["\"done\""]);
     let hand_ins = crate::lane_log::hand_ins(&pool);
     let listed: Vec<String> = landed_lines(common)
         .iter()
@@ -250,7 +250,7 @@ pub fn row_holds(common: &Path, row: &Value) -> Option<String> {
 #[must_use]
 pub fn knobs() -> (u64, u64) {
     let read = |name: &str, or: u64| {
-        l7r_base::env::opt(name)
+        l7r_text::env::opt(name)
             .and_then(|v| v.parse().ok())
             .unwrap_or(or)
     };

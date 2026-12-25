@@ -28,7 +28,7 @@ const { tree: TREE, feature: F, task: T, ident: ID } = A
 // tree. Nothing is committed, ticked or filed there (make tick and make file-staged refuse a pool tree, 500 T21): each step stages its
 // work, and the builder's `make builder-done T=<as>` carries it all in one commit that ticks both tasks. A pool tree with no `as`, or
 // an `as` in any other tree, is refused before anything runs: trials 13 and 14 (2026-12-21) each stopped at step 5 in a light tree.
-// Read by the tree's directory name as the pool names it (`l7r_base::builder_pool`), a script reaching no registry.
+// Read by the tree's directory name as the pool names it (`l7r_text::builder_pool`), a script reaching no registry.
 const POOL_TREE = /(?:^|[/-])(?:b|light)\d+\/*$/
 const AS = A.as || ''
 if (AS && !/^((\d+:)?T|S)\d+$/.test(AS)) throw new Error(`close-out: as ${AS} refused, nothing run - it is the close-out task's own id, T<n> or a standalone S<n>, or <feature>:T<n> in a successor`)

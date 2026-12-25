@@ -1,7 +1,7 @@
 use serde_json::{json, Value};
 
 use super::{hold, notes_of, read_reply, returned};
-use l7r_base::testkit::memory_clone_at as clone_at;
+use l7r_os::testkit::memory_clone_at as clone_at;
 
 #[test]
 fn a_reply_names_its_footnotes_whole() {

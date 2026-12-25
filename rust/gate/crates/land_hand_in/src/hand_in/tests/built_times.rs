@@ -29,7 +29,7 @@ fn the_work_s_sources_have_their_times_again_on_the_new_base() {
         ..Named::default()
     };
     let args = ["T01".to_owned(), "9001".to_owned()];
-    let base = l7r_base::builder_pool::hand_in_base(Some("origin"));
+    let base = l7r_text::builder_pool::hand_in_base(Some("origin"));
     let words = ("9001 T01: the work", "");
     // asked with the work applied on the new base, before the tree is freed and parked
     let applied = Cell::new(None);

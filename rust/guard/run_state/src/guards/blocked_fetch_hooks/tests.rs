@@ -6,10 +6,10 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{archived, clone_of, decide, fetch_of, judge, sans_heredocs, Ctx};
-use l7r_base::blocked::host;
-use l7r_base::session::Session;
 use l7r_base::sha256;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::blocked::host;
+use l7r_os::session::Session;
 
 const LIST: &str = r#"{"domains": [{"domain": "Bad.Example.", "reason": "machine text", "approved": {"date": "2026-10-02", "words": "block it"}}]}"#;
 
@@ -19,9 +19,9 @@ const B1: &str = "main/.worktrees/b1";
 // The guard's tree `tree/` holding the list, and the develop branch layout made of files alone: a main checkout `main/` whose
 // `.git` is the one registry, the coordinator's entry first, and two trees under `.worktrees/`, `coordinator` and `b1` ([`B1`]),
 // whose attempts log starts with `log`. Returns the directory and `b1`'s path as a `cwd`.
-fn world(tag: &str, log: &str) -> (l7r_base::tempdir::Held<PathBuf>, String) {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-fetch-{tag}"));
+fn world(tag: &str, log: &str) -> (l7r_os::tempdir::Held<PathBuf>, String) {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-fetch-{tag}"));
     let (keep, d) = {
         let canon = d.canonicalize().unwrap();
         (d, canon)
@@ -32,13 +32,13 @@ fn world(tag: &str, log: &str) -> (l7r_base::tempdir::Held<PathBuf>, String) {
     let coordinator = d.join("main/.worktrees/coordinator");
     worktree(&common, &coordinator, "coordinator");
     worktree(&common, &d.join(B1), "b1");
-    let entry = l7r_base::builder_pool::Tree {
+    let entry = l7r_text::builder_pool::Tree {
         tree: coordinator,
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&common, &[entry]).unwrap();
+    l7r_text::builder_pool::write(&common, &[entry]).unwrap();
     std::fs::write(d.join(B1).join("research/source-attempts.jsonl"), log).unwrap();
     let tree = d.join(B1).to_string_lossy().into_owned();
     (keep.hold(d), tree)
@@ -383,7 +383,7 @@ fn a_tree_of_the_layout_is_the_one_a_fetch_is_recorded_in() {
 // `.clones/`, and the main checkout is none.
 #[test]
 fn in_the_old_shape_a_clone_under_the_clones_directory_is_the_tree() {
-    let d = l7r_base::tempdir::TempDir::new("guard-fetch-old");
+    let d = l7r_os::tempdir::TempDir::new("guard-fetch-old");
     let canon = d.canonicalize().unwrap();
     let d = d.hold(canon);
     std::fs::create_dir_all(d.join("m/.git")).unwrap();

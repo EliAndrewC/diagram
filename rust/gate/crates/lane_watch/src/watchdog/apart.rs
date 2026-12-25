@@ -61,7 +61,7 @@ pub type Ask<'a> = dyn Fn(&str) -> Result<Value, String> + 'a;
 pub fn child(what: &str) -> Result<Value, String> {
     let mut c = Command::new(OWN);
     c.args(["lane", "watchdog", "ask", what]);
-    printed(l7r_base::spawn::output(&mut c))
+    printed(l7r_os::spawn::output(&mut c))
 }
 
 // The answer a child printed, `done` what it ended with.
@@ -291,7 +291,7 @@ pub fn cli(
     what: &str,
 ) -> Reply {
     // a log is parsed on several threads, and each new thread's own arena would keep what its part took
-    l7r_base::arena::cap();
+    l7r_os::arena::cap();
     match answer(common, env, shown, what) {
         Ok(got) => reply(format!("{got}\n"), String::new(), 0),
         Err(e) => reply(String::new(), e, 2),

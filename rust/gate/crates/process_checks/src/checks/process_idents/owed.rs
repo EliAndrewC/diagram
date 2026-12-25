@@ -43,9 +43,9 @@ fn last_base(root: &Path, name: &str) -> Option<String> {
     held.then(|| base.to_owned())
 }
 
-// The tasks landed on `develop` (`l7r_base::work_base`) since `base`: in its range, exact to the landing whatever the day.
+// The tasks landed on `develop` (`l7r_os::work_base`) since `base`: in its range, exact to the landing whatever the day.
 fn landed_after(root: &Path, base: &str) -> usize {
-    let range = format!("{base}..{}", l7r_base::work_base::of(root));
+    let range = format!("{base}..{}", l7r_os::work_base::of(root));
     landed(&log(root, &args(&range, None)), None)
 }
 
@@ -77,7 +77,7 @@ fn landed_since(main: &Main<'_>, since: &str) -> usize {
             since.to_owned(),
             log(
                 main.root,
-                &args(l7r_base::work_base::of(main.root), Some(since)),
+                &args(l7r_os::work_base::of(main.root), Some(since)),
             ),
         ));
     }
@@ -99,7 +99,7 @@ fn figure(name: &str, t: &Value, read: Figure<'_>, owed: &mut Vec<String>) {
     let target = words(t, "target");
     let pattern = words(t, "figure");
     let found = read(target).and_then(|out| {
-        let re = l7r_base::regex::build(pattern).ok()?;
+        let re = l7r_text::regex::build(pattern).ok()?;
         let caps = re.captures(&out).ok().flatten()?;
         caps.get(1)?.as_str().trim().parse::<f64>().ok()
     });
@@ -164,7 +164,7 @@ pub(super) fn due(
                 if n as f64 >= count {
                     owed.push(format!(
                         "{name}: {n} task(s) landed on {} since {from}, its trigger {} - measure it again",
-                        l7r_base::work_base::word(l7r_base::work_base::of(main.root)),
+                        l7r_os::work_base::word(l7r_os::work_base::of(main.root)),
                         t.get("count").map_or(String::new(), Value::to_string)
                     ));
                 }

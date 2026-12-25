@@ -4,7 +4,7 @@ use std::path::Path;
 
 use super::super::{at_rev, is_new, judge_staging, standing, why};
 use super::{based, commit, git, line, refused, repo, run_push, spec, OPEN, OVERFLOW, QUOTE};
-use l7r_base::tool::ask;
+use l7r_os::tool::ask;
 
 // Asserts FEATURE_FILED_WITH_GM_APPROVAL.new_features_only.
 // Catches a spec that the other side of a merge holds asked for an approval again, and a first spec beside a feature's other files read

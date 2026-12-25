@@ -42,7 +42,7 @@
 // payload with no `agent_id` (as `pool_idle_hooks` and `context_cap_hooks` tell a subagent), from no headless session (one the
 // lane's runner started, or another session's child: `l7r_lane_facts::agent::headless_here`) and from no session whose own
 // first prompt holds a `BUILDER-BRIEF` marker (`briefed_session`), in a clone that resolves and has a builder pool
-// (`l7r_base::builder_pool`'s registry). In the develop branch layout the clone is the layout resolver's coordinator tree
+// (`l7r_text::builder_pool`'s registry). In the develop branch layout the clone is the layout resolver's coordinator tree
 // (`<checkout>/.worktrees/coordinator`, `Session`'s answer once the registry names it), its common directory the checkout's
 // `.git` (`common_of`), and the coordinator's own registry entry is no pool. A session whose clone does not resolve and a clone
 // with no pool pass: a session with no builders has nobody to hand the work to.
@@ -75,10 +75,10 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde_json::{json, Value};
 
 use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::log;
-use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log;
+use l7r_os::session::Session;
 use l7r_tree_walk::tree::realpath;
 
 pub const GUARD: Guard = Guard {
@@ -311,7 +311,7 @@ fn carries_here(cmd: &str, standing: &str, clone: &Path) -> Vec<(&'static str, b
     {
         return Vec::new();
     }
-    let home = l7r_base::env::opt("HOME").unwrap_or_default();
+    let home = l7r_text::env::opt("HOME").unwrap_or_default();
     let start = Some(standing).filter(|c| !c.is_empty());
     let walk = l7r_tree_walk::tree::walk_judged(cmd, start, "", &home);
     let inside = |dir: &str| realpath(Path::new(dir)).starts_with(realpath(clone));
@@ -338,7 +338,7 @@ fn now(seam: Option<String>) -> f64 {
 pub(crate) fn common_of(clone: &Path) -> PathBuf {
     Some(clone)
         .filter(|c| c.join(".git").exists())
-        .and_then(l7r_base::layout::common_dir)
+        .and_then(l7r_text::layout::common_dir)
         .unwrap_or_else(|| clone.join(".git"))
 }
 
@@ -378,7 +378,7 @@ fn briefed_session(input: &Value) -> bool {
 pub(crate) fn coordinating(input: &Value, clone: &Path) -> bool {
     field(input, "agent_id").is_empty()
         && !l7r_lane_facts::agent::headless_here()
-        && l7r_base::builder_pool::read_all(&common_of(clone))
+        && l7r_text::builder_pool::read_all(&common_of(clone))
             .iter()
             .any(|t| !t.coordinator())
         && !briefed_session(input)
@@ -386,13 +386,13 @@ pub(crate) fn coordinating(input: &Value, clone: &Path) -> bool {
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     // a suite names its clone; a session's is the one it resolves to
-    let root = l7r_base::env::opt("COORDINATOR_ROOT").map(std::path::PathBuf::from);
+    let root = l7r_text::env::opt("COORDINATOR_ROOT").map(std::path::PathBuf::from);
     let clone = root.as_deref().or(session.clone_dir());
     judge(
         event,
         session,
         clone,
-        now(l7r_base::env::opt("L7R_PERMIT_NOW")),
+        now(l7r_text::env::opt("L7R_PERMIT_NOW")),
     )
 }
 
@@ -448,7 +448,7 @@ pub(crate) fn judge(
     // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.pool_required`
     // `COORDINATOR_ONLY_ORCHESTRATES.pool_required`: a clone with no builder pool has no builder to hand the work to; the
     // coordinator's own entry in the registry is no builder, while the lane's and the correctness tier's trees count
-    if !l7r_base::builder_pool::read_all(&common_of(clone))
+    if !l7r_text::builder_pool::read_all(&common_of(clone))
         .iter()
         .any(|t| !t.coordinator())
     {
@@ -498,7 +498,7 @@ pub(crate) fn judge(
         };
         return vec![Answer::Refuse(text)];
     }
-    let home = l7r_base::env::opt("HOME").unwrap_or_default();
+    let home = l7r_text::env::opt("HOME").unwrap_or_default();
     // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`
     // `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`: an archive in a merge, ahead of every escape
     let written = l7r_tree_walk::tree::written::written(cmd, standing, &home);

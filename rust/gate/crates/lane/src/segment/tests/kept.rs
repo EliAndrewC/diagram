@@ -164,7 +164,7 @@ fn the_refresh_keeps_the_line_as_made_and_makes_none_while_another_holds_its_loc
     assert!(made.ends_with(&segment(root)));
     std::fs::remove_file(kept_file(root)).unwrap();
     let lock = root.join(".git/l7r-lane").join(kept::LOCK);
-    let _held = l7r_base::tool::flock_within(&lock, 5.0).unwrap().unwrap();
+    let _held = l7r_os::tool::flock_within(&lock, 5.0).unwrap().unwrap();
     assert_eq!(
         kept::made(&root.join(".git"), root, &Told(root)),
         kept::Made::Locked
@@ -290,6 +290,6 @@ fn the_refresh_says_by_its_exit_why_it_kept_no_line() {
     assert_eq!(ask(&["segment", "--refresh"], root).code, 4);
     let left = std::fs::read_dir(common.join("l7r-lane")).unwrap().count();
     assert_eq!(left, 2, "the lock and the kept line's place alone");
-    let _held = l7r_base::tool::flock_within(&lock, 5.0).unwrap().unwrap();
+    let _held = l7r_os::tool::flock_within(&lock, 5.0).unwrap().unwrap();
     assert_eq!(ask(&["segment", "--refresh"], root).code, 3);
 }

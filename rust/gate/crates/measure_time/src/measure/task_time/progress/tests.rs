@@ -60,7 +60,7 @@ fn phase(
 // 20:25, its claims phase ended 20:25:50 and its cheap phase 20:26; T4 carried from b2 at 20:05 (before T2 took the tree) and never
 // landed; a `spec-fidelity` cut off at 20:02.
 #[expect(clippy::too_many_lines, reason = "one moment's whole world, listed")]
-fn world() -> l7r_base::tempdir::TempDir {
+fn world() -> l7r_os::tempdir::TempDir {
     let d = crate::checks::scratch("task-progress");
     let lines = vec![
         json!({"t": at("00:00"), "sid": "s", "ev": "UserPromptSubmit", "task": "T1"}),
@@ -413,7 +413,7 @@ fn the_command_line() {
 // held by T2, its builder `dddddddd2` in an open Read with a `make builder-checks` of its own in the background; tree c4 free, a
 // phase of it naming T6; a builder `eeeeeeee3` of T6 no tree is held for, in a foreground `make builder-checks` whose build phase
 // its own checkout wrote; and the session's foreground `make land` of T3 open, its end line already written.
-fn gaps() -> l7r_base::tempdir::TempDir {
+fn gaps() -> l7r_os::tempdir::TempDir {
     let d = crate::checks::scratch("task-progress-gaps");
     let make = |v: Value, target: &str| with(v, &json!({"make": target}));
     let builder =

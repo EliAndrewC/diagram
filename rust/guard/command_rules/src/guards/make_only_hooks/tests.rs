@@ -7,8 +7,8 @@ use serde_json::json;
 use super::wrapped::{lay, recipes, split_segment, target_name, words, wrapped_modules, Token};
 use super::writes::classify;
 use super::{classify_at, decide, judge, makefile_for, re, wrapped, Ctx};
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
 
 mod guard_writes;
 mod own_build;
@@ -292,14 +292,14 @@ fn a_name_bound_to_a_guard_file_is_judged_by_the_write_through_it() {
     assert!(!judged("p='x.sh'; p.write_text('x')"));
 }
 
-fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-makeonly-{tag}"));
+fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-makeonly-{tag}"));
     std::fs::write(d.join("a.py"), "x").unwrap();
     std::fs::write(d.join("Makefile"), MAKEFILE).unwrap();
     let held = d.canonicalize().unwrap();
     // the world stands for a project tree: under the temp directory a guard file's name would be scratch
-    l7r_base::env::set("CLONE_MAIN", &held);
+    l7r_text::env::set("CLONE_MAIN", &held);
     d.hold(held)
 }
 
@@ -434,7 +434,7 @@ fn the_rewrites_and_the_escape() {
 fn no_comment_passes_a_shell_write_of_the_root_makefile() {
     // Asserts GUARD_EDIT_STATES_REASON.makefile_permit_only.
     let d = world("root-makefile");
-    l7r_base::testkit::git::run(&d.to_string_lossy(), &["init", "-q"]);
+    l7r_os::testkit::git::run(&d.to_string_lossy(), &["init", "-q"]);
     std::fs::create_dir_all(d.join("sub")).unwrap();
     std::fs::write(d.join("w.py"), "open('Makefile', 'w').write('x')\n").unwrap();
     let full = d.join("Makefile").display().to_string();
@@ -560,8 +560,8 @@ fn an_escape_is_recorded_with_its_reason() {
     // Asserts EVERYTHING_RUNS_THROUGH_MAKE.fault_escaped.
     let d = world("recorded");
     // its own guard log: the crate's shared one can be emptied under it by a child run of this test binary
-    let log = l7r_base::tempdir::TempDir::new("escape-log");
-    l7r_base::env::set("GUARD_LOG_DIR", &*log);
+    let log = l7r_os::tempdir::TempDir::new("escape-log");
+    l7r_text::env::set("GUARD_LOG_DIR", &*log);
     let why = "it fired on correct work";
     assert!(run(
         &format!("sed -i s/a/b/ scripts/x-hooks.sh # GUARD_EDIT_OK: {why}"),
@@ -630,7 +630,7 @@ fn an_unclosed_quote_after_an_entry_point_is_judged_in_time() {
         println!("T113 answered {:?}", run(&cmd, &d));
         return;
     }
-    let (passed, said) = l7r_base::testkit::passes_in_time(
+    let (passed, said) = l7r_os::testkit::passes_in_time(
         "guards::make_only_hooks::tests::an_unclosed_quote_after_an_entry_point_is_judged_in_time",
         CHILD,
         30,
@@ -645,11 +645,11 @@ fn an_unclosed_quote_after_an_entry_point_is_judged_in_time() {
 #[test]
 fn the_mask_finds_the_quoted_strings_the_pattern_found() {
     let pattern =
-        l7r_base::regex::build(r#"(?s)(?<!-c )(?<!-c\t)(["'])(?:\\.|(?!\1).)*\1"#).unwrap();
+        l7r_text::regex::build(r#"(?s)(?<!-c )(?<!-c\t)(["'])(?:\\.|(?!\1).)*\1"#).unwrap();
     let pieces = [
         "\"", "'", "\\", "a", "-c ", "-c\t", "-", "c", " ", "\n", "é",
     ];
-    for text in l7r_base::testkit::texts_by(&pieces, 3) {
+    for text in l7r_os::testkit::texts_by(&pieces, 3) {
         let found: Vec<(usize, usize)> = pattern
             .find_iter(&text)
             .map_while(Result::ok)
@@ -702,7 +702,7 @@ fn the_patterns_on_a_command_position_are_whole_and_still_end_at_a_word() {
         &super::AT_OVERRIDE,
     ] {
         let text = pattern.as_str();
-        assert!(l7r_base::regex::whole(text), "{text}");
+        assert!(l7r_text::regex::whole(text), "{text}");
     }
     for (cmd, want) in [
         ("cargo tests", "ok"),

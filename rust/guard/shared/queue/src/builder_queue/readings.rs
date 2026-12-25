@@ -18,7 +18,7 @@ use l7r_records::features::lookup::{feature, is_feature_id, task, At};
 use l7r_records::features::task_view;
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // An open box of tasks.md: its id and the rest of its line.
@@ -54,13 +54,13 @@ pub type Lands = HashMap<String, HashMap<String, i64>>;
 // An ISO time in microseconds past the epoch, UTC. A time without a zone is read as UTC.
 #[must_use]
 pub fn instant(text: &str) -> Option<i64> {
-    l7r_base::iso::moment(text).map(|(at, zone)| at - zone.unwrap_or(0))
+    l7r_os::iso::moment(text).map(|(at, zone)| at - zone.unwrap_or(0))
 }
 
 // Now, in microseconds past the epoch: `L7R_WAITS_NOW` (an ISO time, for the tests), else the clock.
 #[must_use]
 pub fn now() -> i64 {
-    l7r_base::env::opt("L7R_WAITS_NOW")
+    l7r_text::env::opt("L7R_WAITS_NOW")
         .and_then(|n| instant(&n))
         .unwrap_or_else(|| {
             std::time::SystemTime::now()
@@ -73,7 +73,7 @@ pub fn now() -> i64 {
 // task in its `tasks` (a batch lands several), else its `task`. A task the log holds no such line for has none, and reads as landed
 // long ago.
 pub fn landings(root: &Path, feature: &str) -> Result<HashMap<String, i64>, String> {
-    let log = l7r_base::layout::log_path(root, feature);
+    let log = l7r_text::layout::log_path(root, feature);
     let mut out = HashMap::new();
     // a ranking that reads these is kept only while they read the same: said before a missing log returns, or the first landing it is
     // made for would move no print
@@ -287,7 +287,7 @@ pub struct Pick {
 
 // A feature directory's key: the number its name opens with.
 fn key_of(name: &str) -> String {
-    l7r_base::names::key_of(name)
+    l7r_text::names::key_of(name)
 }
 
 // The clone's feature directory keyed `key` (the first by name) and its open boxes; an empty name where none is.
@@ -309,7 +309,7 @@ fn feature_of(clone: &Path, key: &str) -> (String, Vec<(String, String)>) {
 // it. The common directory's parent would not do, since in the develop branch layout that is the main checkout, whose specs are
 // main's.
 fn clone_of(git_dir: &Path) -> PathBuf {
-    l7r_base::layout::Layout::from_common(git_dir).coordinator()
+    l7r_text::layout::Layout::from_common(git_dir).coordinator()
 }
 
 // The ranking of the coordinator's tree ([`clone_of`]) of the git common directory `git_dir`, with `prefer` the feature directory
@@ -504,7 +504,7 @@ fn open_where(
 // Whether a task waits on the GM's answer, so that it is not named as the next to start: an open question of his list names it
 // ([`l7r_records::gm_questions::Question::asks`]). Once the question is closed, the task can start.
 fn asks_the_gm(root: &Path, feature: &str, id: &str) -> bool {
-    let key = l7r_base::names::key_of(feature);
+    let key = l7r_text::names::key_of(feature);
     let moves = l7r_records::features::moved::moves(root);
     l7r_records::gm_questions::open(root)
         .iter()

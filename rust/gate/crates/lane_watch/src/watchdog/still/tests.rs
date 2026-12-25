@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::{commands, given, owner, since, still, STILL_S};
@@ -31,7 +31,7 @@ impl World {
     fn new(tag: &str) -> Self {
         let t = TempDir::new(tag);
         let common = t.path().join("m/.git");
-        std::fs::create_dir_all(l7r_base::names::lane_dir(&common)).unwrap();
+        std::fs::create_dir_all(l7r_text::names::lane_dir(&common)).unwrap();
         let output = t.path().join("s/tasks/bhung.output");
         std::fs::create_dir_all(output.parent().unwrap()).unwrap();
         std::fs::write(&output, "").unwrap();

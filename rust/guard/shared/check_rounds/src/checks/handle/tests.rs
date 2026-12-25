@@ -4,17 +4,17 @@ use serde_json::{json, Value};
 
 use super::{batch_refusal, blocked_text, close, escape_for, escaped, handle};
 use crate::checks::{load, save};
-use l7r_base::testkit::memory_clone_at as clone_at;
+use l7r_os::testkit::memory_clone_at as clone_at;
 
 const MANIFEST: &str = "unit: quote-check:0105.drawing#bath abc\n";
 
 fn setup(
     tag: &str,
 ) -> (
-    l7r_base::tempdir::Held<std::path::PathBuf>,
+    l7r_os::tempdir::Held<std::path::PathBuf>,
     std::path::PathBuf,
 ) {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let root = clone_at(tag);
     let manifest = root.join("MANIFEST.md");
     std::fs::write(&manifest, MANIFEST).unwrap();
@@ -659,7 +659,7 @@ fn a_record_round_follows_its_unit_across_features() {
 }
 
 fn git(at: &Path, args: &[&str]) {
-    let said = l7r_base::tool::ask(at, "git", args, "");
+    let said = l7r_os::tool::ask(at, "git", args, "");
     assert!(said.ok(), "{args:?}: {}", said.err);
 }
 
@@ -703,7 +703,7 @@ fn we_land(root: &Path, file: &str, body: &str) {
 }
 
 // A clone whose 0097 page is on `origin/main`.
-fn with_page(tag: &str) -> l7r_base::tempdir::Held<std::path::PathBuf> {
+fn with_page(tag: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
     let (root, _) = setup(tag);
     let page = "<p>Rowhouses ran about 80 to 300 ft long.</p>";
     we_land(&root, "research/questions/0097-staff-rowhouses.html", page);
@@ -880,7 +880,7 @@ fn a_wave_s_cascade_question_runs_one_diff_and_none_under_the_state_s_lock() {
     assert_eq!(counted() - before, 2);
     // another call counting this tree now: this one asks nothing
     let lock = root.join(".git/cascade-lines.lock");
-    let held = l7r_base::tool::flock_within(&lock, 10.0).unwrap().unwrap();
+    let held = l7r_os::tool::flock_within(&lock, 10.0).unwrap().unwrap();
     super::cascade_check(&|_| vec![later; 50], &root, later);
     assert_eq!(counted() - before, 2);
     assert!(!root.join(".git/arbiter-owed.json").exists());
@@ -929,7 +929,7 @@ fn an_arbiter_dispatch_on_another_feature_s_ruled_trigger_is_refused_and_its_owe
 mod e2e {
     use std::path::Path;
 
-    use l7r_base::tool::ask;
+    use l7r_os::tool::ask;
 
     const WHO: [&str; 4] = ["-c", "user.name=t", "-c", "user.email=t@t"];
 
@@ -952,7 +952,7 @@ mod e2e {
 
     #[test]
     fn a_push_and_a_fetch_are_told_as_the_tests_in_memory_tell_them() {
-        let held = l7r_base::testkit::dir("reflog");
+        let held = l7r_os::testkit::dir("reflog");
         let [up, ours, theirs] = ["up", "ours", "theirs"].map(|d| held.path().join(d));
         for at in [&up, &ours, &theirs] {
             std::fs::create_dir_all(at).unwrap();
@@ -991,7 +991,7 @@ fn a_call_with_no_cwd_is_where_the_program_runs_and_nowhere_in_a_test() {
     let here = std::env::current_dir().unwrap();
     assert_eq!(super::cwd_of(&call), "/nonexistent-l7r-test-cwd");
     assert_eq!(
-        l7r_base::env::as_program(|| super::cwd_of(&call)),
+        l7r_text::env::as_program(|| super::cwd_of(&call)),
         here.to_string_lossy()
     );
 }

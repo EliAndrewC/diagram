@@ -7,12 +7,12 @@ use std::process::Command;
 use serde_json::json;
 
 use super::{holds, holds_at, serves_hand_ins};
-use l7r_base::builder_pool::Base;
-use l7r_base::names::lane_dir;
-use l7r_base::names::LANE_LOG;
-use l7r_base::tempdir::TempDir;
-use l7r_base::tool::flock;
 use l7r_lane_facts::runner::RUNNER_LOCK;
+use l7r_os::tempdir::TempDir;
+use l7r_os::tool::flock;
+use l7r_text::builder_pool::Base;
+use l7r_text::names::lane_dir;
+use l7r_text::names::LANE_LOG;
 
 fn lane(common: &Path, lines: &[serde_json::Value]) {
     std::fs::create_dir_all(lane_dir(common)).unwrap();
@@ -38,23 +38,23 @@ fn checkout(t: &TempDir) -> (PathBuf, PathBuf) {
     let common = t.path().join(".git");
     let coordinator = t.path().join(".worktrees/coordinator");
     std::fs::create_dir_all(&common).unwrap();
-    let entry = l7r_base::builder_pool::Tree {
+    let entry = l7r_text::builder_pool::Tree {
         tree: coordinator.clone(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&common, &[entry]).unwrap();
+    l7r_text::builder_pool::write(&common, &[entry]).unwrap();
     (common, coordinator)
 }
 
 // `git -C <repo> <args>`'s trimmed stdout, the repository held in memory (`testkit::git`).
 fn git(repo: &Path, args: &[&str]) -> String {
     if args.first() == Some(&"init") {
-        assert!(l7r_base::testkit::git::run(&repo.to_string_lossy(), args).ok());
+        assert!(l7r_os::testkit::git::run(&repo.to_string_lossy(), args).ok());
         return String::new();
     }
-    let out = l7r_base::spawn::output(Command::new("git").arg("-C").arg(repo).args(args)).unwrap();
+    let out = l7r_os::spawn::output(Command::new("git").arg("-C").arg(repo).args(args)).unwrap();
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
@@ -168,13 +168,13 @@ fn from_phase_2_s_base_a_waiting_hand_in_holds_with_no_runner_and_no_lane_log() 
     std::fs::write(common.join("builder-pool.log"), done(&shas[0], "461 T12")).unwrap();
     let want = format!("hand-in 461 T12 ({}) waiting", &shas[0][..10]);
     // no entry in the coordinator's record is origin, and the environment says nothing
-    l7r_base::env::set("HAND_IN_BASE", "clone");
+    l7r_text::env::set("HAND_IN_BASE", "clone");
     assert_eq!(holds(&common), Some(want.clone()));
     for serves in ["origin", "staged"] {
         knob(&coordinator, serves);
         assert_eq!(holds(&common), Some(want.clone()));
     }
-    l7r_base::env::set("HAND_IN_BASE", "origin");
+    l7r_text::env::set("HAND_IN_BASE", "origin");
     for quiet in ["clone", "soon"] {
         knob(&coordinator, quiet);
         assert_eq!(holds(&common), None);

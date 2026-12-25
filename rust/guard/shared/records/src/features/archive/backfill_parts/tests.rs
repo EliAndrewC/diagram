@@ -4,7 +4,7 @@ use std::fmt::Write as _;
 
 use super::*;
 use crate::features::archive::MD_BOUND;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 // A backfill.md of `count` passed-over lines of about 600 bytes under its head, its second section's heading after the fifth, and a
 // fenced example whose `- ` line is no unit.

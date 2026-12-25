@@ -50,7 +50,7 @@ static IN_REGEX: LazyLock<Regex> =
 const CODE: [&str; 4] = ["rust/", "scripts/", "Makefile", ".claude/"];
 
 fn pattern(text: &str) -> Regex {
-    l7r_base::regex::build(text).unwrap()
+    l7r_text::regex::build(text).unwrap()
 }
 
 // Whether `path` is text left as written whole.

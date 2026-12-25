@@ -516,11 +516,11 @@ fn tasks_without_approach(spec_dir: &Path, plan: &str) -> Vec<String> {
                 .collect::<Vec<_>>()
         })
         .collect();
-    let headed: Vec<&str> = l7r_base::plan_text::HEAD
+    let headed: Vec<&str> = l7r_os::plan_text::HEAD
         .captures_iter(&joined)
         .map_while(Result::ok)
         .filter_map(|c| c.get(2))
-        .flat_map(|t| l7r_base::plan_text::leading_tasks(t.as_str()))
+        .flat_map(|t| l7r_os::plan_text::leading_tasks(t.as_str()))
         .collect();
     // a task whose procedure replaces the plan review writes no Approach block
     let replaced = super::procedure::replacing_in(spec_dir).tasks;
@@ -681,7 +681,7 @@ fn block_task(body: &str) -> String {
         .unwrap_or("")
         .trim_start_matches('#')
         .trim();
-    l7r_base::plan_text::leading_task(title)
+    l7r_os::plan_text::leading_task(title)
         .unwrap_or("")
         .to_owned()
 }

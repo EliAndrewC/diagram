@@ -4,10 +4,10 @@ use serde_json::{json, Value};
 
 use super::{listed, note, LINE, MARKED};
 use crate::guards::escalation_hooks::judge;
-use l7r_base::session::Session;
-use l7r_base::tempdir::TempDir;
 use l7r_hooks::protocol::{Answer, Event};
 use l7r_lane_facts::shown;
+use l7r_os::session::Session;
+use l7r_os::tempdir::TempDir;
 
 const NOTICE: &str = "<task-notification>\n<task-id>b1</task-id>";
 const PEER: &str = "<cross-session-message from=\"u\">done</cross-session-message>";
@@ -169,7 +169,7 @@ fn a_quiet_turn_shows_only_what_a_mark_opens() {
     let sub = json!({"agent_id": "a1", "message_id": "d", "delta": "x"});
     assert!(t.event("MessageDisplay", sub).is_empty());
     // the ended day's figure with it, once
-    std::fs::create_dir_all(l7r_base::names::lane_dir(&t.d.join(".git"))).unwrap();
+    std::fs::create_dir_all(l7r_text::names::lane_dir(&t.d.join(".git"))).unwrap();
     shown::day_ended(&t.d.join(".git"), "yesterday: 3\n");
     let line = listed(&["Queued as S1.".to_owned()]).unwrap();
     assert_eq!(

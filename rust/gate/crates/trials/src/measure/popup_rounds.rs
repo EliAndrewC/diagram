@@ -84,7 +84,7 @@ fn dispatches(state: &Value) -> Vec<&Value> {
 // The open checks' state, kept in the git directory that all worktrees share. It is asked of the resolver, since a worktree's own `.git`
 // is a file and no folder to join onto; with no repository above `clone`, no state.
 fn state_of(clone: &Path) -> Value {
-    l7r_base::layout::common_dir(clone).map_or_else(
+    l7r_text::layout::common_dir(clone).map_or_else(
         || json!({}),
         |dir| l7r_check_rounds::checks::store::load_all(&dir.join("checks-open.json")),
     )

@@ -21,7 +21,7 @@ fn replaces(tree: &Path, s: &Shown) -> bool {
     let c = &s.change;
     !c.tasks.is_empty()
         && c.tasks.iter().all(|t| {
-            let (feature, task) = l7r_base::names::own(&c.feature, t);
+            let (feature, task) = l7r_text::names::own(&c.feature, t);
             l7r_gate_plan::plan::resolve_feature(feature, tree)
                 .is_some_and(|dir| l7r_gate_plan::plan::replaces_plan_review(&dir, task))
         })

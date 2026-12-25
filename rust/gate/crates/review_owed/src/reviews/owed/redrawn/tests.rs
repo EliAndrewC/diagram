@@ -215,7 +215,7 @@ const DRIVER: &str = "rust/phases/src/driver";
 const C: &str = r#"<svg><g data-kind="hall"/><g data-kind="well"/><g data-kind="-"/></svg>"#;
 
 // Two hamlets - the polder Kuwabata and the comb Inashiro - and a generated compound, the engines that draw them, all at the base.
-fn world(name: &str) -> l7r_base::tempdir::Held<std::path::PathBuf> {
+fn world(name: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
     let r = repo(name);
     hamlet(&r, "inashiro", &["paddy", "weir", "marsh"]);
     hamlet(

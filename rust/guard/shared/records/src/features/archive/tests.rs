@@ -3,8 +3,8 @@
 use std::path::Path;
 
 use super::*;
-use l7r_base::plan_text::task_sections;
-use l7r_base::tempdir::TempDir;
+use l7r_os::plan_text::task_sections;
+use l7r_os::tempdir::TempDir;
 
 // A plan section of about `bytes` bytes under `heading`, in lines of 100 bytes as a record's prose stands, since a cut falls at a
 // line break.
@@ -318,7 +318,7 @@ fn a_review_part_is_read_for_its_task_beside_the_live_record() {
 
 // `git <args>` in `at`, asserted to succeed.
 fn git_in(at: &Path, args: &[&str]) -> String {
-    let said = l7r_base::testkit::git::run(&at.to_string_lossy(), args);
+    let said = l7r_os::testkit::git::run(&at.to_string_lossy(), args);
     assert!(said.ok(), "git {args:?}");
     said.out
 }

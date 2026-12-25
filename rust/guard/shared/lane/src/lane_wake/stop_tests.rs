@@ -8,16 +8,16 @@ use std::process::Command;
 use serde_json::json;
 
 use crate::lane_log::PARSED;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 // `git -C <repo> <args>`'s trimmed stdout, the repository held in memory (`testkit::git`).
 fn git(repo: &Path, args: &[&str]) -> String {
     if args.first() == Some(&"init") {
-        assert!(l7r_base::testkit::git::run(&repo.to_string_lossy(), args).ok());
+        assert!(l7r_os::testkit::git::run(&repo.to_string_lossy(), args).ok());
         return String::new();
     }
     let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
-    let out = l7r_base::spawn::output(Command::new("git").arg("-C").arg(repo).args(who).args(args))
+    let out = l7r_os::spawn::output(Command::new("git").arg("-C").arg(repo).args(who).args(args))
         .unwrap();
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
@@ -51,17 +51,17 @@ fn world(t: &TempDir) -> (std::path::PathBuf, f64) {
         .parse()
         .unwrap();
     let common = t.path().join(".git");
-    let coordinator = l7r_base::builder_pool::Tree {
+    let coordinator = l7r_text::builder_pool::Tree {
         tree: t.path().join(".worktrees/coordinator"),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&common, &[coordinator]).unwrap();
-    std::fs::create_dir_all(l7r_base::names::lane_dir(&common)).unwrap();
+    l7r_text::builder_pool::write(&common, &[coordinator]).unwrap();
+    std::fs::create_dir_all(l7r_text::names::lane_dir(&common)).unwrap();
     let batch = json!({"event": "batch", "batch": "461-1", "changes": ["abcdef1"]});
     std::fs::write(
-        l7r_base::names::lane_dir(&common).join(l7r_base::names::LANE_LOG),
+        l7r_text::names::lane_dir(&common).join(l7r_text::names::LANE_LOG),
         batch.to_string() + "\n",
     )
     .unwrap();
@@ -94,7 +94,7 @@ fn a_stop_parses_the_lane_log_and_the_pool_log_once() {
     assert_eq!(hold.waiting, 1);
     assert!(stall.waits_on.iter().any(|w| w.starts_with("batch 461-1")));
     assert_eq!(
-        (parsed(l7r_base::names::LANE_LOG), parsed(super::POOL_LOG)),
+        (parsed(l7r_text::names::LANE_LOG), parsed(super::POOL_LOG)),
         (1, 0)
     );
 }
@@ -118,7 +118,7 @@ fn a_stop_forms_the_lane_batches_once() {
 fn a_stop_parses_only_the_lines_its_rules_read() {
     let t = TempDir::new("lane-stop-lines");
     let (common, now) = world(&t);
-    let lane = l7r_base::names::lane_dir(&common).join(l7r_base::names::LANE_LOG);
+    let lane = l7r_text::names::lane_dir(&common).join(l7r_text::names::LANE_LOG);
     let pool = common.join(super::POOL_LOG);
     let mut text = std::fs::read_to_string(&lane).unwrap();
     for i in 0..50 {
@@ -166,7 +166,7 @@ fn a_stop_parses_only_the_lines_its_rules_read() {
 fn a_reading_parses_no_line_its_readers_never_read() {
     let t = TempDir::new("lane-reading-lines");
     let (common, _) = world(&t);
-    let lane = l7r_base::names::lane_dir(&common).join(l7r_base::names::LANE_LOG);
+    let lane = l7r_text::names::lane_dir(&common).join(l7r_text::names::LANE_LOG);
     let pool = common.join(super::POOL_LOG);
     let mut text = std::fs::read_to_string(&lane).unwrap();
     let _ = writeln!(text, "{}", json!({"event": "knob", "name": "x"}));
@@ -187,7 +187,7 @@ fn a_reading_keeps_its_lines_by_the_logs_growth() {
     let _ = super::Reading::new(common.clone()).logs();
     let kept = std::fs::read_dir(common.join("l7r-cache")).map_or(0, Iterator::count);
     assert_eq!(kept, 2, "one index a log");
-    let lane = l7r_base::names::lane_dir(&common).join(l7r_base::names::LANE_LOG);
+    let lane = l7r_text::names::lane_dir(&common).join(l7r_text::names::LANE_LOG);
     let mut text = std::fs::read_to_string(&lane).unwrap();
     let batch = json!({"event": "batch", "batch": "461-2", "changes": []});
     let _ = writeln!(text, "{batch}");

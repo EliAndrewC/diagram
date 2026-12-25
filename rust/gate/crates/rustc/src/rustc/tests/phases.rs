@@ -288,9 +288,9 @@ fn the_run_s_target_is_its_make_s_first_goal_or_the_gate_s_own_form() {
 #[test]
 fn a_builder_s_base_and_comment_test_are_timed() {
     use super::super::phase::asked_under;
-    let dir = l7r_base::tempdir::TempDir::new("516-t21-asked");
+    let dir = l7r_os::tempdir::TempDir::new("516-t21-asked");
     let events = dir.join("events").display().to_string();
-    let root = l7r_base::env::Rooted::with(dir.path(), &[("L7R_EVENTS_DIR", &events)]);
+    let root = l7r_text::env::Rooted::with(dir.path(), &[("L7R_EVENTS_DIR", &events)]);
     let go = |code| {
         move |_: &Path| Reply {
             stdout: "said".to_owned(),

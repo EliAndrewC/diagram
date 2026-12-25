@@ -64,7 +64,7 @@ fn moved(root: &Path, a: &[&str]) -> crate::Reply {
 }
 
 fn common(root: &Path) -> PathBuf {
-    l7r_base::layout::common_dir(root).unwrap()
+    l7r_text::layout::common_dir(root).unwrap()
 }
 
 // Catches a task moved whose waits, or the waits on it, are read as met: what it waited on is open where it was, and what waited on it, by

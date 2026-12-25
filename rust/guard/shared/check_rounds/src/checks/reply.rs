@@ -7,10 +7,10 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use l7r_base::py_text::py_lines;
+use l7r_text::py_text::py_lines;
 
 static EDIT: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(
+    l7r_text::regex::build(
         r"(?sm)^(?P<ind>[ \t]*)EDIT[ \t]+(?:\((?P<cat>[A-Za-z][A-Za-z -]*)\)[ \t]+)?`?(?P<path>[^\n`]+?)`?[ \t]*\n\k<ind><<<\n(?P<old>.*?)\n\k<ind>===\n(?P<new>.*?)\n?\k<ind>>>>[ \t]*$",
     )
     .unwrap_or_else(|e| unreachable!("{e}"))
@@ -244,7 +244,7 @@ mod tests {
     use super::{
         blocks, categorized, factual, reply_file, reply_of, response_text, unread_edits, NO_EDIT,
     };
-    use l7r_base::testkit::dir;
+    use l7r_os::testkit::dir;
 
     // An EDIT header or fence the parser does not read is named, never dropped: the category after the path, a bullet, bold, a fence at
     // another indent. A block that is read, prose naming EDIT and `EDITS:` are not named.
@@ -290,7 +290,7 @@ mod tests {
     // indented or bold - as no block.
     #[test]
     fn every_check_agent_names_the_no_edit_line_the_parser_reads() {
-        let named = l7r_base::regex::build(r"(?i)\bEDIT\W{0,4}(none|n/a|no edit)\b").unwrap();
+        let named = l7r_text::regex::build(r"(?i)\bEDIT\W{0,4}(none|n/a|no edit)\b").unwrap();
         // the plain word first: the pattern over every line of every agent file was most of the test's time
         let says_edit = |l: &str| l.to_ascii_lowercase().contains("edit");
         let agents =
@@ -483,11 +483,11 @@ mod tests {
     #[test]
     fn lines_split_as_python_splits_them() {
         assert_eq!(
-            l7r_base::py_text::py_lines("a\r\nb\u{2028}c\rd\ne"),
+            l7r_text::py_text::py_lines("a\r\nb\u{2028}c\rd\ne"),
             ["a", "b", "c", "d", "e"]
         );
-        assert_eq!(l7r_base::py_text::py_lines("a\n"), ["a"]);
-        assert!(l7r_base::py_text::py_lines("").is_empty());
+        assert_eq!(l7r_text::py_text::py_lines("a\n"), ["a"]);
+        assert!(l7r_text::py_text::py_lines("").is_empty());
         // The byte scan against the char scan: every boundary, a CR at the end, and the characters that share a boundary's lead byte (C2,
         // E2 80) or end in its last byte, which split nothing.
         for text in [
@@ -498,7 +498,7 @@ mod tests {
             "plain\n\nlines\r\n\n",
             "a\r\r\nb\u{2028}\nc\x0b",
         ] {
-            let got = l7r_base::py_text::py_lines(text);
+            let got = l7r_text::py_text::py_lines(text);
             assert_eq!(got, char_lines(text), "{text:?}");
         }
     }

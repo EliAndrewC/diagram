@@ -113,7 +113,7 @@ fn hash_file(path: &Path) -> String {
 }
 
 pub(super) fn git_z(root: &Path, args: &[&str]) -> Vec<String> {
-    let done = l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(args));
+    let done = l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args));
     let out = done.map(|o| o.stdout).unwrap_or_default();
     String::from_utf8_lossy(&out)
         .split('\0')
@@ -158,7 +158,7 @@ fn blob_ids(root: &Path, paths: &[String]) -> Vec<String> {
     git.arg("-C")
         .arg(root)
         .args(["hash-object", "--stdin-paths"]);
-    let done = l7r_base::spawn::fed(&mut git, paths.join("\n") + "\n");
+    let done = l7r_os::spawn::fed(&mut git, paths.join("\n") + "\n");
     let out = done.map(|o| o.stdout).unwrap_or_default();
     String::from_utf8_lossy(&out)
         .lines()

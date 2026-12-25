@@ -13,7 +13,7 @@ fn a_form_is_read_and_any_other_word_refused() {
 
 #[test]
 fn a_feature_s_form_is_set_replaced_and_taken_away_and_a_bad_line_hides_no_other() {
-    let dir = l7r_base::tempdir::TempDir::new("feature-forms");
+    let dir = l7r_os::tempdir::TempDir::new("feature-forms");
     let c: &std::path::Path = &dir;
     assert_eq!(read(c), (std::collections::BTreeMap::new(), String::new()));
     assert!(set(

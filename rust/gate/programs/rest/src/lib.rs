@@ -165,7 +165,7 @@ fn arm_tools(verb: &str) -> Option<Arm> {
             author::patch::cli(
                 a,
                 &mut std::io::stdin(),
-                &l7r_base::tempdir::TempDir::new("gate-patch-selftest"),
+                &l7r_os::tempdir::TempDir::new("gate-patch-selftest"),
             )
         },
         // the page sessions' tools: the runner starts this binary again for its detached queue
@@ -215,7 +215,7 @@ fn diff_run(args: &[String]) -> Reply {
     l7r_gate_diffrun::cli(
         args,
         &l7r_gate_diffrun::Ctx {
-            log_dir: &l7r_base::log::dir(),
+            log_dir: &l7r_os::log::dir(),
             session: std::env::var("CLAUDE_CODE_SESSION_ID").unwrap_or_default(),
             cwd: std::env::current_dir().unwrap_or_default(),
         },

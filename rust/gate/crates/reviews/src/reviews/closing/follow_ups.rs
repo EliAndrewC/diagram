@@ -46,7 +46,7 @@ const IMPL_OWED: &str = " owes its implementation check (feature 378): ";
 const OR_HELD: &str = "; or leave it to a standalone task: ";
 
 static HOLDS: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"(?m)^- Holds: `([^`\n]+)`")
+    l7r_text::regex::build(r"(?m)^- Holds: `([^`\n]+)`")
         .unwrap_or_else(|_| unreachable!("the holds pattern compiles"))
 });
 
@@ -210,9 +210,9 @@ pub fn file(
     let rel = lookup::home(At::Tree(root), lookup::Kind::Standalone)?;
     let dir = root.join(&rel);
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
-    let common = l7r_base::layout::common_dir(root).unwrap_or_else(|| root.join(".git"));
+    let common = l7r_text::layout::common_dir(root).unwrap_or_else(|| root.join(".git"));
     let lock = common.join(format!("task-add-{name}.lock"));
-    let _held = l7r_base::tool::flock_within(&lock, LOCK_WAIT_S)
+    let _held = l7r_os::tool::flock_within(&lock, LOCK_WAIT_S)
         .map_err(|e| format!("{}: {e}", lock.display()))?
         .ok_or_else(|| {
             let at = lock.display();
@@ -229,7 +229,7 @@ pub fn file(
         .and_then(|mut f| f.write_all(text.as_bytes()))
         .map_err(|e| format!("{}: {e}", path.display()))?;
     let mut git = Command::new("git");
-    let _ = l7r_base::spawn::output(git.arg("-C").arg(root).args(["add", "--"]).arg(&path));
+    let _ = l7r_os::spawn::output(git.arg("-C").arg(root).args(["add", "--"]).arg(&path));
     Ok(id)
 }
 

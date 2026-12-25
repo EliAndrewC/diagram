@@ -3,8 +3,8 @@
 
 use std::path::PathBuf;
 
-use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_task_tree::told::{self, Told};
+use l7r_text::builder_pool::{self, Tree};
 use serde_json::json;
 
 use super::super::tests::git;

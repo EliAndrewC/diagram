@@ -6,7 +6,7 @@ use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_base::layout::{Layout, Shape, CLONES, WORKTREES};
+use l7r_text::layout::{Layout, Shape, CLONES, WORKTREES};
 use serde_json::{json, Value};
 
 use super::{

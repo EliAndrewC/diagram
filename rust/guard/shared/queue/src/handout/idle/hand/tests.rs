@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use std::time::{Duration, SystemTime};
 
 use super::*;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 const SINCE: &str = "2026-12-21T12:24:05Z";
 const STARTED: &str = "2026-12-21T12:25:00.500Z";
@@ -20,7 +20,7 @@ fn hold(tree: &Path, since: &str) -> Tree {
 }
 
 fn epoch(utc: &str) -> SystemTime {
-    UNIX_EPOCH + Duration::from_secs_f64(l7r_base::iso::parse(utc).unwrap())
+    UNIX_EPOCH + Duration::from_secs_f64(l7r_os::iso::parse(utc).unwrap())
 }
 
 // A clone's common directory with b7 held for 501 T01 and its builder's transcript, last moved as it stopped at 12:50:00Z.
@@ -56,7 +56,7 @@ impl World {
     }
 
     fn held(&self, since: &str) {
-        l7r_base::builder_pool::write(&self.common, &[hold(&self.b7, since)]).unwrap();
+        l7r_text::builder_pool::write(&self.common, &[hold(&self.b7, since)]).unwrap();
     }
 
     fn prompt(&self, text: &str) {
@@ -75,12 +75,12 @@ impl World {
     }
 
     fn log(&self) -> Vec<Value> {
-        l7r_lane::lane_log::lines_of(&self.common.join(l7r_base::names::POOL_LOG))
+        l7r_lane::lane_log::lines_of(&self.common.join(l7r_text::names::POOL_LOG))
     }
 
     fn brief(&self, utc: &str) {
         let line = json!({"utc": utc, "event": "brief", "tree": self.b7, "detail": "501 T01"});
-        let log = self.common.join(l7r_base::names::POOL_LOG);
+        let log = self.common.join(l7r_text::names::POOL_LOG);
         let was = std::fs::read_to_string(&log).unwrap_or_default();
         std::fs::write(&log, format!("{was}{line}\n")).unwrap();
     }
@@ -90,7 +90,7 @@ impl World {
 #[test]
 fn a_hand_builder_s_end_leaves_its_held_tree_idle_until_it_goes_on_or_is_briefed_again() {
     let w = World::new("idle");
-    let trees = l7r_base::builder_pool::read(&w.common);
+    let trees = l7r_text::builder_pool::read(&w.common);
     let proc = w.common.join("proc");
     let idle = || super::super::said(&super::super::held_idle_in(&w.common, &proc, &trees));
     w.brief("2026-12-21T12:24:05Z");

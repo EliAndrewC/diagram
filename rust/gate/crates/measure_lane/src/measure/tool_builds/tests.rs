@@ -594,7 +594,7 @@ fn a_reflog_gives_head_at_a_time_and_a_subject_its_task() {
 // is dated 2001 (1,000,000,000 s), long before the test runs, so that if git read the reader's `since` as now it would find none.
 fn repo(dir: &Path) -> (String, String) {
     let git = |args: &[&str]| {
-        let done = l7r_base::spawn::output(
+        let done = l7r_os::spawn::output(
             std::process::Command::new("git")
                 .arg("-C")
                 .arg(dir)

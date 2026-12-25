@@ -7,9 +7,9 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{call_of, held, judge, now, permit, refusal, Call, Rule, GUARD, PERMIT_FILE};
-use l7r_base::session::Session;
-use l7r_base::tempdir::TempDir;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
+use l7r_os::tempdir::TempDir;
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -44,7 +44,7 @@ fn event(tool: &str, input: &Value, cwd: &Path) -> Event {
 }
 
 fn ask(e: &Event, clone: &Path, at: f64) -> Vec<Answer> {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     judge(e, &Session::from_input(&e.input), Some(clone), at)
 }
 
@@ -404,9 +404,9 @@ fn the_guard_reads_its_clone_and_its_clock_from_their_seams() {
     let (_dir, clone) = world("decide");
     assert!((now(Some("12.5".to_owned())) - 12.5).abs() < f64::EPSILON);
     assert!(now(None) > 1.7e9 && now(Some("soon".to_owned())) > 1.7e9);
-    l7r_base::log::quiet();
-    l7r_base::env::set("COORDINATOR_ROOT", &clone);
-    l7r_base::env::set("L7R_PERMIT_NOW", "1000");
+    l7r_os::log::quiet();
+    l7r_text::env::set("COORDINATOR_ROOT", &clone);
+    l7r_text::env::set("L7R_PERMIT_NOW", "1000");
     let e = event(
         "Edit",
         &json!({"file_path": clone.join("scripts/x.sh")}),
@@ -841,7 +841,7 @@ fn layout_world(tag: &str, builders: bool) -> (TempDir, PathBuf, PathBuf) {
         put(&tree.join(".git"), &format!("gitdir: {}\n", gd.display()));
     }
     for tree in [&checkout, &coord, &b1] {
-        l7r_base::testkit::git::run(&tree.to_string_lossy(), &["init", "-q"]);
+        l7r_os::testkit::git::run(&tree.to_string_lossy(), &["init", "-q"]);
     }
     let mut trees =
         vec![json!({"tree": coord, "feature": "", "tasks": ["coordinator"], "since": ""})];
@@ -878,7 +878,7 @@ fn the_session_resolves_to_the_coordinators_tree_and_is_held_there() {
     assert_eq!(session.clone_dir(), Some(coord.as_path()));
     let input = json!({"file_path": coord.join("rust/guard/src/lib.rs"), "old_string": "x", "new_string": "y"});
     let e = event("Edit", &input, &coord);
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let got = judge(&e, &session, session.clone_dir(), 1000.0);
     assert!(refused(&got, "BLOCKED: rust/guard/src/lib.rs"));
     assert!(refused(
@@ -927,12 +927,12 @@ fn a_tree_with_no_git_of_its_own_is_its_own_dot_git() {
 fn a_session_the_lane_s_runner_started_is_not_the_coordinator() {
     let (_dir, clone) = world("runner-agent");
     assert!(refused(&edit(&clone, "rust/guard/src/lib.rs"), "BLOCKED"));
-    l7r_base::env::set(l7r_lane_facts::agent::ENV, "468-1");
+    l7r_text::env::set(l7r_lane_facts::agent::ENV, "468-1");
     let (code, carry) = (
         edit(&clone, "rust/guard/src/lib.rs"),
         bash(&clone, "make carry FROM=/x"),
     );
-    l7r_base::env::unset(l7r_lane_facts::agent::ENV);
+    l7r_text::env::unset(l7r_lane_facts::agent::ENV);
     assert!(code.is_empty(), "{code:?}");
     assert!(carry.is_empty(), "{carry:?}");
     // nor is a child session (`claude -p --agent builder`), which carries no runner's marker

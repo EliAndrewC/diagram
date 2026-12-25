@@ -13,10 +13,10 @@ use std::collections::HashSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::log::civil;
 use l7r_gate_core::record::args::{parse_with, Spec};
 use l7r_gate_review_owed::reviews::checkpoint;
 use l7r_gate_reviews::reviews::{git as review_git, gitdir, py_path};
+use l7r_os::log::civil;
 use l7r_records::features::splitlines;
 use serde_json::{Map, Value};
 
@@ -36,7 +36,7 @@ pub struct Env {
     pub home: PathBuf,
     pub now: f64,
     // The environment the tree is read with, so that a test gives its own and no session's exports reach it; its path is not used.
-    pub base: l7r_base::env::Rooted,
+    pub base: l7r_text::env::Rooted,
 }
 
 // A JSONL file's objects, its bytes that are not UTF-8 replaced; none where the path is no file.
@@ -389,7 +389,7 @@ fn time_md(records: &[Row], read: usize, since: f64, until: f64) -> Result<Strin
         let (long, cmd) = tools
             .longest
             .get(&k)
-            .ok_or_else(|| format!("KeyError: {}", l7r_base::py_text::repr(&k)))?;
+            .ok_or_else(|| format!("KeyError: {}", l7r_text::py_text::repr(&k)))?;
         let count = tools.count.get(&k).copied().unwrap_or(0);
         rows.push(format!(
             "- {:5.1} min waited, {:.1} summed, x{count:<3} {k} (longest {} s: `{cmd}`)",

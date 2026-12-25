@@ -177,10 +177,6 @@
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
-      "name": "rust/guard/shared/base/src/shape/bodies.rs"
-    },
-    {
-      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
       "name": "rust/guard/shared/base/src/wait.rs"
     },
     {

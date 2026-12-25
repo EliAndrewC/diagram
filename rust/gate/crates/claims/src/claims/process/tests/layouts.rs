@@ -13,7 +13,7 @@ const CARD: &str =
 const WHY: &str = "Load this file when: changing, disputing or re-measuring the rule.\n\nThe wait was measured.\n";
 const KEY: &str = "rust/gate/src/new.rs::WAIT#NEW_RULE";
 
-fn world(tag: &str) -> l7r_base::tempdir::TempDir {
+fn world(tag: &str) -> l7r_os::tempdir::TempDir {
     fixture_with(tag, &|root: &Path| {
         put(
             root,

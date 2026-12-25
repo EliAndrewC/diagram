@@ -8,15 +8,15 @@ use std::process::Command;
 use serde_json::json;
 
 use super::{holds, knobs, parse, row_holds, run, wait, Cond, Ended, MAIN};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 // `git -C <repo> <args>`'s trimmed stdout, the repository held in memory (`testkit::git`).
 fn git(repo: &Path, args: &[&str]) -> String {
     if args.first() == Some(&"init") {
-        assert!(l7r_base::testkit::git::run(&repo.to_string_lossy(), args).ok());
+        assert!(l7r_os::testkit::git::run(&repo.to_string_lossy(), args).ok());
         return String::new();
     }
-    let out = l7r_base::spawn::output(Command::new("git").arg("-C").arg(repo).args(args)).unwrap();
+    let out = l7r_os::spawn::output(Command::new("git").arg("-C").arg(repo).args(args)).unwrap();
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
@@ -60,10 +60,10 @@ fn done_line(commit: &str, detail: &str) -> String {
 }
 
 fn lane(common: &Path, lines: &[serde_json::Value]) {
-    let dir = l7r_base::names::lane_dir(common);
+    let dir = l7r_text::names::lane_dir(common);
     std::fs::create_dir_all(&dir).unwrap();
     let text: String = lines.iter().map(|l| l.to_string() + "\n").collect();
-    std::fs::write(dir.join(l7r_base::names::LANE_LOG), text).unwrap();
+    std::fs::write(dir.join(l7r_text::names::LANE_LOG), text).unwrap();
 }
 
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
@@ -76,7 +76,7 @@ fn a_hand_in_lands_by_main_holding_it_or_a_landed_line_listing_it() {
     let b = commit(&tree, &[], "477 T398: b");
     set(&tree, "refs/remotes/origin/main", &base);
     let pool = done_line(&a, "477 T397") + &done_line(&b, "477 T398");
-    std::fs::write(common.join(l7r_base::names::POOL_LOG), pool).unwrap();
+    std::fs::write(common.join(l7r_text::names::POOL_LOG), pool).unwrap();
     let both = parse("landed:477 T397 T398").unwrap().unwrap();
     let one = parse("landed:477 T397").unwrap().unwrap();
     let none = parse("landed:477 T1").unwrap().unwrap();
@@ -96,7 +96,7 @@ fn a_hand_in_lands_by_main_holding_it_or_a_landed_line_listing_it() {
     // a hand-in naming a commit git does not know cannot be read
     let ghost = "0123456789abcdef0123456789abcdef01234567";
     std::fs::write(
-        common.join(l7r_base::names::POOL_LOG),
+        common.join(l7r_text::names::POOL_LOG),
         done_line(ghost, "477 T5"),
     )
     .unwrap();
@@ -114,7 +114,7 @@ fn an_ejected_hand_in_main_holds_has_not_landed_until_its_repair_does() {
     let b = commit(&tree, &[], "490 T51: its repair");
     set(&tree, "refs/remotes/origin/main", &a);
     let pool = done_line(&a, "490 T51") + &done_line(&b, "490 T51");
-    std::fs::write(common.join(l7r_base::names::POOL_LOG), pool).unwrap();
+    std::fs::write(common.join(l7r_text::names::POOL_LOG), pool).unwrap();
     lane(&common, &[json!({"event": "eject", "change": a.clone()})]);
     let cond = parse("landed:490 T51").unwrap().unwrap();
     assert_eq!(holds(&common, &cond).unwrap(), None);
@@ -244,8 +244,8 @@ fn the_wait_ends_at_once_on_a_holding_condition_at_its_event_or_at_its_ceiling()
 #[test]
 fn the_knobs_default_and_are_overridden() {
     assert_eq!(knobs(), (super::POLL_S, super::CEILING_S));
-    l7r_base::env::set("L7R_WAIT_FOR_POLL_S", "2");
-    l7r_base::env::set("L7R_WAIT_FOR_CEILING_S", "0");
+    l7r_text::env::set("L7R_WAIT_FOR_POLL_S", "2");
+    l7r_text::env::set("L7R_WAIT_FOR_CEILING_S", "0");
     assert_eq!(knobs(), (2, 0));
 }
 
@@ -296,10 +296,10 @@ fn landed_conditions_read_each_log_once_while_it_stands() {
     let a = commit(&tree, &[], "477 T397: a");
     let b = commit(&tree, &[], "477 T398: b");
     set(&tree, "refs/remotes/origin/main", &b);
-    let pool_log = common.join(l7r_base::names::POOL_LOG);
+    let pool_log = common.join(l7r_text::names::POOL_LOG);
     std::fs::write(&pool_log, done_line(&a, "477 T397")).unwrap();
     lane(&common, &[json!({"event": "eject", "change": "0000"})]);
-    let lane_log = l7r_base::names::lane_dir(&common).join(l7r_base::names::LANE_LOG);
+    let lane_log = l7r_text::names::lane_dir(&common).join(l7r_text::names::LANE_LOG);
     let parses = |of: &Path| {
         crate::lane_log::PARSED.with_borrow(|p| p.iter().filter(|f| f.as_path() == of).count())
     };
@@ -326,8 +326,8 @@ mod e2e {
 
     use super::{commit, set};
     use crate::wait_for::holds;
-    use l7r_base::tempdir::TempDir;
     use l7r_lane_facts::wait_cond::parse;
+    use l7r_os::tempdir::TempDir;
 
     // A fresh repository on disk: its tree and its common directory.
     fn real(t: &TempDir) -> (PathBuf, PathBuf) {

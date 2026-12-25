@@ -6,8 +6,8 @@
 
 use std::path::Path;
 
-use l7r_base::builder_pool::Base;
-use l7r_base::layout::{common_dir, Layout};
+use l7r_text::builder_pool::Base;
+use l7r_text::layout::{common_dir, Layout};
 
 // Whether `root` is the coordinator's tree or a paperwork dispatch's (`make paperwork-tree`), at `hand-in-base` `staged`.
 #[must_use]

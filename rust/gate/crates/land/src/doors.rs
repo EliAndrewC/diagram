@@ -4,8 +4,8 @@
 
 use std::path::Path;
 
-use l7r_base::env::Rooted;
 use l7r_gate_core::Reply;
+use l7r_text::env::Rooted;
 
 use l7r_gate_land_hand_in::hand_in;
 use l7r_gate_land_run::{finish, main_held, NoHold};

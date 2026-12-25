@@ -3,7 +3,7 @@
 use super::super::tests::{based, commit, git, put, repo};
 use super::{british, british_in, cli, exempt_path, findings, inside_a_name};
 
-fn base(tag: &str) -> l7r_base::tempdir::TempDir {
+fn base(tag: &str) -> l7r_os::tempdir::TempDir {
     let dir = repo(tag);
     put(&dir, "base.md", "the pre-existing colour stays here\n");
     commit(&dir);
@@ -166,7 +166,7 @@ fn the_word_table_is_the_guard_s_own_and_the_self_test_passes() {
     // Asserts HOUSE_STYLE_CORRECTED.delta_fails_quick.
     assert!(british().contains(&"colour") && british().contains(&"centre"));
     // held, so that the self-test's own repository is made in memory
-    let _held = l7r_base::testkit::git::elsewhere();
+    let _held = l7r_os::testkit::git::elsewhere();
     assert!(cli(&["--selftest".to_owned()])
         .stdout
         .contains("selftest ok"));

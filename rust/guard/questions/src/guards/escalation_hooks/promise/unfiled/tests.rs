@@ -5,17 +5,17 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use crate::guards::escalation_hooks::judge;
-use l7r_base::builder_pool::{self, Tree, COORDINATOR};
-use l7r_base::session::Session;
 use l7r_check_rounds::checks::git_stdout;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
+use l7r_text::builder_pool::{self, Tree, COORDINATOR};
 
 const TASKS: &str = "specs/494-x/tasks.md";
 const SWITCHES: &str = "docs/settings/switches.json";
 const KEPT: &str = "refs/worktree/l7r-file-staged-kept";
 
 fn git(dir: &Path, args: &[&str]) {
-    let ran = l7r_base::testkit::git::run(&dir.to_string_lossy(), args);
+    let ran = l7r_os::testkit::git::run(&dir.to_string_lossy(), args);
     assert!(ran.ok(), "{args:?}: {}", ran.err);
 }
 
@@ -26,9 +26,9 @@ fn write(d: &Path, rel: &str, text: &str) {
 }
 
 // The checkout's coordinator's tree, detached at `staging`'s tip, with `hand-in-base` at `base`.
-fn world(tag: &str, base: &str) -> l7r_base::tempdir::Held<PathBuf> {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-unfiled-{tag}"));
+fn world(tag: &str, base: &str) -> l7r_os::tempdir::Held<PathBuf> {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-unfiled-{tag}"));
     let main = d.canonicalize().unwrap().join("diagram");
     std::fs::create_dir_all(&main).unwrap();
     git(&main, &["init", "-q", "-b", "main"]);
@@ -161,23 +161,23 @@ fn a_running_filing_passes() {
     std::fs::create_dir_all(proc.join("7")).unwrap();
     std::fs::write(proc.join("7/cmdline"), "make\0-s\0file-staged").unwrap();
     std::os::unix::fs::symlink(&*d, proc.join("7/cwd")).unwrap();
-    l7r_base::env::set(l7r_lane_facts::agent::PROC_ENV, proc.display().to_string());
+    l7r_text::env::set(l7r_os::session::PROC_ENV, proc.display().to_string());
     assert_eq!(idle(&d), "");
     // so is a quiet job at work, whatever it runs just now; its failure wakes the session
     let quiet = ["l7r-gate", "lane", l7r_lane::quiet_job::FLAG, "j"].join("\0");
     std::fs::write(proc.join("7/cmdline"), quiet).unwrap();
     assert!(!idle(&d).is_empty());
-    let common = l7r_base::layout::common_dir(&d).unwrap();
+    let common = l7r_text::layout::common_dir(&d).unwrap();
     l7r_lane::quiet_job::write(&common, "j", "file S9", 7).unwrap();
     assert_eq!(idle(&d), "");
     std::fs::remove_dir_all(&proc).unwrap();
     // another process's filing holds the tree's commit lock
     let own = git_stdout(&d, &["rev-parse", "--absolute-git-dir"]);
     let lock = Path::new(&own).join("l7r-clone-commit.lock");
-    let held = l7r_base::tool::flock_within(&lock, 5.0);
+    let held = l7r_os::tool::flock_within(&lock, 5.0);
     let held = held.unwrap().unwrap();
     assert_eq!(idle(&d), "");
-    assert!(l7r_base::tool::flock(&held, "-u"));
+    assert!(l7r_os::tool::flock(&held, "-u"));
     assert!(!idle(&d).is_empty());
 }
 

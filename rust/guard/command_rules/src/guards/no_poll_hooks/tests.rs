@@ -5,9 +5,9 @@ use std::path::PathBuf;
 use serde_json::{json, Value};
 
 use super::{decide, judge, local_minute, Ctx};
-use l7r_base::session::Session;
-use l7r_base::shape::{strip_heredocs, strip_quotes};
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
+use l7r_text::shape::{strip_heredocs, strip_quotes};
 
 fn minute() -> u64 {
     13
@@ -19,7 +19,7 @@ pub(super) fn run_with(cmd: &str, background: bool) -> Vec<Answer> {
 
 // `cmd` judged from the main session (`agent` None: no `agent_id` in the payload) or from the subagent `agent`.
 pub(super) fn run_as(cmd: &str, background: bool, agent: Option<&str>) -> Vec<Answer> {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let mut ti = json!({"command": cmd});
     if background {
         ti["run_in_background"] = Value::Bool(true);
@@ -788,7 +788,7 @@ fn a_shell_string_nothing_closes_on_its_line_is_judged_in_time() {
         }
         return;
     }
-    let (passed, said) = l7r_base::testkit::passes_in_time(
+    let (passed, said) = l7r_os::testkit::passes_in_time(
         "guards::no_poll_hooks::tests::a_shell_string_nothing_closes_on_its_line_is_judged_in_time",
         CHILD,
         30,
@@ -803,7 +803,7 @@ fn a_shell_string_nothing_closes_on_its_line_is_judged_in_time() {
 // Asserts NO_POLLING.every_session.
 #[test]
 fn the_shell_strings_are_the_ones_the_pattern_found() {
-    let pattern = l7r_base::regex::build(
+    let pattern = l7r_text::regex::build(
         r#"(?:^|[\s/;&|(])(?:ba|da|z|k)?sh\s+(?:-[A-Za-z-]*\s+)*-[A-Za-z]*c\s+(["'])((?:\\.|(?!\1).)*)\1"#,
     )
     .unwrap();
@@ -819,7 +819,7 @@ fn the_shell_strings_are_the_ones_the_pattern_found() {
         "é",
         ";",
     ];
-    let texts = l7r_base::testkit::texts_by(&pieces, 3);
+    let texts = l7r_os::testkit::texts_by(&pieces, 3);
     let started = texts.iter().map(|t| format!("sh -c {t}"));
     for text in texts.iter().cloned().chain(started) {
         let found: Vec<(usize, usize)> = pattern

@@ -18,11 +18,11 @@ use serde_json::Value;
 
 use crate::protocol::{Answer, Event, Guard};
 use l7r_base::escape::drop_search_segments;
-use l7r_base::log;
-use l7r_base::regex::Lazy;
-use l7r_base::session::Session;
-use l7r_base::shape::quoted_spans;
 use l7r_base::state::field;
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_text::regex::Lazy;
+use l7r_text::shape::quoted_spans;
 use l7r_tree_walk::tree::walk;
 
 // PROCESS: HOUSE_STYLE_CORRECTED.corrected_not_refused
@@ -39,7 +39,7 @@ const EM: &str = "\u{2014}";
 const EN: &str = "\u{2013}";
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
 }
 
 fn found(pattern: &Regex, text: &str) -> bool {
@@ -59,7 +59,7 @@ static PAIRS: LazyLock<Vec<(&'static str, &'static str)>> = LazyLock::new(|| {
         .collect()
 });
 // Each whole word of a text, and each forbidden dash. The table is asked of a word read here, never a pattern a pair: a pattern with a
-// word boundary is built as many engines (`l7r_base::regex`), and the table's own took most of a corrected call (491 T78).
+// word boundary is built as many engines (`l7r_text::regex`), and the table's own took most of a corrected call (491 T78).
 static WORD: LazyLock<Regex> = LazyLock::new(|| re(&format!(r"\w+|[{DASHES}]")));
 
 // The table's row for a word, its case ignored: its place in the table and its house form.
@@ -102,7 +102,7 @@ pub fn has_mark(text: &str) -> bool {
 // their patterns must not be corrected.
 // PROCESS: HOUSE_STYLE_CORRECTED.names_left
 static GIT: LazyLock<String> =
-    LazyLock::new(|| format!(r#"{}git\b["']?"#, l7r_base::spelled::before("git")));
+    LazyLock::new(|| format!(r#"{}git\b["']?"#, l7r_text::spelled::before("git")));
 static LEAD: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
         r"^(?:\s+|!|\(|\{{|\$\(|`|(?:then|do|else|elif|if|while|until|time|sudo|command|env|nohup)\b|{}|[A-Za-z_][A-Za-z0-9_]*=\S*|xargs(?:\s+-\S+)*\b)+",
@@ -118,7 +118,7 @@ static HELD_SHAPES: [Lazy; 6] = [
         || {
             re(&format!(
                 r"\$\(\s*(?:{}|{}\s+)*(?:{SEARCHERS})\b[^)]*\)",
-                l7r_base::spelled::WRAPPER_WORDS,
+                l7r_text::spelled::WRAPPER_WORDS,
                 *GIT
             ))
         },

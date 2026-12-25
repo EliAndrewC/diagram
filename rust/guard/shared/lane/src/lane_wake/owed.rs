@@ -20,7 +20,7 @@ use std::time::UNIX_EPOCH;
 use serde_json::Value;
 
 use crate::lane_log::{lines_of, BatchState, REVIEW_FIELD};
-use l7r_base::names::lane_dir;
+use l7r_text::names::lane_dir;
 
 // The tier review's findings log, in the lane's directory (the reviews crate's `tier_review::FILE`).
 pub const FINDINGS: &str = "findings.jsonl";
@@ -141,7 +141,7 @@ pub fn logged(events: &Path, bundle: &str, since: &str) -> bool {
     else {
         return false;
     };
-    let floor = l7r_base::iso::epoch(since);
+    let floor = l7r_os::iso::epoch(since);
     let Ok(entries) = std::fs::read_dir(events) else {
         return false;
     };

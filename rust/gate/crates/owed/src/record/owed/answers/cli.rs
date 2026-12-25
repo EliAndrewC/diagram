@@ -59,7 +59,7 @@ fn outside(reply: &str) -> Vec<Note> {
         seen = true;
         let row = ROW.captures(line).ok().flatten().map(|r| {
             (
-                l7r_base::py_text::strip(&r[1]).to_owned(),
+                l7r_text::py_text::strip(&r[1]).to_owned(),
                 r[2].to_owned(),
                 r[3].to_owned(),
             )

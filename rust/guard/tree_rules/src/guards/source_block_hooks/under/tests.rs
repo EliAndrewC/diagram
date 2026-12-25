@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use super::held_under;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 const BLOCK: &str = "<!-- SOURCE: GM NOTES -->\nThe color of the sky.\n<!-- END SOURCE -->\n";
 
@@ -15,7 +15,7 @@ fn git(dir: &Path, args: &[&str]) {
         .current_dir(dir)
         .env_remove("GIT_DIR")
         .env_remove("GIT_WORK_TREE");
-    let done = l7r_base::spawn::output(&mut git).unwrap();
+    let done = l7r_os::spawn::output(&mut git).unwrap();
     assert!(done.status.success(), "{args:?}: {done:?}");
 }
 
@@ -121,10 +121,7 @@ fn a_conflicts_side_reaches_the_unmerged_files() {
     commit(dir.path());
     let mut merge = std::process::Command::new("git");
     merge.args(["merge", "-q", "main"]).current_dir(dir.path());
-    assert!(!l7r_base::spawn::output(&mut merge)
-        .unwrap()
-        .status
-        .success());
+    assert!(!l7r_os::spawn::output(&mut merge).unwrap().status.success());
     for cmd in [side, "git restore --ours docs", "git checkout -m -- docs"] {
         assert_eq!(at(&dir, "", cmd), Some("docs/gm.md".to_owned()), "{cmd}");
     }

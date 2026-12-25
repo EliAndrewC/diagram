@@ -3,9 +3,9 @@
 // comes first again. With the runner's builders on an API key with budget left, the soft cap's pause holds no listed task; the GM's still
 // holds all. It asks the runner's pick alone, no outcome of git's, so it stands on `light.rs`'s described repository.
 
-use l7r_base::builder_pool::{self, Tree};
 use l7r_lane::pool_hold::{self, Pause};
 use l7r_queue::builder_queue::Verdict;
+use l7r_text::builder_pool::{self, Tree};
 use serde_json::json;
 
 use super::light::{world, World};

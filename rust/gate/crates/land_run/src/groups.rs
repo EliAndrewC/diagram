@@ -117,13 +117,13 @@ pub fn parse(features: &str, tasks: &[String]) -> Result<Vec<(String, Vec<String
     Ok(out)
 }
 
-// One feature's landing: every task as written, but a `<feature>:<task>` is that feature's own (`l7r_base::names::own`): `F=`'s
+// One feature's landing: every task as written, but a `<feature>:<task>` is that feature's own (`l7r_text::names::own`): `F=`'s
 // own is read as its plain id, and another feature's - a repair spanning features, `T="T621 464:T82" F=462` - makes a group of
 // its own after `F=`'s, so it is looked for in its own tasks.md.
 fn one(feature: &str, tasks: &[String]) -> Vec<(String, Vec<String>)> {
     let mut out: Vec<(String, Vec<String>)> = vec![(feature.to_owned(), Vec::new())];
     for token in tasks {
-        let (f, t) = l7r_base::names::own(feature, token);
+        let (f, t) = l7r_text::names::own(feature, token);
         let i = out.iter().position(|(n, _)| n == f).unwrap_or_else(|| {
             out.push((f.to_owned(), Vec::new()));
             out.len() - 1

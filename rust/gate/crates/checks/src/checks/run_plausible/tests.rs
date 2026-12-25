@@ -3,7 +3,7 @@
 use super::{baseline, check, cli, dry_run, floor_for, ABSOLUTE_MIN};
 use crate::checks::scratch;
 
-fn root() -> l7r_base::tempdir::TempDir {
+fn root() -> l7r_os::tempdir::TempDir {
     let dir = scratch("plausible");
     std::fs::create_dir_all(dir.join("docs/settings")).unwrap();
     std::fs::write(dir.join("docs/settings/ratchets.json"), "{\"quick\": {\"baseline\": 11}, \"done\": {\"baseline\": 400}, \"zero\": {\"baseline\": 0}}").unwrap();

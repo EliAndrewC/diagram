@@ -11,7 +11,7 @@
 // Read by the landing of work cut before the features moved (`land_carry`'s `relaid.rs`), and by the script that moves them.
 
 use fancy_regex::Captures;
-use l7r_base::regex::Lazy;
+use l7r_text::regex::Lazy;
 
 use super::lookup::{self, PathRead, Unit};
 use super::re;

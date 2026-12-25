@@ -21,7 +21,7 @@ pub const KIND: &str = "guard-gone";
 // again hourly.
 #[must_use]
 pub fn gone(common: &Path, seen: &Cell<f64>, now: f64, active: Option<f64>) -> Option<Finding> {
-    if !l7r_base::names::lane_dir(common)
+    if !l7r_text::names::lane_dir(common)
         .join(guard::LOCK)
         .is_file()
     {

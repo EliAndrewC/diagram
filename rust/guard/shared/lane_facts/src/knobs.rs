@@ -23,12 +23,12 @@ use std::sync::Arc;
 use serde_json::{Map, Value};
 
 use crate::switches::FILE;
-use l7r_base::builder_pool::Base;
+use l7r_text::builder_pool::Base;
 
 pub mod list;
 pub use list::{Knob, Knobs, Takes};
 
-// Where a hand-in applies the work: `l7r_base::builder_pool::Base`.
+// Where a hand-in applies the work: `l7r_text::builder_pool::Base`.
 pub const HAND_IN_BASE: &str = "hand-in-base";
 
 // Where a task's review is asked: [`ReviewTier`].
@@ -130,11 +130,11 @@ pub fn knob(clone: &Path, name: &str) -> Result<Knob, String> {
 // directory's parent only where it names none.
 #[must_use]
 pub fn clone_of(common: &Path) -> PathBuf {
-    l7r_base::layout::Layout::from_common(common).switch_home()
+    l7r_text::layout::Layout::from_common(common).switch_home()
 }
 
 thread_local! {
-    // The record's last text and its entries ([`l7r_base::kept_text`]).
+    // The record's last text and its entries ([`l7r_text::kept_text`]).
     static RECORD: list::Last = const { RefCell::new(None) };
 }
 
@@ -149,7 +149,7 @@ pub fn record(clone: &Path) -> Result<Arc<Map<String, Value>>, String> {
     let Ok(body) = std::fs::read_to_string(&path) else {
         return Ok(Arc::default());
     };
-    let entries = RECORD.with(|last| l7r_base::kept_text::kept(last, body, list::rows));
+    let entries = RECORD.with(|last| l7r_text::kept_text::kept(last, body, list::rows));
     entries.ok_or_else(|| {
         format!(
             "{} is MALFORMED (no JSON object): mend it, or set a switch again (make switches)",
@@ -192,7 +192,7 @@ pub fn value(clone: &Path, name: &str) -> Result<String, String> {
 // [`value`]'s.
 pub fn hand_in_base(common: &Path) -> Result<Base, String> {
     let state = value(&clone_of(common), HAND_IN_BASE)?;
-    l7r_base::builder_pool::hand_in_base(Some(&state))
+    l7r_text::builder_pool::hand_in_base(Some(&state))
 }
 
 // Where a task's review is asked ([`REVIEW_TIER`]).
@@ -238,10 +238,10 @@ pub fn review_tier(common: &Path) -> Result<ReviewTier, String> {
 }
 
 // The git common directory of the tree holding `path`, found from the files alone by the layout resolver's
-// [`common_dir`](l7r_base::layout::common_dir), so that a reader on a gate's or a hook's path spawns no git.
+// [`common_dir`](l7r_text::layout::common_dir), so that a reader on a gate's or a hook's path spawns no git.
 #[must_use]
 pub fn common_of(path: &Path) -> Option<PathBuf> {
-    l7r_base::layout::common_dir(path)
+    l7r_text::layout::common_dir(path)
 }
 
 // The review tier of the tree holding `path`, as every command and guard that asks it reads it. No git directory reads the

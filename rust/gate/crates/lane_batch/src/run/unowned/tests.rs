@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::run::fixup::tests::{lane, of, row};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 const FILED: &str = "0123456789abcdef";
 

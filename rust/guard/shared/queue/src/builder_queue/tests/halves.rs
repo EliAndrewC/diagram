@@ -2,7 +2,7 @@
 // the closing half's queue entry, though that entry is the first the queue holds for the task.
 
 use super::*;
-use l7r_base::names::POOL_LOG;
+use l7r_text::names::POOL_LOG;
 
 // Were it ended, the closing half would read `built`, never be READY, and never be briefed.
 // Asserts POOL_TREES_KEPT_BUSY.ready_entry.
@@ -11,7 +11,7 @@ fn a_build_halfs_unentried_done_line_ends_no_closing_half_entry() {
     let (_dir, clone) = world("halves", "T3 closing-half files=a\n", POOL);
     let common = clone.join(".git");
     let dir = clone.join("specs/451-x");
-    let trees = l7r_base::builder_pool::read(&common);
+    let trees = l7r_text::builder_pool::read(&common);
     let built = State::Built("carried, its landing owed".to_owned());
     let with = |log: &str| {
         put(&common.join(POOL_LOG), log);

@@ -7,8 +7,8 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::put;
+use l7r_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::end;
@@ -44,7 +44,7 @@ fn written(
     let common = dir.path().join(".git");
     let done = |sha: &str, task: &str| json!({"event": "done", "handed_in": true, "detail": format!("464 {task}"), "commit": sha, "base": "staged", "utc": "2026-11-29T08:00:00Z"});
     std::fs::write(
-        common.join(l7r_base::names::POOL_LOG),
+        common.join(l7r_text::names::POOL_LOG),
         format!("{}\n{}\n", done(&a, "T01"), done(&b, "T02")),
     )
     .unwrap();
@@ -97,7 +97,7 @@ impl Shape {
 
     // Each hand-in's state as `make lane` computes it, `origin/main` holding neither.
     fn states(&self) -> Vec<HandInState> {
-        let pool = log::lines_of(&self.common.join(l7r_base::names::POOL_LOG));
+        let pool = log::lines_of(&self.common.join(l7r_text::names::POOL_LOG));
         let all = log::hand_ins(&pool);
         let lane = self.lane();
         let refs: BTreeSet<String> = [self.a.clone(), self.b.clone()].into();
@@ -178,7 +178,7 @@ fn each_refusal_names_its_fix_and_writes_nothing() {
 fn a_live_runner_refuses_the_end_naming_make_lane_stop() {
     let s = lane13("lane-end-live");
     // the lock held by this process's own open of it: end's open is another, refused it at once
-    let lock = l7r_base::tool::flock_within(&crate::locks::lock_path(&s.common), 1.0)
+    let lock = l7r_os::tool::flock_within(&crate::locks::lock_path(&s.common), 1.0)
         .unwrap()
         .unwrap();
     let said = s.end(Some("lane-13"), Some(REASON));

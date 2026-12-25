@@ -34,7 +34,7 @@ fn as_caller(root: &Path, world: Held<World>, files: &[&str]) -> Held<World> {
     std::fs::write(&listing, files.join("\n") + "\n").unwrap();
     let path = listing.to_string_lossy().into_owned();
     world.map(|w| World {
-        root: l7r_base::env::Rooted::with(root, &[(CALLER, path.as_str())]),
+        root: l7r_text::env::Rooted::with(root, &[(CALLER, path.as_str())]),
         ..w
     })
 }
@@ -91,7 +91,7 @@ fn a_crate_that_builds_on_the_caller_s_crate_is_the_caller_s() {
 fn a_listing_it_cannot_judge_by_counts_every_crate() {
     let (root, world) = clone_with("b", false);
     let unread = world.map(|w| World {
-        root: l7r_base::env::Rooted::with(&root, &[(CALLER, "/nonexistent/caller-files")]),
+        root: l7r_text::env::Rooted::with(&root, &[(CALLER, "/nonexistent/caller-files")]),
         ..w
     });
     assert_eq!(
@@ -100,7 +100,7 @@ fn a_listing_it_cannot_judge_by_counts_every_crate() {
         "an unreadable listing"
     );
     let blank = unread.map(|w| World {
-        root: l7r_base::env::Rooted::with(&root, &[(CALLER, "")]),
+        root: l7r_text::env::Rooted::with(&root, &[(CALLER, "")]),
         ..w
     });
     assert_eq!(answer(&blank, "lint", &[], false).code, 1, "a blank one");

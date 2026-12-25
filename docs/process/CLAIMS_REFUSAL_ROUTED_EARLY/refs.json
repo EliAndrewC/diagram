@@ -80,10 +80,6 @@
     {
       "file": "scripts/container/builder/common-end.md",
       "citation": "<!-- PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too, CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told -->"
-    },
-    {
-      "file": "scripts/container/builder/common-end.md",
-      "citation": "<!-- PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too, CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told -->"
     }
   ],
   "named_by": [

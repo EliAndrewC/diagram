@@ -60,7 +60,7 @@ pub const LENIENT_REGRESSIONS: usize = 1;
 
 // The words of an `acted on` that say a finding was fixed.
 static FIXED: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(
+    l7r_text::regex::build(
         r"(?i)\b(fix|fixed|rewritten|reworded|amended|applied|relabeled|corrected|redrawn)\b",
     )
     .unwrap_or_else(|e| unreachable!("{e}"))

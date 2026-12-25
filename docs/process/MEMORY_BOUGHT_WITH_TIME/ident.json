@@ -33,7 +33,7 @@
       "why": "the preflight's own steps, GATE_PREFLIGHT_FIRST's; the test of a landing's bounded wait names its rule"
     },
     {
-      "tests": "rust/guard/shared/base/src/arena/tests.rs",
+      "tests": "rust/guard/shared/os/src/arena/tests.rs",
       "why": "the arenas' cap, the trim's own call, how often a start looks and how the kernel's figures are read, plumbing under the rule its two other tests name"
     },
     {

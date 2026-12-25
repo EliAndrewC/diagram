@@ -19,8 +19,8 @@
 use serde_json::Value;
 
 use l7r_base::make::invoked;
-use l7r_base::spelled::{command_at, name_of};
 use l7r_base::state::field;
+use l7r_text::spelled::{command_at, name_of};
 use l7r_tree_walk::tree::{command_head, commands, shown, walk};
 
 // The hard ceiling of the band, in tokens: past it only the exit is let through. A GUESS: 40k over the cap is about ten

@@ -95,7 +95,7 @@ fn path_char(c: char) -> bool {
 // Where a ruling is read, in turn: the feature's directory in the tree, then in the coordinator's tree, where a ruling is recorded
 // before it is filed onto `staging`.
 pub(super) fn homes(f: &l7r_gate_task_brief::builder_done::Found) -> Vec<std::path::PathBuf> {
-    let coordinator = l7r_base::layout::Layout::from_common(f.common()).coordinator();
+    let coordinator = l7r_text::layout::Layout::from_common(f.common()).coordinator();
     [f.tree(), coordinator.as_path()]
         .into_iter()
         .filter_map(|t| l7r_gate_task_base::place::spec_dir(t, f.feature()))

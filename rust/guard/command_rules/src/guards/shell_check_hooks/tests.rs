@@ -8,8 +8,8 @@ use super::{
     backtick_problem, coauthor_problem, commit_dash_m_problem, commit_dash_m_rewrite, decide,
     judge, parse_error, parse_refusal, segments, verdict,
 };
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
 
 const OK: &str = "git commit -F - <<'EOF'\n236: x\n\nCo-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>\nEOF";
 
@@ -148,7 +148,7 @@ fn a_co_author_arrives_by_every_route() {
         None
     );
     assert_eq!(co("git commit -m 'co-authored-by=x'"), None);
-    let dir = l7r_base::tempdir::TempDir::new("guard-shell-msg");
+    let dir = l7r_os::tempdir::TempDir::new("guard-shell-msg");
     let f = dir.join("msg");
     std::fs::write(&f, "x\n\nCo-Authored-By: A <a@b.c>\n").unwrap();
     let path = f.to_string_lossy();
@@ -291,7 +291,7 @@ fn a_dash_m_on_a_continued_line_is_named() {
 // Asserts SHELL_COMMAND_CHECKED_FIRST.coauthor_address.
 #[test]
 fn a_co_author_on_a_continued_line_is_read() {
-    let dir = l7r_base::tempdir::TempDir::new("guard-shell-msg-continued");
+    let dir = l7r_os::tempdir::TempDir::new("guard-shell-msg-continued");
     let f = dir.join("msg");
     std::fs::write(&f, "x\n\nCo-Authored-By: A <a@b.c>\n").unwrap();
     let path = f.to_string_lossy();
@@ -315,7 +315,7 @@ fn words_are_kept_as_written() {
 }
 
 fn run(cmd: &str) -> Vec<Answer> {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let e = Event {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_name": "Bash", "tool_input": {"command": cmd, "description": "d"}}),
@@ -399,7 +399,7 @@ fn plain_words_need_no_parse_and_a_reserved_word_or_a_quote_still_gets_one() {
         name: "PreToolUse".to_owned(),
         input: serde_json::json!({"cwd": "/tmp", "tool_name": "Bash", "tool_input": {"command": "echo 'a'"}}),
     };
-    let session = l7r_base::session::Session::from_input(&event.input);
+    let session = l7r_os::session::Session::from_input(&event.input);
     assert!(super::judge(&event, &session, "/".into()).is_empty());
     let unfinished = l7r_hooks::protocol::Event {
         name: "PreToolUse".to_owned(),
@@ -442,7 +442,7 @@ fn a_commit_is_read_however_git_is_spelled() {
 // Asserts SHELL_COMMAND_CHECKED_FIRST.coauthor_address.
 #[test]
 fn a_foreign_co_author_is_refused_by_every_route() {
-    let dir = l7r_base::tempdir::TempDir::new("guard-shell-every-route");
+    let dir = l7r_os::tempdir::TempDir::new("guard-shell-every-route");
     let base: &Path = &dir;
     let trailer = "Co-Authored-By: A <a@b.c>";
     std::fs::create_dir(base.join("sub")).unwrap();
@@ -487,7 +487,7 @@ fn a_moved_message_starts_after_the_whole_line() {
 // Asserts SHELL_COMMAND_CHECKED_FIRST.coauthor_address.
 #[test]
 fn a_commit_of_plain_words_is_judged() {
-    let dir = l7r_base::tempdir::TempDir::new("guard-shell-plain");
+    let dir = l7r_os::tempdir::TempDir::new("guard-shell-plain");
     let msg = dir.join("msg");
     std::fs::write(&msg, "x\n\nCo-Authored-By: A <a@b.c>\n").unwrap();
     for (cmd, rule) in [

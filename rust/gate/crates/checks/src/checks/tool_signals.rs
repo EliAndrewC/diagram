@@ -16,7 +16,7 @@ pub(super) const USAGE_LOG_TOOL: &str = "check-tool-signals";
 // (`l7r-gate log usage`), or a stated record.
 const RECORDS: [&str; 4] = ["guard_log", "usage_log", "log usage", "# TOOL_RECORD:"];
 fn compiled(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static CALLS: LazyLock<[Regex; 5]> = LazyLock::new(|| {

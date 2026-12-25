@@ -5,7 +5,7 @@ use std::path::Path;
 
 use super::reads;
 use crate::builder_queue::unqueued::features;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 const OPEN: &str = "**Status**: Open\n## Review history\n- round 1: FAITHFUL.\n";
 

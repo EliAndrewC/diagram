@@ -9,12 +9,12 @@
 use serde_json::Value;
 
 use crate::guards::builder_confine_hooks::tree_of;
-use l7r_base::log::fire;
-use l7r_base::session::Session;
 use l7r_base::state::field;
-use l7r_base::{builder_pool, layout};
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_lane_facts::tree_memory;
+use l7r_os::log::fire;
+use l7r_os::session::Session;
+use l7r_text::{builder_pool, layout};
 use l7r_tree_walk::tree::realpath;
 
 // The guard.

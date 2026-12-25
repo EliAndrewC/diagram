@@ -4,11 +4,11 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::layout::common_dir;
-use l7r_base::py_text::split;
 use l7r_hooks::guards::house_style_hooks::americanize_record;
 use l7r_records::features::task_view;
 use l7r_records::gm_questions::{self as list, Level, New, Question, Status};
+use l7r_text::layout::common_dir;
+use l7r_text::py_text::split;
 
 use super::{git_out, num, utc_now, Raised, R};
 
@@ -150,7 +150,7 @@ fn plain(text: &str) -> String {
 fn file_of(root: &Path, place: &str) -> Option<PathBuf> {
     let (feature, task) = match place.strip_prefix('F').and_then(|p| p.split_once('.')) {
         Some((f, t)) => (f, t),
-        None => (l7r_base::names::STANDALONE, place),
+        None => (l7r_text::names::STANDALONE, place),
     };
     let own = l7r_gate_core::spec_dir::matching(root, feature)
         .into_iter()
@@ -158,7 +158,7 @@ fn file_of(root: &Path, place: &str) -> Option<PathBuf> {
         .find_map(|d| {
             let own = task_view::file_of(&d, task).map(|(p, _)| p);
             own.or_else(|| {
-                Some(d.join("tasks.md")).filter(|_| feature != l7r_base::names::STANDALONE)
+                Some(d.join("tasks.md")).filter(|_| feature != l7r_text::names::STANDALONE)
             })
         });
     own.or_else(|| Some(root.join(place)))

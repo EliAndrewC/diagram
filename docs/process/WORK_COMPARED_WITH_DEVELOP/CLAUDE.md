@@ -1,7 +1,7 @@
 Work starts from `develop` and is compared with it, with `staging` once handed in, and with main only at a landing
 
 - `base_from_helper`: a check or guard that asks what a piece of work changed, or whether it is done, asks one helper for the branch
-  and names none itself: `l7r_base::work_base` in a guard, `l7r_gate_core::delta_base` in a gate's check, `scripts/gates/work-range.sh`
+  and names none itself: `l7r_os::work_base` in a guard, `l7r_gate_core::delta_base` in a gate's check, `scripts/gates/work-range.sh`
   in a script. The answer is `develop`; main only where the repository has no `develop`. `main_name_refused` alone enforces
   this: nothing refuses another branch named, or a file outside its directories.
 - `handed_in_from_staging`: the checks of a filing, a hand-in or a close-out read their delta from what `staging` lacks: the caller

@@ -26,7 +26,7 @@ export L7R_GUARD_TARGET="${L7R_GUARD_TARGET:-$real/.cache/l7r-cargo-target/${tre
 [ -x "$real/.cargo/bin/cargo" ] && export L7R_GUARD_CARGO="${L7R_GUARD_CARGO:-$real/.cargo/bin/cargo}"
 # A LIGHT TREE'S SUITE RUNS DEVELOP'S KEPT GUARD (500 T18, the GM 2026-12-21): the two seams above made the wrapper read a fixture and
 # build the guard in a tree where nothing compiles (500 T04: 119 of 128 context-cap-hooks cases red, a build started); the tools named
-# from the real home, as the wrapper's light rule reads them, keep that rule (`l7r_base::builder_pool::is_light`'s names)
+# from the real home, as the wrapper's light rule reads them, keep that rule (`l7r_text::builder_pool::is_light`'s names)
 light=${tree##*/}; light=${light##*-}; case ${light#light} in "$light" | '' | *[!0-9]*) light= ;; esac
 [ -z "$light" ] || export L7R_TOOLS_DIR="${L7R_TOOLS_DIR:-$real/.cache/l7r-tools}"
 # ...and rustup's own homes, which its cargo proxy reads from HOME to choose a toolchain (T010: a suite that moves HOME left the

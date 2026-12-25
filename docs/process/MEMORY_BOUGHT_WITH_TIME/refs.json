@@ -22,24 +22,24 @@
       "citation": "// PROCESS: MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
     },
     {
-      "file": "rust/guard/shared/base/src/arena.rs",
-      "citation": "// PROCESS: MEMORY_BOUGHT_WITH_TIME.waiting_gives_memory_back"
-    },
-    {
-      "file": "rust/guard/shared/base/src/arena.rs",
-      "citation": "// PROCESS: MEMORY_BOUGHT_WITH_TIME.waiting_gives_memory_back"
-    },
-    {
-      "file": "rust/guard/shared/base/src/arena.rs",
-      "citation": "// PROCESS: MEMORY_BOUGHT_WITH_TIME.waiting_gives_memory_back"
-    },
-    {
       "file": "rust/guard/shared/lane/src/tiers.rs",
       "citation": "// PROCESS: MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
     },
     {
       "file": "rust/guard/shared/lane_facts/src/knobs.rs",
       "citation": "// PROCESS: MEMORY_BOUGHT_WITH_TIME.search_model_one"
+    },
+    {
+      "file": "rust/guard/shared/os/src/arena.rs",
+      "citation": "// PROCESS: MEMORY_BOUGHT_WITH_TIME.waiting_gives_memory_back"
+    },
+    {
+      "file": "rust/guard/shared/os/src/arena.rs",
+      "citation": "// PROCESS: MEMORY_BOUGHT_WITH_TIME.waiting_gives_memory_back"
+    },
+    {
+      "file": "rust/guard/shared/os/src/arena.rs",
+      "citation": "// PROCESS: MEMORY_BOUGHT_WITH_TIME.waiting_gives_memory_back"
     },
     {
       "file": "scripts/gates/entry-gate.sh",
@@ -70,12 +70,12 @@
     "rust/gate/crates/measure/src/preflight/tests.rs",
     "rust/gate/crates/record/src/record/places.rs",
     "rust/gate/crates/record/src/record/places/tests.rs",
-    "rust/guard/shared/base/src/arena.rs",
-    "rust/guard/shared/base/src/arena/tests.rs",
     "rust/guard/shared/lane/src/tiers.rs",
     "rust/guard/shared/lane/src/tiers/tests.rs",
     "rust/guard/shared/lane_facts/src/knobs.rs",
     "rust/guard/shared/lane_facts/src/knobs/tests.rs",
+    "rust/guard/shared/os/src/arena.rs",
+    "rust/guard/shared/os/src/arena/tests.rs",
     "rust/mode_a/src/raster.rs",
     "scripts/gates/entry-gate.sh"
   ],
@@ -130,15 +130,15 @@
     },
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
-      "name": "rust/guard/shared/base/src/arena/tests.rs"
-    },
-    {
-      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
       "name": "rust/guard/shared/lane/src/tiers/tests.rs"
     },
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
       "name": "rust/guard/shared/lane_facts/src/knobs/tests.rs"
+    },
+    {
+      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
+      "name": "rust/guard/shared/os/src/arena/tests.rs"
     },
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
@@ -199,14 +199,6 @@
       "rule": "MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
     },
     {
-      "file": "rust/guard/shared/base/src/arena.rs",
-      "rule": "MEMORY_BOUGHT_WITH_TIME.waiting_gives_memory_back"
-    },
-    {
-      "file": "rust/guard/shared/base/src/arena/tests.rs",
-      "rule": "MEMORY_BOUGHT_WITH_TIME.waiting_gives_memory_back"
-    },
-    {
       "file": "rust/guard/shared/lane/src/tiers.rs",
       "rule": "MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
     },
@@ -225,6 +217,14 @@
     {
       "file": "rust/guard/shared/lane_facts/src/knobs/tests.rs",
       "rule": "MEMORY_BOUGHT_WITH_TIME.search_model_one"
+    },
+    {
+      "file": "rust/guard/shared/os/src/arena.rs",
+      "rule": "MEMORY_BOUGHT_WITH_TIME.waiting_gives_memory_back"
+    },
+    {
+      "file": "rust/guard/shared/os/src/arena/tests.rs",
+      "rule": "MEMORY_BOUGHT_WITH_TIME.waiting_gives_memory_back"
     },
     {
       "file": "rust/mode_a/src/raster.rs",

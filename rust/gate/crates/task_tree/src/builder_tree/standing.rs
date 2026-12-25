@@ -6,9 +6,9 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::Reply;
 use l7r_records::features::marks;
+use l7r_text::builder_pool::{self, Tree};
 
 use super::{
     builders, check, held, lane_path, lock, note, refused, reserved, save, some, text, Env, Pool,
@@ -16,7 +16,7 @@ use super::{
 };
 use crate::{git, reply};
 
-// The roles of the trees the tools make and own, in the words of `l7r_base::layout::Layout::role_tree`. No builder's task adopts
+// The roles of the trees the tools make and own, in the words of `l7r_text::layout::Layout::role_tree`. No builder's task adopts
 // one; the lane's tree, `land`, is adopted as the lane's.
 const TOOLS_ROLES: [&str; 6] = builder_pool::ROLES;
 
@@ -191,7 +191,7 @@ fn lane_busy(common: &Path) -> Option<String> {
 }
 
 // [`adopt`]'s `git worktree list --porcelain` in `clone` as text, or, where git did not start (its tries spent,
-// `l7r_base::spawn`), the refusal that says so. Read as an empty list, it would have a builder's tree refused as no worktree.
+// `l7r_os::spawn`), the refusal that says so. Read as an empty list, it would have a builder's tree refused as no worktree.
 pub(super) fn listed_of(
     read: std::io::Result<std::process::Output>,
     clone: &Path,

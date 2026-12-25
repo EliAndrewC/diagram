@@ -5,7 +5,7 @@ use super::{
     SAID_AGAIN_S,
 };
 use crate::lane_hold::{self, Hold, Standing};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 use std::path::Path;
 
 fn standing(utc: &str, age_s: Option<f64>, waiting: usize) -> Standing {
@@ -46,7 +46,7 @@ fn a_hold_holds_the_tier_that_has_not_begun_work_since() {
     let t = TempDir::new("deliberate-tiers");
     let common = t.path();
     let both = || [Tier::Validation, Tier::Promotion].map(|x| held(common, x));
-    let log = l7r_base::names::lane_dir(common).join(l7r_base::names::LANE_LOG);
+    let log = l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG);
     let hold = |utc: &str| lane_hold::write(common, &standing(utc, None, 0).hold).unwrap();
     hold("2026-12-22T19:24:04Z");
     let line = |at: &str, event: &str, tier: &str| {
@@ -69,8 +69,8 @@ fn a_hold_holds_the_tier_that_has_not_begun_work_since() {
     std::fs::write(lane_hold::path(common), "x").unwrap();
     assert_eq!(both(), [true, true]);
     for lock in [super::CHECK_LOCK, super::SUPERVISE_CHECK_LOCK] {
-        let file = l7r_base::names::lane_dir(common).join(lock);
-        let live = l7r_base::tool::flock_within(&file, 0.0).unwrap();
+        let file = l7r_text::names::lane_dir(common).join(lock);
+        let live = l7r_os::tool::flock_within(&file, 0.0).unwrap();
         assert_eq!(both(), [true, false], "{lock}");
         drop(live);
     }

@@ -10,7 +10,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use crate::regex::build;
+use l7r_text::regex::build;
 
 // The words to print after a typed figure is named.
 pub const FIX: &str = "cut the figure, which goes out of date with nothing to say so, or ask the run log when the message is printed: l7r-gate measure gatecost <target>";

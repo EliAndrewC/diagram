@@ -41,7 +41,7 @@ fn status_lists_each_hand_in_s_state_the_open_batch_the_last_landed_and_the_repa
                 + "\n"
         })
         .collect();
-    std::fs::write(common.join(l7r_base::names::POOL_LOG), pool).unwrap();
+    std::fs::write(common.join(l7r_text::names::POOL_LOG), pool).unwrap();
     // the runner files the entry before its `eject` line (`repairs.rs`), and the status lists it once that line names it
     let entry = crate::repairs::Entry {
         feature: "461-landing-lane".into(),

@@ -157,11 +157,11 @@ fn a_hand_in_s_base_is_the_commit_its_tree_started_at() {
     let took = builder_tree::run(&words(&["take", "T01", "9001"]), &root, &e);
     let tree = std::path::PathBuf::from(took.stdout.trim());
     let p = pool(&root);
-    let at = l7r_base::builder_pool::Started {
+    let at = l7r_text::builder_pool::Started {
         start: "staging".to_owned(),
         base: git(&root, &["rev-parse", "HEAD"]),
     };
-    l7r_base::builder_pool::set_started(&common_of(&root), &tree, &at).unwrap();
+    l7r_text::builder_pool::set_started(&common_of(&root), &tree, &at).unwrap();
     assert_eq!(pool_log::base_at(&p, &tree), Some(at.base));
     assert_eq!(pool_log::base_at(&p, Path::new("/not/held")), None);
 }

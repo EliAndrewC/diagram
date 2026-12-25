@@ -22,9 +22,9 @@ const WINDOW_S: f64 = 300.0;
 const LINE_MIN: usize = 40;
 
 static NUMBERS: LazyLock<Regex> =
-    LazyLock::new(|| l7r_base::regex::build(r"[0-9]+").unwrap_or_else(|e| unreachable!("{e}")));
+    LazyLock::new(|| l7r_text::regex::build(r"[0-9]+").unwrap_or_else(|e| unreachable!("{e}")));
 static WORDS: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"[a-z][a-z-]*").unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(r"[a-z][a-z-]*").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // One subagent run.

@@ -184,7 +184,7 @@ fn a_ledger_row_moved_whole_to_another_month_file_is_in_scope() {
 // feature's own is, and its spec and another feature's records are not.
 #[test]
 fn a_full_feature_s_successor_s_records_are_in_scope() {
-    let dir = l7r_base::tempdir::TempDir::new("scope-successor");
+    let dir = l7r_os::tempdir::TempDir::new("scope-successor");
     let put = |path: &str, text: &str| {
         let at = dir.path().join(path);
         std::fs::create_dir_all(at.parent().unwrap()).unwrap();

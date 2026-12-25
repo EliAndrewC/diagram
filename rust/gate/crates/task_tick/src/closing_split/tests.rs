@@ -5,8 +5,8 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_base::builder_pool::Tree;
 use l7r_gate_core::ci::fixtures::put;
+use l7r_text::builder_pool::Tree;
 use serde_json::{json, Value};
 
 use super::{cli, dirty_of, split, truthy, Split, World};
@@ -28,7 +28,7 @@ const DIRTY: [&str; 11] = [
 ];
 
 fn at(text: &str) -> f64 {
-    l7r_base::iso::parse(text).unwrap()
+    l7r_os::iso::parse(text).unwrap()
 }
 
 fn edit(t: &str, path: &str, task: &str, more: &str) -> String {

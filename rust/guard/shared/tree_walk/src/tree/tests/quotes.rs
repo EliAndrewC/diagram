@@ -73,12 +73,12 @@ fn by_the_pattern(pattern: &fancy_regex::Regex, cmd: &str) -> (String, Vec<(char
 // string, a double-quoted one (`shape::shell_quoted_spans`).
 #[test]
 fn the_scan_reads_each_quoted_string_as_the_pattern_read_it() {
-    let pattern = l7r_base::regex::build(
+    let pattern = l7r_text::regex::build(
         r#"(?s)\\.|\$(')((?:\\.|[^'\\])*)'|(')([^']*)'|(")((?:\\.|[^"\\])*)""#,
     )
     .unwrap();
     let pieces = ["\"", "'", "\\", "a", "\n", "é", "$", "python3 -c "];
-    let texts = l7r_base::testkit::texts_by(&pieces, 4);
+    let texts = l7r_os::testkit::texts_by(&pieces, 4);
     for text in &texts {
         let (scan, old) = (
             quotes_to_paths(text, Vec::new()),

@@ -5,8 +5,8 @@ use std::path::{Path, PathBuf};
 use serde_json::json;
 
 use super::*;
-use l7r_base::tempdir::TempDir;
-use l7r_base::tool::ask;
+use l7r_os::tempdir::TempDir;
+use l7r_os::tool::ask;
 
 // Where the vocabulary stands in a tree.
 const VOCAB_AT: &str = ".tooling/affects.json";
@@ -21,7 +21,7 @@ fn put(root: &Path, rel: &str, text: &str) {
 fn repo(tag: &str) -> (TempDir, PathBuf) {
     let d = TempDir::new(&format!("guard-features-{tag}"));
     let at = d.canonicalize().unwrap();
-    assert!(l7r_base::testkit::git::run(&at.to_string_lossy(), &["init", "-q"]).ok());
+    assert!(l7r_os::testkit::git::run(&at.to_string_lossy(), &["init", "-q"]).ok());
     (d, at)
 }
 
@@ -412,7 +412,7 @@ fn the_active_task_is_the_marks_when_it_names_this_feature() {
 
 // `git <args>` in `at`, its stdout; the test fails where git does.
 fn git(at: &Path, args: &[&str]) -> String {
-    let said = l7r_base::testkit::git::run(&at.to_string_lossy(), args);
+    let said = l7r_os::testkit::git::run(&at.to_string_lossy(), args);
     assert!(said.ok(), "git {args:?}: {}", said.err);
     said.out
 }
@@ -423,7 +423,7 @@ fn edited(at: &Path, tree: &Path, feature: &str, task: &str, rel: &str) {
         .trim()
         .parse()
         .unwrap();
-    let (y, m, d, h, mi, sec) = l7r_base::log::civil(secs);
+    let (y, m, d, h, mi, sec) = l7r_os::log::civil(secs);
     let line = json!({"ev": "PostToolUse", "cat": "edit", "task": task,
         "t": format!("{y:04}-{m:02}-{d:02}T{h:02}:{mi:02}:{sec:02}.500Z"), "path": tree.join(rel).to_string_lossy()});
     let log = at.join(format!(".git/l7r-events/{feature}.jsonl"));
@@ -475,14 +475,14 @@ fn a_ruling_that_names_the_feature_itself_exempts_its_hold() {
     commit_all(&at, "base");
     git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     mark(&at, &at, "007-x", "T7701", "2026-11-25T10:00:00Z");
-    l7r_base::env::set("SPECIFY_FEATURE", "008-y");
-    l7r_base::env::set("L7R_LAND_READY", "T9 008-y:T7703 0070-x:T7703");
+    l7r_text::env::set("SPECIFY_FEATURE", "008-y");
+    l7r_text::env::set("L7R_LAND_READY", "T9 008-y:T7703 0070-x:T7703");
     assert_eq!(holding(&d).unwrap().len(), 1);
-    l7r_base::env::set("L7R_LAND_READY", "T9 007-x:T7703");
+    l7r_text::env::set("L7R_LAND_READY", "T9 007-x:T7703");
     assert!(holding(&d).unwrap().is_empty());
     assert!(holding_with(&d, "").unwrap().is_empty());
-    l7r_base::env::unset("L7R_LAND_READY");
-    l7r_base::env::unset("SPECIFY_FEATURE");
+    l7r_text::env::unset("L7R_LAND_READY");
+    l7r_text::env::unset("SPECIFY_FEATURE");
 }
 
 // This tree's STARTED task holds its push whatever the delta carries, another worktree's holds it only where the push carries a
@@ -514,26 +514,26 @@ fn this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_ca
     // ...and with its edit of a file the delta carries, held the same way
     edited(&at, &at, "007-x", "T7701", "a.rs");
     assert_eq!(holding(&d).unwrap(), own);
-    l7r_base::env::set("L7R_LAND_TICKS", "T7700 T7701");
-    l7r_base::env::set("SPECIFY_FEATURE", "007-x");
+    l7r_text::env::set("L7R_LAND_TICKS", "T7700 T7701");
+    l7r_text::env::set("SPECIFY_FEATURE", "007-x");
     assert!(holding(&d).unwrap().is_empty());
-    l7r_base::env::unset("SPECIFY_FEATURE");
-    l7r_base::env::unset("L7R_LAND_TICKS");
+    l7r_text::env::unset("SPECIFY_FEATURE");
+    l7r_text::env::unset("L7R_LAND_TICKS");
     // a landing of another task is held by it, unless the landing ruled every task it ticks ready beside it
     assert_eq!(holding_with(&d, "T7703").unwrap().len(), 1);
-    l7r_base::env::set("L7R_LAND_READY", "T7703");
+    l7r_text::env::set("L7R_LAND_READY", "T7703");
     // the ruling exempts the LANDED feature's hold alone (`SPECIFY_FEATURE`, which make land exports beside it): another feature's
     // ready landing, or one naming no feature, is held by this one's started task
-    l7r_base::env::set("SPECIFY_FEATURE", "008-y");
+    l7r_text::env::set("SPECIFY_FEATURE", "008-y");
     assert_eq!(holding_with(&d, "T7703").unwrap().len(), 1);
-    l7r_base::env::unset("SPECIFY_FEATURE");
+    l7r_text::env::unset("SPECIFY_FEATURE");
     assert_eq!(holding_with(&d, "T7703").unwrap().len(), 1);
-    l7r_base::env::set("SPECIFY_FEATURE", "007-x");
+    l7r_text::env::set("SPECIFY_FEATURE", "007-x");
     assert!(holding_with(&d, "T7703").unwrap().is_empty());
     assert_eq!(holding_with(&d, "T7703 T7704").unwrap().len(), 1);
     assert_eq!(holding_with(&d, "").unwrap().len(), 1);
-    l7r_base::env::unset("L7R_LAND_READY");
-    l7r_base::env::unset("SPECIFY_FEATURE");
+    l7r_text::env::unset("L7R_LAND_READY");
+    l7r_text::env::unset("SPECIFY_FEATURE");
     // a ticked task with an open box under it is still in progress; one with none, or no box, holds nothing
     for (task, want) in [("T7702", 1), ("T7703", 0), ("T7704", 0), ("T7799", 0)] {
         marks::remove(&at.join(".git"), "007-x", &["T7701".to_owned()]);
@@ -617,18 +617,18 @@ fn a_landings_ticks_exempt_no_other_features_started_task_of_the_same_id() {
     git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     mark(&at, &at, "007-x", "T7708", "2026-11-27T10:00:00Z");
     mark(&at, &at, "008-y", "T7708", "2026-11-27T10:00:01Z");
-    l7r_base::env::set("L7R_LAND_TICKS", "T7708");
-    l7r_base::env::set("SPECIFY_FEATURE", "008-y");
+    l7r_text::env::set("L7R_LAND_TICKS", "T7708");
+    l7r_text::env::set("SPECIFY_FEATURE", "008-y");
     let held = (
         holding(&seven).unwrap().len(),
         holding(&eight).unwrap().len(),
     );
-    l7r_base::env::unset("SPECIFY_FEATURE");
+    l7r_text::env::unset("SPECIFY_FEATURE");
     let unnamed = (
         holding(&seven).unwrap().len(),
         holding(&eight).unwrap().len(),
     );
-    l7r_base::env::unset("L7R_LAND_TICKS");
+    l7r_text::env::unset("L7R_LAND_TICKS");
     assert_eq!((held, unnamed), ((1, 0), (1, 1)));
     // in process: the ticks handed in are the named feature's, and `holding_with` the directory's own
     assert_eq!(holding_for(&seven, "T7708", "008-y").unwrap().len(), 1);
@@ -662,9 +662,9 @@ fn a_started_standalone_task_holds_as_a_features_does() {
     assert_eq!(holding(&d).unwrap().len(), 1);
     put(&d, "S2.md", &own("S2"));
     assert!(holding_with(&d, "S2").unwrap().is_empty());
-    l7r_base::env::set("L7R_LAND_READY", "standalone-tasks:S3");
+    l7r_text::env::set("L7R_LAND_READY", "standalone-tasks:S3");
     assert!(holding(&d).unwrap().is_empty());
-    l7r_base::env::unset("L7R_LAND_READY");
+    l7r_text::env::unset("L7R_LAND_READY");
     // S3, started in another tree
     let other = at.join("other");
     let there = other.to_string_lossy().into_owned();

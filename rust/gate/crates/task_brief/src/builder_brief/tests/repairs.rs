@@ -1,11 +1,11 @@
 // A REPAIR'S BRIEF: a batch's fix-up briefed at its ref with no done ref, its RED line, and the staged integrate repairs lined and
 // taken as filed.
 
-use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::write_executable;
 use l7r_lane_facts::builder_brief::parse;
 use l7r_queue::builder_queue::repairs::Repair;
+use l7r_text::builder_pool;
 
 use super::{ask_of, common_of, env, pool_of, real_length, run, words, world};
 use crate::builder_done::Words;

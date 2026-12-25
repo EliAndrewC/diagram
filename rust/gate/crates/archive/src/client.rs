@@ -135,7 +135,7 @@ impl Process {
             let _ = child.wait();
             return Err(Error::new(
                 "Error",
-                format!("BrowserType.launch: {}", l7r_base::py_text::strip(&said)),
+                format!("BrowserType.launch: {}", l7r_text::py_text::strip(&said)),
             ));
         }
         let scratch = std::env::temp_dir().join(format!(

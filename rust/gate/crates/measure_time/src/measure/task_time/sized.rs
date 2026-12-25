@@ -22,8 +22,8 @@
 use std::collections::HashMap;
 use std::path::Path;
 
-use l7r_base::names::{is_key, own, STANDALONE};
-use l7r_base::py_text::{is_standalone, is_task};
+use l7r_text::names::{is_key, own, STANDALONE};
+use l7r_text::py_text::{is_standalone, is_task};
 
 use super::super::events::git;
 use super::book::Key;

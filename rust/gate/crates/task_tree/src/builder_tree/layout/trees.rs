@@ -25,8 +25,8 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::Reply;
+use l7r_text::builder_pool::{self, Tree};
 use serde_json::json;
 
 use super::super::{lock, refused, Env, Pool};
@@ -35,7 +35,7 @@ use crate::reply;
 
 // The checkout's git common directory, where its registry is: `<checkout>/.git` for the main checkout.
 pub fn common_of(w: &World) -> PathBuf {
-    l7r_base::layout::common_dir(&w.checkout).unwrap_or(w.checkout.join(".git"))
+    l7r_text::layout::common_dir(&w.checkout).unwrap_or(w.checkout.join(".git"))
 }
 
 // The registry's entry for `tree`, compared by path as written or canonical.

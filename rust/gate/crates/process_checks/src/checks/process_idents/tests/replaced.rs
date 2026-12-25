@@ -104,7 +104,7 @@ fn a_bundle_is_refused_where_the_old_decision_cannot_be_read() {
             }
             l7r_held_git::output(cmd, input)
         };
-        l7r_base::spawn::answering(Some(Rc::new(lost)));
+        l7r_os::spawn::answering(Some(Rc::new(lost)));
     };
     let refused = |root: &Path, why: &str| {
         let out = run(root, &ask);

@@ -5,17 +5,17 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::{decide, depth, mirror_of, strip_companion, top, verdict};
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
 
 const GLOSSARY: &str = "l7r/diagram/interactive/assets/glossary";
 const REGISTRY: &str = "research/sources/010-works-cited";
 const QUESTIONS: &str = "research/questions";
 
 // A main checkout with one clone, an old file in each directory, and one reservation.
-fn world(tag: &str) -> l7r_base::tempdir::Held<String> {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-newfile-{tag}"));
+fn world(tag: &str) -> l7r_os::tempdir::Held<String> {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-newfile-{tag}"));
     let clone = d.join("mirror/.clones/q");
     for dir in [GLOSSARY, REGISTRY, QUESTIONS, ".git"] {
         std::fs::create_dir_all(clone.join(dir)).unwrap();
@@ -249,8 +249,8 @@ fn the_refusal_names_the_command_and_the_escape_needs_a_reason() {
 fn a_tree_of_the_new_layout_reads_the_main_checkout_s_ledger() {
     // in the develop branch layout a tree stands under `.worktrees/`, its `.git` a file, and the ledger `make reserve` writes is
     // the main checkout's, which the layout resolver names
-    l7r_base::log::quiet();
-    let checkout = l7r_base::testkit::new_layout("guard-newfile-layout", true);
+    l7r_os::log::quiet();
+    let checkout = l7r_os::testkit::new_layout("guard-newfile-layout", true);
     let tree = checkout.join(".worktrees/coordinator");
     std::fs::create_dir_all(tree.join(QUESTIONS)).unwrap();
     std::fs::create_dir_all(checkout.join(".tooling")).unwrap();

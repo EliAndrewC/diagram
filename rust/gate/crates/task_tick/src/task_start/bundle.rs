@@ -13,9 +13,9 @@ use std::fmt::Write as _;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::plan_text::task_sections;
-use l7r_base::pyjson::dumps;
+use l7r_os::plan_text::task_sections;
 use l7r_records::features::py_path;
+use l7r_text::pyjson::dumps;
 use serde_json::json;
 
 use super::{perf_first, task_block, Holds};
@@ -51,7 +51,7 @@ pub fn mark(common: &Path, d: &Path, name: &str, tasks: &[&str]) -> Raise<PathBu
     // the feature is named where `active_task` reads it, because a mark naming another feature than `.tooling/feature.json` is ignored, and
     // the task's work would be charged to the feature still named there
     let pointer = json!({"feature_directory": home});
-    l7r_base::tooling_home::point(&top, &format!("{}\n", dumps(&pointer, Some(2), true)))
+    l7r_os::tooling_home::point(&top, &format!("{}\n", dumps(&pointer, Some(2), true)))
         .map_err(|e| format!("{}'s feature.json: {e}", top.display()))?;
     // when each started, for the report's per-task split, the bundle's first task last; each row names its tree, so that a reader asking
     // for this tree's task in force reads only its own

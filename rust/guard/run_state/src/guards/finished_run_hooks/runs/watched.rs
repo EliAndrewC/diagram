@@ -12,7 +12,7 @@ use super::{expanded, WATCHED_PATH};
 
 // A loop: its condition, then its body to the next `done`.
 static WAIT: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"(?s)\b(?:until|while)\b(.*?)[;\n]\s*do\b(.*?)(?:[;\n]\s*done\b|\z)")
+    l7r_text::regex::build(r"(?s)\b(?:until|while)\b(.*?)[;\n]\s*do\b(.*?)(?:[;\n]\s*done\b|\z)")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 

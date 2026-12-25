@@ -9,7 +9,7 @@ const TASKS: &str = "specs/476-x/tasks.md";
 
 // A repository at review-tier `builder` holding feature 476, its T04 ticked and T05 open, with no plan review: its root, and the
 // base commit.
-fn world() -> (l7r_base::tempdir::TempDir, String) {
+fn world() -> (l7r_os::tempdir::TempDir, String) {
     let root = held_repo("hand-in-unreviewed");
     let record = serde_json::json!({"review-tier": {"state": "builder"}});
     put(&root, l7r_lane_facts::switches::FILE, &record.to_string());

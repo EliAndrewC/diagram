@@ -202,7 +202,7 @@ fn a_line_s_tag_is_read_and_written_after_its_leading_tags() {
 // Asserts PROCEDURE_BY_TASK_KIND.own_procedure_named.
 #[test]
 fn a_name_is_found_by_its_file_or_us3_s_list_and_refused_with_neither() {
-    let d = l7r_base::tempdir::TempDir::new("guard-procedure-find");
+    let d = l7r_os::tempdir::TempDir::new("guard-procedure-find");
     let root = d.path();
     // no directory: no file checked, a listed name runs the default, another is refused
     assert_eq!(check(root), Ok(vec![]));

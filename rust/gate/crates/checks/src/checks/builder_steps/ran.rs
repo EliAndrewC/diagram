@@ -29,7 +29,7 @@ pub(super) struct Ran {
 
 // Each first group `pattern` captures in `text`.
 fn found(pattern: &str, text: &str) -> Vec<String> {
-    let of = l7r_base::regex::build(pattern).expect("a pattern of this file");
+    let of = l7r_text::regex::build(pattern).expect("a pattern of this file");
     of.captures_iter(text)
         .map_while(Result::ok)
         .filter_map(|c| c.get(1).map(|m| m.as_str().to_owned()))

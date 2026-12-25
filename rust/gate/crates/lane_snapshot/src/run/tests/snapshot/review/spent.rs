@@ -87,7 +87,7 @@ fn a_spent_end_whose_carry_stops_names_the_kept_fix_up_on_its_repair_and_a_moote
     // held while open; mooted, the next snapshot forms
     w.on_develop("T03", "c.txt", "c\n");
     assert_eq!(step(&l), Ok(false));
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     let _ = writeln!(
         text,

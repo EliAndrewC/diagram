@@ -43,7 +43,7 @@ pub(super) fn outrun(
     // Under the staged tiers the runner is develop's build of the tools, which moves with `develop` and never with the lane's tree.
     // So it is asked once for each tip of `develop`, and what the tree has checked out does not matter.
     let develop =
-        l7r_lane_facts::knobs::hand_in_base(common) == Ok(l7r_base::builder_pool::Base::Staged);
+        l7r_lane_facts::knobs::hand_in_base(common) == Ok(l7r_text::builder_pool::Base::Staged);
     let head = crate::git::git(
         tree,
         &[

@@ -77,7 +77,7 @@ pub(super) fn record_cmd(
         "nothing recorded",
         &mut o.err,
     )?;
-    if l7r_base::py_text::strip(&reply).is_empty() {
+    if l7r_text::py_text::strip(&reply).is_empty() {
         return Ok(2);
     }
     if home.is_none() && crate::record::owed::answers::keeps_notes(&reply) {

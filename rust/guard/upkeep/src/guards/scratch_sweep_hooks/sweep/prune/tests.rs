@@ -8,7 +8,7 @@ use std::time::{Duration, SystemTime};
 
 use super::{crate_of, kind_of, plan, still_stale, WHY};
 use crate::guards::scratch_sweep_hooks::Config;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 const HOUR: u64 = 3600;
 

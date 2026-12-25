@@ -2,8 +2,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool;
 use l7r_gate_core::Reply;
+use l7r_text::builder_pool;
 
 use super::{holds, Env, Pool};
 use crate::run_held;
@@ -22,7 +22,7 @@ impl Drop for Lock {
             HELD.with(|h| h.borrow_mut().remove(&path));
             // let go by `flock -u` and not by the close alone: a child that another thread has forked holds a copy of the
             // descriptor until its exec
-            let _ = l7r_base::tool::flock(&file, "-u");
+            let _ = l7r_os::tool::flock(&file, "-u");
         }
     }
 }
@@ -37,7 +37,7 @@ std::thread_local! {
 // what others had written meanwhile. After `tries` tenths of a second the wait is said on stderr, and goes on.
 #[must_use]
 pub fn lock(common: &Path, tries: u32) -> Lock {
-    lock_by(common, tries, l7r_base::tool::flock_within)
+    lock_by(common, tries, l7r_os::tool::flock_within)
 }
 
 // [`lock`] by `take` (`flock_within`), so that a test can make the first wait one in which no `flock` could be started.

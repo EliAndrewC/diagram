@@ -16,10 +16,10 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 use l7r_base::escape::{edit_reason, edited_file, enough, escape_or_refuse, Escape};
-use l7r_base::log;
-use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log;
+use l7r_os::session::Session;
 use l7r_tree_walk::tree::glob_is;
 use l7r_tree_walk::tree::written::changes;
 
@@ -40,12 +40,12 @@ pub const TOKEN: &str = "SOURCE_EDIT_OK";
 // rules) or in a source's string, and would be read as a block to the file's end.
 // PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.block_bounds
 static OPENING: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"(?im)^[ \t]*<!--\s*SOURCE: GM NOTES")
+    l7r_text::regex::build(r"(?im)^[ \t]*<!--\s*SOURCE: GM NOTES")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 static CLOSING: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"(?i)<!--\s*END SOURCE\s*-->").unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(r"(?i)<!--\s*END SOURCE\s*-->").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // The first match of `re` in `disk` at or after `from`, as its start and end.
@@ -187,7 +187,7 @@ fn named(path: &str) -> Vec<String> {
 // What a shell command run in `cwd` would do to a file holding a block, or None.
 // PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused
 fn shell(cmd: &str, cwd: &str) -> Option<String> {
-    let home = l7r_base::env::opt("HOME").unwrap_or_default();
+    let home = l7r_text::env::opt("HOME").unwrap_or_default();
     changes(cmd, cwd, &home)
         .iter()
         .flat_map(|p| named(p))
@@ -201,7 +201,7 @@ fn shell(cmd: &str, cwd: &str) -> Option<String> {
 // What a git write of `cmd` over a directory, or of a stash or a patch, would do to a file holding a block, or None.
 // PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused
 fn git_wide(cmd: &str, cwd: &str) -> Option<String> {
-    let home = l7r_base::env::opt("HOME").unwrap_or_default();
+    let home = l7r_text::env::opt("HOME").unwrap_or_default();
     under::held_under(cmd, cwd, &home)
         .map(|f| format!("a git write that may change {f}, which holds a SOURCE block"))
 }

@@ -72,7 +72,7 @@ is "lane: the lane program, built once" "l7r-gate-lane lane," "$(run lane),$(bui
 is "a verb no area takes: l7r-gate" "l7r-gate x" "$(run x)"
 built > /dev/null
 is "the run's fresh l7r-gate takes an area's verb" "l7r-gate check," "$(L7R_GATE_FRESH_ALL=1 L7R_GATE_FRESH="$TMP/target/tool/l7r-gate" run check),$(built)"
-# a guard's ask after its first names the tree's own l7r-gate fresh (`l7r_base::tool`'s GATE_FRESH), which an edit since left stale:
+# a guard's ask after its first names the tree's own l7r-gate fresh (`l7r_os::tool`'s GATE_FRESH), which an edit since left stale:
 # the area's program answers, never that binary
 is "a guard's named l7r-gate: the area's program" "l7r-gate-checks check," "$(L7R_GATE_FRESH="$TMP/target/tool/l7r-gate" run check),$(built)"
 # THE LANE'S RUNNER NAMES DEVELOP'S KEPT l7r-gate TO EVERY BUILDER IT STARTS (S134): that build answers a plain call, but where the tree is

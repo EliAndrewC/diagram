@@ -33,7 +33,7 @@ fn owed_lines(common: &std::path::Path) -> Vec<Value> {
 // Asserts COMPILER_PLACES_SHARED.limit_lowers_places.
 #[test]
 fn a_lowered_limit_steps_down_at_once_and_a_raised_one_steps_back_each_said_once() {
-    let dir = l7r_base::tempdir::TempDir::new("adjust-limit");
+    let dir = l7r_os::tempdir::TempDir::new("adjust-limit");
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
     let count = || builder_auto::record(&common).map_or(6, |r| r["count"].as_u64().unwrap());
@@ -119,7 +119,7 @@ fn a_further_step_waits_its_gap_and_the_margin_and_comes_back_on_its_own_reading
 // Asserts COMPILER_PLACES_SHARED.limit_lowers_places.
 #[test]
 fn a_limit_changed_while_no_sampler_ran_is_said_by_the_next() {
-    let dir = l7r_base::tempdir::TempDir::new("adjust-limit-seed");
+    let dir = l7r_os::tempdir::TempDir::new("adjust-limit-seed");
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
     let file = dir.join("mem-samples.jsonl");
@@ -139,7 +139,7 @@ fn a_limit_changed_while_no_sampler_ran_is_said_by_the_next() {
 // Asserts COMPILER_PLACES_SHARED.limit_lowers_places.
 #[test]
 fn a_change_is_told_only_where_both_limits_are_known() {
-    let dir = l7r_base::tempdir::TempDir::new("adjust-limit-tell");
+    let dir = l7r_os::tempdir::TempDir::new("adjust-limit-tell");
     let ten = Some(10 * GIB);
     let told = |was, now, n| tell(dir.path(), AT, (was, now), n, (0, 300));
     assert_eq!(told(None, ten, (6, 6, 6)), None);

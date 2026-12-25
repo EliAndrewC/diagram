@@ -1,6 +1,6 @@
 // `LANDING=` naming a task that the map moved is read as the task it moved to, its old feature's directory gone.
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::landing_task;
 

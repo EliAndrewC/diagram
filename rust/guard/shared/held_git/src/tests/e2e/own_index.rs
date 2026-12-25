@@ -18,7 +18,7 @@ fn an_index_file_of_its_own_is_kept_apart_as_the_real_git_keeps_it() {
                 cmd.env("GIT_INDEX_FILE", format!("{}/.git/own", *at));
             }
             let done = if real {
-                l7r_base::spawn::output(&mut cmd).unwrap()
+                l7r_os::spawn::output(&mut cmd).unwrap()
             } else {
                 crate::output(&cmd, "").unwrap()
             };

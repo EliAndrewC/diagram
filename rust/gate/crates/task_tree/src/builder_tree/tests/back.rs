@@ -69,7 +69,7 @@ fn a_task_turned_back_is_handed_a_rust_tree_that_starts_with_its_work() {
     );
     let light = pool_of(&root)
         .into_iter()
-        .find(l7r_base::builder_pool::Tree::light)
+        .find(l7r_text::builder_pool::Tree::light)
         .unwrap();
     assert!(light.free());
     assert_eq!(git(&light.tree, &["status", "--porcelain"]), "");
@@ -127,7 +127,7 @@ fn a_turned_back_work_in_conflict_is_left_for_the_builder_and_one_that_cannot_be
     assert_eq!(warm.code, 2, "{}", warm.stderr);
     assert!(pool_of(&root)
         .iter()
-        .all(l7r_base::builder_pool::Tree::free));
+        .all(l7r_text::builder_pool::Tree::free));
     dir.refuse("");
     // the same new file landed meanwhile: in conflict, left unmerged
     commit(&root, "rust/new.rs", "fn other() {}\n");
@@ -175,7 +175,7 @@ fn a_spanning_repair_turned_back_names_each_feature_s_tasks() {
     let (_dir, root, e, _) = back("pool-back-spans");
     let r = take(&root, &e);
     let tree = PathBuf::from(r.stdout.trim());
-    let held = l7r_base::builder_pool::Tree {
+    let held = l7r_text::builder_pool::Tree {
         tree: tree.clone(),
         feature: "9001".to_owned(),
         tasks: words(&["T01", "9002:T05", "9002:T06"]),

@@ -59,7 +59,7 @@ const STAGING: &str = "refs/heads/staging";
 // [`HEARTBEAT_S`], or its knob from the environment; a value that is no positive number is the default's.
 #[must_use]
 pub fn bound() -> f64 {
-    l7r_base::env::opt(KNOB)
+    l7r_text::env::opt(KNOB)
         .and_then(|v| v.trim().parse::<f64>().ok())
         .filter(|v| *v > 0.0)
         .unwrap_or(HEARTBEAT_S)
@@ -67,7 +67,7 @@ pub fn bound() -> f64 {
 
 // `git -C common <args>`, run, its start retried.
 fn run(common: &Path, args: &[&str]) -> Option<std::process::Output> {
-    l7r_base::spawn::output(Command::new("git").arg("-C").arg(common).args(args)).ok()
+    l7r_os::spawn::output(Command::new("git").arg("-C").arg(common).args(args)).ok()
 }
 
 // `git -C common <args>`'s trimmed stdout; none where it fails or says nothing.
@@ -221,7 +221,7 @@ impl Stall {
             clippy::cast_sign_loss,
             reason = "the clock's seconds past the epoch, positive and far inside u64"
         )]
-        let (year, month, day, hour, minute, second) = l7r_base::log::civil(now.max(0.0) as u64);
+        let (year, month, day, hour, minute, second) = l7r_os::log::civil(now.max(0.0) as u64);
         let utc = format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}Z");
         crate::lane_log::write::append(common, &utc, "owed", &fields)
     }
@@ -243,7 +243,7 @@ fn batch_said(b: &Batch) -> String {
 
 // A work line's `utc` as epoch seconds; none where it does not read.
 fn arrived(utc: Option<&str>) -> Option<f64> {
-    Some(l7r_base::iso::epoch(utc?)).filter(|s| *s > 0.0)
+    Some(l7r_os::iso::epoch(utc?)).filter(|s| *s > 0.0)
 }
 
 // The stall standing in the lane under `common` at `now`, the ceiling `bound`: the lane's work not yet on `develop` - a batch open
@@ -360,7 +360,7 @@ const MOVED: (&str, &str) = ("moved", "check");
 // it (ejected, reverted), so its wait counts from the move. The Stop's reading keeps no `moved` line (`super::reading::LANE_READ`),
 // so the log is read here, a step at a time and never held whole, and only where work stands.
 fn last_move(common: &Path) -> Option<f64> {
-    let log = l7r_base::names::lane_dir(common).join(l7r_base::names::LANE_LOG);
+    let log = l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG);
     let mut last = None;
     let mut take = |l: &str| {
         let l = l.contains(MOVED.0).then(|| serde_json::from_str(l).ok());
@@ -403,8 +403,8 @@ pub fn main_report(common: &Path, now: f64) -> Option<String> {
 // builder hangs. With no `HOME` no transcript is found, so silence counts from the dispatch.
 #[must_use]
 pub fn silent_said(lane: (&[Value], &[Batch]), proc: &Path, now: f64) -> Vec<String> {
-    let home = l7r_base::env::var("HOME");
-    let bound = super::silent::bound(&l7r_base::env::opt);
+    let home = l7r_text::env::var("HOME");
+    let bound = super::silent::bound(&l7r_text::env::opt);
     super::silent::silent(lane, proc, Path::new(&home), now, bound)
         .iter()
         .map(|s| s.said(now))

@@ -8,8 +8,8 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use crate::lane_wake::INFO;
-use l7r_base::names::lane_dir;
 use l7r_base::state::field;
+use l7r_text::names::lane_dir;
 
 // The argument that marks the process of a job, beside its id.
 pub const FLAG: &str = "--quiet-job";

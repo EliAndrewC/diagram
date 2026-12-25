@@ -9,10 +9,10 @@ use std::sync::LazyLock;
 use fancy_regex::{Captures, Regex};
 use serde_json::Value;
 
-use super::shape::{blank_text_bodies, quoted_spans, run_by_interpreter, strip_quotes};
+use l7r_text::shape::{blank_text_bodies, quoted_spans, run_by_interpreter, strip_quotes};
 
 fn re(pattern: &str) -> Regex {
-    crate::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
 }
 
 macro_rules! pattern {
@@ -438,7 +438,7 @@ pub fn self_matching(cmd: &str) -> Vec<String> {
         .iter()
         .map(|c| c.get(4).map_or("", |m| m.as_str()))
         .filter(|pat| !pat.contains('$') && !pat.trim().is_empty())
-        .filter(|pat| crate::regex::build(pat).is_ok_and(|p| found(&p, cmd)))
+        .filter(|pat| l7r_text::regex::build(pat).is_ok_and(|p| found(&p, cmd)))
         .map(str::to_owned)
         .collect()
 }

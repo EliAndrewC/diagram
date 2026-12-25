@@ -23,7 +23,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::{json, Value};
 
-use l7r_base::plan_text::leading_tasks;
+use l7r_os::plan_text::leading_tasks;
 
 // The parts' directory, in the feature directory.
 pub const DIR: &str = "archive";
@@ -60,7 +60,7 @@ static CUT: LazyLock<Regex> = LazyLock::new(|| build(r"^#{2,3} (.*)"));
 static BOX: LazyLock<Regex> = LazyLock::new(|| build(r"^- \[[ xX]\] ([ST]\d+[a-z]?)?"));
 
 fn build(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A reader of a feature directory's file by its feature-relative path: the working tree's ([`files`]), or a revision's (`git show`).
@@ -524,7 +524,7 @@ pub fn stage_paths(d: &Path, paths: &[&str]) -> Result<(), String> {
 
 pub(super) fn git(d: &Path, args: &[&str]) -> std::io::Result<std::process::Output> {
     // `spawn::output` tries again a git that fails to start, as one may on a loaded machine
-    l7r_base::spawn::output(
+    l7r_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(d)

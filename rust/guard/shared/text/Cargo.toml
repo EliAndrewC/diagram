@@ -1,0 +1,51 @@
+# The lowest of the shared crates (S164): what `l7r_tree_walk` needs of the old `l7r_base` - text, JSON, regexes, the environment, the shell's
+# shape, the shared names, the layout and the builder pool's registry. `l7r_os` stands on it, and `l7r_base`, which changes most, on both.
+# WHY THREE: an edit of any file of the one crate recompiled `l7r_tree_walk`, `l7r_records` and all above them, which use little of what
+# changes in it (docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/standalone-s157-eight-crates/results.md). A dependent names
+# the pieces it uses, with no crate re-exporting another (494 T40).
+# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named
+[package]
+name = "l7r_text"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "l7r_text"
+
+[features]
+# THE TESTS' ENVIRONMENT FOR A DEPENDENT'S TESTS (feature 451 T58): `env` reads a test thread's own map in a test build (451 T32), which
+# `cfg(test)` alone gives this crate; the guard's and the other pieces' dev-dependencies turn it on, so their tests read their own map,
+# and a gate crate's tests, which never name it, read the process's.
+test-env = []
+
+[dependencies]
+# the hook protocol's JSON, read and written (feature 449 plan, Complexity Tracking)
+serde = { version = "1", features = ["derive"] }
+# `float_roundtrip`: floats read as Python's `json.loads` reads them, the workspace's set (feature 449 T139, `rust/Cargo.toml`)
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+# the guards' patterns, 43 of them with lookaround or backreferences (research R8)
+fancy-regex = "0.14"
+
+# `l7r_os` stands above this crate; its tests' temporary directories and fixtures alone are used here, which cargo allows of a dev-dependency.
+# That build holds two copies of this crate, so a test passes `l7r_os` paths and strings, never a type of its own.
+# ONE FEATURE SET (feature 451 T325): every piece with `test-env` is named here with it, itself included, so a test or coverage build
+# of the pieces and the guard together compiles each once (`checks`' `guard_deps/feature_sets.rs`)
+[dev-dependencies]
+# `default` on, as the crates built beside this one have it, so one build serves both (S1652)
+memchr = "2"
+l7r_text = { path = ".", features = ["test-env"] }
+l7r_os = { path = "../os", features = ["test-env"] }
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+too_many_lines = "deny"
+allow_attributes_without_reason = "deny"
+# one comment form, plain // (477 T576, T580): clippy reads no doc from a `//` comment, so it cannot see the `// # Errors` and
+# `// # Panics` sections the sweep kept (the workspace's lints in rust/Cargo.toml allow the same two)
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+# two pedantic lints allowed (477 T680, the workspace's lints in rust/Cargo.toml say why)
+similar_names = "allow"
+case_sensitive_file_extension_comparisons = "allow"

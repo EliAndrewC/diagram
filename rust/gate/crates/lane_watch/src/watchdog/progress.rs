@@ -83,7 +83,7 @@ pub struct Tier {
     pub end: &'static str,
     pub id: &'static str,
     pub check: bool,
-    // The tree its checks run in, by its role (`l7r_base::layout`), as the build slots' log names it.
+    // The tree its checks run in, by its role (`l7r_text::layout`), as the build slots' log names it.
     pub tree: &'static str,
 }
 
@@ -125,7 +125,7 @@ pub fn running(lines: &[Value], tier: &Tier) -> Option<(String, f64)> {
         let ours = run.as_ref().is_some_and(|(r, _)| Some(r.as_str()) == id);
         if l["event"] == tier.start {
             run = id
-                .zip(l["utc"].as_str().and_then(l7r_base::iso::parse))
+                .zip(l["utc"].as_str().and_then(l7r_os::iso::parse))
                 .map(|(i, at)| (i.to_owned(), at));
             fixing = false;
         } else if ours && l["event"] == tier.end {

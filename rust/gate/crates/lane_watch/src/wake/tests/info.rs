@@ -86,7 +86,7 @@ fn heartbeat_after(event: &str, name: &str) -> (Vec<serde_json::Value>, Vec<Stri
         clippy::cast_sign_loss,
         reason = "a commit's time, positive and far inside u64"
     )]
-    let (year, month, day, hour, minute, second) = l7r_base::log::civil((start - 60.0) as u64);
+    let (year, month, day, hour, minute, second) = l7r_os::log::civil((start - 60.0) as u64);
     let utc = format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}Z");
     log::append(&common, &utc, event, &json!({"tip": "x"})).unwrap();
     let clock = Cell::new(start);
@@ -166,7 +166,7 @@ fn an_owing_line_another_reader_holds_is_waited_for() {
     let tmp = told::dir("lane-wake-info-locked");
     let common = tmp.path();
     owed(common, "lane: one");
-    let lock = l7r_base::names::lane_dir(common).join(l7r_lane::lane_wake::MARK_LOCK);
+    let lock = l7r_text::names::lane_dir(common).join(l7r_lane::lane_wake::MARK_LOCK);
     std::fs::create_dir_all(&lock).unwrap();
     let (got, sleeps) = run(common, false, &|n| {
         if n == 2 {

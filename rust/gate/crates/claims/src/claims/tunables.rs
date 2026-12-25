@@ -34,7 +34,7 @@ pub(super) static WARM: [&LazyLock<Regex>; 5] =
 
 // A figure as Python's `:g` writes it. It lives in the guard's `py_text`, where the crates below `claims`, which write figures too, can
 // reach it.
-pub use l7r_base::py_text::fmt_g;
+pub use l7r_text::py_text::fmt_g;
 
 fn stated(value: f64, text: &str) -> bool {
     re(&format!(

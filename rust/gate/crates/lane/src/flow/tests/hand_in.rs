@@ -154,12 +154,12 @@ fn a_late_note_in_a_task_s_file_is_a_file_of_its_own_after_the_hand_in() {
 // The verdicts of `plan`'s blocks and of its T01 section, each at the digest of its text, as `make plan-verdict` records them.
 fn reviewed(plan: &str, verdict: &str) -> serde_json::Value {
     let mut blocks = serde_json::Map::new();
-    for (key, text, _) in l7r_base::plan_text::blocks(plan) {
+    for (key, text, _) in l7r_os::plan_text::blocks(plan) {
         let sha = l7r_base::sha256::hex(text.as_bytes());
         let entry = serde_json::json!({"verdict": verdict, "sha256": sha, "text": text, "reviewed": "2026-12-20"});
         blocks.insert(key, entry);
     }
-    let section = l7r_base::plan_text::task_sections(plan)["T01"].clone();
+    let section = l7r_os::plan_text::task_sections(plan)["T01"].clone();
     let sha = l7r_base::sha256::hex(section.as_bytes());
     let task = serde_json::json!({"verdict": verdict, "section_sha256": sha, "section_text": section, "reviewed": "2026-12-20"});
     serde_json::json!({"feature": "900-flow", "blocks": blocks, "tasks": {"T01": task}})
@@ -426,7 +426,7 @@ fn a_hand_in_whose_tree_rolled_the_plan_over_brings_back_no_ticked_task_s_stub()
 // tree that launcher would build the tool, and go on in the deleted world, holding a compiler token, after its test had ended.
 #[test]
 fn a_hand_in_runs_its_world_s_tools_whatever_tree_the_process_names() {
-    let dir = l7r_base::tempdir::TempDir::new("flow-hand-in-tools");
+    let dir = l7r_os::tempdir::TempDir::new("flow-hand-in-tools");
     let called = dir.join("called");
     std::fs::create_dir_all(dir.join("scripts/gates")).unwrap();
     let says = format!("#!/bin/sh\necho \"$*\" >> '{}'\n", called.display());

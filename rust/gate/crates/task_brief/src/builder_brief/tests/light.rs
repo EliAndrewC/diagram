@@ -30,7 +30,7 @@ fn a_light_tree_s_block_says_that_nothing_compiles_there() {
 
 // The make targets `text` names as commands, in backticks.
 fn named(text: &str) -> Vec<String> {
-    let target = l7r_base::regex::build(r"`(?:[^`]* )?make ([a-z][\w-]*)").unwrap();
+    let target = l7r_text::regex::build(r"`(?:[^`]* )?make ([a-z][\w-]*)").unwrap();
     let all = target.captures_iter(text).map_while(Result::ok);
     all.map(|c| c[1].to_owned()).collect()
 }

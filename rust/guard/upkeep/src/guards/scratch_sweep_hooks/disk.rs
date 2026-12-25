@@ -23,7 +23,7 @@ use std::path::Path;
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use l7r_base::names::STANDALONE;
+use l7r_text::names::STANDALONE;
 use serde_json::json;
 
 use super::sweep::{self, Item};

@@ -17,11 +17,11 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use l7r_base::layout::Layout;
-use l7r_base::tool::{ask, Said};
 use l7r_gate_core::program::answering;
 use l7r_gate_land_base::branches::STAGING;
+use l7r_os::tool::{ask, Said};
 use l7r_records::features::lookup::{home, At, Kind};
+use l7r_text::layout::Layout;
 use serde_json::{json, Value};
 
 use super::Tier;

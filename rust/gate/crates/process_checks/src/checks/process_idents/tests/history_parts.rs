@@ -8,7 +8,7 @@ use crate::checks::tests::{commit, held as repo, put};
 
 // `NEW_RULE` with `new_ident`'s entry (483 T06, its run under Measurements) rolled into `history/01.md` and a newer entry
 // (483 T11) left in history.md.
-fn rolled(tag: &str) -> l7r_base::tempdir::TempDir {
+fn rolled(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = repo(tag);
     new_ident(&root, "NEW_RULE");
     put(

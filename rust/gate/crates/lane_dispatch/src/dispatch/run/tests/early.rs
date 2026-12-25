@@ -39,7 +39,7 @@ fn a_builder_that_stopped_too_early_leaves_its_task_held_off() {
     let early = named(EARLY);
     assert_eq!(early.len(), 1);
     assert_eq!(early[0]["until"], json!("2999-01-01T00:00:00Z"));
-    let held = standing(&common, t.path(), l7r_base::iso::now());
+    let held = standing(&common, t.path(), l7r_os::iso::now());
     assert_eq!(held.len(), 1);
     assert_eq!(held[0].why, "its run-list builder stopped before building (too early, not before 2999-01-01T00:00Z): held off not before 2999-01-01T00:00:00Z");
 }

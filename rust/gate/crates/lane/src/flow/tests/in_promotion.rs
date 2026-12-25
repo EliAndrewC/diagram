@@ -5,11 +5,11 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::record::repo::utc_now;
 use l7r_lane::{tiers::set, tiers::By, tiers::BUILDER_COUNT, tiers::RUN_DISPATCH};
 use l7r_lane_facts::knobs::HAND_IN_BASE;
+use l7r_text::builder_pool::{self, Tree};
 use serde_json::{json, Value};
 
 use super::{World, SPEC, STAGING};
@@ -126,7 +126,7 @@ impl Promoting {
                 text.push_str(&format!("{end}\n"));
             }
         }
-        std::fs::write(self.w.common.join(l7r_base::names::POOL_LOG), text).unwrap();
+        std::fs::write(self.w.common.join(l7r_text::names::POOL_LOG), text).unwrap();
     }
 }
 
@@ -141,8 +141,8 @@ impl Drop for Promoting {
                 .and_then(|p| u32::try_from(p).ok())
                 .filter(|p| *p > 1)
             {
-                let group = l7r_base::signal::Target::Group(pid);
-                l7r_base::signal::send(group, l7r_base::signal::SIGKILL);
+                let group = l7r_os::signal::Target::Group(pid);
+                l7r_os::signal::send(group, l7r_os::signal::SIGKILL);
             }
         }
     }

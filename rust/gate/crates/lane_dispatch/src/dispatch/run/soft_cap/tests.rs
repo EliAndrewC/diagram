@@ -55,7 +55,7 @@ fn at_the_cap_the_runner_pauses_once_and_the_pause_lifts_when_the_cap_is_raised(
     let caps = dir.to_string_lossy().into_owned();
     let env = move |k: &str| (k == "USAGE_CAP_DIR").then(|| caps.clone());
     let now = "2026-12-20T12:00:00Z";
-    let resets = l7r_base::iso::parse(now).unwrap() + 3600.0;
+    let resets = l7r_os::iso::parse(now).unwrap() + 3600.0;
     std::fs::write(dir.join("caps.json"), r#"{"a": {"cap": 60}}"#).unwrap();
     reading(&dir, ("s1", Some("a")), (59.5, resets), 10);
     // no run list: no pause; under the cap: none
@@ -104,7 +104,7 @@ fn with_no_run_list_the_runner_pauses_once_in_each_week() {
     let caps = dir.to_string_lossy().into_owned();
     let env = move |k: &str| (k == "USAGE_CAP_DIR").then(|| caps.clone());
     std::fs::write(dir.join("caps.json"), r#"{"a": {"cap": 60}}"#).unwrap();
-    let at = |utc: &str| l7r_base::iso::parse(utc).unwrap();
+    let at = |utc: &str| l7r_os::iso::parse(utc).unwrap();
     reading(
         &dir,
         ("s1", Some("a")),
@@ -139,7 +139,7 @@ fn a_pause_that_cannot_be_written_is_not_said() {
     let caps = dir.to_string_lossy().into_owned();
     let env = move |k: &str| (k == "USAGE_CAP_DIR").then(|| caps.clone());
     let now = "2026-12-20T12:00:00Z";
-    let resets = l7r_base::iso::parse(now).unwrap() + 3600.0;
+    let resets = l7r_os::iso::parse(now).unwrap() + 3600.0;
     std::fs::write(dir.join("caps.json"), r#"{"a": {"cap": 60}}"#).unwrap();
     reading(&dir, ("s1", Some("a")), (61.0, resets), 10);
     run_list(&common, &["499 T10"], now);
@@ -169,7 +169,7 @@ fn at_the_cap_on_an_api_key_with_budget_left_the_runner_does_not_pause() {
         _ => None,
     };
     let now = "2026-12-20T12:00:00Z";
-    let resets = l7r_base::iso::parse(now).unwrap() + 3600.0;
+    let resets = l7r_os::iso::parse(now).unwrap() + 3600.0;
     std::fs::write(dir.join("caps.json"), r#"{"a": {"cap": 60}}"#).unwrap();
     reading(&dir, ("s1", Some("a")), (95.0, resets), 10);
     run_list(&common, &["499 T40"], now);

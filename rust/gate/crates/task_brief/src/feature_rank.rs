@@ -62,7 +62,7 @@ fn list(common: &Path) -> Reply {
 }
 
 fn lift(p: &Pool, f: &str) -> Result<String, String> {
-    let key = l7r_base::names::key_of(f);
+    let key = l7r_text::names::key_of(f);
     Ok(if forms::set(&p.common, &key, None)? {
         format!("feature-rank: {key} ranks as every other feature again\n")
     } else {
@@ -76,7 +76,7 @@ fn set(p: &Pool, f: &str, (form, words): (&str, &str)) -> Result<String, String>
         return Err("WORDS= gives the GM's words, dated: only they rank a feature".to_owned());
     }
     let found = feature(At::Tree(&p.clone), f).map_err(|m| m.to_string())?;
-    let key = l7r_base::names::key_of(&found.name);
+    let key = l7r_text::names::key_of(&found.name);
     // PROCESS: BUILDER_SCHEDULING_POLICY.policy_record
     forms::set(&p.common, &key, Some((form, words)))?;
     let mut said = format!("feature-rank: {key} {form} - nothing to commit\n");

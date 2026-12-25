@@ -5,8 +5,8 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_base::sha1;
 use l7r_base::sha256;
+use l7r_os::sha1;
 use serde_json::Value;
 
 const CACHE_NAME: &str = "semantic-id-cache-2.json";
@@ -189,7 +189,7 @@ fn read_table(path: &Path) -> BTreeMap<String, String> {
 // The repository's common git directory (a worktree's and its parent's are the same one), or None outside a repository.
 #[must_use]
 pub fn common_git_dir(root: &Path) -> Option<PathBuf> {
-    let done = l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args([
+    let done = l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args([
         "rev-parse",
         "--path-format=absolute",
         "--git-common-dir",

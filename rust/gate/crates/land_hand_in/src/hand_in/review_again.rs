@@ -16,8 +16,8 @@
 
 use std::path::Path;
 
-use l7r_base::plan_text::task_sections;
 use l7r_lane::lane_log;
+use l7r_os::plan_text::task_sections;
 use l7r_records::features::archive::plan_parts;
 
 use super::Asked;
@@ -59,11 +59,11 @@ pub fn refusal(asked: &Asked, d: &Path, at_builder: bool) -> Option<String> {
     let pool = lane_log::kept::hand_in_lines(&common);
     let all = lane_log::hand_ins(&pool);
     let name = d.file_name()?.to_string_lossy().into_owned();
-    let key = l7r_base::names::key_of(&name);
+    let key = l7r_text::names::key_of(&name);
     asked.tasks.iter().find_map(|task| {
         // a task of another feature (`464:T82` in a repair filed under 462) is asked of its own feature's ejection, and its section
         // read from that feature's plan
-        let (feature, task) = l7r_base::names::own(&key, task);
+        let (feature, task) = l7r_text::names::own(&key, task);
         let d = if feature == key {
             d.to_path_buf()
         } else {

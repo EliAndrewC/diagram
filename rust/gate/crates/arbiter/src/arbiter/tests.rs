@@ -1,8 +1,8 @@
 use std::path::Path;
 
 // A root carrying an empty environment, so that a test never reads the session's exports.
-fn own(root: &std::path::Path) -> l7r_base::env::Rooted {
-    l7r_base::env::Rooted::with(root.to_path_buf(), &[])
+fn own(root: &std::path::Path) -> l7r_text::env::Rooted {
+    l7r_text::env::Rooted::with(root.to_path_buf(), &[])
 }
 
 use serde_json::{json, Value};
@@ -12,11 +12,11 @@ use super::{
     spec_body_sha, spec_owes, spec_ruled, spec_verdict, unit_ruled, Stop,
 };
 
-fn clone_at(name: &str) -> l7r_base::tempdir::Held<std::path::PathBuf> {
-    let d = l7r_base::tempdir::TempDir::new(&format!("gate-arbiter-{name}"));
+fn clone_at(name: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
+    let d = l7r_os::tempdir::TempDir::new(&format!("gate-arbiter-{name}"));
     let root = std::fs::canonicalize(&d).unwrap();
     // held in memory, the files on disk
-    l7r_base::testkit::git::run(&root.to_string_lossy(), &["init", "-q"]);
+    l7r_os::testkit::git::run(&root.to_string_lossy(), &["init", "-q"]);
     std::fs::create_dir_all(root.join(".tooling")).unwrap();
     std::fs::write(
         root.join(".tooling/feature.json"),
@@ -388,7 +388,7 @@ fn open_fixes_are_listed_until_settled() {
 fn a_ruling_is_read_in_the_house_style_straight_quotes_too() {
     // Asserts HOUSE_STYLE_CORRECTED.tool_writes_corrected.
     let brit = format!("behavio{}", "ur");
-    let dir = l7r_base::tempdir::TempDir::new("gate-arbiter-style");
+    let dir = l7r_os::tempdir::TempDir::new("gate-arbiter-style");
     let file = std::fs::canonicalize(&dir).unwrap().join("ruling.json");
     let body = json!({"ruling": "accept", "why": [format!("the \"{brit}\" kept \u{2013} \u{201c}{brit}\u{201d}, `{brit}`")], brit.clone(): 1});
     std::fs::write(&file, body.to_string()).unwrap();
@@ -416,7 +416,7 @@ fn python_tools(root: &Path) {
 
 // The question last asked of the GM in the repository at `root`.
 pub fn asked(root: &Path) -> l7r_records::gm_questions::Question {
-    let common = l7r_base::layout::common_dir(root).unwrap();
+    let common = l7r_text::layout::common_dir(root).unwrap();
     l7r_records::gm_questions::read(&common).pop().unwrap()
 }
 
@@ -804,7 +804,7 @@ mod verbs;
 // Asserts SPEC_REVIEWED_BEFORE_BUILD.unbuilt_exempt.
 #[test]
 fn a_spec_owes_its_verdict_but_where_the_review_gate_exempts_it() {
-    let d = l7r_base::tempdir::TempDir::new("gate-arbiter-spec-owes");
+    let d = l7r_os::tempdir::TempDir::new("gate-arbiter-spec-owes");
     let d = d.path();
     let ask = |extra: &[&str]| {
         let mut args = vec!["spec-owes".to_owned(), d.to_string_lossy().into_owned()];
@@ -851,7 +851,7 @@ fn a_spec_owes_its_verdict_but_where_the_review_gate_exempts_it() {
 // Asserts SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused.
 #[test]
 fn a_spec_that_cannot_be_read_owes_its_verdict() {
-    let d = l7r_base::tempdir::TempDir::new("gate-arbiter-spec-unread");
+    let d = l7r_os::tempdir::TempDir::new("gate-arbiter-spec-unread");
     let d = d.path();
     let ask = || {
         let args = ["spec-owes".to_owned(), d.to_string_lossy().into_owned()];

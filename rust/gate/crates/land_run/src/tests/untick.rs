@@ -23,7 +23,7 @@ fn open_fix(fx: &Fx) {
 fn a_lane_batch_lands_past_an_open_fix() {
     let mut fx = fx("untick-lane-fix");
     open_fix(&fx);
-    fx.land.root = l7r_base::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "449-1")]);
+    fx.land.root = l7r_text::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "449-1")]);
     assert_eq!(land(&fx), Ok(0), "{:?}", fx.said());
     let (out, err) = fx.said();
     assert!(!err.contains("tooling fix is open"), "{err}");
@@ -61,7 +61,7 @@ fn a_lane_batch_s_first_pass_asks_no_tick_check() {
         "- [ ] T1 one\n- [ ] T2 two\n- [x] T3 three\n",
     );
     open_fix(&fx);
-    fx.land.root = l7r_base::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "449-1")]);
+    fx.land.root = l7r_text::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "449-1")]);
     let stops = fx
         .land
         .cheap_refusals(

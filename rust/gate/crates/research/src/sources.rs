@@ -9,8 +9,8 @@ use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
 use l7r_base::cited_url::trimmed;
-use l7r_base::html_text::unescape;
-use l7r_base::py_text::{collapse, strip};
+use l7r_os::html_text::unescape;
+use l7r_text::py_text::{collapse, strip};
 
 use crate::record::archive::entry_bodies;
 use crate::record::questions::Record;

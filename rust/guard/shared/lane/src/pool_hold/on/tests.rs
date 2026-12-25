@@ -32,7 +32,7 @@ fn the_words_are_split_and_a_wrong_one_is_named_with_the_forms() {
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_hold_keeps_its_conditions_and_a_whole_feature_s_covers_each_of_its_tasks() {
-    let dir = l7r_base::tempdir::TempDir::new("hold-on-conditions");
+    let dir = l7r_os::tempdir::TempDir::new("hold-on-conditions");
     let c: &std::path::Path = &dir;
     let on = ["F417".to_owned()];
     set_as(
@@ -66,7 +66,7 @@ fn a_filing_s_hold_ends_with_what_it_was_filed_under() {
     use super::super::{
         filings_off, filings_on, hold_filed, pause, pause_as, recorded, resume, run,
     };
-    let dir = l7r_base::tempdir::TempDir::new("hold-on-filing");
+    let dir = l7r_os::tempdir::TempDir::new("hold-on-filing");
     let c: &std::path::Path = &dir;
     let names = || {
         let held = held(c);

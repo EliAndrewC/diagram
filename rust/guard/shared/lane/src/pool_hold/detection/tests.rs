@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use super::*;
 use crate::pool_hold::{filings_on, holding, pause, read, run};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn common(tag: &str) -> (TempDir, std::path::PathBuf) {
     let dir = TempDir::new(&format!("pool-detection-{tag}"));

@@ -8,10 +8,10 @@
 use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use l7r_base::log;
-use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log;
+use l7r_os::session::Session;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -162,8 +162,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     judge(
         event,
         session,
-        // `l7r_base::env`, so a test can give its own environment
-        &Config::from_env(&l7r_base::env::opt, now_ms),
+        // `l7r_text::env`, so a test can give its own environment
+        &Config::from_env(&l7r_text::env::opt, now_ms),
     )
 }
 

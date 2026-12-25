@@ -25,9 +25,9 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::layout::{self, Layout};
-use l7r_base::py_text::repr;
 use l7r_gate_pool::{walk, Walk};
+use l7r_text::layout::{self, Layout};
+use l7r_text::py_text::repr;
 
 use super::owed::{owed, Unit};
 use super::reply;

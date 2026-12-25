@@ -202,7 +202,7 @@ fn a_fix_up_whose_carry_stops_is_kept_and_filed_for_a_builder_its_own_entry_answ
     let p = s.dir.path();
     let done_ref = "refs/l7r/done/464-T09";
     git(p, &["update-ref", done_ref, &fix]);
-    let pool = s.common.join(l7r_base::names::POOL_LOG);
+    let pool = s.common.join(l7r_text::names::POOL_LOG);
     let done = json!({"event": "done", "handed_in": true, "detail": "464 T09", "commit": fix, "repair_of": "r34", "base": "staged", "utc": "2026-11-29T09:40:00Z"});
     let text = std::fs::read_to_string(&pool).unwrap() + &done.to_string() + "\n";
     std::fs::write(&pool, text).unwrap();
@@ -282,14 +282,14 @@ fn the_end_frees_its_fix_up_s_tree_its_uncommitted_work_kept() {
         ],
     );
     std::fs::write(b1.join("rust/fix.rs"), "half done\n").unwrap();
-    let mut trees = l7r_base::builder_pool::read_all(&s.common);
-    trees.push(l7r_base::builder_pool::Tree {
+    let mut trees = l7r_text::builder_pool::read_all(&s.common);
+    trees.push(l7r_text::builder_pool::Tree {
         tree: b1.clone(),
         feature: "464".to_owned(),
         tasks: vec!["T01".to_owned(), "T02".to_owned()],
         since: "2026-11-29T09:12:30Z".to_owned(),
     });
-    l7r_base::builder_pool::write(&s.common, &trees).unwrap();
+    l7r_text::builder_pool::write(&s.common, &trees).unwrap();
     let said = s.end(Some("lane-13"), Some(REASON));
     assert_eq!(said.code, 0, "{said:?}");
     assert!(open().is_empty());
@@ -298,7 +298,7 @@ fn the_end_frees_its_fix_up_s_tree_its_uncommitted_work_kept() {
         (landed["runs"].clone(), landed["minutes"].clone()),
         (json!(1), json!(13.1))
     );
-    let now = l7r_base::builder_pool::read(&s.common);
+    let now = l7r_text::builder_pool::read(&s.common);
     assert!(now.iter().find(|x| x.tree == b1).unwrap().tasks.is_empty());
     let kept = "refs/l7r/fixup-ended/lane-13";
     assert_eq!(

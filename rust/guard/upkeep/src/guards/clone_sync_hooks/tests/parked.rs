@@ -13,7 +13,7 @@ fn an_edit_in_a_clone_the_cutover_parked_is_refused_naming_the_coordinators_tree
     let w = World::clones("parked");
     let a = w.clone.join("docs/a.md");
     assert!(w.edit("s", "", &a).is_empty());
-    let marker = w.clone.join(".git").join(l7r_base::layout::PARKED_PENDING);
+    let marker = w.clone.join(".git").join(l7r_text::layout::PARKED_PENDING);
     let coord = w.main.join(".worktrees/coordinator");
     let text = json!({"since": "2026-12-02T07:00:00Z", "coordinator": coord.to_string_lossy()})
         .to_string();
@@ -31,7 +31,7 @@ fn an_edit_in_a_clone_the_cutover_parked_is_refused_naming_the_coordinators_tree
     assert!(refused(&w.edit("other", "", &a), "is PARKED"));
     std::fs::write(&marker, "not json").unwrap();
     let got = w.edit("s", "", &a);
-    let registry = w.main.join(".git").join(l7r_base::builder_pool::FILE);
+    let registry = w.main.join(".git").join(l7r_text::builder_pool::FILE);
     let named = format!("the `coordinator` entry of {}.", registry.display());
     assert!(
         refused(&got, &format!("Work in the coordinator's tree, {named}")),
@@ -45,7 +45,7 @@ fn an_edit_in_a_clone_the_cutover_parked_is_refused_naming_the_coordinators_tree
 #[test]
 fn the_cutovers_restore_still_runs_in_the_parked_clone() {
     let w = World::clones("parked-restore");
-    let marker = w.clone.join(".git").join(l7r_base::layout::PARKED_PENDING);
+    let marker = w.clone.join(".git").join(l7r_text::layout::PARKED_PENDING);
     std::fs::write(&marker, json!({"coordinator": "/c"}).to_string()).unwrap();
     w.claim("s", &w.clone);
     let restore = format!(

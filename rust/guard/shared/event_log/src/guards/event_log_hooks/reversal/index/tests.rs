@@ -13,8 +13,8 @@ use super::super::CHUNK;
 use super::{decode, encode, index_path, load, matching, olds, store, Tie, STALE, WINDOW};
 
 // A scratch events directory, its log at `<dir>/f.jsonl` holding `text`.
-fn world(tag: &str, text: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-reversal-index-{tag}"));
+fn world(tag: &str, text: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-reversal-index-{tag}"));
     let log = d.path().join("f.jsonl");
     std::fs::write(&log, text).unwrap();
     (d, log)

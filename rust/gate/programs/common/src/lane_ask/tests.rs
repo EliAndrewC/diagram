@@ -3,8 +3,8 @@
 
 use std::path::Path;
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::Reply;
+use l7r_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::{ask, reply_json, reply_of, words};

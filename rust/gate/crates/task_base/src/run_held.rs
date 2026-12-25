@@ -31,9 +31,9 @@ use std::fs::File;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool;
-use l7r_base::tool::{flock, flock_within};
 use l7r_lane_facts::launched;
+use l7r_os::tool::{flock, flock_within};
+use l7r_text::builder_pool;
 use serde_json::Value;
 
 // The move the lane's runner logs for each run-list builder it started (the lane's `dispatch::run::DISPATCHED`, which names it).
@@ -48,7 +48,7 @@ pub const ENDED: &str = "run-ended";
 #[must_use]
 pub fn unended(common: &Path, key: &str, tasks: &[String]) -> Vec<Value> {
     let lines = l7r_lane::lane_log::lines_with(
-        &l7r_base::names::lane_dir(common).join(l7r_base::names::LANE_LOG),
+        &l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG),
         &[DISPATCHED, ENDED],
     );
     let moved = |l: &Value, m: &str| l["event"] == "move" && l["move"] == m;
@@ -298,7 +298,7 @@ fn handed(common: &Path, key: &str, tasks: &[String]) -> Option<String> {
         .iter()
         .find(|t| !t.free() && t.feature == key && tasks.iter().any(|x| t.tasks.contains(x)))?;
     let log =
-        l7r_lane::lane_log::lines_with(&common.join(l7r_base::names::POOL_LOG), &["\"brief\""]);
+        l7r_lane::lane_log::lines_with(&common.join(l7r_text::names::POOL_LOG), &["\"brief\""]);
     let last = log.iter().rfind(|l| {
         l["event"] == "brief" && l["tree"].as_str().map(Path::new) == Some(held.tree.as_path())
     })?;
@@ -326,7 +326,7 @@ pub fn not_before(written: f64, stamp: f64) -> bool {
 // Whether a builder of one of `tasks` of feature `key` ended since `utc`: a file of its reports or handoffs under `common`
 // (`<key>-<task>...`) written then or later. Its notes for a later builder (`-notes.md`) are written before its end and say none.
 fn ended_since(common: &Path, key: &str, tasks: &[String], utc: &str) -> bool {
-    let since = l7r_base::iso::parse(utc).unwrap_or(0.0);
+    let since = l7r_os::iso::parse(utc).unwrap_or(0.0);
     let names = |f: &str| {
         !f.ends_with("-notes.md")
             && tasks.iter().any(|t| {
@@ -392,7 +392,7 @@ mod tests {
     #[test]
     fn the_runner_s_briefing_holds_each_task_s_lock_until_dropped() {
         use super::{briefing, briefing_path};
-        let t = l7r_base::tempdir::TempDir::new("run-held-briefing");
+        let t = l7r_os::tempdir::TempDir::new("run-held-briefing");
         let common = t.path().join(".git");
         assert!(briefing(&common, "477", 7).0.is_empty());
         let held = briefing(&common, "477 T01,T02 (repair r9)", 7);
@@ -405,8 +405,8 @@ mod tests {
         );
         let taken = |p: &std::path::Path| {
             let f = std::fs::File::open(p).unwrap();
-            let free = l7r_base::tool::flock(&f, "-n");
-            let _ = free && l7r_base::tool::flock(&f, "-u");
+            let free = l7r_os::tool::flock(&f, "-n");
+            let _ = free && l7r_os::tool::flock(&f, "-u");
             !free
         };
         assert!(taken(&path));

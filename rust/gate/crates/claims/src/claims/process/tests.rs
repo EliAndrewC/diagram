@@ -21,7 +21,7 @@ fn has(text: &str, part: &str) {
     assert!(text.contains(part), "{part}: {text}");
 }
 
-fn world(tag: &str) -> l7r_base::tempdir::TempDir {
+fn world(tag: &str) -> l7r_os::tempdir::TempDir {
     fixture_with(tag, &|root: &Path| {
         put(root, "rust/gate/src/rule.rs", &rule_rs());
         put(root, "docs/process/SLOW_RULE/decision.md", DECISION);

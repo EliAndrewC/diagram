@@ -3,11 +3,11 @@
 use super::needs;
 
 fn git(dir: &std::path::Path, args: &[&str]) {
-    let said = l7r_base::testkit::git::run(&dir.to_string_lossy(), args);
+    let said = l7r_os::testkit::git::run(&dir.to_string_lossy(), args);
     assert!(said.ok(), "{args:?}: {}", said.err);
 }
 
-fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
+fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
     let dir = l7r_gate_core::checks::scratch(tag);
     git(&dir, &["init", "-q", "-b", "main"]);
     dir
@@ -206,7 +206,7 @@ fn frontmatter_reads_both_keys_and_refuses_a_file_without_any() {
 // Where no landing base is named and git finds none, the delta is read from HEAD.
 #[test]
 fn a_tree_with_no_base_reads_its_delta_from_head() {
-    let _none = l7r_base::testkit::git::elsewhere();
-    let d = l7r_base::tempdir::TempDir::new("delta-base-none");
+    let _none = l7r_os::testkit::git::elsewhere();
+    let d = l7r_os::tempdir::TempDir::new("delta-base-none");
     assert_eq!(super::delta_base(&d), "HEAD");
 }

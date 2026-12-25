@@ -186,7 +186,7 @@ pub(super) fn record(root: &Path, reply: &str, today: &str) -> Result<String, St
             "date": today,
             "ledger_commit": data["ledger_commit"],
         });
-        lines.push_str(&l7r_base::pyjson::dumps(&line, None, false));
+        lines.push_str(&l7r_text::pyjson::dumps(&line, None, false));
         lines.push('\n');
     }
     let sep = if before.is_empty() || before.ends_with('\n') {

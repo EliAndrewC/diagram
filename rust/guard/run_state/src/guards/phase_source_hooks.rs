@@ -18,13 +18,13 @@ use serde_json::Value;
 
 use crate::guards::finished_run_hooks::runs::realpath;
 use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::layout;
-use l7r_base::log::{self, civil};
 use l7r_base::make::targets;
-use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::guards::feature_approval_hooks::problem;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log::{self, civil};
+use l7r_os::session::Session;
+use l7r_text::layout;
 use l7r_tree_walk::parked;
 
 // The guard.
@@ -42,10 +42,10 @@ const DEFAULT_GLOB: &str =
 // program and not an argument (`\cat <held>` and `/usr/bin/git show` read; `ls rust/cat <held>` is a mention)
 const VERBS: &str = r"cat|sed|head|tail|less|more|grep|rg|ugrep|awk|nl|bat|python3?";
 static VERB: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(&format!(
+    l7r_text::regex::build(&format!(
         r#"(?:(?:^|[\s;&|(`$])\\?|(?:^|[;&|(`]|\$\()\s*(?:{}|\w+=\S*\s+)*{})(?:{VERBS}|git["']?\s+(?:show|diff|log|blame))\b"#,
-        l7r_base::spelled::WRAPPER_WORDS,
-        l7r_base::spelled::before(&format!("(?:{VERBS}|git)"))
+        l7r_text::spelled::WRAPPER_WORDS,
+        l7r_text::spelled::before(&format!("(?:{VERBS}|git)"))
     ))
     .unwrap_or_else(|e| unreachable!("{e}"))
 });
@@ -135,9 +135,9 @@ fn held_in_command(cmd: &str, files: &[&str]) -> Option<String> {
         .iter()
         .find(|f| {
             let named =
-                l7r_base::regex::build(&format!(r"(?<![\w.-]){}\b", fancy_regex::escape(f)))
+                l7r_text::regex::build(&format!(r"(?<![\w.-]){}\b", fancy_regex::escape(f)))
                     .unwrap_or_else(|e| unreachable!("{e}"));
-            let dir = l7r_base::regex::build(&format!(
+            let dir = l7r_text::regex::build(&format!(
                 r#"(?<![\w.-]){}/?(?=[\s'"]|$)"#,
                 fancy_regex::escape(parent_of(f))
             ))
@@ -226,7 +226,7 @@ fn parked_hits(event: &Event, base: &str) -> Vec<parked::Hit> {
     let path = field(input, "file_path");
     match event.tool() {
         "Bash" => {
-            let home = l7r_base::env::opt("HOME").unwrap_or_default();
+            let home = l7r_text::env::opt("HOME").unwrap_or_default();
             parked::shell_hits(field(input, "command"), base, &home)
         }
         "Write" => {

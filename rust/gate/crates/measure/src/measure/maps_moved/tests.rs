@@ -15,7 +15,7 @@ use super::cli;
 use crate::write_executable;
 
 fn git(dir: &Path, args: &[&str]) {
-    let done = l7r_base::spawn::output(
+    let done = l7r_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(dir)
@@ -40,7 +40,7 @@ fn commit(root: &Path, what: &str) {
 // The main checkout and a builder's tree, `.worktrees/b1`, detached at its HEAD: (the scratch directory, the mirror, the tree). The
 // launcher both trees run (`scripts/gates/l7r-gate.sh`) names one stand-in binary for either engine, as a fresh engine's launcher
 // does under `L7R_GATE_PRINT_FRESH=1`.
-fn trees(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {
+fn trees(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf, PathBuf) {
     let tmp = crate::checks::scratch(tag);
     let main = tmp.join("diagram");
     std::fs::create_dir_all(&main).unwrap();

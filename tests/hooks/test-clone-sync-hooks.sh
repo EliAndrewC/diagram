@@ -115,7 +115,7 @@ rm -f "$MAPDIR/sid-cleared" "$MAPDIR/sid-me"
 # transcript under <parent>/subagents/ with no rename record, and the answer must be the PARENT's
 # clone - a rewrite into a different session's clone would write one session's work into another's.
 # `clone-resolve.sh resolve` is deleted (feature 449 T143): `guard_log` names the session through the guard's Rust resolver
-# (`l7r-gate log guard`, `l7r_base::session`), so these cases read the name the entry records - the clone's directory name, or the
+# (`l7r-gate log guard`, `l7r_os::session`), so these cases read the name the entry records - the clone's directory name, or the
 # session id where nothing names it, as `guard_log` always wrote.
 res() { # res <sid> <transcript> ; OUT = the session_name guard_log records
   local L; L=$(mktemp -d)

@@ -4,8 +4,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{commit, git, held_repo, put};
+use l7r_os::tempdir::TempDir;
 
 use super::{of, run, Paperwork, MARK};
 
@@ -16,13 +16,13 @@ const NOW: &str = "2026-12-17T00:00:00Z";
 fn world(tag: &str) -> TempDir {
     let dir = held_repo(tag);
     put(&dir, ".git/info/exclude", ".worktrees/\n");
-    let entry = l7r_base::builder_pool::Tree {
+    let entry = l7r_text::builder_pool::Tree {
         tree: dir.to_path_buf(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&dir.join(".git"), &[entry]).unwrap();
+    l7r_text::builder_pool::write(&dir.join(".git"), &[entry]).unwrap();
     git(&dir, &["update-ref", "refs/heads/staging", "HEAD"]);
     dir
 }
@@ -103,7 +103,7 @@ fn a_tree_with_no_mark_or_a_mark_that_does_not_read_is_no_paperwork_tree() {
         said.stderr
     );
     put(
-        &l7r_base::layout::own_git_dir(&paper(&dir, "by-hand")),
+        &l7r_text::layout::own_git_dir(&paper(&dir, "by-hand")),
         MARK,
         "not json",
     );

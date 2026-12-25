@@ -1,7 +1,7 @@
 // A hand-in's work kept as a commit whatever stops it.
 
-use l7r_base::builder_pool::Base;
 use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_text::builder_pool::Base;
 
 use super::super::tests::{holds, pool};
 use super::super::{none as clear, run, Asked};

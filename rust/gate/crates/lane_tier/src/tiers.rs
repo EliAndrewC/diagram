@@ -12,12 +12,12 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_base::layout::Layout;
 use l7r_gate_core::Reply;
 use l7r_lane::compiler_places::{self, Laid};
 use l7r_lane::pool_hold::category;
 use l7r_lane::tiers::{self, By};
 use l7r_lane_facts::knobs;
+use l7r_text::layout::Layout;
 use serde_json::json;
 
 use crate::git::git;

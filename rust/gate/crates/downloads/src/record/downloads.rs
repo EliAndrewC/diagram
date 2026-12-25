@@ -30,7 +30,7 @@ const HIGH_RISK: &str = "F312/high-risk-sources.md";
 const USAGE: &str = "usage: l7r-gate record downloads import [--gm F] [--high-risk F] | ingest [--keep IDS] [--drop IDS] [--mark ID=STATE ...] | sync | add <draft.md> | check [--base REF] | selftest | tag\n";
 
 fn compiled(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // `ingest`'s archive step, `record archive inbox <args>` from the clone. `record`'s dispatch hands it in, because the `archive` crate

@@ -8,7 +8,7 @@ const WHOLE: &str = "# Tasks\n\n## Tasks\n\n- [ ] T01 one\n      research: rende
 
 #[test]
 fn a_tasks_md_not_split_is_read_and_written_whole() {
-    let t = l7r_base::tempdir::TempDir::new("open-tasks-flat");
+    let t = l7r_os::tempdir::TempDir::new("open-tasks-flat");
     let d = t.join("9001-x");
     put(&d, "tasks.md", "- [ ] T01 one\n");
     assert_eq!(read(&d).unwrap(), "- [ ] T01 one\n");
@@ -22,7 +22,7 @@ fn a_tasks_md_not_split_is_read_and_written_whole() {
 
 #[test]
 fn an_edit_of_the_whole_goes_back_to_the_file_each_line_stood_in() {
-    let t = l7r_base::tempdir::TempDir::new("open-tasks-split");
+    let t = l7r_os::tempdir::TempDir::new("open-tasks-split");
     let d = t.join("9001-x");
     rolled(&d);
     assert_eq!(read(&d).unwrap(), WHOLE);
@@ -45,8 +45,8 @@ fn an_edit_of_the_whole_goes_back_to_the_file_each_line_stood_in() {
 
 #[test]
 fn a_part_whose_tasks_all_went_is_dropped() {
-    let _outside = l7r_base::testkit::git::elsewhere();
-    let t = l7r_base::tempdir::TempDir::new("open-tasks-gone");
+    let _outside = l7r_os::testkit::git::elsewhere();
+    let t = l7r_os::tempdir::TempDir::new("open-tasks-gone");
     let d = t.join("9001-x");
     rolled(&d);
     let new = WHOLE.replace("- [ ] T03 three\n      research: rendering\n", "");

@@ -127,7 +127,7 @@ pub(super) fn tree(root: &Path) {
 pub(super) fn rekey(root: &Path) {
     // `.git/HEAD` and not `.git`: the call-chain report written into the tree already made `.git/l7r-records/`
     if !root.join(".git/HEAD").exists() {
-        let said = l7r_base::testkit::git::run(&root.to_string_lossy(), &["init", "-q"]);
+        let said = l7r_os::testkit::git::run(&root.to_string_lossy(), &["init", "-q"]);
         assert!(said.ok(), "{}", said.err);
     }
     let key = crate::measure::work_budget::code_key(root).unwrap();

@@ -16,7 +16,7 @@ fn a_move_of_develop_asks_the_coordinator_s_script_to_follow() {
     crate::snapshot::tools(&common);
     put(&root, SCRIPT, "echo \"$* $PWD\" >> .git/asked\nexit 1\n");
     crate::snapshot::tools(&common);
-    let clone = l7r_base::layout::Layout::from_common(&common).coordinator();
+    let clone = l7r_text::layout::Layout::from_common(&common).coordinator();
     let asked = std::fs::read_to_string(common.join("asked")).unwrap_or_default();
     assert_eq!(asked, format!("follow {}\n", clone.display()));
 }

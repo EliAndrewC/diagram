@@ -335,7 +335,7 @@ pub(super) fn try_lock(file: &File) -> Result<bool, String> {
 // `try_lock` in a mode: `LOCK_EX` a holder's exclusive lock, `LOCK_SH` a look's shared one, which another look passes and only an
 // exclusive holder refuses (`ahead.rs`'s `look`).
 pub(super) fn try_lock_as(file: &File, mode: i32) -> Result<bool, String> {
-    l7r_base::os_lock::asked(file, mode | pool::LOCK_NB).map_err(|e| format!("cannot lock it: {e}"))
+    l7r_os::os_lock::asked(file, mode | pool::LOCK_NB).map_err(|e| format!("cannot lock it: {e}"))
 }
 
 fn slot_file(slots: &Slots, i: usize) -> PathBuf {

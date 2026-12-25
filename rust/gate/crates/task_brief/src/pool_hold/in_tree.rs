@@ -5,7 +5,7 @@
 
 use std::fmt::Write as _;
 
-use l7r_base::builder_pool::{self, Tree};
+use l7r_text::builder_pool::{self, Tree};
 
 use crate::builder_tree::Pool;
 use crate::run_held;

@@ -6,11 +6,11 @@
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::Base;
 use l7r_gate_core::Reply;
 use l7r_gate_land::lane_door::{HeldLanding, LaneSteps as _};
 use l7r_gate_program::lane_ask::{reply_json, reply_of, words};
 use l7r_gate_task::lane_door::LaneSteps as _;
+use l7r_text::builder_pool::Base;
 use serde_json::Value;
 
 // The lane in process: `exe` the binary the lane's runner is started from.
@@ -133,7 +133,7 @@ mod tests {
     #[test]
     fn each_lane_step_is_the_lane_crate_s_own() {
         let _none = l7r_gate_core::ci::fixtures::no_repo("lane-steps");
-        let root = l7r_base::tempdir::TempDir::new("gate-lane-steps");
+        let root = l7r_os::tempdir::TempDir::new("gate-lane-steps");
         let lane = InProcess {
             exe: "/no/such/l7r-gate".into(),
         };
@@ -147,7 +147,7 @@ mod tests {
             (r.code, r.stdout, r.stderr),
             (plain.code, plain.stdout, plain.stderr)
         );
-        assert!(lane.serves_hand_ins(&Ok(l7r_base::builder_pool::Base::Origin)));
+        assert!(lane.serves_hand_ins(&Ok(l7r_text::builder_pool::Base::Origin)));
     }
 
     // Each step the task and land programs ask is answered by the same step in process, its reply written to the file named; a
@@ -155,7 +155,7 @@ mod tests {
     #[test]
     fn each_step_asked_is_answered_in_process_and_written() {
         let _none = l7r_gate_core::ci::fixtures::no_repo("lane-steps");
-        let root = l7r_base::tempdir::TempDir::new("gate-lane-step");
+        let root = l7r_os::tempdir::TempDir::new("gate-lane-step");
         let file = root.join("reply.json");
         let exe = std::path::Path::new("/no/such/l7r-gate");
         let ask = |name: &str, input: &str| {

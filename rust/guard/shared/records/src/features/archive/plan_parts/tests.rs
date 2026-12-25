@@ -3,8 +3,8 @@
 use std::fmt::Write as _;
 
 use super::*;
-use l7r_base::plan_text::task_sections;
-use l7r_base::tempdir::TempDir;
+use l7r_os::plan_text::task_sections;
+use l7r_os::tempdir::TempDir;
 
 // Task `n`'s section of about `bytes`: its heading, its Approach block and prose.
 fn section(n: usize, bytes: usize) -> String {

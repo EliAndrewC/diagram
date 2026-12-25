@@ -4,7 +4,7 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use l7r_base::tempdir::Held;
+use l7r_os::tempdir::Held;
 
 use serde_json::{json, Value};
 

@@ -19,8 +19,8 @@ const ROSTER: [&str; 5] = [
     "parts.sh",
 ];
 
-fn tree(tag: &str) -> l7r_base::tempdir::TempDir {
-    let root = l7r_base::tempdir::TempDir::new(&format!("guard-own-{tag}"));
+fn tree(tag: &str) -> l7r_os::tempdir::TempDir {
+    let root = l7r_os::tempdir::TempDir::new(&format!("guard-own-{tag}"));
     for (file, text) in [
         (
             "tests/hooks/test-pool-idle-hooks.sh",
@@ -216,7 +216,7 @@ fn a_shared_module_selects_the_guards_whose_modules_read_it() {
         ),
         (
             "rust/guard/src/guards/gate_hooks/run.rs",
-            "use l7r_base::{env, spawn};\nuse l7r_check_rounds::checks::rounds;\nuse l7r_event_log::agents;\n",
+            "use l7r_text::env;\nuse l7r_os::spawn;\nuse l7r_check_rounds::checks::rounds;\nuse l7r_event_log::agents;\n",
         ),
         (
             "rust/guard/shared/queue/src/guards/parts.rs",
@@ -234,7 +234,7 @@ fn a_shared_module_selects_the_guards_whose_modules_read_it() {
             "rust/guard/shared/tree_walk/src/tree/program.rs",
             "use crate::spelled::words;\n",
         ),
-        ("rust/guard/shared/base/src/spelled.rs", "use super::x;\n"),
+        ("rust/guard/shared/text/src/spelled.rs", "use super::x;\n"),
         (
             "rust/guard/shared/queue/src/handout.rs",
             "pub fn root() {}\n",
@@ -246,7 +246,7 @@ fn a_shared_module_selects_the_guards_whose_modules_read_it() {
         // a file of a guard's directory that is no Rust is not read
         (
             "rust/guard/src/guards/pool_idle_hooks/notes.md",
-            "use l7r_base::spelled;\n",
+            "use l7r_text::spelled;\n",
         ),
     ] {
         put(&root, file, text);
@@ -256,7 +256,7 @@ fn a_shared_module_selects_the_guards_whose_modules_read_it() {
         ["pool-idle-hooks.sh"]
     );
     assert_eq!(
-        ask(&root, &["rust/guard/shared/base/src/spawn/run.rs"]),
+        ask(&root, &["rust/guard/shared/os/src/spawn/run.rs"]),
         ["gate-hooks.sh"]
     );
     // a reader through `l7r_check_rounds` and one through `l7r_event_log` select too
@@ -277,7 +277,7 @@ fn a_shared_module_selects_the_guards_whose_modules_read_it() {
     );
     // a module's own tests, the crate's root, a module reached only through another, and a read in a guard's tests select none
     for stranger in [
-        "rust/guard/shared/base/src/spelled.rs",
+        "rust/guard/shared/text/src/spelled.rs",
         "rust/guard/shared/tree_walk/src/tree/tests.rs",
         "rust/guard/shared/tree_walk/src/tree/tests/commands.rs",
         "rust/guard/shared/base/src/lib.rs",

@@ -50,16 +50,16 @@
       "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.staging_start"
     },
     {
-      "file": "rust/guard/shared/base/src/work_base.rs",
+      "file": "rust/guard/shared/lane/src/tiers.rs",
+      "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
+    },
+    {
+      "file": "rust/guard/shared/os/src/work_base.rs",
       "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.base_from_helper"
     },
     {
-      "file": "rust/guard/shared/base/src/work_base.rs",
+      "file": "rust/guard/shared/os/src/work_base.rs",
       "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging"
-    },
-    {
-      "file": "rust/guard/shared/lane/src/tiers.rs",
-      "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/staging_start.rs",
@@ -106,10 +106,10 @@
     "rust/gate/crates/task_tree/src/builder_tree/start.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/develop.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/staging_start.rs",
-    "rust/guard/shared/base/src/work_base.rs",
-    "rust/guard/shared/base/src/work_base/tests.rs",
     "rust/guard/shared/lane/src/tiers.rs",
     "rust/guard/shared/lane/src/tiers/tests.rs",
+    "rust/guard/shared/os/src/work_base.rs",
+    "rust/guard/shared/os/src/work_base/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/staging_start.rs",
     "rust/guard/shared/queue/src/builder_queue/staging_start/tests.rs",
     "scripts/gates/work-range.sh",
@@ -218,11 +218,11 @@
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
-      "name": "rust/guard/shared/base/src/work_base.rs"
+      "name": "rust/guard/shared/lane/src/tiers/tests.rs"
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
-      "name": "rust/guard/shared/lane/src/tiers/tests.rs"
+      "name": "rust/guard/shared/os/src/work_base.rs"
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
@@ -311,28 +311,28 @@
       "rule": "WORK_COMPARED_WITH_DEVELOP.staging_start"
     },
     {
-      "file": "rust/guard/shared/base/src/work_base.rs",
-      "rule": "WORK_COMPARED_WITH_DEVELOP.base_from_helper"
-    },
-    {
-      "file": "rust/guard/shared/base/src/work_base.rs",
-      "rule": "WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging"
-    },
-    {
-      "file": "rust/guard/shared/base/src/work_base/tests.rs",
-      "rule": "WORK_COMPARED_WITH_DEVELOP.base_from_helper"
-    },
-    {
-      "file": "rust/guard/shared/base/src/work_base/tests.rs",
-      "rule": "WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging"
-    },
-    {
       "file": "rust/guard/shared/lane/src/tiers.rs",
       "rule": "WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
     },
     {
       "file": "rust/guard/shared/lane/src/tiers/tests.rs",
       "rule": "WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
+    },
+    {
+      "file": "rust/guard/shared/os/src/work_base.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.base_from_helper"
+    },
+    {
+      "file": "rust/guard/shared/os/src/work_base.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging"
+    },
+    {
+      "file": "rust/guard/shared/os/src/work_base/tests.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.base_from_helper"
+    },
+    {
+      "file": "rust/guard/shared/os/src/work_base/tests.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/staging_start.rs",

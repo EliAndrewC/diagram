@@ -3,13 +3,13 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{judge, GUARD};
-use l7r_base::session::Session;
-use l7r_base::tempdir::Held;
-use l7r_base::testkit::git::run;
-use l7r_base::testkit::{dir, new_layout};
-use l7r_base::testkit::{launcher, says};
-use l7r_base::tool::Said;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
+use l7r_os::tempdir::Held;
+use l7r_os::testkit::git::run;
+use l7r_os::testkit::{dir, new_layout};
+use l7r_os::testkit::{launcher, says};
+use l7r_os::tool::Said;
 
 // The tree's gate launcher, stood in for: `answers` is given the words it is run with.
 fn gate(tree: &Path, answers: impl Fn(&[&str]) -> Said + 'static) {
@@ -66,8 +66,8 @@ pub(super) fn coordinator_at(name: &str) -> Held<PathBuf> {
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository.
 #[test]
 fn a_dispatch_into_the_repository_is_refused_with_its_command() {
-    let _none = l7r_base::testkit::git::elsewhere();
-    l7r_base::log::quiet();
+    let _none = l7r_os::testkit::git::elsewhere();
+    l7r_os::log::quiet();
     let d = dir("bundle");
     gate(&d, |_| says(0, ""));
     let at = Some(d.path());
@@ -154,8 +154,8 @@ fn a_dispatch_into_the_repository_is_refused_with_its_command() {
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.unowed_dispatch_refused.
 #[test]
 fn a_bundle_is_held_to_what_it_owes() {
-    let _none = l7r_base::testkit::git::elsewhere();
-    l7r_base::log::quiet();
+    let _none = l7r_os::testkit::git::elsewhere();
+    l7r_os::log::quiet();
     let d = dir("owed");
     gate(&d, |_| says(0, ""));
     let at = Some(d.path());
@@ -215,7 +215,7 @@ fn a_bundle_is_held_to_what_it_owes() {
 // Asserts CHECKS_DECIDE_THEN_FREEZE.decided_first.
 #[test]
 fn decide_first_and_the_dispatch_counter_run_first() {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let root = coordinator_at("decide");
     gate(&root, |words| match words[0] {
         "plan" => says(1, "decide first: make decide F=9 T=T1"),
@@ -292,7 +292,7 @@ fn decide_first_and_the_dispatch_counter_run_first() {
 // Asserts CHECKS_DECIDE_THEN_FREEZE.decided_first.
 #[test]
 fn a_check_is_judged_on_its_own_task_never_the_mark_s() {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let root = coordinator_at("decide-own");
     gate(&root, |words| match words {
         ["plan", _, _] => says(1, "999-x T2: decide first (the mark's)"),

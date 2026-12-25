@@ -6,8 +6,8 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::ci::fixtures::{commit, git, put};
+use l7r_text::builder_pool::{self, Tree};
 
 use super::ROLES;
 use crate::builder_tree::run;

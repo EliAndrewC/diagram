@@ -6,10 +6,10 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use l7r_base::tempdir::TempDir;
 use l7r_lane::lane_log::write::{file, Entry};
 use l7r_lane::lane_wake::take_unread;
 use l7r_lane::tiers::{set, By, LANE_DISPATCH};
+use l7r_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::{brief_of, marker, owe, prompt, stranded, wake, BRIEF};
@@ -196,7 +196,7 @@ fn a_builder_ended_with_nothing_handed_in_wakes_once_and_a_hand_in_wakes_none() 
     assert!(wake(&common, "2026-12-03T11:01:00Z", proc).is_empty());
     // a second builder whose hand-in answered the entry wakes none
     let _ = owe(&common, &env, &fields).unwrap().unwrap();
-    let pool = common.join(l7r_base::names::POOL_LOG);
+    let pool = common.join(l7r_text::names::POOL_LOG);
     let done =
         json!({"event": "done", "repair_of": "r1", "commit": "def", "utc": "2026-12-03T11:02:00Z"});
     std::fs::write(&pool, format!("{done}\n")).unwrap();
@@ -342,7 +342,7 @@ fn pool(common: &Path, lines: &[serde_json::Value]) {
     let text = lines
         .iter()
         .fold(String::new(), |t, l| t + &l.to_string() + "\n");
-    std::fs::write(common.join(l7r_base::names::POOL_LOG), text).unwrap();
+    std::fs::write(common.join(l7r_text::names::POOL_LOG), text).unwrap();
 }
 
 // Its hand-in of 468 T5, answering repair r1.
@@ -466,7 +466,7 @@ fn a_builder_has_handed_in_once_no_task_its_brief_names_is_left_open() {
             json!({"utc": "2026-12-03T11:05:00Z", "event": "done", "repair_of": "r2"}),
         ],
     );
-    let at = l7r_base::iso::parse("2026-12-03T11:00:00Z");
+    let at = l7r_os::iso::parse("2026-12-03T11:00:00Z");
     assert_eq!(super::handed_in(&common, &briefed, &[]), at);
     // only a joined task left open: its own are in
     let joined = l7r_queue::builder_queue::repairs::Repair {

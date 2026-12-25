@@ -28,7 +28,7 @@ pub(in crate::rustc) fn answer(tree: &Path) -> Reply {
 }
 
 fn held(tree: &Path) -> bool {
-    l7r_base::layout::common_dir(tree)
+    l7r_text::layout::common_dir(tree)
         .is_some_and(|common| l7r_lane::pool_hold::first::held(&common, tree))
 }
 

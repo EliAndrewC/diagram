@@ -4,7 +4,7 @@ use std::io::{BufRead, BufReader};
 use std::path::Path;
 use std::process::Command;
 
-use l7r_base::spawn::{started, Started};
+use l7r_os::spawn::{started, Started};
 
 // `each` given every line `git -C <root> <args>` prints, in order and as `str::lines` cuts them; whether git started and ended well,
 // which is known only once `each` has had them all.

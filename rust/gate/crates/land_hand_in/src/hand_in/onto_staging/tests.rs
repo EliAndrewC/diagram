@@ -3,9 +3,9 @@
 
 use std::path::Path;
 
-use l7r_base::builder_pool::{self, Base};
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
+use l7r_text::builder_pool::{self, Base};
 
 use super::super::super::tests::has;
 use super::super::tests::{commit, files, handed_out, holds, nothing_done, pool, SCRATCH};

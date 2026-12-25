@@ -4,8 +4,8 @@
 use serde_json::json;
 
 use super::{decide, verdict, Broken};
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
 
 fn v(cmd: &str) -> Option<&'static str> {
     verdict(cmd, None, false).map(|b| b.key())
@@ -97,7 +97,7 @@ fn payload_is_not_a_command() {
 #[test]
 fn an_escape_is_recorded_with_its_reason() {
     // Asserts HOST_REPO_NO_GIT_WRITES.misread_escape.
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let why = "a read misdetected, unique to this firing record test";
     let e = Event {
         name: "PreToolUse".to_owned(),
@@ -119,7 +119,7 @@ fn the_refusals_and_the_escape() {
     // Asserts HOST_REPO_NO_GIT_WRITES.edits_pass.
     // Asserts HISTORY_NEVER_REWRITTEN.force_push_refused.
     // Asserts HISTORY_NEVER_REWRITTEN.rewrite_refused.
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let run = |cmd: &str| {
         let e = Event {
             name: "PreToolUse".to_owned(),

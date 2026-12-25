@@ -195,7 +195,7 @@ fn make_lane_s_line_names_the_live_runner_s_build_where_the_tip_is_another() {
     // no runner
     assert_eq!(line("bbbbbbbbbbbb2222"), "");
     let path = crate::locks::lock_path(common);
-    let lock = l7r_base::tool::flock_within(&path, 5.0).unwrap();
+    let lock = l7r_os::tool::flock_within(&path, 5.0).unwrap();
     assert!(lock.is_some());
     std::fs::write(&path, pid.to_string()).unwrap();
     let said = line("bbbbbbbbbbbb2222");
@@ -236,15 +236,15 @@ fn the_runners_launcher_is_the_lane_s_tree_s_but_never_at_the_staged_base() {
     let common = clone.join(".git");
     std::fs::create_dir_all(&common).unwrap();
     assert_eq!(launcher_tree(&common), None);
-    let held = |role: &str, by: &str| l7r_base::builder_pool::Tree {
+    let held = |role: &str, by: &str| l7r_text::builder_pool::Tree {
         tree: clone.join(".worktrees").join(role),
         feature: String::new(),
         tasks: vec![by.to_owned()],
         since: String::new(),
     };
-    let land = held("land", l7r_base::builder_pool::LANE);
-    let home = held("coordinator", l7r_base::builder_pool::COORDINATOR);
-    l7r_base::builder_pool::write(&common, &[land.clone(), home.clone()]).unwrap();
+    let land = held("land", l7r_text::builder_pool::LANE);
+    let home = held("coordinator", l7r_text::builder_pool::COORDINATOR);
+    l7r_text::builder_pool::write(&common, &[land.clone(), home.clone()]).unwrap();
     assert_eq!(launcher_tree(&common), Some(land.tree));
     let by = l7r_lane::tiers::By {
         why: "t",

@@ -9,8 +9,8 @@
 use super::archive::tasks_parts;
 use super::lookup::{features, is_task_id, standalone_home, At, Which};
 use super::{task_file, tasks};
-use l7r_base::change_kind;
-use l7r_base::names::{key_of, STANDALONE};
+use l7r_os::change_kind;
+use l7r_text::names::{key_of, STANDALONE};
 
 // The word of the `research:` field that says a task's own work is an internet search for new sources.
 // PROCESS: RESEARCH_WAITS_ON_SWITCH.tasks_passed_over

@@ -1,10 +1,10 @@
 // What a take (`make builder-tree`) answers before any tree is touched: the tree the tasks already hold, or why none is handed
 // out yet - commits of the clone's own that a builder's base would lack, or the task's own done commit not yet carried.
 
-use l7r_base::builder_pool::Tree;
 use l7r_base::diff::{rows, Row};
 use l7r_gate_core::Reply;
 use l7r_paths::coordinator;
+use l7r_text::builder_pool::Tree;
 
 use super::{holds, refused, text, Env, Pool};
 use crate::{git, reply};

@@ -29,12 +29,12 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::log;
-use l7r_base::session::Session;
-use l7r_base::shape::{executing_backticks, strip_heredocs};
 use l7r_base::state::field;
-use l7r_base::tool::ask_within;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_os::tool::ask_within;
+use l7r_text::shape::{executing_backticks, strip_heredocs};
 
 pub const GUARD: Guard = Guard {
     name: "shell-check-hooks",
@@ -50,7 +50,7 @@ const CO_AUTHOR_ADDRESS: &str = "noreply@anthropic.com";
 const PARSE_LIMIT: Duration = Duration::from_secs(10);
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 fn hit(pattern: &Regex, text: &str) -> bool {
@@ -224,8 +224,8 @@ fn is_git_commit(seg: &[Word]) -> bool {
 // `nice git commit` and `git -C <dir> commit` are commits too.
 fn commit_at(seg: &[Word]) -> Option<(usize, Vec<&str>)> {
     let words: Vec<&str> = seg.iter().map(|w| w.value.as_str()).collect();
-    let mut at = l7r_base::spelled::command_at(&words);
-    if !l7r_base::spelled::names(words.get(at)?, "git") {
+    let mut at = l7r_text::spelled::command_at(&words);
+    if !l7r_text::spelled::names(words.get(at)?, "git") {
         return None;
     }
     at += 1;

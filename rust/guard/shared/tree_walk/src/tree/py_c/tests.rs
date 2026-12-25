@@ -151,7 +151,7 @@ fn a_program_that_can_write_is_a_write() {
     assert!(reads("print(\\$X)", '"', None));
     assert!(reads("print($X)", '\'', None));
     assert!(!reads("import json", '"', None)); // an import where the directory is unknown
-    let d = l7r_base::tempdir::TempDir::new("guard-py-c");
+    let d = l7r_os::tempdir::TempDir::new("guard-py-c");
     std::fs::create_dir_all(d.join("l7r")).unwrap();
     std::fs::write(d.join("mod.py"), "").unwrap();
     let at = d.to_string_lossy().into_owned();
@@ -501,7 +501,7 @@ fn an_argv_write_the_walk_cannot_bind_keeps_heads_reading() {
 // is no blank.
 #[test]
 fn a_quoted_word_is_one_word_and_a_bare_glob_splits_only_on_a_blank_name() {
-    let d = l7r_base::tempdir::TempDir::new("guard-t18");
+    let d = l7r_os::tempdir::TempDir::new("guard-t18");
     let main = d.path().to_string_lossy().into_owned();
     let (q, blank) = (format!("{main}/q"), format!("{main}/b"));
     for (dir, names) in [

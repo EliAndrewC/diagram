@@ -13,10 +13,10 @@
 // Not asked: a filing that is not `make task-add`'s own (`need` false, as the tier review's carry is); a note under another box
 // (`FOLD_INTO=`); a close-out's fix round (`CLOSE_OUT=`); a box already marked `[blocking]` or `[detection]`; a fix that is `[perf]`.
 
-use l7r_base::py_text::strip;
 use l7r_gate_core::change_kind::of;
 use l7r_queue::builder_queue::perf::performance;
 use l7r_queue::builder_queue::policy::{blocking, bugfix, detection};
+use l7r_text::py_text::strip;
 
 use crate::tick::Env;
 use crate::{reply, Reply};

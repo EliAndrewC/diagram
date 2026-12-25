@@ -7,7 +7,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
 
-use super::shape::{strip_heredocs, strip_quotes};
+use l7r_text::shape::{strip_heredocs, strip_quotes};
 
 pub mod detached;
 
@@ -49,7 +49,7 @@ pub const POS: &str = concat!(
 pub const PY: &str = r"(?:\S*/)?python3?";
 
 fn re(pattern: &str) -> Regex {
-    crate::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
 }
 
 // A call: make (or `$(MAKE)`) at a command position, its words read after it; or the gate's crate-scoped form `l7r-gate.sh rust

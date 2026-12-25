@@ -44,6 +44,8 @@ l7r_gate_core = { path = "../gate/crates/core" }
 l7r_gate_pool = { path = "../gate/crates/pool" }
 l7r_gate_registry = { path = "../gate/crates/registry" }
 l7r_gate_research = { path = "../gate/crates/research" }
+l7r_text = { path = "../guard/shared/text" }
+l7r_os = { path = "../guard/shared/os" }
 l7r_base = { path = "../guard/shared/base" }
 l7r_records = { path = "../guard/shared/records" }
 jpeg-encoder = { workspace = true }

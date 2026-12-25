@@ -185,9 +185,9 @@ fn term_stops_every_held_group_and_a_member_the_first_term_missed() {
     .spawn()
     .unwrap();
     assert!(soon(|| dir.join("held").exists()));
-    assert!(l7r_base::signal::send(
-        l7r_base::signal::Target::Process(child.id()),
-        l7r_base::signal::SIGTERM
+    assert!(l7r_os::signal::send(
+        l7r_os::signal::Target::Process(child.id()),
+        l7r_os::signal::SIGTERM
     ));
     let mut ended = None;
     soon(|| {
@@ -201,8 +201,8 @@ fn term_stops_every_held_group_and_a_member_the_first_term_missed() {
         let pid: u32 = text.trim().parse().unwrap();
         let gone = soon(|| ended_or_zombie(pid));
         // the test's own process, never left running whatever the outcome
-        let target = l7r_base::signal::Target::Process(pid);
-        l7r_base::signal::send(target, l7r_base::signal::SIGKILL);
+        let target = l7r_os::signal::Target::Process(pid);
+        l7r_os::signal::send(target, l7r_os::signal::SIGKILL);
         assert!(gone, "{note}");
     }
 }

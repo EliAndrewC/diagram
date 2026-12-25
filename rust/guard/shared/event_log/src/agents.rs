@@ -10,7 +10,7 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A builder's brief opens with its feature number. Only the description of an agent that the session dispatched is asked
@@ -60,7 +60,7 @@ static BRIEF_FILE: LazyLock<Regex> = LazyLock::new(|| re(r"^t(\d+[a-z]?)-"));
 #[must_use]
 pub fn page_session_listed(root: &Path, sid: &str) -> Option<PathBuf> {
     let index = std::fs::read_to_string(
-        l7r_base::layout::common_git_dir(root).join("page-sessions/index.txt"),
+        l7r_text::layout::common_git_dir(root).join("page-sessions/index.txt"),
     )
     .ok()?;
     index.lines().rev().find_map(|l| {

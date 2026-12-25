@@ -30,16 +30,13 @@ pub fn started_by(var: Option<&str>) -> bool {
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`
 #[must_use]
 pub fn started() -> bool {
-    started_by(l7r_base::env::opt(ENV).as_deref())
+    started_by(l7r_text::env::opt(ENV).as_deref())
 }
 
 // The variable Claude Code sets in the environment a session's hooks and shells run in, and so in the process of a session one of
 // those shells starts: the `claude -p --agent builder` a builder dispatch starts in its tree, with no `agent_id` in its hooks'
 // payloads and no [`ENV`]. In a hook's own environment it says nothing: every session's hooks carry it.
 pub const CHILD_ENV: &str = "CLAUDE_CODE_CHILD_SESSION";
-
-// The `/proc` the session's process is read from; a test's own where set.
-pub const PROC_ENV: &str = "L7R_SESSION_PROC";
 
 // Whether a hook's session, the hook's environment read through `env`, may be a headless builder (`crate::context::headless`): one
 // the lane's runner started, or a child session, its own `claude` process carrying [`CHILD_ENV`] ([`crate::session_proc::child`]).
@@ -53,9 +50,9 @@ pub fn headless_by(env: &dyn Fn(&str) -> Option<String>) -> bool {
     started_by(env(ENV).as_deref()) || (started_by(env(CHILD_ENV).as_deref()) && child(env))
 }
 
-// Whether the session above this process was started by another, read from [`PROC_ENV`]'s `/proc`.
+// Whether the session above this process was started by another, read from [`l7r_os::session::PROC_ENV`]'s `/proc`.
 fn child(env: &dyn Fn(&str) -> Option<String>) -> bool {
-    let proc = env(PROC_ENV).unwrap_or_else(|| "/proc".to_owned());
+    let proc = env(l7r_os::session::PROC_ENV).unwrap_or_else(|| "/proc".to_owned());
     crate::session_proc::child(Path::new(&proc), std::process::id(), CHILD_ENV)
 }
 
@@ -66,7 +63,7 @@ fn child(env: &dyn Fn(&str) -> Option<String>) -> bool {
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`
 #[must_use]
 pub fn headless_here() -> bool {
-    headless_by(&l7r_base::env::opt)
+    headless_by(&l7r_text::env::opt)
 }
 
 // Whether the agent process `pid` the runner started for `batch` still lives, read from `proc` (`/proc`): its directory there, a

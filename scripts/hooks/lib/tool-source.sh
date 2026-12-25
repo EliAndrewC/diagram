@@ -110,7 +110,7 @@ tools_at() { TOOLS=${L7R_TOOLS_DIR:-$1/.cache/l7r-tools}; }
 # THE LAYOUT, READ AS THE RESOLVER READS IT (feature 463 T071, plan D2): every other script asks `l7r-gate.sh layout <name>`, but this
 # file IS that command's launcher - `l7r-gate.sh` sources it to choose the binary before any binary runs - so a call from here would
 # run the launcher again, here again, without end, and would add a process to every gate call, which reads this with none started.
-# So it reads the same files `l7r_base::layout` reads, the same way, and `tests/hooks/test-l7r-gate.4.sh` pins its answers to
+# So it reads the same files `l7r_text::layout` reads, the same way, and `tests/hooks/test-l7r-gate.4.sh` pins its answers to
 # `l7r-gate layout` in both shapes: the git COMMON directory (a `.git` directory, or a worktree's `.git` file naming
 # `<common>/worktrees/<name>`), and the SWITCH HOME - the tree the tools are kept for, whose `docs/settings/switches.json` and own gate calls
 # they follow: the registry's coordinator entry (`<common>/builder-pool.json`, a tree held by `coordinator` alone), else the common
@@ -448,7 +448,7 @@ tools_may() {
   return 0
 }
 
-# tools_light <tree>: true for a light builder's tree (`light<N>`, `l7r_base::builder_pool::is_light`'s names), where nothing compiles
+# tools_light <tree>: true for a light builder's tree (`light<N>`, `l7r_text::builder_pool::is_light`'s names), where nothing compiles
 tools_light() {
   local at=${1##*/}
   case $at in light[0-9]*) at=${at#light} ;; *-light[0-9]*) at=${at##*-light} ;; *) return 1 ;; esac
@@ -569,7 +569,7 @@ tools_behind() {
 }
 
 # tools_builder_tree <tree>: true where <tree> is one that work is done in: a tree under the checkout's `.worktrees/` that has none of
-# `l7r_base::builder_pool::ROLES`' names (the coordinator's, the lane's, the correctness tier's, a review's and a page session's have
+# `l7r_text::builder_pool::ROLES`' names (the coordinator's, the lane's, the correctness tier's, a review's and a page session's have
 # them), or, wherever it stands, one on a `task/` branch. WHY NOT THE BRANCH ALONE: a hand-in detaches its tree and a builder resumed
 # after a conflict works on there, and a handout whose carried work conflicts is never put on its branch (git makes none over an
 # unmerged index), so on 2026-12-23 four trees with builders in them (b1, b2, b6, b9) read as no builder's and built the tools again.

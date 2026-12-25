@@ -46,14 +46,14 @@ const STOP: &str = "page pages cited claim claims code says said does this that 
     given names name named line lines note notes cite cites record recorded records silent sheet tool";
 
 // Where `root`'s searches are kept: [`SEARCHED`] in that tree's OWN git directory, the layout resolver's
-// [`own_git_dir`](l7r_base::layout::own_git_dir). `root/.git` itself will not do: in a linked worktree it is a file naming the
+// [`own_git_dir`](l7r_text::layout::own_git_dir). `root/.git` itself will not do: in a linked worktree it is a file naming the
 // directory (`gitdir: <clone>/.git/worktrees/<name>`), and no path can be joined onto it. Nor will the clone's common directory: a
 // search is kept under its claim's key, which every worktree of a clone shares, and [`hold`] forgets each search whose pages its bundle
 // holds, so in one shared file a second tree's round would answer, overwrite or forget the first's. (The in-flight marks of `flight.rs`
 // are the clone's: each is named by its bundle's own path, so no two trees meet.)
 #[must_use]
 pub fn kept_at(root: &Path) -> PathBuf {
-    l7r_base::layout::own_git_dir(root).join(SEARCHED)
+    l7r_text::layout::own_git_dir(root).join(SEARCHED)
 }
 
 // A text's subject words: lowercase runs of four letters or more, a plural's `s` dropped, the finding voice's own words out.

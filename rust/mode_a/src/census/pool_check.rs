@@ -59,7 +59,7 @@ pub(crate) fn every_census_block_is_its_manifest_s(root: &Path) {
         let shown = notes.display().to_string();
         let manifest = PathBuf::from(format!("{}.json", shown.trim_end_matches(".notes.md")));
         let m =
-            l7r_base::pyjson::loads(&l7r_gate_core::record::read_text(&manifest).unwrap()).unwrap();
+            l7r_text::pyjson::loads(&l7r_gate_core::record::read_text(&manifest).unwrap()).unwrap();
         let (i, j) = (
             text.find(super::BEGIN).unwrap(),
             text.find(super::END).unwrap(),

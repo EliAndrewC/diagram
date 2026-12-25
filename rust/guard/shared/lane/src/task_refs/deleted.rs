@@ -41,10 +41,10 @@ fn stood_on(dir: &Path, refname: &str) -> Result<bool, String> {
     Ok(String::from_utf8_lossy(&o.stdout).lines().any(checked_out))
 }
 
-// Whether a builder's tree of the pool (`l7r_base::builder_pool::read`, the tools' trees left out) holds a task `refname` names, each
+// Whether a builder's tree of the pool (`l7r_text::builder_pool::read`, the tools' trees left out) holds a task `refname` names, each
 // read by its feature's number: a held task's branch is its tree's, detached or not.
 fn held(dir: &Path, refname: &str) -> bool {
-    let Some(common) = l7r_base::layout::common_dir(dir) else {
+    let Some(common) = l7r_text::layout::common_dir(dir) else {
         return false;
     };
     let key = |f: &str, t: &str| format!("{}-{t}", f.split('-').next().unwrap_or_default());
@@ -52,9 +52,9 @@ fn held(dir: &Path, refname: &str) -> bool {
         .iter()
         .filter_map(|n| n.rsplit_once('-').map(|(f, t)| key(f, t)))
         .collect();
-    l7r_base::builder_pool::read(&common).iter().any(|tree| {
+    l7r_text::builder_pool::read(&common).iter().any(|tree| {
         tree.tasks.iter().any(|task| {
-            let (f, t) = l7r_base::names::own(&tree.feature, task);
+            let (f, t) = l7r_text::names::own(&tree.feature, task);
             named.contains(&key(f, t))
         })
     })
@@ -62,7 +62,7 @@ fn held(dir: &Path, refname: &str) -> bool {
 
 fn git(dir: &Path, args: &[&str]) -> Result<std::process::Output, String> {
     started(
-        l7r_base::spawn::output(
+        l7r_os::spawn::output(
             std::process::Command::new("git")
                 .arg("-C")
                 .arg(dir)

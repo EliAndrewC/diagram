@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use super::{Mark, CHUNK};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 // What a reading was given: `<` for a start over, each line, and `+` before its unended last line; None for no reading.
 fn read(mark: &mut Mark, file: &Path) -> Option<Vec<String>> {

@@ -47,7 +47,7 @@ pub use cheap::{gate_row, push_row, push_rows, Pass};
 use groups::Group;
 pub use route::{HandHold, NoHold, HAND_HOLD};
 
-use l7r_base::env::Rooted;
+use l7r_text::env::Rooted;
 use std::cell::RefCell;
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -56,7 +56,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::Duration;
 
-use l7r_base::py_text::strip;
+use l7r_text::py_text::strip;
 
 use l7r_gate_core::Reply;
 use l7r_gate_land_base::{
@@ -88,7 +88,7 @@ impl Clock for RealClock {
         std::time::Instant::now()
     }
     fn sleep(&self, d: Duration) {
-        l7r_base::arena::settle();
+        l7r_os::arena::settle();
         std::thread::sleep(d);
     }
 }
@@ -272,7 +272,7 @@ impl Land {
     // A command from the clone, with what the landing has exported. The landing's freed memory is given back first, since it
     // waits on each command, some of them for minutes.
     pub fn command(&self, cmd: &[&str]) -> Command {
-        l7r_base::arena::settle();
+        l7r_os::arena::settle();
         let mut c = Command::new(cmd[0]);
         c.args(&cmd[1..]).current_dir(&self.root);
         for k in self.unset {
@@ -295,9 +295,9 @@ impl Land {
         let mut c = self.command(cmd);
         c.envs(env.iter().copied());
         // git reads nothing here from the caller's stdin, which a command of another program may
-        let out = match (cmd[0], l7r_base::spawn::answered(&c, "")) {
+        let out = match (cmd[0], l7r_os::spawn::answered(&c, "")) {
             (_, Some(given)) => Ok(given),
-            ("git", None) => l7r_base::spawn::output(&mut c),
+            ("git", None) => l7r_os::spawn::output(&mut c),
             _ => c.stdin(Stdio::inherit()).output(),
         };
         let out = out.map_err(|e| spawn_error(cmd[0], &e))?;
@@ -338,7 +338,7 @@ impl Land {
         let out = self
             .run(&["git", "diff", "--no-renames", "--name-only", &range], &[])?
             .1;
-        Ok(l7r_base::py_text::split(&out)
+        Ok(l7r_text::py_text::split(&out)
             .into_iter()
             .map(str::to_owned)
             .collect())
@@ -584,9 +584,9 @@ impl Land {
     }
 }
 
-// `cmd` run with its output passed through: how it ended, or how the answer given in its place did ([`l7r_base::spawn::answering`]).
+// `cmd` run with its output passed through: how it ended, or how the answer given in its place did ([`l7r_os::spawn::answering`]).
 fn status_of(cmd: &mut Command) -> std::io::Result<std::process::ExitStatus> {
-    match l7r_base::spawn::answered(cmd, "") {
+    match l7r_os::spawn::answered(cmd, "") {
         Some(given) => Ok(given.status),
         None => cmd.status(),
     }
@@ -600,7 +600,7 @@ fn git_dir_of(rc: i32, said: &str, root: &Path) -> Result<PathBuf, String> {
     if rc == 0 && !out.is_empty() {
         return Ok(PathBuf::from(out));
     }
-    l7r_base::layout::common_dir(root)
+    l7r_text::layout::common_dir(root)
         .ok_or_else(|| format!("{} is no git tree: {out}", root.display()))
 }
 
@@ -755,7 +755,7 @@ pub fn cli_held(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Reply {
 // `T=`'s task ids, split on commas and whitespace: the one reading every use of the list takes, so `T="T1,T2"` is two tasks
 // everywhere.
 fn task_ids(t: &str) -> Vec<String> {
-    l7r_base::py_text::split(&t.replace(',', " "))
+    l7r_text::py_text::split(&t.replace(',', " "))
         .into_iter()
         .map(str::to_owned)
         .collect()

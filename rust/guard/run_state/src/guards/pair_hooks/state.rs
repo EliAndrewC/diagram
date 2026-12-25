@@ -7,10 +7,10 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{json, Map, Value};
 
-use l7r_base::layout::common_git_dir;
 use l7r_base::sha256;
-use l7r_base::tool::{ask, ask_gate};
 use l7r_event_log::guards::event_log_hooks::own_git_dir;
+use l7r_os::tool::{ask, ask_gate};
+use l7r_text::layout::common_git_dir;
 
 // A JSON object read from `p`, or an empty one where the file is missing or holds none.
 fn object(p: &Path) -> Map<String, Value> {
@@ -55,8 +55,8 @@ pub fn now(clone: &Path) -> i64 {
     let c = clone.to_string_lossy();
     let fixture = c.contains("/test-") || c.contains("/tmp.") || c.starts_with("/tmp/");
     if fixture {
-        // `l7r_base::env`: a test's own environment, so the clock it sets never reaches another test's
-        if let Some(n) = l7r_base::env::opt("PAIR_NOW").and_then(|n| n.trim().parse().ok()) {
+        // `l7r_text::env`: a test's own environment, so the clock it sets never reaches another test's
+        if let Some(n) = l7r_text::env::opt("PAIR_NOW").and_then(|n| n.trim().parse().ok()) {
             return n;
         }
     }
@@ -116,7 +116,7 @@ pub fn record_dispatch(clone: &Path, map: &str, key: &str, at: i64, owed: &[Stri
 
 // The active feature's directory (`.tooling/feature.json`), or "none".
 fn feature(clone: &Path) -> String {
-    object(&l7r_base::tooling_home::pointer(clone))
+    object(&l7r_os::tooling_home::pointer(clone))
         .get("feature_directory")
         .and_then(Value::as_str)
         .filter(|f| !f.is_empty())
@@ -139,7 +139,7 @@ pub fn round_number(clone: &Path, unit: &str, key: &str) -> usize {
             "log",
             "-1",
             "--format=%ct",
-            l7r_base::work_base::of(clone),
+            l7r_os::work_base::of(clone),
             "--",
             &format!("{f}/tasks.md"),
             // where a long tasks.md is split, its parts land in its place
@@ -204,7 +204,7 @@ pub fn log_bypass(clone: &Path, why: &str, what: &str, at: SystemTime) {
     }
     let dir = l7r_records::records::log_dir(clone, l7r_records::records::BYPASS);
     let secs = at.duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
-    let (y, mo, d, h, mi, s) = l7r_base::log::civil(secs);
+    let (y, mo, d, h, mi, s) = l7r_os::log::civil(secs);
     let dir = dir.join(format!("{y:04}-{mo:02}"));
     if std::fs::create_dir_all(&dir).is_err() {
         return;

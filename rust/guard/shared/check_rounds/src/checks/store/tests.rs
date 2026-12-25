@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 
 use super::{holds_path, load_all, save_state, versions_of, versions_path, ENDED, HOLDS, KEPT_S};
 use crate::checks::{load, save};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 const NOW: f64 = 1_000_000.0;
 

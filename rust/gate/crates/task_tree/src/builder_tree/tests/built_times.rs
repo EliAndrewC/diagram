@@ -5,8 +5,8 @@ use std::fs::{create_dir_all, File};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use l7r_base::os_lock::{asked, LOCK_EX, LOCK_UN};
 use l7r_gate_core::ci::fixtures::{commit, git, put};
+use l7r_os::os_lock::{asked, LOCK_EX, LOCK_UN};
 
 use super::{env, words};
 use crate::builder_tree::built_times::{note, put_back};

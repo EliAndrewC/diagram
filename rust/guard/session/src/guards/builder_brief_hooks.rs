@@ -6,7 +6,7 @@
 // runs its builder out of context, so this guard asks that the marker be there and true.
 //
 // A builder's dispatch is an `Agent` call of a type in `BUILDERS` whose prompt does one of these:
-// - It names a pool tree: a path that a registry holds (`l7r_base::builder_pool`), never a name of the right shape.
+// - It names a pool tree: a path that a registry holds (`l7r_text::builder_pool`), never a name of the right shape.
 // - It carries a marker line.
 // - It holds a line opening `STOP POINT` (`l7r_lane_facts::builder_brief::stop_point`). A builder briefed by hand to work in the session's own
 //   tree names no pool tree, and that line gives it away.
@@ -57,17 +57,17 @@ use std::sync::LazyLock;
 use fancy_regex::{Captures, Regex};
 use serde_json::Value;
 
-use l7r_base::builder_pool::{self, Tree};
 use l7r_base::escape::enough;
-use l7r_base::layout;
-use l7r_base::log;
-use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_lane_facts::knobs;
 use l7r_lane_facts::knobs::Reuse;
 use l7r_lane_facts::{builder_brief, builder_brief::Marker, builder_brief::KINDS};
 use l7r_lane_facts::{launched, launched::Launch};
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_text::builder_pool::{self, Tree};
+use l7r_text::layout;
 
 pub const GUARD: Guard = Guard {
     name: "builder-brief-hooks",
@@ -83,7 +83,7 @@ const BUILDERS: [&str; 4] = ["", "general-purpose", "claude", builder_brief::AGE
 const TOKEN: &str = "BUILDER_BRIEF_OK";
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // The escape on a line of its own, its reason captured.

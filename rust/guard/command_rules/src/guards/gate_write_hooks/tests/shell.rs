@@ -7,7 +7,7 @@ use serde_json::json;
 
 use super::super::{file_named, own_args};
 use super::{refused, world};
-use l7r_base::testkit::git;
+use l7r_os::testkit::git;
 
 // A shell write into the tree is refused while its gate runs, as an Edit and a commit are, asked of the same tree
 // check: a `git apply` or a `cp` would put unfinished code under the gate. A write outside the tree, into `.git` or to

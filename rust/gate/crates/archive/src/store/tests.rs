@@ -129,8 +129,8 @@ fn ensure_clones_once_a_push_that_fails_says_why_and_the_lock_waits() {
 
 #[test]
 fn a_remote_that_is_not_there_is_not_cloned() {
-    let w = l7r_base::tempdir::TempDir::new("archive-store-nowhere");
-    let _none = l7r_base::testkit::git::elsewhere();
+    let w = l7r_os::tempdir::TempDir::new("archive-store-nowhere");
+    let _none = l7r_os::testkit::git::elsewhere();
     let mut store = Archive::new(w.path(), None);
     store.remote = w.path().join("nowhere.git").to_string_lossy().into_owned();
     let err = store.ensure().unwrap_err();
@@ -270,11 +270,11 @@ fn a_write_the_disk_refuses_is_an_os_error() {
 // The main checkout is found from a tree under its `.worktrees/`, whose `.git` is a file, and from the main checkout itself.
 #[test]
 fn the_mirror_is_the_main_checkout() {
-    let held = l7r_base::tempdir::TempDir::new("archive-mirror-of");
+    let held = l7r_os::tempdir::TempDir::new("archive-mirror-of");
     let top = std::fs::canonicalize(held.path()).unwrap();
     let m = top.join("m");
     std::fs::create_dir_all(&m).unwrap();
-    l7r_base::testkit::git::run(&m.to_string_lossy(), &["init", "-q"]);
+    l7r_os::testkit::git::run(&m.to_string_lossy(), &["init", "-q"]);
     git(
         &m,
         &[

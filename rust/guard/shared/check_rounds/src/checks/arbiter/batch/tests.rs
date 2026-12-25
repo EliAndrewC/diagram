@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 use super::{batch_triggers, queue_of, rounds_left_in};
 use crate::checks::arbiter::{owed, trip};
 use crate::checks::{common_dir, OWED};
-use l7r_base::testkit::memory_clone_at as clone_at;
+use l7r_os::testkit::memory_clone_at as clone_at;
 
 fn round(unit: &str, feature: &str, queue: &str) -> Value {
     json!({"kind": "round", "unit": unit, "feature": feature, "queue": queue})
@@ -29,7 +29,7 @@ fn a_batch_is_one_feature_s_and_one_page_queue_s() {
     // the named trigger's own feature and queue, and a row that names no queue; never another queue's, nor another feature's
     let batch = batch_triggers(&d, std::slice::from_ref(&mine));
     assert_eq!(batch, [mine.clone(), beside, old]);
-    assert_eq!(rounds_left_in(&d, &batch, &l7r_base::env::opt), 2);
+    assert_eq!(rounds_left_in(&d, &batch, &l7r_text::env::opt), 2);
     assert_eq!(
         batch_triggers(&d, std::slice::from_ref(&other)),
         [other.clone()]

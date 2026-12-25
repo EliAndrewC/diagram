@@ -208,6 +208,19 @@ steps code '1 check audit-register' BUILDER_AUDIT_REGISTER=1
 ok "the audit register's, on its knob: the same" '[ "$RC" != 0 ] && [ "${ASKED%rust test*}" = "$ASKED" ] && stops'
 steps code $'2 check process-idents\n2 check comment-form'
 ok "a usage exit of an older binary is skipped, and the builds run" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && ! stops'
+# S164: a kept build without the tree's own edit of the feature sets' list refuses falsely, so its red is shown and not counted there alone
+unasked() { case $OUT in *"feature-sets (above) does not count here"*) true ;; *) false ;; esac; }
+FS="$Q/rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs"; mkdir -p "${FS%/*}"; echo a > "$FS"; echo a > "$Q/rust/gate/Cargo.toml"
+g -C "$Q" add -A; g -C "$Q" commit -qm "a manifest and the list"; echo b > "$Q/rust/gate/Cargo.toml"
+steps code '1 check feature-sets'
+ok "feature-sets' red, the list unedited: it counts" '[ "$RC" != 0 ] && stops && ! unasked'
+echo b > "${FS%/*}/near.rs"; g -C "$Q" add -A; steps code '1 check feature-sets'; g -C "$Q" rm -qf "${FS%/*}/near.rs"
+ok "...nor does an edit beside the list spare it" '[ "$RC" != 0 ] && stops && ! unasked'
+steps code '2 check feature-sets'
+ok "...a usage exit is skipped" '[ "$RC" = 0 ] && ! stops && ! unasked'
+echo b > "$FS"; steps code '1 check feature-sets'
+ok "the list edited: the red shown and not counted" '[ "$RC" = 0 ] && ! stops && unasked && case $OUT in *"the check feature-sets red"*) true ;; *) false ;; esac'
+g -C "$Q" reset -q --hard
 steps code '1 rust test' BUILDER_LINT=1
 ok "a test's red: the step after it still runs" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT,rust lint" ] && ! stops'
 steps comments ''

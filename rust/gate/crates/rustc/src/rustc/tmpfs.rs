@@ -25,7 +25,7 @@ use std::process::{Command, Stdio};
 use std::sync::OnceLock;
 use std::time::Duration;
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 // The knob: `0` keeps every test run's TMPDIR on the disk.
 pub(super) const KNOB: &str = "L7R_TESTS_TMPFS";

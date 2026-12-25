@@ -29,7 +29,7 @@ pub fn lay(
     for (f, text) in files.iter().zip([onto, base, changed]) {
         std::fs::write(f, text).map_err(|e| format!("{}: {e}", f.display()))?;
     }
-    let out = l7r_base::spawn::output(
+    let out = l7r_os::spawn::output(
         Command::new(super::unfinished::program("merge-file"))
             .current_dir(scratch)
             .arg("merge-file")

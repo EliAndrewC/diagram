@@ -21,9 +21,9 @@ use std::time::{Duration, SystemTime};
 
 use serde_json::{json, Value};
 
-use l7r_base::log;
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
+use l7r_os::log;
+use l7r_os::session::Session;
 
 pub(crate) mod disk;
 pub(crate) mod sweep;
@@ -141,7 +141,7 @@ impl Config {
             cargo: set("SCRATCH_SWEEP_CARGO")
                 .map_or_else(|| home.join(".cache/l7r-cargo-target"), PathBuf::from),
             clones: set("SCRATCH_SWEEP_CLONES").map_or_else(
-                || base("/diagram").join(l7r_base::layout::CLONES),
+                || base("/diagram").join(l7r_text::layout::CLONES),
                 PathBuf::from,
             ),
             mirror,
@@ -204,9 +204,9 @@ impl Config {
         self.space.or_else(|| disk::df(&self.cargo))
     }
 
-    // The configuration from the environment, through `l7r_base::env`, so that a test reads its own.
+    // The configuration from the environment, through `l7r_text::env`, so that a test reads its own.
     fn read() -> Self {
-        Self::from_env(&l7r_base::env::opt, uid())
+        Self::from_env(&l7r_text::env::opt, uid())
     }
 
     fn stamp(&self) -> PathBuf {
@@ -421,7 +421,7 @@ fn locked_by<T>(c: &Config, work: impl FnOnce() -> T) -> Option<T> {
 
 // [`locked_by`] with the lock waited for `wait` seconds at most.
 fn locked_within<T>(c: &Config, wait: f64, work: impl FnOnce() -> T) -> Option<T> {
-    let _lock = l7r_base::tool::flock_within(&c.state.join("lock"), wait).ok()??;
+    let _lock = l7r_os::tool::flock_within(&c.state.join("lock"), wait).ok()??;
     Some(work())
 }
 

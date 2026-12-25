@@ -107,7 +107,7 @@ pub fn send(
         return None;
     }
     let program = program(env, crate::gate::exe().is_none())?;
-    let tree = l7r_base::layout::Layout::from_common(common).coordinator();
+    let tree = l7r_text::layout::Layout::from_common(common).coordinator();
     let mut cmd = command(&program, prompt);
     cmd.extend(cache_flags(env("HOME").as_deref(), &tree, true));
     start_in(common, &tree, batch, &cmd)
@@ -137,7 +137,7 @@ pub fn cache_flags(home: Option<&str>, tree: &Path, append: bool) -> Vec<String>
         return flags;
     };
     let mut excludes = vec![user.clone(), tree.join("CLAUDE.md")];
-    let main = l7r_base::layout::Layout::of(tree).map(|l| l.main_checkout().join("CLAUDE.md"));
+    let main = l7r_text::layout::Layout::of(tree).map(|l| l.main_checkout().join("CLAUDE.md"));
     excludes.extend(main.filter(|m| !excludes.contains(m)));
     let excludes: Vec<String> = excludes
         .iter()
@@ -173,7 +173,7 @@ pub fn moved(
 // environment and its output to a file of [`DIR`]; reaped by a thread of its own, so its end reads as ended ([`l7r_lane_facts::agent::lives`]).
 #[must_use]
 pub fn start(common: &Path, batch: &str, cmd: &[String]) -> Option<Sent> {
-    let coordinator = l7r_base::layout::Layout::from_common(common).coordinator();
+    let coordinator = l7r_text::layout::Layout::from_common(common).coordinator();
     start_in(common, &coordinator, batch, cmd)
 }
 

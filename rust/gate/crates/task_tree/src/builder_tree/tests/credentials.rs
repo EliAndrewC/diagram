@@ -139,7 +139,7 @@ fn a_brief_s_crates_are_kept_on_its_held_tree_s_entry() {
     let said = crate::builder_tree::record_crates(&common, &e, &tree, "rust/a/, docs");
     assert_eq!(said, "");
     assert_eq!(
-        l7r_base::builder_pool::crates_of(&common, &tree),
+        l7r_text::builder_pool::crates_of(&common, &tree),
         ["rust/a", "docs"]
     );
 }

@@ -22,13 +22,13 @@ use serde_json::Value;
 
 use super::{blank, gate, matches_any, owed, re, said, short, words, Gate, Hit, Turn};
 use super::{CODE, FENCE, GAP, ON_THE_GM, QUOTED, TRIGGER};
-use l7r_base::log;
-use l7r_base::regex::Lazy;
-use l7r_base::session::Session;
-use l7r_base::shape::shlex;
 use l7r_base::state::field;
 use l7r_guard_run_state::guards::stall_watchdog_hooks::pass;
 use l7r_hooks::protocol::Event;
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_text::regex::Lazy;
+use l7r_text::shape::shlex;
 
 // `I'm <a verb of work>` said of the present, the word of time before the verb, after it or before the `I`; `still` only before it
 // (`I'm running the old lane-wait, which still wakes on every ...` says it of another thing).

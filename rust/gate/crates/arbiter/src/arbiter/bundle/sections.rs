@@ -8,14 +8,14 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::diff::{rows, Row};
-use l7r_base::env::Rooted;
-use l7r_base::layout::common_git_dir;
-use l7r_base::layout::log_path_in;
-use l7r_base::log::civil;
-use l7r_base::py_text::strip;
 use l7r_check_rounds::checks::rounds::ROUND_CAP;
 use l7r_check_rounds::checks::state_path;
 use l7r_event_log::guards::event_log_hooks::read::{read_jsonl, reversals};
+use l7r_os::log::civil;
+use l7r_text::env::Rooted;
+use l7r_text::layout::common_git_dir;
+use l7r_text::layout::log_path_in;
+use l7r_text::py_text::strip;
 use serde_json::{json, Value};
 
 use crate::record::bundle::{findall, head, hit, py_str, pyre, shown, sort_paths, write};
@@ -70,7 +70,7 @@ pub fn text<'a>(v: &'a Value, k: &str) -> &'a str {
 
 // Whether a value is there and is not empty, zero or false.
 pub fn truthy(v: Option<&Value>) -> bool {
-    !l7r_base::pyjson::falsy(v)
+    !l7r_text::pyjson::falsy(v)
 }
 
 // The field `k` as text, or `default` where there is none.
@@ -424,7 +424,7 @@ pub fn round_counter(root: &Path, unit: &str) -> Vec<String> {
         return record;
     }
     let (Ok(feature), Ok(rounds)) = (
-        json_file(&l7r_base::tooling_home::pointer(root)),
+        json_file(&l7r_os::tooling_home::pointer(root)),
         json_file(&common_git_dir(root).join("review-rounds.json")),
     ) else {
         return Vec::new();
@@ -439,7 +439,7 @@ pub fn round_counter(root: &Path, unit: &str) -> Vec<String> {
         .and_then(Value::as_array)
         .map(|a| a.iter().map(py_str).collect())
         .unwrap_or_default();
-    let branch = l7r_base::work_base::of(root);
+    let branch = l7r_os::work_base::of(root);
     let landed: i64 = strip(&g(
         root,
         &[
@@ -480,7 +480,7 @@ pub fn round_counter(root: &Path, unit: &str) -> Vec<String> {
             .collect::<Vec<_>>()
             .join(", ")
     };
-    vec![format!("## The round counter\n\nepoch: {when} (the feature's tasks.md last landed on {}). Rounds counted after it: {} of the {} kept - {names}.\n", l7r_base::work_base::word(branch), live.len(), kept.len())]
+    vec![format!("## The round counter\n\nepoch: {when} (the feature's tasks.md last landed on {}). Rounds counted after it: {} of the {} kept - {names}.\n", l7r_os::work_base::word(branch), live.len(), kept.len())]
 }
 
 // The commits on HEAD's first-parent line, or None outside a repository.
@@ -488,7 +488,7 @@ fn own_line(root: &Path) -> Option<HashSet<String>> {
     let mut ask = Command::new("git");
     ask.arg("-C").arg(root);
     ask.args(["rev-list", "--first-parent", "HEAD"]);
-    let done = l7r_base::spawn::output(&mut ask).ok()?;
+    let done = l7r_os::spawn::output(&mut ask).ok()?;
     done.status.success().then(|| {
         String::from_utf8_lossy(&done.stdout)
             .split_whitespace()
@@ -513,7 +513,7 @@ fn between(root: &Path, a: &Value, b: &Value) -> Vec<String> {
     }
     let stat = strip(&git_out(root, &["diff", "--stat", &ca, &cb])).to_owned();
     let diff = git_out(root, &["diff", &ca, &cb])
-        .trim_end_matches(l7r_base::py_text::is_space)
+        .trim_end_matches(l7r_text::py_text::is_space)
         .to_owned();
     if stat.is_empty() && diff.is_empty() {
         return vec![format!("  (between these two: no diff from {ca} to {cb} - a commit is not in this clone, or nothing changed)")];
@@ -704,7 +704,7 @@ pub fn claims_section(root: &Path, texts: &[String]) -> Result<Vec<String>, Fail
     let numbers: BTreeSet<String> = texts
         .iter()
         .flat_map(|t| findall(&LOOSE, t, 0))
-        .map(|n| l7r_base::py_text::split(&n).join(" "))
+        .map(|n| l7r_text::py_text::split(&n).join(" "))
         .collect();
     if names.is_empty() && numbers.is_empty() {
         return Ok(Vec::new());

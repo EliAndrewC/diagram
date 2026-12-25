@@ -1,8 +1,8 @@
 // A cited URL as the source archive names it: the one rule for the gate's research tools and for the two guards that look a URL
 // up in the archive. A second copy that cleaned a URL differently would look it up under an id the archive never wrote.
 
-use crate::html_text::unescape;
 use crate::sha256;
+use l7r_os::html_text::unescape;
 
 // `url` less the punctuation a sentence leaves after it: a trailing `.`, `,`, `;` or `:`, and a closing parenthesis only where
 // the URL did not open one, since `(https://.../Edo)` wraps a URL and `町屋_(商家)` is part of one.

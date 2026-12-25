@@ -7,12 +7,12 @@ use std::time::{Duration, SystemTime};
 use serde_json::{json, Value};
 
 use super::{cli, decide, judge, last_line, last_type, report, scan, Limits};
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
 
-fn dir(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
-    l7r_base::log::quiet();
-    let root = l7r_base::tempdir::TempDir::new(&format!("guard-stall-{tag}"));
+fn dir(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
+    l7r_os::log::quiet();
+    let root = l7r_os::tempdir::TempDir::new(&format!("guard-stall-{tag}"));
     let d = root.join("sess/subagents");
     std::fs::create_dir_all(&d).unwrap();
     root.hold(d)
@@ -211,8 +211,8 @@ fn the_command_line_answers_each_mode() {
     assert_eq!(cli(&args(&["pending", at])).stdout, "w\n");
     assert_eq!(cli(&args(&["ack", "/proc/nope/x", "i"])).code, 1);
     // the test thread's own environment, not the process's
-    l7r_base::env::set("AGENT_WATCH_TICKS", "2");
-    l7r_base::env::set("AGENT_TICK_S", "0");
+    l7r_text::env::set("AGENT_WATCH_TICKS", "2");
+    l7r_text::env::set("AGENT_TICK_S", "0");
     assert_eq!(cli(&args(&["watch", at])).code, 0);
     assert_eq!(cli(&args(&["ack", at])).code, 2);
     assert_eq!(cli(&args(&[])).code, 2);

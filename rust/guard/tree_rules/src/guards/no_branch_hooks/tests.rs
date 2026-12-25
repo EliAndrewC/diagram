@@ -3,11 +3,11 @@
 use serde_json::json;
 
 use super::decide;
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
 
 fn run(cmd: &str) -> Vec<Answer> {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let e = Event {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_input": {"command": cmd}}),
@@ -172,12 +172,12 @@ fn the_checkout_route_does_not_repeat_the_opening() {
 
 // A repository whose `staging` stands at `b`, with `a` its parent, `c` a sibling of `b` on `a`, and `d` a child of `b`: `c` is a commit
 // made on the old tip, which swapped over `staging` would drop the hand-in `b`.
-fn lane() -> (l7r_base::tempdir::TempDir, String, [String; 4]) {
-    let dir = l7r_base::tempdir::TempDir::new("no-branch-descent");
+fn lane() -> (l7r_os::tempdir::TempDir, String, [String; 4]) {
+    let dir = l7r_os::tempdir::TempDir::new("no-branch-descent");
     let repo = dir.path().to_string_lossy().into_owned();
     // held in memory: the guard's questions of it start no process
     let git = |args: &[&str]| {
-        let said = l7r_base::testkit::git::run(&repo, args);
+        let said = l7r_os::testkit::git::run(&repo, args);
         assert!(said.ok(), "{args:?}");
         said.out
     };
@@ -276,7 +276,7 @@ fn a_new_value_the_guard_cannot_read_is_refused_and_the_rewind_escape_needs_a_re
 fn a_repository_the_guard_cannot_read_is_refused_asking_for_a_literal_path() {
     let (dir, repo, [_, _, c, _]) = lane();
     // a home with no clone in it: `~/clone` is read there, and no repository stands at it
-    l7r_base::env::set("HOME", dir.path().join("home"));
+    l7r_text::env::set("HOME", dir.path().join("home"));
     for cmd in [
         format!(
             "NO_BRANCH_OK=\"a hand repair\" git -C \"$CLONE\" update-ref refs/heads/staging {c}"
@@ -287,7 +287,7 @@ fn a_repository_the_guard_cannot_read_is_refused_asking_for_a_literal_path() {
     ] {
         let got = run(&cmd);
         assert!(refused(&got, "cannot read a repository at"), "{got:?}");
-        l7r_base::env::unset("HOME");
+        l7r_text::env::unset("HOME");
         assert!(refused(&got, "by a literal path"), "{got:?}");
     }
     // the same repair with the repository named literally is judged, and this one drops the tip
@@ -295,7 +295,7 @@ fn a_repository_the_guard_cannot_read_is_refused_asking_for_a_literal_path() {
         "NO_BRANCH_OK=\"a hand repair\" git -C \"{repo}\" update-ref refs/heads/staging {c}"
     ));
     assert!(refused(&named, "does not descend from"), "{named:?}");
-    l7r_base::env::unset("HOME");
+    l7r_text::env::unset("HOME");
 }
 
 // A `-d` of a ref with a tip drops the whole tip, so it is refused unless the rewind escape names it.
@@ -316,7 +316,7 @@ fn a_delete_of_staging_that_has_a_tip_is_refused() {
 fn a_hand_git_branch_of_staging_is_judged_as_an_update_ref_is() {
     let (_dir, repo, [_, b, c, d]) = lane();
     let side = ["update-ref", "refs/heads/side", c.as_str()];
-    assert!(l7r_base::testkit::git::run(&repo, &side).ok());
+    assert!(l7r_os::testkit::git::run(&repo, &side).ok());
     let tip = &b[..10];
     for (args, words) in [
         (
@@ -402,7 +402,7 @@ fn a_repository_under_the_home_is_read_where_the_shell_reads_it() {
     let (_dir, repo, [_, _, c, _]) = lane();
     let path = std::path::Path::new(&repo);
     let name = path.file_name().unwrap().to_string_lossy().into_owned();
-    l7r_base::env::set("HOME", path.parent().unwrap());
+    l7r_text::env::set("HOME", path.parent().unwrap());
     for cmd in [
         format!("cd ~/{name} && git update-ref refs/heads/staging {c}  # NO_BRANCH_OK: a hand repair"),
         format!("cd ~ && git -C {name} update-ref refs/heads/staging {c}  # NO_BRANCH_OK: a hand repair"),
@@ -425,7 +425,7 @@ fn a_repository_under_the_home_is_read_where_the_shell_reads_it() {
         assert!(refused(&got, "cannot read a repository at"), "{cmd}: {got:?}");
     }
     // with no home the shell has nothing to put in
-    l7r_base::env::set("HOME", "");
+    l7r_text::env::set("HOME", "");
     let got = run(&format!(
         "NO_BRANCH_OK=\"a hand repair\" git -C ~/{name} update-ref refs/heads/staging {c}"
     ));
@@ -547,7 +547,7 @@ fn a_forced_checkout_switch_or_local_push_of_staging_is_judged() {
 fn an_old_value_named_by_a_ref_is_no_old() {
     let (_dir, repo, [_, b, _, d]) = lane();
     let head = ["symbolic-ref", "HEAD", "refs/heads/staging"];
-    assert!(l7r_base::testkit::git::run(&repo, &head).ok());
+    assert!(l7r_os::testkit::git::run(&repo, &head).ok());
     for old in ["staging", "refs/heads/staging", "HEAD", "staging@{0}"] {
         let cmd = format!(
             "NO_BRANCH_OK=\"forward repair here\" git -C {repo} update-ref refs/heads/staging {d} {old}"
@@ -578,9 +578,9 @@ fn an_update_ref_from_an_input_the_guard_cannot_read_is_refused() {
         let got = run(&cmd);
         assert!(refused(&got, "--stdin"), "{cmd}: {got:?}");
     }
-    let bare = l7r_base::tempdir::TempDir::new("no-branch-bare");
+    let bare = l7r_os::tempdir::TempDir::new("no-branch-bare");
     let empty = bare.path().to_string_lossy().into_owned();
-    assert!(l7r_base::testkit::git::run(&empty, &["init", "-q"]).ok());
+    assert!(l7r_os::testkit::git::run(&empty, &["init", "-q"]).ok());
     for cmd in [
         format!("NO_BRANCH_OK=\"a hand repair\" git -C {empty} update-ref --stdin < moves.txt"),
         format!("git -C {empty} update-ref --stdin < moves.txt"),
@@ -664,7 +664,7 @@ fn every_refusal_spells_its_escape_whole() {
         format!("NO_BRANCH_OK=\"a hand repair\" git -C {repo} update-ref --stdin <<< \"update refs/heads/staging {a}\""),
         format!("NO_BRANCH_OK=\"a hand repair\" git -C {repo} update-ref refs/heads/staging {b}"),
     ];
-    l7r_base::env::set("HOME", dir.path().join("home"));
+    l7r_text::env::set("HOME", dir.path().join("home"));
     shapes.push(format!(
         "NO_BRANCH_OK=\"a hand repair\" git -C \"$CLONE\" update-ref refs/heads/staging {c}"
     ));
@@ -674,13 +674,13 @@ fn every_refusal_spells_its_escape_whole() {
             matches!(got.as_slice(), [Answer::Refuse(t)] if !t.contains("NO_BRANCH_OK=\"<why>\"") && !t.contains("its swap"))
         );
     }
-    l7r_base::env::unset("HOME");
+    l7r_text::env::unset("HOME");
     let unread = run(&shapes[4]);
     let whole = format!("NO_BRANCH_OK=\"<why, two words or more>\" git update-ref refs/heads/staging <commit id> {tip}");
     assert!(refused(&unread, &whole), "{unread:?}");
-    l7r_base::env::set("HOME", dir.path().join("home"));
+    l7r_text::env::set("HOME", dir.path().join("home"));
     let norepo = run(&shapes[8]);
-    l7r_base::env::unset("HOME");
+    l7r_text::env::unset("HOME");
     let whole = "NO_BRANCH_OK=\"<why, two words or more>\" git -C /the/clone update-ref refs/heads/staging <new> <old>";
     assert!(refused(&norepo, whole), "{norepo:?}");
 }

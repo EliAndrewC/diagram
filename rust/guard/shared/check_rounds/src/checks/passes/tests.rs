@@ -1,7 +1,7 @@
 use serde_json::json;
 
 use super::log_pass_at;
-use l7r_base::testkit::dir;
+use l7r_os::testkit::dir;
 
 fn transcript(lines: &[String]) -> String {
     format!("{}\n", lines.join("\n"))

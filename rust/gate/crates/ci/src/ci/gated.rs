@@ -86,7 +86,7 @@ fn feature_complete(f: &FeatureStatus) -> Condition {
 
 // What the merge with main would write, or git's reason it conflicts.
 fn would_be_tree(root: &Path) -> Result<String, String> {
-    let done = l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args([
+    let done = l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args([
         "merge-tree",
         "--write-tree",
         "origin/main",
@@ -167,7 +167,7 @@ fn picture(root: &Path, specify: Option<&str>) -> Result<(String, String), Strin
 }
 
 fn fetch(root: &Path) {
-    let _ = l7r_base::spawn::output(
+    let _ = l7r_os::spawn::output(
         Command::new("git")
             .arg("-C")
             .arg(root)

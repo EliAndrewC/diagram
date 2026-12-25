@@ -6,7 +6,7 @@
 
 use std::path::PathBuf;
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::super::{missing, Form};
 use super::{commit, git};

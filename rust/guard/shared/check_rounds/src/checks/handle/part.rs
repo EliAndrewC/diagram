@@ -11,7 +11,7 @@ use serde::de::{DeserializeSeed, Deserializer, MapAccess, SeqAccess, Visitor};
 use serde_json::Value;
 
 use crate::checks::{parsed, text};
-use l7r_base::pyjson::falsy;
+use l7r_text::pyjson::falsy;
 
 // What `concerns` reads of one dispatch: its agent, its state, whether its `wave` and `reply` are set (not `falsy`), and its dispatch time
 // `t` (a number, else 0), which bounds a wave row's wait.

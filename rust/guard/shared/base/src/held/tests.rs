@@ -4,7 +4,7 @@ use super::{files, held, read, reads, text};
 
 #[test]
 fn a_hold_reads_once_joins_an_inner_hold_and_ends_with_its_call() {
-    let root = crate::tempdir::TempDir::new("shared-held");
+    let root = l7r_os::tempdir::TempDir::new("shared-held");
     let path = root.join("x.md");
     std::fs::write(&path, "one").unwrap();
     let _ = reads();

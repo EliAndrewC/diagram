@@ -34,16 +34,16 @@
       "citation": "// PROCESS: BUILDER_PRE_REVIEW.kind_tagged"
     },
     {
-      "file": "rust/guard/shared/base/src/change_kind.rs",
-      "citation": "// PROCESS: BUILDER_PRE_REVIEW.follow_ups_by_kind"
-    },
-    {
-      "file": "rust/guard/shared/base/src/change_kind.rs",
-      "citation": "// PROCESS: BUILDER_PRE_REVIEW.follow_ups_by_kind"
-    },
-    {
       "file": "rust/guard/shared/lane_facts/src/knobs.rs",
       "citation": "// PROCESS: BUILDER_PRE_REVIEW.set_to_builder"
+    },
+    {
+      "file": "rust/guard/shared/os/src/change_kind.rs",
+      "citation": "// PROCESS: BUILDER_PRE_REVIEW.follow_ups_by_kind"
+    },
+    {
+      "file": "rust/guard/shared/os/src/change_kind.rs",
+      "citation": "// PROCESS: BUILDER_PRE_REVIEW.follow_ups_by_kind"
     },
     {
       "file": "scripts/container/builder/common-end.md",
@@ -83,8 +83,8 @@
     "rust/gate/crates/measure_session/src/measure/pre_review.rs",
     "rust/gate/crates/measure_session/src/measure/pre_review/kinds.rs",
     "rust/gate/crates/task_add/src/task_add/kind.rs",
-    "rust/guard/shared/base/src/change_kind.rs",
     "rust/guard/shared/lane_facts/src/knobs.rs",
+    "rust/guard/shared/os/src/change_kind.rs",
     "scripts/container/builder/common-end.md",
     "tests/hooks/test-sync-with-main.sh"
   ],
@@ -183,19 +183,19 @@
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
-      "name": "rust/guard/shared/base/src/change_kind.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
-      "name": "rust/guard/shared/base/src/change_kind/tests.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
       "name": "rust/guard/shared/lane_facts/src/knobs.rs"
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
       "name": "rust/guard/shared/lane_facts/src/knobs/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
+      "name": "rust/guard/shared/os/src/change_kind.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
+      "name": "rust/guard/shared/os/src/change_kind/tests.rs"
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
@@ -8100,12 +8100,12 @@
       "rule": "BUILDER_PRE_REVIEW.kind_tagged"
     },
     {
-      "file": "rust/guard/shared/base/src/change_kind.rs",
-      "rule": "BUILDER_PRE_REVIEW.follow_ups_by_kind"
-    },
-    {
       "file": "rust/guard/shared/lane_facts/src/knobs.rs",
       "rule": "BUILDER_PRE_REVIEW.set_to_builder"
+    },
+    {
+      "file": "rust/guard/shared/os/src/change_kind.rs",
+      "rule": "BUILDER_PRE_REVIEW.follow_ups_by_kind"
     },
     {
       "file": "scripts/container/builder/common-end.md",

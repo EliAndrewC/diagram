@@ -106,7 +106,7 @@ pub fn take(
 fn rust(common: &Path, now: &str, d: &Value) -> Result<(), String> {
     let name = d["task"].as_str().unwrap_or_default();
     let tree = d[FIELD].as_str().unwrap_or_default();
-    if !l7r_base::builder_pool::is_light(Path::new(tree)) {
+    if !l7r_text::builder_pool::is_light(Path::new(tree)) {
         return Err(format!("{tree} is no light tree"));
     }
     let (feature, tasks) = name.split_once(' ').ok_or("its task is not named")?;
@@ -119,7 +119,7 @@ fn rust(common: &Path, now: &str, d: &Value) -> Result<(), String> {
 // Whether the hand-in of dispatch line `d`'s builder was turned back since it started: a [`BACK`] line of the pool's log for its tree.
 #[must_use]
 pub fn turned_back(common: &Path, d: &Value) -> bool {
-    let log = common.join(l7r_base::names::POOL_LOG);
+    let log = common.join(l7r_text::names::POOL_LOG);
     let since = started_at(d);
     l7r_lane::lane_log::lines_with(&log, &["\"light-back\""])
         .iter()
@@ -128,7 +128,7 @@ pub fn turned_back(common: &Path, d: &Value) -> bool {
                 && l["tree"] == d[FIELD]
                 && l["utc"]
                     .as_str()
-                    .and_then(l7r_base::iso::parse)
+                    .and_then(l7r_os::iso::parse)
                     .is_some_and(|t| t >= since)
         })
 }

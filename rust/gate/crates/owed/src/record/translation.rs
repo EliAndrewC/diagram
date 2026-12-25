@@ -5,9 +5,9 @@
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
-use l7r_base::py_text::split;
-use l7r_base::pyjson;
-use l7r_base::sha1;
+use l7r_os::sha1;
+use l7r_text::py_text::split;
+use l7r_text::pyjson;
 use serde_json::{json, Map, Value};
 
 use super::args::{parse, Spec};
@@ -372,7 +372,7 @@ fn new_in(pair: &Pairs, then: &HashSet<(String, String)>, held: &HashSet<Place>)
 // Why a root that is no directory fails, or None where it is one. Without this a mistyped root would read as a record that owes
 // nothing. The messages are worded as Python's errors for the same two cases.
 fn no_directory(root: &Path) -> Option<String> {
-    let shown = l7r_base::py_text::repr(&root.to_string_lossy());
+    let shown = l7r_text::py_text::repr(&root.to_string_lossy());
     match std::fs::metadata(root) {
         Ok(m) if m.is_dir() => None,
         Ok(_) => Some(format!(

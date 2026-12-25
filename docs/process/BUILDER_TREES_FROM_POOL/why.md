@@ -66,7 +66,7 @@ commands make, hand out and remove the trees, and a guard refuses the hand forms
   worktree by it.
 - **How `made_by_pool` and `removed_by_pool` read a command.** By where each write lands, its variables and `cd`s followed, and by the
   program's name, read by its path, past a leading backslash, quotes or `VAR=value` words, and behind a wrapper with its options (`env`,
-  `sudo`, `timeout`, `xargs` and the others of `rust/guard/shared/base/src/spelled.rs`), since a tree made by `/usr/bin/git` is as cold. Two
+  `sudo`, `timeout`, `xargs` and the others of `rust/guard/shared/text/src/spelled.rs`), since a tree made by `/usr/bin/git` is as cold. Two
   spellings pass, each an accepted limit. A name the shell builds (`$GIT`, `g\it`, `$(which git)`) passes because reading it means running
   the shell; it was used 0 times in the 71,565 Bash calls of 2026-11-20 to 11-27. A program a shell runs from its string (`sh -c 'git ...'`)
   passes because the walk would have to unquote the string and walk it where that shell stands; it was used once with git in those calls, a

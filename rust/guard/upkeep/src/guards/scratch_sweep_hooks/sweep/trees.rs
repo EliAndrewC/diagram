@@ -15,9 +15,9 @@
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use l7r_base::builder_pool;
-use l7r_base::layout::{Layout, Shape, WORKTREES};
-use l7r_base::tool::ask;
+use l7r_os::tool::ask;
+use l7r_text::builder_pool;
+use l7r_text::layout::{Layout, Shape, WORKTREES};
 
 use super::leftovers::credentials_kept;
 use super::tmp::unused;

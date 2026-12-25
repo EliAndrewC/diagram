@@ -10,7 +10,7 @@
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::layout::common_git_dir;
+use l7r_text::layout::common_git_dir;
 use serde_json::{json, Value};
 
 // The marker's file; every tree of a repository shares one.

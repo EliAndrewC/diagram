@@ -13,7 +13,7 @@ fn a_hand_in_waits_until_a_batch_takes_it_or_main_holds_it() {
     run(&dir, &["commit", "--allow-empty", "-qm", "one"]);
     let one = run(&dir, &["rev-parse", "HEAD"]);
     let done = json!({"utc": "2026-11-28T03:00:00Z", "event": "done", "tree": "/t", "detail": "461 T01", "commit": one, "handed_in": true});
-    let pool = common.join(l7r_base::names::POOL_LOG);
+    let pool = common.join(l7r_text::names::POOL_LOG);
     std::fs::write(pool, format!("{done}\n")).unwrap();
     // handed in, its done ref gone: no longer the lane's
     assert_eq!(waiting_on(&common), []);
@@ -22,7 +22,7 @@ fn a_hand_in_waits_until_a_batch_takes_it_or_main_holds_it() {
     assert_eq!(waits, [one.clone()]);
     // a later look starts from the fold this one kept, and so does not parse the pool's log again
     let kept = std::fs::read_dir(common.join(l7r_base::kept_file::CACHE)).unwrap();
-    let fold = |n: &str| n.starts_with(&format!("fold-{}-", l7r_base::names::POOL_LOG));
+    let fold = |n: &str| n.starts_with(&format!("fold-{}-", l7r_text::names::POOL_LOG));
     let names = kept.flatten().map(|e| e.file_name().into_string().unwrap());
     assert_eq!(names.filter(|n| fold(n)).count(), 1);
     run(&dir, &["update-ref", "refs/remotes/origin/main", &one]);

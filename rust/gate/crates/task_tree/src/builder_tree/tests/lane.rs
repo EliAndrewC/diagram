@@ -309,7 +309,7 @@ fn the_lane_s_tree_is_not_dropped_while_its_runner_or_its_supervisor_lives() {
     let lock = common_of(&root).join("l7r-lane/lane.lock");
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
     std::fs::write(&lock, "4242\n").unwrap();
-    let held = l7r_base::tool::flock_within(&lock, 1.0).unwrap().unwrap();
+    let held = l7r_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
     let live = asked(&e);
     assert!(
         live.code == 2
@@ -318,11 +318,11 @@ fn the_lane_s_tree_is_not_dropped_while_its_runner_or_its_supervisor_lives() {
     // a copy of the runner's descriptor outlives it, as one in a child another thread forked does until its `exec`
     let copy = held.try_clone().unwrap();
     // so the runner's end is the lock let go (`flock -u`, the lane's `runner::release`), never the close alone
-    assert!(l7r_base::tool::flock(&held, "-u"));
+    assert!(l7r_os::tool::flock(&held, "-u"));
     std::mem::drop(held);
     // the runner's lock free but its supervisor's held: a restart within its grace, refused as a living runner is
     let sup = common_of(&root).join("l7r-lane/supervise-lane.lock");
-    let sup = l7r_base::tool::flock_within(&sup, 1.0).unwrap().unwrap();
+    let sup = l7r_os::tool::flock_within(&sup, 1.0).unwrap().unwrap();
     let restarting = asked(&e);
     assert!(
         restarting.code == 2
@@ -330,7 +330,7 @@ fn the_lane_s_tree_is_not_dropped_while_its_runner_or_its_supervisor_lives() {
         "{}",
         restarting.stderr
     );
-    assert!(l7r_base::tool::flock(&sup, "-u"));
+    assert!(l7r_os::tool::flock(&sup, "-u"));
     std::mem::drop(sup);
     assert!(registry(&root).contains("\"lane\"") && land.exists());
     drop(copy);

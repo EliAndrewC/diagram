@@ -2,7 +2,7 @@
 
 use super::super::tests::{brief_at, put, result, row, said as prompt, tasks, turn_at, NOW};
 use super::*;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn names(found: &[&(PathBuf, Head)]) -> Vec<String> {
     let stem = |p: &Path| p.file_stem().unwrap().to_string_lossy().into_owned();

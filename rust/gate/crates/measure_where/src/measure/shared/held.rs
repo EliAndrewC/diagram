@@ -21,7 +21,7 @@ use std::collections::HashMap;
 use std::io::{BufRead as _, BufReader};
 use std::path::{Path, PathBuf};
 
-use l7r_base::layout::common_git_dir;
+use l7r_text::layout::common_git_dir;
 use serde_json::Value;
 
 use super::dir_name;

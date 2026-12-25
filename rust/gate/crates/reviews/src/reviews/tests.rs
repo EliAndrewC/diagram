@@ -40,7 +40,7 @@ fn the_helpers_read_as_python_did() {
         std::fs::read_to_string(d.join("w.json")).unwrap(),
         "{\n \"k\": [\n  1,\n  2.0\n ]\n}\n"
     );
-    let _in_memory = l7r_base::testkit::git::elsewhere();
+    let _in_memory = l7r_os::testkit::git::elsewhere();
     assert!(git(&d, &["rev-parse", "HEAD"]).is_none());
     assert!(gitdir(&d).is_none());
     assert!(top_of(&d).is_none() && top_of(&d.join("o.json")).is_none());

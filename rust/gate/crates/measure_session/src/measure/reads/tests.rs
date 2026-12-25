@@ -10,7 +10,7 @@ const PLAN: &str = "### T1 the section heading of a plan\n\nThe first line of th
 const GONE: &str = "A line the plan held once and dropped since, long enough.";
 
 fn git_ok(dir: &Path, args: &[&str]) {
-    let done = l7r_base::spawn::output(
+    let done = l7r_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(dir)
@@ -21,7 +21,7 @@ fn git_ok(dir: &Path, args: &[&str]) {
     assert!(done.status.success(), "{err}");
 }
 
-fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
+fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
     std::fs::create_dir_all(root.join("specs/1-x")).unwrap();
     std::fs::write(root.join("specs/1-x/plan.md"), format!("{PLAN}{GONE}\n")).unwrap();
@@ -216,7 +216,7 @@ fn the_lines_known_are_the_files_now_and_their_history() {
 
 // A commit of `root` at the fixed `date` (author and committer both).
 fn commit_at(root: &Path, date: &str, msg: &str) {
-    let done = l7r_base::spawn::output(
+    let done = l7r_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(root)
@@ -483,7 +483,7 @@ fn builder_transcript(day: &str) -> [String; 4] {
 
 // A projects directory of four transcripts in the window (a session, a reviewing subagent, a builder subagent, a headless
 // builder), one after it and one of another project; and a root holding the files they read.
-fn rank_fixture(tag: &str) -> (l7r_base::tempdir::TempDir, l7r_base::tempdir::TempDir) {
+fn rank_fixture(tag: &str) -> (l7r_os::tempdir::TempDir, l7r_os::tempdir::TempDir) {
     let root = crate::checks::scratch(&format!("{tag}-root"));
     std::fs::create_dir_all(root.join("docs")).unwrap();
     std::fs::create_dir_all(root.join("specs/1-x")).unwrap();

@@ -24,7 +24,7 @@
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use l7r_base::layout;
+use l7r_text::layout;
 
 use super::{children, Config};
 

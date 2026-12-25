@@ -35,7 +35,7 @@ fn an_option_is_read_as_git_reads_it() {
 // Asserts SHELL_COMMAND_CHECKED_FIRST.coauthor_address.
 #[test]
 fn a_message_file_is_read_where_git_stands() {
-    let dir = l7r_base::tempdir::TempDir::new("guard-shell-routes");
+    let dir = l7r_os::tempdir::TempDir::new("guard-shell-routes");
     let base: &Path = &dir;
     std::fs::create_dir(base.join("sub")).unwrap();
     std::fs::write(base.join("sub/msg"), FOREIGN).unwrap();

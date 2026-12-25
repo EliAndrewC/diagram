@@ -209,7 +209,7 @@ fn the_time_names_each_command_and_fails_where_a_call_took_no_time() {
 
 fn git(dir: &Path, args: &[&str]) {
     assert!(
-        l7r_base::spawn::output(Command::new("git").arg("-C").arg(dir).args(args))
+        l7r_os::spawn::output(Command::new("git").arg("-C").arg(dir).args(args))
             .unwrap()
             .status
             .success()
@@ -251,7 +251,7 @@ fn clone_with_an_hour(r: &Path) -> (PathBuf, Env) {
         Env {
             home,
             now: t(3600),
-            base: l7r_base::env::Rooted::with(".", &[]),
+            base: l7r_text::env::Rooted::with(".", &[]),
         },
     )
 }

@@ -11,10 +11,10 @@
 // - a task already ticked, the section decided again for a repair.
 // PROCESS: TASK_TICK_BRANCH.tick_in_hand_in
 
-use l7r_base::names::own;
 use l7r_gate_task_brief::builder_done::Found;
 use l7r_gate_task_tick::tick;
 use l7r_queue::builder_queue::policy::{completes, on_main};
+use l7r_text::names::own;
 
 use super::{fixup, integrate, staged};
 

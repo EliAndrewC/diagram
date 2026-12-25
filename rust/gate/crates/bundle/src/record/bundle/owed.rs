@@ -349,7 +349,7 @@ fn modals_for(docs: &[(String, String)], page: &str) -> Vec<String> {
                 .and_then(|c| c.get(1))
                 .map(|m| {
                     m.as_str()
-                        .trim_matches(l7r_base::py_text::is_space)
+                        .trim_matches(l7r_text::py_text::is_space)
                         .to_owned()
                 });
             format!("- {}", named.unwrap_or_else(|| cls.clone()))

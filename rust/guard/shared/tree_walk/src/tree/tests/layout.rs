@@ -4,8 +4,8 @@
 use super::{classify, input, judge, mirror, walk};
 
 // A mirror whose coordinator tree stands at `.worktrees/coordinator`, its `.git` a worktree's file.
-fn layout(tag: &str) -> (l7r_base::tempdir::TempDir, String, String) {
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-tree-layout-{tag}"));
+fn layout(tag: &str) -> (l7r_os::tempdir::TempDir, String, String) {
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-tree-layout-{tag}"));
     let main = d.join("diagram");
     let tree = main.join(".worktrees/coordinator");
     std::fs::create_dir_all(main.join(".git/worktrees/coordinator")).unwrap();

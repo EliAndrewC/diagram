@@ -76,7 +76,7 @@ fn is_repair(name: &str) -> bool {
 // The tasks held off at `now` under the git common directory `common`, its lane's log read afresh (the module's doc).
 #[must_use]
 pub fn standing(common: &Path, clone: &Path, now: f64) -> Vec<Early> {
-    let lane = l7r_base::names::lane_dir(common).join(l7r_base::names::LANE_LOG);
+    let lane = l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG);
     let token = format!("\"{EARLY}\"");
     let lines = l7r_lane::lane_log::kept::lines_kept(&lane, common, &[token.as_str()]);
     standing_in(&lines, clone, now)
@@ -96,7 +96,7 @@ fn held(m: &Value, now: f64, landed: &dyn Fn(&str) -> bool) -> Option<(Early, Op
     let mut stands = false;
     let mut lapses = None;
     if let Some(u) = until {
-        lapses = l7r_base::iso::parse(u);
+        lapses = l7r_os::iso::parse(u);
         stands |= lapses.is_some_and(|t| now < t);
         lifts.push(format!("not before {u}"));
     }
@@ -105,7 +105,7 @@ fn held(m: &Value, now: f64, landed: &dyn Fn(&str) -> bool) -> Option<(Early, Op
         lifts.push(format!("until {a} lands"));
     }
     if lifts.is_empty() {
-        let end = l7r_base::iso::parse(text("utc")?)? + EARLY_S;
+        let end = l7r_os::iso::parse(text("utc")?)? + EARLY_S;
         stands = now < end;
         lapses = Some(end);
         #[expect(
@@ -115,7 +115,7 @@ fn held(m: &Value, now: f64, landed: &dyn Fn(&str) -> bool) -> Option<(Early, Op
         )]
         lifts.push(format!(
             "not before {} (no time or task named; 499 T73's GUESS bound)",
-            l7r_base::iso::utc(end as u64)
+            l7r_os::iso::utc(end as u64)
         ));
     }
     let early = Early {
@@ -132,7 +132,7 @@ fn held(m: &Value, now: f64, landed: &dyn Fn(&str) -> bool) -> Option<(Early, Op
 // Each piece of `out` but a lane repair with a task held off, read from the ranking's one reading of the lane's log, dropped and
 // said in `passed`; the earliest time a hold lapses by the clock is told to the kept ranking (`super::kept::lapses_at`).
 pub(super) fn held_back(out: &mut Vec<super::Work>, g: &super::Ground, passed: &mut Vec<Passed>) {
-    let early = standing_in(g.reads.lane(), g.clone, l7r_base::iso::now());
+    let early = standing_in(g.reads.lane(), g.clone, l7r_os::iso::now());
     for (_, t) in &early {
         #[expect(
             clippy::cast_possible_truncation,

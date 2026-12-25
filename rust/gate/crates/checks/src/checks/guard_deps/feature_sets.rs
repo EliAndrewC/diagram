@@ -32,7 +32,9 @@ const USAGE: &str = "usage: l7r-gate check feature-sets --delta ROOT\n";
 // to it. The shared crates' `test-env` makes `env` read a test thread's own map. The guard's tests need that, and a gate crate's tests
 // read the process's environment, so only the guard's family is held to one set. No crate outside that directory may turn the feature on
 // (`strays`): cargo gives it to every crate of a joined build, and each one's own build then compiles the library again without it.
-const APART: [(&str, &str, &str); 8] = [
+const APART: [(&str, &str, &str); 10] = [
+    ("l7r_text", "test-env", "rust/guard"),
+    ("l7r_os", "test-env", "rust/guard"),
     ("l7r_base", "test-env", "rust/guard"),
     ("l7r_records", "test-env", "rust/guard"),
     ("l7r_tree_walk", "test-env", "rust/guard"),
@@ -248,8 +250,8 @@ const TOLD_APART: [(&str, &str, &str); 2] = [
     ),
     (
         "test-env",
-        "rust/guard/shared/base/src/env.rs",
-        "`l7r_base::env::real()` or `opt()`",
+        "rust/guard/shared/text/src/env.rs",
+        "`l7r_text::env::real()` or `opt()`",
     ),
 ];
 
@@ -507,7 +509,7 @@ mod tests {
     // Asserts RUST_BUILD_SETTINGS.one_feature_set.
     #[test]
     fn code_a_program_alone_has_is_refused_but_where_the_two_are_told_apart() {
-        let root = l7r_base::tempdir::TempDir::new("feature-sets-apart");
+        let root = l7r_os::tempdir::TempDir::new("feature-sets-apart");
         let off = "#[cfg(not(any(test, feature = \"testkit\")))]\nfn a() {}\n";
         let env_off = "#[cfg(not(any(test, feature = \"test-env\")))]\nfn a() {}\n";
         let (program, env) = (TOLD_APART[0].1, TOLD_APART[1].1);
@@ -530,7 +532,7 @@ mod tests {
         assert_eq!(bad.len(), 2, "{bad:#?}");
         for (at, by) in [
             ("rust/gate/a.rs:1: ", "l7r_gate_core::program::real()"),
-            ("rust/guard/c.rs:1: ", "l7r_base::env::real()"),
+            ("rust/guard/c.rs:1: ", "l7r_text::env::real()"),
         ] {
             assert!(bad.iter().any(|b| b.starts_with(at) && b.contains(by)));
         }
@@ -550,7 +552,7 @@ mod tests {
     }
 
     // A repository of 33 crates, `a` and `b` both on `low`, whose `kit` neither turns on; committed, and the delta's base.
-    fn workspace(tag: &str) -> l7r_base::tempdir::TempDir {
+    fn workspace(tag: &str) -> l7r_os::tempdir::TempDir {
         let dir = repo(tag);
         put(&dir, "rust/Cargo.toml", "[workspace]\n");
         let low = "[package]\nname = \"low\"\n[features]\nkit = []\n";

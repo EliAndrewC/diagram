@@ -41,7 +41,7 @@ fn a_builder_s_draft_report_ends_nothing_until_its_hand_in() {
         "STATE: 900 T01; NOT met: the hand-in is still open\nCHECKS: open.\nCOMMIT: open.\n",
     )
     .unwrap();
-    let start = l7r_base::iso::parse(&start).unwrap();
+    let start = l7r_os::iso::parse(&start).unwrap();
     let dated = std::time::UNIX_EPOCH + std::time::Duration::from_secs_f64(start - 0.004);
     let file = std::fs::File::options().append(true).open(&report);
     file.unwrap().set_modified(dated).unwrap();

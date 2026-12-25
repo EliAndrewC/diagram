@@ -8,10 +8,10 @@
 // git call's words (`rewrites.rs`), the mount's the repository each lands in (`host.rs`).
 
 use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::log;
-use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log;
+use l7r_os::session::Session;
 
 mod host;
 mod rewrites;
@@ -54,7 +54,7 @@ pub(crate) fn verdict(cmd: &str, cwd: Option<&str>, escaped: bool) -> Option<Bro
     if escaped {
         return None;
     }
-    host::write(cmd, cwd, &l7r_base::env::var("HOME"), host::HOST).map(Broken::HostWrite)
+    host::write(cmd, cwd, &l7r_text::env::var("HOME"), host::HOST).map(Broken::HostWrite)
 }
 
 const FORCE_PUSH: &str = "BLOCKED: git push --force.

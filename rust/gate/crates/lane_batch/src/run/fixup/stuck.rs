@@ -70,7 +70,7 @@ fn kept(l: &Lane, brief: Option<&Value>) -> String {
     };
     let at = brief.and_then(|b| b["tree"].as_str()).unwrap_or_default();
     let want: Vec<&str> = tasks.split(',').collect();
-    let held = l7r_base::builder_pool::read_all(l.common)
+    let held = l7r_text::builder_pool::read_all(l.common)
         .into_iter()
         .any(|t| t.tree == Path::new(at) && t.feature == feature && t.tasks == want);
     if !held {
@@ -149,7 +149,7 @@ fn end(l: &Lane, b: &Batch, changes: &[String], gate: Option<f64>) -> Result<(),
 
 // A line's `utc` in seconds since the epoch.
 fn at(line: &Value) -> Option<f64> {
-    l7r_base::iso::parse(line["utc"].as_str()?)
+    l7r_os::iso::parse(line["utc"].as_str()?)
 }
 
 // The word of the Stop hook's wait on a process's command line (`sh -c 'bash ".../memwatch-hook.sh" wait'`, then `bash

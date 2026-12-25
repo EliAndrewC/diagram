@@ -6,7 +6,7 @@ use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-pub use l7r_base::tempdir::TempDir;
+pub use l7r_os::tempdir::TempDir;
 
 pub mod moves;
 mod one_shot;
@@ -18,7 +18,7 @@ const UNITS: [&str; 18] = [
 ];
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A figure with a unit: the longest unit first, so `minutes` is not read as `m`.

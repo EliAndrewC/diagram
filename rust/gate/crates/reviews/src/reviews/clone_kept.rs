@@ -15,7 +15,7 @@ pub const PREFIX: &str = "refs/l7r/unfiled/";
 
 // `git -C tree args`: its trimmed stdout where it succeeded.
 fn git(tree: &Path, args: &[&str]) -> Option<String> {
-    let ran = l7r_base::spawn::output(Command::new("git").arg("-C").arg(tree).args(args)).ok()?;
+    let ran = l7r_os::spawn::output(Command::new("git").arg("-C").arg(tree).args(args)).ok()?;
     let out = String::from_utf8_lossy(&ran.stdout).trim().to_owned();
     ran.status.success().then_some(out)
 }

@@ -10,7 +10,7 @@ use std::process::{Command, Stdio};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::py_text::{is_space, repr, strip};
+use l7r_text::py_text::{is_space, repr, strip};
 use serde_json::Value;
 
 // How a command that fails ends, always with exit 1: a refusal (`gm-review: refused - ...`), a bare message, or a fault in the data
@@ -64,7 +64,7 @@ pub(super) fn text(r: &Value, key: &str) -> R<String> {
 // A value as Python's `str()` writes it.
 #[must_use]
 pub(super) fn py_str(v: &Value) -> String {
-    l7r_base::pyjson::py_str(v)
+    l7r_text::pyjson::py_str(v)
 }
 
 // The type name a Python message gives.
@@ -235,7 +235,7 @@ static WORDSEP: LazyLock<Regex> = LazyLock::new(|| {
         r#"[\w!"'&.,?]"#,
         r"[^\d\W]",
     );
-    l7r_base::regex::build(&format!(
+    l7r_text::regex::build(&format!(
         r"({ws}+|(?<={wp})-{{2,}}(?=\w)|{nws}+?(?:-(?:(?<={lt}{lt}-)|(?<={lt}-{lt}-))(?={lt}-?{lt})|(?={ws}|\z)|(?<={wp})(?=-{{2,}}\w)))"
     ))
     .unwrap_or_else(|_| unreachable!("a fixed pattern"))

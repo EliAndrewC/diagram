@@ -7,7 +7,7 @@ use std::process::Command;
 
 use serde_json::json;
 
-use l7r_base::regex::Lazy;
+use l7r_text::regex::Lazy;
 
 // Each of `texts`, one a branch of `pattern`, still matches through the pattern's word check.
 pub(crate) fn matched(pattern: &Lazy, texts: &[&str]) {
@@ -233,16 +233,16 @@ fn name(pattern: &str) -> &str {
 
 #[test]
 fn a_stop_builds_only_the_patterns_its_message_could_match() {
-    let d = l7r_base::tempdir::TempDir::new("guard-questions-builds");
+    let d = l7r_os::tempdir::TempDir::new("guard-questions-builds");
     if let Some(message) = std::env::var_os(CHILD) {
-        l7r_base::log::quiet();
+        l7r_os::log::quiet();
         std::fs::create_dir_all(d.join(".git")).unwrap();
         let input = json!({"session_id": "t", "last_assistant_message": message.to_string_lossy(), "background_tasks": []});
-        let session = l7r_base::session::Session::from_input(&input);
+        let session = l7r_os::session::Session::from_input(&input);
         let name = "Stop".to_owned();
         let event = l7r_hooks::protocol::Event { name, input };
         let _ = super::judge(&event, &session, &d.canonicalize().unwrap());
-        let built = l7r_base::regex::BUILT.lock().unwrap().clone();
+        let built = l7r_text::regex::BUILT.lock().unwrap().clone();
         println!("T34 built {}", json!(built));
         return;
     }

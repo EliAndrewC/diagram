@@ -7,9 +7,9 @@
 
 use std::path::Path;
 
-use l7r_base::py_text::repr;
 use l7r_gate_core::Reply;
 use l7r_gate_research::Error;
+use l7r_text::py_text::repr;
 
 use super::{render, table, to_json};
 use crate::py::{os_error, uncaught};

@@ -6,14 +6,14 @@
 //
 // The branch's form: one branch a handout, its segments joined by `+`, which is valid in a ref name and stands in no task id. The
 // first is `<feature>-<task>`; each later one is bare where its feature is the first's and `<feature>-<task>` where not: a task
-// of another feature (`464:T82`) as [`l7r_base::names::own`] reads it and its done ref keeps it (`464-T82`). A bare segment takes
+// of another feature (`464:T82`) as [`l7r_text::names::own`] reads it and its done ref keeps it (`464-T82`). A bare segment takes
 // the first segment's feature, so the name is read back whatever task leads.
 
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_base::names::DONE_REFS;
 use l7r_lane_facts::ref_names::{names, TASK_BRANCHES};
+use l7r_text::names::DONE_REFS;
 
 // [`read`]'s `for-each-ref` format: a ref's full name, its commit and the worktree its branch is checked out in, empty where none.
 pub const CHECKED_OUT_FORMAT: &str = "--format=%(refname)%09%(objectname)%09%(worktreepath)";
@@ -46,7 +46,7 @@ pub struct TaskRef {
 // A git that did not start, or that ran and failed: a failure is never read as no hand-in.
 pub fn read(dir: &Path) -> Result<Vec<TaskRef>, String> {
     read_of(
-        l7r_base::spawn::output(std::process::Command::new("git").arg("-C").arg(dir).args([
+        l7r_os::spawn::output(std::process::Command::new("git").arg("-C").arg(dir).args([
             "for-each-ref",
             CHECKED_OUT_FORMAT,
             DONE_REFS,

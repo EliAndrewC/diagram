@@ -62,7 +62,6 @@
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use l7r_base::builder_pool::{self, Base};
 use l7r_gate_core::Reply;
 use l7r_gate_task_brief::builder_done::{self, Found, Words};
 use l7r_gate_task_tick::tick::Section;
@@ -71,6 +70,7 @@ use l7r_lane::lane_log::ref_name;
 use l7r_lane::tiers;
 use l7r_lane_facts::knobs;
 use l7r_queue::builder_queue::repairs;
+use l7r_text::builder_pool::{self, Base};
 
 use super::carry::apply::{apply, ended, verified, Applied};
 use super::carry::{relaid, resolve_all, Form};
@@ -372,7 +372,7 @@ fn said(stderr: String, code: i32) -> Reply {
 
 // The git common directory of the tree holding `cwd`, read from the files so that no git process is started.
 fn common_of(cwd: &Path) -> Result<PathBuf, String> {
-    l7r_base::layout::common_dir(cwd).ok_or_else(|| {
+    l7r_text::layout::common_dir(cwd).ok_or_else(|| {
         format!(
             "{} is in no git repository: the hand-in's base cannot be read",
             cwd.display()
@@ -389,7 +389,7 @@ fn log_feature(tree: &Path, feature: &str) -> String {
 // One step of a hand-in, written as its Phase line at its end (the steps and why: `phase.rs`, [`super::phase::HAND_IN`]). The parts
 // the step timed of itself (`Found::part`) go first, each its own `<step>:<part>` line.
 fn stepped(f: &Found, step: &str, began: SystemTime, code: i32) {
-    let root = l7r_base::env::Rooted::process(f.tree());
+    let root = l7r_text::env::Rooted::process(f.tree());
     let feature = log_feature(f.tree(), f.feature());
     for part in f.parts() {
         let name = format!("{step}:{}", part.name);
@@ -426,7 +426,7 @@ pub fn lane_started(args: &[String], cwd: &Path, began: SystemTime, started: boo
                 .filter(|t| !t.is_empty())
                 .map(str::to_owned)
                 .collect();
-            let root = l7r_base::env::Rooted::process(cwd);
+            let root = l7r_text::env::Rooted::process(cwd);
             let feature = log_feature(cwd, feature);
             super::phase::hand_in_line(&root, (&feature, &tasks), "lane-start", began, 0);
         }

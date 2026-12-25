@@ -11,7 +11,7 @@ use fancy_regex::Regex;
 
 // A research line, its value and what follows it.
 static RESEARCH: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"^\s+research:\s*\S+(.*)$").unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(r"^\s+research:\s*\S+(.*)$").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // Check 11's fix.

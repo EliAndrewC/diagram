@@ -168,7 +168,7 @@ fn batches(ev: &[Value], window: (f64, f64)) -> Vec<Batch> {
 // Whether `built` holds `commit`, by `git merge-base --is-ancestor` in `repo`: None where git cannot say (no such commit, no git).
 #[must_use]
 pub fn is_ancestor(repo: &Path, commit: &str, built: &str) -> Option<bool> {
-    let done = l7r_base::spawn::output(Command::new("git").arg("-C").arg(repo).args([
+    let done = l7r_os::spawn::output(Command::new("git").arg("-C").arg(repo).args([
         "merge-base",
         "--is-ancestor",
         commit,
@@ -357,7 +357,7 @@ fn stamp(t: f64) -> String {
         clippy::cast_sign_loss,
         reason = "epoch seconds of the window, whole and after 1970"
     )]
-    let (year, month, day, hour, minute, second) = l7r_base::log::civil(t as u64);
+    let (year, month, day, hour, minute, second) = l7r_os::log::civil(t as u64);
     format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}Z")
 }
 

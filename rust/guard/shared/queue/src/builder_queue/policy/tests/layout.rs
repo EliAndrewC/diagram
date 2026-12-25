@@ -34,10 +34,10 @@ fn in_the_new_layout_the_ranking_reads_the_held_trees_of_the_checkout_s_pool() {
         .join(".worktrees/b1")
         .to_string_lossy()
         .into_owned();
-    l7r_base::builder_pool::write(
+    l7r_text::builder_pool::write(
         &checkout.join(".git"),
         &[
-            tree(&at, "", &[l7r_base::builder_pool::COORDINATOR]),
+            tree(&at, "", &[l7r_text::builder_pool::COORDINATOR]),
             tree(&b0, "451", &["T3"]),
             tree(&b1, "", &[]),
         ],

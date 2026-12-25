@@ -9,7 +9,7 @@
 
 use std::path::Path;
 
-use l7r_base::py_text::split;
+use l7r_text::py_text::split;
 
 use super::super::remove_tree;
 use crate::record::repo::{git, Fail};

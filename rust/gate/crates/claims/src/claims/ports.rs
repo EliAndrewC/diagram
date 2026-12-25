@@ -507,7 +507,7 @@ pub fn carry_deferred(deferred: &mut Value, map: &Map, cur: &Cur) -> bool {
 //
 // Where the file cannot be written.
 pub fn save_deferred(root: &Path, deferred: &Value) -> Result<(), Fail> {
-    let text = l7r_base::pyjson::dumps(deferred, Some(1), true) + "\n";
+    let text = l7r_text::pyjson::dumps(deferred, Some(1), true) + "\n";
     std::fs::write(root.join(super::index::DEFERRED), text).map_err(fail)
 }
 

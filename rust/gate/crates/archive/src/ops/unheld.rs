@@ -3,9 +3,9 @@
 
 use std::path::Path;
 
-use l7r_base::pyjson::py_str;
 use l7r_gate_core::cohort::git;
 use l7r_gate_research::record::archive as rec;
+use l7r_text::pyjson::py_str;
 
 use crate::manifest::research;
 use crate::{Error, Result};

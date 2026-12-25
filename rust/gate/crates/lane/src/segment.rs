@@ -149,9 +149,9 @@ fn times(asks: &dyn Asks, f: &mut Fields, names: [&'static str; 2], utc: Option<
     // [`tree_hold`] gives its time as `@<seconds>`
     let at = utc
         .strip_prefix('@')
-        .map_or_else(|| l7r_base::iso::parse(utc), |s| s.parse().ok());
+        .map_or_else(|| l7r_os::iso::parse(utc), |s| s.parse().ok());
     if let Some(at) = at {
-        f.set(names[1], minutes(at, l7r_base::iso::now()));
+        f.set(names[1], minutes(at, l7r_os::iso::now()));
     }
 }
 
@@ -211,7 +211,7 @@ fn fields(common: &Path, cwd: &Path, asks: &dyn Asks) -> Fields {
     // one reading of the logs for the queues and the head; what its parse freed is given back before the text is read beside it
     let logs = l7r_lane::lane_wake::Reading::slim(common.to_path_buf());
     let stages = crate::lane::stage_queues(asks, &logs);
-    l7r_base::arena::settle();
+    l7r_os::arena::settle();
     let text = recent::text(&log::path(common), recent::LOG_END);
     let lines: Vec<&str> = text.lines().rev().collect();
     let replies = std::fs::read_to_string(tier_review::path(common)).unwrap_or_default();
@@ -247,7 +247,7 @@ fn fields(common: &Path, cwd: &Path, asks: &dyn Asks) -> Fields {
             f.set("main_waits_state", r.state);
         }
     }
-    let caps = l7r_base::soft_cap::cap_dir(&l7r_base::env::opt);
+    let caps = l7r_base::soft_cap::cap_dir(&l7r_text::env::opt);
     let down = l7r_lane::lane_wake::watchdog::down(common, hold::now(), caps.as_deref());
     if let Some(d) = down {
         let (name, t) = d.stop.map_or(("watchdog_down", d.since), |(_, at)| {

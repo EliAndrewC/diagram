@@ -3,9 +3,9 @@
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, kept::Kept, put, scratch};
 use l7r_gate_core::write_executable;
+use l7r_os::tempdir::TempDir;
 
 // The repositories in memory.
 pub mod held;
@@ -21,25 +21,25 @@ pub fn has(hay: &str, needle: &str) {
     assert!(hay.contains(needle), "{needle:?} is not in:\n{hay}");
 }
 
-// The registry's entry naming `root` as the coordinator's tree ([`COORDINATOR`](l7r_base::builder_pool::COORDINATOR)), beside any other
-// the registry holds, so the layout resolver answers [`Shape::Layout`](l7r_base::layout::Shape::Layout) and never falls back to the
+// The registry's entry naming `root` as the coordinator's tree ([`COORDINATOR`](l7r_text::builder_pool::COORDINATOR)), beside any other
+// the registry holds, so the layout resolver answers [`Shape::Layout`](l7r_text::layout::Shape::Layout) and never falls back to the
 // common directory's parent. `root` is the coordinator's tree because it is the tree these tests land and carry in, where the switch
 // record is read and a done ref is spent. It keeps the common directory in itself, the main checkout and the coordinator's tree being
 // one here.
 pub fn coordinator(root: &Path) {
     let common = root.join(".git");
-    let entry = l7r_base::builder_pool::Tree {
+    let entry = l7r_text::builder_pool::Tree {
         tree: root.to_path_buf(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    let mut pool = l7r_base::builder_pool::read_all(&common);
+    let mut pool = l7r_text::builder_pool::read_all(&common);
     pool.retain(|t| !t.coordinator());
     pool.push(entry);
-    l7r_base::builder_pool::write(&common, &pool).unwrap();
-    let shape = l7r_base::layout::Layout::of(root).unwrap().shape();
-    assert_eq!(shape, l7r_base::layout::Shape::Layout);
+    l7r_text::builder_pool::write(&common, &pool).unwrap();
+    let shape = l7r_text::layout::Layout::of(root).unwrap().shape();
+    assert_eq!(shape, l7r_text::layout::Shape::Layout);
 }
 
 // A hook of the clone's that acts once, while `flag` stands in the common git directory, then removes it.

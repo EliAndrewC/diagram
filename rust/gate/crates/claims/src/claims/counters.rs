@@ -92,7 +92,7 @@ pub fn counters_clear(
     // at a hand-in, the base it names: the merge base lacks what other tasks' staged batches changed, so its version of the unit
     // may not be the one recorded
     let base = l7r_gate_core::delta_base::of(root);
-    let base = l7r_base::py_text::strip(&base).to_owned();
+    let base = l7r_text::py_text::strip(&base).to_owned();
     if base.is_empty() {
         return Ok(index);
     }

@@ -43,7 +43,7 @@ pub fn main(name: &str, dispatch: &Dispatch<'_>) -> ! {
 pub fn cli_os(name: &str, args: &[OsString], dispatch: &Dispatch<'_>) -> Reply {
     if let [verb, sub, rest @ ..] = args {
         if verb == "log" && sub == "guard" {
-            return logs::guard::cli(rest, &mut std::io::stdin(), &l7r_base::log::dir());
+            return logs::guard::cli(rest, &mut std::io::stdin(), &l7r_os::log::dir());
         }
     }
     match args

@@ -28,12 +28,12 @@ use serde_json::Value;
 
 use crate::guards::builder_confine_hooks::{briefed_tree_of, tree_of};
 use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::log::fire;
 use l7r_base::make::invoked;
-use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_event_log::guards::event_log_hooks::own_git_dir;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log::fire;
+use l7r_os::session::Session;
 
 // The guard.
 pub const GUARD: Guard = Guard {

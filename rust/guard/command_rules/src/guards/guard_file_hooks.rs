@@ -14,12 +14,12 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 use l7r_base::escape::{edit_reason, edit_texts, edited_file, enough};
-use l7r_base::log;
-use l7r_base::session::Session;
-use l7r_base::shape::executing_backticks;
 use l7r_base::state::field;
-use l7r_base::tool::ask;
 use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_os::tool::ask;
+use l7r_text::shape::executing_backticks;
 
 mod recipe;
 
@@ -36,7 +36,7 @@ const TOKEN: &str = "GUARD_EDIT_OK";
 const PERMIT_SECONDS: f64 = 3600.0;
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 fn hit(pattern: &Regex, text: &str) -> bool {
@@ -108,7 +108,7 @@ pub fn cli(args: &[String]) -> Reply {
     }
     let (real, at) = (
         real_path(file),
-        now_from(l7r_base::env::opt("L7R_PERMIT_NOW")),
+        now_from(l7r_text::env::opt("L7R_PERMIT_NOW")),
     );
     let usage =
         "Usage: make guard-edit FILE=<guard file> WHY=\"<why this edit to a guard is legitimate>\"";
@@ -408,8 +408,8 @@ fn scratch(file: &str) -> bool {
         return false;
     }
     let real = realpath(Path::new(file));
-    let home = l7r_base::env::var("HOME");
-    let temp = l7r_base::env::opt("TMPDIR")
+    let home = l7r_text::env::var("HOME");
+    let temp = l7r_text::env::opt("TMPDIR")
         .filter(|t| t.starts_with('/'))
         .map(|t| realpath(Path::new(&t)))
         .filter(|t| t.as_path() != Path::new("/") && !Path::new(&home).starts_with(t));
@@ -417,7 +417,7 @@ fn scratch(file: &str) -> bool {
     let trees: Vec<PathBuf> = TREES
         .iter()
         .map(|t| (*t).to_owned())
-        .chain(l7r_base::env::opt("CLONE_MAIN").filter(|t| t.starts_with('/')))
+        .chain(l7r_text::env::opt("CLONE_MAIN").filter(|t| t.starts_with('/')))
         .map(|t| realpath(Path::new(&t)))
         .collect();
     roots.find(|r| real.starts_with(r)).is_some_and(|root| {
@@ -439,7 +439,7 @@ fn project_worktree(real: &Path, root: &Path, trees: &[PathBuf]) -> bool {
     else {
         return false;
     };
-    l7r_base::layout::common_dir(top).is_some_and(|common| {
+    l7r_text::layout::common_dir(top).is_some_and(|common| {
         let common = l7r_tree_walk::tree::realpath(&common);
         trees.iter().any(|t| common.starts_with(t))
     })
@@ -560,7 +560,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     judge(
         event,
         session,
-        now_from(l7r_base::env::opt("L7R_PERMIT_NOW")),
+        now_from(l7r_text::env::opt("L7R_PERMIT_NOW")),
     )
 }
 

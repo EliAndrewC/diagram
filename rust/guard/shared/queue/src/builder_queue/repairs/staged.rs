@@ -37,10 +37,10 @@ use l7r_base::diff::{rows, Row};
 use serde_json::Value;
 
 use super::Repair;
-use l7r_base::names::STAGING;
 pub use l7r_lane::repair_type::{
     MAIN_KEY, WHY_DEVELOP, WHY_ENDED, WHY_HAND_INS, WHY_HOLD, WHY_ON_TOP, WHY_SPENT, WHY_UNNAMED,
 };
+use l7r_text::names::STAGING;
 
 // The branch a `with` entry's revert must be on before it is ready.
 const DEVELOP: &str = "refs/heads/develop";
@@ -59,7 +59,7 @@ fn on_develop(e: &Value) -> bool {
 // Whether `sha` is an ancestor of (or is) `branch` in `common`'s repository; a name git cannot read is not.
 fn holds(common: &Path, sha: &str, branch: &str) -> bool {
     !sha.is_empty()
-        && l7r_base::spawn::output(Command::new("git").arg("-C").arg(common).args([
+        && l7r_os::spawn::output(Command::new("git").arg("-C").arg(common).args([
             "merge-base",
             "--is-ancestor",
             sha,
@@ -180,7 +180,7 @@ pub(super) fn hold_open(
     let text = |k: &str| e[k].as_str().unwrap_or_default().to_owned();
     Some(Repair {
         id: id.to_owned(),
-        key: l7r_base::names::key_of(feature),
+        key: l7r_text::names::key_of(feature),
         tasks: super::strings(&e["tasks"]),
         kind: super::INTEGRATE.to_owned(),
         batch: text("batch"),
@@ -383,7 +383,7 @@ pub(super) fn empty_apply(common: &Path, r: &Repair) -> Option<String> {
         return None;
     }
     let read = |args: &[&str]| {
-        l7r_base::spawn::output(Command::new("git").arg("-C").arg(common).args(args))
+        l7r_os::spawn::output(Command::new("git").arg("-C").arg(common).args(args))
             .ok()
             .filter(|o| o.status.success())
             .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
@@ -448,7 +448,7 @@ fn of_record(path: &str) -> bool {
 // `make repair-moot` refuses as having no added line to measure (the lane's `moot::on_base`). A git read that fails reads not.
 pub(super) fn deletions_only(common: &Path, sha: &str) -> bool {
     let parent = format!("{sha}^");
-    let Some(diff) = l7r_base::spawn::output(Command::new("git").arg("-C").arg(common).args([
+    let Some(diff) = l7r_os::spawn::output(Command::new("git").arg("-C").arg(common).args([
         "diff",
         "-U0",
         "--no-color",

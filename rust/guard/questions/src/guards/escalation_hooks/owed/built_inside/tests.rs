@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use super::super::cli;
-use l7r_base::testkit::git::run;
+use l7r_os::testkit::git::run;
 
 fn git(at: &str, args: &[&str]) {
     assert!(run(at, args).ok(), "{args:?}");
@@ -36,8 +36,8 @@ const T31: &str = "# Plan\n\n### T31 (the host)\n\nBuilt here: T25 - the same su
 // Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn a_task_left_open_under_its_ticked_host_is_owed_its_tick() {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new("guard-owed-inside");
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new("guard-owed-inside");
     let at = d.canonicalize().unwrap().to_string_lossy().into_owned();
     git(&at, &["init", "-q", "-b", "main"]);
     // no develop: nothing read; then a develop whose plans name no task built here
@@ -81,7 +81,7 @@ fn a_task_left_open_under_its_ticked_host_is_owed_its_tick() {
     );
     commit(&at, &[], &[DEVELOP, STAGING]);
     // the list's own items stand first
-    l7r_base::env::set("L7R_OWED_NOW", "86400");
+    l7r_text::env::set("L7R_OWED_NOW", "86400");
     let owe = ["owe", &at, "ask the GM", "later"].map(str::to_owned);
     assert_eq!(cli(&owe).unwrap().code, 0);
     let item = "#1 ask the GM (when: later; owed 1970-01-02T00:00:00Z)\n";

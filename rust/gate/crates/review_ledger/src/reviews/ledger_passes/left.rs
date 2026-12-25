@@ -34,7 +34,7 @@ pub use hand_in::{held as hand_in, note as hand_in_note};
 pub use lane::{note as lane_note, Lane};
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static FEATURE: LazyLock<Regex> = LazyLock::new(|| re(r"\bfeature ((?:\d{3}|standalone)-[\w-]+)"));

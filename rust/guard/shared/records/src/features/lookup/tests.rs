@@ -2,7 +2,7 @@
 // and from its commit, so a reader gets one answer before the move, during it and after it.
 
 use super::*;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 mod e2e;
 
@@ -34,7 +34,7 @@ fn repo(tag: &str, files: &[(&str, &str)]) -> TempDir {
             "x",
         ],
     ] {
-        assert!(l7r_base::testkit::git::run(&d.to_string_lossy(), words).ok());
+        assert!(l7r_os::testkit::git::run(&d.to_string_lossy(), words).ok());
     }
     d
 }
@@ -43,7 +43,7 @@ fn repo(tag: &str, files: &[(&str, &str)]) -> TempDir {
 #[test]
 fn a_commit_is_listed_once_and_a_branch_each_time() {
     let d = repo("kept", &[("specs/001-a/spec.md", OPEN_SPEC)]);
-    let git = |words: &[&str]| l7r_base::testkit::git::run(&d.to_string_lossy(), words);
+    let git = |words: &[&str]| l7r_os::testkit::git::run(&d.to_string_lossy(), words);
     let head = git(&["rev-parse", "HEAD"]).out.trim().to_owned();
     let count = |rev: &str| features(At::Rev(d.path(), rev), Which::All).unwrap().len();
     assert_eq!((count(&head), count("HEAD")), (1, 1));
@@ -53,12 +53,12 @@ fn a_commit_is_listed_once_and_a_branch_each_time() {
     assert!(git(&[&who[..], &["commit", "-qm", "b"]].concat()).ok());
     let started = std::rc::Rc::new(std::cell::Cell::new(0));
     let one_more = std::rc::Rc::clone(&started);
-    let before = l7r_base::spawn::answering(Some(std::rc::Rc::new(move |_, _| {
+    let before = l7r_os::spawn::answering(Some(std::rc::Rc::new(move |_, _| {
         one_more.set(one_more.get() + 1);
         None
     })));
     let again = (count(&head), started.get(), count("HEAD"));
-    l7r_base::spawn::answering(before);
+    l7r_os::spawn::answering(before);
     assert_eq!(again, (1, 0, 2));
 }
 

@@ -1,10 +1,10 @@
 // The main checkout's layout for the lane's test worlds: a world has it once its registry names the coordinator's tree, as the
-// resolver reads it (`l7r_base::layout`, [`Shape::Layout`]); with no such entry it reads as the other shape, a session clone.
+// resolver reads it (`l7r_text::layout`, [`Shape::Layout`]); with no such entry it reads as the other shape, a session clone.
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::{self, Tree, COORDINATOR};
-use l7r_base::layout::{Layout, Shape};
+use l7r_text::builder_pool::{self, Tree, COORDINATOR};
+use l7r_text::layout::{Layout, Shape};
 
 // `tree` named the coordinator's in the registry of the git common directory `common`, every other entry kept; the world then
 // answers [`Shape::Layout`].
@@ -28,7 +28,7 @@ pub fn name_coordinator(common: &Path, tree: &Path) {
     reason = "a test that only makes the world takes no path from it"
 )]
 pub fn coordinator_of(checkout: &Path) -> PathBuf {
-    let tree = checkout.join(l7r_base::layout::WORKTREES).join(COORDINATOR);
+    let tree = checkout.join(l7r_text::layout::WORKTREES).join(COORDINATOR);
     name_coordinator(&checkout.join(".git"), &tree);
     tree
 }
@@ -41,12 +41,12 @@ pub fn coordinator_of(checkout: &Path) -> PathBuf {
     reason = "a test that only makes the world takes no path from it"
 )]
 pub fn coordinator_tree(checkout: &Path) -> PathBuf {
-    let tree = checkout.join(l7r_base::layout::WORKTREES).join(COORDINATOR);
+    let tree = checkout.join(l7r_text::layout::WORKTREES).join(COORDINATOR);
     let info = checkout.join(".git").join("info");
     std::fs::create_dir_all(&info).unwrap();
     let exclude = info.join("exclude");
     let kept = std::fs::read_to_string(&exclude).unwrap_or_default();
-    let line = format!("/{}/", l7r_base::layout::WORKTREES);
+    let line = format!("/{}/", l7r_text::layout::WORKTREES);
     if !kept.lines().any(|l| l == line) {
         std::fs::write(&exclude, format!("{kept}{line}\n")).unwrap();
     }

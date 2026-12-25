@@ -282,7 +282,7 @@ fn each_reach_rule_fires_on_a_file_that_breaks_it() {
         ("fn f() { super::g() }", "the path super::"),
         ("fn f() { crate::g() }", "the path crate::"),
         ("use super::g;", "use super::g"),
-        ("use l7r_base::regex;", "use l7r_base::regex"),
+        ("use l7r_text::regex;", "use l7r_text::regex"),
         ("use fancy_regex::Regex;", "use fancy_regex::Regex"),
         (
             "fn f() { fancy_regex::escape(\"\") }",
@@ -320,8 +320,8 @@ fn each_reach_rule_fires_on_a_file_that_breaks_it() {
         ("fn f(g: fn(u8) -> u8) {}", "fn, code handed in"),
         ("fn f<T>(t: T) {}", "the generic fn f"),
         (
-            "use l7r_base::sha256;\nfn f() { l7r_base::regex::build(\"\") }",
-            "the path l7r_base::",
+            "use l7r_base::sha256;\nfn f() { l7r_text::regex::build(\"\") }",
+            "the path l7r_text::",
         ),
         (
             "fn f() { ::fancy_regex::escape(\"\") }",

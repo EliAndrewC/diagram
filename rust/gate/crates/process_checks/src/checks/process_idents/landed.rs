@@ -70,7 +70,7 @@ pub fn args(range: &str, since: Option<&str>) -> Vec<String> {
 // The id of a box line `line` opening with `boxed` (`- [ ] ` or `- [x] `): `T<n>` or `S<n>`, followed by a space or the line's end.
 fn id_of<'a>(line: &'a str, boxed: &str) -> Option<&'a str> {
     let id = line.strip_prefix(boxed)?.split(' ').next()?;
-    l7r_base::py_text::is_task(id).then_some(id)
+    l7r_text::py_text::is_task(id).then_some(id)
 }
 
 // The feature directory of a path inside a feature, in either layout, or the standalone tasks' home of their list, and whether it is its `tasks.md` or a part of it.

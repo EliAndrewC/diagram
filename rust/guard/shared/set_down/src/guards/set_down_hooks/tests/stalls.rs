@@ -73,8 +73,8 @@ fn a_builder_whose_watch_ended_unheard_is_named_through_a_hold() {
             + "\n",
     )
     .unwrap();
-    l7r_base::env::set("SET_DOWN_ROOT", &c);
-    l7r_base::env::set("L7R_IDLE_CHECK_SECS", "0");
+    l7r_text::env::set("SET_DOWN_ROOT", &c);
+    l7r_text::env::set("L7R_IDLE_CHECK_SECS", "0");
     append(&tr, r#"{"toolUseResult": {"agentId": "a676"}}"#);
     builder(&tr, "a676", "bx5");
     meta(&tr, "a676", "385 T02: size edits never change a claim");
@@ -102,8 +102,8 @@ fn a_builder_whose_watch_ended_unheard_is_named_through_a_hold() {
     assert!(text.contains("SendMessage to a7"), "{text}");
     assert!(!text.contains("a676"), "{text}");
     assert!(text.starts_with("STALLED: 1 builder(s)"), "{text}");
-    l7r_base::env::unset("L7R_IDLE_CHECK_SECS");
-    l7r_base::env::unset("SET_DOWN_ROOT");
+    l7r_text::env::unset("L7R_IDLE_CHECK_SECS");
+    l7r_text::env::unset("SET_DOWN_ROOT");
 }
 
 // An agent with live work, or one whose transcript moved within the bound, is never named; nor one the Stop lists itself, one that
@@ -210,8 +210,8 @@ fn only_an_agent_with_no_live_work_and_a_silent_transcript_is_stalled() {
 fn a_listed_run_still_lets_a_stalled_agent_be_named_but_no_list_names_none() {
     // Asserts AGENT_STALL_REPORTED.stalled_builder_named.
     let (_dir, c, tr) = world("stall-listed", "no");
-    l7r_base::env::set("SET_DOWN_ROOT", &c);
-    l7r_base::env::set("L7R_IDLE_CHECK_SECS", "0");
+    l7r_text::env::set("SET_DOWN_ROOT", &c);
+    l7r_text::env::set("L7R_IDLE_CHECK_SECS", "0");
     let input = |tasks: Option<serde_json::Value>| {
         let mut i = json!({"transcript_path": tr.to_string_lossy(), "cwd": c.to_string_lossy(), "session_id": "s-listed"});
         if let Some(t) = tasks {
@@ -231,15 +231,15 @@ fn a_listed_run_still_lets_a_stalled_agent_be_named_but_no_list_names_none() {
     append(&tr, &notice("a2", WAITING));
     age(&tr, "a2", STALL_SECS + 60);
     // the bound is the knob's
-    l7r_base::env::set("L7R_STALL_SECS", "100000");
+    l7r_text::env::set("L7R_STALL_SECS", "100000");
     assert_eq!(
         idle_check(&input(Some(other.clone()))),
         None,
         "within a wider bound"
     );
-    l7r_base::env::set("L7R_STALL_SECS", "600");
+    l7r_text::env::set("L7R_STALL_SECS", "600");
     let text = idle_check(&input(Some(other))).expect("named beside a live run");
-    l7r_base::env::unset("L7R_STALL_SECS");
+    l7r_text::env::unset("L7R_STALL_SECS");
     assert!(text.contains("SendMessage to a2"), "{text}");
     assert!(
         !text.contains("make set-down"),
@@ -249,8 +249,8 @@ fn a_listed_run_still_lets_a_stalled_agent_be_named_but_no_list_names_none() {
         idle_check(&input(None)).filter(|t| t.contains("SendMessage")),
         None
     );
-    l7r_base::env::unset("L7R_IDLE_CHECK_SECS");
-    l7r_base::env::unset("SET_DOWN_ROOT");
+    l7r_text::env::unset("L7R_IDLE_CHECK_SECS");
+    l7r_text::env::unset("SET_DOWN_ROOT");
 }
 
 // A stand-in process table: the writers each look sees, in turn (the last repeated), and the waiters on a dead producer. Its
@@ -370,8 +370,8 @@ fn waiting_builder(tr: &Path, ago: u64) {
 fn a_watch_that_ended_after_the_stop_leaves_its_builder_named_with_no_later_stop() {
     // Asserts AGENT_STALL_REPORTED.stalled_builder_named.
     let (_dir, c, tr) = world("stall-reread", "no");
-    l7r_base::env::set("SET_DOWN_ROOT", &c);
-    l7r_base::env::set("L7R_IDLE_CHECK_SECS", "0");
+    l7r_text::env::set("SET_DOWN_ROOT", &c);
+    l7r_text::env::set("L7R_IDLE_CHECK_SECS", "0");
     waiting_builder(&tr, 2_500);
     let input = |tasks: serde_json::Value| {
         json!({"transcript_path": tr.to_string_lossy(), "cwd": c.to_string_lossy(), "session_id": "s-reread",
@@ -420,8 +420,8 @@ fn a_watch_that_ended_after_the_stop_leaves_its_builder_named_with_no_later_stop
     let text = idle_check_with(&input(watch), &table(&[&[]], &[]))
         .expect("named once its watch has ended");
     assert!(text.contains("SendMessage to a676"), "{text}");
-    l7r_base::env::unset("L7R_IDLE_CHECK_SECS");
-    l7r_base::env::unset("SET_DOWN_ROOT");
+    l7r_text::env::unset("L7R_IDLE_CHECK_SECS");
+    l7r_text::env::unset("SET_DOWN_ROOT");
 }
 
 // While it waits (`L7R_IDLE_WAIT_SECS`), the idle check looks again: at the moment a quiet builder crosses the bound, and each
@@ -436,10 +436,10 @@ fn the_idle_check_looks_again_until_its_budget() {
         waits.iter().map(|s| Duration::from_secs(*s)).collect()
     };
     let (_dir, c, tr) = world("stall-wait", "no");
-    l7r_base::env::set("SET_DOWN_ROOT", &c);
-    l7r_base::env::set("L7R_IDLE_CHECK_SECS", "0");
-    l7r_base::env::set("L7R_IDLE_RECHECK_SECS", "1");
-    l7r_base::env::set("L7R_IDLE_WAIT_SECS", "10");
+    l7r_text::env::set("SET_DOWN_ROOT", &c);
+    l7r_text::env::set("L7R_IDLE_CHECK_SECS", "0");
+    l7r_text::env::set("L7R_IDLE_RECHECK_SECS", "1");
+    l7r_text::env::set("L7R_IDLE_WAIT_SECS", "10");
     waiting_builder(&tr, 2_500);
     let input = json!({"transcript_path": tr.to_string_lossy(), "cwd": c.to_string_lossy(), "session_id": "s-wait",
                        "background_tasks": [{"id": "bx5", "type": "shell", "command": WATCH}]});
@@ -451,7 +451,7 @@ fn the_idle_check_looks_again_until_its_budget() {
     // the budget is spent with the watch still going: a look each recheck while the next still ends within the budget, so at 0,
     // 1, 2 and 3 s of 3. Then the check hands the watch on by one short wake, whose Stop arms the next check. It says so each
     // time and not once only, since each wake is a check of its own
-    l7r_base::env::set("L7R_IDLE_WAIT_SECS", "3");
+    l7r_text::env::set("L7R_IDLE_WAIT_SECS", "3");
     for _ in 0..2 {
         let goes_on = table(&[&[("bx5", 40)]], &[]);
         let text = idle_check_with(&input, &goes_on).expect("handed on, not silent");
@@ -471,16 +471,16 @@ fn the_idle_check_looks_again_until_its_budget() {
         );
     }
     // a budget shorter than one recheck: one look, no wait
-    l7r_base::env::set("L7R_IDLE_WAIT_SECS", "0");
+    l7r_text::env::set("L7R_IDLE_WAIT_SECS", "0");
     let short = table(&[&[("bx5", 40)]], &[]);
     assert!(idle_check_with(&input, &short).is_some_and(|t| t.starts_with("IDLE CHECK: ")));
     assert_eq!((short.seen.get(), short.waits.borrow().len()), (1, 0));
     // a builder that crosses the bound during the wait: looked at again a second past its crossing, and named. The bound is the
     // shipped 600 s, far past any time this test takes on the machine's clock, by which a transcript's silence is read
     let (_dir2, c2, tr2) = world("stall-cross", "no");
-    l7r_base::env::set("SET_DOWN_ROOT", &c2);
-    l7r_base::env::set("L7R_IDLE_WAIT_SECS", "1000");
-    l7r_base::env::set("L7R_STALL_SECS", "600");
+    l7r_text::env::set("SET_DOWN_ROOT", &c2);
+    l7r_text::env::set("L7R_IDLE_WAIT_SECS", "1000");
+    l7r_text::env::set("L7R_STALL_SECS", "600");
     waiting_builder(&tr2, 0);
     let quiet = json!({"transcript_path": tr2.to_string_lossy(), "cwd": c2.to_string_lossy(), "session_id": "s-cross",
                        "background_tasks": []});
@@ -497,8 +497,8 @@ fn the_idle_check_looks_again_until_its_budget() {
     assert!(waits[0] > bound && waits[0] <= past, "{waits:?}");
     // the session's own turn during that wait: silent
     let (_dir3, c3, tr3) = world("stall-turn", "no");
-    l7r_base::env::set("SET_DOWN_ROOT", &c3);
-    l7r_base::env::set("L7R_IDLE_WAIT_SECS", "1000");
+    l7r_text::env::set("SET_DOWN_ROOT", &c3);
+    l7r_text::env::set("L7R_IDLE_WAIT_SECS", "1000");
     waiting_builder(&tr3, 0);
     let turned = json!({"transcript_path": tr3.to_string_lossy(), "cwd": c3.to_string_lossy(), "session_id": "s-turn",
                         "background_tasks": []});
@@ -522,7 +522,7 @@ fn the_idle_check_looks_again_until_its_budget() {
         "L7R_IDLE_CHECK_SECS",
         "SET_DOWN_ROOT",
     ] {
-        l7r_base::env::unset(k);
+        l7r_text::env::unset(k);
     }
 }
 
@@ -533,8 +533,8 @@ fn the_idle_check_looks_again_until_its_budget() {
 fn a_listed_waiter_on_a_dead_producer_is_named_and_is_no_live_work() {
     // Asserts AGENT_STALL_REPORTED.stalled_builder_named.
     let (_dir, c, tr) = world("stall-waiter", "no");
-    l7r_base::env::set("SET_DOWN_ROOT", &c);
-    l7r_base::env::set("L7R_IDLE_CHECK_SECS", "0");
+    l7r_text::env::set("SET_DOWN_ROOT", &c);
+    l7r_text::env::set("L7R_IDLE_CHECK_SECS", "0");
     waiting_builder(&tr, 2_500);
     let input = json!({"transcript_path": tr.to_string_lossy(), "cwd": c.to_string_lossy(), "session_id": "s-waiter",
                        "background_tasks": [{"id": "bx5", "type": "shell", "command": WATCH}, {"id": "a9", "type": "subagent"}]});
@@ -562,8 +562,8 @@ fn a_listed_waiter_on_a_dead_producer_is_named_and_is_no_live_work() {
         None,
         "said once; the sub-agent still listed"
     );
-    l7r_base::env::unset("L7R_IDLE_CHECK_SECS");
-    l7r_base::env::unset("SET_DOWN_ROOT");
+    l7r_text::env::unset("L7R_IDLE_CHECK_SECS");
+    l7r_text::env::unset("SET_DOWN_ROOT");
 }
 
 // A builder past the context cap is resumed only by a fresh dispatch from its handoff, so its line says that and gives no
@@ -573,8 +573,8 @@ fn a_builder_past_the_context_cap_is_named_for_a_fresh_dispatch() {
     // Asserts BUILDER_CONTEXT_CAP.idle_shared.
     // Asserts AGENT_STALL_REPORTED.stalled_builder_named.
     let (_dir, c, tr) = world("stall-capped", "no");
-    l7r_base::env::set("SET_DOWN_ROOT", &c);
-    l7r_base::env::set("L7R_IDLE_CHECK_SECS", "0");
+    l7r_text::env::set("SET_DOWN_ROOT", &c);
+    l7r_text::env::set("L7R_IDLE_CHECK_SECS", "0");
     append(&tr, r#"{"toolUseResult": {"agentId": "a51"}}"#);
     builder(&tr, "a51", "bx1");
     own(
@@ -596,8 +596,8 @@ fn a_builder_past_the_context_cap_is_named_for_a_fresh_dispatch() {
         "{text}"
     );
     assert!(!text.contains("Wake it"), "{text}");
-    l7r_base::env::unset("L7R_IDLE_CHECK_SECS");
-    l7r_base::env::unset("SET_DOWN_ROOT");
+    l7r_text::env::unset("L7R_IDLE_CHECK_SECS");
+    l7r_text::env::unset("SET_DOWN_ROOT");
 }
 
 // Both waits fit in the timeout of the Idle hook entry, with a minute for the reads: the harness kills a hook that runs past it.
@@ -636,8 +636,8 @@ fn the_hook_timeout_holds_both_waits() {
 #[test]
 fn the_status_probe_says_each_builder_working_or_stalled() {
     let (dir, c, tr) = world("stall-status", "no");
-    l7r_base::env::set("SET_DOWN_ROOT", &c);
-    l7r_base::env::set("L7R_IDLE_CHECK_SECS", "0");
+    l7r_text::env::set("SET_DOWN_ROOT", &c);
+    l7r_text::env::set("L7R_IDLE_CHECK_SECS", "0");
     let input = json!({"transcript_path": tr.to_string_lossy(), "cwd": c.to_string_lossy(), "session_id": "s-status",
                        "background_tasks": [{"id": "bx5", "type": "shell", "command": WATCH}, {"id": "bw", "type": "shell"}]});
     let none = table(&[&[]], &[]);
@@ -676,13 +676,13 @@ fn the_status_probe_says_each_builder_working_or_stalled() {
         busy.contains("- a676 \"385 T02: size edits never change a claim\": working, its own run"),
         "{busy}"
     );
-    l7r_base::env::unset("SET_DOWN_ROOT");
+    l7r_text::env::unset("SET_DOWN_ROOT");
     // no clone: the session's mirror and sessions directory are the test's own, never this host's registry of trees or
     // `~/.claude/sessions`, by which a session whose `cwd` is `/` would resolve to the coordinator's tree
     let bare = dir.join("bare");
     std::fs::create_dir_all(&bare).unwrap();
-    l7r_base::env::set("CLONE_MAIN", &bare);
-    l7r_base::env::set("CLONE_SESSIONS_DIR", &bare);
+    l7r_text::env::set("CLONE_MAIN", &bare);
+    l7r_text::env::set("CLONE_SESSIONS_DIR", &bare);
     let nowhere =
         json!({"transcript_path": tr.to_string_lossy(), "cwd": "/", "session_id": "s-status"});
     assert!(
@@ -701,13 +701,13 @@ fn the_status_probe_says_each_builder_working_or_stalled() {
         super::super::idle::Blind.running(WATCH).is_empty(),
         "nor a running command"
     );
-    l7r_base::env::unset("CLONE_MAIN");
-    l7r_base::env::unset("CLONE_SESSIONS_DIR");
+    l7r_text::env::unset("CLONE_MAIN");
+    l7r_text::env::unset("CLONE_SESSIONS_DIR");
     std::fs::remove_dir_all(c.join("specs")).unwrap();
-    l7r_base::env::set("SET_DOWN_ROOT", &c);
+    l7r_text::env::set("SET_DOWN_ROOT", &c);
     assert!(status(&input, &none).ends_with("No builder of an open task reads as running."));
-    l7r_base::env::unset("L7R_IDLE_CHECK_SECS");
-    l7r_base::env::unset("SET_DOWN_ROOT");
+    l7r_text::env::unset("L7R_IDLE_CHECK_SECS");
+    l7r_text::env::unset("SET_DOWN_ROOT");
 }
 
 // The longest `timeout` that Claude Code was measured to honor for an `asyncRewake` hook, in seconds, by a nested session's Stop

@@ -23,9 +23,9 @@ use serde_json::{json, Value};
 
 use super::{newest, seen, tail, unattended, UNATTENDED};
 use crate::lane_wake::WATCHDOG_LOCK;
-use l7r_base::iso;
-use l7r_base::names::lane_dir;
 use l7r_lane_facts::runner::lock_held;
+use l7r_os::iso;
+use l7r_text::names::lane_dir;
 
 // The guard's lock, in the lane's directory: one guard a clone.
 pub const LOCK: &str = "watchdog-guard.lock";

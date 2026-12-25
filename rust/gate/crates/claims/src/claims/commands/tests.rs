@@ -378,7 +378,7 @@ fn a_re_check_is_refused_on_a_page_or_a_context_it_cannot_name() {
 
 // The backfills' tree: the fixture, every claim recorded. Each test of it builds its own, to keep each under the tenth of a
 // second a test may take.
-fn backfilled(tag: &str) -> l7r_base::tempdir::TempDir {
+fn backfilled(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = fixture(tag);
     record_all(&root);
     root
@@ -490,7 +490,7 @@ fn the_triage_clears_what_a_page_move_alone_owes_and_bundles_the_rest() {
 
 // The triage's tree: every claim recorded on `origin/main`. Each test of it builds its own, to keep each under the tenth of a
 // second a test may take.
-fn recorded(tag: &str) -> l7r_base::tempdir::TempDir {
+fn recorded(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = fixture(tag);
     record_all(&root);
     commit_as_origin(&root, "recorded");
@@ -499,7 +499,7 @@ fn recorded(tag: &str) -> l7r_base::tempdir::TempDir {
 
 // [`recorded`] with three Rust claims' code and a procedure section changed: a list item rewritten in words the `wall height`
 // claim repeats, and the walls' own sentence in words no claim does, so that the tool clears the `walls` claim.
-fn changed(tag: &str) -> l7r_base::tempdir::TempDir {
+fn changed(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = recorded(tag);
     let lib = std::fs::read_to_string(root.join("rust/phases/src/lib.rs")).unwrap();
     std::fs::write(

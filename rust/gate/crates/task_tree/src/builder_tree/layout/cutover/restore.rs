@@ -39,11 +39,11 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool::{self, COORDINATOR};
-use l7r_base::layout::{Layout, PARKED_PENDING};
 use l7r_gate_core::Reply;
 use l7r_lane::lane_hold;
 use l7r_lane::lane_log;
+use l7r_text::builder_pool::{self, COORDINATOR};
+use l7r_text::layout::{Layout, PARKED_PENDING};
 use serde_json::json;
 
 use super::super::super::{lock, refused, Env, Pool};
@@ -107,7 +107,7 @@ impl Back {
     fn lane(&self) -> PathBuf {
         if std::fs::symlink_metadata(
             self.common
-                .join(format!("{}{MOVED}", l7r_base::names::LANE_DIR)),
+                .join(format!("{}{MOVED}", l7r_text::names::LANE_DIR)),
         )
         .is_ok()
         {
@@ -483,7 +483,7 @@ fn restart(b: &Back, env: &Env, done: &mut Vec<String>) -> Result<(), String> {
         return Ok(());
     };
     let out = crate::unstarted(
-        l7r_base::spawn::output(
+        l7r_os::spawn::output(
             std::process::Command::new(bin)
                 .args(["lane", "start"])
                 .current_dir(&b.clone),

@@ -102,7 +102,7 @@ mod tests {
     // Would catch: a knob read from another tree's record or outliving its ranking, or one that cannot be read taken for a word.
     #[test]
     fn a_knob_is_read_once_a_ranking_and_afresh_after_it() {
-        let dir = l7r_base::tempdir::TempDir::new("memo-knob");
+        let dir = l7r_os::tempdir::TempDir::new("memo-knob");
         let clone = dir.path().join("clone");
         let common = clone.join(".git");
         std::fs::create_dir_all(clone.join("docs/settings")).unwrap();

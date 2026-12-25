@@ -51,15 +51,15 @@ use std::path::{Path, PathBuf};
 
 use fancy_regex::Regex;
 
-use l7r_base::layout;
-use l7r_base::log::fire;
-use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::timing::part;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_lane::lane_hold;
 use l7r_lane::lane_wake;
 use l7r_lane_facts::agent;
+use l7r_os::log::fire;
+use l7r_os::session::Session;
+use l7r_text::layout;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -70,7 +70,7 @@ pub const GUARD: Guard = Guard {
 };
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // The git common directory of the session's clone or coordinator's tree, asked of the layout resolver, since in the develop branch
@@ -92,7 +92,7 @@ fn own_tree(cwd: &str) -> Option<PathBuf> {
 // GUESS knob); a value that is no number is the default's.
 // PROCESS: `LANE_HOLD_RELEASED.stale_bound`
 fn stale_s() -> f64 {
-    l7r_base::env::opt("LANE_HOLD_STALE_S")
+    l7r_text::env::opt("LANE_HOLD_STALE_S")
         .and_then(|v| v.trim().parse().ok())
         .unwrap_or(lane_hold::STALE_S)
 }
@@ -107,7 +107,7 @@ fn reason(escape: &Regex, message: &str) -> Option<String> {
 // PROCESS: `COORDINATOR_HANDOVER_NOTE.stop_noted`
 // The coordinator's Stop noted for `make coordinator-handover`; `here` is the session's own tree ([`decide`]'s reading).
 fn handover_stop(event: &Event, here: Option<&Path>, clone: Option<&Path>) {
-    let now = l7r_base::iso::now();
+    let now = l7r_os::iso::now();
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
@@ -129,7 +129,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         return Vec::new();
     }
     // a suite names its clone; a session's is the one it resolves to
-    let root = l7r_base::env::opt("POOL_IDLE_ROOT").map(std::path::PathBuf::from);
+    let root = l7r_text::env::opt("POOL_IDLE_ROOT").map(std::path::PathBuf::from);
     // (said eagerly: the suites always name their clone, so a closure here is a line no test reaches)
     let clone = root.as_deref().or(session.clone_dir());
     if event.name == "PreToolUse" {
@@ -148,12 +148,12 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         fire("pool-idle", kind, detail, rule, &event.input, session);
     };
     // a suite names its `/proc`
-    let proc = l7r_base::env::opt("POOL_IDLE_PROC").unwrap_or_else(|| "/proc".to_owned());
+    let proc = l7r_text::env::opt("POOL_IDLE_PROC").unwrap_or_else(|| "/proc".to_owned());
     // PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
     // PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`
     // PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`
     // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
-    let now = l7r_base::iso::now();
+    let now = l7r_os::iso::now();
     let held = part("hold", || {
         deliberate::read(&event.input, clone, read.as_ref(), now)
     });

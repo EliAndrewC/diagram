@@ -58,7 +58,7 @@ fn a_change_whose_every_task_runs_a_procedure_replacing_the_plan_review_is_left_
             let _ = writeln!(out, "{}", json!({"event": "done", "handed_in": true, "detail": format!("464 {t}"), "commit": sha, "utc": "u"}));
             out
         });
-    put(&common, l7r_base::names::POOL_LOG, &pool);
+    put(&common, l7r_text::names::POOL_LOG, &pool);
     crate::log::append(
         &common,
         "u",

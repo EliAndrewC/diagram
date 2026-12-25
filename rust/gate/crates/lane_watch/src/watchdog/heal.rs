@@ -16,7 +16,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_base::builder_pool::Tree;
+use l7r_text::builder_pool::Tree;
 use serde_json::Value;
 
 use crate::dispatch::builder::FIELD;
@@ -40,10 +40,10 @@ pub enum Heal {
 // report's path and whether the end owed the session. The last one where there are several.
 #[must_use]
 pub fn ended_in(lines: &[Value], t: &Tree) -> Option<(f64, String, bool)> {
-    let since = l7r_base::iso::parse(&t.since)?;
+    let since = l7r_os::iso::parse(&t.since)?;
     let (holder, tree) = (t.holder(), t.tree.display().to_string());
     let is = |l: &Value, m: &str| l["event"] == crate::moves::MOVE && l["move"] == m;
-    let at = |l: &Value| l["utc"].as_str().and_then(l7r_base::iso::parse);
+    let at = |l: &Value| l["utc"].as_str().and_then(l7r_os::iso::parse);
     // a repair's dispatch names its task `<holder> (repair <id>)`
     let named = |d: &Value| {
         d["task"].as_str().is_some_and(|x| {
@@ -74,7 +74,7 @@ pub fn ended_in(lines: &[Value], t: &Tree) -> Option<(f64, String, bool)> {
 // and holder at or after its `since`. None for a task's hold or a `since` that does not parse.
 #[must_use]
 pub fn repair_of(pool: &[Value], t: &Tree) -> Option<String> {
-    let since = l7r_base::iso::parse(&t.since)?;
+    let since = l7r_os::iso::parse(&t.since)?;
     let (holder, tree) = (t.holder(), t.tree.display().to_string());
     pool.iter()
         .filter(|l| l["event"] == "brief" && l["tree"] == tree.as_str())
@@ -82,7 +82,7 @@ pub fn repair_of(pool: &[Value], t: &Tree) -> Option<String> {
         .filter(|l| {
             l["utc"]
                 .as_str()
-                .and_then(l7r_base::iso::parse)
+                .and_then(l7r_os::iso::parse)
                 .is_some_and(|u| u >= since)
         })
         .filter_map(|l| l["repair"].as_str().map(str::to_owned))
@@ -141,7 +141,7 @@ pub fn free_closed(
         return closed;
     }
     let pool = crate::log::pool(common);
-    for t in l7r_base::builder_pool::read(common) {
+    for t in l7r_text::builder_pool::read(common) {
         if t.free() || repair_of(&pool, &t).as_deref() != Some(repair) {
             continue;
         }

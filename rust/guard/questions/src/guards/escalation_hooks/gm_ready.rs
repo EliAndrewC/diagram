@@ -12,11 +12,11 @@
 use std::path::Path;
 
 use super::{get, read_state, refuse_stop, write_fields};
-use l7r_base::layout::{Layout, Shape};
-use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
 use l7r_queue::builder_queue::readings::{ready_for_gm, Ready};
+use l7r_text::layout::{Layout, Shape};
 
 // The escalation state's field: the ready tasks already told, one `<feature> <id> <question>` a line.
 const TOLD: &str = "gm_ready_told";

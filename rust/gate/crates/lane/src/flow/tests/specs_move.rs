@@ -179,9 +179,9 @@ fn put_undone(w: &World) {
         held.stderr
     );
     git(&w.tree, &["checkout", "-q", "--detach", "HEAD"]);
-    let mut trees = l7r_base::builder_pool::read_all(&w.common);
+    let mut trees = l7r_text::builder_pool::read_all(&w.common);
     trees.retain(|t| t.tree != w.tree);
-    l7r_base::builder_pool::write(&w.common, &trees).unwrap();
+    l7r_text::builder_pool::write(&w.common, &trees).unwrap();
     let done = asked(&at, "put");
     assert_eq!(done.code, 0, "{}", done.stderr);
 }
@@ -190,7 +190,7 @@ fn put_undone(w: &World) {
 fn worked_after_its_undoing(w: &World) {
     held_as(w, (FEATURE, "T02"), None);
     // the brief it logs names no review tier, which reads as `builder`: without it the tier is the flow's own, as T01's was
-    std::fs::remove_file(w.common.join(l7r_base::names::POOL_LOG)).unwrap();
+    std::fs::remove_file(w.common.join(l7r_text::names::POOL_LOG)).unwrap();
     put(&w.tree, "notes/two.txt", "the second task's work\n");
     let var = |name: &str| match name {
         "MSG" => "900 T02: more\n\nDecisions: none".to_owned(),

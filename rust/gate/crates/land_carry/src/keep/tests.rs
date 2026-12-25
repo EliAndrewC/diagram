@@ -171,7 +171,7 @@ fn a_main_conflict_the_takings_rules_resolve_is_left_staged_and_named_and_no_tre
     assert_eq!(unmerged(&root), "");
     assert_eq!(git(&root, &["rev-parse", "MERGE_HEAD"]), main);
     // outside any repository the keep is refused, in git's words
-    let nowhere = l7r_base::tempdir::TempDir::new("keep-nowhere");
+    let nowhere = l7r_os::tempdir::TempDir::new("keep-nowhere");
     let r = cli(nowhere.path(), "merge", &main);
     let refused =
         r.stderr.starts_with("keep: refused - ") && r.stderr.contains(" is no git tree: ");

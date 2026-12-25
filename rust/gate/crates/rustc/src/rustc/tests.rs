@@ -12,7 +12,7 @@ use super::{
 };
 use crate::checks::scratch;
 use crate::rustc::run::Ran;
-use l7r_base::tempdir::{Held, TempDir};
+use l7r_os::tempdir::{Held, TempDir};
 
 mod across;
 mod again;
@@ -116,7 +116,7 @@ fn world_with(root: &Path, body: &str) -> Held<World> {
 // A world of `root` that builds in `target` with `cargo`.
 fn world_at(root: &Path, target: &Path, cargo: String) -> World {
     World {
-        root: l7r_base::env::Rooted::with(root, &[]),
+        root: l7r_text::env::Rooted::with(root, &[]),
         cargo,
         path_dir: target.to_path_buf(),
         target_override: None,
@@ -633,7 +633,7 @@ fn the_real_cargo_tests_a_real_crate() {
     }
     let target = scratch("rustc-real-target");
     let world = World {
-        root: l7r_base::env::Rooted::with(root.to_path_buf(), &[]),
+        root: l7r_text::env::Rooted::with(root.to_path_buf(), &[]),
         cargo: "cargo".to_owned(),
         path_dir: target.to_path_buf(),
         target_override: None,

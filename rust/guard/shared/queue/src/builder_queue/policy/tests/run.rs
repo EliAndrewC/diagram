@@ -241,7 +241,7 @@ fn the_run_list_s_picks_the_runner_takes_are_passed_over_while_it_lives() {
     let lane = common.join("l7r-lane");
     std::fs::create_dir_all(&lane).unwrap();
     let held =
-        l7r_base::tool::flock_within(&lane.join(l7r_lane_facts::runner::RUNNER_LOCK), 1.0).unwrap();
+        l7r_os::tool::flock_within(&lane.join(l7r_lane_facts::runner::RUNNER_LOCK), 1.0).unwrap();
     let held = held.unwrap();
     assert_eq!(asked(), (all.clone(), Vec::new()));
     // runner, the runner living: the two listed tasks and the run's repair passed over
@@ -271,11 +271,11 @@ fn the_run_list_s_picks_the_runner_takes_are_passed_over_while_it_lives() {
     assert_eq!(passed, ["462 T301"]);
     // no runner living: all kept
     // let go by `flock -u`: a child another test thread forked keeps a copy of the descriptor past the drop
-    assert!(l7r_base::tool::flock(&held, "-u"));
+    assert!(l7r_os::tool::flock(&held, "-u"));
     drop(held);
     assert_eq!(asked(), (all.clone(), Vec::new()));
     // a supervisor restarting the runner (its lock held, the runner's free): the runner's picks passed over still
-    let sup = l7r_base::tool::flock_within(&lane.join("supervise-lane.lock"), 1.0).unwrap();
+    let sup = l7r_os::tool::flock_within(&lane.join("supervise-lane.lock"), 1.0).unwrap();
     let sup = sup.unwrap();
     let (kept, passed) = asked();
     assert_eq!(
@@ -285,7 +285,7 @@ fn the_run_list_s_picks_the_runner_takes_are_passed_over_while_it_lives() {
             vec!["462 T301".to_owned()]
         )
     );
-    assert!(l7r_base::tool::flock(&sup, "-u"));
+    assert!(l7r_os::tool::flock(&sup, "-u"));
     drop(sup);
     assert_eq!(asked(), (all, Vec::new()));
     // no run list standing: nothing asked, all kept
@@ -328,7 +328,7 @@ fn the_session_s_walk_passes_the_runner_s_picks_over_and_the_runner_s_walk_names
     // no runner living: both walks name it
     let (session, runner) = walks();
     assert!(is_pick(&session) && is_pick(&runner), "{session:?}");
-    let held = l7r_base::tool::flock_within(
+    let held = l7r_os::tool::flock_within(
         &common
             .join("l7r-lane")
             .join(l7r_lane_facts::runner::RUNNER_LOCK),
@@ -347,7 +347,7 @@ fn the_session_s_walk_passes_the_runner_s_picks_over_and_the_runner_s_walk_names
         [format!("passed over: 461 T81 - {}", run_mod::RUNNER_TAKES)]
     );
     // let go by `flock -u`: a child another test thread forked keeps a copy of the descriptor past the drop
-    assert!(l7r_base::tool::flock(&held, "-u"));
+    assert!(l7r_os::tool::flock(&held, "-u"));
     drop(held);
 }
 
@@ -377,7 +377,7 @@ fn a_refusal_with_no_run_list_gives_nothing_back_to_the_session() {
     set(l7r_lane_facts::knobs::HAND_IN_BASE, "staged");
     // no runner of promotion's lives: the session's
     assert_eq!(asked(), (all.clone(), Vec::new()));
-    let held = l7r_base::tool::flock_within(&lane.join(l7r_lane::lane_wake::CHECK_LOCK), 1.0);
+    let held = l7r_os::tool::flock_within(&lane.join(l7r_lane::lane_wake::CHECK_LOCK), 1.0);
     let held = held.unwrap().unwrap();
     let takes = |n: &str| format!("passed over: {n} - {}", run_mod::RUNNER_TAKES);
     let named: Vec<String> = r
@@ -399,7 +399,7 @@ fn a_refusal_with_no_run_list_gives_nothing_back_to_the_session() {
     // a documentation task is the runner's as any other; a research task is none of its walk's. Its line is read in the coordinator's tree
     let own = "specs/462-efficiency-backlog/tasks.md";
     let text = std::fs::read_to_string(clone.join(own)).unwrap();
-    let tree = l7r_base::layout::Layout::from_common(&common).coordinator();
+    let tree = l7r_text::layout::Layout::from_common(&common).coordinator();
     let tagged = |kind: &str| {
         let line = format!("- [ ] T533 [kind: docs/{kind}] disk");
         put(&tree.join(own), &text.replace("- [ ] T533 disk", &line));
@@ -407,7 +407,7 @@ fn a_refusal_with_no_run_list_gives_nothing_back_to_the_session() {
     };
     assert_eq!(tagged("tooling"), Vec::<String>::new());
     assert_eq!(tagged("map"), ["462 T533"]);
-    assert!(l7r_base::tool::flock(&held, "-u"));
+    assert!(l7r_os::tool::flock(&held, "-u"));
 }
 
 // Catches a page of lines where the runner takes a ranking of hundreds.
@@ -471,7 +471,7 @@ fn a_repair_the_session_passes_to_the_runner_is_named_by_the_runner_s_walk_at_a_
     };
     l7r_lane::tiers::set(&clone, l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
     std::fs::create_dir_all(common.join("l7r-lane")).unwrap();
-    let held = l7r_base::tool::flock_within(
+    let held = l7r_os::tool::flock_within(
         &common
             .join("l7r-lane")
             .join(l7r_lane_facts::runner::RUNNER_LOCK),
@@ -486,7 +486,7 @@ fn a_repair_the_session_passes_to_the_runner_is_named_by_the_runner_s_walk_at_a_
         p.to_string_lossy().into_owned()
     };
     let busy = tree(&at("b2"), "461", &["T81"]);
-    l7r_base::builder_pool::write(&common, &[busy, tree(&at("b1"), "", &[])]).unwrap();
+    l7r_text::builder_pool::write(&common, &[busy, tree(&at("b1"), "", &[])]).unwrap();
     // the session's offer passes the run's repair over as the runner's
     let (_, said) = run_mod::runners_said(&common, &ranked(&clone, ""));
     let repair = "462 T301 (repair r1)";
@@ -504,7 +504,7 @@ fn a_repair_the_session_passes_to_the_runner_is_named_by_the_runner_s_walk_at_a_
     let named =
         matches!(&walk.verdict, Verdict::Idle(i) if i.pick.repair && i.tasks.starts_with(repair));
     assert!(named, "{:?}", walk.verdict);
-    assert!(l7r_base::tool::flock(&held, "-u"));
+    assert!(l7r_os::tool::flock(&held, "-u"));
     drop(held);
 }
 
@@ -524,7 +524,7 @@ fn an_owed_repair_is_named_by_the_session_s_walk_at_a_full_count() {
         p.to_string_lossy().into_owned()
     };
     let busy = tree(&at("b2"), "461", &["T81"]);
-    l7r_base::builder_pool::write(&common, &[busy, tree(&at("b1"), "", &[])]).unwrap();
+    l7r_text::builder_pool::write(&common, &[busy, tree(&at("b1"), "", &[])]).unwrap();
     let walk = |builders: usize| {
         let read = l7r_lane::lane_wake::Reading::new(common.clone());
         match idle_walk_in(&clone, builders, "", &read, |_| None::<String>).verdict {
@@ -613,9 +613,9 @@ fn a_run_list_s_ticked_names_start_no_git_of_their_own() {
     );
     let starts = |list: &str| {
         run(&clone, list);
-        let before = l7r_base::testkit::git::asked();
+        let before = l7r_os::testkit::git::asked();
         let r = ranked(&clone, "");
-        let n = l7r_base::testkit::git::asked() - before;
+        let n = l7r_os::testkit::git::asked() - before;
         assert_eq!(r.run.unwrap().left, ["462 T533"], "{list}");
         n
     };
@@ -643,7 +643,7 @@ fn each_listed_task_passed_over_above_the_pick_is_named_with_its_reason() {
         "T1 fix crates=rust/a files=-\nT2 fix crates=- files=b waits=T4\nT3 fix crates=rust/a files=-\nT4 fix crates=- files=c\nT5 measurement measures=8 crates=- files=d\nT6 fix crates=- files=e\nT8 fix crates=rust/a/src files=-\n",
     );
     let at = clone.join(".worktrees/b0").to_string_lossy().into_owned();
-    l7r_base::builder_pool::write(&clone.join(".git"), &[tree(&at, "462", &["T1"])]).unwrap();
+    l7r_text::builder_pool::write(&clone.join(".git"), &[tree(&at, "462", &["T1"])]).unwrap();
     let over = |tasks: &str, pick: Option<&str>| {
         run(&clone, tasks);
         let r = ranked(&clone, "");
@@ -718,7 +718,7 @@ fn a_prioritized_task_with_no_queue_line_still_waits_on_its_line() {
             .to_string_lossy()
             .into_owned()
     };
-    l7r_base::builder_pool::write(
+    l7r_text::builder_pool::write(
         &clone.join(".git"),
         &[tree(&at("b0"), "461", &["T32"]), tree(&at("b1"), "", &[])],
     )

@@ -1,7 +1,7 @@
 // The names a hand-in ref stands for: a done ref's one, a task branch's each ([`names`]). The refs themselves are read by
 // `l7r_lane::task_refs`, whose header states the branch's form.
 
-use l7r_base::names::DONE_REFS;
+use l7r_text::names::DONE_REFS;
 
 // Where a handout's task branch is kept: `refs/heads/task/<feature>-<T1>[+<T2>...]`.
 pub const TASK_BRANCHES: &str = "refs/heads/task/";

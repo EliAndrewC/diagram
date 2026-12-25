@@ -76,14 +76,14 @@ impl World {
         }
         // a change of two features (`T01,462:T02`) kept under a ref a task, each under its own feature's
         for t in task.split(',') {
-            let (f, t) = l7r_base::names::own("461", t);
+            let (f, t) = l7r_text::names::own("461", t);
             git(
                 &self.clone,
                 &["update-ref", &format!("refs/l7r/done/{f}-{t}"), &sha],
             );
         }
         let line = json!({"utc": "2026-11-29T00:00:01Z", "event": "done", "handed_in": true, "base": "staged", "detail": format!("461 {task}"), "commit": sha});
-        let log = self.common.join(l7r_base::names::POOL_LOG);
+        let log = self.common.join(l7r_text::names::POOL_LOG);
         let mut text = std::fs::read_to_string(&log).unwrap_or_default();
         let _ = writeln!(text, "{line}");
         std::fs::write(&log, text).unwrap();

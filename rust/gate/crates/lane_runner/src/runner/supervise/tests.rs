@@ -224,7 +224,7 @@ fn restarts_older_than_the_window_or_another_supervisor_s_are_not_counted() {
         line(RESTART, &json!({})),
     ];
     own[0]["utc"] = json!("2026-12-13T09:59:00Z");
-    let at = l7r_base::iso::parse("2026-12-13T10:00:00Z").unwrap();
+    let at = l7r_os::iso::parse("2026-12-13T10:00:00Z").unwrap();
     assert_eq!(recent(&own, Which::Lane, at, 3600.0).len(), 1);
     assert_eq!(recent(&own, Which::Lane, at, 30.0).len(), 0);
     own[0]["utc"] = json!("not a time");
@@ -750,7 +750,7 @@ fn a_lock_held_as_it_starts_and_a_tier_supervisor_with_no_work_ends() {
     let dir = repo("supervise-cli-held");
     let common = dir.path().join(".git");
     let lock = lock_path(&common, Which::Lane);
-    let held = l7r_base::tool::flock_within(&lock, 1.0).unwrap().unwrap();
+    let held = l7r_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
     let none = |_: &str| None;
     let gone = dir.path().join("no-such-launcher");
     let r = on_clock(&|_| {}, |clock| {
@@ -759,7 +759,7 @@ fn a_lock_held_as_it_starts_and_a_tier_supervisor_with_no_work_ends() {
     assert_eq!(r.code, 1);
     // Let go by `flock -u` and not by the drop alone: a child that another test's thread forked may still hold a copy of the
     // descriptor.
-    assert!(l7r_base::tool::flock(&held, "-u"));
+    assert!(l7r_os::tool::flock(&held, "-u"));
     drop(held);
     let exe = dir.path().join("gone.sh");
     l7r_gate_core::write_executable(&exe, "#!/bin/sh\nexit 0\n");

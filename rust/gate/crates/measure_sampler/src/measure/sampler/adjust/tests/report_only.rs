@@ -20,8 +20,8 @@ fn row() -> serde_json::Value {
 }
 
 // The world: a common directory beside its clone's switch record, the knob set to `knob` (none: no entry).
-fn world(name: &str, knob: Option<&str>) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
-    let dir = l7r_base::tempdir::TempDir::new(name);
+fn world(name: &str, knob: Option<&str>) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
+    let dir = l7r_os::tempdir::TempDir::new(name);
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
     if let Some(state) = knob {

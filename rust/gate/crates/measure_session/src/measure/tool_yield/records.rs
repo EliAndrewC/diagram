@@ -11,9 +11,9 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::py_text::{split, strip};
 use l7r_gate_core::measure::tool_inventory::{ending, read_text};
 use l7r_records::features::splitlines;
+use l7r_text::py_text::{split, strip};
 use serde_json::{Map, Value};
 
 use super::super::events::{field as or_s, py_str, re, truthy, ts, Raised};
@@ -140,7 +140,7 @@ fn tally_bytes(t: &mut Tools, bytes: &[u8]) {
 // does not own its git directory. A worktree's git directory is the checkout's, so it is never listed.
 #[must_use]
 pub fn git_dirs(root: &Path) -> Vec<PathBuf> {
-    let base = l7r_base::layout::Layout::of(root)
+    let base = l7r_text::layout::Layout::of(root)
         .map_or_else(|| root.to_path_buf(), |l| l.main_checkout());
     own_git_dir(&base).into_iter().collect()
 }
@@ -149,7 +149,7 @@ pub fn git_dirs(root: &Path) -> Vec<PathBuf> {
 // another's) and a directory in no repository of its own (one above it resolved) have none.
 fn own_git_dir(dir: &Path) -> Option<PathBuf> {
     let owner = std::fs::canonicalize(dir).ok()?;
-    l7r_base::layout::common_dir(dir).filter(|c| c.parent() == Some(owner.as_path()))
+    l7r_text::layout::common_dir(dir).filter(|c| c.parent() == Some(owner.as_path()))
 }
 
 // (date, check, verdict, class and missed cells, acted on) of the ledger's measured table.

@@ -35,15 +35,15 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::plan_text::{blocks, task_sections};
-use l7r_base::py_text::is_task;
 use l7r_base::sha256;
+use l7r_os::plan_text::{blocks, task_sections};
 use l7r_records::features::archive::plan_parts;
 use l7r_records::features::archive::{request, stage_paths, tasks_parts};
 use l7r_records::features::lookup::{is_home_dir, place_of};
 use l7r_records::features::task_view;
 use l7r_records::features::tasks::{done_text, id_key};
 use l7r_records::features::{moved, review_record, successors, TASK_CAP, TASK_FILL};
+use l7r_text::py_text::is_task;
 use serde_json::{json, Value};
 
 use super::id::{count, next_id, next_standalone, reserve};
@@ -677,7 +677,7 @@ fn unreviewed(d: &Path, moved: &Moved) -> Result<(), String> {
 // The keys of the tasks of feature `num` that a builder's tree of the pool or a hand-in waiting on the lane holds, by the git common
 // directory `common`: another feature's task is named `<feature>:T<n>` there.
 fn held(common: &Path, num: &str) -> BTreeSet<String> {
-    let trees = l7r_base::builder_pool::read(common);
+    let trees = l7r_text::builder_pool::read(common);
     let lane = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
     let trees = trees.iter().map(|t| (&t.feature, &t.tasks));
     let waiting = lane.waiting().iter().map(|h| (&h.feature, &h.tasks));
@@ -797,7 +797,7 @@ pub(crate) fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
         }
     }
     let claim = |slug: &str| claim_in(&root, slug);
-    let common = l7r_base::layout::common_dir(&root);
+    let common = l7r_text::layout::common_dir(&root);
     let open_repairs = common
         .as_deref()
         .map_or_else(Vec::new, l7r_queue::builder_queue::repairs::open);

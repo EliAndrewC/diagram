@@ -4,7 +4,7 @@
 // land` stops its own gates on TERM in turn. A runner that leads no group, such as one run by hand from a shell, passes nothing on,
 // because its group is the shell's.
 //
-// The TERM is caught through the one handler there is for INT and TERM (`l7r_base::tempdir::before_exit`): a handler of its own
+// The TERM is caught through the one handler there is for INT and TERM (`l7r_os::tempdir::before_exit`): a handler of its own
 // would be replaced as soon as the runner made a `TempDir`. Nothing catches a KILL, so `kill -9` of the runner still leaves its
 // gate running; `make lane-stop NOW=1` ends both.
 //
@@ -21,7 +21,7 @@ extern "C" {
 
 // From here on a TERM ends the runner's whole group ([`stopped`]).
 pub(super) fn catch() {
-    l7r_base::tempdir::before_exit(stopped);
+    l7r_os::tempdir::before_exit(stopped);
 }
 
 // Whether a `signum` to the process `pid` of the group `pgrp` is passed on to the group: only a TERM, and only where the process
@@ -42,7 +42,7 @@ fn stopped(signum: i32) {
     unsafe {
         signal(SIGTERM, IGNORE);
     }
-    l7r_base::signal::send(l7r_base::signal::Target::Group(std::process::id()), SIGTERM);
+    l7r_os::signal::send(l7r_os::signal::Target::Group(std::process::id()), SIGTERM);
 }
 
 #[cfg(test)]

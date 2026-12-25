@@ -33,7 +33,7 @@ fn the_rows_under_the_heading_are_read_by_line() {
 #[test]
 fn a_rule_is_read_as_the_copy_read_it() {
     let copied = |l: &str| {
-        l7r_base::py_text::strip(&l.replace('|', ""))
+        l7r_text::py_text::strip(&l.replace('|', ""))
             .chars()
             .all(|c| c == '-' || c == ' ')
     };

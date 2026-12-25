@@ -22,9 +22,9 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::iso::epoch;
-use l7r_base::pyjson::py_text;
 use l7r_check_rounds::checks::arbiter::{rulings_at, unit_of};
+use l7r_os::iso::epoch;
+use l7r_text::pyjson::py_text;
 use serde_json::Value;
 
 use super::answers::{answer, bypass_log, unanswered_in, Named};

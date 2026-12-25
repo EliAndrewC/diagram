@@ -7,9 +7,9 @@ use std::path::{Path, PathBuf};
 use serde_json::json;
 
 use super::{decide, refusal, verb, ADD, REMOVE};
-use l7r_base::builder_pool::{write, Tree, COORDINATOR, LANE};
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
+use l7r_text::builder_pool::{write, Tree, COORDINATOR, LANE};
 
 // A registry entry for `<main>/.worktrees/<role>`, held by `tasks` (none: free).
 fn held(main: &Path, role: &str, tasks: &[&str]) -> Tree {
@@ -30,8 +30,8 @@ fn register(main: &Path, trees: &[Tree]) {
 
 // A main checkout `m` whose registry names the coordinator's tree and one free pool tree, `b1`, and a home with the cache. Its
 // `.clones/` holds a tools directory and no clone.
-fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
-    let dir = l7r_base::tempdir::TempDir::new(&format!("builder-pool-{tag}"));
+fn world(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
+    let dir = l7r_os::tempdir::TempDir::new(&format!("builder-pool-{tag}"));
     let main = dir.join("m");
     std::fs::create_dir_all(main.join(".git")).unwrap();
     std::fs::create_dir_all(main.join(".worktrees/coordinator")).unwrap();
@@ -124,9 +124,9 @@ fn a_pool_tree_and_its_build_cache_are_not_removed_by_hand() {
 // Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
 #[test]
 fn the_guard_answers_logs_and_takes_its_escape_with_a_reason() {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let (dir, main) = world("decide");
-    l7r_base::env::set("HOME", dir.join("h"));
+    l7r_text::env::set("HOME", dir.join("h"));
     let m = main.to_string_lossy();
     let run = |cmd: &str, cwd: &str| {
         let input = json!({"cwd": cwd, "tool_input": {"command": cmd}});
@@ -163,7 +163,7 @@ fn the_guard_answers_logs_and_takes_its_escape_with_a_reason() {
         run("ls", "").is_empty() && run("rm -rf /tmp/x", "").is_empty() && run("", "").is_empty()
     );
     // the cache's root named by its seam
-    l7r_base::env::set("L7R_BUILDER_CACHE", "/elsewhere");
+    l7r_text::env::set("L7R_BUILDER_CACHE", "/elsewhere");
     assert!(run(&rm, &m).is_empty());
     assert!(matches!(
         &run("rm -rf /elsewhere/b1", &m)[..],

@@ -12,7 +12,7 @@
 use std::path::Path;
 
 use super::disk_walk::command_words;
-use l7r_base::spelled;
+use l7r_text::spelled;
 use l7r_tree_walk::tree::{steps, Step};
 
 const TARGET: &str = "\nword-origin:";

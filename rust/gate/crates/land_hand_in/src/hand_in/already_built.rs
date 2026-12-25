@@ -30,12 +30,12 @@
 
 use std::path::Path;
 
-use l7r_base::builder_pool::{self, Base};
 use l7r_gate_core::Reply;
 use l7r_gate_task_add::task_withdraw::{self, in_own_tree, last_boxes, Built};
 use l7r_gate_task_brief::builder_done::{self, Found, Words};
 use l7r_gate_task_tick::tick;
 use l7r_gate_task_tree::builder_tree;
+use l7r_text::builder_pool::{self, Base};
 
 use super::super::branches::{self, Swap, STAGING};
 use super::staged::{self, HAND_IN_TRIES};

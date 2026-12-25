@@ -31,7 +31,7 @@ pub fn acts(command: &str, cwd: &str, home: &str) -> Vec<Act> {
 #[cfg(test)]
 mod tests {
     use super::{acts, Act};
-    use l7r_base::tempdir::TempDir;
+    use l7r_os::tempdir::TempDir;
 
     // The changes and the adds come in the command's order, an append left out.
     // Asserts CONFLICT_MARKERS_NEVER_STAGED.conflict_refused.

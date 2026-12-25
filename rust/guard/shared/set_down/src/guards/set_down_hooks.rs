@@ -18,11 +18,11 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use l7r_base::log::{self, Entry};
-use l7r_base::session::Session;
 use l7r_base::state::field;
-use l7r_base::tool::ask;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log::{self, Entry};
+use l7r_os::session::Session;
+use l7r_os::tool::ask;
 use l7r_queue::builder_queue::readings::{
     active, holds, instant, landings, now, open_boxes, policy_pick, rows, waits_on, Lands,
 };
@@ -38,7 +38,7 @@ pub const GUARD: Guard = Guard {
 };
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A launch is read from the tool's own record and never from its text: a notice's words reach the transcript quoted, and a quote
@@ -393,7 +393,7 @@ pub(crate) fn judge(event: &Event, session: &Session, seam: Option<String>) -> V
         return Vec::new();
     };
     // where the blocks already said are kept, so that an unchanged one is not said again
-    let said = l7r_base::once::file(&l7r_base::layout::common_git_dir(&root), &event.input);
+    let said = l7r_base::once::file(&l7r_text::layout::common_git_dir(&root), &event.input);
     // a compaction may drop a block from the session's context, so after one, a clear or a resume, the next check says it in
     // full. A SessionStart itself refuses nothing
     if event.name == "SessionStart" {
@@ -455,8 +455,8 @@ pub(crate) fn judge(event: &Event, session: &Session, seam: Option<String>) -> V
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
-    // read through `l7r_base::env`, so that a test reads its own environment and never a session's export
-    judge(event, session, l7r_base::env::opt("SET_DOWN_ROOT"))
+    // read through `l7r_text::env`, so that a test reads its own environment and never a session's export
+    judge(event, session, l7r_text::env::opt("SET_DOWN_ROOT"))
 }
 
 mod builders;

@@ -6,9 +6,9 @@ use super::{
     array_mut, clone_root, common_dir, git_stdout, load, locked, map_mut, name_of, save,
     state_path, text, with_owed, OWED, STATE,
 };
-use l7r_base::iso::now;
-use l7r_base::pyjson::falsy;
-use l7r_base::testkit::{dir, memory_clone_at as clone_at};
+use l7r_os::iso::now;
+use l7r_os::testkit::{dir, memory_clone_at as clone_at};
+use l7r_text::pyjson::falsy;
 
 #[test]
 fn the_state_file_is_found_from_a_clone_a_worktree_or_a_bad_git_file() {
@@ -60,7 +60,7 @@ fn the_state_file_is_found_from_a_clone_a_worktree_or_a_bad_git_file() {
 #[test]
 fn the_state_file_and_common_directory_are_found_from_every_tree() {
     // the registry naming the coordinator: every tree, a directory deep in one too, reads the checkout's `.git`
-    let checkout = l7r_base::testkit::new_layout("state-layout-new", true);
+    let checkout = l7r_os::testkit::new_layout("state-layout-new", true);
     let common = checkout.join(".git");
     for tree in [".worktrees/coordinator", ".worktrees/b1"] {
         let at = checkout.join(tree);

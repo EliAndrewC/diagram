@@ -5,8 +5,8 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, OnceLock};
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, kept::Kept, put, scratch};
+use l7r_os::tempdir::TempDir;
 use l7r_records::features::archive::tasks_parts::{END, MARK};
 
 pub const SPEC: &str = "# Feature 9001\n\n**Status**: In progress\n**Affects**: tooling\n";
@@ -17,7 +17,7 @@ pub const REASON: &str = "a test of the task gate";
 pub fn quiet_census() -> PathBuf {
     static DIR: OnceLock<PathBuf> = OnceLock::new();
     DIR.get_or_init(|| {
-        let dir = l7r_base::tempdir::beside_binary("gate-task-census");
+        let dir = l7r_os::tempdir::beside_binary("gate-task-census");
         std::env::set_var("GUARD_LOG_DIR", &dir);
         dir
     })
@@ -47,7 +47,7 @@ pub fn repo(tag: &str) -> TempDir {
     dir
 }
 
-// [`repo`], its commits, refs and index and those of its bare clone held in memory (`l7r_base::testkit::git`) and its files on disk as the
+// [`repo`], its commits, refs and index and those of its bare clone held in memory (`l7r_os::testkit::git`) and its files on disk as the
 // code under test reads them: no process is started for it, nor for what is asked of it through `l7r_gate_core::spawn`.
 pub fn held_repo(tag: &str) -> TempDir {
     quiet_census();
@@ -68,7 +68,7 @@ pub fn held_repo(tag: &str) -> TempDir {
 
 // An empty repository on `main`, held in memory, its refs and `HEAD` written in its git directory as git leaves them.
 pub fn held_at(root: &Path) {
-    l7r_base::testkit::git::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
+    l7r_os::testkit::git::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
     l7r_held_git::mirrored(root);
     git(root, &["config", "user.email", "t@t"]);
     git(root, &["config", "user.name", "t"]);

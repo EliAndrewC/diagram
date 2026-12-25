@@ -17,7 +17,7 @@ fn sample(row: &Value) -> Sample {
 
 #[test]
 fn no_sample_has_no_steps_and_a_window_that_read_the_others_names_no_last_reason() {
-    let dir = l7r_base::tempdir::TempDir::new("contention-edges");
+    let dir = l7r_os::tempdir::TempDir::new("contention-edges");
     assert_eq!(steps(&[], &dir), "");
     let read = others(&[sample(&json!({"others": []}))]);
     assert!(read.contains("0 seen; 0 samples unknown\n"));

@@ -289,7 +289,7 @@ fn a_deleted_file_a_test_module_s_use_line_reach_nothing_and_a_last_attribute_na
 // The world a test's `part` gives: the named filters over a fresh test world (the recording `then` runs nothing).
 pub(super) fn part_of(root: &Path) -> impl Fn(Vec<String>) -> World + '_ {
     move |only| World {
-        root: l7r_base::env::Rooted::with(root, &[]),
+        root: l7r_text::env::Rooted::with(root, &[]),
         cargo: "cargo".to_owned(),
         path_dir: PathBuf::new(),
         target_override: None,

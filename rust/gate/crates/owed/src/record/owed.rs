@@ -9,14 +9,14 @@ pub mod at_develop;
 pub mod reply;
 pub mod ruled;
 
-use l7r_base::env::Rooted;
+use l7r_text::env::Rooted;
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::number_ranges;
-use l7r_base::py_text::split;
+use l7r_text::py_text::split;
 use serde_json::{json, Value};
 
 pub use answers::{

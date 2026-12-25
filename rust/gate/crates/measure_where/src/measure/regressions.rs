@@ -17,11 +17,11 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::names::key_for;
 use l7r_gate_core::regresses::{self, Target};
 use l7r_lane::class_tags::bugfix;
 use l7r_records::features::lookup::{dir_named, is_home};
 use l7r_records::features::task_diff;
+use l7r_text::names::key_for;
 
 use super::events::{git, Raised};
 
@@ -247,7 +247,7 @@ fn boxed(body: &str, done: bool) -> Option<(&str, &str)> {
         .strip_prefix("- [ ] ")
         .or_else(|| body.strip_prefix("- [x] ").filter(|_| done))?;
     let (id, title) = rest.split_once(' ').unwrap_or((rest, ""));
-    l7r_base::py_text::is_task(id).then_some((id, title))
+    l7r_text::py_text::is_task(id).then_some((id, title))
 }
 
 // Adds to `out` the task lines that one commit's diff filed. An open box that the same commit also took out was amended or moved, not

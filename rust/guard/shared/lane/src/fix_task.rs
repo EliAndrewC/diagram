@@ -65,9 +65,9 @@ fn now(root: &Path, feature: &str, id: &str) -> Named {
 // The tasks the builders' trees hold and the prioritized ones.
 fn in_hand(root: &Path, common: &Path) -> Vec<Named> {
     let mut out: Vec<Named> = Vec::new();
-    for t in l7r_base::builder_pool::read(common) {
+    for t in l7r_text::builder_pool::read(common) {
         for held in &t.tasks {
-            let (f, id) = l7r_base::names::own(&t.feature, held);
+            let (f, id) = l7r_text::names::own(&t.feature, held);
             out.push(now(root, f, id));
         }
     }

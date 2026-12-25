@@ -62,7 +62,7 @@ pub fn sweep(common: &Path, now: &str) -> Vec<Value> {
     let mut made = moots(common, crate::moot::routine(common, REASON, now), now);
     // An owed repair whose change origin/main already holds, closed as `make repair-moot` closes it.
     made.extend(on_main(common, now));
-    let env = |k: &str| l7r_base::env::opt(k);
+    let env = |k: &str| l7r_text::env::opt(k);
     // With validation switched off the landing tier dispatches nothing, so no fix-up builder is started.
     // PROCESS: VALIDATION_STOPS_APART.landing_tier_stopped
     if !l7r_lane::validation::off(common) {

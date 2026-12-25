@@ -21,7 +21,7 @@ fn reviewer(entries: &str) -> String {
 const ENTRY: &str =
     r#"{"kind": "reviewer", "what": "No count above the measured", "agent": "spec-fidelity"}"#;
 
-fn tree(tag: &str, json: &str, criteria: Option<&str>) -> l7r_base::tempdir::TempDir {
+fn tree(tag: &str, json: &str, criteria: Option<&str>) -> l7r_os::tempdir::TempDir {
     let root = repo(tag);
     ident(&root, "SOME_RULE", json);
     put(

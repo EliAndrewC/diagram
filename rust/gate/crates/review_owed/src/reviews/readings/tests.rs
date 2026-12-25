@@ -13,7 +13,7 @@ use super::Readings;
 
 // The figure pattern the `tools` stub prints, as [`super::super::prereq::figure_pattern`] builds it.
 static FIGURE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"(?<![\w\p{N}.])\d[\d,]*(?:\.\d+)?\s*(?:px|s)(?![\w\p{N}-])").unwrap()
+    l7r_text::regex::build(r"(?<![\w\p{N}.])\d[\d,]*(?:\.\d+)?\s*(?:px|s)(?![\w\p{N}-])").unwrap()
 });
 
 pub(in crate::reviews) fn unit(check: &str, subject: &str, on: &str) -> Unit {

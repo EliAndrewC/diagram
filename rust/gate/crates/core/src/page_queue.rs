@@ -12,7 +12,7 @@
 
 use std::path::{Path, PathBuf};
 
-// The mark's file name, in the tree's own git directory ([`l7r_base::layout::own_git_dir`]).
+// The mark's file name, in the tree's own git directory ([`l7r_text::layout::own_git_dir`]).
 pub const MARKER: &str = "page-queue.running";
 
 // The variable the runner's own filing at its queue's end carries: its pid, which lets that filing through its own mark.
@@ -21,7 +21,7 @@ pub const END_VAR: &str = "L7R_PAGE_QUEUE_END";
 // The mark of the tree whose top is `tree`.
 #[must_use]
 pub fn marker(tree: &Path) -> PathBuf {
-    l7r_base::layout::own_git_dir(tree).join(MARKER)
+    l7r_text::layout::own_git_dir(tree).join(MARKER)
 }
 
 // A running queue, as its mark names it.

@@ -10,7 +10,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::make::POS;
-use l7r_base::shape::{strip_heredocs, strip_quotes};
+use l7r_text::shape::{strip_heredocs, strip_quotes};
 use l7r_tree_walk::tree::uncommented;
 
 // The way past the refusal, which the launchers read too.

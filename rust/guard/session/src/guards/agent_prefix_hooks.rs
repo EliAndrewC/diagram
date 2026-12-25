@@ -20,13 +20,13 @@ use fancy_regex::Regex;
 use serde_json::{json, Value};
 
 use crate::guards::workflow_hooks::WAVE_JOBS;
-use l7r_base::log;
-use l7r_base::py_text::lines_kept;
-use l7r_base::session::Session;
 use l7r_base::sha256;
 use l7r_base::state::field;
-use l7r_base::tool::ask;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_os::tool::ask;
+use l7r_text::py_text::lines_kept;
 
 pub const GUARD: Guard = Guard {
     name: "agent-prefix-hooks",
@@ -52,7 +52,7 @@ const WAVE_N: usize = 3;
 const WAVE_S: f64 = 10.0;
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_ok_with_reason

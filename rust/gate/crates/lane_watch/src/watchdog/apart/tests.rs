@@ -19,7 +19,7 @@ use super::{
 fn asked(code: i32, out: &str, err: &str) -> (Result<Value, String>, Vec<String>) {
     let seen = Rc::new(RefCell::new(Vec::new()));
     let (told, out, err) = (Rc::clone(&seen), out.to_owned(), err.to_owned());
-    let was = l7r_base::spawn::answering(Some(Rc::new(move |c: &Command, _: &str| {
+    let was = l7r_os::spawn::answering(Some(Rc::new(move |c: &Command, _: &str| {
         let words = std::iter::once(c.get_program()).chain(c.get_args());
         *told.borrow_mut() = words.map(|w| w.to_string_lossy().into_owned()).collect();
         Some(Output {
@@ -29,7 +29,7 @@ fn asked(code: i32, out: &str, err: &str) -> (Result<Value, String>, Vec<String>
         })
     })));
     let got = child(PICK);
-    l7r_base::spawn::answering(was);
+    l7r_os::spawn::answering(was);
     let command = seen.borrow().clone();
     (got, command)
 }
@@ -145,7 +145,7 @@ fn shown(_: &std::path::Path) -> line::Shown {
 fn each_read_is_answered_and_any_other_is_an_error() {
     let t = told::repo("lane-watchdog-apart");
     let common = &t.path().join(".git");
-    let lane = l7r_base::names::lane_dir(common);
+    let lane = l7r_text::names::lane_dir(common);
     std::fs::create_dir_all(&lane).unwrap();
     let (utc, sha) = ("2026-12-07T14:05:26Z", "e".repeat(40));
     let filed = json!({"utc": utc, "repair": "r9", "feature": "", "tasks": [], "kind": "integrate", "ejected": [sha], "batch": "lane-1", "why": "conflict"});
@@ -178,7 +178,7 @@ fn a_heartbeat_due_is_answered_with_its_fields() {
     let git = |args: &[&str]| {
         let mut c = Command::new("git");
         c.args(["-c", "user.name=t", "-c", "user.email=t@t"]);
-        let done = l7r_base::spawn::output(c.args(args).current_dir(t.path())).unwrap();
+        let done = l7r_os::spawn::output(c.args(args).current_dir(t.path())).unwrap();
         assert!(done.status.success(), "{args:?}: {done:?}");
     };
     git(&["init", "-q"]);
@@ -198,8 +198,8 @@ fn a_heartbeat_due_is_answered_with_its_fields() {
 fn the_count_of_the_turns_is_kept_by_a_child() {
     let t = told::repo("lane-watchdog-apart-turns");
     let common = &t.path().join(".git");
-    std::fs::create_dir_all(l7r_base::names::lane_dir(common)).unwrap();
-    let counts = l7r_base::names::lane_dir(common).join(crate::turns::FILE);
+    std::fs::create_dir_all(l7r_text::names::lane_dir(common)).unwrap();
+    let counts = l7r_text::names::lane_dir(common).join(crate::turns::FILE);
     assert_eq!(answer(common, &|_| None, &shown, TURNS), Ok(json!([])));
     assert!(!counts.exists());
     let of = t.path().join(".claude/projects/x");
@@ -227,7 +227,7 @@ fn the_count_of_the_turns_is_kept_by_a_child() {
 fn a_watch_makes_none_of_these_reads_itself() {
     let t = told::repo("lane-watchdog-apart-watch");
     let common = &t.path().join(".git");
-    std::fs::create_dir_all(l7r_base::names::lane_dir(common)).unwrap();
+    std::fs::create_dir_all(l7r_text::names::lane_dir(common)).unwrap();
     let env = |n: &str| match n {
         "LANE_WATCHDOG_S" | "LANE_DEAD_GRACE_S" => Some("0".to_owned()),
         "HOME" => Some(t.path().display().to_string()),

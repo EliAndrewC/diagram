@@ -19,15 +19,15 @@ const TASKS: &str =
 
 // The develop branch layout's main checkout, its registry naming the coordinator's tree `.worktrees/coordinator` (made by the case that
 // needs it), with feature 999-x: its plan, tasks and the approach checklist.
-fn feature() -> (l7r_base::tempdir::TempDir, PathBuf) {
+fn feature() -> (l7r_os::tempdir::TempDir, PathBuf) {
     let root = repo();
-    let coordinator = l7r_base::builder_pool::Tree {
+    let coordinator = l7r_text::builder_pool::Tree {
         tree: root.join(".worktrees/coordinator"),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&root.join(".git"), &[coordinator]).unwrap();
+    l7r_text::builder_pool::write(&root.join(".git"), &[coordinator]).unwrap();
     let dir = root.join("specs/999-x");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::create_dir_all(root.join("docs/process")).unwrap();
@@ -348,7 +348,7 @@ fn a_trigger_charges_every_task_in_flight_not_only_the_last_started() {
     );
     let tick: i64 = git(&root, &["log", "-1", "--format=%ct"]).parse().unwrap();
     let stamp = |s: i64| {
-        let (y, mo, d, h, mi, sec) = l7r_base::log::civil(u64::try_from(tick + s).unwrap());
+        let (y, mo, d, h, mi, sec) = l7r_os::log::civil(u64::try_from(tick + s).unwrap());
         format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{sec:02}Z")
     };
     let rows: String = [("T03", -60), ("T01", 60), ("T02", 120)]

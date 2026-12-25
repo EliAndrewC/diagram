@@ -15,7 +15,7 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use l7r_base::py_text::is_feature_task;
+use l7r_text::py_text::is_feature_task;
 use serde_json::Value;
 
 use super::lookup::{self, is_standalone, is_task_id, place_of, same_number, At, Feature};
@@ -290,8 +290,8 @@ pub fn append(d: &Path, row: &Value, line: &str) -> Result<PathBuf, String> {
     let to = place(d, row);
     let said = |why: String| format!("{}: {why}", to.display());
     let io = |e: std::io::Error| said(e.to_string());
-    let lock = match l7r_base::layout::common_dir(d) {
-        Some(common) => l7r_base::tool::flock_within(&common.join("l7r-rulings.lock"), WAIT)
+    let lock = match l7r_text::layout::common_dir(d) {
+        Some(common) => l7r_os::tool::flock_within(&common.join("l7r-rulings.lock"), WAIT)
             .map_err(io)?
             .map(Some)
             .ok_or_else(|| said(format!("the rulings' lock was held for {WAIT} s")))?,
@@ -299,7 +299,7 @@ pub fn append(d: &Path, row: &Value, line: &str) -> Result<PathBuf, String> {
     };
     let done = written(&to, line).map_err(io);
     if let Some(lock) = &lock {
-        l7r_base::tool::flock_released(lock);
+        l7r_os::tool::flock_released(lock);
     }
     done.map(|()| to)
 }

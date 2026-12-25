@@ -5,8 +5,8 @@ use std::process::Stdio;
 use std::time::{Duration, Instant};
 
 #[cfg(test)]
-use l7r_base::tool::in_memory;
-use l7r_base::tool::{command, hook_query};
+use l7r_os::tool::in_memory;
+use l7r_os::tool::{command, hook_query};
 
 // The gate asked by a child of its own session (`setsid`), whose answer is waited for at most `limit`: what it printed, nothing where
 // no child could be started, or None where it goes on past the limit. It writes into `into` whole, by a rename at its end, so a later call
@@ -47,7 +47,7 @@ pub(super) fn ask_gate_apart(
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
-    let Ok(mut child) = l7r_base::spawn::spawn(asking) else {
+    let Ok(mut child) = l7r_os::spawn::spawn(asking) else {
         return Some(String::new());
     };
     let start = Instant::now();
@@ -75,7 +75,7 @@ mod tests {
     // A listing that ends in time is answered; one that does not goes on after the call and leaves its words, whole, in the file.
     #[test]
     fn a_gate_query_apart_is_waited_for_only_to_its_limit_and_goes_on_past_it() {
-        let d = l7r_base::testkit::dir("gate-apart");
+        let d = l7r_os::testkit::dir("gate-apart");
         let (script, into, go) = (
             d.path().join("gate.sh"),
             d.path().join("kept"),
@@ -96,7 +96,7 @@ mod tests {
             std::thread::sleep(Duration::from_millis(20));
         }
         assert_eq!(std::fs::read_to_string(&into).unwrap(), "late\n");
-        l7r_base::testkit::launcher(&script, |_| l7r_base::testkit::says(0, "stood in"));
+        l7r_os::testkit::launcher(&script, |_| l7r_os::testkit::says(0, "stood in"));
         assert_eq!(ask(d.path(), long).as_deref(), Some("stood in"));
     }
 }

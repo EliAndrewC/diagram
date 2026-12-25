@@ -31,7 +31,7 @@ echo '{"subtype": "success"}'
 const GATE: &str = "#!/bin/sh\necho \"$PWD $*\" >> \"$STUB/gate-calls\"\ncase $1 in record) echo 'ruled: stub';; *) echo 'file-staged: stub filed';; esac\n";
 
 struct World {
-    _d: l7r_base::tempdir::TempDir,
+    _d: l7r_os::tempdir::TempDir,
     root: String,
     // The main checkout's git common directory, where the sessions' logs and the event log are made.
     common: PathBuf,
@@ -341,8 +341,7 @@ fn a_reset_past_the_bound_stops_the_queue_naming_it() {
         clippy::cast_possible_truncation,
         reason = "now, in whole seconds"
     )]
-    let (_, mo, day, _, _, _) =
-        l7r_base::log::civil(super::super::watch::now() as u64 + 3 * 86_400);
+    let (_, mo, day, _, _, _) = l7r_os::log::civil(super::super::watch::now() as u64 + 3 * 86_400);
     let month = [
         "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
     ][mo as usize - 1];
@@ -759,7 +758,7 @@ fn the_queue_s_end_runs_its_tree_s_launcher_for_any_gate_program() {
 #[test]
 fn the_queue_is_marked_running_from_its_start_to_its_end() {
     let w = world("work-running");
-    let mark = l7r_base::layout::own_git_dir(Path::new(&w.root)).join("page-queue.running");
+    let mark = l7r_text::layout::own_git_dir(Path::new(&w.root)).join("page-queue.running");
     let seen = |what: &str| {
         format!(
             "cat \"{}\" >> \"$STUB/{what}\" 2>/dev/null || echo none >> \"$STUB/{what}\"\n",
@@ -837,7 +836,7 @@ fn a_queue_ends_its_page_and_starts_no_other_once_research_is_put_off() {
         }
         put(&w.stub.join("continue"), "<!-- page-load: kind=check -->");
         let queue = queue_of(&c, &[a, b]);
-        let record = l7r_base::layout::Layout::from_common(&w.common)
+        let record = l7r_text::layout::Layout::from_common(&w.common)
             .switch_home()
             .join("docs/settings/switches.json");
         let utc = if later {

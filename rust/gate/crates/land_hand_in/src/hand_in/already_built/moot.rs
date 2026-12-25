@@ -2,10 +2,10 @@
 
 use std::path::Path;
 
-use l7r_base::builder_pool::Base;
 use l7r_gate_task_add::task_withdraw::{last_boxes, Built};
 use l7r_gate_task_brief::builder_done::Found;
 use l7r_gate_task_tick::tick;
+use l7r_text::builder_pool::Base;
 
 use super::super::super::branches::STAGING;
 use super::super::followed;

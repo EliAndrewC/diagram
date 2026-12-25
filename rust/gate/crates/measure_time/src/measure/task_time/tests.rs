@@ -28,7 +28,7 @@ pub(super) fn args(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
 }
 
-pub(super) fn world() -> (l7r_base::tempdir::TempDir, String) {
+pub(super) fn world() -> (l7r_os::tempdir::TempDir, String) {
     let d = l7r_gate_core::ci::fixtures::no_repo("task-time");
     let (stream, mut aside, _) = day();
     let end = |t: &str, tasks: &[&str], landed: bool| {

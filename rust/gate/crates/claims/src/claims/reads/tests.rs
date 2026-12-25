@@ -128,7 +128,7 @@ fn recorded(root: &std::path::Path, reads: bool) -> serde_json::Value {
     serde_json::Value::Object(out)
 }
 
-fn no_python(tag: &str) -> l7r_base::tempdir::TempDir {
+fn no_python(tag: &str) -> l7r_os::tempdir::TempDir {
     crate::claims::tests::fixture(tag)
 }
 

@@ -56,7 +56,7 @@ fn a_second_answer_on_one_fingerprint_is_a_re_run_and_a_new_fingerprint_clears_i
 #[test]
 fn rows_kept_as_listed_notes() {
     let root = crate::checks::scratch("owed-rerun-kept");
-    let own = l7r_base::env::Rooted::with(&root, &[]);
+    let own = l7r_text::env::Rooted::with(&root, &[]);
     assert_eq!(keep_noted_rows(&own, &[]).unwrap(), None);
     let row = serde_json::json!({"check": "modal-form", "file": "f.md", "block": "EDIT 1", "units": "modal-form:x", "note": "n"});
     assert_eq!(

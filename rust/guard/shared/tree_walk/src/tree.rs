@@ -6,8 +6,8 @@ use std::collections::HashMap;
 
 use fancy_regex::{Captures, Regex};
 
-use l7r_base::regex::Lazy;
-use l7r_base::shape::strip_heredocs;
+use l7r_text::regex::Lazy;
+use l7r_text::shape::strip_heredocs;
 
 mod bind;
 mod carried;
@@ -57,7 +57,7 @@ use {
 };
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
 }
 
 const FILE_TOOLS_ALL: [&str; 12] = [
@@ -218,7 +218,7 @@ fn mktemp_place(args: &str, env: &Env, home: &str) -> Option<String> {
     let temp = env
         .get("TMPDIR")
         .cloned()
-        .or_else(|| l7r_base::env::opt("TMPDIR"))
+        .or_else(|| l7r_text::env::opt("TMPDIR"))
         .filter(|d| !d.is_empty());
     let dir = dir.map(str::to_owned);
     let base = if t_flag { temp.or(dir) } else { dir.or(temp) };
@@ -348,7 +348,7 @@ fn env_from(cmd: &str, start: Option<&str>, home: &str) -> Env {
         ("OLDPWD".to_owned(), String::new()),
     ]);
     // the environment's `CDPATH`, which a `cd` reads as the command's own; an assignment below overrides it
-    if let Some(cdpath) = l7r_base::env::opt("CDPATH") {
+    if let Some(cdpath) = l7r_text::env::opt("CDPATH") {
         env.insert("CDPATH".to_owned(), cdpath);
     }
     if let Some(c) = start {
@@ -414,14 +414,14 @@ fn words(seg: &str) -> Vec<&str> {
     while let Some(t) = toks.first() {
         // a loop's, an `if`'s or a `while`'s keyword leads its body's command (`bind::KEYWORDS`)
         // a wrapper spelled by its path is the wrapper (`/usr/bin/env git`)
-        let name = l7r_base::spelled::name_of(t);
-        if l7r_base::spelled::lookup(name, toks.get(1).copied()) {
+        let name = l7r_text::spelled::name_of(t);
+        if l7r_text::spelled::lookup(name, toks.get(1).copied()) {
             break;
         }
         // `xargs` too, past its options (`xargs -0 git add --`), and `flock` past its lock file
-        if l7r_base::spelled::WRAPPERS.contains(&name) {
+        if l7r_text::spelled::WRAPPERS.contains(&name) {
             // with its own options (`env -i git`, `sudo -u x git`), and `timeout`'s duration
-            let own = 1 + l7r_base::spelled::own_words(name, &toks[1..]);
+            let own = 1 + l7r_text::spelled::own_words(name, &toks[1..]);
             toks.drain(..own);
         } else if ASSIGNMENT_WORD.is_match(t) || bind::KEYWORDS.contains(t) {
             toks.remove(0);
@@ -568,7 +568,7 @@ fn writes_in(
     if let Some(head) = toks.first() {
         // the program by its name, however the command spells it: read by its bare word alone, `/usr/bin/git worktree add` and
         // `\git checkout` would pass every guard
-        let base = l7r_base::spelled::name_of(head);
+        let base = l7r_text::spelled::name_of(head);
         if base == "git" {
             found_writes.extend(git::git_write(&toks, env, home, eff));
         } else if base == "make" {

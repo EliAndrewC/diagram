@@ -6,14 +6,14 @@ use serde_json::{json, Value};
 
 use super::underway;
 use crate::guards::escalation_hooks::judge;
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
 
 const SAID: &str = "I'm checking that now and will report the figures once it closes.";
 
-fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-underway-{tag}"));
+fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-underway-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     let held = d.canonicalize().unwrap();
     d.hold(held)
@@ -154,7 +154,7 @@ fn anything_at_work_passes() {
 #[test]
 fn an_owed_wake_naming_the_work_passes() {
     let d = world("owed");
-    l7r_base::env::set("L7R_OWED_NOW", "2");
+    l7r_text::env::set("L7R_OWED_NOW", "2");
     let list = |state: &str| {
         let row = json!({"utc": "2026-12-18T14:20:00Z", "at": 1, "state": state,
                          "note": "check procedure-close's ledger file", "when": "T54 lands"});
@@ -261,6 +261,10 @@ fn a_quiet_job_at_work_is_work_under_way() {
         .spawn()
         .unwrap();
     l7r_lane::quiet_job::write(&d.join(".git"), "j", "land it", job.id()).unwrap();
+    // a process just started can show an empty command line for a moment, which a loaded host makes long enough to read
+    let secs = std::time::Duration::from_secs;
+    let up = || l7r_lane::quiet_job::running(&d.join(".git"), std::path::Path::new("/proc"));
+    assert!(l7r_base::poll::until(secs(20), secs(1) / 100, up));
     assert!(stop(&d, SAID, &json!([])).is_empty());
     drop(job.stdin.take());
     job.wait().unwrap();

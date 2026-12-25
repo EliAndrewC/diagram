@@ -36,7 +36,7 @@ pub(super) fn differing(
 }
 
 // [`held`]'s answer from its `git status` and its test of the paths it names, `differing`. A status that did not start (its tries spent,
-// `l7r_base::spawn`) is one line saying so in place of the paths. Read as an empty status, it would let a handout check the tree out
+// `l7r_os::spawn`) is one line saying so in place of the paths. Read as an empty status, it would let a handout check the tree out
 // over a parked task's work, and a release move it.
 pub(super) fn held_of(
     status: std::io::Result<std::process::Output>,

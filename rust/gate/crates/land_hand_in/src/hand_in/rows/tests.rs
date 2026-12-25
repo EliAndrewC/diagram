@@ -1,7 +1,7 @@
 // The hand-in's own ledger rows, written into its tree.
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::put;
+use l7r_os::tempdir::TempDir;
 
 use super::super::super::tests::has;
 use super::super::tests::begun;

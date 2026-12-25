@@ -130,7 +130,7 @@ fn the_needle_is_the_path_only_where_it_has_one_spelling() {
 #[test]
 fn a_put_back_is_a_reversal_whatever_the_path() {
     for (i, p) in odd_paths().into_iter().enumerate() {
-        let d = l7r_base::tempdir::TempDir::new(&format!("guard-events-screen-{i}"));
+        let d = l7r_os::tempdir::TempDir::new(&format!("guard-events-screen-{i}"));
         let log = d.join("log.jsonl");
         let text = [
             row("PreToolUse", "Edit", &p, "A"),
@@ -229,7 +229,7 @@ fn an_interrupted_read_is_retried_and_a_failed_one_keeps_the_whole_lines_before_
 #[test]
 fn a_line_that_is_not_utf8_costs_only_itself() {
     let p = json!("/c/docs/guidance/maps/usage.md");
-    let d = l7r_base::tempdir::TempDir::new("guard-events-not-utf8");
+    let d = l7r_os::tempdir::TempDir::new("guard-events-not-utf8");
     let log = d.join("log.jsonl");
     let mut bytes = row("PreToolUse", "Edit", &p, "A").into_bytes();
     bytes.extend_from_slice(b"\n{\"ev\":\"PreToolUse\",\"tool\":\"Edit\",\"path\":\"/c/docs/guidance/maps/usage.md\",\"old\":\"\xff\"}\n");

@@ -28,8 +28,8 @@ pub fn of(common: &Path, lines: &[Value], id: &str) -> Option<Linted> {
         .find(|l| l["event"] == EVENT && l["repair"] == id)?;
     let commit = line["commit"].as_str()?;
     let batch = line["batch"].as_str()?;
-    // `l7r_base::spawn` tries a failed start again
-    let out = l7r_base::spawn::output(
+    // `l7r_os::spawn` tries a failed start again
+    let out = l7r_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(common)

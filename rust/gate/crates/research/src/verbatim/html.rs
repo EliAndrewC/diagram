@@ -8,8 +8,8 @@ use std::fmt::Write as _;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::html_text::unescape;
-use l7r_base::py_text::strip;
+use l7r_os::html_text::unescape;
+use l7r_text::py_text::strip;
 
 fn re(pattern: &str) -> Regex {
     crate::re(pattern)

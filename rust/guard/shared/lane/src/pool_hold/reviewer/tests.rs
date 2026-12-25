@@ -1,7 +1,7 @@
 // The process reviewer's holds: a note's clause read, and the notes read from the clone or, at `staged`, from `staging`.
 
 use super::*;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn names(h: &[Held]) -> Vec<&str> {
     h.iter().map(|h| h.name.as_str()).collect()

@@ -10,10 +10,10 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::pyjson::dumps;
 use l7r_gate_archive::ops::{head, py_int};
 use l7r_gate_core::record::args::{parse_with, Parsed, Spec};
 use l7r_records::consulted;
+use l7r_text::pyjson::dumps;
 
 use crate::bundles::{apply, bundle, draft_bundles, score, Contracts};
 use crate::dupes::dedupe;

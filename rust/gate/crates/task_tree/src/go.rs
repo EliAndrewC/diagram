@@ -33,7 +33,7 @@ mod tests {
     // Catches a take that leaves its task under the hold, or one that says a lift where the task was never held.
     #[test]
     fn a_held_task_taken_is_lifted_and_said_and_an_unheld_one_says_nothing() {
-        let dir = l7r_base::tempdir::TempDir::new("go-lift");
+        let dir = l7r_os::tempdir::TempDir::new("go-lift");
         let common = dir.path();
         let tasks = ["T01".to_owned()];
         assert_eq!(super::go(common, &tasks, "9001-x"), "");

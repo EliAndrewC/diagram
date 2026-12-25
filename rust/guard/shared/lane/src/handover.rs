@@ -99,13 +99,13 @@ mod tests {
     use serde_json::json;
 
     use super::{dir, last_of, log, logged, note, seen, Seen};
-    use l7r_base::iso::utc;
+    use l7r_os::iso::utc;
 
     #[test]
     fn a_time_is_written_iso_utc() {
         assert_eq!(utc(1_764_705_600), "2025-12-02T20:00:00Z");
     }
-    use l7r_base::tempdir::TempDir;
+    use l7r_os::tempdir::TempDir;
 
     // Asserts COORDINATOR_HANDOVER_NOTE.stop_noted.
     #[test]

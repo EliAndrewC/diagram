@@ -186,7 +186,7 @@ fn an_entry_both_changed_and_two_new_orders_stop() {
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
 #[test]
 fn the_driver_writes_the_merge_and_leaves_ours_where_it_stops() {
-    let dir = l7r_base::tempdir::TempDir::new("l7r-keyed-driver");
+    let dir = l7r_os::tempdir::TempDir::new("l7r-keyed-driver");
     let at = |name: &str| dir.join(name).to_string_lossy().into_owned();
     let run = |path: &str, sides: [&str; 3]| {
         let files = [at("o"), at("a"), at("b")];

@@ -4,7 +4,7 @@ use super::keep_batches;
 
 #[test]
 fn the_batches_are_kept_whole_or_the_failure_named() {
-    let d = l7r_base::tempdir::TempDir::new("gate-core-door");
+    let d = l7r_os::tempdir::TempDir::new("gate-core-door");
     crate::ci::fixtures::held(&d, &[]);
     keep_batches(&d, &json!({"modal-form": ["a"]})).unwrap();
     let kept: Value =

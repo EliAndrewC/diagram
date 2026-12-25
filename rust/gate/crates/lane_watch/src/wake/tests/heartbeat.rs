@@ -230,7 +230,7 @@ fn promotion_idle_said_quiets_the_heartbeat_until_a_snapshot() {
     use crate::watchdog::{idle, record};
     use serde_json::json;
     let t = told::dir("lane-wake-idle-said");
-    std::fs::create_dir_all(l7r_base::names::lane_dir(t.path())).unwrap();
+    std::fs::create_dir_all(l7r_text::names::lane_dir(t.path())).unwrap();
     let snapshot = |utc: &str| [json!({"utc": utc, "event": "snapshot", "tier": "check"})];
     let before = snapshot("1970-01-01T00:01:00Z");
     assert!(!idle::said_since(t.path(), &before));

@@ -19,8 +19,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::tool::{flock, flock_within};
 use l7r_gate_core::Reply;
+use l7r_os::tool::{flock, flock_within};
 use serde_json::{json, Value};
 
 use crate::lines::{EVENT, MODE};
@@ -172,7 +172,7 @@ fn asked(
 // PROCESS: RED_CHARGED_TO_ITS_CAUSE.hand_eject_on_ruling_alone
 fn ejects(what: &str, feature: &str, task: &str) -> bool {
     // a standalone task's id names it alone
-    let id = if l7r_base::py_text::is_standalone(task) {
+    let id = if l7r_text::py_text::is_standalone(task) {
         task.to_lowercase()
     } else {
         format!("{feature} {task}").to_lowercase()

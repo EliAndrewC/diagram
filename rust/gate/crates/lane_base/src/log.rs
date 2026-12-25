@@ -19,9 +19,9 @@ pub use l7r_lane::lane_log::{
 use serde_json::Value;
 
 // The lane's directory, in the git common directory. The name is the one the prompt hook and `make lane-wait` read the log by.
-pub const DIR: &str = l7r_base::names::LANE_DIR;
+pub const DIR: &str = l7r_text::names::LANE_DIR;
 // The log's file, in [`DIR`].
-pub const FILE: &str = l7r_base::names::LANE_LOG;
+pub const FILE: &str = l7r_text::names::LANE_LOG;
 pub use l7r_lane::lane_log::write::{append, path, EVENTS};
 
 // [`append`], and the line it wrote: never read back as the log's last, which another thread or program may have written since.
@@ -45,7 +45,7 @@ pub fn read(common: &Path) -> std::sync::Arc<l7r_lane::lane_log::tail::Rows> {
 // The pool's log under `common`, read as [`read`] reads the lane's.
 #[must_use]
 pub fn pool(common: &Path) -> std::sync::Arc<l7r_lane::lane_log::tail::Rows> {
-    l7r_lane::lane_log::tail::rows(&common.join(l7r_base::names::POOL_LOG))
+    l7r_lane::lane_log::tail::rows(&common.join(l7r_text::names::POOL_LOG))
 }
 
 // Each object of the log `file` whose line holds one of `tokens`, in order, handed to `each`. The file is read a step at a time and no other
@@ -77,7 +77,7 @@ pub fn holding(file: &Path, tokens: &[&str]) -> Vec<Value> {
 #[must_use]
 pub fn pool_holding(common: &Path, tokens: &[&str]) -> Vec<Value> {
     let mut out = Vec::new();
-    let file = common.join(l7r_base::names::POOL_LOG);
+    let file = common.join(l7r_text::names::POOL_LOG);
     each(&file, tokens, &mut |mut v| {
         if let Some(o) = v.as_object_mut() {
             o.shift_remove("built_on");

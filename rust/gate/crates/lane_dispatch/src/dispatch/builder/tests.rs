@@ -4,8 +4,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::tempdir::TempDir;
 use l7r_lane::tiers::{set, By, LANE_DISPATCH};
+use l7r_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::{
@@ -567,7 +567,7 @@ fn a_stop_never_targets_init_every_process_or_its_own_group() {
     let sent = |pids: &[u32]| -> Vec<i32> {
         super::stop_targets(pids)
             .into_iter()
-            .filter_map(l7r_base::signal::arg)
+            .filter_map(l7r_os::signal::arg)
             .collect()
     };
     assert_eq!(sent(&[1, 4242]), [4242]);

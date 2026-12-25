@@ -21,7 +21,7 @@ fn lane_world(
     lane_tree: Option<&str>,
     closing: Option<&str>,
 ) -> (
-    l7r_base::tempdir::Held<std::path::PathBuf>,
+    l7r_os::tempdir::Held<std::path::PathBuf>,
     super::super::super::Env,
 ) {
     let log = [

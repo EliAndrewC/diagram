@@ -3,9 +3,9 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::{judge, GUARD};
-use l7r_base::session::Session;
-use l7r_base::testkit::{clone_at, dir};
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
+use l7r_os::testkit::{clone_at, dir};
 
 fn event(cwd: Option<&Path>, tool: &str, ti: &Value) -> Event {
     let mut input = json!({"tool_name": tool, "tool_input": ti, "session_id": "s"});
@@ -26,7 +26,7 @@ fn gate(tree: &Path, out: &'static str) {
 // `gate`, ending with `code`.
 fn gate_ends(tree: &Path, code: i32, out: &'static str) {
     let script = tree.join("scripts/gates/l7r-gate.sh");
-    l7r_base::testkit::launcher(&script, move |_| l7r_base::testkit::says(code, out));
+    l7r_os::testkit::launcher(&script, move |_| l7r_os::testkit::says(code, out));
 }
 
 fn call(e: &Event, here: &Path, tree: &Path) -> Vec<Answer> {
@@ -36,7 +36,7 @@ fn call(e: &Event, here: &Path, tree: &Path) -> Vec<Answer> {
 // Asserts CHECKS_DECIDE_THEN_FREEZE.page_frozen.
 #[test]
 fn a_plain_call_passes_and_a_frozen_page_is_refused() {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let root = clone_at("freeze");
     gate(&root, "");
     assert!(call(
@@ -73,7 +73,7 @@ fn a_plain_call_passes_and_a_frozen_page_is_refused() {
 
 #[test]
 fn the_route_rewrites_or_refuses() {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let root = dir("route");
     let page =
         json!({"file_path": "/r/research/site/q/x.html", "old_string": "o", "new_string": "n"});
@@ -109,7 +109,7 @@ fn the_route_rewrites_or_refuses() {
 // call, so a launcher with no shebang and no exec bit still answers.
 #[test]
 fn the_route_is_asked_of_the_launcher_by_bash_not_its_shebang() {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let root = dir("route-bash");
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
     std::fs::write(
@@ -126,7 +126,7 @@ fn the_route_is_asked_of_the_launcher_by_bash_not_its_shebang() {
 // Catches a route printed by a gate that failed taken as its answer.
 #[test]
 fn a_gate_that_fails_routes_nothing() {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let root = dir("route-fails");
     let page =
         json!({"file_path": "/r/research/site/q/x.html", "old_string": "o", "new_string": "n"});

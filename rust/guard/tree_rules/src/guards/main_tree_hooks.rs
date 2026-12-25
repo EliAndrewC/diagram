@@ -8,11 +8,11 @@
 use std::path::{Path, PathBuf};
 
 use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::layout::{Layout, Shape};
-use l7r_base::log;
-use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_text::layout::{Layout, Shape};
 use l7r_tree_walk::tree::{
     classify, context_line, explain, judge as tree_judge, normpath, Verdict,
 };

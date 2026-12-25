@@ -125,7 +125,7 @@ pub fn advance_both(root: &Path, new: &str, staging: &str, develop: &str) -> Res
     let mut cmd = std::process::Command::new("git");
     cmd.arg("-C").arg(root);
     cmd.args(["-c", &wait, "update-ref", "--stdin"]);
-    let out = l7r_base::spawn::fed(&mut cmd, words);
+    let out = l7r_os::spawn::fed(&mut cmd, words);
     let out = out.map_err(|e| format!("git update-ref: {e}"))?;
     if !out.status.success() {
         let why = String::from_utf8_lossy(&out.stderr);

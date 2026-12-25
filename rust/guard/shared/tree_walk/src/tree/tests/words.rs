@@ -198,7 +198,7 @@ fn a_mktemp_place_is_where_mktemp_puts_it() {
         );
     }
     // the temp directory is the process's `$TMPDIR` where it is set; `-t` prefers it to `-p`, `-p` to it otherwise
-    l7r_base::env::set("TMPDIR", "/td");
+    l7r_text::env::set("TMPDIR", "/td");
     assert_eq!(
         writes("T=$(mktemp -d); touch $T/x", &m, &m),
         [at("/td/tmp.XXXXXXXXXX/x", "elsewhere", "named")]
@@ -354,9 +354,9 @@ fn an_unbalanced_parenthesis_ends_the_walk_cleanly() {
 // blank, a letter, a separator, a character of two bytes and a `(`.
 #[test]
 fn the_redirect_scan_reads_each_target_as_the_pattern_read_it() {
-    let pattern = l7r_base::regex::build(r"(?<![<>])\d?>{1,2}\|?\s*([^\s;&|()<>]+)").unwrap();
+    let pattern = l7r_text::regex::build(r"(?<![<>])\d?>{1,2}\|?\s*([^\s;&|()<>]+)").unwrap();
     let pieces = ["<", ">", "2", "|", " ", "f", ";", "é", "("];
-    let texts = l7r_base::testkit::texts_by(&pieces, 4);
+    let texts = l7r_os::testkit::texts_by(&pieces, 4);
     for text in &texts {
         let old: Vec<&str> = pattern
             .captures_iter(text)

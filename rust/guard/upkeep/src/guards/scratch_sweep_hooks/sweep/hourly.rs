@@ -25,10 +25,10 @@ use std::path::{Component, Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use l7r_base::builder_pool;
-use l7r_base::names;
-use l7r_base::tool::flock_within;
 use l7r_hooks::protocol::Reply;
+use l7r_os::tool::flock_within;
+use l7r_text::builder_pool;
+use l7r_text::names;
 use serde_json::json;
 
 use super::{cargo, children, idle, leftovers, live_paths, old, prune, tmp, walk};

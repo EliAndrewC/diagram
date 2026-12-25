@@ -1,4 +1,4 @@
-// The repositories in memory these tests stand on (`l7r_held_git`): `git` started through `l7r_base::spawn`, by a fixture or by the code
+// The repositories in memory these tests stand on (`l7r_held_git`): `git` started through `l7r_os::spawn`, by a fixture or by the code
 // under test, is answered from values and no process runs. A test that needs git itself says so first ([`on_git`]).
 
 use std::cell::{Cell, RefCell};
@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Output};
 use std::rc::Rc;
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::super::super::tests::{fx, fx_uncommitted, Fx};
 
@@ -25,7 +25,7 @@ fn answered() {
         };
         (!REAL_LOCKS.get()).then(free)
     };
-    l7r_base::spawn::answering(Some(Rc::new(answers)));
+    l7r_os::spawn::answering(Some(Rc::new(answers)));
 }
 
 // What the test's own step ([`stepping`]) answers `cmd` with, its words those after `-C <dir>`; None where it leaves it to the repository.

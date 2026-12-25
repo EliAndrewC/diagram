@@ -1,6 +1,6 @@
 // What a batch's fix-up fixed, and a red only in it, on a bare directory's log.
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::super::tests::{entry, lane, strings};

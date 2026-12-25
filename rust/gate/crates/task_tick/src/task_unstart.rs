@@ -21,8 +21,8 @@ use std::fmt::Write as _;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::pyjson::dumps;
 use l7r_records::features::{marks, py_path};
+use l7r_text::pyjson::dumps;
 use serde_json::{json, Value};
 
 use crate::tick::Raise;

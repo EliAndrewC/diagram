@@ -103,7 +103,7 @@ fn suites(bad: &'static str) -> Suites {
 
 // `line` appended to the pool's log: a hand-in's `done` line.
 fn done(w: &World, line: &Value) {
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     let _ = writeln!(text, "{line}");
     std::fs::write(&log, text).unwrap();

@@ -269,7 +269,7 @@ fn the_same_reverts_state_is_owed_once_then_hourly_or_when_its_repair_moves() {
     assert_eq!(w.tip(DEVELOP), handed);
     assert_eq!(owed(&w), 1, "the same state owed again");
     // its repair filed: said again
-    let dir = w.common.join(l7r_base::names::LANE_DIR);
+    let dir = w.common.join(l7r_text::names::LANE_DIR);
     std::fs::create_dir_all(&dir).unwrap();
     let filed =
         r#"{"repair":"r576","feature":"477-lane-builder-followups","tasks":["T620"],"kind":"fix"}"#;
@@ -281,7 +281,7 @@ fn the_same_reverts_state_is_owed_once_then_hourly_or_when_its_repair_moves() {
     assert!(one_step(&w, &m, 0.0, 300.0, &mut seen));
     assert_eq!(owed(&w), 2, "the repair's filing was not said");
     // briefed: said again; another repair's brief is not its
-    let pool = w.common.join(l7r_base::names::POOL_LOG);
+    let pool = w.common.join(l7r_text::names::POOL_LOG);
     let brief = |r: &str| format!("{{\"event\":\"brief\",\"repair\":\"{r}\"}}\n");
     std::fs::write(&pool, brief("r9")).unwrap();
     w.on_staging(&[("rust/other.rs", Some("z\n"))], "477 T702");

@@ -76,7 +76,7 @@ impl Scope<'_> {
     fn by_path(&self, path: &str) -> bool {
         path.starts_with(&format!("docs/process/{}/", self.ident))
             || l7r_records::procedure::file_in(self.feature, path)
-                == Some(l7r_base::names::QUEUE_FILE)
+                == Some(l7r_text::names::QUEUE_FILE)
             || l7r_records::procedure::is_conversion_record(self.feature, path)
     }
 
@@ -353,7 +353,7 @@ fn out_of_scope_at(
 
 // `git -C root <args>`'s output, none where it did not run or failed.
 fn git(root: &Path, args: &[&str]) -> Option<String> {
-    let o = l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(args)).ok()?;
+    let o = l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args)).ok()?;
     o.status
         .success()
         .then(|| String::from_utf8_lossy(&o.stdout).into_owned())
@@ -367,7 +367,7 @@ fn git(root: &Path, args: &[&str]) -> Option<String> {
 pub(super) fn carries(subject: &str, number: &str, task: &str) -> bool {
     let alone = subject
         .strip_prefix(task)
-        .filter(|_| number == l7r_base::names::STANDALONE);
+        .filter(|_| number == l7r_text::names::STANDALONE);
     subject
         .strip_prefix(&format!("{number} {task}"))
         .or(alone)
@@ -414,7 +414,7 @@ pub(in super::super) fn commits_of(
 }
 
 // One commit carrying a task: its sha; whether it is a session's, read by its subject, no hand-in ref standing for it and no
-// [`HAND_IN_MARK`] among its message's trailers; and the feature (a number, or [`l7r_base::names::STANDALONE`]) it names the task under.
+// [`HAND_IN_MARK`] among its message's trailers; and the feature (a number, or [`l7r_text::names::STANDALONE`]) it names the task under.
 #[derive(Debug, PartialEq, Eq)]
 struct Carrying {
     sha: String,
@@ -469,7 +469,7 @@ fn read_commits(root: &Path, number: &str, task: &str) -> Result<Vec<Carrying>, 
     let subjects: Vec<String> = ids
         .iter()
         .map(|(n, t)| {
-            let optional = if n == l7r_base::names::STANDALONE {
+            let optional = if n == l7r_text::names::STANDALONE {
                 "?"
             } else {
                 ""
@@ -521,7 +521,7 @@ fn home_of(root: &Path, under: &str, (number, feature): (&str, &str)) -> String 
 
 // The paths `task`'s queue entries in feature directory `dir` declare (`files=`).
 fn listed(dir: &Path, task: &str) -> Vec<String> {
-    let queue = std::fs::read_to_string(dir.join(l7r_base::names::QUEUE_FILE)).unwrap_or_default();
+    let queue = std::fs::read_to_string(dir.join(l7r_text::names::QUEUE_FILE)).unwrap_or_default();
     queue_line::parse(&queue)
         .unwrap_or_default()
         .into_iter()
@@ -775,7 +775,7 @@ fn regenerated(root: &Path, commit: &str, diff: &str, scope: &Scope) -> Option<V
             let mut run = Command::new(&script);
             run.args(["check", "process-idents", "--refs", x])
                 .arg(&aside);
-            let ran = l7r_base::spawn::output(&mut run).is_ok_and(|o| o.status.success());
+            let ran = l7r_os::spawn::output(&mut run).is_ok_and(|o| o.status.success());
             let same = ran
                 && git(root, &["show", &format!("{commit}:{path}")]).is_some_and(|stood| {
                     std::fs::read_to_string(aside.join(path)).is_ok_and(|now| {
@@ -791,7 +791,7 @@ fn regenerated(root: &Path, commit: &str, diff: &str, scope: &Scope) -> Option<V
         .collect();
     let _ = git(root, &["worktree", "remove", "--force", &place]);
     // a command run in the checkout may have built into the build cache, in a directory named for the checkout: that is removed too
-    let built = l7r_base::tool::gate_binary_in(&aside.join("scripts/gates/l7r-gate.sh"), None);
+    let built = l7r_os::tool::gate_binary_in(&aside.join("scripts/gates/l7r-gate.sh"), None);
     if let Some(target) = built.as_deref().and_then(|b| b.ancestors().nth(2)) {
         let _ = std::fs::remove_dir_all(target);
     }

@@ -60,12 +60,12 @@ pub fn to_its_end(cmd: &mut Command) -> std::io::Result<ExitStatus> {
 pub fn dispatcher(root: &str, own: &str) -> String {
     let root = root.trim_end_matches('/');
     // the claim map is the main checkout's `.clones/.session-clones`, where the guard's `Session::clone_dir` reads it
-    let Some(layout) = l7r_base::layout::Layout::of(Path::new(root)) else {
+    let Some(layout) = l7r_text::layout::Layout::of(Path::new(root)) else {
         return String::new();
     };
     let mapdir = layout
         .main_checkout()
-        .join(l7r_base::layout::CLONES)
+        .join(l7r_text::layout::CLONES)
         .join(".session-clones");
     let claims: Vec<(String, f64)> = std::fs::read_dir(&mapdir)
         .map(|d| d.filter_map(Result::ok).collect::<Vec<_>>())
@@ -73,7 +73,7 @@ pub fn dispatcher(root: &str, own: &str) -> String {
         .iter()
         .map(|e| (e.file_name().to_string_lossy().into_owned(), e.path()))
         // a hidden name is taken too
-        .filter(|(_, p)| p.is_file() && l7r_base::py_text::strip(&read_lossy(p)) == root)
+        .filter(|(_, p)| p.is_file() && l7r_text::py_text::strip(&read_lossy(p)) == root)
         .map(|(n, p)| {
             let at = std::fs::metadata(&p)
                 .and_then(|m| m.modified())
@@ -224,7 +224,7 @@ fn then_briefs(script: &str, root: &str) -> Result<Vec<String>, String> {
     let text = String::from_utf8(got.stdout).map_err(|e| format!("UnicodeDecodeError: {e}"))?;
     Ok(l7r_records::features::splitlines(&text)
         .iter()
-        .map(|l| l7r_base::py_text::strip(l))
+        .map(|l| l7r_text::py_text::strip(l))
         .filter(|l| !l.is_empty())
         .map(str::to_owned)
         .collect())
@@ -395,7 +395,7 @@ fn late_of(ctx: &Ctx, briefs: &[String]) -> Result<Vec<Value>, Stop> {
 fn put_off(common: &Path, began_at: f64) -> Option<String> {
     let all = category::standing(common);
     let c = all.iter().find(|c| c.name == category::RESEARCH)?;
-    (l7r_base::iso::parse(&c.utc)? > began_at).then(|| {
+    (l7r_os::iso::parse(&c.utc)? > began_at).then(|| {
         format!(
             "research put off since {} ({}): the page at hand is ended, the rest wait for make research-open",
             c.utc, c.reason

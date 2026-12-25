@@ -19,10 +19,10 @@ use crate::guards::{
     blocked_fetch_hooks, discard_hooks, finished_run_hooks, pair_hooks, review_round_hooks,
     static_runs_hooks,
 };
-use l7r_base::layout;
 use l7r_base::listed;
 use l7r_check_rounds::checks::{self, git_stdout};
 use l7r_guard_run_state::guards::pair_hooks::dropped::{self, Call};
+use l7r_text::layout;
 
 // The items each list holds at its worst case: past [`listed::SHOWN`] many times over, a GUESS (the longest list the transcripts showed
 // held 34).

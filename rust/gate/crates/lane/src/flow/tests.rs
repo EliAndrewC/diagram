@@ -8,10 +8,10 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool;
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
+use l7r_os::tempdir::TempDir;
+use l7r_text::builder_pool;
 
 use crate::snapshot::{self, Tier};
 
@@ -302,7 +302,7 @@ impl World {
     // The lane's tree, `.worktrees/land` beside the coordinator's, named the lane's in the registry: made at `origin/main` the first
     // time it is asked, as `make builder-tree-adopt` leaves it.
     pub fn lane(&self) -> PathBuf {
-        let lane = self.root.join(l7r_base::layout::WORKTREES).join("land");
+        let lane = self.root.join(l7r_text::layout::WORKTREES).join("land");
         if !lane.exists() {
             let at = lane.to_string_lossy().into_owned();
             git(

@@ -2,15 +2,15 @@
 
 use super::cli;
 
-// `git <args>` in a repository held in memory ([`l7r_base::testkit::git`]), what it said; no process is started.
+// `git <args>` in a repository held in memory ([`l7r_os::testkit::git`]), what it said; no process is started.
 pub(super) fn git(dir: &std::path::Path, args: &[&str]) -> String {
-    let said = l7r_base::testkit::git::run(&dir.to_string_lossy(), args);
+    let said = l7r_os::testkit::git::run(&dir.to_string_lossy(), args);
     assert!(said.ok(), "{args:?}: {}", said.err);
     said.out
 }
 
-// A repository held in memory, which each check asks through `l7r_base::spawn` as it asks the real git.
-pub(super) fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
+// A repository held in memory, which each check asks through `l7r_os::spawn` as it asks the real git.
+pub(super) fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
     let dir = super::scratch(tag);
     git(&dir, &["init", "-q", "-b", "main"]);
     dir
@@ -176,9 +176,9 @@ fn a_crate_naming_the_guard_is_refused_naming_the_shared_crates_and_one_that_doe
 // A builder's check leaves its time in the event log, by which its cost is read each day.
 #[test]
 fn a_builder_s_check_leaves_its_time_in_the_log() {
-    let dir = l7r_base::tempdir::TempDir::new("check-timed");
+    let dir = l7r_os::tempdir::TempDir::new("check-timed");
     let events = dir.join("events").display().to_string();
-    let root = l7r_base::env::Rooted::with(dir.path(), &[("L7R_EVENTS_DIR", &events)]);
+    let root = l7r_text::env::Rooted::with(dir.path(), &[("L7R_EVENTS_DIR", &events)]);
     super::line(
         &root,
         ("builder-checks", "file-scale"),

@@ -6,11 +6,11 @@ use std::time::{Duration, Instant};
 use serde_json::json;
 
 use super::{line, Paths};
-use l7r_base::names::{lane_dir, LANE_LOG};
-use l7r_base::tempdir::TempDir;
 use l7r_lane::lane_wake::watchdog::{record, seen};
 use l7r_lane::{lane_wake::take_unread, lane_wake::WATCHDOG_LOCK};
 use l7r_lane_facts::runner::RUNNER_LOCK;
+use l7r_os::tempdir::TempDir;
+use l7r_text::names::{lane_dir, LANE_LOG};
 
 // 2026-12-22T18:25:00Z.
 const NOW: f64 = 1_797_963_900.0;
@@ -30,7 +30,7 @@ fn world(tag: &str) -> World {
     std::fs::create_dir_all(lane_dir(&common)).unwrap();
     let ran = t.path().join("ran");
     let gate = t.path().join("gate.sh");
-    l7r_base::testkit::write_executable(
+    l7r_os::testkit::write_executable(
         &gate,
         &format!(
             "#!/bin/sh\necho \"$1 $2 $L7R_WATCHDOG_UNATTENDED [$CLAUDE_CODE_SESSION_ID]\" >> {}\n",
@@ -49,7 +49,7 @@ fn world(tag: &str) -> World {
 }
 
 fn hold(common: &Path, name: &str) -> std::fs::File {
-    l7r_base::tool::flock_within(&lane_dir(common).join(name), 5.0)
+    l7r_os::tool::flock_within(&lane_dir(common).join(name), 5.0)
         .unwrap()
         .unwrap()
 }
@@ -76,7 +76,7 @@ fn one_down_past_ten_minutes_is_started_and_said_once_and_then_hourly() {
     let watch = hold(&w.common, WATCHDOG_LOCK);
     assert_eq!(line(&w.p, NOW), None);
     assert_eq!(seen(&w.common), (Some(NOW), None));
-    assert!(l7r_base::tool::flock(&watch, "-u"));
+    assert!(l7r_os::tool::flock(&watch, "-u"));
     drop(watch);
     assert_eq!(line(&w.p, NOW + 300.0), None);
     assert!(!w.ran.exists());
@@ -113,7 +113,7 @@ fn a_lane_at_rest_is_left_and_a_recorded_stop_is_said_and_not_started_over() {
     let watch = hold(&w.common, WATCHDOG_LOCK);
     assert_eq!(line(&w.p, NOW), None);
     // let go outright: a child another test starts meanwhile holds the file open too, and with it a lock merely dropped
-    assert!(l7r_base::tool::flock(&watch, "-u"));
+    assert!(l7r_os::tool::flock(&watch, "-u"));
     assert_eq!(seen(&w.common), (None, None));
     w.p.dry = false;
     let stop = json!({"t": NOW - 2000.0, "event": "stop", "reason": "the GM's stop"});

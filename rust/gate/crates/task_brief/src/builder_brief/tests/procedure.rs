@@ -772,7 +772,7 @@ fn a_conversion_s_scope_is_built_at_its_brief_whatever_its_queue_entry_lists() {
     assert!(said.stdout.contains(" passed at this brief for `NO_POLLING`, its scope built now - docs/process/NO_POLLING/ and the comments of 2 files (what cites it, their tests) - so read docs/process/process-format.md whole before the first edit; "), "{}", said.stdout);
     assert!(said.stderr.contains("builder-brief: 9001 T24's queue entry lists rust/x/src/was/tests.rs, in `NO_POLLING`'s scope when it was listed and no longer: a change there is not this conversion's\n"), "{}", said.stderr);
     // a history search that gives no answer is said, never taken as a path the scope had not held
-    let common = l7r_base::layout::common_dir(&root).unwrap();
+    let common = l7r_text::layout::common_dir(&root).unwrap();
     let lock = common.join(l7r_gate_core::word_origin::LOCK);
     std::fs::remove_file(&lock).unwrap();
     std::fs::create_dir(&lock).unwrap();
@@ -820,8 +820,8 @@ fn a_close_out_s_brief_carries_the_workflow_s_args() {
     put(&root, "docs/process/procedures/close-out.md", CONVERSION);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the close-outs filed"]);
-    let common = l7r_base::layout::common_dir(&root).unwrap();
-    let log = common.join(l7r_base::names::POOL_LOG);
+    let common = l7r_text::layout::common_dir(&root).unwrap();
+    let log = common.join(l7r_text::names::POOL_LOG);
     let was = std::fs::read_to_string(&log).unwrap_or_default();
     let brief = "{\"utc\":\"2026-12-22T05:00:00Z\",\"event\":\"brief\",\"detail\":\"9001 T20\"}\n";
     std::fs::write(&log, was + brief).unwrap();

@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::*;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn tree(path: &str, tasks: &[&str], since: &str) -> Tree {
     Tree {
@@ -140,7 +140,7 @@ fn the_held_idle_trees_are_read_from_the_logs_and_a_live_launch_keeps_one_counte
     ];
     // nothing held but the free tree: nothing read
     assert!(held_idle_in(&common, &proc, &trees[3..]).is_empty());
-    let lane = l7r_base::names::lane_dir(&common).join(l7r_base::names::LANE_LOG);
+    let lane = l7r_text::names::lane_dir(&common).join(l7r_text::names::LANE_LOG);
     std::fs::create_dir_all(lane.parent().unwrap()).unwrap();
     let lines = [
         moved(
@@ -159,7 +159,7 @@ fn the_held_idle_trees_are_read_from_the_logs_and_a_live_launch_keeps_one_counte
     });
     std::fs::write(&lane, text).unwrap();
     std::fs::write(
-        common.join(l7r_base::names::POOL_LOG),
+        common.join(l7r_text::names::POOL_LOG),
         format!("{}\n", brief("2026-12-17T11:12:23Z", "/p/b2")),
     )
     .unwrap();
@@ -194,7 +194,7 @@ fn the_pool_idle_stop_s_count_leaves_a_held_idle_tree_out() {
     let read = l7r_lane::lane_wake::Reading::new(common.clone());
     assert_eq!(crate::builder_queue::held_at(&read, &trees, 2), Some(2));
     assert_eq!(crate::builder_queue::held_at(&read, &trees, 3), None);
-    let lane = l7r_base::names::lane_dir(&common).join(l7r_base::names::LANE_LOG);
+    let lane = l7r_text::names::lane_dir(&common).join(l7r_text::names::LANE_LOG);
     std::fs::create_dir_all(lane.parent().unwrap()).unwrap();
     let lines = [
         moved(
@@ -294,7 +294,7 @@ fn the_count_holds_a_tree_under_review_and_frees_it_on_a_stop() {
             )
         })
         .collect();
-    let lane = l7r_base::names::lane_dir(&common).join(l7r_base::names::LANE_LOG);
+    let lane = l7r_text::names::lane_dir(&common).join(l7r_text::names::LANE_LOG);
     std::fs::create_dir_all(lane.parent().unwrap()).unwrap();
     let mut lines = vec![
         moved(

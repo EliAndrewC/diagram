@@ -26,7 +26,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc;
 use std::time::{Duration, SystemTime};
 
-use l7r_base::pyjson::py_str;
+use l7r_text::pyjson::py_str;
 use serde_json::Value;
 
 use super::retry::truthy;
@@ -211,10 +211,10 @@ pub fn session_pids(sid: &str, proc: &Path) -> Vec<i32> {
         .collect()
 }
 
-// SIGTERM to `pid`, a failure ignored (the process gone already). The crate's one signal, sent through `l7r_base::signal`: a pid of 1 or
+// SIGTERM to `pid`, a failure ignored (the process gone already). The crate's one signal, sent through `l7r_os::signal`: a pid of 1 or
 // under, negative or 0 included, is sent nothing.
 pub(crate) fn terminate(pid: i32) {
-    use l7r_base::signal::{send, Target, SIGTERM};
+    use l7r_os::signal::{send, Target, SIGTERM};
     send(Target::Process(u32::try_from(pid).unwrap_or(0)), SIGTERM);
 }
 
@@ -247,7 +247,7 @@ impl Watch {
 // One check's interval waited out: false where the watch was halted. What this process freed is given back first, the last check's reading
 // and the queue's own work between two sessions alike, or the wrapper would hold it for the session's hours.
 fn waited(halt: &mpsc::Receiver<()>, every: Duration) -> bool {
-    l7r_base::arena::settle();
+    l7r_os::arena::settle();
     halt.recv_timeout(every) == Err(mpsc::RecvTimeoutError::Timeout)
 }
 

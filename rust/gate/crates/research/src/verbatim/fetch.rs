@@ -13,7 +13,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_base::py_text::strip;
+use l7r_text::py_text::strip;
 use unicode_normalization::UnicodeNormalization as _;
 
 use super::{decode, visible_text};
@@ -407,7 +407,7 @@ pub fn last_status(headers: &str) -> (u32, String, String) {
 
 impl Transport for Curl {
     fn open(&mut self, url: &str) -> Result<Response, String> {
-        let dir = l7r_base::tempdir::TempDir::new("quote-verbatim-fetch");
+        let dir = l7r_os::tempdir::TempDir::new("quote-verbatim-fetch");
         let (head, body) = (dir.join("head"), dir.join("body"));
         let timeout = TIMEOUT.to_string();
         let done = Command::new(&self.program)

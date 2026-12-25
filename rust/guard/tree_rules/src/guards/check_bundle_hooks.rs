@@ -11,13 +11,13 @@ use fancy_regex::Regex;
 use serde_json::{json, Value};
 
 use l7r_base::escape;
-use l7r_base::layout;
-use l7r_base::log;
-use l7r_base::session::Session;
 use l7r_base::state::field;
-use l7r_base::tool::{ask, ask_gate};
 use l7r_check_rounds::checks::handle;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_os::tool::{ask, ask_gate};
+use l7r_text::layout;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -47,7 +47,7 @@ const CHECKS: [&str; 12] = [
 const MODALS: [&str; 3] = ["modal-form", "modal-research", "modal-depiction"];
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static DECIDE_OK: LazyLock<Regex> = LazyLock::new(|| re(r#"\bDECIDE_OK="([^"]*)""#));

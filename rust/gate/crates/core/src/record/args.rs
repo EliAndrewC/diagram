@@ -128,7 +128,7 @@ impl Parsed {
 }
 
 static NEGATIVE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"^-\d+$|^-\d*\.\d+$").unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(r"^-\d+$|^-\d*\.\d+$").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 fn resolve<'a>(specs: &'a [Spec], word: &str) -> Result<Option<&'a Spec>, String> {

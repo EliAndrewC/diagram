@@ -213,7 +213,7 @@ fn an_ident_whose_names_an_uncommitted_change_would_move_is_held() {
 
 // Three idents, SECOND_RULE's and THIRD_RULE's history naming NEW_RULE, their two lists current and NEW_RULE's `refs.json` not
 // written yet, as a conversion leaves it.
-fn a_new_list_naming_two(tag: &str) -> l7r_base::tempdir::TempDir {
+fn a_new_list_naming_two(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = repo(tag);
     for name in ["NEW_RULE", "SECOND_RULE", "THIRD_RULE", "FAR_RULE"] {
         new_ident(&root, name);

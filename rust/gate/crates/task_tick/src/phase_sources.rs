@@ -18,8 +18,8 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::py_text::{split, SPACE_CLASS};
-use l7r_base::pyjson::dumps;
+use l7r_text::py_text::{split, SPACE_CLASS};
+use l7r_text::pyjson::dumps;
 use serde_json::{json, Value};
 
 use crate::re;
@@ -195,7 +195,7 @@ fn allow(root: &Path, cwd: &Path, file: &str, why: &str, now: u64) -> Raise<(i32
     };
     if !holds(state.get("files"), &rel)? {
         let phase = state.get("phase").ok_or("KeyError: 'phase'")?;
-        let phase = l7r_base::pyjson::py_str(phase);
+        let phase = l7r_text::pyjson::py_str(phase);
         return Ok((
             2,
             String::new(),

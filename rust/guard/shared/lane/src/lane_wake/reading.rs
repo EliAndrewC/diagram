@@ -20,7 +20,7 @@ use crate::lane_log::kept::{lines_slim, rows_kept};
 use crate::lane_log::{DoneLines, DONE_LINES_READ};
 use crate::repair_type::Repair;
 use l7r_base::kept_file::folded;
-use l7r_base::names::{lane_dir, LANE_LOG};
+use l7r_text::names::{lane_dir, LANE_LOG};
 
 // The name the pool's [`DoneLines`] fold is kept under: a change to its shape or its reading bumps the number, and every kept
 // fold is folded afresh.

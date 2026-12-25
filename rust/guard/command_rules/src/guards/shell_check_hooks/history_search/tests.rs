@@ -1,6 +1,6 @@
 // The whole-history rule's readings: the searches it refuses, each with the command filled in, and what it must pass.
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::whole_history;
 

@@ -20,7 +20,7 @@ fn the_route_is_direct_with_no_engine_code_and_gated_with_it() {
 }
 
 // A repository whose delta changes engine code.
-fn engine_delta(tag: &str) -> l7r_base::tempdir::TempDir {
+fn engine_delta(tag: &str) -> l7r_os::tempdir::TempDir {
     let dir = held_repo(tag);
     commit(&dir, "pool/m.json", "x = 1\n");
     git(&dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
@@ -92,7 +92,7 @@ fn a_merge_conflict_refuses_before_the_conditions_and_the_usage_says_what_exists
 #[test]
 fn an_unreadable_repository_is_an_error_and_the_live_door_refuses_outside_make() {
     // Asserts EVERYTHING_RUNS_THROUGH_MAKE.run_under_make.
-    let _none = l7r_base::testkit::git::elsewhere();
+    let _none = l7r_os::testkit::git::elsewhere();
     let dir = super::super::fixtures::scratch("norepo");
     assert_eq!(ask(&dir, &["status", "--route"]).code, 2);
     assert_eq!(ask(&dir, &["status"]).code, 2);

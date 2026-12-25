@@ -31,8 +31,8 @@ use std::path::{Path, PathBuf};
 
 use super::super::{overlap, Entry, State};
 use super::{boxes, dir_of, Board, Source, Tree, Work};
-use l7r_base::builder_pool::crates_of;
 use l7r_records::features::{lookup, task_view};
+use l7r_text::builder_pool::crates_of;
 
 // The repository's top directories a path in a line starts with.
 const TOPS: [&str; 11] = [

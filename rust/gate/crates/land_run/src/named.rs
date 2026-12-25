@@ -46,7 +46,7 @@ static NEW: LazyLock<[Regex; 2]> = LazyLock::new(|| {
 });
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // The files of a tree, and every directory above them.

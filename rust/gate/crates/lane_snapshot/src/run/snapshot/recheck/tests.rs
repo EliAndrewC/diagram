@@ -86,7 +86,7 @@ fn other_reds_are_not_checkable() {
 }
 
 // A tree with a workspace manifest at `rust/`, the crate `rust/x` and its file, and a file under no crate.
-fn tree(tag: &str) -> l7r_base::tempdir::TempDir {
+fn tree(tag: &str) -> l7r_os::tempdir::TempDir {
     let d = scratch(tag);
     put(
         d.path(),
@@ -287,7 +287,7 @@ mod e2e {
 
     // A clone at `base` holding the crate `rust/c` and `f.txt`.
     struct World {
-        _dir: l7r_base::tempdir::TempDir,
+        _dir: l7r_os::tempdir::TempDir,
         root: std::path::PathBuf,
         common: std::path::PathBuf,
         base: String,
@@ -295,7 +295,7 @@ mod e2e {
 
     fn world(tag: &str) -> World {
         use l7r_gate_core::ci::fixtures::{commit, git as fx};
-        let dir = l7r_base::tempdir::TempDir::new(tag);
+        let dir = l7r_os::tempdir::TempDir::new(tag);
         let root = dir.join("clone");
         std::fs::create_dir_all(&root).unwrap();
         fx(&root, &["init", "-q", "-b", "main"]);

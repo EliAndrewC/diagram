@@ -3,9 +3,9 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool;
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_os::tempdir::TempDir;
+use l7r_text::builder_pool;
 use serde_json::json;
 
 use super::super::tests::has;
@@ -40,7 +40,7 @@ fn at_builder(root: &Path) {
 
 // Lays the develop branch layout around the checkout `root`: the coordinator's linked worktree ([`coordinator`]) at its HEAD, kept out
 // of the checkout's status, and the registry's entry that names it under the reserved holder. The resolver then answers
-// [`Shape::Layout`](l7r_base::layout::Shape::Layout), and that tree is the one a carry goes into.
+// [`Shape::Layout`](l7r_text::layout::Shape::Layout), and that tree is the one a carry goes into.
 fn layout(root: &Path) {
     put(root, ".git/info/exclude", "/.worktrees/\n");
     let tree = coordinator(root);
@@ -55,8 +55,8 @@ fn layout(root: &Path) {
         since: String::new(),
     };
     builder_pool::write(&root.join(".git"), &[entry]).unwrap();
-    let shape = l7r_base::layout::Layout::of(root).unwrap().shape();
-    assert_eq!(shape, l7r_base::layout::Shape::Layout);
+    let shape = l7r_text::layout::Layout::of(root).unwrap().shape();
+    assert_eq!(shape, l7r_text::layout::Shape::Layout);
 }
 
 // A checkout in the develop branch layout ([`layout`]), and a builder's linked worktree beside it.

@@ -136,7 +136,7 @@ fn touched(root: &Path, sha: &str) -> Option<BTreeSet<String>> {
         "-z",
         sha,
     ]);
-    let done = l7r_base::spawn::output(&mut git)
+    let done = l7r_os::spawn::output(&mut git)
         .ok()
         .filter(|o| o.status.success())?;
     let text = String::from_utf8_lossy(&done.stdout);

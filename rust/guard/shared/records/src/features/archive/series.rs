@@ -13,7 +13,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use super::{io, report::slug, Read, MD_BOUND};
-use l7r_base::plan_text::leading_tasks;
+use l7r_os::plan_text::leading_tasks;
 
 // A part's first line opens with this.
 const PART: &str = "<!-- Part ";

@@ -26,9 +26,9 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use fancy_regex::Regex;
 use serde_json::{json, Value};
 
-use l7r_base::log::civil;
-use l7r_base::names::is_gate;
-use l7r_base::tool::{ask_within, Said};
+use l7r_os::log::civil;
+use l7r_os::tool::{ask_within, Said};
+use l7r_text::names::is_gate;
 
 pub(crate) mod lane_watch;
 pub(crate) mod leaked;
@@ -38,7 +38,7 @@ pub(crate) mod leaked;
 const RETRY_SLACK: f64 = 300.0;
 
 static RETRY: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"^failed (\S+) .* - waiting (\d+) min")
+    l7r_text::regex::build(r"^failed (\S+) .* - waiting (\d+) min")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -270,8 +270,8 @@ pub(crate) fn unfinished(p: &Paths, clone: &str) -> String {
     }
     let head = git(clone, &["rev-parse", "HEAD"]).out;
     let mirror = p.mirror.to_string_lossy();
-    let branch = match l7r_base::work_base::handed_in(&p.mirror) {
-        l7r_base::work_base::MAIN => "main",
+    let branch = match l7r_os::work_base::handed_in(&p.mirror) {
+        l7r_os::work_base::MAIN => "main",
         tiers => tiers,
     };
     if !head.is_empty() && !git(&mirror, &["merge-base", "--is-ancestor", &head, branch]).ok() {
@@ -428,7 +428,7 @@ pub(crate) fn lane_works(p: &Paths, clone: &str, session: Option<u64>) -> bool {
     };
     // the clone's git common directory, the layout resolver's word: `<clone>/.git` in a plain clone; in the develop branch layout the
     // coordinator's tree is a worktree whose `.git` is a file, and the lane works on the main checkout's `.git`
-    let common = l7r_base::layout::common_dir(Path::new(clone))
+    let common = l7r_text::layout::common_dir(Path::new(clone))
         .unwrap_or_else(|| Path::new(clone).join(".git"));
     cmdlines(p).iter().any(|argv| runs_lane(argv, &common))
         && listed(&p.proc).iter().any(|d| {

@@ -1,6 +1,6 @@
 // The ticks a fix pending elsewhere holds, read from a candidate's spec files alone.
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::*;
@@ -112,7 +112,7 @@ fn a_change_of_two_features_ticked_in_the_one_a_fix_holds_is_not_held() {
 // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
 #[test]
 fn a_fix_whose_task_a_builder_holds_holds_the_ruling_s_task_alone() {
-    use l7r_base::builder_pool::{write, Tree};
+    use l7r_text::builder_pool::{write, Tree};
     let dir = candidate(OPEN, "462 T01");
     let asked = json!({"trigger": "ask:x", "fix": "open", "tooling_fix": "the fix", "asked": "461 T02 stands still"});
     let row = json!({"fix_of": "ask:x", "status": "pending", "task": "462 T01"});

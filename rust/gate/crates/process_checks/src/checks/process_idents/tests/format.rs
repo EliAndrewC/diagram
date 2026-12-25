@@ -11,7 +11,7 @@ use super::{ident, refused, run, Outcome, GOOD};
 use crate::checks::tests::{held as repo, put};
 
 // `NEW_RULE`, passing, with `file` of its directory replaced by `text` and its refs.json written again.
-fn with_file(name: &str, file: &str, text: &str) -> l7r_base::tempdir::TempDir {
+fn with_file(name: &str, file: &str, text: &str) -> l7r_os::tempdir::TempDir {
     let root = repo(name);
     new_ident(&root, "NEW_RULE");
     put(&root, &format!("{DIR}/NEW_RULE/{file}"), text);

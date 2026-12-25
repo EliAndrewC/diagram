@@ -6,10 +6,10 @@ use std::process::Command;
 
 use super::{commit, git, MAIN};
 use crate::lane_wake::ancestry::contained;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn is_ancestor(repo: &Path, c: &str) -> bool {
-    l7r_base::spawn::output(Command::new("git").arg("-C").arg(repo).args([
+    l7r_os::spawn::output(Command::new("git").arg("-C").arg(repo).args([
         "merge-base",
         "--is-ancestor",
         c,

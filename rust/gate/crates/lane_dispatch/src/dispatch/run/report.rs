@@ -53,7 +53,7 @@ pub fn finished(pool: &[Value], d: &Value, report: &str) -> bool {
             && l["tree"] == d[FIELD]
             && l["utc"]
                 .as_str()
-                .and_then(l7r_base::iso::parse)
+                .and_then(l7r_os::iso::parse)
                 .is_some_and(|t| t >= since)
     });
     handed || stops(report)

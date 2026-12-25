@@ -15,8 +15,8 @@ use std::collections::{HashMap, HashSet};
 
 use super::marks::{mark, split_of, Split};
 use super::{assignments, expand, is_word, look_refuses, re, strip_quote_chars, Env};
-use l7r_base::regex::Lazy;
-use l7r_base::shape::shlex;
+use l7r_text::regex::Lazy;
+use l7r_text::shape::shlex;
 
 // The most bindings the walk reads one command in where several names are many-valued: past it, the names that would multiply
 // them further are unknown (a loop's nine values inside another's, 81, is past it). A product is never walked at one value of a
@@ -283,7 +283,7 @@ fn loop_values(list: &str) -> Option<Vec<(String, Split)>> {
 
 // A name's value in the environment, word-safe, with how bash splits it read bare; empty where it is unset.
 fn from_env(name: &str) -> (String, Split) {
-    l7r_base::env::opt(name).map_or((String::new(), Split::No), |v| {
+    l7r_text::env::opt(name).map_or((String::new(), Split::No), |v| {
         (word_safe(&v), split_of(&v))
     })
 }

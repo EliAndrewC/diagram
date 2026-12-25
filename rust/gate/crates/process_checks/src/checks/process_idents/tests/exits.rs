@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::super::exits::{changed, owed};
 use super::super::DIR;

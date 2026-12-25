@@ -102,7 +102,7 @@ fn a_change_already_on_main_is_not_run_again() {
 // names is the entry's, so the other runs again.
 #[test]
 fn a_change_whose_eject_line_a_killed_runner_never_wrote_is_run_again() {
-    let dir = l7r_base::tempdir::TempDir::new("lane-left-entry-kill");
+    let dir = l7r_os::tempdir::TempDir::new("lane-left-entry-kill");
     let eject = json!({"batch": "lane-446", "change": C7F6, "repair": "r1", "why": "unplaced"});
     let b = batch_of(dir.path(), &[C7F6, E906], &[("eject", eject)]);
     assert_eq!(remaining(&b, &BTreeSet::new()), [E906]);

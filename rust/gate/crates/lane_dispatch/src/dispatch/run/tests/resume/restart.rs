@@ -141,7 +141,7 @@ fn a_split_or_a_stop_wakes_the_session_with_the_reasons_its_tree_held() {
         ] {
             assert!(w[0].contains(said), "{said}: {}", w[0]);
         }
-        assert!(!l7r_base::builder_pool::read(&h.common)[0].free());
+        assert!(!l7r_text::builder_pool::read(&h.common)[0].free());
         // said once
         let _ = reviewed(&h, "");
         assert!(woke(&h.common).is_empty());
@@ -279,7 +279,7 @@ fn a_continue_whose_tree_was_taken_or_briefed_by_hand_wakes_the_session_with_why
     );
     let by_hand = |h: &Held| {
         let l = json!({"utc": "2026-12-14T09:00:30Z", "event": "brief", "tree": h.tree});
-        std::fs::write(h.common.join(l7r_base::names::POOL_LOG), format!("{l}\n")).unwrap();
+        std::fs::write(h.common.join(l7r_text::names::POOL_LOG), format!("{l}\n")).unwrap();
     };
     ungranted(&by_hand, "was briefed by hand since its builder ended");
 }
@@ -480,7 +480,7 @@ fn an_override_under_a_live_runner_asks_no_start() {
     let h = spent("t98-live");
     let _ = verdict(&h, "VERDICT: STOP\nWHY: the same test is red.\n");
     h.t.real_locks();
-    let lock = l7r_base::tool::flock_within(&crate::locks::lock_path(&h.common), 5.0).unwrap();
+    let lock = l7r_os::tool::flock_within(&crate::locks::lock_path(&h.common), 5.0).unwrap();
     assert!(lock.is_some());
     let r = restart_override(&h, "T16", "the failure was the machine's");
     assert_eq!(r.code, 0, "{}", r.stderr);

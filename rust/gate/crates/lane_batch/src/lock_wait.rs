@@ -2,7 +2,7 @@
 // waiting, while the lane's log shows only the step it is at: which lock, and whose, would have to be found by hand.
 //
 // Every wait of the lane on a lock file is a `flock(1)` process under its runner: the shell's are, and so are the gate's own
-// (`l7r_base::tool::flock`, and `flock_within`, a second at a time). So each runner looks at the processes under it ([`watch`], a thread
+// (`l7r_os::tool::flock`, and `flock_within`, a second at a time). So each runner looks at the processes under it ([`watch`], a thread
 // of its own, since its step is what stands), and a file one of them has waited on for [`SAID_S`] is a `lock-wait` line on the lane's
 // log naming the lock's holder, once a wait; its end is a `lock-waited` line. `make lane` prints the wait while it stands
 // ([`status_line`]). A build slot or a compiler token, polled with no `flock` standing, is said each minute by its own wait

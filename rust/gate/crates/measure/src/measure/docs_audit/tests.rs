@@ -6,7 +6,7 @@ use std::path::Path;
 use super::{cli, glob};
 
 fn git(dir: &Path, args: &[&str]) {
-    let done = l7r_base::spawn::output(
+    let done = l7r_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(dir)

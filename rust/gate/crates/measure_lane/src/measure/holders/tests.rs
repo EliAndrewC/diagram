@@ -61,7 +61,7 @@ fn samples() -> String {
     for i in 0..=258_u32 {
         let t = epoch_iso("2026-12-01T09:59:00Z") + f64::from(i * 10);
         let (_, _, _, h, m, s) =
-            l7r_base::log::civil(epoch_iso("2026-12-01T09:59:00Z") as u64 + u64::from(i * 10));
+            l7r_os::log::civil(epoch_iso("2026-12-01T09:59:00Z") as u64 + u64::from(i * 10));
         let key = if i == 258 { "t" } else { "utc" };
         let rustc = if (t - epoch_iso("2026-12-01T10:02:00Z")).abs() < 1.0 {
             3

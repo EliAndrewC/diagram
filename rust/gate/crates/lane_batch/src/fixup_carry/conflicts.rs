@@ -209,7 +209,7 @@ pub(super) fn resolve(
     hunks: bool,
 ) -> Result<(String, bool), String> {
     let conflicts = Conflicts::new(stops, hunks);
-    let dir = l7r_base::tempdir::TempDir::new("l7r-lane-carry-hunks");
+    let dir = l7r_os::tempdir::TempDir::new("l7r-lane-carry-hunks");
     let mut done = Vec::new();
     loop {
         match next(&conflicts, &done) {

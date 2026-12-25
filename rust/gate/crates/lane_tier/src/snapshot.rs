@@ -410,7 +410,7 @@ fn run(t: &Tier, nth: usize, s: &str, d: &str, first: Option<&str>) -> Result<bo
             branches::short(s),
             taken.join("; "),
             branches::short(d),
-            l7r_base::layout::Layout::from_common(t.common)
+            l7r_text::layout::Layout::from_common(t.common)
                 .coordinator()
                 .display()
         );
@@ -552,7 +552,7 @@ pub(crate) fn timed(t: &Tier, tree: &Path, target: &str, attempt: &Path) -> (i32
 // no sweep that reads the logs meanwhile, so the rows it keeps parsed are dropped and their pages returned.
 pub(crate) fn waited(t: &Tier, tree: &Path, target: &str, attempt: &Path) -> i32 {
     l7r_lane::lane_log::tail::release(t.common);
-    l7r_base::arena::settle();
+    l7r_os::arena::settle();
     (t.make)(tree, target, attempt)
 }
 
@@ -620,7 +620,7 @@ fn append_to(attempt: &Path, text: &str) -> Result<(), String> {
 // The pool's refusal, as it said it.
 pub fn tree(common: &Path, commit: &str) -> Result<PathBuf, String> {
     // the coordinator's tree, from which the lane runner's `coordinator_tree` asks the pool too
-    let clone = &l7r_base::layout::Layout::from_common(common).coordinator();
+    let clone = &l7r_text::layout::Layout::from_common(common).coordinator();
     let mut args = vec!["check".to_owned()];
     if !commit.is_empty() {
         args.push(commit.to_owned());

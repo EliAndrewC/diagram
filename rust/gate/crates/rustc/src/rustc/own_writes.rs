@@ -42,7 +42,7 @@ pub(super) fn state_but(world: &World, but: &str) -> String {
         .arg("--state")
         .env(BESIDE, beside)
         .current_dir(&*world.root);
-    l7r_base::spawn::output(&mut asked)
+    l7r_os::spawn::output(&mut asked)
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
         .unwrap_or_default()
 }

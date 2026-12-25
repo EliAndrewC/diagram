@@ -73,7 +73,7 @@ pub(super) fn when(kept: Option<u64>) -> String {
     kept.map_or_else(
         || "kept at an unrecorded time".to_owned(),
         |at| {
-            let (year, month, day, hour, min, sec) = l7r_base::log::civil(at);
+            let (year, month, day, hour, min, sec) = l7r_os::log::civil(at);
             let ago = ago(now().saturating_sub(at));
             format!("kept {year:04}-{month:02}-{day:02}T{hour:02}:{min:02}:{sec:02}Z, {ago}")
         },

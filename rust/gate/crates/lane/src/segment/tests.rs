@@ -32,7 +32,7 @@ pub(super) fn hand_in(root: &Path, feature_task: &str) -> String {
         &format!("{feature_task}: a hand-in after {}", &n[..8]),
     );
     point(root, &format!("refs/heads/task/{feature}-{task}"), &c);
-    let log = root.join(".git").join(l7r_base::names::POOL_LOG);
+    let log = root.join(".git").join(l7r_text::names::POOL_LOG);
     let before = std::fs::read_to_string(&log).unwrap_or_default();
     let line = json!({"utc": "2026-12-05T16:00:00Z", "event": "done", "detail": feature_task, "commit": c, "handed_in": true});
     std::fs::write(&log, format!("{before}{line}\n")).unwrap();
@@ -94,8 +94,8 @@ fn a_watchdog_down_while_the_lane_runs_is_shown() {
     let wake = json!({"t": 1_797_963_900.0, "event": "wake"});
     watchdog::record(&common, &wake).unwrap();
     let hold = |name: &str| {
-        let lock = l7r_base::names::lane_dir(&common).join(name);
-        l7r_base::tool::flock_within(&lock, 5.0).unwrap().unwrap()
+        let lock = l7r_text::names::lane_dir(&common).join(name);
+        l7r_os::tool::flock_within(&lock, 5.0).unwrap().unwrap()
     };
     let _runner = hold(CHECK_LOCK);
     let since = local("2026-12-22T18:25:00Z");

@@ -4,12 +4,12 @@ use serde_json::{json, Value};
 
 use super::to_rule;
 use crate::checks::{common_dir, OWED};
-use l7r_base::names::{LANE_DIR, LANE_LOG};
-use l7r_base::testkit::clone_at;
+use l7r_os::testkit::clone_at;
+use l7r_text::names::{LANE_DIR, LANE_LOG};
 
 fn git(root: &Path, args: &[&str]) {
     let who = ["-c", "user.email=t@t", "-c", "user.name=t"];
-    let said = l7r_base::tool::ask(root, "git", &[&who[..], args].concat(), "");
+    let said = l7r_os::tool::ask(root, "git", &[&who[..], args].concat(), "");
     assert!(said.ok(), "{}", said.err);
 }
 
@@ -87,7 +87,7 @@ fn the_lane_s_own_ask_is_not_closed_by_its_task_s_tick() {
     branch(&d, "staging", "- [x] T1 again\n");
     // an ask made by hand has no line in the lane log
     assert_eq!(ruled(&d, &rows).len(), 2);
-    let said = l7r_base::tool::ask(&d, "git", &["rev-parse", "staging"], "");
+    let said = l7r_os::tool::ask(&d, "git", &["rev-parse", "staging"], "");
     let log = common_dir(&d).join(LANE_DIR);
     std::fs::create_dir_all(&log).unwrap();
     let line =

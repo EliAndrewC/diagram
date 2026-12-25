@@ -3,8 +3,8 @@
 
 use std::path::Path;
 
-use l7r_base::env::Rooted;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
+use l7r_text::env::Rooted;
 use serde_json::json;
 
 use super::borrow::none;

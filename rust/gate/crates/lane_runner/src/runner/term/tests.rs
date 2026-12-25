@@ -42,7 +42,7 @@ fn a_term_to_the_runner_alone_ends_its_group() {
             std::thread::sleep(Duration::from_secs(1));
         }
     }
-    let dir = l7r_base::tempdir::TempDir::new("lane-term");
+    let dir = l7r_os::tempdir::TempDir::new("lane-term");
     let note = dir.join("note");
     let mut runner = Command::new(std::env::current_exe().unwrap())
         .args([

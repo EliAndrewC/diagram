@@ -187,7 +187,7 @@ fn read_tree(root: &Path) -> Vec<Entry> {
 }
 
 fn git(root: &Path, args: &[&str]) -> String {
-    l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(args))
+    l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args))
         .ok()
         .filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
@@ -284,7 +284,7 @@ fn today() -> String {
     let secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
-    let (y, m, d, ..) = l7r_base::log::civil(secs);
+    let (y, m, d, ..) = l7r_os::log::civil(secs);
     format!("{y:04}-{m:02}-{d:02}")
 }
 
@@ -422,9 +422,9 @@ fn detail(what: &[String]) -> String {
 // A firing, recorded in the guard log. Its context holds everything refused, uncut, for an escape too: whether a refusal was false is
 // judged from what it named, and the tree judged tells a test's fixture from work.
 fn record(root: &Path, log: &Path, event: &str, detail: &str, context: Value) {
-    let _ = l7r_base::log::write_at(
+    let _ = l7r_os::log::write_at(
         log,
-        &l7r_base::log::Entry {
+        &l7r_os::log::Entry {
             guard: "audit-register",
             event,
             detail,
@@ -503,7 +503,7 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     match args.first().map(String::as_str) {
         Some("--selftest") => selftest(),
         Some("--delta") => match args.get(1) {
-            Some(r) => l7r_base::untracked::held(|| delta(Path::new(r), std::env::var(ESCAPE).ok().as_deref(), &l7r_base::log::dir())),
+            Some(r) => l7r_base::untracked::held(|| delta(Path::new(r), std::env::var(ESCAPE).ok().as_deref(), &l7r_os::log::dir())),
             None => Outcome::usage("usage: l7r-gate check audit-register --delta ROOT\n"),
         },
         Some("--range") => match (args.get(1), args.get(2)) {

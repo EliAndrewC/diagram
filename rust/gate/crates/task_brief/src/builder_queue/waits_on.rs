@@ -45,7 +45,7 @@ pub fn written(
     }
     let spec = l7r_gate_task_base::feature_path_at(&p.clone, rev, key);
     let spec = spec.ok_or_else(|| format!("staging holds no directory of feature {key}"))?;
-    let path = format!("{spec}/{}", l7r_base::names::QUEUE_FILE);
+    let path = format!("{spec}/{}", l7r_text::names::QUEUE_FILE);
     let shown = crate::git_out(&p.clone, &["show", &format!("{rev}:{path}")]);
     let held = shown.ok().filter(|o| o.status.success());
     let old = held.map_or_else(
@@ -70,7 +70,7 @@ fn asked(key: &str, tasks: &[String], on: &str) -> Result<Vec<String>, String> {
             Some((f, t)) => (feature_key(f), t),
             None => (key.to_owned(), w),
         };
-        if !l7r_base::py_text::is_task(t) {
+        if !l7r_text::py_text::is_task(t) {
             return Err(format!("WAITS={w} is no task: name the task waited on, T<n> of feature {key} or <feature>:T<n>; a wait on the GM, the lane or the session is the session's to write (make queue-add WAITS=), so say it in your report"));
         }
         if f == key && tasks.iter().any(|o| o == t) {

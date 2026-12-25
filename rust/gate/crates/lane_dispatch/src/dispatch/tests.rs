@@ -272,11 +272,11 @@ fn a_prompt_file_that_cannot_be_written_says_why() {
 fn a_word_of_the_caller_s_make_reaches_no_builder() {
     if std::env::var_os("PROCEDURE").is_none() {
         let name = "dispatch::tests::a_word_of_the_caller_s_make_reaches_no_builder";
-        let (passed, said) = l7r_base::testkit::passes_in_time(name, "PROCEDURE", 60);
+        let (passed, said) = l7r_os::testkit::passes_in_time(name, "PROCEDURE", 60);
         assert!(passed && said.contains("1 passed"), "{said}");
         return;
     }
-    let t = l7r_base::tempdir::TempDir::new("dispatch-words");
+    let t = l7r_os::tempdir::TempDir::new("dispatch-words");
     let common = t.path().join(".git");
     let script = "echo \"[$PROCEDURE] [$L7R_LANE_AGENT]\"".to_owned();
     let sh = ["sh".to_owned(), "-c".to_owned(), script];

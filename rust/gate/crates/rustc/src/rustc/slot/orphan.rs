@@ -13,7 +13,7 @@
 
 use std::path::Path;
 
-use l7r_base::signal::{send, Target, SIGTERM};
+use l7r_os::signal::{send, Target, SIGTERM};
 
 use super::hung::compiling;
 use crate::rustc::alive;

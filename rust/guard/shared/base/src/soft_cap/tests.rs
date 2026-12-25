@@ -6,7 +6,7 @@ use serde_json::json;
 
 use super::{cap_dir, cap_in_force, object, of, pct, raised, reading, safe, value, SoftCap};
 use super::{Reading, DEFAULT_CAP};
-use crate::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn near(a: f64, b: f64) -> bool {
     (a - b).abs() < 1e-9

@@ -50,7 +50,7 @@ fn place(word: &str, env: &Env, home: &str, from: Option<&str>) -> Option<String
 
 // A held word as the shell reads it, the quotes inside it kept.
 fn held_text(word: &str, env: &Env, home: &str) -> String {
-    let word = l7r_base::shape::shlex(&shown(word))
+    let word = l7r_text::shape::shlex(&shown(word))
         .unwrap_or_default()
         .concat();
     substituted(&word, env, home)
@@ -63,7 +63,7 @@ fn script(
     env: &Env,
     home: &str,
 ) -> Option<String> {
-    let name = l7r_base::spelled::name_of(toks.first()?);
+    let name = l7r_text::spelled::name_of(toks.first()?);
     if name == "eval" {
         let words: Vec<String> = toks[1..].iter().map(|t| held_text(t, env, home)).collect();
         return Some(words.join(" "));
@@ -113,7 +113,7 @@ impl Runs {
             }
             return;
         }
-        match toks.first().map(|t| l7r_base::spelled::name_of(t)) {
+        match toks.first().map(|t| l7r_text::spelled::name_of(t)) {
             Some("export") => {
                 for t in &toks[1..] {
                     if let Some(dir) = t.strip_prefix(GIT_DIR) {

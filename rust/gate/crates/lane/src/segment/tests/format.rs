@@ -44,8 +44,8 @@ fn the_minutes_since_a_start_reach_the_template_as_a_number() {
             clippy::cast_sign_loss,
             reason = "a time of this century, in seconds"
         )]
-        let at = (l7r_base::iso::now() - minutes * 60.0) as u64;
-        l7r_base::iso::utc(at)
+        let at = (l7r_os::iso::now() - minutes * 60.0) as u64;
+        l7r_os::iso::utc(at)
     };
     super::lines(
         root,

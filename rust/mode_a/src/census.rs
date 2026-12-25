@@ -14,10 +14,10 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_base::pyjson::{loads, py_str, truthy};
-use l7r_base::pyjson::{plain, py_float};
 use l7r_gate_core::Reply;
 use l7r_gate_research::Error;
+use l7r_text::pyjson::{loads, py_str, truthy};
+use l7r_text::pyjson::{plain, py_float};
 use serde_json::Value;
 
 use crate::py::{iterate, os_error, type_name, uncaught};

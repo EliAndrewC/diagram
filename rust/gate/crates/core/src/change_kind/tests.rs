@@ -1,5 +1,5 @@
 // The kind tag's readers of the tasks files; the tag's forms and each kind's follow limits are tested where they live,
-// `l7r_base::change_kind`.
+// `l7r_os::change_kind`.
 
 // Every part of a feature's tasks files read by its id's key, a task on two lines read by the tagged one.
 #[test]

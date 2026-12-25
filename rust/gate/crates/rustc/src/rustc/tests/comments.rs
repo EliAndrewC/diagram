@@ -9,7 +9,7 @@ use super::fakes::{commit, git, held};
 // Asserts CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing.
 #[test]
 fn the_verdict_reads_the_tree_s_delta() {
-    let dir = l7r_base::tempdir::TempDir::new("485-t58-comments");
+    let dir = l7r_os::tempdir::TempDir::new("485-t58-comments");
     let root = dir.path();
     held(root);
     std::fs::create_dir_all(root.join("c/src")).unwrap();
@@ -95,7 +95,7 @@ fn the_verb_names_its_base() {
 #[test]
 fn a_held_tree_s_delta_is_read_from_its_own_start() {
     // a tree taken on staging's tip stands past develop, and the commits between, other tasks', are none of its own
-    let dir = l7r_base::tempdir::TempDir::new("485-t69-comments");
+    let dir = l7r_os::tempdir::TempDir::new("485-t69-comments");
     let root = std::fs::canonicalize(dir.path()).unwrap();
     held(&root);
     std::fs::write(root.join("lib.rs"), "fn f() {}\n").unwrap();
@@ -110,7 +110,7 @@ fn a_held_tree_s_delta_is_read_from_its_own_start() {
     // no start recorded: develop's merge base, the other task's file read as code
     assert_eq!(run(&root, &args).stdout, "code\n");
     let pool = serde_json::json!({"trees": [{"tree": root, "tasks": ["T69"], "start": "staging", "base": head}]});
-    let file = root.join(".git").join(l7r_base::builder_pool::FILE);
+    let file = root.join(".git").join(l7r_text::builder_pool::FILE);
     std::fs::write(file, pool.to_string()).unwrap();
     let reply = run(&root, &args);
     assert_eq!(reply.stdout, "comments\n", "{}", reply.stderr);
@@ -125,7 +125,7 @@ fn a_held_tree_s_delta_is_read_from_its_own_start() {
 // Asserts CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing.
 #[test]
 fn a_deletion_compiles_nothing_in_a_light_tree_alone() {
-    let dir = l7r_base::tempdir::TempDir::new("s1513-deletion");
+    let dir = l7r_os::tempdir::TempDir::new("s1513-deletion");
     for (name, line) in [("light1", "comments"), ("b1", "code")] {
         let root = dir.path().join(name);
         std::fs::create_dir_all(&root).unwrap();

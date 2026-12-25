@@ -8,7 +8,7 @@ use super::case::{clone_head_at, read_dispatch, set_field, set_model};
 use super::{cli, fold_usage, outside_paths, read, replayable, signature, text_of, Trial};
 
 fn git(dir: &Path, args: &[&str]) -> String {
-    let said = l7r_base::testkit::git::run(&dir.to_string_lossy(), args);
+    let said = l7r_os::testkit::git::run(&dir.to_string_lossy(), args);
     assert!(said.ok(), "{args:?}: {}", said.err);
     said.out.trim().to_owned()
 }
@@ -33,7 +33,7 @@ fn lines(path: &Path, records: &[Value]) {
 // The develop branch layout: a main checkout `<scratch>/m` holding the common directory, with one commit and an agent file; the
 // coordinator's tree at `m/.worktrees/coordinator` (git's own `git worktree add`, so its `.git` is a FILE), the registry naming it; and
 // the stand-in `claude`. The trial reads from the coordinator's tree.
-fn world(tag: &str) -> (l7r_base::tempdir::TempDir, Trial) {
+fn world(tag: &str) -> (l7r_os::tempdir::TempDir, Trial) {
     let top = crate::checks::scratch(tag);
     let main = top.join("m");
     std::fs::create_dir_all(main.join(".claude/agents")).unwrap();
@@ -52,17 +52,17 @@ fn world(tag: &str) -> (l7r_base::tempdir::TempDir, Trial) {
     git(&main, &["add", "."]);
     git(&main, &["commit", "-qm", "a"]);
     let coordinator = role_tree(&main, "coordinator");
-    let entry = l7r_base::builder_pool::Tree {
+    let entry = l7r_text::builder_pool::Tree {
         tree: coordinator.clone(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&main.join(".git"), &[entry]).unwrap();
-    let layout = l7r_base::layout::Layout::of(&coordinator).unwrap();
+    l7r_text::builder_pool::write(&main.join(".git"), &[entry]).unwrap();
+    let layout = l7r_text::layout::Layout::of(&coordinator).unwrap();
     assert_eq!(
         (layout.shape(), layout.main_checkout()),
-        (l7r_base::layout::Shape::Layout, main)
+        (l7r_text::layout::Shape::Layout, main)
     );
     let claude = top.join("claude");
     crate::write_executable(&claude, "#!/bin/sh\nprintf '{\"session_id\": \"sess\", \"result\": \"the reply\", \"num_turns\": 3, \"usage\": {\"input_tokens\": 1000, \"output_tokens\": 5}, \"modelUsage\": {\"m\": 1}, \"duration_ms\": 2000, \"total_cost_usd\": 0.5}'\n");
@@ -376,7 +376,7 @@ fn case(
     tag: &str,
     prompt: &str,
     extra: &[&str],
-) -> (l7r_base::tempdir::TempDir, Trial, PathBuf, crate::Reply) {
+) -> (l7r_os::tempdir::TempDir, Trial, PathBuf, crate::Reply) {
     let (top, t) = world(tag);
     let tr = transcript(&top, prompt);
     let out = top.join("case");
@@ -506,7 +506,7 @@ fn prepare_names_what_is_not_a_fair_re_run() {
         .stdout
         .contains("MISSING (not a fair re-run): /tmp/l7r-nothing-here/x"));
     assert_eq!(meta(&out)["missing"][0], "/tmp/l7r-nothing-here/x");
-    let bundle = l7r_base::tempdir::TempDir::new("gate-mt-bundle");
+    let bundle = l7r_os::tempdir::TempDir::new("gate-mt-bundle");
     std::fs::create_dir_all(bundle.join("deep")).unwrap();
     std::fs::write(bundle.join("deep/MANIFEST.md"), "x").unwrap();
     let tr = transcript(
@@ -799,7 +799,7 @@ fn the_paths_a_prompt_names_outside_any_checkout_in_the_develop_branch_layout() 
 }
 
 // [`world`] with a builder's tree `b1` one commit ahead of the coordinator's.
-fn layout_world(tag: &str) -> (l7r_base::tempdir::TempDir, Trial, PathBuf) {
+fn layout_world(tag: &str) -> (l7r_os::tempdir::TempDir, Trial, PathBuf) {
     let (top, t) = world(tag);
     let b1 = role_tree(&top.join("m"), "b1");
     git(&b1, &["commit", "-q", "--allow-empty", "-m", "b"]);
@@ -878,7 +878,7 @@ fn in_the_develop_branch_layout_main_at_the_time_is_the_main_checkout_s_and_a_di
 #[test]
 fn a_snapshot_of_a_clone_in_no_git_tree_reads_the_clone_as_its_checkout() {
     let (top, mut t) = world("mt-snapshot-lone");
-    let lone = l7r_base::tempdir::TempDir::new("mt-snapshot-lone-clone");
+    let lone = l7r_os::tempdir::TempDir::new("mt-snapshot-lone-clone");
     t.clone = lone.path().to_path_buf();
     let out = top.join("case");
     std::fs::create_dir_all(&out).unwrap();

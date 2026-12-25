@@ -38,7 +38,7 @@ pub fn unmet(clone: &Path, common: &Path, word: &str) -> Option<String> {
         Cond::Feature(n) => features(At::Tree(clone), Which::Open)
             .unwrap_or_default()
             .iter()
-            .any(|f| l7r_base::names::key_of(&f.name) == n)
+            .any(|f| l7r_text::names::key_of(&f.name) == n)
             .then(|| format!("feature {n}")),
     }
 }

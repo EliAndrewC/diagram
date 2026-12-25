@@ -41,7 +41,7 @@ pub fn still_owed(owed: Vec<Pass>, repo: &Path) -> Result<Vec<Pass>, String> {
 
 // `git -C <repo> <args>`'s stdout, "" where it fails.
 fn git(repo: &Path, args: &[&str]) -> String {
-    l7r_base::spawn::output(Command::new("git").arg("-C").arg(repo).args(args))
+    l7r_os::spawn::output(Command::new("git").arg("-C").arg(repo).args(args))
         .ok()
         .filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())

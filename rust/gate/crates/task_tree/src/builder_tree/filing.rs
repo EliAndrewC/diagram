@@ -45,7 +45,7 @@ pub(super) fn beside(p: &Pool, env: &Env) -> String {
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
-    match l7r_base::spawn::spawn(&mut filing) {
+    match l7r_os::spawn::spawn(&mut filing) {
         Ok(_) => "builder-tree: the clone's HEAD is being filed onto staging, beside this handout\n".to_owned(),
         Err(e) => format!("builder-tree: the clone's HEAD is not filed onto staging ({program}: {e}) - the handout stands; file it: make file-staged in {}\n", p.clone.display()),
     }
@@ -54,7 +54,7 @@ pub(super) fn beside(p: &Pool, env: &Env) -> String {
 // `builder-tree file-head`: the clone's HEAD filed onto `staging`, where `staging` lacks it, no other filing of it runs and each commit it
 // carries is one a handout may file (`settled.rs`'s `filing`). Exit 1 where the filing stopped.
 pub(super) fn file_head(p: &Pool, env: &Env) -> Reply {
-    let lock = match l7r_base::tool::flock_within(&p.common.join(LOCK), 0.0) {
+    let lock = match l7r_os::tool::flock_within(&p.common.join(LOCK), 0.0) {
         Ok(Some(held)) => held,
         Ok(None) => {
             let busy = "builder-tree: another filing of the clone's HEAD is under way\n";
@@ -67,7 +67,7 @@ pub(super) fn file_head(p: &Pool, env: &Env) -> Reply {
         }
     };
     let made = filed(p, env);
-    l7r_base::tool::flock_released(&lock);
+    l7r_os::tool::flock_released(&lock);
     made
 }
 

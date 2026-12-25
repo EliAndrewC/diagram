@@ -10,7 +10,7 @@ use std::cell::RefCell;
 use std::path::Path;
 use std::sync::{Arc, LazyLock};
 
-use l7r_base::kept_text;
+use l7r_text::kept_text;
 use serde_json::{Map, Value};
 
 // The list, under the tree that holds the record.

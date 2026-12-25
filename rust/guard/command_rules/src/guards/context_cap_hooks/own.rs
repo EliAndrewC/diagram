@@ -106,7 +106,7 @@ mod tests {
 
     #[test]
     fn a_feature_word_reads_as_its_one_directory() {
-        let d = l7r_base::tempdir::TempDir::new("context-cap-own-feature");
+        let d = l7r_os::tempdir::TempDir::new("context-cap-own-feature");
         for n in ["451-x", "452-a", "452-b", "main"] {
             std::fs::create_dir_all(d.path().join("specs").join(n)).unwrap();
         }

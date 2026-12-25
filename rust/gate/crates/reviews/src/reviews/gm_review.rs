@@ -26,12 +26,12 @@ use std::path::{Component, Path, PathBuf};
 use std::process::Command;
 
 use fancy_regex::Regex;
-use l7r_base::names::{key_of, STANDALONE};
-use l7r_base::py_text::split;
-use l7r_base::pyjson::dumps;
 use l7r_gate_core::spec_dir;
 use l7r_records::features::{self, lookup, rulings};
 use l7r_records::gm_questions::is_question_row;
+use l7r_text::names::{key_of, STANDALONE};
+use l7r_text::py_text::split;
+use l7r_text::pyjson::dumps;
 use serde_json::{json, Map, Value};
 
 use self::py::{get, has, py_int, py_str, read_text, wrote};
@@ -68,7 +68,7 @@ struct Ctx<'a> {
 // A pattern the code itself writes (a feature's number is all it takes in), never one that fails to compile.
 #[must_use]
 fn re(p: &str) -> Regex {
-    l7r_base::regex::build(p).unwrap_or_else(|_| unreachable!("a pattern of the code's own"))
+    l7r_text::regex::build(p).unwrap_or_else(|_| unreachable!("a pattern of the code's own"))
 }
 
 // A feature's number, from its directory's name; the standalone tasks' home by their word.
@@ -472,7 +472,7 @@ fn feature(root: &Path, f: &str) -> R<PathBuf> {
 
 // `git <args>`'s whole output in `root`, or None where it failed.
 fn git_out(root: &Path, args: &[&str]) -> Option<String> {
-    l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(args))
+    l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args))
         .ok()
         .filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
@@ -491,7 +491,7 @@ fn lines(prefix: &str, items: &[String]) -> String {
 
 // The command line: the verbs in [`USAGE`]. The questions still in old rows are taken into the list first.
 fn run(args: &[String], ctx: &Ctx) -> R<Reply> {
-    if l7r_base::layout::common_dir(ctx.root).is_some() {
+    if l7r_text::layout::common_dir(ctx.root).is_some() {
         l7r_records::gm_questions::sync(ctx.root).map_err(Raised::Trace)?;
     }
     let a: Vec<&str> = args.iter().map(String::as_str).collect();
@@ -563,7 +563,7 @@ pub fn cli(args: &[String], impl_check: super::closing::ImplCheck) -> Reply {
         root: &root,
         tree: &tree,
         impl_check,
-        words: l7r_base::py_text::strip(&words),
+        words: l7r_text::py_text::strip(&words),
         columns: &py::columns,
     };
     cli_in(args, &ctx)

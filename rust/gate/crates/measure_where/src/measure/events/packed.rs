@@ -10,7 +10,7 @@ use std::hash::{BuildHasher as _, RandomState};
 use std::num::NonZeroU32;
 use std::sync::{LazyLock, PoisonError, RwLock};
 
-use l7r_base::log::civil;
+use l7r_os::log::civil;
 use serde_json::{Map, Value};
 
 use super::ts;

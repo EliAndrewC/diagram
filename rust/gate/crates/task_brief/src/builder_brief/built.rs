@@ -285,7 +285,7 @@ pub fn found<'a>(
         return None;
     }
     // shared and not copied: the lane's runner asks this of each pick it offers
-    let pool = l7r_lane::lane_log::tail::rows(&common.join(l7r_base::names::POOL_LOG));
+    let pool = l7r_lane::lane_log::tail::rows(&common.join(l7r_text::names::POOL_LOG));
     let keys = passed(clone, staged);
     let at = Reads {
         on: &|c| on_branch(clone, c),

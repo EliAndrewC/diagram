@@ -16,7 +16,7 @@ covers: rule of scripts/container/builder-brief.md: a builder's tree comes from 
 covers: rust/guard/builders/src/guards/builder_confine_hooks.rs
 ---
 
-451 T285 (`rust/gate/crates/task_tree/src/builder_tree.rs`, `rust/guard/shared/base/src/builder_pool.rs`,
+451 T285 (`rust/gate/crates/task_tree/src/builder_tree.rs`, `rust/guard/shared/text/src/builder_pool.rs`,
 `rust/guard/run_state/src/guards/builder_pool_hooks.rs`). The GM, 2026-11-26, `F451/request.md`, "2026-11-26: builder worktrees (451 T285)".
 `make builder-tree T=<task>` hands out a free tree of the clone's pool, brought to the clone's HEAD and held by the task, and
 makes one more (cold, said so, its guard built) only when none is free and the pool is under its cap; `make land` frees a landed

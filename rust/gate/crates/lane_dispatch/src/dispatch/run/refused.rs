@@ -48,7 +48,7 @@ pub fn standing(lines: &[Value], run: &str, ours: &dyn Fn(&str) -> bool) -> Opti
         if l["move"] == DISPATCHED {
             out = None;
         } else if l["move"] == REFUSED {
-            let at = l["utc"].as_str().and_then(l7r_base::iso::parse);
+            let at = l["utc"].as_str().and_then(l7r_os::iso::parse);
             let s = out.get_or_insert_with(|| Standing {
                 since: at.unwrap_or(0.0),
                 said: String::new(),
@@ -80,7 +80,7 @@ pub fn minutes_owed(
     } else {
         crate::locks::knob(env, FREE_KNOB, FREE_S).unwrap_or(FREE_S)
     };
-    let clock = l7r_base::iso::parse(now).unwrap_or(0.0);
+    let clock = l7r_os::iso::parse(now).unwrap_or(0.0);
     let before = standing(&crate::log::read(common), run, &|n| n == name);
     // a first refusal has stood no time
     let first = Standing {

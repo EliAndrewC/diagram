@@ -25,7 +25,7 @@ fn under_batch(fx: &mut Fx, snapshot: Option<&str>) {
         line["snapshot"] = s.into();
     }
     put(&fx.root, ".git/l7r-lane/lane.jsonl", &format!("{line}\n"));
-    fx.land.root = l7r_base::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "449-1")]);
+    fx.land.root = l7r_text::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "449-1")]);
 }
 
 // T7, filed in the snapshot alone, is landed beside T1, neither ticked, and the batch says each box left open once.

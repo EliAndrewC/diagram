@@ -37,7 +37,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_base::spawn;
+use l7r_os::spawn;
 use serde_json::{json, Value};
 
 use super::process_coverage::ledger::ident_form;

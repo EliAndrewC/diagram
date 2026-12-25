@@ -15,8 +15,8 @@ fn of(name: &str, steps: std::ops::Range<usize>) -> String {
 }
 
 // A repository whose one crate's library is `text`, committed on `develop`.
-fn world(tag: &str, text: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
-    let dir = l7r_base::tempdir::TempDir::new(tag);
+fn world(tag: &str, text: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
+    let dir = l7r_os::tempdir::TempDir::new(tag);
     let root = std::fs::canonicalize(dir.path()).unwrap();
     fakes::held(&root);
     std::fs::create_dir_all(root.join("rust/c/src")).unwrap();
@@ -37,7 +37,7 @@ fn hold(root: &Path, task: &str, since: &str) {
     let held = serde_json::json!({"trees": [{"tree": root, "feature": "9001", "tasks": [task], "since": since,
         "start": "develop", "base": head}]});
     std::fs::write(
-        root.join(".git").join(l7r_base::builder_pool::FILE),
+        root.join(".git").join(l7r_text::builder_pool::FILE),
         held.to_string(),
     )
     .unwrap();

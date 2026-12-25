@@ -149,15 +149,15 @@ pub fn flight_live(root: &Path) -> Result<Vec<String>, crate::record::repo::Fail
 }
 
 // A temporary directory no other run of this process or another takes, removed when it is dropped - on a `?` and a panic too.
-pub fn temp_dir(tag: &str) -> l7r_base::tempdir::TempDir {
-    l7r_base::tempdir::TempDir::new(&format!("claims-{tag}"))
+pub fn temp_dir(tag: &str) -> l7r_os::tempdir::TempDir {
+    l7r_os::tempdir::TempDir::new(&format!("claims-{tag}"))
 }
 
 // `git -C dir args...` fed `input`; its stdout, or None where it failed.
 #[must_use]
 pub fn stdin_git(dir: &Path, args: &[&str], input: &str) -> Option<String> {
     let mut cmd = std::process::Command::new("git");
-    let done = l7r_base::spawn::fed(cmd.arg("-C").arg(dir).args(args), input.to_owned()).ok()?;
+    let done = l7r_os::spawn::fed(cmd.arg("-C").arg(dir).args(args), input.to_owned()).ok()?;
     done.status
         .success()
         .then(|| String::from_utf8_lossy(&done.stdout).into_owned())
@@ -257,7 +257,7 @@ type Top<'a> = (String, Option<String>, &'a str, &'a [String]);
 fn toplevel(root: &str) -> PathBuf {
     let top = crate::record::repo::git(Path::new(root), &["rev-parse", "--show-toplevel"]);
     let top = if top.is_empty() { root.to_owned() } else { top };
-    PathBuf::from(l7r_base::py_text::strip(&top))
+    PathBuf::from(l7r_text::py_text::strip(&top))
 }
 
 // The patterns are compiled side by side, once a process: each on a thread of its own while the command asks git for the tree, a

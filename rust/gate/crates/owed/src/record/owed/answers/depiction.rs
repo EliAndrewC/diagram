@@ -6,7 +6,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::iso;
+use l7r_os::iso;
 use serde_json::Value;
 
 use super::{answered, read_answer};

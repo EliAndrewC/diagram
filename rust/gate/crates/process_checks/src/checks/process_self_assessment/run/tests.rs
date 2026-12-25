@@ -88,7 +88,7 @@ fn holds(dir: &Path, needle: &str) -> bool {
 }
 
 // A started run with the author's copy filled and committed.
-fn authored(tag: &str) -> l7r_base::tempdir::TempDir {
+fn authored(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = held(tag);
     ident(&root);
     start(&root, "SOME_RULE", "2026-12-07").unwrap();
@@ -468,7 +468,7 @@ fn a_bundle_or_a_run_that_cannot_be_written_is_refused() {
 }
 
 // `authored`, the measurer's figures written and the assessor's bundle taken, its record committed.
-fn assessed(tag: &str) -> l7r_base::tempdir::TempDir {
+fn assessed(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = authored(tag);
     put(&root, &format!("{RUN}/figures.md"), "- 5 of 6\n");
     bundle(

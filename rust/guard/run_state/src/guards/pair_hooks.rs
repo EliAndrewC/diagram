@@ -20,9 +20,9 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use l7r_base::log::{self, Entry};
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log::{self, Entry};
+use l7r_os::session::Session;
 
 pub const GUARD: Guard = Guard {
     name: "pair-hooks",
@@ -75,16 +75,16 @@ impl Ctx<'_> {
 }
 
 // `l7r-gate reviews <args>` from the guard's tree: the review lookups, the glyph hour and the checkpoint.
-pub(crate) fn reviews(cx: &Ctx, args: &[&str]) -> l7r_base::tool::Said {
+pub(crate) fn reviews(cx: &Ctx, args: &[&str]) -> l7r_os::tool::Said {
     let mut all = vec!["reviews"];
     all.extend_from_slice(args);
     gate(cx, &all)
 }
 
 // `l7r-gate <args>` from the guard's tree, its freshness walk shared with the process's other gate calls (`tool::ask_gate`).
-pub(crate) fn gate(cx: &Ctx, args: &[&str]) -> l7r_base::tool::Said {
+pub(crate) fn gate(cx: &Ctx, args: &[&str]) -> l7r_os::tool::Said {
     let script = cx.tree.join("scripts/gates/l7r-gate.sh");
-    l7r_base::tool::ask_gate(&cx.clone, &script, args, "")
+    l7r_os::tool::ask_gate(&cx.clone, &script, args, "")
 }
 
 // The tree the guard runs from: `L7R_GUARD_TREE`, which the wrapper and the suites' shim export, else `cwd`.
@@ -108,7 +108,7 @@ fn find_root(session: &Session, cwd: &Path) -> Option<(PathBuf, bool)> {
 // Whether the work tree `top` is main's: in the develop branch layout the layout resolver's main checkout, whether or not a
 // `.clones/` stands in it; in the older layout a tree outside `.clones/` that holds one.
 fn is_main(top: &Path) -> bool {
-    use l7r_base::layout::{Layout, Shape};
+    use l7r_text::layout::{Layout, Shape};
     match Layout::of(top).filter(|l| l.shape() == Shape::Layout) {
         Some(l) => std::fs::canonicalize(top).is_ok_and(|t| t == l.main_checkout()),
         None => !top.to_string_lossy().contains("/.clones/") && top.join(".clones").is_dir(),
@@ -145,7 +145,7 @@ fn judge(cx: &Ctx) -> Vec<Answer> {
 // `echo make done` and reads a shell's `-c` string. A dry run is none.
 #[must_use]
 pub fn is_gate_invocation(cmd: &str) -> bool {
-    use l7r_base::shape::{strip_heredocs, strip_quotes};
+    use l7r_text::shape::{strip_heredocs, strip_quotes};
     let dry = [
         "-n",
         "--dry-run",

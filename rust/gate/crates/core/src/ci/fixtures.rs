@@ -61,8 +61,8 @@ pub fn commit(dir: &Path, rel: &str, text: &str) {
 }
 
 // A scratch directory of the test, removed when it is dropped.
-pub fn scratch(tag: &str) -> l7r_base::tempdir::TempDir {
-    l7r_base::tempdir::TempDir::new(&format!("gate-ci-{tag}"))
+pub fn scratch(tag: &str) -> l7r_os::tempdir::TempDir {
+    l7r_os::tempdir::TempDir::new(&format!("gate-ci-{tag}"))
 }
 
 // `dir` made a repository of `main` with an identity, by git. `maintenance.auto` is off because each commit would start a process
@@ -76,7 +76,7 @@ fn init(dir: &Path) {
 
 // A repository, with `origin/main` at its first commit, and one engine file. Git makes it once in a process; each call writes that one
 // again and starts no git.
-pub fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
+pub fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
     static REPO: LazyLock<Kept> = LazyLock::new(|| {
         Kept::of("kept-repo", |dir| {
             init(dir);
@@ -97,20 +97,20 @@ pub fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
 // Where the repository cannot be made.
 pub fn held(dir: &Path, more: &[&str]) {
     let words = [&["init", "-q"], more].concat();
-    l7r_base::testkit::git::run(&dir.to_string_lossy(), &words);
+    l7r_os::testkit::git::run(&dir.to_string_lossy(), &words);
 }
 
 // A scratch directory in no repository, for a test whose code asks git about one: each question is answered from values, as [`held`]'s are,
 // that there is none here.
-pub fn no_repo(tag: &str) -> l7r_base::tempdir::TempDir {
+pub fn no_repo(tag: &str) -> l7r_os::tempdir::TempDir {
     let dir = scratch(tag);
     held(&dir.join(".held"), &[]);
     dir
 }
 
-// [`repo`], held in memory ([`l7r_base::testkit::git`]): no process is started for it, nor for what is asked of it through
+// [`repo`], held in memory ([`l7r_os::testkit::git`]): no process is started for it, nor for what is asked of it through
 // [`crate::spawn`].
-pub fn held_repo(tag: &str) -> l7r_base::tempdir::TempDir {
+pub fn held_repo(tag: &str) -> l7r_os::tempdir::TempDir {
     let dir = scratch(tag);
     held(&dir, &["-b", "main"]);
     based(&dir);

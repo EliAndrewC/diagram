@@ -10,8 +10,8 @@ fn put(root: &Path, file: &str, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-fn tree(tag: &str) -> l7r_base::tempdir::TempDir {
-    let root = l7r_base::tempdir::TempDir::new(&format!("guard-deps-{tag}"));
+fn tree(tag: &str) -> l7r_os::tempdir::TempDir {
+    let root = l7r_os::tempdir::TempDir::new(&format!("guard-deps-{tag}"));
     for (file, text) in [
         (
             "scripts/hooks/a-hooks.sh",
@@ -329,7 +329,7 @@ fn the_held_suite_holds_every_file_of_the_scripts_it_copies() {
 #[test]
 fn the_check_is_green_on_a_tree_followed_as_it_is_read_and_names_each_rule_that_fails() {
     let check = |root: &Path| answer(&Tree::at(root), &strings(&["--check"]));
-    let bare = l7r_base::tempdir::TempDir::new("guard-deps-check-bare");
+    let bare = l7r_os::tempdir::TempDir::new("guard-deps-check-bare");
     let said = check(&bare);
     assert_eq!((said.code, said.stdout.as_str()), (1, ""));
     for part in [

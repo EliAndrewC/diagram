@@ -41,7 +41,7 @@ pub fn kept_dir(clone: &Path, unit: &str) -> PathBuf {
 
 // Where a declared change-scoped round's prompt and declaration live: `.git/review-scoped/<unit>/`.
 fn scoped_dir(clone: &Path, unit: &str) -> PathBuf {
-    l7r_base::layout::common_git_dir(clone)
+    l7r_text::layout::common_git_dir(clone)
         .join("review-scoped")
         .join(unit)
 }

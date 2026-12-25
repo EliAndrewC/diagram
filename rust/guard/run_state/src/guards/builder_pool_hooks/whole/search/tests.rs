@@ -19,8 +19,8 @@ fn add(dir: &Path, pid: &str, parent: &str, line: &str, comm: &str) {
 }
 
 // The container's own: init 1 and its sleep 7, beside another child of 1's, a session's sleep under 40, and one that lost its parent.
-fn proc(tag: &str) -> l7r_base::tempdir::TempDir {
-    let p = l7r_base::tempdir::TempDir::new(tag);
+fn proc(tag: &str) -> l7r_os::tempdir::TempDir {
+    let p = l7r_os::tempdir::TempDir::new(tag);
     add(&p, "1", "0", "tini -- sleep infinity", "tini");
     add(&p, "7", "1", "sleep infinity", "sleep");
     add(&p, "9", "1", "pulseaudio -n", "pulseaudio");

@@ -45,8 +45,8 @@ use std::io::{Seek as _, Write as _};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use l7r_base::tool::flock_within;
 use l7r_gate_core::Reply;
+use l7r_os::tool::flock_within;
 use serde_json::json;
 
 use crate::built::{built_from, keep, launcher_tree, prebuild, Moved, TOOLS};
@@ -229,9 +229,9 @@ pub fn runner_exe(common: &Path, fallback: &Path) -> PathBuf {
 // there, and the log's last batch is open with its last `carry` line's code not 0 (the code is read here because `log::state_of`
 // takes any `carry` line for a batch at its gate). A pick in progress with no such batch is somebody's own work and is left alone.
 fn stopped_carry(common: &Path) -> Option<(String, PathBuf)> {
-    let tree = l7r_base::builder_pool::read_all(common)
+    let tree = l7r_text::builder_pool::read_all(common)
         .into_iter()
-        .find(l7r_base::builder_pool::Tree::lane)?
+        .find(l7r_text::builder_pool::Tree::lane)?
         .tree;
     crate::git::git(&tree, &["rev-parse", "-q", "--verify", "CHERRY_PICK_HEAD"])?;
     let b = log::batches(&log::read(common)).pop().filter(Batch::open)?;
@@ -270,7 +270,7 @@ fn reset_stopped(common: &Path, bring: &dyn Fn(&Path) -> Reply) -> (String, Stri
 
 // The tree `builder-tree lane` runs from: the coordinator's, never the main checkout that holds `common`.
 fn home(common: &Path) -> PathBuf {
-    l7r_base::layout::Layout::from_common(common).coordinator()
+    l7r_text::layout::Layout::from_common(common).coordinator()
 }
 
 // The lane's tree with its HEAD's short sha, where that tree should be brought to `origin/main` before a start: no tracked file is
@@ -282,9 +282,9 @@ fn home(common: &Path) -> PathBuf {
 // A tree at `origin/main`, one with changes, one off `origin/main` with no batch open (somebody's own commits) and one whose fetch
 // fails are left as they are.
 fn behind(common: &Path) -> Option<(PathBuf, String, Option<String>)> {
-    let tree = l7r_base::builder_pool::read_all(common)
+    let tree = l7r_text::builder_pool::read_all(common)
         .into_iter()
-        .find(l7r_base::builder_pool::Tree::lane)?
+        .find(l7r_text::builder_pool::Tree::lane)?
         .tree;
     let git = |args: &[&str]| crate::git::git(&tree, args);
     git(&["fetch", "-q", "origin", "main"])?;
@@ -452,7 +452,7 @@ fn kill_group(sig: i32, pid: u32) {
     crate::dispatch::builder::signal(&[group_target(pid)], sig);
 }
 
-// What [`kill_group`] signals: the group `pid` leads. `l7r_base::signal` refuses the pids 0 and 1 and any past `i32`: as a group,
+// What [`kill_group`] signals: the group `pid` leads. `l7r_os::signal` refuses the pids 0 and 1 and any past `i32`: as a group,
 // kill(2) would read 0 as the sender's own and 1 as every process, and a pid past `i32` would wrap to a wrong target.
 fn group_target(pid: u32) -> crate::dispatch::builder::Target {
     crate::dispatch::builder::Target::Group(pid)

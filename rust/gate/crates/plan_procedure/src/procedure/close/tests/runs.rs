@@ -117,7 +117,7 @@ fn an_agent_file_older_than_every_bundle_with_no_verdict_is_not_opened() {
         &older,
     );
     let runs_with_it_written = |utc: &str| {
-        let at = std::time::Duration::from_secs_f64(l7r_base::iso::epoch(utc));
+        let at = std::time::Duration::from_secs_f64(l7r_os::iso::epoch(utc));
         let file = std::fs::File::options().write(true).open(&meta).unwrap();
         file.set_modified(std::time::UNIX_EPOCH + at).unwrap();
         Runs::read(&common, &projects, "X_Y", "").all

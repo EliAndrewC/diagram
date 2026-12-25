@@ -40,7 +40,7 @@ pub const ENGINE_PATHS: [&str; 2] = ["l7r", "pool"];
 // `.notes.md` are here so that a landing that changes one is prepared for the gated push it goes through; the pool sweep reads the
 // notes. The building types' declaration is here because every compound is drawn from it.
 static ENGINE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"^(l7r/.*\.py|l7r/(?:.*/)?buildings/types\.json|pool/.*\.gen\.py|pool/.*\.json|pool/.*\.svg|pool/.*\.notes\.md|rust/.*\.rs|rust/(?:.*/)?Cargo\.(?:toml|lock))$")
+    l7r_text::regex::build(r"^(l7r/.*\.py|l7r/(?:.*/)?buildings/types\.json|pool/.*\.gen\.py|pool/.*\.json|pool/.*\.svg|pool/.*\.notes\.md|rust/.*\.rs|rust/(?:.*/)?Cargo\.(?:toml|lock))$")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -68,7 +68,7 @@ fn blobs(root: &Path, specs: &[String]) -> Vec<Vec<u8>> {
     let input = specs.join("\n") + "\n";
     let mut ask = Command::new("git");
     ask.arg("-C").arg(root).args(["cat-file", "--batch"]);
-    let out = l7r_base::spawn::fed(&mut ask, input)
+    let out = l7r_os::spawn::fed(&mut ask, input)
         .map(|o| o.stdout)
         .unwrap_or_default();
     let mut rest = out.as_slice();
@@ -150,7 +150,7 @@ impl<'a> Repo<'a> {
         ask.arg("-C").arg(self.root);
         // the format git gives by default, less the size, which is not read
         ask.args(["cat-file", "--batch-check=%(objectname) %(objecttype)"]);
-        let out = l7r_base::spawn::fed(&mut ask, input)
+        let out = l7r_os::spawn::fed(&mut ask, input)
             .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
             .unwrap_or_default();
         let mut lines = out.lines();

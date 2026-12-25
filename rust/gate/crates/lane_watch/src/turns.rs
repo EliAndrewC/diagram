@@ -69,13 +69,13 @@ pub type Day<'a> = dyn Fn(&str) -> Option<String> + 'a;
 #[must_use]
 pub fn local_day(hour: &str) -> Option<String> {
     let mut c = std::process::Command::new("date");
-    let done = l7r_base::spawn::output(c.args(["-d", &format!("{hour}:00Z"), "+%F"])).ok()?;
+    let done = l7r_os::spawn::output(c.args(["-d", &format!("{hour}:00Z"), "+%F"])).ok()?;
     let said = String::from_utf8_lossy(&done.stdout).trim().to_owned();
     (done.status.success() && !said.is_empty()).then_some(said)
 }
 
 fn file(common: &Path) -> PathBuf {
-    l7r_base::names::lane_dir(common).join(FILE)
+    l7r_text::names::lane_dir(common).join(FILE)
 }
 
 // The counts kept under `common`; empty where none are.
@@ -440,8 +440,8 @@ fn whole(mut state: Value, day: &Day) -> Result<Value, String> {
 // Another count that does not end, a transcript or a time that does not read, or counts that could not be written. Nothing is kept
 // then, so the next reading counts the same lines.
 pub fn count(common: &Path, transcript: &Path, day: &Day) -> Result<(), String> {
-    let lock = l7r_base::names::lane_dir(common).join(LOCK);
-    let _held = l7r_base::tool::flock_within(&lock, WAIT_S)
+    let lock = l7r_text::names::lane_dir(common).join(LOCK);
+    let _held = l7r_os::tool::flock_within(&lock, WAIT_S)
         .map_err(|e| format!("turns: {} not locked: {e}", lock.display()))?
         .ok_or("turns: another count goes on")?;
     let mut state = whole(kept(common), day)?;

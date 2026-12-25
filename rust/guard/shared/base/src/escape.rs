@@ -9,8 +9,8 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use super::py_text::{is_space, strip};
-use super::shape::{blank_heredocs, blank_quotes, strip_heredocs, strip_quotes};
+use l7r_text::py_text::{is_space, strip};
+use l7r_text::shape::{blank_heredocs, blank_quotes, strip_heredocs, strip_quotes};
 
 mod edit;
 mod made;
@@ -24,14 +24,14 @@ const REASON_WORDS: usize = 2;
 const REASON_CHARS: usize = 8;
 
 static FOR_IN: LazyLock<Regex> = LazyLock::new(|| {
-    crate::regex::build(r"\bfor\s+\w+\s+in\b[^;\n]*(?:;|\n|$)").expect("the for pattern")
+    l7r_text::regex::build(r"\bfor\s+\w+\s+in\b[^;\n]*(?:;|\n|$)").expect("the for pattern")
 });
 static QUOTED_REASON: LazyLock<Regex> = LazyLock::new(|| {
-    crate::regex::build(r#"^\s*(["'])(.*?)\1"#).expect("the quoted reason pattern")
+    l7r_text::regex::build(r#"^\s*(["'])(.*?)\1"#).expect("the quoted reason pattern")
 });
 
 static STATED: LazyLock<Regex> =
-    LazyLock::new(|| crate::regex::build(r"^(\s*[:=]|\s|$)(.*)").expect("the stated pattern"));
+    LazyLock::new(|| l7r_text::regex::build(r"^(\s*[:=]|\s|$)(.*)").expect("the stated pattern"));
 
 // Each place `token` stands in `text` by its whole name: `REVIEW_GATE_OK` is no `GATE_OK`.
 fn named<'t>(text: &'t str, token: &'t str) -> impl Iterator<Item = usize> + 't {

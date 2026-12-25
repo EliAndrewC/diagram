@@ -1,6 +1,6 @@
 // A claim through a real script at the gate's path.
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::super::claim_in;
 use super::put;

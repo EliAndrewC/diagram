@@ -7,7 +7,7 @@ use std::path::Path;
 use serde_json::Value;
 
 use super::{key_of, linted, open_in, staged, Repair};
-use l7r_base::builder_pool::Tree;
+use l7r_text::builder_pool::Tree;
 
 // Why [`offer`](super::offer) passes over an entry the lane's runner owns ([`runner_owned`]).
 pub const RUNNER_OWNS: &str = "the lane's runner owns it (lane-dispatch=runner): its builder started or due, or its lint head start running - it wakes the session if that builder hands in nothing";
@@ -245,7 +245,7 @@ fn runners_open(read: &l7r_lane::lane_wake::Reading, keys: &BTreeSet<String>) ->
     }
     let common = read.common();
     let mut ticks =
-        l7r_records::features::tasks::TextsAt::new(common, l7r_base::work_base::of(common));
+        l7r_records::features::tasks::TextsAt::new(common, l7r_os::work_base::of(common));
     open_in(common, &mut ticks, entries, read.lane(), read.pool())
 }
 
@@ -260,7 +260,7 @@ pub fn open_read(read: &l7r_lane::lane_wake::Reading) -> &[Repair] {
             return Vec::new();
         }
         let mut ticks =
-            l7r_records::features::tasks::TextsAt::new(common, l7r_base::work_base::of(common));
+            l7r_records::features::tasks::TextsAt::new(common, l7r_os::work_base::of(common));
         open_in(common, &mut ticks, entries, read.lane(), read.pool())
     })
 }

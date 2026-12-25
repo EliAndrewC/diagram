@@ -16,7 +16,7 @@
 use std::fmt;
 use std::path::{Path, PathBuf};
 
-pub use l7r_base::py_text::is_standalone;
+pub use l7r_text::py_text::is_standalone;
 
 use super::{py_name, py_parent};
 
@@ -39,7 +39,7 @@ const STANDALONE: &str = "standalone-tasks";
 // standalone tasks answers as one named `standalone-tasks`, whose key is this word where another feature's is its number, and whose
 // tasks are `S<n>`. No listing of the features holds it, since it has no spec and is never closed.
 // PROCESS: TASK_IS_ITS_OWN_FILE.standalone_task
-const HOME: &str = l7r_base::names::STANDALONE;
+const HOME: &str = l7r_text::names::STANDALONE;
 
 // Where a question is asked: a working tree by its root, or a revision of the repository a directory stands in.
 #[derive(Debug, Clone, Copy)]

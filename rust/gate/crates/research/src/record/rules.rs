@@ -15,7 +15,7 @@ use fancy_regex::Regex;
 use crate::citations::{footnote_form, is_settled};
 use crate::sources::{link_target, not_read, Entry};
 use crate::{drop_all, re};
-use l7r_base::html_text::unescape;
+use l7r_os::html_text::unescape;
 
 static COMMENT: LazyLock<Regex> = LazyLock::new(|| re(r"(?s)<!--.*?-->"));
 static TAG: LazyLock<Regex> = LazyLock::new(|| re(r"<[^>]+>"));

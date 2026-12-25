@@ -2,7 +2,7 @@
 // a damaged file keeping nothing, and never written into the pool's hold.
 
 use super::*;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn picks(of: &[(&str, &str)]) -> Vec<(String, String)> {
     of.iter()

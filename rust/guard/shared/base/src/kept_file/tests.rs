@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 
 use super::text_kept;
 use crate::kept_file::SCANNED;
-use crate::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 const TOKENS: [&str; 1] = ["\"batch\""];
 

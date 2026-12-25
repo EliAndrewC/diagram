@@ -37,8 +37,6 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::names::{own, STANDALONE};
-use l7r_base::py_text::is_task;
 use l7r_gate_core::Reply;
 use l7r_lane::pool_hold::{self, named, run::Run};
 use l7r_lane::tiers;
@@ -46,12 +44,14 @@ use l7r_queue::builder_queue::policy::run::{feature, mark, Mark};
 use l7r_records::features::lookup::task_file;
 use l7r_records::features::task_view::waits_outside;
 use l7r_records::features::tasks::id_key;
+use l7r_text::names::{own, STANDALONE};
+use l7r_text::py_text::is_task;
 
 use crate::builder_tree::{feature_key, pool, refused, Pool};
 use crate::reply;
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A line's wait clause, right after its id's bracketed tags.
@@ -334,7 +334,7 @@ impl<'a> Reader<'a> {
                     let waits = e
                         .waits
                         .into_iter()
-                        .filter(|w| l7r_base::py_text::is_task(w))
+                        .filter(|w| l7r_text::py_text::is_task(w))
                         .collect();
                     (e.tasks, waits)
                 })

@@ -3,13 +3,13 @@
 use serde_json::json;
 
 use super::{decide, judge, offending};
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
 
 const G: &str = "/gm/gm-assistant";
 
 fn event(tool: &str, input: &serde_json::Value, cwd: &str) -> Event {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     Event {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_name": tool, "tool_input": input, "cwd": cwd}),

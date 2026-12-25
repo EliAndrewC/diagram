@@ -25,13 +25,13 @@
 use std::path::Path;
 
 use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::log;
-use l7r_base::session::Session;
-use l7r_base::shape::{shlex, strip_heredocs};
-use l7r_base::spelled::{command_at, names};
 use l7r_base::state::field;
-use l7r_base::tool::ask_git_private;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_os::tool::ask_git_private;
+use l7r_text::shape::{shlex, strip_heredocs};
+use l7r_text::spelled::{command_at, names};
 
 // The guard.
 pub const GUARD: Guard = Guard {

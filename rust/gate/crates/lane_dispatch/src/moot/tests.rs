@@ -69,7 +69,7 @@ fn world(tag: &str, restored: bool) -> World {
 
 impl World {
     fn pool(&self) -> Vec<Value> {
-        lines_of(&self.common.join(l7r_base::names::POOL_LOG))
+        lines_of(&self.common.join(l7r_text::names::POOL_LOG))
     }
 
     fn add_entry(&self, e: &Value) {
@@ -630,7 +630,7 @@ fn a_reverted_change_put_back_reworded_is_still_refused() {
 fn an_unwritable_log_writes_nothing_and_says_so() {
     use std::os::unix::fs::PermissionsExt;
     let w = world("moot-unwritable", true);
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     std::fs::set_permissions(&log, std::fs::Permissions::from_mode(0o444)).unwrap();
     let r = moot(&w.common, Some("r51"), Some(REASON), NOW);
     assert_eq!(r.code, 1);
@@ -744,7 +744,7 @@ fn a_fix_up_whose_batch_ended_is_answered_moot_and_its_done_refs_parked() {
     for r in ["refs/l7r/done/463-T115", "refs/l7r/done/468-T55"] {
         git(root, &["update-ref", r, &fix]);
     }
-    let pool = std::fs::read_to_string(w.common.join(l7r_base::names::POOL_LOG)).unwrap();
+    let pool = std::fs::read_to_string(w.common.join(l7r_text::names::POOL_LOG)).unwrap();
     let answer = json!({"event": "done", "commit": fix, "repair_of": "r124", "detail": "463 463:T115,468:T55"});
     put(root, ".git/builder-pool.log", &format!("{pool}{answer}\n"));
     w.add_lane(&json!({"event": "landed", "batch": "lane-78", "ended": {"why": "superseded"}}));
@@ -780,7 +780,7 @@ fn an_ended_fix_up_never_handed_in_parks_nothing_and_an_unwritable_log_refuses()
     w.add_entry(&json!({"repair": "r130", "kind": "fixup", "tasks": ["T01"], "batch": "lane-90", "why": "fixup"}));
     w.add_lane(&json!({"event": "fixup", "batch": "lane-90", "repair": "r130"}));
     w.add_lane(&json!({"event": "stop", "batch": "lane-90"}));
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     std::fs::set_permissions(&log, std::fs::Permissions::from_mode(0o444)).unwrap();
     let r = moot(&w.common, Some("r130"), Some(REASON), NOW);
     assert_eq!((r.code, r.stdout.as_str()), (1, ""));
@@ -880,7 +880,7 @@ fn the_verb_routes_c_to_a_moot_by_change_of_a_held_change() {
 fn a_moot_by_change_with_an_unwritable_log_refuses() {
     use std::os::unix::fs::PermissionsExt;
     let w = world("moot-change-unwritable", false);
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     std::fs::set_permissions(&log, std::fs::Permissions::from_mode(0o444)).unwrap();
     let r = super::moot_change(&w.common, Some(&w.change), Some(REASON), NOW);
     assert_eq!((r.code, r.stdout.as_str()), (1, ""));
@@ -901,7 +901,7 @@ fn the_verb_closes_an_arbiter_s_repair_by_the_hand_in_named_in_by() {
     let by = head(w.dir.path());
     git(w.dir.path(), &["update-ref", "refs/heads/staging", &by]);
     let done = json!({"utc": "2026-11-30T00:30:00Z", "event": "done", "handed_in": true, "detail": "477 T165", "commit": by, "tree": "/t"});
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     std::fs::write(
         &log,
         std::fs::read_to_string(&log).unwrap() + &done.to_string() + "\n",

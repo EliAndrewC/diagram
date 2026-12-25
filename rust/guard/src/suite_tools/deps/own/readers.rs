@@ -92,7 +92,7 @@ pub(super) fn read_by(root: &Path, entries: &[String], names: &[String]) -> bool
         .collect();
     let alt = alt.join("|");
     let pattern = format!(
-        r"\b(?:crate|l7r_(?:base|records|tree_walk|check_rounds|hooks|lane|paths|queue|event_log|set_down))::(?:\{{[^}}]*\b(?:{alt})\b|(?:{alt})\b)"
+        r"\b(?:crate|l7r_(?:text|os|base|records|tree_walk|check_rounds|hooks|lane|lane_facts|paths|queue|event_log|set_down))::(?:\{{[^}}]*\b(?:{alt})\b|(?:{alt})\b)"
     );
-    l7r_base::regex::build(&pattern).is_ok_and(|re| re.is_match(&text).unwrap_or(false))
+    l7r_text::regex::build(&pattern).is_ok_and(|re| re.is_match(&text).unwrap_or(false))
 }

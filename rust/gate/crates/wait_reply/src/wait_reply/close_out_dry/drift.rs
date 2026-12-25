@@ -504,7 +504,7 @@ fn named_in(root: &std::path::Path, prompt: &str) -> (bool, String) {
 // is skipped only where each task filed is named under that mark.
 #[test]
 fn a_rerun_names_its_new_faults_beside_an_entry_of_the_same_mark() {
-    let d = l7r_base::tempdir::TempDir::new("close-out-naming");
+    let d = l7r_os::tempdir::TempDir::new("close-out-naming");
     let history = d.path().join("docs/process/X/history.md");
     std::fs::create_dir_all(history.parent().unwrap()).unwrap();
     std::fs::write(&history, "# X\n").unwrap();

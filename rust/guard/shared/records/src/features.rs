@@ -41,7 +41,7 @@ use std::sync::{LazyLock, OnceLock};
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use l7r_base::py_text::{split, strip, SPACE_CLASS};
+use l7r_text::py_text::{split, strip, SPACE_CLASS};
 
 pub mod archive;
 pub mod lookup;
@@ -77,7 +77,7 @@ pub const STATES: [&str; 4] = [
 ];
 // When an open feature is owed, in the order the work reaches it.
 pub const STAGES: [&str; 5] = ["now", "village", "town", "provincial city", "capital"];
-// The tag vocabulary, by its name in the tooling home (`l7r_base::tooling_home`).
+// The tag vocabulary, by its name in the tooling home (`l7r_os::tooling_home`).
 pub const AFFECTS: &str = "affects.json";
 
 fn re(pattern: &str) -> Regex {
@@ -85,7 +85,7 @@ fn re(pattern: &str) -> Regex {
     let pattern = pattern
         .replace(r"\s", &format!("[{SPACE_CLASS}]"))
         .replace(r"\S", &format!("[^{SPACE_CLASS}]"));
-    l7r_base::regex::build(&pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(&pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A task box at column 0.
@@ -235,7 +235,7 @@ fn line_value(pattern: &Regex, text: &str) -> Option<String> {
 // # Errors
 // The file unreadable or not JSON, or a tag with no `stage`.
 pub fn vocabulary(root: &Path) -> Result<Vocabulary, String> {
-    let path = l7r_base::tooling_home::path(root, AFFECTS);
+    let path = l7r_os::tooling_home::path(root, AFFECTS);
     if !path.is_file() {
         return Ok(Vocabulary::default());
     }
@@ -634,11 +634,11 @@ fn py_str(v: &Value) -> (String, bool) {
         Value::Bool(b) => ((if *b { "True" } else { "False" }).to_owned(), *b),
         Value::String(s) => (s.clone(), !s.is_empty()),
         Value::Number(n) => {
-            let text = l7r_base::pyjson::dumps(v, None, true);
+            let text = l7r_text::pyjson::dumps(v, None, true);
             (text, n.as_f64().is_some_and(|f| f != 0.0))
         }
-        Value::Array(a) => (l7r_base::pyjson::dumps(v, None, true), !a.is_empty()),
-        Value::Object(o) => (l7r_base::pyjson::dumps(v, None, true), !o.is_empty()),
+        Value::Array(a) => (l7r_text::pyjson::dumps(v, None, true), !a.is_empty()),
+        Value::Object(o) => (l7r_text::pyjson::dumps(v, None, true), !o.is_empty()),
     }
 }
 
@@ -697,11 +697,11 @@ pub fn waits_for_review(l: &str) -> bool {
 // # Errors
 // A file that cannot be read, or an active-task mark that is not an object.
 pub fn holding(d: &Path) -> Result<Vec<String>, String> {
-    // `l7r_base::env`, so that a test reads its own environment and never a landing's export
+    // `l7r_text::env`, so that a test reads its own environment and never a landing's export
     holding_for(
         d,
-        &l7r_base::env::var("L7R_LAND_TICKS"),
-        &l7r_base::env::var("SPECIFY_FEATURE"),
+        &l7r_text::env::var("L7R_LAND_TICKS"),
+        &l7r_text::env::var("SPECIFY_FEATURE"),
     )
 }
 
@@ -735,9 +735,9 @@ pub fn holding_for(d: &Path, ticks: &str, landed: &str) -> Result<Vec<String>, S
     // the landing ruled every task it ticks ready to land although other tasks are started, so those do not hold it. The
     // plain ids speak for the one feature `make land` names to the push in `SPECIFY_FEATURE`: another feature the delta
     // carries keeps its hold, and a ruling that names no feature exempts none
-    let ready = l7r_base::env::var("L7R_LAND_READY");
+    let ready = l7r_text::env::var("L7R_LAND_READY");
     let ready = split(&ready);
-    let named = l7r_base::env::var("SPECIFY_FEATURE") == name;
+    let named = l7r_text::env::var("SPECIFY_FEATURE") == name;
     // a landing of several features can name only one in `SPECIFY_FEATURE`, so it names each other feature's tasks as
     // `<feature>:<task>`. Each such group was ruled ready whole and the push ticks its boxes, so one such token lifts this
     // feature's hold
@@ -820,7 +820,7 @@ pub fn holding_for(d: &Path, ticks: &str, landed: &str) -> Result<Vec<String>, S
     let Some(delta) = touch::delta_of(d, &rel) else {
         return Ok(out);
     };
-    let events = Some(l7r_base::env::var("L7R_EVENTS_DIR"))
+    let events = Some(l7r_text::env::var("L7R_EVENTS_DIR"))
         .filter(|e| !e.is_empty())
         .map_or_else(|| common.join("l7r-events"), PathBuf::from);
     let starts: Vec<Value> = marks::starts_text(&common)

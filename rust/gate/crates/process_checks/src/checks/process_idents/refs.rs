@@ -53,7 +53,7 @@ const LISTS: [&str; 4] = ["citations", "named_by", "names", "rules"];
 
 // A feature and task id, `461 T148`, or a standalone task's, `S12`.
 pub(super) static ID: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"\b(?:(\d{3}) T|S)(\d+)\b").unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(r"\b(?:(\d{3}) T|S)(\d+)\b").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // One reference an ident's own file names: a path, or a feature and task id sorted by its numbers, `461 T9` before `461 T10`,

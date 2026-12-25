@@ -105,7 +105,7 @@ fn a_task_built_inside_the_hand_in_is_ticked_with_it() {
     handed_out(&root, &tree);
     put(&tree, "rust/a.rs", "fn a() {}\n");
     let args = ["T01".to_owned(), "9001".to_owned()];
-    let base = l7r_base::builder_pool::hand_in_base(Some("clone"));
+    let base = l7r_text::builder_pool::hand_in_base(Some("clone"));
     let msg = "9001 T01: the work\n\nBuilt here: T02 - built in full by this hand-in (make builder-done ALSO=)";
     let common = root.join(".git");
     let list = ["9001 T01", "9001 T02", "9001 T03"].map(str::to_owned);
@@ -198,7 +198,7 @@ fn a_hand_in_whose_tick_refuses_commits_nothing() {
     handed_out(&root, &tree);
     put(&tree, "rust/a.rs", "fn a() {}\n");
     let args = ["T01".to_owned(), "9001".to_owned()];
-    let base = l7r_base::builder_pool::hand_in_base(Some("clone"));
+    let base = l7r_text::builder_pool::hand_in_base(Some("clone"));
     let msg = "9001 T01: the work\n\nBuilt here: T05 - built in full by this hand-in (make builder-done ALSO=)";
     let said = super::run(&args, &tree, (msg, "", ""), &base, &clear);
     super::nothing_done(
@@ -218,7 +218,7 @@ fn a_hand_in_whose_tick_refuses_commits_nothing() {
 fn section(tree: &std::path::Path, clear: bool) {
     let plan = "# Plan\n\n### T01 (the host)\n\nBuilt here: T02 - the same work\nBuilt here: T03 - ticked since\n";
     put(tree, "specs/9001-x/plan.md", plan);
-    let text = l7r_base::plan_text::task_sections(plan)["T01"].clone();
+    let text = l7r_os::plan_text::task_sections(plan)["T01"].clone();
     let sha = l7r_base::sha256::hex(text.as_bytes());
     let verdict = if clear { "CLEAR" } else { "BLOCKED" };
     let review = serde_json::json!({"tasks": {"T01": {"verdict": verdict, "section_sha256": sha}}});
@@ -238,7 +238,7 @@ fn built_here(tag: &str, clear_section: bool, kind: &str, msg: &str) -> (bool, S
     put(&tree, "rust/a.rs", "fn a() {}\n");
     section(&tree, clear_section);
     let args = ["T01".to_owned(), "9001".to_owned()];
-    let base = l7r_base::builder_pool::hand_in_base(Some("staged"));
+    let base = l7r_text::builder_pool::hand_in_base(Some("staged"));
     landed(&super::run(&args, &tree, (msg, "", ""), &base, &clear));
     let all = l7r_records::features::tasks::all_text_at(&root, DONE, "9001");
     let ticked = l7r_records::features::tasks::archived(&all, "T02");

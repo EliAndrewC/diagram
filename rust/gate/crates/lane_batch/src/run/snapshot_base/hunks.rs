@@ -235,7 +235,7 @@ pub fn take(
 // in a conflict. Each side is read by `read` into a file of its own. None where one cannot be read or written, or merge-file
 // fails.
 fn merged(read: &dyn Fn(&str) -> Option<Vec<u8>>, sides: [&str; 3]) -> Option<Vec<u8>> {
-    let dir = l7r_base::tempdir::TempDir::new("l7r-lane-hunks");
+    let dir = l7r_os::tempdir::TempDir::new("l7r-lane-hunks");
     let mut paths = Vec::new();
     for (name, sha) in ["ours", "base", "theirs"].into_iter().zip(sides) {
         let at = dir.path().join(name);

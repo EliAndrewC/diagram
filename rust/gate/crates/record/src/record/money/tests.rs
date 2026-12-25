@@ -14,7 +14,7 @@ fn put(root: &Path, name: &str, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-fn record(tag: &str) -> l7r_base::tempdir::TempDir {
+fn record(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
     put(
         &root,

@@ -8,7 +8,7 @@ use super::super::cli;
 
 // A guard log with today's entries `live` and one archive a day, each packed as the host's nightly job packs it: flat `<name>.json`
 // files.
-fn log(live: &[(&str, Value)], days: &[(&str, &[(&str, Value)])]) -> l7r_base::tempdir::TempDir {
+fn log(live: &[(&str, Value)], days: &[(&str, &[(&str, Value)])]) -> l7r_os::tempdir::TempDir {
     let dir = crate::checks::scratch("guard-log-archive");
     for (n, r) in live {
         std::fs::write(dir.join(n), r.to_string()).unwrap();
@@ -36,7 +36,7 @@ fn ask(dir: &Path, words: &[&str]) -> String {
     cli(&owned, Path::new("/nonexistent")).stdout
 }
 
-fn days() -> l7r_base::tempdir::TempDir {
+fn days() -> l7r_os::tempdir::TempDir {
     log(
         &[(
             "t1.json",

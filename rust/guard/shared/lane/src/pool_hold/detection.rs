@@ -69,7 +69,7 @@ pub fn detected(
             .take_while(|t| r.priority.contains(t) || (all.contains_key(*t) && *t != name))
             .count();
         r.tasks.insert(at, name.to_owned());
-        let k = kind.and_then(|w| l7r_base::change_kind::KINDS.iter().find(|k| k.word == w));
+        let k = kind.and_then(|w| l7r_os::change_kind::KINDS.iter().find(|k| k.word == w));
         // no kind takes `run-follow-depth`, as `make pool-run` gives a listed task of none
         let depth = match k {
             Some(k) => k.follow_depth,

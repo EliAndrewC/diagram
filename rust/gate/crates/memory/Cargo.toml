@@ -13,7 +13,9 @@ publish = false
 serde_json = { workspace = true }
 
 [dev-dependencies]
-l7r_base = { path = "../../../guard/shared/base", features = ["testkit"] }
+# `default` on, as the crates built beside this one have it, so one build serves both (S1652)
+memchr = { workspace = true }
+l7r_os = { path = "../../../guard/shared/os", features = ["testkit"] }
 
 [lints]
 workspace = true

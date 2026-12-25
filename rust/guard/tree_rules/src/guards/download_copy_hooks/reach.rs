@@ -8,8 +8,8 @@ use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
 
-use l7r_base::shape::shlex;
-use l7r_base::spelled::name_of;
+use l7r_text::shape::shlex;
+use l7r_text::spelled::name_of;
 use l7r_tree_walk::tree::written::written;
 use l7r_tree_walk::tree::{glob_is, walk_judged, Target};
 
@@ -58,7 +58,7 @@ static NUMBERED: LazyLock<Regex> = LazyLock::new(|| super::re(r"\$(?:\{(\d|[@*])
 // PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes
 // The write of the copy a shell command run at `cwd` ("" for nowhere known) makes, or None.
 pub(super) fn shell_write(cmd: &str, cwd: &str) -> Option<String> {
-    let home = l7r_base::env::opt("HOME").unwrap_or_default();
+    let home = l7r_text::env::opt("HOME").unwrap_or_default();
     let text = opened(cmd);
     let start = Some(cwd).filter(|c| !c.is_empty());
     written(&text, cwd, &home)

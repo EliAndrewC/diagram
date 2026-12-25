@@ -80,7 +80,7 @@ pub struct Hold {
 // Batch `batch`'s lock under the git common directory `common`.
 fn lock(common: &Path, batch: &str) -> PathBuf {
     common
-        .join(l7r_base::names::LANE_DIR)
+        .join(l7r_text::names::LANE_DIR)
         .join(FIELD)
         .join(format!("{batch}.lock"))
 }
@@ -101,7 +101,7 @@ pub(super) fn hold(common: &Path, batch: &str) -> Result<Hold, String> {
 // [`hold`]'s.
 pub(super) fn hold_within(common: &Path, batch: &str, wait: f64) -> Result<Hold, String> {
     let at = lock(common, batch);
-    match l7r_base::tool::flock_within(&at, wait) {
+    match l7r_os::tool::flock_within(&at, wait) {
         Ok(Some(file)) => Ok(Hold { _file: file }),
         Ok(None) => Err(format!("tier review: another record of {batch} holds {} past {wait} s - record the reply again once it ends", at.display())),
         Err(e) => Err(format!("tier review: {}: {e}", at.display())),
@@ -117,7 +117,7 @@ pub(super) fn live(common: &Path, batch: &str) -> bool {
 // [`live`], the lock seen held through `wait` seconds.
 pub(super) fn live_within(common: &Path, batch: &str, wait: f64) -> bool {
     matches!(
-        l7r_base::tool::flock_within(&lock(common, batch), wait),
+        l7r_os::tool::flock_within(&lock(common, batch), wait),
         Ok(None)
     )
 }

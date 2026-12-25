@@ -6,7 +6,7 @@
 // tell a variable's fd from a name.
 
 use super::re;
-use l7r_base::regex::Lazy;
+use l7r_text::regex::Lazy;
 
 // A redirect's target, the capture. That no `<` or `>` stands before the match is read by `redirects`, not by a lookbehind, so the
 // pattern runs in the regex crate's automaton and not on fancy-regex's backtracking machine, which takes measurably longer. A `>&` is

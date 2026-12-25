@@ -41,9 +41,9 @@ fn split(clone: &Path, n: usize) {
 // its ticked one never.
 fn starts(clone: &Path, n: usize) -> usize {
     split(clone, n);
-    let before = l7r_base::testkit::git::asked();
+    let before = l7r_os::testkit::git::asked();
     let r = ranked(clone, "");
-    let asked = l7r_base::testkit::git::asked() - before;
+    let asked = l7r_os::testkit::git::asked() - before;
     let offered = names(&r.work);
     for i in 0..n {
         let name = format!("461 T{}", 900 + i);

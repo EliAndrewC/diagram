@@ -228,13 +228,13 @@ fn a_task_a_builder_holds_a_pool_tree_for_is_refused() {
     let env = env_of(&[("L7R_EVENTS_DIR", &dir.join("events").to_string_lossy())]);
     let tree = root.to_string_lossy();
     let pool = |feature: &str, tasks: &[&str]| {
-        let tree = l7r_base::builder_pool::Tree {
+        let tree = l7r_text::builder_pool::Tree {
             tree: root.join("pool-b1"),
             feature: feature.to_owned(),
             tasks: words(tasks),
             since: "2026-11-26T22:29:28Z".to_owned(),
         };
-        l7r_base::builder_pool::write(&root.join(".git"), &[tree]).unwrap();
+        l7r_text::builder_pool::write(&root.join(".git"), &[tree]).unwrap();
     };
     pool("9001", &["T07", "T02"]);
     let held = cli_with(&words(&["9001", "T02"]), &root, WHY, &env);
@@ -260,13 +260,13 @@ fn a_builder_s_own_tree_withdraws_its_own_held_and_started_task() {
     let dir = repo("withdraw-own");
     let root = root_of(&dir);
     put(&root, "specs/9001-x/plan.md", &stub("T02", false));
-    let held = l7r_base::builder_pool::Tree {
+    let held = l7r_text::builder_pool::Tree {
         tree: root.clone(),
         feature: "9001".to_owned(),
         tasks: words(&["T02"]),
         since: "2026-12-03T00:00:00Z".to_owned(),
     };
-    l7r_base::builder_pool::write(&root.join(".git"), &[held]).unwrap();
+    l7r_text::builder_pool::write(&root.join(".git"), &[held]).unwrap();
     let start_env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     let started = crate::task_start::cli_with(&words(&["9001", "T02"]), &root, &start_env);
     assert_eq!(started.code, 0, "{}", started.stderr);

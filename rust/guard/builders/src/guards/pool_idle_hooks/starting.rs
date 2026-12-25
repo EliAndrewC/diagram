@@ -14,9 +14,9 @@ use std::path::Path;
 use std::time::{Duration, Instant};
 
 use super::process;
-use l7r_base::names::is_gate;
 use l7r_guard_run_state::guards::stall_watchdog_hooks::pass;
 use l7r_lane::lane_wake;
+use l7r_text::names::is_gate;
 
 // PROCESS: NONE - The longest the turn end's check waits for a starting watchdog's lock, in seconds: none. A starter alive at the
 // bound counts anyway, so a wait would change the answer only for a starter that ends without the lock inside it, which the

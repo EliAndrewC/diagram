@@ -26,12 +26,12 @@ use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool;
 use l7r_gate_core::Reply;
 use l7r_lane::pool_hold;
 use l7r_lane_facts::builder_brief::targets;
 use l7r_queue::builder_queue::{self as queue, flag, flagged, policy, Board, State};
 use l7r_queue::handout;
+use l7r_text::builder_pool;
 
 use crate::builder_tree::{self, feature_key, refused, Pool};
 use crate::overlap::under;
@@ -52,7 +52,7 @@ fn dirs(p: &Pool, feature: &str) -> Result<Vec<PathBuf>, String> {
         if all.is_empty() {
             return Err(format!(
                 "no feature holds a {} in {} - {start}",
-                l7r_base::names::QUEUE_FILE,
+                l7r_text::names::QUEUE_FILE,
                 p.clone.display()
             ));
         }
@@ -630,7 +630,7 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
     if let Some(t) = entry.tasks.iter().find(|t| !waits::boxed(&tasks, t)) {
         return no(format!(
             "{t} has no box in {}: file it first (make task-add)",
-            at.replace(l7r_base::names::QUEUE_FILE, "tasks.md")
+            at.replace(l7r_text::names::QUEUE_FILE, "tasks.md")
         ));
     }
     if let Some(why) = waits::refused(p, &key, (&tasks, &done), &at, &entry) {
@@ -654,7 +654,7 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
         return reply(held, String::new(), 0);
     }
     entry.procedure = procedure;
-    let path = dir.join(l7r_base::names::QUEUE_FILE);
+    let path = dir.join(l7r_text::names::QUEUE_FILE);
     // WAITS= or signed FILES= on an open entry
     match open::amended(p, &dir, &at, &entry) {
         Some(Ok((text, said))) => return written(&dir, &at, &text, held + &said),
@@ -700,7 +700,7 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
 // existing one is left as it is.
 fn written(dir: &Path, at: &str, text: &str, said: String) -> Reply {
     match std::fs::create_dir_all(dir)
-        .and_then(|()| std::fs::write(dir.join(l7r_base::names::QUEUE_FILE), text))
+        .and_then(|()| std::fs::write(dir.join(l7r_text::names::QUEUE_FILE), text))
     {
         Ok(()) => reply(said, String::new(), 0),
         Err(e) => reply(String::new(), format!("queue-add: {at}: {e}\n"), 1),

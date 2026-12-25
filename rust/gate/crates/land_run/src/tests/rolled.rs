@@ -1,7 +1,7 @@
 // The landing's open-tasks reader over a tasks.md rolled over into parts.
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::put;
+use l7r_os::tempdir::TempDir;
 
 // The landing's open-tasks reader reads a tasks.md rolled over into `tasks/` parts whole, a plain one as it stands.
 #[test]

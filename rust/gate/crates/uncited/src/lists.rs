@@ -5,8 +5,8 @@
 use std::io::Write as _;
 use std::path::Path;
 
-use l7r_base::pyjson::{dumps, py_str, truthy, value_repr};
 use l7r_records::consulted::{self, norm};
+use l7r_text::pyjson::{dumps, py_str, truthy, value_repr};
 use serde_json::{json, Map, Value};
 
 use crate::set::work;
@@ -219,7 +219,7 @@ pub fn get<'v>(x: &'v Value, k: &str) -> Result<Option<&'v Value>> {
             "AttributeError",
             format!(
                 "'{}' object has no attribute 'get'",
-                l7r_base::blocked::type_name(other)
+                l7r_os::blocked::type_name(other)
             ),
         )),
     }

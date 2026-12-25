@@ -2,7 +2,7 @@
 
 use serde_json::{json, Value};
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::super::tests::{lane, of, strings};
 use super::{entry_of, fold, pending, remeasured, Folded};
@@ -128,7 +128,7 @@ fn the_next_fix_up_takes_a_superseded_one_s_review_finding_and_leaves_its_measur
         l.append(event, &line).unwrap();
     }
     let done = json!({"event": "done", "commit": "c0ffee0123456789", "repair_of": "r1"});
-    let pool = t.path().join(l7r_base::names::POOL_LOG);
+    let pool = t.path().join(l7r_text::names::POOL_LOG);
     std::fs::write(pool, format!("{done}\n")).unwrap();
     let said = fold(&l, "r2", "lane-2").unwrap();
     assert!(said.starts_with("; fix-up r1 of batch lane-1, ended superseded, folded in (1 red(s) added; 1 a gate measures left"), "{said}");

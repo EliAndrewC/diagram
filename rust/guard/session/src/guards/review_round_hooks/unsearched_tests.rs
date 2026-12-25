@@ -2,8 +2,8 @@
 
 use std::path::Path;
 
-use l7r_base::tool::Said;
 use l7r_hooks::protocol::Answer;
+use l7r_os::tool::Said;
 
 use super::tests::{plain, round_file, spec, world};
 use super::{Ctx, Outcome};
@@ -11,7 +11,7 @@ use super::{Ctx, Outcome};
 // The search answering `said`.
 fn searching(d: &Path, said: &Said) -> Ctx {
     let (code, out, err) = (said.code, said.out.clone(), said.err.clone());
-    l7r_base::testkit::launcher(&d.join("scripts/gates/l7r-gate.sh"), move |_| Said {
+    l7r_os::testkit::launcher(&d.join("scripts/gates/l7r-gate.sh"), move |_| Said {
         code,
         out: out.clone(),
         err: err.clone(),

@@ -179,7 +179,7 @@ pub(super) fn brief(
     let open = last_words::open([&final_message(d), &wrote], !handoffs.is_empty());
     let mut line = resume_line(d, kept.as_deref(), &handoffs, (n, on));
     let tree = Path::new(d[FIELD].as_str().unwrap_or_default());
-    let pool = l7r_base::builder_pool::read(common);
+    let pool = l7r_text::builder_pool::read(common);
     let taken = pool.iter().find(|t| t.tree == tree);
     line.push_str(&taken.map_or_else(String::new, |t| last_check::line(tree, &t.since, open)));
     match started(common, env, program, (name, cmd), &line) {
@@ -267,7 +267,7 @@ pub(super) fn holds(common: &Path, d: &Value) -> bool {
         words.next().unwrap_or_default(),
     );
     let tree = Path::new(d[FIELD].as_str().unwrap_or_default());
-    l7r_base::builder_pool::read(common).iter().any(|t| {
+    l7r_text::builder_pool::read(common).iter().any(|t| {
         t.tree == tree
             && t.feature == feature
             && ids.split(',').all(|i| t.tasks.iter().any(|x| x == i))
@@ -316,7 +316,7 @@ pub(super) fn handoffs(at: restart::At<'_>, tries: &[&Value]) -> Vec<PathBuf> {
         words.next().unwrap_or_default(),
         words.next().unwrap_or_default(),
     );
-    let since = l7r_base::iso::parse(&since).unwrap_or(0.0);
+    let since = l7r_os::iso::parse(&since).unwrap_or(0.0);
     let ours = |f: &str| {
         ids.split(',')
             .any(|i| f.starts_with(&format!("{i}-")) || f.starts_with(&format!("{feature}-{i}-")))

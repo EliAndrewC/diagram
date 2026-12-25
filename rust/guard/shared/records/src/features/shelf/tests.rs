@@ -1,6 +1,6 @@
 // A feature's directory put in the folder of its state, on a scratch repository.
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::*;
 
@@ -15,7 +15,7 @@ pub(super) fn put(t: &TempDir, rel: &str, text: &str) {
 }
 
 pub(super) fn git(t: &TempDir, words: &[&str]) -> String {
-    let done = l7r_base::testkit::git::run(&t.path().to_string_lossy(), words);
+    let done = l7r_os::testkit::git::run(&t.path().to_string_lossy(), words);
     assert!(done.ok(), "{words:?}");
     done.out
 }

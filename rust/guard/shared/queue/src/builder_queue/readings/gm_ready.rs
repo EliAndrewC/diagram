@@ -55,7 +55,7 @@ fn of_feature(
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let number = l7r_base::names::key_of(&name);
+    let number = l7r_text::names::key_of(&name);
     let boxes = open_boxes(&l7r_records::features::tasks::open_text(dir)?);
     let moves = l7r_records::features::moved::moves(root);
     let mut out = Vec::new();

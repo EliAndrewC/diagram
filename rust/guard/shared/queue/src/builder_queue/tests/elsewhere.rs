@@ -20,7 +20,7 @@ fn a_qualified_wait_resolves_through_the_map_and_reads_its_own_features_box() {
     );
     put(&clone.join("specs/9-none/tasks-done.md"), "- [x] T2 done\n");
     let common = clone.join(".git");
-    let trees = l7r_base::builder_pool::read(&common);
+    let trees = l7r_text::builder_pool::read(&common);
     let b = board(&clone, &common, &clone.join("specs/451-x"), &trees).unwrap();
     // moved into 451 and ticked there: met; moved twice into 451, open: waits on the bare id
     assert_eq!(b.states[0], State::Ready, "{:?}", b.states);
@@ -73,7 +73,7 @@ fn a_wait_on_another_feature_s_task_clears_as_its_own_feature_s_does() {
     let common = clone.join(".git");
     let dir = clone.join("specs/451-x");
     let state = || {
-        let trees = l7r_base::builder_pool::read(&common);
+        let trees = l7r_text::builder_pool::read(&common);
         board(&clone, &common, &dir, &trees).unwrap().states[0].clone()
     };
     let at = |name: &str, rev: &str| git(&clone, &["update-ref", name, rev]);

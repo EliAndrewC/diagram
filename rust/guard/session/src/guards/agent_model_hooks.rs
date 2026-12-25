@@ -32,11 +32,11 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 use l7r_base::escape::enough;
-use l7r_base::log;
-use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_check_rounds::checks;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log;
+use l7r_os::session::Session;
 
 pub const GUARD: Guard = Guard {
     name: "agent-model-hooks",
@@ -92,7 +92,7 @@ const MARKER: &str = "SESSION_MODEL";
 // PROCESS: AGENT_MODEL_BY_WORK_KIND.judging_inherits_session
 // The prompt's `SESSION_MODEL: <reason>` line. It must be a line of its own, so that a sentence mentioning the token decides nothing.
 static MARKED: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"(?m)^[ \t]*SESSION_MODEL:[ \t]*(.*)$")
+    l7r_text::regex::build(r"(?m)^[ \t]*SESSION_MODEL:[ \t]*(.*)$")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 

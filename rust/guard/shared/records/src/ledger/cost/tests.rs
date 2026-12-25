@@ -7,7 +7,7 @@ use super::{
     cells, cost, int_text, last_cells, read_segments, round_seconds, segments, subagent_files,
     transcript, Cost,
 };
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn lines(values: &[serde_json::Value]) -> Vec<String> {
     values.iter().map(ToString::to_string).collect()

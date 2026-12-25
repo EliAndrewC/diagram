@@ -1,7 +1,7 @@
 // The corpus and its order: paths are compared part by part (`a/b.txt` before `a-b/z.txt`), hidden files and links to files are taken, what
 // stands at the archive's top is not, and no linked folder is entered.
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::{files, groups, record_shard, text_of, File};
 use crate::testkit::{put, q};

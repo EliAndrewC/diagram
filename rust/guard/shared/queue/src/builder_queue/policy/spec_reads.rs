@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use super::{Ground, Policy};
-use l7r_base::builder_pool::Tree;
+use l7r_text::builder_pool::Tree;
 
 // The open boxes of `dir`'s tasks.md, in order: id and the rest of the line; and its plan's checklist headings, which
 // `perf::performance` reads.
@@ -25,7 +25,7 @@ pub(super) fn boxes_by(read: &dyn Fn(&str) -> String) -> (Vec<(String, String)>,
         .filter_map(|l| l.trim_start().strip_prefix("- [ ] "))
         .filter_map(|l| {
             let (id, rest) = l.split_once(' ').unwrap_or((l, ""));
-            l7r_base::py_text::is_task(id).then(|| (id.to_owned(), rest.to_owned()))
+            l7r_text::py_text::is_task(id).then(|| (id.to_owned(), rest.to_owned()))
         })
         .collect();
     // the whole plan where `read` reads it, its rolled-over parts too
@@ -89,7 +89,7 @@ thread_local! {
 // kept for a ranking's length (`memo::kept`), since a ranking asks many features' directories and each listing reads hundreds of
 // entries.
 pub(super) fn dir_of(clone: &Path, key: &str) -> Option<PathBuf> {
-    if key == l7r_base::names::STANDALONE {
+    if key == l7r_text::names::STANDALONE {
         return Some(l7r_records::features::spec_dir::dir(clone, key));
     }
     // shared, not copied: the memo hands each ask a clone of what it keeps

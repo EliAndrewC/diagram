@@ -231,7 +231,7 @@ fn a_withdrawal_whose_own_text_is_gone_raises() {
 fn a_tree_outside_git_locks_in_its_own_git_directory() {
     // the tree stands outside the one repository in memory
     let (_dir, _) = inited("task-add-no-git-beside");
-    let dir = l7r_base::tempdir::TempDir::new("task-add-no-git");
+    let dir = l7r_os::tempdir::TempDir::new("task-add-no-git");
     let root = dir.path().to_path_buf();
     let outside = l7r_gate_core::codeid::common_git_dir(&root).is_none();
     assert!(outside, "the scratch is inside a repository");

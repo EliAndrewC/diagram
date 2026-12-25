@@ -9,11 +9,11 @@ use super::{path, DIR};
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_light_tree_s_builder_finds_the_capped_programs_first_and_a_rust_tree_s_its_own() {
-    let t = l7r_base::tempdir::TempDir::new("capped");
+    let t = l7r_os::tempdir::TempDir::new("capped");
     let common = t.path().join(".git");
     let light = Path::new("/w/.worktrees/light2");
     assert_eq!(path(&common, Path::new("/w/.worktrees/b2"), None), Ok(None));
-    let dir = l7r_base::names::lane_dir(&common).join(DIR);
+    let dir = l7r_text::names::lane_dir(&common).join(DIR);
     let got = path(&common, light, Some("/a:/b".into())).unwrap().unwrap();
     assert_eq!(got, format!("{}:/a:/b", dir.display()).as_str());
     let got = path(&common, light, None).unwrap().unwrap();
@@ -40,7 +40,7 @@ fn a_light_tree_s_builder_finds_the_capped_programs_first_and_a_rust_tree_s_its_
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_program_that_cannot_be_written_or_a_path_that_cannot_be_joined_refuses_the_start() {
-    let t = l7r_base::tempdir::TempDir::new("capped");
+    let t = l7r_os::tempdir::TempDir::new("capped");
     let light = Path::new("/w/.worktrees/light2");
     let file = t.path().join("file");
     std::fs::write(&file, "x").unwrap();

@@ -19,7 +19,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/shared/base/src/log.rs writes each entry, for the guards and, by l7r-gate log guard, for the shell's guard_log"
+      "what": "rust/guard/shared/os/src/log.rs writes each entry, for the guards and, by l7r-gate log guard, for the shell's guard_log"
     },
     {
       "kind": "tool",
@@ -38,7 +38,7 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/guard/shared/base/src/log/tests.rs",
+      "tests": "rust/guard/shared/os/src/log/tests.rs",
       "why": "an entry's text for a byte that is not UTF-8, the writer's plumbing; no rule of this card"
     },
     {

@@ -9,33 +9,33 @@ use std::sync::LazyLock;
 use fancy_regex::{Captures, Regex};
 
 use crate::guards::stall_watchdog_hooks::pass::make_targets;
-use l7r_base::tool::ask;
+use l7r_os::tool::ask;
 pub(crate) use l7r_tree_walk::tree::realpath;
 
 static LOOP: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"(?m:^)(?>.*?\b(until|while)\b).*\bgrep\b")
+    l7r_text::regex::build(r"(?m:^)(?>.*?\b(until|while)\b).*\bgrep\b")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 // A simple assignment, after the text's start, a blank, `;&|(` or a quote. The quote counts because the harness runs every command
 // as `eval '<command>'`, so the assignment a command opens with (`B=<dir>; ... | tee -a $B/phases.log`) follows one. Unread, it
 // would leave `$B` in the target, and a live run would read as writing nothing.
 static ASSIGN: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r#"(?:^|[\s;&|('"])([A-Za-z_]\w*)=("[^"]*"|'[^']*'|[^\s;&|)]*)"#)
+    l7r_text::regex::build(r#"(?:^|[\s;&|('"])([A-Za-z_]\w*)=("[^"]*"|'[^']*'|[^\s;&|)]*)"#)
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 static VAR: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"\$\{([A-Za-z_]\w*)\}|\$([A-Za-z_]\w*)")
+    l7r_text::regex::build(r"\$\{([A-Za-z_]\w*)\}|\$([A-Za-z_]\w*)")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 static WATCHED_PATH: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"(?:/[\w.-]+)+\.\w+").unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(r"(?:/[\w.-]+)+\.\w+").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // A redirection or a `tee` into a file, its target the capture. `>`, `>>`, `>|`, `&>` and `2>>` are all matched from their `>`; a
 // descriptor's copy (`2>&1`, `>&2`) and a process substitution (`>(...)`) capture nothing. A run of quotes before the target is
 // skipped, since the harness's `eval '...'` writes a quoted path as `'"'"'/a/f'"'"'`.
 static INTO: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r#"(?:>>?\|?|\btee\s+(?:-\S+\s+)*)\s*["']*([^\s;&|()<>"']+)"#)
+    l7r_text::regex::build(r#"(?:>>?\|?|\btee\s+(?:-\S+\s+)*)\s*["']*([^\s;&|()<>"']+)"#)
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 

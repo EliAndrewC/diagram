@@ -1,6 +1,6 @@
 // The changed-line count on the real git, whose own index it must leave alone.
 
-use l7r_base::testkit::clone_at;
+use l7r_os::testkit::clone_at;
 
 use super::{changed_lines, commit_all, git};
 
@@ -12,7 +12,7 @@ fn the_count_of_changed_lines_leaves_the_index_as_it_was() {
     commit_all(&root);
     std::fs::write(root.join("a.txt"), "1\n2\n").unwrap();
     git(&root, &["add", "-A"]);
-    l7r_base::tool::stale(&root.join("c.txt"));
+    l7r_os::tool::stale(&root.join("c.txt"));
     let index = || std::fs::read(root.join(".git/index")).unwrap();
     let before = index();
     assert_eq!(changed_lines(&root, "HEAD"), 2);

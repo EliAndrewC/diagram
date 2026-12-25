@@ -26,7 +26,7 @@ static UP: LazyLock<Regex> = LazyLock::new(|| re(r"\]\(\.\./([^)\n]*)\)"));
 static SCHEME: LazyLock<Regex> = LazyLock::new(|| re(r"\A[A-Za-z][A-Za-z0-9+.-]*:"));
 
 fn re(p: &str) -> Regex {
-    l7r_base::regex::build(p).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(p).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // The `n`th part of the document at `rel` (1-based): `<dir>/<stem>/part-<n>.md`.

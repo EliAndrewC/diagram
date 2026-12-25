@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 
 use crate::agent;
-use l7r_base::names::lane_dir;
+use l7r_text::names::lane_dir;
 
 // The runner's record of the builders it launched into pool trees, one JSON line a launch.
 pub const FILE: &str = "launched.jsonl";

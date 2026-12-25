@@ -59,8 +59,8 @@ fn builds(events: &Path, since: f64) -> Vec<(f64, String)> {
             let v: Value = serde_json::from_str(line).unwrap_or_default();
             let text = |key: &str| v[key].as_str().unwrap_or_default();
             let (Some(from), Some(to)) = (
-                l7r_base::iso::parse(text("t0")),
-                l7r_base::iso::parse(text("t1")),
+                l7r_os::iso::parse(text("t0")),
+                l7r_os::iso::parse(text("t1")),
             ) else {
                 continue;
             };

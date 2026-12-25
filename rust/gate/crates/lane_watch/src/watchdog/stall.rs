@@ -121,7 +121,7 @@ pub fn tier_red(tier: &[Value]) -> Option<Red> {
         }
         red = l["utc"]
             .as_str()
-            .and_then(l7r_base::iso::parse)
+            .and_then(l7r_os::iso::parse)
             .map(|since| Red {
                 since,
                 id: l["id"].as_str().unwrap_or("?").to_owned(),
@@ -220,7 +220,7 @@ pub fn stalls(lane: &Lane, log: &[Value], now: f64, b: &Bounds) -> Vec<Finding> 
     let oldest = lane
         .waiting
         .iter()
-        .filter_map(|h| Some((l7r_base::iso::parse(&h.at)?, h)))
+        .filter_map(|h| Some((l7r_os::iso::parse(&h.at)?, h)))
         .min_by(|a, b| a.0.total_cmp(&b.0));
     if let Some((at, h)) = oldest {
         let short = h.commit.get(..10).unwrap_or(&h.commit);
@@ -287,7 +287,7 @@ pub fn read(common: &Path, now: f64, queued_s: f64) -> Lane {
         .collect();
     let unmoved = heartbeat::stall_in(&r, now, queued_s).map(|s| (s.line(), s.quiet.since));
     let placed = if tier_red(&tier).is_some() {
-        placed::placings(&l7r_base::layout::Layout::from_common(common).coordinator())
+        placed::placings(&l7r_text::layout::Layout::from_common(common).coordinator())
     } else {
         Vec::new()
     };

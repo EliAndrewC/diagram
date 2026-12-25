@@ -56,11 +56,11 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_base::builder_pool::Base;
 use l7r_gate_core::spec_dir;
 use l7r_gate_core::Reply;
 use l7r_paths::coordinator;
 use l7r_records::features::archive;
+use l7r_text::builder_pool::Base;
 
 use super::branches::{self, short, Swap, STAGING};
 use super::common_dir;
@@ -244,8 +244,8 @@ fn ground(tree: &Path, door: Door) -> Result<Option<String>, String> {
 // itself a linked tree of the main checkout, so refusing every linked tree would refuse its filings too. Any other linked tree, a
 // builder's, is still refused.
 fn registry_coordinator(tree: &Path, common: &Path) -> Result<bool, String> {
-    let layout = l7r_base::layout::Layout::from_common(common);
-    if layout.shape() != l7r_base::layout::Shape::Layout {
+    let layout = l7r_text::layout::Layout::from_common(common);
+    if layout.shape() != l7r_text::layout::Shape::Layout {
         return Ok(false);
     }
     let top = must(tree, &["rev-parse", "--show-toplevel"])?;
@@ -483,7 +483,7 @@ fn run(
     // the session's plan reviews' ledger rows, written into the clone for step 2 to commit with the rest (`plan_rows.rs`)
     let rows = plan_rows::written(tree, home);
     let escape = std::env::var("LEDGER_ROWS_OK").unwrap_or_default();
-    if let Some(why) = own_passes::refusal(tree, home, &escape, &l7r_base::log::dir()) {
+    if let Some(why) = own_passes::refusal(tree, home, &escape, &l7r_os::log::dir()) {
         return Ok(refused(&why));
     }
     let (made, left, done, mut split) = match committed(tree, msg, files)? {

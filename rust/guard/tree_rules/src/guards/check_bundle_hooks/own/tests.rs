@@ -119,17 +119,17 @@ fn a_page_session_s_brief_names_its_task() {
     let ask = || own_task(&input("a check", "Read the bundle.", &none), &root);
     let unset = ask();
     assert_eq!(unset, None);
-    l7r_base::env::set("L7R_PAGE_SESSION", "s1");
+    l7r_text::env::set("L7R_PAGE_SESSION", "s1");
     let by_line = ask();
     assert_eq!(by_line, Some(own("449-x", &["T197"])));
-    l7r_base::env::set("L7R_PAGE_SESSION", "s2");
+    l7r_text::env::set("L7R_PAGE_SESSION", "s2");
     let by_name = ask();
     assert_eq!(by_name, Some(own("449-x", &["T201"])));
-    l7r_base::env::set("L7R_PAGE_SESSION", "s3");
+    l7r_text::env::set("L7R_PAGE_SESSION", "s3");
     let outside_specs = ask();
     assert_eq!(outside_specs, None);
-    l7r_base::env::set("L7R_PAGE_SESSION", "s9");
+    l7r_text::env::set("L7R_PAGE_SESSION", "s9");
     let unindexed = ask();
     assert_eq!(unindexed, None);
-    l7r_base::env::unset("L7R_PAGE_SESSION");
+    l7r_text::env::unset("L7R_PAGE_SESSION");
 }

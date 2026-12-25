@@ -6,8 +6,8 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_base::layout;
 use l7r_base::sha256;
+use l7r_text::layout;
 
 use crate::codeid::{self, stated, Cache};
 
@@ -203,7 +203,7 @@ fn exclusions(area: &Area, root: &Path) -> Vec<&'static str> {
 
 fn git(root: &Path, args: &[&str]) -> Result<Vec<u8>, String> {
     let done = stated(
-        l7r_base::spawn::output(Command::new("git").arg("-C").arg(root).args(args)),
+        l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args)),
         "cannot start git",
     )?;
     if done.status.success() {
@@ -459,7 +459,7 @@ fn record(root: &Path, outcome: &str) {
 // PROCESS: PUSH_NEEDS_GREEN_GATE.hash_tested_first
 // Prove the hash still bites, since a checker never seen failing is not a checker; the failure, if it does not.
 fn selftest(root: &Path) -> Result<(), String> {
-    let dir = l7r_base::tempdir::TempDir::new("gate-selftest");
+    let dir = l7r_os::tempdir::TempDir::new("gate-selftest");
     selftest_in(&dir, root, &SELFTEST)
 }
 

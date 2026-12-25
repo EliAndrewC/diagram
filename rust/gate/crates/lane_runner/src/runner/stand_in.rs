@@ -7,9 +7,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::rc::Rc;
 
-use l7r_base::spawn::{answering, Answers};
 use l7r_gate_core::ci::fixtures::{commit, git, scratch};
 use l7r_gate_task_tree::told::Told;
+use l7r_os::spawn::{answering, Answers};
 
 use super::{Clock, UNBUILT};
 
@@ -96,7 +96,7 @@ pub(crate) fn repo(tag: &str) -> Told {
 
 // `lock` taken by this process, its pid in the file: a live runner as every reader of the lock tells one.
 pub(crate) fn holding(lock: &Path) -> std::fs::File {
-    let held = l7r_base::tool::flock_within(lock, 1.0).unwrap().unwrap();
+    let held = l7r_os::tool::flock_within(lock, 1.0).unwrap().unwrap();
     std::fs::write(lock, std::process::id().to_string()).unwrap();
     held
 }

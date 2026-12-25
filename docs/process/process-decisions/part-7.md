@@ -19,7 +19,7 @@ Part 7 of [process-decisions.md](../process-decisions.md), which lists every par
 - `docs/records/measurements/2026-11-26/file-overlap/` - the m15 file-overlap measurement, kept with 451 T298-T301's filing. **No decision**
   recorded against this file beyond its being kept; `rust/gate/crates/land_carry/src/carry/overlap.rs` cites it.
 - `docs/records/measurements/2026-11-26/tmp-clutter/` - 451 T365: TempDir::new lists the whole temp directory (5.3 s against 2.1 s).
-  **Left for more data**: ten levers and findings filed; the tempdir change later built cites it (`rust/guard/shared/base/src/tempdir.rs`).
+  **Left for more data**: ten levers and findings filed; the tempdir change later built cites it (`rust/guard/shared/os/src/tempdir.rs`).
 
 ### 2026-11-27
 

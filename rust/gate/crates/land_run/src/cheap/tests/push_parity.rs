@@ -45,13 +45,13 @@ then cherry-pick into it any unpushed commits that record does not list (git -C 
     let remake = format!("git -C {main} worktree add --detach {root}.new origin/main");
     assert_eq!(git(&fx.root, &["rev-parse", "HEAD"]), before);
     // with a coordinator's tree apart from it in the registry: still the main checkout, the common directory's parent
-    let coordinator = l7r_base::builder_pool::Tree {
+    let coordinator = l7r_text::builder_pool::Tree {
         tree: fx.dir.path().join("coordinator"),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&fx.root.join(".git"), &[coordinator]).unwrap();
+    l7r_text::builder_pool::write(&fx.root.join(".git"), &[coordinator]).unwrap();
     let said = fx.land.unrelated_history().unwrap();
     has(&said, &remake);
     assert!(!said.contains(".clones/"), "{said}");
@@ -125,9 +125,9 @@ fn a_tree_whose_commits_or_record_cannot_be_read_is_not_passed() {
             "could not read main's rewrite records: fatal: unread\n",
         ),
     ] {
-        let before = l7r_base::spawn::answering(None);
+        let before = l7r_os::spawn::answering(None);
         let given = before.clone().unwrap();
-        l7r_base::spawn::answering(Some(Rc::new(move |cmd: &Command, input: &str| {
+        l7r_os::spawn::answering(Some(Rc::new(move |cmd: &Command, input: &str| {
             let unread = cmd.get_program() == "git" && cmd.get_args().any(|a| a == sub);
             let fatal = || Output {
                 status: ExitStatus::from_raw(128 << 8),
@@ -137,7 +137,7 @@ fn a_tree_whose_commits_or_record_cannot_be_read_is_not_passed() {
             unread.then(fatal).or_else(|| given(cmd, input))
         })));
         assert_eq!(fx.land.unrelated_history(), Err(says.to_owned()));
-        l7r_base::spawn::answering(before);
+        l7r_os::spawn::answering(before);
     }
 }
 

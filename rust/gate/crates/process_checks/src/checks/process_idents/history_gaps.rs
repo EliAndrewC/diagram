@@ -14,7 +14,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_base::names::STANDALONE;
+use l7r_text::names::STANDALONE;
 use serde_json::Value;
 
 use super::capture::{features, ids, task_line};

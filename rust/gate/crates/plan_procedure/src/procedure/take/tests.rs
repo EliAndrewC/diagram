@@ -152,13 +152,13 @@ fn procedure_take_passes_the_tree_held_for_the_close_out_task_alone() {
     let other = root.join("b3");
     std::fs::create_dir_all(&other).unwrap();
     let said = |at: &Path, tasks: &[&str]| {
-        let tree = l7r_base::builder_pool::Tree {
+        let tree = l7r_text::builder_pool::Tree {
             tree: at.to_path_buf(),
             feature: "375".to_owned(),
             tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
             since: "2026-12-21T06:00:00Z".to_owned(),
         };
-        l7r_base::builder_pool::write(&root.join(".git"), &[tree]).unwrap();
+        l7r_text::builder_pool::write(&root.join(".git"), &[tree]).unwrap();
         run(&root, &["procedure-take", "375", "T06"])
     };
     for (at, tasks, want) in [

@@ -30,7 +30,7 @@ use super::series::{body, number, FILL, KEEP};
 #[cfg(test)]
 use super::MD_BOUND;
 use crate::features::task_view;
-use l7r_base::plan_text::{leading_tasks, STUB_TITLE};
+use l7r_os::plan_text::{leading_tasks, STUB_TITLE};
 
 // The plan, feature-relative.
 pub const PLAN: &str = "plan.md";

@@ -3,7 +3,7 @@
 //
 // Two records hold the times, and each check reads what they gained since the last:
 //
-// - The guards' own rows (`l7r_base::names::STOP_TIMING`), of every session: a Stop's and a prompt's whole time, and of any other
+// - The guards' own rows (`l7r_text::names::STOP_TIMING`), of every session: a Stop's and a prompt's whole time, and of any other
 //   event the guards that took a second or more.
 // - The session's transcript, where Claude Code writes how long each hook ran: every Stop hook, and another event's where it said
 //   something. It alone holds the hooks that are not this project's, and what `l7r-hook` takes outside its guards.
@@ -63,7 +63,7 @@ pub struct Places<'a> {
     pub transcript: Option<&'a Path>,
 }
 
-// The guard log's directory from `env`, as `l7r_base::log::dir` finds it.
+// The guard log's directory from `env`, as `l7r_os::log::dir` finds it.
 #[must_use]
 pub fn log_dir(env: &dyn Fn(&str) -> Option<String>) -> PathBuf {
     let home = || PathBuf::from(env("HOME").unwrap_or_default()).join(".claude/guard-log");
@@ -107,7 +107,7 @@ struct Seen {
 impl Seen {
     // The record under `common`. With none, only the hour before `now` is read, not all that the files' ends hold.
     fn read(common: &Path, now: f64) -> Self {
-        let text = std::fs::read_to_string(l7r_base::names::lane_dir(common).join(FILE));
+        let text = std::fs::read_to_string(l7r_text::names::lane_dir(common).join(FILE));
         let v: Value = serde_json::from_str(&text.unwrap_or_default()).unwrap_or_default();
         let at = |key: &str| v[key].as_f64().unwrap_or(now - 3600.0);
         Self {
@@ -119,7 +119,7 @@ impl Seen {
 
     // A write that fails is passed over: the next check says the cause again.
     fn write(&self, common: &Path) {
-        let file = l7r_base::names::lane_dir(common).join(FILE);
+        let file = l7r_text::names::lane_dir(common).join(FILE);
         let v = json!({"rows": self.rows, "transcript": self.transcript, "causes": self.causes});
         let tmp = file.with_extension("tmp");
         let _ = std::fs::write(&tmp, v.to_string()).and_then(|()| std::fs::rename(&tmp, &file));
@@ -167,7 +167,7 @@ fn rows(text: &str) -> Vec<Run> {
         let guards = || steps.iter().filter(|(g, _)| !g.contains(['/', '(']));
         let all = steps.iter().find(|(g, _)| *g == "(all)");
         Some(Run {
-            at: l7r_base::iso::parse(utc)?,
+            at: l7r_os::iso::parse(utc)?,
             event: event.to_owned(),
             step: slowest(guards().copied(), &steps),
             secs: all.map_or_else(|| guards().map(|(_, s)| s).sum(), |(_, s)| *s),
@@ -195,7 +195,7 @@ fn told(text: &str) -> Vec<Run> {
     let mut out = Vec::new();
     for line in text.lines().filter(|l| l.contains("\"durationMs\"")) {
         let v: Value = serde_json::from_str(line).unwrap_or_default();
-        let Some(at) = v["timestamp"].as_str().and_then(l7r_base::iso::parse) else {
+        let Some(at) = v["timestamp"].as_str().and_then(l7r_os::iso::parse) else {
             continue;
         };
         let one = &v["attachment"];
@@ -250,7 +250,7 @@ fn outside(mut r: Run, ours: &[Run]) -> Run {
 #[must_use]
 pub fn found(p: &Places, now: f64, bound: f64) -> Option<Finding> {
     let mut seen = Seen::read(p.common, now);
-    let ours = rows(&tail(&p.log.join(l7r_base::names::STOP_TIMING)));
+    let ours = rows(&tail(&p.log.join(l7r_text::names::STOP_TIMING)));
     let theirs = told(&p.transcript.map(tail).unwrap_or_default());
     let newest = |runs: &[Run], was: f64| runs.iter().map(|r| r.at).fold(was, f64::max);
     let (to, told_to) = (newest(&ours, seen.rows), newest(&theirs, seen.transcript));

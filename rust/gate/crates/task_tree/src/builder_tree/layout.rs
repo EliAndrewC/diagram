@@ -5,7 +5,7 @@
 // stands, 1 where one does not, 2 for a word it does not take.
 //
 // The step here is `trees`: the trees of [`ROLES`] made at `.worktrees/<role>` off the main checkout the resolver names
-// (`l7r_base::layout`), detached at the checkout's `origin/main`. Its preconditions: `origin/main` names a commit there; and, read from
+// (`l7r_text::layout`), detached at the checkout's `origin/main`. Its preconditions: `origin/main` names a commit there; and, read from
 // it, `.worktrees/` is ignored, the cache sweep's rule that keeps the trees the checkout's registry names has landed, which its task's
 // ticked box says, and the migration's record, `migration.md`, states each tree's expected cold builds and disk, in a form this check
 // fixes and its fix states ([`stated`]). Last, nothing but the layout's own trees stands at those paths, so the move makes each at a
@@ -16,9 +16,9 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool;
-use l7r_base::layout::WORKTREES;
 use l7r_gate_core::Reply;
+use l7r_text::builder_pool;
+use l7r_text::layout::WORKTREES;
 
 use super::{refused, Env, Pool};
 use crate::{git_out, reply};
@@ -348,7 +348,7 @@ fn trees_actions(w: &World) -> Vec<String> {
 }
 
 fn lane_dir(w: &World) -> PathBuf {
-    w.common.join(l7r_base::names::LANE_DIR)
+    w.common.join(l7r_text::names::LANE_DIR)
 }
 
 // The four places the migration must not lose, as they stand, one text each.

@@ -93,7 +93,7 @@ fn the_landing_ticks_by_the_shared_reading() {
 // Asserts TASK_TICK_BRANCH.hand_in_accounts_for_tasks.
 #[test]
 fn the_open_tasks_are_read_from_the_tree_s_tasks_md() {
-    let t = l7r_base::tempdir::TempDir::new("completes-tree");
+    let t = l7r_os::tempdir::TempDir::new("completes-tree");
     l7r_gate_core::ci::fixtures::put(
         &t,
         "specs/461-x/tasks.md",
@@ -179,7 +179,7 @@ fn a_spanning_hand_in_s_bare_id_accounts_for_its_own_feature_s() {
 // Asserts TASK_TICK_BRANCH.hand_in_accounts_for_tasks.
 #[test]
 fn a_rest_filed_in_another_feature_is_read_open_in_its_tasks_md() {
-    let t = l7r_base::tempdir::TempDir::new("completes-successor");
+    let t = l7r_os::tempdir::TempDir::new("completes-successor");
     l7r_gate_core::ci::fixtures::put(
         &t,
         "specs/497-x/tasks.md",
@@ -219,7 +219,7 @@ fn a_rest_filed_in_another_feature_is_read_open_in_its_tasks_md() {
 // Asserts TASK_TICK_BRANCH.hand_in_accounts_for_tasks.
 #[test]
 fn a_task_its_procedure_closes_out_owes_no_account_of_what_it_filed() {
-    let t = l7r_base::tempdir::TempDir::new("completes-procedure");
+    let t = l7r_os::tempdir::TempDir::new("completes-procedure");
     let put = |rel: &str, text: &str| l7r_gate_core::ci::fixtures::put(&t, rel, text);
     put("docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
     put(

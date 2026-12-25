@@ -13,10 +13,10 @@ use super::{
     agent_category, append, bucket_of, category, feature_of, filed_at, line, make_target,
     now_stamp, typed_prompt, verdict_of,
 };
-use l7r_base::layout::common_git_dir;
+use l7r_text::layout::common_git_dir;
 
-fn clone(tag: &str) -> l7r_base::tempdir::TempDir {
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-events-{tag}"));
+fn clone(tag: &str) -> l7r_os::tempdir::TempDir {
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-events-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     std::fs::create_dir_all(d.join(".tooling")).unwrap();
     std::fs::write(
@@ -273,7 +273,7 @@ fn the_feature_and_the_git_dir_are_read_as_the_tool_reads_them() {
             name: "Stop".into(),
             input: json!({"hook_event_name": "Stop", "cwd": "/"})
         },
-        &l7r_base::session::Session::from_input(&json!({}))
+        &l7r_os::session::Session::from_input(&json!({}))
     )
     .is_empty());
 }
@@ -347,7 +347,7 @@ fn the_edges_of_a_value_and_a_path() {
             name: "Stop".into(),
             input: json!({"hook_event_name": "Stop", "cwd": d.to_string_lossy()}),
         },
-        &l7r_base::session::Session::from_input(&json!({})),
+        &l7r_os::session::Session::from_input(&json!({})),
     );
     assert!(outcome.is_empty());
 }
@@ -367,14 +367,14 @@ fn a_bash_call_that_runs_no_make_target_names_none() {
 #[test]
 fn a_features_log_is_named_for_it() {
     let root = clone("log-path");
-    assert!(l7r_base::layout::log_path(&root, "500-f").ends_with("500-f.jsonl"));
+    assert!(l7r_text::layout::log_path(&root, "500-f").ends_with("500-f.jsonl"));
     let named = |k: &str| (k == "L7R_EVENTS_DIR").then(|| "/elsewhere".to_owned());
     assert_eq!(
-        l7r_base::layout::log_path_in(&root, "", &named),
+        l7r_text::layout::log_path_in(&root, "", &named),
         Path::new("/elsewhere/_unassigned.jsonl")
     );
     assert_eq!(
-        l7r_base::layout::log_path_in(&root, "f", &none),
+        l7r_text::layout::log_path_in(&root, "f", &none),
         root.join(".git/l7r-events/f.jsonl")
     );
 }
@@ -621,7 +621,7 @@ fn a_line_is_filed_where_append_writes_it_and_every_target_is_named() {
 // Asserts HOOK_EVENTS_LOGGED.session_tree_log.
 #[test]
 fn a_call_from_the_checkout_is_filed_in_the_coordinator_s_tree() {
-    let m = l7r_base::testkit::new_layout("guard-events-t74", true);
+    let m = l7r_os::testkit::new_layout("guard-events-t74", true);
     std::fs::create_dir_all(m.join(".tooling")).unwrap();
     std::fs::write(
         m.join(".tooling/feature.json"),
@@ -747,11 +747,11 @@ fn a_trees_starts_pass_over_another_worktrees_and_the_refile_reads_every_one() {
     assert_eq!(tasks(super::filed::every_start(&d)), ["T1", "T2", "T3"]);
 }
 
-// The guards' shared command cases (`l7r_base::testkit`), as the event log reads them: each command's first target.
+// The guards' shared command cases (`l7r_os::testkit`), as the event log reads them: each command's first target.
 // Asserts HOOK_EVENTS_LOGGED.line_fields.
 #[test]
 fn t02_every_form_s_first_target_is_the_event_s() {
-    for (cmd, want) in l7r_base::testkit::T02_CASES {
+    for (cmd, want) in l7r_os::testkit::T02_CASES {
         let first = want.first().copied().unwrap_or("");
         assert_eq!(super::make_target(cmd), first, "{cmd}");
     }

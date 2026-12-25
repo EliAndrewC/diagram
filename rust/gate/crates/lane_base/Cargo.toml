@@ -9,7 +9,8 @@ publish = false
 [dependencies]
 l7r_gate_core = { path = "../core" }
 l7r_gate_rustc_base = { path = "../rustc_base" }
-l7r_base = { path = "../../../guard/shared/base" }
+l7r_text = { path = "../../../guard/shared/text" }
+l7r_os = { path = "../../../guard/shared/os" }
 # which paths are whose: the kept files, the ones a tree is behind on, the guard files (519 T28)
 l7r_paths = { path = "../../../guard/shared/paths" }
 l7r_records = { path = "../../../guard/shared/records" }
@@ -22,6 +23,7 @@ l7r_gate_land_base = { path = "../land_base" }
 l7r_gate_task_base = { path = "../task_base" }
 
 [dev-dependencies]
+l7r_base = { path = "../../../guard/shared/base" }
 l7r_gate_core = { path = "../core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
 l7r_gate_owed = { path = "../owed", features = ["testkit"] }

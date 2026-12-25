@@ -65,7 +65,7 @@ fn recorded(root: &std::path::Path, python: bool) -> Map<String, Value> {
 fn cut(
     tag: &str,
     at_base: &dyn Fn(&std::path::Path, &mut Map<String, Value>),
-) -> l7r_base::tempdir::TempDir {
+) -> l7r_os::tempdir::TempDir {
     let span = span_line();
     let root = fixture_with(tag, &|root| {
         let mut rows = recorded(root, true);

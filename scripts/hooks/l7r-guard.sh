@@ -259,7 +259,7 @@ build() {
 # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.builder_build_cheap
 # A BUILDER'S OWN GUARD IS MADE FROM ITS TREE'S TEST BUILD (S160, as S134 has the gate's programs): `--examples`, of which the guard has none,
 # makes cargo count the dev-dependencies' features (`test-env`), the set the tests compiled every guard crate with. Without it the family is
-# compiled again. Which of the two runs, a test or the guard: `rust/guard/shared/base/src/env.rs`
+# compiled again. Which of the two runs, a test or the guard: `rust/guard/shared/text/src/env.rs`
 cargo_run() {
   local pid watch rc cut="$TARGET/guard.cut"
   rm -f "$cut"
@@ -394,7 +394,7 @@ detached_build() {
   # limit, counted from here (detached, a gate build holding the profile is waited out, 451 T452).
   if [ "$rc" -ne 0 ] && [ "$rc" -ne 124 ] && grep -q -e 'undefined hidden symbol' -e 'linking with' "$LOG"; then
     local tool="$TARGET/$OUT" stale=() c
-    for c in l7r_guard l7r_guard_run_state l7r_guard_command_rules l7r_guard_upkeep l7r_guard_session l7r_guard_builders l7r_guard_questions l7r_guard_tree_rules l7r_base l7r_records l7r_tree_walk l7r_check_rounds l7r_hooks l7r_lane l7r_lane_facts l7r_paths l7r_event_log l7r_queue l7r_set_down; do
+    for c in l7r_guard l7r_guard_run_state l7r_guard_command_rules l7r_guard_upkeep l7r_guard_session l7r_guard_builders l7r_guard_questions l7r_guard_tree_rules l7r_text l7r_os l7r_base l7r_records l7r_tree_walk l7r_check_rounds l7r_hooks l7r_lane l7r_lane_facts l7r_paths l7r_event_log l7r_queue l7r_set_down; do
       stale+=("$tool"/deps/*"$c"* "$tool"/.fingerprint/"$c"-* "$tool"/incremental/"$c"-*)
     done
     if [ -e "$HEALED" ] && ! newer "$HEALED"; then

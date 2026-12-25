@@ -26,8 +26,8 @@ use std::fmt::Write as _;
 use std::io::{Seek as _, Write as _};
 use std::path::Path;
 
-use l7r_base::tool::flock_within;
 use l7r_gate_core::Reply;
+use l7r_os::tool::flock_within;
 use serde_json::{json, Value};
 
 use crate::check_lock::{argv, holder, lock_path, stop_path};
@@ -383,7 +383,7 @@ fn repair_builders(common: &Path) -> bool {
     let proc = Path::new("/proc");
     let now = l7r_gate_core::record::repo::utc_now();
     let _ = crate::dispatch::builder::tier::wake(common, &now, proc);
-    let grace = crate::dispatch::reap::grace(&|k: &str| l7r_base::env::opt(k));
+    let grace = crate::dispatch::reap::grace(&|k: &str| l7r_text::env::opt(k));
     let _ = crate::dispatch::builder::tier::reap(common, &now, proc, grace);
     crate::dispatch::builder::tier::running(common, proc)
         || !crate::dispatch::builder::tier::held(common).is_empty()

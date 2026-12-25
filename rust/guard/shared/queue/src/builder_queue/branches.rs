@@ -1,5 +1,5 @@
 // THE BRANCH REFS A HAND-IN IS READ AGAINST: their own module below the facts, the repairs and the policy, so the facts and the
-// repairs read them without naming the policy. `staging`'s is `l7r_base::names::STAGING`.
+// repairs read them without naming the policy. `staging`'s is `l7r_text::names::STAGING`.
 
 // The ref a hand-in is read against: the clone's origin/main as last fetched.
 pub const MAIN: &str = "refs/remotes/origin/main";

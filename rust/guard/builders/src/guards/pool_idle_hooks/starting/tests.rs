@@ -13,9 +13,9 @@ use super::{starts_watchdog, watched};
 use crate::guards::pool_idle_hooks::autostart::tests::{ran, Held};
 use crate::guards::pool_idle_hooks::autostart::{cli, cli_by, GATE_VAR};
 use crate::guards::pool_idle_hooks::{judge_lane, process, Lane};
-use l7r_base::names::lane_dir;
-use l7r_base::tempdir::TempDir;
 use l7r_lane::lane_wake::WATCHDOG_LOCK;
+use l7r_os::tempdir::TempDir;
+use l7r_text::names::lane_dir;
 
 // A test's wait (`poll::until`): its bound and the time between looks.
 const FIVE_S: Duration = Duration::from_secs(5);
@@ -118,16 +118,16 @@ fn the_turn_end_after_a_wake_passes_the_watchdog_its_own_stop_restarts() {
     );
     // Written by a child process, through `write_executable`: a parallel test's fork can hold this process's write descriptor
     // open, and the wake's run would then fail with `Text file busy`, which is answered exit 0 with nothing.
-    l7r_base::testkit::write_executable(&gate, &script);
+    l7r_os::testkit::write_executable(&gate, &script);
     let stop = json!({"hook_event_name": "Stop", "session_id": "s1", "cwd": coord, "stop_hook_active": false});
     // the wake: the watchdog's lines reach the session, and it exits
-    l7r_base::env::set(GATE_VAR, &gate);
+    l7r_text::env::set(GATE_VAR, &gate);
     let waking = cli(&stop.to_string());
     assert_eq!(waking.code, 2, "{waking:?}");
     // The turn's end: the Stop's restart and the lane rule side by side.
     let (g, s) = (gate.clone(), stop.to_string());
     let restart = std::thread::spawn(move || {
-        l7r_base::env::set(GATE_VAR, &g);
+        l7r_text::env::set(GATE_VAR, &g);
         cli(&s)
     });
     let proc = Path::new("/proc");
@@ -143,7 +143,7 @@ fn the_turn_end_after_a_wake_passes_the_watchdog_its_own_stop_restarts() {
     );
     std::fs::write(&judged, "").unwrap();
     let restarted = restart.join().unwrap();
-    l7r_base::env::unset(GATE_VAR);
+    l7r_text::env::unset(GATE_VAR);
     assert_eq!(said, Lane::Quiet);
     assert_eq!(restarted.code, 0, "{restarted:?}");
 }
@@ -158,13 +158,13 @@ fn a_watchdog_that_wakes_during_the_stop_is_restarted_by_its_entry() {
     let (tmp, coord) = world();
     let lane = lane_dir(&coord.join(".git"));
     // the running watchdog: its lock held; in the stand-by's first pause it writes its wake line and exits
-    let running = l7r_base::tool::flock_within(&lane.join(WATCHDOG_LOCK), 5.0).unwrap();
+    let running = l7r_os::tool::flock_within(&lane.join(WATCHDOG_LOCK), 5.0).unwrap();
     let running = RefCell::new(running);
     let wakes = || {
         let wake = json!({"utc": "2026-12-15T13:46:24Z", "t": 1.0, "event": "wake", "found": []});
         std::fs::write(lane.join("watchdog.jsonl"), format!("{wake}\n")).unwrap();
         // let go by `flock -u`, not by the drop alone: a forked child keeps a copy of the descriptor
-        assert!(l7r_base::tool::flock(&running.take().unwrap(), "-u"));
+        assert!(l7r_os::tool::flock(&running.take().unwrap(), "-u"));
     };
     // the restart's gate, alive in `/proc` as the lane rule reads it
     let proc = tmp.path().join("proc");

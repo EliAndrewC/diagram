@@ -8,8 +8,8 @@
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use l7r_base::layout;
-use l7r_base::log::civil;
+use l7r_os::log::civil;
+use l7r_text::layout;
 use serde_json::{json, Value};
 
 use crate::codeid::{parsed, stated};
@@ -120,7 +120,7 @@ fn commit(root: &Path) -> String {
     cmd.arg("-C")
         .arg(root)
         .args(["rev-parse", "--short", "HEAD"]);
-    let done = l7r_base::spawn::output(&mut cmd);
+    let done = l7r_os::spawn::output(&mut cmd);
     let out = done.map(|o| o.stdout).unwrap_or_default();
     String::from_utf8_lossy(&out).trim().to_owned()
 }
@@ -211,7 +211,7 @@ struct Run {
 
 // Whether this run is the lane's own. The lane has its own rule for a second red, which counts by task, so [`second_red_gate`] is not
 // asked of its runs. A run is the lane's where `L7R_LANE_BATCH` is set, it runs in the lane's tree (the one that the pool's registry
-// holds under [`LANE`](l7r_base::builder_pool::LANE)), and either its batch is open in `l7r-lane/lane.jsonl` or the runner that holds
+// holds under [`LANE`](l7r_text::builder_pool::LANE)), and either its batch is open in `l7r-lane/lane.jsonl` or the runner that holds
 // `l7r-lane/lane.lock` started it.
 //
 // Every other run meets [`second_red_gate`], such as a `make land` by hand with the variable exported, in the coordinator's tree or in
@@ -226,7 +226,7 @@ fn lane_run(root: &Path, run: &Run) -> bool {
         return false;
     };
     let here = std::fs::canonicalize(root).unwrap_or_default();
-    let in_tree = l7r_base::builder_pool::read_all(&common)
+    let in_tree = l7r_text::builder_pool::read_all(&common)
         .iter()
         .any(|t| t.lane() && std::fs::canonicalize(&t.tree).is_ok_and(|p| p == here));
     in_tree && (batch_open(&common, &run.batch) || runner_started(&common, run.me))

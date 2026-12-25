@@ -19,7 +19,7 @@ impl Queues {
     // Those of the clone `root` stands in, its processes read from the `/proc` that `env` names.
     #[must_use]
     pub fn of(root: &Path, env: Env) -> Self {
-        let proc = env(l7r_lane_facts::agent::PROC_ENV);
+        let proc = env(l7r_os::session::PROC_ENV);
         Self::read(
             &common_dir(root),
             Path::new(proc.as_deref().unwrap_or("/proc")),

@@ -38,7 +38,7 @@ const KIB_PER_GIB: f64 = 1_048_576.0;
 // The opening of a file's first top-level `fn` - private, `pub` or `pub(...)` - up to the end of the line its `{` ends; a `const`, `async`
 // or `unsafe fn`, or one whose body opens and closes on one line, is passed over.
 static FIRST_FN: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"(?m)(^(?:pub(?:\([a-z]+\))? )?fn [^;{]*\{\n)")
+    l7r_text::regex::build(r"(?m)(^(?:pub(?:\([a-z]+\))? )?fn [^;{]*\{\n)")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 

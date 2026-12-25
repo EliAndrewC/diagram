@@ -37,7 +37,7 @@ fn a_source_that_names_main_is_named_by_its_line_unless_it_is_listed() {
             "rust/guard/prose.rs: names main no more",
         ]
     );
-    assert!(said[0].contains("l7r_base::work_base"), "{}", said[0]);
+    assert!(said[0].contains("l7r_os::work_base"), "{}", said[0]);
 }
 
 // Asserts WORK_COMPARED_WITH_DEVELOP.main_name_refused.

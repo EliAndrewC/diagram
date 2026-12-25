@@ -24,8 +24,8 @@ use crate::cohort::truthy;
 use crate::record::args::{parse_with, Parsed, Spec};
 use crate::record::bundle::{head, py_repr, py_str};
 use crate::Reply;
-use l7r_base::layout::common_git_dir;
 use l7r_gate_pool::{walk, Walk, LIVE};
+use l7r_text::layout::common_git_dir;
 
 const VERDICTS: [&str; 3] = ["PASS", "NEEDS-WORK", "NOT-REVIEWABLE"];
 const ARTIFACTS: [&str; 4] = [".json", ".svg", ".png", ".html"];
@@ -33,7 +33,7 @@ const GATE_TARGETS: [&str; 4] = ["done", "verify", "maps", "test-full"];
 const NR: &str = "NOT-REVIEWABLE";
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static KEY: LazyLock<Regex> = LazyLock::new(|| re(r"\bm:([a-z0-9][a-z0-9-]*)\b"));
@@ -290,7 +290,7 @@ pub fn figure_pattern(tree: &Path) -> Result<Regex, String> {
     let pattern = String::from_utf8_lossy(&done.stdout)
         .trim()
         .replace(r"\w", r"\w\p{N}");
-    l7r_base::regex::build(&pattern).map_err(|e| e.to_string())
+    l7r_text::regex::build(&pattern).map_err(|e| e.to_string())
 }
 
 // Each measured figure in the dispatch that no record backs: one that carries no one-shot label and does not match the value of a record

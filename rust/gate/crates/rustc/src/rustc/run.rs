@@ -7,7 +7,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::tmpfs::{self, Tmpfs};
 use super::{again, alive, drain, left, own, own_writes, shown, slot, test_args, World};
@@ -65,7 +65,7 @@ pub(super) fn run_seen(
     // `L7R_GATE_TREE`, taken out below, names this run's tree, and a crate's own tests would read it as theirs. The run ends at the
     // program's exit, not at its pipes' end, which a process it left behind can hold open (`drain.rs`).
     // Cargo can run for minutes, so this process's freed memory is given back to the system before the wait.
-    l7r_base::arena::settle();
+    l7r_os::arena::settle();
     command.args(words).envs(env);
     let started = command
         .env_remove("L7R_GATE_TREE")
@@ -299,9 +299,9 @@ pub(super) fn cargo_current(world: &World, args: &[&str], manifest: &Path, after
 // its run, so a closure in it is one function a caller, and coverage would count each caller whose run left nothing as a line no test
 // reaches.
 fn leaked(n: &String) -> bool {
-    let subdir = l7r_base::tempdir::SUBDIR;
+    let subdir = l7r_os::tempdir::SUBDIR;
     match n.split_once('/') {
-        None => n != l7r_base::tempdir::SHARED && n != subdir,
+        None => n != l7r_os::tempdir::SHARED && n != subdir,
         Some((first, _)) => first == subdir,
     }
 }
@@ -346,7 +346,7 @@ pub(super) fn leak_checked(tmpfs: &Tmpfs, manifest: &Path, go: impl FnOnce(&Path
         let _ = writeln!(
             done.stderr,
             "rust-checks: the tests left {} entr{} in their TMPDIR, which they must remove: {}\n  fix: hold the directory in an \
-             `l7r_base::tempdir::TempDir` (`TempDir::new(tag)`, or `checks::scratch(tag)`) for as long as the test uses it, so \
+             `l7r_os::tempdir::TempDir` (`TempDir::new(tag)`, or `checks::scratch(tag)`) for as long as the test uses it, so \
              its Drop removes it on a return, a `?` or a panic",
             left.len(),
             if left.len() == 1 { "y" } else { "ies" },

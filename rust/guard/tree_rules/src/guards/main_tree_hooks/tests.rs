@@ -5,8 +5,8 @@ use std::path::Path;
 use serde_json::json;
 
 use super::{decide, judge, mirror};
-use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
 
 // The develop branch layout (`testkit::new_layout`): the checkout `diagram` - the mirror - holding the common directory, its trees
 // `.worktrees/coordinator` and `.worktrees/b1`, and the registry naming the coordinator's, which every session with an id resolves
@@ -14,11 +14,11 @@ use l7r_hooks::protocol::{Answer, Event};
 fn tree(
     tag: &str,
 ) -> (
-    l7r_base::tempdir::Held<std::path::PathBuf>,
+    l7r_os::tempdir::Held<std::path::PathBuf>,
     std::path::PathBuf,
 ) {
-    l7r_base::log::quiet();
-    let d = l7r_base::testkit::new_layout(&format!("guard-mt-{tag}"), true);
+    l7r_os::log::quiet();
+    let d = l7r_os::testkit::new_layout(&format!("guard-mt-{tag}"), true);
     let coordinator = d.join(".worktrees/coordinator");
     (d, coordinator)
 }

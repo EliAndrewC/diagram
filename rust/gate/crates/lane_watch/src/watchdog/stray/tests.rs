@@ -5,9 +5,9 @@
 use std::io::BufRead as _;
 use std::process::{Child, Command, Stdio};
 
-use l7r_base::builder_pool::{self, Tree};
 use l7r_gate_core::ci::fixtures::{git, git_at, put};
 use l7r_gate_task_tree::told::{self, Told};
+use l7r_text::builder_pool::{self, Tree};
 
 use super::super::stamp;
 use super::*;

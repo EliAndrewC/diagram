@@ -4,9 +4,9 @@
 //
 // PROCESS: RESEARCH_WAITS_ON_SWITCH.asked_at_filing
 
-use l7r_base::py_text::strip;
 use l7r_gate_core::Reply;
 use l7r_records::features::open_work::SOURCES;
+use l7r_text::py_text::strip;
 
 use crate::reply;
 use crate::tick::Env;

@@ -21,7 +21,7 @@ fn args(list: &[&str]) -> Vec<String> {
 }
 
 // A tree holding both registries, every kind written from `entry`.
-fn engine(tag: &str, entry: &str) -> l7r_base::tempdir::TempDir {
+fn engine(tag: &str, entry: &str) -> l7r_os::tempdir::TempDir {
     let root = scratch(tag);
     crate::testkit::modals(&root, entry);
     root

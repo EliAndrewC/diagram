@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 
 use super::handle;
 use crate::checks::{load, save};
-use l7r_base::testkit::memory_clone_at as clone_at;
+use l7r_os::testkit::memory_clone_at as clone_at;
 
 const PAGE: &str = "research/questions/0105-x.html";
 const SOURCE: &str = "research/sources/010-w.html";
@@ -33,7 +33,7 @@ fn launched(root: &Path, tid: &str, aid: &str, session: &str) {
 
 #[test]
 fn a_dispatch_notes_its_transcript_at_launch_and_at_return_and_the_files_its_reply_edits() {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let root = clone_at("placed");
     let pending =
         json!({"check": "source-reader", "subjects": ["q:0105"], "state": "pending", "t": 999.0});

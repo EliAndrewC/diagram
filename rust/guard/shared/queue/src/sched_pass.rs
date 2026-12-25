@@ -52,7 +52,7 @@ impl Pass {
             |at| {
                 format!(
                     "until the pick changes or {}",
-                    l7r_base::iso::utc(at + LAPSE_SECS)
+                    l7r_os::iso::utc(at + LAPSE_SECS)
                 )
             },
         );
@@ -62,14 +62,14 @@ impl Pass {
         )
     }
 
-    // Its `utc` in epoch seconds; none where it does not read (every record writes one, `l7r_base::iso::utc`).
+    // Its `utc` in epoch seconds; none where it does not read (every record writes one, `l7r_os::iso::utc`).
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
         reason = "epoch seconds"
     )]
     fn at(&self) -> Option<u64> {
-        l7r_base::iso::parse(&self.utc).map(|t| t as u64)
+        l7r_os::iso::parse(&self.utc).map(|t| t as u64)
     }
 
     // Its age at `now` (epoch seconds); none where its `utc` does not read.
@@ -93,7 +93,7 @@ impl Pass {
     reason = "epoch seconds"
 )]
 fn now() -> u64 {
-    l7r_base::iso::now() as u64
+    l7r_os::iso::now() as u64
 }
 
 // The passes kept at `now` [`STALE_SECS`] or longer, not yet lapsed: what `make builder-next` lists, so a set-aside

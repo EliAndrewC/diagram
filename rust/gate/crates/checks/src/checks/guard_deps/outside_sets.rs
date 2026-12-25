@@ -345,7 +345,7 @@ fn metadata(root: &Path) -> Result<Value, String> {
         .args(["metadata", "--offline", "--locked", "--format-version", "1"])
         .args(["--filter-platform", &host, "--manifest-path"])
         .arg(root.join("rust/Cargo.toml"));
-    let out = l7r_base::spawn::output(&mut cargo).map_err(|e| e.to_string())?;
+    let out = l7r_os::spawn::output(&mut cargo).map_err(|e| e.to_string())?;
     if !out.status.success() {
         return Err(String::from_utf8_lossy(&out.stderr).trim_end().to_owned());
     }

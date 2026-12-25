@@ -5,8 +5,8 @@ use super::super::tests::{
 };
 use super::super::{finished, FILE};
 use super::*;
-use l7r_base::iso::utc;
-use l7r_base::tempdir::TempDir;
+use l7r_os::iso::utc;
+use l7r_os::tempdir::TempDir;
 
 const ONE: (u64, u64, u64, u64) = (1, 0, 0, 1);
 
@@ -120,7 +120,7 @@ fn the_work_after_a_hand_in_is_a_line_of_its_own_once_it_stands_still() {
     more.push(turn_at((NOW + 4100, "late"), ONE, &[]));
     wrote(&path, &more, NOW + 4100);
     assert_eq!(w.sweep(NOW + 3 * 86_400), Vec::<Value>::new());
-    let held = l7r_base::tool::flock_within(&w.common.join(LOCK), LOCK_S).unwrap();
+    let held = l7r_os::tool::flock_within(&w.common.join(LOCK), LOCK_S).unwrap();
     assert!(held.is_some());
     let before = logged(&w.common);
     sweep_within(&w.common, &w.homes, NOW + 5000, 0.0);
@@ -270,7 +270,7 @@ fn a_task_a_session_handed_in_is_filled_in_at_its_commit() {
     let w = World::new("usage-fill-elsewhere");
     std::fs::create_dir_all(&w.common).unwrap();
     let git = |at: u64, args: &[&str]| {
-        let out = l7r_base::spawn::output(
+        let out = l7r_os::spawn::output(
             std::process::Command::new("git")
                 .arg("-C")
                 .arg(&w.common)

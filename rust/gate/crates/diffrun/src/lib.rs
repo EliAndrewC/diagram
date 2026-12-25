@@ -20,9 +20,9 @@ use std::path::Path;
 use std::time::SystemTime;
 
 use l7r_base::escape::enough;
-use l7r_base::log::{civil, place};
-use l7r_base::pyjson::dumps;
 use l7r_gate_core::Reply;
+use l7r_os::log::{civil, place};
+use l7r_text::pyjson::dumps;
 use serde_json::json;
 
 use runner::Opts;

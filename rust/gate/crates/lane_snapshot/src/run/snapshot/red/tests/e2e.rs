@@ -16,7 +16,7 @@ use super::super::*;
 // A clone whose base holds the feature's spec directory and a `make done` that passes; `f.txt` then written `x` by `e`, `y`, `z`,
 // with `r1` (made at `y`) and `r2` (made at `z`) each its deletion, the stand-in of an ejection's revert.
 struct World {
-    _dir: l7r_base::tempdir::TempDir,
+    _dir: l7r_os::tempdir::TempDir,
     root: PathBuf,
     common: PathBuf,
     base: String,
@@ -38,7 +38,7 @@ fn gone(root: &Path, from: &str) -> String {
 }
 
 fn world(tag: &str) -> World {
-    let dir = l7r_base::tempdir::TempDir::new(tag);
+    let dir = l7r_os::tempdir::TempDir::new(tag);
     let root = dir.join("clone");
     std::fs::create_dir_all(&root).unwrap();
     git(&root, &["init", "-q", "-b", "main"]);
@@ -177,7 +177,7 @@ fn a_tip_is_brought_onto_main_by_the_archive_s_rule_main_s_copies_and_the_taking
 // A prefix brought onto main where main's tick and the prefix's each numbered an archive part alike, so that the merge stops on the
 // archive's index and note alone, is finished by the archive's rule, the prefix's part renumbered after main's.
 fn by_the_archive_s_rule() {
-    let dir = l7r_base::tempdir::TempDir::new("lane-red-archive");
+    let dir = l7r_os::tempdir::TempDir::new("lane-red-archive");
     let root = dir.join("clone");
     std::fs::create_dir_all(&root).unwrap();
     git(&root, &["init", "-q", "-b", "main"]);
@@ -213,7 +213,7 @@ fn by_the_archive_s_rule() {
 // A candidate whose main holds a copy of a change the tip holds and has built on since is brought onto main, the tip's own side
 // kept. Git's one merge would stop in the line both sides changed, and the batch would be filed as unmerged.
 fn by_main_s_copies() {
-    let dir = l7r_base::tempdir::TempDir::new("lane-red-copies");
+    let dir = l7r_os::tempdir::TempDir::new("lane-red-copies");
     let root = dir.join("clone");
     std::fs::create_dir_all(&root).unwrap();
     git(&root, &["init", "-q", "-b", "main"]);
@@ -249,7 +249,7 @@ fn by_main_s_copies() {
 // A main that added an entry to an ident's list of untested tests where the tip took its neighbors out is brought on by the
 // taking's rules; a file no rule settles still stops, the tree left clean on the tip.
 fn by_the_taking_s_rules() {
-    let dir = l7r_base::tempdir::TempDir::new("lane-red-rules");
+    let dir = l7r_os::tempdir::TempDir::new("lane-red-rules");
     let root = dir.join("clone");
     std::fs::create_dir_all(&root).unwrap();
     git(&root, &["init", "-q", "-b", "main"]);

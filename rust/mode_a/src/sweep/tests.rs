@@ -39,7 +39,7 @@ fn a_generated_exception_is_composed_and_a_hand_sheet_read() {
     let composed = sheet(&tree, w.folder("county-magistracy-example").unwrap()).unwrap();
     assert!(composed.generated);
     // composed, never read: the same spec beside a sheet on disk that is not one
-    let scratch = l7r_base::tempdir::TempDir::new("mode-a-sweep-composed");
+    let scratch = l7r_os::tempdir::TempDir::new("mode-a-sweep-composed");
     let dir = scratch
         .path()
         .join("pool/magistracies/county-magistracy-example");
@@ -96,7 +96,7 @@ fn what_is_not_a_mode_a_sheet_is_refused() {
 // uncaught error's line and exit 1.
 #[test]
 fn a_sheet_that_cannot_be_read_or_parsed_is_an_error() {
-    let scratch = l7r_base::tempdir::TempDir::new("mode-a-sweep");
+    let scratch = l7r_os::tempdir::TempDir::new("mode-a-sweep");
     let root = scratch.path();
     std::fs::create_dir_all(root.join("l7r/diagram/buildings")).unwrap();
     std::fs::copy(

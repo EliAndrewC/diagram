@@ -6,8 +6,8 @@ use serde_json::json;
 
 use super::{held, line, record, Lights};
 use crate::handout::idle::{DISPATCHED, ENDED, TREE};
-use l7r_base::builder_pool::Tree;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
+use l7r_text::builder_pool::Tree;
 
 fn ids(tasks: &[&str]) -> Vec<String> {
     tasks.iter().map(|t| (*t).to_owned()).collect()
@@ -65,7 +65,7 @@ fn a_bundle_is_light_where_every_task_is_and_none_was_turned_back() {
     assert!(!read().takes("main", &ids(&["497:T1", "497:T3"])));
     assert!(!read().takes("497", &ids(&["498:T1"])));
     std::fs::write(
-        common.join(l7r_base::names::POOL_LOG),
+        common.join(l7r_text::names::POOL_LOG),
         "{\"event\": \"light-back\", \"feature\": \"497\", \"tasks\": [\"T2\"]}\n",
     )
     .unwrap();
@@ -77,7 +77,7 @@ fn a_bundle_is_light_where_every_task_is_and_none_was_turned_back() {
 // too, at a count of 0.
 #[test]
 fn a_conversion_is_told_by_its_procedure_tag_at_any_count() {
-    let dir = l7r_base::tempdir::TempDir::new("queue-light-converts");
+    let dir = l7r_os::tempdir::TempDir::new("queue-light-converts");
     crate::testkit::no_repository(dir.path());
     let spec = dir.path().join("specs/9001-x");
     std::fs::create_dir_all(&spec).unwrap();
@@ -116,7 +116,7 @@ fn a_task_staging_alone_holds_is_read_there() {
 fn a_held_idle_light_tree_is_no_place_of_the_light_count() {
     let dir = TempDir::new("queue-light-idle");
     let common = dir.join(".git");
-    let lane = l7r_base::names::lane_dir(&common).join(l7r_base::names::LANE_LOG);
+    let lane = l7r_text::names::lane_dir(&common).join(l7r_text::names::LANE_LOG);
     std::fs::create_dir_all(lane.parent().unwrap()).unwrap();
     let tree = |name: &str, task: &str| Tree {
         tree: PathBuf::from(format!("/p/{name}")),

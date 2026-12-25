@@ -7,7 +7,7 @@
 
 use std::path::Path;
 
-use l7r_base::layout::own_git_dir;
+use l7r_text::layout::own_git_dir;
 
 // The feature directory a clone path `rel` (as `held_edit` names it) is the archive of or lies in: `specs/open/features/<feature>/archive`
 // itself, since a git write naming the directory writes every part under it, or `specs/open/features/<feature>/archive/<...>`.

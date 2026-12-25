@@ -127,7 +127,7 @@ fn the_2026_12_18_case_a_lane_repair_s_builder_reads_apart_from_the_task_builder
     let common = root.join(".git");
     let stop = || {
         let read = l7r_lane::lane_wake::Reading::new(common.clone());
-        l7r_queue::builder_queue::held_at(&read, &l7r_base::builder_pool::read(&common), 1)
+        l7r_queue::builder_queue::held_at(&read, &l7r_text::builder_pool::read(&common), 1)
     };
     assert_eq!(stop(), Some(1));
     // started by the run list's sweep, its `run-dispatch` move alone and no moved `owed` line: outside both counts

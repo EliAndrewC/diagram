@@ -34,7 +34,7 @@ fn hold(root: &Path, who: &str, at: &str) -> tree_lock::Held {
     let common = root.join(".git");
     let who = who.replace("PID", &std::process::id().to_string());
     let held = tree_lock::take(&common, &who).unwrap().unwrap();
-    let secs = l7r_base::iso::epoch(at);
+    let secs = l7r_os::iso::epoch(at);
     let when = std::time::UNIX_EPOCH + std::time::Duration::from_secs_f64(secs);
     std::fs::File::options()
         .write(true)

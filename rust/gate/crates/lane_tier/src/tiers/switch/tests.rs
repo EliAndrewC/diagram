@@ -5,12 +5,12 @@
 
 use std::path::PathBuf;
 
-use l7r_base::builder_pool::{self, Tree, CHECK, LANE};
 use l7r_gate_core::ci::fixtures::{commit, git};
 use l7r_gate_task_tree::told::{repo, Told};
 use l7r_lane::lane_hold::{self, Hold};
 use l7r_lane::{tiers, tiers::START_BASE};
 use l7r_lane_facts::knobs::HAND_IN_BASE;
+use l7r_text::builder_pool::{self, Tree, CHECK, LANE};
 use serde_json::json;
 
 use crate::log;
@@ -291,7 +291,7 @@ fn a_record_that_does_not_read_and_a_set_that_fails_are_said() {
 
 #[test]
 fn with_both_runners_running_the_switch_names_none_to_start() {
-    let dir = l7r_base::tempdir::TempDir::new("tiers-both-run");
+    let dir = l7r_os::tempdir::TempDir::new("tiers-both-run");
     let common = dir.join("common");
     std::fs::create_dir_all(common.join(log::DIR)).unwrap();
     // a stand-in holder of each runner's lock: the lock taken, its pid written

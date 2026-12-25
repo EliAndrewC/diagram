@@ -14,17 +14,17 @@ use l7r_check_rounds::checks;
 use l7r_hooks::protocol::Answer;
 
 static DECIDE_OK: LazyLock<Regex> =
-    LazyLock::new(|| l7r_base::regex::build(r#"\bDECIDE_OK="([^"]*)""#).unwrap());
+    LazyLock::new(|| l7r_text::regex::build(r#"\bDECIDE_OK="([^"]*)""#).unwrap());
 static PAIR_OK: LazyLock<Regex> =
-    LazyLock::new(|| l7r_base::regex::build(r#"\bPAIR_OK\b(?:="([^"]*)")?"#).unwrap());
+    LazyLock::new(|| l7r_text::regex::build(r#"\bPAIR_OK\b(?:="([^"]*)")?"#).unwrap());
 static GLYPH_DUE_OK: LazyLock<Regex> =
-    LazyLock::new(|| l7r_base::regex::build(r#"GLYPH_DUE_OK="([^"]*)""#).unwrap());
+    LazyLock::new(|| l7r_text::regex::build(r#"GLYPH_DUE_OK="([^"]*)""#).unwrap());
 static GATE_RED_OK: LazyLock<Regex> =
-    LazyLock::new(|| l7r_base::regex::build(r#"GATE_RED_OK="([^"]*)""#).unwrap());
+    LazyLock::new(|| l7r_text::regex::build(r#"GATE_RED_OK="([^"]*)""#).unwrap());
 static PREREQ_REASON: LazyLock<Regex> =
-    LazyLock::new(|| l7r_base::regex::build(r#"REVIEW_PREREQ_OK="([^"]*)""#).unwrap());
+    LazyLock::new(|| l7r_text::regex::build(r#"REVIEW_PREREQ_OK="([^"]*)""#).unwrap());
 static BUNDLE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r#"[^ `"]*/MANIFEST\.md|/tmp/l7r-check/[^ `")]*"#).unwrap()
+    l7r_text::regex::build(r#"[^ `"]*/MANIFEST\.md|/tmp/l7r-check/[^ `")]*"#).unwrap()
 });
 
 // The first capture of `re` in `text`, or "".
@@ -78,7 +78,7 @@ fn multi_unit(cx: &Ctx, atype: &str, named: &[String]) -> Answer {
         named.len()
     );
     for m in named {
-        let pf = l7r_base::layout::common_git_dir(&cx.clone)
+        let pf = l7r_text::layout::common_git_dir(&cx.clone)
             .join("review-snapshot")
             .join(m)
             .join("dispatch.md");

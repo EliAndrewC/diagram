@@ -23,7 +23,7 @@ fn line(utc: &str, event: &str, more: &Value) -> Value {
 }
 
 fn t(utc: &str) -> f64 {
-    l7r_base::iso::parse(&format!("2026-12-24T{utc}Z")).unwrap()
+    l7r_os::iso::parse(&format!("2026-12-24T{utc}Z")).unwrap()
 }
 
 fn change(since: f64) -> Staged {
@@ -365,7 +365,7 @@ fn the_live_readers_take_the_arrival_from_staging_s_reflog() {
     // a builder at work in the tree that holds it
     let tree = dir.path().join("b9");
     let pool = json!({"trees": [{"tree": tree, "feature": "main", "tasks": ["r9"], "since": "2026-12-07T14:06:00Z"}]});
-    std::fs::write(common.join(l7r_base::builder_pool::FILE), pool.to_string()).unwrap();
+    std::fs::write(common.join(l7r_text::builder_pool::FILE), pool.to_string()).unwrap();
     assert_eq!(repair(&common, "r9"), Repair::Worked);
 }
 

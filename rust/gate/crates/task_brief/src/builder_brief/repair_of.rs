@@ -75,11 +75,11 @@ pub(super) fn one_builder(r: &Repair, common: &Path, env: &Env) -> Result<String
 // The pool tree held for repair `r` under `common` - its path, its holder and whether the last brief of `r` in the pool's log
 // was the lane's runner's ([`RUNNER`]); none where no tree is held for it.
 fn held_by(r: &Repair, common: &Path) -> Option<(PathBuf, String, bool)> {
-    let pool = l7r_base::builder_pool::read(common);
+    let pool = l7r_text::builder_pool::read(common);
     let t = pool
         .iter()
         .find(|t| t.feature == r.key && t.tasks.iter().any(|x| r.tasks.contains(x)))?;
-    let log = std::fs::read_to_string(common.join(l7r_base::names::POOL_LOG)).unwrap_or_default();
+    let log = std::fs::read_to_string(common.join(l7r_text::names::POOL_LOG)).unwrap_or_default();
     let runner = log
         .lines()
         .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())

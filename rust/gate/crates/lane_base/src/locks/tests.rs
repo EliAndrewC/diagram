@@ -1,6 +1,6 @@
 // The runners' lock read: free, held by a live process that wrote its pid, or held with another's pid in the file.
 
-use l7r_base::tool::flock;
+use l7r_os::tool::flock;
 
 use l7r_gate_core::ci::fixtures::scratch;
 

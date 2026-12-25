@@ -14,7 +14,7 @@ const ASKED: &str =
 
 #[test]
 fn a_condition_holds_until_its_question_is_answered_its_batch_landed_or_its_feature_closed() {
-    let dir = l7r_base::tempdir::TempDir::new("hold-on");
+    let dir = l7r_os::tempdir::TempDir::new("hold-on");
     let clone: &Path = &dir;
     let common = clone.join(".git");
     let on = |w: &str| unmet(clone, &common, w);
@@ -61,7 +61,7 @@ fn a_condition_holds_until_its_question_is_answered_its_batch_landed_or_its_feat
 
 #[test]
 fn a_lane_condition_names_its_batch_until_that_batch_lands() {
-    let dir = l7r_base::tempdir::TempDir::new("hold-on");
+    let dir = l7r_os::tempdir::TempDir::new("hold-on");
     let clone: &Path = &dir;
     let common = clone.join(".git");
     let log = l7r_lane::lane_log::write::path(&common);

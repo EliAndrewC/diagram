@@ -3,16 +3,16 @@
 use serde_json::{json, Value};
 
 use super::{any_match, decide, judge, parent_of, stamp};
-use l7r_base::session::Session;
-use l7r_base::tool::ask;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
+use l7r_os::tool::ask;
 
 const OLD: &str = "l7r/diagram/old/stage.py";
 
 // A checkout holding phase task T9's old module, its box open.
-fn world(tag: &str, allow: &Value) -> l7r_base::tempdir::Held<String> {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-phase-{tag}"));
+fn world(tag: &str, allow: &Value) -> l7r_os::tempdir::Held<String> {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-phase-{tag}"));
     std::fs::create_dir_all(d.join("l7r/diagram/old")).unwrap();
     std::fs::create_dir_all(d.join("l7r/diagram/new")).unwrap();
     std::fs::create_dir_all(d.join("specs/444-x")).unwrap();
@@ -567,9 +567,9 @@ fn a_reader_fed_by_any_producer_or_a_glob_is_a_read() {
 }
 
 // A checkout holding the parked crate (`homesteads`, `track`), the phases' `lib.rs`, and a transcript where the GM resumed one.
-fn parked_world(tag: &str) -> l7r_base::tempdir::Held<(String, String)> {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-parked-{tag}"));
+fn parked_world(tag: &str) -> l7r_os::tempdir::Held<(String, String)> {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-parked-{tag}"));
     let at = d.canonicalize().unwrap().to_string_lossy().into_owned();
     std::fs::create_dir_all(format!("{at}/rust/parked/src")).unwrap();
     std::fs::create_dir_all(format!("{at}/rust/phases/src")).unwrap();
@@ -823,8 +823,8 @@ fn a_reader_is_read_however_it_is_spelled() {
 fn a_tree_of_the_new_layout_reads_the_checkout_s_hold() {
     // a tree of the develop branch layout has a `.git` FILE; the hold `make task-start` wrote is in the common directory the layout
     // resolver names from the files alone, and the task's box is read in the tree itself
-    l7r_base::log::quiet();
-    let checkout = l7r_base::testkit::new_layout("guard-phase-layout", true);
+    l7r_os::log::quiet();
+    let checkout = l7r_os::testkit::new_layout("guard-phase-layout", true);
     let tree = checkout.join(".worktrees/b1");
     std::fs::create_dir_all(tree.join("l7r/diagram/old")).unwrap();
     std::fs::create_dir_all(tree.join("specs/444-x")).unwrap();

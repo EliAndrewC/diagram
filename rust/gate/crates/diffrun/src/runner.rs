@@ -21,7 +21,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
-use l7r_base::log::civil;
+use l7r_os::log::civil;
 use serde_json::{json, Value};
 
 use crate::cases::{Case, Cases, Worlds};

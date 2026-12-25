@@ -28,14 +28,14 @@ fn put(root: &Path, rel: &str, text: &str) {
 
 fn git(root: &Path, args: &[&str]) {
     let mut ask = Command::new("git");
-    let done = l7r_base::spawn::output(ask.arg("-C").arg(root).args(args)).unwrap();
+    let done = l7r_os::spawn::output(ask.arg("-C").arg(root).args(args)).unwrap();
     assert!(done.status.success());
 }
 
-fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
+fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = scratch(tag);
     // held in memory, the files on disk
-    l7r_base::testkit::git::run(&root.to_string_lossy(), &["init", "-q"]);
+    l7r_os::testkit::git::run(&root.to_string_lossy(), &["init", "-q"]);
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
     root
@@ -286,7 +286,7 @@ fn a_copy_entry_the_base_lacks_is_a_pending_text_edit() {
     assert!(!out.pending[0].1.starts_with("CONFLICT"));
 }
 
-fn synced(tag: &str, canon: &str) -> (l7r_base::tempdir::TempDir, l7r_base::tempdir::TempDir) {
+fn synced(tag: &str, canon: &str) -> (l7r_os::tempdir::TempDir, l7r_os::tempdir::TempDir) {
     let root = repo(tag);
     let inbox = scratch(&format!("{tag}-inbox"));
     put(&root, PART, canon);
@@ -524,7 +524,7 @@ fn add_takes_the_next_number_across_the_trees_and_the_ledger() {
         PART,
         &format!("# T\n\n{}", entry_text("3", "A", "- a")),
     );
-    let trees = mirror.join(l7r_base::layout::WORKTREES);
+    let trees = mirror.join(l7r_text::layout::WORKTREES);
     let root = trees.join("mine");
     let other = trees.join("other");
     std::fs::create_dir_all(&root).unwrap();
@@ -610,7 +610,7 @@ fn a_held_lock_is_a_refusal_naming_the_file() {
         .truncate(false)
         .open(&path)
         .unwrap();
-    assert!(l7r_base::tool::flock(&held, "-n"));
+    assert!(l7r_os::tool::flock(&held, "-n"));
     let err = add::add(&c, &draft("T", "research/contents.json#a-section")).unwrap_err();
     assert!(
         err.starts_with("could not take the prefix lock within 0.05s:") && err.contains("(fuser ")

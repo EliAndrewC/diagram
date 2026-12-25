@@ -1,8 +1,9 @@
 // The hook of a session, stood in for: the test thread's environment and a scratch `/proc` as Claude Code leaves them for a hook.
 // The hook carries [`CHILD_ENV`] whatever its session; the session's own process carries it only where another started it.
 
-use super::{CHILD_ENV, PROC_ENV};
-use l7r_base::tempdir::TempDir;
+use super::CHILD_ENV;
+use l7r_os::session::PROC_ENV;
+use l7r_os::tempdir::TempDir;
 
 // PROCESS: NONE - The stand-in's `claude` process: a test's own id, past any the system gives.
 const SESSION: u32 = 4_000_001;
@@ -35,8 +36,8 @@ pub fn hook(child: bool) -> Hook {
         std::fs::write(at.join("stat"), stat).unwrap();
         std::fs::write(at.join("environ"), env).unwrap();
     }
-    l7r_base::env::set(PROC_ENV, proc.path());
-    l7r_base::env::set(CHILD_ENV, "1");
+    l7r_text::env::set(PROC_ENV, proc.path());
+    l7r_text::env::set(CHILD_ENV, "1");
     Hook { proc }
 }
 
@@ -54,7 +55,7 @@ impl Hook {
 
 impl Drop for Hook {
     fn drop(&mut self) {
-        l7r_base::env::unset(CHILD_ENV);
-        l7r_base::env::unset(PROC_ENV);
+        l7r_text::env::unset(CHILD_ENV);
+        l7r_text::env::unset(PROC_ENV);
     }
 }

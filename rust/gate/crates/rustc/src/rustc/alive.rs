@@ -21,7 +21,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{mpsc, Arc, Mutex, PoisonError};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use l7r_base::layout::log_path_in;
+use l7r_text::layout::log_path_in;
 
 use super::{shown, World};
 
@@ -261,8 +261,8 @@ fn killed(
     // the tests by their full names, read before the kill ends the programs that list them
     let tests = unended::unended(proc, &pids, program, said);
     for pid in &pids {
-        // the run's own program, or one under it this instant; `l7r_base::signal` never sends to pid 0 or 1
-        l7r_base::signal::send(l7r_base::signal::Target::Process(*pid), SIGKILL);
+        // the run's own program, or one under it this instant; `l7r_os::signal` never sends to pid 0 or 1
+        l7r_os::signal::send(l7r_os::signal::Target::Process(*pid), SIGKILL);
     }
     let none = || "none named".to_owned();
     format!(

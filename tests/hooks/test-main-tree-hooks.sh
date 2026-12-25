@@ -22,7 +22,7 @@ export HOME="$T/home"; mkdir -p "$HOME"
 
 # A fake mirror in the new shape (476 T62): the main checkout, the coordinator's tree under its .worktrees/, the pool's registry
 # naming it - so the guard's own derivation (the layout resolver's main checkout, 463 T011) is exercised rather than stubbed, and
-# every session's tree is the registry's coordinator, which the session's resolver (`l7r_base::session`, D3) reads first. A session
+# every session's tree is the registry's coordinator, which the session's resolver (`l7r_os::session`, D3) reads first. A session
 # with no id is the one whose tree cannot be resolved.
 MAIN=$T/diagram
 git init -q "$MAIN"; git -C "$MAIN" config user.email t@t; git -C "$MAIN" config user.name t

@@ -15,7 +15,7 @@
 use std::path::Path;
 use std::time::{Duration, Instant};
 
-use l7r_base::tool::{ask_within, flock_within, Said};
+use l7r_os::tool::{ask_within, flock_within, Said};
 
 use crate::Reply;
 
@@ -49,7 +49,7 @@ impl<'a> Search<'a> {
     }
 
     fn within(root: &'a Path, limit: Duration, wait: f64) -> Result<Self, String> {
-        let common = l7r_base::layout::common_dir(root)
+        let common = l7r_text::layout::common_dir(root)
             .ok_or_else(|| format!("{} is in no git repository", root.display()))?;
         let lock = flock_within(&common.join(LOCK), wait)
             .map_err(|e| format!("the lock {LOCK} could not be taken: {e}"))?

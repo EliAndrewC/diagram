@@ -6,7 +6,7 @@ escape rate is what the guards are tuned on: a refusal escaped more often than o
   names it with a rule, and counts in no escape rate: a builder writing its handoff past the context cap, or the coordinator's
   repair of a merge conflict. Each guard's code says which passes those are, and no one line holds for all: the coordinator
   guard logs neither a small edit of a doc that it lets through nor a command that none of its rules holds. No source gives a
-  reason for where the line falls. A new acting branch calls `l7r_base::log::fire`, or `guard_log` from a shell. Where no guard
+  reason for where the line falls. A new acting branch calls `l7r_os::log::fire`, or `guard_log` from a shell. Where no guard
   binary was ever built, the shell writes the one entry `failed-open` without one: it is the only record that the guards did not
   run. The test drives the guard because a search of its code shows that a call to the log is there, not that it is reached.
   Every guard has a row in that one suite, `tests/hooks/test-guard-log.sh`, because the guards' own suites assert their entries or
@@ -48,7 +48,7 @@ escape rate is what the guards are tuned on: a refusal escaped more often than o
   against. A later row can be told, and the rate is given over those. Below 20 rows one row moves the rate by five points or more, so
   until then the line says how many are missing.
 - `suites_log_apart`: a census its own tests write to answers nothing, and that had happened. A suite sets `GUARD_LOG_DIR` to a
-  directory of its own; a Rust test's log is set by `l7r_base::log::quiet`. A fault of the code: some tests of the builder-stop
+  directory of its own; a Rust test's log is set by `l7r_os::log::quiet`. A fault of the code: some tests of the builder-stop
   guard still write to the live log.
 - `runner_exempt`: the log measures what a guard costs a session, and `idle-tests` runs tests while a session is idle: it refuses,
   rewrites and corrects no command. It stops there: `agent-stall`, which also runs on its own, is logged, because its report is a

@@ -6,7 +6,7 @@
 //
 // `l7r-gate reviews checkpoint open|hold|status|due|switch [on|off] [--why W] [--root DIR] [--tool T] [--agent A]`.
 
-use l7r_base::env::Rooted;
+use l7r_text::env::Rooted;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
@@ -82,7 +82,7 @@ fn throw(
     let person = if named.is_empty() { "unknown" } else { &named };
     let secs = int_of(at.floor());
     #[expect(clippy::cast_sign_loss, reason = "the clock is past the epoch")]
-    let (y, mo, d, h, mi, s) = l7r_base::log::civil(secs as u64);
+    let (y, mo, d, h, mi, s) = l7r_os::log::civil(secs as u64);
     let mut sw = Map::new();
     sw.insert("state".to_owned(), json!(state));
     sw.insert("why".to_owned(), json!(why.trim()));
@@ -232,7 +232,7 @@ fn state_by(root: &Rooted, at: Option<f64>, by: &Readings) -> Map<String, Value>
 // Why the hour cannot be opened: the session exported one feature and `.tooling/feature.json` names another; "" when they agree.
 fn misaligned(root: &Path, exported: &str) -> String {
     let named = exported.trim().trim_matches('/');
-    let Some(pointer) = std::fs::read_to_string(l7r_base::tooling_home::pointer(root))
+    let Some(pointer) = std::fs::read_to_string(l7r_os::tooling_home::pointer(root))
         .ok()
         .and_then(|t| serde_json::from_str::<Value>(&t).ok())
     else {
@@ -491,7 +491,7 @@ fn due(root: &Rooted, tool: &str, atype: &str, at: f64, by: &Readings) -> String
     };
     if st.get("due") != Some(&json!(true)) || !text(&st, "open").is_empty() {
         if let Some(m) = mark.as_deref().filter(|_| tool == "Agent") {
-            let _ = std::fs::write(m, format!("{}\n", l7r_base::pyjson::py_float(at)));
+            let _ = std::fs::write(m, format!("{}\n", l7r_text::pyjson::py_float(at)));
         }
         return String::new();
     }
@@ -527,7 +527,7 @@ const OWN_BUILD_LIMIT: std::time::Duration = std::time::Duration::from_secs(10);
 // PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends
 fn own_build_suspends(root: &Rooted) -> bool {
     let script = root.join("scripts/gates/l7r-gate.sh");
-    let Some(bin) = l7r_base::tool::gate_binary_in(&script, root.opt("L7R_GATE_TARGET"))
+    let Some(bin) = l7r_os::tool::gate_binary_in(&script, root.opt("L7R_GATE_TARGET"))
         .and_then(|b| newest_build(&b))
     else {
         return false;
@@ -537,7 +537,7 @@ fn own_build_suspends(root: &Rooted) -> bool {
         return false;
     }
     let tree = root.to_string_lossy();
-    let said = l7r_base::tool::ask_within(
+    let said = l7r_os::tool::ask_within(
         root,
         &bin.to_string_lossy(),
         &["reviews", "checkpoint", "status", "--root", &tree],
@@ -643,7 +643,7 @@ fn cli_by(args: &[String], base: &Rooted, by: &dyn for<'a> Fn(&'a Path) -> Readi
         ),
         "hold" => lines(hold_by(&root, None, &by), 1),
         _ => reply(
-            l7r_base::pyjson::dumps(&Value::Object(state_by(&root, None, &by)), Some(1), true)
+            l7r_text::pyjson::dumps(&Value::Object(state_by(&root, None, &by)), Some(1), true)
                 + "\n",
             String::new(),
             0,

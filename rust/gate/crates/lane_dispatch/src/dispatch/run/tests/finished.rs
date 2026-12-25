@@ -168,7 +168,7 @@ fn a_final_message_older_than_the_launch_is_the_builder_s_before_it() {
     let fed = std::fs::File::create(crate::dispatch::prompt_of(&out)).unwrap();
     // its clock set: the test runs at any hour
     let launched = |at: &str| {
-        let secs = std::time::Duration::from_secs_f64(l7r_base::iso::parse(at).unwrap());
+        let secs = std::time::Duration::from_secs_f64(l7r_os::iso::parse(at).unwrap());
         fed.set_modified(std::time::UNIX_EPOCH + secs).unwrap();
     };
     launched("2026-12-19T14:11:50Z");

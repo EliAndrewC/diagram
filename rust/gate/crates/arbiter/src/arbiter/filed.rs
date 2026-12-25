@@ -13,11 +13,11 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_base::builder_pool::Base;
-use l7r_base::layout::Layout;
 use l7r_gate_reviews::reviews::{clone_kept, clone_lock};
 use l7r_records::features::lookup::place_of;
 use l7r_records::features::rulings;
+use l7r_text::builder_pool::Base;
+use l7r_text::layout::Layout;
 
 // Whether `tree` is the coordinator's tree of its layout, filings going to `staging`.
 fn at_staged(tree: &Path) -> bool {
@@ -118,7 +118,7 @@ fn committed_alone(tree: &Path, rels: &[String], msg: &str) -> Result<(), String
     let commit = ["commit", "-q", "-m", msg, "--only", "--"];
     for args in [&["add", "--"][..], &commit[..]] {
         let mut git = Command::new("git");
-        let ran = l7r_base::spawn::output(git.arg("-C").arg(tree).args(args).args(rels));
+        let ran = l7r_os::spawn::output(git.arg("-C").arg(tree).args(args).args(rels));
         let ran = ran.map_err(|e| format!("git could not run: {e}"))?;
         if !ran.status.success() {
             return Err(String::from_utf8_lossy(&ran.stderr).trim().to_owned());

@@ -8,12 +8,12 @@
 
 use std::path::Path;
 
-use l7r_base::iso::{epoch, now, utc};
-use l7r_base::regex::Lazy;
-use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::iso::{epoch, now, utc};
+use l7r_os::session::Session;
 use l7r_records::gm_questions::{self as list, Question, Turn};
+use l7r_text::regex::Lazy;
 
 use super::{get, gm_last_at, message_key, re, read_state, refuse_stop, write_fields};
 
@@ -38,7 +38,7 @@ static RETURN: Lazy = Lazy::new(
 );
 
 fn knob(name: &str, default: f64) -> f64 {
-    l7r_base::env::opt(name)
+    l7r_text::env::opt(name)
         .and_then(|v| v.parse().ok())
         .unwrap_or(default)
 }
@@ -126,7 +126,7 @@ pub(super) fn note(
         }
         return None;
     }
-    let common = l7r_base::layout::common_dir(clone)?;
+    let common = l7r_text::layout::common_dir(clone)?;
     // a list that cannot be written is read as it stands; the commands that write it say why
     let _ = list::sync(clone);
     let open = list::open(clone);
@@ -171,7 +171,7 @@ pub(super) fn note(
 // PROCESS: GM_REVIEW_AFTER_LANDING.said_until_answered
 // PROCESS: GM_REVIEW_AFTER_LANDING.answer_closes
 pub(super) fn stop(event: &Event, session: &Session, clone: &Path, at: f64) -> Vec<Answer> {
-    let Some(common) = l7r_base::layout::common_dir(clone) else {
+    let Some(common) = l7r_text::layout::common_dir(clone) else {
         return Vec::new();
     };
     let _ = list::sync(clone);

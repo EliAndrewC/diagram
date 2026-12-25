@@ -1,4 +1,4 @@
-// The landing crates' repositories in memory (`l7r_held_git`): `git` started through `l7r_base::spawn`, by a fixture or by the code under
+// The landing crates' repositories in memory (`l7r_held_git`): `git` started through `l7r_os::spawn`, by a fixture or by the code under
 // test, is answered from values and no process runs. So are the two other programs `make builder-done` and `make task-add` start there:
 // `flock` and `make -n quick`. Each stands in place of the fixture of its name that asks the real git.
 
@@ -9,8 +9,8 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Output};
 use std::rc::Rc;
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures;
+use l7r_os::tempdir::TempDir;
 
 // A Makefile whose `quick` has no check to run, for a tree a test files a task in. Its one line is of the kind the filing sets aside, so
 // no check is started.
@@ -29,13 +29,13 @@ pub fn answered() {
         }
         _ => l7r_held_git::output(cmd, input),
     };
-    l7r_base::spawn::answering(Some(Rc::new(answers)));
+    l7r_os::spawn::answering(Some(Rc::new(answers)));
 }
 
 // Has this thread's `git` alone answered, for a test that asks whether a lock is held: its `flock` is the real one.
 pub fn locks_real() {
     let answers = |cmd: &Command, input: &str| l7r_held_git::output(cmd, input);
-    l7r_base::spawn::answering(Some(Rc::new(answers)));
+    l7r_os::spawn::answering(Some(Rc::new(answers)));
 }
 
 // `flock` answered as a lock another holds, for the next `asks` times it is asked for one, and as a free one after. Letting a lock go is
@@ -54,7 +54,7 @@ pub fn lock_held(asks: usize) {
             ..said("")
         })
     };
-    l7r_base::spawn::answering(Some(Rc::new(answers)));
+    l7r_os::spawn::answering(Some(Rc::new(answers)));
 }
 
 // A writer beside the one under test: before each of the next `swaps` swaps of the ref `name`, it moves the ref to whichever of `to` the
@@ -76,7 +76,7 @@ pub fn rival(name: &str, to: [&str; 2], swaps: usize) {
         }
         l7r_held_git::output(cmd, input)
     };
-    l7r_base::spawn::answering(Some(Rc::new(answers)));
+    l7r_os::spawn::answering(Some(Rc::new(answers)));
 }
 
 // A program that printed `out` and exited 0.
@@ -125,5 +125,5 @@ pub fn bare(tag: &str) -> TempDir {
 
 // `git -C <dir> <args>` with its exit, for a command a test expects to stop.
 pub fn asked(dir: &Path, args: &[&str]) -> Output {
-    l7r_base::spawn::output(Command::new("git").arg("-C").arg(dir).args(args)).unwrap()
+    l7r_os::spawn::output(Command::new("git").arg("-C").arg(dir).args(args)).unwrap()
 }

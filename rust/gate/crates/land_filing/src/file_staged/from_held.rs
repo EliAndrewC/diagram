@@ -2,8 +2,8 @@
 
 use std::path::Path;
 
-use l7r_base::builder_pool::Base;
 use l7r_gate_core::Reply;
+use l7r_text::builder_pool::Base;
 
 use super::super::branches::{self, short, STAGING};
 use super::super::common_dir;
@@ -76,7 +76,7 @@ fn from(tree: &Path, sha: &str) -> Result<Reply, String> {
             0,
         ));
     }
-    let clone = l7r_base::layout::Layout::from_common(&common).coordinator();
+    let clone = l7r_text::layout::Layout::from_common(&common).coordinator();
     // the clone's HEAD beside its last held filing, by ref, as make file-staged files it
     let filing = kept_ref::of_clone(&clone, &head)?;
     // a clone whose own commits a filing replayed: nothing of its own left to file

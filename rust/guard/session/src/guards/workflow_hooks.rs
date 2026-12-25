@@ -23,16 +23,16 @@ use serde_json::{json, Value};
 
 use crate::guards::agent_model_hooks::{decided, inheriting, session_type, INHERITS, READING};
 use crate::guards::builder_brief_hooks::{self, Said};
-use l7r_base::builder_pool;
-use l7r_base::layout;
-use l7r_base::log;
-use l7r_base::regex::Lazy;
-use l7r_base::session::Session;
 use l7r_base::sha256;
 use l7r_base::state::field;
-use l7r_base::tool::ask;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_lane_facts::builder_brief;
+use l7r_os::log;
+use l7r_os::session::Session;
+use l7r_os::tool::ask;
+use l7r_text::builder_pool;
+use l7r_text::layout;
+use l7r_text::regex::Lazy;
 use l7r_tree_walk::tree::realpath;
 
 // The guard.
@@ -93,7 +93,7 @@ const CLOSE_OUT_TYPES: [&str; 9] = [
 ];
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.untyped_call_refused

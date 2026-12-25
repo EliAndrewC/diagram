@@ -222,7 +222,7 @@ pub(super) fn names_the_red(w: &World) {
     git(&side, &["commit", "-q", "--amend", "-m", subject]);
     let fix = git(&side, &["rev-parse", "HEAD"]);
     git(&w.root, &["update-ref", STAGING, &fix]);
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     let text = std::fs::read_to_string(&log).unwrap();
     std::fs::write(log, text.replace(&sha, &fix)).unwrap();
 }

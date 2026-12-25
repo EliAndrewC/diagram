@@ -6,8 +6,8 @@ use std::io::Read;
 use std::path::Path;
 
 use l7r_base::escape;
-use l7r_base::py_text;
 use l7r_base::usage;
+use l7r_text::py_text;
 
 use crate::Reply;
 

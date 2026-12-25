@@ -71,7 +71,7 @@ fn the_bundle_s_own_files_are_named_apart_from_another_task_s_and_no_task_s() {
             ),
             ("461-x".to_owned(), mine),
         ],
-        now: l7r_base::iso::parse(NOW).unwrap(),
+        now: l7r_os::iso::parse(NOW).unwrap(),
     };
     assert_eq!(
         split(&w, "T1,T3"),

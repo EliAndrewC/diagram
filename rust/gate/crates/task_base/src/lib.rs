@@ -16,9 +16,9 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use fancy_regex::Regex;
-use l7r_base::py_text::strip;
 use l7r_gate_core::Reply;
 use l7r_records::features::lookup;
+use l7r_text::py_text::strip;
 
 // The text of a file, every line end made `\n`. Strictly UTF-8: a byte that is not is an error, never a replacement character.
 pub fn read_strict(path: &Path) -> Result<String, String> {
@@ -157,7 +157,7 @@ pub fn now_secs() -> u64 {
 #[expect(clippy::many_single_char_names, reason = "the fields of a date")]
 #[must_use]
 pub fn utc_text(secs: u64) -> String {
-    let (y, m, d, h, mi, s) = l7r_base::log::civil(secs);
+    let (y, m, d, h, mi, s) = l7r_os::log::civil(secs);
     format!("{y:04}-{m:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
@@ -186,7 +186,7 @@ pub fn raised(tool: &str, stdout: String, stderr: &str, why: &str) -> Reply {
 // feature has, would never end.
 #[must_use]
 pub fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // The directory of the one feature that `key` names in the tree at `root`, in either layout of `specs/`; an error where it stands nowhere

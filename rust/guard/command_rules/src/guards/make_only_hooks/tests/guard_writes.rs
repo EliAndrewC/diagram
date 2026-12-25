@@ -145,7 +145,7 @@ fn the_guards_own_sources_are_guard_writes_from_the_shell_but_their_tests_are_no
         "cd rust/guard && cat >> Cargo.toml <<'EOF'\nx\nEOF",
         "cd rust/guard/src/shared && tee tree.rs",
         "cd rust/guard/shared/src && tee tree.rs",
-        "sed -i s/a/b/ rust/guard/shared/base/src/env.rs",
+        "sed -i s/a/b/ rust/guard/shared/text/src/env.rs",
         "cd rust/guard/shared && cat >> Cargo.toml <<'EOF'\nx\nEOF",
         // a piece of the split shared crate
         "cd rust/guard/shared/queue/src && tee handout.rs",
@@ -180,7 +180,7 @@ fn the_guards_own_sources_are_guard_writes_from_the_shell_but_their_tests_are_no
 #[test]
 fn a_script_file_that_writes_a_guard_file_is_a_guard_write() {
     // Asserts GUARD_EDIT_STATES_REASON.shell_route.
-    let d = l7r_base::tempdir::TempDir::new("make-only-t02");
+    let d = l7r_os::tempdir::TempDir::new("make-only-t02");
     let s = d.display().to_string();
     let edit = "p='scripts/hooks/l7r-hook'; s=open(p).read()\nopen(p,'w').write(s)";
     std::fs::write(d.join("edit.py"), edit).unwrap();
@@ -292,9 +292,9 @@ fn a_guard_files_name_written_in_scratch_is_no_guard_write() {
 fn a_write_into_a_project_repositorys_worktree_in_scratch_is_a_guard_write() {
     // Asserts GUARD_EDIT_STATES_REASON.scratch_free.
     let d = world("worktree");
-    let place = l7r_base::tempdir::TempDir::new("guard-makeonly-worktree-place");
+    let place = l7r_os::tempdir::TempDir::new("guard-makeonly-worktree-place");
     let s = place.canonicalize().unwrap();
-    l7r_base::env::set("TMPDIR", std::env::temp_dir());
+    l7r_text::env::set("TMPDIR", std::env::temp_dir());
     std::fs::create_dir_all(d.join(".git/worktrees/w")).unwrap();
     std::fs::write(d.join(".git/worktrees/w/commondir"), "../..").unwrap();
     std::fs::create_dir_all(s.join("wt")).unwrap();

@@ -28,18 +28,18 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::log::fire;
 use l7r_base::make::detached::detached;
-use l7r_base::regex::Lazy;
-use l7r_base::session::Session;
-use l7r_base::shape::{strip_heredocs, strip_quotes};
 use l7r_base::state::field;
-use l7r_base::tool::ask;
 use l7r_base::wait::{
     add_ceiling, bracket_pattern, cron_for, file_watching_loop, file_watching_wait, periodic,
     poll_reason, proof_of_life, scope_make_waits, self_matching, sleep_in_loop, WAIT_CEILING_S,
 };
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log::fire;
+use l7r_os::session::Session;
+use l7r_os::tool::ask;
+use l7r_text::regex::Lazy;
+use l7r_text::shape::{strip_heredocs, strip_quotes};
 use pace::{longest_wait_sleep, slow_poll};
 
 pub const GUARD: Guard = Guard {
@@ -50,7 +50,7 @@ pub const GUARD: Guard = Guard {
 };
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
 }
 
 static LOOP_WORD: LazyLock<Regex> =

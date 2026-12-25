@@ -8,7 +8,7 @@ use crate::checks::scratch;
 
 // Four families: `low` (two functions), `top` built on it by path and calling one, `upper` built on `top`, and `other`, which names the second but does not
 // build on `low`.
-fn four_families() -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
+fn four_families() -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
     let root = scratch("rustc-dead-across");
     let make = |dir: &str, manifest: &str, lib: &str| {
         std::fs::create_dir_all(root.join(format!("rust/{dir}/src"))).unwrap();

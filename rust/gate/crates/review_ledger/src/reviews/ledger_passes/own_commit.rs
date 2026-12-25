@@ -29,7 +29,7 @@ fn git(dir: &Path, args: &[&str], stdin: &str, env: &[(&str, &Path)]) -> Result<
     for (k, v) in env {
         cmd.env(k, v);
     }
-    let done = io(args, l7r_base::spawn::fed_bytes(&mut cmd, stdin.into()))?;
+    let done = io(args, l7r_os::spawn::fed_bytes(&mut cmd, stdin.into()))?;
     if done.status.success() {
         Ok(String::from_utf8_lossy(&done.stdout).into_owned())
     } else {

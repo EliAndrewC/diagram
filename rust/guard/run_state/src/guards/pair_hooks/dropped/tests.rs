@@ -4,12 +4,12 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use l7r_base::testkit::git;
+use l7r_os::testkit::git;
 
 use super::{calls, cli, key_of, refusal_for, rows_of};
 
-fn clone(tag: &str) -> l7r_base::tempdir::TempDir {
-    let dir = l7r_base::tempdir::TempDir::new(&format!("guard-dropped-{tag}"));
+fn clone(tag: &str) -> l7r_os::tempdir::TempDir {
+    let dir = l7r_os::tempdir::TempDir::new(&format!("guard-dropped-{tag}"));
     git::run(&dir.to_string_lossy(), &["init", "-q"]);
     dir
 }
@@ -181,7 +181,7 @@ fn what_it_cannot_read_passes() {
 
 #[test]
 fn a_directory_that_is_no_repository_still_answers() {
-    let dir = l7r_base::tempdir::TempDir::new("guard-dropped-plain");
+    let dir = l7r_os::tempdir::TempDir::new("guard-dropped-plain");
     assert_eq!(super::gitdir(&dir), dir.join(".git"));
 }
 
@@ -220,7 +220,7 @@ fn many_dispatches_left_name_the_first_few_and_the_files_holding_them_all() {
 // read.
 #[test]
 fn in_the_develop_branch_layout_a_drop_is_kept_in_the_checkouts_common_directory() {
-    let d = l7r_base::tempdir::TempDir::new("guard-dropped-layout");
+    let d = l7r_os::tempdir::TempDir::new("guard-dropped-layout");
     let root = std::fs::canonicalize(d.path()).unwrap();
     let common = root.join("diagram/.git");
     let tree = root.join("diagram/.worktrees/coordinator");

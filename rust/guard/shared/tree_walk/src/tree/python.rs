@@ -7,7 +7,7 @@ use std::path::Path;
 use fancy_regex::Captures;
 
 use super::{program, py_c, re, resolve, words, Env};
-use l7r_base::regex::Lazy;
+use l7r_text::regex::Lazy;
 
 // Each pattern is built only for a text that could match it (`Lazy`): its gate is a literal every match holds.
 // The interpreter's name, a minor version included (`python3.12`).
@@ -338,7 +338,7 @@ pub(super) fn heredoc_written(
     env: &Env,
     (home, eff): (&str, Option<&str>),
 ) -> Vec<(String, Program)> {
-    let head = toks.first().map(|h| l7r_base::spelled::name_of(h));
+    let head = toks.first().map(|h| l7r_text::spelled::name_of(h));
     let Some((quote, body)) = matches!(head, Some("cat" | "tee"))
         .then(|| {
             toks.iter()

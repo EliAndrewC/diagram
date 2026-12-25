@@ -1,6 +1,6 @@
 // The glyph crop, on the tests' Chromium: the steps run, the PNG and the kinds written, each refusal.
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::{crop, options};
 use crate::page::Browser;

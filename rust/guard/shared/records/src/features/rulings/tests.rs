@@ -1,4 +1,4 @@
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::*;
@@ -31,7 +31,7 @@ fn ruling(trigger: &str, utc: &str) -> (Value, String) {
 
 fn git(root: &Path, args: &[&str]) {
     let mut git = std::process::Command::new("git");
-    let ran = l7r_base::spawn::output(git.arg("-C").arg(root).args(args));
+    let ran = l7r_os::spawn::output(git.arg("-C").arg(root).args(args));
     assert!(ran.unwrap().status.success(), "{args:?}");
 }
 

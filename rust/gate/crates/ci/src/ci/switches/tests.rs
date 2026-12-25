@@ -295,13 +295,13 @@ fn develop_layout(dir: &std::path::Path) -> (PathBuf, PathBuf, PathBuf) {
     std::fs::create_dir_all(&common).unwrap();
     let coordinator = checkout.join(".worktrees/coordinator");
     worktree(&common, &coordinator, "coordinator");
-    let entry = l7r_base::builder_pool::Tree {
+    let entry = l7r_text::builder_pool::Tree {
         tree: coordinator.clone(),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&common, &[entry]).unwrap();
+    l7r_text::builder_pool::write(&common, &[entry]).unwrap();
     let b1 = checkout.join(".worktrees/b1");
     worktree(&common, &b1, "b1");
     (checkout, coordinator, b1)

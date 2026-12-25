@@ -4,8 +4,8 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::plan_text::task_sections;
-use l7r_base::tempdir::TempDir;
+use l7r_os::plan_text::task_sections;
+use l7r_os::tempdir::TempDir;
 use l7r_records::features::archive::request;
 use serde_json::{json, Value};
 
@@ -376,7 +376,7 @@ fn world(dir: &TempDir) -> (PathBuf, PathBuf, PathBuf) {
     let plan = format!("# Plan\n\n{SECTION}");
     put(&d.join("plan.md"), &plan);
     let sha = l7r_base::sha256::hex(task_sections(&plan)["T02"].as_bytes());
-    let body = &l7r_base::plan_text::blocks(&plan)[1].1;
+    let body = &l7r_os::plan_text::blocks(&plan)[1].1;
     let block = json!({"sha256": l7r_base::sha256::hex(body.as_bytes()), "verdict": "CLEAR"});
     let blocks = json!({"# Plan": {"sha256": "x"}, "## T02 (why: after T01)": block});
     let tasks = json!({"T02": {"section_sha256": sha, "verdict": "CLEAR", "decisions": [{"id": "T02-D1"}]}});
@@ -463,7 +463,7 @@ fn a_closing_feature_moves_into_its_successor_and_a_claimed_one() {
     );
     assert_eq!(rec["tasks"]["T04"]["decisions"][0]["id"], "T04-D1");
     let block = &rec["blocks"]["## T04 (why: after 9001 T01)"];
-    let body = &l7r_base::plan_text::blocks(&plan)
+    let body = &l7r_os::plan_text::blocks(&plan)
         .into_iter()
         .find(|b| b.0.starts_with("## T04"))
         .unwrap()

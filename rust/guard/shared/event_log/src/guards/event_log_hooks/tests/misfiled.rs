@@ -287,7 +287,7 @@ fn a_task_only_brief_is_not_filed_by_a_stale_start() {
 #[test]
 fn the_side_file_keeps_only_an_agent_calls_halves() {
     use super::super::dispatches::{briefs_at_start, record};
-    let d = l7r_base::tempdir::TempDir::new("guard-events-t53-side");
+    let d = l7r_os::tempdir::TempDir::new("guard-events-t53-side");
     let events = d.join("l7r-events");
     let call = |ev: &str, id: &str, sid: &str| {
         json!({"hook_event_name": ev, "session_id": sid, "tool_name": "Agent", "tool_use_id": id,

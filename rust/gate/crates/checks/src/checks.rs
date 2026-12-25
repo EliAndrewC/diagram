@@ -57,7 +57,7 @@ fn timed(root: &Path, name: &str, began: std::time::SystemTime, code: i32) {
     let goal = l7r_base::make::outermost_goal(Path::new("/proc"), std::process::id());
     if let Some(make) = goal.filter(|g| builder_steps::cost::MAKES.contains(&g.as_str())) {
         line(
-            &l7r_base::env::Rooted::process(root),
+            &l7r_text::env::Rooted::process(root),
             (&make, name),
             began,
             code,
@@ -66,7 +66,7 @@ fn timed(root: &Path, name: &str, began: std::time::SystemTime, code: i32) {
 }
 
 fn line(
-    root: &l7r_base::env::Rooted,
+    root: &l7r_text::env::Rooted,
     (make, name): (&str, &str),
     began: std::time::SystemTime,
     code: i32,

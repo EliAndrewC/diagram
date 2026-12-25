@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 use super::{cli, options, Network, Opener, Options, Reply};
 use crate::testkit::{in_a_thread, model_dir, stand, CONFIG, MAP};

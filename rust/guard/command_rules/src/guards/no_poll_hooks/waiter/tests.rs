@@ -6,12 +6,12 @@ use serde_json::json;
 
 use super::super::{judge, Ctx};
 use super::WAITER;
-use l7r_base::session::Session;
-use l7r_base::shape::{strip_heredocs, strip_quotes};
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
+use l7r_text::shape::{strip_heredocs, strip_quotes};
 
 fn run(cmd: &str, background: bool) -> Vec<Answer> {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let ti = json!({"command": cmd, "run_in_background": background});
     let e = Event {
         name: "PreToolUse".to_owned(),

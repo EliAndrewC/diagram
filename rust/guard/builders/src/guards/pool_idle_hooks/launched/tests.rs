@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 
 use super::super::{judge_lane, Lane};
 use super::launched;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();

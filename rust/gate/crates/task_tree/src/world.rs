@@ -3,9 +3,9 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::write_executable;
+use l7r_text::builder_pool;
 
 use crate::builder_tree::Env;
 use crate::tests::{repo, root_of};
@@ -58,7 +58,7 @@ const GUARD_WRAPPER: &str =
     "#!/bin/sh\ntree=$(cd \"$(dirname \"$0\")/../..\" && pwd) && touch \"$tree.guard-built\"\n";
 
 // The fixture's clone with a guard wrapper committed, which leaves `<tree>.guard-built` beside the tree it runs from.
-pub fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
+pub fn world(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
     let dir = repo(tag);
     let root = root_of(&dir);
     std::fs::create_dir_all(root.join("scripts/hooks")).unwrap();
@@ -71,7 +71,7 @@ pub fn world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
 // [`world`] in the develop branch layout: the coordinator's tree `<checkout>/.worktrees/coordinator` made on `main` and named in the
 // registry, the checkout detached, `.worktrees/` kept out of its status. Answers the coordinator's tree, where a case commits, lands and
 // asks; a pool tree is `.worktrees/<role>` beside it.
-pub fn layout_world(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
+pub fn layout_world(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
     let (dir, checkout) = world(tag);
     (dir, into_layout(&checkout))
 }
@@ -111,7 +111,7 @@ pub fn coordinator_entry(tree: &Path) -> builder_pool::Tree {
 // The git common directory of the tree `root`, read from its files as the layout resolver reads it.
 #[must_use]
 pub fn common_of(root: &Path) -> PathBuf {
-    l7r_base::layout::common_dir(root).unwrap()
+    l7r_text::layout::common_dir(root).unwrap()
 }
 
 #[must_use]
@@ -198,7 +198,7 @@ pub fn staged(dir: &Path) -> Env {
 // its tree gone, it writes nothing there.
 #[test]
 fn a_wrapper_whose_tree_is_gone_writes_nothing() {
-    let dir = l7r_base::tempdir::TempDir::new("wrapper-gone");
+    let dir = l7r_os::tempdir::TempDir::new("wrapper-gone");
     let out = std::process::Command::new("sh")
         .args(["-c", GUARD_WRAPPER])
         .arg(dir.path().join("gone/scripts/hooks/wrapper.sh"))

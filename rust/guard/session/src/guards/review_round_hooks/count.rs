@@ -167,7 +167,7 @@ pub(super) fn rounds_in(doc: Option<&Value>, task: &str, repair: Option<&str>) -
     // A round of the task's unfilled stub (its first heading still `### <task> (<why: ...>)`, as `make task-add` writes it) is no
     // round of a section, so the count stops there as at a CLEAR. A stub rides in other tasks' reviews, and their BLOCKED rounds
     // are not its own.
-    let stub = format!("### {task} {}", l7r_base::plan_text::STUB_TITLE);
+    let stub = format!("### {task} {}", l7r_os::plan_text::STUB_TITLE);
     let unwritten = |r: &Value| keys(r).iter().any(|s| *s == stub);
     let own = |r: &Value| {
         keys(r).iter().all(|s| {

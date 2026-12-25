@@ -58,13 +58,13 @@ fn a_waiver_reads_its_task_bare_or_under_its_feature() {
 #[test]
 fn a_waiver_names_a_path_under_any_tree_of_the_repository() {
     let root = repo();
-    let coordinator = l7r_base::builder_pool::Tree {
+    let coordinator = l7r_text::builder_pool::Tree {
         tree: root.join(".worktrees/coordinator"),
         feature: String::new(),
-        tasks: vec![l7r_base::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_base::builder_pool::write(&root.join(".git"), &[coordinator]).unwrap();
+    l7r_text::builder_pool::write(&root.join(".git"), &[coordinator]).unwrap();
     let dir = feature_at(&root, Some(PLAN_TASKS), "375-x");
     let top = root.display().to_string();
     let names = |what: &str| {
@@ -92,7 +92,7 @@ fn a_waiver_names_a_path_under_any_tree_of_the_repository() {
         assert!(!names(&what), "{what}");
     }
     // a root no repository holds is its own main checkout, its trees under its own `.worktrees`
-    let bare = l7r_base::tempdir::TempDir::new("485-t126-bare");
+    let bare = l7r_os::tempdir::TempDir::new("485-t126-bare");
     let dir = feature_at(bare.path(), Some(PLAN_TASKS), "375-x");
     let top = bare.path().display().to_string();
     let what = format!("{top}/docs/e.md and {top}/.worktrees/b1/rust/d.rs");

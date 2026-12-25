@@ -21,9 +21,9 @@ use serde_json::{Map, Value};
 
 use crate::pyre::py;
 use crate::{digit_value, Error, Result};
-use l7r_base::html_text::{escape, unescape};
-use l7r_base::py_text::{repr, strip};
-use l7r_base::pyjson::{py_str, truthy};
+use l7r_os::html_text::{escape, unescape};
+use l7r_text::py_text::{repr, strip};
+use l7r_text::pyjson::{py_str, truthy};
 
 pub const CONVERSIONS: &str = "money-conversions.json";
 pub const AWAITING: &str = "money-eras-awaiting.json";
@@ -80,7 +80,7 @@ pub fn load(record_dir: &Path) -> Result<Table> {
                 "AttributeError",
                 format!(
                     "'{}' object has no attribute 'get'",
-                    l7r_base::blocked::type_name(&other)
+                    l7r_os::blocked::type_name(&other)
                 ),
             ))
         }
@@ -475,7 +475,7 @@ pub fn annotate(markup: &str, place: &str, table: &Table) -> Result<(String, Vec
         }
         if VOID.contains(&name.as_str())
             || raw
-                .trim_end_matches(l7r_base::py_text::is_space)
+                .trim_end_matches(l7r_text::py_text::is_space)
                 .ends_with('/')
         {
             continue;

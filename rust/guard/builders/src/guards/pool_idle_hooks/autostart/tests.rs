@@ -12,8 +12,8 @@ use serde_json::{json, Value};
 
 use super::{answer, cli, cli_by, coordinator_tree, killed, stand_by, GATE_VAR, STANDBY_VAR};
 use crate::guards::pool_idle_hooks::starting::{Clock, REAL};
-use l7r_base::tempdir::TempDir;
 use l7r_hooks::protocol::Reply;
+use l7r_os::tempdir::TempDir;
 
 // A clone whose pool registry holds its own directory `c` as the coordinator's tree, and a builder's `b1` beside it.
 fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
@@ -157,16 +157,16 @@ fn the_coordinator_s_start_runs_the_watchdog_once_by_its_lock() {
     drop(main);
     assert_eq!(own.stderr, want, "{own:?}");
     // one runs already (its lock held past the stand-by's bound): none started
-    l7r_base::env::set(STANDBY_VAR, "0.2");
-    let lock = coord.join(".git").join(l7r_base::names::LANE_DIR);
+    l7r_text::env::set(STANDBY_VAR, "0.2");
+    let lock = coord.join(".git").join(l7r_text::names::LANE_DIR);
     let lock = lock.join(l7r_lane::lane_wake::WATCHDOG_LOCK);
-    let held = l7r_base::tool::flock_within(&lock, 5.0).unwrap().unwrap();
+    let held = l7r_os::tool::flock_within(&lock, 5.0).unwrap().unwrap();
     assert_eq!(cli_said(&start(&coord).to_string()).code, 0);
     drop(held);
     // a gate that cannot be run wakes nothing
-    l7r_base::env::set(GATE_VAR, dir.path().join("missing"));
+    l7r_text::env::set(GATE_VAR, dir.path().join("missing"));
     assert_eq!(cli(&start(&coord).to_string()).code, 0);
-    l7r_base::env::unset(GATE_VAR);
+    l7r_text::env::unset(GATE_VAR);
     // no stand-in named: the tree's own gate, which this scratch tree lacks - nothing woken
     assert_eq!(cli(&start(&coord).to_string()).code, 0);
 }
@@ -242,7 +242,7 @@ fn a_stop_entry_restarts_the_watchdog_after_its_wake() {
 fn the_stand_by_restarts_only_a_watchdog_that_ended_on_a_wake() {
     let (_dir, coord, _builder) = world("standby");
     let common = coord.join(".git");
-    let lane = l7r_base::names::lane_dir(&common);
+    let lane = l7r_text::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
     let log = lane.join("watchdog.jsonl");
     // no watchdog's line at all
@@ -254,7 +254,7 @@ fn the_stand_by_restarts_only_a_watchdog_that_ended_on_a_wake() {
     }
     // held past the bound: waited for, then left
     std::fs::write(&log, "{\"event\":\"wake\"}\n").unwrap();
-    let held = l7r_base::tool::flock_within(&lane.join(l7r_lane::lane_wake::WATCHDOG_LOCK), 5.0)
+    let held = l7r_os::tool::flock_within(&lane.join(l7r_lane::lane_wake::WATCHDOG_LOCK), 5.0)
         .unwrap()
         .unwrap();
     let clock = Held::new(&|| ());
@@ -305,9 +305,9 @@ fn a_killed_watchdog_is_started_again_and_its_wake_reaches_the_session() {
 #[test]
 fn a_stand_in_s_lock_holds_no_start() {
     let (_dir, coord, _builder) = world("stand-in");
-    l7r_base::env::set(STANDBY_VAR, "0.2");
-    let lane = l7r_base::names::lane_dir(&coord.join(".git"));
-    let _held = l7r_base::tool::flock_within(&lane.join(l7r_lane::lane_wake::WATCHDOG_LOCK), 5.0)
+    l7r_text::env::set(STANDBY_VAR, "0.2");
+    let lane = l7r_text::names::lane_dir(&coord.join(".git"));
+    let _held = l7r_os::tool::flock_within(&lane.join(l7r_lane::lane_wake::WATCHDOG_LOCK), 5.0)
         .unwrap()
         .unwrap();
     let log = lane.join("watchdog.jsonl");
@@ -315,7 +315,7 @@ fn a_stand_in_s_lock_holds_no_start() {
     assert_eq!(cli_said(&start(&coord).to_string()).code, 2);
     std::fs::write(&log, "{\"event\":\"start\"}\n").unwrap();
     assert_eq!(cli_said(&start(&coord).to_string()).code, 0);
-    l7r_base::env::unset(STANDBY_VAR);
+    l7r_text::env::unset(STANDBY_VAR);
 }
 
 // After `make watchdog-stop REASON='the weekly soft cap is reached'` the next turn end must not start the watchdog again: it would
@@ -327,8 +327,8 @@ fn a_recorded_stop_holds_until_a_start_or_a_cap_change_lifts_it() {
     let (dir, coord, _builder) = world("held");
     let caps = dir.path().join("usage-cap");
     std::fs::create_dir_all(&caps).unwrap();
-    l7r_base::env::set("USAGE_CAP_DIR", &caps);
-    let lane = l7r_base::names::lane_dir(&coord.join(".git"));
+    l7r_text::env::set("USAGE_CAP_DIR", &caps);
+    let lane = l7r_text::names::lane_dir(&coord.join(".git"));
     std::fs::create_dir_all(&lane).unwrap();
     let log = lane.join("watchdog.jsonl");
     let stopped = "{\"event\":\"start\",\"t\":100}\n{\"event\":\"wake\",\"t\":150}\n{\"event\":\"stop\",\"t\":200,\"reason\":\"the weekly soft cap is reached\"}\n";
@@ -363,7 +363,7 @@ fn a_recorded_stop_holds_until_a_start_or_a_cap_change_lifts_it() {
     )
     .unwrap();
     assert_eq!(cli_said(&stop.to_string()).code, 2);
-    l7r_base::env::unset("USAGE_CAP_DIR");
+    l7r_text::env::unset("USAGE_CAP_DIR");
 }
 
 // A coordinator the runner restarted onto an update begins no turn by itself. Its resumed start, in the main checkout and not its tree,

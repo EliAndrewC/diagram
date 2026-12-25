@@ -134,7 +134,7 @@ pub fn report(
 // Puts the work budget's standing record in place under the row of the feature that builds the engine's stages.
 fn budget_under_444(out: &mut Vec<String>, root: &Path) -> Result<(), String> {
     let Some(at) = out.iter().position(|l| {
-        l.trim_start_matches(l7r_base::py_text::is_space)
+        l.trim_start_matches(l7r_text::py_text::is_space)
             .starts_with("444-")
     }) else {
         return Ok(());

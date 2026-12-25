@@ -12,8 +12,8 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::diff;
-use l7r_base::pyjson::{dumps, sorted};
 use l7r_check_rounds::checks::pages::read_page;
+use l7r_text::pyjson::{dumps, sorted};
 use serde_json::{json, Map, Value};
 
 use super::context::{Gather, Tables};
@@ -48,7 +48,7 @@ const HEAD: [&str; 5] = [
 // path -> the lines the delta added or changed, against the merge base with `base`, the working tree included.
 pub fn changed_lines(root: &Path, base: &str) -> HashMap<String, HashSet<usize>> {
     let mb = git(root, &["merge-base", "HEAD", base]);
-    let mb = l7r_base::py_text::strip(&mb);
+    let mb = l7r_text::py_text::strip(&mb);
     let mut out: HashMap<String, HashSet<usize>> = HashMap::new();
     if mb.is_empty() {
         return out;

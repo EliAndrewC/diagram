@@ -165,11 +165,11 @@ pub fn oscillation(versions: &[Vec<String>]) -> String {
     String::new()
 }
 
-// The cascade's window: the merge base of the clone's HEAD and `develop` (`l7r_base::work_base`), and its commit time; HEAD and 0 where there is no such
+// The cascade's window: the merge base of the clone's HEAD and `develop` (`l7r_os::work_base`), and its commit time; HEAD and 0 where there is no such
 // base.
 #[must_use]
 pub fn window(root: &Path) -> (String, f64) {
-    let base = l7r_base::work_base::merge_base(root);
+    let base = l7r_os::work_base::merge_base(root);
     if base.is_empty() {
         return (git_stdout(root, &["rev-parse", "HEAD"]), 0.0);
     }
@@ -220,14 +220,14 @@ const COUNT_WAIT_S: f64 = 0.05;
 // past `origin/main`, where the diff takes seconds, and a record check's dispatch asks for it.
 #[must_use]
 pub fn changed_lines_for(root: &Path, base: &str, dispatches: u64) -> Option<u64> {
-    let file = l7r_base::layout::own_git_dir(root).join(LINES_KEPT);
+    let file = l7r_text::layout::own_git_dir(root).join(LINES_KEPT);
     let kept = load(&file);
     let lines = kept.get("lines").and_then(Value::as_u64).unwrap_or(0);
     if text(&kept, "base") == base && lines >= dispatches.saturating_mul(KEPT_OVER) {
         return Some(lines);
     }
     let lock = file.with_extension("lock");
-    let _counting = l7r_base::tool::flock_within(&lock, COUNT_WAIT_S).ok()??;
+    let _counting = l7r_os::tool::flock_within(&lock, COUNT_WAIT_S).ok()??;
     let lines = changed_lines(root, base);
     let _ = save(&file, &json!({"base": base, "lines": lines}));
     Some(lines)

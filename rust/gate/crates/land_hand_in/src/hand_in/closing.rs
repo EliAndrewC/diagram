@@ -4,13 +4,13 @@
 // close-out's own hand-in names the conversion as built here, so one commit ticks both. Both are read from the task lines, so
 // neither rests on a builder's words.
 
-use l7r_base::names::own;
 use l7r_gate_task_brief::builder_done::Found;
 use l7r_gate_task_tick::tick;
 use l7r_queue::builder_queue::light::CONVERSION;
 use l7r_queue::builder_queue::policy::{completes, on_main};
 use l7r_records::features::tasks::open_text;
 use l7r_records::procedure::{self, close_out};
+use l7r_text::names::own;
 
 use super::Hand;
 
@@ -62,12 +62,12 @@ pub(super) fn left(hand: &Hand, message: String) -> Result<(String, String), Str
             clippy::cast_sign_loss,
             reason = "epoch seconds"
         )]
-        let utc = l7r_base::iso::utc(l7r_base::iso::now() as u64);
+        let utc = l7r_os::iso::utc(l7r_os::iso::now() as u64);
         let ((home, own), filed) = l7r_gate_task_add::task_add::close_out::filed(
             (&hand.tree, &dir),
             (feature, id, &ident),
             &utc,
-            &l7r_base::env::opt,
+            &l7r_text::env::opt,
         )?;
         said.push_str(&filed);
         let other = Some(home.as_str()).filter(|k| *k != hand.f.feature());

@@ -2,9 +2,9 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::builder_pool;
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_os::tempdir::TempDir;
+use l7r_text::builder_pool;
 
 use super::super::super::tests::has;
 use super::{

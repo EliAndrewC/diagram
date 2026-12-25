@@ -258,7 +258,7 @@ fn only_a_line_that_can_open_an_item_is_asked_the_item_pattern() {
 // A document that is no procedure is read as it stands, the parts beside it never joined to it.
 #[test]
 fn a_document_no_procedure_names_is_read_as_it_stands() {
-    let root = l7r_base::tempdir::TempDir::new("claims-units-plain-doc");
+    let root = l7r_os::tempdir::TempDir::new("claims-units-plain-doc");
     put(root.path(), "docs/other.md", "# Other\n\n## Parts\n");
     put(root.path(), "docs/other/part-1.md", "a part\n");
     let got = super::procedure_text(root.path(), "docs/other.md").unwrap();

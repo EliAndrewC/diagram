@@ -34,13 +34,13 @@ fn a_task_its_builder_found_too_early_is_passed_over_till_its_time() {
         Some("its run-list builder stopped before building (too early): held off not before 2999-01-01T00:00:00Z")
     );
     let common = clone.join(".git");
-    let held = crate::builder_queue::policy::early::standing(&common, &clone, l7r_base::iso::now());
+    let held = crate::builder_queue::policy::early::standing(&common, &clone, l7r_os::iso::now());
     assert_eq!(held.len(), 1);
     // its time come: offered again
     text.push_str(&mv("2026-12-21T01:00:00Z", "2026-12-21T02:00:00Z"));
     std::fs::write(&log, &text).unwrap();
     assert!(names(&ranked(&clone, "").work).contains(&"462 T533".to_owned()));
-    let held = crate::builder_queue::policy::early::standing(&common, &clone, l7r_base::iso::now());
+    let held = crate::builder_queue::policy::early::standing(&common, &clone, l7r_os::iso::now());
     assert!(held.is_empty());
 }
 

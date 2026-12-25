@@ -45,7 +45,7 @@ fn handed_in(fx: &Fx, lines: &[(&str, &str)]) {
         .collect();
     put(
         &fx.root,
-        &format!(".git/{}", l7r_base::names::POOL_LOG),
+        &format!(".git/{}", l7r_text::names::POOL_LOG),
         &text,
     );
 }
@@ -263,7 +263,7 @@ fn a_scratch_tree_that_cannot_be_made_or_a_commit_refused_is_an_error() {
 #[test]
 fn the_ledger_folder_s_files_are_read_and_put_back_or_their_failure_named() {
     use std::os::unix::fs::PermissionsExt as _;
-    let t = l7r_base::tempdir::TempDir::new("rows-filed-texts");
+    let t = l7r_os::tempdir::TempDir::new("rows-filed-texts");
     let ledger = t.path().join("ledger");
     assert!(super::texts(&ledger).unwrap().is_empty());
     std::fs::create_dir_all(ledger.join("inner")).unwrap();

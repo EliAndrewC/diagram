@@ -38,6 +38,6 @@
   ],
   "untested_by_design": [
     {"tests": "rust/gate/crates/measure_lane/src/measure/tool_builds/tests.rs", "why": "how the report of tool builds reads its logs, its git and its classes; the test of the count of unchanged tools names its rule"},
-    {"tests": "rust/guard/shared/base/src/tool.rs", "why": "how a guard starts, bounds and reads any program, git's index and file locks, plumbing no card rule states"}
+    {"tests": "rust/guard/shared/os/src/tool.rs", "why": "how a guard starts, bounds and reads any program, git's index and file locks, plumbing no card rule states"}
   ]
 }

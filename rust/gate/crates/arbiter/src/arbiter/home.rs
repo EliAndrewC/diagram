@@ -10,9 +10,9 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::env::Rooted;
 use l7r_check_rounds::checks;
 use l7r_check_rounds::checks::arbiter as core;
+use l7r_text::env::Rooted;
 use serde_json::{Map, Value};
 
 use super::re;
@@ -222,7 +222,7 @@ fn owed_in(root: &Path, trigger: &str) -> Option<PathBuf> {
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruled_in_named_feature
 pub(super) fn given(root: &Path, home: &Path, f: &str) -> Result<PathBuf, String> {
     // every tool names the standalone tasks' home by its key, `standalone`: read as its directory's name
-    let key = f == l7r_base::names::STANDALONE;
+    let key = f == l7r_text::names::STANDALONE;
     let whole = l7r_gate_core::spec_dir::dir(home, f);
     let name = if key { name_of(&whole) } else { f.to_owned() };
     if let Some(d) = feature(root, home, &name) {
@@ -243,9 +243,9 @@ pub(super) fn given(root: &Path, home: &Path, f: &str) -> Result<PathBuf, String
 pub(super) fn ruled_in(d: &Path) -> Map<String, Value> {
     let text = l7r_records::features::rulings::text(d);
     let mut out = Map::new();
-    for line in l7r_base::py_text::py_lines(&text) {
+    for line in l7r_text::py_text::py_lines(&text) {
         if let Ok(row) = serde_json::from_str::<Value>(line) {
-            if let Some(t) = row.get("trigger").map(l7r_base::pyjson::py_text) {
+            if let Some(t) = row.get("trigger").map(l7r_text::pyjson::py_text) {
                 out.insert(t, row);
             }
         }

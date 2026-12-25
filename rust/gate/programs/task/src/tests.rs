@@ -3,10 +3,10 @@
 
 use std::path::Path;
 
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::lane_steps::{answered, Asked};
 use l7r_gate_core::Reply;
 use l7r_gate_task::lane_door::LaneSteps as _;
+use l7r_os::tempdir::TempDir;
 
 use super::{dispatch, dispatch_with, Remote, VERBS};
 

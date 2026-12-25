@@ -5,7 +5,7 @@
 
 use std::collections::BTreeMap;
 
-use l7r_base::pyjson;
+use l7r_text::pyjson;
 use serde_json::Value;
 
 use super::{index, joined, pieces, strings, Read, DIR, INDEX, NOTE, PLAN_DONE, RECORDS, REVIEW};

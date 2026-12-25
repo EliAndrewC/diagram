@@ -3,10 +3,10 @@
 
 use std::path::Path;
 
-use l7r_base::builder_pool::{self, Tree};
-use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::put;
 use l7r_gate_core::Reply;
+use l7r_os::tempdir::TempDir;
+use l7r_text::builder_pool::{self, Tree};
 use serde_json::{json, Value};
 
 use super::freed;

@@ -14,7 +14,7 @@ use crate::agents::{agent_builder, page_session_brief};
 // A clone at work on 451-a, its last started task T09; a bundle builder `abun`, whose description names no task and whose prompt's
 // first line names T05 and T06; a review `arev` that this builder launched; and an agent `aloose` for which nothing names a task.
 struct World {
-    d: l7r_base::tempdir::TempDir,
+    d: l7r_os::tempdir::TempDir,
     transcript: String,
 }
 

@@ -16,7 +16,7 @@ pub fn promotion_dispatches(common: &Path) -> bool {
 // Whether the pool's builders are promotion's runner's to look after, whatever the `run-dispatch` knob says.
 #[must_use]
 pub fn in_promotion(common: &Path) -> bool {
-    l7r_lane_facts::knobs::hand_in_base(common) == Ok(l7r_base::builder_pool::Base::Staged)
+    l7r_lane_facts::knobs::hand_in_base(common) == Ok(l7r_text::builder_pool::Base::Staged)
 }
 
 // Whether the runner that starts the builders lives or its supervisor is restarting it, as [`runner_or_restart`] asks of the lane's.

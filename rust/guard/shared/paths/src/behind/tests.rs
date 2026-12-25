@@ -5,7 +5,7 @@ mod e2e {
     use std::path::Path;
     use std::process::Command;
 
-    use l7r_base::tempdir::TempDir;
+    use l7r_os::tempdir::TempDir;
 
     use super::super::{command, stopping};
 

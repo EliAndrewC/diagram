@@ -8,9 +8,9 @@ use super::reads::Reads;
 use super::{cli, hold_minutes, list, now, rulings_since};
 use crate::guards::escalation_hooks::run_cli;
 
-fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
-    l7r_base::log::quiet();
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-owed-{tag}"));
+fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-owed-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     let held = d.canonicalize().unwrap();
     d.hold(held)
@@ -26,8 +26,8 @@ fn run(words: &[&str]) -> (String, String, i32) {
 fn the_clock_and_the_knob_have_their_seams() {
     assert!(now() > 1_700_000_000);
     assert_eq!(hold_minutes(), 60);
-    l7r_base::env::set("L7R_OWED_NOW", "86400");
-    l7r_base::env::set("L7R_OWED_HOLD_MINUTES", "5");
+    l7r_text::env::set("L7R_OWED_NOW", "86400");
+    l7r_text::env::set("L7R_OWED_HOLD_MINUTES", "5");
     assert_eq!((now(), hold_minutes()), (86400, 5));
 }
 
@@ -36,7 +36,7 @@ fn the_clock_and_the_knob_have_their_seams() {
 fn the_list_s_commands() {
     let d = world("list");
     let at = d.to_string_lossy().into_owned();
-    l7r_base::env::set("L7R_OWED_NOW", "86400");
+    l7r_text::env::set("L7R_OWED_NOW", "86400");
     assert_eq!(run(&["owed", &at]).0, "nothing is owed\n");
     let (_, err, code) = run(&["owe", &at, "file it", " "]);
     assert_eq!((err.as_str(), code), ("make owe: NOTE=\"<what is owed>\" and WHEN=\"<YYYY-MM-DD[THH:MM], or its trigger in words>\" are both required - only a dated WHEN is ever reminded\n", 2));
@@ -96,7 +96,7 @@ fn the_list_s_commands() {
 fn a_ruling_is_one_of_four_and_names_its_guard_or_task() {
     let d = world("ruled");
     let at = d.to_string_lossy().into_owned();
-    l7r_base::env::set("L7R_OWED_NOW", "86400");
+    l7r_text::env::set("L7R_OWED_NOW", "86400");
     let (_, err, code) = run(&["promise-ruled", &at, "MAYBE", "check hourly", "x"]);
     assert_eq!((err.as_str(), code), ("make promise-ruled: RULING= is one of ALREADY-ENFORCED, EXTEND, FILE, NOT-ENFORCED and PROMISE=\"<its words>\" is required\n", 2));
     assert_eq!(run(&["promise-ruled", &at, "FILE", " ", "T150"]).2, 2);
@@ -197,7 +197,7 @@ fn the_replay_counts_a_day_s_final_messages() {
 fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
     let d = world("file-tags");
     let at = d.to_string_lossy().into_owned();
-    l7r_base::env::set("L7R_OWED_NOW", "86400");
+    l7r_text::env::set("L7R_OWED_NOW", "86400");
     let dir = d.join("specs/461-landing-lane");
     std::fs::create_dir_all(&dir).unwrap();
     let tasks = "# Tasks\n\n- [ ] T89 restart with lane-stop\n- [ ] T90 [P] [blocking] the lane is down\n- [ ] T91 [perf] [bugfix] faster\n- [x] T92 done already\n";
@@ -245,7 +245,7 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
         assert!(err.contains("make task-add F="), "{err}");
     }
     // a title, or a bare id: refused with the filing and the re-run
-    l7r_base::env::set("SPECIFY_FEATURE", "461-landing-lane");
+    l7r_text::env::set("SPECIFY_FEATURE", "461-landing-lane");
     let (_, err, code) = run(&[
         "promise-ruled",
         &at,
@@ -297,7 +297,7 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
 #[test]
 fn a_date_is_the_gm_s_and_a_running_agent_s_named_item_is_in_hand() {
     use super::{due, in_hand, running};
-    use l7r_base::iso::gm_utc_offset_hours;
+    use l7r_os::iso::gm_utc_offset_hours;
     let day = json!({"when": "1970-01-02"});
     assert_eq!(gm_utc_offset_hours(), -5);
     // 04:00Z is the 1st by the GM's clock, 05:00Z his midnight; a time is UTC
@@ -305,7 +305,7 @@ fn a_date_is_the_gm_s_and_a_running_agent_s_named_item_is_in_hand() {
     assert!(due(&day, 86_400 + 5 * 3600));
     let timed = json!({"when": "1970-01-02T00:30"});
     assert!(due(&timed, 86_400 + 1800) && !due(&timed, 86_400 + 1799));
-    l7r_base::env::set("L7R_OWED_UTC_OFFSET_HOURS", "0");
+    l7r_text::env::set("L7R_OWED_UTC_OFFSET_HOURS", "0");
     assert!(due(&day, 86_400));
     let briefs = vec!["Measure tick routes\nfor owed #140: count them".to_owned()];
     assert!(in_hand(&briefs, 140));
@@ -346,11 +346,11 @@ fn the_reminder_passes_an_item_a_running_agent_holds() {
 #[test]
 fn a_prompt_names_the_owed_arbiter_triggers() {
     use crate::guards::escalation_hooks::judge;
-    use l7r_base::session::Session;
     use l7r_hooks::protocol::{Answer, Event};
+    use l7r_os::session::Session;
     let d = world("arbiter");
-    l7r_base::env::set(super::reads::HOW, "now");
-    l7r_base::env::set("L7R_OWED_NOW", "1000000");
+    l7r_text::env::set(super::reads::HOW, "now");
+    l7r_text::env::set("L7R_OWED_NOW", "1000000");
     let prompt = |agent: &str| {
         let e = Event {
             name: "UserPromptSubmit".to_owned(),
@@ -403,7 +403,7 @@ fn a_prompt_names_the_owed_arbiter_triggers() {
 #[test]
 fn a_plan_trigger_whose_task_a_builder_holds_is_not_the_session_s() {
     use super::arbiter;
-    use l7r_base::builder_pool::{write, Tree};
+    use l7r_text::builder_pool::{write, Tree};
     let d = world("arbiter-held");
     let common = d.join(".git");
     let pool = |feature: &str, tasks: &[&str]| {
@@ -460,7 +460,7 @@ fn the_soft_cap_s_pause_names_a_due_item_once() {
     // the cap in force at the figure the pause was made at, so it stands
     let at = json!({"acct": {"cap": 60}}).to_string();
     std::fs::write(caps.join("caps.json"), at).unwrap();
-    l7r_base::env::set("USAGE_CAP_DIR", &caps);
+    l7r_text::env::set("USAGE_CAP_DIR", &caps);
     let pause = |utc: &str| l7r_lane::pool_hold::Pause {
         reason: "the weekly soft cap (60%) is reached".to_owned(),
         utc: utc.to_owned(),
@@ -493,7 +493,7 @@ fn the_soft_cap_s_pause_names_a_due_item_once() {
     assert!(!note(&d, &Reads::made(&d, ""))
         .unwrap_or_default()
         .contains("#1"));
-    l7r_base::env::unset("USAGE_CAP_DIR");
+    l7r_text::env::unset("USAGE_CAP_DIR");
 }
 
 // A FILE ruling on a task that is a file of its own tags its header; a finished one is no open task, and one that cannot be read or is
@@ -537,7 +537,7 @@ fn the_prompt_leaves_out_a_trigger_whose_task_is_ticked_on_staging() {
     let d = world("arbiter-closed");
     let git = |args: &[&str]| {
         let who = ["-c", "user.email=t@t", "-c", "user.name=t"];
-        let said = l7r_base::tool::ask(&d, "git", &[&who[..], args].concat(), "");
+        let said = l7r_os::tool::ask(&d, "git", &[&who[..], args].concat(), "");
         assert!(said.ok(), "{}", said.err);
     };
     let dir = d.join("specs/500-next");

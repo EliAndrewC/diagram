@@ -7,10 +7,10 @@
 
 use std::path::Path;
 
-use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::git;
 use l7r_gate_core::Reply;
 use l7r_gate_land_carry::eject_revert::{eject, Ejected, Ejection};
+use l7r_text::builder_pool;
 use serde_json::json;
 
 use super::{handed, World, DEVELOP, FEATURE, STAGING};
@@ -66,7 +66,7 @@ pub(super) fn held_as(w: &World, (feature, task): (&str, &str), repair: Option<&
     }
     let take =
         json!({"utc": "2026-12-16T16:28:30Z", "event": "take", "tree": tree, "detail": detail});
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     let text = std::fs::read_to_string(&log).unwrap_or_default();
     std::fs::write(&log, format!("{text}{take}\n{brief}\n")).unwrap();
 }
@@ -257,7 +257,7 @@ fn a_repair_whose_red_staging_already_mended_is_closed_with_no_builder() {
 
 // `line` appended to the pool's log.
 fn pool_line(w: &World, line: &serde_json::Value) {
-    let log = w.common.join(l7r_base::names::POOL_LOG);
+    let log = w.common.join(l7r_text::names::POOL_LOG);
     let text = std::fs::read_to_string(&log).unwrap();
     std::fs::write(&log, format!("{text}{line}\n")).unwrap();
 }

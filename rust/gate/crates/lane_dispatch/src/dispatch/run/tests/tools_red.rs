@@ -90,13 +90,13 @@ impl World {
 
     // one pool tree, held by the builder of `tasks`
     fn held(&self, tasks: &[&str]) {
-        let tree = l7r_base::builder_pool::Tree {
+        let tree = l7r_text::builder_pool::Tree {
             tree: self.dir.path().join("b1"),
             feature: "main".to_owned(),
             tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
             since: NOW.to_owned(),
         };
-        l7r_base::builder_pool::write(&self.common, &[tree]).unwrap();
+        l7r_text::builder_pool::write(&self.common, &[tree]).unwrap();
     }
 }
 
@@ -107,7 +107,7 @@ fn world(tag: &str) -> World {
     git(dir.path(), &["branch", "develop"]);
     let tools = dir.path().join("tools");
     std::fs::create_dir_all(tools.join("good")).unwrap();
-    let clone = l7r_base::layout::Layout::from_common(&common).switch_home();
+    let clone = l7r_text::layout::Layout::from_common(&common).switch_home();
     std::fs::write(tools.join("on"), format!("{}\n", clone.display())).unwrap();
     std::fs::write(tools.join("build.log"), "").unwrap();
     let script = dir.path().join("scripts/hooks/lib/tool-source.sh");
@@ -210,7 +210,7 @@ fn a_failure_before_the_repair_s_hand_in_is_promoted_opens_no_second_one_and_one
     let fix = w.moved("the fix");
     git(w.dir.path(), &["reset", "-q", "--hard", &bad]);
     let done = json!({"utc": NOW, "event": "done", "detail": "main r1", "commit": fix, "repair_of": "r1", "handed_in": true});
-    let pool = w.common.join(l7r_base::names::POOL_LOG);
+    let pool = w.common.join(l7r_text::names::POOL_LOG);
     std::fs::write(pool, format!("{done}\n")).unwrap();
     assert!(w.open().is_empty());
     w.fails(&w.moved("promoted meanwhile"), CODE, CARGO);

@@ -14,9 +14,9 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::py_text::{py_float_of, split};
-use l7r_base::pyjson::py_str;
 use l7r_records::ledger::{cell, clean, measured_rows, COLUMNS};
+use l7r_text::py_text::{py_float_of, split};
+use l7r_text::pyjson::py_str;
 use serde_json::Value;
 
 use super::ledger::raised;
@@ -29,10 +29,10 @@ use crate::Reply;
 pub const CLASSES: [&str; 4] = ["geometric", "judgment", "paperwork", "nothing"];
 // The thousands of input tokens a tokens cell opens with, in the decimal digits of any script.
 static TOK: LazyLock<Regex> =
-    LazyLock::new(|| l7r_base::regex::build(r"^(\d+)k in").unwrap_or_else(|e| unreachable!("{e}")));
+    LazyLock::new(|| l7r_text::regex::build(r"^(\d+)k in").unwrap_or_else(|e| unreachable!("{e}")));
 // One decimal digit of any script (Unicode `Nd`).
 static ND: LazyLock<Regex> =
-    LazyLock::new(|| l7r_base::regex::build(r"^\d$").unwrap_or_else(|e| unreachable!("{e}")));
+    LazyLock::new(|| l7r_text::regex::build(r"^\d$").unwrap_or_else(|e| unreachable!("{e}")));
 
 fn is_nd(c: char) -> bool {
     ND.is_match(c.encode_utf8(&mut [0; 4])).unwrap_or(false)

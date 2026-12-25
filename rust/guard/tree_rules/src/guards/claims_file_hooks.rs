@@ -8,10 +8,10 @@
 
 use fancy_regex::Regex;
 
-use l7r_base::log;
-use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::log;
+use l7r_os::session::Session;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -26,7 +26,7 @@ mod touch;
 const SHEET: &str = "RESEARCH-CLAIMS";
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // The tool that would touch the sheet, or None.

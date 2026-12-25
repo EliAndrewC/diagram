@@ -33,7 +33,7 @@ fn a_red_line_answers_its_step_its_lint_s_crates_and_its_md_size_file() {
 // What each kind of red is run again over: a crate's test or build, a failing test's crate, a suite; no other red.
 #[test]
 fn a_red_answers_the_crates_or_the_suite_it_is_run_again_over() {
-    let dir = l7r_base::tempdir::TempDir::new("attribute-rerun");
+    let dir = l7r_os::tempdir::TempDir::new("attribute-rerun");
     let c = dir.join("rust/a/Cargo.toml");
     std::fs::create_dir_all(c.parent().unwrap()).unwrap();
     std::fs::write(c, "[package]\n").unwrap();
@@ -68,7 +68,7 @@ fn a_red_answers_the_crates_or_the_suite_it_is_run_again_over() {
 // Asserts RED_CHARGED_TO_ITS_CAUSE.asked_afresh.
 #[test]
 fn a_red_is_asked_afresh_over_its_crates_and_suites() {
-    let dir = l7r_base::tempdir::TempDir::new("attribute-afresh");
+    let dir = l7r_os::tempdir::TempDir::new("attribute-afresh");
     std::fs::create_dir_all(dir.join("rust/a")).unwrap();
     let red = |unit: &str, kind| Red {
         unit: unit.into(),

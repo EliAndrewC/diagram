@@ -15,7 +15,7 @@ fn programs(cmd: &str, here: &str) -> Vec<Option<String>> {
 
 #[test]
 fn a_script_that_writes_is_a_write_where_the_shell_stands() {
-    let d = l7r_base::tempdir::TempDir::new("guard-tree-t02");
+    let d = l7r_os::tempdir::TempDir::new("guard-tree-t02");
     let s = d.display().to_string();
     let edit = "open('a.py', 'w').write('x')";
     std::fs::write(d.join("edit.py"), edit).unwrap();
@@ -82,7 +82,7 @@ fn targets(cmd: &str, here: &str) -> Vec<(Option<String>, &'static str, Option<S
 // file at the call - and then the body.
 #[test]
 fn a_script_teed_or_appended_is_read_whole() {
-    let d = l7r_base::tempdir::TempDir::new("guard-tree-t33");
+    let d = l7r_os::tempdir::TempDir::new("guard-tree-t33");
     let s = d.display().to_string();
     let edit = "open('a.py', 'w').write('x')";
     let read = "print(open('a.py').read())";
@@ -130,7 +130,7 @@ fn a_script_teed_or_appended_is_read_whole() {
 // One that writes otherwise is a write where the shell stands.
 #[test]
 fn a_script_writes_the_word_its_argv_names() {
-    let d = l7r_base::tempdir::TempDir::new("guard-tree-t33-argv");
+    let d = l7r_os::tempdir::TempDir::new("guard-tree-t33-argv");
     let s = d.display().to_string();
     let argv = "import sys; open(sys.argv[2],'w').write('x')";
     std::fs::write(d.join("argv.py"), argv).unwrap();
@@ -164,7 +164,7 @@ fn a_script_writes_the_word_its_argv_names() {
 // stdin `-` one do.
 #[test]
 fn a_script_reads_a_root_from_its_own_arguments() {
-    let d = l7r_base::tempdir::TempDir::new("guard-tree-t34");
+    let d = l7r_os::tempdir::TempDir::new("guard-tree-t34");
     let s = d.display().to_string();
     let body = "import sys\nr = sys.argv[1]\nopen(r + '/a.rs', 'w').write('x')\n";
     std::fs::write(d.join("w.py"), body).unwrap();
@@ -194,7 +194,7 @@ fn a_script_reads_a_root_from_its_own_arguments() {
 // still read.
 #[test]
 fn a_script_installed_in_the_homes_claude_hooks_is_not_read() {
-    let d = l7r_base::tempdir::TempDir::new("guard-tree-t46");
+    let d = l7r_os::tempdir::TempDir::new("guard-tree-t46");
     let home = d.display().to_string();
     std::fs::create_dir_all(d.join(".claude/hooks")).unwrap();
     let edit = "open('a.py', 'w').write('x')";
@@ -228,7 +228,7 @@ fn a_script_installed_in_the_homes_claude_hooks_is_not_read() {
 // install` registers its hooks in `~/.claude/settings.json`. With any other subcommand it is run and not read.
 #[test]
 fn an_installed_script_run_with_a_writing_subcommand_is_read() {
-    let d = l7r_base::tempdir::TempDir::new("guard-tree-t52");
+    let d = l7r_os::tempdir::TempDir::new("guard-tree-t52");
     let home = d.display().to_string();
     std::fs::create_dir_all(d.join(".claude/hooks")).unwrap();
     let edit = "open('a.py', 'w').write('x')";

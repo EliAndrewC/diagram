@@ -64,7 +64,7 @@ impl Class {
 // one letter, as Python's `re.I` holds them ([`DOTTED_I`]). A `\W` or `\S` inside a class is passed on as it stands.
 #[must_use]
 pub fn translate(pattern: &str) -> String {
-    let space = l7r_base::py_text::SPACE_CLASS;
+    let space = l7r_text::py_text::SPACE_CLASS;
     let fold = ignores_case(pattern);
     let mut out = String::with_capacity(pattern.len() * 2);
     let (mut in_class, mut chars) = (false, pattern.chars().peekable());

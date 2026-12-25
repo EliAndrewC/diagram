@@ -9,8 +9,8 @@ use serde_json::json;
 
 use super::{evict, note, trigger, EVERY};
 use crate::guards::scratch_sweep_hooks::{judge, Config};
-use l7r_base::tempdir::TempDir;
 use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::tempdir::TempDir;
 
 fn put(top: &Path, path: &Path, h: u64) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -27,7 +27,7 @@ fn put(top: &Path, path: &Path, h: u64) {
 }
 
 fn world() -> (TempDir, Config) {
-    l7r_base::log::quiet();
+    l7r_os::log::quiet();
     let base = TempDir::new("guard-low-disk");
     let mut c = Config::from_env(&|_| None, 4242);
     c.cargo = base.join("cargo");
@@ -58,7 +58,7 @@ fn below_the_share_free_a_prompt_starts_one_eviction_an_hour_and_says_once_what_
     let (base, mut c) = world();
     let marker = base.join("spawned");
     let exe = base.join("sweeper");
-    l7r_base::testkit::write_executable(
+    l7r_os::testkit::write_executable(
         &exe,
         &format!("#!/bin/sh\necho \"$@\" > {}\n", marker.display()),
     );
@@ -145,7 +145,7 @@ fn a_build_holds_the_eviction_s_cache_share_but_not_its_age_shares_or_the_prune(
     // waited for (`flock -w`: the kernel wakes it as the lock frees), under a minute's ceiling a free lock pays none of. The lock the
     // eviction above let go can still be held by a child another test's thread forked meanwhile, until that child's exec, which beside
     // a busy disk waits on its program's pages for longer than a count of quick tries lasts.
-    assert!(l7r_base::tool::flock(&lock, "-w60"));
+    assert!(l7r_os::tool::flock(&lock, "-w60"));
     c.lock_wait = 0.0;
     assert!(evict(&c, now, false).stdout.contains("holds the lock"));
     // a disk df cannot read is never short

@@ -219,14 +219,14 @@ fn a_diff_git_cannot_run_is_refused_not_read_as_nothing_changed() {
             stderr: b"fatal: index file corrupt\n".to_vec(),
         })
     };
-    let before = l7r_base::spawn::answering(Some(std::rc::Rc::new(corrupt)));
+    let before = l7r_os::spawn::answering(Some(std::rc::Rc::new(corrupt)));
     let repair = format!(
         "; repair the index, e.g. git -C {} reset -q",
         root.display()
     );
     let refused = crate::record::owed::units_in(&mut Delta::new(&root), None, None, &families, "")
         .unwrap_err();
-    l7r_base::spawn::answering(before);
+    l7r_os::spawn::answering(before);
     let said = refused.starts_with("cannot tell what changed: git diff failed: ")
         && refused.contains("index")
         && refused.ends_with(&repair);
@@ -254,7 +254,7 @@ fn at_a_hand_in_the_record_owed_is_read_from_the_base_it_names() {
     put(&root, "scripts/work.sh", "true\n");
     let owed = || {
         let all = ["--root".to_owned(), root.to_string_lossy().into_owned()];
-        crate::record::owed::cli_in(&all, &l7r_base::env::Rooted::with(".", &[])).stdout
+        crate::record::owed::cli_in(&all, &l7r_text::env::Rooted::with(".", &[])).stdout
     };
     assert!(owed().contains("unit(s) owed"));
     let at = |f: &dyn Fn() -> String| l7r_gate_core::delta_base::with(&base, f);
@@ -297,13 +297,13 @@ fn a_listing_after_an_edit_reads_the_tree_again_and_the_base_no_more() {
     // blocks would settle a unit at words that no longer stand; a base read again would double the run.
     use crate::record::owed::{units_in, FAMILIES};
     let list = |delta: &mut Delta| {
-        let before = l7r_base::testkit::git::asked();
+        let before = l7r_os::testkit::git::asked();
         let rows: Vec<(String, String)> = units_in(delta, None, None, &FAMILIES, "")
             .unwrap()
             .into_iter()
             .map(|u| (u.slug, u.fingerprint))
             .collect();
-        (rows, l7r_base::testkit::git::asked() - before)
+        (rows, l7r_os::testkit::git::asked() - before)
     };
     let root = held("delta-edited");
     let mut delta = Delta::new(&root);

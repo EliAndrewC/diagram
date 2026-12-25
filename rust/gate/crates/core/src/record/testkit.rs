@@ -53,7 +53,7 @@ pub fn record_at(root: &Path) -> PathBuf {
     root.to_path_buf()
 }
 
-// [`record`], its commits, refs and index held in memory (`l7r_base::testkit::git`) and its files on disk: every `git` this thread asks
+// [`record`], its commits, refs and index held in memory (`l7r_os::testkit::git`) and its files on disk: every `git` this thread asks
 // of it from here on is answered from values, with no process.
 pub fn held(tag: &str) -> crate::checks::TempDir {
     let dir = crate::checks::scratch(tag);
@@ -78,7 +78,7 @@ pub fn held_at(root: &Path) -> PathBuf {
 
 // An empty repository held in memory at `root`, on `main`.
 pub fn git_held(root: &Path) {
-    l7r_base::testkit::git::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
+    l7r_os::testkit::git::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
 }
 
 fn make(root: &Path) {

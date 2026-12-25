@@ -112,7 +112,7 @@ impl Asks for Programs<'_> {
 
 // What `date`, as the command `c` starts it, prints of `utc` in `format`.
 fn dated(c: &mut Command, utc: &str, format: &str) -> Option<String> {
-    let done = l7r_base::spawn::output(c.args(["-d", utc, format])).ok()?;
+    let done = l7r_os::spawn::output(c.args(["-d", utc, format])).ok()?;
     let said = String::from_utf8_lossy(&done.stdout).trim().to_owned();
     (done.status.success() && !said.is_empty()).then_some(said)
 }

@@ -55,7 +55,7 @@ fn a_fix_up_every_line_of_which_is_deferred_is_briefed_once_its_gate_has_ended_a
 // At the knob's `session` the early line woke the session already; a fix-up the attempt's end asked was briefed there.
 #[test]
 fn at_the_knob_s_session_or_for_a_fix_up_not_owed_early_the_poll_briefs_nothing() {
-    let t = l7r_base::tempdir::TempDir::new("lane-unbriefed-session");
+    let t = l7r_os::tempdir::TempDir::new("lane-unbriefed-session");
     let l = super::super::tests::lane(t.path());
     let end = ("beside", json!({"batch": "lane-9", "attempt": AT}));
     let lines = [early("r1"), vec![end.clone()]].concat();

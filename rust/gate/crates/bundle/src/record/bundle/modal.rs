@@ -10,10 +10,10 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_base::env::Rooted;
-use l7r_base::html_text::unescape;
-use l7r_base::py_text::{split, strip};
 use l7r_check_rounds::checks::{reply, state_path, store::load_all};
+use l7r_os::html_text::unescape;
+use l7r_text::env::Rooted;
+use l7r_text::py_text::{split, strip};
 use serde_json::Value;
 
 use super::earlier::{self, dispatches};

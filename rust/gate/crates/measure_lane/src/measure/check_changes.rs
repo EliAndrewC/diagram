@@ -80,7 +80,7 @@ fn log(repo: &Path, shas: &[&str]) -> Option<Vec<u8>> {
         "--format=%H%x00%P%x00%s",
     ]);
     let asked = format!("{}\n", shas.join("\n"));
-    Some(l7r_base::spawn::fed(&mut ask, asked).ok()?.stdout)
+    Some(l7r_os::spawn::fed(&mut ask, asked).ok()?.stdout)
 }
 
 // A change's kind, and for the other kind its subject cut short.

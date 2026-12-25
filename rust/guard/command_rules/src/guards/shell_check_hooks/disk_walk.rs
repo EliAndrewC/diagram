@@ -13,8 +13,8 @@
 
 use std::path::Path;
 
-use l7r_base::shape::shlex;
-use l7r_base::spelled;
+use l7r_text::shape::shlex;
+use l7r_text::spelled;
 use l7r_tree_walk::tree::{steps, Step};
 
 // PROCESS: GUESS - a knob: the deepest search from `/` that passes.

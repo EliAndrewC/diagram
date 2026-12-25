@@ -170,7 +170,7 @@ fn an_empty_window_says_none_and_a_wide_band_is_open() {
 fn the_commits_are_read_from_the_repository() {
     let dir = crate::checks::scratch("measure-check-changes");
     let git = |args: &[&str]| {
-        let done = l7r_base::spawn::output(
+        let done = l7r_os::spawn::output(
             std::process::Command::new("git")
                 .arg("-C")
                 .arg(&*dir)

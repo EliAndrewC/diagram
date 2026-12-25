@@ -148,7 +148,7 @@ fn a_decision_never_given_is_no() {
 #[test]
 fn the_files_are_read_and_a_missing_one_holds_nothing() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.state_read_chunk.
-    let d = l7r_base::tempdir::TempDir::new("t508-scan");
+    let d = l7r_os::tempdir::TempDir::new("t508-scan");
     let p = d.path().join("checks-open.json");
     assert!(!holds(&p) && !snaps(&p));
     let both = "{\n \"plan_holds\": {\n  \"h\": {}\n },\n \"plan_snaps\": {}\n}";

@@ -24,8 +24,10 @@ counters = []
 
 [dependencies]
 serde_json = { workspace = true }
-# the generation cache's digests (`l7r_base::sha256`) and its lock (`l7r_base::tool::flock_within`), feature 449 T221: the guard's shared
+# the generation cache's digests (`l7r_base::sha256`) and its lock (`l7r_os::tool::flock_within`), feature 449 T221: the guard's shared
 # crate is the base every gate crate and the building-map engine already build on (451 T58), so naming it pulls nothing new into either
+l7r_text = { path = "../../../guard/shared/text" }
+l7r_os = { path = "../../../guard/shared/os" }
 l7r_base = { path = "../../../guard/shared/base" }
 l7r_event_log = { path = "../../../guard/shared/event_log" }
 

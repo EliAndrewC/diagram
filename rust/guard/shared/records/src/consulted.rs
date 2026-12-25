@@ -12,9 +12,9 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
-use l7r_base::blocked::{blocked, domains, refusal, type_name, Fault};
-use l7r_base::py_text::{strip, SPACE_CLASS};
-use l7r_base::pyjson::{dumps, loads, py_str, truthy};
+use l7r_os::blocked::{blocked, domains, refusal, type_name, Fault};
+use l7r_text::py_text::{strip, SPACE_CLASS};
+use l7r_text::pyjson::{dumps, loads, py_str, truthy};
 
 pub const LEDGER: &str = "sources-consulted.jsonl";
 pub const LOCK: &str = "sources-consulted.lock";
@@ -23,7 +23,7 @@ pub const OUTCOMES: &str =
     "cited:<registry key> | rejected:<why> | nothing-found | unreadable | pending";
 
 fn re(pattern: &str) -> Regex {
-    l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static OUTCOME: LazyLock<Regex> = LazyLock::new(|| {
@@ -127,16 +127,16 @@ pub fn home(root: &Path) -> PathBuf {
     let mirror = root
         .join(".git")
         .exists()
-        .then(|| l7r_base::layout::Layout::of(root))
+        .then(|| l7r_text::layout::Layout::of(root))
         .flatten()
         .map_or_else(|| root.to_path_buf(), |l| l.main_checkout());
-    mirror.join(l7r_base::tooling_home::HOME)
+    mirror.join(l7r_os::tooling_home::HOME)
 }
 
 // An environment variable, "" where unset or not text; a test build reads the test thread's own map.
-pub use l7r_base::env::var;
+pub use l7r_text::env::var;
 #[cfg(any(test, feature = "test-env"))]
-pub use l7r_base::env::VARS;
+pub use l7r_text::env::VARS;
 
 // The feature, clone and session a ledger line is written under, as a mapping in that order.
 //
@@ -157,7 +157,7 @@ pub fn context_from(
     var: &dyn Fn(&str) -> String,
 ) -> Result<Map<String, Value>, Fault> {
     let mut feature = var("SPECIFY_FEATURE");
-    let pointer = l7r_base::tooling_home::pointer(root);
+    let pointer = l7r_os::tooling_home::pointer(root);
     if feature.is_empty() && pointer.is_file() {
         let bytes = std::fs::read(&pointer)
             .map_err(|e| Fault::new("OSError", format!("{}: {e}", pointer.display())))?;
@@ -220,14 +220,14 @@ pub fn context_from(
 // The directory or the file cannot be made, or the lock is not taken within `timeout` seconds (Python's `TimeoutError`).
 pub fn locked(dir: &Path, timeout: f64) -> Result<File, Fault> {
     let path = dir.join(LOCK);
-    match l7r_base::tool::flock_within(&path, timeout) {
+    match l7r_os::tool::flock_within(&path, timeout) {
         Ok(Some(file)) => Ok(file),
         Ok(None) => Err(Fault::new(
             "TimeoutError",
             format!(
                 "could not take {} within {}s",
                 path.display(),
-                l7r_base::py_text::fmt_g(timeout)
+                l7r_text::py_text::fmt_g(timeout)
             ),
         )),
         Err(e) => Err(Fault::new("OSError", e.to_string())),
@@ -303,7 +303,7 @@ pub fn read_lines(path: &Path) -> Result<Vec<Value>, Fault> {
             format!("'utf-8' codec can't decode {}: {e}", path.display()),
         )
     })?;
-    Ok(l7r_base::py_text::py_lines(&text)
+    Ok(l7r_text::py_text::py_lines(&text)
         .into_iter()
         .filter_map(|l| loads(l).ok())
         .collect())
@@ -323,7 +323,7 @@ pub fn now() -> String {
     let secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
-    let (y, mo, d, h, mi, s) = l7r_base::log::civil(secs);
+    let (y, mo, d, h, mi, s) = l7r_os::log::civil(secs);
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}+00:00")
 }
 
@@ -453,7 +453,7 @@ pub fn earlier(dir: &Path, url: &str) -> Result<Vec<Value>, Fault> {
 // A pattern that does not compile (`PatternError`), or a line that is not a mapping.
 pub fn by_key(dir: &Path, pattern: &str) -> Result<Vec<Value>, Fault> {
     let rx =
-        l7r_base::regex::build(pattern).map_err(|e| Fault::new("PatternError", e.to_string()))?;
+        l7r_text::regex::build(pattern).map_err(|e| Fault::new("PatternError", e.to_string()))?;
     let mut out = Vec::new();
     for r in read(dir)? {
         let outcome = get(&r, "outcome")?.map(py_str).unwrap_or_default();

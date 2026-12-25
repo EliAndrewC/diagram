@@ -226,7 +226,7 @@ pub fn lines(out: &str) -> Vec<String> {
 // The tree's own git directory: a linked worktree's `<common>/worktrees/<name>`, where its operations' markers stand. Read from
 // its `.git` where that settles it, else asked of git.
 pub fn git_dir(root: &Path) -> Result<PathBuf, String> {
-    if let Some(dir) = l7r_base::layout::settled_git_dir(root) {
+    if let Some(dir) = l7r_text::layout::settled_git_dir(root) {
         return Ok(dir);
     }
     let (rc, out) = git(root, &["rev-parse", "--absolute-git-dir"])?;

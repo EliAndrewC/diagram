@@ -29,11 +29,11 @@ use l7r_gate_plan::plan::template::{section_for, RED_EXIT};
 // `LANE_FEATURE`, below, is the feature named to someone who files under `F=main`, a lane repair's holder; the round arbiter uses the
 // same constant
 use l7r_base::escape::enough;
-use l7r_base::layout::common_dir;
-use l7r_base::log::Entry;
-use l7r_base::py_text::strip;
 use l7r_check_rounds::checks::arbiter::LANE_FEATURE;
+use l7r_os::log::Entry;
 use l7r_records::features::lookup;
+use l7r_text::layout::common_dir;
+use l7r_text::py_text::strip;
 use serde_json::Value;
 
 use crate::insert::{add_box, Insert, GM_BOX};
@@ -134,7 +134,7 @@ fn process_env(k: &str) -> Option<String> {
 // One guard-log entry (`make guard-log GUARD=task-add`) of a refusal or an escape taken. A log that cannot be written stops no filing.
 fn record(event: &str, detail: &str, rule: &str) {
     let detail: String = detail.chars().take(400).collect();
-    let _ = l7r_base::log::write(&Entry {
+    let _ = l7r_os::log::write(&Entry {
         guard: "task-add",
         event,
         detail: &detail,
@@ -618,7 +618,7 @@ fn paused(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) -> Reply 
         return said;
     };
     let name = d.file_name().unwrap_or_default().to_string_lossy();
-    let number = l7r_base::names::key_of(&name);
+    let number = l7r_text::names::key_of(&name);
     let utc = l7r_gate_core::record::repo::utc_now();
     // a run list taking its tasks' follow-ups takes this one by its parents
     let parents = parents(&common, root, env);
@@ -679,7 +679,7 @@ pub(crate) fn lock(root: &Path, d: &Path, env: Env) -> Result<std::fs::File, Rep
     let wait = env("L7R_TASK_ADD_LOCK_WAIT")
         .and_then(|w| strip(&w).parse::<f64>().ok())
         .unwrap_or(LOCK_WAIT_S);
-    match l7r_base::tool::flock_within(&path, wait) {
+    match l7r_os::tool::flock_within(&path, wait) {
         Ok(Some(held)) => Ok(held),
         Ok(None) => Err(reply(String::new(), format!("task-add: refused, nothing written - another make task-add of {name} still holds {} after {wait} s: two filings at once threw both away (feature 451 T84). Wait for it to end and file again; its process: fuser -v {}; the wait is L7R_TASK_ADD_LOCK_WAIT seconds.\n", path.display(), path.display()), 2)),
         Err(e) => Err(raised("task-add", String::new(), "", &format!("{}: {e}", path.display()))),

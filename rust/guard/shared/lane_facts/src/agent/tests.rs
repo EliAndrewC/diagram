@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use super::{headless_by, headless_here, lives, started, started_by, testkit, CHILD_ENV, ENV};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn process(proc: &Path, pid: u64, state: &str, env: &str) {
     let at = proc.join(pid.to_string());
@@ -19,9 +19,9 @@ fn the_marker_names_a_runner_started_session_only_when_set_and_not_blank() {
     assert!(!started_by(None));
     // this process's own marker, read from the test thread's environment
     assert!(!started());
-    l7r_base::env::set(ENV, "468-1");
+    l7r_text::env::set(ENV, "468-1");
     assert!(started());
-    l7r_base::env::unset(ENV);
+    l7r_text::env::unset(ENV);
 }
 
 // A child session (`claude -p --agent builder`, started by another session) may be a headless builder as the runner's may, told by

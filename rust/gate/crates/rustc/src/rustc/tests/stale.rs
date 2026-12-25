@@ -148,7 +148,7 @@ fn any_other_result_and_a_link_that_names_nothing_of_the_tree_come_back_unbuilt(
     // another cargo holds the build directory: nothing is dropped under it; an overridden target directory is the one read
     let mut world = world;
     world.target_override = Some(world.target.display().to_string());
-    let held = l7r_base::tool::flock_within(&profile.join(".cargo-lock"), 30.0).unwrap();
+    let held = l7r_os::tool::flock_within(&profile.join(".cargo-lock"), 30.0).unwrap();
     assert!(held.is_some());
     let waited = healed(&world, &a, ran(101, &link_error(&profile)), 0.0, &mut never);
     let said = waited.stderr;

@@ -1,7 +1,7 @@
 // A hand-in owing a claims check says so on the lane's owed line at once.
 
-use l7r_base::names::{lane_dir, LANE_LOG};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
+use l7r_text::names::{lane_dir, LANE_LOG};
 use serde_json::Value;
 
 use super::*;

@@ -26,7 +26,7 @@ fn a_hand_filing_under_a_running_queue_is_refused() {
     let me = std::process::id();
     let argv = std::fs::read("/proc/self/cmdline").unwrap();
     let log = String::from_utf8_lossy(argv.split(|b| *b == 0).next().unwrap()).into_owned();
-    let mark = l7r_base::layout::own_git_dir(&pages).join("page-queue.running");
+    let mark = l7r_text::layout::own_git_dir(&pages).join("page-queue.running");
     std::fs::write(&mark, format!("{me} {log}\n")).unwrap();
     let said = file_pages(&pages);
     assert_eq!(said.code, 2, "{}", said.stdout);
@@ -50,7 +50,7 @@ fn a_mark_left_by_a_killed_runner_holds_nothing() {
     let w = World::new("file-pages-stale", STAGED);
     let pages = pages_tree(&w);
     let made = page_commit(&pages, "<p>one</p>\n");
-    let mark = l7r_base::layout::own_git_dir(&pages).join("page-queue.running");
+    let mark = l7r_text::layout::own_git_dir(&pages).join("page-queue.running");
     let gone = pages.join(".git-no-such-run.log");
     std::fs::write(
         &mark,

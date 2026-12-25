@@ -114,14 +114,14 @@ fn part_regex(part: &str) -> Result<Regex, String> {
 
 #[cfg(not(test))]
 fn compiled(pattern: &str) -> Result<Regex, String> {
-    l7r_base::regex::build(pattern).map_err(|e| format!("re.error: {e}"))
+    l7r_text::regex::build(pattern).map_err(|e| format!("re.error: {e}"))
 }
 
 // The test build refuses a pattern at a size limit of 64 KiB where the engine's is 10 MiB: the test of a part the engine cannot compile
 // would otherwise need a pattern of 400,000 characters, which takes half a second to build.
 #[cfg(test)]
 fn compiled(pattern: &str) -> Result<Regex, String> {
-    l7r_base::regex::builder(pattern)
+    l7r_text::regex::builder(pattern)
         .delegate_size_limit(1 << 16)
         .build()
         .map_err(|e| format!("re.error: {e}"))

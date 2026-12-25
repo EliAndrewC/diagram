@@ -11,8 +11,8 @@ mod python;
 use git_subcommands::git_writes;
 
 // A mirror with a tree under its `.worktrees/`, the tree's `.git` a worktree's file naming the mirror's common directory.
-fn mirror(tag: &str) -> (l7r_base::tempdir::TempDir, String, String) {
-    let d = l7r_base::tempdir::TempDir::new(&format!("guard-tree-{tag}"));
+fn mirror(tag: &str) -> (l7r_os::tempdir::TempDir, String, String) {
+    let d = l7r_os::tempdir::TempDir::new(&format!("guard-tree-{tag}"));
     let clone = d.join("diagram/.worktrees/mine");
     let gitdir = d.join("diagram/.git/worktrees/mine");
     std::fs::create_dir_all(&gitdir).unwrap();
@@ -532,7 +532,7 @@ fn a_path_is_resolved_whether_or_not_it_exists() {
         realpath(Path::new("./no-such-either")),
         Path::new("no-such-either")
     );
-    let d = l7r_base::tempdir::TempDir::new("guard-tree-realpath");
+    let d = l7r_os::tempdir::TempDir::new("guard-tree-realpath");
     let real = std::fs::canonicalize(&d).unwrap();
     assert_eq!(realpath(&d.join("a/../b/./c")), real.join("b/c"));
     assert_eq!(realpath(&real), real);

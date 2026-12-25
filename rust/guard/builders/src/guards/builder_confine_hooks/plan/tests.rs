@@ -4,7 +4,7 @@
 use serde_json::json;
 
 use super::{is_plan, read, served};
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 fn bash(cmd: &str) -> Vec<String> {
     read("Bash", &json!({ "command": cmd }))

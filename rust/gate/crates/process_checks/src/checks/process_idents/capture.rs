@@ -15,27 +15,27 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::names::STANDALONE;
 use l7r_records::features::{rulings, task_view};
+use l7r_text::names::STANDALONE;
 
 use super::{format, review, DIR};
 
 // A feature and its task ids, `481 T10, T20` - a bare id after a comma continuing the feature before it - or a standalone task's, `S12`.
 static IDS: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"\b(\d{3}) (T\d+(?:, T\d+)*)\b|\b(S\d+)\b")
+    l7r_text::regex::build(r"\b(\d{3}) (T\d+(?:, T\d+)*)\b|\b(S\d+)\b")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // A round arbiter's ruling named by its trigger, `ask:lane-ejects-develop-ticks`, its capitals and underscores its own
 // (`ask:444-T02-field-round-15`, `ask:444-T03-lane_wells-round-3`), a closing hyphen the prose's.
 static RULING: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"\bask:[A-Za-z0-9_](?:[A-Za-z0-9_-]*[A-Za-z0-9_])?")
+    l7r_text::regex::build(r"\bask:[A-Za-z0-9_](?:[A-Za-z0-9_-]*[A-Za-z0-9_])?")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // The change marker of a task line.
 static MARKER: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(r"\bchanges `?([A-Z][A-Z0-9_]*)\.([a-z][a-z0-9_]*)")
+    l7r_text::regex::build(r"\bchanges `?([A-Z][A-Z0-9_]*)\.([a-z][a-z0-9_]*)")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -231,7 +231,7 @@ pub(super) fn task_line(
 // A feature's plan decisions named after its number, `243 D1, D2`, `243 D3 to D5`, `485 plan D2/D5`, `461 T136, D21`: the feature
 // and the list as written.
 static DECISIONS: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_base::regex::build(
+    l7r_text::regex::build(
         r"\b(\d{3}) (?:plan )?(?:T\d+, )*(D\d+[a-z]?(?:(?:, and |, | and | to |-|/)D\d+[a-z]?)*)",
     )
     .unwrap_or_else(|e| unreachable!("{e}"))

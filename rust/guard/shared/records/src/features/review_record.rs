@@ -31,7 +31,7 @@ const WAIT: f64 = 30.0;
 #[must_use]
 pub fn path(dir: &Path) -> PathBuf {
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
-    l7r_base::layout::common_dir(dir).map_or_else(
+    l7r_text::layout::common_dir(dir).map_or_else(
         || dir.join(FILE),
         |common| common.join(DIR).join(format!("{name}.json")),
     )
@@ -60,11 +60,11 @@ pub fn store(dir: &Path, was: &Value, now: &Value) -> Result<(), String> {
     if to == dir.join(FILE) {
         return std::fs::write(&to, printed(now)).map_err(|e| said(e.to_string()));
     }
-    let lock = l7r_base::tool::flock_within(&to.with_extension("lock"), WAIT)
+    let lock = l7r_os::tool::flock_within(&to.with_extension("lock"), WAIT)
         .map_err(|e| said(e.to_string()))?
         .ok_or_else(|| said(format!("its lock was held for {WAIT} s")))?;
     let written = written(dir, &to, was, now).map_err(said);
-    l7r_base::tool::flock_released(&lock);
+    l7r_os::tool::flock_released(&lock);
     written
 }
 

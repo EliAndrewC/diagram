@@ -15,7 +15,6 @@ reads = ["development-secrets.ini", "scripts/gates/l7r-gate.sh"]
 name = "l7r_gate"
 
 [dependencies]
-l7r_base = { path = "../guard/shared/base" }
 l7r_gate_core = { path = "crates/core" }
 l7r_gate_program = { path = "programs/common" }
 l7r_gate_program_checks = { path = "programs/checks" }
@@ -28,6 +27,7 @@ l7r_gate_program_task = { path = "programs/task" }
 l7r_gate_task = { path = "crates/task" }
 
 [dev-dependencies]
+l7r_os = { path = "../guard/shared/os" }
 # `testkit` as `l7r_gate_lane_snapshot`'s tests build it (499 T99; one feature set a library, 451 T325)
 l7r_gate_lane_batch = { path = "crates/lane_batch", features = ["testkit"] }
 l7r_gate_core = { path = "crates/core", features = ["testkit"] }

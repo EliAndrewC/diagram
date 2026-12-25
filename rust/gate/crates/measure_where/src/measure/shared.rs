@@ -11,7 +11,7 @@ pub mod ticked;
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::layout;
+use l7r_text::layout;
 
 use super::events::Raised;
 
@@ -52,7 +52,7 @@ pub fn iso_of(t: f64) -> String {
         clippy::cast_sign_loss,
         reason = "seconds since the epoch, after it"
     )]
-    let (y, mo, d, h, mi, sec) = l7r_base::log::civil(t.max(0.0) as u64);
+    let (y, mo, d, h, mi, sec) = l7r_os::log::civil(t.max(0.0) as u64);
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{sec:02}Z")
 }
 
@@ -60,7 +60,7 @@ pub fn iso_of(t: f64) -> String {
 #[must_use]
 pub fn split_own(task: &str) -> Option<(&str, &str)> {
     let (number, id) = task.split_once(':')?;
-    l7r_base::names::is_key(number).then_some((number, id))
+    l7r_text::names::is_key(number).then_some((number, id))
 }
 
 // The trees whose logs are read. That is `root` alone: every tree of the repository shares one git common directory, so its log holds the

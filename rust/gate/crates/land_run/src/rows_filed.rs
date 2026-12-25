@@ -75,10 +75,10 @@ impl Land {
         let common = super::common_dir(&self.root)?;
         let pool = lane_log::kept::hand_in_lines(&common);
         let all = lane_log::hand_ins(&pool);
-        let key = l7r_base::names::key_of(feature);
+        let key = l7r_text::names::key_of(feature);
         let mut out = Vec::new();
         for task in tasks {
-            let (f, t) = l7r_base::names::own(&key, task);
+            let (f, t) = l7r_text::names::own(&key, task);
             let newest = all
                 .iter()
                 .rev()

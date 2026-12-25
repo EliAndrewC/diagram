@@ -17,7 +17,7 @@ fn depiction(root: &Path, out: &str) -> (i32, Run) {
     let code = bundle(
         &mut run,
         // the test's own environment, never a session's exported answer store
-        &l7r_base::env::Rooted::with(root, &[]),
+        &l7r_text::env::Rooted::with(root, &[]),
         "hamlet/well",
         &Ask {
             for_: "modal-depiction",

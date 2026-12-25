@@ -5,7 +5,7 @@ use std::path::Path;
 use std::process::Command;
 
 use super::contained;
-use l7r_base::tempdir::TempDir;
+use l7r_os::tempdir::TempDir;
 
 mod e2e;
 
@@ -14,10 +14,10 @@ const MAIN: &str = "refs/remotes/origin/main";
 // `git -C <repo> <args>`'s trimmed stdout, a repository made here held in memory (`testkit::git`).
 fn git(repo: &Path, args: &[&str]) -> String {
     if args.first() == Some(&"init") {
-        assert!(l7r_base::testkit::git::run(&repo.to_string_lossy(), args).ok());
+        assert!(l7r_os::testkit::git::run(&repo.to_string_lossy(), args).ok());
         return String::new();
     }
-    let out = l7r_base::spawn::output(
+    let out = l7r_os::spawn::output(
         Command::new("git")
             .arg("-C")
             .arg(repo)
@@ -37,9 +37,9 @@ fn commit(repo: &Path, subject: &str) -> String {
 #[test]
 fn nothing_asked_no_main_or_no_repository_holds_nothing() {
     let t = TempDir::new("ancestry-none");
-    let before = l7r_base::spawn::SPAWNED.with(std::cell::Cell::get);
+    let before = l7r_os::spawn::SPAWNED.with(std::cell::Cell::get);
     assert!(contained(t.path(), [], MAIN).is_empty());
-    assert_eq!(l7r_base::spawn::SPAWNED.with(std::cell::Cell::get), before);
+    assert_eq!(l7r_os::spawn::SPAWNED.with(std::cell::Cell::get), before);
     assert!(contained(&t.path().join("gone"), ["HEAD"], MAIN).is_empty());
     git(t.path(), &["init", "-q"]);
     let a = commit(t.path(), "a");

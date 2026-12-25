@@ -158,7 +158,7 @@ fn the_base_is_asked_for_the_batch_s_red_afresh_and_a_prefix_for_its_gate() {
 // Every target runs though one before it is red, and the first red's exit is kept; `make done` runs only after greens.
 #[test]
 fn each_fresh_run_is_made_and_the_gate_only_after_greens() {
-    let dir = l7r_base::tempdir::TempDir::new("lane-gate-made");
+    let dir = l7r_os::tempdir::TempDir::new("lane-gate-made");
     let makefile =
         "red:\n\t@echo red ran; exit 1\ngreen:\n\t@echo green ran\ndone:\n\t@echo done ran\n";
     std::fs::write(dir.join("Makefile"), makefile).unwrap();

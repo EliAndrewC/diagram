@@ -343,7 +343,7 @@ fn a_measurement_s_record_that_cannot_be_looked_for_is_a_reason() {
 // is refused naming `make tiers`.
 #[test]
 fn the_base_is_read_from_the_clone_s_record_by_every_tree_and_never_from_the_environment() {
-    use l7r_base::builder_pool::Base;
+    use l7r_text::builder_pool::Base;
     let (dir, root, tree) = pool("hand-in-knob");
     let record = |at: &Path, base: &str| {
         let entry = format!("{{\"hand-in-base\": {{\"state\": \"{base}\"}}}}");
