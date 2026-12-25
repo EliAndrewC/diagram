@@ -246,6 +246,15 @@ is "a setting that does not read: passed over" 3 "$(kept)"
 again; (unset L7R_TOOLS_DIR; HOME="$H"; run "$A" x > /dev/null)
 is "a seam with no tools directory: no store" no "$([ -e "$H/.cache/l7r-tools/store" ] && echo yes || echo no)"
 
+# 8a. what the manifests say is kept beside a served build too (S161): a comment written after owes no build, a word does. Catches a
+# tree whose binary another built asking for a build, or a slot, on a comment
+again; printf '[workspace]\n' | tee "$A/rust/Cargo.toml" > "$B/rust/Cargo.toml"; run "$A" x > /dev/null; run "$B" x > /dev/null; built > /dev/null
+sleep 0.03; echo '# why' >> "$B/rust/Cargo.toml"; n=$(wc -l < "$TMP/tools/store/asks.log"); run "$B" x > /dev/null
+is "a comment over a served build: no build, no ask" ",$n" "$(built),$(wc -l < "$TMP/tools/store/asks.log")"
+sleep 0.03; printf '[profile.tool]\nincremental = false\n' >> "$B/rust/Cargo.toml"; run "$B" x > /dev/null
+is "a word over it: a build" "b l7r-gate," "$(built)"
+again
+
 # 9. THE KEY HOLDS WHAT THE REAL TREE'S TOOLS READ: every file compiled in by path (`include_str!`, `#[path]`) from outside its own crate's
 # closure is listed for each binary that compiles it, or that binary is built by every tree, unkept
 miss=$(. "$ROOT/scripts/hooks/lib/tool-store.sh"

@@ -86,10 +86,11 @@ build_slot_cargo() {
 
 # build_slot_tell <stamp> <tree> <own crate's sources, or none> <binary>...: BUILD_SLOT_TOLD - `none` where the binaries' build has
 # nothing to compile, `small` where only <own> moved, empty where neither can be told: no last green build's start (<stamp>,
-# `build_slot_began`), no list, a listed source gone, or a manifest, the lockfile, cargo's configuration or the toolchain newer.
+# `build_slot_began`), no list, a listed source gone, the lockfile or the toolchain newer, or a manifest or cargo's configuration that
+# is newer and says something else than it did at that start (S161: cargo compiles nothing for a comment written in one).
 # BUILD_SLOT_WHY says which where it is empty (497 T46), for the build's Phase line (`build_slot_phase`)
 build_slot_tell() {
-  local stamp=$1 tree=$2 own=$3 bin line words files=() newer f; shift 3
+  local stamp=$1 tree=$2 own=$3 bin line words files=() newer moved said f; shift 3
   BUILD_SLOT_TOLD= BUILD_SLOT_WHY="no record of a green build"
   [ -e "$stamp" ] || return 0
   BUILD_SLOT_WHY="no list of its sources that can be read"
@@ -102,11 +103,17 @@ build_slot_tell() {
   [ "${#files[@]}" -gt 0 ] || return 0
   BUILD_SLOT_WHY="a listed source is gone"
   newer=$(find "${files[@]}" -newer "$stamp" -print 2>/dev/null) || return 0
-  for f in "$tree/rust/Cargo.lock" "$tree/.cargo/config.toml" "${RUSTUP_HOME:-$HOME/.rustup}"/{settings.toml,update-hashes}; do
+  for f in "$tree/rust/Cargo.lock" "${RUSTUP_HOME:-$HOME/.rustup}"/{settings.toml,update-hashes}; do
     [ "$f" -nt "$stamp" ] && { BUILD_SLOT_WHY="newer: ${f#"$tree/"}"; return 0; }
   done
-  f=$(find "$tree/rust" -name Cargo.toml -newer "$stamp" -print -quit 2>/dev/null)
-  [ -z "$f" ] || { BUILD_SLOT_WHY="newer: ${f#"$tree/"}"; return 0; }
+  mapfile -t moved < <(_build_slot_manifests "$tree" -newer "$stamp")
+  if [ "${#moved[@]}" -gt 0 ]; then
+    f=${moved[0]#"$tree/"}  # no record, or none that can be read: the time alone tells
+    if [ -e "$stamp.said" ] && said=$(_build_slot_said "$tree" "${moved[@]}"); then
+      said=$(grep -m1 -vxFf "$stamp.said" <<< "$said" || [ $? -eq 1 ]) && f=${said%%$'\t'*}
+    fi
+    [ -z "$f" ] || { BUILD_SLOT_WHY="newer: $f"; return 0; }
+  fi
   [ -n "$newer" ] || { BUILD_SLOT_TOLD=none BUILD_SLOT_WHY=; return 0; }
   while IFS= read -r f; do
     case $f in "${own:-/dev/null}"/*) ;; *) BUILD_SLOT_WHY="newer: ${f#"$tree/"}"; return 0 ;; esac
@@ -114,14 +121,75 @@ build_slot_tell() {
   BUILD_SLOT_TOLD=small BUILD_SLOT_WHY=
 }
 
-# build_slot_began <stamp>: a build's start written beside <stamp>, for build_slot_ended <stamp> <code> to keep where it passed; a
-# hundredth of a second early, so a source written in the same tick of the file clock reads newer
+# _build_slot_manifests <tree> [find's test...]: cargo's configuration and every manifest of <tree> that passes the test, a line each
+_build_slot_manifests() {
+  local tree=$1; shift
+  find "$tree/.cargo/config.toml" "$@" -print 2>/dev/null
+  find "$tree/rust" -name Cargo.toml "$@" -print 2>/dev/null
+}
+
+# _build_slot_said <tree> <file>...: a line for each manifest or configuration - its path under <tree>, a tab and what it says to cargo:
+# its lines without comments, blank lines and the white space about them. The rule is `rustc/kept/said.rs`'s, written again here since this
+# runs before there is a binary to ask: change both. A file with a line it does not read (a string over many lines, an escape), one that
+# cannot be opened and one of a crate with a build script (which may read it) say the time of this look, so no two looks are equal
+_build_slot_said() {
+  SAID_TREE=$1 awk -v look="$EPOCHREALTIME" '
+    function bare(s,   i, c, q) {
+      if (index(s, "\"\"\"") || index(s, "\047\047\047")) ok = 0
+      if (s ~ /[#\\]/) {
+        for (i = 1; i <= length(s); i++) {
+          c = substr(s, i, 1)
+          if (q != "") { if (c == q) q = ""; else if (q == "\"" && c == "\\") ok = 0 }
+          else if (c == "\"" || c == "\047") q = c
+          else if (c == "#") { s = substr(s, 1, i - 1); break }
+        }
+        if (q != "") ok = 0
+      }
+      gsub(/^[ \t\r]+|[ \t\r]+$/, "", s)
+      return s
+    }
+    BEGIN {
+      for (n = 1; n < ARGC; n++) {
+        f = ARGV[n]; said = ""; ok = 1
+        while ((r = (getline line < f)) > 0) {
+          line = bare(line)
+          if (line ~ /^build[ \t]*=/) ok = 0
+          if (line != "") said = said line "\037"
+        }
+        close(f)
+        script = f; sub(/[^\/]*$/, "build.rs", script)
+        if (r < 0 || (getline line < script) >= 0) ok = 0
+        close(script)
+        print substr(f, length(ENVIRON["SAID_TREE"]) + 2) "\t" (ok ? said : "\036" look)
+      }
+    }' "${@:2}"
+}
+
+# build_slot_said <stamp> <tree>: what the manifests and the configuration of <tree> say now, written as <stamp>'s record; none on a failure
+build_slot_said() {
+  local files
+  mapfile -t files < <(_build_slot_manifests "$2")
+  _build_slot_said "$2" "${files[@]}" 2>/dev/null > "$1.said" || rm -f "$1.said"
+}
+
+# build_slot_began <stamp> <tree>: a build's start written beside <stamp>, for build_slot_ended <stamp> <code> to keep where it passed; a
+# hundredth of a second early, so a source written in the same tick of the file clock reads newer. What <tree>'s manifests say goes beside
+# it. Where that differs from the last green build's, that build's record goes now: this build, red or killed, may leave cargo's state at the
+# new manifests, and the old ones put back would read as nothing moved
 build_slot_began() {
   local us=$((${EPOCHREALTIME/[.,]/} - 10000))
   mkdir -p "${1%/*}" 2>/dev/null && : > "$1.new" 2>/dev/null && touch -d "@$((us / 1000000)).$(printf %06d $((us % 1000000)))" "$1.new"
+  build_slot_said "$1.new" "$2"
+  cmp -s "$1.new.said" "$1.said" || rm -f "$1.said"
   return 0
 }
-build_slot_ended() { if [ "$2" -eq 0 ]; then mv -f "$1.new" "$1" 2>/dev/null; else rm -f "$1.new"; fi; return 0; }
+build_slot_ended() {
+  if [ "$2" -eq 0 ]; then
+    mv -f "$1.new.said" "$1.said" 2>/dev/null
+    mv -f "$1.new" "$1" 2>/dev/null
+  else rm -f "$1.new" "$1.new.said"; fi
+  return 0
+}
 
 # build_slot_take <who> [ceiling seconds] [tree] [name] [step] [ahead] [critical]: a slot taken for the build about to start, waiting while every one is held (said
 # each minute on stderr), and its START MARK written beside the slots (`_build_slot_mark`, 470 T49) - <tree>, <name> and <step> (default

@@ -238,7 +238,7 @@ tools_compile() {
     case $b in l7r-guard) crates+=(-p l7r_guard) ;; l7r-gate) crates+=(-p l7r_gate) ;; l7r-rust) crates+=(-p l7r_gate_rustc) ;; esac
   done
   t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
-  build_slot_began "$tgt/tool/.refresh-began"
+  build_slot_began "$tgt/tool/.refresh-began" "$src"
   if tools_yielding; then
     yields=(RUSTC_WRAPPER="$dir/rustc-yield" L7R_TOOLS_GIVE_WAY="$dir/give-way")
     tools_watch "$BASHPID" < /dev/null > /dev/null 2>&1 & watch=$!
@@ -499,7 +499,7 @@ tools_side_slot() {
 tools_side_compile() {
   local gate=${L7R_TOOL_PHASE_GATE:-} t0 rc yields=() owner
   t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
-  build_slot_began "$tgt/tool/$b.began"
+  build_slot_began "$tgt/tool/$b.began" "$src"
   tools_cargo_build -p "${b//-/_}" --bin "$b"; rc=$?
   build_slot_ended "$tgt/tool/$b.began" "$rc"
   build_slot_drop

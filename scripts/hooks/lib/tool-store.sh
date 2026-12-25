@@ -164,7 +164,11 @@ tool_store_serve() {
   [ -n "$STORE_ON" ] && tool_store_kept "$b" || return 1
   if { IFS= read -r from < "$STORE_AT/tree" && cp "$STORE_AT/$b" "$to.store.$$" && sed "s|$from/|$STORE_TREE/|g" "$STORE_AT/$b.d" > "$to.d.store.$$" \
     && touch -r "$STORE_LOOK" "$to.store.$$" && : > "$to.served" && mv -f "$to.d.store.$$" "$to.d" && mv -f "$to.store.$$" "$to" \
-    && touch -r "$STORE_LOOK" "$to.began"; } 2>/dev/null; then
+    && rm -f "$to.began.said" && touch -r "$STORE_LOOK" "$to.began"; } 2>/dev/null; then
+    # what the manifests say goes beside the look's time (S161), but where one was written since the look: the kept build is not of it
+    declare -F build_slot_said > /dev/null || . "${BASH_SOURCE[0]%/*}/build-slot.sh"
+    build_slot_said "$to.began" "$STORE_TREE"
+    [ -z "$(_build_slot_manifests "$STORE_TREE" -newer "$STORE_LOOK")" ] || rm -f "$to.began.said"
     touch "$STORE_AT" 2>/dev/null  # the last use, by which `tool_store_prune` keeps
     tool_store_log "$b" "${STORE_WAITED:-served}"
     return 0

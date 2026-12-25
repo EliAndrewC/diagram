@@ -5,6 +5,8 @@
 // into the workspace's manifest, a crate's own or `.cargo/config.toml` leaves every unit of a test build fresh, its time moved or not.
 // Clippy's units are fresh too but for the workspace's manifest: clippy-driver names the `Cargo.toml` of its working directory among
 // the files it read, so cargo checks every crate again when that file's time moves ([`timed`]).
+//
+// A tool build is told short by the same rule, written again in shell (`_build_slot_said`, `scripts/hooks/lib/build-slot.sh`): change both.
 
 use l7r_base::sha256;
 

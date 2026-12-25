@@ -319,8 +319,8 @@ build_id() {
 # - one find, stopping at the first newer path, where a bash glob walk of the same 835 paths cost about 1.5 ms more a call (feature 449,
 # observed 2026-11-12); it also sees dot files, which the glob skipped, so it errs toward a rebuild
 # A FILE THE BINARY WAS NOT BUILT FROM OWES NO BUILD (489 T63): where the walk finds a path newer, cargo's own list of the binary's
-# sources (`<binary>.d`) is asked against its last green build's start (`build_slot_tell`, which looks at the manifests, the lockfile,
-# cargo's configuration and the toolchain too). WHY: 70 of 251 builders' tool builds had nothing to compile - a test, a guide or a
+# sources (`<binary>.d`) is asked against its last green build's start (`build_slot_tell`, which looks at the lockfile, the toolchain
+# and what the manifests and cargo's configuration say too: a comment in one owes no build, S161). WHY: 70 of 251 builders' tool builds had nothing to compile - a test, a guide or a
 # guard source outside the binary was newer - and stood 3,181 s in line for a build slot (docs/records/measurements/2026-12-18/489-t62-tool-builds/results.md).
 # The walk stays first: it is the cheaper look (21 ms against the list's 78, medians of 20 on a busy machine, 2026-12-19). A binary the
 # list clears is given its id again and the time of this look, as cargo's empty build gave them, so the next call's walk is clean. A
@@ -601,7 +601,7 @@ elif stale; then
     tool_store_turn take_slot  # kept, but not to be copied: the store is off now, and this call builds
   fi
   t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
-  build_slot_began "$BIN.began"
+  build_slot_began "$BIN.began" "$TREE"
   err=$(mktemp) json=$(mktemp); build; rc=$?
   # A STALE INCREMENTAL UNIT (feature 451 T142): the tool profile is incremental release (T95), and rustc 1.87 can reuse one codegen unit's
   # post-ThinLTO object while the unit that defines a symbol it imports is rebuilt under a new `.llvm.<hash>` name: the crate's rlib then

@@ -2,7 +2,7 @@
 # test-l7r-gate.8.sh - the eighth shard of l7r-gate.sh's suite: A BUILD IS OWED WHERE A FILE THE BINARY WAS BUILT FROM MOVED (489 T63;
 # `stale` in scripts/gates/l7r-gate.sh). A scratch tree whose fake cargo writes each binary with cargo's own list of its sources beside
 # it (`<binary>.d`): a test, a guide or a crate outside the list runs the binary there is, its id and time brought up to date; a listed
-# source, a manifest, the lockfile, or a list that cannot vouch for the binary builds as before.
+# source, a manifest that says something else, the lockfile, or a list that cannot vouch for the binary builds as before.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
@@ -73,6 +73,41 @@ built; mkdir -p "$C/.cargo"; sleep 0.03; echo b > "$C/.cargo/config.toml"
 is "cargo's configuration edited: built" "ran x, 1 built" "$(said x)"
 built; edit gate/src/main.rs; BREAK=1 gate x > /dev/null; edit gate/src/tests.rs
 is "a build that failed, then a test edited: built" "ran x, 1 built" "$(said x)"
+
+# 2b. A MANIFEST OR CARGO'S CONFIGURATION IS READ BY WHAT IT SAYS (S161): a comment, a blank line or white space owes no build, a word does,
+# and so does any edit of a file whose text the reader cannot be sure of. Catches a comment that sends a build to a wide slot, and a changed
+# word, or a changed file put back over a red build, read as nothing moved
+# put <file> <text>: the file written now, whole
+put() { mkdir -p "$(dirname "$C/$1")"; sleep 0.03; printf '%b' "$2" > "$C/$1"; sleep 0.03; }
+said_at() { built; put "$1" "$2"; gate x > /dev/null; }  # built with <file> saying <text>
+for f in rust/Cargo.toml rust/gate/Cargo.toml .cargo/config.toml; do
+  said_at "$f" '[a]\nk = "v"\n'
+  put "$f" '# why\n\n[a]\n  k = "v" # a note\r\n'
+  is "$f, a comment alone: no build" "ran x, 0 built" "$(said x)"
+  put "$f" '# why\n[a]\nk = "w"\n'
+  is "$f, a word: built" "ran x, 1 built" "$(said x)"
+done
+said_at rust/Cargo.toml "[a]\nk = \"a#b\"\nl = '#c'\n"
+put rust/Cargo.toml "[a]\nk = \"a#d\"\nl = '#c'\n"
+is "a # inside a string is no comment: built" "ran x, 1 built" "$(said x)"
+put rust/Cargo.toml "[a]\nk = \"a#d\"\nl = '#e'\n"
+is "nor inside a single-quoted one: built" "ran x, 1 built" "$(said x)"
+for text in 'k = """\n# text\n"""\n' "k = '''\n# text\n'''\n" 'k = "a\\\\b" # c\n' 'k = "open # c\n' 'build = "b.rs"\n'; do
+  said_at rust/gate/Cargo.toml "$text"
+  is "a text not read (${text%%\\n*}), untouched: no build" "ran x, 0 built" "$(said x)"
+  put rust/gate/Cargo.toml "$text# why\n"
+  is "a text not read (${text%%\\n*}), written: built" "ran x, 1 built" "$(said x)"
+done
+built; put rust/gate/build.rs 'x'; put rust/gate/Cargo.toml 'a\n'; gate x > /dev/null; put rust/gate/Cargo.toml '# why\na\n'
+is "a crate with a build script: built" "ran x, 1 built" "$(said x)"
+built; put rust/gate/crates/new/Cargo.toml '# why\n'
+is "a manifest there was none of: built" "ran x, 1 built" "$(said x)"
+built; rm "$BIN.began.said"; put rust/Cargo.toml '# why\na\n'
+is "no record of what they said: built" "ran x, 1 built" "$(said x)"
+built; put rust/Cargo.toml 'b\n'; BREAK=1 gate x > /dev/null; put rust/Cargo.toml 'a\n'
+is "a word that built red, put back: built" "ran x, 1 built" "$(said x)"
+built; put rust/Cargo.toml '# why\na\n'; edit gate/src/main.rs; BREAK=1 gate x > /dev/null; touch -d '-1 hour' "$C/rust/gate/src/main.rs"
+is "a comment beside a source that built red: the record stands" "ran x, 0 built" "$(said x)"
 
 # 3. a list that cannot vouch for the binary: built
 built; rm "$C/rust/guard/shared/lib.rs"

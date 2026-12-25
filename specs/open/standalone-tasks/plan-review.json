@@ -264,6 +264,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S161 (S150's find: the shell's telling of a tool build judged a manifest by its time)": {
+   "sha256": "3c3655e281721c9155467f86776a99b53ffba83cd4778e1a5bfae77175efd8e5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S161 Approach (checklist part A)": {
+   "sha256": "74df6808e21c64673523a8d0a037b25d6061690e446a2a9d3630688efd0a6afc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2001,6 +2013,78 @@
      "why": "Carries the task's ask that the suite's wordings are judged again."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S161 (S150's find: the shell's telling of a tool build judged a manifest by its time)",
+    "### S161 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Keep each file's lines (without comments, blank lines, end white space) beside the start of the last green build and compare a newer file with them",
+     "class": "within",
+     "why": "The filing's own remedy: keep what they say beside the stamp build_slot_began writes and compare that."
+    },
+    {
+     "id": "D2",
+     "summary": "A comment alone owes no build at all (the launcher's stale question), not only no wide slot",
+     "class": "within",
+     "why": "Same function, same comparison; the filing says cargo judges these files by what they say, so there is nothing to compile."
+    },
+    {
+     "id": "D3",
+     "summary": "A manifest with a string over many lines, an escape or a string left open is told by its time, so a comment there still goes wide",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The filing asks to compare what a file says. Where the line reader cannot tell a # in a string from a comment, a comparison could pass a real change over and leave a tool older than its sources, which defeats judging by what the file says. It falls back to the present behavior and is confined to files with those forms."
+    },
+    {
+     "id": "D4",
+     "summary": "The manifest of a crate with a build script is told by its time, so a comment there still goes wide",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from D3. The filing's ground is that cargo judges manifests by what they say; for a package whose build script names no rerun-if-changed, cargo reruns the script on any newer file of the package, manifest included, so that ground fails there and a build is really owed. The exception follows from the filing's own reason."
+    },
+    {
+     "id": "D5",
+     "summary": "A new manifest, or a tree with no record, is told by the time",
+     "class": "within",
+     "why": "There is no kept text to compare with; a new manifest is a real change."
+    },
+    {
+     "id": "D6",
+     "summary": "A build about to start on changed manifests drops the kept record; a red build over a comment keeps it",
+     "class": "within",
+     "why": "Keeps the comparison true after a red or killed build; a comment alone is still passed over."
+    },
+    {
+     "id": "D7",
+     "summary": "A binary copied from the shared store writes the record at the copy, and drops it where a manifest was written since the look",
+     "class": "within",
+     "why": "Carries the fix to the other place a start is written."
+    },
+    {
+     "id": "D8",
+     "summary": "l7r-guard.sh's own newer-than-its-binary rule is left, so a comment under rust/guard still starts its detached build",
+     "class": "within",
+     "why": "The filing locates the fault in build_slot_tell, which this launcher does not ask for it; its rule covers every source, tests and guides included, and is not the judgment of the three kinds of file the filing names."
+    },
+    {
+     "id": "D9",
+     "summary": "The lockfile and the toolchain's files stay judged by time",
+     "class": "within",
+     "why": "The filing names rust/Cargo.toml, .cargo/config.toml and a crate's manifest only."
+    },
+    {
+     "id": "D10",
+     "summary": "The rule for what a line says is written a second time in awk, at one reading of the files per build start",
+     "class": "within",
+     "why": "A means of the asked comparison; design and cost are not fidelity findings."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2501,6 +2585,76 @@
      "summary": "Done is make guard-messages SUITE=no-poll-hooks and the guard-log suite green, with no wording owed.",
      "class": "within",
      "why": "Carries the task's ask that the suite's wordings are judged again."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S161": {
+   "section_sha256": "294f15eea86867b734d824280c9695ff3597eff05211520a59335bf315a65ad8",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Keep each file's lines (without comments, blank lines, end white space) beside the start of the last green build and compare a newer file with them",
+     "class": "within",
+     "why": "The filing's own remedy: keep what they say beside the stamp build_slot_began writes and compare that."
+    },
+    {
+     "id": "D2",
+     "summary": "A comment alone owes no build at all (the launcher's stale question), not only no wide slot",
+     "class": "within",
+     "why": "Same function, same comparison; the filing says cargo judges these files by what they say, so there is nothing to compile."
+    },
+    {
+     "id": "D3",
+     "summary": "A manifest with a string over many lines, an escape or a string left open is told by its time, so a comment there still goes wide",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The filing asks to compare what a file says. Where the line reader cannot tell a # in a string from a comment, a comparison could pass a real change over and leave a tool older than its sources, which defeats judging by what the file says. It falls back to the present behavior and is confined to files with those forms."
+    },
+    {
+     "id": "D4",
+     "summary": "The manifest of a crate with a build script is told by its time, so a comment there still goes wide",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from D3. The filing's ground is that cargo judges manifests by what they say; for a package whose build script names no rerun-if-changed, cargo reruns the script on any newer file of the package, manifest included, so that ground fails there and a build is really owed. The exception follows from the filing's own reason."
+    },
+    {
+     "id": "D5",
+     "summary": "A new manifest, or a tree with no record, is told by the time",
+     "class": "within",
+     "why": "There is no kept text to compare with; a new manifest is a real change."
+    },
+    {
+     "id": "D6",
+     "summary": "A build about to start on changed manifests drops the kept record; a red build over a comment keeps it",
+     "class": "within",
+     "why": "Keeps the comparison true after a red or killed build; a comment alone is still passed over."
+    },
+    {
+     "id": "D7",
+     "summary": "A binary copied from the shared store writes the record at the copy, and drops it where a manifest was written since the look",
+     "class": "within",
+     "why": "Carries the fix to the other place a start is written."
+    },
+    {
+     "id": "D8",
+     "summary": "l7r-guard.sh's own newer-than-its-binary rule is left, so a comment under rust/guard still starts its detached build",
+     "class": "within",
+     "why": "The filing locates the fault in build_slot_tell, which this launcher does not ask for it; its rule covers every source, tests and guides included, and is not the judgment of the three kinds of file the filing names."
+    },
+    {
+     "id": "D9",
+     "summary": "The lockfile and the toolchain's files stay judged by time",
+     "class": "within",
+     "why": "The filing names rust/Cargo.toml, .cargo/config.toml and a crate's manifest only."
+    },
+    {
+     "id": "D10",
+     "summary": "The rule for what a line says is written a second time in awk, at one reading of the files per build start",
+     "class": "within",
+     "why": "A means of the asked comparison; design and cost are not fidelity findings."
     }
    ],
    "verdict": "CLEAR"

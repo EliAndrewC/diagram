@@ -892,9 +892,12 @@ gate x > /dev/null
 is "express: a lockfile newer: wide" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
 touch -d '-1 hour' "$C/rust/Cargo.lock"
 has "express: a lockfile newer: named" "--wide newer: rust/Cargo.lock" "$(last "$PHASES")"
-later "$C/rust/Cargo.toml"; gate x > /dev/null
+echo '[workspace]' > "$C/rust/Cargo.toml"; later "$C/rust/Cargo.toml"; gate x > /dev/null
 has "express: a manifest newer: named" "--wide newer: rust/Cargo.toml" "$(last "$PHASES")"
-touch -d '-1 hour' "$C/rust/Cargo.toml"
+# a comment beside a source edit is no compile of its own (S161): the lane, where the time alone sent it to a wide slot
+echo '# why' >> "$C/rust/Cargo.toml"; later "$C/rust/Cargo.toml" "$C/rust/gate/src/main.rs"; gate x > /dev/null
+is "express: a manifest's comment beside the binary's own crate: the lane" "mark=1 small-0:held slot-0:free slot-1:free" "$(last "$CALLS")"
+touch -d '-1 hour' "$C/rust/Cargo.toml" "$C/rust/gate/src/main.rs"
 # a list that cannot be read whole tells nothing: a path with a space (escaped in it), a source that is gone
 whys=("no list of its sources that can be read" "a listed source is gone")
 for listed in "$C/rust/a\\ b.rs" "$C/rust/gone.rs"; do
