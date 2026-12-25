@@ -48,32 +48,41 @@ pub const BASE_PATHS: [&str; 8] = [
 // Every coverage failure: a unit with no claim own or inherited, a claim that does not parse, a pointer to no question file.
 // PROCESS: RESEARCH_CLAIMS_CHECKED.every_decision_claimed
 pub fn coverage(units: &[Pair], questions: &HashSet<String>) -> Vec<String> {
+    let found = form_problems(units, questions).into_iter();
+    found.map(|(_, said)| said).collect()
+}
+
+// The same failures, each with the file it stands in: the file is carried beside the wording, never read back out of it.
+// PROCESS: RESEARCH_CLAIMS_CHECKED.every_decision_claimed
+fn form_problems(units: &[Pair], questions: &HashSet<String>) -> Vec<(String, String)> {
     let mut problems = Vec::new();
     let mut seen: HashSet<(String, String)> = HashSet::new();
     for (unit, module_errors) in units {
         let place = format!("{}:{} {}", unit.path, unit.lineno, unit.qualname);
+        let mut found = Vec::new();
         for err in module_errors {
             if seen.insert((unit.path.clone(), err.clone())) {
-                problems.push(format!("{} module docstring: {err}", unit.path));
+                found.push(format!("{} module docstring: {err}", unit.path));
             }
         }
-        problems.extend(unit.errors.iter().map(|e| format!("{place}: {e}")));
+        found.extend(unit.errors.iter().map(|e| format!("{place}: {e}")));
         if unit.claims.is_empty() && unit.errors.is_empty() {
             let what = if unit.kind == "section" {
                 "a `<!-- Research: <label> - <backing> -->` comment"
             } else {
                 "a `Research:` claim (own, or in its module docstring)"
             };
-            problems.push(format!("{place}: no claim - add {what}"));
+            found.push(format!("{place}: no claim - add {what}"));
         }
         for claim in &unit.claims {
             // every page the claim cites, its account's too, as its bundle reads them
             for name in cited_pages(claim) {
                 if !questions.contains(&name) {
-                    problems.push(format!("{place}: `{QUESTIONS}/{name}` names no question file (find it with a glob on its heading id; `make fragment-move` renames)"));
+                    found.push(format!("{place}: `{QUESTIONS}/{name}` names no question file (find it with a glob on its heading id; `make fragment-move` renames)"));
                 }
             }
         }
+        problems.extend(found.into_iter().map(|said| (unit.path.clone(), said)));
     }
     problems
 }
@@ -118,10 +127,10 @@ pub fn delta_form_problems(root: &Path, pairs: &[Pair]) -> Vec<String> {
     if changed.is_empty() {
         return Vec::new();
     }
-    coverage(pairs, &question_names(root))
+    form_problems(pairs, &question_names(root))
         .into_iter()
-        .filter(|x| changed.contains(x.split_once(':').map_or(x.as_str(), |p| p.0)))
-        .map(|x| format!("{x} - the claims grammar: {GRAMMAR}"))
+        .filter(|(path, _)| changed.contains(path.as_str()))
+        .map(|(_, x)| format!("{x} - the claims grammar: {GRAMMAR}"))
         .collect()
 }
 

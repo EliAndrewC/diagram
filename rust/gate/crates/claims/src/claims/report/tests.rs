@@ -147,6 +147,26 @@ fn a_form_problem_in_a_changed_file_refuses_and_the_base_tree_is_read() {
     base_tree(&none, "HEAD", &none).unwrap();
 }
 
+// A module-level claim that does not parse, in a changed file whose unit holds a good claim of its own, refuses: its problem names no
+// line, and its file was once read out of the wording up to the first colon, so it matched no changed path. An unchanged file's does not.
+#[test]
+fn a_module_level_form_problem_in_a_changed_file_refuses() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.every_decision_claimed.
+    let root = fixture("claims-report-module");
+    let mut other = unit("b", &["b - NONE"], &[]);
+    other.path = "b.rs".into();
+    let pairs: Vec<Pair> = vec![
+        (unit("a", &["a - NONE"], &[]), vec!["bad".into()]),
+        (unit("c", &["c - NONE"], &[]), vec!["bad".into()]),
+        (other, vec!["bad".into()]),
+    ];
+    put(&root, "a.rs", "x\n");
+    commit(&root, "a");
+    let got = delta_form_problems(&root, &pairs);
+    assert_eq!(got.len(), 1, "{got:?}");
+    assert!(got[0].starts_with("a.rs module docstring: bad - the claims grammar: "));
+}
+
 // At a hand-in the form problems judged are the work's, read against the base it names with the work uncommitted on it, and not those of
 // another task's staged batch below the base: `origin/main...HEAD` would judge that batch and miss the work itself.
 #[test]

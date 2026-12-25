@@ -1066,6 +1066,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T28 (a malformed module-level research claim passed the push: 524 T45's process-drift run 2)": {
+   "sha256": "837470e71e30e74af556d16880a12256deff82cabb14e6456d888bf017d6bd4a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T28 Approach (checklist part A)": {
+   "sha256": "90f6b7948d11d5580bc37f5c5513da310c55f54033968b3dd4c3de37a8b223b9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2881,6 +2893,52 @@
      "summary": "why.md loses its 'runs none today ... filed' sentence and says the self-test runs at both; history.md gains an entry; the card stays as worded",
      "class": "within",
      "why": "The task says the decision's text stands; only the note of the open fault goes, once it is fixed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T28 (a malformed module-level research claim passed the push: 524 T45's process-drift run 2)",
+    "### T28 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T28-D1",
+     "summary": "form_problems returns each problem with its file beside it, and delta_form_problems filters on that file instead of parsing the wording",
+     "class": "within",
+     "why": "It is the code fix the task line decides (fix: code), and it covers every kind of problem coverage words, not only the module-level wording."
+    },
+    {
+     "id": "T28-D2",
+     "summary": "coverage gives its other callers the wordings unchanged; coverage_cmd's --path filter stands",
+     "class": "within",
+     "why": "The task names delta_form_problems only. The plan says the --path filter reads the first word, which holds the path in both wordings, so no defect is left there."
+    },
+    {
+     "id": "T28-D3",
+     "summary": "Only files the change touches are asked; an unchanged file's bad module claim is not refused at the push",
+     "class": "within",
+     "why": "The task line quotes why.md: the push asks the form of each file the change touches. This is the standing scope, not a new limit."
+    },
+    {
+     "id": "T28-D4",
+     "summary": "Two units of a changed file sharing one bad module claim give one refusal",
+     "class": "within",
+     "why": "The push is still refused and the claim named; only the repetition of one problem is left out."
+    },
+    {
+     "id": "T28-D5",
+     "summary": "The rule every_decision_claimed stands as written; why.md loses the sentence naming this fault and history.md takes the fix",
+     "class": "within",
+     "why": "The task line says the decision's text stands and the code is what changes; the sentence describes a fault the fix removes."
+    },
+    {
+     "id": "T28-D6",
+     "summary": "If red, the failure is recorded and the task set down; a claim that it cannot be done is ruled through make arbiter-ask",
+     "class": "within",
+     "why": "It drops nothing: the task stays open, and giving it up needs an independent ruling."
     }
    ]
   }

@@ -180,3 +180,11 @@
 - **Taken**: the name (`counter_only_cleared`), in a format string's braces too. The code now does what the text said.
 - **Rejected**: finding the definition: another crate's constant is not found so, and its counter would still be cleared.
 - **Reopens**: added counters found owed a triage for an all-capitals name that is no constant, such as a hexadecimal print.
+
+## 2026-12-25: a malformed module-level claim is refused at the push (526 T28)
+
+- **Weighed**: the module problem's wording changed to put a colon after its path, against each problem carrying its file.
+- **Taken**: each form problem carries its file (`form_problems` in `report.rs`), so `every_decision_claimed` holds at the push for a
+  module-level claim as for a unit's own, and no rewording can drop one again.
+- **Rejected**: the wording changed: the file would still be read back out of a sentence.
+- **Reopens**: a claims form problem is found that names no file of its own, so that carrying one file for each drops it.

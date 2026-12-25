@@ -135,6 +135,10 @@
     },
     {
       "file": "rust/gate/crates/claims/src/claims/report.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.every_decision_claimed"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/report.rs",
       "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.introduced_refused"
     },
     {

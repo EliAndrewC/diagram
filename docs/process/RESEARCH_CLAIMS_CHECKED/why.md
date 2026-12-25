@@ -10,9 +10,8 @@ which finding it rests on, and a judge reads the two together whenever either si
   inherited because every helper of a geometry module would otherwise repeat the same "no physical decision" line. A decision
   not yet researched is claimed `UNRESEARCHED`, and one searched for in vain `GUESS`: both pass. `make static` asks it of the
   Rust and has no escape: write the claim, `UNRESEARCHED` where the decision is not yet researched. The push asks it of each
-  file the change touches, refuses a claim out of form there too, and `push_escape` passes both. A fault of the code: a
-  malformed module-level claim is not refused at the push where each of the file's units still holds a claim, own or
-  inherited; the one check that refuses it is `make static`, for the Rust alone.
+  file the change touches, refuses a claim out of form there too, a module's as a unit's own, and `push_escape`
+  passes both.
 - **`verdict_fingerprinted`**: the code's fingerprint leaves out comments, formatting and the item's own name, which change
   nothing the code decides, and takes in the claim's line and the value of each constant the item reads, since a figure would
   otherwise move under a claim judged at the old one. It goes one level deep, because a constant is an item of its own: one
