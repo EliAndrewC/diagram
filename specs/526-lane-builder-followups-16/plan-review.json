@@ -1338,6 +1338,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T70 (526 T55 found that the unrelated-history refusal passes a tree left on the history feature 301's scrub replaced)": {
+   "sha256": "76482b8a289aa35c73bede1356682fd973d8654efc7c3cb97c8cdd7422230c21",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T70 Approach (checklist part A)": {
+   "sha256": "93b5b660e446d3939d6a581d9d9fc822629121e7ad19a9d02b7737be7c4d4205",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3651,6 +3663,70 @@
      "summary": "The pair guard's and the ledger guard's gate answers read by output alone are filed as S93, not fixed here",
      "class": "within",
      "why": "The task line names stale_check alone. The two are other guards, recorded and filed as a task, so nothing asked of T57 is left out."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T70 (526 T55 found that the unrelated-history refusal passes a tree left on the history feature 301's scrub replaced)",
+    "### T70 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T70-D1",
+     "summary": "Refuse a tree whose origin/main..HEAD holds the old id of a record row with two different ids, beside the existing no-shared-commit refusal; an equal-id row or an unlisted commit is no sign",
+     "class": "within",
+     "why": "This is the task's own ask, a tree holding a commit a rewrite replaced. Kept ids are main's own commits, and an unlisted commit made on the old history still has replaced ancestors in the range, so the tree is refused by those. FR-019's refusal stays."
+    },
+    {
+     "id": "T70-D2 source",
+     "summary": "The record is read from origin/main, any later history-rewrite record in the same name and form included, never from the tree",
+     "class": "within",
+     "why": "An old-history tree cannot hold the record, so main's copy is the one that answers; later rewrites are covered, not left out."
+    },
+    {
+     "id": "T70-D2 no record",
+     "summary": "With no record on main only the old question is asked",
+     "class": "within",
+     "why": "With no record there is no list of replaced commits to compare with; FR-019's refusal still applies in full."
+    },
+    {
+     "id": "T70-D2 git failure",
+     "summary": "A git that fails to answer stops the sync, the push and the first pass",
+     "class": "within",
+     "why": "It fails closed, so no tree escapes the refusal."
+    },
+    {
+     "id": "T70-D3",
+     "summary": "Both copies carry the question in the same words; the refusal gives its own reason, keeps the remake, and its cherry-pick line says to take the commits the record does not list",
+     "class": "within",
+     "why": "The task names both copies, FR-019's remake command stays, and the changed line keeps replaced commits from being carried back by hand."
+    },
+    {
+     "id": "T70-D4",
+     "summary": "No other site is changed: the search found the other merge-base calls ask a different question",
+     "class": "within",
+     "why": "The task names two copies and both are changed; the search leaves out no site it found to share the cause, and states what it covered."
+    },
+    {
+     "id": "T70-D5",
+     "summary": "Tests at the sync, the push and the landing, with replaced, kept, no-record and unreadable cases; no red run first because 526 T55 reproduced the fault",
+     "class": "within",
+     "why": "All three places are tested both ways, and the task line records the reproduction of 2026-12-24."
+    },
+    {
+     "id": "T70-D6",
+     "summary": "The process decision UNRELATED_HISTORY_REFUSED is changed with the code",
+     "class": "within",
+     "why": "It keeps the recorded rule in step with the refusal and drops nothing."
+    },
+    {
+     "id": "Approach",
+     "summary": "Checklist part A: goal, order, exits, a budget of one landing, done measured at the sync, push and landing",
+     "class": "within",
+     "why": "It restates the task's scope, leaves nothing found unfixed, and sends any claim that it cannot be done to the arbiter."
     }
    ]
   }

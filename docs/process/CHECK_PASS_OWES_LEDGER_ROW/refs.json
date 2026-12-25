@@ -155,6 +155,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-23/citation-trials/CHECK_PASS_OWES_LEDGER_ROW.md",
     "docs/records/review-ledger/2026-12-147.md",
+    "docs/records/review-ledger/2026-12-149.md",
     "docs/records/review-ledger/2026-12-61.md",
     "rust/gate/crates/checks/src/checks/ledger_readers.rs",
     "rust/gate/crates/checks/src/checks/ledger_readers/tests.rs",

@@ -17,22 +17,23 @@ bound is `SYNC_IN_LOCK_BOUNDED.hook_fetch_bounded`'s. A rewrite such a sync has 
 With no HEAD or no `origin/main` there are not two histories to compare, so the tree goes on. No source says why that case passes and is
 not refused.
 
-The question is weaker than its purpose. A rewrite that starts partway through leaves every earlier commit as it was, so a tree on the
-old history still shares those commits, passes, and is merged. The one rewrite main has had was of this kind: it kept 3,768 of 6,972
-commits. The refusal would not have stopped a tree left behind by it. This is a fault of the code, filed for it.
+A shared commit does not show that a tree is on the new history. A rewrite that starts partway through leaves every earlier commit as it
+was, so a tree on the old history still shares those. The one rewrite main has had was of this kind: it kept 3,768 of 6,972 commits, and
+a tree left behind by it would have been merged. So the tree is also asked for a commit the rewrite replaced. The record of the
+rewrite gives every old commit's new id, and the two differ for the other 3,204. It is read from `origin/main` because a tree on the old
+history was made before the record was.
 
 ## `remade_never_merged`
 
 The tree's own unpushed commits are the only thing in it that main lacks, so they alone are carried across.
-`origin/main` shares no commit with HEAD here, so the `--not --remotes` of the printed command excludes nothing of old main through
-it, and the whole list cherry-picked would replay old main commits into the fresh tree. The new tree is a worktree of the main
+`origin/main` holds none of the commits its rewrite replaced, so the `--not --remotes` of the printed command does not exclude them, and the whole list cherry-picked would replay old main commits into the fresh tree. The new tree is a worktree of the main
 checkout because every tree of the project is one. No source says why there is no escape; none names a case in which
 merging the two histories is wanted.
 
 ## `first_pass_says_it_alone`
 
 A landing's gate takes minutes, and the push that would refuse comes after it, so the question is asked before the gate. It is asked
-alone because every other answer of that pass reads what the tree changed since the commit it shares with main, and here there is none.
+alone because every other answer of that pass reads what the tree changed since the commit it shares with main. Here there is none, or it is one from before the rewrite.
 Under `staged` a
 hand-in goes onto the staging branch and not to main, and the questions about main wait for the landing that takes it there.
 

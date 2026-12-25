@@ -81,3 +81,12 @@
 - **Reopens**: 526 T70 lands, or finds that the old commits cannot be told apart.
 - **Measurements**:
   - `measurements/results/2026-12-24T20-49-52Z`: 0 of 77 trees unrelated to main; 3,768 of the 6,972 commits kept by the rewrite.
+
+## A commit the rewrite replaced refuses too (2026-12-25, 526 T70)
+
+- **Weighed**: how a tree on the old history is told from one on the new where they share their early commits. The record of the rewrite
+  could be read for the ids it replaced, or the tree could be asked for a file the rewrite dropped.
+- **Taken**: the record, by `unrelated_tree_refused`, in both copies; the reason is `why.md`'s. On 2026-12-25 neither main, `develop`,
+  `staging` nor any of the project's trees held one of the 3,204 replaced commits, so no tree in use is refused.
+- **Rejected**: the dropped files, since commits both histories share hold them too.
+- **Reopens**: main is rewritten and its record is not on main, or is in another form.

@@ -221,11 +221,23 @@ fetch_main() {
 # whole `.gencache` into a clone with none, to spare it re-rolling the Python hamlets; their roll store (`.gencache/rolls`) has
 # not been written since that engine was deleted (2026-11-07), so the copy only spread a dead store, 6.0 GB in one clone.
 
+# How many commits of HEAD a rewrite of main replaced, and the newest: "2 <id>", empty for none (526 T70). A rewrite that starts partway
+# keeps every earlier commit, so a tree left on the old history still has a merge base with main; its replaced commits are the rows of
+# the rewrite records whose two ids differ. The records are read from origin/main, since a tree on the old history lacks them.
+replaced_commits() {
+  local ours rows rc=0
+  ours=$(git rev-list origin/main..HEAD) || return 1
+  [ -n "$ours" ] || return 0
+  rows=$(git grep -h -E '^ +[0-9a-f]{40} [0-9a-f]{40}$' origin/main -- ':(top)docs/records/history-rewrite-*') || rc=$?
+  [ "$rc" -le 1 ] || return 1   # 1: no record there
+  printf '%s\n' "$rows" "$ours" | awk 'NF == 2 && $1 != $2 { old[$1] = 1 } NF == 1 && $1 in old { n++; if (n == 1) newest = $1 } END { if (n) print n, newest }'
+}
+
 # A CLONE WHOSE HISTORY SHARES NO COMMIT WITH MAIN'S IS REFUSED (feature 301 FR-019; GUARD_EDIT_OK: a new refusal of a
 # state that cannot occur until a history rewrite, nothing loosened). The scrub of 2026-10 rewrote main's history to drop
 # the built record pages; a clone still on the old history would MERGE the two unrelated histories on its next pull and
-# bring every dropped file back. The refusal names the remake that moves its work across: in the develop branch layout a tree is a
-# worktree of $MAIN, so a fresh worktree from origin/main, never a clone (476 T98; the old shape's 'git clone $MAIN $ROOT.new'); its
+# bring every dropped file back. So is a tree holding a commit the rewrite replaced (526 T70). The refusal names the remake that
+# moves its work across: in the develop branch layout a tree is a worktree of $MAIN, so a fresh worktree from origin/main, never a clone (476 T98; the old shape's 'git clone $MAIN $ROOT.new'); its
 # words are the landing's first pass's too (`rust/gate/crates/land_run/src/parity.rs`), changed together.
 # PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool
 # PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool
@@ -233,11 +245,18 @@ fetch_main() {
 # PROCESS: UNRELATED_HISTORY_REFUSED.unrelated_tree_refused
 # PROCESS: UNRELATED_HISTORY_REFUSED.remade_never_merged
 refuse_unrelated_history() {
+  local held why
   git rev-parse -q --verify HEAD >/dev/null && git rev-parse -q --verify origin/main >/dev/null || return 0
-  git merge-base HEAD origin/main >/dev/null 2>&1 && return 0
-  die "this tree's history shares no commit with main's - main's history was rewritten (feature 301's scrub, docs/records/history-rewrite-301/). A pull would merge the old history back in. Remake it as a fresh worktree from origin/main, never a clone (docs/process/worktrees.md):
+  if git merge-base HEAD origin/main >/dev/null 2>&1; then
+    held=$(replaced_commits) || die "could not read whether this tree holds a commit that main's history rewrite replaced (above)"
+    [ -n "$held" ] || return 0
+    why="this tree is on the history that main's rewrite replaced (${held% *} of its commits, the newest ${held#* })"
+  else
+    why="this tree's history shares no commit with main's"
+  fi
+  die "$why - main's history was rewritten (feature 301's scrub, docs/records/history-rewrite-301/). A pull would merge the old history back in. Remake it as a fresh worktree from origin/main, never a clone (docs/process/worktrees.md):
   git -C $MAIN worktree add --detach $ROOT.new origin/main  # BUILDER_TREE_OK: unrelated history remade
-then cherry-pick into it any unpushed commits (git -C $ROOT log --oneline HEAD --not --remotes) and retire $ROOT - a pool tree by make builder-tree-drop TREE=$ROOT REASON=\"unrelated history\", then make builder-tree-adopt TREE=$ROOT.new"
+then cherry-pick into it any unpushed commits that record does not list (git -C $ROOT log --oneline HEAD --not --remotes) and retire $ROOT - a pool tree by make builder-tree-drop TREE=$ROOT REASON=\"unrelated history\", then make builder-tree-adopt TREE=$ROOT.new"
 }
 
 # THE NEW LAYOUT'S COORDINATOR TREE TRACKS DEVELOP (463 T100): the tools build from develop and its builders start there (464 T62), and the

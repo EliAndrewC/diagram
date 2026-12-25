@@ -2,6 +2,11 @@
 // directory the delta touches and the feature pointer. And two cases that would otherwise be met only at the push: a ledger row
 // owed for a pass made after the first pass, and a block of a batch's second task changed since its review.
 
+use std::os::unix::process::ExitStatusExt as _;
+use std::path::Path;
+use std::process::{Command, ExitStatus, Output};
+use std::rc::Rc;
+
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::tests::{fx, has, Fx, NOTE};
@@ -34,7 +39,7 @@ fn a_tree_whose_history_shares_no_commit_with_main_s_is_refused_before_anything_
     let main = main.display();
     let words = format!("this tree's history shares no commit with main's - main's history was rewritten (feature 301's scrub, docs/records/history-rewrite-301/). A pull would merge the old history back in. Remake it as a fresh worktree from origin/main, never a clone (docs/process/worktrees.md):
   git -C {main} worktree add --detach {root}.new origin/main  # BUILDER_TREE_OK: unrelated history remade
-then cherry-pick into it any unpushed commits (git -C {root} log --oneline HEAD --not --remotes) and retire {root} - a pool tree by make builder-tree-drop TREE={root} REASON=\"unrelated history\", then make builder-tree-adopt TREE={root}.new");
+then cherry-pick into it any unpushed commits that record does not list (git -C {root} log --oneline HEAD --not --remotes) and retire {root} - a pool tree by make builder-tree-drop TREE={root} REASON=\"unrelated history\", then make builder-tree-adopt TREE={root}.new");
     assert_eq!(stops[0], words);
     assert!(!stops[0].contains("git clone"), "{}", stops[0]);
     let remake = format!("git -C {main} worktree add --detach {root}.new origin/main");
@@ -53,6 +58,109 @@ then cherry-pick into it any unpushed commits (git -C {root} log --oneline HEAD 
     // no origin/main to judge against (a fresh repository's case, as the shell's first line has it): nothing refused
     git(&fx.root, &["remote", "remove", "origin"]);
     assert_eq!(fx.land.unrelated_history(), Ok(String::new()));
+}
+
+// main's rewrite kept its early commits, so a tree left on the old history shares them with it and has a merge base: 3,768 of main's
+// 6,972 in the rewrite of 2026-10-01. Such a tree passed, and its next merge brought the dropped files back (526 T70). It is told by a
+// commit of its own that the record on origin/main gives another id; one the record gives its own id, and one it does not hold, are no
+// sign of the old history.
+// Asserts UNRELATED_HISTORY_REFUSED.unrelated_tree_refused.
+#[test]
+fn a_tree_holding_a_commit_main_s_rewrite_replaced_is_refused_though_they_share_commits() {
+    let fx = fx("parity-replaced");
+    let commit = |file: &str| {
+        put(&fx.root, file, "x\n");
+        git(&fx.root, &["add", "-A"]);
+        git(&fx.root, &["commit", "-qm", file]);
+        git(&fx.root, &["rev-parse", "HEAD"])
+    };
+    let tip = git(&fx.root, &["rev-parse", "HEAD"]);
+    let (old, newer, own) = (commit("old"), commit("newer"), commit("own"));
+    // main's record of the rewrite, pushed: `rows` of an old id and a new one
+    let record = |rows: &[(&str, &str)]| {
+        git(&fx.root, &["checkout", "-q", "--detach", "origin/main"]);
+        let rows: String = rows.iter().map(|(a, b)| format!("    {a} {b}\n")).collect();
+        let head = "    old commit                               new commit\n";
+        put(
+            &fx.root,
+            "docs/records/history-rewrite-301/00-ff.md",
+            &(head.to_owned() + &rows),
+        );
+        git(&fx.root, &["add", "-A"]);
+        git(&fx.root, &["commit", "-qm", "the record"]);
+        git(&fx.root, &["push", "-q", "origin", "HEAD:refs/heads/main"]);
+        git(&fx.root, &["fetch", "-q", "origin"]);
+        git(&fx.root, &["checkout", "-q", "--detach", &own]);
+    };
+    // no record on main, then one that keeps the tree's commits: nothing refused
+    assert_eq!(fx.land.unrelated_history(), Ok(String::new()));
+    record(&[(&old, &old), (&newer, &newer)]);
+    assert_eq!(fx.land.unrelated_history(), Ok(String::new()));
+    record(&[(&old, &tip), (&newer, &tip)]);
+    let stops = first_pass(&fx, &["T1"]);
+    assert_eq!(stops.len(), 1, "{stops:?}");
+    has(&stops[0], &format!("this tree is on the history that main's rewrite replaced (2 of its commits, the newest {newer}) - main's history was rewritten (feature 301's scrub, docs/records/history-rewrite-301/)."));
+    has(
+        &stops[0],
+        "then cherry-pick into it any unpushed commits that record does not list (git -C ",
+    );
+    // a tree at main's own tip holds none
+    git(&fx.root, &["checkout", "-q", "--detach", "origin/main"]);
+    assert_eq!(fx.land.unrelated_history(), Ok(String::new()));
+}
+
+// A git that cannot answer either question is an error, never a clear.
+// Asserts UNRELATED_HISTORY_REFUSED.unrelated_tree_refused.
+#[test]
+fn a_tree_whose_commits_or_record_cannot_be_read_is_not_passed() {
+    let fx = fx("parity-replaced-unread");
+    fx.in_delta("own", "x\n");
+    for (sub, says) in [
+        (
+            "rev-list",
+            "could not list the tree's own commits: fatal: unread\n",
+        ),
+        (
+            "grep",
+            "could not read main's rewrite records: fatal: unread\n",
+        ),
+    ] {
+        let before = l7r_base::spawn::answering(None);
+        let given = before.clone().unwrap();
+        l7r_base::spawn::answering(Some(Rc::new(move |cmd: &Command, input: &str| {
+            let unread = cmd.get_program() == "git" && cmd.get_args().any(|a| a == sub);
+            let fatal = || Output {
+                status: ExitStatus::from_raw(128 << 8),
+                stdout: Vec::new(),
+                stderr: b"fatal: unread\n".to_vec(),
+            };
+            unread.then(fatal).or_else(|| given(cmd, input))
+        })));
+        assert_eq!(fx.land.unrelated_history(), Err(says.to_owned()));
+        l7r_base::spawn::answering(before);
+    }
+}
+
+// The two ids of a record's row, as `^ +[0-9a-f]{40} [0-9a-f]{40}$` reads it.
+fn ids(line: &str) -> Option<(&str, &str)> {
+    let (old, new) = line.strip_prefix(' ')?.trim_start().split_once(' ')?;
+    let id = |s: &str| s.len() == 40 && s.bytes().all(|b| b"0123456789abcdef".contains(&b));
+    (id(old) && id(new)).then_some((old, new))
+}
+
+// The record both copies read stands where they look for it, in the form they read: moved or reformatted, they would pass every tree.
+// Asserts UNRELATED_HISTORY_REFUSED.unrelated_tree_refused.
+#[test]
+fn the_record_of_main_s_rewrite_is_where_the_question_reads_it() {
+    let at =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../docs/records/history-rewrite-301");
+    let mut replaced = 0;
+    for part in std::fs::read_dir(at).unwrap() {
+        let text = std::fs::read_to_string(part.unwrap().path()).unwrap();
+        let rows = text.lines().filter_map(ids);
+        replaced += rows.filter(|(old, new)| old != new).count();
+    }
+    assert_eq!(replaced, 3204);
 }
 
 // The push's in-progress rule over every touched spec directory: another feature the delta touches with a task in progress

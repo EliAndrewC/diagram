@@ -88,9 +88,26 @@ expect_out "this tree's history shares no commit with main's"
 C=$(git -C "$D/main/.worktrees/c" rev-parse --show-toplevel)
 expect_out "Remake it as a fresh worktree from origin/main, never a clone (docs/process/worktrees.md):
   git -C $D/main worktree add --detach $C.new origin/main  # BUILDER_TREE_OK: unrelated history remade
-then cherry-pick into it any unpushed commits (git -C $C log --oneline HEAD --not --remotes) and retire $C - a pool tree by make builder-tree-drop TREE=$C REASON=\"unrelated history\", then make builder-tree-adopt TREE=$C.new"
+then cherry-pick into it any unpushed commits that record does not list (git -C $C log --oneline HEAD --not --remotes) and retire $C - a pool tree by make builder-tree-drop TREE=$C REASON=\"unrelated history\", then make builder-tree-adopt TREE=$C.new"
 case "$OUT" in *"git clone"*) echo "FAIL  the refusal still names a clone: $OUT"; FAIL=$((FAIL+1)) ;; *) PASS=$((PASS+1)) ;; esac
 [ "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" = "$before" ] && PASS=$((PASS+1)) || { echo "FAIL  the clone merged the unrelated history"; FAIL=$((FAIL+1)); }
+# A REWRITE THAT KEPT MAIN'S EARLY COMMITS (526 T70): the tree left on the old history shares them and has a merge base, so it is told by
+# its commit that the record on GitHub main gives another id. A commit the record gives its own id refuses nothing.
+D=$(topology replaced526); C=$D/main/.worktrees/c
+( cd "$C" && echo dropped > dropped && git add -A && git commit -qm "the old history" )
+before=$(git -C "$C" rev-parse HEAD)
+record() { # $1 = the new id of the tree's commit
+  ( cd "$D/seed" && mkdir -p docs/records/history-rewrite-301 && printf '    %s %s\n' "$before" "$1" > docs/records/history-rewrite-301/00-ff.md \
+    && git add -A && git commit -qm "the record" && git push -q "$D/github.git" HEAD:main )
+}
+record "$(git -C "$D/seed" rev-parse HEAD)"
+OUT=$(syncmain "$D" sync-in); check "sync-in on a history main's rewrite replaced in part" 1 $?
+expect_out "this tree is on the history that main's rewrite replaced (1 of its commits, the newest $before) - main's history was rewritten"
+OUT=$(syncmain "$D" push); check "a push of a history main's rewrite replaced in part" 1 $?
+expect_out "this tree is on the history that main's rewrite replaced (1 of its commits, the newest $before)"
+[ "$(git -C "$C" rev-parse HEAD)" = "$before" ] && yes_ || no_ "the tree merged the history main's rewrite replaced"
+record "$before"
+OUT=$(syncmain "$D" sync-in); check "sync-in of a commit the rewrite kept" 0 $?
 }
 
 case_17() {  # 12 s measured 2026-10-11

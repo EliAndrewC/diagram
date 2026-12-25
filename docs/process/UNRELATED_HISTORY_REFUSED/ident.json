@@ -1,6 +1,6 @@
 {
   "label": "CONVENTION",
-  "summary": "A tree that shares no commit with main's history is refused at its sync and its push, and remade, never merged",
+  "summary": "A tree left on a history main no longer has is refused at its sync and its push, and remade, never merged",
   "values": [],
   "triggers": [
     {
@@ -17,7 +17,7 @@
   "self_assessment": [
     {
       "kind": "tool",
-      "what": "the trees that share no commit with main and the commits the last rewrite left as they were, by the commands in a run's commands.txt"
+      "what": "the trees that share no commit with main or hold a commit its rewrite replaced, and the commits the last rewrite left as they were, by the commands in a run's commands.txt"
     }
   ],
   "untested_by_design": [
