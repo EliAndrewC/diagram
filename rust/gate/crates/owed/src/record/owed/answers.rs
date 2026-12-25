@@ -52,6 +52,21 @@ const BATCH_CHECKS: [&str; 7] = [
     "entry-drift",
 ];
 
+// The checks whose finding a hand fix may be declared to answer (`FIXED_BY=`): every check of the record but quote-check, whose own finding
+// owes its confirming pass.
+const OTHER_CHECKS: [&str; 10] = [
+    "entry-drift",
+    "intro-check",
+    "modal-depiction",
+    "modal-form",
+    "modal-research",
+    "record-format",
+    "record-style",
+    "source-applicability",
+    "source-reader",
+    "translation-check",
+];
+
 static REPLY_FIRST: LazyLock<Regex> = LazyLock::new(|| re(r"^`?([a-z]+(?:-[a-z]+)+):"));
 static REPLY_ANY: LazyLock<Regex> =
     LazyLock::new(|| re(&format!(r"(?m)^`?({}): \S", BATCH_CHECKS.join("|"))));

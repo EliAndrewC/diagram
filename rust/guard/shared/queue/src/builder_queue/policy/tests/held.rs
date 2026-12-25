@@ -431,3 +431,16 @@ fn a_task_file_s_touches_are_its_paths_and_its_prose_names_none() {
     assert_eq!(paths, ["rust/guard/shared/records", "docs/guards.md"]);
     assert!(named(&line("none")).is_empty());
 }
+
+// The page of the procedure a task is tagged with is followed, not edited: close-outs run beside each other. Another procedure's page,
+// or the page in the line of a task not tagged with it, is still a file.
+// Asserts POOL_TREES_KEPT_BUSY.ready_entry.
+#[test]
+fn a_task_s_own_procedure_page_names_no_file() {
+    let says = "the close-out of 526 T48, by docs/process/procedures/close-out.md, and docs/a.md";
+    let of = |tag: &str| named(&format!("- [ ] T1 [kind: docs/tooling] {tag}{says}"));
+    assert_eq!(of("[procedure: close-out] "), ["docs/a.md"]);
+    let both = ["docs/process/procedures/close-out.md", "docs/a.md"];
+    assert_eq!(of("[procedure: verdict-apply] "), both);
+    assert_eq!(of(""), both);
+}

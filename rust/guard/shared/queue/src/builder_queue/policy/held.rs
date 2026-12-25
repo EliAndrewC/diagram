@@ -268,6 +268,13 @@ pub fn named(line: &str) -> Vec<String> {
     named_in(line, &Crates::default())
 }
 
+// The page of the procedure `line` is tagged with (`[procedure: close-out]`): the task follows it and does not edit it, so its line
+// naming it names no file to edit. Seven close-outs, each line citing its page, ran one at a time by it (2026-12-24).
+fn followed(line: &str) -> Option<String> {
+    let name = l7r_records::procedure::of(line)?.ok()?;
+    Some(format!("{}/{name}.md", l7r_records::procedure::DIR))
+}
+
 // THE PATHS A BOX LINE NAMES with `crates` read (the module's doc): its repository paths, and the crates its Rust names name.
 #[must_use]
 pub fn named_in(line: &str, crates: &Crates) -> Vec<String> {
@@ -278,11 +285,12 @@ pub fn named_in(line: &str, crates: &Crates) -> Vec<String> {
     let said = touches
         .as_deref()
         .map_or_else(|| unlabeled(line), Into::into);
+    let followed = followed(line);
     for word in said.split_whitespace() {
         let word = bare(word);
         let word = word.split('*').next().unwrap_or_default();
         let word = word.trim_end_matches('/');
-        if word.starts_with(CITED) {
+        if word.starts_with(CITED) || followed.as_deref() == Some(word) {
             continue;
         }
         let found = if TOPS

@@ -560,6 +560,24 @@
      "docs/generated/make-targets.html"
     ]
    }
+  },
+  "T56": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-25T04:50:45Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/526-T56-format3.md",
+    "triage": "/diagram/.git/l7r-close-out/526-T56-triage2/reply.md"
+   }
+  },
+  "T84": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-25T04:50:45Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/526-T56-format3.md",
+    "triage": "/diagram/.git/l7r-close-out/526-T56-triage2/reply.md"
+   }
   }
  },
  "blocks": {

@@ -59,16 +59,24 @@
     }
   ],
   "named_by": [
+    "docs/process/audits/citation-trials/526-T56.md",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-25/citation-trials/WAKEUP_ONLY_FOR_LIVE_LOOP.md",
+    "docs/records/review-ledger/2026-12-133.md",
     "rust/guard/src/lib.rs",
     "rust/guard/tree_rules/src/guards/wakeup_hooks.rs",
     "rust/guard/tree_rules/src/guards/wakeup_hooks/tests.rs",
     "tests/hooks/test-wakeup-hooks.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/WAKEUP_ONLY_FOR_LIVE_LOOP/history.md",
+      "name": "specs/477-lane-builder-followups/archive/plan-done/452-T627-T627.md"
+    },
     {
       "file": "docs/process/WAKEUP_ONLY_FOR_LIVE_LOOP/history.md",
       "name": "263 T03"
@@ -115,6 +123,46 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.ending_passes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.fallback_in_loop_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.live_loop_read"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.no_escape"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.not_json_passes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.outside_loop_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.reminder_never_named"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.stale_blocks_turn_end"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.turn_end_reads_gain"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.unreadable_split"
+    },
     {
       "file": "rust/guard/src/lib.rs",
       "rule": "WAKEUP_ONLY_FOR_LIVE_LOOP.not_json_passes"

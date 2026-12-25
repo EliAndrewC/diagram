@@ -81,12 +81,17 @@ pub fn object(p: &Path) -> Map<String, Value> {
         .unwrap_or_default()
 }
 
-// The soft cap in force for `account` under the state directory `dir`: `caps.json`'s, else [`DEFAULT_CAP`] (`usage_cap._soft_cap`).
+// The soft cap in force for `account` under the state directory `dir`: `caps.json`'s, else [`DEFAULT_CAP`]; infinite
+// where it says the account's cap is off (`usage_cap._soft_cap`).
 #[must_use]
 pub fn cap_in_force(dir: &Path, account: &str) -> f64 {
-    object(&dir.join("caps.json"))
-        .get(account)
-        .and_then(|a| a.get("cap"))
+    let caps = object(&dir.join("caps.json"));
+    let own = caps.get(account);
+    // `cap off`, read before the number as the hook reads it: no figure reaches it (2026-12-24: read as 90, it paused the pool)
+    if own.is_some_and(|a| a["off"] == true) {
+        return f64::INFINITY;
+    }
+    own.and_then(|a| a.get("cap"))
         .and_then(Value::as_f64)
         .unwrap_or(DEFAULT_CAP)
 }
@@ -131,9 +136,12 @@ pub fn raised(s: &SoftCap, dir: &Path) -> Option<f64> {
     (now > s.usage).then_some(now)
 }
 
-// A percentage as the hook says one: `60`, `61.5`.
+// A percentage as the hook says one: `60`, `61.5`; `off` for the cap of an account whose cap is off ([`cap_in_force`]).
 #[must_use]
 pub fn pct(v: f64) -> String {
+    if v.is_infinite() {
+        return "off".to_owned();
+    }
     let s = format!("{v:.1}");
     s.trim_end_matches(".0").to_owned()
 }

@@ -8,8 +8,10 @@ nothing.
   `git fetch` into a local branch and a `git update-ref` of a new one pass unrefused. That is a fault of the code.
 - **`task_branch_by_handout`: a rule of its own, for its own instruction.** A builder's work stands on `task/<feature>-<tasks>`
   from the handout to the landing, so these branches exist, and are the tool's. The handout runs git inside `l7r-gate`, where no Bash hook
-  sees it, so whatever the guard sees was typed by hand. Here `git branch <name>` and `git worktree add -b` are read too. A hand
-  push that makes one passes by choice (`history.md` has the reason); an `update-ref` passes too, and no source says why.
+  sees it, so whatever the guard sees was typed by hand. Here the other git commands that make a local branch are read too, such as
+  `git branch <name>`, `git worktree add -b`, `git update-ref`, a fetch into it and a push to this repository itself (`git push .`).
+  A hand push of one to GitHub passes by choice (`history.md` has the reason).
+  `git send-pack`, `git fast-import` and `git subtree split -b` are not read, rare enough that no hand use of them is known.
 - **`escape_with_reason`: for a branch that is the work itself.** A bisect, or commits recovered from another session, can need a
   branch for a while; the reason in the command keeps the exception visible in the guard log. The floor of two words and eight
   characters is `GUARD_ESCAPE_STATES_REASON`'s, a ruling and not a measured value: it turns away `ok` and `yes` and lets a true

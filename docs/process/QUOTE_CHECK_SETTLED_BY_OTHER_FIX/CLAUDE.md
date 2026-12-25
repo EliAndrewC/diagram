@@ -7,7 +7,8 @@ A footnote is not quote-checked again after another check's fix that left its li
   and each one `still owed` with the reason.
 - `hand_fix_declared`: a fix made by hand for another check's finding is declared: `make record-checked CHECK=quote-check
   Q=<NNNN> NOTES=<k,k> FIXED_BY="<check>: <its finding>"`. The tool compares the quotation and claim with those quote-check
-  answered, or with main's. If any named footnote fails, it names it and records none.
+  answered, or with main's. If any named footnote fails, it names it and records none. It refuses a declaration that names
+  quote-check, or that does not open with another check of the record.
 - `variant_settles`: another check's reply whose every EDIT only swaps a punctuation mark for its own variant (、 for ，) settles
   too, inside a quotation as well. A reply that names no check, or names quote-check, is outside this rule.
 

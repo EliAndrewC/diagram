@@ -14,7 +14,7 @@ supports the claim. A fix that touches none of the three gives it nothing new to
 - `hand_fix_declared`: some findings come with no EDIT block to apply, so the session edits the page itself and nothing shows whose
   finding it was. The declaration says so, and the tool verifies the part it can. Main's words count as answered where the
   footnote was not owed there. An answer too old to have kept its quotation is refused, not guessed at. When refused, run the
-  check. One fault of the code: it does not read which check is named, so it accepts a fix of quote-check's own finding.
+  check. The check named is read, because quote-check's own finding owes its confirming pass. Only the words before the colon name it.
 - `variant_settles`: such a swap changes no word a check reads. It covers a mark replaced in place by the same mark in another
   width or script. A mark added, removed or turned into a different one is a change, and so is a full-width letter: the narrowest
   reading was taken. If one EDIT of the reply is more than a variant, `quotation_and_claim` decides for every footnote, since

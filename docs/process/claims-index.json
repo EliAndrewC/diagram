@@ -72741,6 +72741,47 @@
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
+ "rust/guard/src/lib.rs::decide#WAKEUP_ONLY_FOR_LIVE_LOOP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.not_json_passes",
+  "code": "a885fa7d3444dfc1",
+  "note": "a non-JSON input runs no guard and passes",
+  "pages": {
+   "WAKEUP_ONLY_FOR_LIVE_LOOP": {
+    "blocks": [
+     "c2b18d624139d10c",
+     "b106746c517074b1",
+     "9810940177783176",
+     "c5ab85a3e8261ec9",
+     "aad1543ec8d410c6",
+     "581f69a225826585",
+     "7dd6e765b6a270bf",
+     "00c3acb958725774",
+     "782733d01a0d18bc",
+     "d0671c0eea882dca",
+     "ba09b974afa7e9ee",
+     "fd51a6d4ad0f3787",
+     "b4a6f1619d91fb55",
+     "f49fb9781acd4318",
+     "46bde6faa9c0081c",
+     "4e638c45c3480c32",
+     "5fb47e43c45d1969",
+     "6ce5bb51de726146",
+     "dd9bbb4e1d131c4e",
+     "504abafc6b689785",
+     "d0fe2040d6444992",
+     "d7a9ac5ad1f5d6f6",
+     "8b1649d2492f07e3",
+     "5ceb41b5a9c8bd21",
+     "047ecef6b8ad7284"
+    ],
+    "ident": "2d58b51f014c2945"
+   }
+  },
+  "research": "a42537580a862f31",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/src/suite_tools/deps.rs::(file)#HOOK_SUITES_RUN_BY_CHANGE": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.affected_alone",
@@ -76229,6 +76270,536 @@
   },
   "research": "7d0b2fa8889a2a3e",
   "triaged": "2026-12-18",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/wakeup_hooks.rs::(file)#WAKEUP_ONLY_FOR_LIVE_LOOP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: `WAKEUP_ONLY_FOR_LIVE_LOOP`",
+  "code": "6f8c70aac251ef50",
+  "note": "known (526 T77): the file's only disagreement is the one filed at stale_line: absorb_block keeps the prompt of every ScheduleWakeup call, a refused one too, so stale_line names a CronCreate reminder made with the same words; decided: \"A `CronCreate` reminder is never named\"; fix: code; effect: a reminder the GM asked for holds every turn end until it is deleted or reworded; reopens: a pending cron whose prompt matches only a refused ScheduleWakeup call turns out to be a wakeup and not a CronCreate reminder",
+  "pages": {
+   "WAKEUP_ONLY_FOR_LIVE_LOOP": {
+    "blocks": [
+     "c2b18d624139d10c",
+     "b106746c517074b1",
+     "9810940177783176",
+     "c5ab85a3e8261ec9",
+     "aad1543ec8d410c6",
+     "581f69a225826585",
+     "7dd6e765b6a270bf",
+     "00c3acb958725774",
+     "782733d01a0d18bc",
+     "d0671c0eea882dca",
+     "ba09b974afa7e9ee",
+     "fd51a6d4ad0f3787",
+     "b4a6f1619d91fb55",
+     "f49fb9781acd4318",
+     "46bde6faa9c0081c",
+     "4e638c45c3480c32",
+     "5fb47e43c45d1969",
+     "6ce5bb51de726146",
+     "dd9bbb4e1d131c4e",
+     "504abafc6b689785",
+     "d0fe2040d6444992",
+     "d7a9ac5ad1f5d6f6",
+     "8b1649d2492f07e3",
+     "5ceb41b5a9c8bd21",
+     "047ecef6b8ad7284"
+    ],
+    "ident": "2d58b51f014c2945"
+   }
+  },
+  "research": "a42537580a862f31",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/wakeup_hooks.rs::OUTSIDE#WAKEUP_ONLY_FOR_LIVE_LOOP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.no_escape",
+  "code": "4f8701cd55fb7a94",
+  "note": "offers no token, sends the case to the round arbiter",
+  "pages": {
+   "WAKEUP_ONLY_FOR_LIVE_LOOP": {
+    "blocks": [
+     "c2b18d624139d10c",
+     "b106746c517074b1",
+     "9810940177783176",
+     "c5ab85a3e8261ec9",
+     "aad1543ec8d410c6",
+     "581f69a225826585",
+     "7dd6e765b6a270bf",
+     "00c3acb958725774",
+     "782733d01a0d18bc",
+     "d0671c0eea882dca",
+     "ba09b974afa7e9ee",
+     "fd51a6d4ad0f3787",
+     "b4a6f1619d91fb55",
+     "f49fb9781acd4318",
+     "46bde6faa9c0081c",
+     "4e638c45c3480c32",
+     "5fb47e43c45d1969",
+     "6ce5bb51de726146",
+     "dd9bbb4e1d131c4e",
+     "504abafc6b689785",
+     "d0fe2040d6444992",
+     "d7a9ac5ad1f5d6f6",
+     "8b1649d2492f07e3",
+     "5ceb41b5a9c8bd21",
+     "047ecef6b8ad7284"
+    ],
+    "ident": "2d58b51f014c2945"
+   }
+  },
+  "research": "a42537580a862f31",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/wakeup_hooks.rs::absorb_block#WAKEUP_ONLY_FOR_LIVE_LOOP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.live_loop_read",
+  "code": "654e7135f8eb91e8",
+  "note": "the latest loop event decides; `stop: true` ends the loop",
+  "pages": {
+   "WAKEUP_ONLY_FOR_LIVE_LOOP": {
+    "blocks": [
+     "c2b18d624139d10c",
+     "b106746c517074b1",
+     "9810940177783176",
+     "c5ab85a3e8261ec9",
+     "aad1543ec8d410c6",
+     "581f69a225826585",
+     "7dd6e765b6a270bf",
+     "00c3acb958725774",
+     "782733d01a0d18bc",
+     "d0671c0eea882dca",
+     "ba09b974afa7e9ee",
+     "fd51a6d4ad0f3787",
+     "b4a6f1619d91fb55",
+     "f49fb9781acd4318",
+     "46bde6faa9c0081c",
+     "4e638c45c3480c32",
+     "5fb47e43c45d1969",
+     "6ce5bb51de726146",
+     "dd9bbb4e1d131c4e",
+     "504abafc6b689785",
+     "d0fe2040d6444992",
+     "d7a9ac5ad1f5d6f6",
+     "8b1649d2492f07e3",
+     "5ceb41b5a9c8bd21",
+     "047ecef6b8ad7284"
+    ],
+    "ident": "2d58b51f014c2945"
+   }
+  },
+  "research": "a42537580a862f31",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/wakeup_hooks.rs::is_loop_prompt#WAKEUP_ONLY_FOR_LIVE_LOOP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.fallback_in_loop_refused",
+  "code": "e58c52607aee9a77",
+  "note": "the three prompt forms the rule names",
+  "pages": {
+   "WAKEUP_ONLY_FOR_LIVE_LOOP": {
+    "blocks": [
+     "c2b18d624139d10c",
+     "b106746c517074b1",
+     "9810940177783176",
+     "c5ab85a3e8261ec9",
+     "aad1543ec8d410c6",
+     "581f69a225826585",
+     "7dd6e765b6a270bf",
+     "00c3acb958725774",
+     "782733d01a0d18bc",
+     "d0671c0eea882dca",
+     "ba09b974afa7e9ee",
+     "fd51a6d4ad0f3787",
+     "b4a6f1619d91fb55",
+     "f49fb9781acd4318",
+     "46bde6faa9c0081c",
+     "4e638c45c3480c32",
+     "5fb47e43c45d1969",
+     "6ce5bb51de726146",
+     "dd9bbb4e1d131c4e",
+     "504abafc6b689785",
+     "d0fe2040d6444992",
+     "d7a9ac5ad1f5d6f6",
+     "8b1649d2492f07e3",
+     "5ceb41b5a9c8bd21",
+     "047ecef6b8ad7284"
+    ],
+    "ident": "2d58b51f014c2945"
+   }
+  },
+  "research": "a42537580a862f31",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/wakeup_hooks.rs::pretool#WAKEUP_ONLY_FOR_LIVE_LOOP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.unreadable_split",
+  "code": "5edd67ae58dc06a1",
+  "note": "an unreadable transcript refuses the call",
+  "pages": {
+   "WAKEUP_ONLY_FOR_LIVE_LOOP": {
+    "blocks": [
+     "c2b18d624139d10c",
+     "b106746c517074b1",
+     "9810940177783176",
+     "c5ab85a3e8261ec9",
+     "aad1543ec8d410c6",
+     "581f69a225826585",
+     "7dd6e765b6a270bf",
+     "00c3acb958725774",
+     "782733d01a0d18bc",
+     "d0671c0eea882dca",
+     "ba09b974afa7e9ee",
+     "fd51a6d4ad0f3787",
+     "b4a6f1619d91fb55",
+     "f49fb9781acd4318",
+     "46bde6faa9c0081c",
+     "4e638c45c3480c32",
+     "5fb47e43c45d1969",
+     "6ce5bb51de726146",
+     "dd9bbb4e1d131c4e",
+     "504abafc6b689785",
+     "d0fe2040d6444992",
+     "d7a9ac5ad1f5d6f6",
+     "8b1649d2492f07e3",
+     "5ceb41b5a9c8bd21",
+     "047ecef6b8ad7284"
+    ],
+    "ident": "2d58b51f014c2945"
+   }
+  },
+  "research": "a42537580a862f31",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/wakeup_hooks.rs::pretool#WAKEUP_ONLY_FOR_LIVE_LOOP@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.ending_passes",
+  "code": "5edd67ae58dc06a1",
+  "note": "`stop: true` passes, transcript readable or not",
+  "pages": {
+   "WAKEUP_ONLY_FOR_LIVE_LOOP": {
+    "blocks": [
+     "c2b18d624139d10c",
+     "b106746c517074b1",
+     "9810940177783176",
+     "c5ab85a3e8261ec9",
+     "aad1543ec8d410c6",
+     "581f69a225826585",
+     "7dd6e765b6a270bf",
+     "00c3acb958725774",
+     "782733d01a0d18bc",
+     "d0671c0eea882dca",
+     "ba09b974afa7e9ee",
+     "fd51a6d4ad0f3787",
+     "b4a6f1619d91fb55",
+     "f49fb9781acd4318",
+     "46bde6faa9c0081c",
+     "4e638c45c3480c32",
+     "5fb47e43c45d1969",
+     "6ce5bb51de726146",
+     "dd9bbb4e1d131c4e",
+     "504abafc6b689785",
+     "d0fe2040d6444992",
+     "d7a9ac5ad1f5d6f6",
+     "8b1649d2492f07e3",
+     "5ceb41b5a9c8bd21",
+     "047ecef6b8ad7284"
+    ],
+    "ident": "2d58b51f014c2945"
+   }
+  },
+  "research": "a42537580a862f31",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/wakeup_hooks.rs::pretool#WAKEUP_ONLY_FOR_LIVE_LOOP@3": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.fallback_in_loop_refused",
+  "code": "5edd67ae58dc06a1",
+  "note": "another prompt in a live loop is refused",
+  "pages": {
+   "WAKEUP_ONLY_FOR_LIVE_LOOP": {
+    "blocks": [
+     "c2b18d624139d10c",
+     "b106746c517074b1",
+     "9810940177783176",
+     "c5ab85a3e8261ec9",
+     "aad1543ec8d410c6",
+     "581f69a225826585",
+     "7dd6e765b6a270bf",
+     "00c3acb958725774",
+     "782733d01a0d18bc",
+     "d0671c0eea882dca",
+     "ba09b974afa7e9ee",
+     "fd51a6d4ad0f3787",
+     "b4a6f1619d91fb55",
+     "f49fb9781acd4318",
+     "46bde6faa9c0081c",
+     "4e638c45c3480c32",
+     "5fb47e43c45d1969",
+     "6ce5bb51de726146",
+     "dd9bbb4e1d131c4e",
+     "504abafc6b689785",
+     "d0fe2040d6444992",
+     "d7a9ac5ad1f5d6f6",
+     "8b1649d2492f07e3",
+     "5ceb41b5a9c8bd21",
+     "047ecef6b8ad7284"
+    ],
+    "ident": "2d58b51f014c2945"
+   }
+  },
+  "research": "a42537580a862f31",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/wakeup_hooks.rs::pretool#WAKEUP_ONLY_FOR_LIVE_LOOP@4": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.outside_loop_refused",
+  "code": "5edd67ae58dc06a1",
+  "note": "a call with no live loop is refused",
+  "pages": {
+   "WAKEUP_ONLY_FOR_LIVE_LOOP": {
+    "blocks": [
+     "c2b18d624139d10c",
+     "b106746c517074b1",
+     "9810940177783176",
+     "c5ab85a3e8261ec9",
+     "aad1543ec8d410c6",
+     "581f69a225826585",
+     "7dd6e765b6a270bf",
+     "00c3acb958725774",
+     "782733d01a0d18bc",
+     "d0671c0eea882dca",
+     "ba09b974afa7e9ee",
+     "fd51a6d4ad0f3787",
+     "b4a6f1619d91fb55",
+     "f49fb9781acd4318",
+     "46bde6faa9c0081c",
+     "4e638c45c3480c32",
+     "5fb47e43c45d1969",
+     "6ce5bb51de726146",
+     "dd9bbb4e1d131c4e",
+     "504abafc6b689785",
+     "d0fe2040d6444992",
+     "d7a9ac5ad1f5d6f6",
+     "8b1649d2492f07e3",
+     "5ceb41b5a9c8bd21",
+     "047ecef6b8ad7284"
+    ],
+    "ident": "2d58b51f014c2945"
+   }
+  },
+  "research": "a42537580a862f31",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/wakeup_hooks.rs::read#WAKEUP_ONLY_FOR_LIVE_LOOP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.turn_end_reads_gain",
+  "code": "ef24bb3f79010348",
+  "note": "reads from the kept offset, with the restarts why.md states",
+  "pages": {
+   "WAKEUP_ONLY_FOR_LIVE_LOOP": {
+    "blocks": [
+     "c2b18d624139d10c",
+     "b106746c517074b1",
+     "9810940177783176",
+     "c5ab85a3e8261ec9",
+     "aad1543ec8d410c6",
+     "581f69a225826585",
+     "7dd6e765b6a270bf",
+     "00c3acb958725774",
+     "782733d01a0d18bc",
+     "d0671c0eea882dca",
+     "ba09b974afa7e9ee",
+     "fd51a6d4ad0f3787",
+     "b4a6f1619d91fb55",
+     "f49fb9781acd4318",
+     "46bde6faa9c0081c",
+     "4e638c45c3480c32",
+     "5fb47e43c45d1969",
+     "6ce5bb51de726146",
+     "dd9bbb4e1d131c4e",
+     "504abafc6b689785",
+     "d0fe2040d6444992",
+     "d7a9ac5ad1f5d6f6",
+     "8b1649d2492f07e3",
+     "5ceb41b5a9c8bd21",
+     "047ecef6b8ad7284"
+    ],
+    "ident": "2d58b51f014c2945"
+   }
+  },
+  "research": "a42537580a862f31",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/wakeup_hooks.rs::stale_line#WAKEUP_ONLY_FOR_LIVE_LOOP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.reminder_never_named",
+  "code": "de6245982ae3602d",
+  "note": "`seen.prompts.contains(prompt)` matches the prompt of every ScheduleWakeup call, a refused one too (absorb_block keeps them all), so a CronCreate reminder with a refused call's words is named as a wakeup, as why.md itself admits; decided: \"A `CronCreate` reminder is never named\"; fix: code; effect: a reminder the GM asked for holds every turn end, and the refusal tells the session to delete it; reopens: a session refused a ScheduleWakeup sets the same fallback through CronCreate in the same words, unasked by the GM, and it stays pending after its work landed",
+  "pages": {
+   "WAKEUP_ONLY_FOR_LIVE_LOOP": {
+    "blocks": [
+     "c2b18d624139d10c",
+     "b106746c517074b1",
+     "9810940177783176",
+     "c5ab85a3e8261ec9",
+     "aad1543ec8d410c6",
+     "581f69a225826585",
+     "7dd6e765b6a270bf",
+     "00c3acb958725774",
+     "782733d01a0d18bc",
+     "d0671c0eea882dca",
+     "ba09b974afa7e9ee",
+     "fd51a6d4ad0f3787",
+     "b4a6f1619d91fb55",
+     "f49fb9781acd4318",
+     "46bde6faa9c0081c",
+     "4e638c45c3480c32",
+     "5fb47e43c45d1969",
+     "6ce5bb51de726146",
+     "dd9bbb4e1d131c4e",
+     "504abafc6b689785",
+     "d0fe2040d6444992",
+     "d7a9ac5ad1f5d6f6",
+     "8b1649d2492f07e3",
+     "5ceb41b5a9c8bd21",
+     "047ecef6b8ad7284"
+    ],
+    "ident": "2d58b51f014c2945"
+   }
+  },
+  "research": "a42537580a862f31",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/wakeup_hooks.rs::stop#WAKEUP_ONLY_FOR_LIVE_LOOP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.turn_end_reads_gain",
+  "code": "f71833d9a4007536",
+  "note": "no cron pending, no transcript read",
+  "pages": {
+   "WAKEUP_ONLY_FOR_LIVE_LOOP": {
+    "blocks": [
+     "c2b18d624139d10c",
+     "b106746c517074b1",
+     "9810940177783176",
+     "c5ab85a3e8261ec9",
+     "aad1543ec8d410c6",
+     "581f69a225826585",
+     "7dd6e765b6a270bf",
+     "00c3acb958725774",
+     "782733d01a0d18bc",
+     "d0671c0eea882dca",
+     "ba09b974afa7e9ee",
+     "fd51a6d4ad0f3787",
+     "b4a6f1619d91fb55",
+     "f49fb9781acd4318",
+     "46bde6faa9c0081c",
+     "4e638c45c3480c32",
+     "5fb47e43c45d1969",
+     "6ce5bb51de726146",
+     "dd9bbb4e1d131c4e",
+     "504abafc6b689785",
+     "d0fe2040d6444992",
+     "d7a9ac5ad1f5d6f6",
+     "8b1649d2492f07e3",
+     "5ceb41b5a9c8bd21",
+     "047ecef6b8ad7284"
+    ],
+    "ident": "2d58b51f014c2945"
+   }
+  },
+  "research": "a42537580a862f31",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/wakeup_hooks.rs::stop#WAKEUP_ONLY_FOR_LIVE_LOOP@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.unreadable_split",
+  "code": "f71833d9a4007536",
+  "note": "an unreadable transcript passes the turn end",
+  "pages": {
+   "WAKEUP_ONLY_FOR_LIVE_LOOP": {
+    "blocks": [
+     "c2b18d624139d10c",
+     "b106746c517074b1",
+     "9810940177783176",
+     "c5ab85a3e8261ec9",
+     "aad1543ec8d410c6",
+     "581f69a225826585",
+     "7dd6e765b6a270bf",
+     "00c3acb958725774",
+     "782733d01a0d18bc",
+     "d0671c0eea882dca",
+     "ba09b974afa7e9ee",
+     "fd51a6d4ad0f3787",
+     "b4a6f1619d91fb55",
+     "f49fb9781acd4318",
+     "46bde6faa9c0081c",
+     "4e638c45c3480c32",
+     "5fb47e43c45d1969",
+     "6ce5bb51de726146",
+     "dd9bbb4e1d131c4e",
+     "504abafc6b689785",
+     "d0fe2040d6444992",
+     "d7a9ac5ad1f5d6f6",
+     "8b1649d2492f07e3",
+     "5ceb41b5a9c8bd21",
+     "047ecef6b8ad7284"
+    ],
+    "ident": "2d58b51f014c2945"
+   }
+  },
+  "research": "a42537580a862f31",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/wakeup_hooks.rs::stop#WAKEUP_ONLY_FOR_LIVE_LOOP@3": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.stale_blocks_turn_end",
+  "code": "f71833d9a4007536",
+  "note": "every turn end is refused, naming each `CronDelete <id>",
+  "pages": {
+   "WAKEUP_ONLY_FOR_LIVE_LOOP": {
+    "blocks": [
+     "c2b18d624139d10c",
+     "b106746c517074b1",
+     "9810940177783176",
+     "c5ab85a3e8261ec9",
+     "aad1543ec8d410c6",
+     "581f69a225826585",
+     "7dd6e765b6a270bf",
+     "00c3acb958725774",
+     "782733d01a0d18bc",
+     "d0671c0eea882dca",
+     "ba09b974afa7e9ee",
+     "fd51a6d4ad0f3787",
+     "b4a6f1619d91fb55",
+     "f49fb9781acd4318",
+     "46bde6faa9c0081c",
+     "4e638c45c3480c32",
+     "5fb47e43c45d1969",
+     "6ce5bb51de726146",
+     "dd9bbb4e1d131c4e",
+     "504abafc6b689785",
+     "d0fe2040d6444992",
+     "d7a9ac5ad1f5d6f6",
+     "8b1649d2492f07e3",
+     "5ceb41b5a9c8bd21",
+     "047ecef6b8ad7284"
+    ],
+    "ident": "2d58b51f014c2945"
+   }
+  },
+  "research": "a42537580a862f31",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/guard/upkeep/src/guards/clone_sync_hooks.rs::(file)#LANE_HOLD_RELEASED": {

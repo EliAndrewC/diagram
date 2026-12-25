@@ -381,11 +381,11 @@
   "date": "2026-11-24",
   "note": "carried at its last recorded verdict (an Edo genkan is an entrance with a shikidai, kept for the head of the house and honored guests, so a plain vestibule is) under the arbiter's accept",
   "pages": {
-   "0104-the-formal-entrance-and-a-guests-arrival-genkan.html": "17fc301f61dfc5af"
+   "0104-the-formal-entrance-and-a-guests-arrival-genkan.html": "430c27b7a4dc82e7"
   },
-  "research": "04a348a3fa4d7b9e",
+  "research": "ef18328646e339a1",
   "section": "89d06ccda627d84b",
-  "triaged": "2026-12-08",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Country shrine (a village district's shrine)#dwelling kitchen floor": {
@@ -1235,8 +1235,8 @@
   "rests": [
    "0091-samurai-residences-and-their-rooms-buke-yashiki.drawing.html:be635f0990c5e3da"
   ],
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#a roof over about one well in three": {
@@ -1251,8 +1251,8 @@
    "0196-communal-wells-ido.drawing.html": "56e6f8c5c702f586"
   },
   "research": "f166979de9325ea9",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#alley behind the office hall": {
@@ -1265,8 +1265,8 @@
   "note": "carried at its last recorded verdict (no cited page places the alley) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#an indoor well hangs its pulley from the beams": {
@@ -1281,8 +1281,8 @@
    "0196-communal-wells-ido.drawing.html": "56e6f8c5c702f586"
   },
   "research": "f166979de9325ea9",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#border court as a garden": {
@@ -1298,8 +1298,8 @@
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.drawing.html": "cfeda035702c9f99"
   },
   "research": "e363f4772adf74ca",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#cart route to granary and stables": {
@@ -1317,8 +1317,8 @@
   "rests": [
    "0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html:cae772605b4340ee"
   ],
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#clerk positions flanking the dais": {
@@ -1330,11 +1330,11 @@
   "date": "2026-11-24",
   "note": "carried at its last recorded verdict (matches the page's recorded label (the 22 forced by T192's anchors)) under the arbiter's accept",
   "pages": {
-   "0099-the-hearing-court-shirasu.drawing.html": "dd0862ad66c3d9b5"
+   "0099-the-hearing-court-shirasu.drawing.html": "1aa90e1f82b63a0f"
   },
-  "research": "c4cd106ab182559c",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "research": "a1a3a53c722f51b2",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#commuting clerks": {
@@ -1349,8 +1349,8 @@
    "0113-the-office-hall-and-its-clerks-goyakusho.drawing.html": "cc2f304bbcabd328"
   },
   "research": "c7eb22872469753e",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#dais band on the office hall's south face": {
@@ -1365,8 +1365,8 @@
    "0123-the-magistrates-manor-in-a-town-where-it-stands-and-which-way-it-faces-jinya-and-yamen.html": "0c02e855b599232a"
   },
   "research": "8704c82f4702d7f1",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#divider gate": {
@@ -1378,11 +1378,11 @@
   "date": "2026-11-24",
   "note": "carried at its last recorded verdict (a gate between the two courts) under the arbiter's accept",
   "pages": {
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea"
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "2658f4f49a7d1e4c"
   },
-  "research": "61e8f7ae35b7e908",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "research": "fc3f77e678c23024",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#divider gate on the axis": {
@@ -1394,11 +1394,11 @@
   "date": "2026-11-24",
   "note": "carried at its last recorded verdict (matches the page's recorded label (the 22 forced by T192's anchors)) under the arbiter's accept",
   "pages": {
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea"
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "2658f4f49a7d1e4c"
   },
-  "research": "61e8f7ae35b7e908",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "research": "fc3f77e678c23024",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#divider gate width": {
@@ -1411,8 +1411,8 @@
   "note": "carried at its last recorded verdict (6 ft fits a passage that is the frontage less a ~1 ft pillar; the record is silent) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#envelope moved in for a record-sized house": {
@@ -1427,8 +1427,8 @@
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html": "ad3a24813bc8cf44"
   },
   "research": "be56f0f2dddd8a88",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#fire-water tubs": {
@@ -1443,8 +1443,8 @@
    "0100-fire-and-the-fireproof-storehouses-dozo.drawing.html": "0d235f26a98929bc"
   },
   "research": "9fd73eb86394c59a",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#formal visitors and the privacy baffle": {
@@ -1459,8 +1459,8 @@
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.drawing.html": "cfeda035702c9f99"
   },
   "research": "459a0af193c015b8",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#garden and stables wells": {
@@ -1473,8 +1473,8 @@
   "note": "no page places them; 0091 records the rear well as a guess",
   "pages": {},
   "research": "",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#garrison emphasis knob": {
@@ -1507,8 +1507,8 @@
    "0123-the-magistrates-manor-in-a-town-where-it-stands-and-which-way-it-faces-jinya-and-yamen.html": "0c02e855b599232a"
   },
   "research": "8704c82f4702d7f1",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#granary weight knob": {
@@ -1523,8 +1523,8 @@
    "0098-storehouses-for-the-tax-rice.drawing.html": "e896fcb23a277618"
   },
   "research": "f5bdb48cfc27fd6a",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#guest doors feed courts": {
@@ -1538,11 +1538,11 @@
   "pages": {
    "0103-ornamental-gardens-ponds-and-stone-lanterns-teien.drawing.html": "ec341dfe60817919",
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.drawing.html": "cfeda035702c9f99",
-   "0104-the-formal-entrance-and-a-guests-arrival-genkan.html": "17fc301f61dfc5af"
+   "0104-the-formal-entrance-and-a-guests-arrival-genkan.html": "430c27b7a4dc82e7"
   },
-  "research": "7fde9e5bfb38e20b",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "research": "1cbbc7bce609f407",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#inner-court postern": {
@@ -1555,9 +1555,9 @@
   "note": "the fujomon is attested in general terms (three dictionaries, no residence, no size); that it is required, takes deliveries, and its size and seat are recorded as GUESS",
   "pages": {
    "0101-privies-setchin.drawing.html": "04a38d8141c2999f",
-   "0101-privies-setchin.html": "e377b73d8a60e317"
+   "0101-privies-setchin.html": "38dcf2c92779ea89"
   },
-  "research": "ae1256abeb44c7f5",
+  "research": "98851767683159e6",
   "rests": [
    "0101-privies-setchin.drawing.html:22aa0442ff4680a7",
    "0101-privies-setchin.drawing.html:2d615efa8b32e08a",
@@ -1565,8 +1565,8 @@
    "0101-privies-setchin.html:35982632b277f1fe",
    "0101-privies-setchin.html:cbeb85bee4c13d39"
   ],
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#justice-front furniture knob": {
@@ -1581,8 +1581,8 @@
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.html": "cbc63bec8d863f2d"
   },
   "research": "3a5eabb628c03628",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#latrines by zone": {
@@ -1597,8 +1597,8 @@
    "0101-privies-setchin.drawing.html": "04a38d8141c2999f"
   },
   "research": "a80d518ac4d6ccb0",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#manor kitchen garden by the sun": {
@@ -1610,12 +1610,12 @@
   "date": "2026-11-24",
   "note": "carried at its last recorded verdict (site among four, size knob, six-hour sun rule) under the arbiter's accept",
   "pages": {
-   "0038-sunlight-and-shade-on-the-farm.drawing.html": "39789a60a4b44b03",
+   "0038-sunlight-and-shade-on-the-farm.drawing.html": "fb60b906a8365914",
    "0109-vegetable-gardens-at-a-samurai-residence-saien.drawing.html": "ca73ceae3ed6631a"
   },
-  "research": "bfb53909d39525ac",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "research": "2e0e84a1f0946d90",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#mostly open compound": {
@@ -1630,8 +1630,8 @@
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html": "ad3a24813bc8cf44"
   },
   "research": "be56f0f2dddd8a88",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#notice board at the gate": {
@@ -1646,8 +1646,8 @@
    "0190-notice-boards-kosatsuba.drawing.html": "7f788948aecb610a"
   },
   "research": "fb8b0a3984859671",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#office hall dais band": {
@@ -1659,11 +1659,11 @@
   "date": "2026-11-24",
   "note": "carried at its last recorded verdict (the dais is the front of the office hall) under the arbiter's accept",
   "pages": {
-   "0099-the-hearing-court-shirasu.drawing.html": "dd0862ad66c3d9b5"
+   "0099-the-hearing-court-shirasu.drawing.html": "1aa90e1f82b63a0f"
   },
-  "research": "c4cd106ab182559c",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "research": "a1a3a53c722f51b2",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#office hall rooms": {
@@ -1676,8 +1676,8 @@
   "note": "carried at its last recorded verdict (0113's drawing page records the day office and study behind the dais as a GUESS, no page placing them) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#outer service gate": {
@@ -1692,8 +1692,8 @@
    "0101-privies-setchin.drawing.html": "04a38d8141c2999f"
   },
   "research": "a80d518ac4d6ccb0",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#posting wealth knob": {
@@ -1705,11 +1705,11 @@
   "date": "2026-11-24",
   "note": "carried at its last recorded verdict (matches the page's recorded label (the 22 forced by T192's anchors)) under the arbiter's accept",
   "pages": {
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea"
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "2658f4f49a7d1e4c"
   },
-  "research": "61e8f7ae35b7e908",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "research": "fc3f77e678c23024",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#posting wealth's rich end": {
@@ -1722,8 +1722,8 @@
   "note": "carried at its last recorded verdict (the range is qualitative, the rich look a guess) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#practice ground": {
@@ -1738,8 +1738,8 @@
    "0165-martial-training-grounds-and-dojo.drawing.html": "931bfd2e0737c1a3"
   },
   "research": "8b27404bc31588ce",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#practice ground placement and gear": {
@@ -1754,8 +1754,8 @@
    "0165-martial-training-grounds-and-dojo.drawing.html": "931bfd2e0737c1a3"
   },
   "research": "8b27404bc31588ce",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#prisoners by the formal gate": {
@@ -1771,8 +1771,8 @@
    "0096-holding-cells-agariya-and-roya.html": "4fc28379c7ed7e0c"
   },
   "research": "0eb5550c1dea7e58",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#privy clear of any well": {
@@ -1787,8 +1787,8 @@
    "0101-privies-setchin.drawing.html": "04a38d8141c2999f"
   },
   "research": "a80d518ac4d6ccb0",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#privy hatch through the wall": {
@@ -1803,8 +1803,8 @@
    "0101-privies-setchin.drawing.html": "04a38d8141c2999f"
   },
   "research": "a80d518ac4d6ccb0",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#privy size 5 ft square": {
@@ -1822,8 +1822,8 @@
   "rests": [
    "0101-privies-setchin.drawing.html:fc9cf897ba09ad11"
   ],
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#rear service strip": {
@@ -1839,8 +1839,8 @@
    "0115-servants-in-a-samurai-household-where-they-sleep-and-how-they-were-hired-hokonin.drawing.html": "48271e1f50314e63"
   },
   "research": "ef5e3dbce92d5375",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#residence entrances": {
@@ -1852,11 +1852,11 @@
   "date": "2026-11-24",
   "note": "carried at its last recorded verdict (one genkan, inner entrances for the household) under the arbiter's accept",
   "pages": {
-   "0104-the-formal-entrance-and-a-guests-arrival-genkan.html": "17fc301f61dfc5af"
+   "0104-the-formal-entrance-and-a-guests-arrival-genkan.html": "430c27b7a4dc82e7"
   },
-  "research": "04a348a3fa4d7b9e",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "research": "ef18328646e339a1",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#residence size": {
@@ -1880,8 +1880,8 @@
    "0118-samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing.html:954095005dac4440",
    "0118-samurai-house-lots-and-houses-by-rank-bukeyashiki.html:7a5358483b31834d"
   ],
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#resident particulars knob": {
@@ -1896,8 +1896,8 @@
    "0165-martial-training-grounds-and-dojo.drawing.html": "931bfd2e0737c1a3"
   },
   "research": "8b27404bc31588ce",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#resident particulars other than the dojo": {
@@ -1910,8 +1910,8 @@
   "note": "carried at its last recorded verdict (no cited page speaks to it) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#road checkpoint tier": {
@@ -1943,17 +1943,17 @@
   "date": "2026-11-24",
   "note": "carried at its last recorded verdict (roofed court, floor knob, mats in the Edo arrangement as a GUESS) under the arbiter's accept",
   "pages": {
-   "0099-the-hearing-court-shirasu.drawing.html": "dd0862ad66c3d9b5"
+   "0099-the-hearing-court-shirasu.drawing.html": "1aa90e1f82b63a0f"
   },
-  "research": "c4cd106ab182559c",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "research": "a1a3a53c722f51b2",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#service buildings in the outer court": {
   "body": "a9625b04a4f625d7",
   "claim": "service buildings in the outer court - holding-cells-agariya-and-roya: a magistracy's temporary cell stood in the quarter that held its court rooms; and servants-in-a-samurai-household-where-they-sleep-and-how-they-were-hired-hokonin has a stable beside the gate passage, by the servants' quarters; the stables and the cell in the office court, in front of the divider (0090 puts a jail inside the walls but names no court)",
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "c540d3af56afa5e1",
   "core": "816ea1bfffecc08e",
   "date": "2026-11-24",
@@ -1968,7 +1968,7 @@
    "0096-holding-cells-agariya-and-roya.html:5f4b550c07fe660d",
    "0115-servants-in-a-samurai-household-where-they-sleep-and-how-they-were-hired-hokonin.html:90f6ef1941297876"
   ],
-  "section": "ab94c7d60078d3cb",
+  "section": "1d83813513f4a935",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
@@ -1984,8 +1984,8 @@
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html": "ad3a24813bc8cf44"
   },
   "research": "be56f0f2dddd8a88",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#staff housing knob": {
@@ -1997,12 +1997,12 @@
   "date": "2026-11-24",
   "note": "Knob 5 offers forms (a) and (c), the two that 0331 attests: staff living on the grounds (Sakai's and Sayama's rowhouses) and staff living in town (Sano's stipended men in its four towns, Omori's official in his own house). Each plan takes one, so the code chooses between attested forms rather than fixing one. Form (b), family rowhouses for married men, is correctly a GUESS: 0097 counts a row's dwellings as households, which \"fits a single man to a dwelling as well as a family\", so the page neither attests (b) nor rules it out.",
   "pages": {
-   "0097-staff-rowhouses-and-barracks-nagaya.html": "9198464d5cf73e0b",
-   "0331-where-an-offices-staff-lived.html": "64759cf7a8f6a99b",
+   "0097-staff-rowhouses-and-barracks-nagaya.html": "3cd33fbd8822d2b5",
+   "0331-where-an-offices-staff-lived.html": "6edf94058db4866d",
    "0334-how-a-rowhouses-dwellings-were-entered.html": "f09f4a224b82dd5b",
    "0338-what-a-staff-rowhouse-was-built-of.html": "b39b41eafe9829e5"
   },
-  "research": "d3677feee120278d",
+  "research": "014a32a7a418ded5",
   "rests": [
    "0097-staff-rowhouses-and-barracks-nagaya.html:3bb7eabd5e3b7f28",
    "0331-where-an-offices-staff-lived.html:314708c938873281",
@@ -2013,8 +2013,8 @@
    "0331-where-an-offices-staff-lived.html:d46a73a8e74c4732",
    "0331-where-an-offices-staff-lived.html:f20bf8b0955845c9"
   ],
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#staff in town at a wealthy or long-settled magistracy": {
@@ -2027,8 +2027,8 @@
   "note": "No page in the bundle ties wealth or tenure to where an office's staff lived. 0331's cases where staff lived in town are a domain's distant office (Sano) and one official's house at Omori, and neither is given as a matter of wealth or tenure, so GUESS is the right label.",
   "pages": {},
   "research": "",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#staffing anchors": {
@@ -2041,8 +2041,8 @@
   "note": "carried at its last recorded verdict (the barracks row's \"about fifteen, within ten to twenty\" matches the GM's ~15 samurai, so the CANON claim holds. The rew) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#tenure character knob": {
@@ -2055,8 +2055,8 @@
   "note": "carried at its last recorded verdict (no cited page speaks to it) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#the armory's share of the office hall": {
@@ -2069,8 +2069,8 @@
   "note": "carried at its last recorded verdict (end bay rolled west/east over the attested varied side; depth, 14 ft length (under Neixiang's ~18 ft mean bay) and doors) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#the armory's size band": {
@@ -2086,8 +2086,8 @@
    "0123-the-magistrates-manor-in-a-town-where-it-stands-and-which-way-it-faces-jinya-and-yamen.html": "0c02e855b599232a"
   },
   "research": "b9bae60d6fbc61f5",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#the clerks' room's size": {
@@ -2100,8 +2100,8 @@
   "note": "carried at its last recorded verdict (no page sizes a clerks' room) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#the family's privy apart": {
@@ -2116,8 +2116,8 @@
    "0101-privies-setchin.drawing.html": "04a38d8141c2999f"
   },
   "research": "a80d518ac4d6ccb0",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#the gate drum not drawn": {
@@ -2130,8 +2130,8 @@
   "note": "carried at its last recorded verdict (the page records not drawing it as a map drawing convention) under the arbiter's accept",
   "pages": {},
   "research": "",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#the granary at the head of an office-court column": {
@@ -2146,8 +2146,8 @@
    "0123-the-magistrates-manor-in-a-town-where-it-stands-and-which-way-it-faces-jinya-and-yamen.drawing.html": "e6af4547032e86b0"
   },
   "research": "fec546b26ae12ab1",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#the granary's cart gate": {
@@ -2162,8 +2162,8 @@
    "0082-moving-goods-carts-packhorses-and-river-landings-kashi.drawing.html": "d54a93efb4435822"
   },
   "research": "939e46d831a50452",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#the magistrate's dais band": {
@@ -2175,11 +2175,11 @@
   "date": "2026-11-24",
   "note": "carried at its last recorded verdict (the size is unrecorded and the dark block a convention) under the arbiter's accept",
   "pages": {
-   "0099-the-hearing-court-shirasu.drawing.html": "dd0862ad66c3d9b5"
+   "0099-the-hearing-court-shirasu.drawing.html": "1aa90e1f82b63a0f"
   },
-  "research": "c4cd106ab182559c",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "research": "a1a3a53c722f51b2",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#the official study and day office bands": {
@@ -2194,8 +2194,8 @@
    "0113-the-office-hall-and-its-clerks-goyakusho.drawing.html": "cc2f304bbcabd328"
   },
   "research": "c7eb22872469753e",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#the official study's seat": {
@@ -2210,8 +2210,8 @@
    "0113-the-office-hall-and-its-clerks-goyakusho.drawing.html": "cc2f304bbcabd328"
   },
   "research": "c7eb22872469753e",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#the shrine in a corner beside a tree": {
@@ -2226,8 +2226,8 @@
    "0218-the-compounds-own-shrine-yashikigami.drawing.html": "b136590cd5b120ce"
   },
   "research": "1e43591f0e846358",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#the writing and binding rooms": {
@@ -2243,8 +2243,8 @@
    "0113-the-office-hall-and-its-clerks-goyakusho.html": "7e7fa9a284c3b972"
   },
   "research": "354ec594634549e9",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#the writing rooms' band": {
@@ -2274,8 +2274,8 @@
    "0114-the-imperial-magistrates-compound-in-a-capital.html": "07bcb4912ab6fa24"
   },
   "research": "66eba31c9c4f213a",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#two-court zoning": {
@@ -2287,11 +2287,11 @@
   "date": "2026-11-24",
   "note": "carried at its last recorded verdict (office court in front, residence behind a divider with a gate; the yamen's order, and Takayama as the one Japanese case) under the arbiter's accept",
   "pages": {
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea"
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "2658f4f49a7d1e4c"
   },
-  "research": "61e8f7ae35b7e908",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "research": "fc3f77e678c23024",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#universal shrine": {
@@ -2307,8 +2307,8 @@
    "0218-the-compounds-own-shrine-yashikigami.html": "9599070ed9639df8"
   },
   "research": "b26493d61c663040",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#upland granary contents": {
@@ -2323,8 +2323,8 @@
    "0098-storehouses-for-the-tax-rice.drawing.html": "e896fcb23a277618"
   },
   "research": "f5bdb48cfc27fd6a",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#wall display": {
@@ -2350,12 +2350,12 @@
   "date": "2026-11-24",
   "note": "carried at its last recorded verdict (the gate-form knob and both gatekeeper seats are attested) under the arbiter's accept",
   "pages": {
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea",
-   "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html": "82dcfee6ce744e88"
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "2658f4f49a7d1e4c",
+   "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html": "d100eaf4aeeb4ef5"
   },
-  "research": "357df7087a43c50c",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "research": "db42b5f0540c7394",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#well curb size about 4 ft": {
@@ -2370,8 +2370,8 @@
    "0196-communal-wells-ido.drawing.html": "56e6f8c5c702f586"
   },
   "research": "f166979de9325ea9",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#well depth by the ground": {
@@ -2386,8 +2386,8 @@
    "0196-communal-wells-ido.drawing.html": "56e6f8c5c702f586"
   },
   "research": "f166979de9325ea9",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#well gear about three in four by the water's depth": {
@@ -2402,8 +2402,8 @@
    "0196-communal-wells-ido.drawing.html": "56e6f8c5c702f586"
   },
   "research": "f166979de9325ea9",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/building-programs.md::Magistrate's manor (county magistracy)#wells by use": {
@@ -2419,8 +2419,8 @@
    "0105-baths-furo.drawing.html": "de13b621fc93a424"
   },
   "research": "32037ca7eda993b8",
-  "section": "ab94c7d60078d3cb",
-  "triaged": "2026-12-08",
+  "section": "1d83813513f4a935",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Adding a building type#type workflow": {
@@ -2740,15 +2740,15 @@
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Checklist for a new diagram#guest and service doors": {
-  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "70b07f42cac6c0f8",
   "core": "8becb0440852b395",
   "date": "2026-10-11",
   "note": "open ground inside the gate, or the roji garden path; the kitchen door is the service door",
   "pages": {
-   "0104-the-formal-entrance-and-a-guests-arrival-genkan.html": "17fc301f61dfc5af"
+   "0104-the-formal-entrance-and-a-guests-arrival-genkan.html": "430c27b7a4dc82e7"
   },
-  "research": "04a348a3fa4d7b9e",
+  "research": "ef18328646e339a1",
   "rests": [
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.html:459642a27a3630d1",
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.html:95160ff513e325fa",
@@ -2756,7 +2756,7 @@
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.html:fc0610901368c3d8"
   ],
   "section": "2ff070af9698d4e8",
-  "triaged": "2026-12-20",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Checklist for a new diagram#labels and title block": {
@@ -2995,21 +2995,21 @@
  "docs/guidance/maps/buildings.md::Composition: perimeter buildings + a named court-spine#office front, residence rear": {
   "body": "5458e11a24902024",
   "claim": "office front, residence rear - magistrates-compounds-jinya-and-yamen.drawing: outer office court, inner residence court behind a divider - the yamen's order, and in a Japanese compound Takayama's, whose residence stood at the back of the office (one case)",
-  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "13af392addc8d341",
   "core": "520e1ca684ab7522",
   "date": "2026-11-23",
   "note": "outer office court and inner residence court behind the divider, drawn for every plan, with Takayama as the one case",
   "pages": {
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea"
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "2658f4f49a7d1e4c"
   },
-  "research": "61e8f7ae35b7e908",
+  "research": "fc3f77e678c23024",
   "rests": [
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:321267106ac110d8",
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b92fdf4980d4aceb"
   ],
   "section": "0730615396ea3b2d",
-  "triaged": "2026-12-08",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Composition: perimeter buildings + a named court-spine#perimeter-first placement order": {
@@ -3527,27 +3527,15 @@
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Inner court (private / sacred)#genkan": {
-  "build": {
-   "commit": "1b064aa0defd81fae1f8bfce12967c8790b1f132",
-   "dirty": {
-    "rust/gate/CLAUDE.md": "2df02a896ea5f1c5a532fa7c591717afd346cd8e",
-    "rust/gate/crates/claims/src/claims/commands/tests.rs": "b79c9fd31257f3c755998d6cc7aefa5fa67caa99",
-    "rust/gate/crates/claims/src/claims/index.rs": "2937a045a8d42f88de44fcc0d54722327bbcf975",
-    "rust/gate/crates/core/Cargo.toml": "55d42eedc1bf1273245fe8e3745e7bf7c469a219",
-    "rust/gate/crates/core/src/build.rs": "27a47d7d49525d4c9ae60c68c0f392e6060352b9",
-    "rust/gate/crates/owed/src/record/owed/answers.rs": "831fc30601ccd73a48c02992fb17605dba70e5e5",
-    "rust/gate/crates/owed/src/record/owed/tests.rs": "f543ca0a28f83e94d34c8457b1b494f39805cfb0"
-   }
-  },
-  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "6327ce37ed782c88",
   "core": "ae0a5605f51e7f36",
   "date": "2026-10-11",
   "note": "a knob between the two attested forms (Takayama's genkan, Koseki's roji); other blocks enter by the inner entrance",
   "pages": {
-   "0104-the-formal-entrance-and-a-guests-arrival-genkan.html": "17fc301f61dfc5af"
+   "0104-the-formal-entrance-and-a-guests-arrival-genkan.html": "430c27b7a4dc82e7"
   },
-  "research": "04a348a3fa4d7b9e",
+  "research": "ef18328646e339a1",
   "rests": [
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.html:6a481055c981d54e",
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.html:8df3343eda86262e",
@@ -3555,21 +3543,22 @@
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.html:fc0610901368c3d8"
   ],
   "section": "24ce9d0e262a55d6",
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Inner court (private / sacred)#genkan porch size": {
   "body": "639f15fa44a95acc",
   "claim": "genkan porch size - the-formal-entrance-and-a-guests-arrival-genkan, the-formal-entrance-and-a-guests-arrival-genkan.drawing: a shikidai about 12 by 9 ft in the one example found measured (Sayama; the depth is the page's reading), and a generated plan draws the porch 12 by 9 ft (36 x 27 px); Ochiba's hand-drawn porch about 10 by 6 ft (30 x 18 px), a GUESS the drawing page records",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "1e12045e35674aac",
   "core": "24ce9d0e262a55d6",
   "date": "2026-11-24",
   "note": "12 x 9 ft porch is Sayama's measured shikidai, read as the page reads it; Ochiba's 10 x 6 ft is the GUESS the drawing page records",
   "pages": {
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.drawing.html": "cfeda035702c9f99",
-   "0104-the-formal-entrance-and-a-guests-arrival-genkan.html": "17fc301f61dfc5af"
+   "0104-the-formal-entrance-and-a-guests-arrival-genkan.html": "430c27b7a4dc82e7"
   },
-  "research": "9680ccdd81823a0f",
+  "research": "f45e909a1cd31a64",
   "rests": [
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.drawing.html:116aa236938eb510",
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.drawing.html:7e1a102957652671",
@@ -3579,6 +3568,7 @@
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.html:e1ec5330d5eb4b91"
   ],
   "section": "24ce9d0e262a55d6",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Inner court (private / sacred)#inner garden": {
@@ -4104,20 +4094,22 @@
  "docs/guidance/maps/buildings.md::Latrines and the rear service strip#rear kitchen garden by the sun": {
   "body": "d1a05d0ecff0e270",
   "claim": "rear kitchen garden by the sun - vegetable-gardens-at-a-samurai-residence-saien.drawing, sunlight-and-shade-on-the-farm.drawing: only where it gets six hours",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "58531ff8ea25f44a",
   "core": "85ad9bd2565f0fa8",
   "date": "2026-11-22",
   "note": "a rear bed only where it gets six hours of sun",
   "pages": {
-   "0038-sunlight-and-shade-on-the-farm.drawing.html": "39789a60a4b44b03",
+   "0038-sunlight-and-shade-on-the-farm.drawing.html": "fb60b906a8365914",
    "0109-vegetable-gardens-at-a-samurai-residence-saien.drawing.html": "ca73ceae3ed6631a"
   },
-  "research": "bfb53909d39525ac",
+  "research": "2e0e84a1f0946d90",
   "rests": [
    "0038-sunlight-and-shade-on-the-farm.drawing.html:518902ab7cde51b3",
    "0109-vegetable-gardens-at-a-samurai-residence-saien.drawing.html:a2d5a204d8ca856d"
   ],
   "section": "85ad9bd2565f0fa8",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Latrines and the rear service strip#rear service alley": {
@@ -4173,11 +4165,11 @@
   "date": "2026-11-24",
   "note": "menservants and gatekeeper in the street-edge range, grooms in the stable's room, maids under the main roof",
   "pages": {
-   "0108-stables-umaya.html": "9bfefdaec9b14bb4",
+   "0108-stables-umaya.html": "2c70c509f1a4e59d",
    "0115-servants-in-a-samurai-household-where-they-sleep-and-how-they-were-hired-hokonin.drawing.html": "48271e1f50314e63",
    "0115-servants-in-a-samurai-household-where-they-sleep-and-how-they-were-hired-hokonin.html": "851a024332926fdd"
   },
-  "research": "8e14a1aec4259943",
+  "research": "5b86692735f0d59b",
   "section": "85ad9bd2565f0fa8",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
@@ -4376,11 +4368,11 @@
   "date": "2026-11-23",
   "note": "accepted by the round arbiter (ask:449-T383-docs-section-claims), binding",
   "pages": {
-   "0099-the-hearing-court-shirasu.drawing.html": "dd0862ad66c3d9b5"
+   "0099-the-hearing-court-shirasu.drawing.html": "1aa90e1f82b63a0f"
   },
-  "research": "c4cd106ab182559c",
+  "research": "a1a3a53c722f51b2",
   "section": "66c2f568813d0770",
-  "triaged": "2026-12-08",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Outer court (administrative / public)#forecourt": {
@@ -4393,13 +4385,13 @@
   "note": "accepted by the round arbiter (ask:449-T383-docs-section-claims), binding",
   "pages": {
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.drawing.html": "cfeda035702c9f99",
-   "0104-the-formal-entrance-and-a-guests-arrival-genkan.html": "17fc301f61dfc5af",
+   "0104-the-formal-entrance-and-a-guests-arrival-genkan.html": "430c27b7a4dc82e7",
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html": "ad3a24813bc8cf44",
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.html": "cabe03303ad641cc"
   },
-  "research": "acd35ba8fd749f3a",
+  "research": "80020518a9a21a5f",
   "section": "66c2f568813d0770",
-  "triaged": "2026-12-08",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Outer court (administrative / public)#granary forms": {
@@ -4470,20 +4462,22 @@
  "docs/guidance/maps/buildings.md::Outer court (administrative / public)#grooms' room open to the passage": {
   "body": "d53a8273c758adbd",
   "claim": "grooms' room open to the passage - GUESS: stables-umaya puts the grooms' matted room (tozamurai) across the passage from the stalls and is silent on what stood between the room and the passage; no wall drawn there, the room's edge to the passage drawn with the sheet's open-edge dash, as the stalls' edge is (449 T388)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "dddc757ea39fc954",
   "core": "66c2f568813d0770",
   "date": "2026-12-08",
   "note": "0108 puts the tozamurai across the passage from the stalls and does not say what stood between them, so \"no wall\" is a fair GUESS; the open-edge dash matches the section's prose",
   "pages": {
-   "0108-stables-umaya.html": "9bfefdaec9b14bb4"
+   "0108-stables-umaya.html": "2c70c509f1a4e59d"
   },
-  "research": "ba424d87e49f9fc4",
+  "research": "93de9dde22208eef",
   "rests": [
    "0108-stables-umaya.html:18fc33f5dbf1ec64",
    "0108-stables-umaya.html:3167887923b3c4cc",
    "0108-stables-umaya.html:3e889f951190f693"
   ],
   "section": "66c2f568813d0770",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Outer court (administrative / public)#hearing cart slot": {
@@ -4509,11 +4503,11 @@
   "date": "2026-11-23",
   "note": "accepted by the round arbiter (ask:449-T383-docs-section-claims), binding",
   "pages": {
-   "0099-the-hearing-court-shirasu.html": "d119ed51c6757d44"
+   "0099-the-hearing-court-shirasu.html": "5e57f0c437956d3b"
   },
-  "research": "1afb662cf7afb7b5",
+  "research": "5ed9f78fcdf302ff",
   "section": "66c2f568813d0770",
-  "triaged": "2026-12-08",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Outer court (administrative / public)#hearing court posts": {
@@ -4541,11 +4535,11 @@
   "date": "2026-11-23",
   "note": "accepted by the round arbiter (ask:449-T383-docs-section-claims), binding",
   "pages": {
-   "0099-the-hearing-court-shirasu.drawing.html": "dd0862ad66c3d9b5"
+   "0099-the-hearing-court-shirasu.drawing.html": "1aa90e1f82b63a0f"
   },
-  "research": "c4cd106ab182559c",
+  "research": "a1a3a53c722f51b2",
   "section": "66c2f568813d0770",
-  "triaged": "2026-12-08",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Outer court (administrative / public)#hearing mats": {
@@ -4557,11 +4551,11 @@
   "date": "2026-11-23",
   "note": "accepted by the round arbiter (ask:449-T383-docs-section-claims), binding",
   "pages": {
-   "0099-the-hearing-court-shirasu.html": "d119ed51c6757d44"
+   "0099-the-hearing-court-shirasu.html": "5e57f0c437956d3b"
   },
-  "research": "1afb662cf7afb7b5",
+  "research": "5ed9f78fcdf302ff",
   "section": "66c2f568813d0770",
-  "triaged": "2026-12-08",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Outer court (administrative / public)#kura granary door on the apron": {
@@ -4756,21 +4750,23 @@
  "docs/guidance/maps/buildings.md::Outer court (administrative / public)#stable door at a gable end": {
   "body": "d53a8273c758adbd",
   "claim": "stable door at a gable end - stables-umaya.drawing: the stable entered by one door, at one gable end, into the passage (a gable-entered stable; 449 T388); stables-umaya gives the classic warrior stable large sliding doors at each gable end of its passage, and no page says whether a small provincial stable kept both, so the one door is the guess",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "a76a8bf6c5c754e2",
   "core": "66c2f568813d0770",
   "date": "2026-12-08",
   "note": "the #one-gable-door block of the drawing page records the one door as a GUESS, set against the classic stable's doors at each gable end; the prose draws \"the door at an end into the passage\"",
   "pages": {
-   "0108-stables-umaya.drawing.html": "935f215dd3ec41a7",
-   "0108-stables-umaya.html": "9bfefdaec9b14bb4"
+   "0108-stables-umaya.drawing.html": "b7c35c4ce9ab7c67",
+   "0108-stables-umaya.html": "2c70c509f1a4e59d"
   },
-  "research": "9938c655f74fd4d1",
+  "research": "a110e744aadcb239",
   "rests": [
    "0108-stables-umaya.drawing.html:d6944698c8ad3b0d",
    "0108-stables-umaya.html:18fc33f5dbf1ec64",
    "0108-stables-umaya.html:d73c9c4b1277ae17"
   ],
   "section": "66c2f568813d0770",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Outer court (administrative / public)#stable passage and grooms' quarters": {
@@ -4782,11 +4778,11 @@
   "date": "2026-11-23",
   "note": "accepted by the round arbiter (ask:449-T383-docs-section-claims), binding",
   "pages": {
-   "0108-stables-umaya.drawing.html": "935f215dd3ec41a7"
+   "0108-stables-umaya.drawing.html": "b7c35c4ce9ab7c67"
   },
-  "research": "e4a360a4a31111c1",
+  "research": "1ba66625a76daf79",
   "section": "66c2f568813d0770",
-  "triaged": "2026-12-08",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Outer court (administrative / public)#stable stall width": {
@@ -4798,11 +4794,11 @@
   "date": "2026-11-23",
   "note": "accepted by the round arbiter (ask:449-T383-docs-section-claims), binding",
   "pages": {
-   "0108-stables-umaya.drawing.html": "935f215dd3ec41a7"
+   "0108-stables-umaya.drawing.html": "b7c35c4ce9ab7c67"
   },
-  "research": "e4a360a4a31111c1",
+  "research": "1ba66625a76daf79",
   "section": "66c2f568813d0770",
-  "triaged": "2026-12-08",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Outer court (administrative / public)#stables": {
@@ -4814,12 +4810,12 @@
   "date": "2026-11-23",
   "note": "accepted by the round arbiter (ask:449-T383-docs-section-claims), binding",
   "pages": {
-   "0108-stables-umaya.drawing.html": "935f215dd3ec41a7",
-   "0108-stables-umaya.html": "9bfefdaec9b14bb4"
+   "0108-stables-umaya.drawing.html": "b7c35c4ce9ab7c67",
+   "0108-stables-umaya.html": "2c70c509f1a4e59d"
   },
-  "research": "6e4f842fecb28541",
+  "research": "cdd890c8f1c849da",
   "section": "66c2f568813d0770",
-  "triaged": "2026-12-08",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Outer court (administrative / public)#tax archive drawn with white-plaster fill, heavy stroke and dark door mark": {
@@ -5499,22 +5495,22 @@
  "docs/guidance/maps/buildings.md::Scale#plan scale": {
   "body": "790b96362bb8bc8d",
   "claim": "plan scale - magistrates-compounds-jinya-and-yamen.drawing: 3 px = 1 ft, set so drawn compounds fall between Joge and Takayama",
-  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "93bbf1d4f75fa52d",
   "core": "576af448bf1e8cac",
   "date": "2026-11-22",
   "note": "3 px = 1 ft, set so drawn compounds fall between Joge and Takayama",
   "pages": {
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea"
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "2658f4f49a7d1e4c"
   },
-  "research": "61e8f7ae35b7e908",
+  "research": "fc3f77e678c23024",
   "rests": [
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b7aa78898c6ee5bb",
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b92fdf4980d4aceb",
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:c859cd34a60be9c0"
   ],
   "section": "2873251ff1ab87b6",
-  "triaged": "2026-12-08",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Scale#residence size": {
@@ -5588,20 +5584,20 @@
  "docs/guidance/maps/buildings.md::Scale#yakuimon pillar": {
   "body": "790b96362bb8bc8d",
   "claim": "yakuimon pillar - GUESS the-main-gate-and-its-gatekeepers-nagaya-mon.drawing: ~1 ft; no yakuimon pillar was found measured",
-  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "184f0899facf4b8c",
   "core": "576af448bf1e8cac",
   "date": "2026-11-23",
   "note": "~1 ft, recorded as a guess with no pillar measured",
   "pages": {
-   "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html": "82dcfee6ce744e88"
+   "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html": "d100eaf4aeeb4ef5"
   },
-  "research": "ae2050bbe7cec81e",
+  "research": "248e7799e22948bd",
   "rests": [
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html:8e987c0a197b11d5"
   ],
   "section": "2873251ff1ab87b6",
-  "triaged": "2026-12-08",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Sheet conventions#main gate on the south wall": {
@@ -5698,23 +5694,23 @@
  "docs/guidance/maps/buildings.md::Walls and gates#divider wall between the courts": {
   "body": "cfc5ee21246b8f86",
   "claim": "divider wall between the courts - magistrates-compounds-jinya-and-yamen.drawing: two courts, the office in front and the residence behind, with a gate between them dividing the office from the home (the wall itself at compound-walls-neribei-and-tsuijibei.drawing)",
-  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "5c42ace4f9676ac8",
   "core": "71b69ee2329a5837",
   "date": "2026-11-23",
   "note": "two courts, office in front, residence behind, a gate between dividing office from home",
   "pages": {
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea",
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "2658f4f49a7d1e4c",
    "0092-compound-walls-neribei-and-tsuijibei.drawing.html": "aec0fef5c25a07e2"
   },
-  "research": "cb04514056724316",
+  "research": "9fd2aa7d722e4663",
   "rests": [
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:321267106ac110d8",
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:45ffe904afced68b",
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b92fdf4980d4aceb"
   ],
   "section": "9fbcc788f612aba3",
-  "triaged": "2026-11-25",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Walls and gates#gatehouse": {
@@ -5746,16 +5742,16 @@
  "docs/guidance/maps/buildings.md::Walls and gates#main gate forms": {
   "body": "c68f2e0d2124de7a",
   "claim": "main gate forms - the-main-gate-and-its-gatekeepers-nagaya-mon: yakuimon 6-8.5 ft or nagaya-mon ~12 ft, rolled per plan, as the-main-gate-and-its-gatekeepers-nagaya-mon.drawing draws them",
-  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "b392c553fd5bc467",
   "core": "71b69ee2329a5837",
   "date": "2026-11-23",
   "note": "a one-bay gate or a gate range, rolled per plan as the drawing page draws them",
   "pages": {
-   "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html": "82dcfee6ce744e88",
+   "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html": "d100eaf4aeeb4ef5",
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.html": "cbc63bec8d863f2d"
   },
-  "research": "5e8ee57416a441aa",
+  "research": "63bab68ac49523d9",
   "rests": [
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html:8e987c0a197b11d5",
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html:ab75c2aae97d08a3",
@@ -5764,7 +5760,7 @@
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.html:ba58f3e359358d5e"
   ],
   "section": "9fbcc788f612aba3",
-  "triaged": "2026-11-25",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Walls and gates#main gate on the south wall": {
@@ -7177,17 +7173,17 @@
   "date": "2026-11-22",
   "note": "it flags a door that sits wholly inside a building but more than DOOR_FLUSH_TOL_PX and no more than DOOR_NEAR_PX inside its nearest wall, which is the \"never floating just inside it\" drawing convention both pages record",
   "pages": {
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea",
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "2658f4f49a7d1e4c",
    "0117-doorways-and-doors-to.drawing.html": "bc909b837c49efa6"
   },
   "reads": "6f5366daedfa8a86",
-  "research": "262efa8243509e29",
+  "research": "ba1511fc1005a77e",
   "rests": [
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:09b1c54f165baacf",
    "0117-doorways-and-doors-to.drawing.html:3cbff3e9dce4a3e9",
    "0117-doorways-and-doors-to.drawing.html:83f2a66640fa734f"
   ],
-  "triaged": "2026-11-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/checks.rs::fold#the audit's checks": {
@@ -7334,13 +7330,13 @@
   "date": "2026-11-22",
   "note": "it flags a tub, well or sub-building rect that a later fill or glyph covers, which is the draw-last order the compound page records for labels and small glyphs. The claim itself says it extends that order to sub-building rects",
   "pages": {
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea"
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "2658f4f49a7d1e4c"
   },
-  "research": "61e8f7ae35b7e908",
+  "research": "fc3f77e678c23024",
   "rests": [
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:ca0a00867b8d4fab"
   ],
-  "triaged": "2026-11-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/checks.rs::overlap_px#the audit's checks": {
@@ -8988,16 +8984,16 @@
   "date": "2026-11-18",
   "note": "same constant as the Python",
   "pages": {
-   "0097-staff-rowhouses-and-barracks-nagaya.drawing.html": "f4245c6d058788a5"
+   "0097-staff-rowhouses-and-barracks-nagaya.drawing.html": "88bd19808543fa3d"
   },
-  "research": "ae5d53e2f6907695",
+  "research": "4de99aafdba9cda9",
   "rests": [
    "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:06766b70728caeae",
    "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:40d18dac4b203306",
    "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:6d20e14e8c281ff8",
    "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:cc913a3b926b0d35"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/program_rules.rs::COMPASS_TEXT#the program rules": {
@@ -9261,16 +9257,16 @@
   "date": "2026-11-23",
   "note": "the barracks and the karo's long-house are divided into dwellings, and the servants' quarters takes one of the two attested forms",
   "pages": {
-   "0097-staff-rowhouses-and-barracks-nagaya.drawing.html": "f4245c6d058788a5",
+   "0097-staff-rowhouses-and-barracks-nagaya.drawing.html": "88bd19808543fa3d",
    "0106-the-chief-retainers-house-karo-yashiki.drawing.html": "870c1e408ea8b04b"
   },
-  "research": "f83f4b7082af67b3",
+  "research": "3c829c11c7e5ba8c",
   "rests": [
    "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:06766b70728caeae",
    "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:6d20e14e8c281ff8",
    "0106-the-chief-retainers-house-karo-yashiki.drawing.html:f288e6d075e34e97"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/program_rules.rs::TUB_KINDS#which wooden buildings carry a tub": {
@@ -9412,11 +9408,11 @@
   "date": "2026-11-23",
   "note": "each solid-walled dwelling is held to its own door; dashed partitions or an undivided room are allowed only in servants' quarters; a walled-off row behind one shared door is refused",
   "pages": {
-   "0097-staff-rowhouses-and-barracks-nagaya.drawing.html": "f4245c6d058788a5",
+   "0097-staff-rowhouses-and-barracks-nagaya.drawing.html": "88bd19808543fa3d",
    "0106-the-chief-retainers-house-karo-yashiki.drawing.html": "870c1e408ea8b04b"
   },
   "reads": "dc36e07e4dcaa412",
-  "research": "f83f4b7082af67b3",
+  "research": "3c829c11c7e5ba8c",
   "rests": [
    "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:06766b70728caeae",
    "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:1ec88e027f7feeec",
@@ -9424,7 +9420,7 @@
    "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:cc913a3b926b0d35",
    "0106-the-chief-retainers-house-karo-yashiki.drawing.html:f288e6d075e34e97"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/program_rules.rs::lodging_entrances#a lodging entered from the ground": {
@@ -9436,12 +9432,12 @@
   "date": "2026-11-23",
   "note": "earth-floored dwelling entries, servants by one door or one door per dwelling, a genkan on a residence that stands alone, a kitchen door, each long-house dwelling with its own door on the court",
   "pages": {
-   "0097-staff-rowhouses-and-barracks-nagaya.drawing.html": "f4245c6d058788a5",
+   "0097-staff-rowhouses-and-barracks-nagaya.drawing.html": "88bd19808543fa3d",
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.drawing.html": "cfeda035702c9f99",
    "0106-the-chief-retainers-house-karo-yashiki.drawing.html": "870c1e408ea8b04b"
   },
   "reads": "dc36e07e4dcaa412",
-  "research": "bc6a3341a935902f",
+  "research": "640da4eac90144dd",
   "rests": [
    "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:06766b70728caeae",
    "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:6d20e14e8c281ff8",
@@ -9450,7 +9446,7 @@
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.drawing.html:3bd3b9974993d277",
    "0106-the-chief-retainers-house-karo-yashiki.drawing.html:f288e6d075e34e97"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/program_rules.rs::lodging_entrances#every other lodging entered from the ground": {
@@ -10655,16 +10651,16 @@
   "date": "2026-11-22",
   "note": "an over-wide break passes only when a structure spans it; the gate width in the message is 6-12 ft",
   "pages": {
-   "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html": "82dcfee6ce744e88"
+   "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html": "d100eaf4aeeb4ef5"
   },
   "reads": "194c5bf8da79b169",
-  "research": "ae2050bbe7cec81e",
+  "research": "248e7799e22948bd",
   "rests": [
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html:958ee40f537ec741",
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html:ab75c2aae97d08a3",
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html:add0939ad003fc94"
   ],
-  "triaged": "2026-11-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/shared.rs::gate_widths#the fix text's gate width": {
@@ -10676,15 +10672,15 @@
   "date": "2026-11-23",
   "note": "the fix text's \"about 6 to 12 ft\" is the drawing page's width for a Japanese office's gate",
   "pages": {
-   "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html": "82dcfee6ce744e88"
+   "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html": "d100eaf4aeeb4ef5"
   },
   "reads": "194c5bf8da79b169",
-  "research": "ae2050bbe7cec81e",
+  "research": "248e7799e22948bd",
   "rests": [
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html:8e987c0a197b11d5",
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html:ab75c2aae97d08a3"
   ],
-  "triaged": "2026-11-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/shared.rs::lap#the shared checks": {
@@ -10779,20 +10775,22 @@
  "rust/mode_a/src/audit/shared.rs::two_court_zoning#the hearing court on the gate's side": {
   "body": "d9ecc88482137ca5",
   "claim": "the hearing court on the gate's side - magistrates-compounds-jinya-and-yamen.drawing: the hearing court lies before the office hall in the outer court, so on the main gate's side of the divider; a vertical divider is not judged.",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "8a5a050d6e05350a",
   "core": "fa037185e79fcd0b",
   "date": "2026-11-23",
   "note": "the check holds the court floor on the main gate's side of a horizontal divider; the hearing court lies before the hall in the outer court",
   "pages": {
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea"
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "2658f4f49a7d1e4c"
   },
   "reads": "ad0eec1def848918",
-  "research": "61e8f7ae35b7e908",
+  "research": "fc3f77e678c23024",
   "rests": [
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:321267106ac110d8",
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b92fdf4980d4aceb",
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:ee1c7f022c77067e"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/shared.rs::two_court_zoning#the middle gate's width in the message": {
@@ -10810,19 +10808,21 @@
  "rust/mode_a/src/audit/shared.rs::two_court_zoning#two courts and the gate between": {
   "body": "d9ecc88482137ca5",
   "claim": "two courts and the gate between - magistrates-compounds-jinya-and-yamen.drawing: a magistracy is two courts, the office in front and the residence behind, with a gate between them dividing the office from the home; in a Japanese compound that order rests on Takayama alone, whose residence stood at the back of the office.",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "b564b9d22b27109b",
   "core": "fa037185e79fcd0b",
   "date": "2026-11-23",
   "note": "the divider with a gate and the hearing court on the main gate's side, the two courts the page gives",
   "pages": {
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea"
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "2658f4f49a7d1e4c"
   },
   "reads": "ad0eec1def848918",
-  "research": "61e8f7ae35b7e908",
+  "research": "fc3f77e678c23024",
   "rests": [
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:321267106ac110d8",
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:45ffe904afced68b"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/shared/grounds.rs::ARCH_COUNTS#the arch count": {
@@ -10990,13 +10990,13 @@
   "date": "2026-11-17",
   "note": "a band of 4.5 to 7.5 ft around the page's one ken (~6 ft)",
   "pages": {
-   "0108-stables-umaya.drawing.html": "935f215dd3ec41a7"
+   "0108-stables-umaya.drawing.html": "b7c35c4ce9ab7c67"
   },
-  "research": "e4a360a4a31111c1",
+  "research": "1ba66625a76daf79",
   "rests": [
    "0108-stables-umaya.drawing.html:219e638987c06796"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/shared/grounds.rs::arch_on_approach#the arch over the approach at the ground's edge": {
@@ -11255,16 +11255,16 @@
   "date": "2026-11-17",
   "note": "in step with its page",
   "pages": {
-   "0108-stables-umaya.drawing.html": "935f215dd3ec41a7"
+   "0108-stables-umaya.drawing.html": "b7c35c4ce9ab7c67"
   },
   "reads": "d78d06f81f63a8c0",
-  "research": "e4a360a4a31111c1",
+  "research": "1ba66625a76daf79",
   "rests": [
    "0108-stables-umaya.drawing.html:219e638987c06796",
    "0108-stables-umaya.drawing.html:bfffc30811fc7968",
    "0108-stables-umaya.drawing.html:d4268b7e5b7275c7"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/shared/grounds.rs::well_clear_of_arch#a shrine draws its basin": {
@@ -11606,18 +11606,20 @@
  "rust/mode_a/src/audit/sun.rs::BUILDING_FT#building shadow height": {
   "body": "2b152ce06cf9d9e0",
   "claim": "building shadow height - sunlight-and-shade-on-the-farm.drawing: a building casts its shadow from the farmhouse ridge, about 20 ft, the least height the record gives.",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "dcc8db0769fe900c",
   "core": "e4a8ed667b9ba4ee",
   "date": "2026-11-17",
   "note": "\"A building at the farmhouse ridge's 20 ft\"",
   "pages": {
-   "0038-sunlight-and-shade-on-the-farm.drawing.html": "39789a60a4b44b03"
+   "0038-sunlight-and-shade-on-the-farm.drawing.html": "fb60b906a8365914"
   },
-  "research": "3874df1f1301e65f",
+  "research": "31c30e3797de0efa",
   "rests": [
    "0038-sunlight-and-shade-on-the-farm.drawing.html:9d94fecaff4060d0",
    "0038-sunlight-and-shade-on-the-farm.drawing.html:fd44c5dc36dbd09f"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/sun.rs::Bed#the garden's sun": {
@@ -11683,20 +11685,22 @@
  "rust/mode_a/src/audit/sun.rs::DECL_DEG#sun declination": {
   "body": "a3c67ddcbf23dbf0",
   "claim": "sun declination - sunlight-and-shade-on-the-farm.drawing: a solar declination of -8.5 degrees gives, at 38 N, the page's 3 pm sun 27 degrees high in the southwest, late in autumn.",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "70a0a5fc35b503a4",
   "core": "dd7aad2497f8098c",
   "date": "2026-11-17",
   "note": "at 38 N this gives about 43.5 deg at noon and about 27.4 deg at 3 pm, matching the page's 43 and 27",
   "pages": {
-   "0038-sunlight-and-shade-on-the-farm.drawing.html": "39789a60a4b44b03"
+   "0038-sunlight-and-shade-on-the-farm.drawing.html": "fb60b906a8365914"
   },
-  "research": "3874df1f1301e65f",
+  "research": "31c30e3797de0efa",
   "rests": [
    "0038-sunlight-and-shade-on-the-farm.drawing.html:6adf00fbeef19f5c",
    "0038-sunlight-and-shade-on-the-farm.drawing.html:9e87f404926a1bcd",
    "0038-sunlight-and-shade-on-the-farm.drawing.html:f6f5c6c25dc84582",
    "0038-sunlight-and-shade-on-the-farm.drawing.html:fb011b8973aa73bf"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/sun.rs::GARDEN_KIND#the garden's sun": {
@@ -11714,49 +11718,55 @@
  "rust/mode_a/src/audit/sun.rs::HALF_SHADE_BED_H#half-shade bed hours": {
   "body": "8ec050423ac90245",
   "claim": "half-shade bed hours - sunlight-and-shade-on-the-farm.drawing: a bed of half-shade crops needs 3 hours of direct sun (3 to 4 for such crops).",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "21a10f22c0c3cdfd",
   "core": "207cc3f06a090b80",
   "date": "2026-11-17",
   "note": "\"needs three hours\"",
   "pages": {
-   "0038-sunlight-and-shade-on-the-farm.drawing.html": "39789a60a4b44b03"
+   "0038-sunlight-and-shade-on-the-farm.drawing.html": "fb60b906a8365914"
   },
-  "research": "3874df1f1301e65f",
+  "research": "31c30e3797de0efa",
   "rests": [
    "0038-sunlight-and-shade-on-the-farm.drawing.html:f9db7238571c5f77"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/sun.rs::LAT_DEG#sun latitude": {
   "body": "d1f41a6936aaae0f",
   "claim": "sun latitude - sunlight-and-shade-on-the-farm.drawing: shadows are cast at 38 degrees north, the temperate middle of the empire the maps are set in.",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "f9774e9649b037e1",
   "core": "cf8a46c0377d6941",
   "date": "2026-11-17",
   "note": "\"38 degrees north\"",
   "pages": {
-   "0038-sunlight-and-shade-on-the-farm.drawing.html": "39789a60a4b44b03"
+   "0038-sunlight-and-shade-on-the-farm.drawing.html": "fb60b906a8365914"
   },
-  "research": "3874df1f1301e65f",
+  "research": "31c30e3797de0efa",
   "rests": [
    "0038-sunlight-and-shade-on-the-farm.drawing.html:fb011b8973aa73bf"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/sun.rs::LIT_SHARE#lit share of a bed": {
   "body": "bb3f88cfd04bbad3",
   "claim": "lit share of a bed - GUESS sunlight-and-shade-on-the-farm.drawing: an hour counts as lit when at least half the bed is out of shadow; the page records the counting as a guess.",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "56b2d625a2e01c17",
   "core": "f84a423e198112eb",
   "date": "2026-11-17",
   "note": "the page records \"counting an hour when at least half the bed is lit\" as a GUESS",
   "pages": {
-   "0038-sunlight-and-shade-on-the-farm.drawing.html": "39789a60a4b44b03"
+   "0038-sunlight-and-shade-on-the-farm.drawing.html": "fb60b906a8365914"
   },
-  "research": "3874df1f1301e65f",
+  "research": "31c30e3797de0efa",
   "rests": [
    "0038-sunlight-and-shade-on-the-farm.drawing.html:518902ab7cde51b3"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/sun.rs::MIN_BED_PX#bed area floor": {
@@ -11831,19 +11841,21 @@
  "rust/mode_a/src/audit/sun.rs::NOT_STANDING#upright furniture": {
   "body": "e1f35e7c9e66aac4",
   "claim": "upright furniture - UNRESEARCHED: a weapon rack, a stone lantern and a well with its gear cast no shadow on a bed; sunlight-and-shade-on-the-farm.drawing casts only buildings, walls and trees, and no page gives their heights (ornamental-gardens-ponds-and-stone-lanterns-teien.drawing draws a lantern as one small mark, martial-training-grounds-and-dojo.drawing gives a rack's footprint alone).",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "ef26106795a07ac2",
   "core": "a1096700975e6df0",
   "date": "2026-11-23",
   "note": "the sun page casts only buildings, walls and trees at their recorded heights; no height is given for a rack, a lantern or a well's gear",
   "pages": {
-   "0038-sunlight-and-shade-on-the-farm.drawing.html": "39789a60a4b44b03",
+   "0038-sunlight-and-shade-on-the-farm.drawing.html": "fb60b906a8365914",
    "0103-ornamental-gardens-ponds-and-stone-lanterns-teien.drawing.html": "ec341dfe60817919",
    "0165-martial-training-grounds-and-dojo.drawing.html": "931bfd2e0737c1a3"
   },
-  "research": "a183665f2059c4a9",
+  "research": "edb2bca90b5c0e12",
   "rests": [
    "0038-sunlight-and-shade-on-the-farm.drawing.html:fd44c5dc36dbd09f"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/sun.rs::SMALL_BUILDING_FT#small roofed thing height": {
@@ -11894,51 +11906,57 @@
  "rust/mode_a/src/audit/sun.rs::SUN_BED_H#sun bed hours": {
   "body": "8be06c9403b86fd6",
   "claim": "sun bed hours - sunlight-and-shade-on-the-farm.drawing: a kitchen bed of sun crops such as daikon must get 6 hours of direct sun in autumn.",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "a98bbd0a1cc14d0b",
   "core": "b26176cdef9a3124",
   "date": "2026-11-17",
   "note": "\"six hours of direct sun in autumn\"",
   "pages": {
-   "0038-sunlight-and-shade-on-the-farm.drawing.html": "39789a60a4b44b03"
+   "0038-sunlight-and-shade-on-the-farm.drawing.html": "fb60b906a8365914"
   },
-  "research": "3874df1f1301e65f",
+  "research": "31c30e3797de0efa",
   "rests": [
    "0038-sunlight-and-shade-on-the-farm.drawing.html:518902ab7cde51b3"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/sun.rs::TREE_FT#tree shadow height": {
   "body": "82d35ef39d9ce97a",
   "claim": "tree shadow height - sunlight-and-shade-on-the-farm.drawing: a tree casts its shadow from 10 m (~33 ft), a working windbreak's height, the least height the record draws a tree at.",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "480d9e09701fded3",
   "core": "acc5b1c9dc190d24",
   "date": "2026-11-17",
   "note": "10 m",
   "pages": {
-   "0038-sunlight-and-shade-on-the-farm.drawing.html": "39789a60a4b44b03"
+   "0038-sunlight-and-shade-on-the-farm.drawing.html": "fb60b906a8365914"
   },
-  "research": "3874df1f1301e65f",
+  "research": "31c30e3797de0efa",
   "rests": [
    "0038-sunlight-and-shade-on-the-farm.drawing.html:106fb9ebea718da7",
    "0038-sunlight-and-shade-on-the-farm.drawing.html:2bb99f73e10f7d6c",
    "0038-sunlight-and-shade-on-the-farm.drawing.html:fd44c5dc36dbd09f"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/sun.rs::WALL_FT#wall shadow height": {
   "body": "7bc6fe82e36f8f0f",
   "claim": "wall shadow height - sunlight-and-shade-on-the-farm.drawing: a compound wall casts its shadow from 1.6 m (~5 ft), the surviving earth wall's height, the least height the record gives.",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "928eeedcbf77a17c",
   "core": "3fe7207bd54f014f",
   "date": "2026-11-17",
   "note": "1.6 m",
   "pages": {
-   "0038-sunlight-and-shade-on-the-farm.drawing.html": "39789a60a4b44b03"
+   "0038-sunlight-and-shade-on-the-farm.drawing.html": "fb60b906a8365914"
   },
-  "research": "3874df1f1301e65f",
+  "research": "31c30e3797de0efa",
   "rests": [
    "0038-sunlight-and-shade-on-the-farm.drawing.html:fd44c5dc36dbd09f"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/sun.rs::box_area#the garden's sun": {
@@ -12082,19 +12100,21 @@
  "rust/mode_a/src/audit/sun.rs::lit_areas#a tree's dappled light": {
   "body": "18e57a1ad40125e6",
   "claim": "a tree's dappled light - GUESS sunlight-and-shade-on-the-farm.drawing: for a half-shade bed a tree's shadow is not counted, the bed needing hours in which nothing but a tree's leaves stands between it and the sun, the page's guess at how to count dappled light.",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "1df6123d9d29fe97",
   "core": "90e4e85d1277c99f",
   "date": "2026-11-17",
   "note": "trees are left out for a half-shade bed",
   "pages": {
-   "0038-sunlight-and-shade-on-the-farm.drawing.html": "39789a60a4b44b03"
+   "0038-sunlight-and-shade-on-the-farm.drawing.html": "fb60b906a8365914"
   },
   "reads": "92a473c45e16f282",
-  "research": "3874df1f1301e65f",
+  "research": "31c30e3797de0efa",
   "rests": [
    "0038-sunlight-and-shade-on-the-farm.drawing.html:518902ab7cde51b3",
    "0038-sunlight-and-shade-on-the-farm.drawing.html:f9db7238571c5f77"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/audit/sun.rs::lit_hours#its lit hours": {
@@ -17511,17 +17531,17 @@
   "date": "2026-11-22",
   "note": "draws grounds, then buildings, then frame (walls and gates, painted over what lies beneath), then parts (glyphs and captions), last; this matches \"painted last\", \"small glyphs ... drawn last\" and \"Captions are placed last\"",
   "pages": {
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea",
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "2658f4f49a7d1e4c",
    "0092-compound-walls-neribei-and-tsuijibei.drawing.html": "aec0fef5c25a07e2",
    "0242-labels-on-maps-cartographic-label-placement.drawing.html": "b37ee80314f9b54d"
   },
-  "research": "476c5d750ec5c928",
+  "research": "2de6d642dbca36e8",
   "rests": [
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:ca0a00867b8d4fab",
    "0092-compound-walls-neribei-and-tsuijibei.drawing.html:f335f68a1e164a0e",
    "0242-labels-on-maps-cartographic-label-placement.drawing.html:617590a40c176bed"
   ],
-  "triaged": "2026-11-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound.rs::tub_by_its_door#the compound engine's audit rules": {
@@ -17769,14 +17789,14 @@
   "date": "2026-11-22",
   "note": "3.0 px per ft",
   "pages": {
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea"
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "2658f4f49a7d1e4c"
   },
-  "research": "61e8f7ae35b7e908",
+  "research": "fc3f77e678c23024",
   "rests": [
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b7aa78898c6ee5bb",
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b92fdf4980d4aceb"
   ],
-  "triaged": "2026-11-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/emit.rs::SMALL#label sizes": {
@@ -17892,14 +17912,14 @@
   "date": "2026-11-22",
   "note": "feet to px through px()",
   "pages": {
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea"
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "2658f4f49a7d1e4c"
   },
-  "research": "61e8f7ae35b7e908",
+  "research": "fc3f77e678c23024",
   "rests": [
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b7aa78898c6ee5bb",
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b92fdf4980d4aceb"
   ],
-  "triaged": "2026-11-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/emit.rs::Svg.new#the sheet's plumbing": {
@@ -17935,34 +17955,36 @@
   "date": "2026-11-22",
   "note": "feet to px through PX",
   "pages": {
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea"
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "2658f4f49a7d1e4c"
   },
   "reads": "2fc31f0a78f51303",
-  "research": "61e8f7ae35b7e908",
+  "research": "fc3f77e678c23024",
   "rests": [
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b7aa78898c6ee5bb",
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b92fdf4980d4aceb"
   ],
-  "triaged": "2026-11-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/emit.rs::building#dwelling walls across the long side": {
   "body": "45b597efe7454a3b",
   "claim": "dwelling walls across the long side - staff-rowhouses-and-barracks-nagaya.drawing: a rowhouse divided into dwellings along its length, each wall across its long side",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "5d8c05a2a5963bce",
   "core": "9b20c1b11ebbdaf6",
   "date": "2026-11-24",
   "note": "the bay walls run across the building's short dimension (`along_x = b.w >= b.h`), so a long, narrow row is split along its length into dwellings, as the page draws its barracks; the bay offsets are set by the caller, not here",
   "pages": {
-   "0097-staff-rowhouses-and-barracks-nagaya.drawing.html": "f4245c6d058788a5"
+   "0097-staff-rowhouses-and-barracks-nagaya.drawing.html": "88bd19808543fa3d"
   },
   "reads": "1e00ade375761dbb",
-  "research": "ae5d53e2f6907695",
+  "research": "4de99aafdba9cda9",
   "rests": [
    "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:40d18dac4b203306",
    "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:6d20e14e8c281ff8",
    "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:95a2e804b6e2eef0"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/emit.rs::building#the plan scale": {
@@ -17974,15 +17996,15 @@
   "date": "2026-11-22",
   "note": "footprint drawn at the scale; the rest is how it is drawn",
   "pages": {
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea"
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "2658f4f49a7d1e4c"
   },
   "reads": "1e00ade375761dbb",
-  "research": "61e8f7ae35b7e908",
+  "research": "fc3f77e678c23024",
   "rests": [
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b7aa78898c6ee5bb",
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b92fdf4980d4aceb"
   ],
-  "triaged": "2026-11-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/emit.rs::buildings#the genkan porch": {
@@ -18007,15 +18029,15 @@
   "date": "2026-11-23",
   "note": "drawn in feet at the sheet's 3 px to 1 ft, as recorded",
   "pages": {
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea"
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "2658f4f49a7d1e4c"
   },
   "reads": "92cccae7b2ca7134",
-  "research": "61e8f7ae35b7e908",
+  "research": "fc3f77e678c23024",
   "rests": [
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b7aa78898c6ee5bb",
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b92fdf4980d4aceb"
   ],
-  "triaged": "2026-11-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/emit.rs::cell#cell's bars": {
@@ -18053,13 +18075,13 @@
   "date": "2026-11-23",
   "note": "the accused at the center on the dais's line; the arrangement is a GUESS the page records",
   "pages": {
-   "0099-the-hearing-court-shirasu.drawing.html": "dd0862ad66c3d9b5"
+   "0099-the-hearing-court-shirasu.drawing.html": "1aa90e1f82b63a0f"
   },
-  "research": "c4cd106ab182559c",
+  "research": "a1a3a53c722f51b2",
   "rests": [
    "0099-the-hearing-court-shirasu.drawing.html:804e018fd820daaf"
   ],
-  "triaged": "2026-11-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/emit.rs::esc#the sheet's plumbing": {
@@ -18163,19 +18185,21 @@
  "rust/mode_a/src/compound/emit.rs::grounds#office front, residence rear": {
   "body": "641f0cd85b6ed679",
   "claim": "office front, residence rear - magistrates-compounds-jinya-and-yamen.drawing: the residence behind the office, the yamen's order and Takayama's (one Japanese case)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "cc8c441622cb93ec",
   "core": "b473bb9079f9236f",
   "date": "2026-11-24",
   "note": "the inner court (residence) is drawn from the top to the divider and the outer court (office) below it, so the residence stands behind the office, as the yamen's order and Takayama's single case have it",
   "pages": {
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea"
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "2658f4f49a7d1e4c"
   },
   "reads": "bc75f40684efa70d",
-  "research": "61e8f7ae35b7e908",
+  "research": "fc3f77e678c23024",
   "rests": [
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:321267106ac110d8",
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b92fdf4980d4aceb"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/emit.rs::grounds#the inner court to the north": {
@@ -18201,15 +18225,15 @@
   "date": "2026-11-22",
   "note": "courts and zones drawn at the scale",
   "pages": {
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea"
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "2658f4f49a7d1e4c"
   },
   "reads": "bc75f40684efa70d",
-  "research": "61e8f7ae35b7e908",
+  "research": "fc3f77e678c23024",
   "rests": [
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b7aa78898c6ee5bb",
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b92fdf4980d4aceb"
   ],
-  "triaged": "2026-11-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/emit.rs::head#the plan scale": {
@@ -18221,14 +18245,14 @@
   "date": "2026-11-23",
   "note": "3 px to 1 ft",
   "pages": {
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea"
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "2658f4f49a7d1e4c"
   },
   "reads": "8772be8ea1c5791b",
-  "research": "61e8f7ae35b7e908",
+  "research": "fc3f77e678c23024",
   "rests": [
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b7aa78898c6ee5bb"
   ],
-  "triaged": "2026-11-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/emit.rs::hearing#hearing court posts": {
@@ -18240,14 +18264,14 @@
   "date": "2026-11-19",
   "note": "1 ft square posts on the court's open edge (z.3, the side away from the dais), the bay count is round(width/12), so posts stand about 12 ft apart (about 11.3 ft on an 80 ft court)",
   "pages": {
-   "0099-the-hearing-court-shirasu.drawing.html": "dd0862ad66c3d9b5"
+   "0099-the-hearing-court-shirasu.drawing.html": "1aa90e1f82b63a0f"
   },
-  "research": "c4cd106ab182559c",
+  "research": "a1a3a53c722f51b2",
   "rests": [
    "0099-the-hearing-court-shirasu.drawing.html:831a7ca5b9c4e9de",
    "0099-the-hearing-court-shirasu.drawing.html:e8ce192cc7ecd5e4"
   ],
-  "triaged": "2026-11-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/emit.rs::hearing#hearing mats": {
@@ -18259,15 +18283,15 @@
   "date": "2026-11-23",
   "note": "a 6x3 mat a third of the way in, a 6x3 mat behind to one side, a 12 ft mat behind to the other",
   "pages": {
-   "0099-the-hearing-court-shirasu.drawing.html": "dd0862ad66c3d9b5"
+   "0099-the-hearing-court-shirasu.drawing.html": "1aa90e1f82b63a0f"
   },
-  "research": "c4cd106ab182559c",
+  "research": "a1a3a53c722f51b2",
   "rests": [
    "0099-the-hearing-court-shirasu.drawing.html:43d185cf197ca237",
    "0099-the-hearing-court-shirasu.drawing.html:804e018fd820daaf",
    "0099-the-hearing-court-shirasu.drawing.html:e8ce192cc7ecd5e4"
   ],
-  "triaged": "2026-11-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/emit.rs::n#the sheet's plumbing": {
@@ -18316,15 +18340,15 @@
   "date": "2026-11-22",
   "note": "origin plus PX times feet",
   "pages": {
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea"
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "2658f4f49a7d1e4c"
   },
   "reads": "74d9ef27a7fb17b2",
-  "research": "61e8f7ae35b7e908",
+  "research": "fc3f77e678c23024",
   "rests": [
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b7aa78898c6ee5bb",
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b92fdf4980d4aceb"
   ],
-  "triaged": "2026-11-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/emit.rs::room#the plan scale": {
@@ -18336,14 +18360,14 @@
   "date": "2026-11-19",
   "note": "rooms drawn at plan scale; the dais is one dark block, a convention",
   "pages": {
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea"
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "2658f4f49a7d1e4c"
   },
   "reads": "92cccae7b2ca7134",
-  "research": "61e8f7ae35b7e908",
+  "research": "fc3f77e678c23024",
   "rests": [
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b92fdf4980d4aceb"
   ],
-  "triaged": "2026-11-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/emit.rs::shed_posts#the open shed on six posts": {
@@ -18405,29 +18429,31 @@
   "date": "2026-11-19",
   "note": "stall lines every 6 ft",
   "pages": {
-   "0108-stables-umaya.drawing.html": "935f215dd3ec41a7"
+   "0108-stables-umaya.drawing.html": "b7c35c4ce9ab7c67"
   },
   "reads": "9bb5dec07869b738",
-  "research": "e4a360a4a31111c1",
+  "research": "1ba66625a76daf79",
   "rests": [
    "0108-stables-umaya.drawing.html:219e638987c06796"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/emit.rs::stables#stables": {
   "body": "c0a9f994089043e3",
   "claim": "stables - stables-umaya, stables-umaya.drawing: a warrior's small stable three bays long, its one-bay stalls on board floors, the earth passage (kusa-no-ma) before them running its length, the grooms' room (tozamurai) across the passage; the depths GUESSES",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "258b65364eb4fae5",
   "core": "3c57d3d7d77e2801",
   "date": "2026-11-24",
   "note": "grooms' room band, the passage its full length, one-ken stalls beyond",
   "pages": {
-   "0108-stables-umaya.drawing.html": "935f215dd3ec41a7",
-   "0108-stables-umaya.html": "9bfefdaec9b14bb4"
+   "0108-stables-umaya.drawing.html": "b7c35c4ce9ab7c67",
+   "0108-stables-umaya.html": "2c70c509f1a4e59d"
   },
   "reads": "9bb5dec07869b738",
-  "research": "6e4f842fecb28541",
+  "research": "cdd890c8f1c849da",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/emit.rs::union_rings#the sheet's plumbing": {
@@ -18451,13 +18477,13 @@
   "date": "2026-11-19",
   "note": "both floors drawn, each from the program",
   "pages": {
-   "0099-the-hearing-court-shirasu.drawing.html": "dd0862ad66c3d9b5"
+   "0099-the-hearing-court-shirasu.drawing.html": "1aa90e1f82b63a0f"
   },
-  "research": "c4cd106ab182559c",
+  "research": "a1a3a53c722f51b2",
   "rests": [
    "0099-the-hearing-court-shirasu.drawing.html:b55c5a1de66c7efa"
   ],
-  "triaged": "2026-11-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/emit.rs::zone_paint#zone fills": {
@@ -18493,15 +18519,15 @@
   "date": "2026-11-22",
   "note": "the tree's crown radius is PX times r",
   "pages": {
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea"
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "2658f4f49a7d1e4c"
   },
   "reads": "0450d302ed4c895a",
-  "research": "61e8f7ae35b7e908",
+  "research": "fc3f77e678c23024",
   "rests": [
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b7aa78898c6ee5bb",
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b92fdf4980d4aceb"
   ],
-  "triaged": "2026-11-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/emit_parts.rs::practice#the practice ground drawn": {
@@ -18697,11 +18723,11 @@
   "date": "2026-11-19",
   "note": "the code refuses any garden under six full-sun hours; buildings cast at 20 ft, walls at about 5.25 ft and the tree at about 32.8 ft; small roofed things carry their own GUESS line",
   "pages": {
-   "0038-sunlight-and-shade-on-the-farm.drawing.html": "39789a60a4b44b03",
+   "0038-sunlight-and-shade-on-the-farm.drawing.html": "fb60b906a8365914",
    "0109-vegetable-gardens-at-a-samurai-residence-saien.drawing.html": "ca73ceae3ed6631a"
   },
   "reads": "2115b33d058a1636",
-  "research": "bfb53909d39525ac",
+  "research": "2e0e84a1f0946d90",
   "rests": [
    "0038-sunlight-and-shade-on-the-farm.drawing.html:106fb9ebea718da7",
    "0038-sunlight-and-shade-on-the-farm.drawing.html:518902ab7cde51b3",
@@ -18710,7 +18736,7 @@
    "0109-vegetable-gardens-at-a-samurai-residence-saien.drawing.html:a2d5a204d8ca856d",
    "0109-vegetable-gardens-at-a-samurai-residence-saien.drawing.html:e5e747ae6a1e52b8"
   ],
-  "triaged": "2026-11-22",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/fixtures.rs::hatch#the collection hatch": {
@@ -18846,16 +18872,16 @@
   "date": "2026-11-19",
   "note": "the no-genkan form behind a knob (p.parts.roji): a path from the middle gate to a stone at the reception room's court face",
   "pages": {
-   "0104-the-formal-entrance-and-a-guests-arrival-genkan.html": "17fc301f61dfc5af"
+   "0104-the-formal-entrance-and-a-guests-arrival-genkan.html": "430c27b7a4dc82e7"
   },
   "reads": "368a6f19b15bd714",
-  "research": "04a348a3fa4d7b9e",
+  "research": "ef18328646e339a1",
   "rests": [
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.html:508d759fa76d492e",
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.html:a90ce998c259c2d5",
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.html:fc0610901368c3d8"
   ],
-  "triaged": "2026-11-22",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/fixtures.rs::roji#roji stones": {
@@ -20488,13 +20514,13 @@
   "date": "2026-11-22",
   "note": "12 by 9 ft is the Sayama shikidai as the page reads and computes it; which side runs along the face is rightly a GUESS, since the page does not say",
   "pages": {
-   "0104-the-formal-entrance-and-a-guests-arrival-genkan.html": "17fc301f61dfc5af"
+   "0104-the-formal-entrance-and-a-guests-arrival-genkan.html": "430c27b7a4dc82e7"
   },
-  "research": "04a348a3fa4d7b9e",
+  "research": "ef18328646e339a1",
   "rests": [
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.html:e1ec5330d5eb4b91"
   ],
-  "triaged": "2026-11-22",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/layout.rs::Layout#the seating's plumbing": {
@@ -20537,15 +20563,15 @@
   "date": "2026-11-22",
   "note": "0090's drawing page records this generated-plan deviation",
   "pages": {
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea"
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "2658f4f49a7d1e4c"
   },
   "reads": "e2f0f577d76293aa",
-  "research": "61e8f7ae35b7e908",
+  "research": "fc3f77e678c23024",
   "rests": [
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:5315739264a24517",
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:f6386452fdabc60e"
   ],
-  "triaged": "2026-11-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/layout.rs::Layout.new#named court spine": {
@@ -20618,15 +20644,15 @@
   "date": "2026-11-19",
   "note": "",
   "pages": {
-   "0104-the-formal-entrance-and-a-guests-arrival-genkan.html": "17fc301f61dfc5af"
+   "0104-the-formal-entrance-and-a-guests-arrival-genkan.html": "430c27b7a4dc82e7"
   },
-  "research": "04a348a3fa4d7b9e",
+  "research": "ef18328646e339a1",
   "rests": [
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.html:459642a27a3630d1",
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.html:508d759fa76d492e",
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.html:95160ff513e325fa"
   ],
-  "triaged": "2026-11-22",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/layout.rs::Layout.seat_ell#kitchen abuts the house": {
@@ -20923,36 +20949,39 @@
  "rust/mode_a/src/compound/layout.rs::court_face#a building faces its court": {
   "body": "6dfa6c96640ef2d9",
   "claim": "a building faces its court - compound-walls-neribei-and-tsuijibei.drawing: a building backs onto its wall, so it faces away from it; the divider's two sides are the two courts of magistrates-compounds-jinya-and-yamen.drawing",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "8e7607f85d40312d",
   "core": "687fe460f2c11923",
   "date": "2026-11-23",
   "note": "each building faces away from the wall it backs onto: a divider building in the inner (north) court faces N and one in the outer court faces S, and a side-wall building faces the opposite way; this matches the two courts on either side of the divider",
   "pages": {
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea",
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "2658f4f49a7d1e4c",
    "0092-compound-walls-neribei-and-tsuijibei.drawing.html": "aec0fef5c25a07e2"
   },
-  "research": "aaa6e947ef32d0da",
+  "research": "7203023d3eef699e",
   "rests": [
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:321267106ac110d8",
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b92fdf4980d4aceb",
    "0092-compound-walls-neribei-and-tsuijibei.drawing.html:02ce4c097038a77e",
    "0092-compound-walls-neribei-and-tsuijibei.drawing.html:f335f68a1e164a0e"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/layout.rs::court_range#each court a step clear of its walls": {
   "body": "0121820539bd73e4",
   "claim": "each court a step clear of its walls - compound-walls-neribei-and-tsuijibei.drawing: a building a foot or two clear of the wall's face; the two courts either side of the divider, magistrates-compounds-jinya-and-yamen.drawing",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "912f37a96260a6bd",
   "core": "53c47eb63cc54dac",
   "date": "2026-11-23",
   "note": "CLEAR is 1.5 ft, inside \"a foot or two\"; the half-widths match the 3 ft compound wall, and the 1.5 ft gap off the divider is the figure §11 records",
   "pages": {
-   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "0ca8ec5d92f0bdea",
+   "0090-magistrates-compounds-jinya-and-yamen.drawing.html": "2658f4f49a7d1e4c",
    "0092-compound-walls-neribei-and-tsuijibei.drawing.html": "aec0fef5c25a07e2"
   },
   "reads": "4c990785e8b986d5",
-  "research": "aaa6e947ef32d0da",
+  "research": "7203023d3eef699e",
   "rests": [
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:321267106ac110d8",
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b92fdf4980d4aceb",
@@ -20960,6 +20989,7 @@
    "0092-compound-walls-neribei-and-tsuijibei.drawing.html:02ce4c097038a77e",
    "0092-compound-walls-neribei-and-tsuijibei.drawing.html:bbba3419b31507b3"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/layout.rs::door_at#a door's block": {
@@ -21014,15 +21044,17 @@
  "rust/mode_a/src/compound/layout.rs::door_specs#a stable entered at its gable": {
   "body": "a66889d9ee3e0c7a",
   "claim": "a stable entered at its gable - stables-umaya: the Shomei's three-bay warrior's stable, the most formal of its day, is gable-entered, and its earth passage (kusa-no-ma) runs the building's length before the stalls, the grooms' room across it - so a stable the program gives no door opens at a gable end into the passage, its door's middle at the passage's middle (449 T388: on its court face it opened into the grooms' room)",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "e12a08dfb20614cb",
   "core": "ea1ddd0ae5ce2d4f",
   "date": "2026-11-24",
   "note": "one door on a gable face at the passage's middle; gable entry attested, the single door a GUESS the drawing page records",
   "pages": {
-   "0108-stables-umaya.html": "9bfefdaec9b14bb4"
+   "0108-stables-umaya.html": "2c70c509f1a4e59d"
   },
   "reads": "b5f84525ff12f70e",
-  "research": "ba424d87e49f9fc4",
+  "research": "93de9dde22208eef",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/layout.rs::door_specs#an open shed doorless": {
@@ -21042,20 +21074,22 @@
  "rust/mode_a/src/compound/layout.rs::door_specs#the default door on the court face": {
   "body": "a66889d9ee3e0c7a",
   "claim": "the default door on the court face - the-formal-entrance-and-a-guests-arrival-genkan: guest doors feed courts and service doors work space; a building the program gives no door opens through the face toward its court",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "2cb7847084170916",
   "core": "ea1ddd0ae5ce2d4f",
   "date": "2026-11-23",
   "note": "a building with no door and none of the special kinds opens through its court face",
   "pages": {
-   "0104-the-formal-entrance-and-a-guests-arrival-genkan.html": "17fc301f61dfc5af"
+   "0104-the-formal-entrance-and-a-guests-arrival-genkan.html": "430c27b7a4dc82e7"
   },
   "reads": "b5f84525ff12f70e",
-  "research": "04a348a3fa4d7b9e",
+  "research": "ef18328646e339a1",
   "rests": [
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.html:459642a27a3630d1",
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.html:95160ff513e325fa",
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.html:a03546f09ade6617"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/layout.rs::door_specs#which gable": {
@@ -21116,16 +21150,16 @@
   "date": "2026-11-22",
   "note": "the porch projects from the face and its door is on the porch's outer face; the projecting board floor and the step-in from the palanquin are attested",
   "pages": {
-   "0104-the-formal-entrance-and-a-guests-arrival-genkan.html": "17fc301f61dfc5af"
+   "0104-the-formal-entrance-and-a-guests-arrival-genkan.html": "430c27b7a4dc82e7"
   },
   "reads": "ff0a97d60434aaaa",
-  "research": "04a348a3fa4d7b9e",
+  "research": "ef18328646e339a1",
   "rests": [
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.html:459642a27a3630d1",
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.html:a3162f7d1b6545a0",
    "0104-the-formal-entrance-and-a-guests-arrival-genkan.html:b7fc9b9f3ab3e27f"
   ],
-  "triaged": "2026-11-22",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/layout.rs::grown#the seating's plumbing": {
@@ -22075,13 +22109,13 @@
   "date": "2026-11-19",
   "note": "",
   "pages": {
-   "0099-the-hearing-court-shirasu.drawing.html": "dd0862ad66c3d9b5"
+   "0099-the-hearing-court-shirasu.drawing.html": "1aa90e1f82b63a0f"
   },
-  "research": "c4cd106ab182559c",
+  "research": "a1a3a53c722f51b2",
   "rests": [
    "0099-the-hearing-court-shirasu.drawing.html:b55c5a1de66c7efa"
   ],
-  "triaged": "2026-11-23",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/spec.rs::Face#the program read": {
@@ -36359,15 +36393,16 @@
  "rust/phases/src/driver.rs::RUN_W#the drain's run drawn": {
   "body": "485df2d92f2c6dc1",
   "claim": "the drain's run drawn - how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing: the drawn drain widens from a 1.2 ft head to a 5.5 ft outfall, the drain's own run onward drawn at that outfall width, 5.5 ft (the deleted `DRAIN_FT`), in field-drains-akusuiro.drawing's drainage-ditch class - a rice polder's outfall run too; on a dike-pond block the run past the outfall sluice is drawn at the ring canal's width instead (`driver::polder::sluice_channels`, 449 T431)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "4d9838f10fb13704",
   "core": "732a42dd766762cc",
   "date": "2026-11-25",
   "note": "5.5 ft is the drain's outfall rung, and the run onward is drawn at that width in the drainage-ditch class; the dike-pond exception matches `sluice_channels`",
   "pages": {
-   "0060-field-drains-akusuiro.drawing.html": "26cf766fc8fdc423",
+   "0060-field-drains-akusuiro.drawing.html": "59f1499b70b7ec4d",
    "0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html": "0d746c8f1f9f1707"
   },
-  "research": "118079b449f31503",
+  "research": "150e62c139888ce3",
   "rests": [
    "0060-field-drains-akusuiro.drawing.html:d0df1f98de058c4f",
    "0060-field-drains-akusuiro.drawing.html:d3e99aaa0ddc4599",
@@ -36375,6 +36410,7 @@
    "0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html:b60a8b29980e1035",
    "0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html:f480baa549c2f610"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver.rs::Refused#the driver": {
@@ -36423,14 +36459,15 @@
   "date": "2026-11-22",
   "note": "the page's \"a few steps off\" is its own guess and gives no figure; 12 ft is a calibration inside it",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6b26009a944726e2",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:8feb1eada8b008c2"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver.rs::STANDOFF_FT#the settlement's standoff": {
@@ -37039,19 +37076,21 @@
  "rust/phases/src/driver.rs::stage_sink#where the runoff goes": {
   "body": "5a60dc5a129abffe",
   "claim": "where the runoff goes - field-drains-akusuiro.drawing: a pond at the foot, the passing brook, or off the map",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "f7f0424218dfd771",
   "core": "0595ab6762b3af7d",
   "date": "2026-11-07",
   "note": "pond when rolled, otherwise the brook or off the map",
   "pages": {
-   "0060-field-drains-akusuiro.drawing.html": "26cf766fc8fdc423"
+   "0060-field-drains-akusuiro.drawing.html": "59f1499b70b7ec4d"
   },
   "reads": "f78f7d3865b40737",
-  "research": "8ff7ceb036c4856e",
+  "research": "21c112dd8577efe0",
   "rests": [
    "0060-field-drains-akusuiro.drawing.html:2ae22b1c1cd7eb3e",
    "0060-field-drains-akusuiro.drawing.html:fddf3b65d30ae7c2"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver.rs::whole#no map of a refused hamlet": {
@@ -37180,15 +37219,16 @@
   "date": "2026-11-24",
   "note": "the four reaches at the dike's inside foot (head, two flanks, tail) are the ring canal the page draws round the inside foot, on the field side",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6a36dbfd16346637",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:9081809619b0c364",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:9caeef52dbf26f47"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/check.rs::SIZE_EPS_FT#the size's grain": {
@@ -37337,21 +37377,23 @@
  "rust/phases/src/driver/check.rs::check#the tameike off the paddy": {
   "body": "83f9a2e2efefd9dd",
   "claim": "the tameike off the paddy - field-drains-akusuiro.drawing: the pond at the field's foot, below it - its whole water asked of the field past the drawing's slack (`lies_over` on a 64-point ring), not sixteen points of its rim (449 T435)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "7682cb31ee86576e",
   "core": "c0eb557cc284495d",
   "date": "2026-11-25",
   "note": "the pond at the field's foot; its center and its 64-point water are both asked of the field",
   "pages": {
-   "0060-field-drains-akusuiro.drawing.html": "26cf766fc8fdc423"
+   "0060-field-drains-akusuiro.drawing.html": "59f1499b70b7ec4d"
   },
   "reads": "e649c74b3261f12e",
-  "research": "8ff7ceb036c4856e",
+  "research": "21c112dd8577efe0",
   "rests": [
    "0060-field-drains-akusuiro.drawing.html:2ae22b1c1cd7eb3e",
    "0060-field-drains-akusuiro.drawing.html:c68b896ac3cc1631",
    "0060-field-drains-akusuiro.drawing.html:d3e99aaa0ddc4599",
    "0060-field-drains-akusuiro.drawing.html:fddf3b65d30ae7c2"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/check.rs::depth_inside#the map's checks": {
@@ -37399,16 +37441,17 @@
   "date": "2026-11-24",
   "note": "the ground is tested against the dike's outer face and sampled along the ring canal, matching the page's dry ground just off the dike and its outside-in order of water, dike, ring canal",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
   "reads": "0a2935971ee002de",
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6a36dbfd16346637",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6b26009a944726e2",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:8feb1eada8b008c2"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/check.rs::lies_over#the plot's whole area asked": {
@@ -37489,16 +37532,17 @@
   "date": "2026-11-24",
   "note": "seat_on_dike and seat_on_canal refuse a settlement whose ground lies over the dike's outer face or the ring canal, as the page's village on the dry ground off the dike requires",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
   "reads": "88909a6613b19427",
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6a36dbfd16346637",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6b26009a944726e2",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:8feb1eada8b008c2"
   ],
-  "triaged": "2026-11-25",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/check.rs::polder_checks#the way out past the waterside reeds": {
@@ -37617,17 +37661,18 @@
   "date": "2026-11-22",
   "note": "the relabel now holds: the code adds the dike's outer ring as a wall with no growth, so no way out can cross the dike or enter the diked fields. That matches the dike enclosing the polder \"all the way round\", a lane that \"stops at the flooded paddy\" and one that \"never crosses row crops\"",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd",
    "0081-village-lanes.drawing.html": "460fb5c616e3b1d5"
   },
   "reads": "de024bca8c3b6c41",
-  "research": "5f58ed5eb989d13e",
+  "research": "8934b7bdbf0390fe",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:f981425220ab2e60",
    "0081-village-lanes.drawing.html:bd66b84c6bda826f",
    "0081-village-lanes.drawing.html:ff5e303a5a16af8f"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/check/tests.rs::a_dry_plot_on_the_belts_ground_at_the_bands_windward_end_is_named#the checks' tests": {
@@ -38078,15 +38123,16 @@
   "date": "2026-11-24",
   "note": "two archetypes, the rice polder on a grid and the dike-pond block as a mosaic or chessboard, as attested.",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:07248ec0cda7080e",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:48a5898890bd6579",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:90c17d42d3739b49"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/plan.rs::POND_LAYOUTS#the dike-pond's layout": {
@@ -38098,14 +38144,15 @@
   "date": "2026-11-24",
   "note": "the table rolls the mosaic on two hamlets in three and the chessboard (`grid`) on the rest, as the page records, with the odds a GUESS",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:07248ec0cda7080e",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:90c17d42d3739b49"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/plan.rs::Plan#the plan": {
@@ -38275,15 +38322,16 @@
   "date": "2026-11-24",
   "note": "on a polder the brook knobs (`intake`, `brook_side`) are switched off. The page feeds a polder from its wild pond along a feeder to the inlet sluice, so it has no brook",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
   "reads": "ef98c6245b68085e",
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:0fbfef4e578bd457",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:152b5508568f62e5"
   ],
-  "triaged": "2026-11-25",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/plan.rs::plan#regional wind": {
@@ -38334,14 +38382,15 @@
   "date": "2026-11-09",
   "note": "polder only when asked, the recorded known gap",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
   "reads": "ef98c6245b68085e",
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:268186083f3ceadf"
   ],
-  "triaged": "2026-11-25",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/plan.rs::plan#water flow follows the fall": {
@@ -38866,17 +38915,18 @@
   "date": "2026-11-22",
   "note": "the 0072 drawing page now records the polder exception (the back to the landward shore, the belt still windward), and the code hands the cross normal away from the pond",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd",
    "0072-shelter-belts-on-a-villages-windward-side-bofurin.drawing.html": "1fc6cc6d67ef44a0"
   },
-  "research": "02ffccfda332019a",
+  "research": "3643ab9ba1dad070",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:152b5508568f62e5",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6b26009a944726e2",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:bf09b8d4b7a35d7b",
    "0072-shelter-belts-on-a-villages-windward-side-bofurin.drawing.html:70e1d65dbf9cecc4"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/polder.rs::landward#the tie": {
@@ -38932,10 +38982,11 @@
   "date": "2026-11-22",
   "note": "the outline's sides pushed outward to clear the outer face; the village stands on dry ground just off the dike, hard against it; the outer face is a varying band outside the inner one",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323",
-   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "ab92e43e839f458b"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "ab92e43e839f458b",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
-  "research": "07493b92162f7231",
+  "research": "c7626fc96dd724ba",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6b26009a944726e2",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:8feb1eada8b008c2",
@@ -38943,7 +38994,7 @@
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:46a44cd878ea07e4",
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:4d5302327cebd38f"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/polder.rs::off_the_dike#straight at the widest": {
@@ -38986,15 +39037,16 @@
   "date": "2026-11-22",
   "note": "`back: Some(landward(..))`, and offwind is recorded against the map's own wind",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
   "reads": "6c5594d0dd60350e",
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:152b5508568f62e5",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6b26009a944726e2"
   ],
-  "triaged": "2026-11-25",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/polder.rs::roll_polder#its belt to windward on the dry side": {
@@ -39006,17 +39058,18 @@
   "date": "2026-11-22",
   "note": "the belt's room and the reserved ground are taken from the map's own wind, with no belt between the houses and the dike; the 0019 drawing page records that as a GUESS",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd",
    "0072-shelter-belts-on-a-villages-windward-side-bofurin.drawing.html": "1fc6cc6d67ef44a0"
   },
   "reads": "6c5594d0dd60350e",
-  "research": "02ffccfda332019a",
+  "research": "3643ab9ba1dad070",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6b26009a944726e2",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:bf09b8d4b7a35d7b",
    "0072-shelter-belts-on-a-villages-windward-side-bofurin.drawing.html:70e1d65dbf9cecc4"
   ],
-  "triaged": "2026-11-25",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/polder.rs::roll_polder#its lines and no pond": {
@@ -39079,16 +39132,17 @@
   "date": "2026-11-24",
   "note": "the seat's ring is the polder's outline pushed out to the outer face's widest reach (`off_the_dike`), so the houses stand off the dike on its dry side, hard against their own polder; the page puts no figure on \"a few steps off the dike\", so the 12 ft is rightly a GUESS and a knob",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
   "reads": "6c5594d0dd60350e",
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6b26009a944726e2",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:8feb1eada8b008c2",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:bf09b8d4b7a35d7b"
   ],
-  "triaged": "2026-11-25",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/polder.rs::sluice_channel#the channel it shuts": {
@@ -39100,37 +39154,41 @@
   "date": "2026-11-22",
   "note": "finds the feeder, then the outfall, whose course passes through the sluice point, and returns its direction and drawn width; the board lies across the channel it blocks, and water crosses only at the gated sluices",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd",
    "0179-water-gates-and-sluices-shuimen.drawing.html": "54c4f48049320f90"
   },
-  "research": "a0e19584d6427732",
+  "research": "4b0a6b69b848f84c",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:f981425220ab2e60",
    "0179-water-gates-and-sluices-shuimen.drawing.html:067bd7a407956917",
    "0179-water-gates-and-sluices-shuimen.drawing.html:cf888beb9dde091c"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/polder.rs::sluice_channels#the crossings no narrower than the ring": {
   "body": "ed84aa741cc13b5c",
   "claim": "the crossings no narrower than the ring - UNRESEARCHED: on a dike-pond block the feeder into the inlet sluice and the outfall's run out of the outfall sluice each drawn no narrower than the ring canal where it meets the sluice - its join's width (`field::polder::joins`), the block's creek width, 6 to 8 ft (`field::polder::ditches`, polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing#ring-canal-width-dike-pond), so neither steps down from the ring under its sluice's board, as a channel is never drawn wider than the one feeding it (how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing); no page sizes a polder's feeder or its run beyond the dike, and taking the ring's width is the easier route where the record is silent; a rice polder's keep `FEEDER_W` and `RUN_W`. Before 449 T431 a dike-pond block's were 3 and 5.5 ft against a 6 to 8 ft ring",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "ea520f8ba6f2a8a2",
   "core": "ca01097ff180c13d",
   "date": "2026-11-25",
   "note": "on a dike-pond block the feeder is max(3, inlet join) and the run is max(5.5, outfall join), both equal to the creek width of 6 to 8 ft; the rule that a branch is drawn no wider than its parent is on 0068; no cited page sizes the feeder or the run",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd",
    "0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html": "0d746c8f1f9f1707"
   },
   "reads": "221236370cb25b9f",
-  "research": "0ba6e961d2a2c33b",
+  "research": "660e8cf8d20e9f05",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:0fbfef4e578bd457",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:425944624bb66aef",
    "0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html:73d0646a39f8d7dd",
    "0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html:e9e1c49b84a3b570"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/polder.rs::sluice_frame#the frame across its channel": {
@@ -39214,36 +39272,40 @@
   "date": "2026-11-24",
   "note": "this function only passes the plan's figures on and rolls the knobs; the claim rightly points to `polder_stage` for the order \"the dike, the ring canal, the field ditches and the paddies\" and the dike \"all the way round\"",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6a36dbfd16346637",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:9caeef52dbf26f47",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:f981425220ab2e60"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/polder.rs::stage_waterward#the channels they stop at": {
   "body": "0e8af15fa6219a01",
   "claim": "the channels they stop at - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: water crosses the dike only at gated sluices, the feeder at the inlet and the outfall's drain at the outfall, each at its drawn width (`sluice_channels`: 3 and 5.5 ft on a rice polder, the ring canal's 6 to 8 ft on a dike-pond block, 449 T431); reed-beds-and-the-marshs-edge-yoshihara.drawing: the reeds drawn to the water's edge, kept out of the water",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "65c7b4d7f91f9153",
   "core": "4a06c2cfb43684a3",
   "date": "2026-11-25",
   "note": "water crosses the dike only at the two sluice channels, at the widths `sluice_channels` gives, and the reeds run to the water",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd",
    "0074-reed-beds-and-the-marshs-edge-yoshihara.drawing.html": "fb7c4bec76071ea3"
   },
   "reads": "2c8ce14f5d4628d0",
-  "research": "ea907de837a4268d",
+  "research": "ffea05cff0549d89",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6a36dbfd16346637",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:f981425220ab2e60",
    "0074-reed-beds-and-the-marshs-edge-yoshihara.drawing.html:73411ab3787c3b91",
    "0074-reed-beds-and-the-marshs-edge-yoshihara.drawing.html:ecb2990932ed7ba1"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/polder.rs::stage_waterward#the reed strips": {
@@ -43299,14 +43361,15 @@
   "date": "2026-11-24",
   "note": "the band runs all the way round the inner face, and the gaps are the sluice points",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
   "reads": "8ba2220c8ea1a0b6",
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:f981425220ab2e60"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/dike.rs::dike#its trees": {
@@ -46191,14 +46254,15 @@
   "date": "2026-11-24",
   "note": "0.48, a calibrated strength set on Kuwabata, within the liberty the page grants.",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:363302c2e6652393",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:4141eca659aa9041"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::Ditch#a channel's record": {
@@ -46337,46 +46401,51 @@
   "date": "2026-11-24",
   "note": "the cited page says only that the drift is smooth and neighboring crossings move together; the wave shape is a fair GUESS",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:363302c2e6652393",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:4141eca659aa9041"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::OUTFALL_LEG_FT#the outfall's first leg": {
   "body": "bc6b3100eca3217b",
   "claim": "the outfall's first leg - GUESS: field-drains-akusuiro.drawing silent on its length; 60 ft, past the 40 ft dike so the turn is on open ground",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "6f323e5428281781",
   "core": "2ec2aaae96668595",
   "date": "2026-11-22",
   "note": "0060 gives the turn out of the exit but no length for the first leg",
   "pages": {
-   "0060-field-drains-akusuiro.drawing.html": "26cf766fc8fdc423"
+   "0060-field-drains-akusuiro.drawing.html": "59f1499b70b7ec4d"
   },
-  "research": "8ff7ceb036c4856e",
+  "research": "21c112dd8577efe0",
   "rests": [
    "0060-field-drains-akusuiro.drawing.html:f2a4519a87491d17"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::OUTFALL_PAST_FT#the outfall off the map": {
   "body": "6fd21e1999d6cc39",
   "claim": "the outfall off the map - field-drains-akusuiro.drawing: then straight down the fall off the map",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "6db7801d514818d8",
   "core": "04308503f1f6c23e",
   "date": "2026-10-31",
   "note": "an overshoot past the canvas edge, so the drain runs off the map",
   "pages": {
-   "0060-field-drains-akusuiro.drawing.html": "26cf766fc8fdc423"
+   "0060-field-drains-akusuiro.drawing.html": "59f1499b70b7ec4d"
   },
-  "research": "8ff7ceb036c4856e",
+  "research": "21c112dd8577efe0",
   "rests": [
    "0060-field-drains-akusuiro.drawing.html:2ae22b1c1cd7eb3e"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::POLDER_GAP_FT#the gaps": {
@@ -46408,13 +46477,14 @@
   "date": "2026-10-31",
   "note": "the page is silent on the size, so the size is a guess; polder() places the pond at the head, off the same corner as the inlet",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:152b5508568f62e5"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::POND_GAP_FT#the gaps": {
@@ -46469,14 +46539,15 @@
   "date": "2026-11-24",
   "note": "ring canal inside the dike's foot on the field side; the 6 and 12 ft offsets are not on the page, so GUESS is right",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6a36dbfd16346637",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:9caeef52dbf26f47"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::WHOLE_IN#whole modules among the strips": {
@@ -46536,16 +46607,17 @@
   "date": "2026-11-24",
   "note": "smooth sinusoidal drift scaled by DRIFT_SHARE of a module, sin·sin edge fade to zero at the block edge, chessboard returns (0,0)",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
   "reads": "04aabfeb90e748c5",
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:363302c2e6652393",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:4141eca659aa9041",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:90c17d42d3739b49"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::Warp.at#the rice polder's deformation": {
@@ -46601,18 +46673,21 @@
  "rust/phases/src/field/polder.rs::ditches#a creek's mouth on the ring canal": {
   "body": "6cc6f4949774cccb",
   "claim": "a creek's mouth on the ring canal - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: a creek between ponds stops where it meets the ring canal, its end drawn to the ring canal's middle line and no farther, never across it onto the dike's foot - each creek's course stops half its width short of the ring canal's middle line as the lattice places it, so its rounded end reaches about that line, short of it or past it where the warped lattice's line and the straight drain part (on Kuwabata's drain, five mouths from 0.441 ft short to 0.326 ft past, measured 2026-12-01, feature 358 T01; the two short mouths read with no gap at 7x and at fit zoom, the cap overlapping the drain's edge, glyph check 2026-12-01, feature 358 T03), inside the ring's water now the ring is no narrower than the creek (#ring-canal-width-dike-pond; every end's far reach inside the ring's far edge over 80 rolled dike-pond blocks, measured 2026-11-24, feature 449 T427) - drawn through to the line, the end of an 8 ft creek stood 4 ft past it, onto the dike's foot (4 of some 2,700 ends over 80 rolled blocks reached the dike's inner face, measured 2026-11-24, feature 449 T420)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "cea1fbb6208927e0",
   "core": "6d1d1b7cff1e1887",
   "date": "2026-12-01",
   "note": "§19 records this as a GUESS (end drawn to the ring canal's middle line and no farther); `short = w / 2.0` on the station span puts the rounded end at about that line; the 0.326 ft overshoot lies inside the ring's water, which is at least the creek's width, and never reaches the dike's foot",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
   "reads": "ce1969726ee48761",
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:3daf5360c896ad19"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::ditches#ditches on the warped lattice": {
@@ -46679,15 +46754,16 @@
   "date": "2026-11-24",
   "note": "a creek in every column gap through the same drift, as the page's GUESS.",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
   "reads": "ce1969726ee48761",
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:363302c2e6652393",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:94a31a926026b16f"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::ditches#the far flank": {
@@ -46730,55 +46806,63 @@
  "rust/phases/src/field/polder.rs::ditches#the ring canal": {
   "body": "6cc6f4949774cccb",
   "claim": "the ring canal - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: a ring canal round the inside foot of the dike, on the field side",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "5d19656fd9c9464c",
   "core": "6d1d1b7cff1e1887",
   "date": "2026-11-24",
   "note": "four trunks round the inside foot of the dike, with the corners as the ring",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
   "reads": "ce1969726ee48761",
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6a36dbfd16346637",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:9caeef52dbf26f47"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::ditches#the ring canal on a dike-pond block": {
   "body": "6cc6f4949774cccb",
   "claim": "the ring canal on a dike-pond block - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: on a dike-pond block the ring canal is drawn no narrower than the block's creeks, which open on it, a channel never drawn wider than the one it joins (how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing) - every reach of its four trunks, head, flanks and drain, at least the block's creek width (`creek_width`, 6 to 8 ft) - each of 0068's rungs under the least creek, so the whole ring is drawn at the creek's width - and the joins through the sluices carry it too (`joins`); the feeder and the outfall's run beyond the sluices are drawn at the ring's width too (`driver::polder::sluice_channels`, 449 T431), so neither steps down from it under its sluice's board; a rice polder's ring keeps the rungs. Before 449 T427 the trunks kept the rice rungs here too, and a 6 to 8 ft creek opened on a ring as narrow as the drain's head rung. The room it takes - centered `RING_FT` 6 ft out from the plots and 6 ft in from the dike's inner face, an 8 ft ring leaves 2 ft of clear ground on each side (2.0 ft at the widest creek rolled, over 80 rolled dike-pond blocks, measured 2026-11-24, feature 449 T427), so the ring is not moved",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "b7d06988cb50e138",
   "core": "6d1d1b7cff1e1887",
   "date": "2026-11-25",
   "note": "every trunk reach is max(rung, creek), and 0019 records this bound as a GUESS; a ring centered 6 ft from the plots, 8 ft wide, leaves 2 ft clear on each side",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd",
    "0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html": "0d746c8f1f9f1707"
   },
   "reads": "ce1969726ee48761",
-  "research": "0ba6e961d2a2c33b",
+  "research": "660e8cf8d20e9f05",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:425944624bb66aef",
    "0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html:73d0646a39f8d7dd",
    "0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html:e9e1c49b84a3b570"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::ditches#the widths": {
   "body": "6cc6f4949774cccb",
   "claim": "the widths - how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing: the rice polder's - from the inlet's corner the supply's two arms, 4.5 to 1.5 across the head and 4.0 to 1.5 down the inlet's flank, as a fan's canals A and B; a delivery 2.5 to 1.2 down each column, its head capped at 0.8 of the head canal's width where it leaves; the drain 1.2 to 5.5 ft across the tail to the outfall's corner. On a dike-pond block each reach of the ring takes its rung or the block's creek width, whichever is the wider (GUESS polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing#ring-canal-width-dike-pond, the next claim but one), and its column channels take no rung of this ladder, being the waterways its ponds lie among, not field ditches (dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing), at the creeks' width (the next claim)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "8ca1cf4a23ae1d6d",
   "core": "6d1d1b7cff1e1887",
   "date": "2026-11-24",
   "note": "rice rungs 4.5 to 1.5, 4.0 to 1.5, 2.5 to 1.2 with the head capped at 0.8 of the local width, drain 1.2 to 5.5; dike-pond reaches take the wider of rung and creek; the column channels are creeks, not field ditches",
   "pages": {
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "4081a9fc34433087",
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd",
    "0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html": "0d746c8f1f9f1707"
   },
   "reads": "ce1969726ee48761",
-  "research": "6e7dc1f4ede90ef3",
+  "research": "47a077e7a06cfde0",
   "rests": [
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:98af9cb0c036de90",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:425944624bb66aef",
@@ -46788,6 +46872,7 @@
    "0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html:b60a8b29980e1035",
    "0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html:bb9359b7865aa39b"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::fringe#the fringe's ring": {
@@ -46840,19 +46925,21 @@
  "rust/phases/src/field/polder.rs::outfall#the outfall's course": {
   "body": "038c8bb593c81fad",
   "claim": "the outfall's course - field-drains-akusuiro.drawing: the drain's own run onward bends out of the collector's exit heading, the turn held to 55 degrees or less, then straight down the fall off the map",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "dab1570a41c93f6d",
   "core": "08690b083147d14d",
   "date": "2026-10-31",
   "note": "the drain turns 45 degrees out of the collector's +across exit heading, then 45 more to run straight down the fall off the canvas, each turn within 55",
   "pages": {
-   "0060-field-drains-akusuiro.drawing.html": "26cf766fc8fdc423"
+   "0060-field-drains-akusuiro.drawing.html": "59f1499b70b7ec4d"
   },
   "reads": "39b99f50a7d95375",
-  "research": "8ff7ceb036c4856e",
+  "research": "21c112dd8577efe0",
   "rests": [
    "0060-field-drains-akusuiro.drawing.html:5430b16d81429901",
    "0060-field-drains-akusuiro.drawing.html:f2a4519a87491d17"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::plots#a dike-pond module never split": {
@@ -46884,14 +46971,15 @@
   "date": "2026-11-24",
   "note": "a merged pair's ring keeps the lattice's four corners and adds only mid-side points on the row line it spans",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
   "reads": "a79eb1cf3a97c754",
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:363302c2e6652393"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::plots#the chessboard's ponds single": {
@@ -46903,14 +46991,15 @@
   "date": "2026-11-02",
   "note": "chessboard forces pair=false and dikepond forces strips=1, so every pond is one square 160 ft module, as in \"its dikes the black lines and its ponds the squares\"",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
   "reads": "a79eb1cf3a97c754",
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:90c17d42d3739b49"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::plots#the dike-pond's parcels": {
@@ -46998,14 +47087,15 @@
   "date": "2026-11-24",
   "note": "any layout other than \"mosaic\" gives a straight chessboard with unpaired ponds; the per-hamlet roll is the layout knob's",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
   "reads": "66a8b3f2227e3ef0",
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:90c17d42d3739b49"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::polder#the feeder": {
@@ -47017,14 +47107,15 @@
   "date": "2026-11-24",
   "note": "a straight three-point line from the wild pond's middle, through its near shore, to the inlet, as the page's GUESS.",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
   "reads": "66a8b3f2227e3ef0",
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:0fbfef4e578bd457"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::polder#the grid's bearing": {
@@ -47058,15 +47149,16 @@
   "date": "2026-11-22",
   "note": "0019 gives a head inlet and a tail outfall and one pool polder's compass, but not which flank they share",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
   "reads": "66a8b3f2227e3ef0",
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:152b5508568f62e5",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:f981425220ab2e60"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::polder#the least polder": {
@@ -47163,14 +47255,15 @@
   "date": "2026-11-24",
   "note": "canal at RING_FT.0 out from the plots, inside the 12 ft inner envelope",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
   "reads": "66a8b3f2227e3ef0",
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6a36dbfd16346637"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::polder#the wild pond's place": {
@@ -47182,15 +47275,16 @@
   "date": "2026-11-02",
   "note": "pond_at sits POND_FT.2 up the fall from the inlet corner, on the inlet's flank x, so it feeds at the head where the inlet is; \"northwest\" read as head-side, as the claim says",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
   "reads": "66a8b3f2227e3ef0",
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:152b5508568f62e5",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:f981425220ab2e60"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::polder#the wild pond's size": {
@@ -47202,14 +47296,15 @@
   "date": "2026-11-22",
   "note": "0019 gives no size or distance for the wild pond",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
   "reads": "66a8b3f2227e3ef0",
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:152b5508568f62e5"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::polder#two sluices": {
@@ -47283,18 +47378,19 @@
   "date": "2026-11-24",
   "note": "a row creek only where a parcel ends at that row, each end on the column creek's midway station or its rounded mouth on the ring.",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323",
-   "0022-parcels-and-bunds-inside-a-polder-aze.drawing.html": "813289e9b0525746"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0022-parcels-and-bunds-inside-a-polder-aze.drawing.html": "813289e9b0525746",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
   "reads": "ce1969726ee48761",
-  "research": "f214c5a9e652b900",
+  "research": "a73c9e5470fe0112",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:07248ec0cda7080e",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:363302c2e6652393",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:94a31a926026b16f",
    "0022-parcels-and-bunds-inside-a-polder-aze.drawing.html:c34ac7096b3e1cd8"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::row_ditches#the row ditch's width": {
@@ -47369,17 +47465,20 @@
  "rust/phases/src/field/polder/creeks.rs::EASE_STEPS#the easing's steps": {
   "body": "be70738528c1d291",
   "claim": "the easing's steps - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: a mosaic that would pinch a creek is bent less, the bend eased a twentieth at a time until every corridor holds its creek - twenty steps, a twentieth of the full strength each, fine enough that an eased block keeps nearly all its drift (the worst of 51 rolled mosaics, 2026-11-24, feature 449 T420, needed its corridors about a fifth straighter)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "3a0d91604570ea8b",
   "core": "6643b45710cd857b",
   "date": "2026-11-24",
   "note": "20 steps of a twentieth each, as the page says",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:d17f9bc4d929a0ee"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder/creeks.rs::Lattice#the lattice's record": {
@@ -47438,20 +47537,23 @@
  "rust/phases/src/field/polder/creeks.rs::banks_held#room for the banks": {
   "body": "2eededa483d889c3",
   "claim": "room for the banks - dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing: one inset holds for the whole village, measured on its parcel of median area - a mosaic bent so far that a parcel of it cannot hold that bank, or folds its water over it, is bent less (`eased`), so no parcel falls to the least pond for the bend alone (the GM 2026-10-12, room before packing); polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing eases a block for its creeks only and is silent on its banks; 5 of 80 rolled mosaics at 15 households eased further, none below 0.65 of the drift (measured 2026-11-24, feature 449 T430)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "f8a958f109d057ef",
   "core": "8ff2f45c254f2252",
   "date": "2026-11-24",
   "note": "one village inset is taken from the laid plots, and every parcel either stays in rice or holds its bank; 0019 eases a block only for its creeks, so easing for the banks is correctly a GUESS",
   "pages": {
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "4081a9fc34433087",
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
-  "research": "cefe5aa8d2b5e3fc",
+  "research": "397cd4b881325275",
   "rests": [
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:0f2990d69aee9eb4",
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:5d8136b689a7529e",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:d17f9bc4d929a0ee"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder/creeks.rs::creek_width#one width a block": {
@@ -47475,40 +47577,46 @@
  "rust/phases/src/field/polder/creeks.rs::eased#room for the creeks": {
   "body": "d740c90a02b714fb",
   "claim": "room for the creeks - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: where the full bend would leave a corridor between two ponds narrower than the creek drawn in it (a canal between ponds about 6 to 8 ft wide, GUESS dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing), that block is bent less, so no creek is laid over a bank and no pond is drawn smaller (the GM 2026-10-12, room before packing) - the drift eased block by block; 13 of 51 rolled mosaics held a corridor of 4 to 7 ft under a creek of 6 to 8 (measured 2026-11-24, feature 449 T420)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "f901b9d92c1aa56b",
   "core": "db352781f938643e",
   "date": "2026-11-24",
   "note": "the page's recorded guess: a pinched block is eased a twentieth at a time (EASE_STEPS 20) until every corridor holds a creek of the block's one 6 to 8 ft width",
   "pages": {
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "4081a9fc34433087",
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
   "reads": "375da83108488322",
-  "research": "65490cfd859636b0",
+  "research": "4759b6e26894a0d9",
   "rests": [
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:ce56c3841e33c8c5",
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:e820ea31c8ba8dbd",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:d17f9bc4d929a0ee"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder/creeks.rs::eased#the banks held": {
   "body": "d740c90a02b714fb",
   "claim": "the banks held - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: this widens the page's recorded guess, whose sentence that a block with no corridor pinched keeps the whole bend no longer holds where a parcel would fold its water over its bank - the same steps also ask that every parcel holds its bank (`banks_held`, 449 T430), so a block keeps its whole bend only where no corridor is pinched and every parcel holds its bank (Kuwabata's does), and a block no step lets hold both is drawn with no bend at all (ease 0), its parcels then each their module; the bend is eased before any pond falls back to the least pond of 0018's drawing page because easing gives the parcel room where the least pond packs less water into it (the GM 2026-10-12, room before packing); 0019's page does not yet say this (a page need, 449 T430)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "0f5d5c59144e500a",
   "core": "db352781f938643e",
   "date": "2026-11-24",
   "note": "GUESS is the right label: none of the cited pages says whether a bend that keeps its corridors should still yield where a parcel would fold its water over its bank. The code matches the claim as written. It steps the ease down from 1 by twentieths, takes the first share where both the corridor test (`least < w`) and `banks(&laid)` hold, and otherwise falls back to `lay(0.0)` at ease 0 with every parcel its own module. It eases before the least pond of 0018 is reached. The claim also says openly that it widens §30's guess, and files the page change under 449 T430",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
   "reads": "375da83108488322",
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:363302c2e6652393",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:4141eca659aa9041",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:d17f9bc4d929a0ee"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder/creeks.rs::stations#the stations": {
@@ -49457,19 +49565,21 @@
  "rust/phases/src/seat/margins.rs::STANDOFF#seat standoff from the field": {
   "body": "80000291e77101ee",
   "claim": "seat standoff from the field - GUESS farmhouses-minka.drawing: our maps draw farmhouses 10 to 13 ft from the paddy, a figure the page builds from guesses; 12 ft, the band's near edge hugging the field",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "2e6b5c050edc9308",
   "core": "a3abfe64702ae4c7",
   "date": "2026-11-04",
   "note": "12 ft is inside the drawn 10 to 13 ft, which the page builds from guessed parts",
   "pages": {
-   "0029-farmhouses-minka.drawing.html": "28761adf1d2dece2"
+   "0029-farmhouses-minka.drawing.html": "edb0bd2a6eb95041"
   },
-  "research": "a3cfa2fba63bb45d",
+  "research": "6d8d110bc7f9b053",
   "rests": [
    "0029-farmhouses-minka.drawing.html:0596cd67c0df9440",
    "0029-farmhouses-minka.drawing.html:2f4048f3df8fcb07",
    "0029-farmhouses-minka.drawing.html:882eae57cf31d6f9"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/seat/margins.rs::TURN_SLACK#its salts, guards and sentinels": {
@@ -49576,14 +49686,15 @@
   "date": "2026-11-22",
   "note": "`dry` is the half-plane off the margin on the band's `out` side, so no belt ground falls between the houses and the margin; 0019's drawing page records leaving no belt by a dike as a GUESS (\"No page we read puts a belt between the houses and a dike\"), and nothing cited speaks to a field to windward",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd"
   },
   "reads": "880ccf131e22b39e",
-  "research": "0640985f1cb092b8",
+  "research": "10fc474f1f20e7e0",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:bf09b8d4b7a35d7b"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/seat/margins.rs::belt_swept#the belt along the windward fringe": {
@@ -49640,18 +49751,20 @@
  "rust/phases/src/seat/margins.rs::candidates#back turned off a flank": {
   "body": "0b84d3e135cc52e9",
   "claim": "back turned off a flank - GUESS: no page gives a cap; tier 1, a margin 45 to 90 degrees off the wind (both ends in, `SQUARE_EPS`) offers its back turned toward the wind just past the 45-degree bar, at most 45.5 degrees off its own normal (the bar and its half-degree slack), so the band still stands off the field; farmhouses-minka.drawing's quarter turn is a house's off the fall line, on a slope our maps do not draw",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "850f1a18c313299c",
   "core": "8fb42cd0bdd16788",
   "date": "2026-11-22",
   "note": "tier 1 for a dot in (-SQUARE_EPS, back_min_dot); its back is turned to 44.5 deg off the wind, a turn of 0.5 to 45.5 deg off its own normal, as the claim says; no page caps the turn, and 0029's quarter turn is off the fall line on a slope our maps do not draw",
   "pages": {
-   "0029-farmhouses-minka.drawing.html": "28761adf1d2dece2"
+   "0029-farmhouses-minka.drawing.html": "edb0bd2a6eb95041"
   },
   "reads": "8031ac794303597d",
-  "research": "a3cfa2fba63bb45d",
+  "research": "6d8d110bc7f9b053",
   "rests": [
    "0029-farmhouses-minka.drawing.html:9dd656a3a4653098"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/seat/margins.rs::candidates#one seat a margin": {
@@ -50192,18 +50305,20 @@
  "rust/phases/src/sink.rs::sink#where the runoff goes": {
   "body": "54b2390db0cb17a2",
   "claim": "where the runoff goes - field-drains-akusuiro.drawing: \"Where the passing brook comes near the collector's outfall, the drain joins it ... where it does not, the drain runs on as a ditch to the edge of the map, or to the pond at the field's foot\"",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "a09f9fe807e47471",
   "core": "ed789298432ef06c",
   "date": "2026-11-03",
   "note": "the pond if rolled, otherwise the brook or off the map; a pond that would sit too far below also goes off the map",
   "pages": {
-   "0060-field-drains-akusuiro.drawing.html": "26cf766fc8fdc423"
+   "0060-field-drains-akusuiro.drawing.html": "59f1499b70b7ec4d"
   },
-  "research": "8ff7ceb036c4856e",
+  "research": "21c112dd8577efe0",
   "rests": [
    "0060-field-drains-akusuiro.drawing.html:2ae22b1c1cd7eb3e",
    "0060-field-drains-akusuiro.drawing.html:fddf3b65d30ae7c2"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/sink/brook.rs::Brook#the brook as read": {
@@ -50580,18 +50695,20 @@
  "rust/phases/src/sink/crop.rs::Crop.pond_clear#the pond clear of the crop": {
   "body": "150fef4ff6904d7f",
   "claim": "the pond clear of the crop - field-drains-akusuiro.drawing: the pond at the field's foot",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "1269e84fd312d659",
   "core": "9b50a06dc2f4ecef",
   "date": "2026-11-03",
   "note": "the pond lies below the field, off its ring",
   "pages": {
-   "0060-field-drains-akusuiro.drawing.html": "26cf766fc8fdc423"
+   "0060-field-drains-akusuiro.drawing.html": "59f1499b70b7ec4d"
   },
-  "research": "8ff7ceb036c4856e",
+  "research": "21c112dd8577efe0",
   "rests": [
    "0060-field-drains-akusuiro.drawing.html:2ae22b1c1cd7eb3e",
    "0060-field-drains-akusuiro.drawing.html:fddf3b65d30ae7c2"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/sink/crop.rs::Crop.read#the outline as read": {
@@ -50783,17 +50900,19 @@
  "rust/phases/src/sink/offmap.rs::TURN_MAX_DEG#drain junction turn": {
   "body": "64982ea06762613f",
   "claim": "drain junction turn - field-drains-akusuiro.drawing: \"The turn is held to 55 degrees or less\"",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "02115f7d1079d815",
   "core": "20bdedb921d84145",
   "date": "2026-11-03",
   "note": "55 deg",
   "pages": {
-   "0060-field-drains-akusuiro.drawing.html": "26cf766fc8fdc423"
+   "0060-field-drains-akusuiro.drawing.html": "59f1499b70b7ec4d"
   },
-  "research": "8ff7ceb036c4856e",
+  "research": "21c112dd8577efe0",
   "rests": [
    "0060-field-drains-akusuiro.drawing.html:f2a4519a87491d17"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/sink/offmap.rs::confluence#the nearest fallen point, off the crop": {
@@ -50867,39 +50986,43 @@
  "rust/phases/src/sink/offmap.rs::lay#else off the map": {
   "body": "579f8122496c4fc0",
   "claim": "else off the map - field-drains-akusuiro.drawing: \"where it does not, the drain runs on as a ditch to the edge of the map\"",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "c3a7f6f2572583f1",
   "core": "d0d14ff93533f35d",
   "date": "2026-11-04",
   "note": "when no brook confluence is found, or the bowed run to it fails off_resting, the drain is laid as a searched run off the map (to: \"offmap\"), as the page says",
   "pages": {
-   "0060-field-drains-akusuiro.drawing.html": "26cf766fc8fdc423"
+   "0060-field-drains-akusuiro.drawing.html": "59f1499b70b7ec4d"
   },
   "reads": "3b8bf2aa01a44fc0",
-  "research": "8ff7ceb036c4856e",
+  "research": "21c112dd8577efe0",
   "rests": [
    "0060-field-drains-akusuiro.drawing.html:2ae22b1c1cd7eb3e",
    "0060-field-drains-akusuiro.drawing.html:f2a4519a87491d17",
    "0060-field-drains-akusuiro.drawing.html:fddf3b65d30ae7c2"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/sink/offmap.rs::lay#the drain joins the passing brook": {
   "body": "579f8122496c4fc0",
   "claim": "the drain joins the passing brook - field-drains-akusuiro.drawing: \"Where the passing brook comes near the collector's outfall, the drain joins it, as a district's drainage returned to the river to be taken up below\"",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "ca34aaf1dd92b7ce",
   "core": "d0d14ff93533f35d",
   "date": "2026-11-04",
   "note": "the run goes from the outfall to the confluence point with to: \"stream\", the drain joining the passing brook where it is in reach; the page sets no angle for the joint",
   "pages": {
-   "0060-field-drains-akusuiro.drawing.html": "26cf766fc8fdc423"
+   "0060-field-drains-akusuiro.drawing.html": "59f1499b70b7ec4d"
   },
   "reads": "3b8bf2aa01a44fc0",
-  "research": "8ff7ceb036c4856e",
+  "research": "21c112dd8577efe0",
   "rests": [
    "0060-field-drains-akusuiro.drawing.html:2ae22b1c1cd7eb3e",
    "0060-field-drains-akusuiro.drawing.html:5430b16d81429901",
    "0060-field-drains-akusuiro.drawing.html:bf7bb8a238b01bbb"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/sink/offmap.rs::lay#the run to the brook bowed": {
@@ -50990,17 +51113,19 @@
  "rust/phases/src/sink/pond.rs::ASPECT#pond's shape": {
   "body": "5a3d2a8f0bb32487",
   "claim": "pond's shape - GUESS field-drains-akusuiro.drawing: \"In a hamlet of fifteen households it is about 230 by 150 ft\"",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "7b78754cebfb952d",
   "core": "6549e844cf39733f",
   "date": "2026-11-03",
   "note": "230 by 150, recorded as a guess",
   "pages": {
-   "0060-field-drains-akusuiro.drawing.html": "26cf766fc8fdc423"
+   "0060-field-drains-akusuiro.drawing.html": "59f1499b70b7ec4d"
   },
-  "research": "8ff7ceb036c4856e",
+  "research": "21c112dd8577efe0",
   "rests": [
    "0060-field-drains-akusuiro.drawing.html:c68b896ac3cc1631"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/sink/pond.rs::BOW#bowed ditch": {
@@ -51078,33 +51203,37 @@
  "rust/phases/src/sink/pond.rs::SETBACK_LIMIT#set-back limit": {
   "body": "3e7d32b86d9c2b9a",
   "claim": "set-back limit - GUESS: searched, the record silent (feature 417 T36 pass P2a, 2026-10-25); 300 ft below the outfall - field-drains-akusuiro.drawing: \"A map whose pond would have to sit far below the fields sends its drain off the map as well\"",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "43b68c4e52bde64e",
   "core": "96d597a1d4b4b7e4",
   "date": "2026-11-22",
   "note": "the page states the rule (a pond that would sit \"far below the fields\" sends the drain off the map) but gives no figure, so 300 ft is correctly a GUESS; lay's `while d - h <= SETBACK_LIMIT` loop returns None past it, so the drain goes to another sink",
   "pages": {
-   "0060-field-drains-akusuiro.drawing.html": "26cf766fc8fdc423"
+   "0060-field-drains-akusuiro.drawing.html": "59f1499b70b7ec4d"
   },
-  "research": "8ff7ceb036c4856e",
+  "research": "21c112dd8577efe0",
   "rests": [
    "0060-field-drains-akusuiro.drawing.html:fddf3b65d30ae7c2"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/sink/pond.rs::SHARE#pond area": {
   "body": "fa8d479f5a8d41d2",
   "claim": "pond area - GUESS field-drains-akusuiro.drawing: \"The pond at a field's foot covers about three parts in a hundred of the paddy it drains\"",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "346f62918f7c040b",
   "core": "b9acb90ba650bc47",
   "date": "2026-11-03",
   "note": "3 in 100, recorded as a guess",
   "pages": {
-   "0060-field-drains-akusuiro.drawing.html": "26cf766fc8fdc423"
+   "0060-field-drains-akusuiro.drawing.html": "59f1499b70b7ec4d"
   },
-  "research": "8ff7ceb036c4856e",
+  "research": "21c112dd8577efe0",
   "rests": [
    "0060-field-drains-akusuiro.drawing.html:c68b896ac3cc1631"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/sink/pond.rs::SWAYS#sways across the fall": {
@@ -51122,18 +51251,20 @@
  "rust/phases/src/sink/pond.rs::ditch#the ditch to the pond": {
   "body": "b4fe703da426c68c",
   "claim": "the ditch to the pond - field-drains-akusuiro.drawing: the drain \"runs on as a ditch ... to the pond at the field's foot\", its course `BOW`'s and `LED_ROUND_DEG`'s",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "ccc2d7eebb4417b9",
   "core": "e2f33f7d4a4c7571",
   "date": "2026-11-03",
   "note": "runs on as a ditch to the pond",
   "pages": {
-   "0060-field-drains-akusuiro.drawing.html": "26cf766fc8fdc423"
+   "0060-field-drains-akusuiro.drawing.html": "59f1499b70b7ec4d"
   },
   "reads": "9da9fb452d3c1e8f",
-  "research": "8ff7ceb036c4856e",
+  "research": "21c112dd8577efe0",
   "rests": [
    "0060-field-drains-akusuiro.drawing.html:2ae22b1c1cd7eb3e"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/sink/pond.rs::fits#the pond's branch": {
@@ -51152,38 +51283,42 @@
  "rust/phases/src/sink/pond.rs::lay#a drain ending in a pond of its own": {
   "body": "3d09713c5481b4ee",
   "claim": "a drain ending in a pond of its own - GUESS: field-drains-akusuiro.drawing: \"A drain that ends in a pond of its own is our own guess\"",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "71bcbc36f919b111",
   "core": "6fc30654c86c5821",
   "date": "2026-11-22",
   "note": "the page records it as \"our own guess\"; lay ends the drain's run in a pond of its own, downhill of the outfall",
   "pages": {
-   "0060-field-drains-akusuiro.drawing.html": "26cf766fc8fdc423"
+   "0060-field-drains-akusuiro.drawing.html": "59f1499b70b7ec4d"
   },
   "reads": "52db29d119577b62",
-  "research": "8ff7ceb036c4856e",
+  "research": "21c112dd8577efe0",
   "rests": [
    "0060-field-drains-akusuiro.drawing.html:5430b16d81429901",
    "0060-field-drains-akusuiro.drawing.html:a6dd4c8ccae9300d"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/sink/pond.rs::lay#a pond at the field's foot": {
   "body": "3d09713c5481b4ee",
   "claim": "a pond at the field's foot - field-drains-akusuiro.drawing: \"about two maps in three lay a pond at the field's foot\"",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "3aca875f4a618476",
   "core": "6fc30654c86c5821",
   "date": "2026-11-03",
   "note": "the pond is seated downslope of the outfall, and no seat within the set-back limit means no pond (the drain goes off the map)",
   "pages": {
-   "0060-field-drains-akusuiro.drawing.html": "26cf766fc8fdc423"
+   "0060-field-drains-akusuiro.drawing.html": "59f1499b70b7ec4d"
   },
   "reads": "52db29d119577b62",
-  "research": "8ff7ceb036c4856e",
+  "research": "21c112dd8577efe0",
   "rests": [
    "0060-field-drains-akusuiro.drawing.html:2ae22b1c1cd7eb3e",
    "0060-field-drains-akusuiro.drawing.html:c68b896ac3cc1631",
    "0060-field-drains-akusuiro.drawing.html:fddf3b65d30ae7c2"
   ],
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/sink/pond.rs::lay#the pond's ring of reeds": {
@@ -52129,11 +52264,12 @@
   "date": "2026-11-22",
   "note": "each reach's bed (half its width either side of the reach, so its drawn width) is cut out of the strip by difference, so the reeds run to the water and stay out of it. The strip ends at the channel the sluice gate shuts, where the band is cut",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "fbbd3fc7b09ae8df",
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "ab92e43e839f458b",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.html": "c0fdf6ffa63486cd",
    "0074-reed-beds-and-the-marshs-edge-yoshihara.drawing.html": "fb7c4bec76071ea3"
   },
-  "research": "e4bb8a2f4e3d024e",
+  "research": "a07cb09b55c3fe9b",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:f981425220ab2e60",
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:e8c05b8d91b4cafc",
@@ -52141,7 +52277,7 @@
    "0074-reed-beds-and-the-marshs-edge-yoshihara.drawing.html:c7f27395e395df62",
    "0074-reed-beds-and-the-marshs-edge-yoshihara.drawing.html:ecb2990932ed7ba1"
   ],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/waterward.rs::slot#a side's list": {

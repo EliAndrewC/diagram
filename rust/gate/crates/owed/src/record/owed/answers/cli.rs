@@ -285,13 +285,44 @@ fn fail_line(code: i32, stderr: &str) -> Reply {
     }
 }
 
+// Why a declaration is refused for the check it names, or "". Its words before the first colon name the check: they open with one of
+// `OTHER_CHECKS`, and none of them is quote-check. What the finding after the colon mentions is not read.
+// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared
+fn misnamed(fixed_by: &str) -> String {
+    let named = fixed_by.split(':').next().unwrap_or("").to_lowercase();
+    let mut words = named
+        .split(|c: char| !c.is_ascii_alphanumeric() && c != '-')
+        .filter(|w| !w.is_empty());
+    if words.clone().any(|w| w == "quote-check") {
+        return "a fix of quote-check's own finding owes its confirming pass".to_owned();
+    }
+    if words.next().is_some_and(|w| OTHER_CHECKS.contains(&w)) {
+        return String::new();
+    }
+    format!(
+        "FIXED_BY= opens with the check whose finding was fixed, one of {}",
+        OTHER_CHECKS.join(", ")
+    )
+}
+
 // PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared
 fn run_fixed(root: &Path, parsed: &Parsed) -> Result<Reply, Fail> {
     let (q, notes) = (parsed.text("--q", ""), parsed.text("--notes", ""));
     if parsed.text("--answer", "") != "quote-check" || q.is_empty() || notes.is_empty() {
         return Ok(fail_line(2, "record-checked: FIXED_BY= declares a fix of another check's finding on quote-check notes: CHECK=quote-check Q=<NNNN> NOTES=<k,k> FIXED_BY=\"<check>: <its finding>\""));
     }
-    let (done, refused) = fixed_answer(root, q, notes, parsed.text("--fixed-by", ""))?;
+    let fixed_by = parsed.text("--fixed-by", "");
+    let why = misnamed(fixed_by);
+    if !why.is_empty() {
+        return Ok(fail_line(
+            2,
+            &format!(
+                "record-checked: REFUSED - {why}; nothing recorded. Run the check: make check-bundle Q={} FOR=quote-check NOTES={notes}",
+                zfill4(q)
+            ),
+        ));
+    }
+    let (done, refused) = fixed_answer(root, q, notes, fixed_by)?;
     if !refused.is_empty() {
         return Ok(fail_line(
             2,
