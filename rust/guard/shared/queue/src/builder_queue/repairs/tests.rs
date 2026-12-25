@@ -886,6 +886,11 @@ fn an_empty_apply_repair_moot_would_refuse_stays_offered() {
     assert!(!super::staged::deletions_only(&common, &root));
     assert!(super::staged::deletions_only(&common, &deletes));
     assert!(!super::staged::deletions_only(&common, &adds));
+    // an added line that opens as a diff's header does is an added line
+    put(&checkout.join("rust/b.rs"), "fn b() {\n++ x\n}\n");
+    git(&checkout, &["commit", "-qam", "a line of plus signs"]);
+    let plus = sha(&checkout, "HEAD");
+    assert!(!super::staged::deletions_only(&common, &plus));
 }
 
 // An entry a later ejection joined (two eject lines, two tasks) is answered task by task: a hand-in naming one task leaves it open

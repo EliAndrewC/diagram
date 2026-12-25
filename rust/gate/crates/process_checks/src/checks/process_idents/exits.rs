@@ -26,6 +26,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::diff::{Reader, Row};
 
 use super::cite::{self, Citation};
 use super::settings::Setting;
@@ -153,8 +154,9 @@ struct Diff {
 impl Diff {
     fn of(root: &Path, base: &str) -> Self {
         let mut out = Self::default();
-        // each side's file and next line
-        let (mut old, mut new) = ((0_usize, 0_usize), (0_usize, 0_usize));
+        // each side's file
+        let (mut old, mut new) = (0_usize, 0_usize);
+        let mut reader = Reader::default();
         let args = [
             "diff",
             "-U0",
@@ -165,29 +167,18 @@ impl Diff {
             "--dst-prefix=b/",
             base,
         ];
-        let start = |raw: &str, sign: char| {
-            raw.split_once(sign)
-                .and_then(|(_, r)| r.split([',', ' ']).next()?.parse().ok())
-                .unwrap_or(0)
-        };
-        let ended = streamed::git_each(root, &args, &mut |raw| {
-            if let Some(rest) = raw.strip_prefix("--- ") {
-                out.files
-                    .push(rest.strip_prefix("a/").unwrap_or(rest).to_owned());
-                old.0 = out.files.len() - 1;
-            } else if let Some(rest) = raw.strip_prefix("+++ ") {
-                out.files
-                    .push(rest.strip_prefix("b/").unwrap_or(rest).to_owned());
-                new.0 = out.files.len() - 1;
-            } else if raw.starts_with("@@") {
-                (old.1, new.1) = (start(raw, '-'), start(raw, '+'));
-            } else if let Some(text) = raw.strip_prefix('+') {
-                out.added.push(Line::at(new.0, new.1, text));
-                new.1 += 1;
-            } else if let Some(text) = raw.strip_prefix('-') {
-                out.removed.push(Line::at(old.0, old.1, text));
-                old.1 += 1;
+        let ended = streamed::git_each(root, &args, &mut |raw| match reader.read(raw) {
+            Row::Old(path) => {
+                out.files.push(path.unwrap_or_default().to_owned());
+                old = out.files.len() - 1;
             }
+            Row::New(path) => {
+                out.files.push(path.unwrap_or_default().to_owned());
+                new = out.files.len() - 1;
+            }
+            Row::Added(at, text) => out.added.push(Line::at(new, at, text)),
+            Row::Removed(at, text) => out.removed.push(Line::at(old, at, text)),
+            _ => {}
         });
         // a diff git broke off is read as none
         if ended {

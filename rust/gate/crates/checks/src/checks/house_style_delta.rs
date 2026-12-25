@@ -9,6 +9,7 @@ use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::diff::{Reader, Row};
 use l7r_base::layout::WORKTREES;
 use l7r_records::features::lookup::PATTERN;
 
@@ -90,31 +91,23 @@ fn exempt_spans(text: &str, path: &str) -> Vec<(usize, usize)> {
         .collect()
 }
 
-static HUNK: LazyLock<Regex> = LazyLock::new(|| pattern(r"\+(\d+)"));
 type Added = BTreeMap<String, Vec<(usize, String)>>;
 
 // Each path's added lines with their numbers, and every removed line's text, for the delta and untracked files.
 fn delta_lines(root: &Path, base: &str) -> (Added, BTreeSet<String>) {
     let (mut added, mut removed): (Added, BTreeSet<String>) = (BTreeMap::new(), BTreeSet::new());
-    let (mut path, mut line_no) = (String::new(), 0_usize);
+    let (mut path, mut reader) = (String::new(), Reader::default());
     for raw in git_text(root, &["diff", "-U0", base]).split('\n') {
-        if let Some(rest) = raw.strip_prefix("+++ b/") {
-            rest.clone_into(&mut path);
-        } else if raw.starts_with("@@") {
-            line_no = HUNK
-                .captures(raw)
-                .ok()
-                .flatten()
-                .and_then(|c| c.get(1).and_then(|m| m.as_str().parse().ok()))
-                .unwrap_or(0);
-        } else if let Some(text) = raw.strip_prefix('+').filter(|_| !raw.starts_with("+++")) {
-            added
+        match reader.read(raw) {
+            Row::New(Some(name)) => name.clone_into(&mut path),
+            Row::Added(line, text) => added
                 .entry(path.clone())
                 .or_default()
-                .push((line_no, text.to_owned()));
-            line_no += 1;
-        } else if let Some(text) = raw.strip_prefix('-').filter(|_| !raw.starts_with("---")) {
-            removed.insert(text.trim().to_owned());
+                .push((line, text.to_owned())),
+            Row::Removed(_, text) => {
+                removed.insert(text.trim().to_owned());
+            }
+            _ => {}
         }
     }
     let names: Vec<String> = added.keys().cloned().collect();

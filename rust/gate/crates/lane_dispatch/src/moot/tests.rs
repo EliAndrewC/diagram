@@ -954,3 +954,15 @@ fn a_develop_red_is_moot_on_its_own_tests_run_green_on_the_tip_since_its_filing(
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(r.stdout.contains("1 on staging"), "{}", r.stdout);
 }
+
+// Would catch an added line that opens as a diff's header does taken for the next file's name, the lines after it counted under that.
+#[test]
+fn an_added_line_that_opens_with_plus_signs_is_its_file_s() {
+    let w = world("moot-plus-signs", false);
+    commit(w.dir.path(), "rust/b.rs", "one\n++ b/two\nthree\n");
+    let lines = ["one", "++ b/two", "three"].map(str::to_owned).to_vec();
+    assert_eq!(
+        super::added(w.dir.path(), &head(w.dir.path())),
+        [("rust/b.rs".to_owned(), lines)]
+    );
+}

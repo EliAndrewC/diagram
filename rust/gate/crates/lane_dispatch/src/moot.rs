@@ -61,6 +61,7 @@ use std::io::Write as _;
 use std::path::Path;
 use std::process::Command;
 
+use l7r_base::diff::{rows, Row};
 use l7r_gate_core::Reply;
 use l7r_gate_land_base::ended_fixup;
 use l7r_gate_land_carry::eject_revert::of_record;
@@ -179,14 +180,13 @@ fn added(dir: &Path, sha: &str) -> Vec<(String, Vec<String>)> {
     )
     .unwrap_or_default();
     let mut out: Vec<(String, Vec<String>)> = Vec::new();
-    for l in diff.lines() {
-        if let Some(path) = l.strip_prefix("+++ ") {
-            let path = path.strip_prefix("b/").unwrap_or(path);
-            out.push((path.to_owned(), Vec::new()));
-        } else if let (Some(line), Some((_, lines))) = (l.strip_prefix('+'), out.last_mut()) {
-            if !line.trim().is_empty() {
+    for row in rows(&diff) {
+        match (row, out.last_mut()) {
+            (Row::New(Some(path)), _) => out.push((path.to_owned(), Vec::new())),
+            (Row::Added(_, line), Some((_, lines))) if !line.trim().is_empty() => {
                 lines.push(line.to_owned());
             }
+            _ => {}
         }
     }
     out.retain(|(p, ls)| !of_record(p) && !ls.is_empty());

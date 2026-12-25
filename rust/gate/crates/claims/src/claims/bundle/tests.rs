@@ -234,3 +234,15 @@ fn a_split_document_s_changed_lines_are_marked_in_the_whole() {
     assert_eq!(got[DOC], HashSet::from([3, 10]));
     assert_eq!(got.len(), 1, "{got:?}");
 }
+
+// Would catch an added line that opens as a diff's header does ending its file's lines, a later change left unmarked.
+#[test]
+fn a_line_changed_after_one_that_opens_with_plus_signs_is_marked() {
+    let root = fixture("claims-bundle-plus");
+    let path = "rust/phases/src/lib.rs";
+    let lib = std::fs::read_to_string(root.join(path)).unwrap();
+    let last = lib.lines().count() + 2;
+    put(&root, path, &format!("++ none\n{lib}// the end\n"));
+    let got = changed_lines(&root, "origin/main");
+    assert_eq!(got[path], HashSet::from([1, last]));
+}

@@ -92,7 +92,7 @@ fn a_new_file_under_a_root_scratch_directory_is_refused() {
 
 #[test]
 fn the_diff_reader_names_each_displaced_doc_and_passes_a_replaced_item() {
-    let diff = "+++ b/a.rs\n@@ -1,2 +1,4 @@\n // Doc of b.\n+fn a() {}\n+\n fn b() {}\n+++ b/c.rs\n@@ -1,2 +1,2 @@\n // Doc of d.\n-fn d() {}\n+fn e() {}\n+++ b/n.md\n@@ -1 +1,2 @@\n // not rust\n+fn x() {}\n x\n";
+    let diff = "+++ b/a.rs\n@@ -1,2 +1,4 @@\n // Doc of b.\n+fn a() {}\n+\n fn b() {}\n+++ b/c.rs\n@@ -1,2 +1,2 @@\n // Doc of d.\n-fn d() {}\n+fn e() {}\n+++ b/n.md\n@@ -1,2 +1,3 @@\n // not rust\n+fn x() {}\n x\n";
     assert_eq!(
         delta::displaced(diff),
         vec![
@@ -101,10 +101,13 @@ fn the_diff_reader_names_each_displaced_doc_and_passes_a_replaced_item() {
         ]
     );
     // an insertion that runs to the hunk's end has no old item after it
-    assert!(delta::displaced("+++ b/a.rs\n // Doc.\n+fn a() {}\n").is_empty());
+    assert!(delta::displaced("+++ b/a.rs\n@@ -1 +1,2 @@\n // Doc.\n+fn a() {}\n").is_empty());
+    // an inserted line that opens as a header does ends no run
+    let plus = "+++ b/a.rs\n@@ -1,2 +1,4 @@\n // Doc.\n+fn a() {}\n+++ x\n fn b() {}\n";
+    assert_eq!(delta::displaced(plus).len(), 1);
     // a `pub`, `pub(...)` and qualified item is an item too
     for new in ["pub fn a() {}", "pub(crate) async fn a() {}", "pub(super)"] {
-        let diff = format!("+++ b/a.rs\n // Doc.\n+{new}\n fn b() {{}}\n");
+        let diff = format!("+++ b/a.rs\n@@ -1,2 +1,3 @@\n // Doc.\n+{new}\n fn b() {{}}\n");
         assert_eq!(
             delta::displaced(&diff).len(),
             usize::from(new != "pub(super)"),

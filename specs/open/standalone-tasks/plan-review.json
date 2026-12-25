@@ -240,6 +240,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S129 (a changed line that opens as a diff's header does is read as text)": {
+   "sha256": "c4d6f9436ca09754b1c5abad2ae5ee88159278ee0d4878a240575deaa4e254d4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S129 Approach (checklist part A)": {
+   "sha256": "17d83ca99528db552f6e628005ee80ea0ad2028222a23b963c45e2ef2aaa44fc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1873,6 +1885,64 @@
      "why": "The task is the crates' kept build record and its base; the shell's stamp holds neither, so the task's words do not reach it. A neighbor found on the way, filed with an order, not a part of the ask dropped."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S129 (a changed line that opens as a diff's header does is read as text)",
+    "### S129 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One reader, l7r_base::diff, tells a header from a changed line by the hunk's own counts, for removed lines opening -- as well as added ones opening ++",
+     "class": "within",
+     "why": "The task asks for one reader that reads the hunk's own count; the removed side is the same cause."
+    },
+    {
+     "id": "D2",
+     "summary": "All five named sites take the shared reader, with modal_changed_keys beside owe_evidence",
+     "class": "within",
+     "why": "Every site the title names is covered, none left out or softened."
+    },
+    {
+     "id": "D3",
+     "summary": "Eight more sites with the same cause, builder_done/delta.rs displaced, and style.rs added take the same reader",
+     "class": "within",
+     "why": "It extends the mend to the same fault elsewhere; style.rs moves so that there is one reader, as asked."
+    },
+    {
+     "id": "D4",
+     "summary": "touch.rs, spec_paths.rs, criteria.rs, scope.rs, task_diff.rs, removed_runs, the task-box readers, stands.rs, unheld.rs, whole.rs, foreign.rs and triage.rs are left as they are",
+     "class": "within",
+     "why": "None is named by the task, and the plan gives for each group why such a line is not misread there, so no wrong outcome is left."
+    },
+    {
+     "id": "D5",
+     "summary": "tree/written.rs patched keeps its own reading of a patch about to be applied",
+     "class": "within",
+     "why": "Not a site the task names, and not the same case: its input's counts may be ignored on apply (--recount), so the count reader could miss a file, while the present reading can only name one too many."
+    },
+    {
+     "id": "D6",
+     "summary": "A line outside every hunk is no change; made-up test diffs without a hunk line gain one",
+     "class": "within",
+     "why": "It follows from reading by the hunk's count, which the task asks for; the fixtures are made to look like real diffs, and no check is relaxed."
+    },
+    {
+     "id": "D7",
+     "summary": "A deleted file's lines count as the modal's changed lines in the arbiter's evidence",
+     "class": "within",
+     "why": "It shows the arbiter more of the change, not less."
+    },
+    {
+     "id": "D8",
+     "summary": "Done is the shared reader's own tests plus a test of each mended site on a line opening ++, run on the old code to show the fault; no process rule changes",
+     "class": "within",
+     "why": "The task asks for the reader tested on such a line; this tests every mended site."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2273,6 +2343,62 @@
      "summary": "The shell's telling of a tool build, which judges by time alone, is left and filed as S161",
      "class": "within",
      "why": "The task is the crates' kept build record and its base; the shell's stamp holds neither, so the task's words do not reach it. A neighbor found on the way, filed with an order, not a part of the ask dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S129": {
+   "section_sha256": "6574bb9244ce347db2273e0cb086fd9aeedd3f636713fc708252893da598c02e",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One reader, l7r_base::diff, tells a header from a changed line by the hunk's own counts, for removed lines opening -- as well as added ones opening ++",
+     "class": "within",
+     "why": "The task asks for one reader that reads the hunk's own count; the removed side is the same cause."
+    },
+    {
+     "id": "D2",
+     "summary": "All five named sites take the shared reader, with modal_changed_keys beside owe_evidence",
+     "class": "within",
+     "why": "Every site the title names is covered, none left out or softened."
+    },
+    {
+     "id": "D3",
+     "summary": "Eight more sites with the same cause, builder_done/delta.rs displaced, and style.rs added take the same reader",
+     "class": "within",
+     "why": "It extends the mend to the same fault elsewhere; style.rs moves so that there is one reader, as asked."
+    },
+    {
+     "id": "D4",
+     "summary": "touch.rs, spec_paths.rs, criteria.rs, scope.rs, task_diff.rs, removed_runs, the task-box readers, stands.rs, unheld.rs, whole.rs, foreign.rs and triage.rs are left as they are",
+     "class": "within",
+     "why": "None is named by the task, and the plan gives for each group why such a line is not misread there, so no wrong outcome is left."
+    },
+    {
+     "id": "D5",
+     "summary": "tree/written.rs patched keeps its own reading of a patch about to be applied",
+     "class": "within",
+     "why": "Not a site the task names, and not the same case: its input's counts may be ignored on apply (--recount), so the count reader could miss a file, while the present reading can only name one too many."
+    },
+    {
+     "id": "D6",
+     "summary": "A line outside every hunk is no change; made-up test diffs without a hunk line gain one",
+     "class": "within",
+     "why": "It follows from reading by the hunk's count, which the task asks for; the fixtures are made to look like real diffs, and no check is relaxed."
+    },
+    {
+     "id": "D7",
+     "summary": "A deleted file's lines count as the modal's changed lines in the arbiter's evidence",
+     "class": "within",
+     "why": "It shows the arbiter more of the change, not less."
+    },
+    {
+     "id": "D8",
+     "summary": "Done is the shared reader's own tests plus a test of each mended site on a line opening ++, run on the old code to show the fault; no process rule changes",
+     "class": "within",
+     "why": "The task asks for the reader tested on such a line; this tests every mended site."
     }
    ],
    "verdict": "CLEAR"

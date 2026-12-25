@@ -33,6 +33,7 @@
 use std::path::Path;
 use std::process::Command;
 
+use l7r_base::diff::{rows, Row};
 use serde_json::Value;
 
 use super::Repair;
@@ -460,12 +461,14 @@ pub(super) fn deletions_only(common: &Path, sha: &str) -> bool {
         return false;
     };
     let (mut touched, mut added, mut outside) = (false, false, false);
-    for l in String::from_utf8_lossy(&diff.stdout).lines() {
-        if let Some(rest) = l.strip_prefix("diff --git ") {
-            outside = !of_record(rest.rsplit_once(" b/").map_or(rest, |(_, b)| b));
-            touched |= outside;
-        } else if outside && !l.starts_with("+++") {
-            added |= l.strip_prefix('+').is_some_and(|t| !t.trim().is_empty());
+    for row in rows(&String::from_utf8_lossy(&diff.stdout)) {
+        match row {
+            Row::File(rest) => {
+                outside = !of_record(rest.rsplit_once(" b/").map_or(rest, |(_, b)| b));
+                touched |= outside;
+            }
+            Row::Added(_, text) => added |= outside && !text.trim().is_empty(),
+            _ => {}
         }
     }
     touched && !added

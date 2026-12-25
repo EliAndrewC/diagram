@@ -299,3 +299,13 @@ fn exits_taken_out_are_said_by_their_words() {
     let at = |n: u32| format!("scripts/a.sh:{n} (its exit) at the base, a line of it taken out");
     assert_eq!(places(&root), [at(8), at(6), at(5)]);
 }
+
+// Would catch an added line that opens as a diff's header does taken for the next file's name, the exits after it read as that file's.
+// Asserts DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in.
+#[test]
+fn an_exit_after_a_line_that_opens_with_plus_signs_is_its_own_file_s() {
+    let root = at_base("pi-exits-plus", &[(CODE, &rust("NEW_RULE.bites", ""))]);
+    let body = format!("    let s = \"\n++ b/none\n\";\n{REFUSED}");
+    put(&root, CODE, &rust("NEW_RULE.bites", &body));
+    assert_eq!(places(&root), ["rust/gate/x.rs:7 (`f`)"]);
+}

@@ -8,6 +8,7 @@
 
 use std::path::Path;
 
+use l7r_base::diff::{rows, Row};
 use l7r_base::names::STANDALONE;
 use l7r_gate_comments::comment_form;
 
@@ -44,31 +45,32 @@ fn item(line: &str) -> bool {
 // holds a new item and ends at an unchanged line, said as "<path>: the doc comment <line> now stands on the inserted <item>". A doc
 // line, an attribute added on the old item, or the old item's own line rewritten (a removed line breaks the run) is none.
 pub(super) fn displaced(diff: &str) -> Vec<String> {
-    let lines: Vec<&str> = diff.lines().collect();
+    let lines: Vec<Row> = rows(diff).collect();
     let mut file = "";
     let mut found = Vec::new();
-    for (i, line) in lines.iter().enumerate() {
-        if let Some(path) = line.strip_prefix("+++ ") {
-            file = path.strip_prefix("b/").unwrap_or(path);
+    for (i, row) in lines.iter().enumerate() {
+        let doc = match row {
+            Row::New(path) => {
+                file = path.unwrap_or_default();
+                continue;
+            }
+            Row::Kept(text) => text.trim(),
+            _ => continue,
+        };
+        if comment_form::text(doc).is_none() {
             continue;
         }
-        let Some(doc) = line
-            .strip_prefix(' ')
-            .map(str::trim)
-            .filter(|l| comment_form::text(l).is_some())
-        else {
-            continue;
-        };
         if Path::new(file).extension().is_none_or(|e| e != "rs") {
             continue;
         }
         let run: Vec<&str> = lines[i + 1..]
             .iter()
-            .map_while(|l| l.strip_prefix('+').filter(|_| !l.starts_with("+++ ")))
+            .map_while(|row| match row {
+                Row::Added(_, text) => Some(*text),
+                _ => None,
+            })
             .collect();
-        let after = lines
-            .get(i + 1 + run.len())
-            .is_some_and(|l| l.starts_with(' '));
+        let after = matches!(lines.get(i + 1 + run.len()), Some(Row::Kept(_)));
         let first = run
             .iter()
             .map(|l| l.trim())

@@ -17,6 +17,7 @@
 
 use std::path::Path;
 
+use l7r_base::diff::{rows, Row};
 use l7r_gate_land_base::branches::short;
 
 // A snapshot's red where it reverts what `develop` holds: its `run` line's red unit and its `owed` line's `why`.
@@ -85,12 +86,9 @@ fn undone(tree: &Path, sha: &str, s: &str, path: &str) -> bool {
     let now = crate::git::git(tree, &["show", &format!("{s}:{path}")]).unwrap_or_default();
     let lines: Vec<&str> = now.lines().map(str::trim).collect();
     let have: std::collections::HashSet<&str> = lines.iter().copied().collect();
-    let lacks = diff
-        .lines()
-        .filter_map(|l| l.strip_prefix('+'))
-        .filter(|l| !l.starts_with("++"))
-        .map(str::trim)
-        .any(|l| !l.is_empty() && !have.contains(l));
+    let lacks = rows(&diff).any(
+        |row| matches!(row, Row::Added(_, l) if !l.trim().is_empty() && !have.contains(l.trim())),
+    );
     lacks
         || removed_runs(&diff)
             .iter()

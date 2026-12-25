@@ -433,3 +433,20 @@ fn an_attribute_above_a_macro_s_block_is_its_one_item_s() {
     let whole = Err("rust/gate/crates/plan/src/lib.rs:2".to_owned());
     assert_eq!(changed_by(two, "std::thread", to), whole);
 }
+
+// Would catch an added line that opens as a diff's header does taken for the next file's name, the file's later changes lost.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
+#[test]
+fn a_change_after_a_line_that_opens_with_plus_signs_is_its_own_file_s() {
+    let root = shape();
+    edit(&root, "//! x\n", "//! x\n// a\n++ none\n");
+    edit(&root, "    x > 1\n", "    x > 2\n");
+    let got = crate::rustc::kept::changed_lines(&root, "HEAD", &["rust".to_owned()]);
+    assert_eq!(
+        got.into_iter().collect::<Vec<_>>(),
+        [(
+            "rust/gate/crates/plan/src/lib.rs".to_owned(),
+            [1, 2, 10].into()
+        )]
+    );
+}

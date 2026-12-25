@@ -7,6 +7,7 @@ pub mod blocked;
 pub mod builder_pool;
 pub mod change_kind;
 pub mod cited_url;
+pub mod diff;
 pub mod difflib;
 pub mod env;
 pub mod escape;

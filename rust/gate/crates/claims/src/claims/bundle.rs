@@ -11,6 +11,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::diff;
 use l7r_base::pyjson::{dumps, sorted};
 use l7r_check_rounds::checks::pages::read_page;
 use serde_json::{json, Map, Value};
@@ -21,22 +22,20 @@ use super::index::{
     body_of, field, is, load_map, page_blocks, page_name, source_span, Cur, PageMemo, Row, INDEX,
     QUESTIONS,
 };
-use super::units::{items, splitlines};
+use super::units::items;
 use crate::record::repo::{fail, git, read_text, Fail};
 use crate::record::units::{digest, re};
 
 // The questions' part's answer: the numbered blocks, the snapshots, the pages read.
 type Cited = (Map<String, Value>, Map<String, Value>, PageMemo);
 
-static HUNK_LINE: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\A@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@"));
 static BACKTICKED: LazyLock<Regex> = LazyLock::new(|| re(r"`([A-Za-z_]\w*)"));
 // A claim whose label names a distance, gap or standoff.
 static DISTANCE: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?i)\b(?:distance|gaps?|standoff|apart|reach|clear of|off the|ft|feet)\b")
 });
 // This module's patterns, for the command's start to compile side by side ([`super::warm`]).
-pub(super) static WARM: [&LazyLock<Regex>; 3] = [&HUNK_LINE, &BACKTICKED, &DISTANCE];
+pub(super) static WARM: [&LazyLock<Regex>; 2] = [&BACKTICKED, &DISTANCE];
 
 const HEAD: [&str; 5] = [
     "# Bundle for impl-drift (feature 316)\n",
@@ -54,21 +53,17 @@ pub fn changed_lines(root: &Path, base: &str) -> HashMap<String, HashSet<usize>>
     if mb.is_empty() {
         return out;
     }
-    let mut path = String::new();
-    for line in splitlines(&git(root, &["diff", "-U0", mb])) {
-        if line.starts_with("+++ ") {
-            path = line
-                .strip_prefix("+++ b/")
-                .map_or_else(String::new, |_| line.chars().skip(6).collect());
-        } else if let Some(m) = (!path.is_empty())
-            .then(|| HUNK_LINE.captures(&line).ok().flatten())
-            .flatten()
-        {
-            let start: usize = m[1].parse().unwrap_or(0);
-            let n: usize = m.get(2).map_or(1, |g| g.as_str().parse().unwrap_or(0));
-            out.entry(path.clone())
-                .or_default()
-                .extend(start..start + n);
+    let changed = git(root, &["diff", "-U0", mb]);
+    let mut path = None;
+    for row in diff::rows(&changed) {
+        match (row, path) {
+            (diff::Row::New(name), _) => path = name,
+            (diff::Row::Hunk { new, .. }, Some(path)) => {
+                let (start, n) = new;
+                let lines = out.entry(path.to_owned()).or_default();
+                lines.extend(start..start + n);
+            }
+            _ => {}
         }
     }
     whole_lines(root, &mut out);

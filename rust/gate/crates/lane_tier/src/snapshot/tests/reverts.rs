@@ -299,3 +299,23 @@ fn the_same_reverts_state_is_owed_once_then_hourly_or_when_its_repair_moves() {
     assert!(one_step(&w, &m, 0.0, 500.0 + 3600.0, &mut seen));
     assert_eq!(owed(&w), 4, "not said again after an hour");
 }
+
+// Would catch a line the hand-in added that opens with plus signs taken for the diff's header, and so its loss moved to `develop`.
+// Asserts DEVELOP_KEEPS_TICKED_WORK.edited_file_read_by_lines.
+#[test]
+fn an_added_line_of_plus_signs_taken_out_by_an_eject_is_held() {
+    let w = World::new("check-reverts-plus");
+    let m = green();
+    let mut seen = None;
+    w.on_staging(&[("rust/c.rs", Some("x\n"))], "477 T20");
+    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
+    let handed = w.on_staging(&[("rust/c.rs", Some("x\n++ y\n"))], "477 T21");
+    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
+    assert_eq!(w.tip(DEVELOP), handed);
+    let short = &handed[..10];
+    let msg = format!("eject: revert 477-x T21 ({short}) of snapshot 0123456789 - red");
+    w.on_staging(&[("rust/c.rs", Some("x\n"))], &msg);
+    w.on_staging(&[("rust/c.rs", Some("x\nw\n"))], "477 T22");
+    assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
+    assert_eq!(w.tip(DEVELOP), handed);
+}

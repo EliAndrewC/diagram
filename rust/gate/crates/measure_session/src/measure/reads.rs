@@ -25,6 +25,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::diff::{rows, Row};
 use l7r_gate_core::record::args::{parse, Spec};
 use l7r_gate_core::record::bundle::thousands;
 use serde_json::Value;
@@ -218,11 +219,9 @@ pub fn known_lines(root: &Path, ask: &Ask, since: &str) -> HashSet<String> {
     if !touched.is_empty() {
         let mut args = vec!["log", "--all", &since, "--format=", "-p", "--"];
         args.extend(touched.iter().map(String::as_str));
-        for line in git(root, &args).lines() {
-            if !(line.starts_with("+++ ") || line.starts_with("--- ")) {
-                if let Some(rest) = line.strip_prefix('+').or_else(|| line.strip_prefix('-')) {
-                    out.insert(rest.to_owned());
-                }
+        for row in rows(&git(root, &args)) {
+            if let Row::Added(_, text) | Row::Removed(_, text) = row {
+                out.insert(text.to_owned());
             }
         }
     }

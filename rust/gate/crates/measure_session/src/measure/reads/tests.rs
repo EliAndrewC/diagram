@@ -658,3 +658,16 @@ fn the_rank_reads_an_untimed_record_and_counts_a_head_header() {
         (1, 1, text.len(), text.len())
     );
 }
+
+// Would catch a line taken out within the days, whose text opens as a diff's header does, left out of the history's lines.
+#[test]
+fn a_line_that_opens_as_a_header_is_of_the_history() {
+    let root = repo("reads-header");
+    let plan = root.join("specs/1-x/plan.md");
+    std::fs::write(&plan, format!("{PLAN}-- a line opening with minus signs\n")).unwrap();
+    commit_at(&root, "1999-12-31T22:00:00+0000", "add");
+    std::fs::write(&plan, PLAN).unwrap();
+    commit_at(&root, "2000-01-01T00:30:00+0000", "drop");
+    let known = known_lines(&root, &ask(false), "2000-01-01");
+    assert!(known.contains("-- a line opening with minus signs"));
+}

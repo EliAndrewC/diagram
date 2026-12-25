@@ -2,6 +2,7 @@
 // out yet - commits of the clone's own that a builder's base would lack, or the task's own done commit not yet carried.
 
 use l7r_base::builder_pool::Tree;
+use l7r_base::diff::{rows, Row};
 use l7r_gate_core::Reply;
 use l7r_paths::coordinator;
 
@@ -325,16 +326,16 @@ fn holds_lines(p: &Pool, sha: &str, path: &str, renames: &Renames) -> bool {
         &["diff", "--no-renames", "-U0", &from, sha, "--", path],
     );
     let change = String::from_utf8_lossy(&change).into_owned();
-    let marked = |mark: char, head: &str| -> Vec<&str> {
-        change
-            .lines()
-            .filter(|l| l.starts_with(mark) && !l.starts_with(head))
-            .map(|l| &l[1..])
-            .collect()
-    };
-    let (mut added, removed) = (marked('+', "+++"), marked('-', "---"));
+    let (mut added, mut removes) = (Vec::new(), false);
+    for row in rows(&change) {
+        match row {
+            Row::Added(_, line) => added.push(line),
+            Row::Removed(..) => removes = true,
+            _ => {}
+        }
+    }
     // settled by the change alone, before the renames are walked and the tip is searched
-    if diffed != Some(0) || !removed.is_empty() || added.is_empty() {
+    if diffed != Some(0) || removes || added.is_empty() {
         return false;
     }
     let now = staged_name(p, path, renames);

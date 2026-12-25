@@ -8,6 +8,7 @@
 
 use std::path::Path;
 
+use l7r_base::diff::{rows, Row};
 use l7r_base::tool::ask_git_private;
 use l7r_hooks::guards::house_style_hooks::british_outside_quotes;
 
@@ -40,22 +41,11 @@ fn prose(path: &str) -> bool {
 // Each path's added line numbers, read from a `-U0` diff.
 fn added(diff: &str) -> Vec<(String, Vec<usize>)> {
     let mut out: Vec<(String, Vec<usize>)> = Vec::new();
-    // the next added line's number, and how many the hunk still adds: within them a line that opens `+++` is text, not a header
-    let (mut line, mut left) = (0, 0);
-    for raw in diff.lines() {
-        if left > 0 && raw.starts_with('+') {
-            if let Some((_, lines)) = out.last_mut() {
-                lines.push(line);
-            }
-            line += 1;
-            left -= 1;
-        } else if let Some(path) = raw.strip_prefix("+++ b/") {
-            out.push((path.to_owned(), Vec::new()));
-        } else if let Some(hunk) = raw.strip_prefix("@@ ") {
-            let new = hunk.split(' ').find_map(|w| w.strip_prefix('+'));
-            let (at, count) = new.map_or(("", "0"), |w| w.split_once(',').unwrap_or((w, "1")));
-            line = at.parse().unwrap_or(0);
-            left = count.parse().unwrap_or(0);
+    for row in rows(diff) {
+        match (row, out.last_mut()) {
+            (Row::New(Some(path)), _) => out.push((path.to_owned(), Vec::new())),
+            (Row::Added(line, _), Some((_, lines))) => lines.push(line),
+            _ => {}
         }
     }
     out

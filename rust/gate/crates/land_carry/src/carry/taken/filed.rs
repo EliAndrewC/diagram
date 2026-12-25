@@ -13,6 +13,7 @@
 
 use std::path::Path;
 
+use l7r_base::diff::{rows, Row};
 use l7r_records::features::archive::{self, plan_parts, PLAN_DONE};
 
 use super::super::super::unfinished::{git, lines};
@@ -59,14 +60,11 @@ fn changed(root: &Path, sha: &str, path: &str) -> Result<(Vec<String>, Vec<Strin
     )?
     .1;
     let (mut added, mut removed) = (Vec::new(), Vec::new());
-    for line in diff.lines() {
-        if line.starts_with("+++") || line.starts_with("---") {
-            continue;
-        }
-        if let Some(l) = line.strip_prefix('+') {
-            added.push(l.to_owned());
-        } else if let Some(l) = line.strip_prefix('-') {
-            removed.push(l.to_owned());
+    for row in rows(&diff) {
+        match row {
+            Row::Added(_, l) => added.push(l.to_owned()),
+            Row::Removed(_, l) => removed.push(l.to_owned()),
+            _ => {}
         }
     }
     Ok((added, removed))

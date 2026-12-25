@@ -60,6 +60,10 @@ fn a_filing_the_tip_holds_by_content_is_held_and_no_other_is() {
         Some("# Plan\n\n### T10 (other)\n"),
     );
     assert_eq!(held(&root, &stub, &tip), Ok(false));
+    // nor where the plan line the tip lacks opens as a diff's header does
+    let plus = format!("{planned}++ a line\n");
+    let plus = filing(&root, &base, Some(&boxed), Some(&plus));
+    assert_eq!(held(&root, &plus, &tip), Ok(false));
     // a box removed that the tip still holds: not held
     let removed = filing(
         &root,

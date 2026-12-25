@@ -33,6 +33,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::diff::{rows, Row};
 
 use super::re;
 use super::readers::{fn_end, joined, modules_in, Func, Source};
@@ -104,14 +105,11 @@ pub(in super::super) fn changed_lines(
     args.extend(dirs.iter().map(String::as_str));
     let diff = crate::plan::git_line(root, &args);
     let mut file: Option<String> = None;
-    for line in diff.lines() {
-        if let Some(path) = line.strip_prefix("+++ ") {
-            file = path.strip_prefix("b/").map(str::to_owned);
-        } else if let (Some(f), Some(hunk)) = (&file, line.strip_prefix("@@ ")) {
-            let new = hunk.split(' ').nth(1).unwrap_or_default();
-            let mut parts = new.trim_start_matches('+').split(',');
-            let start: usize = parts.next().unwrap_or_default().parse().unwrap_or(0);
-            let count: usize = parts.next().map_or(1, |c| c.parse().unwrap_or(1));
+    for row in rows(&diff) {
+        if let Row::New(path) = row {
+            file = path.map(str::to_owned);
+        } else if let (Some(f), Row::Hunk { new, .. }) = (&file, row) {
+            let (start, count) = new;
             let taken: Vec<usize> = if count == 0 {
                 vec![start.saturating_sub(1), start]
             } else {

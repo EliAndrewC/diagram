@@ -216,3 +216,18 @@ fn a_long_line_is_scanned_to_its_end_and_a_word_counts_only_whole() {
     let whole = found("Centre, \u{e9}colour colour_x colours2 (COLOUR)");
     assert_eq!(whole, ["Centre", "COLOUR"]);
 }
+
+// Would catch an added line that opens with plus signs taken for the diff's header: the lines after it numbered short, or read as
+// another file's.
+#[test]
+fn a_line_after_one_that_opens_with_plus_signs_keeps_its_number_and_its_file() {
+    // Asserts HOUSE_STYLE_CORRECTED.delta_fails_quick.
+    let dir = base("plus-signs");
+    let text =
+        "the pre-existing colour stays here\n++count\n++ b/other.md\nan added behaviour line\n";
+    put(&dir, "base.md", text);
+    assert_eq!(
+        findings(&dir),
+        ["base.md:4: 'behaviour' - CLAUDE.md: American spellings, project-wide"]
+    );
+}

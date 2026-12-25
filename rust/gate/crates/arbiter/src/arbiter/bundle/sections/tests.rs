@@ -18,9 +18,19 @@ fn assert_close(a: f64, b: f64) {
 #[test]
 fn what_owes_a_round() {
     assert_eq!(
-        owe_evidence("quote-check:0094#k", "+ the k note"),
+        owe_evidence("quote-check:0094#k", "@@ -0,0 +1 @@\n+ the k note"),
         "a changed line in `owes-round.diff` names it"
     );
+    // a changed line that opens as a header does
+    for diff in [
+        "@@ -0,0 +1 @@\n+++ the k note",
+        "@@ -1 +0,0 @@\n--- the k note",
+    ] {
+        assert_eq!(
+            owe_evidence("quote-check:0094#k", diff),
+            "a changed line in `owes-round.diff` names it"
+        );
+    }
     assert_eq!(
         owe_evidence("quote-check:0094#unfootnoted", ""),
         "a changed line in `owes-round.diff` names it"
@@ -32,7 +42,7 @@ fn what_owes_a_round() {
         ),
         "`owes-round.diff` changes a file of 0094"
     );
-    let diff = "diff --git a/l7r/diagram/interactive/assets/modals/sheet/well.md b/x\n--- a\n+++ b/l7r/diagram/interactive/assets/modals/sheet/well.md\n-Entry: x\n+Entry: y\n+ continued\ndiff --git a/research/questions/0094-p.html b/research/questions/0094-p.html\n+++ b/research/questions/0094-p.html\n+x";
+    let diff = "diff --git a/l7r/diagram/interactive/assets/modals/sheet/well.md b/x\n--- a\n+++ b/l7r/diagram/interactive/assets/modals/sheet/well.md\n@@ -1 +1,3 @@\n-Entry: x\n+++ a list\n+Entry: y\n+ continued\ndiff --git a/research/questions/0094-p.html b/research/questions/0094-p.html\n+++ b/research/questions/0094-p.html\n@@ -0,0 +1 @@\n+x";
     assert_eq!(
         owe_evidence("modal-depiction:sheet/well", diff),
         "`owes-round.diff` changes its Entry, a continuation, the page 0094-p.html line(s)"

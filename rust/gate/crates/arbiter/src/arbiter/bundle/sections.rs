@@ -7,6 +7,7 @@ use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::diff::{rows, Row};
 use l7r_base::env::Rooted;
 use l7r_base::layout::common_git_dir;
 use l7r_base::layout::log_path_in;
@@ -55,7 +56,7 @@ static LOOSE: LazyLock<Regex> = LazyLock::new(|| {
     pyre(r"(?i)\b\d[\d,]*(?:\.\d+)?\s*(?:ft|feet|acres?|px|sq ft|degrees?|%|households?)\b")
 });
 static VALUE_UNIT: LazyLock<Regex> = LazyLock::new(|| pyre(r"^([\d,.]+)\s*(.*)"));
-static MODAL_KEY: LazyLock<Regex> = LazyLock::new(|| pyre(r"^[+-]([A-Z][A-Za-z]*):"));
+static MODAL_KEY: LazyLock<Regex> = LazyLock::new(|| pyre(r"^([A-Z][A-Za-z]*):"));
 static PAGE_IN: LazyLock<Regex> = LazyLock::new(|| pyre(r"research/questions/([^ ]+?\.html)"));
 
 // stdout on success, else "".
@@ -99,26 +100,24 @@ pub fn owe_evidence(slug: &str, diff: &str) -> String {
     let name = slug
         .split_once('#')
         .map_or_else(|| slug.split_once(':').map_or(slug, |p| p.1), |p| p.1);
-    let lines = py_lines(diff);
-    let changed = lines.iter().any(|ln| {
-        (ln.starts_with('+') || ln.starts_with('-'))
-            && !ln.starts_with("+++")
-            && !ln.starts_with("---")
-            && ln.contains(name)
-    });
+    let changed = rows(diff).any(
+        |row| matches!(row, Row::Added(_, text) | Row::Removed(_, text) if text.contains(name)),
+    );
     if matches!(name, "unfootnoted" | "gloss") || changed {
         return "a changed line in `owes-round.diff` names it".to_owned();
     }
     if !slug.contains('#')
-        && lines.iter().any(|ln| {
-            (ln.starts_with("diff --git") || ln.starts_with("+++ ") || ln.starts_with("--- "))
-                && ln.contains(&format!("/{name}-"))
+        && rows(diff).any(|row| match row {
+            Row::File(path) | Row::Old(Some(path)) | Row::New(Some(path)) => {
+                path.contains(&format!("/{name}-"))
+            }
+            _ => false,
         })
     {
         return format!("`owes-round.diff` changes a file of {name}");
     }
     if name.contains('/') {
-        let keys = modal_changed_keys(name, &lines);
+        let keys = modal_changed_keys(name, diff);
         if !keys.is_empty() {
             return format!("`owes-round.diff` changes its {} line(s)", keys.join(", "));
         }
@@ -127,31 +126,22 @@ pub fn owe_evidence(slug: &str, diff: &str) -> String {
 }
 
 // The keyed lines a diff changes in the modal file of `name`, and each research page it touches.
-pub fn modal_changed_keys(name: &str, lines: &[&str]) -> Vec<String> {
+pub fn modal_changed_keys(name: &str, diff: &str) -> Vec<String> {
     let (mut keys, mut in_modal): (Vec<String>, bool) = (Vec::new(), false);
-    for ln in lines {
-        if ln.starts_with("diff --git") || ln.starts_with("+++ ") || ln.starts_with("--- ") {
-            if ln.starts_with("+++ ") || ln.starts_with("diff --git") {
-                in_modal = ln.contains(&format!("modals/{name}.md"));
-                if let Some(c) = PAGE_IN.captures(ln).ok().flatten() {
-                    let label = format!("the page {}", &c[1]);
-                    if !keys.contains(&label) {
-                        keys.push(label);
-                    }
-                }
+    for row in rows(diff) {
+        let label = match row {
+            Row::File(path) | Row::New(Some(path)) => {
+                in_modal = path.contains(&format!("modals/{name}.md"));
+                let page = PAGE_IN.captures(path).ok().flatten();
+                page.map(|c| format!("the page {}", &c[1]))
             }
-            continue;
-        }
-        if in_modal && (ln.starts_with('+') || ln.starts_with('-')) {
-            let label = MODAL_KEY
-                .captures(ln)
-                .ok()
-                .flatten()
-                .map_or_else(|| "a continuation".to_owned(), |c| c[1].to_owned());
-            if !keys.contains(&label) {
-                keys.push(label);
+            Row::Added(_, text) | Row::Removed(_, text) if in_modal => {
+                let key = MODAL_KEY.captures(text).ok().flatten();
+                Some(key.map_or_else(|| "a continuation".to_owned(), |c| c[1].to_owned()))
             }
-        }
+            _ => None,
+        };
+        keys.extend(label.filter(|l| !keys.contains(l)));
     }
     keys
 }

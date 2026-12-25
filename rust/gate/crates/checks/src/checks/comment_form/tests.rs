@@ -123,3 +123,17 @@ fn a_file_that_cannot_be_read_is_left_and_counted_unchanged() {
     assert!(!rewritten(&dir, "rust/missing.rs", &swept));
     assert!(!dir.join("rust/missing.rs").exists());
 }
+
+// Would catch an added line that opens as a diff's header does taken for the next file's name, a doc marker after it passed.
+// Asserts CODE_COMMENT_SAYS_WHY.one_comment_form.
+#[test]
+fn a_doc_marker_after_a_line_that_opens_with_plus_signs_is_refused() {
+    let dir = repo("comment-form-plus");
+    put(&dir, "rust/a.rs", "const A: &str = \"\n\";\nfn a() {}\n");
+    commit(&dir);
+    based(&dir);
+    let text = "const A: &str = \"\n++ b/none\n\";\nfn a() {}\n/// a new doc\nfn b() {}\n";
+    put(&dir, "rust/a.rs", text);
+    let got = run(&dir, "--delta").stderr;
+    assert!(got.starts_with("rust/a.rs:5: `///`\n\n"), "{got}");
+}

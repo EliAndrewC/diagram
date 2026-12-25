@@ -9,6 +9,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
+use l7r_base::diff::{rows, Row};
 use l7r_gate_comments::comment_form::{doc_marks, plain, text};
 
 use super::{git_text, git_z, Outcome};
@@ -23,8 +24,7 @@ fn added(root: &Path) -> Added {
         .filter(|b| !b.is_empty())
         .unwrap_or_else(|| "HEAD".to_owned());
     let mut out: Added = BTreeMap::new();
-    let mut path = String::new();
-    for raw in git_text(
+    let diff = git_text(
         root,
         &[
             "diff",
@@ -35,29 +35,21 @@ fn added(root: &Path) -> Added {
             "--",
             "*.rs",
         ],
-    )
-    .lines()
-    {
-        if let Some(rest) = raw.strip_prefix("+++ ") {
-            rest.strip_prefix("b/")
-                .unwrap_or(rest)
-                .clone_into(&mut path);
-        } else if let Some(hunk) = raw.strip_prefix("@@ ") {
-            // `@@ -a,b +c,d @@`: lines c to c+d-1 added (d 1 when left out)
-            let new = hunk
-                .split(' ')
-                .nth(1)
-                .unwrap_or_default()
-                .trim_start_matches('+');
-            let (first, count) = new.split_once(',').unwrap_or((new, "1"));
-            let (first, count): (usize, usize) =
-                (first.parse().unwrap_or(0), count.parse().unwrap_or(0));
-            if let Some(lines) = out
-                .entry(path.clone())
-                .or_insert_with(|| Some(BTreeSet::new()))
-            {
-                lines.extend(first..first + count);
+    );
+    let mut path = None;
+    for row in rows(&diff) {
+        match (row, path) {
+            (Row::New(name), _) => path = name,
+            (Row::Hunk { new, .. }, Some(path)) => {
+                let (first, count) = new;
+                if let Some(lines) = out
+                    .entry(path.to_owned())
+                    .or_insert_with(|| Some(BTreeSet::new()))
+                {
+                    lines.extend(first..first + count);
+                }
             }
+            _ => {}
         }
     }
     for name in l7r_base::untracked::under(root, &["*.rs"]) {

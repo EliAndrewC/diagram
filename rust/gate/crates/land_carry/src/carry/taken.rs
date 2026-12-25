@@ -20,6 +20,7 @@
 use std::collections::HashMap;
 use std::path::Path;
 
+use l7r_base::diff::{rows, Row};
 use l7r_gate_plan::plan::template::without_stub;
 use l7r_records::features::tasks::{done_text, joined, DONE};
 use l7r_records::features::{archive, task_view};
@@ -51,22 +52,12 @@ fn boxes(text: &str) -> HashMap<&str, Vec<&str>> {
 
 // The line numbers (1-based) of the new side a `git diff -U0` adds.
 fn added(diff: &str) -> Vec<usize> {
-    let mut out = Vec::new();
-    let mut at = 0;
-    for line in diff.lines() {
-        if let Some(head) = line.strip_prefix("@@ ") {
-            // in `-a[,b] +c[,d] @@` the new side opens at c
-            at = head
-                .split(' ')
-                .find_map(|w| w.strip_prefix('+'))
-                .and_then(|w| w.split(',').next()?.parse().ok())
-                .unwrap_or(0);
-        } else if line.starts_with('+') && !line.starts_with("+++") {
-            out.push(at);
-            at += 1;
-        }
-    }
-    out
+    rows(diff)
+        .filter_map(|row| match row {
+            Row::Added(at, _) => Some(at),
+            _ => None,
+        })
+        .collect()
 }
 
 // Returns `merged` without the boxes the pick filed again, with the ids dropped. A box is dropped where it stands at an `added`

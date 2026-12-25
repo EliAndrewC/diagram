@@ -355,6 +355,10 @@ fn at_staged_a_split_file_missing_an_added_line_still_refuses() {
     let (_dir, e, root) = split_world("pool-held-split-missing", "row 2\nrow 9\n");
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);
     handed_unfiled(&said);
+    // nor is one that opens with plus signs taken for the diff's header
+    let (_dir, e, root) = split_world("pool-held-split-plus", "row 2\n++ row 9\n");
+    let said = run(&words(&["take", "T01", "9001"]), &root, &e);
+    handed_unfiled(&said);
 }
 
 // The world of a superseded edit: the clone commits `x.md` three times (lines added, then replaced, then cut), so the lines the

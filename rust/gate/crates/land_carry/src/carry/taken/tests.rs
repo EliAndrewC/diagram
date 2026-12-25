@@ -26,6 +26,11 @@ fn a_zero_context_diff_names_the_new_side_s_added_lines() {
     let diff =
         "diff --git a/t b/t\n--- a/t\n+++ b/t\n@@ -3 +3,2 @@\n-x\n+y\n+z\n@@ -9,0 +10 @@ x\n+w\n";
     assert_eq!(added(diff), [3, 4, 10]);
+    // an added line that opens with plus signs is counted as any other is
+    assert_eq!(
+        added("+++ b/t\n@@ -3 +3,3 @@\n-x\n+++y\n+++ z\n+w\n"),
+        [3, 4, 5]
+    );
 }
 
 #[test]
