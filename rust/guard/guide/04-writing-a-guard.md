@@ -124,8 +124,8 @@ above.
 <!-- PROCESS: GUARD_ESCAPE_STATES_REASON.prompt_excepted -->
 **An escape is an invocation too.** Every guard's BLOCKING decision is anchored through
 [`rust/guard/shared/base/src/escape.rs`](../shared/base/src/escape.rs), and every token matched in a COMMAND goes through
-`l7r_base::escape::used` (`hm_escape.py escape <TOKEN>` until feature 449 T129), which blanks heredocs and quoted strings, drops search-command
-segments and drops `for VAR in` word lists; that file's own tests hold it (`a_mention_is_not_an_escape`,
+`l7r_base::escape::used` (`hm_escape.py escape <TOKEN>` until feature 449 T129), which blanks heredocs and quoted strings, drops what
+a search looks for (`escape/search.rs`: whatever keyword, wrapper or bracket leads it, 523 T63) and drops `for VAR in` word lists; that file's own tests hold it (`a_mention_is_not_an_escape`,
 `a_searcher_s_leading_assignment_is_an_escape`). NOTHING CHECKS THAT EVERY TOKEN GOES THROUGH IT, or that every branch an escape
 opens records it: the census that listed every `*_OK` and refused an unclassified one was a Python test, deleted with the others
 (449 T78, `ad8097a50b`), and no Rust test took its place. So the author of a new escape holds both by hand: decide a command's

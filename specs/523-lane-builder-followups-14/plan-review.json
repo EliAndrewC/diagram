@@ -583,6 +583,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T63": {
+   "section_sha256": "5a33298288678efed557e1918e24a30371fa77bdac5f4c91dadc09db5f2a9975",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Item 1: the program is found past shell openers, redirections, assignments and wrappers with their options; git past its options; git log -S/-G/--grep and find -exec grep are searches",
+     "class": "within",
+     "why": "The task line names do, if, then, ! and xargs; this covers all of them and the same cause's other openers."
+    },
+    {
+     "id": "D2",
+     "summary": "Item 2: in `used`, a command also starts after a lone &, in brackets, substitutions, backticks, function bodies, case arms and an interpreter's -c string; an escaped operator or line end starts none",
+     "class": "within",
+     "why": "Same fault (a search not recognized as one) at the places the cut misses; it widens what the line asks and leaves none of it out."
+    },
+    {
+     "id": "D3",
+     "summary": "Item 3: an assignment before the searcher, a trailing # TOKEN: why, and a token on another command of the same loop still count as uses",
+     "class": "within",
+     "why": "The line faults a token that is ONLY searched for; these are tokens given, not mentioned, so refusing them would be a new fault."
+    },
+    {
+     "id": "D4",
+     "summary": "sed and awk (gawk, mawk) are searchers in `used`: an unquoted token in their program is a mention",
+     "class": "within",
+     "why": "Answers round 1's D6: the narrowing to the grep family is gone, and the text now meets 'never where it is mentioned'."
+    },
+    {
+     "id": "D5",
+     "summary": "sed and awk are searchers in `used` alone; house_style_hooks.rs still reads what a sed -i writes",
+     "class": "within",
+     "why": "The line is about an escape token counted as used; that guard reads no token there, and dropping sed -i would hide a write from it."
+    },
+    {
+     "id": "D6",
+     "summary": "house_style_hooks.rs gains item 1 and not item 2",
+     "class": "within",
+     "why": "The line asks nothing of that caller, which reads no escape token there; it gets the raw command, where brackets in quoted text are prose."
+    },
+    {
+     "id": "D7",
+     "summary": "The substring match, the reason read at the first mention and the bare token's reason are left to T54",
+     "class": "within",
+     "why": "The line sets the filed substring fault (T54) beside this new one; a token only searched for no longer counts as used, so no shell text is logged for it here. T54's own line is not in the bundle: that it names all three is the plan's statement, not checked."
+    },
+    {
+     "id": "D8",
+     "summary": "The decision GUARD_ESCAPE_STATES_REASON.used_not_mentioned and the messages are unchanged; the code comes to the text, with new cases shown failing on the old code first",
+     "class": "within",
+     "why": "The line says the decision's text stands and 'fix: code'."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -741,6 +797,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "round-arbiter"
+  },
+  "### T63 (a token only searched for behind `do`, `if`, `xargs` or in a `$(...)` counts as used)": {
+   "sha256": "7d1693ef78bc58e3814b8834950fa78694f0e5beb63dbc2670f2b0f31825e44f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T63 Approach (checklist part A)": {
+   "sha256": "3153329f411194cfb6e60c1584cdde2f8ab10e6d3151195e2b9a829c2b94f31c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1597,6 +1665,126 @@
    ],
    "tasks": [
     "T38"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T63 (a token only searched for behind `do`, `if`, `xargs` or in a `$(...)` counts as used)",
+    "### T63 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The program run is found past shell keywords, redirections, assignments and wrappers with their options; git past its options, find from its -exec",
+     "class": "within",
+     "why": "The task's own cause: a search is known only by its segment's first word, so do, if, then, ! and xargs hide it."
+    },
+    {
+     "id": "D2",
+     "summary": "In used, a command also starts after a lone &, in brackets, substitutions, backticks, function bodies, case arms and an interpreter's -c string",
+     "class": "within",
+     "why": "Same cause and same wrong outcome in places the task line does not list; it widens the fix toward the decision's 'never where it is mentioned'."
+    },
+    {
+     "id": "D3",
+     "summary": "Still a use: an assignment before the searcher, a trailing comment with the token and a reason, a token on another command of the same loop",
+     "class": "within",
+     "why": "These set or state the token rather than mention it in a search; the form refusals print has to keep working."
+    },
+    {
+     "id": "D4",
+     "summary": "house_style_hooks.rs gains item 1 and not item 2",
+     "class": "within",
+     "why": "The task is about an escape token counting as used. The plan puts every guard's tokens in used, which gets both items; this other caller passes raw quoted text where brackets are prose. Judged on the plan's wording, the code not read."
+    },
+    {
+     "id": "D5",
+     "summary": "The substring match, the reason read at the first mention and the bare token's reason are left to T54",
+     "class": "within",
+     "why": "The task line gives the substring fault to 523 T54. The other two are handed to the same task, not dropped; T54's line is not in the bundle, so that it holds them is the plan's statement, not confirmed here."
+    },
+    {
+     "id": "D6",
+     "summary": "The searchers stay the grep family and git's own searches: an unquoted token in a sed or awk program is still taken as a use",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The decision quoted in the task line is 'never where it is mentioned (a grep, a commit message, a heredoc)': the rule is mention, and the plan reads the bracketed instances as its limit. sed -n /GATE_OK/p Makefile; make done only searches for the token and by the plan's own statement opens the guard, the wrong write this task is filed for and contrary to the plan's own goal ('a session that searches for an escape's name ... opens no guard by it'). It is not impossible to cover: item 3's assignment and trailing-comment forms would stay uses. It is a known defect left, given to no task, while the checklist says 'Found and left? none'."
+    },
+    {
+     "id": "D7",
+     "summary": "The decision's text and the messages are unchanged; the code comes to the text",
+     "class": "within",
+     "why": "The task line says the text stands and the fix is code."
+    },
+    {
+     "id": "D8",
+     "summary": "New cases for each form, first shown failing on the old code",
+     "class": "within",
+     "why": "How the fix is shown to work; it limits nothing asked."
+    }
+   ],
+   "tasks": [
+    "T63"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T63 (a token only searched for behind `do`, `if`, `xargs` or in a `$(...)` counts as used)",
+    "### T63 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Item 1: the program is found past shell openers, redirections, assignments and wrappers with their options; git past its options; git log -S/-G/--grep and find -exec grep are searches",
+     "class": "within",
+     "why": "The task line names do, if, then, ! and xargs; this covers all of them and the same cause's other openers."
+    },
+    {
+     "id": "D2",
+     "summary": "Item 2: in `used`, a command also starts after a lone &, in brackets, substitutions, backticks, function bodies, case arms and an interpreter's -c string; an escaped operator or line end starts none",
+     "class": "within",
+     "why": "Same fault (a search not recognized as one) at the places the cut misses; it widens what the line asks and leaves none of it out."
+    },
+    {
+     "id": "D3",
+     "summary": "Item 3: an assignment before the searcher, a trailing # TOKEN: why, and a token on another command of the same loop still count as uses",
+     "class": "within",
+     "why": "The line faults a token that is ONLY searched for; these are tokens given, not mentioned, so refusing them would be a new fault."
+    },
+    {
+     "id": "D4",
+     "summary": "sed and awk (gawk, mawk) are searchers in `used`: an unquoted token in their program is a mention",
+     "class": "within",
+     "why": "Answers round 1's D6: the narrowing to the grep family is gone, and the text now meets 'never where it is mentioned'."
+    },
+    {
+     "id": "D5",
+     "summary": "sed and awk are searchers in `used` alone; house_style_hooks.rs still reads what a sed -i writes",
+     "class": "within",
+     "why": "The line is about an escape token counted as used; that guard reads no token there, and dropping sed -i would hide a write from it."
+    },
+    {
+     "id": "D6",
+     "summary": "house_style_hooks.rs gains item 1 and not item 2",
+     "class": "within",
+     "why": "The line asks nothing of that caller, which reads no escape token there; it gets the raw command, where brackets in quoted text are prose."
+    },
+    {
+     "id": "D7",
+     "summary": "The substring match, the reason read at the first mention and the bare token's reason are left to T54",
+     "class": "within",
+     "why": "The line sets the filed substring fault (T54) beside this new one; a token only searched for no longer counts as used, so no shell text is logged for it here. T54's own line is not in the bundle: that it names all three is the plan's statement, not checked."
+    },
+    {
+     "id": "D8",
+     "summary": "The decision GUARD_ESCAPE_STATES_REASON.used_not_mentioned and the messages are unchanged; the code comes to the text, with new cases shown failing on the old code first",
+     "class": "within",
+     "why": "The line says the decision's text stands and 'fix: code'."
+    }
    ]
   }
  ]

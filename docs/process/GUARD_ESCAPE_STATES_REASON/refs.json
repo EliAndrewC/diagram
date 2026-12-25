@@ -188,6 +188,7 @@
     "rust/guard/run_state/src/guards/pair_hooks/review.rs",
     "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
     "rust/guard/shared/base/src/escape.rs",
+    "rust/guard/shared/base/src/escape/search.rs",
     "rust/guard/shared/check_rounds/src/checks/handle.rs",
     "rust/guard/shared/check_rounds/src/checks/handle/tests.rs",
     "rust/guard/shared/records/src/records.rs",
@@ -431,6 +432,10 @@
     },
     {
       "file": "rust/guard/shared/base/src/escape.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.used_not_mentioned"
+    },
+    {
+      "file": "rust/guard/shared/base/src/escape/search.rs",
       "rule": "GUARD_ESCAPE_STATES_REASON.used_not_mentioned"
     },
     {

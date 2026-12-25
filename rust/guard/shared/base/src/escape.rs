@@ -12,19 +12,16 @@ use super::py_text::{is_space, strip};
 use super::shape::{strip_heredocs, strip_quotes};
 
 mod edit;
+mod search;
 pub use edit::{edit_reason, edit_texts};
+use search::drop_mentions;
+pub use search::drop_search_segments;
 
-const SEARCHERS: [&str; 7] = ["grep", "egrep", "fgrep", "rg", "ack", "ag", "ripgrep"];
 const REASON_WORDS: usize = 2;
 const REASON_CHARS: usize = 8;
 
 static FOR_IN: LazyLock<Regex> = LazyLock::new(|| {
     crate::regex::build(r"\bfor\s+\w+\s+in\b[^;\n]*(?:;|\n|$)").expect("the for pattern")
-});
-static SEGMENT: LazyLock<Regex> =
-    LazyLock::new(|| crate::regex::build(r";|\|\||\||&&|\n").expect("the segment pattern"));
-static ASSIGN: LazyLock<Regex> = LazyLock::new(|| {
-    crate::regex::build(r"^[A-Za-z_][A-Za-z0-9_]*=\S*$").expect("the assignment pattern")
 });
 static QUOTED_REASON: LazyLock<Regex> = LazyLock::new(|| {
     crate::regex::build(r#"^\s*(["'])(.*?)\1"#).expect("the quoted reason pattern")
@@ -91,45 +88,13 @@ pub fn enough(why: &str) -> bool {
 // Whether the session put `token` in `cmd` as an escape and did not merely mention it.
 #[must_use]
 pub fn used(cmd: &str, token: &str) -> bool {
-    // no token, no pattern: the cleaning only deletes text or inserts a space or quotes, none of which can complete a token, so a
-    // token absent from the command is absent from its cleaned form, and the patterns need not be compiled
+    // no token, no pattern: the cleaning only deletes text or inserts a space or punctuation, none of which can complete a token,
+    // so a token absent from the command is absent from its cleaned form, and the patterns need not be compiled
     if !cmd.contains(token) {
         return false;
     }
     let clean = strip_quotes(&strip_heredocs(cmd));
-    drop_search_segments(&FOR_IN.replace_all(&clean, " ")).contains(token)
-}
-
-// `clean` with every search segment's pattern dropped, since what a command looks for is not what it does. The names of the
-// assignments before the searcher are kept: `TOKEN="why" grep ...` is the form the refusals print, and it must work when it is
-// typed as printed. Their values are not kept, a token there being a mention.
-#[must_use]
-pub fn drop_search_segments(clean: &str) -> String {
-    let kept: Vec<String> = SEGMENT
-        .split(clean)
-        .map_while(Result::ok)
-        .map(|seg| {
-            let assigns = |w: &str| ASSIGN.is_match(w).unwrap_or(false);
-            let leads =
-                |w: &str| assigns(w) || ["sudo", "command", "git", "time", "env"].contains(&w);
-            let head = seg.split_whitespace().find(|w| !leads(w)).unwrap_or("");
-            let base = head.rsplit('/').next().unwrap_or(head);
-            if SEARCHERS.contains(&base) {
-                let mut kept: String = seg
-                    .split_whitespace()
-                    .take_while(|w| leads(w))
-                    .filter(|w| assigns(w))
-                    .filter_map(|w| w.split_inclusive('=').next())
-                    .flat_map(|name| [name, " "])
-                    .collect();
-                kept.push_str(seg.split_once('#').map_or("", |(_, after)| after));
-                kept
-            } else {
-                seg.to_owned()
-            }
-        })
-        .collect();
-    kept.join(" ")
+    drop_mentions(&FOR_IN.replace_all(&clean, " ")).contains(token)
 }
 
 // What an `*_OK` token in a command does.
@@ -168,7 +133,7 @@ fn no_reason(token: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{drop_search_segments, enough, reason, used};
+    use super::{enough, reason, used};
 
     // Asserts GUARD_ESCAPE_STATES_REASON.reason_floor.
     #[test]
@@ -212,10 +177,6 @@ mod tests {
             "for t in MEASURE_OK PAIR_OK; do echo $t; done",
             "MEASURE_OK"
         ));
-        assert_eq!(
-            drop_search_segments("FOO=1 sudo /usr/bin/rg x && ls"),
-            "FOO=   ls"
-        );
     }
 
     // a searcher's leading assignment is an escape like any other command's; the search's own words are not
