@@ -26,13 +26,38 @@ fn a_task_s_state_names_its_hand_in_and_the_lane_lines_naming_it() {
     std::fs::create_dir_all(common.join("l7r-lane")).unwrap();
     std::fs::write(common.join("l7r-lane/lane.jsonl"), lane).unwrap();
     let read = l7r_lane::lane_wake::Reading::new(common.clone());
-    let mut hand_ins = HandIns::new(&common, read.hand_ins(), read.lane());
+    let mut hand_ins = HandIns::new(&clone, read.hand_ins(), read.lane());
     assert_eq!(
         hand_ins.state("468", "T5", "make builder-brief T=T5"),
         format!("make builder-brief T=T5 hand-in refs/l7r/done/468-T5 {sha} ejected -> repair ")
     );
     // another task's state names no hand-in
     assert_eq!(hand_ins.state("468", "T6", "cmd"), "cmd");
+}
+
+// A ref made before its task moved is the hand-in of the task it is now, a feature's or a standalone one: read by its old name, a pass
+// remembered over the moved task would not end when that hand-in moves.
+#[test]
+fn a_moved_task_s_state_names_the_hand_in_its_old_name_keeps() {
+    let dir = l7r_base::tempdir::TempDir::new("builder-queue-remember-moved");
+    let clone = dir.join("c");
+    std::fs::create_dir_all(clone.join("specs")).unwrap();
+    std::fs::write(
+        clone.join(l7r_records::features::moved::MAP),
+        "468 T5\t489 T7\t2026-12-17\n468 T8\tS12\t2026-12-20\n",
+    )
+    .unwrap();
+    git(&clone, &["init", "-q", "-b", "main"]);
+    git(&clone, &["config", "user.email", "t@t"]);
+    git(&clone, &["config", "user.name", "t"]);
+    git(&clone, &["commit", "-q", "--allow-empty", "-m", "one"]);
+    let read = l7r_lane::lane_wake::Reading::new(clone.join(".git"));
+    for (old, key, task) in [("468-T5", "489", "T7"), ("468-T8", "standalone", "S12")] {
+        let refname = format!("refs/l7r/done/{old}");
+        git(&clone, &["update-ref", &refname, "HEAD"]);
+        let state = HandIns::new(&clone, read.hand_ins(), read.lane()).state(key, task, "cmd");
+        assert!(state.contains(&refname), "{state}");
+    }
 }
 
 // The remembered state is the hand-in's lane state, so a second `run` or a `push` over the same commit, the batch's state on the
@@ -63,7 +88,7 @@ fn a_run_or_push_over_a_held_hand_in_keeps_its_state_its_landing_moves_it() {
     let at = |lane: &str| {
         std::fs::write(common.join("l7r-lane/lane.jsonl"), lane).unwrap();
         let read = l7r_lane::lane_wake::Reading::new(common.clone());
-        HandIns::new(&common, read.hand_ins(), read.lane()).state("468", "T7", "cmd")
+        HandIns::new(&clone, read.hand_ins(), read.lane()).state("468", "T7", "cmd")
     };
     let held = at(&lane);
     assert_eq!(

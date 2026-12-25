@@ -171,6 +171,22 @@ fn a_landed_note_over_work_off_main_refuses() {
     assert_eq!(landed("landed"), "");
 }
 
+// The done ref a task got before it became a standalone one still names its commit, whatever the subject says: missed, a tick is let
+// through over work that never landed.
+#[test]
+fn a_ref_from_before_a_task_became_standalone_keeps_its_unlanded_file_in_sight() {
+    let dir = held_repo("landed-moved");
+    let root = root_of(&dir);
+    put(&root, "specs/task-map.tsv", "9001 T01\tS12\t2026-12-20\n");
+    put(&root, "scripts/a.py", "x = 2\n");
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "a hand-in"]);
+    let landed = || landed_refusal(&root, "standalone-tasks", "S12", "landed").unwrap();
+    assert_eq!(landed(), "");
+    git(&root, &["update-ref", "refs/l7r/done/9001-T01", "HEAD"]);
+    assert!(landed().starts_with("the NOTE says landed, but scripts/a.py is committed"));
+}
+
 // The fixture with `scripts/a.py` changed and committed here, not on `origin/main`: where the landed note's other tests start. Each
 // `landed` reading fetches `origin`, so the readings are split among several tests to keep each one fast.
 fn worked(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {

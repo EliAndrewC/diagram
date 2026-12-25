@@ -94,7 +94,7 @@ fn a_ref_naming_a_moved_task_reads_as_its_new_reference() {
     std::fs::create_dir_all(clone.join("specs")).unwrap();
     std::fs::write(
         clone.join(l7r_records::features::moved::MAP),
-        "477 T5\t489 T7\t2026-12-17\n",
+        "477 T5\t489 T7\t2026-12-17\n477 T8\tS12\t2026-12-20\n",
     )
     .unwrap();
     git(&clone, &["init", "-q", "-b", "main"]);
@@ -102,6 +102,18 @@ fn a_ref_naming_a_moved_task_reads_as_its_new_reference() {
     let a = git(&clone, &["rev-parse", "HEAD"]);
     git(&clone, &["update-ref", &format!("{DONE_REFS}477-T5"), &a]);
     git(&clone, &["branch", &branch_of("477", &["T5", "T6"]), &a]);
+    // one now standalone reads by the name a ref made since the move has
+    git(&clone, &["update-ref", &format!("{DONE_REFS}477-T8"), &a]);
+    git(&clone, &["branch", &branch_of("standalone", &["S12"]), &a]);
     let names: Vec<String> = read(&clone).unwrap().into_iter().map(|r| r.name).collect();
-    assert_eq!(names, ["489-T7", "477-T6", "489-T7"]);
+    assert_eq!(
+        names,
+        [
+            "489-T7",
+            "477-T6",
+            "standalone-S12",
+            "489-T7",
+            "standalone-S12"
+        ]
+    );
 }

@@ -199,17 +199,15 @@ pub fn feature_in(root: &Path, number: &str, text: &str) -> String {
 }
 
 // A hand-in ref's name `<feature>-<task>` (`l7r_lane_facts::ref_names::names`) read where its task stands now: `477-T5` as `489-T7` where the map
-// under `root` moved it, or as the id alone, `S123`, where it is now a standalone task; any other name as written.
+// under `root` moved it, or as `standalone-S123` where it is now a standalone task: the form every
+// other hand-in ref of it has and every reader compares (`l7r_lane::lane_log::ref_name`), the map alone naming it `S123`. Any other name as
+// written.
 #[must_use]
 pub fn resolve_name(root: &Path, name: &str) -> String {
     match name.rsplit_once('-') {
         Some((f, t)) if number(f) == Some(f) && l7r_base::py_text::is_feature_task(t) => {
             let (f, t) = resolve(root, f, t);
-            if f.is_empty() {
-                t
-            } else {
-                format!("{f}-{t}")
-            }
+            format!("{}-{t}", l7r_base::names::key_for(&f, &t))
         }
         _ => name.to_owned(),
     }

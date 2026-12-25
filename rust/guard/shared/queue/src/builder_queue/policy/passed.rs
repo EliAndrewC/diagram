@@ -73,8 +73,7 @@ pub(super) fn held_over(
         sched.retain(|p| !done.contains(&p.name));
     }
     // the hand-ins' states over the ranking's logs, never parsed again; read only where a pass names the work
-    let mut hand_ins =
-        super::super::remember::HandIns::new(&common, reads.hand_ins(), reads.lane());
+    let mut hand_ins = super::super::remember::HandIns::new(clone, reads.hand_ins(), reads.lane());
     // a pass's state with the owed repairs and the held pool trees its line names
     let mut waits = super::super::remember::Waits::new(&common, held);
     // the reviewer notes' holds, read once a ranking (a ticked task is offered no more anyway)

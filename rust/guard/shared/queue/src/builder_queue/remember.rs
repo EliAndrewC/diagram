@@ -106,9 +106,10 @@ impl<'a> Waits<'a> {
 // ([`lane_log::HandInState`]; `origin/main` is not asked, as in [`lane_log::waiting_unasked`]). So the pass ends when its hand-in
 // moves - a ref made or deleted, a batch formed over it, an ejection, a landing - which the command alone would not show. The state
 // is kept and not a count of the log's lines naming the commit, since each `run` and `push` of its batch names it again while its
-// state stands. The refs are read once, when first asked; the logs and the hand-ins are the caller's own parse, for speed.
+// state stands. The refs are read once, when first asked, in the clone and not its git directory, where no task map stands and a moved
+// task's ref would keep its old name; the logs and the hand-ins are the caller's own parse, for speed.
 pub(super) struct HandIns<'a> {
-    common: &'a Path,
+    clone: &'a Path,
     all: &'a [lane_log::HandIn],
     lane: &'a [serde_json::Value],
     read: Option<Vec<(l7r_lane::task_refs::TaskRef, lane_log::HandInState)>>,
@@ -116,12 +117,12 @@ pub(super) struct HandIns<'a> {
 
 impl<'a> HandIns<'a> {
     pub(super) fn new(
-        common: &'a Path,
+        clone: &'a Path,
         all: &'a [lane_log::HandIn],
         lane: &'a [serde_json::Value],
     ) -> Self {
         Self {
-            common,
+            clone,
             all,
             lane,
             read: None,
@@ -130,8 +131,8 @@ impl<'a> HandIns<'a> {
 
     // The state of `key`'s task `task`, handed out by `command`, as [`HandIns`] states it; refs that cannot be read read as none.
     pub(super) fn state(&mut self, key: &str, task: &str, command: &str) -> String {
-        let (common, all, lane) = (self.common, self.all, self.lane);
-        let refs = self.read.get_or_insert_with(|| on_lane(common, all, lane));
+        let (clone, all, lane) = (self.clone, self.all, self.lane);
+        let refs = self.read.get_or_insert_with(|| on_lane(clone, all, lane));
         let (f, t) = l7r_base::names::own(key, task);
         let name = format!("{f}-{t}");
         let mut out = command.to_owned();
@@ -142,15 +143,15 @@ impl<'a> HandIns<'a> {
     }
 }
 
-// Each hand-in ref under `common` with its commit's state on the lane, all read through one [`lane_log::states`]. A ref's hand-in
+// Each hand-in ref of `clone` with its commit's state on the lane, all read through one [`lane_log::states`]. A ref's hand-in
 // is the pool log's one of its commit, or one naming no task where the log holds none (its state is then read from the lane's log
 // alone). `all` is the pool's hand-ins and `log` the lane's log, as read.
 fn on_lane(
-    common: &Path,
+    clone: &Path,
     all: &[lane_log::HandIn],
     log: &[serde_json::Value],
 ) -> Vec<(l7r_lane::task_refs::TaskRef, lane_log::HandInState)> {
-    let refs = l7r_lane::task_refs::read(common).unwrap_or_default();
+    let refs = l7r_lane::task_refs::read(clone).unwrap_or_default();
     let mine: Vec<lane_log::HandIn> = refs
         .iter()
         .map(|r| {

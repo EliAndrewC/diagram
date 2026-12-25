@@ -157,7 +157,7 @@ fn a_task_moved_to_a_standalone_one_is_read_as_its_id() {
     std::fs::create_dir_all(dir.join("specs")).unwrap();
     std::fs::write(dir.join(MAP), "494 T12\tS118\t2026-12-20\n").unwrap();
     assert_eq!(resolve(&dir, "494", "T12"), r("", "S118"));
-    assert_eq!(resolve_name(&dir, "494-T12"), "S118");
+    assert_eq!(resolve_name(&dir, "494-T12"), "standalone-S118");
     let args = |tasks| resolve_args(&dir, "494", tasks);
     assert_eq!(args("T12"), Some((String::new(), "S118".to_owned())));
     assert_eq!(
