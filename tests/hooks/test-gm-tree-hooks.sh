@@ -48,6 +48,8 @@ bash_call /tmp "echo x >| $G/clobber.md";                     check "a >| redire
 bash_call /tmp "printf x | tee $G/notes.md";                  check "tee into the main tree is refused" 2 "$RC"
 bash_call /tmp "cp /tmp/a.md $G/setting/a.md";                check "cp into the main tree is refused" 2 "$RC"
 bash_call "$G" "echo x > setting/a.md";                       check "a relative write standing in the main tree is refused" 2 "$RC"
+bash_call /tmp "git show HEAD:a.md > $G/setting/a.md";         check "a git command's redirect into the main tree is refused" 2 "$RC"
+bash_call /tmp "git diff --output=$G/a.diff";                 check "a git output option's file in the main tree is refused" 2 "$RC"
 # --- Reads, mentions and a write in a separate tree pass.
 # Asserts GM_ASSISTANT_TREE_UNWRITTEN.judged_by_landing.
 # Asserts GM_ASSISTANT_TREE_UNWRITTEN.other_places_pass.

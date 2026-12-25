@@ -663,6 +663,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T75 (a git command's redirect into gm-assistant's main tree passes every guard; found by 522 T06)": {
+   "sha256": "652763c6d517569648f404a6c8573d734bddb2dc270c7453e940fd1e9022392d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T75 Approach (checklist part A)": {
+   "sha256": "37df1c7d497a46908eacdfda4788bef0ffeb1548e4548bf5f28a1be956c1789c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1004,6 +1016,64 @@
      "summary": "A reply named through a shell variable or a loop (FROM=$R) still passes unjudged; not fixed here, filed as 527 T13",
      "class": "within",
      "why": "The task line asks for the second call of a command to be judged, from the single capture; FR-001 has each task worked as its own line says. A single FROM=$R passes unjudged as well, so it is another cause, neither made nor widened here, and the plan files it as a task rather than excusing it. It is a real gap, so it is within only as filed work, not as an accepted exception to the rule."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T75 (a git command's redirect into gm-assistant's main tree passes every guard; found by 522 T06)",
+    "### T75 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T75-D1",
+     "summary": "A write counts as git's own, and is left to repo-safety-hooks, only where the program is git, the target is no redirect and the subcommand is no reading one that fills a file",
+     "class": "within",
+     "why": "It is the task line's fix: exempt git's own writes and keep its redirect's target. It carries out the GM-approved guard against edits inside the gm-assistant tree (429 item 3)."
+    },
+    {
+     "id": "T75-D2",
+     "summary": "The same change also refuses files filled by a reading git subcommand's output option (diff --output, archive -o, format-patch)",
+     "class": "within",
+     "why": "A second site of the same exemption, with the same outcome: a changed file in the main tree. It closes the approved guard and leaves nothing asked for out."
+    },
+    {
+     "id": "T75-D3",
+     "summary": "Git's own writes (commit, worktree add, a branch) stay exempt in this guard",
+     "class": "within",
+     "why": "The task line says to exempt git's own writes, and 429 item 3 names repo-safety-hooks as the guard for git writes there."
+    },
+    {
+     "id": "T75-D4",
+     "summary": "claims_file_hooks.rs's piece_touches and gate_write_hooks.rs's git exemptions are left as they are",
+     "class": "within",
+     "why": "They guard other files under other rules (the claims sheet, the checks' records), not the gm-assistant tree this task is about."
+    },
+    {
+     "id": "T75-D5",
+     "summary": "Redirects to /dev/null, 2>&1, files outside the tree or in its separate trees, and GM_TREE_OK still pass",
+     "class": "within",
+     "why": "None of these writes an unescaped file into the main tree; the request is about edits inside that tree, and the plan keeps the existing escape without widening it."
+    },
+    {
+     "id": "T75-D6",
+     "summary": "The refusal's words are not touched; 522 T74 holds them",
+     "class": "within",
+     "why": "The task line asks for the write to be refused, not for new wording."
+    },
+    {
+     "id": "T75-D7",
+     "summary": "git pull, worktree add, clone, init, fetch and a writing branch passing both guards is not fixed here but filed as 527 T11, to land before T87",
+     "class": "within",
+     "why": "The task is a redirect's file dropped with git's own writes; which git verbs are refused is another decision's rule. The plan records the defect, its effect, a task and an order, so it is not dropped."
+    },
+    {
+     "id": "T75-D8",
+     "summary": "Tests in the guard's tests.rs and test-gm-tree-hooks.sh cover refused and passed commands; the process card, why.md and history are updated",
+     "class": "within",
+     "why": "The task line asks for a test, and the records describe the changed guard."
     }
    ]
   }

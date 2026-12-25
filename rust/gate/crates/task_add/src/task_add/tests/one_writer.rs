@@ -25,7 +25,7 @@ fn a_filing_leaves_the_ticked_boxes_and_finished_sections_for_the_writer_s_archi
     landed(&root);
     at_tier(&root, "builder");
     let (said, wrote) = super::super::cli_wrote_with(
-        &words(&["9001"]),
+        &words(&["9001", "--form", "line"]),
         &root,
         "a finding beside a finished task",
         &env_of(&[]),
@@ -74,7 +74,12 @@ fn a_filing_past_the_bar_writes_into_plan_md_and_tasks_md_and_makes_no_part() {
     landed(&root);
     at_tier(&root, "builder");
     let title = "a finding near the bar, its title long enough to carry the box past it";
-    let (said, wrote) = super::super::cli_wrote_with(&words(&["9001"]), &root, title, &env_of(&[]));
+    let (said, wrote) = super::super::cli_wrote_with(
+        &words(&["9001", "--form", "line"]),
+        &root,
+        title,
+        &env_of(&[]),
+    );
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
     assert!(!said.stdout.contains("rolled over"), "{}", said.stdout);
     let d = root.join("specs/9001-x");

@@ -1,10 +1,13 @@
-// `make task-add`: a task box, and its plan section, filed under the next free id. It is a tool because a box inserted by hand costs a
-// session a thousand tokens or more and lets two filings pick one id.
+// `make task-add`: a task filed under the next free id. It is a tool because a task written by hand costs a session a thousand tokens or
+// more and lets two filings pick one id.
+//
+// A TASK IS A FILE OF ITS OWN ([`own_file`]), whoever files it. `FORM=line` files it as a box of tasks.md and a section of plan.md
+// instead, which the rest of this comment tells of. A `FOLD_INTO=` note is no task: it goes where its task stands ([`fold::into`]).
 //
 // THE BOX goes before the GM-review box, else at the end of tasks.md, with its research line. THE SECTION is the SECTION= file, whose
 // `{T}` stands for the id; it goes into plan.md before the feature's `## T<n> - the close` heading, else at the end. With no file
 // given, the plan gate's template goes there. Past review-tier `builder` no section is written, unless there is a SECTION= file or
-// PERF=1 or the filing checklist gives it text ([`stubless`]). A task can also be filed as a file of its own ([`own_file`]).
+// PERF=1 or the filing checklist gives it text ([`stubless`]).
 //
 // IT ARCHIVES NOTHING AND ROLLS NO FILE OVER. That is left to the writer onto `staging` ([`cli_into`] says why).
 //
@@ -44,7 +47,7 @@ use parents::parents;
 pub use parents::{cli_wrote_by, PARENTS};
 
 // The usage line, said where `F=` is not one word or the title is empty.
-const USAGE: &str = "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] [RESEARCH=physical] [PERF=1] [BUGFIX=1] [BLOCKING=1] [DETECTION=1] [REGRESSES=<commit or task>] [KIND=<kind>/<domain>] [FIGURES= POPULATION= BEFORE=, asked of a measurement or docs task, or LANDS_CODE=<what code>] [FILES=\"<paths>\"] [FOLD_INTO=T<n>]\n  a file of its own (498 T06): make task-add FORM=file [F=<feature>, else a standalone task] TITLE=\"...\" KIND=<kind>/<domain> [TYPE=<type>] [WAITS=\"S118 F123.T118\"] [FILES=\"<paths>\"] [SECTION=<its text with {T}, or a draft with a header>]\n";
+const USAGE: &str = "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] [RESEARCH=physical] [PERF=1] [BUGFIX=1] [BLOCKING=1] [DETECTION=1] [REGRESSES=<commit or task>] [KIND=<kind>/<domain>] [FIGURES= POPULATION= BEFORE=, asked of a measurement or docs task, or LANDS_CODE=<what code>] [FILES=\"<paths>\"] [TYPE=<type>] [WAITS=\"S118 F123.T118\"] [FOLD_INTO=T<n>]\n  the task is a file of its own (498 T33), its SECTION= a text or a draft with a header; a standalone task: FORM=file and no F=; a line of the feature's tasks.md: FORM=line\n";
 
 static CLOSE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^## T[0-9]+ - the close\b"));
 
@@ -322,10 +325,15 @@ fn tree_of(root: &Path, feature: &str, title: &str) -> Result<Option<released::R
         .map_or(Ok(released), Err)
 }
 
-// [`cli`] with the environment read through `env` and no kind tag asked, for the tests that check a filed line word for word.
+// [`cli`] with the environment read through `env` and no kind tag asked, for the tests that check a filed line word for word: a line is
+// filed where `words` name no form.
 #[cfg(test)]
 pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> Reply {
-    cli_into(words, cwd, title, env, &mut wrote::Wrote::default(), false)
+    let mut words = words.to_vec();
+    if !words.iter().any(|w| w == "--form") {
+        words.extend(["--form", "line"].map(str::to_owned));
+    }
+    cli_into(&words, cwd, title, env, &mut wrote::Wrote::default(), false)
 }
 
 // A title over several lines, as a carried finding's list is, put on one: a box is one line, and the rest would fall out of it.
@@ -427,16 +435,16 @@ fn cli_into(
     need_kind: bool,
 ) -> Reply {
     let joined = one_line(title);
-    match own_file::form(words) {
-        Ok(None) => {}
-        Ok(Some(rest)) => {
+    let words = match own_file::form(words, env) {
+        Ok(own_file::Form::Line(rest)) => rest,
+        Ok(own_file::Form::File(rest)) => {
             let how = (env, need_kind);
             return own_file::cli(&rest, cwd, &joined, how, wrote)
                 .unwrap_or_else(|refused| refused);
         }
         Err(refused) => return refused,
-    }
-    let (physical, performance, args, section, tagged) = flags(words, &joined);
+    };
+    let (physical, performance, args, section, tagged) = flags(&words, &joined);
     let title = tagged.as_str();
     if args.len() != 1 || title.is_empty() {
         return reply(String::new(), USAGE.to_owned(), 2);

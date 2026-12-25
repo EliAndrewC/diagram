@@ -75,12 +75,12 @@ pub const TREE_FT: f64 = 10.0 / 0.3048;
 // A roofed thing under [`SMALL_BUILDING_SQFT`] - a privy, a hokora, a covered way - at the least height a person stands under (a guess).
 //
 // Research:
-//     small roofed thing height - GUESS: research/questions/0038-sunlight-and-shade-on-the-farm.drawing.html casts a building from the farmhouse ridge's 20 ft and names no smaller class; a roofed thing under `SMALL_BUILDING_SQFT` (a privy, a hokora, a covered way) casts its shadow from 6 ft, the least height a person stands under, so a bed the check fails is surely shaded; no page gives the 6 ft.
+//     small roofed thing height - GUESS research/questions/0038-sunlight-and-shade-on-the-farm.drawing.html#small-roofed-thing-6-ft: a roofed thing under `SMALL_BUILDING_SQFT` (a privy, a hokora, a covered way) casts its shadow from 6 ft, the least height a person stands under, not from the farmhouse ridge's 20 ft; no page read gives the height of any of the three.
 pub const SMALL_BUILDING_FT: f64 = 6.0;
 // A structure of less than this area casts from [`SMALL_BUILDING_FT`], not from the farmhouse ridge.
 //
 // Research:
-//     small roofed thing area - GUESS: research/questions/0038-sunlight-and-shade-on-the-farm.drawing.html casts a building from the farmhouse ridge's 20 ft and names no smaller class; a roofed thing under 100 sq ft counts as small for its shadow height; no page gives the cutoff.
+//     small roofed thing area - GUESS research/questions/0038-sunlight-and-shade-on-the-farm.drawing.html#small-roofed-thing-6-ft: a roofed thing under 100 sq ft counts as small for its shadow height; no source gives the cutoff.
 pub const SMALL_BUILDING_SQFT: f64 = 100.0;
 // What a sheet draws that casts no shadow on a garden: ground and water features, a building's own parts (under its roof, which casts for
 // them) and furniture whose heights no page gives. Everything else the parser counts as a structure casts.

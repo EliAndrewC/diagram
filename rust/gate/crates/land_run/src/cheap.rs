@@ -18,7 +18,8 @@ use crate::Reply;
 const PHASE_TEMPLATE: &str = "templates/phase-checklist.md";
 static PHASE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\s*phase:\s*([a-z_]+)\s*$"));
 static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[([ xX])\] (\d\. \*\*[^*]+\*\*)"));
-static FILED_INTO: LazyLock<Regex> = LazyLock::new(|| re(r"filed into (\S+) T\d+"));
+static FILED_INTO: LazyLock<Regex> =
+    LazyLock::new(|| re(r"filed into (\S+) [ST]\d+(?:; commit (\S+) and)?"));
 
 fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
@@ -126,10 +127,15 @@ impl Land {
         if rc == 0 && out.contains("filed into") {
             self.say(&format!("land: {}", strip(&out)));
             // a delta that holds no engine code has its findings filed into the claims feature, which the reply names
-            let rel = FILED_INTO.captures(&out).ok().flatten().map_or_else(
+            let named = FILED_INTO.captures(&out).ok().flatten();
+            let rel = named.as_ref().map_or_else(
                 || rel_of(&self.root, d),
                 |m| l7r_gate_core::spec_dir::rel(&self.root, &m[1]),
             );
+            // the task's own file, which the reply names, taken out of the landing's tree with the row
+            let task = named
+                .and_then(|m| Some(m.get(2)?.as_str().to_owned()))
+                .unwrap_or_else(|| "tasks.md".to_owned());
             let message = format!(
                 "{name}: claims findings outside the change filed as a task (make land, 405 T36)"
             );
@@ -137,7 +143,7 @@ impl Land {
             self.file_records(
                 &[
                     format!("{rel}/claims-carried.jsonl"),
-                    format!("{rel}/tasks.md"),
+                    format!("{rel}/{task}"),
                 ],
                 &message,
             )?;

@@ -9,6 +9,7 @@ No session of this repository writes in gm-assistant's main working tree.
   read, a search or a copy out of the tree passes. An inline Python program is judged by its code.
 - `other_places_pass`: gm-assistant's separate trees, under its `.worktrees/` or its older trees' directory, and the rest of
   `/host-l7r-repo` are not this rule's.
-- `git_writes_left`: a git write there is `docs/process/HOST_REPO_NO_GIT_WRITES/`'s to refuse.
+- `git_writes_left`: a git write there is `docs/process/HOST_REPO_NO_GIT_WRITES/`'s to refuse. A file that a git command's
+  redirect or output option fills there is `no_main_tree_write`'s.
 - `escape_bash_only`: `GM_TREE_OK: <reason>` in a Bash command passes it, only where the GM has said to write there; with no
   reason it is refused. An Edit, Write or NotebookEdit has no escape.

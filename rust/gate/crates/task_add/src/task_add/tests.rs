@@ -16,7 +16,8 @@ fn cli(words: &[String], cwd: &std::path::Path, title: &str) -> crate::Reply {
     super::cli_with(words, cwd, title, &env_of(&[]))
 }
 
-// [`super::cli_kind_with`], its `PRIORITY=no` given where `env` names none: what each asks beside it is asked of a filing that says it.
+// [`super::cli_kind_with`] of a line, its `PRIORITY=no` given where `env` names none: what each asks beside it is asked of a filing that
+// says it.
 fn cli_no_priority(
     words: &[String],
     cwd: &std::path::Path,
@@ -24,7 +25,8 @@ fn cli_no_priority(
     env: crate::tick::Env,
 ) -> crate::Reply {
     let said = |k: &str| env(k).or_else(|| (k == "TASK_PRIORITY").then(|| "no".to_owned()));
-    super::cli_kind_with(words, cwd, title, &said)
+    let words = [words, &["--form".to_owned(), "line".to_owned()]].concat();
+    super::cli_kind_with(&words, cwd, title, &said)
 }
 
 // The test's files committed and `origin/main` moved to them, so that `main` and `origin/main`, which the next id is read from too, hold the ids its

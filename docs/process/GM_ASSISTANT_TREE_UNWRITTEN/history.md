@@ -57,3 +57,11 @@
   already refusing a git command's shell redirect into the main tree, so that a refusal here only repeats it (522 T75).
 - **Measurements**: the guard's firings, over the month the log holds.
   - `measurements/results/2026-12-24T07-33-09Z/`: 2 blocked and 0 escaped since 2026-11-23; one of the blocked was this task's own probe.
+
+## 2026-12-24: a file git fills is a write in the tree (522 T75)
+
+- **Weighed**: every target of a git command left to the git-write guard, or git's own writes alone.
+- **Taken**: git's own writes alone, in `git_writes_left`. The file of a git command's redirect, and the one a reading subcommand's
+  output option names (`git diff --output=`, `git archive -o`, `git format-patch`), are `no_main_tree_write`'s.
+- **Rejected**: every target left, under which both guards passed `git show HEAD:a.md > <a file there>` and the output options.
+- **Reopens**: the git-write guard refusing such a file itself.
