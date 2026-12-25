@@ -234,6 +234,40 @@ fn a_task_carried_that_no_landing_names_yet_is_the_second_tier_s_from_its_carry(
     assert_eq!(cell(&l, "T5", CARRY), (10.0, 10.0));
 }
 
+// Red if a later carry of a task counted in place of its first: a landing sent back is carried again, and the time between the two is the
+// second tier's. The carries are read in no order, so six later ones stand beside the first. A carry with no run of its own counts none.
+#[test]
+fn a_task_carried_again_is_the_second_tier_s_from_its_first_carry() {
+    let (carry, t5) = (
+        json!({"make": "carry", "task": "T5"}),
+        json!({"task": "T5"}),
+    );
+    let mut stream = vec![
+        line(&json!({"t": at("00:00"), "sid": "s", "ev": "UserPromptSubmit", "task": "T5"})),
+        pre("01:00", "Bash", "c0", "", &carry),
+        post("01:10", "Bash", "c0", "", &carry),
+        pre("01:20", "Read", "r1", "", &t5),
+        post("01:30", "Read", "r1", "", &t5),
+    ];
+    for i in 1..7 {
+        let id = format!("c{i}");
+        stream.push(pre(&format!("01:{}", 34 + 2 * i), "Bash", &id, "", &carry));
+        stream.push(post(&format!("01:{}", 35 + 2 * i), "Bash", &id, "", &carry));
+    }
+    stream.push(line(
+        &json!({"t": at("01:50"), "sid": "s", "ev": "Stop", "task": "T5"}),
+    ));
+    let ids = (0..7).map(|i| format!("c{i}")).chain(["gone".to_owned()]);
+    let carried = ids.map(|id| (id, "451 T5".to_owned())).collect();
+    let l = booked(&stream, &[], &[], &carried, &[]);
+    let pending = format!("{TIER}T5 (carried, no landing yet)");
+    assert_eq!(
+        cell(&l, &pending, "main session: reading code"),
+        (20.0, 20.0)
+    );
+    assert_eq!(cell(&l, "T5", "main session: reading code"), (0.0, 0.0));
+}
+
 // The landing's gate lines are each attempt's gates in flight; an attempt in flight with no gate line yet is its whole span.
 #[test]
 fn an_attempt_keeps_its_gate_spans() {

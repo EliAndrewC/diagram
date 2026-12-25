@@ -2,8 +2,8 @@
 // reasonable. The figures are printed raw - no ratio of lines to minutes, no ranking - and are never a target: a figure that is aimed at
 // stops measuring anything.
 //
-// SIZE is read from git at report time, one `git log --numstat` over the clone's HEAD from the read-back's start, which is quick enough
-// that nothing is cached. It takes every commit whose subject names its tasks the way a builder's done commit is named (`451 T510: ...`,
+// SIZE is read from git at report time: the commits of the clone's HEAD from the read-back's start, and a `--numstat` of the landed tasks'
+// own ([`sizes`]). It takes every commit whose subject names its tasks the way a builder's done commit is named (`451 T510: ...`,
 // `451 T470 T363: ...`, `451 T363's coverage repair ...`) and the session's coverage repair (`451: T492's and T495's coverage repair
 // ...`). A cherry-picked carry keeps its subject, and a carry finished by hand is that same commit, so it is read once.
 //
@@ -21,6 +21,7 @@
 
 use std::collections::HashMap;
 use std::path::Path;
+use std::process::Command;
 
 use l7r_text::names::{is_key, own, STANDALONE};
 use l7r_text::py_text::{is_standalone, is_task};
@@ -247,6 +248,13 @@ fn tasks_of(c: &Commit, done: &HashMap<String, Vec<(String, String)>>) -> Vec<(S
     )
 }
 
+// The key of `landed` that is the task `t` of the feature numbered `number`.
+fn key_in<'a>(landed: &'a [Key], (number, t): &(String, String)) -> Option<&'a Key> {
+    landed
+        .iter()
+        .find(|k| k.1 == *t && k.0.split('-').next() == Some(number.as_str()))
+}
+
 // Each landed task's size from `commits` (newest first, as git lists them), `root` the tree whose files are read for inline tests,
 // `done` the hand-ins' done commits ([`handed_in`]) that read a subject naming no task.
 #[must_use]
@@ -262,10 +270,7 @@ pub fn of_commits(
     for c in commits {
         let tasks = tasks_of(c, done);
         for (num, t) in &tasks {
-            let Some(key) = landed
-                .iter()
-                .find(|k| k.1 == *t && k.0.split('-').next() == Some(num.as_str()))
-            else {
+            let Some(key) = key_in(landed, &(num.clone(), t.clone())) else {
                 continue;
             };
             let s = out.entry(key.clone()).or_default();
@@ -299,19 +304,41 @@ pub fn of_commits(
 }
 
 // Each landed task's size from the commits of `root`'s HEAD since `since` (an ISO time), `pools` the pool logs' text read for the
-// hand-ins' done commits: none where git cannot be read.
+// hand-ins' done commits: none where git cannot be read. The commits are listed first and only a landed task's are diffed, since a diff
+// is all but a hundredth of the work and most commits (a filing, a staged file, a ledger's row) are no task's.
 #[must_use]
 pub fn sizes(root: &Path, since: &str, landed: &[Key], pools: &[String]) -> HashMap<Key, Size> {
-    let text = git(
-        root,
-        &[
-            "log",
-            "--numstat",
-            "--format=%x1e%s%n%H",
-            &format!("--since={since}"),
-            "HEAD",
-        ],
-    )
-    .unwrap_or_default();
-    of_commits(&parse(&text), landed, root, &handed_in(pools))
+    let done = handed_in(pools);
+    let since = format!("--since={since}");
+    let listed = git(root, &["log", FORMAT, &since, "HEAD"]).unwrap_or_default();
+    let mut commits = parse(&listed);
+    commits.retain(|c| {
+        tasks_of(c, &done)
+            .iter()
+            .any(|t| key_in(landed, t).is_some())
+    });
+    let mut files = diffs(root, &commits);
+    for c in &mut commits {
+        c.files = files.remove(&c.sha).unwrap_or_default();
+    }
+    of_commits(&commits, landed, root, &done)
+}
+
+// What [`parse`] reads of a commit before its files.
+const FORMAT: &str = "--format=%x1e%s%n%H";
+
+// Each of `commits`' files by its hash, from one git, the hashes on its stdin.
+fn diffs(root: &Path, commits: &[Commit]) -> HashMap<String, Vec<(String, u64, u64)>> {
+    if commits.is_empty() {
+        return HashMap::new();
+    }
+    let hashes = commits.iter().map(|c| format!("{}\n", c.sha)).collect();
+    let mut cmd = Command::new("git");
+    cmd.arg("-C").arg(root);
+    cmd.args(["log", "--no-walk=unsorted", "--stdin", "--numstat", FORMAT]);
+    let out = l7r_os::spawn::fed(&mut cmd, hashes).map_or_else(|_| Vec::new(), |o| o.stdout);
+    parse(&String::from_utf8_lossy(&out))
+        .into_iter()
+        .map(|c| (c.sha, c.files))
+        .collect()
 }

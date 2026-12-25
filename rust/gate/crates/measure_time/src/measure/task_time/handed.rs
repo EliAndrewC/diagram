@@ -8,6 +8,7 @@
 // step it names) nests in its step's span, so it is left out when the time no step covers is worked out. That row is the
 // hand-in less its top-level steps, so the time of a step that writes no line shows there.
 
+use std::collections::HashMap;
 use std::fmt::Write as _;
 
 use super::super::events::{fixed, is, or_s, t_of, ts, Event, Raised};
@@ -111,6 +112,11 @@ pub fn of(aside: &[Event], (lo, hi): (f64, f64)) -> Result<HandIns, Raised> {
         .filter(|e| is(e, "ev", "Phase") && is(e, "src", "hand-in"))
         .collect();
     let who = |e: &Event| (or_s(e, "feature"), or_s(e, "task"), or_s(e, "sid"));
+    // the steps' lines by who wrote them, read once: a scan of every line for each hand-in was most of a day's report
+    let mut own: HashMap<_, Vec<&Event>> = HashMap::new();
+    for e in lines.iter().filter(|e| !is(e, "step", "end")) {
+        own.entry(who(e)).or_default().push(e);
+    }
     // each step's seconds, the steps in the order first seen (a tie of ranks keeps it)
     let mut steps: Vec<(String, Vec<f64>)> = Vec::new();
     let mut add = |step: &str, x: f64| match steps.iter_mut().find(|(s, _)| s == step) {
@@ -130,10 +136,7 @@ pub fn of(aside: &[Event], (lo, hi): (f64, f64)) -> Result<HandIns, Raised> {
         }
         let (t0, t1) = span(end)?;
         let mut covered = 0.0;
-        for e in lines
-            .iter()
-            .filter(|e| !is(e, "step", "end") && who(e) == who(end))
-        {
+        for e in own.get(&who(end)).into_iter().flatten() {
             let (a, b) = span(e)?;
             if a < t0 || b > t1 {
                 continue;

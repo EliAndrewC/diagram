@@ -21,11 +21,8 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use super::super::events::{git, Raised};
+use super::super::events::{box_log, Raised};
 use super::{iso_of, Key};
-
-// The marker of a commit's line in the log read here.
-const MARK: &str = "@@commit ";
 
 // The id of a box line `line` opening with `boxed` (`- [ ] ` or `- [x] `): `T<n>` or `S<n>`, followed by a space or the line's end.
 fn id_of<'a>(line: &'a str, boxed: &str) -> Option<&'a str> {
@@ -46,10 +43,10 @@ fn feature_of(path: &str) -> Option<(String, bool)> {
 
 // One commit's diff `lines` (`-U0`, `specs/` only): the open boxes that left a `tasks.md` and were not added back open, in order,
 // and the ticked boxes it added (no withdrawal).
-fn boxes_of(lines: &[&str]) -> (Vec<Key>, BTreeSet<Key>) {
+fn boxes_of(lines: &str) -> (Vec<Key>, BTreeSet<Key>) {
     let (mut left, mut open, mut ticked) = (Vec::new(), BTreeSet::new(), BTreeSet::new());
     let mut file: Option<(String, bool)> = None;
-    for line in lines {
+    for line in lines.lines() {
         // a file's diff opens `diff --git a/<path> b/<path>` (no renames read); its `---`/`+++` header lines are no box
         if let Some(paths) = line.strip_prefix("diff --git ") {
             let path = paths.rsplit(" b/").next().unwrap_or_default();
@@ -118,11 +115,9 @@ fn on_rev(
         format!("--since={}", iso_of(lo)),
         format!("--until={}", iso_of(hi)),
     );
-    let format = format!("--format={MARK}%ct");
-    let log = git(
+    let log = box_log(
         root,
         &[
-            "log",
             rev,
             "--first-parent",
             "--diff-merges=first-parent",
@@ -132,35 +127,18 @@ fn on_rev(
             "--no-renames",
             &since,
             &until,
-            &format,
             "--",
             "specs/",
         ],
     )?;
-    // a task that is a file of its own is ticked by its file's move, read as its line's
-    let log = l7r_records::features::task_diff::as_lines(&log);
     // each commit's (time, open boxes left), oldest first, and every ticked box the window added
     let (mut commits, mut ticked): (Vec<(f64, Vec<Key>)>, BTreeSet<Key>) =
         (Vec::new(), BTreeSet::new());
-    let mut each = |at: Option<f64>, lines: &[&str]| {
-        let Some(t) = at.filter(|t| *t >= lo && *t <= hi) else {
-            return;
-        };
+    for (t, lines) in log.iter().rev().filter(|(t, _)| *t >= lo && *t <= hi) {
         let (left, added) = boxes_of(lines);
         ticked.extend(added);
-        commits.insert(0, (t, left));
-    };
-    let (mut at, mut lines): (Option<f64>, Vec<&str>) = (None, Vec::new());
-    for line in log.lines() {
-        if let Some(ct) = line.strip_prefix(MARK) {
-            each(at, &lines);
-            at = ct.trim().parse::<f64>().ok();
-            lines.clear();
-        } else {
-            lines.push(line);
-        }
+        commits.push((*t, left));
     }
-    each(at, &lines);
     let mut out: Vec<(f64, Key)> = Vec::new();
     for (t, k) in commits
         .into_iter()

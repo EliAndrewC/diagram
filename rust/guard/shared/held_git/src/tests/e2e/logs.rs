@@ -103,6 +103,16 @@ fn told(held: bool) -> Vec<(i32, String)> {
         "--format=%H%x00%P%x00%s",
     ];
     said.push(git(DATES[4], &log, &named));
+    // the same with each one's files counted, all of them there
+    let counts = [
+        "log",
+        "--no-walk=unsorted",
+        "--stdin",
+        "--numstat",
+        "--format=%s%n%H",
+    ];
+    let there = [ids[2], ids[0], ids[2], ids[4]].join("\n");
+    said.push(git(DATES[4], &counts, &there));
     let files = "HEAD:a.md\nHEAD:none.md\nlight:a.md\n";
     said.push(git(DATES[4], &["cat-file", "--batch-check"], files));
     // the files as they stand kept by their ids, which are then read
@@ -139,7 +149,7 @@ fn plain(text: &str) -> String {
 #[test]
 fn it_answers_a_report_s_history_as_the_real_git_does() {
     let (real, held) = (told(false), told(true));
-    let asked = ASKS.lines().chain(["stdin"; 5]);
+    let asked = ASKS.lines().chain(["stdin"; 6]);
     let mut apart = String::new();
     for ((ask, theirs), ours) in asked.zip(&real).zip(&held) {
         let same = (ours.0, plain(&ours.1)) == (theirs.0, plain(&theirs.1));
@@ -150,5 +160,5 @@ fn it_answers_a_report_s_history_as_the_real_git_does() {
         };
     }
     assert_eq!(apart, "");
-    assert_eq!(held.len(), ASKS.lines().count() + 5);
+    assert_eq!(held.len(), ASKS.lines().count() + 6);
 }

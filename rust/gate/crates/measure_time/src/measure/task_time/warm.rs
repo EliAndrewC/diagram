@@ -62,6 +62,35 @@ fn field(v: &Value, k: &str) -> String {
         .to_owned()
 }
 
+// The pool logs' briefs, and each handed-in `done` line's time by its (tree, detail), both in the logs' order. A line is let go as soon as
+// it is read: the logs hold every day's, tens of megabytes as objects.
+fn read(pools: &[String]) -> (Vec<Brief>, HashMap<(String, String), Vec<f64>>) {
+    let (mut briefs, mut dones) = (Vec::new(), HashMap::new());
+    for v in pools
+        .iter()
+        .flat_map(|t| t.lines())
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+    {
+        let at = ts(&field(&v, "utc")).unwrap_or(0.0);
+        let (tree, detail) = (field(&v, "tree"), field(&v, "detail"));
+        if v["event"] == "brief" {
+            let (number, tasks) = holder(&detail);
+            briefs.push(Brief {
+                at,
+                tree,
+                detail,
+                number,
+                tasks,
+                warm: v["reuse"] == "warm",
+            });
+        } else if v["event"] == "done" && v["handed_in"] == true {
+            let own: &mut Vec<f64> = dones.entry((tree, detail)).or_default();
+            own.push(at);
+        }
+    }
+    (briefs, dones)
+}
+
 // The builders' segments: `feature` is each agent's feature (its lines'), `agents` every agent (a review agent never split).
 #[must_use]
 #[expect(clippy::implicit_hasher, reason = "the report's own maps, one hasher")]
@@ -70,44 +99,14 @@ fn field(v: &Value, k: &str) -> String {
     reason = "the segments' one walk, its cases in order (lane-74's fix-up r118)"
 )]
 pub fn segments(w: &Warm, agents: &[Agent], feature: &HashMap<String, String>) -> Segments {
-    let lines: Vec<Value> = w
-        .pools
-        .iter()
-        .flat_map(|t| t.lines())
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .collect();
-    let at = |v: &Value| ts(&field(v, "utc")).unwrap_or(0.0);
-    let mut briefs: Vec<Brief> = lines
-        .iter()
-        .filter(|v| v["event"] == "brief")
-        .map(|v| {
-            let detail = field(v, "detail");
-            let (number, tasks) = holder(&detail);
-            Brief {
-                at: at(v),
-                tree: field(v, "tree"),
-                detail,
-                number,
-                tasks,
-                warm: field(v, "reuse") == "warm",
-            }
-        })
-        .collect();
+    let (mut briefs, dones) = read(w.pools);
     briefs.sort_by(|a, b| a.at.total_cmp(&b.at));
     if !briefs.iter().any(|b| b.warm) {
         return Segments::new();
     }
     let hand_in = |b: &Brief| {
-        lines
-            .iter()
-            .filter(|v| {
-                v["event"] == "done"
-                    && v["handed_in"] == true
-                    && field(v, "tree") == b.tree
-                    && field(v, "detail") == b.detail
-            })
-            .map(at)
-            .find(|t| *t >= b.at)
+        let own = dones.get(&(b.tree.clone(), b.detail.clone()));
+        own.and_then(|d| d.iter().copied().find(|t| *t >= b.at))
     };
     // each builder's current brief's hand-in (none: still working), and its calls' times
     let mut current: Vec<(String, Option<f64>, Vec<f64>)> = Vec::new();

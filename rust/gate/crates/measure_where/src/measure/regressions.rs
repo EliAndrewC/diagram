@@ -23,7 +23,7 @@ use l7r_records::features::lookup::{dir_named, is_home};
 use l7r_records::features::task_diff;
 use l7r_text::names::key_for;
 
-use super::events::{git, Raised};
+use super::events::{box_log, git, Raised};
 
 // A task line that was filed; `feature` is its directory's name, and `title` all that follows the id.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -252,10 +252,10 @@ fn boxed(body: &str, done: bool) -> Option<(&str, &str)> {
 
 // Adds to `out` the task lines that one commit's diff filed. An open box that the same commit also took out was amended or moved, not
 // filed.
-fn added(lines: &[&str], out: &mut Vec<Filed>) {
+fn added(lines: &str, out: &mut Vec<Filed>) {
     let (mut adds, mut gone): (Vec<Filed>, Vec<(String, String)>) = (Vec::new(), Vec::new());
     let mut feature = String::new();
-    for line in lines {
+    for line in lines.lines() {
         if let Some(paths) = line.strip_prefix("diff --git ") {
             let path = paths.rsplit(" b/").next().unwrap_or_default();
             feature = task_diff::list_of(path)
@@ -292,10 +292,9 @@ pub fn filed_in(root: &Path, (lo, hi): (f64, f64), only: &str) -> Result<Vec<Fil
     // a feature's list, and its tasks that are files of their own, whose diffs are read as their lines'
     let specs = ["tasks.md", task_diff::FILES[0], task_diff::FILES[1]]
         .map(l7r_records::features::lookup::pathspecs);
-    let log = git(
+    let log = box_log(
         root,
         &[
-            "log",
             "HEAD",
             "--first-parent",
             "--diff-merges=first-parent",
@@ -306,7 +305,6 @@ pub fn filed_in(root: &Path, (lo, hi): (f64, f64), only: &str) -> Result<Vec<Fil
             "--reverse",
             &since,
             &until,
-            "--format=@@commit %ct",
             "--",
         ]
         .into_iter()
@@ -314,24 +312,10 @@ pub fn filed_in(root: &Path, (lo, hi): (f64, f64), only: &str) -> Result<Vec<Fil
         .chain(task_diff::STANDALONE_FILES)
         .collect::<Vec<_>>(),
     )?;
-    let log = task_diff::as_lines(&log);
     let mut out: Vec<Filed> = Vec::new();
-    let mut each = |at: Option<f64>, lines: &[&str]| {
-        if at.is_some_and(|t| t >= lo && t <= hi) {
-            added(lines, &mut out);
-        }
-    };
-    let (mut at, mut lines): (Option<f64>, Vec<&str>) = (None, Vec::new());
-    for line in log.lines() {
-        if let Some(ct) = line.strip_prefix("@@commit ") {
-            each(at, &lines);
-            at = ct.trim().parse::<f64>().ok();
-            lines.clear();
-        } else {
-            lines.push(line);
-        }
+    for (_, lines) in log.iter().filter(|(t, _)| *t >= lo && *t <= hi) {
+        added(lines, &mut out);
     }
-    each(at, &lines);
     let mut seen: Vec<(String, String)> = Vec::new();
     out.retain(|f| {
         let key = (f.feature.clone(), f.id.clone());

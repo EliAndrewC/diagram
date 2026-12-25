@@ -15,6 +15,7 @@
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
+use std::rc::Rc;
 
 use serde_json::Value;
 
@@ -45,6 +46,13 @@ pub type Reuse = (Vec<Column>, usize);
 // A brief: (when, tree, detail, its value).
 type Brief = (f64, String, String, String);
 
+// The pool logs' briefs by each (feature number, task) their holder names, and each handed-in `done` line's time by its (tree, detail),
+// both in the logs' order. The logs are read once: a scan of every line for each landed task was a tenth of a day's report.
+type Read = (
+    HashMap<(String, String), Vec<Rc<Brief>>>,
+    HashMap<(String, String), Vec<f64>>,
+);
+
 fn field(v: &Value, k: &str) -> String {
     v.get(k)
         .and_then(Value::as_str)
@@ -52,47 +60,57 @@ fn field(v: &Value, k: &str) -> String {
         .to_owned()
 }
 
+fn read(pools: &[String]) -> Read {
+    let (mut briefs, mut dones): Read = (HashMap::new(), HashMap::new());
+    for v in pools
+        .iter()
+        .flat_map(|t| t.lines())
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+    {
+        let at = ts(&field(&v, "utc")).unwrap_or(0.0);
+        let (tree, detail) = (field(&v, "tree"), field(&v, "detail"));
+        if v["event"] == "brief" {
+            let (feature, tasks) = holder(&detail);
+            let word = Some(field(&v, "reuse"))
+                .filter(|w| !w.is_empty())
+                .unwrap_or_else(|| "fresh".to_owned());
+            let b = Rc::new((at, tree, detail, word));
+            for task in tasks {
+                let key = (feature.clone(), task);
+                briefs.entry(key).or_default().push(b.clone());
+            }
+        } else if v["event"] == "done" && v["handed_in"] == true {
+            dones.entry((tree, detail)).or_default().push(at);
+        }
+    }
+    (briefs, dones)
+}
+
 // The columns over the pool logs `pools` for the `landed` tasks, their builders' tokens from `turns`.
 #[must_use]
 #[expect(clippy::implicit_hasher, reason = "the report's own maps, one hasher")]
 pub fn of(pools: &[String], landed: &[(f64, Key)], turns: &HashMap<Key, Turns>) -> Reuse {
-    let lines: Vec<Value> = pools
-        .iter()
-        .flat_map(|t| t.lines())
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .collect();
-    let at = |v: &Value| ts(&field(v, "utc")).unwrap_or(0.0);
-    let mut briefs: Vec<(Brief, Vec<Key>)> = Vec::new();
+    let (named, dones) = read(pools);
+    let mut briefs: Vec<(Rc<Brief>, Vec<Key>)> = Vec::new();
     let mut none = 0;
     for (t, k) in landed {
         let number = k.0.split('-').next().unwrap_or_default();
-        let found = lines.iter().rfind(|v| {
-            let (feature, tasks) = holder(&field(v, "detail"));
-            v["event"] == "brief" && feature == number && tasks.contains(&k.1) && at(v) <= *t
-        });
-        let Some(v) = found else {
+        let own = named.get(&(number.to_owned(), k.1.clone()));
+        let Some(b) = own.and_then(|own| own.iter().rfind(|b| b.0 <= *t)) else {
             none += 1;
             continue;
         };
-        let word = Some(field(v, "reuse"))
-            .filter(|w| !w.is_empty())
-            .unwrap_or_else(|| "fresh".to_owned());
-        let b: Brief = (at(v), field(v, "tree"), field(v, "detail"), word);
-        match briefs.iter_mut().find(|(x, _)| *x == b) {
+        match briefs.iter_mut().find(|(x, _)| x == b) {
             Some((_, keys)) => keys.push(k.clone()),
-            None => briefs.push((b, vec![k.clone()])),
+            None => briefs.push((b.clone(), vec![k.clone()])),
         }
     }
     let mut cols: Vec<Column> = Vec::new();
-    for ((from, tree, detail, word), keys) in briefs {
-        let done = lines.iter().find(|v| {
-            v["event"] == "done"
-                && v["handed_in"] == true
-                && field(v, "tree") == tree
-                && field(v, "detail") == detail
-                && at(v) >= from
-        });
-        let i = if let Some(i) = cols.iter().position(|c| c.word == word) {
+    for (b, keys) in briefs {
+        let (from, tree, detail, word) = &*b;
+        let handed = dones.get(&(tree.clone(), detail.clone()));
+        let done = handed.and_then(|d| d.iter().find(|at| *at >= from));
+        let i = if let Some(i) = cols.iter().position(|c| c.word == *word) {
             i
         } else {
             cols.push(Column {
@@ -107,7 +125,7 @@ pub fn of(pools: &[String], landed: &[(f64, Key)], turns: &HashMap<Key, Turns>) 
         let c = &mut cols[i];
         c.briefs += 1;
         match done {
-            Some(d) => c.minutes.push((at(d) - from) / 60.0),
+            Some(at) => c.minutes.push((at - from) / 60.0),
             None => c.open += 1,
         }
         for k in &keys {

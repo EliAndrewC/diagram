@@ -645,6 +645,8 @@ impl Repo {
             "show" if w.has("--name-only") && w.has("--format=") && !w.has("-m") => {
                 self.names_of(w.free[0])
             }
+            // with its files' counts, each commit named is listed as any log lists it
+            "log" if w.has("--no-walk=unsorted") && w.has("--numstat") => self.log(from, args),
             "log" if w.has("--no-walk=unsorted") && w.has("--stdin") => self.each_named(w),
             "log" if w.has("--no-walk=unsorted") && !w.has("--name-only") => self.messages(&w),
             "log" if w.has("-g") && w.free[0] == super::stash::REF => self.stash_listed(w),

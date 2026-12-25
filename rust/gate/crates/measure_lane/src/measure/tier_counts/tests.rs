@@ -2,7 +2,10 @@ use std::fmt::Write as _;
 
 use serde_json::{json, Value};
 
-use super::{by_word, cli, concurrency, counts, lines, pieces, reached, read, render, tally, Logs};
+use super::{
+    by_word, cli, concurrency, counts, kept, lines, of_lane, of_pool, pieces, reached, read,
+    render, tally, Logs,
+};
 use crate::measure::events::ts;
 use crate::measure::task_time::cross::Cross;
 
@@ -343,6 +346,37 @@ fn the_helpers_name_their_parts() {
     assert_eq!(s.said(), "3, median 2.0 min, total 6.0 min (2 open)");
 }
 
+// Red if a line or a field of the lane's or the pool's log that no count asks were held (the lane's log is 18 MB, and as JSON objects all
+// of it was the most the report held), or if one a count asks were let go: the day's counts are the same over the logs read so.
+#[test]
+fn of_the_logs_only_what_the_counts_ask_is_held() {
+    let one = |v: &Value, of: fn(Value) -> Option<Value>| kept(format!("{v}\n").as_bytes(), of);
+    let owed = json!({"utc":"2026-11-29T00:00:00Z","event":"owed","batch":"lane-1","line":"long","keyed":{"a":1}});
+    assert_eq!(
+        one(&owed, of_lane)[0].1,
+        json!({"event":"owed","batch":"lane-1"})
+    );
+    let (other, bare) = (
+        json!({"utc":"2026-11-29T00:00:00Z","event":"move"}),
+        json!({"utc":"2026-11-29T00:00:00Z"}),
+    );
+    assert!(one(&other, of_lane).is_empty() && one(&bare, of_lane).is_empty());
+    assert!(one(&other, of_pool).is_empty() && one(&bare, of_pool).is_empty());
+
+    let whole = day();
+    let through = |l: &[(f64, Value)], of: fn(Value) -> Option<Value>| {
+        let each = l.iter().filter_map(|(t, v)| Some((*t, of(v.clone())?)));
+        each.collect::<Vec<_>>()
+    };
+    let (lane, pool) = (through(&whole.lane, of_lane), through(&whole.pool, of_pool));
+    let less = Logs {
+        lane,
+        pool,
+        ..whole.clone()
+    };
+    assert_eq!(render(&less, window()), render(&whole, window()));
+}
+
 #[test]
 fn the_command_reads_the_common_directory_and_refuses_a_bad_window() {
     let dir = crate::checks::scratch("tier-counts");
@@ -350,7 +384,7 @@ fn the_command_reads_the_common_directory_and_refuses_a_bad_window() {
     std::fs::create_dir_all(dir.join(crate::measure::shared::samples::DIR)).unwrap();
     std::fs::write(
         dir.join("l7r-lane/lane.jsonl"),
-        "torn\n{\"utc\":\"2026-11-29T00:00:00Z\",\"event\":\"x\"}\n",
+        "torn\n{\"utc\":\"2026-11-29T00:00:00Z\",\"event\":\"push\"}\n",
     )
     .unwrap();
     std::fs::write(

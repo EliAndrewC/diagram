@@ -17,8 +17,11 @@ const MOST_MB: usize = 45;
 // over twice [`MOST_MB`]. GUESS, a knob.
 const WAITS: usize = 2_400;
 
-// `n` lines of a log, two in three of them phases that name every test they were held to, and a transcript of long results: each file
-// longer than [`MOST_MB`], a quarter of the days before the window.
+// How many files of 1 MB the made world's commit adds: their patch is longer than [`MOST_MB`]. GUESS, a knob.
+const NOTES: usize = 52;
+
+// `n` lines of a log, two in three of them phases that name every test they were held to, a transcript of long results, the lane's
+// log and a commit under `specs/`: each longer than [`MOST_MB`], a quarter of the days before the window.
 fn made(dir: &Path) {
     let root = dir.join("root");
     let logs = root.join(".git/l7r-events");
@@ -66,9 +69,49 @@ fn made(dir: &Path) {
     for i in 0..3_200 {
         writeln!(said, "{{\"message\":{{\"content\":[{{\"type\":\"tool_use\",\"id\":\"b{i}\",\"name\":\"Bash\",\"input\":{{\"command\":\"ls\"}}}},{{\"text\":\"{result}\"}}]}}}}").unwrap();
     }
+    std::fs::create_dir_all(root.join(".git/l7r-lane")).unwrap();
+    let mut lane = file(&root.join(".git/l7r-lane/lane.jsonl"));
+    for _ in 0..3_200 {
+        writeln!(
+            lane,
+            "{{\"utc\":\"2026-12-18T01:00:00Z\",\"event\":\"said\",\"text\":\"{result}\"}}"
+        )
+        .unwrap();
+    }
+    committed(&root);
 }
 
-// Red if a log or a transcript were held whole, a line kept as a JSON object, the names of a run's tests kept with it, or all that a
+// A real repository, since the run that reads it is a process of its own: one commit of the window, whose [`NOTES`] files are 1 MB each.
+fn committed(root: &Path) {
+    let notes = root.join("specs/open/features/451-x");
+    std::fs::create_dir_all(&notes).unwrap();
+    let prose = "a line of prose that is no task's box\n".repeat((1 << 20) / 38);
+    for i in 0..NOTES {
+        std::fs::write(notes.join(format!("notes-{i}.md")), format!("{i}\n{prose}")).unwrap();
+    }
+    for words in [
+        &["init", "-q", "-b", "main"][..],
+        &["add", "specs"],
+        &[
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t",
+            "commit",
+            "-q",
+            "-m",
+            "x",
+        ],
+    ] {
+        let mut git = std::process::Command::new("git");
+        git.arg("-C").arg(root).args(words);
+        git.env("GIT_AUTHOR_DATE", "2026-12-18T12:00:00Z");
+        git.env("GIT_COMMITTER_DATE", "2026-12-18T12:00:00Z");
+        assert!(git.status().unwrap().success(), "{words:?}");
+    }
+}
+
+// Red if a log, the lane's log, git's patch log or a transcript were held whole, a line kept as a JSON object, the names of a run's tests kept with it, or all that a
 // session started listed again for each of its waits.
 #[test]
 fn a_large_log_and_a_long_transcript_are_read_in_little_memory() {
@@ -88,7 +131,11 @@ fn a_large_log_and_a_long_transcript_are_read_in_little_memory() {
     }
     let dir = l7r_os::tempdir::TempDir::new("task-time-memory");
     made(&dir);
-    for p in ["root/.git/l7r-events/451-x.jsonl", "home/p/s.jsonl"] {
+    for p in [
+        "root/.git/l7r-events/451-x.jsonl",
+        "root/.git/l7r-lane/lane.jsonl",
+        "home/p/s.jsonl",
+    ] {
         let long = std::fs::metadata(dir.join(p)).unwrap().len();
         assert!(long > (MOST_MB as u64) << 20, "{p}");
     }

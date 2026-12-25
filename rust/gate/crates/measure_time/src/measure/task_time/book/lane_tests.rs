@@ -53,7 +53,7 @@ fn a_lane_logs_run_lines_are_read_their_span_back_from_their_end() {
         "{torn".to_owned(),
     ]
     .join("\n");
-    let got = read(&text, "c-land");
+    let got = read(text.as_bytes(), "c-land");
     assert_eq!(got.len(), 1);
     assert_eq!((got[0].batch.as_str(), got[0].n), ("lane-13", 1));
     assert!((got[0].t1 - got[0].t0 - 786.0).abs() < 1e-6);
@@ -83,6 +83,30 @@ fn the_lanes_tree_is_the_layouts_and_its_lines_are_tagged() {
     let mut aside = [phase("land", "09:01:00", "09:02:00")];
     tag(&mut aside, &runs);
     assert_eq!(get(&aside[0], TAG), json!("lane-13 1"));
+}
+
+// Red if a long run were missed behind shorter ones that ended before it, if the log's first run did not win where two hold a line, or
+// if a line between two runs or after the last were tagged.
+#[test]
+fn a_line_is_the_first_run_s_of_the_log_that_holds_it() {
+    let runs = [
+        run("lane-3", 1, "09:40:00", "09:50:00"),
+        run("lane-1", 1, "09:00:00", "09:45:00"),
+        run("lane-2", 1, "09:10:00", "09:12:00"),
+        run("lane-4", 1, "10:30:00", "10:31:00"),
+    ];
+    let tagged = |t0: &str| {
+        let mut aside = [phase("c-land", t0, "11:00:00")];
+        tag(&mut aside, &runs);
+        or_s(&aside[0], TAG)
+    };
+    assert_eq!(tagged("09:05:00"), "lane-1 1");
+    // held by two: the log's first, whichever ended first
+    assert_eq!(tagged("09:11:00"), "lane-1 1");
+    assert_eq!(tagged("09:42:00"), "lane-3 1");
+    // between two runs, and after the last
+    assert_eq!(tagged("10:00:00"), "");
+    assert_eq!(tagged("10:40:00"), "");
 }
 
 #[test]
@@ -228,7 +252,7 @@ fn the_lane_s_own_moves_are_counted_by_move_inside_the_window() {
     ]
     .iter()
     .fold(String::new(), |t, l| t + &l.to_string() + "\n");
-    let moves = moves_in(&text);
+    let moves = moves_in(text.as_bytes());
     assert_eq!(moves.len(), 4);
     let mut out = String::new();
     moves_line(&mut out, &moves, (t("09:00:00"), t("12:00:00")));

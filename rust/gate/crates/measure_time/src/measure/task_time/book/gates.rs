@@ -19,41 +19,68 @@
 // carry on, under a key of its own, `second tier: <task> (carried, no landing yet)`. A task's own table ends at its carry,
 // whether or not its landing has been read.
 
+use std::collections::HashMap;
+
 use super::super::super::events::Word;
 use super::super::super::where_time::columns::{overlap, Run, SLOT_WAIT};
 use super::super::held;
 use super::tier::TIER;
-use super::{lane, Ix, Key};
+use super::{lane, Ix, Key, World};
 
 // The suffix of a carried task's key while no landing names it.
 pub const PENDING: &str = " (carried, no landing yet)";
 
-impl Ix<'_> {
-    // Each gate in flight: its span, its batch's key and the tree it holds (empty where no line named it).
-    pub(super) fn gates(&self) -> Vec<(f64, f64, Key, &str)> {
-        let mut out: Vec<(f64, f64, Key, &str)> = Vec::new();
-        for b in self.w.batches {
-            let k = b.key();
-            for a in &b.attempts {
-                out.extend(
-                    a.gates
-                        .iter()
-                        .map(|g| (g.0, g.1, k.clone(), a.tree.as_str())),
-                );
-            }
-        }
-        for r in self.w.lanes {
-            out.push((
-                r.t0,
-                r.t1,
-                lane::key_of(r, self.w.lanes, self.w.batches),
-                r.tree.as_str(),
-            ));
-        }
-        out.sort_by(|a, b| a.0.total_cmp(&b.0));
-        out
-    }
+// A gate in flight: its start, its end, its batch's key and the tree it holds (empty where no line named it).
+pub(super) type Gate<'a> = (f64, f64, Key, &'a str);
 
+// Each gate in flight, by its start. Made once a booking: a lane run's key is looked for among every batch's tasks.
+pub(super) fn in_flight<'a>(w: &World<'a>) -> Vec<Gate<'a>> {
+    let mut out: Vec<Gate<'a>> = Vec::new();
+    for b in w.batches {
+        let k = b.key();
+        for a in &b.attempts {
+            out.extend(
+                a.gates
+                    .iter()
+                    .map(|g| (g.0, g.1, k.clone(), a.tree.as_str())),
+            );
+        }
+    }
+    for r in w.lanes {
+        out.push((
+            r.t0,
+            r.t1,
+            lane::key_of(r, w.lanes, w.batches),
+            r.tree.as_str(),
+        ));
+    }
+    out.sort_by(|a, b| a.0.total_cmp(&b.0));
+    out
+}
+
+// When each task was first carried into the clone, by (feature number, task), from the carries the pool's log names. Made once a
+// booking: it is asked for every line that names a task no landing lists.
+pub(super) fn carried_at(
+    w: &World,
+    run_of: &HashMap<Word, usize>,
+) -> HashMap<(String, String), f64> {
+    let mut out: HashMap<(String, String), f64> = HashMap::new();
+    for (id, detail) in w.carried {
+        let Some(&i) = run_of.get(&Word::from(id.as_str())) else {
+            continue;
+        };
+        let t = w.runs.runs[i].t1;
+        let (feature, tasks) = held::holder(detail);
+        let number = feature.split('-').next().unwrap_or_default();
+        for task in tasks {
+            let first = out.entry((number.to_owned(), task)).or_insert(t);
+            *first = first.min(t);
+        }
+    }
+    out
+}
+
+impl Ix<'_> {
     // The batch that a main session's `make carry`, the run `i` running `makes`, was held behind: the first gate in flight it
     // overlaps that holds its tree, or, for a carry with no tree of its own that failed, the first it overlaps.
     pub(super) fn held_carry(&self, i: usize, makes: &[String]) -> Option<Key> {
@@ -61,10 +88,10 @@ impl Ix<'_> {
         if !r.by.is_empty() || !makes.iter().any(|m| m == "carry") {
             return None;
         }
-        self.gates()
-            .into_iter()
+        self.gates
+            .iter()
             .find(|(a, b, _, tree)| *a <= r.t1 && r.t0 < *b && held_by(r, tree))
-            .map(|g| g.2)
+            .map(|g| g.2.clone())
     }
 
     // The run `i`'s slot-wait seconds inside `[x, y]` that a gate in flight held, by that gate's batch: `[x, y]` is cut
@@ -75,16 +102,18 @@ impl Ix<'_> {
         if self.tier_run[i].is_some() || overlap(spans, x, y) <= 0.0 {
             return Vec::new();
         }
-        let gates = self.gates();
         let mut cuts = vec![x, y];
-        for (a, b, ..) in &gates {
+        for (a, b, ..) in &self.gates {
             cuts.extend([*a, *b].into_iter().filter(|t| x < *t && *t < y));
         }
         cuts.sort_by(f64::total_cmp);
         cuts.dedup();
         let mut out: Vec<(Key, f64)> = Vec::new();
         for w in cuts.windows(2) {
-            let Some((_, _, k, _)) = gates.iter().find(|(a, b, ..)| *a <= w[0] && w[1] <= *b)
+            let Some((_, _, k, _)) = self
+                .gates
+                .iter()
+                .find(|(a, b, ..)| *a <= w[0] && w[1] <= *b)
             else {
                 continue;
             };
@@ -97,25 +126,14 @@ impl Ix<'_> {
         out
     }
 
-    // When `task` of the feature numbered `number` was first carried into the clone, by a carry the pool's log names.
-    pub(super) fn carried_at(&self, number: &str, task: &str) -> Option<f64> {
-        self.w
-            .carried
-            .iter()
-            .filter(|(_, detail)| {
-                let (f, tasks) = held::holder(detail);
-                f.split('-').next() == Some(number) && tasks.iter().any(|t| t == task)
-            })
-            .filter_map(|(id, _)| self.run_of.get(&Word::from(id.as_str())))
-            .map(|&i| self.w.runs.runs[i].t1)
-            .reduce(f64::min)
-    }
-
     // The key for a line naming `key` at `t` where no landing lists its task: the second tier's pending key from the task's
     // carry on, else none.
     pub(super) fn pending(&self, key: &Key, number: &str, t: f64) -> Option<Key> {
-        let at = self.carried_at(number, &key.1)?;
-        (at <= t && key.1 != "-").then(|| (key.0.clone(), format!("{TIER}{}{PENDING}", key.1)))
+        if key.1 == "-" {
+            return None;
+        }
+        let at = *self.carried_at.get(&(number.to_owned(), key.1.clone()))?;
+        (at <= t).then(|| (key.0.clone(), format!("{TIER}{}{PENDING}", key.1)))
     }
 }
 

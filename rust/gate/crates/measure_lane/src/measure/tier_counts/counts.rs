@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use l7r_lane::lane_log::{hand_ins, names, superseded, HandIn, Mentions};
+use l7r_lane::lane_log::{names, superseded, DoneLines, HandIn, Mentions};
 use serde_json::Value;
 
 use super::super::events::{fixed, ts};
@@ -82,7 +82,7 @@ fn holds(v: &Value, key: &str, sha: &str) -> bool {
 // its `moved` line, whether it was ejected - read only the lines that answer them. A week holds about a thousand hand-ins and a log of
 // about 20,000 lines, and reading the whole log for each question took about half of the report's time.
 struct Lane<'a> {
-    // Its lines alone, for `lane_log`'s questions.
+    // Its `landed` and `eject` lines alone, for [`Mentions::ejected`].
     values: &'a [Value],
     // Who names each commit, for [`Mentions::ejected`].
     mentions: Mentions,
@@ -99,7 +99,7 @@ struct Lane<'a> {
 }
 
 impl<'a> Lane<'a> {
-    // One pass over `lines`, whose values `values` are, in the same order.
+    // One pass over `lines`, `values` those of them that settle a commit, in the same order.
     fn new(lines: &'a [(f64, Value)], values: &'a [Value]) -> Self {
         let mut l = Lane {
             values,
@@ -234,10 +234,14 @@ pub fn counts(logs: &Logs, setting: &str, pieces: &[(f64, f64)]) -> Counts {
     let word = |v: &Value, k: &str| v[k].as_str().unwrap_or("").to_owned();
     let staged = setting == "staged";
     let mut c = Counts::default();
-    let values: Vec<Value> = logs.lane.iter().map(|(_, v)| v.clone()).collect();
+    // the lines that say a commit landed or was ejected, all that [`Mentions::ejected`] reads
+    let settles = |v: &Value| v["event"] == "landed" || v["event"] == "eject";
+    let said = logs.lane.iter().filter(|(_, v)| settles(v));
+    let values: Vec<Value> = said.map(|(_, v)| v.clone()).collect();
     let lane = Lane::new(&logs.lane, &values);
-    // the copy is let go once read
-    let all = hand_ins(&logs.pool.iter().map(|(_, v)| v.clone()).collect::<Vec<_>>());
+    let mut done = DoneLines::default();
+    logs.pool.iter().for_each(|(_, v)| done.fold(v));
+    let all = done.hand_ins(false);
     for (t, v) in logs.pool.iter().filter(|(t, _)| inside(*t)) {
         match v["event"].as_str() {
             Some("done") if v["handed_in"] == true => {

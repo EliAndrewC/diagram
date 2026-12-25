@@ -34,6 +34,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
+use std::io::BufRead;
 use std::path::Path;
 
 use l7r_gate_core::record::args::{parse_with, Spec};
@@ -60,9 +61,9 @@ pub const KNOB: &str = "hand-in-base";
 // Every log the counts read, each line with its time.
 #[derive(Debug, Default, Clone)]
 pub struct Logs {
-    // The lane's log (`l7r-lane/lane.jsonl`).
+    // The lane's log (`l7r-lane/lane.jsonl`), of its lines what the counts ask ([`of_lane`]).
     pub lane: Vec<(f64, Value)>,
-    // The builder pool's log (`builder-pool.log`), each line read.
+    // The builder pool's log (`builder-pool.log`), its lines the counts ask ([`of_pool`]).
     pub pool: Vec<(f64, Value)>,
     // The pool's log's text, for the holds.
     pub pool_text: String,
@@ -156,13 +157,72 @@ const MAIN: &str = "refs/remotes/origin/main";
 
 // Each JSON line of `text` with its `utc`, in time order.
 fn lines(text: &str) -> Vec<(f64, Value)> {
+    kept(text.as_bytes(), Some)
+}
+
+// The events of the lane's log that the counts ask, and what they ask of each: a line of any other event, and any other field, is let go as
+// it is read. The log is 18 MB and all of it as JSON objects was the most this report held.
+const LANE_EVENTS: [&str; 9] = [
+    "knob",
+    "batch",
+    "push",
+    "snapshot",
+    "moved",
+    "landed",
+    "eject",
+    "owed",
+    "built-on-refused",
+];
+const LANE_FIELDS: [&str; 16] = [
+    "event", "knob", "from", "to", "batch", "changes", "code", "failed", "tier", "id", "landed",
+    "ejected", "change", "why", "hold", "became",
+];
+
+// What the counts ask of the lane's log line `v`; none where they ask nothing of it.
+fn of_lane(v: Value) -> Option<Value> {
+    if !LANE_EVENTS.contains(&v["event"].as_str()?) {
+        return None;
+    }
+    // the line's own map had room for every field, so what is asked goes into a map of its own
+    let asked = LANE_FIELDS
+        .iter()
+        .filter_map(|k| Some(((*k).to_owned(), v.get(k)?.clone())));
+    Some(Value::Object(asked.collect()))
+}
+
+// The pool's log line `v` where the counts ask it: a hand-in's, those that say what kind of builder made it (`lane_log::DoneLines`), or a
+// conflict met at a hand-in.
+fn of_pool(v: Value) -> Option<Value> {
+    let asked = [
+        "done",
+        "take",
+        "make",
+        "adopt",
+        "brief",
+        "hand-in-conflict",
+        "built-on-refused",
+    ]
+    .contains(&v["event"].as_str()?);
+    asked.then_some(v)
+}
+
+// The JSON lines of `text`, read one at a time, that `of` keeps something of, each with its `utc`, in time order.
+fn kept(text: impl BufRead, of: impl Fn(Value) -> Option<Value>) -> Vec<(f64, Value)> {
     let mut out: Vec<(f64, Value)> = text
-        .lines()
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .filter_map(|v| Some((ts(v.get("utc")?.as_str()?).ok()?, v)))
+        .split(b'\n')
+        .map_while(Result::ok)
+        .filter_map(|l| serde_json::from_slice::<Value>(&l).ok())
+        .filter_map(|v| Some((ts(v.get("utc")?.as_str()?).ok()?, of(v)?)))
         .collect();
     out.sort_by(|a, b| a.0.total_cmp(&b.0));
     out
+}
+
+// What the counts ask of the lane's log of the git common directory `common`; nothing where there is none.
+fn lane_of(common: &Path) -> Vec<(f64, Value)> {
+    std::fs::File::open(common.join("l7r-lane/lane.jsonl"))
+        .map(|f| kept(std::io::BufReader::new(f), of_lane))
+        .unwrap_or_default()
 }
 
 // Each sample of a sampler's file: when, and its load.
@@ -186,8 +246,8 @@ pub fn read(common: &Path) -> Logs {
         .collect();
     load.sort_by(|a, b| a.0.total_cmp(&b.0));
     Logs {
-        lane: lines(&text(&common.join("l7r-lane/lane.jsonl"))),
-        pool: lines(&pool_text),
+        lane: lane_of(common),
+        pool: kept(pool_text.as_bytes(), of_pool),
         pool_text,
         repairs: lines(&text(&common.join("l7r-lane/repairs.jsonl"))),
         load,
@@ -444,8 +504,7 @@ pub fn cli(args: &[String], root: &Path, projects: &Path, now: f64) -> Reply {
     });
     match window {
         Ok(w) if w.1 > w.0 => {
-            let lane = std::fs::read_to_string(common.join("l7r-lane/lane.jsonl"));
-            let cut: Vec<(f64, f64)> = pieces(&lines(&lane.unwrap_or_default()), w)
+            let cut: Vec<(f64, f64)> = pieces(&lane_of(&common), w)
                 .iter()
                 .map(|(_, a, b)| (*a, *b))
                 .collect();

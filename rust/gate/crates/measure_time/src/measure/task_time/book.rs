@@ -219,6 +219,9 @@ struct Ix<'a> {
     run_blocks: Vec<Blocks>,
     // The landings that name a task, by (feature number, task).
     listings: tier::Listings<'a>,
+    // Each gate in flight, by its start ([`gates`]), and when each task was first carried into the clone, by (feature number, task).
+    gates: Vec<gates::Gate<'a>>,
+    carried_at: HashMap<(String, String), f64>,
     // The builders that run as sessions of their own ([`super::headless`]), by their actor's name, with the task their brief named.
     headless: HashMap<String, Key>,
 }
@@ -320,6 +323,8 @@ impl<'a> Ix<'a> {
             .collect();
         let mut ix = Ix {
             w,
+            gates: gates::in_flight(w),
+            carried_at: gates::carried_at(w, &run_of),
             run_clue: w
                 .runs
                 .runs

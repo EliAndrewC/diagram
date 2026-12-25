@@ -13,7 +13,9 @@
 // do; else the lane batch's own key (`second tier: lane-21`), a row the second tier's table names apart.
 
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::fs::File;
+use std::io::{BufRead, BufReader};
+use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
@@ -60,12 +62,25 @@ impl LaneRun {
     }
 }
 
+// The lines of one lane log's `text` that write the event `event`. They are read one at a time: a log is 15 MB, few of them lines read here.
+fn events_of(text: impl BufRead, event: &'static str) -> impl Iterator<Item = Value> {
+    text.split(b'\n')
+        .map_while(Result::ok)
+        .filter_map(|l| serde_json::from_slice::<Value>(&l).ok())
+        .filter(move |v| v.get("event").and_then(Value::as_str) == Some(event))
+}
+
+// The lane log under the git directory `git`; none where it cannot be opened.
+fn log_in(git: &Path) -> Option<BufReader<File>> {
+    File::open(git.join("l7r-lane/lane.jsonl"))
+        .ok()
+        .map(BufReader::new)
+}
+
 // The `run` lines of one lane log's `text`, its tree `tree`.
 #[must_use]
-pub fn read(text: &str, tree: &str) -> Vec<LaneRun> {
-    text.lines()
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .filter(|v| v.get("event").and_then(Value::as_str) == Some("run"))
+pub fn read(text: impl BufRead, tree: &str) -> Vec<LaneRun> {
+    events_of(text, "run")
         .filter_map(|v| {
             let batch = v.get("batch").and_then(Value::as_str)?.to_owned();
             let t1 = ts(v.get("utc").and_then(Value::as_str)?).ok()?;
@@ -88,24 +103,56 @@ pub fn of(bases: &[PathBuf]) -> Vec<LaneRun> {
     for base in bases {
         let git = l7r_text::layout::common_git_dir(base);
         let git = std::fs::canonicalize(&git).unwrap_or(git);
-        let Ok(text) = std::fs::read_to_string(git.join("l7r-lane/lane.jsonl")) else {
+        let Some(text) = log_in(&git) else {
             continue;
         };
         // the tree by the layout's own word: a name spelled out here would match no line once the layout moves the tree
         let tree = l7r_text::layout::Layout::from_common(&git).role_tree("land");
-        out.extend(read(&text, &dir_name(&tree.display().to_string())));
+        out.extend(read(text, &dir_name(&tree.display().to_string())));
     }
     out
 }
 
+// Lane runs found by their tree and a time inside them. The lane's log holds every run there ever was, and each line of a window asks.
+struct ByTree<'a>(HashMap<&'a str, (f64, Vec<(usize, &'a LaneRun)>)>);
+
+impl<'a> ByTree<'a> {
+    fn of(runs: &'a [LaneRun]) -> Self {
+        // each tree's longest run, and its runs by their ends, each with its place in the log
+        let mut by: HashMap<&str, (f64, Vec<(usize, &LaneRun)>)> = HashMap::new();
+        for (i, r) in runs.iter().enumerate() {
+            let own = by.entry(r.tree.as_str()).or_default();
+            own.0 = own.0.max(r.t1 - r.t0);
+            own.1.push((i, r));
+        }
+        for (_, own) in by.values_mut() {
+            own.sort_by(|a, b| a.1.t1.total_cmp(&b.1.t1));
+        }
+        Self(by)
+    }
+
+    // The first run of the log that held `tree` at `t`.
+    fn at(&self, tree: &str, t: f64) -> Option<&'a LaneRun> {
+        let (longest, own) = self.0.get(tree)?;
+        // one that ends later than the longest run after `t` had not begun
+        own[own.partition_point(|(_, r)| r.t1 + 1.0 < t)..]
+            .iter()
+            .take_while(|(_, r)| r.t1 - longest - SLACK <= t)
+            .filter(|(_, r)| r.holds(t))
+            .min_by_key(|(i, _)| *i)
+            .map(|(_, r)| *r)
+    }
+}
+
 // Tags with [`TAG`] each `Phase` line of `aside` that a lane run wrote: its tree the run's, its start inside the run's span.
 pub fn tag(aside: &mut [Event], runs: &[LaneRun]) {
+    let by_tree = ByTree::of(runs);
     for e in aside.iter_mut().filter(|e| is(e, "ev", "Phase")) {
         let (tree, t0) = (dir_name(&or_s(e, "clone")), ts(&or_s(e, "t0")));
         let Ok(t0) = t0 else {
             continue;
         };
-        if let Some(r) = runs.iter().find(|r| r.tree == tree && r.holds(t0)) {
+        if let Some(r) = by_tree.at(&tree, t0) {
             e.insert(TAG, &Value::String(r.id()));
         }
     }
@@ -232,10 +279,8 @@ pub fn own_rows(l: &Ledger) -> Vec<(String, Cell)> {
 // the runner took in place of waking the session (`rust/gate/crates/lane_dispatch/src/moves.rs`), counted beside the second
 // tier's table.
 #[must_use]
-pub fn moves_in(text: &str) -> Vec<(f64, String)> {
-    text.lines()
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .filter(|v| v.get("event").and_then(Value::as_str) == Some("move"))
+pub fn moves_in(text: impl BufRead) -> Vec<(f64, String)> {
+    events_of(text, "move")
         .filter_map(|v| {
             let at = ts(v.get("utc").and_then(Value::as_str)?).ok()?;
             Some((at, v.get("move").and_then(Value::as_str)?.to_owned()))
@@ -254,8 +299,7 @@ pub fn moves_of(bases: &[PathBuf]) -> Vec<(f64, String)> {
         if seen.contains(&git) {
             continue;
         }
-        let text = std::fs::read_to_string(git.join("l7r-lane/lane.jsonl")).unwrap_or_default();
-        out.extend(moves_in(&text));
+        out.extend(log_in(&git).map(moves_in).unwrap_or_default());
         seen.push(git);
     }
     out

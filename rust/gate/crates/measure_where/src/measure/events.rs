@@ -18,7 +18,9 @@ use serde_json::{Map, Value};
 pub use l7r_gate_core::cohort::truthy;
 pub use l7r_gate_core::record::bundle::{head, py_str};
 
+mod box_log;
 mod packed;
+pub use box_log::box_log;
 pub use packed::{Event, Word};
 
 // The text of an error, worded as a Python exception: `KeyError: 'ev'`.

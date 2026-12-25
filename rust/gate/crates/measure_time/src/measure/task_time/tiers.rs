@@ -16,7 +16,7 @@
 // carry. Read at the run's end it could be the next task's: a landing's release and the next handout can both fall in the run's last
 // second.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
@@ -261,9 +261,10 @@ pub fn batches(
         .iter()
         .filter(|r| r.by.is_empty() && ran(r, commands).iter().any(|m| m == "land"))
         .collect();
+    let ids: HashSet<Word> = landing.iter().map(|r| r.id).collect();
     let feature_of: HashMap<String, String> = stream
         .iter()
-        .filter(|e| is(e, "ev", "PreToolUse") && landing.iter().any(|r| is(e, "id", &r.id)))
+        .filter(|e| is(e, "ev", "PreToolUse") && ids.contains(&e.word("id")))
         .map(|e| (or_s(e, "id"), or_s(e, "feature")))
         .collect();
     for r in landing {
@@ -310,6 +311,16 @@ pub fn batches(
             }),
         }
     }
+    // each carry's end, by each (feature number, task) its holder names, in the carries' order
+    let mut carry_of: HashMap<(String, String), Vec<f64>> = HashMap::new();
+    for (_, at, detail) in carried {
+        let (f, held) = super::held::holder(detail);
+        let number = f.split('-').next().unwrap_or_default();
+        for h in held {
+            let key = (number.to_owned(), h);
+            carry_of.entry(key).or_default().push(*at);
+        }
+    }
     for b in &mut out {
         let end = b.attempts.last().map_or(0.0, |a| a.t1);
         for task in &b.tasks {
@@ -318,11 +329,9 @@ pub fn batches(
                 .unwrap_or((b.feature.split('-').next().unwrap_or_default(), task));
             // the task's FIRST carry before the landing: a second (a repair's) is the batch's own. A bundle's carry is each of its
             // tasks', so the holder's detail is read by `held::holder`
-            let first = carried.iter().find(|(_, at, detail)| {
-                let (f, held) = super::held::holder(detail);
-                *at <= end && f.split('-').next() == Some(number) && held.iter().any(|h| h == id)
-            });
-            if let Some((_, at, _)) = first {
+            let own = carry_of.get(&(number.to_owned(), id.to_owned()));
+            let first = own.and_then(|c| c.iter().find(|at| **at <= end));
+            if let Some(at) = first {
                 b.carried.push((task.clone(), *at));
             }
         }
