@@ -42,6 +42,7 @@
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
     "docs/process/approach-checklist.md",
     "docs/process/feature-work/part-2.md",
+    "docs/process/question-lists/maps.md",
     "research/editing-the-record.md",
     "rust/gate/crates/owed/src/record/owed/answers/cli.rs",
     "rust/gate/crates/owed/src/record/owed/tests/noted.rs"

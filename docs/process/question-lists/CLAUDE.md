@@ -21,6 +21,8 @@ A list written since then (`speed-ups.md`) says so at its head.
 - `speed-ups.md` - the nine questions for work that only makes something faster or cheaper, and two more where that work is on the maps.
 - `research.md` - the eight questions for work on the research record, by the kind of work: a finding, a correction or a tool. Written on
   2026-12-25 (S1101), after the sign-off: the GM has not read it yet.
+- `maps.md` - the six questions for work on what the engine draws and on its claims about why, by the kind of change (S1102, not yet seen
+  by the GM).
 - `types.md` (as signed) - the eleven types of work and the signs that suggest them: when a task's types are settled.
 - `shapes.md` (as signed) - the four shapes of a feature, and how a task gets its feature's shape.
 - `overhaul.md`, `changeover.md` (as signed) - the ten questions of each of those two shapes, answered once for the feature.
