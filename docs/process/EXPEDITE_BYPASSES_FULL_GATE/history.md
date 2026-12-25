@@ -1,15 +1,17 @@
 ## The full gate first, or afterwards (2026-11-28, 461 T101)
 
-- **Weighed**: an urgent fix waiting for the full gate, as 461 T101 did for over two hours, against landing on its own tests with the
-  gate after it.
-- **Taken**: `named_expedite`, `own_tests_first` and `gate_owed_after`, for the rest of that session. The GM's words are in
-  `specs/461-landing-lane/request.md`, "The GM, 2026-11-28 (evening): an expedite does not go through an hour of checks"; the
+- **Weighed**: an urgent fix waiting for the full gate, as 461 T101 did, over two hours from finished code to `main` with its place in the
+  queue skipped (the request section below), against landing on its own tests with the gate after it.
+- **Taken**: `named_expedite`, `own_tests_first` and `gate_owed_after`, for the rest of that session, which might call an expedite itself
+  for a fault that was that day's worst bottleneck. The leave ended with the session, since he took the day for a one-time thing. The GM's
+  words are in `specs/461-landing-lane/request.md`, "The GM, 2026-11-28 (evening): an expedite does not go through an hour of checks"; the
   session's reading of them was told to him and stood.
 - **Reopens**: an expedited change that breaks `main` in a way the full gate would have caught.
 
 ## The stamp's escape alone, or the push's conditions too (2026-11-28, evening)
 
-- **Weighed**: `GATE_STAMP_OK` alone, under which 461 T130 still ran a full gate of 652 s, against an escape on the push's two conditions.
+- **Weighed**: `GATE_STAMP_OK` alone, under which 461 T130 still ran a full `make done` of 652 s before its push (the request section
+  below), against an escape on the push's two conditions.
 - **Taken**: `gate_excused` (commit bc922d6730), which the GM approved: the same request, "The GM, 2026-11-28 (evening): the true
   expedite bypass, approved".
 - **Rejected**: the session adding it unasked: it removes a check on `main`.
@@ -18,8 +20,8 @@
 ## The process's own fixes: the usual route, or this one (2026-11-28, late evening)
 
 - **Weighed**: the approved escape filed as a task behind two others, against building it at once.
-- **Taken**: for that session, a change that fixes the process went by this route, without a plan section, a review or the lane; the
-  bound is in `named_expedite`. The GM's words are in `specs/503-top-level-tidy/rulings-2026-11-28/part-2.md`.
+- **Taken**: for that session, a change that fixes the process went by this route, without a plan section, a review or the lane; its bound
+  was that session, and changes that fix the process. The GM's words are in `specs/503-top-level-tidy/rulings-2026-11-28/part-2.md`.
 - **Reopens**: the GM asking for it again.
 
 ## A landing that holds up everything (2026-11-29)

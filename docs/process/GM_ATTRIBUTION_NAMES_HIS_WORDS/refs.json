@@ -55,6 +55,8 @@
     "docs/process/DISAGREEING_DOCUMENTS_SETTLED/refs.json",
     "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
     "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/refs.json",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/CLAUDE.md",
+    "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/reviewer-notes.md",
     "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/checks/src/checks/gm_attributions.rs",
@@ -551,6 +553,10 @@
     {
       "file": "docs/gm-rulings.md",
       "rule": "GM_ATTRIBUTION_NAMES_HIS_WORDS.words_kept_at_one_home"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/CLAUDE.md",
+      "rule": "GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed"
     },
     {
       "file": "docs/process/reviewer-notes.md",

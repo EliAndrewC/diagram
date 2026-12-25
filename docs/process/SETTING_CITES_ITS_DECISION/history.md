@@ -6,8 +6,9 @@
   both `L7R_GUARD_BUILD_SECS`.
 - **Rejected**: a tool that judges a `NONE`: it has no ground but the author's word.
 - **Taken**: `new_setting_cites`, `old_settings_baseline_shrinks` and `stated_value_matches_code`. The GM asked that code and decision be
-  checked against each other by tools, and approved a list for existing code; the value match is the session's proposal, 569 settings
-  listed at the start.
+  checked against each other by tools, and approved a list for existing code; the value match is the session's proposal. The list began
+  with 569 settings (commit 511f8b5091). The plan had counted 634 by a search of the text (479 D13), which read constants of test modules
+  and of function bodies too; the check's own reader entered neither.
 - **Reopens**: a setting found by hand that chose something and that the check does not read.
 
 ## The whole number expression is the key (2026-12-07, 479 T22, 479 T25)
@@ -21,7 +22,8 @@
 ## The new setting is refused, not the moved one (2026-12-23, 500 T46)
 
 - **Weighed**: which setting keeps a line when several could be the one that moved.
-- **Rejected**: the first in reading order: two new constants took the line of one moved earlier, which was refused in their place.
+- **Rejected**: the first in reading order: two new constants took the lines of older moved settings, and one unchanged since 2026-12-18
+  was refused in their place.
 - **Taken**: the longest-standing, by the commit that brought it to its file. Two that came in one commit keep reading order.
 - **Reopens**: an old setting refused in a new one's place.
 

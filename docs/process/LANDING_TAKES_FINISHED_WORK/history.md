@@ -1,3 +1,13 @@
+## 2026-08-25: the number claim passes alone (133 FR-006)
+
+- **Weighed**: a feature in progress landing nothing at all, or with one exception for its own `specs/` directory (the GM's ruling:
+  `specs/133-reference-hamlet-acceptance/gm-request.md`, "2026-08-25, after the skeleton was pushed to main - the GM on the routes").
+- **Rejected**: no exception: the GM kept it, the number claim being how sessions at work together see a number taken.
+- **Taken**: `spec_claim_passes`, for that feature's own directory and nothing beside it. The table this decision was converted from said
+  the claim "always passes", which was wider than the ruling and than the code, whose exception has read so since that day (commit
+  cd7e345616).
+- **Reopens**: unexplained: 133 names none.
+
 ## 2026-10-10: a spec that waits on an open feature holds its ticks (375 T07, plan D18)
 
 - **Weighed**: unexplained: 375's plan D18, which lands a feature by batches and keeps it open between them, adds that a later
@@ -20,10 +30,11 @@
 
 ## 2026-11-21: a task ruled ready lands beside the mark's (451 T101)
 
-- **Weighed**: moving the one started mark by hand at each landing, as was done to land T81, T88 and T93, against `make land`
-  ruling each of its tasks ready beside the mark's task.
+- **Weighed**: moving the one started mark by hand at each landing, as was done to land T81, T88 and T93, refused on 2026-11-21 as held by
+  a task started 61 s before (451 T101's plan section), against `make land` ruling each of its tasks ready beside the mark's task.
 - **Rejected**: the mark moved by hand: rolling dispatch would need it at every landing (451 T101's line).
 - **Taken**: `ready_beside`; its reason is `why.md`'s.
+- **Reopens**: unexplained: 451 T101 names none.
 
 ## 2026-11-25: a started mark per task (451 T254)
 
@@ -31,8 +42,9 @@
   the delta carries its edits.
 - **Rejected**: one mark per clone: in the parallel trials of 2026-11-25 a second builder's start overwrote the first's and a
   push of one task was refused while the other was started, the mark moved by hand for every landing (451 T254's line).
-- **Taken**: `active_task_holds` as it reads now, this tree's own started task holding whatever the delta carries; the GM
-  approved it before the first port batch at three builders (451 T254).
+- **Taken**: `active_task_holds` as it reads now, this tree's own started task holding whatever the delta carries; the GM approved it
+  before the first port batch at three builders (451 T254).
+- **Reopens**: unexplained: 451 T254 names none.
 - **Measurements**: the lane's batch logs, for the hold's refusals at their push.
   - `measurements/results/2026-12-21T12-30-40Z/`: 0 of 457 lane batch logs (2026-12-03 to 2026-12-21) carry the refusal.
 
@@ -40,16 +52,20 @@
 
 - **Weighed**: `L7R_LAND_READY` and `L7R_LAND_TICKS` exempting a started task in every feature's directory against the landed
   feature's alone, the one `SPECIFY_FEATURE` names.
-- **Rejected**: every feature's: another feature the delta touches, with a started task whose edits it carries, passed the
-  push once the landing was ruled ready (451 T432), and feature 449's landing of T5 un-held feature 451's started T5 (451 T479).
+- **Rejected**: every feature's: another feature the delta touches, with a started task whose edits it carries, would pass the push once
+  the landing was ruled ready (451 T432), and a landing of 449's T5 would un-hold 451's started T5 (451 T479). Both were found by reading
+  the code.
 - **Taken**: `ready_beside` and `landing_own_tasks` as they read now.
+- **Reopens**: unexplained: 451 T432 and T479 name none.
 
 ## 2026-11-27: a mark whose tree is gone (451 T437)
 
 - **Weighed**: keeping a started mark whose tree no longer exists until its task lands, against reading it as no start.
-- **Rejected**: keeping it: `make task-unstart` refused it with a `make -C` that cannot run, `make task-withdraw` refused the
-  task as started, and another tree's push was held where its delta carried the task's edits (451 T437's line).
+- **Rejected**: keeping it: `make task-unstart` would refuse it with a `make -C` that cannot run, `make task-withdraw` would refuse the
+  task as started, and another tree's push would be held where its delta carried the task's edits (451 T437's line: found by reading, no
+  case observed).
 - **Taken**: `active_task_holds` reads a gone tree's mark as no start.
+- **Reopens**: unexplained: 451 T437 names none.
 
 ## 2026-11-28: several features' ready groups in one push (461 T101)
 
@@ -58,14 +74,16 @@
 - **Rejected**: one feature's ruling: a second ready group was held for the next landing for the variables' sake alone (461
   T101's plan review, round 1, as `groups.rs` records it).
 - **Taken**: `ready_beside`'s `<feature>:<task>` form.
+- **Reopens**: unexplained: 461 T101 names none for this form.
 
 ## 2026-12-01: a filing holds back what the landing would refuse (468 T13)
 
 - **Weighed**: filing a feature's drafts onto `staging` and leaving the landing to refuse them, against holding the directory
   back at `make file-staged` until its spec records FAITHFUL.
-- **Rejected**: filing them: lane-67 stopped on the Affects lines and lane-68 on the Review history of the session's own
-  filings of drafts, every batch stopping on its first pass (468 T13's line).
+- **Rejected**: filing them: lane-67 stopped on the Affects lines and lane-68 on the Review history of the session's own filings of
+  drafts, every batch stopping on its first pass (468 T13's line).
 - **Taken**: `filing_holds_back`.
+- **Reopens**: unexplained: 468 T13 names none.
 
 ## 2026-12-07: a closing held where it is filed, and the filing tree keeping what is held (477 T34, T41, T44)
 
@@ -75,6 +93,7 @@
   batch, nothing ejected (477 T34); the tree at its own commit: the next filing conflicted on the held spec.md (477 T41),
   and a filing from a held tree did so too (477 T44).
 - **Taken**: `filing_holds_back` holds a closing that owes, and the held directory stays the filing tree's.
+- **Reopens**: unexplained: 477 T34, T41 and T44 name none.
 
 ## 2026-12-12: a reviewer note pointing into a held directory (477 T415)
 
@@ -83,6 +102,7 @@
 - **Rejected**: before the hold-back: check-2409 and check-2411 both went red on a note pointing at 485's held request.md,
   ejected twice (477 T415's line).
 - **Taken**: `filing_holds_back` holds such a note.
+- **Reopens**: unexplained: 477 T415 names none.
 
 ## 2026-12-20: the filing's hold-back recorded here (490 T25)
 
@@ -91,22 +111,27 @@
 - **Rejected**: `filings_own_files`, which says which of the session's files a filing commits, not which feature's work may
   stand on `staging`; `SPEC_REVIEWED_BEFORE_BUILD`, which covers one of the hold's reasons (the spec verdict), not an Affects
   problem or a closing that owes.
-- **Taken**: this decision's `filing_holds_back`: as a push lands only a feature's finished work, a filing carries to
-  `staging` only what the landing would take.
+- **Taken**: this decision's `filing_holds_back`: as a push lands only a feature's finished work, a filing carries to `staging` only what
+  the landing would take.
+- **Reopens**: unexplained: 490 T25 names none.
 
 ## 2026-12-21: every row a spec-only filing can trip, held at both branches (501 T32)
 
-- **Weighed**: the plan gate's row alone added to the hold-back, against every row of the landing's first pass that reads a
-  feature directory; and those rows asked of `staging` alone, against `develop` too.
-- **Rejected**: one row at a time: spec-lint, the pointers and a GM question owed had each refused whole batches as the plan
-  gate did. `staging` alone: a filing laid onto `develop` leaves behind what a hand-in put on `staging`, its plan review among
-  it. The whole push table run in a checkout of each filing: tens of seconds for each `make task-add`.
-  Leaving out the rows no filing had yet tripped (process idents, GM attributions, money): one filing that takes away a file
-  they read would refuse every batch after it. Holding a filing from `develop` for an ident's stale `refs.json`: a close-out's
-  fix round would not find its line there (519 T38 lays a copy instead).
-- **Taken**: `filing_holds_back` names the rows, each asked by its check's own reading, on `staging` and on what the filing lays
-  onto `develop`: of the feature directories it touches, or, where its diff can trip a check of the whole tree, of the commit in
-  the standing scratch tree.
+- **Weighed**: the plan gate's row alone added to the hold-back, against every row of the landing's first pass that reads a feature
+  directory; and those rows asked of `staging` alone, against `develop` too; and, for a check that reads the whole tree, a directory held
+  back, against the filing stopped.
+- **Rejected**: one row at a time: the others can stop a batch as the plan gate did, spec-lint being red in 20 lane runs, a GM question in
+  8 and a pointer in 2 (501 T32's plan section, the lane's log and attempt logs read 2026-12-21). `staging` alone: a filing laid onto
+  `develop` leaves behind what a hand-in put on `staging`, its plan review among it. The whole push table run in a checkout of each
+  filing: tens of seconds (the same section, which gives no exact figure), at each `make task-add`. A directory held for a check of the
+  whole tree: its finding names no one directory. Leaving out the rows no filing had yet tripped (process idents, GM attributions, money):
+  one filing that takes away a file they read would refuse every batch after it. Holding a filing from `develop` for an ident's stale
+  `refs.json`: a close-out's fix round would not find its line there (519 T38 lays a copy instead).
+- **Taken**: `filing_holds_back` names the rows, each asked by its check's own reading, on `staging` and on what the filing lays onto
+  `develop`: of the feature directories it touches, or, where its diff can trip a check of the whole tree, of the commit in the standing
+  scratch tree, a red there stopping the filing with `staging` unmoved or, on `develop`, leaving it to wait. The audit register's row was
+  asked before this (494 T50), by the hand-in's own check with its escape, `AUDIT_ENTRY_OK`; T50 gives no reason for honoring the escape
+  beyond its being the same check.
 - **Reopens**: a batch refused at `develop` for a line that a spec-only filing put there.
 
 ## 2026-12-24: a started standalone task holds too (498 T35)
@@ -116,13 +141,15 @@
 - **Rejected**: leaving it, since a push could carry a started standalone task's half-done edits; a rule of the home's own, since its
   tasks are worked and handed in as a feature's are.
 - **Taken**: `active_task_holds` over the home too, for a delta that touches any standalone task's file, open or closed.
+- **Reopens**: unexplained: 498 T35 names none.
 
 ## 2026-12-24: the lane's landing is not held by another tree's started task (498 T38)
 
 - **Weighed**: at a landing, the delta of `active_task_holds` read against `main`, since the lane lands `develop`'s own tip and against
   `develop` that delta is empty, or left against `develop`; and against `main` by an edit's changed lines alone.
-- **Rejected**: against `main`: of the last 250 pushes it would have refused 8, none of them carrying half-done work, and each would have
-  stopped the lane until a builder still at work handed in. By lines alone: one of the 8 was held by its lines, as falsely
+- **Rejected**: against `main`: of the last 250 pushes it would have refused 8, each for a commit, another task's or a filing's, of a file
+  the started task was editing in its own tree; none carried half-done work, and each would have stopped the lane until a builder still at
+  work handed in. By lines alone: one of the 8 was held by its lines, as falsely
   (`docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/results.md`).
 - **Taken**: `active_task_holds` says which commits it reads: those past `develop`. The behavior is as it was, now chosen and tested.
 - **Reopens**: a landing found carrying a started task's half-done work, which came onto `develop` by a hand-in or a filing.

@@ -2,8 +2,9 @@
 
 - **Weighed**: what one item is, a section or a quoted passage; and how a count that should only fall meets notes that keep arriving
   (479 D3, 479 D5, 479 D6; the GM's request, `specs/479-process-idents/request.md`, "The GM's request").
-- **Taken**: `every_item_ledgered`, `coverage_lost_with_reason` and `row_never_removed`, the last two read per item: the session's
-  ruling, not the GM's.
+- **Taken**: `every_item_ledgered`, `coverage_lost_with_reason` and `row_never_removed`. What an item is, and that a passage may be split,
+  are the session's ruling (479 D3); the comparison item by item is the plan's (479 D6), and when a split loses coverage is
+  spec-fidelity's ruling there.
 - **Rejected**: whole sections as items, which would hide uncovered concerns.
 - **Rejected**: a bare count that only falls, which would refuse every new note.
 - **Rejected**: a covered passage split into uncovered parts with no reason, which loses coverage with nothing on record.
@@ -36,6 +37,15 @@
 - **Taken**: the one left, in `asked_at_filing`, a note that points into a held directory waiting with it.
 - **Rejected**: the merged commit: a note passed there and then pointed at nothing on `staging`, and two batches were refused for it.
 - **Reopens**: a batch refused for a note that its filing passed.
+
+## A part that the merge would alter is refused at the filing (2026-12-21, 501 T26)
+
+- **Weighed**: whether each part of the notes comes back unchanged from the merge by item (477 T443) asked by a unit test that reads the
+  live notes, or by the filing that changes the part.
+- **Taken**: the filing, in `asked_at_filing`, of each part it changes.
+- **Rejected**: the unit test: it went red at promotion (check-3483 and check-3484), not at the filing that made the fault, and a unit
+  test reads no live data (RN-225).
+- **Reopens**: unexplained: 501 T26 names none.
 
 ## A change to what a note points at is asked too (2026-12-23, 501 T32)
 

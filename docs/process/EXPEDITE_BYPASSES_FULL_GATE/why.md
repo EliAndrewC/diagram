@@ -1,8 +1,7 @@
-When the thing being fixed is what slows everything down, each hour the fix waits is lost to all the other work as well. The first
-expedite skipped the queue and still sat through the full gate, over two hours from finished code to `main`.
+When the thing being fixed is what slows everything down, each hour the fix waits is lost to all the other work as well. Skipping the
+queue alone does not end the wait, since the full gate still stands before `main`.
 
-- **`named_expedite`: the route takes a check off `main`**, so it is the GM's to open. Its bound was that session because he took
-  the day for a one-time thing.
+- **`named_expedite`: the route takes a check off `main`**, so it is the GM's to open, each time.
 - **`own_tests_first`: the change's own tests are the quick part of the gate** and the part likeliest to catch its own fault. What is
   put off is the rest of the workspace.
 - **`gate_excused`: those two conditions are the full gate seen from the push.** The others ask different things: whether the feature is

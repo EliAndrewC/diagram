@@ -149,6 +149,10 @@
   "names": [
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "name": "specs/133-reference-hamlet-acceptance/gm-request.md"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
       "name": "specs/405-engine-findings-from-385/landing-analysis.md"
     },
     {
@@ -210,6 +214,10 @@
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
       "name": "490 T25"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "name": "494 T50"
     },
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
@@ -486,10 +494,6 @@
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/why.md",
       "name": "docs/process/TASK_TICK_BRANCH"
-    },
-    {
-      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/why.md",
-      "name": "scripts/sync-with-main.sh"
     }
   ],
   "rules": [

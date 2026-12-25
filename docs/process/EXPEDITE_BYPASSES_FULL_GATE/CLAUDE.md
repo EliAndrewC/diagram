@@ -1,7 +1,7 @@
 An urgent fix goes ahead of the queue on its own tests, onto `main` or, where promotion is red by chance, `develop`
 
-- `named_expedite`: only a change the GM has called an expedite goes this way. He gave the session of 2026-11-28 leave to call one
-  itself, for that day's worst bottleneck and for fixes to the process; that leave ended with the session.
+- `named_expedite`: only a change the GM has called an expedite goes this way; a session never calls one itself. An urgent change he has
+  not named goes to `main` by the usual route, through `staging` and its promotion.
 - `own_tests_first`: the tests of the crates it changes are run and green before it is pushed.
 - `gate_excused`: on the gated push, a reason excuses the two conditions that ask for a full local `make done`,
   `green-local-since-edit` and `merged-engine-green`. The line printed keeps what was excused. The feature's own completeness and a merge
