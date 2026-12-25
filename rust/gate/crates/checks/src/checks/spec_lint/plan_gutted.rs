@@ -19,7 +19,7 @@ const APPROACH: &str = "Approach (checklist part A)";
 pub(super) const GUTTED: &str = "has nothing under it - a merge of two stubs kept both headings and one body: copy the body under the same heading of another unfilled stub (it is the same for every task), or, where the task is closed, remove its headings";
 
 // Check 12: each stub heading of the plan's files with no words under it, at its line.
-// PROCESS: GUESS - no process decision owns this check yet.
+// PROCESS: SPEC_WORKING_FILES_WHOLE.stub_keeps_its_body
 pub(super) fn check_plan_gutted(spec_dir: &Path) -> Vec<String> {
     let mut bad = Vec::new();
     for file in plan_parts::files(spec_dir) {

@@ -66,4 +66,5 @@ Where there is no base to compare with, the spec is judged whole.
 
 **`touched_files_whole`.** Only what `develop` holds is set aside: it was judged there, and work is compared with `develop`, never with main. A spec file the work leaves alone is not its to mend.
 
-The same lint asks for the GM's approval line, which is `docs/process/FEATURE_FILED_WITH_GM_APPROVAL/`'s rule.
+The same lint holds rules of other decisions: the GM's approval line (`docs/process/FEATURE_FILED_WITH_GM_APPROVAL/`), damage to a feature's
+task, plan or archive files (`docs/process/SPEC_WORKING_FILES_WHOLE/`) and a wait no tool reads (`docs/process/POOL_TREES_KEPT_BUSY/`).

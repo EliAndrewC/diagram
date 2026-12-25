@@ -2519,6 +2519,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T42": {
+   "section_sha256": "18c6daebc5023c2fc1bd70e14240e9bea42aefa752139467edfb06ae0e977801",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A new ident SPEC_WORKING_FILES_WHOLE with six rules, one of them (new_double_id_stops_a_move) not in the findings list, each stated as the code has it today",
+     "class": "within",
+     "why": "The GM asked for new idents and rules for decisions made since the idents were assigned, documented in their current state; the rule beyond the findings adds coverage and drops nothing (FR-003)."
+    },
+    {
+     "id": "D2",
+     "summary": "The (waits: ...) clause check, which finding 12.53 also lists, stays with POOL_TREES_KEPT_BUSY.unread_wait_refused (528 T51)",
+     "class": "within",
+     "why": "It is documented under another ident, not left out; the GM's second message asks that a decision not be documented twice, and FR-003 puts each finding under the ident placement gives it."
+    },
+    {
+     "id": "D3",
+     "summary": "An ident of its own, not rules of SPEC_LINTED_BEFORE_REVIEW, whose files now name the owners; the new card points to it for when the lint runs, what it sets aside and its skip",
+     "class": "within",
+     "why": "The check against an existing decision that the GM asked for was made, its reason is given, and the two cards point at each other with nothing restated."
+    },
+    {
+     "id": "D4",
+     "summary": "Where no source gives a reason (T93a apart from T93; an unreadable index says nothing) it is written as unexplained",
+     "class": "within",
+     "why": "FR-004 says exactly this."
+    },
+    {
+     "id": "D5",
+     "summary": "Comments and documents alone; no check changes and nothing is fixed",
+     "class": "within",
+     "why": "The GM asked for a documentation task with annotation in code and documents; FR-006 and SC-004 say the same. The section names no defect it leaves."
+    },
+    {
+     "id": "D6",
+     "summary": "Each rule is cited at its check in place of PROCESS: GUESS and named by its tests; the sites are the lint's GUESS lines and the callers of taken_ids::introduced",
+     "class": "within",
+     "why": "This is the annotation the GM asked for (FR-005), and it covers every site of the group."
+    },
+    {
+     "id": "D7",
+     "summary": "The self-assessment counts standing damage by rule and snapshots held for a second task line, and states its bound that a refusal before a commit is logged by no rule",
+     "class": "within",
+     "why": "Part of documenting the decision's current state; the bound is stated, not hidden, and adding a log would be code, outside FR-006."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -5231,6 +5281,58 @@
      "summary": "The measured figure (239 changes put out, 37 repairs with nothing to build) is stated as a bound, not a count of wrong charges",
      "class": "within",
      "why": "Dated, with its method named; it limits no work asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T42 (checks of the spec lint cite no decision, found by the survey of 2026-12-24)",
+    "### T42 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A new ident SPEC_WORKING_FILES_WHOLE with six rules, one of them (new_double_id_stops_a_move) not in the findings list, each stated as the code has it today",
+     "class": "within",
+     "why": "The GM asked for new idents and rules for decisions made since the idents were assigned, documented in their current state; the rule beyond the findings adds coverage and drops nothing (FR-003)."
+    },
+    {
+     "id": "D2",
+     "summary": "The (waits: ...) clause check, which finding 12.53 also lists, stays with POOL_TREES_KEPT_BUSY.unread_wait_refused (528 T51)",
+     "class": "within",
+     "why": "It is documented under another ident, not left out; the GM's second message asks that a decision not be documented twice, and FR-003 puts each finding under the ident placement gives it."
+    },
+    {
+     "id": "D3",
+     "summary": "An ident of its own, not rules of SPEC_LINTED_BEFORE_REVIEW, whose files now name the owners; the new card points to it for when the lint runs, what it sets aside and its skip",
+     "class": "within",
+     "why": "The check against an existing decision that the GM asked for was made, its reason is given, and the two cards point at each other with nothing restated."
+    },
+    {
+     "id": "D4",
+     "summary": "Where no source gives a reason (T93a apart from T93; an unreadable index says nothing) it is written as unexplained",
+     "class": "within",
+     "why": "FR-004 says exactly this."
+    },
+    {
+     "id": "D5",
+     "summary": "Comments and documents alone; no check changes and nothing is fixed",
+     "class": "within",
+     "why": "The GM asked for a documentation task with annotation in code and documents; FR-006 and SC-004 say the same. The section names no defect it leaves."
+    },
+    {
+     "id": "D6",
+     "summary": "Each rule is cited at its check in place of PROCESS: GUESS and named by its tests; the sites are the lint's GUESS lines and the callers of taken_ids::introduced",
+     "class": "within",
+     "why": "This is the annotation the GM asked for (FR-005), and it covers every site of the group."
+    },
+    {
+     "id": "D7",
+     "summary": "The self-assessment counts standing damage by rule and snapshots held for a second task line, and states its bound that a refusal before a commit is logged by no rule",
+     "class": "within",
+     "why": "Part of documenting the decision's current state; the bound is stated, not hidden, and adding a log would be code, outside FR-006."
     }
    ]
   }

@@ -115,8 +115,13 @@
     "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/why.md",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
+    "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/REVIEW_ON_GREEN_GATE/history.md",
     "docs/process/REVIEW_ON_GREEN_GATE/refs.json",
+    "docs/process/SPEC_WORKING_FILES_WHOLE/CLAUDE.md",
+    "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
+    "docs/process/SPEC_WORKING_FILES_WHOLE/ident.json",
+    "docs/process/SPEC_WORKING_FILES_WHOLE/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -228,6 +233,10 @@
       "name": "516 T01"
     },
     {
+      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
+      "name": "528 T42"
+    },
+    {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
       "name": "rust/gate/crates/checks/src/checks/spec_figures/tests.rs"
     },
@@ -258,6 +267,14 @@
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/why.md",
       "name": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL"
+    },
+    {
+      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/why.md",
+      "name": "docs/process/POOL_TREES_KEPT_BUSY"
+    },
+    {
+      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/why.md",
+      "name": "docs/process/SPEC_WORKING_FILES_WHOLE"
     },
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/why.md",

@@ -1,0 +1,60 @@
+## One id, one task line (2026-10-21, 405 T100; 449 T142; 474 T23; 477 T183)
+
+- **Weighed**: whether a habit or a check keeps an id from being taken twice, and what counts as twice.
+- **Rejected**: a habit: a hand-filed T93 stood beside the T93 a landing had carried, and nothing refused it.
+- **Taken**: `task_id_on_one_line`. It read the archive too once ticked tasks moved there, two widths as one id after 463 held T076 and T76
+  for two tasks, and named a carry's copy as such after the advice to file a new task was given for one.
+- **Reopens**: a sound task list refused.
+
+## Asked where a branch moves (2026-11-30, 464 T131)
+
+- **Weighed**: the second line met at the landing alone, or at each move of `staging` and `develop`.
+- **Rejected**: the landing alone: 464 T126's box passed the snapshot twice over and ended a landing batch.
+- **Taken**: `new_double_id_stops_a_move`.
+- **Reopens**: a move held for an id that it did not add.
+
+## An index entry with no file (2026-12-12, 477 T381)
+
+- **Weighed**: mending the merge that kept the entries, or refusing such an entry as well.
+- **Taken**: both; `archive_entry_has_file` is the second. Four entries of 477's index had no file, and no other feature's had one.
+- **Reopens**: a dead entry met by a reader.
+
+## A plan section twice (2026-12-13, 477 T479; 477 T520)
+
+- **Weighed**: refusing every second section of a task, or only one in another file or beside a stub.
+- **Rejected**: every second section: run over every feature, it named older plans' own additions, which are no copies.
+- **Taken**: `plan_section_stands_once`, after a stub's blocks were recorded CLEAR beside the landed section. A repair's section was let
+  through a day later.
+- **Reopens**: a copy found in one file with neither of the two a stub.
+
+## An appended sentence (2026-12-21, 500 T17)
+
+- **Weighed**: refusing the command that did it, or finding the damage as well.
+- **Taken**: both; `research_line_ends_at_value` is the second. One fix's words had been added to all 19 lines of 500's task file, and a plan
+  review was blocked on them.
+- **Reopens**: a research line whose sound form is another.
+
+## A stub's heading with nothing under it (2026-12-23, 501 T43)
+
+- **Weighed**: merging a plan by its sections in every git merge, putting a lost body back, or refusing a bare heading.
+- **Rejected**: putting it back, for the reason `why.md` gives.
+- **Rejected**: asking for a numbered item under the heading: a builder's Approach may be prose.
+- **Taken**: the merge, and `stub_keeps_its_body` for a merge made any other way. 17 of 6,528 plan versions since 2026-12-01 held an
+  Approach with no numbered item, on three tasks.
+- **Reopens**: a plan review refused for a task whose body a merge took.
+
+## An ident of its own (2026-12-25, 528 T42)
+
+- **Weighed**: which decision owns these checks, which 495 T78 asked of four of them: `SPEC_LINTED_BEFORE_REVIEW`, whose script they stand in;
+  `PLAN_LINTED_BEFORE_REVIEW`; `PLAN_READ_BY_SECTION`; `POOL_TREES_KEPT_BUSY`; or an ident of its own.
+- **Rejected**: `SPEC_LINTED_BEFORE_REVIEW`: it spares a review round the faults of a spec's own text, and these files are damaged after
+  their review as often as before it.
+- **Rejected**: `PLAN_LINTED_BEFORE_REVIEW`: it judges what a writer put in a section, where this judges what a merge did to the file.
+- **Rejected**: `PLAN_READ_BY_SECTION`: it says how a finished record is cut and found, and refuses nothing.
+- **Rejected**: `POOL_TREES_KEPT_BUSY` for these; the lint's check of a `(waits: ...)` clause is its rule, since a clause no tool reads starts
+  a task too early and is no damage to the file.
+- **Taken**: this ident, five checks of the lint and the check at a branch's move, as the code has them; no behavior changed.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T07-16-29Z/` - 2 task ids standing on two lines, in 147 and 463, both from before the rule they break; no
+    other damage; 13 lines of the lane's log for a snapshot held, on 5 days from 2026-12-01 to 2026-12-24.
+- **Reopens**: a form of damage found that no rule here holds.

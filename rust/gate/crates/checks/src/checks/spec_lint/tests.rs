@@ -263,6 +263,7 @@ fn check_4_a_task_citing_a_lost_id_and_another_feature_s_requirement() {
     assert!(got[0].contains(":2: cites FR-013") && got[0].contains("spec.md does not define"));
 }
 
+// Asserts SPEC_WORKING_FILES_WHOLE.task_id_on_one_line.
 #[test]
 fn check_7_a_task_id_taken_twice() {
     let (_dir, dir) = feature(
@@ -716,6 +717,7 @@ fn touched_subtracts_what_develop_already_holds() {
 
 // Check 8, an archive index entry with no file: named once, at its first line, whether a record's parts or a task's list names it. No
 // index, or one that is not JSON, says nothing here.
+// Asserts SPEC_WORKING_FILES_WHOLE.archive_entry_has_file.
 #[test]
 fn check_8_an_archive_index_entry_with_no_file() {
     let (_root, dir) = feature(GOOD, Some(TASK), None);
@@ -744,6 +746,7 @@ fn check_8_an_archive_index_entry_with_no_file() {
 // task's run of headings (its section, then its Approach) is one section; a bundle's heading names each of its tasks; a fenced heading
 // is no section; two written sections of one task in one file are the old layout's and pass; an addendum (its Approach, part B or
 // performance checklist) written after other sections opens none; a plan with each task once says nothing.
+// Asserts SPEC_WORKING_FILES_WHOLE.plan_section_stands_once.
 #[test]
 fn check_9_a_task_s_plan_section_standing_twice() {
     let (_root, dir) = feature(GOOD, Some(TASK), None);
@@ -797,6 +800,7 @@ fn check_9_a_task_s_plan_section_standing_twice() {
 // Check 12, a stub's heading with nothing under it: the plan a hand's merge of two stubs left, T29's two headings laid against T31's over
 // one body, each read at its line, in a part of a split plan too and at a file's end. A whole stub, a written Approach of prose alone,
 // another heading with no body, and a heading quoted in a fence say nothing; markers are no body.
+// Asserts SPEC_WORKING_FILES_WHOLE.stub_keeps_its_body.
 #[test]
 fn check_12_a_plan_stub_s_heading_with_nothing_under_it() {
     let (_root, dir) = feature(GOOD, Some(TASK), None);
@@ -833,6 +837,7 @@ fn check_12_a_plan_stub_s_heading_with_nothing_under_it() {
 
 // The repair section of a task, `### T<n> repair r<m> (<why>)`, is its own subject and never the task's section again, in another part
 // too; a heading whose "repair" names no `r<m>` still opens a second one.
+// Asserts SPEC_WORKING_FILES_WHOLE.plan_section_stands_once.
 #[test]
 fn check_9_a_repair_section_in_another_part_is_no_second_section() {
     let (_root, dir) = feature(GOOD, Some(TASK), None);

@@ -7,6 +7,7 @@ use crate::testkit::{held::repo, TASKS};
 
 const TASKS_MD: &str = "specs/451-x/tasks.md";
 
+// Asserts SPEC_WORKING_FILES_WHOLE.new_double_id_stops_a_move.
 #[test]
 fn an_id_put_on_a_second_line_is_named_and_one_already_standing_is_not() {
     let (_dir, root) = repo("taken-ids");
@@ -44,6 +45,7 @@ fn an_id_put_on_a_second_line_is_named_and_one_already_standing_is_not() {
     assert!(introduced(&root, "0123456789", &later).is_err());
 }
 
+// Asserts SPEC_WORKING_FILES_WHOLE.new_double_id_stops_a_move.
 #[test]
 fn a_pair_of_two_widths_already_standing_is_not_named_when_its_lines_swap() {
     // T076 and T76 stand as one id; a commit that moves them so the other form comes second adds no second line

@@ -414,7 +414,7 @@ const CARRIED: &str = "- the same box twice: a carry (a pick or merge) laid it a
 // Check 7: a task id on two task lines of one feature's tasks. The open tasks and the ticked ones archived are read as one list,
 // because an id archived and filed again is taken as surely as one filed twice. Ids of two widths (`T076`, `T76`) are one id, and the
 // first line's id is named where it is written otherwise. Each file comes with its text.
-// PROCESS: GUESS - no process decision owns this check yet.
+// PROCESS: SPEC_WORKING_FILES_WHOLE.task_id_on_one_line
 fn check_duplicate_tasks(files: &[(PathBuf, String)]) -> Vec<String> {
     let mut seen: BTreeMap<String, (String, String, String)> = BTreeMap::new();
     let mut bad = Vec::new();
@@ -485,7 +485,7 @@ const NO_PART: &str = "- a merge kept a part one side had renamed or removed (47
 // Check 8: every part a feature's archive index names, among a record's parts or a task's, stands as a file under `archive/`. A merge
 // can keep the entry of a part that one side renamed or removed, and a reader of a task's parts then meets no file. Each name is said
 // once, at its first line in the index.
-// PROCESS: GUESS - no process decision owns this check yet.
+// PROCESS: SPEC_WORKING_FILES_WHOLE.archive_entry_has_file
 fn check_archive_parts(spec_dir: &Path) -> Vec<String> {
     let at = spec_dir.join(l7r_records::features::archive::INDEX);
     let text = read(&at);
