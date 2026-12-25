@@ -249,6 +249,15 @@ const GIT_VALUED: [(&str, &[&str]); 6] = [
     ),
 ];
 
+// The options of `sub` that take the next word as their value, none for a subcommand outside `GIT_VALUED`.
+#[must_use]
+pub fn git_valued(sub: &str) -> &'static [&'static str] {
+    GIT_VALUED
+        .iter()
+        .find(|(s, _)| *s == sub)
+        .map_or(&[][..], |(_, v)| *v)
+}
+
 // A git subcommand's operands past its options (`valued`'s take the next word, unless written `--name=value`; all past `--`), and the
 // names of the options given.
 fn operands<'a>(args: &[&'a str], valued: &[&str]) -> (Vec<&'a str>, Vec<&'a str>) {
@@ -315,10 +324,7 @@ fn clone_name(repo: &str, bare: bool) -> Option<String> {
 // - `fetch` (`--dry-run` and `-n`, which is `--no-tags`, included), `notes`, `update-ref` and `symbolic-ref` write `.git` alone
 //   in every form, so they reach `git_output`, which finds no write for them.
 pub(super) fn git_tree(sub: &str, args: &[&str]) -> Option<Vec<Option<String>>> {
-    let valued = GIT_VALUED
-        .iter()
-        .find(|(s, _)| *s == sub)
-        .map_or(&[][..], |(_, v)| *v);
+    let valued = git_valued(sub);
     // `bisect start`'s revisions stand before its `--`, its pathspecs after
     let before = args.split(|a| *a == "--").next().unwrap_or(args);
     let (ops, flags) = operands(if sub == "bisect" { before } else { args }, valued);

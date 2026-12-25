@@ -1064,6 +1064,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T88 (four faults of the README guard, found by process-drift in 523 T87's close-out)": {
+   "sha256": "1435469c7d1cab71fabb547e9889c7fe1dc5b9c151fa650fd198fbc7de32b9e0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T88 Approach (checklist part A)": {
+   "sha256": "b9e682f3cf441a10ef30c490d8cc7352008ac4a5ac4d93abc6432c4f2ed9e6b0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2273,6 +2285,70 @@
      "summary": "Rust unit cases and fixture-tree cases of the real recipe, the latter run red on the old code first",
      "class": "within",
      "why": "They exercise the line's effect and the suites' half, and show the check catches what it is for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T88 (four faults of the README guard, found by process-drift in 523 T87's close-out)",
+    "### T88 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T88-0",
+     "summary": "The text of README_WRITTEN_BY_GM stands and the code is brought to it; the refusal's words do not change",
+     "class": "within",
+     "why": "The task line says the decision's text stands and gives 'fix: code' for each of the four faults."
+    },
+    {
+     "id": "T88-1a",
+     "summary": "A made tree's repository is read from --git-dir (both spellings) or GIT_DIR, else the chained -Cs, else where the command stands; a named git directory is also judged by its own origin",
+     "class": "within",
+     "why": "Fault 1 names the ignored --git-dir; GIT_DIR and chained -C are the same cause, and all of it widens what is caught."
+    },
+    {
+     "id": "T88-1b",
+     "summary": "The guard's own copies of clone's and worktree's valued options go, and it reads the walk's GIT_VALUED; two sibling lists elsewhere stay as they hold --shallow-since",
+     "class": "within",
+     "why": "Fault 1 names the missing --filter and --shallow-since; one shared list supplies them. The sibling lists are not in the task."
+    },
+    {
+     "id": "T88-2",
+     "summary": "With the program's directory unknown, an absolute README is judged by its path and a relative one still counts",
+     "class": "within",
+     "why": "Exactly fault 2's fix, with the unresolvable case still failing closed as decided."
+    },
+    {
+     "id": "T88-3a",
+     "summary": "Each README in a write position is judged for itself, so one resolved outside no longer clears another on a computed base",
+     "class": "within",
+     "why": "Exactly fault 3's fix."
+    },
+    {
+     "id": "T88-3b",
+     "summary": "The Python write positions on a computed base are .write_text, .write_bytes and open in a write mode",
+     "class": "within",
+     "why": "Fault 3 names only .write_bytes as missed; the plan adds that and both forms of open, so it covers more than the line asks."
+    },
+    {
+     "id": "T88-3c",
+     "summary": ".unlink(), .touch() and .rename() on a computed base stay let through, as rm and touch on $D/README.md do in a shell command",
+     "class": "within",
+     "why": "The decided rule for an unresolved destination is the old write-position rule, and the task holds that text as standing; none of the four faults names these calls. Rests on the plan's citation of why.md unresolved_refused, which the bundle does not carry."
+    },
+    {
+     "id": "T88-4",
+     "summary": "An f-string's placeholders are read past as code before a string holding a quoted string is taken as text; an f-string whose own text quotes a README write is still text; program_names unchanged for other guards",
+     "class": "within",
+     "why": "Fault 4's fix; the call it names becomes a path on a computed base and is refused, while quoted text is still not a write."
+    },
+    {
+     "id": "T88-5",
+     "summary": "Every call the line names is a test case run on the old code first, harmless neighbors pass, why.md and history.md updated, one landing",
+     "class": "within",
+     "why": "Covers all four faults; nothing the line asks is put off."
     }
    ]
   }

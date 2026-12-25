@@ -34,7 +34,7 @@ pub mod written;
 pub use carried::fed_by;
 pub use class::classify;
 use class::{class_under, TREE_DIRS};
-pub use git::git_writes_a_file;
+pub use git::{git_valued, git_writes_a_file};
 pub use git_run::GitRun;
 use git_run::Runs;
 pub use marks::glob_is;

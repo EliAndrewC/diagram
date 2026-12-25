@@ -24,7 +24,7 @@ use l7r_base::session::Session;
 use l7r_base::shape::{shlex, triple_quoted_spans};
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_tree_walk::tree::{classify, normpath, walk_judged, Target};
+use l7r_tree_walk::tree::{classify, git_valued, normpath, walk_judged, Target};
 
 pub const GUARD: Guard = Guard {
     name: "readme-hooks",
@@ -45,9 +45,19 @@ static UNRESOLVED: LazyLock<Regex> = LazyLock::new(|| {
         r"(?i)(?:>>?\s*|sed\s+-i\b[^;|&]*?|tee\s+(?:-a\s+)?|cp\s+\S+\s+|mv\s+\S+\s+)[\w./${}`-]*README(?:\.[A-Za-z0-9]+)?(?=\s|$)",
     )
 });
-// A Python program's README literal written in place (`Path('README.md').write_text`).
-static PY_WRITE: LazyLock<Regex> =
-    LazyLock::new(|| re(r#"(?i)README(?:\.[A-Za-z0-9]+)?['"]\s*\)?\s*\)?\s*\.write_text"#));
+// A Python program's README literal in a write position: written in place (`Path('README.md').write_text`, `.write_bytes`), or opened in a
+// write mode (`open(os.path.join(d, 'README.md'), 'w')`, `(d / 'README.md').open('w')`). Its first group is the name alone.
+static PY_WRITE: LazyLock<Regex> = LazyLock::new(|| {
+    re(
+        r#"(?i)(?<![\w.-])(README(?:\.[A-Za-z0-9]+)?)['"][\s)]*(?:\.write_(?:text|bytes)|(?:\.open\(|,)\s*(?:mode\s*=\s*)?['"][bt+]*[wax][bt+]*['"])"#,
+    )
+});
+// The name one README of a program is given while its place alone is asked for (`unplaced`).
+const ASKED: &str = "README.l7rasked";
+// Where a program whose directory is unknown is taken to stand, so a path it spells in full is told from a relative one: deep enough
+// that a path's `..`s stay under its first part, `LOST_ROOT`.
+const LOST: &str = "/.l7r-readme-lost/d/d/d/d/d/d/d/d/d/d/d/d";
+const LOST_ROOT: &str = "/.l7r-readme-lost";
 // A Python line that writes a file: a write, an open (its read-only opens exempt by the literal reader), a move or a removal.
 static PY_WRITES: LazyLock<Regex> = LazyLock::new(|| {
     re(
@@ -70,29 +80,13 @@ static MAKES: LazyLock<Regex> = LazyLock::new(|| {
         r#"\bgit((?:[ \t]+(?:-(?:[Cc]|-git-dir|-work-tree|-namespace|-config-env)[ \t]+(?:'[^'\s]*'|"[^"\s]*"|[^\s;|&'"])+|-(?:'[^'\s]*'|"[^"\s]*"|[^\s;|&'"])+))*)[ \t]+(worktree[ \t]+add|clone)\b((?:[ \t]+(?:'[^'\s]*'|"[^"\s]*"|[^\s;|&'"])+)*)"#,
     )
 });
-// `git clone`'s options that take the next word as their value, so its source is the word after.
-const CLONE_VALUED: [&str; 14] = [
-    "-b",
-    "-o",
-    "-u",
-    "-c",
-    "-j",
-    "--branch",
-    "--origin",
-    "--depth",
-    "--reference",
-    "--separate-git-dir",
-    "--template",
-    "--config",
-    "--upload-pack",
-    "--jobs",
-];
-// `git worktree add`'s options that take the next word as their value, so its place is the word after.
-const WORKTREE_VALUED: [&str; 3] = ["-b", "-B", "--reason"];
 // The files a made work tree's call is written as, for the walk to resolve, each followed by the call's number (`made_trees`):
 // the source's, whose place says whether it is this project's, and the new work tree's own.
 const MADE: &str = ".l7r-readme-made.";
 const PLACE: &str = ".l7r-readme-place.";
+// The word a `git worktree add` is asked by, its number after it, where the command names a `GIT_DIR`: the walk's own reading of the call
+// (`Walk.gits`) says which repository it lands in.
+const RUN: &str = "l7r-readme-run.";
 static PROBE: LazyLock<Regex> = LazyLock::new(|| re(r"/\.l7r-readme-(made|place)\.(\d+)$"));
 // What the walk keeps of a segment (`l7r_tree_walk::tree`'s `Target.segment`): a probe whose place it cannot resolve, cut there, has lost
 // its number.
@@ -195,9 +189,10 @@ fn key(url: &str) -> String {
 
 // PROCESS: README_WRITTEN_BY_GM.destination_judged
 // A Python program with each one-line string that holds a quoted string of its own blanked to `""`, read as Python's lexer reads
-// it (a `#` outside a string ends the line's code, kept as it is; a backslash escapes the next character; a string left open at
+// it (a `#` outside a string ends the line's code, its comment dropped; a backslash escapes the next character; a string left open at
 // its line's end kept as it is). Such a string is the program's text - a test's `write_text('(tmp / "README.md").write_text(1)')` -
-// never a path, which holds no quoted string.
+// never a path, which holds no quoted string. An f-string's placeholder is code, not its text: one holding a string is put down as `{}`
+// first, so `f"{cfg['dir']}/README.md"` is still read as a path, on a base the program computes.
 fn without_held(body: &str) -> String {
     let mut out = String::with_capacity(body.len());
     for line in body.split_inclusive('\n') {
@@ -205,7 +200,7 @@ fn without_held(body: &str) -> String {
         let mut i = 0;
         while let Some(&ch) = chars.get(i) {
             if ch == '#' {
-                out.extend(&chars[i..]);
+                out.push('\n');
                 break;
             }
             if ch != '\'' && ch != '"' {
@@ -213,24 +208,71 @@ fn without_held(body: &str) -> String {
                 i += 1;
                 continue;
             }
-            let mut j = i + 1;
-            while chars.get(j).is_some_and(|&c| c != ch && c != '\n') {
-                j += if chars[j] == '\\' { 2 } else { 1 };
-            }
-            if chars.get(j) != Some(&ch) {
+            let Some((end, kept)) = string_at(&chars, i, f_prefixed(&out)) else {
                 out.extend(&chars[i..]);
                 break;
-            }
-            let text: String = chars[i + 1..j].iter().filter(|&&c| c != '\\').collect();
-            if HELD.is_match(&text).unwrap_or(false) {
+            };
+            if HELD.is_match(&kept.replace('\\', "")).unwrap_or(false) {
                 out.push_str("\"\"");
             } else {
-                out.extend(&chars[i..=j]);
+                out.push(ch);
+                out.push_str(&kept);
+                out.push(ch);
             }
-            i = j + 1;
+            i = end + 1;
         }
     }
     out
+}
+
+// Whether the string that opens after `before` is an f-string: `f`, `F`, or either beside an `r`, as a word of its own.
+fn f_prefixed(before: &str) -> bool {
+    let word = before
+        .rsplit(|c: char| !c.is_alphanumeric() && c != '_')
+        .next()
+        .unwrap_or("");
+    word.len() <= 2 && word.contains(['f', 'F']) && word.chars().all(|c| "rRfF".contains(c))
+}
+
+// The one-line string that opens at `open`: where its closing quote stands, and its content, each placeholder of an f-string (`f`) that
+// holds a quote put down as `{}`. None where nothing closes it, or a placeholder of it, on the line.
+fn string_at(chars: &[char], open: usize, f: bool) -> Option<(usize, String)> {
+    let (mut kept, mut j) = (String::new(), open + 1);
+    loop {
+        let c = *chars.get(j).filter(|&&c| c != '\n')?;
+        if c == chars[open] {
+            return Some((j, kept));
+        }
+        // the characters read as one: an escape, a `{{`, or a placeholder whole
+        let last = match c {
+            '\\' => j + 1,
+            '{' if f && chars.get(j + 1) == Some(&'{') => j + 1,
+            '{' if f => placeholder_end(chars, j)?,
+            _ => j,
+        };
+        let read = chars.get(j..=last)?;
+        if last > j + 1 && read.iter().any(|c| matches!(c, '\'' | '"')) {
+            kept.push_str("{}");
+        } else {
+            kept.extend(read);
+        }
+        j = last + 1;
+    }
+}
+
+// Where the placeholder that opens at `open` closes, past the brackets and strings inside it.
+fn placeholder_end(chars: &[char], open: usize) -> Option<usize> {
+    let (mut depth, mut j) = (0_usize, open);
+    loop {
+        match *chars.get(j)? {
+            '{' => depth += 1,
+            '}' if depth == 1 => return Some(j),
+            '}' => depth -= 1,
+            '\'' | '"' => j = string_at(chars, j, false)?.0,
+            _ => {}
+        }
+        j += 1;
+    }
 }
 
 // PROCESS: README_WRITTEN_BY_GM.readme_refused
@@ -291,6 +333,23 @@ fn at_git(at: Option<&str>, word: &str) -> String {
     }
 }
 
+// Where a call's own options have git run (`-C`, each taken from the one before it) and the git directory they name (`--git-dir`), as
+// written, each None where the call gives none.
+fn git_place(opts: &[&str]) -> (Option<String>, Option<String>) {
+    let bare = |w: &str| w.trim_matches(['\'', '"']).to_owned();
+    let (mut at, mut dir, mut it) = (None::<String>, None, opts.iter());
+    while let Some(opt) = it.next() {
+        if *opt == "-C" {
+            at = it.next().map(|w| at_git(at.as_deref(), &bare(w)));
+        } else if *opt == "--git-dir" {
+            dir = it.next().map(|w| bare(w));
+        } else if let Some(d) = opt.strip_prefix("--git-dir=") {
+            dir = Some(bare(d));
+        }
+    }
+    (at, dir)
+}
+
 // The places of the work trees of this project a command makes (`made_trees`), and those its shells' `-c` programs make, whose
 // calls are quoted text to the command's own walk; None where one cannot be resolved.
 fn made_all(cmd: &str, standing: &str, main: &str, home: &str) -> Option<Vec<String>> {
@@ -338,68 +397,25 @@ fn humanish(src: &str) -> Option<String> {
 
 // PROCESS: README_WRITTEN_BY_GM.unresolved_refused
 // The places of the work trees of this project a command makes, or None where one cannot be resolved: every README the command writes
-// then counts, failing closed. Such a tree is made by a `git worktree add` whose repository (its `-C`, else where the command stands) is the
-// tree, or by a `git clone` of this repository: a URL by the mirror's origin, a path in the tree, a copy, or a work tree an earlier call
-// of the command makes. Its place is `worktree add`'s path or the clone's directory (else the one git names from the source), relative
-// to the `-C` (a variable's or home's word as the walk expands it, `at_git`).
+// then counts, failing closed. Such a tree is made by a `git worktree add` whose repository (the git directory it names by `--git-dir` or
+// `GIT_DIR`, else its `-C`, else where the command stands) is the tree, or by a `git clone` of this repository: a URL by the mirror's
+// origin, a path in the tree, a copy, or a work tree an earlier call of the command makes. Its place is `worktree add`'s path or the
+// clone's directory (else the one git names from the source), relative to the `-C` (a variable's or home's word as the walk expands it,
+// `at_git`).
 //
 // Each source and place is resolved by the walk itself where the command stands when it runs, the call written as two numbered
-// `touch`es there; a source the walk cannot resolve (`read S; git clone $S y`) counts as this project's. A scratch clone of a repository
-// of its own is no copy, and a README outside every place passes.
+// `touch`es there (`probed`); a source the walk cannot resolve (`read S; git clone $S y`) counts as this project's. A scratch clone of a
+// repository of its own is no copy, and a README outside every place passes.
 fn made_trees(cmd: &str, standing: &str, main: &str, home: &str) -> Option<Vec<String>> {
     if !MAKES.is_match(cmd).unwrap_or(false) {
         return Some(Vec::new());
     }
-    let mirror = origin(&mirror_git(main));
-    let mut urls = Vec::new();
-    let probe = MAKES.replace_all(cmd, |c: &fancy_regex::Captures| {
-        let words = |g: usize| {
-            c.get(g)
-                .map_or("", |m| m.as_str())
-                .split_whitespace()
-                .collect::<Vec<_>>()
-        };
-        // a redirect ends the call's own words (`git clone src >/dev/null` names no directory)
-        let args: Vec<_> = words(3)
-            .into_iter()
-            .take_while(|a| !a.contains(['<', '>']))
-            .collect();
-        // where git runs: its `-C`, else where the command stands
-        let opts = words(1);
-        let at = opts
-            .windows(2)
-            .find(|w| w[0] == "-C")
-            .map(|w| w[1].trim_matches(['\'', '"']));
-        let (source, place, url) = if c.get(2).is_some_and(|m| m.as_str().starts_with("worktree")) {
-            let free = positional(&args, &WORKTREE_VALUED);
-            let source = at.unwrap_or(".").to_owned();
-            (source, free.first().map(|p| (*p).to_owned()), false)
-        } else {
-            let free = positional(&args, &CLONE_VALUED);
-            let src = free.first().copied().unwrap_or("");
-            let remote = (src.contains("://") && !src.starts_with("file://"))
-                || (src.contains('@') && src.contains(':'));
-            let local = src.strip_prefix("file://").unwrap_or(src);
-            let source = if remote {
-                "/".to_owned()
-            } else {
-                at_git(at, local)
-            };
-            let place = free
-                .get(1)
-                .map(|p| (*p).to_owned())
-                .or_else(|| humanish(src));
-            let url = remote && mirror.as_deref().is_some_and(|m| key(m) == key(src));
-            (source, place, url)
-        };
-        // a place relative to where git runs; none named (`git worktree add` alone) is one the walk cannot resolve
-        let place = place.map_or_else(|| "$L7R_README_NO_PLACE".to_owned(), |p| at_git(at, &p));
-        let k = urls.len();
-        urls.push(url);
-        format!("touch {source}/{MADE}{k} && touch {place}/{PLACE}{k}")
-    });
-    let (mut ours, mut made) = (vec![false; urls.len()], Vec::new());
-    for t in walk_judged(&probe, Some(standing), main, home).targets {
+    let (probe, urls) = probed(cmd, origin(&mirror_git(main)).as_deref());
+    // by the call's number, each directory its source and its place resolve to, None where the walk cannot tell
+    let mut sources: Vec<Vec<Option<String>>> = vec![Vec::new(); urls.len()];
+    let mut places = sources.clone();
+    let walk = walk_judged(&probe, Some(standing), main, home);
+    for t in walk.targets {
         let text = t.path.as_deref().unwrap_or(&t.segment).trim_end();
         let Some(c) = PROBE.captures(text).ok().flatten() else {
             // a probe the walk cut short, its place unresolved and its number lost: failing closed
@@ -412,23 +428,86 @@ fn made_trees(cmd: &str, standing: &str, main: &str, home: &str) -> Option<Vec<S
             continue;
         };
         let k: usize = c[2].parse().unwrap_or(usize::MAX);
-        if &c[1] == "made" {
-            // this project's: a URL of the mirror's origin, a source in the tree, under a place made before it, or unresolved
-            let yes = urls.get(k).copied().unwrap_or(false)
-                || t.path.as_deref().is_none_or(|p| {
-                    in_tree(p, main) || made.iter().flatten().any(|d: &String| under(p, d))
-                });
-            if let Some(o) = ours.get_mut(k) {
-                *o = yes;
-            }
-        } else if ours.get(k).copied().unwrap_or(false) {
-            made.push(t.path.map(|p| {
+        let found = if &c[1] == "made" {
+            &mut sources
+        } else {
+            &mut places
+        };
+        if let Some(call) = found.get_mut(k) {
+            call.push(t.path.as_deref().map(|p| {
                 let d = p.rsplit_once('/').map_or("", |(d, _)| d);
                 if d.is_empty() { "/" } else { d }.to_owned()
             }));
         }
     }
+    for run in walk.gits {
+        let k = run
+            .args
+            .first()
+            .and_then(|a| a.strip_prefix(RUN)?.parse().ok());
+        if let Some(call) = k.and_then(|k: usize| sources.get_mut(k)) {
+            call.push(run.at);
+        }
+    }
+    let mut made: Vec<Option<String>> = Vec::new();
+    for ((url, source), place) in urls.into_iter().zip(sources).zip(places) {
+        // this project's: a URL of the mirror's origin, a source in the tree or a git directory of it, under a place made before it, or
+        // unresolved
+        let project = |d: &str| {
+            in_tree(&normpath(&format!("{d}/x")), main)
+                || ours(d, main, 3)
+                || made.iter().flatten().any(|m| under(d, m))
+        };
+        if url || source.iter().any(|d| d.as_deref().is_none_or(project)) {
+            made.extend(place);
+        }
+    }
     made.into_iter().collect()
+}
+
+// A command with each call that makes a work tree written as the probes of its source and its place, numbered in order, and by that number
+// whether the call clones a URL of the mirror's origin (`mirror`).
+fn probed(cmd: &str, mirror: Option<&str>) -> (String, Vec<bool>) {
+    let mut urls = Vec::new();
+    let probe = MAKES.replace_all(cmd, |c: &fancy_regex::Captures| {
+        let group = |g: usize| c.get(g).map_or("", |m| m.as_str());
+        // a redirect ends the call's own words (`git clone src >/dev/null` names no directory)
+        let args: Vec<_> = group(3)
+            .split_whitespace()
+            .take_while(|a| !a.contains(['<', '>']))
+            .collect();
+        let (at, dir) = git_place(&group(1).split_whitespace().collect::<Vec<_>>());
+        let at = at.as_deref();
+        let k = urls.len();
+        let (mut asked, mut url) = (String::new(), false);
+        let (source, place) = if group(2).starts_with("worktree") {
+            // the shell's own `GIT_DIR` is the walk's to read, where the call stands
+            if cmd.contains("GIT_DIR") {
+                asked = format!("git{} rev-parse {RUN}{k} && ", group(1));
+            }
+            let free = positional(&args, git_valued("worktree"));
+            let source = dir.map_or_else(|| at.unwrap_or(".").to_owned(), |d| at_git(at, &d));
+            (source, free.first().map(|p| (*p).to_owned()))
+        } else {
+            let free = positional(&args, git_valued("clone"));
+            let src = free.first().copied().unwrap_or("");
+            let remote = (src.contains("://") && !src.starts_with("file://"))
+                || (src.contains('@') && src.contains(':'));
+            url = remote && mirror.is_some_and(|m| key(m) == key(src));
+            let source = if remote {
+                "/".to_owned()
+            } else {
+                at_git(at, src.strip_prefix("file://").unwrap_or(src))
+            };
+            let named = free.get(1).map(|p| (*p).to_owned());
+            (source, named.or_else(|| humanish(src)))
+        };
+        urls.push(url);
+        // a place relative to where git runs; none named (`git worktree add` alone) is one the walk cannot resolve
+        let place = place.map_or_else(|| "$L7R_README_NO_PLACE".to_owned(), |p| at_git(at, &p));
+        format!("{asked}touch {source}/{MADE}{k} && touch {place}/{PLACE}{k}")
+    });
+    (probe.into_owned(), urls)
 }
 
 // The README a command writes in the tree (`tree` says where it lies), standing in `standing`, or None.
@@ -479,30 +558,42 @@ fn written(t: &Target, tree: &dyn Fn(&str) -> bool) -> Option<String> {
 // The README a Python program writes in the tree, standing in `here` (None where unknown), or None.
 fn program_writes(body: &str, here: Option<&str>, tree: &dyn Fn(&str) -> bool) -> Option<String> {
     // Only the lines that write are read: a literal that a line compares, passes on or reads is no destination, nor is a string's
-    // text, triple-quoted or holding a quoted string of its own. A literal that is a path is resolved where the program stands: a README in
-    // the tree counts; where none is in the tree and one resolves outside it (`Path('/tmp/x') / 'README.md'`), the program is let through
-    // and the pattern below is not asked.
+    // text, triple-quoted or holding a quoted string of its own. A literal that is a path is resolved where the program stands, and a
+    // README in the tree counts; where that directory is unknown, so does one at a relative path, and one spelled in full is judged by it.
     let text = without_held(&without_triples(body));
     let writing: String = text
         .lines()
         .filter(|l| PY_WRITES.is_match(l).unwrap_or(false))
         .collect::<Vec<_>>()
         .join("\n");
-    let reads =
-        |want: &dyn Fn(&str) -> bool| interp::program_names(&writing, here, true, true, want);
-    if let Some(at) = reads(&|p: &str| named(p) && (here.is_none() || tree(p))) {
-        return Some(at);
+    let base = here.unwrap_or(LOST);
+    let reads = |text: &str, want: &dyn Fn(&str) -> bool| {
+        interp::program_names(text, Some(base), true, true, want)
+    };
+    if let Some(at) = reads(&writing, &|p| named(p) && (under(p, LOST_ROOT) || tree(p))) {
+        // a path under `LOST` is shown as the program spells it, or by its name where its `..`s led out
+        let spelled = at.strip_prefix(LOST).map(|r| r.trim_start_matches('/'));
+        let name = || at.rsplit('/').next().filter(|_| under(&at, LOST_ROOT));
+        return Some(spelled.or_else(name).unwrap_or(&at).to_owned());
     }
-    if reads(&|p: &str| named(p)).is_some() {
-        return None;
-    }
-    // PROCESS: README_WRITTEN_BY_GM.unresolved_refused
-    // a README joined onto a base the program computes (`Path(d) / 'README.md'`) and written counts, failing closed
-    PY_WRITE
-        .find(&writing)
-        .ok()
-        .flatten()
-        .map(|m| m.as_str().to_owned())
+    unplaced(&writing, &reads)
+}
+
+// PROCESS: README_WRITTEN_BY_GM.unresolved_refused
+// The first README in a write position of a program's writing lines whose place its literals do not tell (`Path(d) / 'README.md'`), or None:
+// it counts, failing closed. Each is asked for itself, under a name of its own (`ASKED`), so one whose place is known says nothing of
+// another. `reads` is the literal reader, handed the lines and what to look for.
+fn unplaced(
+    writing: &str,
+    reads: &dyn Fn(&str, &dyn Fn(&str) -> bool) -> Option<String>,
+) -> Option<String> {
+    PY_WRITE.captures_iter(writing).flatten().find_map(|c| {
+        let (write, name) = (c.get(0)?, c.get(1)?);
+        let (before, after) = (&writing[..name.start()], &writing[name.end()..]);
+        let asked = format!("{before}{ASKED}{after}");
+        let placed = reads(&asked, &|p| p.ends_with(ASKED)).is_some();
+        (!placed).then(|| write.as_str().to_owned())
+    })
 }
 
 // `body` with each of its triple-quoted strings, a Python program's own words rather than its code, put down as `""`. The strings are

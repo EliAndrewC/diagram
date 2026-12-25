@@ -88,3 +88,14 @@
 - **Rejected**: `rm` and `mv` alone: `git checkout <old> -- README.md` replaces the GM's text as surely as a `cp` does.
 - **Reopens**: a README of the tree lost inside a directory that a call removed or moved, or the GM saying a README may be removed or
   renamed by git.
+
+## The four faults of the close-out, closed (524 T88)
+
+- **Weighed**: each call 523 T87 named closed alone, or the cause it shows closed for every form that shares it.
+- **Taken**: the cause. For `tree_bounds`, a new work tree is judged by the repository git runs on, however the call names it
+  (`-C`, `--git-dir`, `GIT_DIR`), and the options of the git call that copies a repository are read from the walk's one list; a
+  program in an unknown directory is judged by the full path it spells. For `unresolved_refused`, each README a Python program writes
+  is asked for itself, `.write_bytes` and an `open` in a write mode beside `.write_text`. For `destination_judged`, an f-string's
+  placeholder is code and not text.
+- **Rejected**: the named calls alone: `GIT_DIR=<dir> git worktree add` and `open(os.path.join(d, 'README.md'), 'w')` do the same harm.
+- **Reopens**: a program refused for a README on a directory it computed, where such directories prove to be scratch.

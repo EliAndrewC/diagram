@@ -28,18 +28,17 @@ what the directory is.
   here. A limit is needed because local origins can chain without end; three is a GUESS, above the longest chain found among 1,289
   work trees on 2026-11-21, which was one.
 - The project's shared git directory lies inside the main checkout, so a README among the handoff files kept there is the tree's.
-- A work tree that the command itself makes is not on disk yet, so it is judged by what it is made from. A README under its place is
-  the tree's and one beside it is not.
+- A work tree that the command itself makes is not on disk yet, so it is judged by what it is made from: the source a copying call names,
+  or the repository `git worktree add` runs on, which a `-C`, a `--git-dir` or `GIT_DIR` may name. A README under its place is the tree's
+  and one beside it is not.
 - A README elsewhere is no part of this project, and refusing one had stopped good work in a scratch repository. A directory that
   `mktemp` makes is scratch.
-- It falls short in one place, a fault of the guard: a work tree added through `--git-dir`, or a repository copied with `--filter` or
-  `--shallow-since` and a separate value, is misread, so a README in it can pass. The rule holds there too.
 
 `destination_judged`: a command holds the name without writing the file in many ways - a test's text, a `sed` script, a copy's source -
 and refusing those had stopped good work. A program run by a shell's `-c` is read as a command of its own. In a Python program only the lines that write are read, and there a
 string that itself holds a quoted string is taken as text, since it is most often the text of another program and not a
-place. An f-string path that holds a quoted key (`f"{cfg['dir']}/README.md"`) is the exception: it is taken as text and passes, a fault
-of the guard.
+place. What an f-string holds in a placeholder is code and not its text, so `f"{cfg['dir']}/README.md"` is a place, and one that cannot
+be told.
 
 `unresolved_refused`: the guard cannot run the command to learn the place, so in the write positions the rule names it fails closed: the
 GM's text is not changed on a guess.
@@ -50,8 +49,10 @@ GM's text is not changed on a guess.
   and a `cp` with a flag were left out.
 - It covers a place named by a variable read from input, a new work tree whose place cannot be told, and a README joined onto a
   directory that a Python program computes. For such a work tree, every README the command writes is refused.
-- It falls short in two places, both faults of the guard: a Python program started in an unknown directory has a README at a plain
-  outside path refused, and one README at an outside path lets a second on a computed directory pass.
+- In a Python program the write positions are `.write_text`, `.write_bytes` and an `open` in a write mode. Each README there is asked
+  for itself, so one at an outside path does not answer for another. A removal, a `.touch()`, a rename and a `shutil` copy onto a
+  computed directory pass, as `rm` and `touch` do in a shell command.
+- A Python program started in an unknown directory is judged by the place it spells: a full path is known, a relative one is not.
 - A variable that nothing sets is empty, as the shell reads it, so its place is known and is judged by `tree_bounds`.
 - It has no escape of its own. Beside `readme_refused`, `README_OK` opens it for a delegated edit and no other.
 

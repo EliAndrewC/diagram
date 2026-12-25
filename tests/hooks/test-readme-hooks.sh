@@ -128,6 +128,13 @@ check "a program comparing a name to one"         ok "$(bash_at "$(printf "pytho
 # a one-line string holding a README's write is the program's text, as the triple-quoted one is
 check "a program's one-line string text names one" ok "$(bash_at "$(printf "python3 - <<'EOF'\nimport pathlib\npathlib.Path('t.py').write_text('(tmp / \"README.md\").write_text(1)')\nEOF")" "$C")"
 
+# GUARD_EDIT_OK: 524 T88 - the four faults 523 T87's close-out found
+check "a work tree added through --git-dir"        blocked "$(bash_at 'git --git-dir=/repo/.git worktree add wt && echo x > wt/README.md' /tmp/q)"
+check "a clone past a separate --filter value"     blocked "$(bash_at 'git clone --filter blob:none /repo/.clones/c /tmp/x && echo x > /tmp/x/README.md' /tmp)"
+check "a scratch path, the directory unknown"      ok "$(bash_at "read D; cd \$D && python3 -c \"open('/tmp/x/README.md', 'w').write('x')\"" "$C")"
+check "a second one on a computed directory"       blocked "$(bash_at "python3 -c \"import sys, pathlib; pathlib.Path('/tmp/x/README.md').write_text('x'); (pathlib.Path(sys.argv[1]) / 'README.md').write_text('x')\"" "$C")"
+check "an f-string path holding a quoted key"      blocked "$(bash_at "$(printf "python3 - <<'EOF'\nimport pathlib\npathlib.Path(f\"{cfg['dir']}/README.md\").write_text(s)\nEOF")" "$C")"
+
 echo
 echo "6. A COPY OF THIS PROJECT ANYWHERE IS THE TREE, known by what the directory is, never by its path (451 T67)"
 # Asserts README_WRITTEN_BY_GM.tree_bounds.
