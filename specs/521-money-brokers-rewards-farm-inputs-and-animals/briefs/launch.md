@@ -39,7 +39,7 @@ bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> "$S" D p4-search s
 - **What waits on another feature** (2026-12-23): questions written in the page trees and not landed that a brief here names: 0498 (`pages10`, feature 507), 0506 (`pages7`, 515), 0515 (`pages2`, 515), 0535 (`pages9`, 517). No queue waits for them: a figure of theirs goes under `WAITS ON:`, and T05 (#62), T07 (#63), T09 (#64) or T11 (#65) names it once it has landed.
 - **Keys other page trees were defining** (2026-12-23) stand in each write brief, "Keys other trees held". No queue waits for them.
 - **Feature 520** (diagram#59 to #61) was prepared beside this one and shares no issue with it.
-- **The archive searches owed: all sixteen.**
+- **The archive searches: all sixteen ran 2026-12-24; none is owed.**
   - **HOLD: OFF since 2026-12-23, 4:50 PM Eastern** (ON from 2026-12-22): every tree's searches share one model, about 0.93 GB in all.
   - **When it says OFF**: the queue's search or write session, or its next continuation, runs its own queue's searches FIRST, one after another, in the background, as `export L7R_GATE_STALE_OK=1; <the command below>`. It reads the result and settles each "nothing found" verdict of that question. The check session runs none.
   - **A "nothing found" that rests on one is PROVISIONAL until it has run**, and the handoff says so with the KEY.
@@ -49,9 +49,9 @@ bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh <n> "$S" D p4-search s
 
 | Queue | KEYS | Questions | State |
 |---|---|---|---|
-| A | 521a-1, 521a-2, 521a-3, 521a-4 | diagram#62 Q1, diagram#62 Q2, diagram#62 Q3 and diagram#62 Q4 | all owed |
-| B | 521b-1, 521b-2, 521b-3, 521b-4 | diagram#63 Q1, diagram#63 Q2, diagram#63 Q3 and diagram#63 Q4 | all owed |
-| C, first half | 521c-1, 521c-2, 521c-3, 521c-4, 521c-5 | diagram#64 Q1, diagram#64 Q2, diagram#64 Q3, diagram#64 Q4 and diagram#65 Q1 | all owed |
-| C, second half | 521d-1, 521d-2, 521d-3 | diagram#65 Q2, diagram#65 Q3 and diagram#65 Q4 | all owed |
+| A | 521a-1, 521a-2, 521a-3, 521a-4 | diagram#62 Q1, diagram#62 Q2, diagram#62 Q3 and diagram#62 Q4 | all done 2026-12-24 (`qa-handoff.md`) |
+| B | 521b-1, 521b-2, 521b-3, 521b-4 | diagram#63 Q1, diagram#63 Q2, diagram#63 Q3 and diagram#63 Q4 | all done 2026-12-24 (`qb-handoff.md`, `qb-handoff-2.md`) |
+| C, first half | 521c-1, 521c-2, 521c-3, 521c-4, 521c-5 | diagram#64 Q1, diagram#64 Q2, diagram#64 Q3, diagram#64 Q4 and diagram#65 Q1 | all done 2026-12-24 (`qc-handoff.md`, `qc-handoff-2.md`) |
+| C, second half | 521d-1, 521d-2, 521d-3 | diagram#65 Q2, diagram#65 Q3 and diagram#65 Q4 | all done 2026-12-24 (`qd-handoff.md`) |
 
 The commands are in `launch-searches.md` beside this file.
