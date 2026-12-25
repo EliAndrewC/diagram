@@ -92,3 +92,4 @@ money-candidates` reads every part.
 - 0433-how-big-was-a-fishing-village-and-how-many-stood-along-a-coast.notes | 3 rin | feature 510 T08: Yashima's silver account of the 1840s, in the domain's paper silver, for which the money table has no rate
 - 0433-how-big-was-a-fishing-village-and-how-many-stood-along-a-coast.notes | 306 monme | feature 510 T08: Yashima's silver account of the 1840s, in the domain's paper silver, for which the money table has no rate
 - 0433-how-big-was-a-fishing-village-and-how-many-stood-along-a-coast.notes | 1 rin | feature 510 T08: Yashima's silver account of the 1840s, in the domain's paper silver, for which the money table has no rate
+- 0174-fields-and-gardens-inside-a-citys-wall.notes | * | feature 521: every amount is a source's own figure quoted in translation; the sums are marked in the question's text
