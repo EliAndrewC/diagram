@@ -1,0 +1,3 @@
+builders 1062, writing plan text at least 7.6 h, in 1041 of them
+first pass: {'none before it': 286, 'source written before the first pass': 776}
+after a BLOCKED (stricter reading): {'source before the next pass': 102, 'no source after': 43, 'filed': 17, 'source after the next pass only': 18}

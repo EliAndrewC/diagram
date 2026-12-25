@@ -1,0 +1,23 @@
+group	passes	blocked	%	median	wall	tokens	after the BLOCKED
+ALL	1533	212	14%	45s	30.69h	163.2M	{'not followed': 32, 'source': 110, 'text': 53, 'filed': 16, 'none seen': 1}
+before 12-18T18 (489 T82)	438	49	11%	57s	11.90h	61.9M	{'not followed': 20, 'source': 16, 'text': 10, 'filed': 3}
+brief closing-half	4	0	0%	54s	0.06h	0.4M	{}
+brief fix	1267	178	14%	43s	22.68h	120.8M	{'source': 110, 'text': 51, 'filed': 16, 'none seen': 1}
+brief measurement	20	2	10%	54s	0.47h	2.7M	{'text': 2}
+brief none	242	32	13%	65s	7.48h	39.3M	{'not followed': 32}
+kind docs/map	11	1	9%	154s	0.45h	1.6M	{'not followed': 1}
+kind docs/tooling	64	6	9%	44s	1.36h	8.1M	{'text': 3, 'source': 1, 'filed': 2}
+kind local/tooling	573	61	11%	44s	11.77h	64.1M	{'not followed': 3, 'source': 44, 'filed': 3, 'text': 11}
+kind mechanism/tooling	170	42	25%	61s	4.35h	20.4M	{'not followed': 10, 'text': 11, 'source': 19, 'filed': 2}
+kind speed/tooling	113	12	11%	52s	2.29h	10.8M	{'text': 6, 'source': 4, 'filed': 2}
+kind structural/tooling	73	15	21%	73s	2.27h	9.8M	{'not followed': 6, 'filed': 2, 'source': 4, 'text': 3}
+kind untagged	529	75	14%	42s	8.19h	48.3M	{'not followed': 12, 'text': 19, 'filed': 5, 'source': 38, 'none seen': 1}
+round 1	1240	173	14%	46s	24.36h	127.5M	{'not followed': 21, 'source': 92, 'text': 48, 'filed': 12}
+round 2	250	32	13%	45s	5.12h	27.7M	{'not followed': 6, 'source': 16, 'text': 5, 'filed': 4, 'none seen': 1}
+round 3	23	3	13%	44s	0.52h	3.3M	{'not followed': 1, 'source': 2}
+round 4	20	4	20%	66s	0.68h	4.7M	{'not followed': 4}
+since 12-18T18	1095	163	15%	42s	18.79h	101.3M	{'source': 94, 'filed': 13, 'text': 43, 'not followed': 12, 'none seen': 1}
+BLOCKED to next pass, followed: n 135 median s 428 sum h 26.88
+BLOCKED whose builder had written source before it: 166 of 180
+builder transcripts gone: 2 of 1065
+builders 1063: 993.2 h, of it reviewing 23.16 h (2.3%), median share 2.4%, 90th 7.9%; tokens builders 8004 M, their reviews 124 M (1.5% of the sum)

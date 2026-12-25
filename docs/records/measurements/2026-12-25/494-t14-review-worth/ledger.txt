@@ -1,0 +1,29 @@
+plan reviews	2050	BLOCKED	292	h	41.03	median s	45.0	M tokens	219.8
+plan reviews since 12-19	1222	BLOCKED	185	h	18.97	median s	41.0	M tokens	107.9
+batch reviews and their fix-up checks	337	BLOCKED	1	h	20.69	median s	148	M tokens	349.7
+  plan 2026-12-01	4	BLOCKED	0	h	0.22	median s	235.0	M tokens	2.1
+  plan 2026-12-08	2	BLOCKED	0	h	0.09	median s	153.5	M tokens	0.5
+  plan 2026-12-09	62	BLOCKED	4	h	1.45	median s	48.0	M tokens	6.7
+  plan 2026-12-10	43	BLOCKED	10	h	1.57	median s	108	M tokens	6.0
+  plan 2026-12-11	8	BLOCKED	3	h	0.41	median s	206.5	M tokens	1.9
+  plan 2026-12-12	110	BLOCKED	14	h	3.55	median s	76.5	M tokens	17.8
+  plan 2026-12-13	120	BLOCKED	20	h	3.33	median s	57.0	M tokens	16.1
+  plan 2026-12-14	60	BLOCKED	10	h	1.77	median s	59.0	M tokens	7.8
+  plan 2026-12-15	106	BLOCKED	9	h	2.44	median s	48.5	M tokens	12.3
+  plan 2026-12-16	109	BLOCKED	12	h	2.64	median s	55	M tokens	14.6
+  plan 2026-12-17	95	BLOCKED	13	h	2.83	median s	62	M tokens	15.4
+  plan 2026-12-18	109	BLOCKED	12	h	1.77	median s	36	M tokens	10.9
+  plan 2026-12-19	132	BLOCKED	19	h	2.76	median s	38.5	M tokens	14.2
+  plan 2026-12-20	183	BLOCKED	31	h	4.23	median s	41	M tokens	19.1
+  plan 2026-12-21	161	BLOCKED	18	h	2.15	median s	42	M tokens	14.1
+  plan 2026-12-22	99	BLOCKED	15	h	1.78	median s	54	M tokens	10.7
+  plan 2026-12-23	173	BLOCKED	26	h	2.47	median s	46	M tokens	16.6
+  plan 2026-12-24	256	BLOCKED	50	h	3.1	median s	40.0	M tokens	18.6
+  plan 2026-12-25	218	BLOCKED	26	h	2.48	median s	34.0	M tokens	14.5
+batch finding edge {'n': 212, 'occurred': 31, 'fixed_before_main': 36, 'filed': 130, 'neither': 46}
+batch finding ALL {'n': 351, 'occurred': 117, 'fixed_before_main': 110, 'filed': 143, 'neither': 98}
+batch finding redo {'n': 18, 'occurred': 10, 'fixed_before_main': 9, 'filed': 2, 'neither': 7}
+batch finding scope {'n': 38, 'occurred': 24, 'fixed_before_main': 17, 'filed': 10, 'neither': 11}
+batch finding prose {'n': 77, 'occurred': 48, 'fixed_before_main': 46, 'filed': 0, 'neither': 31}
+batch finding interface {'n': 6, 'occurred': 4, 'fixed_before_main': 2, 'filed': 1, 'neither': 3}
+plan rounds ruled by the arbiter 68 {'accept': 67, 'continue': 1} at round {'3': 65, '4': 3}

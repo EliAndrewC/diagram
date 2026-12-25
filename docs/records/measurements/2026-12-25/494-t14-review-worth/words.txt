@@ -1,0 +1,1 @@
+plan reviews 1533; replies saying the request holds none of the GM's words on the task: 77 (5%), blocked 28; the rest 1456, blocked 184

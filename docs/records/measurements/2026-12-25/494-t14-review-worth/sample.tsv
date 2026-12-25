@@ -1,0 +1,41 @@
+n	task	reviewed	round	what blocked	after
+0	498 T11	2026-12-24T01:27:30	3	left out or exempted	text
+1	511 T93	2026-12-23T20:47:22	1	left out or exempted	text
+2	526 T43	2026-12-24T21:07:29	2	left out or exempted	source
+3	498 T09	2026-12-24T01:31:18	1	left out or exempted	source
+4	477 T703	2026-12-17T14:42:11	1	put off or ordered late	filed
+5	485 T03	2026-12-12T20:33:50	1	left out or exempted	not followed
+6	477 T416	2026-12-12T20:56:32	1	left out or exempted	not followed
+7	500 T88	2026-12-24T03:11:21	1	left out or exempted	text
+8	501 T30	2026-12-21T23:51:37	1	the GM's words overridden	source
+9	495 T29	2026-12-19T18:12:54	2	left out or exempted	source
+10	500 T06	2026-12-21T08:01:50	1	left out or exempted	source
+11	524 T10	2026-12-25T04:24:44	1	left out or exempted	text
+12	497 T59	2026-12-21T02:56:56	2	left out or exempted	source
+13	499 T38	2026-12-21T04:23:49	1	left out or exempted	text
+14	490 T68	2026-12-18T22:01:34	1	put off or ordered late	source
+15	491 T19	2026-12-21T03:53:59	1	tests or figures	text
+16	491 T17	2026-12-21T03:06:12	1	tests or figures	source
+17	491 T42	2026-12-24T07:46:46	1	left out or exempted	text
+18	523 T59	2026-12-25T03:33:41	1	left out or exempted	source
+19	522 T36	2026-12-24T23:44:32	1	left out or exempted	text
+20	502 T27	2026-12-22T19:04:55	1	left out or exempted	source
+21	501 T32	2026-12-21T21:12:40	1	left out or exempted	text
+22	522 T89	2026-12-25T02:53:38	1	left out or exempted	source
+23	497 T25	2026-12-21T03:10:43	2	left out or exempted	text
+24	485 T166	2026-12-16T13:10:15	1	put off or ordered late	filed
+25	498 T12	2026-12-25T02:32:51	1	put off or ordered late	text
+26	495 T49	2026-12-21T01:11:54	2	left out or exempted	filed
+27	500 T45	2026-12-22T05:32:02	1	the GM's words overridden	source
+28	499 T57	2026-12-21T01:44:53	1	left out or exempted	text
+29	494 T58	2026-12-19T06:56:50	1	left out or exempted	source
+30	489 T01	2026-12-17T19:33:10	1	the GM's words overridden	source
+31	498 T11	2026-12-24T01:24:58	1	left out or exempted	text
+32	477 T417	2026-12-12T20:08:20	1	left out or exempted	not followed
+33	497 T21	2026-12-21T00:22:04	1	left out or exempted	source
+34	502 T34	2026-12-22T19:21:28	1	left out or exempted	source
+35	477 T700	2026-12-17T06:14:46	1	left out or exempted	text
+36	510 T08	2026-12-24T23:03:43	1	left out or exempted	not followed
+37	491 T36	2026-12-22T06:51:07	1	left out or exempted	text
+38	499 T20	2026-12-20T17:11:56	1	left out or exempted	source
+39	497 T47	2026-12-21T02:16:36	1	put off or ordered late	source
