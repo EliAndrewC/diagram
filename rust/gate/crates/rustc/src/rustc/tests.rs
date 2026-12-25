@@ -83,6 +83,7 @@ mod times;
 mod tmpfs;
 mod twice;
 mod under_load;
+mod why;
 
 // `dirname` and `basename` as the shell's own functions: as programs, each start costs about a millisecond, several in a fake call
 // and a dozen fake calls in a test.
@@ -665,6 +666,21 @@ fn the_real_cargo_tests_a_real_crate() {
     let got = answer(&world, "test", &[], false);
     assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
     assert!(got.stdout.contains("test result: ok"), "{}", got.stdout);
+    // cargo's own log is read here alone: where a new cargo words it otherwise, no unit says why it was compiled
+    std::fs::write(crate_dir.join("src/lib.rs"), "pub fn moved() {}\n").unwrap();
+    let words = ["check", "--quiet", super::phase::JSON];
+    let ran = super::run::cargo_in(&world, &words, &crate_dir.join("Cargo.toml"), &[], None);
+    let first = super::why::units(&ran.stdout);
+    std::fs::write(crate_dir.join("src/lib.rs"), "pub fn again() {}\n").unwrap();
+    let ran = super::run::cargo_in(&world, &words, &crate_dir.join("Cargo.toml"), &[], None);
+    let then = super::why::units(&ran.stdout);
+    assert_eq!((first.len(), then.len()), (1, 1), "{}", ran.stderr);
+    assert!(first[0]["why"].as_str().unwrap().starts_with("none"));
+    let file = then[0]["why"].as_str().unwrap();
+    assert!(file.starts_with("file /") && file.ends_with("src/lib.rs"));
+    assert!(then[0]["secs"].is_number() && then[0]["unit"] == first[0]["unit"]);
+    assert_ne!(then[0]["content"], first[0]["content"]);
+    assert_eq!(ran.stderr, "");
 }
 
 // The gate's shape: a binary crate `g` whose directory holds its crates, `g/crates/low` and `g/crates/mid`, the binary building

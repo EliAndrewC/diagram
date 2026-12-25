@@ -56,10 +56,16 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.noop_told"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/why.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.units_named"
     }
   ],
   "named_by": [
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
+    "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+    "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
     "docs/process/MEASURING_DESCRIBED_ONCE/refs.json",
     "docs/process/TASK_USAGE_LOGGED/history.md",
@@ -92,7 +98,9 @@
     "rust/gate/crates/measure_where/src/measure/where_time/columns/waits_tests.rs",
     "rust/gate/crates/measure_where/src/measure/where_time/tests.rs",
     "rust/gate/crates/rustc/src/rustc/phase.rs",
-    "rust/gate/crates/rustc/src/rustc/tests/compiled.rs"
+    "rust/gate/crates/rustc/src/rustc/tests/compiled.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/why.rs",
+    "rust/gate/crates/rustc/src/rustc/why.rs"
   ],
   "names": [
     {
@@ -110,6 +118,10 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "S135"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "S1590"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
@@ -210,6 +222,10 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/phase.rs"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/why.rs"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements.jsonl",
@@ -344,6 +360,14 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/compiled.rs",
       "rule": "GATE_TIME_ATTRIBUTED.noop_told"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/why.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.units_named"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/why.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.units_named"
     }
   ]
 }

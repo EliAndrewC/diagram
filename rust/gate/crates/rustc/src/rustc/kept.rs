@@ -516,9 +516,9 @@ fn binary_key(
     let began = std::time::SystemTime::now();
     // in the lane it was told: a build of this crate alone takes the small lane, never a place in the wide queue
     let built = told.cargo(world, &args, manifest);
-    // its JSON says whether cargo compiled anything (`phase::compiled`)
-    let count = super::phase::compiled(&built.stdout).filter(|_| built.code == 0);
-    super::phase::wrote_compiled(world, "build", &[manifest], (began, built.code), count);
+    // its JSON says whether cargo compiled anything (`phase::Compiled`)
+    let count = super::phase::Compiled::of(&built);
+    super::phase::wrote_compiled(world, "build", &[manifest], (began, built.code), &count);
     *passed = built.code == 0;
     if *passed {
         twice::say(world, cmd, manifest, &built.stdout);

@@ -31,6 +31,10 @@
     },
     {
       "kind": "tool",
+      "what": "rust/gate/crates/rustc/src/rustc/why.rs cites it: each crate compiled and cargo's reason, written on the same line"
+    },
+    {
+      "kind": "tool",
       "what": "rust/gate/crates/core/src/measure/time_kind.rs cites it: which of each report's figures the work waits on, printed above them"
     }
   ],

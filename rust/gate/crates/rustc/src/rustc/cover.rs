@@ -227,6 +227,7 @@ fn build(
     // `L7R_COVER_EVERY_SLOT`
     let every = workspace && knob(world, EVERY_SLOT, EVERY_SLOT_DEFAULT) > 0;
     let mut env = env.clone();
+    super::why::ask(&args, &mut env);
     let slot = if every {
         super::slot::around_every(world, "cover-build", group, &args, &mut env)
     } else {
@@ -247,8 +248,8 @@ fn build(
         }
     }
     drop(slot);
-    let count = super::phase::compiled(&built.stdout).filter(|_| built.code == 0);
-    super::phase::wrote_compiled(world, "cover-build", group, (at, built.code), count);
+    let count = super::phase::Compiled::of(&built);
+    super::phase::wrote_compiled(world, "cover-build", group, (at, built.code), &count);
     said.push_str(&took(&format!("build of {} crate(s)", group.len()), began));
     if built.code != 0 && group.len() > 1 {
         return group

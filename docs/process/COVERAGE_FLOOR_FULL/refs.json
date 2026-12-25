@@ -156,6 +156,7 @@
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
     "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/history.md",
     "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/refs.json",
+    "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/refs.json",
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/history.md",
@@ -687,6 +688,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/tests/under_load.rs"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/why.rs"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",

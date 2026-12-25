@@ -110,3 +110,13 @@
   outlasted their call were 717.6 of the 895.7 build minutes of builders' checks from 06:00Z to 12:00Z of 2026-12-25, and were booked nowhere.
 - **Rejected**: the time between two calls booked as compile too: the builder's own turn holds it already.
 - **Reopens**: a check that no longer runs on past its call.
+
+## Each crate compiled named, with cargo's reason (2026-12-25, S1590)
+
+- **Weighed**: cargo's log of its fingerprints, asked by a variable on the checks' own calls, against cargo's timings report and a wrapper
+  around the compiler.
+- **Taken**: `units_named`, from cargo's log and the times of the files it writes for each unit: it starts no process, and cargo counts
+  neither the variable nor its value as a change.
+- **Rejected**: the timings report: a page for a reader, with no reason beside a crate.
+- **Rejected**: a wrapper around the compiler: it knows the crate and the time, never why cargo asked for it.
+- **Reopens**: a compiler release after which the lines carry units with no `why` (the one test that runs the real cargo fails).

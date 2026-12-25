@@ -10,7 +10,7 @@ use std::process::{Command, Stdio};
 use l7r_os::tempdir::TempDir;
 
 use super::tmpfs::{self, Tmpfs};
-use super::{again, alive, drain, left, own, own_writes, shown, slot, test_args, World};
+use super::{again, alive, drain, left, own, own_writes, shown, slot, test_args, why, World};
 
 pub(super) struct Ran {
     pub(super) code: i32,
@@ -94,14 +94,13 @@ pub(super) fn run_seen(
                 code = 1;
                 stderr.push_str(&line);
             }
-            (
-                Ran {
-                    code,
-                    stdout,
-                    stderr,
-                },
-                caught.record,
-            )
+            let ran = Ran {
+                code,
+                stdout,
+                stderr,
+            };
+            let asked = env.contains_key(why::ASK.0);
+            (if asked { why::taken(ran) } else { ran }, caught.record)
         }
         Err(e) => (
             Ran {
@@ -143,6 +142,7 @@ pub(super) fn cargo_call(
     if let Some(tmp) = tmp {
         tests_tmp(&mut env, tmp);
     }
+    why::ask(&all, &mut env);
     (all, env)
 }
 

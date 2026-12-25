@@ -77,7 +77,7 @@ pub(super) fn compiled(world: &World, manifest: &Path, inputs: Option<&Kept>) ->
         super::kept::twice::say(world, "check", manifest, &ran.stdout);
     }
     let (done, count) = phase::counted(ran);
-    phase::wrote_compiled(world, "check", &[manifest], (began, done.code), count);
+    phase::wrote_compiled(world, "check", &[manifest], (began, done.code), &count);
     done
 }
 

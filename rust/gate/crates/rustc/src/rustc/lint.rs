@@ -125,7 +125,7 @@ fn pass(
     words: &[&str],
     manifest: &Path,
     inputs: Option<&Kept>,
-) -> (Ran, Option<usize>) {
+) -> (Ran, phase::Compiled) {
     let told = inputs
         .filter(|k| !k.git_dir.is_empty())
         .map_or_else(Told::wide, |k| told(world, words, manifest, k));
@@ -139,7 +139,7 @@ pub(super) fn linted(
     world: &World,
     manifest: &Path,
     inputs: Option<&Kept>,
-) -> (Ran, Option<usize>) {
+) -> (Ran, phase::Compiled) {
     let all = passes(manifest);
     let (mut ran, mut count) = pass(world, all[0], manifest, inputs);
     for words in &all[1..] {
@@ -147,7 +147,7 @@ pub(super) fn linted(
             break;
         }
         let (next, more) = pass(world, words, manifest, inputs);
-        (ran, count) = (next, count.zip(more).map(|(a, b)| a + b));
+        (ran, count) = (next, count.and(more));
     }
     ran.stderr.push_str(&too_long(&ran));
     (ran, count)

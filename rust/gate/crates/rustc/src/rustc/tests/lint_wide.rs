@@ -241,7 +241,12 @@ fn a_wide_lint_with_no_knob_set_keeps_the_lane() {
 #[test]
 fn a_crate_s_answer_is_its_first_red_pass_though_a_later_one_ran_beside_it() {
     use crate::rustc::lint::wide::joined;
+    use crate::rustc::phase::Compiled;
     use crate::rustc::run::Ran;
+    let of = |count: Option<usize>| Compiled {
+        count,
+        units: vec![serde_json::json!(count)],
+    };
     let ran = |code: i32, said: &str| Ran {
         code,
         stdout: String::new(),
@@ -249,15 +254,17 @@ fn a_crate_s_answer_is_its_first_red_pass_though_a_later_one_ran_beside_it() {
     };
     // a pass already running when its crate's earlier pass ended red ends as it would: the red one stays the answer
     let (got, count) = joined(vec![
-        (ran(0, "first"), Some(1)),
-        (ran(101, "second red"), Some(2)),
-        (ran(0, "third"), Some(4)),
+        (ran(0, "first"), of(Some(1))),
+        (ran(101, "second red"), of(Some(2))),
+        (ran(0, "third"), of(Some(4))),
     ]);
     assert_eq!(
-        (got.code, got.stderr.as_str(), count),
+        (got.code, got.stderr.as_str(), count.count),
         (101, "second red", Some(3))
     );
     // all green: the last pass, its counts summed, none where one gave none
-    let (got, count) = joined(vec![(ran(0, "a"), Some(1)), (ran(0, "b"), None)]);
-    assert_eq!((got.stderr.as_str(), count), ("b", None));
+    let (got, count) = joined(vec![(ran(0, "a"), of(Some(1))), (ran(0, "b"), of(None))]);
+    assert_eq!((got.stderr.as_str(), count.count), ("b", None));
+    // each pass's crates are said
+    assert_eq!(count.units.len(), 2);
 }

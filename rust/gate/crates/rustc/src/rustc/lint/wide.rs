@@ -57,7 +57,7 @@ fn pass(
     manifest: &Path,
     dir: &Path,
     carried: &[(String, String)],
-) -> (Ran, Option<usize>) {
+) -> (Ran, phase::Compiled) {
     let counted = [words, &[phase::JSON]].concat();
     let (all, mut env) = cargo_call(world, &counted, manifest, &STRICT, None);
     env.insert("CARGO_TARGET_DIR".to_owned(), dir.display().to_string());
@@ -70,15 +70,15 @@ fn pass(
 // after an earlier red one.
 type Crate = (
     Option<SystemTime>,
-    Vec<Option<Option<(Ran, Option<usize>)>>>,
+    Vec<Option<Option<(Ran, phase::Compiled)>>>,
 );
 
 // A crate's answer from its passes' outcomes, in order: the first red, else the last; the count summed, none where one gave none.
-pub(in crate::rustc) fn joined(mut done: Vec<(Ran, Option<usize>)>) -> (Ran, Option<usize>) {
+pub(in crate::rustc) fn joined(mut done: Vec<(Ran, phase::Compiled)>) -> (Ran, phase::Compiled) {
     let first = done.remove(0);
     done.into_iter().fold(first, |(ran, count), (next, more)| {
         if ran.code == 0 {
-            (next, count.zip(more).map(|(a, b)| a + b))
+            (next, count.and(more))
         } else {
             (ran, count)
         }
@@ -159,7 +159,7 @@ pub(in crate::rustc) fn linted_side_by_side(
                     // a red lint names its lints on its line (`lint::named`)
                     let lints = (ran.code != 0).then(|| named(&ran.stderr));
                     let span = (start.unwrap_or(began), ran.code);
-                    phase::wrote_lint(world, owed[c], span, count, lints.as_ref());
+                    phase::wrote_lint(world, owed[c], span, &count, lints.as_ref());
                     lock(answers).insert(owed[c].clone(), ran);
                 }
             });

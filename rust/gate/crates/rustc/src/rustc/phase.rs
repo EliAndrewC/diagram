@@ -27,6 +27,8 @@
 // reader goes by the span for those. WHY JSON and not the `Checking` lines: every pass runs `--quiet`, which prints none. The JSON
 // build leaves the run after it fresh, and a red pass's diagnostics stay rendered on stderr.
 //
+// WHICH CRATES, AND WHY EACH: the same lines carry `units` (`why.rs`), a red build's too.
+//
 // WHICH LINTS A RED LINT NAMED: a `lint` line whose code is not 0 carries `lints`, the clippy lints its red pass named, each with its
 // count (`{"similar_names": 2}`; read from the rendered diagnostics by `lint::named`, which says why and what it misses). It is empty
 // where the pass named none (a compile error, a lint of the compiler's own) and left out of a green line, so a reader tells a red with
@@ -40,7 +42,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use l7r_event_log::guards::event_log_hooks::{append_row_with, phase_row};
 use serde_json::{json, Value};
 
-use super::{shown, slot, Ran, World};
+use super::{shown, slot, why, Ran, World};
 
 // The span under which a run's own reading or lock wait ([`wrote_long`]) writes no line: each check of a run reads, most in well under it.
 // PROCESS: GUESS - a second, the bar under which a compile's span is read as nothing compiled too
@@ -69,10 +71,42 @@ pub(super) fn compiled(stdout: &str) -> Option<usize> {
     seen.then_some(built.len())
 }
 
+// What a compile's line says it compiled: the crates' count, none where cargo gave none, and each unit (`why.rs`).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(super) struct Compiled {
+    pub(super) count: Option<usize>,
+    pub(super) units: Vec<Value>,
+}
+
+impl Compiled {
+    pub(super) fn of(ran: &Ran) -> Self {
+        Self {
+            count: compiled(&ran.stdout).filter(|_| ran.code == 0),
+            units: why::units(&ran.stdout),
+        }
+    }
+
+    // This compile's and a later one's of the same step: the count summed, none where either gave none.
+    pub(super) fn and(mut self, more: Self) -> Self {
+        self.count = self.count.zip(more.count).map(|(a, b)| a + b);
+        self.units.extend(more.units);
+        self
+    }
+
+    fn write(&self, row: &mut serde_json::Map<String, Value>) {
+        if let Some(n) = self.count {
+            row.insert("compiled".into(), json!(n));
+        }
+        if !self.units.is_empty() {
+            row.insert("units".into(), json!(self.units));
+        }
+    }
+}
+
 // A counted compile's answer as its caller shows it: its count, and its stdout with cargo's JSON messages taken out, so a failure
 // reads in cargo's own words.
-pub(super) fn counted(mut ran: Ran) -> (Ran, Option<usize>) {
-    let count = compiled(&ran.stdout).filter(|_| ran.code == 0);
+pub(super) fn counted(mut ran: Ran) -> (Ran, Compiled) {
+    let count = Compiled::of(&ran);
     ran.stdout = ran
         .stdout
         .lines()
@@ -149,7 +183,14 @@ pub(super) fn wrote<P: AsRef<Path>>(
     began: SystemTime,
     code: i32,
 ) {
-    write(world, step, manifests, (began, code), (None, None), None);
+    write(
+        world,
+        step,
+        manifests,
+        (began, code),
+        (None, None),
+        &Compiled::default(),
+    );
 }
 
 // `wrote`, for a step that compiles and tests nothing: a line only where it took as long as the world says one from ([`UNSAID`]).
@@ -164,13 +205,13 @@ pub(super) fn wrote_long<P: AsRef<Path>>(
     }
 }
 
-// `wrote`, for a compile: its `compiled` count where cargo gave one.
+// `wrote`, for a compile: its `compiled` count where cargo gave one, and its `units`.
 pub(super) fn wrote_compiled<P: AsRef<Path>>(
     world: &World,
     step: &str,
     manifests: &[P],
     (began, code): (SystemTime, i32),
-    compiled: Option<usize>,
+    compiled: &Compiled,
 ) {
     write(
         world,
@@ -187,14 +228,12 @@ pub(super) fn wrote_lint(
     world: &World,
     manifest: &Path,
     (began, code): (SystemTime, i32),
-    compiled: Option<usize>,
+    compiled: &Compiled,
     lints: Option<&BTreeMap<String, usize>>,
 ) {
     let mut fields = serde_json::Map::new();
     fields.insert("crates".into(), json!([shown(world, manifest)]));
-    if let Some(n) = compiled {
-        fields.insert("compiled".into(), json!(n));
-    }
+    compiled.write(&mut fields);
     if let Some(lints) = lints {
         fields.insert("lints".into(), json!(lints));
     }
@@ -210,7 +249,14 @@ pub(super) fn wrote_alive<P: AsRef<Path>>(
     (began, code): (SystemTime, i32),
     (alive, failed): (Option<&Path>, Option<&Path>),
 ) {
-    write(world, step, manifests, (began, code), (alive, failed), None);
+    write(
+        world,
+        step,
+        manifests,
+        (began, code),
+        (alive, failed),
+        &Compiled::default(),
+    );
 }
 
 // One step's line with its own fields beside the common ones, such as the runs, red count and loads of `under_load.rs`.
@@ -238,7 +284,7 @@ fn write<P: AsRef<Path>>(
     manifests: &[P],
     (began, code): (SystemTime, i32),
     (alive, failed): (Option<&Path>, Option<&Path>),
-    compiled: Option<usize>,
+    compiled: &Compiled,
 ) {
     let crates: Vec<String> = manifests.iter().map(|m| shown(world, m.as_ref())).collect();
     let mut row = phase_row(
@@ -267,8 +313,6 @@ fn write<P: AsRef<Path>>(
     if let Some(failed) = failed {
         row.insert("failed".into(), json!(failed.display().to_string()));
     }
-    if let Some(n) = compiled {
-        row.insert("compiled".into(), json!(n));
-    }
+    compiled.write(&mut row);
     let _ = append_row_with(&world.root, None, row, world.root.reader());
 }

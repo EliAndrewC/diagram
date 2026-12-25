@@ -55,6 +55,7 @@ mod target_lock;
 mod times;
 mod tmpfs;
 mod under_load;
+mod why;
 mod words;
 use cover::{covered_each, uncovered_each};
 use dead::dead_public;
@@ -265,7 +266,7 @@ fn test_built(world: &World, cmd: &str, manifest: &Path, told: &Told) -> Ran {
     let began = std::time::SystemTime::now();
     // a link that fails on the mixed state a killed build left is healed and asked once more (`stale.rs`)
     let (built, count) = phase::counted(stale::built(world, &args, manifest, told));
-    phase::wrote_compiled(world, "build", &[manifest], (began, built.code), count);
+    phase::wrote_compiled(world, "build", &[manifest], (began, built.code), &count);
     built
 }
 
@@ -299,7 +300,7 @@ fn stepped(
         let (done, count) = lint::linted(world, manifest, inputs);
         // a red lint names its lints on its line (`lint::named`)
         let lints = (done.code != 0).then(|| lint::named(&done.stderr));
-        phase::wrote_lint(world, manifest, (began, done.code), count, lints.as_ref());
+        phase::wrote_lint(world, manifest, (began, done.code), &count, lints.as_ref());
         return done;
     }
     if cmd == "check" {

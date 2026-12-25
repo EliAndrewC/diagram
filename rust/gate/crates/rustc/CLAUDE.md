@@ -23,6 +23,6 @@
 | `rustc/alive.rs`, `drain.rs`, `left.rs`, `failed.rs`, `tmpfs.rs` | a test run that is slow or hangs, whose output pipe stays open, that leaves a process behind; where a red run's output is kept; the tests' `TMPDIR` |
 | `rustc/stale.rs` | a link that fails with `undefined hidden symbol` after a build was cut short |
 | `rustc/under_load.rs`, `times.rs` | `make under-load`, a failure reproduced under load; `make test-times`, each test timed |
-| `rustc/phase.rs` | the timing lines each step writes to the event log |
+| `rustc/phase.rs`, `why.rs` | the timing lines each step writes to the event log; which crates a compile compiled, and cargo's reason for each |
 | `rustc/manifests.rs`, `named.rs`, `map_work.rs` | the crates listed; `CRATE=` given as a bare name; the map crates left out while the map work is off |
 | `rustc/across.rs`, `own_writes.rs` | a pass kept across a batch's fix-up; the checks' own rewrites told to the kept output |

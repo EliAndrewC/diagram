@@ -46,6 +46,7 @@
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/room.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/runlock.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/slot.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
+    {"tests": "rust/gate/crates/rustc/src/rustc/tests/why.rs", "why": "what a compile's line says of the crates it compiled, GATE_TIME_ATTRIBUTED's rule, asserted there"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/start.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/target_lock.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/ticket.rs", "why": "the Rust checks' build slots, memory and waits: when a build may run, not what the coverage run must show"},

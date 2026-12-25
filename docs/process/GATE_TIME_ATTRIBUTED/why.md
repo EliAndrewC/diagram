@@ -31,6 +31,9 @@ no work. Each rule here takes out one such false reading.
   A line has no count where cargo exited non-zero or named no artifact. `NOOP_BELOW_S` stands between a crate's
   no-op floor, 0.03 to 0.15 s, and a single crate's real rebuild, over 1 s in nine of ten. The rule moves a count alone: the minutes are
   the same whichever way a line is told.
+- `units_named`: a count cannot say whether a crate was built again for a lost build, other features, a file's time or an edit, so 200 of
+  the 264 minutes of 2026-12-25 that went on content already compiled could be laid to no cause. The seconds of crates that
+  compile beside one another sum to more than the line's span, so shares are read from them and minutes from the span.
 - `clock_read`: the GM plans by these figures, so a wrong one misleads him about what kind of task is affordable, not about one task
   alone. An estimate errs either way: of the two on record one ran half as long again as the clock, the other over three times. It
   covers a task's time, since both were that; no source says whether it reaches further. No check holds it: a typed figure looks

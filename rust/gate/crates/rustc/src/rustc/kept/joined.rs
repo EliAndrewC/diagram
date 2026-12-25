@@ -105,8 +105,8 @@ fn built(world: &World, cmd: &str, group: &[Owed<'_>]) -> bool {
         run_in(Some(&world.root), &world.cargo, &words, &env)
     });
     drop(slot);
-    let count = phase::compiled(&ran.stdout).filter(|_| ran.code == 0);
-    phase::wrote_compiled(world, step, &crates, (began, ran.code), count);
+    let count = phase::Compiled::of(&ran);
+    phase::wrote_compiled(world, step, &crates, (began, ran.code), &count);
     if ran.code == 0 {
         world.together.built(cmd, &crates, &ran.stdout);
     }

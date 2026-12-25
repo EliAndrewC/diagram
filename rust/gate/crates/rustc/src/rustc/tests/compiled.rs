@@ -55,11 +55,11 @@ fn a_builds_json_says_how_many_crates_it_compiled_and_none_where_it_names_no_art
     };
     let (shown, count) = counted(ran(0));
     assert_eq!(
-        (shown.stdout.as_str(), count),
+        (shown.stdout.as_str(), count.count),
         ("not json\n{\"other\": 1}\n", Some(1))
     );
     assert_eq!(shown.stderr, "error: x\n");
-    assert_eq!(counted(ran(101)).1, None);
+    assert_eq!(counted(ran(101)).1.count, None);
 }
 
 // The `compiled` field of each new line of `step`.
