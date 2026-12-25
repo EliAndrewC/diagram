@@ -26,3 +26,6 @@
 - [x] T07 [kind: docs/map] The reply on diagram#57, after T02 and T06: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades, ranks and kinds found and empty, a household's year, a course without the visit, and what is still open, the canon beside (D1, D3, D5, D7; FR-001, FR-002, FR-006 to FR-011, FR-013)
       research: rendering
       verify: DONE. the reply is on diagram#57: issuecomment-8029492818, 2026-12-24; taken in by gm-assistant (issuecomment-8029548819)
+- [x] T11 [kind: docs/map] Four standing pages corrected in the words the follow-up session wrote, under 'FOR A CORRECTION TASK' in briefs/f1-handoff.md (after pages10 is on staging): 0250 on day wages of the 1780s, 0274 on what one amulet cost, 0403's opening and its barrier fees, 0539's comment and note 7; each changed page checked once
+      research: rendering
+      verify: DONE. all seven corrections stand on staging in b018565d70 (0250, 0274, 0403, 0539), read against 0541, 0275 and 0531; `make record-owed` leaves no unit of the four pages unanswered. Two depart from the handoff's words: 0274 gives a talisman alone at 24 mon in 1865 (the 50 to 150 were sets), and 0403 leaves out the sums 816 and 120, which no quotation holds

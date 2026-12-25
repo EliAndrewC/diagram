@@ -107,35 +107,4 @@ N/A: no generator change.
 
 **Decided by a measurement?** no
 
-### T11 (four pages said a figure was missing that another page holds)
-
-- **Approach**: the seven corrections of briefs/f1-handoff.md, made in b018565d70 by the session that landed the follow-up; this task compared them with the pages they point to and with the owed list, 2026-12-24.
-
-### T11 Approach (checklist part A)
-
-1. **The goal, in the world.** n/a
-2. **The constraints.** D1; a page states no sum that no quotation holds.
-3. **Where each comes from.** R: 0275, 0531 and 0541, each quoting its source.
-4. **Do they describe the world here?** Yes.
-5. **The order.** After pages10 reached staging.
-6. **The exits.** Green: no unit of the four pages owed. Red: the page's finding mended against its source.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** `make record-owed` leaves no unit of 0250, 0274, 0403 or 0539 unanswered.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** A reader of the four pages was told that a price or a wage was not found which another page gives.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
-### T11 Filing checklist (in place of the plan review)
-
-1. **Every figure the line names.** the wording of pages 0250, 0274, 0403 and 0539
-2. **The population and the share sampled.** the seven corrections listed
-3. **What it must run before.** four shared pages say a figure is missing that another page holds
-4. **What is left and where filed.** Nothing left.
-
+<!-- plan-archive: T11 to T11 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
