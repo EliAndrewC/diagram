@@ -14,7 +14,7 @@ T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 # GUARD_EDIT_OK: feature 169 - review-gate.sh records since 168, and this suite was the one that got
 # missed, because it is not a `*-hooks.sh` file and the isolation was added to nine suites by hand.
-# Measured cost: 24 of the live census's 113 entries were this file's `specs/900-x` fixtures, in the
+# Measured cost: 24 of the live census's 113 entries were this file's `F900` fixtures, in the
 # census that is the input to every future tuning decision. Hangs off $T so the trap above cleans it.
 export GUARD_LOG_DIR="$T/guard-log"
 
@@ -237,7 +237,7 @@ case_1b() {
 echo "1b. THE NUMBER CLAIM passes, and only the number claim (feature 165, the GM ruling)"
 # Asserts SPEC_REVIEWED_BEFORE_BUILD.number_claim_passes.
 # Asserts SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused.
-# CLAUDE.md requires the number to be claimed by pushing the new specs/NNN-slug/ the moment spec.md
+# CLAUDE.md requires the number to be claimed by pushing the new specs/open/features/NNN-slug/ the moment spec.md
 # exists, because several sessions allocate numbers at once - and this gate refused exactly that push
 # for lacking a verdict a one-minute-old spec cannot carry. Measured cost on 2026-08-30: one session
 # lost 161 to a peer mid-review, renumbered to 162, then lost 163 the same way; the second renumber

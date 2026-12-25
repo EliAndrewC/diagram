@@ -2,7 +2,7 @@
 
 Load this file when: the talk before the port resumes (449 T437) turns to how decisions about the process get made, or a
 session is about to record a process decision on its own reading. This file, `docs/process/reviewer-notes.md` (moved from
-`specs/449-rust-codebase/port-talk-gm-goal.md` by 479 T01), with its parts listed below (`docs/process/reviewer-notes/`, 484
+`F449/port-talk-gm-goal.md` by 479 T01), with its parts listed below (`docs/process/reviewer-notes/`, 484
 T34), is the one place a new note for the process reviewer is written; other files point at it.
 
 Kept verbatim so that a crashed terminal does not lose it (he had just had one). More is to follow in a later message; it is
@@ -11,9 +11,9 @@ appended below as it arrives. Nothing here is decided: it is the statement of th
 <!-- PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.words_kept_at_one_home -->
 <!-- PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed -->
 **His words are kept at their home** (484 T53, spec 484 FR-010): a feature's `request.md` where one recorded them, else a
-dated rulings file of the feature then at work, `specs/<feature>/rulings-<YYYY-MM-DD>.md` by the day he gave them, entered under the
+dated rulings file of the feature then at work, `specs/open/features/<feature>/rulings-<YYYY-MM-DD>.md` by the day he gave them, entered under the
 item's id (503 T25; a day past the size bar takes `rulings-<YYYY-MM-DD>/part-<n>.md`). The items to RN-101 stand in
-`specs/503-top-level-tidy/`, listed in its `sorting/rulings-notes.md`. Each block of his words here is a pointer line in its place -
+`F503`, listed in its `sorting/rulings-notes.md`. Each block of his words here is a pointer line in its place -
 ``The GM's words: `<path, or F498/request.md>`, "<heading>", from "<opening words>".`` - read as that block by `check process-coverage` and `make
 coverage-bundle` (`l7r_gate_core::quoted`), a pointer that finds no words refused. A new note's words go to their home first, and
 the note keeps the item's id line and a pointer line.

@@ -73,6 +73,10 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/CLAUDE.md",
+      "name": "specs/open/features"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/CLAUDE.md",
       "name": "S118"
     },
     {

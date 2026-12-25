@@ -24,7 +24,7 @@ use serde_json::Value;
 use super::super::super::unfinished::git;
 use super::{file, written, Conflicted};
 
-// The feature directory (`specs/<feature>`) of a path in a feature's archive (its index, its note or a part), none for any other
+// The feature directory (`specs/open/features/<feature>`) of a path in a feature's archive (its index, its note or a part), none for any other
 // path.
 pub(super) fn feature_of(path: &str) -> Option<&str> {
     merge::feature_of(path)

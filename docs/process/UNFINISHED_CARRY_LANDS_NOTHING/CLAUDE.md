@@ -9,7 +9,7 @@ Nothing lands over an unfinished carry-over, and a carry, hand-in or tool merge 
   leaves its file reading the same, and commits them itself.
 - `carried_by_command`: a builder's commit reaches the tree that carries it by `make carry FROM=<worktree> [COMMIT=<sha>]`, never by
   a hand `git cherry-pick`.
-- `conflict_ruled_or_stopped`: `make carry` keeps both sides where each only added a `specs/*/tasks.md` list line or a `plan-review.json`
+- `conflict_ruled_or_stopped`: `make carry` keeps both sides where each only added a `specs/open/features/*/tasks.md` list line or a `plan-review.json`
   entry, and stops on any other conflict, printing the next command. Three kinds it settles by another rule: `archived_section_wins`,
   `keyed_files_by_key`, and the files `.gitattributes` gives git's `union` merge, whose two sides are both kept.
 - `keyed_files_by_key`: a file a tool writes as records under keys (the claims' indexes and their stores, the guard messages' verdicts,
@@ -25,6 +25,6 @@ Nothing lands over an unfinished carry-over, and a carry, hand-in or tool merge 
   does not hold is refused.
 - `archived_section_wins`: where one side of a merge archived a plan section and the other edited it, the section leaves the open plan
   and the edit goes into its archive part; the merge does not stop for it.
-- `branch_merges_ruled_alike`: a tool's merge of `staging` and `develop` merges `specs/*/tasks.md` by task block and `specs/*/plan.md` by
+- `branch_merges_ruled_alike`: a tool's merge of `staging` and `develop` merges `specs/open/features/*/tasks.md` by task block and `specs/open/features/*/plan.md` by
   section, and lays a task block both sides hold once, also where git reports no conflict. Where the two copies of a block differ, or
   no rule covers a conflicted path, the merge is not made.

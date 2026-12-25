@@ -1,5 +1,5 @@
 // `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`, the hand merge of an archive: while a merge is in progress in the coordinator's
-// tree (its `MERGE_HEAD`), a write under `specs/<feature>/archive/` is refused even with the escape or its permit, the refusal
+// tree (its `MERGE_HEAD`), a write under `specs/open/features/<feature>/archive/` is refused even with the escape or its permit, the refusal
 // naming `git merge --abort` then `make archive-split F=<feature>`; with no merge, the guard's other rules judge it.
 
 use serde_json::json;
@@ -71,7 +71,7 @@ fn with_no_merge_or_outside_an_archive_the_rules_stand_as_before() {
     assert!(!refused(&bare, ROUTE));
 }
 
-// A git write naming the archive directory `specs/<f>/archive` itself - a checkout of one side, an escaped one or a bare discard
+// A git write naming the archive directory `specs/open/features/<f>/archive` itself - a checkout of one side, an escaped one or a bare discard
 // - hand-merges every part under it, so a merge in progress refuses it as it does a file under it, naming the route.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.archive_merge.
 #[test]

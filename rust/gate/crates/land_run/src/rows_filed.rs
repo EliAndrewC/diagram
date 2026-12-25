@@ -5,7 +5,7 @@
 // and its traced passes' alike. A task is such an earlier hand-in where its newest hand-in in the pool's log (`builder-pool.log`'s
 // `done` line, `lane_log::hand_ins`) names a commit whose message lacks the hand-in's mark ([`super::MARK`]), the trailer a hand-in
 // puts there only where its writes ran. A task with no hand-in in the log, or whose commit is gone, is none. Where the ledger's
-// check would refuse, the two writes, `--write-plan-reviews` and `--write specs/<f>/`, both `--landing <f> --tasks <earlier>`, run
+// check would refuse, the two writes, `--write-plan-reviews` and `--write specs/open/features/<f>/`, both `--landing <f> --tasks <earlier>`, run
 // in a scratch tree at `staging`'s tip, never the landing's tree. Of what they append only the rows naming `feature <f>` and an
 // earlier task are kept: a pass traced to the feature alone may be a later hand-in's, and the session's block review goes by `make
 // file-staged` (`rust/gate/crates/land_filing/src/file_staged/plan_rows.rs`). Every other row is left owed, and the check refuses

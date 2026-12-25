@@ -10,7 +10,7 @@ const FEATURE: &str = "487-money";
 // A ruling's time past every fixture commit: the last commit at or before it is HEAD.
 const FUTURE: &str = "2099-01-01T00:00:00Z";
 
-// The fixture's ruling rows - `specs/<feature>/arbiter.jsonl` - and the common directory's noted ones (`arbiter-ruled.jsonl`), each
+// The fixture's ruling rows - `specs/open/features/<feature>/arbiter.jsonl` - and the common directory's noted ones (`arbiter-ruled.jsonl`), each
 // `(trigger, kind, ruling, asked, t)`, ruled at [`FUTURE`].
 fn ruled(root: &std::path::Path, rows: &[(&str, &str, &str, &str, f64)]) {
     let (mut own, mut noted) = (String::new(), String::new());

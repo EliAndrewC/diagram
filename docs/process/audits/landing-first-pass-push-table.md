@@ -18,5 +18,5 @@ and the make-targets page's), so a row's refusal - a file past the line bar, a r
 conflict - came after a whole gate run. The first pass now asks the same table in one call that does not stop at its first refusal
 (`--every`), so a row added to the push is asked here by construction; what it cannot ask before the gate is the gate's own stamp
 (two rows). `entry-gate.sh` joins the gates the first pass runs, and the closing check is asked in `tick::checks` where the landing's
-tasks are a feature's last open boxes. The plan section `### T307 part 2` in specs/451-time-retro-and-efficiency/plan.md holds the
+tasks are a feature's last open boxes. The plan section `### T307 part 2` in F451/plan.md holds the
 parity table, row by row, and what is still asked only at the push (filed as T413).

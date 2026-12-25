@@ -14,7 +14,7 @@
 // - without a batch or a reason of two words or more (exit 2);
 // - where the reason names no round arbiter's trigger (`ask:<...>`, exit 2): a batch is ended only on a ruling, never as a session's
 //   shortcut past a red;
-// - where no `specs/*/arbiter.jsonl` row holds that trigger with a ruling (exit 1), read in the tree the verb runs in and in the
+// - where no `specs/open/features/*/arbiter.jsonl` row holds that trigger with a ruling (exit 1), read in the tree the verb runs in and in the
 //   coordinator's tree, where the arbiter records it uncommitted;
 // - where the ruling's row does not name the batch, so that the wrong trigger was named (exit 1);
 // - while a runner lives, which would resume the batch under the line (exit 1);

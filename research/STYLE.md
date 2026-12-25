@@ -3,7 +3,7 @@
 The record's other rules (footnotes that quote, the four labels, the glossary, no session notes in the visible text)
 say what a section must CONTAIN. This guide says how it is PRESENTED to its reader: a curious RPG player who clicked
 through from a map and knows nothing about the subject. It was generalized from the GM's worked example of
-2026-09-29 (their words are in `specs/292-research-presentation-style/request.md`; the rules quote them). The
+2026-09-29 (their words are in `F292/request.md`; the rules quote them). The
 `record-style` check holds it.
 
 Each rule says where it comes from: **GM** (the GM said it), or **inferred** (the session's generalization from

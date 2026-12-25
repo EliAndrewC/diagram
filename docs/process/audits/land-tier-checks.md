@@ -15,15 +15,15 @@ covers: LAND_TIER_CHECKS
 ---
 
 <!-- PROCESS: CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion -->
-The rulings behind it, the GM's words (`specs/461-landing-lane/request.md`):
+The rulings behind it, the GM's words (`F461/request.md`):
 
-- 2026-11-28 (evening), on why standards are checked here and not before develop, `specs/461-landing-lane/request.md`, "The GM, 2026-11-28 (evening): more than two tiers - correctness is not the same as project standards"
-- 2026-11-28 (evening), the three branches, `specs/461-landing-lane/request.md`, "The GM, 2026-11-28 (evening): option 3, as three branches"
-- 2026-11-29, the dependents' tests, `specs/461-landing-lane/request.md`, "The GM, 2026-11-29: the crates built on a changed crate are retested at develop-to-main, not staging-to-develop, absent precedent"
+- 2026-11-28 (evening), on why standards are checked here and not before develop, `F461/request.md`, "The GM, 2026-11-28 (evening): more than two tiers - correctness is not the same as project standards"
+- 2026-11-28 (evening), the three branches, `F461/request.md`, "The GM, 2026-11-28 (evening): option 3, as three branches"
+- 2026-11-29, the dependents' tests, `F461/request.md`, "The GM, 2026-11-29: the crates built on a changed crate are retested at develop-to-main, not staging-to-develop, absent precedent"
 
 461 FR-008 ("Nothing of the existing checks is dropped: a change lands only through the same gate and push checks as today") is
 the spec's, not his words. What each check's place at this tier rests on is listed, with whose words put it there, in
-`specs/464-develop-to-main-tier/spec.md` ("What runs at develop-to-main, and whose words put it there").
+`F464/spec.md` ("What runs at develop-to-main, and whose words put it there").
 
 - 2026-12-05, `fixup-partial` (468 T203; `docs/process/process-decisions.md`, "Validation re-runs only what the fix-up touched"): "I feel
   like the rerun gate should be partial, right? ... go ahead and make that change to make reruns partial". Nothing is dropped: the

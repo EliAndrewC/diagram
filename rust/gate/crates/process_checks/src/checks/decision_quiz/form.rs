@@ -4,13 +4,13 @@
 //
 // ```text
 // sources:
-// - specs/461-coordinator/tasks.md
+// - F461/tasks.md
 //
 // ## Q1
 // kind: history
 // question: Why may the coordinating session not edit a file itself?
 // answer: ...
-// source: 461 T129's task line, specs/461-coordinator/tasks.md
+// source: 461 T129's task line, F461/tasks.md
 // ```
 //
 // A reader writes `answer:` under each question's id (`answer: cannot tell` where its files do not settle it), and the grader one

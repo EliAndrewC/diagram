@@ -104,7 +104,7 @@ answer without the builder's edit beneath them, so a fault it puts into them is 
 
 ## The lane two wide (489 T57)
 
-Adopted 2026-12-18 on the GM's go-ahead (489#2; his words, `specs/489-lane-builder-followups-2/request.md`, "2026-12-18: the queuing
+Adopted 2026-12-18 on the GM's go-ahead (489#2; his words, `F489/request.md`, "2026-12-18: the queuing
 talk"): `SMALL_DEFAULT` and `build-slot.sh`'s default go from 1 to 2. `L7R_BUILD_SLOTS_SMALL` stays the setting the process reviewer
 tunes (RN-208). Measured 2026-12-17T21:00Z to 12-18T15:05Z
 (`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-18/489-t57-lane-width/results.md`): 162 of 905 lane takers (18%) arrived with the

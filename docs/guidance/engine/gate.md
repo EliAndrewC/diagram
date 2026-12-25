@@ -10,7 +10,7 @@ rule belongs, or wondering why a rule you expected to catch something did not.
 finished map's checks are `src/driver/check.rs`, which `make cohort` runs on every seed it rolls.
 
 Nothing audits a finished map any more: the post-placement check battery (`check_village`, `gate(M)`,
-`pool/regressions/`) retired with feature 166. The GM's reasoning (`specs/163-checks-into-the-placer/gm-request.md`, "2026-08-30, opening the feature"): the placement algorithms should not be buggy, so a check that catches something means the placer is bugged.
+`pool/regressions/`) retired with feature 166. The GM's reasoning (`F163/gm-request.md`, "2026-08-30, opening the feature"): the placement algorithms should not be buggy, so a check that catches something means the placer is bugged.
 
 A check that fires on a generated map reports a defect in the code that placed the feature, and the place to fix it
 is the placer, once. And on whether any category should survive:
@@ -40,7 +40,7 @@ a label checked again after later additions *"is an example of a useful automate
 (`a_planted_break_is_named`, `rust/phases/src/driver/check/tests.rs`). Nothing asks it of a new check.
 
 The 142 rules the battery held were migrated one at a time under feature 166, and
-[`specs/166-retire-the-check-battery/migration-record.md`](../../../specs/166-retire-the-check-battery/migration-record.md)
+`F166/migration-record.md` (F166/migration-record.md)
 is the ledger: one row per rule, naming its destination and the mutation that proved the replacement
 carries it. A drop names what was measured and why nothing on any live map can exercise the rule.
 
@@ -48,7 +48,7 @@ carries it. A drop names what was measured and why nothing on any live map can e
 
 Feature 166 left one kind of rule outside the placers: a SEED test that rolls or reads a finished map and checks it. Such
 a rule holds on the seeds the gate rolls and nothing stops the next seed - feature 284's speed levers moved the pool
-within every tolerance and five of them broke. The GM, `specs/287-placer-guarantees/request.md`, "Feature 287 - the GM's request, verbatim (2026-09-29)", and the tests no longer
+within every tolerance and five of them broke. The GM, `F287/request.md`, "Feature 287 - the GM's request, verbatim (2026-09-29)", and the tests no longer
 needed afterwards retired. What changed in what the gate tests:
 
 - **No re-roll.** `generate` builds a map once. The re-roll on a stranded farmhouse (a check of the finished map and a
@@ -76,7 +76,7 @@ needed afterwards retired. What changed in what the gate tests:
   each test's cost). A finished-map test is KEPT for exactly one reason, named beside it in R8: a property no single
   placer owns (a stage contract, the pool's declared content, determinism), or a rule not yet guaranteed whose reason
   is recorded (the board caption at plan D12's terminal, the GM's question).
-- **The end-to-end proof is not a gate test.** The acceptance sweep (`specs/287-placer-guarantees/sweep/harness.py`, once run
+- **The end-to-end proof is not a gate test.** The acceptance sweep (`F287/sweep/harness.py`, once run
   by the since-retired `make spec-harness`) rolls the pool and cohort 1-48, plain and under feature 284's two levers as probes, and asks
   every predicate above - and each retired test's body as the baseline ran it - of every finished map. Run it again when
   a change could move many maps at once.
@@ -86,7 +86,7 @@ to the placer that places it, with a unit test on the input that would have viol
 
 **MODE A IS DIFFERENT, AND DELIBERATELY SO** (GM 2026-08-30):
 
-The GM (`specs/166-retire-the-check-battery/gm-request.md`, "2026-08-30, the GM on the documentation sweep and the Mode A carve-out"): the hand-drawn, nonscripted diagrams such as the magistracies still have automated checks, which serve a purpose because no scripted process generates those maps.
+The GM (`F166/gm-request.md`, "2026-08-30, the GM on the documentation sweep and the Mode A carve-out"): the hand-drawn, nonscripted diagrams such as the magistracies still have automated checks, which serve a purpose because no scripted process generates those maps.
 
 A compound plan is placed by a person, so the argument above does not reach it: there is no placer to
 fix. Mode A keeps its independent review - the `building-review` and `size-audit` subagents, run
@@ -221,7 +221,7 @@ tree (real rolls of representative specs, served from the roll cache while nothi
 pool sweep in `tests/full/`, which no longer gated the manifests it produced: it proved every shipped generator RAN,
 inside its time budget, and emitted a manifest - which was always the half the battery did not cover. Since feature 287
 the `tests/gate/` tree held only the finished-map tests no placer unit test could replace (each named with its reason in
-`specs/287-placer-guarantees/research.md` R8's "Kept" table), and no roll re-rolls.
+`F287/research.md` R8's "Kept" table), and no roll re-rolls.
 
 **The Rust checks reuse a crate's last green result by default** (feature 449 T93): a crate's tests run again only when
 its sources, the crates it builds from, or what its tests declare they read moved (`rust/gate/crates/rustc/src/rustc.rs`),

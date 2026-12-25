@@ -43,7 +43,7 @@ pub fn spec_dir(root: &Path, feature: &str) -> Option<PathBuf> {
         .or_else(|| crate::feature_at(root, name).ok())
 }
 
-// A feature as the registry keys it: its number (`451` of `451`, `451-slug` or `specs/451-slug/`), else the word given.
+// A feature as the registry keys it: its number (`451` of `451`, `451-slug` or `F451`), else the word given.
 #[must_use]
 pub fn feature_key(f: &str) -> String {
     let name = f

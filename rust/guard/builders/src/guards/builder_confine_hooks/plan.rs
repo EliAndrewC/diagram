@@ -6,7 +6,7 @@
 // under `archive/plan-done/` or a rolled-over part under `plan/`.
 //
 // These read a plan file too, though none names it plainly:
-// - a glob that may name one (`specs/481-x/*.md`);
+// - a glob that may name one (`F481/*.md`);
 // - a recursive search of a feature's directory or of `specs/` (grep `-r`, rg, the Grep tool);
 // - a recursive search of a feature's `plan/`, `archive` or `archive/plan-done`; where the Grep tool gives a glob, any that does not rule
 //   out `.md` (`013-*`).
@@ -47,8 +47,8 @@ use l7r_tree_walk::tree::{commands, glob_is, shown};
 // The escape's token, in a Bash command or opening a line of the brief.
 pub(crate) const TOKEN: &str = "PLAN_READ_OK";
 
-// Whether `path` names a plan file, a rolled-over part of the open plan (`specs/<feature>/plan/*.md`) among them, or is a glob whose last
-// part may name one (`specs/481-x/*.md`).
+// Whether `path` names a plan file, a rolled-over part of the open plan (`specs/open/features/<feature>/plan/*.md`) among them, or is a glob whose last
+// part may name one (`F481/*.md`).
 pub(crate) fn is_plan(path: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or(path);
     glob_is(name, "plan.md")
@@ -59,7 +59,7 @@ pub(crate) fn is_plan(path: &str) -> bool {
 
 // The plan files a recursive search of the directory `dir` reaches, as a path whose last `**` is every file at any depth (the parts and
 // the archive too, where plan.md is only their map): `<dir>/**` for a feature's directory under `specs/` or a glob that takes its `plan/`,
-// `specs/*/**`, in today's layout, for `specs/` itself or a folder of features (`specs/open/features`), `<dir>/*` for a feature's `plan/`
+// `specs/open/features/*/**`, in today's layout, for `specs/` itself or a folder of features (`specs/open/features`), `<dir>/*` for a feature's `plan/`
 // or `archive/plan-done`, and `<dir>/plan-done/*` for its `archive`. None for any other directory, so a search of the whole tree
 // (`grep -rn x .`) is no read.
 fn reached(dir: &str) -> Option<String> {

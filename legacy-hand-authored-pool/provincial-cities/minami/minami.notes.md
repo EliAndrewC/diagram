@@ -1,7 +1,7 @@
 # Minami - notes
 
 Mode B provincial city, 1 px = 3 ft, walled, `wall_defense="peaceful"`, river port on the
-Hayakawa, Fox clan (Nanke lineage), population **2,600**. Feature `specs/016-minami-provincial-city`.
+Hayakawa, Fox clan (Nanke lineage), population **2,600**. Feature `F016`.
 
 `ALL CHECKS PASSED`; `check_village.py legacy-hand-authored-pool/provincial-cities/minami/minami.json --capacity` reads
 **SIZED_AND_PACKED**, and the map draws **exactly 520** dwellings against its 520 target - the

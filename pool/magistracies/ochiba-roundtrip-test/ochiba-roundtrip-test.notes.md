@@ -84,7 +84,7 @@ and the guests' privy stands on the rear face behind the reception's span, as 01
 a guide for a generated plan's rooms that no check holds.
 
 2026-11-19 (feature 449 T152): drawn by the compound generator rebuilt in Rust from its derivation
-(`specs/449-rust-codebase/derivations/T208-compound.md`), the program moved into the spec file. What the program needed, room first
+(`F449/derivations/T208-compound.md`), the program moved into the spec file. What the program needed, room first
 (the GM, 2026-10-12), each a knob of the program, never a squeeze: the barracks' order 4 -> 7, so the north end of the east column is
 the barracks' and the granary flows below it (with the granary seated first, pushed below the practice ground's band, the barracks'
 33 ft found no room in the column); the kitchen's door at 0.75 of its court face, so the bath has its service side by the house; and the ground before the family

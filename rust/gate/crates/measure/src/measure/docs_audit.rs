@@ -2,7 +2,7 @@
 // folder of many similar files, as a TSV on stdout (`path`, `files`, `verdict`, `evidence`), read from the tree's top.
 //
 // A path is live where a tracked file names it - code, the Makefile, an agent, a reviewed doc - or where the line of an open task
-// does (its `- [ ]` line in a `specs/<feature>/tasks.md` and the lines under it, to the next box or heading). A citation from a
+// does (its `- [ ]` line in a `specs/open/features/<feature>/tasks.md` and the lines under it, to the next box or heading). A citation from a
 // closed task's files, a feature's `moved.md`, `docs/records/` or the generated make-target page is history and keeps nothing
 // ([`HISTORY`]), but for a sibling page's relative link, which keeps a file of section 7 wherever it stands. The citers are named,
 // `(open)` after an open task's file, at most four in byte order.
@@ -130,7 +130,7 @@ fn base(path: &str) -> &str {
     path.rsplit('/').next().unwrap_or(path)
 }
 
-// Whether `file` holds a feature's open boxes: its `specs/<feature>/tasks.md`, or a part that file rolled over into.
+// Whether `file` holds a feature's open boxes: its `specs/open/features/<feature>/tasks.md`, or a part that file rolled over into.
 fn open_tasks_file(file: &str) -> bool {
     // in either layout of `specs/`
     let read = l7r_records::features::lookup::read(file);

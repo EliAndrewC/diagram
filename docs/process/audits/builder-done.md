@@ -15,13 +15,13 @@ covers: rule of scripts/container/builder-brief.md: at a builder's end the hand-
 ---
 
 451 T394 (`rust/gate/crates/task_brief/src/builder_done.rs`). The GM, 2026-11-27, on `make task-time`'s 123.3 blocking minutes for the
-second tier, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-27: a pool tree is handed on as soon as its builder's work is committed (451 T394)". `make builder-done T= F= MSG=`
+second tier, `F451/request.md`, "2026-11-27: a pool tree is handed on as soon as its builder's work is committed (451 T394)". `make builder-done T= F= MSG=`
 commits the builder's pool tree, keeps the commit on the task branch its handout made, `task/<feature>-<tasks>` (463 D5, the
 switch's `hand-in-ref` at `branch` since 463 T159; one done ref a task, `<feature>-<task>`, before it), releases the tree and
 prints the next dispatch and then `handed in to the lane` (461 T08's hand-in; `make carry FROM= COMMIT=` as 451 T394 built it);
 `make builder-trees` lists each done commit the base it was handed in onto does not hold.
 
-Weighed and not taken: reading the queue's next task from `specs/<feature>/queue.md` (prose a session edits, which code would
+Weighed and not taken: reading the queue's next task from `specs/open/features/<feature>/queue.md` (prose a session edits, which code would
 guess at; the command prints a placeholder, and the machine-readable queue is 451 T313's); telling a carried commit by
 `git branch --contains` (a carry is a cherry-pick, so never) or by `git cherry` (a patch-id, which a carry that kept both sides of
 a conflict changes) - it is told by the author's time and the subject, which a cherry-pick keeps; moving the guard's list of

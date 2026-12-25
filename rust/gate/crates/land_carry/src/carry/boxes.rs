@@ -1,4 +1,4 @@
-// A conflicted `specs/*/tasks.md` keeps every open box's lines under it: the lines following a box - its `      research: rendering`,
+// A conflicted `specs/open/features/*/tasks.md` keeps every open box's lines under it: the lines following a box - its `      research: rendering`,
 // or a physical task's five boxes - stay with that box.
 //
 // The same words stand under every box, so git's own conflict block can end between a box and the line under it, and keeping both sides

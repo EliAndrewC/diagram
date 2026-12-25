@@ -3,7 +3,7 @@ kind: adopted
 title: delegating code tasks to builders at all
 for: the coordinating session keeps its own context small and dispatches each code task to a builder, so the coordinator's every turn does not re-read the build
 measured: unmeasured
-first-audit: agenda item 12's three-way comparison (specs/449-rust-codebase/port-talk-agenda.md): minutes (blocking and total) and tokens per landed task for (a) builders capped at 300k with handoffs, (b) builders let grow, (c) no builders, the coordinator building in its own context; plus the handoff's own overhead - writing the handoff, the brief, the coordinator's reading of the report
+first-audit: agenda item 12's three-way comparison (F449/port-talk-agenda.md): minutes (blocking and total) and tokens per landed task for (a) builders capped at 300k with handoffs, (b) builders let grow, (c) no builders, the coordinator building in its own context; plus the handoff's own overhead - writing the handoff, the brief, the coordinator's reading of the report
 measurement: never measured as a choice; the context it runs in, 2026-11-25 over 24 hours (`make where-time` F=449 and F=451): agents used 2,147 agent-minutes, builders and coordinators 1,692 of them (79%); the coordinating session waited 385 min on agents
 command: make where-time (the share); make task-time (the per-task minutes the comparison needs)
 falsifier: arm (c), no builders, lands a task in no more blocking minutes and no more tokens than arm (a), the coordinator's re-read context counted
@@ -14,7 +14,7 @@ cadence-days: 7
 covers: rule of scripts/container/builder-brief.md: a re-scope sent to a builder in flight by SendMessage, never resent while queued, written to survive an advisor call (a stop at the next boundary or branches, never stop now)
 ---
 
-The GM, 2026-11-25, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25: the audit register (451 T259)". Arm (a) against (b) has a first measurement
+The GM, 2026-11-25, `F451/request.md`, "2026-11-25: the audit register (451 T259)". Arm (a) against (b) has a first measurement
 (`builders-context-cap.md`); arm (c) has none, and its cost lands on the coordinator's own context, re-read every turn.
 
 It is never audited, so `make audits` lists it first until the three-way comparison runs.

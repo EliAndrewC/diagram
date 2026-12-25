@@ -267,7 +267,7 @@ const S5: &str = "### S5 Approach (checklist part A)";
 const S8: &str = "### S8 (the lane's wait)";
 const DAY: &str = "2026-12-25";
 
-// The path and text of the task `id`'s file under `specs/<folder>/standalone-tasks`, its section `body`.
+// The path and text of the task `id`'s file under `specs/open/features/<folder>/standalone-tasks`, its section `body`.
 fn filed(folder: &str, id: &str, body: &str) -> (String, String) {
     (
         format!("specs/{folder}/standalone-tasks/{id}.md"),

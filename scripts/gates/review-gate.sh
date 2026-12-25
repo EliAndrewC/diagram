@@ -66,7 +66,7 @@ fail=""
 # THE NUMBER CLAIM IS NOT AN IMPLEMENTATION (feature 165, the GM's ruling 2026-08-30).
 #
 # GUARD_EDIT_OK. Two rules in this repository contradicted each other, and the contradiction had a
-# price. `CLAUDE.md` requires a feature number to be claimed by pushing the new `specs/NNN-slug/`
+# price. `CLAUDE.md` requires a feature number to be claimed by pushing the new `specs/open/features/NNN-slug/`
 # THE MOMENT `spec.md` is written - *"the locked pull+push makes the claim atomic"* - because several
 # sessions allocate numbers at once. This gate refused that push, every time, for lacking a fidelity
 # verdict that a spec written one minute ago cannot possibly carry. Measured on 2026-08-30: one

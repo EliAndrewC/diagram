@@ -17,7 +17,7 @@ use super::py::{get, has, head, len, py_str, read_text, rstrip, text, truthy, wr
 use super::{feature, name, num, re, rows, Ctx, QUESTION};
 
 // The ranking whose rows may be held behind another. A held row waits on other work, never on the GM.
-const HELD: &str = "specs/328-match-the-research/audit/overrides.json";
+const HELD: &str = "F328/audit/overrides.json";
 
 // Each kind of row, in the order a feature's rows are shown, with its heading and its count's word.
 const KINDS: [(&str, &str, &str); 5] = [

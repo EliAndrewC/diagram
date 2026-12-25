@@ -11,17 +11,17 @@ items 1-5 and 7)?
 
 **Decided, and to be re-measured** - two code builders at once is what was measured to shorten total time, in worktrees
 that are REUSED so their build caches are warm. The reuse is now the tooling's (451 T285): `make builder-tree` hands a builder a tree of the standing pool (`/diagram/.worktrees/b<N>` since 463's cutover; the session clone's, history), `make land` frees it with its cache in place, and a guard refuses a hand-made worktree and the removal of a pool tree or its cache. Two is NOT a memory cap (three fit; below) and not the conclusion: the GM,
-2026-11-26, asking whether synchronization would serve better than limiting builders in advance (`specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: a build slot instead of a builder cap (451 T284)") - so the count is re-measured at three and four once the warm pool (451 T285) and the build slot (451 T284) are in,
+2026-11-26, asking whether synchronization would serve better than limiting builders in advance (`F451/request.md`, "2026-11-26: a build slot instead of a builder cap (451 T284)") - so the count is re-measured at three and four once the warm pool (451 T285) and the build slot (451 T284) are in,
 and the number recorded then is the largest that still shortens total time. Both halves of the
 pre-approval's condition are measured: total time (below) and peak memory under a margin (the memory paragraph below). Three or four
 at once only for batches that compile nothing (comment and doc edits, page work) is the arrangement beside it. The session
-first recorded that second rule as outside the pre-approval; the GM, 2026-11-26, `specs/503-top-level-tidy/rulings-2026-11-26/part-2.md`, "The parallel builders the measurements support are pre-approved (2026-11-26)". So the
+first recorded that second rule as outside the pre-approval; the GM, 2026-11-26, `F503/rulings-2026-11-26/part-2.md`, "The parallel builders the measurements support are pre-approved (2026-11-26)". So the
 arrangement is covered too, as far as the measurements support it - and for three or four they support it only weakly: on
 2026-11-26 the comment batches ran three and four at once for 52 wall minutes with nothing failing and 2.44 tasks landed per
 wall hour (three and four together, against 2.02 at two), on work not comparable to code tasks, with memory unsampled. It
 stands on that, with its own falsifier below. Items 2-5 and 7 (a landing,
 a claims round, a page session or a plan review beside the next build) were run this way through the night and are covered
-by the same default; none has a measurement of its own. The GM, 2026-11-25, `specs/503-top-level-tidy/rulings-2026-11-25.md`, "The builders' report has a fixed format (2026-11-25)" (items 1-5 and
+by the same default; none has a measurement of its own. The GM, 2026-11-25, `F503/rulings-2026-11-25.md`, "The builders' report has a fixed format (2026-11-25)" (items 1-5 and
 7 as pre-approved: the standard count is the largest that the 1-4 test shows still shortens total time with peak memory under
 a margin).
 

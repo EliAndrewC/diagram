@@ -190,7 +190,7 @@ impl Facts {
         }
     }
 
-    // The one feature directory a brief's number names, the single `specs/<n>-*` (the writer's `Specs::named`; a brief's word is a
+    // The one feature directory a brief's number names, the single `specs/open/features/<n>-*` (the writer's `Specs::named`; a brief's word is a
     // number, never a whole directory name), or the standalone tasks' home by their word.
     fn named(&self, word: &str) -> Option<String> {
         if word == STANDALONE {

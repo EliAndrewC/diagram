@@ -17,7 +17,7 @@ covers: rule of scripts/container/builder-brief.md: the standing part of a brief
 ---
 
 451 T334 (`rust/gate/crates/task_brief/src/builder_brief.rs`, `rust/guard/shared/lane_facts/src/builder_brief.rs`,
-`rust/guard/session/src/guards/builder_brief_hooks.rs`). The GM, 2026-11-26, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: a builder is dispatched through the tooling (451 T334)". `make builder-brief T= F= KIND=` sizes a brief, takes the pool tree and prints the standing block, whose first
+`rust/guard/session/src/guards/builder_brief_hooks.rs`). The GM, 2026-11-26, `F451/request.md`, "2026-11-26: a builder is dispatched through the tooling (451 T334)". `make builder-brief T= F= KIND=` sizes a brief, takes the pool tree and prints the standing block, whose first
 line is a marker; the guard refuses a builder's dispatch - an ad-hoc agent whose prompt names a pool tree - without it.
 
 Weighed and not taken: reading the jobs out of a brief's prose (the count is the caller's `JOBS=`, and a guard that parsed prose

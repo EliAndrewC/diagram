@@ -13,7 +13,7 @@ last-audited: never
 cadence-days: 14
 ---
 485 T23 wrote the citation step into `docs/process/procedures/process-decision-conversion.md`; 485 T24 ran it on
-GATE_PREFLIGHT_FIRST (trial 1). The GM's words: `specs/486-one-writer-one-home/request.md`, the 2026-12-13 entries. Trials
+GATE_PREFLIGHT_FIRST (trial 1). The GM's words: `F486/request.md`, the 2026-12-13 entries. Trials
 2-5 (NO_POLLING, COORDINATOR_KEPT_AWAKE, TASK_TICK_BRANCH, PLAN_REVIEWED_BEFORE_TICK) add their figures files here.
 
 The second round's trials 1-3 (490; figures: `docs/records/measurements/2026-12-18/citation-trials/`) - **adopted**: trials go on one at
@@ -37,7 +37,7 @@ its size does not explain: a builder that met the context cap with nothing writt
 for one comment line (13.6 min, 1.1M tokens, T34), tools built for a read of the knobs (about 4.9 min, T35) and 75 repeated
 `untested_by_design` entries (22,689 bytes, T29). Not a success: the count of three starts at trial 7.
 
-Trials 8 to 12 below are restated under the GM's ruling of 2026-12-21 (`specs/500-task-procedures-by-kind-4/request.md`, 'what counts
+Trials 8 to 12 below are restated under the GM's ruling of 2026-12-21 (`F500/request.md`, 'what counts
 as a procedure fix'): a trial fails only on a fix to the conversion procedure or to a general fault every conversion would keep meeting;
 a fault in the converted decision's own code or sites is the trial working.
 
@@ -109,7 +109,7 @@ Each later trial stands in a file of its own, `docs/process/audits/citation-tria
 never write one place (500 T89, 2026-12-22).
 
 When the trials end (the GM, 2026-12-19: 'two or three successful conversions in a row that don't require major fixes before we think
-we're good for the rollout'; `specs/490-task-procedures-by-kind-2/request.md`): three in a row (the
+we're good for the rollout'; `F490/request.md`): three in a row (the
 session's choice within his two or three, GUESS), each leaving 'no obvious problems or improvements afterwards', or the twentieth trial (ten until the GM raised it to fifteen on 2026-12-19 and twenty on 2026-12-20). Cost
 is no fixed bar (the GM, the same night: some conversions 'might be inherently more work'): each trial's minutes and tokens are read
 beside its decision's bytes, rules and sites cited, and time spent on what its size does not explain is a problem to fix. None of trials 1-12 counts toward the three.

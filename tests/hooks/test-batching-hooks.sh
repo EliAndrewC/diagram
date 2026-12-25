@@ -312,7 +312,7 @@ teardown
 
 
 # GUARD_EDIT_OK: feature 375 amendment 7 (FR-031) - THE CASES RUN IN PARALLEL PARTS, EACH ITS OWN PROCESS. After a script
-# change hooks-test waited on this suite (specs/375-enforced-wave-process/research.md R3). Each part re-runs the setup above in
+# change hooks-test waited on this suite (F375/research.md R3). Each part re-runs the setup above in
 # its own process - its own fixture, temporary files and guard log - and then only its cases (CASES), dealt longest first by
 # the measured seconds beside each case (10 s for a new one). Every check still runs and is counted; a part that ends before
 # a case reports fails the suite and names it. SUITE_PARTS=1 runs the cases one after another in this process, as before.

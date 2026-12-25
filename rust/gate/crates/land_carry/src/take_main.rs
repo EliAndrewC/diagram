@@ -14,7 +14,7 @@
 //   commit, `origin/main`'s tip.
 // - Git's own `union` driver is made to fail (`carry::ledger::NO_UNION`), as in a pick, because it writes a row that both sides hold
 //   twice. The review ledger's month files (`docs/records/review-ledger/`) are merged by their rows.
-// - The review record (`specs/*/plan-review.json`, and the one beside the standalone tasks) has its own form here
+// - The review record (`specs/open/features/*/plan-review.json`, and the one beside the standalone tasks) has its own form here
 //   ([`records`]). The registered driver runs where the clone's config defines it, and a record still unmerged is
 //   merged in process, three ways, beside the merged plan.md. The carry's form reads the commit's parent to tell the carried commit's
 //   own entries from the rest, and the parent of a merged tip says nothing of the entries main gained before it.

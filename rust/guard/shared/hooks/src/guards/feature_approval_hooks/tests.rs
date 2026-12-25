@@ -757,7 +757,7 @@ fn a_feature_whose_ticked_tasks_were_archived_reads_as_it_did() {
     );
 }
 
-// A stand-in for the tree's gate launcher: its `close-check --reasons-json specs/<dir> specs` owes one entry where the feature's
+// A stand-in for the tree's gate launcher: its `close-check --reasons-json specs/open/features/<dir> specs` owes one entry where the feature's
 // `close-owed` file is there, and nothing where it is not. The tests of `features` hand the state rule the same fixture as the
 // gate's close check, so a feature reads alike whichever of the two this process asks.
 fn launcher(at: &str) {

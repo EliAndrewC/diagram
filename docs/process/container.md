@@ -53,7 +53,7 @@ No Python package is installed: the last Python went with feature 449 T158, and 
 
 **What is deliberately NOT here** (feature 131): the webapp, its Playwright screenshot suite, its Fly deployment and its port/server-binding rules all stayed in gm-assistant with the webapp - see that repository's `docs/process/container.md`. The one cross-repo fact that still matters here is the `l7r` namespace: `l7r/` is a PEP 420 namespace portion that shares its parent with the webapp's `l7r.app` when both are on one `sys.path`, which is why it must never gain an `__init__.py` (`tests/test_namespace_portion.py` guards it).
 
-**Effort and headless sessions** (feature 293, `specs/293-effort-level-experiment/report.md`; the GM kept `medium` as the default).
+**Effort and headless sessions** (feature 293, `F293/report.md`; the GM kept `medium` as the default).
 Precedence: `CLAUDE_CODE_EFFORT_LEVEL` > `--effort` > settings, and the environment variable also overrides an agent
 file's `effort`; an agent file's `effort` beats the session's, and an ad-hoc agent inherits the session's. Every
 transcript record carries an `effort` field - measure it rather than assume. A headless `claude -p` session is never

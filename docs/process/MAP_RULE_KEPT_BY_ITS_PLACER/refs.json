@@ -22,10 +22,6 @@
       "name": "docs/process/map-work-checklist.md"
     },
     {
-      "file": "docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/history.md",
-      "name": "specs/503-top-level-tidy/rulings-2026-10-25.md"
-    },
-    {
       "file": "docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/ident.json",
       "name": ".tooling/templates/plan-template.md"
     },

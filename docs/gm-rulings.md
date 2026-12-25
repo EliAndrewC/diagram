@@ -1,7 +1,7 @@
 # The GM's standing rulings that no spec records
 
 **Load this file when:** you are about to cite one of the GM's rulings and cannot find his words in a
-`specs/*/request.md`, an `**Approved**:` line or a spec, or `escalation-check` asks where a ruling came from.
+`specs/open/features/*/request.md`, an `**Approved**:` line or a spec, or `escalation-check` asks where a ruling came from.
 
 <!-- PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.words_kept_at_one_home -->
 These were held only in session memories until 2026-10-26, when the GM retired project memories (*"anything that would

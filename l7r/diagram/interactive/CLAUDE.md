@@ -5,7 +5,7 @@ This folder holds what the page says and how it looks; the Rust that reads it is
 `rust/gate/crates/` (the kinds, the research record). `make map MAP=pool/<tier>/<map>` writes the page of a building or compound map. A
 hamlet has no page: the kinds and pop-ups written for hamlets stand here and are checked, and `rust/phases/` records which kinds it drew.
 
-The GM's request and the spec: `specs/134-interactive-html-map/`. The page never changes the map's own SVG or PNG.
+The GM's request and the spec: `F134`. The page never changes the map's own SVG or PNG.
 
 ## Where to look
 
@@ -163,4 +163,4 @@ nothing, silently. So a typo in a key goes unsaid: draw the map again and open i
   squeeze."* A request to make a page faster is measured by hand while it is worked, the figures written in its feature, and the
   measurement goes with it: never a repeatable test, even one run only when the page changes (the GM: *"that
   simply adds too much to the time that it takes to make small changes."*). How it was done before: `research.md` in
-  `specs/199-tile-merged-scatter-paths/` and `specs/200-raster-mode-below-the-vector/`.
+  `F199` and `F200`.

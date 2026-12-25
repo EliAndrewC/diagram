@@ -5,13 +5,13 @@ Part 7 of [reviewer-notes.md](../reviewer-notes.md), which lists every part; spl
 ## His thirtieth message (2026-11-28): AN OFFICIAL EXPEDITED ROUTE, built with the process reviewer, which then watches its use
 
 <!-- item: RN-033 -->
-The GM's words: `specs/461-landing-lane/request.md`, "The GM, 2026-11-28 (evening): an expedite does not go through an hour of checks", from "Okay, I mean, I guess I'm glad that we're".
+The GM's words: `F461/request.md`, "The GM, 2026-11-28 (evening): an expedite does not go through an hour of checks", from "Okay, I mean, I guess I'm glad that we're".
 
 <!-- item: RN-034 -->
-The GM's words: `specs/461-landing-lane/request.md`, "The GM, 2026-11-28 (evening): an expedite does not go through an hour of checks", from "Okay, well, it sounds like this was just kind".
+The GM's words: `F461/request.md`, "The GM, 2026-11-28 (evening): an expedite does not go through an hour of checks", from "Okay, well, it sounds like this was just kind".
 
 <!-- item: RN-035 -->
-The GM's words: `specs/503-top-level-tidy/rulings-2026-11-28/part-1.md`, "RN-035: His thirtieth message (2026-11-28): AN OFFICIAL EXPEDITED ROUTE, built with the process reviewer, which then watches its use", from "Though, to be clear, if we do find ourselves".
+The GM's words: `F503/rulings-2026-11-28/part-1.md`, "RN-035: His thirtieth message (2026-11-28): AN OFFICIAL EXPEDITED ROUTE, built with the process reviewer, which then watches its use", from "Though, to be clear, if we do find ourselves".
 
 The case was 461 T101 on 2026-11-28 - the task that removes the landing lane's batch limit, that day's largest bottleneck. Its
 code was finished about 17:15Z; it was ejected three times by landings ahead of it on shared files (a hand-in on a stale base, a
@@ -29,7 +29,7 @@ idea, and whether cases where it was NOT used would have gained much from it.
 ## His thirty-first message (2026-11-28): BLOCKING MINUTES AGAINST NON-BLOCKING MINUTES - a sum of minutes is not the measure
 
 <!-- item: RN-036 -->
-The GM's words: `specs/462-efficiency-backlog/request.md`, "The GM, 2026-11-28 (evening): blocking minutes against non-blocking minutes - the lint trial compared the wrong things", from "Okay, but just with regards to the linter, stuff.".
+The GM's words: `F462/request.md`, "The GM, 2026-11-28 (evening): blocking minutes against non-blocking minutes - the lint trial compared the wrong things", from "Okay, but just with regards to the linter, stuff.".
 
 The case: 462 T579 priced moving lint out of the builder by summing minutes - about 134 saved a day in the builders against 390 to
 620 spent at the develop-to-main tier - and concluded against it; the session repeated the conclusion. The first minutes block (a
@@ -42,16 +42,16 @@ smaller total is no verdict (his fourth message: no single metric is the target)
 ## His thirty-second message (2026-11-28): THE REVIEWER WILL MAKE THESE SAME MISTAKES - the lint trial as the worked failure
 
 <!-- item: RN-037 -->
-The GM's words: `specs/503-top-level-tidy/rulings-2026-11-28/part-1.md`, "RN-037: His thirty-second message (2026-11-28): THE REVIEWER WILL MAKE THESE SAME MISTAKES - the lint trial as the worked failure", from "Okay, so I'm glad that we have gotten to".
+The GM's words: `F503/rulings-2026-11-28/part-1.md`, "RN-037: His thirty-second message (2026-11-28): THE REVIEWER WILL MAKE THESE SAME MISTAKES - the lint trial as the worked failure", from "Okay, so I'm glad that we have gotten to".
 
 ### The incident, in order (2026-11-28, evening) - for the session that designs the reviewer
 <!-- item: RN-038 -->
 
-His earlier messages of the exchange are verbatim in `specs/462-efficiency-backlog/request.md` (three sections: "lint and the
+His earlier messages of the exchange are verbatim in `F462/request.md` (three sections: "lint and the
 test build - one compile, or lint at a later stage (T579)"; "blocking minutes against non-blocking minutes"; "a lint error does
 not cost a full landing - lint runs first") and his thirty-first message above. The trial's own record is
 `docs/records/measurements/2026-11-28/t579-lint-placement/results.md`, its task 462 T579, its plan section and both plan reviews in
-`specs/462-efficiency-backlog/` (plan.md, plan-review.json); the task that replaced its verdict is 462 T583.
+`F462` (plan.md, plan-review.json); the task that replaced its verdict is 462 T583.
 
 1. **The proposal.** The GM asked why lint and the test build do not share a compile, then proposed the better change himself:
    lint is a standards check, like coverage, and belongs at the develop-to-main tier, not in each builder. The session agreed

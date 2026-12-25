@@ -4,7 +4,7 @@ it appears, holds only what would feed the loop, and goes to the round arbiter, 
 another round is worth its cost, whether what stands is good enough, or whether the loop is itself the fault), never the work.
 The feature goes on elsewhere meanwhile. In the match-the-research feature's waves, page 0105 went through about four full
 rounds of five to seven checks (wave 108) and 0100 about three (wave 106); the tripwires were set to fire on both third rounds and
-on the bath bullet's return (`specs/375-enforced-wave-process/spec.md`, its table of loops measured and SC-006; the replay,
+on the bath bullet's return (`F375/spec.md`, its table of loops measured and SC-006; the replay,
 `sc006-replay` in that feature's `measurements.json`).
 
 - **`round_capped`: a capped check goes to the arbiter, not on to a third round (a spec review's, a sixth).** A record

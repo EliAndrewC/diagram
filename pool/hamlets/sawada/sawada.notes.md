@@ -137,7 +137,7 @@ no new doubled bund appeared, and `scatter_audit` 0 violations.
 shifted 20 px. Household count unchanged.
 
 WHY the corridor changed: see kashikawa.notes.md's entry of the same date, or
-specs/121-placer-drawn-footprint/research.md D1/D6/D7.
+F121/research.md D1/D6/D7.
 
 **`gardens` 23 -> 20 IS NOT THREE LOST GARDENS - do not re-open it.** `gardens` counts BEDS. Every
 one of the 19 households has a bed before and after; what fell is bed FRAGMENTATION - households
@@ -438,7 +438,7 @@ chords. The GM ruled the maps may move (*"none of what we have done so far is in
 this one did - every seat re-rolled, wells, byres and the lane web with it. `settlement-review` DELTA
 pass: **ACCEPTABLE WITH NOTES** - nothing attributable to 140; the lane-ink residue it names
 (`lanes_bend_like_paths` on Kashikawa and Sawada) is feature 139's open class, now with coordinates in the
-review record (`specs/140-placement-segments/research.md` R5). Set-backs read as a rank; the measured
+review record (`F140/research.md` R5). Set-backs read as a rank; the measured
 corner-to-chord profile is in R5 too.
 
 ## 2026-08-28 - feature 145 (the solver moved the fan; the whole map re-rolled)
@@ -722,7 +722,7 @@ refuses a drop that raises the component count, and every shipped hamlet's manif
 the gate; the web is 14 lanes, one piece. The basin shave (a planted basin is its fat part; arms are absorbed)
 re-planted six rings AND re-rolled the dry hem - 23 of 26 dry plots are new geometry, centroids up to 115 ft
 along the belt, every furrow angle re-rolled, buckwheat 1 -> 3 - because the planted-basin count feeds the
-shared random stream the hem draws from (recorded for the GM in `specs/220-field-fitted-once/research.md`
+shared random stream the hem draws from (recorded for the GM in `F220/research.md`
 R4c). Bund beans 754 -> 698 with the re-roll. Lane 0's free end at (1330.6, 2071.1) is the FIELD SPUR from the
 track stage, ending 30 ft from the paddy outline: inside `lanes_reach_something`'s 60 ft field clause, and
 present before the web is laid, so it is not a way that dies in the open. A bath at (1719.5, 2274.9) was lost to
@@ -922,7 +922,7 @@ not have to find either.
 
 The GM asked for at least two bead glyphs on any stretch of bund that carries bund beans, having seen
 stretches with one. An edge of two to three bead spacings now carries two beads at its thirds instead of
-one at its middle, and a run that a drop leaves with a single bead loses it (`specs/247-two-beads-per-bund/`).
+one at its middle, and a run that a drop leaves with a single bead loses it (`F247`).
 The random stream is untouched: the manifest diff is the `bund_beans` list only. The independent
 `settlement-review` of the re-rolled map (2026-09-14, DELTA scope, all four bead-bearing hamlets in one
 dispatch) confirmed it from the two snapshots - every single-bead position removed and a pair laid in its
@@ -993,7 +993,7 @@ The review rounds re-laid the windbreak: its south-west end column fell back abo
 ## 2026-09-29 (feature 280): the modern-only forms taken off the map - the layout moved
 
 The GM's ruling of 2026-09-28 - "We should eliminate anything which is only modern" - and feature 280's sweep of the record
-(specs/280-modern-only-sweep/outcomes.md) moved what this map draws on every farmstead:
+(F280/outcomes.md) moved what this map draws on every farmstead:
 
 - **The bath is a room joined to the house**, not a shed (M22, research homesteads/740: a bath of one or two tsubo in two or three
   houses in ten by 1824-1842, beside the main door or at the far end of the stable wing; a bath standing on its own is found only in
@@ -1038,7 +1038,7 @@ What else the re-pack moved: the notice board stands 57 ft from main's seat, at 
 ## 2026-10-02 (feature 306): the seating's band holds a homestead's whole ground - the layout moved
 
 The seating now spreads its households over a band sized for each homestead's envelope AND its wood floor
-(`SEATING_GROUND_FT`, 162 ft a household; the margin, canvas and belt keep 104 - specs/306-seat-by-packing/research.md R12),
+(`SEATING_GROUND_FT`, 162 ft a household; the margin, canvas and belt keep 104 - F306/research.md R12),
 so every farmstead moved. Two web repairs found on the way were made at their causes (research R14): a stray join lane that
 ran beside the exit strip is dropped where the farmhouse it alone reached has its own reserved corridor, which the settle now
 draws. The belt's record (`village_groves[windbreak]`) now counts 218 clumps, 514 broadleaf crowns, 49 bamboo marks and 14

@@ -68,11 +68,11 @@ An attribution is only as good as the run that removed the cause. Feature 230's 
 4's web growth was "the map, not the code", because none of the feature's new passes appeared in a
 cumulative-time profile; the audit then forced the suspected rule to return True and measured the web stage at
 4.70 s live, 2.56 s forced, against a 1.34 s baseline - most of the growth WAS the code
-(`specs/240-verified-before-reviewed/research.md` R2). A profile says where the time went, never why. So
+(`F240/research.md` R2). A profile says where the time went, never why. So
 `make perf-explain` now records its evidence as a structured field, and you read it BEFORE the report, the
 diff or any profile:
 
-- **`control`** names a key in some `specs/*/measurements.json` - a recorded run of the same subject with the
+- **`control`** names a key in some `specs/open/features/*/measurements.json` - a recorded run of the same subject with the
   attributed cause removed or disabled; `control_record` carries the record as it stood. If the key names no
   record there now, return **NOT-REVIEWABLE** naming the key, record nothing, and stop: an explanation whose
   counterfactual cannot be found has not been tested. Otherwise, check the record is what it claims - the same

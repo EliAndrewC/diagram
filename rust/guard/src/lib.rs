@@ -1,5 +1,5 @@
 // The guards on Claude Code's tool calls: one process for a hook event, every guard's check in it, their answers merged by the hook
-// protocol (`specs/449-rust-codebase/contracts/guard-protocol.md`). `guards.rs` names the crate that holds each guard.
+// protocol (`F449/contracts/guard-protocol.md`). `guards.rs` names the crate that holds each guard.
 
 pub mod guards;
 // The hook protocol and what every guard reads live in the eleven crates under `shared/` (`l7r_base`, `l7r_check_rounds`,

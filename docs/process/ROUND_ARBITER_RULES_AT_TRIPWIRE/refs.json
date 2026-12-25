@@ -422,18 +422,6 @@
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "specs/374-match-the-research-continued/arbiter.jsonl"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "specs/503-top-level-tidy/rulings-2026-09-12.md"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "specs/514-money-debt-and-clothing-care/arbiter.jsonl"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "385 T16"
     },
     {
@@ -591,10 +579,6 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "528 T52"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/01.md",
-      "name": "specs/503-top-level-tidy/rulings-2026-10-04.md"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/01.md",
@@ -958,19 +942,11 @@
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements.jsonl",
-      "name": "specs/375-enforced-wave-process/measurements.json"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements.jsonl",
       "name": "451 T392"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements.jsonl",
       "name": "451 T459"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/why.md",
-      "name": "specs/375-enforced-wave-process/spec.md"
     }
   ],
   "rules": [

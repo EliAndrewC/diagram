@@ -429,7 +429,7 @@ fn spec_named(tree: &Path, id: &str, feature: &str) -> Result<String, String> {
 }
 
 // The one spec directory of `feature`, its number or its whole name, among a tree's directories `dirs`, in either layout
-// (`specs/461-x`, `specs/open/features/461-x`): its name.
+// (`F461`, `F461`): its name.
 fn named_in(dirs: &str, feature: &str) -> Option<String> {
     let name = |path: &str| {
         let parts: Vec<&str> = path.split('/').collect();

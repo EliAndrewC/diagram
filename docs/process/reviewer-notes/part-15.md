@@ -5,65 +5,65 @@ Part 15 of [reviewer-notes.md](../reviewer-notes.md), which lists every part; sp
 ## His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid (continued)
 
 <!-- item: RN-098 -->
-The GM's words: `specs/479-process-idents/request.md`, "Amendment 1: enforcement and self-assessment (2026-12-07)", from "So the other thing that I expect to come".
+The GM's words: `F479/request.md`, "Amendment 1: enforcement and self-assessment (2026-12-07)", from "So the other thing that I expect to come".
 
 The session's answer, 2026-12-07: not a checklist per decision, but a declared ENFORCEMENT per decision, required by the checker - which of a tool (guard or gate: the mechanically detectable), a checklist step (a judgment at a known moment the doer can make), and an adversarial reviewer's criterion (a judgment the author cannot make of their own work) carry it, several allowed, or `none: <why>`; every pitfall a ledger item routed to the strongest form that can catch it, a tool first; a checklist step that a tool now enforces pruned. Few shared reviewer agents with a structural brief, each decision's own criteria fed in its bundle (impl-drift's pattern: one agent, the cited research bundled), a new agent only where the verdicts, reading or tools differ.
 
 Checklists for self-assessment, and the reviewer working through one (the GM, 2026-12-07):
 
 <!-- item: RN-099 -->
-The GM's words: `specs/479-process-idents/request.md`, "Amendment 2: how a self-assessment is run (2026-12-07)", from "Okay. And then... I think that when it comes".
+The GM's words: `F479/request.md`, "Amendment 2: how a self-assessment is run (2026-12-07)", from "Okay. And then... I think that when it comes".
 
 Rubber stamping, over-harshness, and measuring apart from judging (the GM, 2026-12-07):
 
 <!-- item: RN-100 -->
-The GM's words: `specs/479-process-idents/request.md`, "Amendment 2: how a self-assessment is run (2026-12-07)", from "Rubber stamping is indeed a real concern, even with".
+The GM's words: `F479/request.md`, "Amendment 2: how a self-assessment is run (2026-12-07)", from "Rubber stamping is indeed a real concern, even with".
 
 Which branch the guards and hooks run (the GM, 2026-12-07), a candidate ident `HOOK_AND_GUARD_BRANCH`:
 
 <!-- item: RN-101 -->
-The GM's words: `specs/503-top-level-tidy/rulings-2026-12-07.md`, "RN-101: His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid", from "Also, do we think guards and hooks should use".
+The GM's words: `F503/rulings-2026-12-07.md`, "RN-101: His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid", from "Also, do we think guards and hooks should use".
 
 Context: scripts/hooks/l7r-hook runs the /diagram mirror's copy first (main's, feature 449 R6), so every session - the coordinator's and every builder's - runs main's guards; tonight main stood still from 23:43Z to about 02:20Z while the guard fixes T33, T37, T38 waited in the lane. Develop has passed the correctness tier (tests) but not the full gate (coverage, lint, review).
 
 A process design written into a task line unweighed (the GM, 2026-12-12):
 
 <!-- item: RN-186 -->
-The GM's words: `specs/477-lane-builder-followups/request/01-2026-12-08-a-task-s-box-ticks-when-it.md`, "The GM on a process design made without review (2026-12-12)", from "So that decision you made that I just found a flaw in".
+The GM's words: `F477/request/01-2026-12-08-a-task-s-box-ticks-when-it.md`, "The GM on a process design made without review (2026-12-12)", from "So that decision you made that I just found a flaw in".
 
 Context: the session filed 477 T355's fix as "the coordinator's filings wait while a spec-cycle runs" - a design stated in the task line itself, with no options weighed and nothing reviewing it before a builder would build it. The GM saw the better one at once (filings taken by ref onto staging as a builder's hand-in is, the coordinator's tree never moved). Nothing in the process routes a design choice about the process through review before it is built: the plan review judges a plan against the task line and the GM's words, and a task line the session wrote counts as the ask.
 
 A spec-cycle round's time (the GM, 2026-12-12):
 
 <!-- item: RN-187 -->
-The GM's words: `specs/483-process-ident-format/request.md`, "The GM on the spec-cycle's round time (2026-12-12)", from "why does each round take 10-12 minutes?".
+The GM's words: `F483/request.md`, "The GM on the spec-cycle's round time (2026-12-12)", from "why does each round take 10-12 minutes?".
 
 Context, measured from the cycle's own files (/diagram/.git/l7r-spec-cycle/483-t29-*, their write times, 2026-12-12): the amendment for 483 T29-T31 ran four rounds in about 45 minutes; each round is two fresh agents - spec-amend about 5-6 minutes (07:06:36 to 07:12:36, 07:16:28 to 07:22:39), spec-fidelity about 4-5 (07:01:36 to 07:06:36, 07:12:36 to 07:16:28, 07:22:39 to 07:26:17). Each fresh agent reads the whole request.md (15 KB plus its request/ parts), spec.md (20 KB plus parts) and plan.md (27 KB, past the 20,000-byte bar again) from scratch, and a later fidelity round re-reviewed the whole delta rather than only the last round's change. The amendment also widened mid-run to the GM's newer words (483 T32, T33), which it reads from request.md as part of its ask.
 
 What catches a coordinator that stops when it should not (the GM, 2026-12-12):
 
 <!-- item: RN-188 -->
-The GM's words: `specs/477-lane-builder-followups/request/01-2026-12-08-a-task-s-box-ticks-when-it.md`, "The GM on what catches a stopped coordinator (2026-12-12)", from "Okay, well, that is another tooling bug.".
+The GM's words: `F477/request/01-2026-12-08-a-task-s-box-ticks-when-it.md`, "The GM on what catches a stopped coordinator (2026-12-12)", from "Okay, well, that is another tooling bug.".
 
 Context: two stalls in two days. 2026-12-11, about 12:50Z to 04:40Z (about 16 hours): the session ended its turn with work owed, no builder running, no make lane-wait in the background and the lane's runner idle; nothing woke it until the GM wrote (filed 477 T385: the Stop refused while work is owed and no wake source runs). 2026-12-12, about 14:30Z: the session owed "brief 483 T38/T39 once their lines reach develop" while develop already held them; the GM saw no queue and no builders (filed 477 T397). The GM's layers: (1) the lane and promotion tooling waking the session on events (make lane-wait); (2) Stop hooks refusing an end of turn that should not end; (3) a mechanical watchdog that every few minutes checks the Stop hooks' conditions and wakes the session if nothing is happening; (4) a conditional waiter - a command the session runs when it says it will act after a task reaches a stage, which wakes it at that stage and at once if the stage is already reached.
 
 One procedure for every kind of task (the GM, 2026-12-12):
 
 <!-- item: RN-189 -->
-The GM's words: `specs/483-process-ident-format/request.md`, "The GM on one procedure for every kind of task (2026-12-12)", from "Okay. So, of that process, how much of it do we think is necessary".
+The GM's words: `F483/request.md`, "The GM on one procedure for every kind of task (2026-12-12)", from "Okay. So, of that process, how much of it do we think is necessary".
 
 Context, measured (2026-12-12, the 483 T33 trial, 50.5 min: transcripts and the event log): writing the decision's files 3.7 min (7%); reading sources 15.0 (30%); make quick, process-refs, builder-checks 8.6 (17%); idle after a reply had come 7.2 (14%); three plan reviews with decide, claims-triage and hand-in 6.6 (13%); the quiz 6.0 (12%); the session's gaps 4.0 (8%); process-format 2.6 (5%). Every task, of every kind, runs the same opening (a plan section, make decide, a spec-fidelity plan review) and the same close (claims-triage, the lane's gate); a process-decision conversion's real check is process-format and the decision quiz, a research entry's its quote-check and source-reader. The GM's proposal: each category of task defines its own opening check (the plan review by default), its working checklist with its pitfalls, and its own close-out (implementation, tooling, documentation, research, each its own).
 
 The md-size bar keeps stalling the lane (the GM, 2026-12-12):
 
 <!-- item: RN-190 -->
-The GM's words: `specs/485-task-procedures-by-kind/request.md`, "The GM on nesting procedures under categories (2026-12-12)", from "Also, I keep seeing you describe this snag about file sizes".
+The GM's words: `F485/request.md`, "The GM on nesting procedures under categories (2026-12-12)", from "Also, I keep seeing you describe this snag about file sizes".
 
 Context, from the session's log (2026-12-10 to -12): the 20,000-byte md-size bar stalled or ejected work at least seven times - lane-382 (rust/gate/crates/lane/CLAUDE.md, T151 ejected), r438 (477 tasks.md), lane-403/404/406 (483 plan.md, a deadlock the round arbiter broke), 483 T25 (the quiz's own files), lane-424 (477 request.md), lane-430 (483 request.md) - each found at the lane, late, after the work was done, each costing a repair or a hand split and a lane round (about 20-60 min). Most are files that only grow by appending (request.md, plan.md, tasks.md, a CLAUDE.md of rows) whose roll-over is a known tool step; the bar refuses them instead of rolling them over where they are written.
 
 The coordinator's routine wakes (the GM, 2026-12-12):
 
 <!-- item: RN-191 -->
-The GM's words: `specs/477-lane-builder-followups/request/01-2026-12-08-a-task-s-box-ticks-when-it.md`, "The GM on the coordinator's routine wakes (2026-12-12)", from "So, it seems like you as the orchestrator get a message".
+The GM's words: `F477/request/01-2026-12-08-a-task-s-box-ticks-when-it.md`, "The GM on the coordinator's routine wakes (2026-12-12)", from "So, it seems like you as the orchestrator get a message".
 
 Context: every builder the coordinator dispatches notifies it on finishing (the harness wakes the session for each background agent), and every lane line the coordinator's make lane-wait reads wakes it too; each wake re-reads the whole session context (feature 383 research R20: a median 405k tokens a wake). Most wakes this day only freed a tree for the next run-list pick or reported a hand-in with nothing owed, and the session answered each with a status recap. The lane's runner already dispatches its own fix-up builders without the coordinator (runner-owned repairs); run-list tasks are still dispatched by the coordinator by hand.

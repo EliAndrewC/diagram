@@ -340,14 +340,14 @@ pub fn sheet(root: &Path, tree: &str, name: &str, kinds: &[&str]) {
 pub fn feature(root: &Path, name: &str, tasks: &str) {
     put(
         root,
-        &format!("specs/{name}/spec.md"),
+        &format!("specs/?*/features/{name}/spec.md"),
         "# x\n\n**Status**: Draft\n",
     );
-    put(root, &format!("specs/{name}/tasks.md"), tasks);
+    put(root, &format!("specs/?*/features/{name}/tasks.md"), tasks);
     put(
         root,
         ".tooling/feature.json",
-        &json!({"feature_directory": format!("specs/{name}")}).to_string(),
+        &json!({"feature_directory": format!("specs/?*/features/{name}")}).to_string(),
     );
 }
 

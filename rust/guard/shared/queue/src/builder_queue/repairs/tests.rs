@@ -264,7 +264,7 @@ fn a_repair_whose_tasks_origin_main_all_ticks_is_closed() {
     assert_eq!(ids(&open(&common)), ["r5", "r6", "r7"]);
 }
 
-// An arbiter's repair (`attempt` the trigger, `units` the ruling's words) reads the ruling's row in `specs/<spec>/arbiter.jsonl` of the
+// An arbiter's repair (`attempt` the trigger, `units` the ruling's words) reads the ruling's row in `specs/open/features/<spec>/arbiter.jsonl` of the
 // coordinator's tree, the one the registry names - the last holding its trigger - and the batch `stop` line's attempts, and names no
 // crate.
 #[test]

@@ -14,7 +14,7 @@ covers: rust/guard/shared/queue/src/builder_queue.rs
 covers: BUILDERS
 ---
 
-The GM's sixteenth process-reviewer message (2026-11-27, `specs/449-rust-codebase/port-talk-gm-goal.md`) asked for the
+The GM's sixteenth process-reviewer message (2026-11-27, `F449/port-talk-gm-goal.md`) asked for the
 measurements and a count settled for now; 461 T35 read the record on 2026-11-28 and could not settle five against four from it,
 so the count is four with five on trial. The trial was started by the session at 20:06:40Z, before the rust-analyzer (461 T157)
 was dealt with and while the hooks still read four (461 T161): until 461 T159 moves the constants, the pool-idle Stop guard does

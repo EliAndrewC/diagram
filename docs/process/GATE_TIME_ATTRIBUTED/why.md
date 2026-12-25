@@ -24,7 +24,7 @@ no work. Each rule here takes out one such false reading.
   category. The crates are those the check named; the crates cargo built under them are a count, not names. A build line
   tied to no run is counted in the footnote, never dropped. The listing stops at landed tasks because it stands under each
   task's tables in `make task-time`, which reports the tasks landed in its window: the GM asked for the time of the tasks that had landed
-  (`specs/451-time-retro-and-efficiency/request.md`, 2026-11-25, "the task time breakdown"). No source gives a reason for leaving an open
+  (`F451/request.md`, 2026-11-25, "the task time breakdown"). No source gives a reason for leaving an open
   task's compiles out.
 - `noop_told`: every compiler call counts as a compile, so without this a check that found its crate fresh would read as work. The
   count comes first because the span errs both ways: a small crate can build in under a second, and a no-op can wait longer than one.

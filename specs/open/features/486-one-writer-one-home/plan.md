@@ -1,0 +1,172 @@
+# Implementation Plan: one writer, one home, one flow test - first phase, the crucial fixes
+
+**Branch**: none (main, in the coordinator's tree) | **Date**: 2026-12-13 | **Spec**: `spec.md` (FAITHFUL, 2026-12-13 round 1, 5a0de14383; SC-010 and SC-011 added since, under review)
+
+**Input**: `spec.md`; `request.md` at 9c6411955e, whose section "The GM's words, 2026-12-13" the spec cites. This plan quotes his words in D7 alone;
+it names the spec's ids. The first phase alone: the four crucial fixes (spec Scope). The later phases - conversion with per-rule
+citations, cluster by cluster; the shared-fact library; retiring the `rust/*/guide/` file tables - are the next plans, not this one.
+
+## Summary
+
+The flow test lands first: a scratch repository with `staging`, `develop` and main, the real hand-in, promotion, landing, merge
+back and ejection run on it, each of US3's five cases (measured 2026-12-13 (`spec/01-user-scenarios.md`'s US3, scenarios 1 to 5)) red today held out by name until the task that turns it green (D1). Then the
+fixes, each with its case: `waits=` reads `develop` before anything else moves (D6); the hand-in writes its task's tick, archive
+move, plan-review ledger rows and feature report into its one commit, after the tick's checks (D2); promotion, the lane's three
+routes onto main and `make land` tick nothing (D3); the ejection reverts the tick inside the ejected commit (D4); `make tick`
+files onto `staging` (D5); the landing's own records go onto `staging` or into the hand-in, never onto main (D7); a round-arbiter
+fix's state lives in tracked rows (D8); each runner's own supervisor restarts it when it dies (D9). Every writer the spec's searches
+found is in `plan/d12-writers.md` with its outcome and test (D12, SC-008).
+
+## Technical Context
+
+Rust: the gate's `land` crate (`hand_in`, `eject_revert`, `ticks`, `cheap`, `file_staged`), `lane` crate (`snapshot/promoted.rs`,
+`snapshot/direct.rs`, `runner/run/other_route.rs`, `owed_tick.rs`, `runner`, `runner/check`, `wake`), `task` crate (`tick`, `builder_done`), `arbiter`
+crate (`fixes.rs`), `reviews` crate (`closing/landing.rs`, `ledger_passes`), and `rust/guard/shared` (`builder_queue/facts.rs`,
+`policy/on_main.rs`). Docs: `docs/process/TASK_TICK_BRANCH/`, `scripts/container/builder/common.md`. Tested by `make rust-test
+CRATE=<crate>`, `make builder-checks`, `make done`. HELD files, each opened by `make guard-edit FILE=<file> WHY="<reason>"`
+before its first edit: `rust/guard/shared/src/**` but its tests, the root `Makefile`, `scripts/*.sh`. Performance goals,
+single-artifact target and bookends: N/A - no generator or engine change.
+
+## Constitution Check
+
+- **I, II, III, VII, VIII, IX, XII, XIX**: N/A - no UI, pool content, in-world text, generator, map or placement change.
+- **IV. One canonical home**: PASS - a task's state has one writer, the commit carrying its work (D2), or the filing (D5); the
+  landing's records one route each (D7); a fix's state one tracked row (D8).
+- **V. Protecting the GM's writing**: PASS - no task edits request.md.
+- **VI. Verify before reporting done**: PASS - each fix turns its flow case green (D1), SC-005 to SC-010 each a named test,
+  SC-011 a read of the decision and `check process-idents` (T14).
+- **X. Code discipline**: PASS - red-first, `make static`, functions under 100 lines, files under 1,000 lines.
+- **XIII. No known regressions**: PASS - the order keeps every intermediate state working (D11).
+- **XIV. Fix defects where you find them**: PASS - each section's "Found and left?".
+- **XVI. Do the literal thing**: PASS - each choice the spec left to the plan is named a choice below; the knobs are GUESSes.
+
+## Decisions
+
+<!-- plan's decisions split into plan/ (477 T384): the oldest decisions that stood here are in the parts listed below, in order - read one by `make plan-section T=D<n>`, amend it in its part -->
+- `plan/decisions-01-d1-to-d8.md`
+<!-- the decisions' parts end here: a decision below it was added since the last split -->
+
+**D9 - a dead runner restarts itself, by its own supervisor (US4, FR-010).** Each runner is started (`runner::start`,
+`runner::check::start`, through `setsid` as today, from `make lane-start` or a hand-in's `runner::on_hand_in`) under a supervisor:
+one parent process per runner, `l7r-gate lane --supervise <lane|check>`, that spawns the runner's command (`lane --work`, or
+`--work --tier check`, `runner/check.rs`'s `argv`) as its child in a process group of the child's own (so a kill of the runner's
+group leaves the supervisor) and waits on it. It never takes the runner's lock (whose `flock` stays the truth of whether the runner
+lives); it holds its own, `l7r-lane/supervise-<lane|check>.lock`, which the lane's wait reads: while it is held the wait writes
+no dead-runner line, so a restart and a death line never both wake the session. When the child exits, the supervisor waits `LANE_DEAD_GRACE_S` (`wake.rs`, so a
+stopper's `stop` line, written after its kill, is read) and judges it by US4 scenario 1: a stop by design (a `stop` line - `make
+lane-stop`, `NOW=1`, the idle exit, the hold's) ends the supervisor with it, as does a child that left with no `stop` line because a hold stands (`work_cli`'s leave
+under a hold; `hold::release` starts the runner again) or another runner holds the lock; a death with work waiting starts the runner again as
+its child, whose Recovery resumes an open batch (edge case 4), with one `restart` line in the runner's log - `LANE_DEAD_GRACE_S` (30 s, a GUESS knob, `wake.rs`) plus the start's `START_WAIT_S`
+(5 s, a GUESS, `runner.rs`) after the death, under `RESTART_S`, the bound SC-007's test asserts; a death with no work
+waiting ends it, the next hand-in starting both as today. The plan's choice over the runners restarting each other: each idles
+out by its own clock (`LANE_IDLE_S`, `runner.rs`, `runner/check.rs`), so one may have stopped by design when the other dies with
+work waiting, and none would restart it. `RESTART_S` (300 s), `RESTART_MAX` (3) and `RESTART_WINDOW_S` (3,600 s) are GUESS
+knobs in `l7r_shared::tiers::KNOBS`; past the cap the supervisor writes one `gave-up` line naming the runner and its restarts
+and exits; the lane's wait (`wake.rs`, beside its dead-runner line) reads that line as owed once, waking the session once. The
+coordinator watchdog restarts nothing: it may report a `restart` line it reads. **An exception, ruled within FR-010 and US4
+scenario 2 by `spec-fidelity` (2026-12-13, round 3)**: a supervisor that is itself killed (the host's OOM killer, a reboot) leaves
+its runner unsupervised, restarted only by the next hand-in or `make lane-start` until then, the lane's wait writing its
+dead-runner line as today.
+
+**D10 - `TASK_TICK_BRANCH` is kept and rewritten (US1 scenario 7, FR-007, SC-011; T14).** The ident is kept, the plan's choice (29 files name
+it, 26 before 486's own files did, measured 2026-12-13 (`git grep -l TASK_TICK_BRANCH` at 4cd2405d15 and at 9c6411955e); a rename touches each for no reader's gain): its decision says a box ticks inside the hand-in that
+carries the work, so it reaches `develop` with that hand-in, the landing and promotion tick nothing, and `waits=` is met on
+`develop`; its history records the 477 T198 mechanism replaced by 486 and why; `ident.json` notes the change.
+
+**D11 - the order, and what holds between.** T01 then T02, the flow test, first: every other task waits on T01, and each that
+turns a case of T02's green waits on T02. T03 (D5), T04 (D6) and T12 (D9) after T01. T08 (D4) after T02 alone, built against a
+fixture hand-in carrying its own tick, and BEFORE T05: once a hand-in carries its tick, an eject that reverts only a later tick
+would leave the box ticked over reverted work. T05 (D2) after T02, T04 and T08. From T05 until T06 and T07 land, the promotion's
+and the landing's ticks meet boxes already ticked: the tick drops a ticked box as "already ticked", as the landing dropped 485 T20
+(spec Input) - T05's tests pin that, and make it so if it is not. T15 (the feature report at the hand-in) after T05. T06 and T07
+after T05 and T03 (`make tick` files before the owed ticks go). T09 (D7's rows; it removes flow case 3's `#[ignore]`, the
+landing's ledger row being what case 3 is red on, and adds case 5's "its ledger rows stand", as T02's plan block
+sets them, 2026-12-13) after T02 and T05; T10 (D7's other
+records, adding their assertions - the make-targets page, `refs.json` - to case 3, and case 4) after T06, T07 and T09, waiting on nothing of the GM's (D7); T11 (D8's writers)
+after T05; T16 (D8's readers and SC-009) after T08 and T11; T13 (the owed ticks of earlier hand-ins) after T06 and T07; T14 (the
+decision) after T05, T06 and T07; T17 (the closing audit) last. Each task line carries this order as its `(waits: ...)` clause, so
+the run list dispatches in it (tasks.md, "The order").
+
+**D12 - every writer the spec's searches found.** The three searches (US1 scenario 3, US2 scenarios 3 and 5) and each file's
+outcome and test are in `plan/d12-writers.md`.
+
+**Later phases** (spec Scope "Out"): conversion with per-rule citations cluster by cluster, deduplication, the shared-fact library,
+retiring the `rust/*/guide/` file tables, and builders' plans naming their readers - each its own plan, after this one lands.
+
+## Review history
+
+- 2026-12-13, round 1: FAITHFUL.
+
+## Task sections
+
+<!-- plan-archive: T17 to T20 moved to plan-done.md, 2026-12-18 (feature 375 FR-044) -->
+### T21 Approach (checklist part A)
+
+1. **The goal, in the world.** Every line the landing prints, and the lane reads or repeats, says what a landing does since T07: it pushes and ticks nothing.
+2. **The constraints.** 486 plan D3 (a landing ticks nothing), FR-003; the lane reads the landing's refusal by its words (461 T109, T117).
+3. **Where each comes from.** G: the task line T21; O: the grep of "before the ticks" over `rust/` and `scripts/` (2026-12-17).
+4. **Do they describe the world here?** Yes: `land/ticks.rs`'s push writes no tick (T07), read 2026-12-17.
+5. **The order.** After T07 and T16 (both landed); writers and readers in one commit.
+6. **The exits.** Green: the land, lane and task tests over the new words and `make builder-checks` green. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
+8. **The budget.** One landing.
+9. **Done, measured.** No "before the ticks" left in `rust/gate/crates/{land,lane}` or `rust/guard/shared` but the kept old-words reader and its test; the red run's 7 failures green.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A session reading a lane stop or a held push no longer reads a tick that never comes; no map change.
+
+**Found and left?** none - the stale tick wordings met in passing (`run.rs`, `snapshot.rs`, `phase.rs`, `tick/refusal.rs`) fixed here.
+
+**Performance work?** no.
+
+**Decided by a measurement?** no.
+<!-- plan-archive: T22 to T23 moved to plan-done.md, 2026-12-18 (feature 375 FR-044) -->
+### T25 Approach (checklist part A)
+
+1. **The goal, in the world.** A landing pushes main with nothing of its own: a carried claims finding and a known drift it records reach `staging` as a filed commit (its own tree and HEAD put back), and its claims wait passes on them as filed.
+2. **The constraints.** Spec FR-008 (a landing writes no tracked file); plan D7 (the carry's filings are a session write reaching `staging` by `make file-staged`'s route; one no check compares is filed onto `staging`); 405 T36 and 430 T06 (the landing files the carry and records the known drift itself, not refused); 461 T06, D4 (at a hand-in the records ride uncommitted in its commit).
+3. **Where each comes from.** G: the GM's "promotion and landing write nothing of their own" (477#5, quoted in D7); O: 486 T10's report naming the two commits left (observed 2026-12-14, method: its report and a search of `land/src` for `record_commit`'s callers); the task line.
+4. **Do they describe the world here?** Read 2026-12-14: `record_commit`'s callers were `file_carries` and `file_known` alone (its own doc and a search of `land/src`); the gate's carry and known-drift readers `carry::filed` and `recorded_known` read only the tree.
+5. **The order.** The gate's reading of `staging` first (else the wait re-meets its carry), then the landing's filing, then `record_commit` removed - all in one commit.
+6. **The exits.** Green: the two red-first tests green, the older tests that asserted the landing's commits restated (no commit; no `staging` put back and said), `make builder-checks` clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: one search of `land/src` for `record_commit`, `file_carries` and `file_known` found every caller.
+8. **The budget.** One landing.
+9. **Done, measured.** The landing test: HEAD and the tree's `specs/` unchanged, `staging` one commit on holding the carry's row and box (T08, `staging`'s next id) and the known drift's row; the gate test: a carry and a known drift on `staging` alone answer `filed` and `recorded_known`.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A defect: main gained a landing's own commit (`claims findings outside the change filed as a task`, `known drifts recorded for the GM's review`) that no hand-in or filing carried, breaking FR-008; after, main gains none and `staging` holds the rows. While the claims switch is at `report` the carry refuses and the gate only warns, so no landing meets either today; the fix holds for `clean`.
+
+**Found and left?**
+- A filing that `file_staged`'s hold-back (468 T13) holds back whole is said as filed and lost: `file_rows` returns `None` for a `Done` whose held list is not empty, so `rows_filed.rs`, `pool_filed.rs` and this task's `carry_filed.rs` say "filed onto staging" while `staging` took nothing of the held directory (seen in this task's test, whose fixture features had no spec.md). Not fixed here: it is `file_rows`'s contract for all three callers (observed 2026-12-14, method: a search of `land/src` for `file_rows(`), a change of its own. Filed as T26; lands before T17.
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+
+<!-- plan-archive: T12 to T26 moved to plan-done.md, 2026-12-15 (feature 375 FR-044) -->
+
+### T20 repair r610 (snapshot check-3076 red in rust/gate/crates/lane test)
+
+- **Approach**: check-3076 (`2199ca274b`) went red on one test T20 does not touch, `dispatch/builder/tests.rs`'s `the_builder_launch_carries_the_prompt_cache_s_flags` (470 T109): it sends a stub builder `r7` into a pool tree, kills it and at once sends `r8` into the same tree, and 477 T556's double-launch refusal (`dispatch/alone.rs`, `agent::lives`) read `r7`'s stub as still living - the kill sent, not yet taken (`a builder already works .../pool-t5: pid 3466516 (lane-9 ...)`, `/diagram/.git/l7r-lane/attempts/check-3076.log`). A race in the test, not T20's change: T20 touches `attribute.rs`, `runner/run/snapshot.rs`, their tests and the task crate, none of the dispatch path. Fix: after the first kill the test waits, by the file's `within`, until `l7r_shared::lane_wake::agent::lives` reads the stub ended, as the same file's `owe` test already does before its `r9` send ("r7's builder gone first, so the tree is no live builder's (477 T556)"). Red-first: the race is timing, so the old test is not made red on demand; its red is the gate's own, 1 failed of 1264 in check-3076. T20's own change re-applied unchanged.
+
+### T20 Approach (checklist part A)
+
+1. **The goal, in the world.** The lane crate's tests green on the batch, its launch-flags test no longer racing its own kill.
+2. **The constraints.** 477 T556's refusal kept as it is (a builder still living in the tree is rightly refused); the test waits, the code is unchanged.
+3. **Where each comes from.** O: the gate's output (`check-3076.log`, the panic at `dispatch/builder/tests.rs:617`); the file's other wait (its `owe` test, `within(|| !agent::lives(...))`).
+4. **Do they describe the world here?** Yes: the panic names the stub's pid as the live builder of `pool-t5`, at the test's second `send`.
+5. **The order.** On T20's applied change; one commit.
+6. **The exits.** Green: `make builder-checks CRATE="rust/gate/crates/lane"` green, cover clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `make builder-checks CRATE="rust/gate/crates/lane"` green 2026-12-17: 1264 passed, cover clean.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A defect of the test (a wrong outcome: a green change ejected), not of the map; fixed at its cause, the missing wait.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no

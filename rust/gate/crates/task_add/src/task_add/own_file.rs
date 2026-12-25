@@ -1,5 +1,5 @@
 // A TASK FILED AS A FILE OF ITS OWN, as every new task is: a feature's by `make task-add F=` (`tasks/F498.T06.md` in its directory), a
-// standalone one by `FORM=file` with no `F=` (`specs/open/standalone-tasks/S123.md`), so that a forgotten `F=` files none. It adds one file and changes no other tracked one. The file is written
+// standalone one by `FORM=file` with no `F=` (`S123`), so that a forgotten `F=` files none. It adds one file and changes no other tracked one. The file is written
 // by `l7r_records::features::task_file` and read back by it first, so that none is filed malformed.
 //
 // WHERE EACH THING GOES. The title's leading tags, which the same rules ask for as on a line ([`super::marked`]), become fields: `[kind:

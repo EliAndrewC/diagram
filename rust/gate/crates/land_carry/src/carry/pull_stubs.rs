@@ -1,6 +1,6 @@
 // A pull of main keeps no closed task's stale stub: `l7r-gate land --pull-stubs <before>`, run by `scripts/sync-with-main.sh` after each
 // pull of main, `<before>` the clone's HEAD before it. Where that pull made a merge commit (HEAD's first parent is `<before>`, a second
-// beside it), each `specs/*/plan.md` either parent changed loses the unfilled stub of each task that a parent holds closed in its tasks.md
+// beside it), each `specs/open/features/*/plan.md` either parent changed loses the unfilled stub of each task that a parent holds closed in its tasks.md
 // (and archive) and holds no section of ([`super::taken::stale_stubs`]), and the files are committed together in a commit of their
 // own. A plan.md with uncommitted edits is left. Where nothing merged, the pull fast-forwarded or nothing is stale, nothing is done and
 // nothing said.
@@ -70,7 +70,7 @@ fn run(root: &Path, before: &str) -> Result<Option<String>, String> {
         if git(root, &["diff", "--quiet", "HEAD", "--", path])?.0 != 0 {
             continue;
         }
-        // the feature's directory, `specs/<feature>/`, the file's own or its part's
+        // the feature's directory, `specs/open/features/<feature>/`, the file's own or its part's
         let dir: String = path.split_inclusive('/').take(2).collect();
         let dir = dir.as_str();
         let side = |r: &str| -> Result<(String, String), String> {

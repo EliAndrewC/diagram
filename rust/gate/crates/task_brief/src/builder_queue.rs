@@ -3,7 +3,7 @@
 // `l7r_queue::builder_queue`'s, which the Stop guard reads too (`rust/guard/builders/src/guards/pool_idle_hooks.rs`); this module is
 // the three commands over it and `make builder-done`'s first line.
 //
-// - `make queue [F=<feature>]` lists `specs/<feature>/queue.txt` (every queue of this repository where no feature is named), each entry
+// - `make queue [F=<feature>]` lists `specs/open/features/<feature>/queue.txt` (every queue of this repository where no feature is named), each entry
 //   with its state computed: landed, built, in flight, waiting on what, READY. A malformed line is an error naming the line, and
 //   nothing is listed.
 // - `make queue-add T= KIND= [JOBS= MEASURES= LOAD=1 CRATE= FILES= WAITS= NOTE=]` appends one entry, read back through the one parser

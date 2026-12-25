@@ -3,7 +3,7 @@
 # Run: tests/hooks/test-wakeup-hooks.sh   (exit 0 = all green)
 #
 # Every case drives the REAL hook with a REAL payload shape - the Stop payload's `session_crons` entries are the
-# `{id, schedule, recurring, prompt}` measured in specs/263-stale-wakeup-guard/research.md R1, a loop's wakeup
+# `{id, schedule, recurring, prompt}` measured in F263/research.md R1, a loop's wakeup
 # prompt is `/loop <input>` (R3) - and a fixture transcript in the harness's JSONL form, because the transcript is
 # what tells a wakeup from a reminder and a live loop from a stopped one.
 set -uo pipefail

@@ -31,7 +31,7 @@ use l7r_records::features::{feature, vocabulary, AFFECTS};
 use super::super::unfinished::{git, merge_tree};
 use super::{must, must_raw};
 
-// A path a filing holds back: a feature directory `specs/<feature>`, or a file of the reviewer notes or their ledger whose pointer
+// A path a filing holds back: a feature directory `specs/open/features/<feature>`, or a file of the reviewer notes or their ledger whose pointer
 // reaches one ([`super::coverage::pointing`]) - and why, naming what owes it.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Held {
@@ -251,7 +251,7 @@ fn standing(tree: &Path, at: &str, root: &Path, dirs: &[String]) -> Result<Vec<H
     Ok(out)
 }
 
-// The number of the feature at `dir`, `477` of `specs/477-x`.
+// The number of the feature at `dir`, `477` of `F477`.
 fn number_of(dir: &str) -> &str {
     l7r_gate_core::spec_dir::feature_of(dir)
         .map_or(dir, |(f, _)| f)

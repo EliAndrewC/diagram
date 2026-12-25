@@ -11,7 +11,7 @@ reset shell needs:
 
 **Refused** by `rust/guard/tree_rules/src/guards/spec_commit_hooks.rs`, naming the commit limited to the agent's own paths and the unstage:
 
-- `spec_commits_own_feature`: a `spec-amend` or `spec-cycle` `git commit` carrying a path outside its own `specs/<feature>-*/`;
+- `spec_commits_own_feature`: a `spec-amend` or `spec-cycle` `git commit` carrying a path outside its own `specs/open/features/<feature>-*/`;
 - `ledger_by_tool`: such a commit of the review ledger, naming to `spec-cycle` `make ledger-owed ... COMMIT=`;
 - `agent_edits_not_swept`: the main session's `git add` or `git commit` whose paths take a file that a `spec-cycle`, `spec-amend`,
   `tier-cycle`, `close-out-runner` or `verdict-apply` has edited and nobody has committed. Instead: the session's own paths, named.

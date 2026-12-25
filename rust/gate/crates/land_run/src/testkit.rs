@@ -273,7 +273,7 @@ pub fn quiet_census() -> PathBuf {
     .clone()
 }
 
-// The files every fixture starts from, written once a test binary: the clone's, its `specs/449-x/tasks.md` among them, and the stub
+// The files every fixture starts from, written once a test binary: the clone's, its `F449/tasks.md` among them, and the stub
 // tree. No repository yet, which [`template`] or [`held`] makes. Under `make rust-test` it lives in the run's own temporary directory,
 // removed whole with it (`beside_binary`).
 fn files() -> &'static Path {
@@ -395,7 +395,7 @@ fn copy_tree(from: &Path, to: &Path) {
     }
 }
 
-// A checkout of a bare origin holding `specs/449-x/tasks.md`, the registry naming it the coordinator's tree
+// A checkout of a bare origin holding `F449/tasks.md`, the registry naming it the coordinator's tree
 // ([`coordinator`]), the stub tools, the landing with its output captured: a copy of [`template`], its remote named.
 #[must_use]
 pub fn fx(tag: &str) -> Fx {

@@ -41,7 +41,7 @@ five days after the retirement, which stands. The builder count does not explain
 from 12-22, 0.03 before, mostly at 6 too) and its cause is not shown (`docs/records/measurements/2026-12-25/494-t01-memory-gate-after/results.md`).
 
 **A lowered memory limit steps it again (489 T76, 2026-12-18).** T631's ruling stands at the 10 GiB every count was measured under.
-Under a lower limit (the GM's words: `specs/489-lane-builder-followups-2/request.md`, "the container's memory limit lowered from time
+Under a lower limit (the GM's words: `F489/request.md`, "the container's memory limit lowered from time
 to time") the count steps down one at once, with no gap waited, and one more each `STEP_GAP_S` while the slice's memory in use is
 over the limit less `HEADROOM_MIB` (3 GiB); the first comes back once the limit has been whole for `MEM_UP_S` (501 T67; at once before), a further one once use has stayed under that
 margin for `MEM_UP_S` (600 s). The limit is the lower of the container's `memory.max` and the slice's. The larger lever is the

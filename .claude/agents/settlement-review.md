@@ -17,7 +17,7 @@ Only on an OCCASION whose answer depends on the WHOLE map (feature 294, GM 2026-
 circumstances"*, never because an engine change moved a manifest): a map new to the pool, or a feature's declared
 `new-form:` or `new-tier:`. `l7r-gate reviews owed` (`rust/gate/crates/review_owed/src/reviews/owed.rs`) decides it; the dispatch names the map.
 
-What this review USED to carry has gone to where it belongs (`specs/294-settlement-review-rethink/research.md` R1): everything
+What this review USED to carry has gone to where it belongs (`F294/research.md` R1): everything
 geometry decides is a placer guarantee or a gate test (features 287, 297, 294's rules); whether a mark reads, its form, its
 setting, nuisance axes and traffic siting are the `glyph-check`'s, owed when that element is new, redrawn or re-placed; a GM's
 complaint is the `fix-check`'s; captions are the caption placer's (features 266, 289) and their wording is declared (286);

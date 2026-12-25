@@ -17,7 +17,7 @@ auto-loads when a session edits the record; the archive and the download list ar
   record is silent on a choice, take a knob or the easier route and say which; an ask that does reach the GM says what was searched and found. A NEW rendering decision may
   instead be drawn as a best guess labeled `UNRESEARCHED` (not yet searched), with no search and no absence note, onto the
   backlog `make research-backlog` lists by stage, each port stage's end working the items it touched; a search still runs first
-  where other code builds on the decision or a guess is likely visibly wrong (the GM, 2026-11-25, feature 451 T236, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25, a research backlog: UNRESEARCHED, no search before a guess"). While the research switch is `deferred` (feature 451 T244, `make switches`), no search runs unasked: every new
+  where other code builds on the decision or a guess is likely visibly wrong (the GM, 2026-11-25, feature 451 T236, `F451/request.md`, "2026-11-25, a research backlog: UNRESEARCHED, no search before a guess"). While the research switch is `deferred` (feature 451 T244, `make switches`), no search runs unasked: every new
   decision is drawn UNRESEARCHED, a port stage's end lists the items it touched (`make research-backlog STAGE=`) without
   searching them, and a search pass or page session runs only with `RESEARCH_OK="<reason>"`.
 <!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->
@@ -34,17 +34,17 @@ auto-loads when a session edits the record; the archive and the download list ar
 <!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.own_number_moves -->
 <!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.never_forced -->
 - **Room before packing** (GM 2026-10-12): when features will not fit, the FIRST route is more room - a larger homestead,
-  wider spacing - while the map stays within the research, never hours of packing (make the homesteads slightly bigger, as things were spread out in premodern times: `specs/503-top-level-tidy/rulings-2026-10-12.md`, "Room before packing (2026-10-12)"; that quote stood only here and in
+  wider spacing - while the map stays within the research, never hours of packing (make the homesteads slightly bigger, as things were spread out in premodern times: `F503/rulings-2026-10-12.md`, "Room before packing (2026-10-12)"; that quote stood only here and in
   `.claude/agents/round-arbiter.md`, no request.md holds it; his recorded words for the rule are 2026-10-21's, in
-  `specs/405-engine-findings-from-385/request.md`, Amendment 8: *"adding more space between farms is fine as long as it's in
+  `F405/request.md`, Amendment 8: *"adding more space between farms is fine as long as it's in
   line with our research"*). Where a placer admits no candidate the answer is that room, never a relaxed rule, a dropped
   feature or a refused map ([`MAP_RULE_KEPT_BY_ITS_PLACER`](../../../process/MAP_RULE_KEPT_BY_ITS_PLACER/CLAUDE.md), [`ROOM_GIVEN_BEFORE_PACKING`](../../../process/ROOM_GIVEN_BEFORE_PACKING/CLAUDE.md)). A number set only to implement against
   (an UNRESEARCHED or convenience size, reach or band) is a knob to move, never a target to defend; the round arbiter asks this
   of every ruling. So is a `GUESS` (searched, the record silent) and a `CONVENTION`, and a number no claim states at all: `make
-  tunables` lists the first three, `make tunables INLINE=1` the last (feature 417 T28; the GM, 2026-10-25, `specs/417-all-seeds-pass/request.md`, "Feature 417 - the GM's request, verbatim (2026-10-24)"). A fixing pass that moves one
+  tunables` lists the first three, `make tunables INLINE=1` the last (feature 417 T28; the GM, 2026-10-25, `F417/request.md`, "Feature 417 - the GM's request, verbatim (2026-10-24)"). A fixing pass that moves one
   says so at the point of change.
 <!-- PROCESS: RESEARCH_CLAIMS_CHECKED.closes_checked -->
-- A `research record` feature closes only with its findings checked against the code (feature 378, GM 2026-10-10, `specs/378-research-findings-checked-against-code/request.md`),
+- A `research record` feature closes only with its findings checked against the code (feature 378, GM 2026-10-10, `F378/request.md`),
   by a task of its own after the research tasks: each
   question whose findings it changed is cited (its findings page, not only its drawing page) by a `Research:` claim of
   the code that decides it, checked by

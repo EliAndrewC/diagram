@@ -3,7 +3,7 @@ changed, and both rounds of one small amendment still read every file end to end
 dispatches had asked for more than the rule: a whole spec, and questions about all of it. So the tooling rewrites the dispatch, and no
 session has to remember. The round is never refused for being a later one.
 
-`later_round_rewritten` covers a prompt that names a `specs/<feature>` directory the tree holds. With no such name, or a directory that
+`later_round_rewritten` covers a prompt that names a `specs/open/features/<feature>` directory the tree holds. With no such name, or a directory that
 is not there, the dispatch passes as written, since there is nothing to diff. Two other holds can stop a later round before it is
 rewritten: `STALE_TERMS_SEARCHED`'s search for old values and `ROUND_ARBITER_RULES_AT_TRIPWIRE`'s round cap. Each is its own decision,
 in `docs/process/`.

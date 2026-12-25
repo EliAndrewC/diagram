@@ -86,7 +86,7 @@ impl Fixture {
         self
     }
 
-    // A ruling on the fixture's own feature (`specs/900-x`, the clone's `.tooling/feature.json`).
+    // A ruling on the fixture's own feature (`F900`, the clone's `.tooling/feature.json`).
     fn ruling(&self, trigger: &str, ruling: &str) {
         std::fs::create_dir_all(self.clone.join(".tooling")).unwrap();
         std::fs::write(
@@ -304,7 +304,7 @@ fn a_review_is_not_spent_on_unverified_work() {
     assert!(refusal(&bare.judge()).contains("REVIEW_PREREQ_OK needs a REASON"));
 }
 
-// A fixture at its third round of `m1`, in its feature `specs/900-x`: a tripwire is filed under a feature or not at all.
+// A fixture at its third round of `m1`, in its feature `F900`: a tripwire is filed under a feature or not at all.
 fn third_round(tag: &str) -> Fixture {
     let f = Fixture::new(tag, "Agent", &review("m1"));
     f.set("named", "m1\n").set("green", "");

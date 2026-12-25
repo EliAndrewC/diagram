@@ -14,22 +14,22 @@ covers: review-tier
 covers: REVIEW_TIER
 ---
 
-The rulings behind it, the GM's words (`specs/461-landing-lane/request.md`, 2026-11-28, late evening):
+The rulings behind it, the GM's words (`F461/request.md`, 2026-11-28, late evening):
 
-- that the task review leave the builders as the landing gates and lint did, batched into the develop-to-main promotion, measured for its effect on landing code and on errors caught late (`specs/461-landing-lane/request.md`, "The GM, 2026-11-28 (late evening): the task review leaves the builder too - batched at the develop-to-main tier; the normal process, not a third route")
+- that the task review leave the builders as the landing gates and lint did, batched into the develop-to-main promotion, measured for its effect on landing code and on errors caught late (`F461/request.md`, "The GM, 2026-11-28 (late evening): the task review leaves the builder too - batched at the develop-to-main tier; the normal process, not a third route")
 - that which tier the review belongs to is a setting, and a count of code changes is the wrong metric unless the changes are
-  classified (`specs/461-landing-lane/request.md`, "The GM, 2026-11-28 (late evening): which tier the review belongs to is a
+  classified (`F461/request.md`, "The GM, 2026-11-28 (late evening): which tier the review belongs to is a
   setting; a count of code changes is the wrong metric unless they are classified") - so the falsifier counts findings by class,
   never a bare count.
 - that develop-to-main is the place, since few defects reached develop and preventing them earlier would cost far more
-  (`specs/461-landing-lane/request.md`, "The GM, 2026-11-28 (late evening): the task review at develop-to-main, decided on the
+  (`F461/request.md`, "The GM, 2026-11-28 (late evening): the task review at develop-to-main, decided on the
   classified findings").
 
 Weighed: `staged-to-develop` (each finding met before develop and so before a builder starts on it, at the cost of a review on the
 tier that "really needs to be fast"); `builder` (the process before the amendment, kept as the stricter reading of a record that
 does not read).
 
-The builder pre-review trial's baseline (477 T289, 2026-12-09, the GM's proposal in `specs/477-lane-builder-followups/request.md`,
+The builder pre-review trial's baseline (477 T289, 2026-12-09, the GM's proposal in `F477/request.md`,
 "The GM, 2026-12-09 ~11:0Z"): its five figures at `develop-to-main`, over the 168 h to 2026-12-09T13:30Z and the last 60 changes
 landed on main - 0.62 follow-up tasks filed a landed change (0.46 builder-filed boxes, 0.15 findings carried), 0.28 tier-review
 findings a landed change (0.320 a reviewed change; dependent 17 of 281), 4.53 changes reaching main an hour, and a task's builders
@@ -38,7 +38,7 @@ a median 10.6 min wall and 3.23 M tokens - with the command that reruns them unc
 after it, a trial whose decision, triggers and self-assessment are `docs/process/BUILDER_PRE_REVIEW/` (its check-ins at 2 days or 25 landed
 tasks and at 7 days or 100).
 
-The audit by kind of task (489 T82, 2026-12-18, the GM's question of that day, `specs/489-lane-builder-followups-2/request.md`,
+The audit by kind of task (489 T82, 2026-12-18, the GM's question of that day, `F489/request.md`,
 "the task reviews - what they cost, what they catch, by kind of task"), 596 landed tasks since 2026-12-08. The plan review blocked
 80 of 631 passes, and 45 of the 60 blocks that could be followed led to a source change or a filed task, at 1.31 M tokens each;
 structural tasks were blocked 40% of the time, mechanism 22%, docs 10%, local 9%. Where no code landed, 4 blocks in 73 passes changed

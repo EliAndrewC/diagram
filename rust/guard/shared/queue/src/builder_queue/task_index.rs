@@ -62,7 +62,7 @@ struct Index {
     features: BTreeMap<String, (String, Facts)>,
 }
 
-// The facts of each feature directory `dirs` (`<clone>/specs/<feature>`, one clone), in their order: from the index where the
+// The facts of each feature directory `dirs` (`<clone>/specs/open/features/<feature>`, one clone), in their order: from the index where the
 // feature's generation at `staging` is the one kept, its spec read otherwise (the module's doc).
 #[must_use]
 pub fn spec_facts(dirs: &[PathBuf]) -> Vec<Facts> {

@@ -738,7 +738,7 @@ pub fn moot(common: &Path, id: Option<&str>, reason: Option<&str>, now: &str) ->
         if let Some((r, c)) = open.and_then(|r| cited::find(common, &r, filed).map(|c| (r, c))) {
             return cited::moot(common, &r, &c, reason, now);
         }
-        return refuse(format!("repair-moot: {id} carries the round arbiter's ruling, which may ask what no commit on main answers (a unit not `accept:` nor a `continue:` saying no repair or no code change - a process-fault, a continue asking work of the change, or none to read), and no commit on staging or origin/main since its filing names {id} and cites a continue or accept ruling of the round arbiter (an ask:<trigger> a specs/*/arbiter.jsonl records) - hand it out as make builder-next names it\n"), 1);
+        return refuse(format!("repair-moot: {id} carries the round arbiter's ruling, which may ask what no commit on main answers (a unit not `accept:` nor a `continue:` saying no repair or no code change - a process-fault, a continue asking work of the change, or none to read), and no commit on staging or origin/main since its filing names {id} and cites a continue or accept ruling of the round arbiter (an ask:<trigger> a specs/?*/features/*/arbiter.jsonl records) - hand it out as make builder-next names it\n"), 1);
     }
     let Some(r) = repairs::open(common).into_iter().find(|r| r.id == id) else {
         return refuse(format!("repair-moot: {id} is not open (answered, superseded, landed, or not yet ejected) - nothing to close\n"), 1);

@@ -688,7 +688,7 @@ fn a_commit_line_naming_no_map_is_decided_by_every_legend() {
 
 // `make verify` judges the occasions in the review tree, whose `.tooling/feature.json` is gitignored and so absent, and where no task was
 // started, so no mark names the bundle's. So verify carries its bundle in, `L7R_VERIFY_STARTED="<feature> <tasks>"`, read in place of the
-// mark: its feature (a number, a directory or `specs/<dir>`) is active as the pointer's is, and its first task - the one `make
+// mark: its feature (a number, a directory or `specs/open/features/<dir>`) is active as the pointer's is, and its first task - the one `make
 // task-start` marks - is the started one. A feature naming no directory leaves the mark's rule.
 // Asserts REVIEW_OWED_ON_OCCASION.undeclared_refused.
 #[test]

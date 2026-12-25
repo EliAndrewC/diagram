@@ -32,6 +32,6 @@ predict; the groups are small. Whether builders beat no builders per landed task
 unmeasured. The cap itself is `builders-context-cap.md`.
 
 Tightened 2026-11-26 (a new guard or command is a builder of its own; a several-job brief names its order and stop), a GUESS
-from two cases; trial `specs/457-builder-handoff-rate/` re-measures the handoff rate. The audit re-runs `m1.py` and `m1b.py` over the builders dispatched since the rule (2026-11-25) and compares the handoff rate with 28%.
+from two cases; trial `F457` re-measures the handoff rate. The audit re-runs `m1.py` and `m1b.py` over the builders dispatched since the rule (2026-11-25) and compares the handoff rate with 28%.
 
 474 T24 read scripts/container/builder-brief.md whole on 2026-12-02: its rules this entry holds are the `rule of scripts/container/builder-brief.md` covers lines.

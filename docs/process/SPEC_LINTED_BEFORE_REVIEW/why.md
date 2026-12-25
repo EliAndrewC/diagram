@@ -52,7 +52,7 @@ changed, and the spec reviewer returns it as a finding; no source says whether t
 reported timing is worth a sentence in the review and no verdict, and nothing need be mended for it. The rule has no escape:
 `make figures` takes no option that lets a moved count pass. A timing depends on the machine as well as the code, so failing on one would
 fail correct work. A timing is reported when it moves more than its entry's band, 0.10 of the recorded value where the entry gives none. That default is a GUESS;
-the one drift measured beside it was 3.4%. A command that cannot be run again, its harness gone or its words a description, is listed as not measured. `SPEC=specs/<feature>` narrows it to one feature.
+the one drift measured beside it was 3.4%. A command that cannot be run again, its harness gone or its words a description, is listed as not measured. `SPEC=specs/open/features/<feature>` narrows it to one feature.
 
 **`run_before_round`.** It stands in the static checks and at the push because an edit under `specs/` runs no code gate, and in `make quick`
 because that is asked before a round. `make decide` and `make plan-delta` ask it over the one feature they name, so that a

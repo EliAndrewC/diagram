@@ -129,7 +129,7 @@ source "$HERE/sync-with-main-cases.sync.sh"  # the sync-in: the mirror, the merg
 
 # GUARD_EDIT_OK: feature 375 amendment 4 (FR-022) - THE CASES RUN IN PARALLEL PARTS. This suite is held to the whole scripts
 # tree (feature 172: its push path reaches scripts at run time), so every script change re-runs it, and at 202-230 s it was
-# the long pole of a parallel hooks-test (specs/375-enforced-wave-process/research.md R3). Each case builds its own fixture
+# the long pole of a parallel hooks-test (F375/research.md R3). Each case builds its own fixture
 # (checked when the cases became functions: no case reads a variable another sets), so they are dealt into SYNC_PARTS parts,
 # longest first onto the lightest part (the times are the measured ones beside each case; a new case without one counts
 # 10 s), each part a subshell with its own $T, HOME and guard log. Every check still runs and is counted; a part that ends

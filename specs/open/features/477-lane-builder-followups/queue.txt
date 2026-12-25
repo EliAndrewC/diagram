@@ -1,0 +1,59 @@
+# The builders' queue of this feature: one entry a line, in the order to hand out. make queue lists it with each entry's state
+# computed (landed, built, in flight, waiting, READY); make builder-next names the next; make queue-add appends, and a plain edit
+# does as well. A line STAYS until its task is landed; a task that needs another builder gets another line. The format and the
+# rules: rust/guard/shared/src/builder_queue.rs.
+# <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [waits=<T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]
+T08 fix crates=- files=-
+T71 fix crates=- files=-
+T72 fix crates=- files=-
+T74 fix crates=- files=-
+T75 fix crates=- files=-
+T76 fix crates=- files=-
+T77 fix crates=- files=-
+T79 fix crates=- files=-
+T73 fix crates=- files=-
+T78 fix crates=- files=-
+T80 fix crates=- files=-
+T81 fix crates=- files=-
+T82 fix crates=- files=-
+T85 fix crates=- files=-
+T86 fix crates=- files=-
+T88 fix crates=- files=-
+T93 fix crates=- files=-
+T94 fix crates=- files=-
+T97 fix crates=- files=-
+T101 fix crates=- files=-
+T103 fix crates=- files=-
+T109 fix crates=- files=-
+T119 fix crates=- files=-
+T176 fix crates=- files=-
+T205 fix crates=- files=-
+T213 fix crates=- files=-
+T122 fix crates=- files=-
+T251 fix crates=- files=-
+T252 fix crates=- files=-
+T246 fix crates=- files=-
+T253 fix crates=- files=-
+T257 fix crates=- files=-
+T250 fix crates=- files=-
+T264 fix crates=- files=-
+T267 fix crates=- files=-
+T270 measurement measures=2 crates=- files=-
+T274 fix crates=- files=-
+T282 fix crates=- files=-
+T281 fix crates=- files=-
+T290 fix crates=- files=-
+T01 fix crates=- files=-
+T311 fix crates=- files=-
+T328 fix crates=- files=-
+T329 fix crates=- files=-
+T332 fix crates=- files=-
+T336 fix crates=- files=-
+T335 fix crates=- files=-
+T337 fix crates=- files=-
+T411 fix crates=- files=- waits=lane:r472
+T416 fix crates=- files=- waits=lane:r472
+T414 fix crates=- files=- waits=lane:r472
+T415 fix crates=- files=- waits=lane:r472
+T441 fix crates=- files=- note=built inside T436 (3e2ec1d4d3); ticks with its landing, never briefed
+T442 fix crates=- files=- note=built inside T436 (3e2ec1d4d3); ticks with its landing, never briefed

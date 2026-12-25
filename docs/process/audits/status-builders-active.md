@@ -15,7 +15,7 @@ covers: TAIL
 ---
 
 <!-- PROCESS: STATUS_LINE_SAYS_EACH_ONCE.at_work_over_allowed -->
-The GM, 2026-12-12, `specs/477-lane-builder-followups/request/01-2026-12-08-a-task-s-box-ticks-when-it.md`, "The GM on the status
+The GM, 2026-12-12, `F477/request/01-2026-12-08-a-task-s-box-ticks-when-it.md`, "The GM on the status
 line's builder count (2026-12-12)": `Y / X builders active` in place of `X build slots`. Both knobs are GUESS knobs set by 477 T417;
 the 15 minutes' bytes is the one figure measured. Weighed and not built: reading the session's transcript as `make builder-status`
 does (the status line's refresh has no session to name), and `ps` over the container's processes (a runner's headless builder and a

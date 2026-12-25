@@ -7,7 +7,7 @@
 // `docs/process/BUILDER_PRE_REVIEW/measurements/2026-12-09/477-t289-builder-pre-review-baseline/`.
 // - A CHANGE is a commit of a lane `landed` event's `landed` list (`<common>/l7r-lane/lane.jsonl`) before `--until`; its feature and
 //   tasks are its subject's opening `<feature> T<n>[,T<m>]`, else the last `(<feature> T<n>...` in it.
-// - (1) counts, for each change, the boxes its builder filed (the `+- [ ] T<n>` lines its `specs/*/tasks.md` diff adds) and its carried
+// - (1) counts, for each change, the boxes its builder filed (the `+- [ ] T<n>` lines its `specs/open/features/*/tasks.md` diff adds) and its carried
 //   findings (a `finding` of `l7r-lane/findings.jsonl` naming the change with a `deferred` line). It is also given by kind (`kinds.rs`):
 //   each change under the kind tag its tasks carry, beside the kind's expected rate.
 // - (2) counts the `finding` lines that name the change.

@@ -12,22 +12,22 @@
 // A conflict is resolved here only where the result is the one a person would write. `make carry` asks fewer of these rules than the
 // hand-in, the filing and the taking of main do: only those a decision settles, listed in [`decided`]. In a feature's spec files:
 //
-// - `specs/*/tasks.md`, where every conflicting hunk is one both sides only added to (nothing of the base between them) and every
+// - `specs/open/features/*/tasks.md`, where every conflicting hunk is one both sides only added to (nothing of the base between them) and every
 //   added line is a list line, its continuation or blank: ours, then what of theirs ours lacks. Two tasks' lines added after the same
 //   line are the conflict side-by-side carries meet most. Theirs is kept by block, a list line with its continuation lines, and never
 //   line by line: two filed boxes each have the same research line under them, and the second one's would be dropped. An open box left
 //   bare is given back the lines a side holds under it ([`boxes`]). A hunk both sides changed is settled by the tick's rule
 //   ([`settled`]): a task's block that one side removed or ticked wins over the other's edit of its open box; two different edits of
 //   one task, or a change to anything but a task's block, stop.
-// - `specs/*/plan.md`, by section from its three whole sides ([`sections`]), each section keyed by its whole heading line.
-// - `specs/*/request.md`, where every conflicting hunk is one both sides only added to and each side's addition opens with a
+// - `specs/open/features/*/plan.md`, by section from its three whole sides ([`sections`]), each section keyed by its whole heading line.
+// - `specs/open/features/*/request.md`, where every conflicting hunk is one both sides only added to and each side's addition opens with a
 //   `## ` heading, a dated section of the GM's words: ours, a blank line, then the sections of theirs that ours lacks. One heading over
 //   different words on the two sides stops.
-// - `specs/*/plan-review.json` and the one beside the standalone tasks, three-way by the record's own merge, always in process:
+// - `specs/open/features/*/plan-review.json` and the one beside the standalone tasks, three-way by the record's own merge, always in process:
 //   the pick runs with the record's git driver failing, so that the merge can be given the merged plan.md and keep the
 //   verdict on the text there. It is also told which entries are the carried commit's own, and a verdict recorded in the tree while the
 //   file stood unmerged wins over both sides' ([`reviewed`]).
-// - a page session's `specs/*/briefs/*-checks.md` that both sides added, one side's text opening with the other's whole: the longer
+// - a page session's `specs/open/features/*/briefs/*-checks.md` that both sides added, one side's text opening with the other's whole: the longer
 //   ([`crossed`]).
 //
 // And in other files:
@@ -190,9 +190,9 @@ fn listed(line: &str) -> bool {
 // The kind of file whose added lines are kept from both sides, which decides what each side may add at one place.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Kind {
-    // `specs/*/tasks.md`: list lines, each with its continuation lines - an Occasions line, a task's box with its research line.
+    // `specs/open/features/*/tasks.md`: list lines, each with its continuation lines - an Occasions line, a task's box with its research line.
     Tasks,
-    // `specs/*/request.md`: whole `## ` sections, each a dated section of the GM's words.
+    // `specs/open/features/*/request.md`: whole `## ` sections, each a dated section of the GM's words.
     Request,
 }
 

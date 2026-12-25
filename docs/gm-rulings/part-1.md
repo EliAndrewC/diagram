@@ -48,7 +48,7 @@ bitwise identical or anything like that as an exactness standard"*. Earlier the 
 bitwise identical!  I feel like I've said this dozens of times"* (2026-11-17) and *"it's always okay for maps to change, so long
 as the changes don't violate our research findings"* (2026-10-18). For every port and every change: an output may differ from
 what it replaces so long as everything works - its tests pass, it does its job for its callers, its research claims hold; the
-drawn outputs must pass their checks and hold their research claims, and a ported check must still do its job (T181, below). Recorded here as well as in `specs/449-rust-codebase/request.md` because the
+drawn outputs must pass their checks and hold their research claims, and a ported check must still do its job (T181, below). Recorded here as well as in `F449/request.md` because the
 reviewers and the round arbiter, who never read that file, kept reaching for the opposite. Applied: `docs/process/feature-work/part-2.md` "A
 differing output is not a regression", 449's FR-002, `docs/process/efficiency-tooling.md`, `docs/process/diff-run.md`, and the
 `spec-fidelity`, `spec-fidelity-verify`, `round-arbiter` and `escalation-check` agent files.

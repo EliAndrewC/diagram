@@ -35,6 +35,6 @@ quoted line added under a block left open; no source gives a reason for stopping
 
 `gm_instruction_escape`: he does sometimes tell a session to change a block, and a hook cannot hear him say it. The reason puts
 his instruction where the change is read. That the reason is truly his is not checked. The floor of two words and eight characters
-is the one every escape shares (`specs/170-escapes-with-reasons/spec.md`, FR-001), chosen by judgment and not measured. The
+is the one every escape shares (`F170/spec.md`, FR-001), chosen by judgment and not measured. The
 token is read in an Edit's or a Write's new text before the file is, so text that only names the token is refused for want of a
 reason, or recorded as an escape, in a file that holds no block. No source gives a reason for reading it first.

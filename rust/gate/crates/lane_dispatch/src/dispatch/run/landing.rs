@@ -34,7 +34,7 @@ fn by_feature(names: &[String]) -> Vec<(String, Vec<String>)> {
     out
 }
 
-// The ids ticked in feature `feature`'s `specs/<feature>-*` files (its tasks.md, its parts and its archive) on `branch` under
+// The ids ticked in feature `feature`'s `specs/open/features/<feature>-*` files (its tasks.md, its parts and its archive) on `branch` under
 // `common`, by one `git grep`; none where git cannot run.
 fn ticked_ids(common: &Path, branch: &str, feature: &str) -> Vec<String> {
     // the feature's directory in either layout of `specs/`

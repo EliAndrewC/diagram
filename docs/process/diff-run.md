@@ -3,11 +3,11 @@
 Load this file when: you write or run a port's differential (what moved, FR-002's signal), or a plan states a differential's case count.
 
 Feature 449 T161 (the GM's approved proposal of 2026-11-16, the differentials rerunning only what a fix touched, enforced by tooling as
-his 2026-11-11 words ask; `specs/449-rust-codebase/request.md`). Every port task's comparison runs through `l7r-gate diff-run` (crate
+his 2026-11-11 words ask; `F449/request.md`). Every port task's comparison runs through `l7r-gate diff-run` (crate
 `rust/gate/crates/diffrun/`), not a hand-written driver loop: it runs each case on both sides, compares, keeps each side's result, and
 after a fix reruns only the sides whose key moved.
 
-**A difference is a signal, not a bar** (feature 449 T180, the GM 2026-11-18, `docs/process/feature-work/part-2.md`, `specs/449-rust-codebase/request.md`, "2026-11-18, exactness again"). The run exits 1 when any case differs; that
+**A difference is a signal, not a bar** (feature 449 T180, the GM 2026-11-18, `docs/process/feature-work/part-2.md`, `F449/request.md`, "2026-11-18, exactness again"). The run exits 1 when any case differs; that
 exit says something moved, which the session reads for whether everything still works - the tests pass, the callers get their
 job done, the research claims hold, the drawn outputs pass their checks and a ported check still does its job (its red fixtures fail, the sheets it passed pass). A port whose differences keep all of that lands
 with them named in its record; no difference is by itself a refusal, a new ask or a reason to copy the old side's bytes. FR-001c

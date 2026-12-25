@@ -12,7 +12,7 @@ Every crate of the gate but `pool` builds on it, and so does `rust/mode_a/`, so 
 | `measure/tool_inventory.rs` | the project's tools listed from the code |
 | `split_doc.rs`, `quoted.rs` | a document split into parts, read whole; the GM's quoted words, found and compared |
 | `change_kind.rs`, `regresses.rs` | the `[kind: ...]` and `[regresses: ...]` tags of a task line |
-| `spec_dir.rs` | a feature's directory: never build `specs/<name>` by hand |
+| `spec_dir.rs` | a feature's directory: never build `specs/open/features/<name>` by hand |
 | `delta_base.rs`, `pending_message.rs` | the base a change is read from at a hand-in, and the message its commit will carry |
 | `codeid.rs`, `build.rs`, `own_tool.rs` | a file's id less its comments; which build gave an answer; a refusal by `develop`'s kept build and not the tree's own |
 | `difflib.rs` | two texts compared |

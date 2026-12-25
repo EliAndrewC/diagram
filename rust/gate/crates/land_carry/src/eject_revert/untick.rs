@@ -130,7 +130,7 @@ fn place(text: &str, id: &str) -> usize {
     text.len()
 }
 
-// The spec directory that `key` names at `tip`: the one `specs/<key>-*` where there is no `specs/<key>`, else `key` itself.
+// The spec directory that `key` names at `tip`: the one `specs/open/features/<key>-*` where there is no `specs/open/features/<key>`, else `key` itself.
 fn spec_dir(tree: &Path, tip: &str, key: &str) -> Result<String, String> {
     // asked first for its error, since the listing below gives none for a `tip` that git cannot read
     must(

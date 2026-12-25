@@ -1,6 +1,6 @@
 // Two rules for what the page sessions' filings meet when they merge with `staging`.
 //
-// - The checks brief (`specs/<feature>/briefs/<name>-checks.md`): a brief's builder hands in the stub (its one heading line) and the
+// - The checks brief (`specs/open/features/<feature>/briefs/<name>-checks.md`): a brief's builder hands in the stub (its one heading line) and the
 //   session appends one line for each check below it in the pages tree, so both sides added the file and git stops on it. Where one
 //   side's text opens with the other's whole, it is that one appended to, and the longer is taken; where neither does, the file
 //   stops. A brief the merge base already holds is merged by words as any other `.md` file.
@@ -18,7 +18,7 @@ use super::super::unfinished::{git, git_dir, lines};
 // The rule's name for a checks brief taken at its appended side.
 pub(super) const APPENDED: &str = "the checks brief its session appended to";
 
-// Is `path` a page session's checks brief, `specs/<feature>/briefs/<name>-checks.md`?
+// Is `path` a page session's checks brief, `specs/open/features/<feature>/briefs/<name>-checks.md`?
 fn is_checks_brief(path: &str) -> bool {
     // in either layout of the spec directories
     l7r_gate_core::spec_dir::feature_of(path).is_some_and(|(_, file)| {

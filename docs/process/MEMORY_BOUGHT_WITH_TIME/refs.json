@@ -90,22 +90,6 @@
     },
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
-      "name": "specs/326-tile-clip/spec.md"
-    },
-    {
-      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
-      "name": "specs/501-lane-builder-followups-8/request.md"
-    },
-    {
-      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
-      "name": "specs/503-top-level-tidy/rulings-2026-09-07.md"
-    },
-    {
-      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
-      "name": "specs/503-top-level-tidy/rulings-2026-10-04.md"
-    },
-    {
-      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
       "name": "501 T97"
     },
     {
@@ -159,10 +143,6 @@
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
       "name": "rust/mode_a/src/raster/tests.rs"
-    },
-    {
-      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/measurements/CLAUDE.md",
-      "name": "specs/324-render-memory"
     },
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/measurements/results/2026-12-23T17-31-51Z/commands.txt",

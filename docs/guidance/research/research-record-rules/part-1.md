@@ -6,7 +6,7 @@ Part 1 of [research-record-rules.md](../research-record-rules.md), which lists e
 
 Not "it reports the same findings". `record-format` does not reproduce its own tail: three runs on one
 entry agreed on eight terms and differed on three, in both directions - including the run that read
-MORE (`specs/259-*/research.md` R5, `specs/260-*/research.md` R2). Features 258 and 259 both wrote that
+MORE (`F259/research.md` R5, `F260/research.md` R2). Features 258 and 259 both wrote that
 bar into their specs and 259 landed with it recorded as unmet.
 
 **The bar is: every candidate the prepass raised was ruled on.** `make record-prepass` names the words -
@@ -41,7 +41,7 @@ keep the assembled order, and the order decides which definition wins where two 
 
 ## The record is written PER ENTRY, and the pages are assembled (feature 258)
 
-The GM, 2026-09-20, `specs/258-split-the-record-into-per-entry-files/request.md`, "The first message - the design question"
+The GM, 2026-09-20, `F258/request.md`, "The first message - the design question"
 
 | what you want | where it is |
 |---|---|
@@ -114,7 +114,7 @@ group's writing declares `<!-- page-load: kind=<kind> -->`, one of `check`, `ass
 is not capped. Keys are not known before writing, so `make reserve` refuses a write session's eleventh registry key
 with the continuation: the session writes its unreached items to `$L7R_CONTINUE`, commits and stops, and the runner
 queues that brief next, before the group's checks. Escapes: `WRITE_CAP_OK='<reason>'`, `KEY_CAP_OK='<reason>'`,
-each logged. **A brief's `Blocks:` line** (451 T243, the GM 2026-11-25, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25: the task time breakdown (451 T243)"): a brief carries `Blocks: <feature>
+each logged. **A brief's `Blocks:` line** (451 T243, the GM 2026-11-25, `F451/request.md`, "2026-11-25: the task time breakdown (451 T243)"): a brief carries `Blocks: <feature>
 T<n>` when that task's next step waits on the page's result (research deciding which of two implementations to build),
 `Blocks: none` when it runs beside other work; the runner writes it on the session's `Phase` line, and `make task-time`
 books the session's time as blocking that task, none given as blocking nothing. **Coordination files by line**: 619 whole reads of the claims file, 418 of handoffs and 388 of checks
@@ -131,7 +131,7 @@ that is not a format rule: who the reader is.
 ## Who the record is for, and how it is organized for them (GM 2026-09-05, feature 180)
 
 The reader this record ultimately serves is not the next session - it is the person looking at an
-interactive map. The GM describes them in `specs/180-references-as-questions/request.md`, "The GM's request, verbatim": casual RPG
+interactive map. The GM describes them in `F180/request.md`, "The GM's request, verbatim": casual RPG
 enthusiasts who want to learn a little more about why these settlements are the way they are. They are curious, not
 scholarly, and should not meet an overwhelming wall of text before they reach what they came for.
 
@@ -160,7 +160,7 @@ reader who asks for them.
 - **Its heading is the question a reader might ask from the map**, and the answer may follow in the same
   line - *"How close does a farmhouse stand to the paddy? Up against it - but never on the bund"*, *"Is
   every farmhouse reached by a lane, and in what FORM?"*. A heading is the line the reader sees on the
-  modal, so write it for them. **The bookkeeping is never in the heading** (GM 2026-09-07, `specs/503-top-level-tidy/rulings-2026-09-07.md`, "Its heading is the question a reader might ask from the map (2026-09-07)"): the date, the feature and the task - *"researched 2026-08-27, feature 133 T41"* - go in an HTML
+  modal, so write it for them. **The bookkeeping is never in the heading** (GM 2026-09-07, `F503/rulings-2026-09-07.md`, "Its heading is the question a reader might ask from the map (2026-09-07)"): the date, the feature and the task - *"researched 2026-08-27, feature 133 T41"* - go in an HTML
   comment on the line after the heading, `<!-- researched 2026-08-27, feature 133 T41 -->`, where a session parsing
   the page reads it and a reader never sees it. The 28 headings that carried one were converted on 2026-09-07 and
   their anchors recomputed (`interactive/sources.py` `github_anchor` of the clean text); `question_text` still
@@ -172,7 +172,7 @@ reader who asks for them.
 - **A class's explanation names the entries it was written from** (`interactive/classes.py`, the `entry`
   field), and that pointer is the whole of what puts a question on a modal: the page resolves it at
   write time, so a new section reaches every map the moment a class entry names it. Nothing is re-typed.
-- **The questions the GM has said they will add** are of this kind (their words are in `specs/180-references-as-questions/request.md`, "The GM's request, verbatim"). Each is a research entry with its citations first, and only then a line on a modal. Feature
+- **The questions the GM has said they will add** are of this kind (their words are in `F180/request.md`, "The GM's request, verbatim"). Each is a research entry with its citations first, and only then a line on a modal. Feature
   180 added none of them - it shows only the questions the record already held (the same request); the GM will say at a later time which new
   questions they want added to what is shown.
 
@@ -180,7 +180,7 @@ reader who asks for them.
 
 An entry's finding, and the class explanation written from it, carries one of FIVE labels: **accurate**, **deviation**,
 **convention**, **guess** (searched, the record silent), **unresearched** (not yet searched: a best guess drawn
-meanwhile, owing no search and no note until `make research-backlog`'s backlog reaches it; the GM, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25, a research backlog: UNRESEARCHED, no search before a guess"). The GM's rule for the two in the middle, verbatim (its words are the rule; `specs/183-deviation-versus-drawing-convention/request.md`, "The GM's request, verbatim"): a deviation is *"our
+meanwhile, owing no search and no note until `make research-backlog`'s backlog reaches it; the GM, `F451/request.md`, "2026-11-25, a research backlog: UNRESEARCHED, no search before a guess"). The GM's rule for the two in the middle, verbatim (its words are the rule; `F183/request.md`, "The GM's request, verbatim"): a deviation is *"our
 fictional setting being different from the actual history and historical places it is based on"*; a map
 drawing convention is *"rendering glyphs on a map which are differently scaled or differently colored than
 what the features would be in order to make the map more readable and legible to human eyes."* So the

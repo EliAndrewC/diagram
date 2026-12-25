@@ -214,8 +214,8 @@
       "name": "rust/guard/tree_rules/src/guards/spec_commit_hooks.rs"
     },
     {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
-      "name": "specs/477-lane-builder-followups/request.md"
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
+      "name": "specs/open/features"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
@@ -432,6 +432,10 @@
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/why.md",
       "name": "rust/guard/shared/tree_walk/src/tree/git.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/why.md",
+      "name": "specs/open/features"
     }
   ],
   "rules": [

@@ -1,4 +1,4 @@
-// Where the replay of the clone's commits onto `staging` stops on a path under `specs/<feature>/archive/`, the stop names the archive's
+// Where the replay of the clone's commits onto `staging` stops on a path under `specs/open/features/<feature>/archive/`, the stop names the archive's
 // own route: `git merge --abort` where a merge is begun in the clone, then `make archive-split F=<feature>`. An archive merged by hand can
 // come out with parts renumbered and an `index.json` that is not JSON, which then stops the correctness runner; the coordinator guard
 // refuses such a write in a merge (`coordinator_hooks/archive_merge.rs`).

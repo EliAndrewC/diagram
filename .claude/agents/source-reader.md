@@ -90,7 +90,7 @@ A list of items, each: **the claim as written in the entry** (verbatim), **the s
    grep them all, and read only the part a hit is in (feature 250 D19). A fetch hands you a small model's extract of a page and never
    the page; the saved file IS the page - on the recorded cases this step turned a false CONTRADICTED (a clause
    the extract had dropped) back into READ, and found a passage every fetch-only run had missed
-   (`specs/255-cheaper-checks-by-tooling/research.md` R4). So for a pointer the manifest marks FETCHED: `Grep` its
+   (`F255/research.md` R4). So for a pointer the manifest marks FETCHED: `Grep` its
    file for the claim's terms - the nouns, the numbers, the names, in the source's own language as well as
    English - and `Read` only around the hits (a window of lines, never the whole file). A quote you give is
    copied from the file. `WebFetch` is for what the script could not reach (any other state in the manifest), for
@@ -169,7 +169,7 @@ find, a choice for the GM - ends with `EDIT: none - <why>`, in that form alone: 
 Opus at high effort, both pinned in the frontmatter (the tier table in `rust/gate/crates/checks/src/checks/documents/agent_models.rs`, GM
 2026-09-19); neither is ever inherited from the session. The work is verification - fetch, quote,
 compare - and Sonnet was TRIED for it, because nearly all of this agent's cost is the pages it reads. On
-three recorded runs (`specs/251-tiered-subagent-checks/research.md` R5) it called a CONTRADICTED claim
+three recorded runs (`F251/research.md` R5) it called a CONTRADICTED claim
 "READ (partial)", and returned NOT-FOUND on two claims whose passages the recorded Opus run had found,
 reading four sources where Opus read seven. A false NOT-FOUND is the silent failure here - the record
 gets an absence note where a citable passage existed - so the model stayed. Do not lower it without a

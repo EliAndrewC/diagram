@@ -1445,7 +1445,7 @@ rather than translated; minimum corner-to-chord 7.7 ft, `HOUSE_PADDY_GAP_FT` hon
 the chord or the bund; the row follows the edge's curve. The error: the notice board left the frontage
 for the exit throat (1108, 907; 3 dwellings within 150 ft vs 11) - the busy count is now weighted toward
 150 ft, and the remaining cause is ROOM (no verge seat on the frontage fits a board after the re-seat),
-deferred with its sketch in `specs/140-placement-segments/research.md` R6. Questionable, recorded: lane 0's
+deferred with its sketch in `F140/research.md` R6. Questionable, recorded: lane 0's
 field spur fades in the scrub at (1318, 1306); the south well (1232, 1283) stands outside the lane loop.
 Catch line: the pass caught the board's drift (a second-order effect of the re-roll), the fading spur, and
 that the stated "uniform +3-6 px" did not match the measured -2.4..+7.4 - the record above carries the
@@ -1478,7 +1478,7 @@ The clip now subtracts the pond from a fringe and the fields from a toe, and bec
 ONE ring the resulting hole is spliced in on a keyhole seam. After: fringe ring 30,860 sq ft against
 30,819 expected, the pond center outside the ring, toe 0.00% in the fields.
 
-**CAUGHT, recorded, not fixed** (each moves ink pool-wide; measurements in `specs/150-.../tasks.md`):
+**CAUGHT, recorded, not fixed** (each moves ink pool-wide; measurements in `F150/tasks.md`):
 the "notice board" caption stands across a lane from its own glyph - board at x 1094.5-1100.5, lane 1
 at 1103.5-1110.6, caption at 1109.3-1122.5, with a shrine 22 ft away on the caption's own side - and
 the note below that records this defect as "not recurring" is wrong about the shipped sheet; the
@@ -1586,7 +1586,7 @@ of any ring that crosses itself as the manifest rounds it - the `settlement-revi
 (a 4 ft collar had shipped on Mizuguchi). That shave changed the planted-basin count (574 -> 579), which
 moved the shared random stream into the dry-hem roll: the hem went 24 -> 29 plots and the whole cluster
 re-packed against it - every house moved, median 221 ft, cluster aspect 2.08 -> 2.86, lanes 9 -> 7, one
-network. The stream coupling is recorded for the GM in `specs/220-field-fitted-once/research.md` R4c
+network. The stream coupling is recorded for the GM in `F220/research.md` R4c
 (scoping the hem's roll would make a seam change local to the seams; it re-rolls every map's hem once).
 Reviewed twice (`settlement-review`, DELTA). The second pass found the re-packed map coherent and nothing broken -
 the crescent bows properly again (sagitta 0.2% -> 5.4% of its length), the belt followed the cluster (156 x 732 ft,
@@ -1767,7 +1767,7 @@ whether the spur is drawn or not - which is how the three maps that currently ha
 
 The GM asked for at least two bead glyphs on any stretch of bund that carries bund beans, having seen
 stretches with one. An edge of two to three bead spacings now carries two beads at its thirds instead of
-one at its middle, and a run that a drop leaves with a single bead loses it (`specs/247-two-beads-per-bund/`).
+one at its middle, and a run that a drop leaves with a single bead loses it (`F247`).
 The random stream is untouched: the manifest diff is the `bund_beans` list only. The independent
 `settlement-review` of the re-rolled map (2026-09-14, DELTA scope, all four bead-bearing hamlets in one
 dispatch) confirmed it from the two snapshots - every single-bead position removed and a pair laid in its
@@ -1839,7 +1839,7 @@ The review rounds re-laid three things here. The windbreak now ends at the colum
 ## 2026-09-29 (feature 280): the modern-only forms taken off the map - the layout moved
 
 The GM's ruling of 2026-09-28 - "We should eliminate anything which is only modern" - and feature 280's sweep of the record
-(specs/280-modern-only-sweep/outcomes.md) moved what this map draws on every farmstead:
+(F280/outcomes.md) moved what this map draws on every farmstead:
 
 - **The bath is a room joined to the house**, not a shed (M22, research homesteads/740: a bath of one or two tsubo in two or three
   houses in ten by 1824-1842, beside the main door or at the far end of the stable wing; a bath standing on its own is found only in

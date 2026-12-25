@@ -63,7 +63,7 @@ fn feature_like(name: &str) -> bool {
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
 }
 
-// The feature a gate row names where it writes one: the plan gate's `<feature>: ...` or `specs/<feature>`, the task-add's
+// The feature a gate row names where it writes one: the plan gate's `<feature>: ...` or `specs/open/features/<feature>`, the task-add's
 // `<feature> T<n>: ...`.
 fn named(guard: &str, detail: &str) -> Option<String> {
     let name = match guard {

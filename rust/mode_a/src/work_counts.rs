@@ -35,7 +35,7 @@ pub const KINDS: [&str; 40] = [
     "repair",
     "cell",
     "exact",
-    // the caption placer's, as its derivation names them (`specs/449-rust-codebase/derivations/T198-placer.md`, "The counted kinds"),
+    // the caption placer's, as its derivation names them (`F449/derivations/T198-placer.md`, "The counted kinds"),
     // beside `seat` and `index_query` above: what `make budget-sheets` is given
     "index_cell",
     "index_entry",
@@ -49,7 +49,7 @@ pub const KINDS: [&str; 40] = [
     "shape_box",
     "name_lookup",
     "write",
-    // the compound generator's, as its derivation names them (`specs/449-rust-codebase/derivations/T208-compound.md`, "The budget by
+    // the compound generator's, as its derivation names them (`F449/derivations/T208-compound.md`, "The budget by
     // counted kind"), beside `seat`, `index_query`, `index_cell`, `index_entry`, `exact_test`, `index_insert` and `write` above
     "span_query",
     "span_interval",

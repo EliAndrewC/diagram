@@ -105,7 +105,7 @@ nothing, while exit code 2 costs a model round trip. The ladder:
   (`guard-file` at Read time, `batching` one turn below its bar, `measure` on the first run).
 - **STAY A REFUSAL** where the action is destructive or irreversible, or the refusal IS the content:
   `repo-safety`, `source-block`, `readme`, `discard`, `clone-sync`'s name-routing and live-claim,
-  `no-branch`, and the blocks inside `measure` and `gate`. `specs/164-guards-that-correct/research.md`
+  `no-branch`, and the blocks inside `measure` and `gate`. `F164/research.md`
   R3 records why for each, and R6 does the same for the Makefile's own refusals - nearly all ask for
   a DECISION (a written reason, an authorization at a terminal, a procedure), which no substitution
   can supply.
@@ -115,7 +115,7 @@ incorrectly and then supply the correct thing to do, then it is at least possibl
 do is simply do the correct thing and then inform the session through hook context that we have done
 it"*). The verdict is made PER REFUSAL BRANCH rather than per guard, because a guard-level verdict
 converts one branch and leaves the rest unexamined:
-`specs/212-guards-that-do-the-right-thing/research.md` R1 classifies every branch. Of the corpus
+`F212/research.md` R1 classifies every branch. Of the corpus
 `tests/hooks/fixtures/guard-refusals-2026-09.json`, the 97 `make-only` rows alone are held to their recorded verdicts
 (`rust/guard/src/guards/case_tables.rs`, `the_make_only_rows_of_the_refusal_corpus_keep_their_verdicts`); nothing asks the verdicts
 of the `no-poll`, `pair` and `clone-sync` rows, whose guards are held by their own suites.

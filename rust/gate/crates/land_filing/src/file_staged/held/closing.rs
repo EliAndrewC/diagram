@@ -19,7 +19,7 @@ use l7r_records::features::state_given_vocabulary;
 
 use super::{stood_at, touched, written_before, Held, TempDir};
 
-// Each of `dirs` (`specs/<feature>`, written under `scratch` as `to` has them) that reads closed and owes what closing owes,
+// Each of `dirs` (`specs/open/features/<feature>`, written under `scratch` as `to` has them) that reads closed and owes what closing owes,
 // judged in a worktree of `to`, with the push's reasons.
 pub fn held(tree: &Path, to: &str, scratch: &Path, dirs: &[String]) -> Result<Vec<Held>, String> {
     let mut closed = Vec::new();
@@ -65,7 +65,7 @@ fn owing(tree: &Path, to: &str, closed: &[String]) -> Result<Vec<(String, Vec<St
 // A feature a batch turned to closed that owes what closing owes.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Turned {
-    // Its directory, `specs/<feature>`.
+    // Its directory, `specs/open/features/<feature>`.
     pub dir: String,
     // The commit of the batch that closed it.
     pub change: String,

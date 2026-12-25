@@ -344,7 +344,7 @@ pub fn names(dir: &Path) -> Vec<String> {
     out
 }
 
-// The paths from `root` at which the feature `name` may have stood: `specs/<name>`, where features stood at first, and the one it stands
+// The paths from `root` at which the feature `name` may have stood: `specs/open/features/<name>`, where features stood at first, and the one it stands
 // at now where that differs. A reader of its git history needs both, since moving the directory splits the history between them.
 #[must_use]
 pub fn homes(root: &Path, name: &str) -> Vec<String> {

@@ -19,7 +19,7 @@ minutes net of waits and running them 268, as much building as the builders' own
 **Why it may wait.** The GM ruled on 2026-11-29 that crates built on a changed one are retested at develop-to-main, not
 staging-to-develop, unless there is precedent for frequent downstream problems ([check-tier-checks.md](check-tier-checks.md)); the
 builders' checks went on running them earlier still. On 2026-12-23 he asked that nothing be recompiled or retested without a strong reason
-(`specs/516-lane-builder-followups-11/request.md`).
+(`F516/request.md`).
 
 **The precedent against it, weighed.** The step was added (477 T326) after one change to `plan` reddened two `land` tests on develop. In
 the measured day 40 of its 65 red lines were two crates' tests, red in task after task. The other 25 were `lane` for 8 tasks and eight

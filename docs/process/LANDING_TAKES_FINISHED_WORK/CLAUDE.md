@@ -1,6 +1,6 @@
 A push lands only a feature's finished work, and a filing puts on `staging` only what the landing would take.
 
-- `active_task_holds`: a push touching an open feature (a `specs/<feature>/` the delta touches, or the one `.tooling/feature.json` names)
+- `active_task_holds`: a push touching an open feature (a `specs/open/features/<feature>/` the delta touches, or the one `.tooling/feature.json` names)
   is refused while a started task of it (`make task-start`), or a box nested under it, is open: this tree's own whatever the delta
   carries, another tree's only where the commits past `develop` carry its edits. A task nobody started, a mark of a tree gone, the
   GM-review box and a feature its status line closes hold nothing. The standalone tasks are held as one feature's are. An error refuses

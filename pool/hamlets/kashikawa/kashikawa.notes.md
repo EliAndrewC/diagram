@@ -441,7 +441,7 @@ chords. The GM ruled the maps may move (*"none of what we have done so far is in
 this one did - every seat re-rolled, wells, byres and the lane web with it. `settlement-review` DELTA
 pass: **ACCEPTABLE WITH NOTES** - nothing attributable to 140; the lane-ink residue it names
 (`lanes_bend_like_paths` on Kashikawa and Sawada) is feature 139's open class, now with coordinates in the
-review record (`specs/140-placement-segments/research.md` R5). Set-backs read as a rank; the measured
+review record (`F140/research.md` R5). Set-backs read as a rank; the measured
 corner-to-chord profile is in R5 too.
 
 ## 2026-08-28 - feature 145 (the solver moved the fan; the whole map re-rolled)
@@ -950,7 +950,7 @@ feature's research record.
 
 The GM asked for at least two bead glyphs on any stretch of bund that carries bund beans, having seen
 stretches with one. An edge of two to three bead spacings now carries two beads at its thirds instead of
-one at its middle, and a run that a drop leaves with a single bead loses it (`specs/247-two-beads-per-bund/`).
+one at its middle, and a run that a drop leaves with a single bead loses it (`F247`).
 The random stream is untouched: the manifest diff is the `bund_beans` list only. The independent
 `settlement-review` of the re-rolled map (2026-09-14, DELTA scope, all four bead-bearing hamlets in one
 dispatch) confirmed it from the two snapshots - every single-bead position removed and a pair laid in its
@@ -1021,7 +1021,7 @@ The review rounds re-laid three things here. The windbreak's east arm, which ran
 ## 2026-09-29 (feature 280): the modern-only forms taken off the map - the layout moved
 
 The GM's ruling of 2026-09-28 - "We should eliminate anything which is only modern" - and feature 280's sweep of the record
-(specs/280-modern-only-sweep/outcomes.md) moved what this map draws on every farmstead:
+(F280/outcomes.md) moved what this map draws on every farmstead:
 
 - **The bath is a room joined to the house**, not a shed (M22, research homesteads/740: a bath of one or two tsubo in two or three
   houses in ten by 1824-1842, beside the main door or at the far end of the stable wing; a bath standing on its own is found only in

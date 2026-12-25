@@ -71,7 +71,7 @@ pub fn page_session_listed(root: &Path, sid: &str) -> Option<PathBuf> {
 }
 
 // The feature directory and the task that page session `sid`'s brief names. The brief is found through the index
-// ([`page_session_listed`]), whose lines are `<sid> <brief path>`. The feature is the one that the brief's `specs/<feature>/` path
+// ([`page_session_listed`]), whose lines are `<sid> <brief path>`. The feature is the one that the brief's `specs/open/features/<feature>/` path
 // names; the task is the one its first line names (`# Brief - feature 449 task T197, ...`), else its file name's
 // (`t197-g2-checks.md`). None where the brief, the feature or the task is missing.
 #[must_use]

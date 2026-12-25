@@ -10,7 +10,7 @@ dispatched on the bundles `make process-format-bundle` writes. The agent reads t
 missed. An old-layout ident (`decision.md`) is neither checked nor reviewed until the roll-out rewrites it (FR-001); `no_ok_ident`
 holds every ident. The format doc, `docs/process/process-idents.md`, is rewritten at the roll-out; this file is not it.
 
-A rule's line is `` - `<name>` (checked|judged): `` its text, then its source in the spec (`specs/483-process-ident-format/`).
+A rule's line is `` - `<name>` (checked|judged): `` its text, then its source in the spec (`F483`).
 
 ## The rules
 
@@ -137,7 +137,7 @@ each says what breaks it.
 <!-- PROCESS: DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule, DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in -->
 - `history_on_change` (judged): every change to a rule's behavior adds a `history.md` entry weighing it, naming the task that
   made it. Two parts are mechanical: a changed exit names its rule, and the hand-in asks for the entry (483 T19, below); and
-  `check process-idents` refuses a ticked task line of a `specs/*/tasks.md`, `tasks-done.md` or its `archive/tasks-done/` parts
+  `check process-idents` refuses a ticked task line of a `specs/open/features/*/tasks.md`, `tasks-done.md` or its `archive/tasks-done/` parts
   that carries the marker `` changes `<IDENT>.<rule>` `` of a new-layout ident unless that ident's `history.md` names its
   `<feature> T<n>`, the refusal naming this rule. A task line changing a rule carries the marker; a line that only mentions a
   rule owes no entry, since `history.md` records decisions weighed, never what was done. Scenario: a task widens a rule's exit

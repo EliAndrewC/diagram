@@ -9,7 +9,7 @@ Part 1 of [measurement-doc-reading.md](../measurement-doc-reading.md), which lis
 | A1 | 8-9 | process-idents.md holds the self-assessment runs | HOLDS | docs/process/process-idents.md:79-81 | |
 | A2 | 10-12 | facts read from the code as built, 479 T32, 2026-12-07 | CANNOT-TELL | git log: be24675412, 2026-12-07 | re-read HOLDS (git log of the file); the sentence now also names this audit |
 | A3 | 11-12 | the reference table names a module and a test per concept | HOLDS | docs/process/measurement.md:444-470 | |
-| A4 | 17-18 | spec-kit tasks live in specs/<NNN-slug>/tasks.md | HOLDS | specs/479-process-idents/tasks.md | |
+| A4 | 17-18 | spec-kit tasks live in specs/open/features/<NNN-slug>/tasks.md | HOLDS | F479/tasks.md | |
 | A5 | 22-23 | a builder works in a pool tree | HOLDS | Makefile:878 | |
 | A6 | 23 | a builder ends by handing in one commit, make builder-done | HOLDS | Makefile:878 | |
 | A7 | 24-25 | review agents: a plan review, a claims check, a pop-up check, a round arbiter | WRONG | task_time/book/cats.rs:70-87 (`review_cat`) | now "a plan review, a claims round, a record or pop-up check, the round arbiter ... section 4 lists the kinds"; re-read HOLDS (cats.rs:68-88) |

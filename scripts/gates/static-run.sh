@@ -12,7 +12,7 @@
 # command (`rust/gate/crates/rustc/src/rustc/kept.rs`), share the one run's directory lock (`runlock.rs`: the outermost make above
 # them is one run), and each compile takes a machine-wide build slot (`slot.rs`), which keeps the machine's compiles bounded as
 # before; the rest read the tree and write only their own temporary directories. So every step starts at once and the wall time is
-# the longest step's, not their sum (measured in specs/468-landing-lane-pipeline: `rust lint` and `rust cover` are nearly all of it).
+# the longest step's, not their sum (measured in F468: `rust lint` and `rust cover` are nearly all of it).
 #
 # REUSE: the Rust steps keep each crate's green result and run again only where its inputs moved (449 T93), so a second attempt
 # re-runs only the crates its fix touched; the other steps are seconds each and run beside the Rust ones, hidden in their wall time.

@@ -15,7 +15,7 @@ use serde_json::Value;
 use super::room;
 use super::{int, newest_first, records, seeds_of, text, truthy, Repo, ENGINE_PATHS};
 
-const AUDIT: &str = "specs/328-match-the-research/audit";
+const AUDIT: &str = "F328/audit";
 static SEEDS: LazyLock<Regex> = LazyLock::new(|| {
     l7r_base::regex::build(r"(?i)\bseeds?\s+((?:\d+(?:\s*,\s*|\s+and\s+|\s*,\s*and\s+)?)+)")
         .unwrap_or_else(|e| unreachable!("{e}"))

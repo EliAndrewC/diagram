@@ -19,8 +19,7 @@ use crate::record::py_lines;
 
 const LOCK: &str = "download-ids.lock";
 const LEDGER: &str = "download-ids.jsonl";
-const HR_BEGIN: &str =
-    "<!-- high-risk: imported from specs/312-uncited-source-catalog/high-risk-sources.md -->";
+const HR_BEGIN: &str = "<!-- high-risk: imported from F312/high-risk-sources.md -->";
 const HR_END: &str = "<!-- high-risk: end -->";
 const GM_BEGIN: &str =
     "<!-- imported: the GM's TO-DOWNLOAD.md from here to the end, entries given their mark lines -->";

@@ -70,14 +70,6 @@
     {
       "file": "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/ident.json",
       "name": "tests/hooks/test-escalation-hooks.sh"
-    },
-    {
-      "file": "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/measurements/results/2026-12-25T08-19-30Z/commands.txt",
-      "name": "specs/461-landing-lane/tasks.md"
-    },
-    {
-      "file": "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/measurements/results/2026-12-25T08-19-30Z/commands.txt",
-      "name": "specs/464-develop-to-main-tier/tasks.md"
     }
   ],
   "rules": [

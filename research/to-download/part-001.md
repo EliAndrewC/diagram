@@ -22,7 +22,7 @@ part, that part stays done.
 
 ---
 
-<!-- high-risk: imported from specs/312-uncited-source-catalog/high-risk-sources.md -->
+<!-- high-risk: imported from F312/high-risk-sources.md -->
 ## High-risk sources: download before feature 312 can close
 
 The GM, 2026-10-02 (verbatim in `request.md`): a cited source the archive cannot fetch now may never have been read, so

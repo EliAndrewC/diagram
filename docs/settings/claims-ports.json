@@ -15,7 +15,7 @@
     "rust/mode_a/src/compound.rs",
     "rust/mode_a/src/compound/"
    ],
-   "derivation": "specs/449-rust-codebase/derivations/T208-compound.md"
+   "derivation": "F449/derivations/T208-compound.md"
   },
   "l7r/diagram/compound_example.py": {
    "by": "449 T152",
@@ -23,7 +23,7 @@
     "rust/mode_a/src/compound.rs",
     "rust/mode_a/src/compound/"
    ],
-   "derivation": "specs/449-rust-codebase/derivations/T208-compound.md"
+   "derivation": "F449/derivations/T208-compound.md"
   },
   "l7r/diagram/compound_model.py": {
    "by": "449 T152",
@@ -31,7 +31,7 @@
     "rust/mode_a/src/compound.rs",
     "rust/mode_a/src/compound/"
    ],
-   "derivation": "specs/449-rust-codebase/derivations/T208-compound.md"
+   "derivation": "F449/derivations/T208-compound.md"
   },
   "l7r/diagram/compound_parts.py": {
    "by": "449 T152",
@@ -39,7 +39,7 @@
     "rust/mode_a/src/compound.rs",
     "rust/mode_a/src/compound/"
    ],
-   "derivation": "specs/449-rust-codebase/derivations/T208-compound.md"
+   "derivation": "F449/derivations/T208-compound.md"
   },
   "l7r/diagram/compound_view.py": {
    "by": "449 T152",
@@ -47,7 +47,7 @@
     "rust/mode_a/src/compound.rs",
     "rust/mode_a/src/compound/"
    ],
-   "derivation": "specs/449-rust-codebase/derivations/T208-compound.md"
+   "derivation": "F449/derivations/T208-compound.md"
   },
   "l7r/diagram/well_gear.py": {
    "by": "449 T152",
@@ -55,47 +55,47 @@
     "rust/mode_a/src/compound.rs",
     "rust/mode_a/src/compound/"
    ],
-   "derivation": "specs/449-rust-codebase/derivations/T208-compound.md"
+   "derivation": "F449/derivations/T208-compound.md"
   },
   "l7r/diagram/labels/__init__.py": {
    "by": "449 T202",
    "as": "rust/mode_a/src/caption_place/",
-   "derivation": "specs/449-rust-codebase/derivations/T198-placer.md"
+   "derivation": "F449/derivations/T198-placer.md"
   },
   "l7r/diagram/labels/geom.py": {
    "by": "449 T202",
    "as": "rust/mode_a/src/caption_place/",
-   "derivation": "specs/449-rust-codebase/derivations/T198-placer.md"
+   "derivation": "F449/derivations/T198-placer.md"
   },
   "l7r/diagram/labels/hand_sheet.py": {
    "by": "449 T202",
    "as": "rust/mode_a/src/caption_place/",
-   "derivation": "specs/449-rust-codebase/derivations/T198-placer.md"
+   "derivation": "F449/derivations/T198-placer.md"
   },
   "l7r/diagram/labels/layout.py": {
    "by": "449 T202",
    "as": "rust/mode_a/src/caption_place/",
-   "derivation": "specs/449-rust-codebase/derivations/T198-placer.md"
+   "derivation": "F449/derivations/T198-placer.md"
   },
   "l7r/diagram/labels/obstacles.py": {
    "by": "449 T202",
    "as": "rust/mode_a/src/caption_place/",
-   "derivation": "specs/449-rust-codebase/derivations/T198-placer.md"
+   "derivation": "F449/derivations/T198-placer.md"
   },
   "l7r/diagram/labels/placer.py": {
    "by": "449 T202",
    "as": "rust/mode_a/src/caption_place/",
-   "derivation": "specs/449-rust-codebase/derivations/T198-placer.md"
+   "derivation": "F449/derivations/T198-placer.md"
   },
   "l7r/diagram/labels/standard.py": {
    "by": "449 T202",
    "as": "rust/mode_a/src/caption_place/",
-   "derivation": "specs/449-rust-codebase/derivations/T198-placer.md"
+   "derivation": "F449/derivations/T198-placer.md"
   },
   "l7r/diagram/labels/svg.py": {
    "by": "449 T202",
    "as": "rust/mode_a/src/caption_place/",
-   "derivation": "specs/449-rust-codebase/derivations/T198-placer.md"
+   "derivation": "F449/derivations/T198-placer.md"
   }
  },
  "ports": {

@@ -21,7 +21,7 @@ carries:
 - `TREE=<the tree>` (`<TREE>` below): the cycle's own paperwork tree, `make paperwork-tree FOR=spec-cycle-<feature>`'s printed
   path, made off `staging`'s tip so the session never waits on its own tree (477 T656), or the coordinator's tree
   (`/diagram/.worktrees/coordinator`; the key `coordinator_hooks.rs` writes, `CLONE=` until 476 T16); and `FEATURE=<the number>` (its
-  directory is the one `specs/<number>-*` names);
+  directory is the one `specs/open/features/<number>-*` names);
 - `WHAT=<what to draft>`: an amendment to the spec, to the plan, or a new feature's first spec, in a sentence;
 - `HEADING=<the request.md section that holds the GM's words>`;
 - `TASK=<T<n>>` where the amendment serves a task line of `tasks.md` (optional);
@@ -120,10 +120,10 @@ at the start rather than at round 1's draft, so drafter and judge read one text 
 
 <!-- PROCESS: LATER_ROUND_READS_DIFF.later_round_rewritten -->
 <!-- PROCESS: LATER_ROUND_READS_DIFF.routed_to_verify -->
-2. **Judge, round n.** Dispatch `spec-fidelity`: `MODE 2: SPECIFICATION REVIEW of feature specs/<feature dir> in <TREE>, at commit
-   <sha> (git -C <TREE> show <sha>: the amendment). The GM's request, verbatim: specs/<feature dir>/request.md, the section
+2. **Judge, round n.** Dispatch `spec-fidelity`: `MODE 2: SPECIFICATION REVIEW of feature specs/open/features/<feature dir> in <TREE>, at commit
+   <sha> (git -C <TREE> show <sha>: the amendment). The GM's request, verbatim: specs/open/features/<feature dir>/request.md, the section
    "<HEADING>"; read it whole (a split request.md is an index naming the request/ part that holds it, 477 T294). REQUEST_AT=<START>: read the request as it stood there (git -C <TREE> show
-   <START>:<its path>), never the live file; words the GM added since are the next amendment's, raise no item on them.` Name `specs/<feature dir>` in the prompt: `review_round_hooks.rs` counts the feature's rounds by it
+   <START>:<its path>), never the live file; words the GM added since are the next amendment's, raise no item on them.` Name `specs/open/features/<feature dir>` in the prompt: `review_round_hooks.rs` counts the feature's rounds by it
    and, on every round after the first, rewrites the prompt with the previous verdict and the diff and routes it to
    `spec-fidelity-verify` - dispatch it as `spec-fidelity` every round and let the guard route it. Wait for its reply with
    `make wait-reply FORM=spec-fidelity` (above). A refusal by a guard is answered as
@@ -157,7 +157,7 @@ at the start rather than at round 1's draft, so drafter and judge read one text 
      OUTPUT=<its output_file> REPLY=<COMMON>/l7r-spec-cycle/<FEATURE>-plan-review.md`, exit 3 run again. The reviewer records
      its verdict itself (`make plan-verdict ... BLOCKS=1 AS=spec-fidelity`). On `CLEAR`, commit the record:
      `git -C <TREE> commit -m "<FEATURE> <TASK>: the amendment's plan blocks reviewed, CLEAR" --
-     specs/<feature dir>/plan-review.json`, and run `make plan-delta F=<FEATURE>` again: it must say no block is owed. On
+     specs/open/features/<feature dir>/plan-review.json`, and run `make plan-delta F=<FEATURE>` again: it must say no block is owed. On
      `BLOCKED`, a guard's refusal (the plan-round cap) or blocks still owed: the cycle ends (step 7) with `plan review <BLOCKED:
      its first decision ruled NOT LEGITIMATE | the refusal, a clause | still owed: <the blocks>>`; the session asks the next
      amendment or the arbiter.
@@ -176,20 +176,20 @@ at the start rather than at round 1's draft, so drafter and judge read one text 
      owed pass of the session with your words. `COMMIT=` commits the rows it wrote and nothing else: another cycle's uncommitted rows in
      the same ledger stay in the tree for that cycle (467 T42), which a `git commit -- docs/records/review-ledger/` would take whole. Never
      commit the ledger by hand.
-   - The task line, where `TASK` is given: read its line in `specs/<feature dir>/tasks.md` and the amendment's diff. Where the line
+   - The task line, where `TASK` is given: read its line in `specs/open/features/<feature dir>/tasks.md` and the amendment's diff. Where the line
      names a requirement, decision or scope the amendment changed - an FR id renumbered, a scope widened or narrowed, a figure the
      spec now states otherwise - Edit the line to match, in the spec's words, its id, box and tags untouched; where nothing it names
      changed, leave it. Never tick a box.
    <!-- PROCESS: WHO_MAY_WRITE_WHERE.spec_commits_own_feature -->
    - Commit the task line, if you changed it: `git -C <TREE> commit -m "<FEATURE> <TASK>: the task line aligned to the amendment"
-     -- specs/<feature dir>/tasks.md`, the pathspec keeping another cycle's staged files out of it (467 T32, `spec_commit_hooks.rs`).
+     -- specs/open/features/<feature dir>/tasks.md`, the pathspec keeping another cycle's staged files out of it (467 T32, `spec_commit_hooks.rs`).
      Unchanged, no commit. Never push, land, rebase or amend.
    - In a paperwork tree (its path under `/diagram/.worktrees/paperwork-`), file the cycle's commits before the reply:
      `cd <TREE> && make file-staged COMMITTED=1`; a refusal or stop goes in the reply's clause, the tree left for the session (477
      T656: the session drops the tree once you have replied, and `make paperwork-tree-drop` refuses a tree holding work `staging`
      lacks).
 7. **Return ONE line** and stop, nothing before or after it. Its `later words` clause: `git -C <TREE> diff --quiet <START> --
-   specs/<feature dir>/request.md specs/<feature dir>/request/` and `git -C <TREE> ls-files --others --exclude-standard --` on the
+   specs/open/features/<feature dir>/request.md specs/open/features/<feature dir>/request/` and `git -C <TREE> ls-files --others --exclude-standard --` on the
    same paths - both silent, `none`; else `request moved since <START>, the next amendment's`.
 
 ```

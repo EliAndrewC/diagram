@@ -2,10 +2,10 @@
 
 <!-- PROCESS: GUESS -->
 
-Copy to `specs/444-work-budget-program/phases/<stage>.md` and tick each box, in order, as its step is done; each box carries
+Copy to `F444/phases/<stage>.md` and tick each box, in order, as its step is done; each box carries
 the evidence beside it (a path, a ledger row, a figure with its run). `make land` refuses a `phase: <stage>` task of feature 444
 while this file is absent, short of any of the eight boxes, or holds one unticked (feature 443 FR-010). The steps are section 3 of
-the design the GM approved on 2026-10-28 (`specs/443-work-budget-tooling/request.md`).
+the design the GM approved on 2026-10-28 (`F443/request.md`).
 
 - [ ] 1. **Contract.** What the phase reads from the manifest and what it writes; the research claims that govern it (from the
   claims index); the cohort properties it must keep.

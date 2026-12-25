@@ -23,7 +23,7 @@ The cap is 100 lines, clippy's `too_many_lines` (the GM, 2026-10-10, feature 370
 
 - **Why 100 and not 50, the default when the cap was set**: of 1,209 public repositories that set the value (GitHub code
   search, 2026-10-10), 131 chose 100, the second most common value and the most common chosen over that default
-  (`specs/370-function-length-gate/research.md` R1).
+  (`F370/research.md` R1).
 - **The cap is not a call for small functions.** The rule that a function should be ten lines is rejected: cutting a design too small
   damages it more than length does, and a long function that does one thing is sound. Split where the parts stand on their own; where
   the body must stay whole, say why at its definition. No check can judge this.
@@ -80,7 +80,7 @@ no person's name. A reason is never dropped with the history around it. No check
   Where one file mixes the two, derive the first kind of fact and keep the second.
 - **A safety property the list gave moves into a test** that fails loudly, proven to fire on a made-up case before it is trusted.
 - **The order of work**: count who reads each name, since most of a grown list has no reader and simply goes; write the test of the
-  surface against the file as it stands; derive; run the gate. The worked example is `specs/027-init-star-imports/`: 3,148 lines of
+  surface against the file as it stands; derive; run the gate. The worked example is `F027`: 3,148 lines of
   Python imports became 63 with no reader changed.
 
 No check finds such a list; the file-length check's refusal sends a reader here in other words.

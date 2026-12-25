@@ -9,7 +9,7 @@
 // open-features [--root <repo>] --check            exit 1, with the line to add, when an open feature's tags are missing or unknown,
 //                                                 or a feature or a task stands in the wrong folder for its state
 // open-features [--root <repo>] --settle           moves each of those to the folder of its state, the move staged
-// open-features --state <specs/NNN-slug>           one feature's state
+// open-features --state <specs/open/features/NNN-slug>           one feature's state
 // open-features --closed-by-status <dir>           `yes` when the spec's status line closes it, else `no`
 // open-features --holding <dir>                    the open boxes that hold the landing, one a line (none: it may land)
 // open-features [--root <repo>] --each-state <dir>...  each directory's state, one a line; one that cannot be read is an

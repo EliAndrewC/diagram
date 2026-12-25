@@ -2,7 +2,7 @@
 
 **Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
+**Input**: Feature specification from `/specs/open/features/[###-feature-name]/spec.md`
 
 **Note**: `spec-amend` starts a feature's first plan from this template (`docs/process/feature-work/part-1.md`, "The route").
 

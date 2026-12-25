@@ -102,14 +102,14 @@ fn stem(derivation: &str) -> String {
         .map_or_else(|| name.clone(), str::to_owned)
 }
 
-// The folder two levels above the derivation: `specs/<feature>/`, above its `phases/`.
+// The folder two levels above the derivation: `specs/open/features/<feature>/`, above its `phases/`.
 fn grandparent(path: &Path) -> R<&Path> {
     path.parent()
         .and_then(Path::parent)
         .ok_or_else(|| "IndexError: the derivation has no feature above it".to_owned())
 }
 
-// Does the round arbiter's log of the derivation's feature (`specs/<feature>/arbiter.jsonl`, beside its `phases/`) hold an ACCEPT
+// Does the round arbiter's log of the derivation's feature (`specs/open/features/<feature>/arbiter.jsonl`, beside its `phases/`) hold an ACCEPT
 // at `trigger` naming `phase` - in its trigger or its instruction? A greenfield derivation's rounds run under its own name
 // (`<stage>_greenfield`), so an accept naming that names the stage too.
 fn accepted_by(root: &Path, derivation: &str, phase: &str, trigger: &str) -> R<bool> {

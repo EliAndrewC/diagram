@@ -68,7 +68,7 @@ pub(super) fn carried(
 }
 
 // The tree `of`, which git merged from `sides` with no conflict, with the rolled boxes put right. git's text merge can lay an edit's
-// lines under another box, where one side rolled the edited box over into a part. Each `specs/*/tasks.md` both sides changed in which
+// lines under another box, where one side rolled the edited box over into a part. Each `specs/open/features/*/tasks.md` both sides changed in which
 // that happened is merged again by the union of the sides with the box put back ([`rolled::unrolled`]), and the edit is laid in the
 // part. `base` is the sides' merge base.
 pub(super) fn clean(tree: &Path, base: &str, sides: [&str; 2], of: &str) -> Result<String, String> {

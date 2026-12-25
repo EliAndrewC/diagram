@@ -1,5 +1,5 @@
 // The cutover is refused while the clone's git directory holds an entry nobody has decided about. [`ENTRIES`](super::ENTRIES) is
-// the fixed inventory of `specs/463-develop-branch-layout/migration.md`, so an entry made after it was taken would be left behind
+// the fixed inventory of `F463/migration.md`, so an entry made after it was taken would be left behind
 // with the clone without a word. Each entry that is in no class of the inventory and was written since ([`INVENTORY`]) is named,
 // until it is classed here or in `ENTRIES`, or taken out of the git directory.
 //

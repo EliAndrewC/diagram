@@ -8,9 +8,9 @@
 // Rust under `rust/` that the claims walk reads, `rust/parked` included), and every line of the two procedure documents and their parts.
 // One that names a ruling of the GM's ([`NAMES`]) must name, in the same comment or line, a record that holds his words and exists, a
 // feature's file by its number (`F498/request.md`) or by its path:
-// `specs/<NNN-slug>/request.md` or a part of it (or the `gm-request.md` gm-assistant opens for him), `docs/gm-rulings.md` or one of its
-// parts (`docs/gm-rulings/part-<n>.md`), `specs/<NNN-slug>/gm-review.jsonl` (a `make gm-reviewed` row, which carries `gm_words`), or a
-// feature's dated rulings file, `specs/<NNN-slug>/rulings-YYYY-MM-DD.md`, which holds his rulings verbatim.
+// `specs/open/features/<NNN-slug>/request.md` or a part of it (or the `gm-request.md` gm-assistant opens for him), `docs/gm-rulings.md` or one of its
+// parts (`docs/gm-rulings/part-<n>.md`), `specs/open/features/<NNN-slug>/gm-review.jsonl` (a `make gm-reviewed` row, which carries `gm_words`), or a
+// feature's dated rulings file, `specs/open/features/<NNN-slug>/rulings-YYYY-MM-DD.md`, which holds his rulings verbatim.
 //
 // NOT a record: a `tasks.md`, an `audit.md` or a commit message that quotes him. Each quotes a sentence of his second-hand, beside a
 // session's own sentences and for the session's purpose, and since the words are not checked (below) a pointer at one would pass on a

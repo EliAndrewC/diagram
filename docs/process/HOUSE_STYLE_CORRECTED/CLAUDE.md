@@ -6,7 +6,7 @@ A dash or a British spelling is corrected where written; `make quick` fails on a
   correction is refused. No escape: write the house form, or quote the words (`quotations_held`).
 - `quotations_held`: a code span, 「」, 『』, curly quotes, `<q>`, `<blockquote>` and a `SOURCE: GM NOTES` block keep their
   words, and in a `.md`, `.html` or `.txt` file a straight-quoted span on one line.
-- `gm_words_reported`: `specs/<feature>/request.md` and its `request/` parts are never corrected: an edit with a hit there is
+- `gm_words_reported`: `specs/open/features/<feature>/request.md` and its `request/` parts are never corrected: an edit with a hit there is
   refused, a Bash write warned and run as typed.
 - `rule_files_exempt`: the files that state or quote the rule (the hook's `EXEMPT` list), `tests/hooks/fixtures/`,
   `/host-l7r-repo`, `l7r.md` and `gm-request.md` are not read.

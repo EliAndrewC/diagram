@@ -186,7 +186,7 @@ fn kept_once(root: &Path, merged: &[&String]) -> Result<Vec<String>, String> {
     Ok(done)
 }
 
-// Each `specs/*/tasks.md` the picked commit `sha` changes that git merged cleanly (not one of `unmerged`), its bare open boxes given the
+// Each `specs/open/features/*/tasks.md` the picked commit `sha` changes that git merged cleanly (not one of `unmerged`), its bare open boxes given the
 // lines HEAD or `sha` holds under them ([`super::boxes`]) and staged; each file so changed. It is asked beside a conflict
 // ([`resolve_all`]) and after a pick with none ([`super::taken::picked`] and the no-commit form's clean apply), where no conflict rule runs
 // and a box whose lines the clone had lost would stay bare though the builder's tree holds them. The commit's own paths are read

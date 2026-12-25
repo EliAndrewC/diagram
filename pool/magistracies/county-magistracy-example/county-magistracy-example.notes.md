@@ -365,7 +365,7 @@ Coverage 32%, perimeter-hugging 71%, nothing overflows; every registered check p
 2026-11-19 (feature 449 T152): the program rebuilt as data, `county-magistracy-example.compound.json`, from docs/guidance/maps/building-programs.md's
 county magistrate's manor program, these notes' knobs and particulars and the sizes the sheet drew (the old builder's program is old
 code, unread), and drawn by the compound generator rebuilt in Rust from its derivation
-(`specs/449-rust-codebase/derivations/T208-compound.md`). The four rolled knobs above are re-rolled by the docs' formula on every draw
+(`F449/derivations/T208-compound.md`). The four rolled knobs above are re-rolled by the docs' formula on every draw
 and held to the forms recorded (granary form earth-walled kura; main gate form one-bay gate; servants' quarters form a door to each
 dwelling; vegetable garden site west of the residence). Where the composition moved, each a knob of the program: the office hall
 centered between the outer court's columns (65.5 to 178.5 ft), the hearing court centered under it (82 to 162 ft), the middle gate in

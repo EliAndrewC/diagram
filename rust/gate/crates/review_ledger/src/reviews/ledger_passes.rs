@@ -21,7 +21,7 @@
 //                                           BEFORE=`, whose write takes every session's: `pick.rs`)
 // ledger-owed --write ... --commit "<message>"
 //                                           the rows written, committed alone onto HEAD's ledger (`own_commit.rs`)
-// ledger-owed --write specs/<feature dir>/ --landing <feature dir> --tasks "<ids>"
+// ledger-owed --write specs/open/features/<feature dir>/ --landing <feature dir> --tasks "<ids>"
 //                                           a hand-in's write: the passes of its own tasks and those traced to the
 //                                           feature, but none of another open task (`left.rs`)
 // ledger-owed --write-plan-reviews [--landing <feature dir> --tasks "<ids>"]

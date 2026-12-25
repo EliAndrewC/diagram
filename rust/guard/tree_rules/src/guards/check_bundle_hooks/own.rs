@@ -5,7 +5,7 @@
 // - its BUILDER: the agent that dispatched it, read from its prompt's `BUILDER-BRIEF` marker, else its meta file's description, as the
 //   Stop hook reads a builder (`l7r_event_log::agents::builder_brief`, a bundle's builder every member);
 // - its PAGE SESSION's brief (`L7R_PAGE_SESSION`, the `make page-session` runner's id, looked up in the clone's
-//   `page-sessions/index.txt`): the feature its `specs/<feature>/` path names, the task its first line names (`# Brief - feature 449
+//   `page-sessions/index.txt`): the feature its `specs/open/features/<feature>/` path names, the task its first line names (`# Brief - feature 449
 //   task T197, ...`), else its file name's (`t197-g2-checks.md`).
 //
 // Where none of them says, the caller (`decide_first`) falls back to the mark and tells the check to name its task.

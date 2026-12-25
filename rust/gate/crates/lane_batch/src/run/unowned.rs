@@ -10,14 +10,14 @@
 // next snapshot is reviewed afresh. That is what a fault of a filing, and not of the batch, costs.
 //
 // A file's owner is the last commit of the candidate past `origin/main` that wrote it and is not the batch's own, so the session's
-// filing; where there is none, a file under `specs/<feature>/` is that feature's spec's, and any other is main's own. The batch's own
+// filing; where there is none, a file under `specs/open/features/<feature>/` is that feature's spec's, and any other is main's own. The batch's own
 // commits (its changes and its review-only commits) are passed over because one of them may be the last to have written in a directory
 // whose fault is not its own.
 //
 // Two kinds of row are read in their own way:
 //
 // - The push's `closing` row names a feature by its directory's name alone, so the files it names are each such feature's
-//   `specs/<feature>/`. What the closing owes is paid on `develop`, which moves the snapshot. An arbiter's open fix, the one reason
+//   `specs/open/features/<feature>/`. What the closing owes is paid on `develop`, which moves the snapshot. An arbiter's open fix, the one reason
 //   that names no feature, is a row that names no file.
 // - The record gate's listing names the question pages that differ from `develop` beside `l7r_gate_core::record::units::AT_DEVELOP`.
 //   Where that row is the only one and `develop` answers every unit it owes, no step is left to the session, and the `owed` line says
@@ -58,8 +58,8 @@ pub const EVENT: &str = "unowned";
 // alone (`449-rust-codebase owes its implementation check ...`), never by a path.
 const CLOSING: &str = "a feature this push closes owes what closing owes";
 
-// The paths `text` names, each a file of `tree` or a path under `specs/<feature>/`. A leading `/` and a `:<line>` are cut. In the
-// push's closing row ([`CLOSING`]), each feature its reasons name counts as `specs/<feature>/`: such a row names no path, so without
+// The paths `text` names, each a file of `tree` or a path under `specs/open/features/<feature>/`. A leading `/` and a `:<line>` are cut. In the
+// push's closing row ([`CLOSING`]), each feature its reasons name counts as `specs/open/features/<feature>/`: such a row names no path, so without
 // this it would seem to name no file.
 #[must_use]
 pub fn paths(tree: &Path, text: &str) -> Vec<String> {

@@ -2,7 +2,7 @@
 
 `make hamlet SPEC=pool/hamlets/<name>/<name>.spec.json` runs `src/bin/hamlet.rs`, which calls `driver::roll` and writes
 `<name>.driver.svg` and `<name>.driver.json` beside the spec. What each stage is handed is
-`specs/444-work-budget-program/t42-brief.md`. `make work-budget` runs `hamlet --budget`, built with the counters, and sets each
+`F444/t42-brief.md`. `make work-budget` runs `hamlet --budget`, built with the counters, and sets each
 stage's operations against `docs/settings/work-budget.json`.
 
 | file | look here when |

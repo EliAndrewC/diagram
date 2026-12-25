@@ -79,71 +79,71 @@ one for the questions that fit no kind), or, with no sections, by line.
 | RN-117 | `rust/gate/crates/ci/src/ci/gated.rs` | the expedite's uses, for the reviewer to watch |
 | RN-118 | `rust/gate/crates/task_add/src/task_add/fold.rs` | named in D2: when to require or default to folding is the reviewer's question |
 | RN-119 | `scripts/container/builder-brief.md` | the builder-reuse knob, for the reviewer to affect |
-| RN-120 | `specs/449-rust-codebase/port-talk-handoff.md` | the agenda of the reviewer talk: lane defects, the builder-priority drift, the builder count |
-| RN-121 | `specs/449-rust-codebase/port-talk-interrogations-draft.md` | catalog kind 1 |
-| RN-122 | `specs/449-rust-codebase/port-talk-interrogations-draft.md` | catalog kind 2 |
-| RN-123 | `specs/449-rust-codebase/port-talk-interrogations-draft.md` | catalog kind 3 |
-| RN-124 | `specs/449-rust-codebase/port-talk-interrogations-draft.md` | catalog kind 4 |
-| RN-125 | `specs/449-rust-codebase/port-talk-interrogations-draft.md` | catalog kind 5 |
-| RN-126 | `specs/449-rust-codebase/port-talk-interrogations-draft.md` | catalog kind 6 |
-| RN-127 | `specs/449-rust-codebase/port-talk-interrogations-draft.md` | catalog kind 7 |
-| RN-128 | `specs/449-rust-codebase/port-talk-interrogations-draft.md` | catalog kind 8 |
-| RN-129 | `specs/449-rust-codebase/port-talk-interrogations-draft.md` | catalog kind 9 |
-| RN-130 | `specs/449-rust-codebase/port-talk-interrogations-draft.md` | catalog kind 10 |
-| RN-131 | `specs/449-rust-codebase/port-talk-interrogations-draft.md` | catalog kind 11 |
-| RN-132 | `specs/449-rust-codebase/port-talk-interrogations-draft.md` | catalog kind 12 |
-| RN-133 | `specs/449-rust-codebase/port-talk-interrogations-draft.md` | catalog kind 13 |
-| RN-134 | `specs/449-rust-codebase/port-talk-interrogations-draft.md` | catalog kind 14 |
-| RN-135 | `specs/449-rust-codebase/port-talk-interrogations-draft.md` | catalog kind 15 |
-| RN-136 | `specs/449-rust-codebase/port-talk-interrogations-draft.md` | catalog kind 16 |
-| RN-137 | `specs/449-rust-codebase/port-talk-interrogations-draft.md` | catalog kind 17 |
-| RN-138 | `specs/449-rust-codebase/port-talk-interrogations-draft.md` | catalog kind 18 |
-| RN-139 | `specs/449-rust-codebase/port-talk-interrogations-draft.md` | catalog kind 19 |
-| RN-140 | `specs/449-rust-codebase/port-talk-interrogations-draft.md` | catalog kind 20 |
-| RN-141 | `specs/449-rust-codebase/port-talk-interrogations-draft.md` | the questions that fit no kind |
-| RN-142 | `specs/451-time-retro-and-efficiency/archive/plan-done/057-T36-T530.md` | T522, built for the eighth message's concern |
-| RN-143 | `specs/451-time-retro-and-efficiency/archive/plan-done/062-T513-T537.md` | T528, built for the eighth message's concern |
-| RN-144 | `specs/451-time-retro-and-efficiency/archive/plan-done/062-T513-T537.md` | T529, built for the eighth message's concern |
-| RN-145 | `specs/451-time-retro-and-efficiency/archive/plan-done/062-T513-T537.md` | T532, built for the fifteenth message's concern |
-| RN-146 | `specs/451-time-retro-and-efficiency/archive/plan-done/063-T536-T536.md` | T536, measured for the seventeenth and eighteenth messages |
-| RN-147 | `specs/451-time-retro-and-efficiency/archive/tasks-done/009-T467-T517.md` | T512, figures for the GM to judge whether a reviewer would need them |
-| RN-148 | `specs/451-time-retro-and-efficiency/archive/tasks-done/010-T518-T539.md` | T532 done |
-| RN-149 | `specs/451-time-retro-and-efficiency/archive/tasks-done/010-T518-T539.md` | T536 done |
-| RN-150 | `specs/451-time-retro-and-efficiency/request.md` | the GM: the figures to prepare the discussion of what a reviewer would need |
-| RN-151 | `specs/461-landing-lane/archive/plan-done/010-T126-T126.md` | D19, the knobs for the reviewer to consider |
-| RN-152 | `specs/461-landing-lane/archive/plan-done/010-T126-T126.md` | D23, the counts for the GM and the reviewer |
-| RN-153 | `specs/461-landing-lane/archive/plan-done/012-T35-T153.md` | T35, the builder count, measured |
-| RN-154 | `specs/461-landing-lane/archive/tasks-done/001-T01-T59.md` | T35 done |
-| RN-155 | `specs/461-landing-lane/archive/tasks-done/002-T60-T152.md` | T143, each promise ruling counted for the reviewer |
-| RN-156 | `specs/461-landing-lane/archive/tasks-done/003-T153-T173.md` | T170, the official expedite route left the reviewer's |
-| RN-157 | `specs/461-landing-lane/archive/tasks-done/004-T135-T172.md` | T172, findings counted by class for the reviewer |
-| RN-158 | `specs/461-landing-lane/archive/tasks-done/086-T224-T224.md` | T224, from the GM's question on a hook against promises |
-| RN-159 | `specs/461-landing-lane/plan.md` | D12, reopened if the reviewer wants the comparison standing |
-| RN-160 | `specs/461-landing-lane/plan.md` | the review-tier knob, for the reviewer to move |
-| RN-161 | `specs/461-landing-lane/request.md` | the GM: knobs and measurements so the eventual reviewer can adjust them |
-| RN-162 | `specs/461-landing-lane/request.md` | the official expedite route, the reviewer's to build |
-| RN-163 | `specs/461-landing-lane/request.md` | the GM: does the reviewer hold a hook against promises in place of tooling fixes |
-| RN-164 | `specs/461-landing-lane/spec.md` | US7, knobs and counts for the GM and the reviewer |
-| RN-165 | `specs/461-landing-lane/spec.md` | the requirements built on the reviewer's concerns |
-| RN-166 | `specs/461-landing-lane/spec.md` | the reviewer's own feature, T512's figures its first data |
-| RN-167 | `specs/462-efficiency-backlog/request.md` | the GM: with no reviewer yet he must be it |
-| RN-168 | `specs/462-efficiency-backlog/spec.md` | named in D2: FR-005 |
-| RN-169 | `specs/462-efficiency-backlog/tasks-done.md` | T562, disk metrics the sixth message asked for |
-| RN-170 | `specs/462-efficiency-backlog/tasks-done.md` | T588, the builder-reuse knob |
-| RN-171 | `specs/463-develop-branch-layout/migration.md` | the system made stable before the process reviewer |
-| RN-172 | `specs/463-develop-branch-layout/spec.md` | US2, its counts to the GM and the reviewer |
-| RN-173 | `specs/463-develop-branch-layout/spec.md` | FR-006, the base a knob the reviewer can reach |
-| RN-174 | `specs/464-develop-to-main-tier/archive/tasks-done/001-T01-T21.md` | T06, findings counted by class for the reviewer |
-| RN-175 | `specs/464-develop-to-main-tier/spec.md` | what runs at develop-to-main, for the reviewer to measure and evaluate |
-| RN-176 | `specs/467-guard-hook-correctness/request.md` | the GM: features kept small until the reviewer measures what size costs |
-| RN-177 | `specs/470-builder-throughput/gm-review.jsonl` | named in D2 |
-| RN-178 | `specs/476-step-11-shakedown/gm-review.jsonl` | named in D2 |
-| RN-179 | `specs/477-lane-builder-followups/spec.md` | a large feature's cost, passed to the reviewer |
-| RN-180 | `specs/477-lane-builder-followups/spec.md` | the question left the reviewer's, no task here |
-| RN-181 | `specs/477-lane-builder-followups/tasks-done.md` | T03, withdrawn for the reviewer's question |
-| RN-182 | `specs/477-lane-builder-followups/tasks-done.md` | T25, folding told, never refused, the reviewer's question |
-| RN-183 | `specs/477-lane-builder-followups/tasks-done.md` | T45, judged later by the reviewer as HOOK_AND_GUARD_BRANCH |
+| RN-120 | `F449/port-talk-handoff.md` | the agenda of the reviewer talk: lane defects, the builder-priority drift, the builder count |
+| RN-121 | `F449/port-talk-interrogations-draft.md` | catalog kind 1 |
+| RN-122 | `F449/port-talk-interrogations-draft.md` | catalog kind 2 |
+| RN-123 | `F449/port-talk-interrogations-draft.md` | catalog kind 3 |
+| RN-124 | `F449/port-talk-interrogations-draft.md` | catalog kind 4 |
+| RN-125 | `F449/port-talk-interrogations-draft.md` | catalog kind 5 |
+| RN-126 | `F449/port-talk-interrogations-draft.md` | catalog kind 6 |
+| RN-127 | `F449/port-talk-interrogations-draft.md` | catalog kind 7 |
+| RN-128 | `F449/port-talk-interrogations-draft.md` | catalog kind 8 |
+| RN-129 | `F449/port-talk-interrogations-draft.md` | catalog kind 9 |
+| RN-130 | `F449/port-talk-interrogations-draft.md` | catalog kind 10 |
+| RN-131 | `F449/port-talk-interrogations-draft.md` | catalog kind 11 |
+| RN-132 | `F449/port-talk-interrogations-draft.md` | catalog kind 12 |
+| RN-133 | `F449/port-talk-interrogations-draft.md` | catalog kind 13 |
+| RN-134 | `F449/port-talk-interrogations-draft.md` | catalog kind 14 |
+| RN-135 | `F449/port-talk-interrogations-draft.md` | catalog kind 15 |
+| RN-136 | `F449/port-talk-interrogations-draft.md` | catalog kind 16 |
+| RN-137 | `F449/port-talk-interrogations-draft.md` | catalog kind 17 |
+| RN-138 | `F449/port-talk-interrogations-draft.md` | catalog kind 18 |
+| RN-139 | `F449/port-talk-interrogations-draft.md` | catalog kind 19 |
+| RN-140 | `F449/port-talk-interrogations-draft.md` | catalog kind 20 |
+| RN-141 | `F449/port-talk-interrogations-draft.md` | the questions that fit no kind |
+| RN-142 | `F451/archive/plan-done/057-T36-T530.md` | T522, built for the eighth message's concern |
+| RN-143 | `F451/archive/plan-done/062-T513-T537.md` | T528, built for the eighth message's concern |
+| RN-144 | `F451/archive/plan-done/062-T513-T537.md` | T529, built for the eighth message's concern |
+| RN-145 | `F451/archive/plan-done/062-T513-T537.md` | T532, built for the fifteenth message's concern |
+| RN-146 | `F451/archive/plan-done/063-T536-T536.md` | T536, measured for the seventeenth and eighteenth messages |
+| RN-147 | `F451/archive/tasks-done/009-T467-T517.md` | T512, figures for the GM to judge whether a reviewer would need them |
+| RN-148 | `F451/archive/tasks-done/010-T518-T539.md` | T532 done |
+| RN-149 | `F451/archive/tasks-done/010-T518-T539.md` | T536 done |
+| RN-150 | `F451/request.md` | the GM: the figures to prepare the discussion of what a reviewer would need |
+| RN-151 | `F461/archive/plan-done/010-T126-T126.md` | D19, the knobs for the reviewer to consider |
+| RN-152 | `F461/archive/plan-done/010-T126-T126.md` | D23, the counts for the GM and the reviewer |
+| RN-153 | `F461/archive/plan-done/012-T35-T153.md` | T35, the builder count, measured |
+| RN-154 | `F461/archive/tasks-done/001-T01-T59.md` | T35 done |
+| RN-155 | `F461/archive/tasks-done/002-T60-T152.md` | T143, each promise ruling counted for the reviewer |
+| RN-156 | `F461/archive/tasks-done/003-T153-T173.md` | T170, the official expedite route left the reviewer's |
+| RN-157 | `F461/archive/tasks-done/004-T135-T172.md` | T172, findings counted by class for the reviewer |
+| RN-158 | `F461/archive/tasks-done/086-T224-T224.md` | T224, from the GM's question on a hook against promises |
+| RN-159 | `F461/plan.md` | D12, reopened if the reviewer wants the comparison standing |
+| RN-160 | `F461/plan.md` | the review-tier knob, for the reviewer to move |
+| RN-161 | `F461/request.md` | the GM: knobs and measurements so the eventual reviewer can adjust them |
+| RN-162 | `F461/request.md` | the official expedite route, the reviewer's to build |
+| RN-163 | `F461/request.md` | the GM: does the reviewer hold a hook against promises in place of tooling fixes |
+| RN-164 | `F461/spec.md` | US7, knobs and counts for the GM and the reviewer |
+| RN-165 | `F461/spec.md` | the requirements built on the reviewer's concerns |
+| RN-166 | `F461/spec.md` | the reviewer's own feature, T512's figures its first data |
+| RN-167 | `F462/request.md` | the GM: with no reviewer yet he must be it |
+| RN-168 | `F462/spec.md` | named in D2: FR-005 |
+| RN-169 | `F462/tasks-done.md` | T562, disk metrics the sixth message asked for |
+| RN-170 | `F462/tasks-done.md` | T588, the builder-reuse knob |
+| RN-171 | `F463/migration.md` | the system made stable before the process reviewer |
+| RN-172 | `F463/spec.md` | US2, its counts to the GM and the reviewer |
+| RN-173 | `F463/spec.md` | FR-006, the base a knob the reviewer can reach |
+| RN-174 | `F464/archive/tasks-done/001-T01-T21.md` | T06, findings counted by class for the reviewer |
+| RN-175 | `F464/spec.md` | what runs at develop-to-main, for the reviewer to measure and evaluate |
+| RN-176 | `F467/request.md` | the GM: features kept small until the reviewer measures what size costs |
+| RN-177 | `F470/gm-review.jsonl` | named in D2 |
+| RN-178 | `F476/gm-review.jsonl` | named in D2 |
+| RN-179 | `F477/spec.md` | a large feature's cost, passed to the reviewer |
+| RN-180 | `F477/spec.md` | the question left the reviewer's, no task here |
+| RN-181 | `F477/tasks-done.md` | T03, withdrawn for the reviewer's question |
+| RN-182 | `F477/tasks-done.md` | T25, folding told, never refused, the reviewer's question |
+| RN-183 | `F477/tasks-done.md` | T45, judged later by the reviewer as HOOK_AND_GUARD_BRANCH |
 
-The seeded-flaw calibration test (plan D25, FR-029): RN-184, sourced from `specs/479-process-idents/request.md`, its "Amendment
+The seeded-flaw calibration test (plan D25, FR-029): RN-184, sourced from `F479/request.md`, its "Amendment
 2: how a self-assessment is run (2026-12-07)", where the GM asks that it be MENTIONED "in some way that ensures it is captured
 and not forgotten"; T14, deferred.

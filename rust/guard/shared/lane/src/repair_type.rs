@@ -122,7 +122,7 @@ pub struct Repair {
     pub attempt: String,
     // The ejected done commits, full shas, as the `eject` lines name them.
     pub changes: Vec<String>,
-    // For `why` `arbiter`: its ruling's row, `specs/<spec>/arbiter.jsonl line <n>` under `clone` (the file alone where no row
+    // For `why` `arbiter`: its ruling's row, `specs/open/features/<spec>/arbiter.jsonl line <n>` under `clone` (the file alone where no row
     // holds the trigger), and the batch `stop` line's two attempt files; empty for any other.
     pub ruling: String,
     pub attempts: Vec<String>,

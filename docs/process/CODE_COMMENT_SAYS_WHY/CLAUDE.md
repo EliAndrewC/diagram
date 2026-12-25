@@ -1,7 +1,7 @@
 A Rust comment says why the code is as it is, not how it came to be, and is written in one form, plain `//`
 
 It holds for every comment of every `.rs` file, the tests' included; the scripts saved under `docs/records/measurements/` are outside
-`why_never_history` alone. Whole standard, case by case: `specs/505-code-comments/spec.md`, "The standard".
+`why_never_history` alone. Whole standard, case by case: `F505/spec.md`, "The standard".
 
 - `why_never_history`: a comment says why the code exists or what would surprise its next reader. It does not restate the code, tell how
   the code came to be (a task, a date, a commit, code removed or moved) or name a person. No check asks it; the writer holds to it.

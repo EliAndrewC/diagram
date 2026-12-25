@@ -9,7 +9,7 @@ Feature 485 T01 (spec US2 scenarios 1-3, FR-005, FR-006; plan D2, D4, D6, D7, D9
 list line and its pitfall a nested line under it. A task of this kind skips the plan section, its Approach block, `make decide`
 and the plan review; the close-out below is what replaces the plan review's judgment and the default's close (spec US1
 scenarios 4 and 5). The lane's mechanical checks (`make quick`, the batch gate) stand as for every task. The figures are 483
-T33's trial (`NO_POLLING`, 2026-12-12, 50.5 min of wall clock; `specs/485-task-procedures-by-kind/request.md`, the measurement).
+T33's trial (`NO_POLLING`, 2026-12-12, 50.5 min of wall clock; `F485/request.md`, the measurement).
 
 <!-- PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named -->
 
@@ -28,7 +28,7 @@ the check would then refuse (485 T155, `builder_brief/procedure.rs`); `make proc
 - The task line names exactly one ident in backticks, and `docs/process/<IDENT>/` is a directory at the tree's base.
 - The scope is built at the brief, at the tree's base (490 T72): that directory, the comment lines of each file citing `PROCESS:
   <IDENT>` and of its tests, those of each file stating its
-  rule in an `Asserts` line (495 T60), and the conversion's own records under `specs/<feature>/`. A path the queue entry's `files=` lists
+  rule in an `Asserts` line (495 T60), and the conversion's own records under `specs/open/features/<feature>/`. A path the queue entry's `files=` lists
   outside it is refused; one the scope held when it was listed has gone stale and is only named on stderr.
   - A change reaching past the directory and the comment lines citing it (a guard's behavior, a check's code) is not of this
     kind: it runs the default, or is split into a conversion task and a default task (spec US2 scenario 5). The close-out's record

@@ -1,8 +1,8 @@
 // The done rows of the round arbiter's tooling fixes, filed with the session's own files. `make arbiter-fix-done LANDING=` of a task
-// already ticked appends the fix's done row to `specs/<home>/arbiter.jsonl` in the clone. Left as another agent's draft, the row would
+// already ticked appends the fix's done row to `specs/open/features/<home>/arbiter.jsonl` in the clone. Left as another agent's draft, the row would
 // never reach `staging`, and the hold it lifts would stand.
 //
-// So a changed `specs/<feature>/arbiter.jsonl` is the coordinator's where its only change from HEAD is lines appended, each a done row
+// So a changed `specs/open/features/<feature>/arbiter.jsonl` is the coordinator's where its only change from HEAD is lines appended, each a done row
 // (`fix_of` named, `status` `done`). A log with any other change, a ruling's own line among them, is left and named.
 
 use std::path::Path;

@@ -276,10 +276,6 @@
     {
       "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-25T08-25-49Z/calibration.txt",
       "name": "490 T52"
-    },
-    {
-      "file": "docs/process/REVIEWER_CALIBRATION/why.md",
-      "name": "specs/479-process-idents/request.md"
     }
   ],
   "rules": [

@@ -5,7 +5,7 @@ Part 8 of [reviewer-notes.md](../reviewer-notes.md), which lists every part; spl
 ## His thirty-third message (2026-11-28): THE EXISTING CHECKS TOO - and past failures as test cases, with a caution about overfitting
 
 <!-- item: RN-041 -->
-The GM's words: `specs/503-top-level-tidy/rulings-2026-11-28/part-2.md`, "RN-041: His thirty-third message (2026-11-28): THE EXISTING CHECKS TOO - and past failures as test cases, with a caution about overfitting", from "Okay, yeah, and then that is a good point,".
+The GM's words: `F503/rulings-2026-11-28/part-2.md`, "RN-041: His thirty-third message (2026-11-28): THE EXISTING CHECKS TOO - and past failures as test cases, with a caution about overfitting", from "Okay, yeah, and then that is a good point,".
 
 What it answered: the session's remark that 462 T579's plan review had cleared the trial twice (his thirty-second message's
 incident, step 6). For the session that designs the reviewer (the session's reading, no more than his words):
@@ -26,10 +26,10 @@ incident, step 6). For the session that designs the reviewer (the session's read
 ## His thirty-fourth message (2026-11-28): THE FLOOR OF A SMALL TASK - a bottleneck the reviewer must notice unasked
 
 <!-- item: RN-042 -->
-The GM's words: `specs/462-efficiency-backlog/request.md`, "The GM, 2026-11-28 (evening): twenty minutes as the floor of a tiny change is unacceptable - pause and fix it", from "So as far as the overhead that you're describing,".
+The GM's words: `F462/request.md`, "The GM, 2026-11-28 (evening): twenty minutes as the floor of a tiny change is unacceptable - pause and fix it", from "So as far as the overhead that you're describing,".
 
 <!-- item: RN-043 -->
-The GM's words: `specs/462-efficiency-backlog/request.md`, "The GM, 2026-11-28 (evening): twenty minutes as the floor of a tiny change is unacceptable - pause and fix it", from "Okay. Sounds good. Keep running those measurements and let".
+The GM's words: `F462/request.md`, "The GM, 2026-11-28 (evening): twenty minutes as the floor of a tiny change is unacceptable - pause and fix it", from "Okay. Sounds good. Keep running those measurements and let".
 
 ### The exchange and its context
 <!-- item: RN-044 -->
@@ -83,7 +83,7 @@ calling it the bottleneck.
 ## His thirty-fifth message (2026-11-28): THE TASK REVIEW LEAVES THE BUILDER TOO - the normal process made efficient, not a route beside it; warm against cold builders a knob
 
 <!-- item: RN-047 -->
-The GM's words: `specs/461-landing-lane/request.md`, "The GM, 2026-11-28 (late evening): the task review leaves the builder too - batched at the develop-to-main tier; the normal process, not a third route", from "Okay, so it sounds like maybe what we are".
+The GM's words: `F461/request.md`, "The GM, 2026-11-28 (late evening): the task review leaves the builder too - batched at the develop-to-main tier; the normal process, not a third route", from "Okay, so it sounds like maybe what we are".
 
 What it answered: the session, shown that its cuts took a small task from about 18 builder minutes to about 14, had proposed a
 "small-change route" (a warm builder, the touched crate's checks, a direct push, review and the gate after in batches, a size rule
@@ -95,7 +95,7 @@ landed as fix-forward), and the warm-or-cold builder as a setting it can move an
 ## His thirty-sixth message (2026-11-28): A COUNT IS THE WRONG METRIC UNLESS ITS ITEMS ARE CLASSIFIED - and the review's tier is a setting
 
 <!-- item: RN-048 -->
-The GM's words: `specs/461-landing-lane/request.md`, "The GM, 2026-11-28 (late evening): which tier the review belongs to is a setting; a count of code changes is the wrong metric unless they are classified", from "Sure, so I don't have a really strong feeling".
+The GM's words: `F461/request.md`, "The GM, 2026-11-28 (late evening): which tier the review belongs to is a setting; a count of code changes is the wrong metric unless they are classified", from "Sure, so I don't have a really strong feeling".
 
 What it answered: the session had given "7 of 10 first reviews blocked, 5 forced code changes" as the risk of moving the task
 review to a later tier. For the reviewer: a metric that counts events of unlike weight (code changes a review forced) is offered

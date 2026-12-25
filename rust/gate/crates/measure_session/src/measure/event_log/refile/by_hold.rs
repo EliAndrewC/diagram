@@ -7,7 +7,7 @@
 // read briefs and task starts, never the pool.
 //
 // THE RULE. A `Phase` line whose `clone` is a tree the pool's log names, and which began (its `t0`) while a holder held it, belongs to
-// the holder's feature, the single `specs/<n>-*` its number names; a holder whose feature has no spec directory here places nothing. The
+// the holder's feature, the single `specs/open/features/<n>-*` its number names; a holder whose feature has no spec directory here places nothing. The
 // line keeps its task where that is one of the holder's, and else takes the holder's first, as `held` does. A writer's `fallback` mark is
 // dropped, the line now placed by a record. A line already in its holder's feature's log stays, and no later rule moves it. The rule is
 // not asked about a line that carries its own `T=` of its log's feature.

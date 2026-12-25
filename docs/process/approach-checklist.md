@@ -3,7 +3,7 @@
 
 Load this file when: starting a task of any feature that writes a plan section (its **Approach** block answers part A), or when the
 work resists (part B); part C holds the execution habits. Each item names where it comes from: `audit #n` is pitfall n of
-`specs/385-approach-checklist/audit.md` (the GM's messages, the round arbiter's rulings and the feature reports of the two weeks to
+`F385/audit.md` (the GM's messages, the round arbiter's rulings and the feature reports of the two weeks to
 2026-10-17), and a bare `T<nn>` is a task of that feature (`retro.md` beside it).
 
 The checklist is a way to ask the questions in time. It is not a license to drop rules when they are inconvenient: a rule
@@ -31,8 +31,8 @@ Answer each in writing in the task's plan section. One line each is enough where
    `UNRESEARCHED` and a `CONVENTION` value is **O** - a goal, free to move when it makes placement easier or the map read
    better - and so is a number no claim states. `make tunables UNDER=<the files the task touches>` lists the first three,
    `make tunables INLINE=1 UNDER=...` the last; read them before tuning anything to meet one (feature 417 T28; the GM,
-   2026-10-25, `specs/417-all-seeds-pass/request.md`, "Feature 417 - the GM's request, verbatim (2026-10-24)"). For a **G**, quote the words and ask how hard they are: a preference ("all else being equal, try
-   this first") is a tie-break, not a limit (audit #10, `specs/318-grow-outward-no-restart/request.md`, "Amendment 2 (GM, 2026-10-03, verbatim)").
+   2026-10-25, `F417/request.md`, "Feature 417 - the GM's request, verbatim (2026-10-24)"). For a **G**, quote the words and ask how hard they are: a preference ("all else being equal, try
+   this first") is a tie-break, not a limit (audit #10, `F318/request.md`, "Amendment 2 (GM, 2026-10-03, verbatim)").
    **Ask it too of whatever the engine does that the task builds on**: who decided it? What only came of how the code was written is
    **O**, and no reason is thought up for it. An extent taken from the canvas is the sign to look for: derive it from something on
    the map. (*The reed marsh ran from edge to edge of the sheet because its polygon was drawn from the canvas corners; a
@@ -78,7 +78,7 @@ Answer each in writing in the task's plan section. One line each is enough where
    behavior is fine, is fixed by restating the claim, and a found-and-left item is filed only with its visible effect or the
    finding it breaks. Asked where written: a section that writes a `12.` line answers it, and one written before this item was
    added passes without it (the gate reads the marker; feature 449 T196). (*T188-T194 fixed a chain of sub-pixel "defects" in code that no reader of the map would see*; the GM,
-   2026-11-19, `specs/449-rust-codebase/request.md`, "2026-11-19, the tolerance rule, and not fixing what is not wrong".)
+   2026-11-19, `F449/request.md`, "2026-11-19, the tolerance rule, and not fixing what is not wrong".)
    <!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.effect_named -->
    <!-- PROCESS: TASK_APPROACH_ANSWERED.asked_where_written -->
 

@@ -1,0 +1,105 @@
+# The builders' queue of this feature: one entry a line, in the order to hand out. make queue lists it with each entry's state
+# computed (landed, built, in flight, waiting, READY); make builder-next names the next; make queue-add appends, and a plain edit
+# does as well. A line STAYS until its task is landed; a task that needs another builder gets another line. The format and the
+# rules: rust/guard/shared/src/builder_queue.rs.
+# <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [waits=<T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]
+T01 fix crates=- files=- note=STARTED 2026-12-06T16:17:52Z - the shakedown start, 463 step 11: the GM go given 2026-12-06 (463#1), to start once the fixes in progress at his go (477 T05-T10) have landed and the lane has drained, so the run has the system to itself; the session starts it at that drain (owed item)
+T03 fix crates=rust/guard/shared files=- note=476 step 11 unit R-G1 (463 step 2's twin; its section names its notes)
+T04 fix crates=rust/guard/shared files=- note=476 step 11 unit R-G2 (463 step 2's twin; its section names its notes)
+T05 fix crates=rust/guard/shared files=- note=476 step 11 unit R-G3 (463 step 2's twin; its section names its notes)
+T06 fix crates=rust/guard/shared files=- note=476 step 11 unit R-G4 (463 step 2's twin; its section names its notes)
+T07 fix crates=rust/guard/shared files=- note=476 step 11 unit R-G5 (463 step 2's twin; its section names its notes)
+T08 fix crates=rust/guard/shared files=- note=476 step 11 unit R-G6 (463 step 2's twin; its section names its notes)
+T09 fix crates=rust/guard/shared files=- note=476 step 11 unit R-G7 (463 step 2's twin; its section names its notes)
+T10 fix crates=rust/guard/shared files=- note=476 step 11 unit R-G8 (463 step 2's twin; its section names its notes)
+T11 fix crates=rust/guard files=- note=476 step 11 unit R-H1 (463 step 2's twin; its section names its notes)
+T12 fix crates=rust/guard files=- note=476 step 11 unit R-H2 (463 step 2's twin; its section names its notes)
+T13 fix crates=rust/guard files=- note=476 step 11 unit R-H3 (463 step 2's twin; its section names its notes)
+T14 fix crates=rust/guard files=- note=476 step 11 unit R-H4 (463 step 2's twin; its section names its notes)
+T15 fix crates=rust/guard files=- note=476 step 11 unit R-H5 (463 step 2's twin; its section names its notes)
+T16 fix crates=rust/guard files=- note=476 step 11 unit R-H6 (463 step 2's twin; its section names its notes)
+T17 fix crates=rust/guard files=- note=476 step 11 unit R-H7 (463 step 2's twin; its section names its notes)
+T18 fix crates=rust/guard files=- note=476 step 11 unit R-H8 (463 step 2's twin; its section names its notes)
+T19 fix crates=rust/guard files=- note=476 step 11 unit R-H9 (463 step 2's twin; its section names its notes)
+T20 fix crates=rust/guard files=- note=476 step 11 unit R-H10 (463 step 2's twin; its section names its notes)
+T21 fix crates=rust/guard files=- note=476 step 11 unit R-H11 (463 step 2's twin; its section names its notes)
+T22 fix crates=rust/guard files=- note=476 step 11 unit R-H12 (463 step 2's twin; its section names its notes)
+T23 fix crates=rust/guard files=- note=476 step 11 unit R-H13 (463 step 2's twin; its section names its notes)
+T24 fix crates=rust/guard files=- note=476 step 11 unit R-H14 (463 step 2's twin; its section names its notes)
+T25 fix crates=rust/guard files=- note=476 step 11 unit R-H15 (463 step 2's twin; its section names its notes)
+T26 fix crates=rust/gate/crates/arbiter,rust/gate/crates/archive,rust/gate/crates/author files=- note=476 step 11 unit R-T1 (463 step 3's twin; its section names its notes)
+T27 fix crates=rust/gate/crates/checks files=- note=476 step 11 unit R-T2 (463 step 3's twin; its section names its notes)
+T28 fix crates=rust/gate/crates/checks files=- note=476 step 11 unit R-T3 (463 step 3's twin; its section names its notes)
+T29 fix crates=rust/gate/crates/ci,rust/gate/crates/checks files=- note=476 step 11 unit R-T4 (463 step 3's twin; its section names its notes)
+T30 fix crates=rust/gate/crates/claims,rust/gate/crates/cohort files=- note=476 step 11 unit R-T5 (463 step 3's twin; its section names its notes)
+T31 fix crates=rust/gate/crates/core,rust/gate/crates/diffrun,rust/gate/crates/downloads files=- note=476 step 11 unit R-T6 (463 step 3's twin; its section names its notes)
+T32 fix crates=rust/gate/crates/land files=- note=476 step 11 unit R-T7 (463 step 3's twin; its section names its notes)
+T33 fix crates=rust/gate/crates/land files=- note=476 step 11 unit R-T8 (463 step 3's twin; its section names its notes)
+T34 fix crates=rust/gate/crates/lane files=- note=476 step 11 unit R-T9 (463 step 3's twin; its section names its notes)
+T35 fix crates=rust/gate/crates/lane files=- note=476 step 11 unit R-T10 (463 step 3's twin; its section names its notes)
+T36 fix crates=rust/gate/crates/lane files=- note=476 step 11 unit R-T11 (463 step 3's twin; its section names its notes)
+T37 fix crates=rust/gate/crates/lane files=- note=476 step 11 unit R-T12 (463 step 3's twin; its section names its notes)
+T38 fix crates=rust/gate/crates/lane files=- note=476 step 11 unit R-T13 (463 step 3's twin; its section names its notes)
+T39 fix crates=rust/gate/crates/measure files=- note=476 step 11 unit R-T14 (463 step 3's twin; its section names its notes)
+T40 fix crates=rust/gate/crates/measure files=- note=476 step 11 unit R-T15 (463 step 3's twin; its section names its notes)
+T41 fix crates=rust/gate/crates/measure files=- note=476 step 11 unit R-T16 (463 step 3's twin; its section names its notes)
+T42 fix crates=rust/gate/crates/owed files=- note=476 step 11 unit R-T17 (463 step 3's twin; its section names its notes)
+T43 fix crates=rust/gate/crates/pages files=- note=476 step 11 unit R-T18 (463 step 3's twin; its section names its notes)
+T44 fix crates=rust/gate/crates/plan,rust/gate/crates/pool files=- note=476 step 11 unit R-T19 (463 step 3's twin; its section names its notes)
+T45 fix crates=rust/gate/crates/record files=- note=476 step 11 unit R-T20 (463 step 3's twin; its section names its notes)
+T46 fix crates=rust/gate/crates/reviews files=- note=476 step 11 unit R-T21 (463 step 3's twin; its section names its notes)
+T47 fix crates=rust/gate/crates/reviews files=- note=476 step 11 unit R-T22 (463 step 3's twin; its section names its notes)
+T48 fix crates=rust/gate/crates/task files=- note=476 step 11 unit R-T23 (463 step 3's twin; its section names its notes)
+T49 fix crates=rust/gate/crates/task files=- note=476 step 11 unit R-T24 (463 step 3's twin; its section names its notes)
+T50 fix crates=rust/gate/crates/task files=- note=476 step 11 unit R-T25 (463 step 3's twin; its section names its notes)
+T51 fix crates=rust/gate/crates/tree files=- note=476 step 11 unit R-T26 (463 step 3's twin; its section names its notes)
+T52 fix crates=rust/gate/crates/trials files=- note=476 step 11 unit R-T27 (463 step 3's twin; its section names its notes)
+T53 fix crates=rust/gate/crates/lane files=- note=476 step 11 unit R-T28 (463 step 3's twin; its section names its notes)
+T54 fix crates=- files=- note=476 step 11 unit R-S1 (463 step 4's twin; its section names its notes)
+T55 fix crates=- files=- note=476 step 11 unit R-S2 (463 step 4's twin; its section names its notes)
+T56 fix crates=rust/gate/crates/measure,rust/gate/crates/land files=- note=476 step 11 unit R-S3 (463 step 4's twin; its section names its notes)
+T57 fix crates=- files=- note=476 step 11 unit R-S4 (463 step 4's twin; its section names its notes)
+T58 fix crates=- files=- note=476 step 11 unit R-S5 (463 step 4's twin; its section names its notes)
+T59 fix crates=- files=- note=476 step 11 unit R-S6 (463 step 4's twin; its section names its notes)
+T60 fix crates=- files=- note=476 step 11 unit R-X1 (the tests no unit owns)
+T61 fix crates=- files=- note=476 step 11 unit R-X2 (the tests no unit owns)
+T62 fix crates=- files=- note=476 step 11 unit R-X3 (the tests no unit owns)
+T63 fix crates=- files=- note=476 step 11 unit R-X4 (the tests no unit owns)
+T64 fix crates=- files=- note=476 step 11 unit R-X5 (the tests no unit owns)
+T65 fix crates=- files=- note=476 step 11 unit R-X6 (the tests no unit owns)
+T66 fix crates=- files=- note=476 step 11 unit R-X7 (the tests no unit owns)
+T67 fix crates=- files=- note=476 step 11 unit R-X8 (the tests no unit owns)
+T68 fix crates=- files=- note=476 step 11 unit R-X9 (the tests no unit owns)
+T69 fix crates=- files=- note=476 step 11 unit R-X10 (the tests no unit owns)
+T70 fix crates=- files=- note=476 step 11 unit R-X11 (the tests no unit owns)
+T71 fix crates=- files=- note=476 step 11 unit R-X12 (the tests no unit owns)
+T72 fix crates=rust/guard/shared,rust/guard,rust/gate,rust/gate/crates/pages files=- note=476 step 11 unit R0, LAST: the old shape's arms removed, after every other unit
+T02 fix crates=rust/gate/crates/author files=- note=claim.rs is shared with T26 (R-T1): the overlap keeps them apart
+T73 fix crates=rust/gate/crates/core files=- note=mirror_of's old-layout fallback; before R0 (T72), after T26 drops archive's bare path-only case
+T75 fix crates=rust/gate/crates/cohort files=- note=before R0 (T72) deletes layout.rs's old-shape branch
+T74 fix crates=- files=- note=the .clones glob goes once R0 lands
+T76 fix crates=rust/guard/shared files=- note=session.rs's .clones cut, after R0
+T77 fix crates=rust/gate/crates/author files=- note=claim.rs's .clones scan, before R0; after T02 (same file)
+T80 fix crates=rust/guard/shared files=- note=builder_pool.rs across()'s .clones walk, after R0
+T78 fix crates=rust/guard/shared,rust/gate/crates/ci files=- note=switches heading's 'clone' wording
+T79 fix crates=rust/gate/crates/measure files=- note=measure's session-clone log readers; after T39 (same crate)
+T81 fix crates=rust/gate/crates/owed files=- note=answers.rs's .clones sibling-store walk and adopt(), before R0
+T83 fix crates=rust/guard/shared files=- note=verdict.rs's old-shape wording; R0 holds the same file, so the overlap keeps them apart
+T84 fix crates=rust/guard/shared files=- note=old-shape test paths
+T82 fix crates=rust/gate/crates/land files=- note=27 land tests in no unit's files; reuse land/tests/layout.rs coordinator() and the R0 sim patch; before R0
+T85 fix crates=rust/gate/crates/measure files=- note=17 measure tests on old-shape worlds; before R0; after T79 (same crate)
+T86 fix crates=rust/gate/crates/task files=- note=102 task-crate tests on old-shape worlds; use T48's layout_world; before R0
+T87 fix crates=- files=- note=Makefile's 'the clone' wording
+T88 fix crates=- files=- note=test-l7r-gate.5.sh sections 10-13's old-shape world
+T89 fix crates=rust/gate/crates/task files=- note=task-add refusals' 'the clone' wording
+T90 fix crates=- files=- note=state-sync's 'clone' wording; after T61 (test-state-sync.sh)
+T93 fix crates=rust/guard/shared files=- note=pair review's /rename advice
+T94 fix crates=- files=- note=confirm R0 cut tool-source.sh's old-shape arms; close or cut what is left
+T96 fix crates=- files=- note=the guard recipe's layout shape call (f314); after T87 (Makefile)
+T97 fix crates=rust/gate/crates/task files=- note=retire the layout-move tool; before R0
+T99 fix crates=rust/guard files=- note=message-check verdicts for T12's six reworded clone-sync messages
+T100 fix crates=rust/guard files=- note=the .clones code arms T13 left; after R0, beside T80
+T101 fix crates=rust/guard files=- note=archive_first and blocked_fetch .clones arms T14 left; after R0, beside T100
+T102 fix crates=rust/guard files=- note=builder_brief and builder_stop .clones arms T15 left; after R0
+T103 fix crates=rust/guard files=- note=repo_safety's stale CLAUDE.md quotes
+T104 fix crates=rust/guard files=- note=old-shape code T16 left; after R0

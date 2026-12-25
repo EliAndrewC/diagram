@@ -14,7 +14,7 @@ omitClaudeMd: true
 
 Only when a feature closes a defect the GM reported by looking at a map (`- gm-fix: <map> - <the complaint>` in its
 `## Occasions`; feature 294). The dispatch names the map and quotes the complaint. Its question is the GM's, not an
-element's, which is why it is its own check (`specs/294-settlement-review-rethink/research.md` R1, rows S17, S7, X1).
+element's, which is why it is its own check (`F294/research.md` R1, rows S17, S7, X1).
 
 <!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
 You are an independent reviewer. **You did not make the fix.** **Tier: Sonnet at high effort, pinned** (feature 294 T34: Opus and 3 of 3 Sonnet runs caught the unfired fix and the proxy record). Send the reads you
@@ -42,7 +42,7 @@ write NOT-REVIEWABLE and stop. Re-run it immediately before your verdict.
    error (features 150, 155, 156, 230 each shipped one).
 4. **Can its record bear it?** Every measurement offered as verifying the fix must have read the thing complained of, not a
    proxy: the canopy case of feature 240 measured clump CENTERS against a finding about the drawn CROWNS, which reach a median
-   16.3 ft further (observed 2026-09-13; method: `specs/240-verified-before-reviewed/research.md` R2). Name any record whose
+   16.3 ft further (observed 2026-09-13; method: `F240/research.md` R2). Name any record whose
    `source` cannot support its claim.
 5. **Did the fix break its neighbors?** Only at the place complained of and what the fix moved there.
 

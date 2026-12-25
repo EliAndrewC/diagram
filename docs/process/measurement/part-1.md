@@ -10,7 +10,7 @@ message of the process reviewer's notes, 2026-11-27, `docs/process/reviewer-note
 his words).
 
 On how exact a figure must be: not 100% exact, only a broad understanding of where a task's time goes (his ruling on blocking
-time, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25: the task time breakdown (451 T243)").
+time, `F451/request.md`, "2026-11-25: the task time breakdown (451 T243)").
 
 On why no single figure rules: many metrics are collected so that none of them has supremacy (the same notes,
 `docs/process/reviewer-notes.md`).
@@ -63,7 +63,7 @@ Everything measured is built from a few units, each read by code named in the re
 Work runs in parallel (several builders, background runs, review agents), so summed machine minutes exceed the wall clock and say
 nothing about what held a task up. The task time breakdown therefore reports each kind of work twice: its **minutes** and its
 **blocking minutes**. What makes a minute blocking is the GM's ruling of 2026-11-25, recorded in `docs/process/process-decisions.md`, "What
-counts as blocking time (decided 2026-11-25)"; his words are in `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25: the task
+counts as blocking time (decided 2026-11-25)"; his words are in `F451/request.md`, "2026-11-25: the task
 time breakdown (451 T243)".
 
 So blocking is a **dependency**: work blocks a task when that task's next step waits on its result.

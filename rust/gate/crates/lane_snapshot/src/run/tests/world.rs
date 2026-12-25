@@ -14,7 +14,7 @@ pub(super) const PHASE: &str = concat!(
 // A task's `phase-<task>` file in the common directory: its line written to the feature's event log as the checks write theirs,
 // stamped now and in the tree the landing runs in, and the landing red; a `kill` file: `make` itself killed, so no exit code; a
 // `refuse` file: the first pass's refusal, its text printed and the landing red (with `refuse-once`, at the first attempt alone); a
-// `refuse-<task>` file: that refusal wherever the set holds the task; a tracked `specs/<feature>/archive/refuse.md` in the tree:
+// `refuse-<task>` file: that refusal wherever the set holds the task; a tracked `specs/open/features/<feature>/archive/refuse.md` in the tree:
 // its text the first pass's refusal, the landing red (a spec defect the tree itself holds, so a tree that drops the file passes).
 pub(super) const RED_LINES: &str = concat!(
     "\t",

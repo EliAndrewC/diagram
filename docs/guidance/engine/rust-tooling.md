@@ -3,7 +3,7 @@
 Load this file when: you add a check, hook, gate or make target that reads `.py` files or Python's syntax tree (`make rust-tooling`
 refuses one with no row here), or you plan the language decision (feature 444's step 5).
 
-The shape assumed (the design the GM approved on 2026-10-28, `specs/443-work-budget-tooling/request.md` section 7): Rust holds only
+The shape assumed (the design the GM approved on 2026-10-28, `F443/request.md` section 7): Rust holds only
 the rebuilt phases, compiled into one extension module Python imported (PyO3, built by maturin, until feature 444 T39 deleted the doors); the driver and `STAGES`, the
 manifest, rendering and the interactive page, the pool's `.gen.py` scripts, the tools and the pytest suite stay Python. So a check
 that reads only the tooling's own Python, or the parts that stay Python, is `unchanged`; one that reads the engine's stage code is

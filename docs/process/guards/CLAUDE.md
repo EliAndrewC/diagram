@@ -11,4 +11,4 @@ or auditing a guard.
   its rule there ([`process-idents.md`](../process-idents.md), "The rule").
 - **What guards cost**: `make audit` counts every guard's firings; `make guard-log GUARD=<name>` lists one's.
 - **A rule from the old root table that became no decision**:
-  [`old-claude-md-guards.md`](../../../specs/481-guard-process-idents/archive/old-claude-md-guards.md).
+  `old-claude-md-guards.md` (F481/archive/old-claude-md-guards.md).

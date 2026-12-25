@@ -161,7 +161,7 @@ pub fn resolve(root: &Path, feature: &str, task: &str) -> Reference {
     follow(&moves(root), &from).unwrap_or(from)
 }
 
-// The number a feature argument names: `477` of `477`, `477-slug` or `specs/477-slug/`; none where it opens with no digit.
+// The number a feature argument names: `477` of `477`, `477-slug` or `F477`; none where it opens with no digit.
 fn number(feature: &str) -> Option<&str> {
     let name = feature.trim().trim_end_matches('/').rsplit('/').next()?;
     let end = name.bytes().take_while(u8::is_ascii_digit).count();

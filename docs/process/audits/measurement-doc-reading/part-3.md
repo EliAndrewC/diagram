@@ -51,7 +51,7 @@ Part 3 of [measurement-doc-reading.md](../measurement-doc-reading.md), which lis
 | H43 | 399 | `l7r-gate check measurement-doc` (479 T33) exists | WRONG | tasks.md:55 (T33 open); no such check at the base | now "479 T33 builds the check"; re-read HOLDS (tasks.md:55; plan D29), and holds with T33 landed or not (it landed and was ejected during this task) |
 | H44 | 399-400 | it places each target by two rules or a ruled-out list | WRONG | not built at the base | as H43; the sentence states T33's design (plan D29), and T33's built check did so (its output: 41 by rule 1, 6 by rule 2, 241 ruled out) |
 | H45 | 400 | `docs/records/measurement-ruled-out.jsonl` | WRONG | absent at the base | as H43; the spec'd name, which T33's commit created |
-| H46 | 399 | spec FR-034 names the known limit | HOLDS | specs/479-process-idents/spec.md:338 | |
+| H46 | 399 | spec FR-034 names the known limit | HOLDS | F479/spec.md:338 | |
 | H47 | 401-402 | a target wrongly ruled out is caught by no check | CANNOT-TELL | rests on H43-H45 | re-read HOLDS against spec.md:345-348 |
 
 ## Section 9, porting (lines 405-443)

@@ -28,10 +28,10 @@ And its rules by file:
 
 | the conflict is in | open |
 |---|---|
-| `specs/*/tasks.md` | `union.rs` first; `settled.rs` (ticked or withdrawn on one side), `boxes.rs` (the lines under a box), `once.rs` (a block laid twice), `rolled.rs` (a box moved into a part) |
-| `specs/*/plan.md` | `sections.rs`; `sections/archived.rs`, `sections/known.rs` (two merge bases), `sections/opening.rs` |
-| `specs/*/plan-review.json` | `reviewed.rs` |
-| `specs/*/archive/` (`index.json`, `INDEX.md`, two parts of one number) | `rust/guard/shared/records/src/features/archive/merge.rs`, which `resolve.rs` calls first |
+| `specs/open/features/*/tasks.md` | `union.rs` first; `settled.rs` (ticked or withdrawn on one side), `boxes.rs` (the lines under a box), `once.rs` (a block laid twice), `rolled.rs` (a box moved into a part) |
+| `specs/open/features/*/plan.md` | `sections.rs`; `sections/archived.rs`, `sections/known.rs` (two merge bases), `sections/opening.rs` |
+| `specs/open/features/*/plan-review.json` | `reviewed.rs` |
+| `specs/open/features/*/archive/` (`index.json`, `INDEX.md`, two parts of one number) | `rust/guard/shared/records/src/features/archive/merge.rs`, which `resolve.rs` calls first |
 | the review ledger and other union files | `ledger.rs`, which also moves a part's newest rows on past the size bar |
 | the process reviewer's notes | `notes.rs` |
 | a `.jsonl` file | `records.rs` |
@@ -40,4 +40,4 @@ And its rules by file:
 | a page's checks brief, or a merge with two merge bases | `crossed.rs` |
 | `docs/process/claims-index.json`, `claims-blocks.json` | `claims_rows.rs`; what each key becomes: `../claims/src/claims/process/merge.rs` |
 | any other file a tool writes as records under keys (`keyed.rs`'s `kind` lists them), and those files in every `git merge` | `keyed.rs`; a new file with no rule: `keyed/tests/tree.rs` |
-| `specs/*/request.md`, the make-targets page, or an ident's `refs.json` or `ident.json` | `carry.rs` itself |
+| `specs/open/features/*/request.md`, the make-targets page, or an ident's `refs.json` or `ident.json` | `carry.rs` itself |

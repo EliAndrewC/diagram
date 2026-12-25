@@ -84,7 +84,7 @@ the windbreak, the plank crossings clustered on the settlement side (`polder_cro
 ## What the GM's audit added (feature 150 T40-T48, 2026-08-28)
 
 See `research/questions/0023-the-dike-pond-hamlet-its-houses-boats-and-manure-jars.drawing.html` and
-`specs/150-kuwabata-dike-pond-hamlet/audit.md`. On THIS map, seed 21: no threshing floors
+`F150/audit.md`. On THIS map, seed 21: no threshing floors
 (forecourts recorded, no ink); manure form rolled PIT; three fry ponds (the smallest parcels,
 same ink); a sluice gate at each of the two dike cuts; duck pens and pig sties on the ponds
 nearest the houses (pens first); the dike crop pinned MULBERRY (the name), the leftover form
@@ -98,7 +98,7 @@ other values were scratch runs, not kept.
   marsh HIT polygon still covering the mulberry banks while the ink was clean (the record half of the
   GM's own T54 complaint - 5.2% of the toe outline, 5 of 26 bank rings); the reed fringe at 48% of
   this map's own bed density with one empty 30-degree sector; the connector's 3.1 ft splice nub.
-  Deferred with their measurements in `specs/150-kuwabata-dike-pond-hamlet/tasks.md` D1-D3: the back
+  Deferred with their measurements in `F150/tasks.md` D1-D3: the back
   lane severed by 25 ft at a woodpile, the windbreak sheltering 3 of 16 houses, the caption lapping a
   garden. **What the author had got wrong**: the fringe had been called fixed on a TUFT COUNT, which
   was never the thing that was wrong.
@@ -659,7 +659,7 @@ a plot, a house, a yard, a lane or bog. Every drawn string is byte-identical; th
   The accept is BOUNDED (settlement-review): ranking alone left the whole perimeter available, and this
   map's nine fixture-carrying ponds put the far bank 155.6 to 320.0 ft further from the houses than the
   first choice - a shed there would read as belonging to no household. A seat may not be further from
-  the house cluster than the pond's own PARCEL center is (the figures: `specs/233-pigsty-clear-of-the-sluice/research.md` R7). It refuses nothing drawn here (the accepted seats
+  the house cluster than the pond's own PARCEL center is (the figures: `F233/research.md` R7). It refuses nothing drawn here (the accepted seats
   cost +0 to +21.2 ft, and the tightest sits 57.3 ft inside the bound), and it is geometric rather than
   a tuned distance.
 
@@ -760,7 +760,7 @@ The landing's settlement-reviews left three defects visible on this map, each re
 ## 2026-09-29 (feature 280): the modern-only forms taken off the map - the layout moved
 
 The GM's ruling of 2026-09-28 - "We should eliminate anything which is only modern" - and feature 280's sweep of the record
-(specs/280-modern-only-sweep/outcomes.md) moved what this map draws on every farmstead:
+(F280/outcomes.md) moved what this map draws on every farmstead:
 
 - **The bath is a room joined to the house**, not a shed (M22, research homesteads/740: a bath of one or two tsubo in two or three
   houses in ten by 1824-1842, beside the main door or at the far end of the stable wing; a bath standing on its own is found only in

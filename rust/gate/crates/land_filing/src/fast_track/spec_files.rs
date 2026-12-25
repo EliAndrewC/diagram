@@ -3,14 +3,14 @@
 // plan sections; a task the other side filed after the last of them is then a text conflict in that feature's tasks.md and plan.md,
 // though the two changes have nothing to do with each other. The rules, the carry's own:
 //
-// - A `specs/*/tasks.md` is merged by the union of its blocks, each a list line with the lines under it (`carry`'s `tasks_union`), the
+// - A `specs/open/features/*/tasks.md` is merged by the union of its blocks, each a list line with the lines under it (`carry`'s `tasks_union`), the
 //   first side's before the other's: the box one side archived is gone, the other's new box kept. A box one side rolled over into a
 //   part is no removal, and the other side's edit of it is laid in that part (`carry/rolled.rs`).
-// - A `specs/*/plan.md` is merged by section (`carry/sections.rs`). The commit taken in stands as that rule's clone, the side whose
+// - A `specs/open/features/*/plan.md` is merged by section (`carry/sections.rs`). The commit taken in stands as that rule's clone, the side whose
 //   archive markers count, as `pull_archive.rs`'s `by_section` stands main: a section it archived is dropped, the other side's new
 //   ones are kept. A section one side archived and the other edited is archived, and the edit is written into its part once the
 //   archive's parts are settled (`carry/sections/archived.rs`).
-// - A `specs/*/tasks.md` that git merged without a conflict, its text neither side's, can hold a task block twice that both sides hold
+// - A `specs/open/features/*/tasks.md` that git merged without a conflict, its text neither side's, can hold a task block twice that both sides hold
 //   once. No conflict means that the union never ran on it, so such a block is laid once afterward (`carry/once.rs`).
 // - A feature's archive index, note and parts go by the archive's own rule (`archive_index.rs`).
 // - A box that the merge lays in tasks.md beside the same task in the merged archive is left out, last (`archived_box.rs`).
@@ -172,7 +172,7 @@ pub(super) fn merged(
         .and_then(|of| archived_box::once_filed(tree, [ours, theirs], &of)))
 }
 
-// The `specs/*/tasks.md` paths whose text in the tree `of` is neither of `sides`' - the ones git merged.
+// The `specs/open/features/*/tasks.md` paths whose text in the tree `of` is neither of `sides`' - the ones git merged.
 fn both_changed(tree: &Path, sides: [&str; 2], of: &str) -> Result<Vec<String>, String> {
     let mut each = Vec::new();
     for side in sides {
@@ -197,7 +197,7 @@ pub fn file(tree: &Path, at: &str, path: &str) -> Result<(String, String), Strin
     Ok((f[0].to_owned(), text))
 }
 
-// The tree `of` with each task block laid once that git's merge of `sides` laid twice in a `specs/*/tasks.md` and neither side holds
+// The tree `of` with each task block laid once that git's merge of `sides` laid twice in a `specs/open/features/*/tasks.md` and neither side holds
 // twice (the file's opening comment) - or the path and why its two copies were left.
 fn laid_once(tree: &Path, sides: [&str; 2], of: &str) -> Result<String, String> {
     let mut fixed = Vec::new();

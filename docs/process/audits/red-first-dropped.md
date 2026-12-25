@@ -12,7 +12,7 @@ cost: make task-time, compile and slot wait
 last-audited: never
 cadence-days: 30
 ---
-The GM's words: `specs/494-lane-builder-followups-5/request.md`, "2026-12-19: whether running the failing tests before the code
+The GM's words: `F494/request.md`, "2026-12-19: whether running the failing tests before the code
 earns its compile". His test: if the early run only ever fails as expected, it is not worth its time, turns and tokens; if it often
 warns of a problem with the design, it is. Three of the five surprises were faults of the test's own setup, which the first run after
 the code shows too, and one was a test that passed early and stayed as a pin.

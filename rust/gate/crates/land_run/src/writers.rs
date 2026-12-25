@@ -40,7 +40,7 @@ impl Land {
 
     // The open builder handoffs that name this clone: `<common git dir>/l7r-handoffs/T<n>-<agent>.md` written in the last day
     // ([`HANDOFF_FRESH_S`]) whose text names the clone's root as a whole path - not a worktree beside it, `<root>-t235` - and whose task
-    // is not landed here and is open in some `specs/*/tasks.md` (a handoff's task ticked is a closed handoff, as the context-cap guard
+    // is not landed here and is open in some `specs/open/features/*/tasks.md` (a handoff's task ticked is a closed handoff, as the context-cap guard
     // reads a resume).
     pub(super) fn open_handoffs(&self, tasks: &[String]) -> Result<Vec<PathBuf>, String> {
         let common = strip(

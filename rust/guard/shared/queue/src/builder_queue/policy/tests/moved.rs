@@ -74,7 +74,7 @@ fn answers(clone: &Path) -> Vec<String> {
     out
 }
 
-// Catches a reader that lists `specs/` or builds `specs/<feature>` itself: it finds nothing once the feature moves.
+// Catches a reader that lists `specs/` or builds `specs/open/features/<feature>` itself: it finds nothing once the feature moves.
 #[test]
 fn every_reader_answers_alike_wherever_the_features_stand() {
     let (_dir, clone) = world("moved", &format!("461 all{WORDS}\n"));
@@ -132,7 +132,7 @@ fn every_reader_answers_alike_wherever_the_features_stand() {
     }
 }
 
-// Catches a filing's commit looked for at one path: a line filed at `specs/<feature>` on `staging`, its feature moved there since.
+// Catches a filing's commit looked for at one path: a line filed at `specs/open/features/<feature>` on `staging`, its feature moved there since.
 // Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
 fn a_line_not_on_develop_names_the_commit_that_filed_it_before_its_feature_moved() {

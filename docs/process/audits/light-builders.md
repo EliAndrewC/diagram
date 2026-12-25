@@ -14,7 +14,7 @@ covers: LIGHT
 covers: make _doc-checks
 ---
 
-The GM, 2026-12-19, `specs/497-lane-builder-followups-6/request.md`, "builders set aside that cannot
+The GM, 2026-12-19, `F497/request.md`, "builders set aside that cannot
 compile": the count of builders is limited by RAM and CPU, which the Rust tooling takes, so builders
 that run none of it add throughput. The same day, of the status line: "can we represent it in the status
 line as e.g. `6 + 2doc / 6`?"

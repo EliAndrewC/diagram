@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # test-coordinator-hooks.sh - prove coordinator-hooks still bites (feature 461 T129): the MAIN session, in a clone with a builder
-# pool, is refused COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes, a write of specs/<feature>/spec.md or plan.md, naming the spec-cycle dispatch, COORDINATOR_ONLY_ORCHESTRATES.code_writes, a write under rust/ or
+# pool, is refused COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes, a write of specs/open/features/<feature>/spec.md or plan.md, naming the spec-cycle dispatch, COORDINATOR_ONLY_ORCHESTRATES.code_writes, a write under rust/ or
 # scripts/, naming make builder-brief, COORDINATOR_ONLY_ORCHESTRATES.carries, make carry in its clone without CARRY_HERE_OK, and (461 T255) an Edit or Write of any
 # other file but tasks.md, request.md, the reviewer notes and the ledger, and a script over the lane's logs; a shell write is
 # judged as an Edit is; (477 T273) a small Edit of a .md doc passes, told its make file-staged filing. Never refused: request.md, tasks.md, the reviewer notes, the review ledger, scratch, a pool tree's

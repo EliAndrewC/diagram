@@ -82,7 +82,7 @@ used when the Chinese reality is ambiguous or strongly region-dependent.
 
 ## Do not put a question to the GM that our documentation or history already answers
 
-**GM 2026-08-24**, `specs/503-top-level-tidy/rulings-2026-08-24.md`, "Do not put a question to the GM that our documentation or history already answers (2026-08-24)"; the filter cuts such a question (`GM_ESCALATIONS_FILTERED.answered_question_cut`). Said while declining to rule on the paddy-tint question, because the code's own doctrine already
+**GM 2026-08-24**, `F503/rulings-2026-08-24.md`, "Do not put a question to the GM that our documentation or history already answers (2026-08-24)"; the filter cuts such a question (`GM_ESCALATIONS_FILTERED.answered_question_cut`). Said while declining to rule on the paddy-tint question, because the code's own doctrine already
 stated what the color meant: a session had read its documentation, found it clear, and queued a ruling anyway - which
 costs the GM a decision they had effectively already made and stalls the work until they make it twice. The check is one
 line before you write the question: **does something we have already written answer this?** If it does, follow it and
@@ -113,7 +113,7 @@ the spine, or a planned back lane behind the plots. One axis became a requiremen
 
 **A corollary**, from the same day's ruling on the twin detector: when a knob and the geometry disagree, that is a placer
 bug, not an axis-selection question - fix the drawing to match what was rolled. And a check measures WHAT WAS DRAWN,
-never the knob (the GM, 2026-08-24, `specs/503-top-level-tidy/rulings-2026-08-24.md`, "Do not put a question to the GM that our documentation or history already answers (2026-08-24)"): the placer honors the knob, the check measures the drawing, and their
+never the knob (the GM, 2026-08-24, `F503/rulings-2026-08-24.md`, "Do not put a question to the GM that our documentation or history already answers (2026-08-24)"): the placer honors the knob, the check measures the drawing, and their
 disagreement is the bug report.
 
 ## The record is written per entry, and the pages are assembled (feature 258, GM 2026-09-20)
@@ -123,7 +123,7 @@ assembles back into the same documents, because editing a file of hundreds of ki
 The measurement said yes and moved the reason: reads of `research/` by the SESSION are 0.56% of all tool
 output and 90% of them already ask for a window, but one research page was **23% to 98% of everything
 that entered a checking agent's context** - a median of 68% over seventeen recorded runs - to check one
-entry (`specs/258-split-the-record-into-per-entry-files/research.md` R2, R3).
+entry (`F258/research.md` R2, R3).
 
 So a question is `research/questions/NNNN-<heading id>.html` (feature 303), its footnotes are the `.notes.html` beside it,
 a source is `research/sources/NNNN-<key>.html`, and `make record` writes the pages a reader opens. The
@@ -158,12 +158,12 @@ work goes offline then having a private copy allows me to contact the author and
 hosting a copy publicly, but for now I just want an archive."* Nothing from it is linked or copied anywhere public. The
 host keeps one working copy of it, pushed straight to GitHub - no clone of it per session (the GM). The GM's own
 downloaded files in `academic-sources/` that copy a cited source are archived beside its captures. The mechanism, the
-fallback order for a dead or a refused page and the measurements: `specs/309-source-archive/`; the operative rule:
+fallback order for a dead or a refused page and the measurements: `F309`; the operative rule:
 `research/downloads.md`.
 
 <!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->
-**Amendment (the GM, 2026-10-02).** The download directory is a queue, `specs/309-source-archive/request.md`, "Amendment 1 (GM, 2026-10-02, verbatim)". Sources read
-and not cited are archived too, since a paper checked for one fact may be wanted later for another (`specs/309-source-archive/request.md`, "Amendment 1 (GM, 2026-10-02, verbatim)") - every page a session
+**Amendment (the GM, 2026-10-02).** The download directory is a queue, `F309/request.md`, "Amendment 1 (GM, 2026-10-02, verbatim)". Sources read
+and not cited are archived too, since a paper checked for one fact may be wanted later for another (`F309/request.md`, "Amendment 1 (GM, 2026-10-02, verbatim)") - every page a session
 reads, the earlier reads included (the GM's choice). Then, the same day, the GM held that backfill and moved the
 uncited pages to their own feature (312): a page not worth keeping is recorded with why and never stored, and a page kept
 gets a write-up like any cited source; until it lands, a page is archived when it is cited. And the research pass looks in the archive first: *"our research

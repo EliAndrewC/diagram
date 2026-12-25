@@ -1,7 +1,7 @@
 // A ticked `research: physical` task carries its research boxes ticked (`docs/process/feature-work/part-1.md`).
 //
 // This check stands in the `checks` crate, and not in `task_tick` where the tick's own box rule is, because it reads every
-// `specs/*/tasks.md`. A crate declares what its tests read, so there every tick or `make task-add` anywhere would run all of that crate's
+// `specs/open/features/*/tasks.md`. A crate declares what its tests read, so there every tick or `make task-add` anywhere would run all of that crate's
 // tests again. This crate declares the whole tree already (`reads = ["."]`), so the test costs its own run here and nothing more.
 //
 // A requirement that someone must remember to meet is sometimes missed, so this one is a shape that can be checked. Every feature's task
@@ -127,7 +127,10 @@ pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
     homes.sort();
     let mut bad = reads_moved(root);
     if homes.is_empty() {
-        bad.push("no specs/*/tasks.md found - the repository's root resolved wrong".to_owned());
+        bad.push(
+            "no specs/?*/features/*/tasks.md found - the repository's root resolved wrong"
+                .to_owned(),
+        );
     }
     for home in &homes {
         let dir = home.file_name().unwrap_or_default().to_string_lossy();

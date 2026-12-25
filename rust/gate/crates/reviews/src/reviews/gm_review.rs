@@ -7,11 +7,11 @@
 // questions escalation-check kept (his decisions), the ones still owed escalation-check (the session's to send), and the rows he may
 // read and overturn (`listing.rs`, `explain`).
 //
-// New rows of `specs/<f>/gm-review.jsonl`, and the GM's box in `tasks.md` with them (`ensure_box`), are written here: the round arbiter's
+// New rows of `specs/open/features/<f>/gm-review.jsonl`, and the GM's box in `tasks.md` with them (`ensure_box`), are written here: the round arbiter's
 // questions for the GM (`question`) and `make claims-known` (`add_row`) call it in process. Two others write there: a task's move copies
 // its rows to the successor feature, and `make tick` ticks the box where no row waits.
 //
-// A refusal is `gm-review: refused - <why>`, a feature with no directory `gm-review: no specs/<f>* directory`, and any other failure (a
+// A refusal is `gm-review: refused - <why>`, a feature with no directory `gm-review: no specs/open/features/<f>* directory`, and any other failure (a
 // row that is no JSON object, a write that failed) a `Traceback` line; each exits 1.
 
 mod listing;
@@ -614,7 +614,7 @@ fn settled(later: Option<&Value>, owed: &Value) -> bool {
 }
 
 // The questions still owed escalation-check in the features this push changes: a feature does not land with one unjudged. What is
-// changed is `specs/<f>/gm-review.jsonl` in the delta against the branch work is compared with, committed or not, or at a hand-in against the base it names
+// changed is `specs/open/features/<f>/gm-review.jsonl` in the delta against the branch work is compared with, committed or not, or at a hand-in against the base it names
 // (`l7r_gate_core::delta_base`). A question since judged on develop or staging is not owed ([`SETTLED_ON`]).
 fn owed_in_delta(root: &Path) -> R<Vec<String>> {
     owed_in(root, &delta(root), &|reff, f| queue_on(root, reff, f))

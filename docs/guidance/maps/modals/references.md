@@ -10,8 +10,8 @@ close its subject; the reader finds it through the research site's navigation an
 draw ...") is never listed here: it is the Depiction tab's (D5). The question the modal draws on most is listed first. A split is a move:
 a listed question whose split pointer (`<a class="moved">`) leads to the question a statement now rests on counts as that question
 listed, so the pop-up's Entry is not edited for a split (451 T184, the GM 2026-11-23: *"nothing needs to cascade simply because a
-split occurs"*). (GM, `specs/319-modal-writeups/request.md`, "Request (GM, 2026-10-03, verbatim)")
+split occurs"*). (GM, `F319/request.md`, "Request (GM, 2026-10-03, verbatim)")
 
 **M15. The record is searched for what the modal leaves open.** A standard question (M5-M7) answered "not recorded" or by a
 guess is checked against the record's other questions on the same subject; a question that answers it is used and listed.
-(GM, `specs/319-modal-writeups/request.md`, "Request (GM, 2026-10-03, verbatim)")
+(GM, `F319/request.md`, "Request (GM, 2026-10-03, verbatim)")

@@ -29,7 +29,7 @@ not one test's.
 
 ## Reading a timing on this box
 
-**The cores are not the same speed** (measured 2026-08-31). The GM ruled out the obvious answer first, `specs/503-top-level-tidy/rulings-2026-08-31.md`, "The cores are not the same speed (2026-08-31)". Right - the GIL is not involved.
+**The cores are not the same speed** (measured 2026-08-31). The GM ruled out the obvious answer first, `F503/rulings-2026-08-31.md`, "The cores are not the same speed (2026-08-31)". Right - the GIL is not involved.
 The host (an Intel Core Ultra 7 155H, 22 logical CPUs) has P-cores (cpu0-11), E-cores (cpu12-19) and LP-E cores
 (cpu20-21), and the same roll pinned with `taskset` took 15.7 s on a P-core and 32.1 s on an LP-E core - more than
 the clock ratio, so IPC differs too. A batch's wall time is set by its SLOWEST worker. So:
@@ -91,11 +91,11 @@ did, after the count had drifted from 8-9 rolls to 37 in a week (feature 213); t
 449 T213), and nothing replaces them.
 
 **A roll that exists for what a TEST does, rather than for lines nothing else reaches, is a roll to question**
-(feature 214; GM, `specs/214-pack-the-roster/request.md`, "Feature 214 - the GM's request, verbatim (2026-09-08)"). The assertions almost always fit on a roll already made.
+(feature 214; GM, `F214/request.md`, "Feature 214 - the GM's request, verbatim (2026-09-08)"). The assertions almost always fit on a roll already made.
 
 ### Asking whether two rolls can be one
 
-The GM's question is not subsumption (is X's coverage inside the union of the others) but PACKING, `specs/503-top-level-tidy/rulings-2026-08-31.md`, "Asking whether two test hamlets can be one". Subsumption cannot see a merge, because two hamlets can each carry unique lines and still be
+The GM's question is not subsumption (is X's coverage inside the union of the others) but PACKING, `F503/rulings-2026-08-31.md`, "Asking whether two test hamlets can be one". Subsumption cannot see a merge, because two hamlets can each carry unique lines and still be
 mergeable. The method:
 
 - **Record what each roll's tests REQUIRE**, not what its spec happens to set, split in two: DECLARED knobs
@@ -120,5 +120,5 @@ mergeable. The method:
 - **Shrinking a test's `plan.envelope` to shrink its fan**: the canvas clamps a saturated fan, not the envelope; the
   plot count (`plot_across`, `row_step`) is the lever (feature 158; `lessons.md`).
 - **`COVERAGE_CORE=sysmon`**: slower here than the C tracer (feature 158; `lessons.md`).
-- **Pinning the suite to the P-cores**: slower, because the workers then share hyperthreads (feature 191, `specs/191-refusals-that-tell-the-truth/research.md`).
+- **Pinning the suite to the P-cores**: slower, because the workers then share hyperthreads (feature 191, `F191/research.md`).
 - **Raising the worker count or tuning `--dist` for the roll phase**: see above (2026-08-31).

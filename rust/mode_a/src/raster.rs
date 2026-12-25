@@ -56,12 +56,12 @@ pub const TILE_MPX: f64 = 8.0;
 // How many tiles render at once. Each render holds a parsed document of its own, so more at once means more memory; three was chosen by
 // measuring memory against time.
 //
-// Research: the tiles' concurrency - CONVENTION: three tiles at once, measured against memory and time (specs/324-render-memory research R2)
+// Research: the tiles' concurrency - CONVENTION: three tiles at once, measured against memory and time (F324 research R2)
 pub const TILE_WORKERS: usize = 3;
 // How many renders through [`Host::resvg_png`] run at once in this process: one cap shared by the tiles and the id map. A sheet's own PNG
 // does not pass through it.
 //
-// Research: the renders' concurrency - CONVENTION: four resvg processes at once in one process (specs/327-lean-site-fast-clip research R3)
+// Research: the renders' concurrency - CONVENTION: four resvg processes at once in one process (F327 research R3)
 pub const RESVG_SLOTS: usize = 4;
 // How far past the viewBox an element may lie and still be kept: wider than any stroke width or blob radius the writer emits.
 //

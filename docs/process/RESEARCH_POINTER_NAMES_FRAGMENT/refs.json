@@ -136,6 +136,10 @@
       "name": "research/source-attempts.jsonl"
     },
     {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/CLAUDE.md",
+      "name": "specs/open/features"
+    },
+    {
       "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
       "name": "docs/process/claims-index.json"
     },

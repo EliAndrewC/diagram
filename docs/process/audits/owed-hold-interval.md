@@ -4,7 +4,7 @@ title: the owed list's hold interval - a Stop held over an open owed item once a
 for: a one-off the session put off is done when its trigger comes, without a hold on every turn of a long wait
 measured: unmeasured
 first-audit: a week of the guard log's `owed` rows - items owed, closed, and `owed-open` holds - read with `make audit` and `make guard-log GUARD=owed`
-measurement: none yet; seeded from 2026-11-28, when three deferred one-offs were dropped or left open across landing gates of about an hour (specs/461-landing-lane/request.md, "a promise to do something differently is checked for whether it deserves tooling")
+measurement: none yet; seeded from 2026-11-28, when three deferred one-offs were dropped or left open across landing gates of about an hour (F461/request.md, "a promise to do something differently is checked for whether it deserves tooling")
 command: make guard-log GUARD=owed
 falsifier: the `owed-open` holds on items whose trigger had not come outnumber the items closed after a hold, or items stand open for hours with no hold
 threshold: more than half of `owed-open` holds answered with no `make owed-done` within the interval (GUESS)

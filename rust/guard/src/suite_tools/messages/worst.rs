@@ -69,9 +69,9 @@ fn attempts() -> Vec<String> {
 fn stale() -> String {
     let block = |i: usize| {
         format!(
-            "  specs/451-time-retro-and-efficiency/plan.md:{i}  `REFUSE_BUDGET` still with 1,800\n      the refusal budget stands at 1,800 \
+            "  F451/plan.md:{i}  `REFUSE_BUDGET` still with 1,800\n      the refusal budget stands at 1,800 \
 characters, the 90th percentile 967 priced and not taken, set from the wordings make hooks-test HOOKS_ALL=1 rendered\n      \
-(changed in specs/451-time-retro-and-efficiency/tasks.md to: the budget is 2,400 characters)"
+(changed in F451/tasks.md to: the budget is 2,400 characters)"
         )
     };
     let blocks = many(block);

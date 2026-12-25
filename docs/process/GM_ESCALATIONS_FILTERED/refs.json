@@ -249,26 +249,6 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "specs/461-landing-lane/archive/plan-done/012-T35-T153.md"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "specs/477-lane-builder-followups/archive/plan-done/396-T559-T559.md"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "specs/477-lane-builder-followups/request/01-2026-12-08-a-task-s-box-ticks-when-it.md"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "specs/503-top-level-tidy/rulings-2026-08-24.md"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "specs/524-lane-builder-followups-15/request.md"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S153"
     },
     {
@@ -353,18 +333,6 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history/01.md",
-      "name": "specs/429-memory-rules-as-guards/plan-done.md"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/01.md",
-      "name": "specs/429-memory-rules-as-guards/research.md"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/01.md",
-      "name": "specs/503-top-level-tidy/rulings-2026-09-12.md"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/01.md",
       "name": "451 T183"
     },
     {
@@ -442,10 +410,6 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/2026-11-26/escalation-levers/m14-results.md",
       "name": "scripts/land-tooling.sh"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/CLAUDE.md",
-      "name": "specs/429-memory-rules-as-guards/research.md"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/results/2026-12-24T10-09-00Z/commands.txt",

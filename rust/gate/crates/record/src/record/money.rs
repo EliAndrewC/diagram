@@ -19,7 +19,7 @@ use l7r_records::features::archive::backfill_parts;
 
 const QUESTIONS: &str = "research/questions";
 const TABLE: &str = "research/assets/money-conversions.json";
-const BACKFILL: &str = "specs/413-money-tooltip-on-the-record/backfill.md";
+const BACKFILL: &str = "F413/backfill.md";
 // The period's other Japanese coin words, listed whether or not a built era's row has a unit for them, so that an amount in one
 // of them is not missed.
 const COINS_ALSO: [&str; 10] = [

@@ -8,10 +8,6 @@
   ],
   "names": [
     {
-      "file": "docs/process/PAGE_PICTURE_AT_LOW_ZOOM/history.md",
-      "name": "specs/199-tile-merged-scatter-paths/research.md"
-    },
-    {
       "file": "docs/process/PAGE_PICTURE_AT_LOW_ZOOM/ident.json",
       "name": "rust/mode_a/src/page/merge.rs"
     },

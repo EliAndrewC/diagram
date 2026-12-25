@@ -8,7 +8,7 @@
 //    `scripts/sync-with-main.sh done`); outside the clone's own tree (a pool tree hands in by `make builder-done`, but a paperwork
 //    dispatch's tree, `make paperwork-tree`, files as the clone does); on unfinished work; where `staging` does not exist; or while a
 //    check pass of the session's own, older than a day, has no ledger row ([`own_passes`]). The
-//    tick's staged archive writes (`specs/*/archive/**`, `plan-done.md`, `tasks-done.md`) and a staged roll-over that leaves the file
+//    tick's staged archive writes (`specs/open/features/*/archive/**`, `plan-done.md`, `tasks-done.md`) and a staged roll-over that leaves the file
 //    reading the same (`rolled::only`) are not unfinished work; any other staged path is.
 // 2. The clone's own changes are committed on its HEAD as `MSG`, refused with none given. They are:
 //    - changes to the files the coordinator keeps by hand (`l7r_paths::coordinator` lists them: a feature's `tasks.md`, `request.md` and

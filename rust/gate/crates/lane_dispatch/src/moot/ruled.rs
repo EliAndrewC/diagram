@@ -9,7 +9,7 @@
 // WHAT IT ASKS, each refused with what is missing and nothing written:
 // 1. `RULING` an `ask:<trigger>`, `REASON` two words or more, `R` given (exit 2);
 // 2. the repair entry, open (`repairs::open`: ejected, unanswered, not superseded or landed);
-// 3. a row of `specs/*/arbiter.jsonl` with that trigger and a ruling, read in the tree the verb runs in and in the coordinator's tree
+// 3. a row of `specs/open/features/*/arbiter.jsonl` with that trigger and a ruling, read in the tree the verb runs in and in the coordinator's tree
 //    (`crate::ruling`, as `make lane-end` reads one);
 // 4. its ruling `continue` or `accept` ([`CLOSES`]);
 // 5. the ruling's own words (its `why` and `what`, never the question asked, which quotes `repair-moot`) name the repair as a whole

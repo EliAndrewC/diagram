@@ -11,7 +11,7 @@ queue (`queue.md`). Should the tooling keep the pool full, and how, when a Stop-
 four days earlier (451 T183)?
 
 **Decided** - built as 451 T313 with T395 and the first half of T297 (audited as `docs/process/audits/pool-idle-queue.md`). The GM,
-2026-11-26, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: the tooling keeps the builder pool full (451 T313)". The queue is `specs/<feature>/queue.txt`, one dispatch a line, each
+2026-11-26, `F451/request.md`, "2026-11-26: the tooling keeps the builder pool full (451 T313)". The queue is `specs/open/features/<feature>/queue.txt`, one dispatch a line, each
 state computed and never typed (`rust/guard/shared/queue/src/builder_queue.rs`); `make queue` lists it, `make builder-next` and
 `make builder-done`'s first step name the next READY entry (the scheduling policy's pick, `docs/settings/builder-policy.txt`, 461 T82, FR-011: a `SCHED_OK: <the pick's name> <ground>` line passes it over, and `make builder-brief` refuses a departure from it) whose crates and files overlap no task holding a tree, with its
 `make builder-brief` command; and the coordinating session's Stop is refused while a pool tree stands free, fewer than
@@ -26,7 +26,7 @@ mechanism is not measured running, and the same table over a like window is 451 
 
 **This reverses a retirement, and why the later words govern.** 451 T88's rolling-dispatch Stop block ("a builder slot is
 free") was retired by 451 T183 (D10) on the GM's 2026-11-23 question whether such hooks were the right approach against a
-check that does nothing and adds nothing to the context while the session is active (`specs/451-time-retro-and-efficiency/request.md`, "2026-11-23, Stop hooks that keep the session busy, and a timer in their place"), after 23 of the session's turns since 14:42
+check that does nothing and adds nothing to the context while the session is active (`F451/request.md`, "2026-11-23, Stop hooks that keep the session busy, and a timer in their place"), after 23 of the session's turns since 14:42
 that day were spent only answering such blocks. The GM's words on T313 are three days later and ask for the enforcement by
 name. What is different this time: T88's block read the transcript and fired whenever a slot was free and a task was open,
 which under a ruling that held new work was every Stop; this one fires only where a tree is free AND the written queue holds
@@ -88,7 +88,7 @@ docs/records/measurements/2026-12-02/callgrind-472-t29-task-time/). `Batch::list
 **Question.** The review of a builder's plan section came after the work and its checks: of 67 dispatched in the 24 h to 2026-12-23
 16:00Z, 61 came after a `make builder-checks` of the tree and 6 had one beside them, and in the 29 followed whole the builder sat in
 the wait for 75% of the span, a median of 1.0 min each (from the transcripts and the Phase lines; a session's scripts, not kept).
-**Decided** - the GM (`specs/516-lane-builder-followups-11/request.md`, "2026-12-23: the plan review beside the work"): the section
+**Decided** - the GM (`F516/request.md`, "2026-12-23: the plan review beside the work"): the section
 is written and sent first and the work goes on beside its review (`scripts/container/builder/fix.md`, THE PLAN IS REVIEWED WHILE YOU
 BUILD; the closing half's file likewise). Nothing stood against it: the reviewer reads the section and never the code, so code
 written meanwhile reopens nothing; only a decision changed in the section owes that block another review. The review stays in the

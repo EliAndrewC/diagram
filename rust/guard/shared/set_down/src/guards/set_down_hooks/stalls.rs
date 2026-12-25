@@ -93,7 +93,7 @@ fn age(file: &Path, now: SystemTime) -> Option<Duration> {
 // enough: a builder whose task waits on another, or whose feature was set down, has ended rightly and must not be named. A task
 // is in progress where all of these hold:
 //
-// - Its box is open (the `- [ ]` lines of `specs/<number>-*/tasks.md`).
+// - Its box is open (the `- [ ]` lines of `specs/open/features/<number>-*/tasks.md`).
 // - It was started since its last landing: a row of its own in `task-starts.jsonl` is later than that landing (the feature's
 //   event log, [`landings`]), or the marks of `make task-start`, which cover every tree of the clone, name it.
 // - Nothing holds it: no unmet `(waits: ...)` ([`waits_on`], which the refusal that nothing is running reads too), no binding

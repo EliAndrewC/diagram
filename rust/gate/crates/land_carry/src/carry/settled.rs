@@ -1,4 +1,4 @@
-// A conflicted `specs/*/tasks.md` hunk both sides changed, settled where the tick's rule decides it: a task's block (its box's line and the
+// A conflicted `specs/open/features/*/tasks.md` hunk both sides changed, settled where the tick's rule decides it: a task's block (its box's line and the
 // lines under it) that one side removed - the tick moves a ticked task to the archive, a withdrawal drops it - or ticked in place wins over
 // the other side's edit of the open box. Each task block of the base is read on each side as kept, removed, ticked or edited, and:
 //

@@ -1,0 +1,3326 @@
+{
+  "feature": "490-task-procedures-by-kind-2",
+  "blocks": {
+    "### T51 (the opening check had no verdict to take where the stopping rule ends by `new_ground_fixed`)": {
+      "sha256": "e213a330f74548b48690ccfe3b1de45e2dcc19c36c17de1009a7c5b4cc184923",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T51 Approach (checklist part A)": {
+      "sha256": "0fd9cac8b1e9780508c61702ea049be93e4d00c53e4eee3d10eeb52132a9bb9d",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T54 (490 T01's close-out stopped at step 3: the runner gave the whole none-owed line, not the word `NONE`)": {
+      "sha256": "8060f262cdbc1bfe6d25eafa42be9abcdba612f593e68fe0346595f25924c560",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T54 Approach (checklist part A)": {
+      "sha256": "6124b30f432f738f7d0d783c373eb7fc6c6df2c005be050bf0262d60750ec698",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T51 repair r619 (check-3113 red on checks' regex_scans: a regex split that skipped its errors)": {
+      "sha256": "c3d9ad185d0b3ff44cc670d43c073a3e8d6a186ce4caecb8a6101bdc181a5d49",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T56 (a session's commit about a task was read as the task's own at its close-out)": {
+      "sha256": "d992d4325cc6ddd8ab629764974d6b2de8db78c08246d5872104b35b316895cc",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T56 Approach (checklist part A)": {
+      "sha256": "d7ca3ed379d2e8ca9245aa08b405a1276e6f7c5256e2eea5d1cf0ebea568d70e",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T56 repair r621 (snapshot check-3124 red in rust/gate/crates/land test)": {
+      "sha256": "62711b7ff1468fd35707384f3f9f727f42c598044fb1341f42bff6bb3c0baffd",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T57 (a test named for the opposite of what it asserts, found by 490 T02's format run 3, 2026-12-18)": {
+      "sha256": "0eb555bffdfe54c1fd14e46b8964f34f3524faa1f6492fe2e1a2a32cfdc07580",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T57 Approach (checklist part A)": {
+      "sha256": "69865942e00e6e9ddfd5bcf7c610583af5bb147d86057b03084666716ef83e7f",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T61 (BUILDER_SCHEDULING_POLICY's format run 1 of T02, /diagram/.git/l7r-close-out/490-T02-format1.md: the findings verdict-apply set aside)": {
+      "sha256": "bf798a57720ae6d1a13e5afab48ee9498fe6dea577e19c8e18845cf47987fb86",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T61 Approach (checklist part A)": {
+      "sha256": "43485518f145b125e4a9b30911314844e85749031c61ba9d73079a6b8e646df2",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T58 (the plan-read refusal printed an escape no search could use: refused twice on 2026-12-18, 14:41:56 and 14:42:00)": {
+      "sha256": "c1da9dbd9e9bae58379a2b123c19f66defa855f785b572e06385fdba72321338",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T58 Approach (checklist part A)": {
+      "sha256": "e9fe57cb3d77bc2d4f0add3162cfef4a92ae5ef65f1242cf01b193d66e1db485",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T62 (490 T02's close-out stopped at step 1: the lane's runner briefed its fix round before it did)": {
+      "sha256": "e61b2d2e02cfeba58258e0330c156dd22a6bdf8d07b35739bfbef59b85ecf35d",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T62 Approach (checklist part A)": {
+      "sha256": "bb2b6a972e84c5a3239d6eba1a81ee5a3a579ac54e870f0a9911af0c9d230b04",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T65 (490 T02's close-out, trial 2, stopped twice on faults 490 T62 did not cover)": {
+      "sha256": "58aa9b101d58889df16620af0ad8851e7a498bbc5a5edd6c8148f0760ab40584",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T65 Approach (checklist part A)": {
+      "sha256": "87a66a3585e7a127355a00cdcdbb342721c03016ad57eaed77672452df376806",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T67 (the comment-only shortcut read a process-decision conversion as code; found on 490 T02's builder, 2026-12-18)": {
+      "sha256": "8a72df34343ebb4d1d65ea42b8693bc161ec991fa3b5ed6f8a990bb6bc9e630a",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T67 Approach (checklist part A)": {
+      "sha256": "66f1847cf68446e487fe7873a0d8bba9eca4549f8e727241aae5dded0e6459f9",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T67 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+      "sha256": "120471bd0db07473a15b3849661da4b555bbda0b398e9263c44899d29d297098",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T65 repair r628 (batch check-3163 red in rust-changed on 489 T80's change; 4d5fe4a4b9 and 85bc2e5b89 ejected)": {
+      "sha256": "e30d8dbad641954b58df0afb76e707bb5542ebc7db1ae5dabef3045787adbc87",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T65 repair r628 Approach (checklist part A)": {
+      "sha256": "43a0701c965ae4aeef383d7a1d6e2b93cb34af9ccc87b9968d47346f4becfe1f",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T60 (make queue-add cannot change an open entry's files=: 490 T02's split on 2026-12-18 took a hand edit of queue.txt)": {
+      "sha256": "b363fb796c425b038ffbcdcb87b6f782d08129a32800d3b1e2b41071498bfd15",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T60 Approach (checklist part A)": {
+      "sha256": "dc82a0fdba273b9f11737421232439e2d48589e805a80a17334633ade980302e",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T70 (the first process-format run over T03's citation run, 2026-12-18: two BROKEN findings verdict-apply set aside)": {
+      "sha256": "99abde8c074c33bdc1f3a1aaa3d08218941c88af2f33e9a890aa74f37011efc7",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T70 Approach (checklist part A)": {
+      "sha256": "c6ddf44766c336662b74abcb8b1423c90916d5c56925e5a9e45d424c0cd1fbf6",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T68 (conversion trial 3's format rounds: a third run diffed from nothing, and a builder sent for facts the code states)": {
+      "sha256": "8a26cd1530c6686d0ff52f66a5cdee585e8f6619343eb12c0ad4abf02c9221f2",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T68 Approach (checklist part A)": {
+      "sha256": "b95c3100debf666a95fe7e011e8c40b89e17d97fe91b6b5c0e1cda8a41071378",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T72 (conversion trial 3's two stops, 2026-12-18: the close-out's filed fix round refused its brief, a stale `files=` refused the conversion's)": {
+      "sha256": "9cc1cdd31f2bfc3affd542027e13be9d9ffa8932ac425af9007ba4bc5317ccba",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T72 Approach (checklist part A)": {
+      "sha256": "5b1454c3793fc7126c6726b3d6fd501ad30633d092c050880d9013b745feb7c1",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T73 (WHO_MAY_WRITE_WHERE's process-drift round 1: 3 DRIFTED of 16 claims, 490-T03-drift1.md, 2026-12-18)": {
+      "sha256": "c3e17ba2d89251b3c6cdc2e5010791763832164f3bd78c99b426d776af391b66",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T73 Approach (checklist part A)": {
+      "sha256": "0d867b74b8937f552d128bd984faf9b3932c7e1023503141397975eeb111e490",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T69 (repair r628's hand-in, 2026-12-18: its scratch ref asked as `refs/l7r/hand-in/490-489:T80`, a name git refuses)": {
+      "sha256": "37b95794d6ae7363aeff71cd49b8285059f0271c793ab56fecd3b84c91ca7c18",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T69 Approach (checklist part A)": {
+      "sha256": "945e4441955a49a61aa8274882ceac25a3dc7f414829fbb6bc582ce73b4123e0",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T77 (conversion trial 3's close-out: a hand-in with no guard reason, a resume that held one step, a fix round filed twice)": {
+      "sha256": "9774ab9fafdee2fcb3da62295b3e104fac878139249a865e3df9110476cc2844",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T77 Approach (checklist part A)": {
+      "sha256": "bcac9e86c7b7c33e26dbb54fdc475be71b61fb3f4ab22f08b380bda3cb334127",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-18",
+      "declared": "spec-fidelity"
+    },
+    "### T68 repair r631 (a tick put onto develop without the close-out record the plan gate reads)": {
+      "sha256": "9bdf5ad3b583021386cf51c07c14aeaab439320fcb2e22096df2ac2f585d8c41",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-19",
+      "declared": "spec-fidelity"
+    },
+    "### T68 Approach (repair r631, checklist part A)": {
+      "sha256": "5ce20ea92253f5cd929c38254dfc0fad82d6b09172cdbd9a1a4b54bd04b570d1",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-19",
+      "declared": "spec-fidelity"
+    },
+    "### T80 (a close-out files what the drift review finds wrong in the code, and fixes only the ident's text)": {
+      "sha256": "55232f735f09d93718eb2445f43d2842f75c4e4d32d451821fc4abfb1067e89f",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-19",
+      "declared": "spec-fidelity"
+    },
+    "### T80 Approach (checklist part A)": {
+      "sha256": "450b03f0f805a601bf817dd9ba4e4bfea5530b289cfff3735db701658dd9bd5e",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-19",
+      "declared": "spec-fidelity"
+    },
+    "### T79 (a conversion's close-out refused a session's paperwork and a tool's ledger row)": {
+      "sha256": "854115ad97383516fbf14bc549e5ec1ab7b286b81eefb505ffa967964efb3316",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-19",
+      "declared": "spec-fidelity"
+    },
+    "### T79 Approach (checklist part A)": {
+      "sha256": "d4ead9e6313724f713dc3aebf8f4297b404badb2b956ca4345d39cd20547c38f",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-19",
+      "declared": "spec-fidelity"
+    },
+    "### T86 (the process-drift check in T81's close-out: `make builder-tree-drop`'s help denied the removal its decision names)": {
+      "sha256": "b80f4c6580d4b857f9a436e8206cde48578a39159ae35d3204b4fe912e6ed9a7",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-19",
+      "declared": "spec-fidelity"
+    },
+    "### T86 Approach (checklist part A)": {
+      "sha256": "ca9c8f304a11efb4195ca60435ccd6100121cb02b0e086f7e270cfda118b0f08",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-19",
+      "declared": "spec-fidelity"
+    },
+    "### T90 (a conversion's own saved measurements read as code; found on 490 T81's builder, 2026-12-19)": {
+      "sha256": "d3afe8cc523a142daa15568a679e34569e3b1aff308303254b267d7c7efd50b8",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-19",
+      "declared": "spec-fidelity"
+    },
+    "### T90 Approach (checklist part A)": {
+      "sha256": "6725c0e7d2e2ccd5494a22d874c25b88ac410b2fc56bd2676a21d4e3c928ad02",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-19",
+      "declared": "spec-fidelity"
+    },
+    "### T90 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+      "sha256": "d88d364a0dc4f24a9e5e30b49cdd2fd7a62147106fd8061083f59f554c9a14ac",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-19",
+      "declared": "spec-fidelity"
+    },
+    "### T91 (a close-out's drift fix round needs no builder where only the decision's own text changes)": {
+      "sha256": "f772e52af41e2c447e2123568cc26286b482f91ac1a50a984bece898f88d2a41",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-19",
+      "declared": "spec-fidelity"
+    },
+    "### T91 Approach (checklist part A)": {
+      "sha256": "ccaa3fe583de51641b2bb580206e23af29362ce371e1843cb0eaeae40db82140",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-19",
+      "declared": "spec-fidelity"
+    },
+    "### T96 (a converted decision passed with its guard's whole suite unread, 490 T92, 2026-12-19)": {
+      "sha256": "6f4d59b99acc875b91c234fd46388dc2527a0a1833f8f47d8bae73019afcc42d",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-19",
+      "declared": "spec-fidelity"
+    },
+    "### T96 Approach (checklist part A)": {
+      "sha256": "347acc935a6ad36c615adf84fc36b8d05740b9abb4d76b064cad83a2914afee9",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-19",
+      "declared": "spec-fidelity"
+    },
+    "### T95 (a conversion's saved scripts and its baseline prune read as code; found on 490 T92's builder, 2026-12-19)": {
+      "sha256": "a6d2eee40580bf20c706fe6935bcf5b53f59420cf95d96a05ca93f239b8f80c8",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-19",
+      "declared": "spec-fidelity"
+    },
+    "### T95 Approach (checklist part A)": {
+      "sha256": "23b1e044356ead62ed38f0b9e21ec6fdff5a02e8c71c789f587927ba6f856d8e",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-19",
+      "declared": "spec-fidelity"
+    },
+    "### T95 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+      "sha256": "1911aa0119ba6136d84cc8ef4cf287750dd74ef90c764b2e0c242ce8c8fe461a",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-19",
+      "declared": "spec-fidelity"
+    },
+    "### T98 (a guard suite's cases unread in every form but one, 490 T96, 2026-12-19)": {
+      "sha256": "c3eebfebe46ef672eafbbe4784db5b800dd7bb69548fc138e0eb8dc0544e84f3",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-19",
+      "declared": "spec-fidelity"
+    },
+    "### T98 Approach (checklist part A)": {
+      "sha256": "a880cd9b379e1e56c159fb0ff6f4d69f4489d6fcca23591c9463c95b3e70f864",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-19",
+      "declared": "spec-fidelity"
+    },
+    "### T94 Approach (checklist part A)": {
+      "sha256": "5264c86123018d83bd1b22b7e12016ea448ba2d910b83c5aafd1baae6e1aa39e",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-19",
+      "declared": "spec-fidelity"
+    },
+    "### T93 (the conflict-marker guard refuses a command that resolves a file and then adds it; found by 490 T92, 2026-12-19)": {
+      "sha256": "eba3e3e6d5408a579261615decb415b94aa923904b924d106962477a7effd9ec",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-19",
+      "declared": "spec-fidelity"
+    },
+    "### T93 Approach (checklist part A)": {
+      "sha256": "d9150ff5f8a846dd81bda7a23ef9e0720a1abc4dd70db7fff11297e44acd572a",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-19",
+      "declared": "spec-fidelity"
+    },
+    "### T82 (a plain mv of a pool tree or its cache, and an rm of what the cache holds, refused)": {
+      "sha256": "eaf0eb43eb948fcd859f107b12f67419e23dd890a58de1809d193e1eb8cb69c1",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-20",
+      "declared": "spec-fidelity"
+    },
+    "### T82 Approach (checklist part A)": {
+      "sha256": "96dbbb9a54ca3b667132731e0c9327fbb3227b49478d9078d1f9f69a740a00dd",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-20",
+      "declared": "spec-fidelity"
+    },
+    "### T82 Decisions": {
+      "sha256": "58833f61ce3f54d975a8a6f3d7e1456639d04aff4a942074df8a671ab855ce1c",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-20",
+      "declared": "spec-fidelity"
+    },
+    "### T89 (490 T88's reading of process-drift's CANNOT-TELL on `builder_pool_hooks.rs`: the guard passes a pool tree named by its bare name)": {
+      "sha256": "cf44b0136ac1dfd0e91d8e9039ee55311d09aa2e73d09fce9b023454233559c8",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-20",
+      "declared": "spec-fidelity"
+    },
+    "### T89 Approach (checklist part A)": {
+      "sha256": "64cc772ef27aebdfbae5732500b4d3a3f78a16680a4a2706f3b57249244aa8f4",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-20",
+      "declared": "spec-fidelity"
+    },
+    "### T44 (485 T57 left two PLAN_REVIEWED_BEFORE_TICK rules uncited in spec-fidelity.md: the file at its md-size baseline)": {
+      "sha256": "15331cd7c0b8660d19e0c1163b91417ad2effac0e6c953e7535d5212e843f24d",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-20",
+      "declared": "spec-fidelity"
+    },
+    "### T44 Approach (checklist part A)": {
+      "sha256": "381e0289eda3d453a1a3220ae67c5779ec325768c69e4c5f6036492de7c150be",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-20",
+      "declared": "spec-fidelity"
+    },
+    "### T15 (485 T138's site list: the reviewer field's sites uncited)": {
+      "sha256": "f6c757240b975853fe8c0349a7760d00580e9ceffd4b7e5dd8c37a8a0f350504",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-20",
+      "declared": "spec-fidelity"
+    },
+    "### T15 Approach (checklist part A)": {
+      "sha256": "03694b1ac5d5f85edfb45839a98f7257f538daef9cdb6a72988086d5fe47abc8",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-20",
+      "declared": "spec-fidelity"
+    },
+    "### T25 (485 T47's fix round 1: the filing's hold-back of a feature directory, 468 T13, recorded by no process ident)": {
+      "sha256": "421302f6aced75aa13a9ad131d323e81f06027a4054e63b51b8add3e2abe878e",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-20",
+      "declared": "spec-fidelity"
+    },
+    "### T25 Approach (checklist part A)": {
+      "sha256": "75429fee9c3ab1fcb570926d72c1eb1b63e8a66923c846f76532ba9cad3c49ee",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-20",
+      "declared": "spec-fidelity"
+    },
+    "### T49 (485 T67's fix round 1: the pre-warm's rules stood under no process ident)": {
+      "sha256": "2a14f8b155b3ebb432d125e5fb19ce3ba17f1b67ea74a0c4d2d3efed88f6390c",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-20",
+      "declared": "spec-fidelity"
+    },
+    "### T49 Approach (checklist part A)": {
+      "sha256": "3d6bc0dd303102a0c64708c05aeebbd0a9da1c1735cc44b24918054b13871d0d",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-20",
+      "declared": "spec-fidelity"
+    },
+    "### T45 (485 T57 found review_again.rs's rule named by no card rule of PLAN_REVIEWED_BEFORE_TICK, its owner unsettled)": {
+      "sha256": "885b4fc3db1b6aab3e0f0547f4ee31d8aee2e43536237f45db0f71f061b19882",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-20",
+      "declared": "spec-fidelity"
+    },
+    "### T45 Approach (checklist part A)": {
+      "sha256": "0a6bcc96d82ab861ab42eca7a45ef0e27c3603a91a0412acefa33a5075718d57",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-20",
+      "declared": "spec-fidelity"
+    },
+    "### T28 (485 T04's found-and-left, filed as 485 T12 and moved here: past review-tier builder the tier's batched review did not leave out a procedure task, and the push's hold of an unrecorded one was unconfirmed)": {
+      "sha256": "c511f5f650dce01a4f30f36ea7fbe871620d540601c913eb34219a422d51f5a5",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-20",
+      "declared": "spec-fidelity"
+    },
+    "### T28 Approach (checklist part A)": {
+      "sha256": "ef77a432ff5f6fd44347d560240eec8ea1f0159c3b377f408c9610dbaaf62f7f",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-20",
+      "declared": "spec-fidelity"
+    },
+    "### T83 (process-drift in T81's close-out: BUILDER_TREES_FROM_POOL's add refusal names only the clones directory)": {
+      "sha256": "4841a35f945cd6eb267545d0152b5f1f0d1191da4b96ee7ac5c052b13e34b6fd",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-20",
+      "declared": "spec-fidelity"
+    },
+    "### T83 Approach (checklist part A)": {
+      "sha256": "7468c3d3eb0203745aa331d4c0bbc702fd7d81570fff3ae743a15099e87184c3",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-20",
+      "declared": "spec-fidelity"
+    },
+    "### T66 (490 T02's process-drift of BUILDER_SCHEDULING_POLICY, 2026-12-18, `/diagram/.git/l7r-close-out/490-T02-drift1.md`: 7 DRIFTED; 490 T01's of REVIEWER_CALIBRATION, `490-T01-drift1.md`; 490 T03's format review of WHO_MAY_WRITE_WHERE)": {
+      "sha256": "52c60504dcdcb53a10eb8d95f1ae9355c8a2f1956b941756437bd52e7cb02bb7",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-21",
+      "declared": "spec-fidelity"
+    },
+    "### T66 Approach (checklist part A)": {
+      "sha256": "248458a985310a26dd24c10a87c6b18b0a63a8122b5a3b4b441c1f716dc11dba",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-21",
+      "declared": "spec-fidelity"
+    },
+    "### T16 (moved from 485 T162: a garbled test comment, and REVIEWER_CALIBRATION's tests stated by a file-wide untested_by_design entry where each could name its rule)": {
+      "sha256": "558084c1791ab7625f57bb9b071992bc1b1ab7988656892531db3e90da1ccd10",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-21",
+      "declared": "spec-fidelity"
+    },
+    "### T16 Approach (checklist part A)": {
+      "sha256": "da66a8f2a66936bbc4fe88adef6e9e224484cd20a69ff5e943e85cdc450655bb",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-21",
+      "declared": "spec-fidelity"
+    },
+    "### T14 (485 T160 moved here: a landings trigger never fires, `owed.rs` counting only `ticked (make land)` subjects; 22 against 207 promotion subjects in `99c23064bb..origin/main`, 2026-12-16)": {
+      "sha256": "a01071cd7a753b183a10553dc51d45ec41e8e1278e59dd2f48b913ea4441f8a4",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-21",
+      "declared": "spec-fidelity"
+    },
+    "### T14 Approach (checklist part A)": {
+      "sha256": "2d2c42ab6ffaff8c1c82fc0713482be86ff1de2dd07514a6cfbe2837d6cf7f7d",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-21",
+      "declared": "spec-fidelity"
+    },
+    "### T43 (moved from 485 T71: in b3 on 2026-12-15, HEAD 2334061e9e, a 3-file change read `no file of the delta (155 named)` - builder-checks' delta readers read develop's merge base, not the tree's own start)": {
+      "sha256": "0ee4e9fc80c6ab6dad27aeed65855c1796cc2b958308fd20b864592879b1683c",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-21",
+      "declared": "spec-fidelity"
+    },
+    "### T43 Approach (checklist part A)": {
+      "sha256": "5561956708b799f7940e587cb0433c90367f81f0fbf1623d02b7ef5d6b72ff2b",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-21",
+      "declared": "spec-fidelity"
+    },
+    "### T41 (485 T60's run 2 on PLAN_REVIEWED_BEFORE_TICK could not check 8 history sources, observed 2026-12-21, method: T41's task line: its bundle cut 239 T17's line and held no plan decision)": {
+      "sha256": "3bb8b87394ee3a35843ee02ff4ac465d540616dfee24d913ef68a7ae517cc135",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-21",
+      "declared": "spec-fidelity"
+    },
+    "### T41 Approach (checklist part A)": {
+      "sha256": "7cdb2b34fbffb6c37983e0541a987b105028ae6a2e0d4cc72912791cc30244b2",
+      "verdict": "CLEAR",
+      "reviewed": "2026-12-21",
+      "declared": "spec-fidelity"
+    }
+  },
+  "block_reviews": [
+    {
+      "reviewed": "2026-12-18",
+      "blocks": [
+        "### T51 (the opening check had no verdict to take where the stopping rule ends by `new_ground_fixed`)",
+        "### T51 Approach (checklist part A)"
+      ],
+      "verdict": "BLOCKED",
+      "decisions": [
+        {
+          "id": "T51-1",
+          "summary": "The opening check accepts a third-or-later process-format verdict whose findings are all new ground once the fix is committed, rather than the stopping rule writing a passing record",
+          "class": "within",
+          "why": "The task line offers both ways; this is its first, and the choice is reasoned. The stopping rule's own text is not in the bundle, so this rests on the block's and the task line's account of it."
+        },
+        {
+          "id": "T51-2",
+          "summary": "new_ground_run in close.rs shares format_refusal's new_ground and bundle listing; format_refusal's refusals unchanged",
+          "class": "within",
+          "why": "One reader for one class; changes nothing asked for. The defect it inherits is judged under T51-7."
+        },
+        {
+          "id": "T51-3",
+          "summary": "The fix stands where each finding's file has a commit at the tree's base authored after the bundle; the words found are not asked gone, and whether the commit answered the finding is left to the session",
+          "class": "within",
+          "why": "Builds the task line's 'once its fix commit stands'. The limit is stated, and the block says procedure-close leaves the same judgment to the session."
+        },
+        {
+          "id": "T51-4",
+          "summary": "Holds for the verdict beside its bundle and for the close-out's copy under l7r-close-out/",
+          "class": "within",
+          "why": "The same two places a 0-finding reply is already taken from."
+        },
+        {
+          "id": "T51-5",
+          "summary": "The refusal names the third way and process-format.md says which commands take the verdict",
+          "class": "within",
+          "why": "States the behavior the task line asks for."
+        },
+        {
+          "id": "T51-6",
+          "summary": "The opening check's pass condition widens although 485 D4 gives it no escape",
+          "class": "within",
+          "why": "Not an escape: no flag or reason skips the check; it takes the stopping rule's own ending as a pass, as the task line asks."
+        },
+        {
+          "id": "T51-7",
+          "summary": "The opening check is built on close.rs's findings while that reader is known to class text an earlier run saw as new ground when a WORDS: line quotes two passages",
+          "class": "narrowing",
+          "ruling": "NOT LEGITIMATE",
+          "why": "A check that passes bad work is a defect, and T51 itself brings this one to the opening check: a verdict refused there today would pass without the arbiter, against the block's own constraint old_text_to_arbiter and its step 9 ('every refusal the check gave before stands'). The reason given, that the fix changes what procedure-close refuses, speaks only to the other command and is a scope reason. T51 lands before the next conversion's brief; T53 is bound only before T52, which nothing in the blocks says is that conversion. Cleared by fixing findings in T51, by having new_ground_run return None on a WORDS: line whose words are found in no bundle, or by binding T53 to land before any conversion is briefed through the new acceptance."
+        },
+        {
+          "id": "T51-8",
+          "summary": "The same defect's existing effect at make procedure-close is left to T53, landing before T52",
+          "class": "narrowing",
+          "ruling": "LEGITIMATE",
+          "why": "It predates T51, is disclosed, and is filed with an order rather than dropped. Rests on T53 being filed as the block says, which the bundle does not show."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-18",
+      "blocks": [
+        "### T51 (the opening check had no verdict to take where the stopping rule ends by `new_ground_fixed`)",
+        "### T51 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T51-1",
+          "summary": "The opening check takes a third-or-later run's verdict whose findings are all new ground, once the fix is committed",
+          "class": "within",
+          "why": "The task line's first named way, and the stopping rule's own ending; not an escape from D4's opening check, since the format runs are still owed."
+        },
+        {
+          "id": "T51-2",
+          "summary": "One reader, new_ground_run in close.rs, classes new ground for both the opening check and procedure-close",
+          "class": "within",
+          "why": "Both commands apply the same stopping rule, so they give the same class."
+        },
+        {
+          "id": "T51-3",
+          "summary": "The fix stands where each finding's file has a commit at the tree's base authored after the bundle's time; the words are not asked gone, and whether the commit answers the finding is left to the session",
+          "class": "within",
+          "why": "This is the task line's 'once its fix commit stands'. The limit is stated, and it is the same judgment procedure-close already leaves to the session."
+        },
+        {
+          "id": "T51-4",
+          "summary": "Holds for the verdict beside its bundle and for the close-out's copy",
+          "class": "within",
+          "why": "The same reach a 0-finding reply has today."
+        },
+        {
+          "id": "T51-5",
+          "summary": "Chosen over the stopping rule writing a passing record",
+          "class": "within",
+          "why": "The task line offers either way."
+        },
+        {
+          "id": "T51-6",
+          "summary": "The refusal names the third way, and new_ground_fixed says which commands take the verdict",
+          "class": "within",
+          "why": "States the behavior asked for where it is read."
+        },
+        {
+          "id": "T51-7",
+          "summary": "T53 is built here: new_ground classes each passage of a WORDS: line alone, and a finding is new ground only where every passage is",
+          "class": "within",
+          "why": "Answers round 1's NOT LEGITIMATE: the reader is fixed before the opening check rests on it, and text an earlier run saw goes to the arbiter. The joiners split are and, comma and semicolon; the plan shows no verdict joined another way."
+        },
+        {
+          "id": "T51-8",
+          "summary": "procedure-close now also refuses a two-passage finding holding text an earlier run saw",
+          "class": "within",
+          "why": "Enforces old_text_to_arbiter as written; the defect is no longer left to a later task, so round 1's narrowing is gone."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-18",
+      "blocks": [
+        "### T54 (490 T01's close-out stopped at step 3: the runner gave the whole none-owed line, not the word `NONE`)",
+        "### T54 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T54-1",
+          "summary": "Step 3 reads a runner reply whose line or text carries TRIAGE=/<path> as no triage owed, taking the path from either field",
+          "class": "within",
+          "why": "The task's own fix and FR-010's close-out script doing its job. By the plan's account TRIAGE= is printed on the none-owed line alone, and the test holds that an owed bundle is still judged, so no triage FR-005 requires is skipped."
+        },
+        {
+          "id": "T54-2",
+          "summary": "Step 4 (drift) gets the same test on make claims-bundle's none-owed line, beyond the step the task line names",
+          "class": "within",
+          "why": "The same fault in the same script, fixed under FR-010 and FR-005; it reaches only the none-owed case, and an owed drift bundle is still judged."
+        },
+        {
+          "id": "T54-3",
+          "summary": "A bare NONE naming no path still stops at step 3",
+          "class": "within",
+          "why": "Keeps the standing rule that procedure-close is handed the recorded reply's path (485 T157); it excuses no work that was asked for."
+        },
+        {
+          "id": "T54-4",
+          "summary": "The runner's agent file and the two prompts are left as they are",
+          "class": "within",
+          "why": "The script no longer depends on the exact word, so the outcome is reached without changing them."
+        },
+        {
+          "id": "T54-5",
+          "summary": "A resume replaying the stopped run's cached reply reads it as none owed and goes on",
+          "class": "within",
+          "why": "A consequence of T54-1; it clears the replayed stop the task line names."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-18",
+      "blocks": [
+        "### T51 Approach (checklist part A)",
+        "### T51 repair r619 (check-3113 red on checks' regex_scans: a regex split that skipped its errors)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T51-r619-1",
+          "summary": "The split of a WORDS: line ends on its first regex error (map_while(Result::ok)) instead of skipping errors with flatten()",
+          "class": "within",
+          "why": "Repairs a possible endless loop in the close-out's own reader, in the form the standing check asks for; it takes nothing from FR-001 or FR-005. Text after an error would go unclassed, but the block states the step limit is already lifted, so no line classes otherwise than before."
+        },
+        {
+          "id": "T51-r619-2",
+          "summary": "T51's reviewed work goes back on staging otherwise unchanged",
+          "class": "within",
+          "why": "No scope is added or dropped; the work was judged CLEAR in round 2, the two-passage classing fix (T53) included."
+        },
+        {
+          "id": "T51-r619-3",
+          "summary": "The check that went red is the red-first case; no new test is added and the check is not loosened",
+          "class": "within",
+          "why": "The standing check names the exact site and fails on the old code, so it enforces the repair; no exemption is taken from it."
+        },
+        {
+          "id": "T51-r619-4",
+          "summary": "The Approach is restated for the repair: goal, order, exits, and done when the checks crate's tests pass",
+          "class": "within",
+          "why": "It covers the repair only; the earlier goal and the refusals the check gave before stand in the work returned unchanged. A red exit is recorded and a cannot-be-done claim goes to the arbiter, so nothing is quietly dropped."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-18",
+      "blocks": [
+        "### T51 repair r619 (check-3113 red on checks' regex_scans: a regex split that skipped its errors)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T51-r619-1",
+          "summary": "The WORDS: line split ends on its first error (map_while(Result::ok)) instead of skipping errors with flatten",
+          "class": "within",
+          "why": "Repairs T51's own line to the form the existing check asks; unchanged from the text judged CLEAR. JOINED already has its step limit lifted, so the block states no line classes otherwise. Nothing asked for is dropped."
+        },
+        {
+          "id": "T51-r619-2",
+          "summary": "T51's work is otherwise put back on staging unchanged, with the test that went red as the red-first case",
+          "class": "within",
+          "why": "Restores reviewed work whole; the existing test that failed (526 passed, 1 failed) is the red case and passes after (527 passed). Unchanged from the text judged CLEAR."
+        },
+        {
+          "id": "T51-r619-3",
+          "summary": "make builder-checks running the checks crate's whole-tree source scans only where CRATE= names that crate is left out of this repair and filed as T55, landing before T06",
+          "class": "within",
+          "why": "Neither the request nor any requirement asks this repair to change the first tier, which every builder runs. The scan is not lost: the correctness tier ran it and refused the bad line, so no bad work passed the gate; the cost was a later catch. It is disclosed, filed and ordered rather than dropped, and T51's own defect is fixed here."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-18",
+      "blocks": [
+        "### T56 (a session's commit about a task was read as the task's own at its close-out)",
+        "### T56 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T56-possessive",
+          "summary": "carries no longer takes a subject opening with the task's possessive, so a work commit titled that way is not read by its subject",
+          "class": "narrowing",
+          "ruling": "LEGITIMATE",
+          "why": "485 D6 holds the TASK'S diff to scope; a session's record about the task is not its diff, and reading one refused a close-out for a file the task never touched. A subject alone cannot tell a possessive record from possessive work, the task line names this exclusion, the loss is stated, and handed-in work is still read from its hand-in ref while that ref stands."
+        },
+        {
+          "id": "T56-filed",
+          "summary": "carries no longer takes a subject whose task is followed by the whole word 'filed'",
+          "class": "narrowing",
+          "ruling": "LEGITIMATE",
+          "why": "Judged apart from the possessive: 'T01 filed ...' reports a filing about the task, not the task's changes, so D6's 'the task's diff' does not cover it; the task line names filing commits, and the match is one whole word directly after the task."
+        },
+        {
+          "id": "T56-not-strict",
+          "summary": "The strict 'T01:' form is not taken; every other subject form is still read as the task's",
+          "class": "within",
+          "why": "Keeps the scope check's reach over the work forms found in the history; an unknown form is read and can only refuse. The task line offers the two ways as alternatives."
+        },
+        {
+          "id": "T56-file-staged",
+          "summary": "file-staged subjects need no change; a test holds that they are not read",
+          "class": "within",
+          "why": "The task line's exclusion already holds, and the test enforces it."
+        },
+        {
+          "id": "T56-take-too",
+          "summary": "The change reaches procedure-take as well as procedure-close, both asking commits_of",
+          "class": "within",
+          "why": "The same question, which commits are the task's own, asked by one function in both places."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-18",
+      "blocks": [
+        "### T56 Approach (checklist part A)",
+        "### T56 repair r621 (snapshot check-3124 red in rust/gate/crates/land test)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T56-r621-row",
+          "summary": "fix the red land test by adding scope.rs's missing LEDGER_READERS row, stating that it reads no row and names the ledger in a comment",
+          "class": "within",
+          "why": "The row records what the plan says is true of the file, as the test's own header asks of a new file naming the ledger. The pin's rule and reach are unchanged, and nothing the GM asked for is reduced."
+        },
+        {
+          "id": "T56-r621-no-comment-skip",
+          "summary": "the scan is not changed to skip comment lines, because take_main.rs merges the ledger and names it in a comment alone",
+          "class": "within",
+          "why": "Declining this keeps the check at full reach; skipping comments would have dropped a real reader from it."
+        },
+        {
+          "id": "T56-r621-scope-unchanged",
+          "summary": "T56's landed behavior and its comment in scope.rs stay as they are; the repair is one row in one commit",
+          "class": "within",
+          "why": "The comment is not a defect and the repair covers only the red test. T56's two earlier narrowings were ruled in round 1 and are not changed here."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-18",
+      "blocks": [
+        "### T57 (a test named for the opposite of what it asserts, found by 490 T02's format run 3, 2026-12-18)",
+        "### T57 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T57-D1",
+          "summary": "Rename the test to past_the_cap_the_next_follow_up_is_held_and_the_run_kept, body untouched, and name it so in ident.json",
+          "class": "within",
+          "why": "This is the task line's whole ask, using the name it suggests; no behavior changes."
+        },
+        {
+          "id": "T57-D2",
+          "summary": "Reword the same wrong claim in the Makefile's pool-run help (make-targets.html regenerated) and in rust/guard/guide/02-shared.md",
+          "class": "within",
+          "why": "Wording only: it corrects the same false statement where it also stands, and takes nothing away from what was asked. The pool-run help is also 495 T11's ask."
+        },
+        {
+          "id": "T57-D3",
+          "summary": "Build 495 T11 here, closed by this landing",
+          "class": "within",
+          "why": "The plan states 495 T11's whole ask is the same rename and the pool-run help, and both are built here, so nothing of it is dropped."
+        },
+        {
+          "id": "T57-D4",
+          "summary": "Not run red-first; shown by make builder-checks over rust/guard/shared and a search of the tree outside specs/ for the old name and 'before the run stops'",
+          "class": "within",
+          "why": "A rename and rewordings change no behavior, so no test could fail on the old code; specs/ holds the historical record."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-18",
+      "blocks": [
+        "### T61 (BUILDER_SCHEDULING_POLICY's format run 1 of T02, /diagram/.git/l7r-close-out/490-T02-format1.md: the findings verdict-apply set aside)",
+        "### T61 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T61-scope",
+          "summary": "Touch docs/process/BUILDER_SCHEDULING_POLICY/ alone, no code, and answer only the three findings verdict-apply set aside",
+          "class": "within",
+          "why": "The task line is exactly those set-aside findings; all three are answered and none is dropped. FR-009 sends the fix round to verdict-apply, which applied the other 8; this is the remainder that needed outside sources."
+        },
+        {
+          "id": "T61-1",
+          "summary": "history.md gains a BENEFIT_OK entry that says its commit records the choice and no reason",
+          "class": "within",
+          "why": "The finding is answered, and an absent reason is stated as absent rather than invented."
+        },
+        {
+          "id": "T61-2",
+          "summary": "That entry's Reopens threshold (over a quarter of the performance tasks among the last 50 landed) is a GUESS, labeled so",
+          "class": "within",
+          "why": "An unmeasured threshold in a document, declared as a guess; it changes no behavior and reduces nothing asked."
+        },
+        {
+          "id": "T61-3",
+          "summary": "The two T649 weighings (fixed first place, default order) stand in that task's one entry under one Reopens",
+          "class": "within",
+          "why": "Both behaviors are weighed, which is what the finding asks; the placement is arrangement only."
+        },
+        {
+          "id": "T61-4",
+          "summary": "measurements.jsonl line 1 carries the 2026-11-30 audit's command, its value the window set (3), named by NEAR_WORDS",
+          "class": "within",
+          "why": "Records the existing dated reading with its source, as measurement_recorded asks."
+        },
+        {
+          "id": "T61-5",
+          "summary": "PERF_OVER_BUGFIX_MIN stays null and why.md says no count sized it",
+          "class": "within",
+          "why": "The plan states its audit reads unmeasured, so null is the true record; nothing in the request or spec asks for a new measurement of it."
+        },
+        {
+          "id": "T61-6",
+          "summary": "No test; judged by the next process-format run, before T02's next run, with process-idents, house-style-delta and md-size clean",
+          "class": "within",
+          "why": "A documentation fix under the format review, the close-out FR-010 keeps as the judge; no gate is loosened."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-18",
+      "blocks": [
+        "### T58 (the plan-read refusal printed an escape no search could use: refused twice on 2026-12-18, 14:41:56 and 14:42:00)",
+        "### T58 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T58-1 keep leading assignments",
+          "summary": "drop_search_segments keeps the NAME and = of each assignment standing before a searcher, so the printed escape is read",
+          "class": "within",
+          "why": "The first of the two remedies the task line names; it mends the refusal recorded there and cuts nothing from the request or the spec."
+        },
+        {
+          "id": "T58-2 what is still dropped",
+          "summary": "The search's own words, an assignment among them, and a leading assignment's value stay dropped as mentions; the reason's floor is unchanged",
+          "class": "within",
+          "why": "Keeps the existing rule that a token escapes only where used as an escape; the task asks for the leading assignment to count, not for mentions to count."
+        },
+        {
+          "id": "T58-3 shared reader, not the trailing form",
+          "summary": "Fix the one shared reader instead of printing the trailing form; no message changes",
+          "class": "within",
+          "why": "The task line offers either remedy. Reaching every guard's escape follows from the function the task line itself names."
+        },
+        {
+          "id": "T58-4 the other caller",
+          "summary": "house_style_hooks also sees the names of a searcher's leading assignments, never their values",
+          "class": "within",
+          "why": "A disclosed consequence of the shared function changing; no new behavior is asked for and nothing requested is narrowed."
+        },
+        {
+          "id": "T58-5 tests",
+          "summary": "New escape case, one expected string changed to hold the kept name, and the printed form run through the guard; done when the escape is read before grep, rg and git grep and the three mentions are not",
+          "class": "within",
+          "why": "Enforces the requested behavior; the changed expectation follows from keeping the name and the mention is still asserted not to escape."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-18",
+      "blocks": [
+        "### T62 (490 T02's close-out stopped at step 1: the lane's runner briefed its fix round before it did)",
+        "### T62 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T62-1",
+          "summary": "A close-out's fix round is filed held from the run list (task-add CLOSE_OUT=), and close-out.js passes it, so only the close-out's own brief takes it",
+          "class": "within",
+          "why": "It is the second of the two routes the task line itself offers, and it keeps FR-010's scripted close-out running past step 1."
+        },
+        {
+          "id": "T62-2",
+          "summary": "The hold is placed whatever stands: a run list, the pause, or neither",
+          "class": "within",
+          "why": "The close-out's own brief lifts the hold in every case, so the fix round is still built at once; nothing asked for is dropped."
+        },
+        {
+          "id": "T62-3",
+          "summary": "A brief refused for another reason still stops the close-out, and the stop line names the command that takes the held task",
+          "class": "within",
+          "why": "The stop is existing behavior; the named command keeps the held task from being stranded silently."
+        },
+        {
+          "id": "T62-4",
+          "summary": "Not taken: reading the refusal as briefed and waiting for the runner's builder",
+          "class": "within",
+          "why": "The task line offers the two routes as alternatives, so choosing one leaves nothing undone."
+        },
+        {
+          "id": "T62-5",
+          "summary": "One-builder-per-task refusals unchanged, and other tooling filings still join the run list",
+          "class": "within",
+          "why": "Existing rules are kept; the change reaches only a close-out's fix round, the case the task names."
+        },
+        {
+          "id": "T62-6",
+          "summary": "POOL_TREES_KEPT_BUSY's run_list line and BUILDER_SCHEDULING_POLICY's ident.json are updated to match",
+          "class": "within",
+          "why": "Records of the changed behavior and its test file; no new rule."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-18",
+      "blocks": [
+        "### T65 (490 T02's close-out, trial 2, stopped twice on faults 490 T62 did not cover)",
+        "### T65 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T65-1",
+          "summary": "A filing in a marked paperwork tree is committed alone and filed onto staging at once; having the brief read the paperwork tree's own tasks.md is weighed and not taken; a pool tree's filing still waits for its hand-in",
+          "class": "within",
+          "why": "Serves the GM's 2026-12-18 words to make the improvements a trial shows before the next trial. The task line allows 'file or brief it where both see it'; filing on staging does so, and also puts the line in the builder's tree."
+        },
+        {
+          "id": "T65-2",
+          "summary": "Every judge dispatched on a bundle gets a prompt the script builds from the returned path; a step that returned no path stops with its judge not dispatched",
+          "class": "within",
+          "why": "The task line's item 2 asks for exactly this in every step that dispatches on a bundle. The stop leaves nothing recorded as judged that was not."
+        },
+        {
+          "id": "T65-3",
+          "summary": "A reply lacking the line its record command reads is asked for once more with the path, then the close-out stops with nothing recorded or filed",
+          "class": "within",
+          "why": "The task line's item 3 allows stopping or dispatching again; the plan does both in order. It covers trial 1's false clean as well as trial 2's -1, and keeps FR-005's close-out judged."
+        },
+        {
+          "id": "T65-4",
+          "summary": "A set-aside terse_card whose named cuts are all made, only its size left over, files no builder; other findings still go to one, a list the count does not match goes whole, and the next format run reads the card under the unchanged stopping rule",
+          "class": "within",
+          "why": "The task line's item 4. No finding is dropped: the card is judged again by the next run, and doubt resolves toward sending the whole list."
+        },
+        {
+          "id": "T65-5",
+          "summary": "Fixed beside them: the drift step counts from the VERDICT lines, so a reply whose one finding is MISLABELED no longer passes as clean",
+          "class": "within",
+          "why": "A check that passed bad work is a defect in the same step, and known defects are fixed as found; it makes the requested close-out do its job."
+        },
+        {
+          "id": "T65-6",
+          "summary": "Order and budget: one landing, before 490 T03's close-out",
+          "class": "within",
+          "why": "Matches the task line and the GM's order of improvements first, then the next trial; nothing here starts the rollout that waits for his go."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-18",
+      "blocks": [
+        "### T67 (the comment-only shortcut read a process-decision conversion as code; found on 490 T02's builder, 2026-12-18)",
+        "### T67 Approach (checklist part A)",
+        "### T67 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T67-1",
+          "summary": "comments_only takes docs/process/<IDENT>/ident.json and refs.json as it takes a .md",
+          "class": "within",
+          "why": "The task line asks for exactly this, and it is an improvement found on trial 2 and made before trial 3's build, as the GM's 2026-12-18 words provide ('if you do see improvements, then go ahead and make the improvements')."
+        },
+        {
+          "id": "T67-2",
+          "summary": "Only those two names, only directly in a decision's own directory; every other .json stays code",
+          "class": "within",
+          "why": "The task line: 'any other .json still code'. The bound keeps the skip from reaching files nobody asked to skip."
+        },
+        {
+          "id": "T67-3",
+          "summary": "The skipped tests are left to the promotion; process-idents --delta still runs in builder-checks whatever the verdict",
+          "class": "within",
+          "why": "The task line names process-idents as the check that reads the two files, and the .md already has this treatment."
+        },
+        {
+          "id": "T67-4",
+          "summary": "Three real-tree tests of the checks crate (research_pointers, file_scale, stale_dirs) that meet the live files are reported and not run in the builder's tree",
+          "class": "within",
+          "why": "The task asked to read whether any test reads the live files and to say so; the plan says so and names them. They meet a .md the same way and the promotion runs them, so the .md treatment asked for is kept."
+        },
+        {
+          "id": "T67-5",
+          "summary": "builder-checks' printed line, the module header and the Makefile comment name the two files; the crate's CLAUDE.md row is left listing .md alone",
+          "class": "within",
+          "why": "The task line: 'No document changes: builder-checks says itself what it skipped'."
+        },
+        {
+          "id": "T67-6",
+          "summary": "Red-first cases: the two files read as comments, nine other paths still code, and the verdict over 490 T02's shape",
+          "class": "within",
+          "why": "The task line's red-first clause; the tests enforce what was asked."
+        },
+        {
+          "id": "T67-7",
+          "summary": "No wall time taken before and after; the saving stays the task line's GUESS, the result shown by the verdict on e9890fab70",
+          "class": "within",
+          "why": "Neither the request nor the task asks for a timing, and the plan states the absence and the guess plainly."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-18",
+      "blocks": [
+        "### T65 repair r628 (batch check-3163 red in rust-changed on 489 T80's change; 4d5fe4a4b9 and 85bc2e5b89 ejected)",
+        "### T65 repair r628 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "r628-1",
+          "summary": "The #[path] module scan in kept/readers.rs ends on its first regex error (map_while(Result::ok)) instead of flatten",
+          "class": "within",
+          "why": "Fixes a possible hang the standing regex_scans check names; takes nothing from the request or from T65's four faults."
+        },
+        {
+          "id": "r628-2",
+          "summary": "The lane test of the first tier's recipes asks for --reaching exactly where no coverage run follows, and its absence where one does",
+          "class": "within",
+          "why": "Brings the test to 489 T80's replaced recipe and keeps its rule, that --cover-next is passed only with a coverage step behind it; no check is weakened."
+        },
+        {
+          "id": "r628-3",
+          "summary": "The rest of both ejected commits is restored as it was, with no behavior of either task changed",
+          "class": "within",
+          "why": "T65's work lands whole; nothing is cut from its line."
+        },
+        {
+          "id": "r628-4",
+          "summary": "The archived copies of T65's and 489 T80's boxes and sections are dropped; the open ones stand until the hand-in's tick",
+          "class": "within",
+          "why": "Record keeping after an eject: the tasks are open again, so one copy of each stands."
+        },
+        {
+          "id": "r628-5",
+          "summary": "Both tasks go in one commit, now, done when the next batch carrying it passes rust-changed",
+          "class": "within",
+          "why": "How the repair lands, not what was asked; nothing in the request bears on it."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-18",
+      "blocks": [
+        "### T60 (make queue-add cannot change an open entry's files=: 490 T02's split on 2026-12-18 took a hand edit of queue.txt)",
+        "### T60 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T60-D1",
+          "summary": "Signed paths in FILES= (-path drops, +path adds) amend an open entry's files= in place, combinable with WAITS=; the line's other fields stay as written",
+          "class": "within",
+          "why": "The task line asks exactly for dropping or adding files= paths on an open entry through queue-add."
+        },
+        {
+          "id": "T60-D2",
+          "summary": "The whole amended queue is read back through the queue's own parser before it is written",
+          "class": "within",
+          "why": "The task line's own clause: read back through the queue's parser."
+        },
+        {
+          "id": "T60-D3",
+          "summary": "Only an entry of the same tasks and kind, neither landed nor built, is amended",
+          "class": "within",
+          "why": "This spells out the task line's open entry; a landed or built entry is not open."
+        },
+        {
+          "id": "T60-D4",
+          "summary": "The sign is required: unsigned paths on an open entry are refused, the refusal naming both amendments, also beside WAITS= where they were silently ignored",
+          "class": "within",
+          "why": "Both drop and add stay available; a bare list is ambiguous between a replacement and an addition, and a second line of an open entry was already refused (477 T64/T67). Saying so where input was silently dropped takes nothing asked for away."
+        },
+        {
+          "id": "T60-D5",
+          "summary": "Refused with the queue untouched: a drop of a path the line does not hold, signed and unsigned paths mixed, and a signed path with no open entry",
+          "class": "within",
+          "why": "Input validation of the new command itself, each a request it cannot carry out as written; the last replaces a malformed files=-path line. It reaches no other command or agent."
+        },
+        {
+          "id": "T60-D6",
+          "summary": "Usage text, queue header, target help, builder-brief.md and the conversion procedure name the command in place of a plain edit",
+          "class": "within",
+          "why": "Serves the task's purpose, that the split is done through make and not by a hand edit."
+        },
+        {
+          "id": "T60-D7",
+          "summary": "The coordinator guard's refusal of a plain edit of the queue is left unchanged",
+          "class": "within",
+          "why": "The task asks for a make route in place of the escape, not for a change to the guard."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-18",
+      "blocks": [
+        "### T70 (the first process-format run over T03's citation run, 2026-12-18: two BROKEN findings verdict-apply set aside)",
+        "### T70 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T70-1",
+          "summary": "Fix both findings in the two texts (history.md, why.md) with no code change; the guard's behavior stays as it is",
+          "class": "within",
+          "why": "The task line names findings against two texts, history_on_change and rules_testable; correcting the texts to what the code does answers both and leaves no requested behavior out."
+        },
+        {
+          "id": "T70-2",
+          "summary": "Correct the existing history entry's Taken and Rejected bullets for commit 56f48cd768 and add no entry for a later change",
+          "class": "within",
+          "why": "The plan records that this one commit alone moved the code that knows the mktemp place, with its search stated, so the correction covers the finding and no change goes unrecorded."
+        },
+        {
+          "id": "T70-3",
+          "summary": "why.md states what spec_commits_own_feature does with a message naming no feature and with a commit over several features or none, read from the guard's code",
+          "class": "within",
+          "why": "It covers both cases the finding is said to name, in full."
+        },
+        {
+          "id": "T70-4",
+          "summary": "No new test: existing named tests pin the behavior; done is process-refs and the first tier's text checks clean, then T03's next format run",
+          "class": "within",
+          "why": "Text only, behavior unchanged; the process-format reviewer still judges the result (FR-009, FR-010)."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-18",
+      "blocks": [
+        "### T68 (conversion trial 3's format rounds: a third run diffed from nothing, and a builder sent for facts the code states)",
+        "### T68 Approach (checklist part A)"
+      ],
+      "verdict": "BLOCKED",
+      "decisions": [
+        {
+          "id": "D1-diff-base",
+          "summary": "Each bundle keeps the ident's files beside it (<IDENT>.files.json) and the next run's diff, unchanged list and changed history entries are read from that; not the previous commit, not a rebuild from the diff",
+          "class": "within",
+          "why": "The task line asks for the previous bundle's own text or commit as the base; this is the previous bundle's own text. Serves the GM's 'make the improvements and then do trial four' (2026-12-18)."
+        },
+        {
+          "id": "D2-old-bundles",
+          "summary": "A bundle written before this change has no kept files and is read as before",
+          "class": "within",
+          "why": "Reaches only rounds continuing a bundle already written; the result there is a fuller read, never a missed change, and every bundle from now on (trial 4's included) carries the files."
+        },
+        {
+          "id": "D3-fix-reader",
+          "summary": "What verdict-apply sets aside goes once to a new read-only agent, fix-reader, which completes each FIX from the code with its path; the completed ones go back to verdict-apply in the same round, a builder gets only LEFT lines and what the second apply sets aside",
+          "class": "within",
+          "why": "The reader step the task line asks for. verdict-apply still applies the round (FR-009), the script still runs the close-out, and process-format's judging is not touched (FR-010); no finding is dropped."
+        },
+        {
+          "id": "D4-incomplete-reply",
+          "summary": "A reader reply that does not account for every finding sends all of them to the builder, as before",
+          "class": "within",
+          "why": "Falls back to the existing path when the reader fails; nothing is lost."
+        },
+        {
+          "id": "D5-card-size",
+          "summary": "A card's size alone still owes nobody (490 T65)",
+          "class": "within",
+          "why": "Leaves an existing rule of another task unchanged; nothing in this request asks to change it."
+        },
+        {
+          "id": "D6-guard-tier",
+          "summary": "CLOSE_OUT_TYPES admits fix-reader; its tier (opus, medium) is verdict-apply's, marked a GUESS; a session started before the file runs it through the fallback",
+          "class": "within",
+          "why": "Needed for the step to run at all, and admits only the one agent; the tier is declared as a guess and narrows nothing asked."
+        },
+        {
+          "id": "D7-procedures-audits",
+          "summary": "The two procedures say the same for a pre-brief round run by hand, and the two audits cover the agent",
+          "class": "within",
+          "why": "The procedures' text is asked for by the task line; the audits only describe and check the same step."
+        },
+        {
+          "id": "D8-found-and-left",
+          "summary": "The classing of a third run's findings reads each earlier bundle's whole files alone and misses text a later bundle holds in its diff; left, filed as T74, lands before T53",
+          "class": "narrowing",
+          "ruling": "NOT LEGITIMATE",
+          "why": "The GM, 2026-12-18: 'if you do see improvements, then go ahead and make the improvements and then do trial four'. This is a fault seen in the format rounds the trials measure, and a defect, not a mere difference: the block says the classing misses text and that the workflow's own sort classes the same text the other way, so one of the two answers wrongly. T68 is held to land before T04's trial, T74 only before T53, and the section does not say T53 comes before that trial, so trial 4 may run with the fault known. That which reading holds needs a ruling is a reason to get the ruling, not to run the trial first. Filing it apart is fine; the order is what is wrong. Cure: T74 lands before 490 T04's trial (here and on its task line), or the section states that T53 itself precedes that trial, or it is fixed in T68."
+        }
+      ],
+      "tasks": [
+        "T68"
+      ]
+    },
+    {
+      "reviewed": "2026-12-18",
+      "blocks": [
+        "### T68 (conversion trial 3's format rounds: a third run diffed from nothing, and a builder sent for facts the code states)",
+        "### T68 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "D1-kept-files",
+          "summary": "Each bundle keeps the ident's files it was built from in <IDENT>.files.json; the next run's diff, unchanged list and changed history entries are read from that, not from the previous commit or a rebuilt diff",
+          "class": "within",
+          "why": "The task asks for the base to be found and the previous bundle's own text or commit used; this is the previous bundle's own text. An improvement a trial showed, made before the next trial, is what the GM asked for on 2026-12-18."
+        },
+        {
+          "id": "D2-older-bundles",
+          "summary": "A bundle written before this change has no kept files and is read as before",
+          "class": "within",
+          "why": "Concerns only bundles already written; every bundle from here on carries its files, so every later round, trial 4's included, gets the changed text alone."
+        },
+        {
+          "id": "D3-fix-reader",
+          "summary": "What verdict-apply sets aside goes once to a new read-only agent, fix-reader, which completes each FIX from the code with its path; verdict-apply applies the completed findings in the same fix round. verdict-apply reading the code itself was weighed and not taken",
+          "class": "within",
+          "why": "The step the task line asks for: a reader that completes each FIX from the code with its path. FR-009 (verdict-apply applies) and FR-010 (a script runs the sequence) both stand."
+        },
+        {
+          "id": "D4-builder-remainder",
+          "summary": "A builder gets the LEFT lines (unsettled or changing code) and what the second apply sets aside, alone; a reply that does not account for every finding sends all of them to the builder",
+          "class": "within",
+          "why": "The task's 'a builder only for what it cannot settle or what changes code'; the incomplete-reply case drops no finding."
+        },
+        {
+          "id": "D5-third-run-classing",
+          "summary": "The third run's classing is fixed here: procedure-close and builder-brief read the files kept beside each earlier bundle, the close-out's sort reads the third run's own diff",
+          "class": "within",
+          "why": "This is the defect round 1 blocked for being left (D8-found-and-left). It is now fixed in both places that class, with a red test for each, and the approach says nothing is found and left."
+        },
+        {
+          "id": "D6-guard-and-tier",
+          "summary": "CLOSE_OUT_TYPES admits fix-reader; its tier is opus medium like verdict-apply's, marked a guess; sessions started before the file use the fallback",
+          "class": "within",
+          "why": "What the new step needs in order to run; the tier is labeled a guess, and nothing asked for is reduced."
+        },
+        {
+          "id": "D7-procedures-and-audits",
+          "summary": "The two procedures say the same for a round run by hand before a brief, and the two audits cover the agent",
+          "class": "within",
+          "why": "The task asks for the pre-brief rounds' text to match."
+        },
+        {
+          "id": "D8-live-cost-at-trial-4",
+          "summary": "The step's cost in a live close-out is left for 490 T04's trial to show; this lands before that trial",
+          "class": "within",
+          "why": "The GM's order: make the improvements, then run trial four and look at its numbers. The rollout still waits for his go-ahead and nothing here touches that."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-18",
+      "blocks": [
+        "### T72 (conversion trial 3's two stops, 2026-12-18: the close-out's filed fix round refused its brief, a stale `files=` refused the conversion's)",
+        "### T72 Approach (checklist part A)"
+      ],
+      "verdict": "BLOCKED",
+      "decisions": [
+        {
+          "id": "D-T72a",
+          "summary": "A filing's regenerated refs.json files are set aside and the rest is laid onto develop; develop's copy is stale until the promotion.",
+          "class": "within",
+          "why": "The task line asks for the close-out's filing to reach develop so its brief is taken. Nothing in the request or the cited spec promises a fresh refs.json on develop between promotions, and the block names what regenerates it."
+        },
+        {
+          "id": "D-T72a-reach",
+          "summary": "The lay applies to every filing that names an ident, not only a close-out's.",
+          "class": "within",
+          "why": "Reaches further than the close-out, narrows nothing: T70's filing waited the same way for the same cause."
+        },
+        {
+          "id": "scope-built-at-brief",
+          "summary": "The opening check builds the conversion's scope from the ident's citing files and their tests at the tree's base, in place of reading files=.",
+          "class": "within",
+          "why": "The built scope is the one D4 describes, one ident's directory, its citing files and their tests. It serves the 2026-12-18 words 'if you do see improvements, then go ahead and make the improvements'. What is done with a listed path outside that scope is D-T72b, ruled separately."
+        },
+        {
+          "id": "D-T72b",
+          "summary": "A files= path outside the built scope is named on stderr and the brief is taken; it is no longer refused.",
+          "class": "narrowing",
+          "ruling": "NOT LEGITIMATE",
+          "why": "FR-006 says the opening check refuses the task's declared scope when it reaches past one decision's directory and its citing comments, and SC-001 says a conversion 'declaring files past one decision is refused at its opening check'. After this change nothing at the opening check refuses a declared file: the line naming exactly one ident does not test files=, and the close-out's refusal comes after the work is done, where FR-006 puts it before any edit. The block names neither FR-006 nor SC-001. The GM's words do not mention dropping the refusal; 'the task line asks for the list to be replaced' is the session's own line, not his. The reason given, that a list cannot tell stale from wide, is not an impossibility: by D-T72d a new entry lists the directory alone, so any other path on one was put there as a declaration, and a path on an older entry can be tested for whether it was in the ident's scope at the filing. Building the scope at the brief cures the stale list without this. Fix: keep the refusal for a listed path that was never in the ident's scope, and pass a stale one; or have the spec's FR-006 and SC-001 amended and reviewed first."
+        },
+        {
+          "id": "D-T72c",
+          "summary": "The close-out builds the scope at each of the task's commits and at its parent.",
+          "class": "within",
+          "why": "Keeps admitted a citing file whose last citation the conversion removes, which the filing's list admitted before (D6). The comment-lines-only bound stands."
+        },
+        {
+          "id": "D-T72d",
+          "summary": "make task-add writes the ident's directory alone in files=, so the ranking holds a conversion back for its directory only.",
+          "class": "within",
+          "why": "No requirement in the bundle asks the entry to list the citing files; D4's listing of test files existed to feed the opening check, which now builds them. FR-008 still runs conversions one at a time."
+        },
+        {
+          "id": "order",
+          "summary": "The fix lands before 490 T04's trial.",
+          "class": "within",
+          "why": "The GM, 2026-12-18: 'go ahead and make the improvements and then do trial four and so on'. It starts no rollout, which waits for his go-ahead."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-18",
+      "blocks": [
+        "### T72 (conversion trial 3's two stops, 2026-12-18: the close-out's filed fix round refused its brief, a stale `files=` refused the conversion's)",
+        "### T72 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "D-T72a",
+          "summary": "A filing's regenerated refs.json files are set aside and the rest is laid onto develop; develop's copy is stale until the promotion.",
+          "class": "within",
+          "why": "It is the first of the two remedies the task line offers (lay the spec-only filing onto develop). The refs still arrive with the promotion, and the fix round regenerates them."
+        },
+        {
+          "id": "D-T72a-reach",
+          "summary": "The set-aside applies to every filing whose door regenerates refs, not only a close-out's.",
+          "class": "within",
+          "why": "The same cause held T70's filing, which was no close-out's. Nothing asked for is left out."
+        },
+        {
+          "id": "Approach-2-scope",
+          "summary": "The conversion's scope is built from the commit (the files citing the ident and their tests) at the brief, replacing the list written at filing; the tests of any citing file are in it, declared or not.",
+          "class": "within",
+          "why": "The task line asks for exactly this. It stays inside FR-006's one decision and its citing comments, with the test files 485 T169 already admitted."
+        },
+        {
+          "id": "D-T72b",
+          "summary": "A files= path outside the built scope is let through, named on stderr, only where the ident's scope held it at a commit that wrote it into or took it out of a queue file; any other outside path is refused as before.",
+          "class": "narrowing",
+          "ruling": "LEGITIMATE",
+          "why": "FR-006 and SC-001 refuse a task declaring files past one decision. A path the ident's own scope held at such a commit was not past the decision then; it went stale, which is the stop the task exists to mend. A path the scope never held is still refused before any edit, so the hold round 1 found removed is restored. An edit to a stale path still meets the close-out's scope."
+        },
+        {
+          "id": "D-T72b-no-entry",
+          "summary": "A conversion with no queue entry, or an entry with no files=, is briefed.",
+          "class": "within",
+          "why": "FR-006 refuses a DECLARED scope past the decision, and nothing is declared here. The line must still name one ident, and the close-out holds the diff to the built scope."
+        },
+        {
+          "id": "D-T72c",
+          "summary": "The close-out builds the scope at each of the task's commits and at its parent.",
+          "class": "within",
+          "why": "It keeps in scope a file whose last citation the conversion removes, which the filing's list held before. Such a file is still one of the decision's citing files."
+        },
+        {
+          "id": "D-T72d",
+          "summary": "make task-add writes files= as the ident's directory alone, so the ranking no longer holds a conversion back for each citing file.",
+          "class": "within",
+          "why": "The task line asks for the list written at filing to be replaced, and the scope is checked from the built set. It serves the GM's 2026-12-18 wish that the trials go first."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-18",
+      "blocks": [
+        "### T73 (WHO_MAY_WRITE_WHERE's process-drift round 1: 3 DRIFTED of 16 claims, 490-T03-drift1.md, 2026-12-18)",
+        "### T73 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T73-1",
+          "summary": "git_writes_placed keeps where the shell stands after success and after failure, with brace groups' own separators; the two other misreadings the same model corrects, and split.rs's dropped newline, are fixed with it",
+          "class": "within",
+          "why": "Settles a DRIFTED claim by bringing the guard to the ident's text; safe writes pass and a write a failed cd could place in the coordinator's tree is still caught. The extra readings are the same function's placement rule, not new reach."
+        },
+        {
+          "id": "T73-2",
+          "summary": "A directory a file tool names counts as a write, at the command's place and at a failed cd's fallback, so rm -r rust in the coordinator's tree is refused; a make or Python program's place and a redirect onto a directory still pass",
+          "class": "within",
+          "why": "Enforces builder_confined's existing rule. The case beyond the verdict's fallback place passes by the same filter and breaks the same rule, so it is enforcement, not a new one; what still passes is unchanged behavior."
+        },
+        {
+          "id": "T73-3",
+          "summary": "The third DRIFTED claim is settled in the text: card, why.md and the guard's header say the brief's BUILDER_CONFINE_OK line opens a granted builder's shell writes, with a test; the refusal's wording is unchanged",
+          "class": "within",
+          "why": "The task allows the ident's text to be made to say what the code does; nothing in the request rules otherwise, and the guard's behavior does not change."
+        },
+        {
+          "id": "T73-4",
+          "summary": "Compound commands after cd X && and `if ! cd X; then exit 1; fi` stay over-read; why.md says so; filed as T75, before T76",
+          "class": "within",
+          "why": "Not one of the round's three DRIFTED claims, all of which are settled; the text states the code's behavior and the remaining over-refusal is filed with an order, as the task line allows."
+        },
+        {
+          "id": "T73-5",
+          "summary": "written.rs leaving out a directory (the coordinator guard passes rm -r docs) is not fixed here; filed as T76, before T18",
+          "class": "within",
+          "why": "Another ident's rule, outside this ident's drift round; filed with its landing order rather than dropped."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-18",
+      "blocks": [
+        "### T69 (repair r628's hand-in, 2026-12-18: its scratch ref asked as `refs/l7r/hand-in/490-489:T80`, a name git refuses)",
+        "### T69 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T69-a",
+          "summary": "Every ref named for one task takes its name from one helper, lane_log::ref_name, the task read under its own feature",
+          "class": "within",
+          "why": "The task line asks for the name under the task's own feature (464 T129); one helper carries that rule to every site."
+        },
+        {
+          "id": "T69-b",
+          "summary": "The hand-in's sites: placed, spent, handed's key, the lost-swap carry in staged.rs and the integrate repair's scratch",
+          "class": "within",
+          "why": "Every site the task line lists is covered, none left out."
+        },
+        {
+          "id": "T69-c",
+          "summary": "repair_held.rs's refusal takes the same name; ref_of, since_base.rs and build_on.rs call the helper",
+          "class": "within",
+          "why": "The refusal must name the ref where the work really stands; the other three already spelled the same rule, so nothing is narrowed."
+        },
+        {
+          "id": "T69-d",
+          "summary": "builder_pool::base_ref's spanning name is fixed too, in the task branch's form",
+          "class": "within",
+          "why": "The same defect, a silently unkept base ref, found in the same search and fixed rather than left; fix-as-we-go covers it."
+        },
+        {
+          "id": "T69-e",
+          "summary": "Names within one feature stay as they are; no migration of old spanning names",
+          "class": "within",
+          "why": "The defect is only in spanning names, and git refused every old one, so no ref can be stranded."
+        },
+        {
+          "id": "T69-f",
+          "summary": "Red-first on 7 cases, including both features resumed, the other feature's task alone, and a flow case ticking both boxes",
+          "class": "within",
+          "why": "Holds both T= forms the task line names, and only verifies the asked behavior."
+        },
+        {
+          "id": "T69-g",
+          "summary": "spanning.rs listed in PLAN_REVIEWED_BEFORE_TICK's untested_by_design with its sibling test files' reason",
+          "class": "within",
+          "why": "A listing of a test file that does not test the plan review; as stated it changes no gate's behavior and drops no requested check."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-18",
+      "blocks": [
+        "### T77 (conversion trial 3's close-out: a hand-in with no guard reason, a resume that held one step, a fix round filed twice)",
+        "### T77 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "D1",
+          "summary": "The fix round's builder returns a GUARD: line before DISPATCH: and the hand-in passes it as GUARD=; a missing or 'none' line passes nothing, and the script writes no reason of its own",
+          "class": "within",
+          "why": "Task line (1) as written; builder-done's refusal of an unexplained guard change stands."
+        },
+        {
+          "id": "D2",
+          "summary": "Quotes, backticks, $ and backslashes are cut from the MSG: and GUARD: lines",
+          "class": "within",
+          "why": "Needed to pass the lines safely inside a shell's double quotes; the cut already used for the filed title. Takes nothing asked away."
+        },
+        {
+          "id": "D3",
+          "summary": "rerun is one step or a list; each step's prompt carries its own entry alone, and the stop prints the whole list to pass",
+          "class": "within",
+          "why": "Task line (2) as written; earlier restarted steps keep their prompts and so their cached replies."
+        },
+        {
+          "id": "D4",
+          "summary": "A round filed but refused its brief stops at '<step> brief'; the resume reuses the filed id and asks for the brief alone; a filing with no id still stops at the filing",
+          "class": "within",
+          "why": "Task line (3) as written: brief the task already filed."
+        },
+        {
+          "id": "D5",
+          "summary": "Filing and brief stay one runner call in a round that goes well; a fresh run with no resumeFromRunId files its own round as before",
+          "class": "within",
+          "why": "The task line asks about a resume only; a fresh run is not one."
+        },
+        {
+          "id": "D6",
+          "summary": "Proof is the red-first dry-run cases pinning the prompts; the Workflow tool's own cache is not exercised and that is stated",
+          "class": "within",
+          "why": "The task line asks for red-first by the dry-run cases; the limit is declared, not hidden."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-19",
+      "blocks": [
+        "### T68 Approach (repair r631, checklist part A)",
+        "### T68 repair r631 (a tick put onto develop without the close-out record the plan gate reads)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "D1-tick-waits",
+          "summary": "A filing that ticks a task whose plan-review.json row staging holds, and the laid commit does not hold the same, waits for the promotion instead of going onto develop at once",
+          "class": "within",
+          "why": "The tick is delayed until its record travels with it, not refused or lost; it serves SC-001 and FR-004, where a tick stands on its recorded close-out. Nothing in the request or the 490 spec asks for a tick to reach develop ahead of its record."
+        },
+        {
+          "id": "D2-reach-of-the-wait",
+          "summary": "A task with no row on staging, and a tick filed with its row, go at once as before",
+          "class": "within",
+          "why": "Keeps the wait to the one case that went wrong; an unrecorded close-out stays the tick and push gates' to hold (SC-001, SC-002), which the block does not change."
+        },
+        {
+          "id": "D3-said-in-one-line",
+          "summary": "The wait is said in the filing's one line",
+          "class": "within",
+          "why": "Reports the behavior of D1 and adds no other."
+        },
+        {
+          "id": "D4-present-red-left-to-promotion",
+          "summary": "The batch's present red is answered by the promotion of staging, which holds both the row and the tick; nothing is laid on develop by hand",
+          "class": "within",
+          "why": "The record reaches develop by the ordinary path, with the plan gate over develop...staging stated to owe nothing; no requirement is relaxed."
+        },
+        {
+          "id": "D5-row-not-laid-beside-tick",
+          "summary": "Not taken: laying the row onto develop beside the tick",
+          "class": "within",
+          "why": "A choice of mechanism: the filing the row came in was held for what it carries beside it, and the outcome asked for is the same."
+        },
+        {
+          "id": "D6-no-override",
+          "summary": "Not taken: PLAN_REVIEW_OK, since the gate was right",
+          "class": "within",
+          "why": "Keeps the gate of FR-004 and SC-001 standing rather than going round it."
+        },
+        {
+          "id": "D7-tests-and-exits",
+          "summary": "Red-first tests of the record and of the flow through the real filing door; a claim that it cannot be done goes to the arbiter",
+          "class": "within",
+          "why": "Verification of the repair itself; nothing is left undone and no new scope is added."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-19",
+      "blocks": [
+        "### T80 (a close-out files what the drift review finds wrong in the code, and fixes only the ident's text)",
+        "### T80 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T80-1 code drift filed",
+          "summary": "A DRIFTED claim naming fix: code becomes an ordinary task, not held by the close-out, and no builder is briefed for it in the close-out",
+          "class": "within",
+          "why": "FR-006 keeps a conversion to one decision's directory and its citing comments, so guard code was never the conversion's to change; the GM, 2026-12-18, on improvements a trial shows: 'go ahead and make the improvements'. The fault is moved to a task, not left."
+        },
+        {
+          "id": "T80-2 first in the queue",
+          "summary": "A fault the judge marks 'a wrong write passes' is filed DETECTION=1, ranked after an owed repair only; BLOCKING=1 weighed and not taken; the words sit in the dispatch",
+          "class": "within",
+          "why": "The request asks no order for a fault found in a close-out. The GM's 'give them the highest priority' is for the trial builders, one or two at a time; one queued task ranked early does not take that from them, and the most serious faults wait least."
+        },
+        {
+          "id": "T80-3 text routing",
+          "summary": "fix: claim, MISLABELED and CANNOT-TELL findings go to one text fix round",
+          "class": "within",
+          "why": "Each is about what the ident's text says, or whether it can be shown: a wrong statement, a wrong label, an unverifiable claim. All are inside FR-006's reach, none is dropped, and what is left after the second pass goes to the round arbiter as before."
+        },
+        {
+          "id": "T80-4 fix round's checks",
+          "summary": "The fix round edits the directory and citation comment lines alone and runs the document checks in place of its brief's tests",
+          "class": "within",
+          "why": "The round changes no code, so the tests have nothing of its to check. FR-004's 'the lane's mechanical checks stand for every kind' (its index line is cut, judged on the text shown) is about the lane, which the blocks do not change."
+        },
+        {
+          "id": "T80-5 named in history.md",
+          "summary": "Each filed task is named in the ident's history.md, why.md being barred from task ids; the round runs for this even with code faults alone",
+          "class": "within",
+          "why": "It keeps the open fault visible beside the decision; a choice of file, taking nothing from the request."
+        },
+        {
+          "id": "T80-6 settled as known",
+          "summary": "The second pass marks a claim that disagrees only by a filed fault known (<feature> T<n>) and the script drops it; a mark naming a task this run did not file settles nothing",
+          "class": "within",
+          "why": "The one decision shaped like an exception: the close-out ends with the fault unfixed. The fault has its own task and is named in history.md, only a task filed in this run can settle a claim, and only where the disagreement is that fault. FR-004 and SC-001 ask that the claims triage be recorded, which this does, and FR-006 bars the code fix here."
+        },
+        {
+          "id": "T80-7 no third pass",
+          "summary": "A code fault new in the second pass is filed and named with no third pass; text findings left go to the round arbiter",
+          "class": "within",
+          "why": "The two-pass limit and the arbiter past it already stand; the new fault is filed like the first pass's, so nothing is lost."
+        },
+        {
+          "id": "T80-8 savings not measured here",
+          "summary": "Minutes and tokens saved are left to the next conversion's close-out that finds a code fault",
+          "class": "within",
+          "why": "The GM's own order is to make the improvement and then run the next trial and report its numbers; SC-006 measures the conversions and sets no target."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-19",
+      "blocks": [
+        "### T79 (a conversion's close-out refused a session's paperwork and a tool's ledger row)",
+        "### T79 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "D-a",
+          "summary": "A commit found by its subject alone, with no hand-in ref and no hand-in trailer, is read as the session's and not the builder's",
+          "class": "within",
+          "why": "The task line asks for exactly this, telling by who made the commit and not by another subject form; it serves the GM's 2026-12-18 'if you do see improvements, then go ahead and make the improvements' on the conversion trials. The scope check is on the task's diff (485 D6), which a session's commit is not."
+        },
+        {
+          "id": "D-b",
+          "summary": "Of a session's commit, only the files under specs/ and docs/process/reviewer-notes/ are passed over; every other file is read as before",
+          "class": "within",
+          "why": "The line allows telling 'from who made it or what it changed'. Keeping the rest in scope preserves the check over a format fix round, which FR-009 makes part of the close-out, so FR-005's close-out and FR-006's one-decision limit still bite on code and process files."
+        },
+        {
+          "id": "D-c",
+          "summary": "A review-ledger month file is in scope, in any commit, where the change only adds whole well-formed rows or a new month file's opening; a removal, rewording, short row or prose is refused",
+          "class": "within",
+          "why": "The line asks to pass the ledger rows the tools write. 485 D6 already passes tool-written records and tells them from a hand edit by path alone; this reads the content as well, so it is stricter than that precedent."
+        },
+        {
+          "id": "D-d",
+          "summary": "The trailer's words move to the plan crate as HAND_IN_MARK, read by the landing's rows.rs",
+          "class": "within",
+          "why": "One definition for writer and reader; implementation of D-a with no change to what was asked."
+        },
+        {
+          "id": "D-e",
+          "summary": "Accepted limit: a hand-in whose ledger write failed and whose ref is settled away has its specs/ and reviewer-note edits passed over; a well-formed ledger row added by hand passes here",
+          "class": "within",
+          "why": "No requirement in the spec is reduced: FR-006 and SC-001 refuse a wide scope at the opening check, which is untouched, and the hand-in's code and process files are still read. 485 D6 already accepts hand edits of tasks.md and plan.md, and path-only telling of tool writes, as limits of this check; this is the same kind of limit, stated openly."
+        },
+        {
+          "id": "D-f",
+          "summary": "Two red-first cases modeled on the named commits, with the real T02 and T03 close-outs re-run with no ruling as the done measure",
+          "class": "within",
+          "why": "Verification of what the line asks: both remaining forms are covered, and the real refused close-outs are the end check."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-19",
+      "blocks": [
+        "### T79 (a conversion's close-out refused a session's paperwork and a tool's ledger row)",
+        "### T79 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T79-1",
+          "summary": "A commit found by subject alone, with no hand-in ref and no Ledger-rows trailer, is read as a session's commit",
+          "class": "within",
+          "why": "The task line asks for the session's commit to be told by who made it or what it changed, not by one more subject form; this is who made it."
+        },
+        {
+          "id": "T79-2",
+          "summary": "Of a session's commit, only files under specs/ and docs/process/reviewer-notes/ are passed over; every other file is still read",
+          "class": "within",
+          "why": "Covers the paperwork the observed refusals named and keeps code and process files under FR-006's scope check, since a format fix round is such a commit too."
+        },
+        {
+          "id": "T79-3",
+          "summary": "Review-ledger month files pass in any commit where the change only adds whole valid rows or a new month file's opening; removals, rewordings, short rows and prose are refused",
+          "class": "within",
+          "why": "The task line asks to pass the ledger rows the tools write; nothing but such additions is let through."
+        },
+        {
+          "id": "T79-4",
+          "summary": "The trailer's words move to the plan crate as HAND_IN_MARK and the landing reads them there",
+          "class": "within",
+          "why": "One shared string for the writer and this reader; no behavior asked for is reduced."
+        },
+        {
+          "id": "T79-5",
+          "summary": "Accepted limit: a hand-in whose ledger write failed, once its ref is settled, has its specs/ and reviewer-notes edits passed over",
+          "class": "within",
+          "why": "485 D6 already accepts hand edits of the spec records inside a conversion as a limit of this check; code and process files are still read, so FR-006's one-decision scope stands."
+        },
+        {
+          "id": "T79-6",
+          "summary": "Accepted limit: a well-formed ledger row added by hand passes here, since the commit guard checks a row's form and not who wrote it (the sentence changed since the last round)",
+          "class": "within",
+          "why": "The change states the limit more plainly and alters no behavior. D6 already tells a tool's write from a hand edit without proving its author, and such a row is a record, never the conversion's text or code."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-19",
+      "blocks": [
+        "### T86 (the process-drift check in T81's close-out: `make builder-tree-drop`'s help denied the removal its decision names)",
+        "### T86 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T86-1",
+          "summary": "Fix the words of builder-tree-drop's help to name the trees step of make layout-restore as the exception; no behavior changed",
+          "class": "within",
+          "why": "It is the fix the task line names: the decision's text stands, the code's words follow it, effect help text only."
+        },
+        {
+          "id": "T86-2",
+          "summary": "Correct the same claim in builder_tree.rs's header and docs/process/worktrees/part-3.md, and regenerate make-targets.html",
+          "class": "within",
+          "why": "The same false claim in current texts, found by a search whose phrases and space (the tree outside specs/) the plan states; it corrects the drift wherever it stands and adds no behavior."
+        },
+        {
+          "id": "T86-3",
+          "summary": "The help says 'the trees step of make layout-restore' rather than STEP=trees",
+          "class": "within",
+          "why": "It still names the exception; the wording avoids the generated page listing STEP as an argument of the drop."
+        },
+        {
+          "id": "T86-4",
+          "summary": "Leave docs/process/audits/builder-pool.md and the decision's own files as they stand",
+          "class": "within",
+          "why": "The first is a dated record of the adoption, not a current instruction; the second is the text the task says stands. Neither leaves a defect."
+        },
+        {
+          "id": "T86-5",
+          "summary": "No test written; done is the three texts and the regenerated row naming the rollback, with make builder-checks passing",
+          "class": "within",
+          "why": "Only words change, and nothing in the request or the spec asks for a test of help text."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-19",
+      "blocks": [
+        "### T90 (a conversion's own saved measurements read as code; found on 490 T81's builder, 2026-12-19)",
+        "### T90 Approach (checklist part A)",
+        "### T90 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T90-D1",
+          "summary": "comments_only reads a .txt, .tsv, .csv, .json or .log under docs/process/<IDENT>/measurements/ or docs/records/measurements/ as it reads a .md",
+          "class": "within",
+          "why": "The GM, 2026-12-18: 'if you do see improvements, then go ahead and make the improvements and then do trial four and so on'. This is an improvement found in trial 4's figures, and it takes nothing away from what he asked or from an FR. The two places and five extensions are the task line's."
+        },
+        {
+          "id": "T90-D2",
+          "summary": "Place and extension are both asked: a script, a .toml or an extensionless file there, and the same data anywhere else (assessments/, the decision's own directory), is still code",
+          "class": "within",
+          "why": "Keeps the skip to the case the task names; everything else is checked as today. No request clause or requirement asks for a wider skip."
+        },
+        {
+          "id": "T90-D3",
+          "summary": "The builder's tree skips compiles and tests for such a change; the promotion runs the tests, and check process-idents --delta runs whatever the verdict",
+          "class": "within",
+          "why": "No check is dropped from the lane: the tests still run at the promotion, so FR-004's 'the lane's mechanical checks stand for every kind' holds. The premise that no test asserts on such a file's content is the plan's own reading of the crates' declared reads; it was not re-derived here, the bundle being the whole reading."
+        },
+        {
+          "id": "T90-D4",
+          "summary": "The printed line, module header, Makefile comment and the crate's CLAUDE.md row state the new reading, and the row also names T67's ident.json and refs.json",
+          "class": "within",
+          "why": "Documents the behavior the task changes, and brings the same row up to date for the same function; no new behavior."
+        },
+        {
+          "id": "T90-D5",
+          "summary": "Done is the verdict on 90f2e86c04 turning from code to comments and the crate's tests passing; no wall time was taken and the saving is labeled a GUESS",
+          "class": "within",
+          "why": "No requirement sets a time target for this task (SC-006: no target is set), and the plan says plainly what was not measured."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-19",
+      "blocks": [
+        "### T91 (a close-out's drift fix round needs no builder where only the decision's own text changes)",
+        "### T91 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T91-1",
+          "summary": "Drift claims whose fix is text are written as a verdict and applied by verdict-apply in the close-out's tree; what it sets aside goes to the fix-reader once",
+          "class": "within",
+          "why": "FR-009 has verdict-apply apply a conversion's fix round with no task filed, FR-010 runs the close-out as a script; the GM (2026-12-18) said to make the improvements a trial shows"
+        },
+        {
+          "id": "T91-2",
+          "summary": "A builder gets only what those two leave, and a MISLABELED claim whose fix is a citation comment outside the ident's directory",
+          "class": "within",
+          "why": "The improvement is for fixes that touch only the decision's own text; a comment in a source file is not that, and it is still fixed, by a builder, under the existing rule"
+        },
+        {
+          "id": "T91-3",
+          "summary": "The script writes the history.md entry and one runner step appends it, runs the document checks and commits; a rerun appends none twice; the runner's contract allows this one edit",
+          "class": "within",
+          "why": "The same naming of filed faults is recorded, without a task, brief or promotion; the contract change reaches only that edit"
+        },
+        {
+          "id": "T91-4",
+          "summary": "A DRIFTED finding of effect none is listed in the close-out's line, applied nowhere, sent to no arbiter and starts no second run; where its fix is code it is still filed and named",
+          "class": "within",
+          "why": "Nothing is dropped unseen, and a difference with no effect is not a defect the GM's fix-as-we-go rule reaches; code fixes are filed as before"
+        },
+        {
+          "id": "T91-5",
+          "summary": "Minutes and tokens saved are not measured by this task; the next close-out with a drift finding shows them",
+          "class": "within",
+          "why": "The GM asked for a trial's numbers when it is presented, and the next trial supplies them; the plan claims no saving and does not start the rollout he is holding"
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-19",
+      "blocks": [
+        "### T96 (a converted decision passed with its guard's whole suite unread, 490 T92, 2026-12-19)",
+        "### T96 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "Approach (1)",
+          "summary": "A guard's suite is found for a file under any rust/guard/shared/<piece>/src/guards/, for the check and for the conversion's scope alike",
+          "class": "within",
+          "why": "It is the defect the task line names, fixed at the one function both readers take."
+        },
+        {
+          "id": "Approach (2)",
+          "summary": "The check also reads a case written as ok \"<label>\" where a command stands, not only check \"<label>\" ok|blocked; the conflict suite's sections cite their rules in comments",
+          "class": "within",
+          "why": "Finding the suite alone would leave its 28 cases unread, so the task's own outcome needs it; the citations are comments and change no test."
+        },
+        {
+          "id": "D-T96a",
+          "summary": "515 unstated pairs in 8 other suites take shrinking baseline rows here and are stated in T97, before T94",
+          "class": "within",
+          "why": "Nothing in the request or spec asks this task to state other decisions' cases. The check reads those suites from now on and refuses new unstated cases, the debt is counted and filed, and the rejected blanket untested_by_design would have hidden it."
+        },
+        {
+          "id": "D-T96b",
+          "summary": "The path's shape is read rather than a list of two crates; three other hand-written lists, right today, are left",
+          "class": "within",
+          "why": "It is wider than the five moved guards need and excludes none; the lists left give no wrong outcome."
+        },
+        {
+          "id": "Found and left, other case forms",
+          "summary": "Suites written with expect_allow, check \"<label>\" '<test>' or a pass counter still yield no case; filed as T98, before T97",
+          "class": "within",
+          "why": "A separate gap from the one the task names, disclosed and filed ahead of T97 and T94, not excepted from the rule."
+        },
+        {
+          "id": "Approach item 5",
+          "summary": "The order: before the next conversion of a decision whose guard stands in a shared crate",
+          "class": "within",
+          "why": "It states when the fix is needed at the latest and schedules no conversion ahead of it; the GM's order, improvements made and then the next trial, stands."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-19",
+      "blocks": [
+        "### T96 (a converted decision passed with its guard's whole suite unread, 490 T92, 2026-12-19)",
+        "### T96 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "Approach-1",
+          "summary": "guard() names the guard of a file under any rust/guard/shared/<piece>/src/guards/, so both the check and a conversion's scope take the moved guards' suites",
+          "class": "within",
+          "why": "This is the fault the task line states, fixed for both the check and the scope; a fix between trials, as FR-008 and the GM's 2026-12-19 words provide for."
+        },
+        {
+          "id": "Approach-2",
+          "summary": "The conflict guard's suite cites the rule each numbered section asserts, in comments alone",
+          "class": "within",
+          "why": "Repairs the conversion whose suite passed with no case stating a rule; no test behavior changes."
+        },
+        {
+          "id": "D-T96a",
+          "summary": "The reader of the ok \"<label>\" case form, with its baseline rows, is split out to T98 because the hand-in judges the tree with the old built tool and refuses it; patch kept",
+          "class": "within",
+          "why": "A re-sequencing inside the same feature, not a drop: the task line's cause (the suite never found) is fixed here, the remaining cause is stated openly as still unread, filed as T98 and ordered before T97. Nothing in the request sets that both land in one task; it asks for fixes between trials. The class rests on T98 landing before the next trial is counted as successful."
+        },
+        {
+          "id": "D-T96a-rejected",
+          "summary": "Neither handing in the reader without its rows nor overriding the hand-in's tool by environment",
+          "class": "within",
+          "why": "Both refusals keep existing gates standing; neither takes away anything asked for."
+        },
+        {
+          "id": "D-T96b",
+          "summary": "Match the path's shape for any shared piece; leave the three hand-written lists that name hooks and queue",
+          "class": "within",
+          "why": "Covers every moved guard the task line names and later ones; the lists left are stated to be right today, so no wrong outcome is left."
+        },
+        {
+          "id": "Found-and-left-2",
+          "summary": "The hand-in judging a change to its own check by the old build is filed as 495 T16, landing before T98",
+          "class": "within",
+          "why": "A tooling fault outside what this task's line asks, filed with an order that unblocks T98."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-19",
+      "blocks": [
+        "### T95 (a conversion's saved scripts and its baseline prune read as code; found on 490 T92's builder, 2026-12-19)",
+        "### T95 Approach (checklist part A)",
+        "### T95 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "D1",
+          "summary": ".py and .sh under docs/process/<IDENT>/measurements/ and docs/records/measurements/ read as saved data, not code",
+          "class": "within",
+          "why": "The task line asks for exactly this, and it serves the GM's 2026-12-18/19 direction to fix what makes a conversion slow between trials."
+        },
+        {
+          "id": "D2",
+          "summary": "A .rs, .toml or extensionless file there, and a script anywhere else, stays code",
+          "class": "within",
+          "why": "The task line names only .py and .sh; every other file keeps today's reading, so no check is dropped beyond what was asked."
+        },
+        {
+          "id": "D3",
+          "summary": "A change to process-citation-baseline.jsonl that only removes rows, the rest in order, reads as no code; a row added, changed, moved or doubled is code",
+          "class": "within",
+          "why": "This is the task line's 'a baseline change that only removes rows', stated exactly."
+        },
+        {
+          "id": "D4",
+          "summary": "The baseline file new, gone or emptied reads as code, and no other baseline is read this way",
+          "class": "within",
+          "why": "The task line names this one baseline. A prune of the last row still runs the crates' checks: the cautious side of an edge case, costing time once and dropping no check or GM clause."
+        },
+        {
+          "id": "D5",
+          "summary": "The skip rests on only the checks crate declaring a path over these files, process-idents --delta running whatever the verdict, and the promotion running every test",
+          "class": "within",
+          "why": "The tests still run at the promotion and the baseline's reader still runs in the builder's tree, so verification moves and is not removed."
+        },
+        {
+          "id": "D6",
+          "summary": "T90's 'a script there is code' cases are reversed for .py and .sh, and the printed line, header, Makefile comment and CLAUDE.md row are updated",
+          "class": "within",
+          "why": "The task line asks for the reversal; tests and text follow the behavior."
+        },
+        {
+          "id": "D7",
+          "summary": "Done is shown by the verdict on e85916d493 turning to comments and a green builder-checks, with no wall time taken",
+          "class": "within",
+          "why": "The plan says plainly that the saving is a guess and no wall time was taken; the request sets no time bar for this fix."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-19",
+      "blocks": [
+        "### T98 (a guard suite's cases unread in every form but one, 490 T96, 2026-12-19)",
+        "### T98 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "D-T98a",
+          "summary": "The helpers that count a pass are read from each suite rather than listed; a case_<nn> function is a part of the suite, its lines the cases",
+          "class": "within",
+          "why": "The task asks for a reader of the forms the named suites use (check, expect_allow, expect_block, a pass counter); deriving the helpers covers those forms and cuts none."
+        },
+        {
+          "id": "D-T98b",
+          "summary": "A section opens at '# --- ...' too",
+          "class": "within",
+          "why": "It gives the newly read suites' cases a place to cite their rule; nothing asked for is left out."
+        },
+        {
+          "id": "D-T98c",
+          "summary": "One case a line, by its first call; a second check on a line of the main-tree suite is not counted",
+          "class": "narrowing",
+          "ruling": "LEGITIMATE",
+          "why": "The task is to read the suites' cases and this leaves some second checks uncounted. By the plan's statement no new-layout ident's code has that suite, so the check judges none of them and passes no bad work today: a gap with no wrong outcome, not a defect left. A case line's two arms are alternatives of one case. The ruling rests on that stated premise, and lapses for a decision whose code comes to have that suite."
+        },
+        {
+          "id": "D-T98d",
+          "summary": "The cases first read are put in the baseline, not stated here; stating them is T97's",
+          "class": "within",
+          "why": "The task line is the reader, its test and the baseline rows, not the stating of each rule; the baseline admits tests its reading first reaches, and the stating is filed as T97, before T99."
+        },
+        {
+          "id": "Found-and-left-2",
+          "summary": "A suite in which no case is read still says nothing; filed as 495 T18, before T97",
+          "class": "within",
+          "why": "A refusal for an empty reading is a new behavior the task line does not name; the plan states that none of the 11 is the suite of a guard citing a new-layout ident, and it is filed with its order."
+        },
+        {
+          "id": "Order",
+          "summary": "Lands after 495 T16 and before T97",
+          "class": "within",
+          "why": "The task line itself holds the work for 495 T16."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-19",
+      "blocks": [
+        "### T94 (the spellings of a git add the conflict-marker guard passed; found by 490 T92, 2026-12-19)",
+        "### T94 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "1-reader",
+          "summary": "each_git reads by a new shared `steps` reader in place of its own split; existing readers unchanged",
+          "class": "within",
+          "why": "Carries two of the task's five spellings: an add on a later line, and one in a subshell."
+        },
+        {
+          "id": "2-shells",
+          "summary": "bash -c strings, eval and heredocs fed to a shell are read in turn",
+          "class": "within",
+          "why": "Carries the task's bash -c spelling; eval and fed heredocs are the same route to a staged conflict."
+        },
+        {
+          "id": "2-depth",
+          "summary": "nesting is read to 8 deep, labeled a guess",
+          "class": "within",
+          "why": "No asked spelling nests past one level. The section does not say what happens past 8."
+        },
+        {
+          "id": "3-verb",
+          "summary": "git's own options are read past, each -C followed, git stage is an add",
+          "class": "within",
+          "why": "Carries the task's git stage and --no-pager spellings."
+        },
+        {
+          "id": "4-beyond",
+          "summary": "two further faults fixed: paths joined to the wrong directory, and a redirect read as a committed path",
+          "class": "within",
+          "why": "Both let a conflict pass this same guard, in the function the task names; known defects are fixed as found, and the refusal reaches no new kind of work."
+        },
+        {
+          "id": "constraint-text",
+          "summary": "a heredoc's text no shell runs, and a quoted command, are not commands",
+          "class": "within",
+          "why": "Such text stages nothing, so nothing asked is left out."
+        },
+        {
+          "id": "message",
+          "summary": "the refusal's text is unchanged and the decision's card, why and history state the reach",
+          "class": "within",
+          "why": "The task asks nothing of the text."
+        },
+        {
+          "id": "unread-script",
+          "summary": "an add inside a script file is not read",
+          "class": "within",
+          "why": "Not one of the five spellings, nor asked by the request or any FR; a stated limit, not a cut from what was asked."
+        },
+        {
+          "id": "unread-backquotes",
+          "summary": "an add in backquotes is not read",
+          "class": "within",
+          "why": "Not one of the five spellings, nor asked by the request or any FR; a stated limit. The $(...) form is read."
+        },
+        {
+          "id": "unread-ssh",
+          "summary": "an add run over ssh is not read",
+          "class": "within",
+          "why": "Not asked by the task, the request or any FR; a stated limit."
+        },
+        {
+          "id": "unread-su",
+          "summary": "an add run by su -c is not read",
+          "class": "within",
+          "why": "Not one of the five spellings, nor asked by the request or any FR; a stated limit."
+        },
+        {
+          "id": "unread-gitdir",
+          "summary": "where --git-dir or --work-tree points is not followed",
+          "class": "within",
+          "why": "The options are read past so the add is seen; following them to another repository is asked by no spelling, the request or any FR; a stated limit."
+        },
+        {
+          "id": "found-and-left",
+          "summary": "the feature approval guard's similar gap is filed as 495 T17, before 495 T15, not fixed here",
+          "class": "within",
+          "why": "Another guard, outside the task's function; filing in a new feature at the 100-task cap is the GM's own rule (request.md, 2026-12-16). The filing itself is not verifiable from the bundle."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-19",
+      "blocks": [
+        "### T93 (the conflict-marker guard refuses a command that resolves a file and then adds it; found by 490 T92, 2026-12-19)",
+        "### T93 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T93 (1)",
+          "summary": "An add passes where the same command changes or restores the added file, as the tree guards' reader sees it; an append counts for nothing",
+          "class": "within",
+          "why": "It stops the guard refusing correct work, the task's own subject and the second of the two fixes its line weighs; an append leaves the markers standing, so excluding it keeps the guard's job."
+        },
+        {
+          "id": "T93 (2)",
+          "summary": "A command that resolves and also commits (commit, merge, cherry-pick, revert, rebase, am, pull) stays refused, 40 of the 202 logged refusals",
+          "class": "narrowing",
+          "ruling": "LEGITIMATE",
+          "why": "The task line names git commit beside git add, so this leaves some correct work refused. The hook reads files before the command runs, so it cannot see whether the resolution worked, and a failed one would be in history with nothing reading the file between: passing it would defeat the guard's purpose, that markers never reach a commit. The message names the way through. The carve-out covers only commands that commit."
+        },
+        {
+          "id": "T93 reader's limit",
+          "summary": "36 logged refusals write the added file by a way the reader does not see and stay refused",
+          "class": "narrowing",
+          "ruling": "LEGITIMATE",
+          "why": "Where the reader sees no write to the file, the guard has no evidence that the command resolves it, and passing the add on none would pass every add of a marked file. The plan states the count, and these commands get the new message, which the task line itself offered as a sufficient fix."
+        },
+        {
+          "id": "T93 (3) --continue",
+          "summary": "A --continue of a merge or its kin is read as a commit and judged by its staged copies",
+          "class": "within",
+          "why": "It commits the index, so reading it enforces the guard's existing rule; the pass in (1) rests on the next commit being read."
+        },
+        {
+          "id": "T93 (3) option values",
+          "summary": "An option's value (-C HEAD, --fixup HEAD) is no longer read as a path",
+          "class": "within",
+          "why": "It fixes a check that passed bad work, the staged copies being left unread, in the judgment the pass in (1) rests on."
+        },
+        {
+          "id": "T93 (4)",
+          "summary": "The refusal says the file is read before the command runs, and to resolve, add and commit in turn",
+          "class": "within",
+          "why": "The first of the two fixes the task line weighs, done as well as the pass."
+        },
+        {
+          "id": "T93 pass over message alone",
+          "summary": "The pass is built rather than the message alone",
+          "class": "within",
+          "why": "The task line left the choice open, and the pass removes the refused turn the task is about."
+        },
+        {
+          "id": "T93 T99 folded in",
+          "summary": "T99's message wording is built in the same landing: the tracked file's declaring line, the escape offered for a scratch repository alone",
+          "class": "within",
+          "why": "As these blocks state it, it is wording of the same refusal and drops nothing T93 asks. T99's own line is not in this bundle, so whether it is wholly met was not judged."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-20",
+      "blocks": [
+        "### T82 (a plain mv of a pool tree or its cache, and an rm of what the cache holds, refused)",
+        "### T82 Approach (checklist part A)",
+        "### T82 Decisions"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "approach-mv",
+          "summary": "mv is read beside rm, each operand matched to every registry tree, its build cache and the directories above",
+          "class": "within",
+          "why": "The task line names a plain mv of a pool tree or its build cache; a directory above carries both with it, as the rm rule already holds."
+        },
+        {
+          "id": "1",
+          "summary": "Inside a cache, a directory or a glob of every file of one is refused; a single file or a glob of some files passes",
+          "class": "within",
+          "why": "Both forms the task line names (b1/*, b1/debug) are refused. It asks for an rm of everything inside the cache, so a file or a partial glob passing leaves none of it out."
+        },
+        {
+          "id": "2",
+          "summary": "A glob is read against the directory on disk; what is not there passes",
+          "class": "within",
+          "why": "It is how the named forms are recognized; a path that does not exist holds no warm build, so nothing asked for is lost."
+        },
+        {
+          "id": "3",
+          "summary": "The walk marks an mv's destination, which is not refused",
+          "class": "within",
+          "why": "The task is about moving a tree or cache away; a file moved into a directory above the pool chills nothing."
+        },
+        {
+          "id": "4",
+          "summary": "Anything inside a pool tree itself still passes",
+          "class": "within",
+          "why": "The task line names the tree whole and the inside of the cache, not files inside the tree."
+        },
+        {
+          "id": "message-escape",
+          "summary": "The refusal's text and the BUILDER_TREE_OK escape are kept",
+          "class": "within",
+          "why": "The task line asks for neither to change."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-20",
+      "blocks": [
+        "### T89 (490 T88's reading of process-drift's CANNOT-TELL on `builder_pool_hooks.rs`: the guard passes a pool tree named by its bare name)",
+        "### T89 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T89-D1",
+          "summary": "Fix the guard's refusal(): also refuse a worktree remove/move whose operand, as written, is the last whole components (at a / boundary) of a registry tree's path, beside the walked-path comparison it already makes.",
+          "class": "within",
+          "why": "The task line asks for exactly this (fix: code; a pool tree removed or moved by its bare name passes unrefused). Matching git's own find_worktree_by_suffix rule closes the gap the task names; nothing it was asked to cover is left out."
+        },
+        {
+          "id": "T89-D2",
+          "summary": "Leave the walk (l7r_records::tree::git's git_tree) as it is, since its path is right for its other readers; the fix goes in the guard only.",
+          "class": "within",
+          "why": "Where the fix goes is a design choice. The task line names the guard's refusal as the fault and asks for a code fix; the outcome it asks for (refused however named) is fully delivered without changing the walk."
+        },
+        {
+          "id": "T89-D3",
+          "summary": "A suffix shared by two worktrees, which git itself resolves to neither, is still refused by the guard, which reads only the registry.",
+          "class": "within",
+          "why": "Refuses a command git would not carry out as a suffix match anyway; it widens no carve-out and narrows nothing the task or decision asks the guard to refuse."
+        },
+        {
+          "id": "T89-D4",
+          "summary": "A move's destination operand is read as a path only, as git reads it.",
+          "class": "within",
+          "why": "Git applies suffix lookup only to the worktree being moved, not to the destination; reading the destination the way git does follows the decision without exempting any pool-tree removal or move."
+        },
+        {
+          "id": "T89-D5",
+          "summary": "Constraints: BUILDER_TREES_FROM_POOL's text stands (T88) and the guard's message is unchanged; exits are builder-checks on run_state and the builder-pool-hooks message suite, done when the new test (red on the old code, 2026-12-20) is green.",
+          "class": "within",
+          "why": "The task line records that the decision's text stands and the fix is in code; keeping the message and proving the fix with a test that failed first enforces the requested behavior and changes no scope."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-20",
+      "blocks": [
+        "### T44 (485 T57 left two PLAN_REVIEWED_BEFORE_TICK rules uncited in spec-fidelity.md: the file at its md-size baseline)",
+        "### T44 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "D1 trim-not-split",
+          "summary": "Make room for the two citation lines by trimming MODE 4's prose (114 bytes) rather than splitting the agent file",
+          "class": "within",
+          "why": "The task line offers 'trim or split the agent file, then cite both rules'; choosing trim is one of the options it names. The plan lists what the trim keeps (the incident, step 1's digest, step 2's unlabeled narrowing, the AS= declaration, the empty-list CLEAR) and says no rule is dropped, so the reviewer's instructions are not narrowed."
+        },
+        {
+          "id": "D2 citation placement",
+          "summary": "reviewer_records cited above step 5 (make plan-verdict ... AS=spec-fidelity); blocks_judged above 'On a bundle, by blocks'",
+          "class": "within",
+          "why": "Each comment sits at the passage carrying its rule, which is what the task line asks (cite both rules at the instructing site). No requirement is changed."
+        },
+        {
+          "id": "D3 refs and checks",
+          "summary": "make process-refs IDENT=PLAN_REVIEWED_BEFORE_TICK rewrites refs.json; done is check md-size and check process-idents green with both citations in, the file at 24,092 bytes against the 24,094 baseline",
+          "class": "within",
+          "why": "Mechanical consequences of citing the rules within the baseline. The figures carry a date and method (wc -c, 2026-12-20) and add up: 24,087 + 119 - 114 = 24,092."
+        },
+        {
+          "id": "D4 red exit",
+          "summary": "On failure, record it and set the task down; a claim it cannot be done goes to make arbiter-ask",
+          "class": "within",
+          "why": "Standard exit. It does not let the task ship with a rule uncited or the file over its baseline."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-20",
+      "blocks": [
+        "### T15 (485 T138's site list: the reviewer field's sites uncited)",
+        "### T15 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T15-D1",
+          "summary": "Only .claude/agents/round-arbiter.md's 'A ROUND'S accept NAMES ITS REVIEWER' paragraph takes new citation lines; arbiter.rs's reviewer_of is left as it is because 490 T01 (25df1389b2) already cited it (read by git log -L, 2026-12-20).",
+          "class": "within",
+          "why": "The task line asks that both sites cite the owner then too_harsh. Skipping a site that a measured, dated read shows already cited still leaves both sites cited, so the task's outcome is unchanged and nothing is carved out. The premise carries its method and date."
+        },
+        {
+          "id": "T15-D2",
+          "summary": "Cite ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds first, then REVIEWER_CALIBRATION.too_harsh, one line each, as <!-- PROCESS: ... --> HTML comments in the form the other agent files use.",
+          "class": "within",
+          "why": "This is the task line's own order and one-line-each form. The comment syntax is the agent files' existing convention and decides nothing the task left open in a way that narrows it."
+        },
+        {
+          "id": "T15-D3",
+          "summary": "Regenerate both idents' refs.json with make process-refs; done is make builder-checks CRATE=rust/gate/crates/arbiter green with process-idents clean on the delta, and refs.json counting 43 (ROUND_ARBITER_RULES_AT_TRIPWIRE) and 19 (REVIEWER_CALIBRATION) citations, each measured 2026-12-20 from its own run's output.",
+          "class": "within",
+          "why": "These are the mechanical consequence and the verification of the requested citations, and they enforce what was asked. The figures carry a date and method."
+        },
+        {
+          "id": "T15-D4",
+          "summary": "Exits: red records what failed, sets the task down, and routes any claim that it cannot be done through make arbiter-ask. Classed as not a map change; one landing.",
+          "class": "within",
+          "why": "This is the standard procedure and leaves no part of the task uncarried."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-20",
+      "blocks": [
+        "### T25 (485 T47's fix round 1: the filing's hold-back of a feature directory, 468 T13, recorded by no process ident)",
+        "### T25 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T25-owner",
+          "summary": "The hold-back's owning ident is the existing LANDING_TAKES_FINISHED_WORK, not COORDINATOR_ONLY_ORCHESTRATES.filings_own_files nor SPEC_REVIEWED_BEFORE_BUILD",
+          "class": "within",
+          "why": "The task line's whole ask is 'name its owning ident'; picking which existing ident owns it is that ask, and preferring an existing ident over a new one follows CONCERN_FITS_EXISTING_IDENT. The rejected candidates are weighed on stated grounds (filings_own_files governs which session files a filing commits; SPEC_REVIEWED_BEFORE_BUILD covers one of four reasons). Nothing the task asks is left out."
+        },
+        {
+          "id": "T25-record",
+          "summary": "Record the rule in that owner: a guard-table row in decision.md (what is held, how judged, why), an enforcement entry in ident.json, a history.md entry weighing the owners, PROCESS citations on held.rs and held/closing.rs headers",
+          "class": "within",
+          "why": "Naming an owner so the rule is recorded and reachable by drift checks is the task's stated gap ('no process decision records ...'); the row describes existing behavior, read from the modules' headers, and changes none."
+        },
+        {
+          "id": "T25-untested-reword",
+          "summary": "Re-word COORDINATOR_ONLY_ORCHESTRATES' untested_by_design entry for file_staged/tests/held.rs to name the new owner, refs.json regenerated",
+          "class": "within",
+          "why": "The task names COORDINATOR_ONLY_ORCHESTRATES as the place pointing at the hold-back as unrecorded; the plan reports (grep 2026-12-20) the why.md line no longer stands and that this entry is its one remaining trace, so re-wording it is the task's own clean-up, not added scope. refs.json regeneration is the mechanical consequence."
+        },
+        {
+          "id": "T25-light-tree",
+          "summary": "No code changes: comments and documents alone, checked by make builder-checks with check-process-idents",
+          "class": "within",
+          "why": "A docs/tooling task naming an ident needs no behavior change; the check only enforces the recording asked for."
+        },
+        {
+          "id": "T25-path",
+          "summary": "The modules are read in rust/gate/crates/land_filing (file_staged/held.rs, held/closing.rs), where the task line named rust/gate/crates/land/src/land/file_staged/held.rs",
+          "class": "within",
+          "why": "The same hold-back at its current location; the closing arm is part of the same hold (its fourth reason), not an extension of scope."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-20",
+      "blocks": [
+        "### T49 (485 T67's fix round 1: the pre-warm's rules stood under no process ident)",
+        "### T49 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T49-own-ident",
+          "summary": "The pre-warm's rules get an ident of their own, POOL_TREE_PREWARMED, rather than being ruled part of COMPILER_RUNS_SUPERVISED or BUILDER_TREES_FROM_POOL",
+          "class": "within",
+          "why": "The task line asks to 'name its ident or rule it another's'; choosing the first of the two offered outcomes is inside what was asked, and the weighing of both existing idents is recorded."
+        },
+        {
+          "id": "T49-old-layout",
+          "summary": "The ident is written in the old layout (decision.md, ident.json, history.md); the new-layout format is left to the roll-out that converts the old-layout idents",
+          "class": "within",
+          "why": "The task asks only that the rules stand under an ident; 490's request has the conversion roll-out wait for the GM's go-ahead, so not converting this one ahead of it honors rather than narrows the request."
+        },
+        {
+          "id": "T49-rules-from-header",
+          "summary": "The ident states the rules as read from prewarm.rs's header at 6458799c74 (spare-slot start 451 T316, build never cut 451 T336 with exception 477 T706, hung bound 470 T18, failing nothing and booked apart) and its three GUESS knobs, pointing to the audit for measurements, falsifier and cost rather than copying them",
+          "class": "within",
+          "why": "The task line names the rules 451 T336 and T316 as the ident's content; taking the rules as they stand in the code includes those and the later ones, and pointing to the audit for evidence omits no rule."
+        },
+        {
+          "id": "T49-citations",
+          "summary": "prewarm.rs cites the ident at its rules and three knobs (four citations), the citation baseline's three rows for them pruned; the audit entry names the ident",
+          "class": "within",
+          "why": "The finding is that prewarm.rs cites no ident; citing it and removing the baseline rows that excused the missing citations is the fix itself."
+        },
+        {
+          "id": "T49-history-entry",
+          "summary": "COMPILER_RUNS_SUPERVISED's history entry for 451 T336 names the new ident where it said none owned the rule, refs.json regenerated",
+          "class": "within",
+          "why": "The task line names exactly this: the history could only point to the audit file for the cure 451 T336 took."
+        },
+        {
+          "id": "T49-exits",
+          "summary": "Green is check process-idents green (111 idents, no problem) and the first tier's checks of rust/gate/crates/rustc; red is recorded and set down, an impossibility claim ruled through make arbiter-ask; one landing",
+          "class": "within",
+          "why": "Checks that the requested ident exists and is cited; no scope beyond the task."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-20",
+      "blocks": [
+        "### T45 (485 T57 found review_again.rs's rule named by no card rule of PLAN_REVIEWED_BEFORE_TICK, its owner unsettled)",
+        "### T45 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T45 D1",
+          "summary": "rule (iv)'s refusal (a repair's hand-in whose plan section is the ejected commit's unchanged owes its review again) is ruled PLAN_REVIEWED_BEFORE_TICK's blocks_judged, not tick_held and not a new rule",
+          "class": "within",
+          "why": "the task line asks exactly this choice - 'rule it PLAN_REVIEWED_BEFORE_TICK's (blocks_judged) or another ident's, then cite it' - and the plan takes the owner the line names first, with a stated reason; it changes no behavior of rule (iv) as 461 D21 step 3 states it"
+        },
+        {
+          "id": "T45 tier limit in why.md",
+          "summary": "the clause added to the card's blocks_judged line does not state the builder-review-tier limit; why.md's blocks_judged paragraph carries it, with no task ids",
+          "class": "within",
+          "why": "a drafting choice of where the citation's text sits under the format rules (terse_card, why_no_ids); the behavior is cited, not narrowed or altered"
+        },
+        {
+          "id": "T45 path",
+          "summary": "the task line's path land/src/land/hand_in/review_again.rs is taken as moved to land_hand_in/src/hand_in/review_again.rs",
+          "class": "within",
+          "why": "the same file under a later crate split, found by grep and labeled; the task's object is unchanged"
+        },
+        {
+          "id": "T45 citations and tests",
+          "summary": "review_again.rs's header cites the ident; its four tests each carry an 'Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.' line; history.md entry; refs.json regenerated",
+          "class": "within",
+          "why": "'then cite it' is the task's second half; the test annotations only make the citation pass tested_behaviors_stated - enforcement of what was asked, no new behavior"
+        },
+        {
+          "id": "T45 exits",
+          "summary": "green is make builder-checks CRATE=land_hand_in with check-process-idents clean; red is recorded and set down, an impossibility ruled via make arbiter-ask",
+          "class": "within",
+          "why": "states how the cite is shown done; narrows nothing the task line or request asks"
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-20",
+      "blocks": [
+        "### T28 (485 T04's found-and-left, filed as 485 T12 and moved here: past review-tier builder the tier's batched review did not leave out a procedure task, and the push's hold of an unrecorded one was unconfirmed)",
+        "### T28 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T28-where",
+          "summary": "The leave-out is built in lane_dispatch's write_bundle (a new review/procedure.rs), the one bundle writer that make tier-review DO=bundle, the snapshot batch's ask and the correctness tier's ask all call, rather than in the reviews crate's tier_review the task line names",
+          "class": "within",
+          "why": "Where the code goes is not something the request, 485 D5 or the task line fixes; putting it at the bundle writer every caller passes through reaches every caller D5's sentence covers, so nothing asked for is left unreached."
+        },
+        {
+          "id": "T28-classify",
+          "summary": "A task is a procedure task by l7r_gate_plan::plan::replaces_plan_review, read by each task's own feature (l7r_base::names::own), recorded or not",
+          "class": "within",
+          "why": "Restates D5's subject ('every task whose procedure replaces the plan review, recorded or not') with the same predicate the plan gates use; no case is dropped."
+        },
+        {
+          "id": "T28-D1-every-task",
+          "summary": "A change is left out only where EVERY task its hand-in names replaces the plan review; a change with a default task beside a procedure task is shown whole",
+          "class": "narrowing",
+          "ruling": "LEGITIMATE",
+          "why": "D5 says the batch review leaves out every procedure TASK, but the bundle's unit is a change (one commit's diff) and a mixed change carries a default task too. Leaving the whole change out would take the default task out of the review whose judgment it is - beyond D5, which leaves out only procedure tasks, and against FR-002/SC-002 (a default task's handling unchanged); cutting one diff by task is not possible where the tasks share it. The literal rule cannot be applied to both tasks of one change at once, and showing it whole is the reading that never removes a review D5 keeps. Adjudicated separately: the companion case, a change no hand-in names (fix-up, integrate repair), names no procedure task at all and so is within D5 when shown as before."
+        },
+        {
+          "id": "T28-D2-named-at-end",
+          "summary": "Left-out changes are named one line each under '## Changes left out' at the bundle's end; the callers' printed count and the opening line count only the changes judged",
+          "class": "within",
+          "why": "Presentation; the named changes are not put before the reviewer for judgment ('files nothing on them'), so D5's leave-out holds in substance."
+        },
+        {
+          "id": "T28-D3-read-tree",
+          "summary": "Task lines and procedure files are read in the tree the bundle reads commits in (coordinator's or batch's), as the tick and hand-in read them, not at each commit",
+          "class": "within",
+          "why": "An implementation choice of where to read the classification; it matches how the gates D5 names read it and narrows no case of the request."
+        },
+        {
+          "id": "T28-push-built",
+          "summary": "The push half (tier_review_owed_for holding an unrecorded procedure task) is already built by 485 T82's procedure::push_rows, confirmed by a named test and a grep read 2026-12-20; nothing changes there",
+          "class": "within",
+          "why": "D5 and the task line ask that the push hold an unrecorded procedure task; the plan confirms by measurement (named test, dated grep) that it does, rather than assuming it, and so leaves nothing asked undone."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-20",
+      "blocks": [
+        "### T83 (process-drift in T81's close-out: BUILDER_TREES_FROM_POOL's add refusal names only the clones directory)",
+        "### T83 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T83-message",
+          "summary": "The ADD refusal text names the main checkout's .worktrees/ beside the clones directory, and the module header says the same",
+          "class": "within",
+          "why": "Exactly the fix the task line files from T81's process-drift verdict ('ADD should name .worktrees/'): the decision's text stands and the message is brought to it; a found defect (a session told the wrong directory) fixed as found."
+        },
+        {
+          "id": "T83-scratch-place",
+          "summary": "The message sends a scratch worktree 'outside both, under /tmp'",
+          "class": "within",
+          "why": "The decision's card says a worktree made anywhere outside the two directories passes; naming /tmp is an example place inside what passes and changes no check, so nothing the GM or the decision allows is narrowed."
+        },
+        {
+          "id": "T83-check-unchanged",
+          "summary": "refusal's by_hand check is left as it is; only the message changes",
+          "class": "within",
+          "why": "The task line records that the check already refuses both directories, matching the decision; leaving correct behavior unchanged narrows nothing."
+        },
+        {
+          "id": "T83-test",
+          "summary": "A test pins the new wording; written with the fix, not red first, because the fault was read in the source",
+          "class": "within",
+          "why": "A test whose only effect is to keep the requested fix in place is enforcement of the task, not added scope; the red-first ordering is a procedure choice, not a fidelity question."
+        },
+        {
+          "id": "T83-exits",
+          "summary": "Exits: builder-checks on rust/guard/run_state and guard-messages for builder-pool-hooks green; message-check judges the rendered text; red recorded and set down, impossibility ruled through make arbiter-ask",
+          "class": "within",
+          "why": "Standard verification of the one change made; asks nothing beyond the task and drops nothing it carries."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-21",
+      "blocks": [
+        "### T66 (490 T02's process-drift of BUILDER_SCHEDULING_POLICY, 2026-12-18, `/diagram/.git/l7r-close-out/490-T02-drift1.md`: 7 DRIFTED; 490 T01's of REVIEWER_CALIBRATION, `490-T01-drift1.md`; 490 T03's format review of WHO_MAY_WRITE_WHERE)",
+        "### T66 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T66-D1",
+          "summary": "Every fault is mended in the code; the decisions' text stands, except WHO_MAY_WRITE_WHERE why.md's line on revert, which the fix makes untrue",
+          "class": "within",
+          "why": "The task line asks for code fixes for (1), (2), (4), (5) and (6) and for why.md to be corrected for (6); for (3) it offers delete-or-correct-the-decision and the plan picks delete, an option the task gives."
+        },
+        {
+          "id": "T66-D2",
+          "summary": "(1) departure.rs's member also counts a measurement held by a queue entry of its feature briefed KIND=measurement (briefed_measurement, read off the ranking's boards), the way policy.rs's entries ranks it",
+          "class": "within",
+          "why": "This is the fix the task line names: a KIND=measurement entry is ranked as a measurement but refused as a departure. Red-first evidence recorded, as the task asks."
+        },
+        {
+          "id": "T66-D3",
+          "summary": "(2) a detection task of no kind takes run-follow-depth (default 2, read by tiers::whole) in place of 0",
+          "class": "within",
+          "why": "This is the depth the task line says the decision gives. It is read from the knob, not hard-coded. Red-first evidence recorded."
+        },
+        {
+          "id": "T66-D4",
+          "summary": "(3) remember() and its call in idle.rs deleted, on a dated grep showing every live caller of the walk passes an empty SCHED_OK line; sched_pass::record kept as #[cfg(test)] for the readers' fixture; headers say no Stop records a pass; two tests that pinned the write changed",
+          "class": "within",
+          "why": "The task asks whether any live path reaches the writer and then for deletion or a corrected decision. The plan answers with a measured caller census (idle_past, idle_past_in, idle_walk_in callers, 2026-12-20) and deletes, which brings the code in line with pass_kept. Keeping the readers and a test-only writer does not contradict 'nothing records one now'."
+        },
+        {
+          "id": "T66-D5",
+          "summary": "(4) comments in policy.rs (the repair's place in the order: first of all, step 0, with its class), change_kind.rs follow_cap and pool_hold/run.rs cap (past the cap the next is held and the run goes on) restated to the current order",
+          "class": "within",
+          "why": "These are exactly the comment sites and the retired claims the task line lists."
+        },
+        {
+          "id": "T66-D6",
+          "summary": "(5) calibration report() prints the ledger's rows above its measured table with their count, defined as data rows less header and rules where no measured heading exists, plus an above_table field in the JSON beside it",
+          "class": "within",
+          "why": "REVIEWER_CALIBRATION says each gap is printed with its count. The JSON field carries that same count and adds no new behavior."
+        },
+        {
+          "id": "T66-D7",
+          "summary": "(6) revert joins GIT_WRITES (17 to 18), counted as a write where git runs, as cherry-pick is; red-first test recorded",
+          "class": "within",
+          "why": "This is the fix the task line asks for, red-first, together with the why.md correction in D1."
+        },
+        {
+          "id": "T66-D8",
+          "summary": "Red-first for (1), (2), (6); changed or new tests for (3) and (5); the six fixes in one commit with no order between them; exits by make builder-checks over the changed crates; nothing found and left; policy/bundle.rs left out as 485 T164's",
+          "class": "within",
+          "why": "The task asks red-first for (1), (2) and (6), and the plan meets it. The bundle.rs exclusion is the task line's own 'Not here'. Ordering and the verification command are execution choices that narrow nothing."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-21",
+      "blocks": [
+        "### T66 (490 T02's process-drift of BUILDER_SCHEDULING_POLICY, 2026-12-18, `/diagram/.git/l7r-close-out/490-T02-drift1.md`: 7 DRIFTED; 490 T01's of REVIEWER_CALIBRATION, `490-T01-drift1.md`; 490 T03's format review of WHO_MAY_WRITE_WHERE)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T66-mend-code-not-decisions",
+          "summary": "Each of the six drifts mended in the code; the decisions' text stands, except WHO_MAY_WRITE_WHERE's why.md line on revert, which the fix makes untrue",
+          "class": "within",
+          "why": "The task line asks each drift fixed in code and asks the why.md correction for (6); nothing the drift reviews asked is left."
+        },
+        {
+          "id": "T66-1-departure-briefed-measurement",
+          "summary": "departure.rs's asked() counts a measurement held by a queue entry of its feature briefed KIND=measurement, read off the ranking's boards, as policy.rs's entries ranks it",
+          "class": "within",
+          "why": "Exactly the task line's item (1): the departure test now agrees with the ranking; red-first as the line asks."
+        },
+        {
+          "id": "T66-2-detection-follow-depth",
+          "summary": "A detection task of no kind joining a run list takes run-follow-depth (default 2) in place of 0",
+          "class": "within",
+          "why": "The task line's item (2) verbatim; red-first as asked."
+        },
+        {
+          "id": "T66-3-delete-remember",
+          "summary": "remember() and its call in idle.rs's walk deleted, after a grep showing every live caller passes an empty SCHED_OK line",
+          "class": "within",
+          "why": "Item (3) asks to say whether a live path reaches it, then delete it or correct pass_kept; the block answers (no live path, with its search) and deletes, so pass_kept stands true."
+        },
+        {
+          "id": "T66-3-record-kept-public-as-fixture",
+          "summary": "sched_pass::record left with no live caller but kept public (changed from #[cfg(test)]) as the fixture the readers' tests in the queue crate and task_brief write with; both headers say no Stop records a pass now",
+          "class": "within",
+          "why": "The changed passage. The behavior the task line asks removed - a pass recorded for a SCHED_OK line - is gone, since no live path calls record; keeping a writer the readers' tests in another crate need (cfg(test) does not cross crates) is a test fixture, not a recording path. Leaving it callable is a difference from deleting it outright, not a wrong outcome, and the decision's pass_kept ('no Stop records a pass now') holds."
+        },
+        {
+          "id": "T66-4-comments",
+          "summary": "policy.rs comments say an owed repair ranks first of all (step 0, class beside); change_kind.rs follow_cap and pool_hold/run.rs cap say past the cap the next is held and the run goes on",
+          "class": "within",
+          "why": "The task line's item (4), each site it names."
+        },
+        {
+          "id": "T66-5-calibration-above-table",
+          "summary": "calibration.rs report() prints the ledger's rows above its measured table with their count, and the JSON carries above_table",
+          "class": "within",
+          "why": "Item (5): REVIEWER_CALIBRATION says each gap is printed with its count; the JSON field carries the same count to the same reader, no new behavior beyond the report."
+        },
+        {
+          "id": "T66-6-revert-git-write",
+          "summary": "revert joins GIT_WRITES (17 to 18), a write where git runs as cherry-pick is; red-first test",
+          "class": "within",
+          "why": "Item (6) verbatim, red-first as asked, with the why.md correction it asks."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-21",
+      "blocks": [
+        "### T16 (moved from 485 T162: a garbled test comment, and REVIEWER_CALIBRATION's tests stated by a file-wide untested_by_design entry where each could name its rule)",
+        "### T16 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T16-comment",
+          "summary": "The garbled ledger_of comment is restored to 'A ledger of 20 rows each for modal-depiction and modal-form, every one a finding fixed.'",
+          "class": "within",
+          "why": "Exactly the task line's restoration; the trailing clause completes the original sentence and changes no behavior."
+        },
+        {
+          "id": "T16-asserts-lines",
+          "summary": "Each test that asserts a card rule gets an '// Asserts REVIEWER_CALIBRATION.<rule>.' line naming the rule(s) ident.json's entry already assigned it (the second overturn test also unread_said, for the 'says neither' gap line); a test with no comment gets a one-line comment.",
+          "class": "within",
+          "why": "The task line asks each test's rule to be named in its comment; the plan uses the form process_idents/tested.rs reads and the existing assignment, inventing no new rule mapping."
+        },
+        {
+          "id": "T16-the_command_line",
+          "summary": "the_command_line keeps a narrowed per-test untested_by_design entry (plumbing: arguments, table/JSON forms, usage and missing-ledger errors) instead of the file-wide entry being removed outright.",
+          "class": "narrowing",
+          "ruling": "LEGITIMATE",
+          "why": "The task line (the session's build, not the GM's words; request.md says nothing on this file) asks each test's rule named 'so the entry can go'. A test that asserts none of too_harsh, too_lenient, min_runs or unread_said cannot truthfully name one: stamping a rule on it would make the Asserts line false and defeat the task's purpose, that each test states the rule it actually holds. The file-wide entry, the thing the task targeted, is gone; what remains is a one-test entry carrying its why, the second form process-format's tested_behaviors_stated allows. The literal reading is impossible without a false claim, not merely awkward."
+        },
+        {
+          "id": "T16-refs",
+          "summary": "refs.json regenerated by make process-refs IDENT=REVIEWER_CALIBRATION.",
+          "class": "within",
+          "why": "Mechanical consequence of the ident.json edit."
+        },
+        {
+          "id": "T16-exits",
+          "summary": "Green exit is make builder-checks CRATE=rust/gate/crates/reviews with process-idents clean; red sets the task down with an arbiter-ask for a cannot-be-done claim; no ordering, one landing.",
+          "class": "within",
+          "why": "Standard verification of the requested change; enforces it, adds no behavior."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-21",
+      "blocks": [
+        "### T14 (485 T160 moved here: a landings trigger never fires, `owed.rs` counting only `ticked (make land)` subjects; 22 against 207 promotion subjects in `99c23064bb..origin/main`, 2026-12-16)",
+        "### T14 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T14-D1 count boxes, not subjects",
+          "summary": "The landings reader counts boxes ticked on origin/main from the task files' diff (git log -p -U0) instead of tick-commit subjects.",
+          "class": "within",
+          "why": "479 D12 asks landings counted from main's history by a pinned reader; the measured 0 make-land/promotion subjects since 2026-12-15 shows no subject reader can see a landing, so reading the ticked boxes is the reader D12 describes, by whatever road the box was ticked."
+        },
+        {
+          "id": "T14-D2 what counts as a landing",
+          "summary": "A task lands where its open box leaves a tasks file with no open box of its id re-added in that commit and a ticked, non-Withdrawn box of its id is added under the feature; a later commit re-adding the open box (an eject's revert) removes it; each (feature, task) counted once.",
+          "class": "within",
+          "why": "Defines 'a task has landed' for D12; a withdrawn task or a reverted tick landed nothing, so leaving them out counts landings rather than narrowing them, and counting each task once stops a moved box double-counting."
+        },
+        {
+          "id": "T14-D3 files read",
+          "summary": "tasks.md, tasks/*, tasks-done.md and archive/tasks-done/*, both layouts, a single * per level rather than **.",
+          "class": "within",
+          "why": "Covers every place a task box lives in both layouts; the ** glob was measured to read the same 8,559,035 bytes at more cost, so nothing a landing could be in is left out."
+        },
+        {
+          "id": "T14-D4 window",
+          "summary": "Read from the trigger's day by --since (a date past 2100 left to the per-commit day filter) or over <base>..origin/main.",
+          "class": "within",
+          "why": "479 D12 (since a date) and 479 T40 (from the last measurement's base) both carried as given."
+        },
+        {
+          "id": "T14-D5 one read a run",
+          "summary": "owed.rs's Main keeps the log from the earliest day asked and re-reads only for an earlier one.",
+          "class": "within",
+          "why": "Keeps 477 T363's one-log-read-a-run constraint and its named test."
+        },
+        {
+          "id": "T14-D6 docs and workaround",
+          "summary": "process-idents part-2 THE LANDINGS READER, REVIEWER_CALIBRATION why.md remeasured with its by-hand workaround removed and refs.json regenerated, the crate's row.",
+          "class": "within",
+          "why": "Documents the changed reader and removes a workaround the fix makes unneeded; no new behavior."
+        },
+        {
+          "id": "T14-D7 re-measures left owed",
+          "summary": "BUILDER_PRE_REVIEW and REVIEWER_CALIBRATION re-measures, now owed, are not done in this task.",
+          "class": "within",
+          "why": "The task is to make the trigger fire; the re-measures it then owes are process-owed's listing, not a defect of this fix carried forward."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-21",
+      "blocks": [
+        "### T43 (moved from 485 T71: in b3 on 2026-12-15, HEAD 2334061e9e, a 3-file change read `no file of the delta (155 named)` - builder-checks' delta readers read develop's merge base, not the tree's own start)",
+        "### T43 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T43-D1",
+          "summary": "A new light step `l7r-gate rust base` (start.rs) prints start::of: the tree's own start from the registry (comments::own_start), else develop's merge base, else an empty line.",
+          "class": "within",
+          "why": "The task line asks that each delta reader read the registry's recorded start where there is one, as comments.rs's own_start does; one shared function is that mechanism. The empty-line fallback goes to delta_base::named's existing 'empty base narrows nothing', so no check is weakened."
+        },
+        {
+          "id": "T43-D2",
+          "summary": "builder-checks computes b once from `rust base` (falling back to `git merge-base HEAD develop` if the step fails), hands it as L7R_DELTA_BASE to spec-lint --touched, process-idents --delta, comment-form --delta and file-scale --delta, and drops the two later recomputations from develop.",
+          "class": "within",
+          "why": "The task line names spec-lint --touched, process-idents --delta and file-scale --delta as readers to move to the tree's start. Handing file-scale a base it previously lacked is exactly that. comment-form --delta is another builder-checks delta reader under the task line's 'other delta readers'. The fallback keeps today's behavior only when the new step fails."
+        },
+        {
+          "id": "T43-D3",
+          "summary": "dependents::base_of, read by test --reaching and test --dependents, returns start::of (HEAD where neither).",
+          "class": "within",
+          "why": "The task line names test --dependents. test --reaching shares the same base_of, so it moves with it, and it is a builder-checks delta reader in the same way. Nothing the task asks for is narrowed."
+        },
+        {
+          "id": "T43-D4",
+          "summary": "`make comment-form-fix` reads the same base.",
+          "class": "within",
+          "why": "This is the fixer that goes with the comment-form --delta check. Giving it the check's base makes it act on the files the check names. It adds a little reach but narrows nothing the task asked for, so it needs no ruling."
+        },
+        {
+          "id": "T43-D5",
+          "summary": "Order and exits: rust base asked first in the recipe; green = builder-checks names only the tree's own files; done measured by start.rs tests (no start, recorded start, neither, usage error) and the b3 run (9 named, 2026-12-21).",
+          "class": "within",
+          "why": "The green exit and the tests check the task line's own outcome (the 155-for-3-files symptom). The b3 figure carries its date and method. Found-and-left is none, so no known defect is carried forward."
+        }
+      ]
+    },
+    {
+      "reviewed": "2026-12-21",
+      "blocks": [
+        "### T41 (485 T60's run 2 on PLAN_REVIEWED_BEFORE_TICK could not check 8 history sources, observed 2026-12-21, method: T41's task line: its bundle cut 239 T17's line and held no plan decision)",
+        "### T41 Approach (checklist part A)"
+      ],
+      "verdict": "CLEAR",
+      "decisions": [
+        {
+          "id": "T41-a whole task box",
+          "summary": "sources gives a cited task box whole, with the indented lines that wrap it; task_files also reads a split feature's tasks/ parts",
+          "class": "within",
+          "why": "Carries the task line's 'bundle each cited task line whole' (239 T17's line was cut) and 483 plan D16's 'the task's line from that feature's tasks.md or tasks-done.md'; reading tasks/ parts only makes the cited lines findable."
+        },
+        {
+          "id": "T41-b decision block lookup",
+          "summary": "each '<feature> D<n>' an entry names, in every written form, resolves to its block from plan.md, then plan-done.md, through the plan crate's own lookup (now exported), else from spec.md and its spec/ parts; the block is fenced and one not found is said so",
+          "class": "within",
+          "why": "Carries 'and plan D<n> block'. The spec.md fallback widens rather than narrows: 243 D1-D5, which the task line names among the 8 unchecked, are decisions in 243's spec.md, so without it the line's own listed sources stay unresolved. Saying 'not found' rather than dropping silently serves reasons_sourced."
+        },
+        {
+          "id": "T41-c done measure and tests",
+          "summary": "done when the live ident's bundle shows 0 'no task line found', 0 'no plan decision found' and 239 T17 whole, plus three capture.rs tests and the history_gaps flattening test",
+          "class": "within",
+          "why": "The tests only fail if what the task line asks for is missing, so they enforce the request and are not added scope."
+        },
+        {
+          "id": "T41-d order and exits",
+          "summary": "comes after 485 T131 and keeps it; red exit is a recorded failure with any cannot-be-done claim ruled through make arbiter-ask; budget is one landing",
+          "class": "within",
+          "why": "Sequencing and process; this narrows nothing that was asked."
+        },
+        {
+          "id": "T41-e found and left",
+          "summary": "research R<n>, a plan's amendment heading (375 Amendment 11, D60), a task's plan section (451 T84) and a brief (483 T33) stay unbundled; the agent says cannot-check for them as before; filed as 500 T36, to land before 500 closes",
+          "class": "within",
+          "why": "The task line's directive is limited to two forms, 'each cited task line whole and plan D<n> block'. 483 plan D16 names task lines, request.md sections and rulings, not research, amendment headings, plan sections or briefs. Leaving these four forms does not narrow what T41 was asked to do. It is a gap in coverage and not a defect, because the outcome is a cannot-check and never a wrong verdict. It is also not dropped: it is filed with a landing bound."
+        }
+      ]
+    }
+  ],
+  "tasks": {
+    "T01": {
+      "verdict": "CLEAR",
+      "as": "procedure",
+      "recorded": "2026-12-18T14:31:17Z",
+      "evidence": {
+        "format": "/diagram/.git/l7r-close-out/490-T01-format2.md",
+        "triage": "/tmp/l7r-check/process-triage/reply.md",
+        "ruled": "ask:490-T01-close-scope",
+        "waived": [
+          "docs/records/review-ledger/2026-12-37.md"
+        ]
+      }
+    },
+    "T02": {
+      "verdict": "CLEAR",
+      "as": "procedure",
+      "recorded": "2026-12-18T18:59:42Z",
+      "evidence": {
+        "format": "/diagram/.git/l7r-close-out/490-T02-format3.md",
+        "triage": "/tmp/l7r-check/process-triage/reply.md",
+        "ruled": "ask:490-T02-close-scope",
+        "waived": [
+          "docs/process/reviewer-notes/part-17.md"
+        ]
+      }
+    },
+    "T68": {
+      "section_sha256": "e6861acbb4fea5abf02e2eb5443d329cc1867ac5917e82a7de01e85f719c6e71",
+      "reviewed": "2026-12-19",
+      "declared": "spec-fidelity",
+      "decisions": [
+        {
+          "id": "D1-tick-waits",
+          "summary": "A filing that ticks a task whose plan-review.json row staging holds, and the laid commit does not hold the same, waits for the promotion instead of going onto develop at once",
+          "class": "within",
+          "why": "The tick is delayed until its record travels with it, not refused or lost; it serves SC-001 and FR-004, where a tick stands on its recorded close-out. Nothing in the request or the 490 spec asks for a tick to reach develop ahead of its record."
+        },
+        {
+          "id": "D2-reach-of-the-wait",
+          "summary": "A task with no row on staging, and a tick filed with its row, go at once as before",
+          "class": "within",
+          "why": "Keeps the wait to the one case that went wrong; an unrecorded close-out stays the tick and push gates' to hold (SC-001, SC-002), which the block does not change."
+        },
+        {
+          "id": "D3-said-in-one-line",
+          "summary": "The wait is said in the filing's one line",
+          "class": "within",
+          "why": "Reports the behavior of D1 and adds no other."
+        },
+        {
+          "id": "D4-present-red-left-to-promotion",
+          "summary": "The batch's present red is answered by the promotion of staging, which holds both the row and the tick; nothing is laid on develop by hand",
+          "class": "within",
+          "why": "The record reaches develop by the ordinary path, with the plan gate over develop...staging stated to owe nothing; no requirement is relaxed."
+        },
+        {
+          "id": "D5-row-not-laid-beside-tick",
+          "summary": "Not taken: laying the row onto develop beside the tick",
+          "class": "within",
+          "why": "A choice of mechanism: the filing the row came in was held for what it carries beside it, and the outcome asked for is the same."
+        },
+        {
+          "id": "D6-no-override",
+          "summary": "Not taken: PLAN_REVIEW_OK, since the gate was right",
+          "class": "within",
+          "why": "Keeps the gate of FR-004 and SC-001 standing rather than going round it."
+        },
+        {
+          "id": "D7-tests-and-exits",
+          "summary": "Red-first tests of the record and of the flow through the real filing door; a claim that it cannot be done goes to the arbiter",
+          "class": "within",
+          "why": "Verification of the repair itself; nothing is left undone and no new scope is added."
+        }
+      ],
+      "verdict": "CLEAR"
+    },
+    "T03": {
+      "verdict": "CLEAR",
+      "as": "procedure",
+      "recorded": "2026-12-18T23:23:00Z",
+      "evidence": {
+        "format": "/diagram/.git/l7r-close-out/490-T03-format2.md",
+        "triage": "/tmp/l7r-check/process-triage/reply.md",
+        "ruled": "ask:490-T03-close-scope",
+        "waived": [
+          "docs/records/review-ledger/2026-12-38.md",
+          "specs/489-lane-builder-followups-2/queue.txt"
+        ]
+      }
+    },
+    "T79": {
+      "section_sha256": "c15de852901e649b4ab59f7845eed7506ec2c2b6e71a4e5b00fa5bc21b32ce99",
+      "reviewed": "2026-12-19",
+      "declared": "spec-fidelity",
+      "decisions": [
+        {
+          "id": "T79-1",
+          "summary": "A commit found by subject alone, with no hand-in ref and no Ledger-rows trailer, is read as a session's commit",
+          "class": "within",
+          "why": "The task line asks for the session's commit to be told by who made it or what it changed, not by one more subject form; this is who made it."
+        },
+        {
+          "id": "T79-2",
+          "summary": "Of a session's commit, only files under specs/ and docs/process/reviewer-notes/ are passed over; every other file is still read",
+          "class": "within",
+          "why": "Covers the paperwork the observed refusals named and keeps code and process files under FR-006's scope check, since a format fix round is such a commit too."
+        },
+        {
+          "id": "T79-3",
+          "summary": "Review-ledger month files pass in any commit where the change only adds whole valid rows or a new month file's opening; removals, rewordings, short rows and prose are refused",
+          "class": "within",
+          "why": "The task line asks to pass the ledger rows the tools write; nothing but such additions is let through."
+        },
+        {
+          "id": "T79-4",
+          "summary": "The trailer's words move to the plan crate as HAND_IN_MARK and the landing reads them there",
+          "class": "within",
+          "why": "One shared string for the writer and this reader; no behavior asked for is reduced."
+        },
+        {
+          "id": "T79-5",
+          "summary": "Accepted limit: a hand-in whose ledger write failed, once its ref is settled, has its specs/ and reviewer-notes edits passed over",
+          "class": "within",
+          "why": "485 D6 already accepts hand edits of the spec records inside a conversion as a limit of this check; code and process files are still read, so FR-006's one-decision scope stands."
+        },
+        {
+          "id": "T79-6",
+          "summary": "Accepted limit: a well-formed ledger row added by hand passes here, since the commit guard checks a row's form and not who wrote it (the sentence changed since the last round)",
+          "class": "within",
+          "why": "The change states the limit more plainly and alters no behavior. D6 already tells a tool's write from a hand edit without proving its author, and such a row is a record, never the conversion's text or code."
+        }
+      ],
+      "verdict": "CLEAR"
+    },
+    "T81": {
+      "verdict": "CLEAR",
+      "as": "procedure",
+      "recorded": "2026-12-19T03:26:01Z",
+      "evidence": {
+        "format": "/diagram/.git/l7r-close-out/490-T81-format3.md",
+        "triage": "/tmp/l7r-check/process-triage/reply.md",
+        "ruled": "ask:BUILDER_TREES_FROM_POOL-drift",
+        "waived": []
+      }
+    },
+    "T96": {
+      "section_sha256": "276a1aec3483a23f5bd33b28b02d313a48b6f0e45867f9d0f28ffad7c0763ec8",
+      "reviewed": "2026-12-19",
+      "declared": "spec-fidelity",
+      "decisions": [
+        {
+          "id": "Approach-1",
+          "summary": "guard() names the guard of a file under any rust/guard/shared/<piece>/src/guards/, so both the check and a conversion's scope take the moved guards' suites",
+          "class": "within",
+          "why": "This is the fault the task line states, fixed for both the check and the scope; a fix between trials, as FR-008 and the GM's 2026-12-19 words provide for."
+        },
+        {
+          "id": "Approach-2",
+          "summary": "The conflict guard's suite cites the rule each numbered section asserts, in comments alone",
+          "class": "within",
+          "why": "Repairs the conversion whose suite passed with no case stating a rule; no test behavior changes."
+        },
+        {
+          "id": "D-T96a",
+          "summary": "The reader of the ok \"<label>\" case form, with its baseline rows, is split out to T98 because the hand-in judges the tree with the old built tool and refuses it; patch kept",
+          "class": "within",
+          "why": "A re-sequencing inside the same feature, not a drop: the task line's cause (the suite never found) is fixed here, the remaining cause is stated openly as still unread, filed as T98 and ordered before T97. Nothing in the request sets that both land in one task; it asks for fixes between trials. The class rests on T98 landing before the next trial is counted as successful."
+        },
+        {
+          "id": "D-T96a-rejected",
+          "summary": "Neither handing in the reader without its rows nor overriding the hand-in's tool by environment",
+          "class": "within",
+          "why": "Both refusals keep existing gates standing; neither takes away anything asked for."
+        },
+        {
+          "id": "D-T96b",
+          "summary": "Match the path's shape for any shared piece; leave the three hand-written lists that name hooks and queue",
+          "class": "within",
+          "why": "Covers every moved guard the task line names and later ones; the lists left are stated to be right today, so no wrong outcome is left."
+        },
+        {
+          "id": "Found-and-left-2",
+          "summary": "The hand-in judging a change to its own check by the old build is filed as 495 T16, landing before T98",
+          "class": "within",
+          "why": "A tooling fault outside what this task's line asks, filed with an order that unblocks T98."
+        }
+      ],
+      "verdict": "CLEAR"
+    },
+    "T95": {
+      "section_sha256": "92216a24b1d6e2dee066c1cc8ea6ade5e442af78a4def351e0eed403e0352ad1",
+      "reviewed": "2026-12-19",
+      "declared": "spec-fidelity",
+      "decisions": [
+        {
+          "id": "D1",
+          "summary": ".py and .sh under docs/process/<IDENT>/measurements/ and docs/records/measurements/ read as saved data, not code",
+          "class": "within",
+          "why": "The task line asks for exactly this, and it serves the GM's 2026-12-18/19 direction to fix what makes a conversion slow between trials."
+        },
+        {
+          "id": "D2",
+          "summary": "A .rs, .toml or extensionless file there, and a script anywhere else, stays code",
+          "class": "within",
+          "why": "The task line names only .py and .sh; every other file keeps today's reading, so no check is dropped beyond what was asked."
+        },
+        {
+          "id": "D3",
+          "summary": "A change to process-citation-baseline.jsonl that only removes rows, the rest in order, reads as no code; a row added, changed, moved or doubled is code",
+          "class": "within",
+          "why": "This is the task line's 'a baseline change that only removes rows', stated exactly."
+        },
+        {
+          "id": "D4",
+          "summary": "The baseline file new, gone or emptied reads as code, and no other baseline is read this way",
+          "class": "within",
+          "why": "The task line names this one baseline. A prune of the last row still runs the crates' checks: the cautious side of an edge case, costing time once and dropping no check or GM clause."
+        },
+        {
+          "id": "D5",
+          "summary": "The skip rests on only the checks crate declaring a path over these files, process-idents --delta running whatever the verdict, and the promotion running every test",
+          "class": "within",
+          "why": "The tests still run at the promotion and the baseline's reader still runs in the builder's tree, so verification moves and is not removed."
+        },
+        {
+          "id": "D6",
+          "summary": "T90's 'a script there is code' cases are reversed for .py and .sh, and the printed line, header, Makefile comment and CLAUDE.md row are updated",
+          "class": "within",
+          "why": "The task line asks for the reversal; tests and text follow the behavior."
+        },
+        {
+          "id": "D7",
+          "summary": "Done is shown by the verdict on e85916d493 turning to comments and a green builder-checks, with no wall time taken",
+          "class": "within",
+          "why": "The plan says plainly that the saving is a guess and no wall time was taken; the request sets no time bar for this fix."
+        }
+      ],
+      "verdict": "CLEAR"
+    },
+    "T92": {
+      "verdict": "CLEAR",
+      "as": "procedure",
+      "recorded": "2026-12-19T09:22:44Z",
+      "evidence": {
+        "format": "/diagram/.git/l7r-close-out/490-T92-format3.md",
+        "triage": "/tmp/l7r-check/process-triage/reply.md",
+        "ruled": "ask:t92-baseline-row-of-a-moved-file",
+        "waived": [
+          "docs/settings/process-citation-baseline.jsonl"
+        ]
+      }
+    },
+    "T94": {
+      "section_sha256": "a1d8522cadb3f481b978bdb40fb5ab00108785c1f79598a8c2784b25e9583bd6",
+      "reviewed": "2026-12-19",
+      "declared": "spec-fidelity",
+      "decisions": [
+        {
+          "id": "1-reader",
+          "summary": "each_git reads by a new shared `steps` reader in place of its own split; existing readers unchanged",
+          "class": "within",
+          "why": "Carries two of the task's five spellings: an add on a later line, and one in a subshell."
+        },
+        {
+          "id": "2-shells",
+          "summary": "bash -c strings, eval and heredocs fed to a shell are read in turn",
+          "class": "within",
+          "why": "Carries the task's bash -c spelling; eval and fed heredocs are the same route to a staged conflict."
+        },
+        {
+          "id": "2-depth",
+          "summary": "nesting is read to 8 deep, labeled a guess",
+          "class": "within",
+          "why": "No asked spelling nests past one level. The section does not say what happens past 8."
+        },
+        {
+          "id": "3-verb",
+          "summary": "git's own options are read past, each -C followed, git stage is an add",
+          "class": "within",
+          "why": "Carries the task's git stage and --no-pager spellings."
+        },
+        {
+          "id": "4-beyond",
+          "summary": "two further faults fixed: paths joined to the wrong directory, and a redirect read as a committed path",
+          "class": "within",
+          "why": "Both let a conflict pass this same guard, in the function the task names; known defects are fixed as found, and the refusal reaches no new kind of work."
+        },
+        {
+          "id": "constraint-text",
+          "summary": "a heredoc's text no shell runs, and a quoted command, are not commands",
+          "class": "within",
+          "why": "Such text stages nothing, so nothing asked is left out."
+        },
+        {
+          "id": "message",
+          "summary": "the refusal's text is unchanged and the decision's card, why and history state the reach",
+          "class": "within",
+          "why": "The task asks nothing of the text."
+        },
+        {
+          "id": "unread-script",
+          "summary": "an add inside a script file is not read",
+          "class": "within",
+          "why": "Not one of the five spellings, nor asked by the request or any FR; a stated limit, not a cut from what was asked."
+        },
+        {
+          "id": "unread-backquotes",
+          "summary": "an add in backquotes is not read",
+          "class": "within",
+          "why": "Not one of the five spellings, nor asked by the request or any FR; a stated limit. The $(...) form is read."
+        },
+        {
+          "id": "unread-ssh",
+          "summary": "an add run over ssh is not read",
+          "class": "within",
+          "why": "Not asked by the task, the request or any FR; a stated limit."
+        },
+        {
+          "id": "unread-su",
+          "summary": "an add run by su -c is not read",
+          "class": "within",
+          "why": "Not one of the five spellings, nor asked by the request or any FR; a stated limit."
+        },
+        {
+          "id": "unread-gitdir",
+          "summary": "where --git-dir or --work-tree points is not followed",
+          "class": "within",
+          "why": "The options are read past so the add is seen; following them to another repository is asked by no spelling, the request or any FR; a stated limit."
+        },
+        {
+          "id": "found-and-left",
+          "summary": "the feature approval guard's similar gap is filed as 495 T17, before 495 T15, not fixed here",
+          "class": "within",
+          "why": "Another guard, outside the task's function; filing in a new feature at the 100-task cap is the GM's own rule (request.md, 2026-12-16). The filing itself is not verifiable from the bundle."
+        }
+      ],
+      "verdict": "CLEAR"
+    },
+    "T82": {
+      "section_sha256": "a1c0f0ae53fe4dedbe790f35935493e9ab754c1afe3b39516e760578e07a9aae",
+      "reviewed": "2026-12-20",
+      "declared": "spec-fidelity",
+      "decisions": [
+        {
+          "id": "approach-mv",
+          "summary": "mv is read beside rm, each operand matched to every registry tree, its build cache and the directories above",
+          "class": "within",
+          "why": "The task line names a plain mv of a pool tree or its build cache; a directory above carries both with it, as the rm rule already holds."
+        },
+        {
+          "id": "1",
+          "summary": "Inside a cache, a directory or a glob of every file of one is refused; a single file or a glob of some files passes",
+          "class": "within",
+          "why": "Both forms the task line names (b1/*, b1/debug) are refused. It asks for an rm of everything inside the cache, so a file or a partial glob passing leaves none of it out."
+        },
+        {
+          "id": "2",
+          "summary": "A glob is read against the directory on disk; what is not there passes",
+          "class": "within",
+          "why": "It is how the named forms are recognized; a path that does not exist holds no warm build, so nothing asked for is lost."
+        },
+        {
+          "id": "3",
+          "summary": "The walk marks an mv's destination, which is not refused",
+          "class": "within",
+          "why": "The task is about moving a tree or cache away; a file moved into a directory above the pool chills nothing."
+        },
+        {
+          "id": "4",
+          "summary": "Anything inside a pool tree itself still passes",
+          "class": "within",
+          "why": "The task line names the tree whole and the inside of the cache, not files inside the tree."
+        },
+        {
+          "id": "message-escape",
+          "summary": "The refusal's text and the BUILDER_TREE_OK escape are kept",
+          "class": "within",
+          "why": "The task line asks for neither to change."
+        }
+      ],
+      "verdict": "CLEAR"
+    },
+    "T44": {
+      "section_sha256": "3dde1ee298a331d7074ad70dd013a835e8c9dbc7f3113476008f4a2347f92fd3",
+      "reviewed": "2026-12-20",
+      "declared": "spec-fidelity",
+      "decisions": [
+        {
+          "id": "D1 trim-not-split",
+          "summary": "Make room for the two citation lines by trimming MODE 4's prose (114 bytes) rather than splitting the agent file",
+          "class": "within",
+          "why": "The task line offers 'trim or split the agent file, then cite both rules'; choosing trim is one of the options it names. The plan lists what the trim keeps (the incident, step 1's digest, step 2's unlabeled narrowing, the AS= declaration, the empty-list CLEAR) and says no rule is dropped, so the reviewer's instructions are not narrowed."
+        },
+        {
+          "id": "D2 citation placement",
+          "summary": "reviewer_records cited above step 5 (make plan-verdict ... AS=spec-fidelity); blocks_judged above 'On a bundle, by blocks'",
+          "class": "within",
+          "why": "Each comment sits at the passage carrying its rule, which is what the task line asks (cite both rules at the instructing site). No requirement is changed."
+        },
+        {
+          "id": "D3 refs and checks",
+          "summary": "make process-refs IDENT=PLAN_REVIEWED_BEFORE_TICK rewrites refs.json; done is check md-size and check process-idents green with both citations in, the file at 24,092 bytes against the 24,094 baseline",
+          "class": "within",
+          "why": "Mechanical consequences of citing the rules within the baseline. The figures carry a date and method (wc -c, 2026-12-20) and add up: 24,087 + 119 - 114 = 24,092."
+        },
+        {
+          "id": "D4 red exit",
+          "summary": "On failure, record it and set the task down; a claim it cannot be done goes to make arbiter-ask",
+          "class": "within",
+          "why": "Standard exit. It does not let the task ship with a rule uncited or the file over its baseline."
+        }
+      ],
+      "verdict": "CLEAR"
+    }
+  }
+}

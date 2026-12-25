@@ -3,7 +3,7 @@
 // can be restated from memory: the bundle carries each entry's named source, so the `process-format` agent judges a reason against
 // the text it came from.
 //
-// The check: a ticked line of a `specs/*/tasks.md`, of a part of it under `tasks/`, of `tasks-done.md` or of a part of that under
+// The check: a ticked line of a `specs/open/features/*/tasks.md`, of a part of it under `tasks/`, of `tasks-done.md` or of a part of that under
 // `archive/tasks-done/`, that declares a change to a new-layout ident's rule by the marker `changes <IDENT>.<rule>`, is refused
 // unless that ident's history.md names its `<feature> T<n>`. An open line has made no change yet; a line naming a rule without the
 // marker owes no entry (history.md records decisions weighed, never what was done); an old-layout ident is not read, having no such

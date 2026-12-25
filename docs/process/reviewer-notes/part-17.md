@@ -3,7 +3,7 @@
 A guessed number presented as practice, again: how big a crate should be (the GM, 2026-12-17):
 
 <!-- item: RN-207 -->
-The GM's words: `specs/491-fast-tests/request.md`, "2026-12-16/17: the total of simultaneous compilers, and why the build work misfired", from "Okay, so you'll be doing a smart version of the split then?".
+The GM's words: `F491/request.md`, "2026-12-16/17: the total of simultaneous compilers, and why the build work misfired", from "Okay, so you'll be doing a smart version of the split then?".
 
 His questions that morning, in order: "Any reason why only splitting it in half? ... that's still >40k lines of code each, which seems like a lot!"; "What is the best practice for crate size for something like this? Is it 10-20k lines? Or did you just pick that number arbitrarily?"; the line above; then "This should be captured and handed off to our process reviewer notes too."
 
@@ -14,35 +14,35 @@ Same failure as RN-206, a second time within a day: a design number or mechanism
 Build-slot queuing: an express lane by predicted length, shortest-first in the wide queue, the lane's width a setting (the GM, 2026-12-18):
 
 <!-- item: RN-208 -->
-The GM's words: `specs/489-lane-builder-followups-2/request/03-2026-12-17-a-hook-never-compiles-the.md`, "2026-12-18: the queuing talk - an express lane and shortest-first for compiles", from "I think that idle builders sound like the biggest bottleneck right now".
+The GM's words: `F489/request/03-2026-12-17-a-hook-never-compiles-the.md`, "2026-12-18: the queuing talk - an express lane and shortest-first for compiles", from "I think that idle builders sound like the biggest bottleneck right now".
 
 Context, as it happened: the slots (`rust/gate/crates/rustc/src/rustc/slot.rs`) already held a small lane (451 T347), entered by a structural telling ("one crate alone", `kept/alone.rs`), `L7R_BUILD_SLOTS_SMALL` wide (default 1, already an environment knob, not hard-coded), beside two poll-raced wide slots with no FIFO and no ordering by length. No process ident owns the slots' queuing policy (COMPILER_RUNS_SUPERVISED covers test runs). For the reviewer: make it a decision - the lane's entry rule (structural or predicted length), its width as a reviewer-tunable setting, the wide queue's order (race, FIFO or shortest-first with aging), and the predictor - each with the measurements of 2026-12-18 (`queuing-slots.md`, to be filed under docs/records/measurements/) and a remeasure trigger.
 
 How narrow the builders' overlap rule should be (the GM, 2026-12-18):
 
 <!-- item: RN-209 -->
-The GM's words: `specs/489-lane-builder-followups-2/request/03-2026-12-17-a-hook-never-compiles-the.md`, "2026-12-18: the overlap rule too broad; the talk's holds kept", from "Oh, wow. Yeah, we definitely should be able to have multiple tasks".
+The GM's words: `F489/request/03-2026-12-17-a-hook-never-compiles-the.md`, "2026-12-18: the overlap rule too broad; the talk's holds kept", from "Oh, wow. Yeah, we definitely should be able to have multiple tasks".
 
 The incident: at 2026-12-18 ~15:20Z `make builder-next` passed over 90 open tasks as overlapping 490 T02's held tree at `rust/guard` and `rust/guard/shared` - T02 a process-decision conversion whose only edits there are `PROCESS:` comment lines - and 18 more for 489 T57's one-constant change at `rust/gate/crates/rustc`, with 5 of 9 pool trees free and 4 builders of 6 working. The rule blocks any task naming a held tree's crate or path prefix, so a same-crate change that would merge cleanly waits as if it conflicted. 489 T59 narrows it for now (declared files, or a conversion's comment lines). Why it is crate-wide (`rust/guard/shared/src/builder_queue/policy/held.rs`, 470 T27): on 2026-12-01/02 eight tasks edited `rust/guard/shared/src/tree*` in parallel and 5 of the night's 8 regressions came from that crate (format, lint, a regex limit, a compile break) - the cost a narrower rule must weigh. For the reviewer: make the overlap a decision - its unit (crate, file, hunk, or none with conflicts resolved at hand-in), what a conflict costs when two same-crate tasks do collide (the integrate repairs' history), and a measure of builder-minutes lost to over-broad blocking against conflicts avoided, with a remeasure trigger.
 
 Where coverage runs in the pipeline: builders, promotion or validation only (the GM, 2026-12-18):
 
 <!-- item: RN-210 -->
-The GM's words: `specs/489-lane-builder-followups-2/request/03-2026-12-17-a-hook-never-compiles-the.md`, "2026-12-18: coverage in builders, the no-edit reruns, tool-crate splits, the lane crate's tests", from "Wait, when you say that coverage builds are happening in builders".
+The GM's words: `F489/request/03-2026-12-17-a-hook-never-compiles-the.md`, "2026-12-18: coverage in builders, the no-edit reruns, tool-crate splits, the lane crate's tests", from "Wait, when you say that coverage builds are happening in builders".
 
 What stands: since 477 T678 (2026-12-17, 550c77db49; his ruling that day that builders run "a more limited form of coverage", on 477 T672's figure that 28 of 35 first-attempt batch reds 2026-12-14..17 were coverage in a crate the batch changed), `make builder-checks` runs `rust cover` over the crates CRATE= names once every other check is green; `BUILDER_COVER=0` leaves it to the landing tier. Measured 2026-12-17 21:00Z..12-18 15:16Z: 101 builder coverage builds (8,384 s, median 75 s, the longest 2-5 min) and 149 coverage runs (5,301 s), 13,685 s, 22% of builders' compile, test and coverage seconds. He held coverage, like lint, to validation for throughput, and asked whether it moved. For the reviewer: weigh builder coverage's cost (that 22%) against the batch reds and ejections it prevents (T672's 28 of 35), and promotion's coverage likewise, as a decision with a remeasure trigger - as lint's placement was (measured, settled at validation).
 
 When the GM's words read as a requirement change: do it, do it and flag it, set it aside and say so, or ask (the GM, 2026-12-18):
 
 <!-- item: RN-211 -->
-The GM's words: `specs/489-lane-builder-followups-2/request/03-2026-12-17-a-hook-never-compiles-the.md`, "2026-12-18: builder coverage was a misreading; lift the splits and the lane-test chain", from "the thing that I had said yesterday was not intended to imply".
+The GM's words: `F489/request/03-2026-12-17-a-hook-never-compiles-the.md`, "2026-12-18: builder coverage was a misreading; lift the splits and the lane-test chain", from "the thing that I had said yesterday was not intended to imply".
 
 The incident: on 2026-12-17 he said builders run "a more limited form of coverage", meaning builders write tests aiming at 100% coverage without running coverage; 477 T678 read it as a requirement and made `make builder-checks` run `rust cover` over the changed crates (550c77db49). Over 18 hours that was 13,685 s, 22% of builders' compile, test and coverage seconds (RN-210), and it reversed his standing placement of coverage, like lint, at validation, with no one telling him it did. He expects more such phrasings. For the reviewer: a checklist deciding, for words that would change a standing requirement or decision, among (1) do it, (2) do it and tell him it was read as a change and why it is or is not a good idea, (3) do not, and tell him so with the reason, (4) ask through escalation-check - neither literal compliance with a bad reading nor ignoring a good idea. Likely inputs: does it reverse a recorded decision or ruling (here: coverage at validation), what does it cost by measure, is a narrower reading available, is it reversible. "Do the literal thing" (`docs/process/feature-work/part-1.md`) is the rule this would refine.
 
 Which kinds of task still earn the plan review and the validation review (the GM, 2026-12-18):
 
 <!-- item: RN-212 -->
-The GM's words: `specs/489-lane-builder-followups-2/request.md`, "2026-12-18: the task reviews - what they cost, what they catch, by kind of task", from "I would like to talk about our reviewer sub-agents that run every time we do a task".
+The GM's words: `F489/request.md`, "2026-12-18: the task reviews - what they cost, what they catch, by kind of task", from "I would like to talk about our reviewer sub-agents that run every time we do a task".
 
 The reviews predate the builders and their context limits; he asks which still pull their weight and for which kinds of task (his guess: measurement tasks may not need the plan review, and a filing checklist or stronger process decisions might ask its questions cheaper). December's ledger to 12-18: plan reviews 748 passes, 645 CLEAR, 97 BLOCKED (about 13%); validation's batch reviews about 320 passes. The audit (filed in 489 from this note's words) measures, per kind of task, each review's catch rate, the share of catches acted on, and wall and tokens per real catch, from the ledger's own rows; its figures are this note's starting point. For the reviewer: route each review by kind on those figures, as a decision with a remeasure trigger, and weigh a filing checklist against the plan-review pass where the plan step only adds questions known in advance.
 
@@ -51,14 +51,14 @@ The audit's answer (489 T82, `docs/process/PLAN_REVIEWED_BEFORE_TICK/measurement
 Whether a check moves to an earlier stage because validation found the fault (the GM, 2026-12-19):
 
 <!-- item: RN-213 -->
-The GM's words: `specs/494-lane-builder-followups-5/request.md`, "2026-12-19: a check moves earlier only where what slips through breaks develop, not because validation found it", from "Because I am concerned that we do have a recurring pattern here".
+The GM's words: `F494/request.md`, "2026-12-19: a check moves earlier only where what slips through breaks develop, not because validation found it", from "Because I am concerned that we do have a recurring pattern here".
 
 The incident: one bad line in a measurement file failed validation's `check process-idents` in four batches on 2026-12-19, and the session filed 494 T74 to run that check at every filing and every promotion as well; 496 T35 asked the same of `make builder-checks`. Both were undone on his words. The earlier case is RN-210 and RN-211 (coverage in builders). For the reviewer: a check added to a builder's run, the filing or promotion states how often what it catches has broken develop for others and what it costs every run; "validation found it" alone is no reason. The other repair is at validation itself: name the right change, show the line, do not rerun on a known fault.
 
 Time, turns and tokens logged for each task (the GM, 2026-12-19):
 
 <!-- item: RN-214 -->
-The GM's words: `specs/494-lane-builder-followups-5/request.md`, "2026-12-19: time, turns and tokens logged for each task (494 T86)", from "I think that time, turns, and tokens should all be things".
+The GM's words: `F494/request.md`, "2026-12-19: time, turns and tokens logged for each task (494 T86)", from "I think that time, turns, and tokens should all be things".
 
 Until then only time was on record; turns and tokens stood in session transcripts, which an agent read by hand for each question. 494 T86 logs a task's totals with the weekly percentage and its account, 494's next task what they went on. For the reviewer: its figures on a task's cost come from these lines, not from transcripts read again. The weight he gives
 them (the same request, "2026-12-19: a breakdown of time, turns and tokens beside the task time breakdown (494 T84)", from "time is the
@@ -67,6 +67,6 @@ most important factor"): time first, token usage second, turns as far as they mo
 Whether a builder runs its new tests before it writes the code (the GM, 2026-12-19):
 
 <!-- item: RN-215 -->
-The GM's words: `specs/494-lane-builder-followups-5/request.md`, "2026-12-19: whether running the failing tests before the code earns its compile", from "what do you think about not doing the test-driven development thing".
+The GM's words: `F494/request.md`, "2026-12-19: whether running the failing tests before the code earns its compile", from "what do you think about not doing the test-driven development thing".
 
 Measured over 12 hours (`docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md`): of 33 tasks that landed code and ran their tests, 5 had a surprise and none changed its design. Three were faults of the test's own setup, which the first run after the code shows as well; one test passed early and stayed as a pin; one, 489 T99's, tested nothing until it was rewritten, and only the early run could show that. The runs took 207 of 4,382 builder minutes, of which 40 to 136 would be saved (an estimate). Decided on his rule: the early run goes, the tests and the 100% coverage stay, and it is kept only for a bug fix whose fault the builder has not seen happen. For the reviewer: make it a decision with a remeasure trigger. Falsifier: tests later found to test nothing, or fixes that did not mend their fault, in tasks with no early run; the measurement did not search for such cases before the change, so a base rate is owed.

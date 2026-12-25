@@ -5,7 +5,7 @@
 
 The rules a session needs on every research turn (archive first, `make download-add`) are one line each in the root
 `CLAUDE.md`; this is the workflow behind them. Why: [`../docs/guidance/research/research-doctrine.md`](../docs/guidance/research/research-doctrine.md) and
-`specs/309-source-archive/`, `specs/313-download-list/`.
+`F309`, `F313`.
 
 <!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->
 ## Look in the archive before the web (feature 309)

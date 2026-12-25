@@ -92,7 +92,7 @@ settlement-choice value), or running the `modal-form` / `modal-research` checks.
 setting follows `modals-particular.md` instead.
 
 The checks read this file as their contract, so every rule is numbered and a finding names its rule. Each rule says where it
-comes from: **GM** (the GM said it - their words are in `specs/319-modal-writeups/request.md`) or **inferred** (the session's
+comes from: **GM** (the GM said it - their words are in `F319/request.md`) or **inferred** (the session's
 generalization, open to the GM's verdict on the pilots). Every change the GM asks of a pilot is made HERE first, then in the
 modal.
 
@@ -105,21 +105,21 @@ Its parts, their rules' numbers unchanged (500 T66); a writer reads the first fo
 **M1. The reader clicked a thing on a map and wants to picture it.** A casual RPG player who knows nothing of the subject:
 what was this, what was it for, what did it look like, how many lived or were kept in it. Not how the map placed it, not what
 the sources disagree on. A million words of research stand behind the map; the modal is the high-level account, and the
-References tab is the door to the rest. (GM, `specs/319-modal-writeups/request.md`, "Request (GM, 2026-10-03, verbatim)")
+References tab is the door to the rest. (GM, `F319/request.md`, "Request (GM, 2026-10-03, verbatim)")
 
 **M2. It has a shape, not a list of facts.** The About tab answers its kind's questions (M5-M7) in their order, each in a
-short paragraph, so a reader who stops after the first paragraph still knows what the thing was. (GM, `specs/319-modal-writeups/request.md`, "Request (GM, 2026-10-03, verbatim)")
+short paragraph, so a reader who stops after the first paragraph still knows what the thing was. (GM, `F319/request.md`, "Request (GM, 2026-10-03, verbatim)")
 
 **M3. Length.** The About tab runs about 120 to 500 words; a paragraph rarely past four sentences. A guess bullet is one or
 two sentences. The dialog scrolls past 90% of the window's height, so a modal with more to say says it. (GM 2026-10-09, raising
-the inferred 250, `specs/503-top-level-tidy/rulings-2026-10-09.md`, "A modal's length is not held to 250 words (2026-10-09)")
+the inferred 250, `F503/rulings-2026-10-09.md`, "A modal's length is not held to 250 words (2026-10-09)")
 
 ## The tabs
 
 **M4. Four tabs: About, Guesses, Depiction, References.** About is the write-up. Guesses is a bulleted list of what this
 project had to guess, and is absent when there is nothing guessed. Depiction says how the map draws the thing (D1-D6), and is
 absent when there is nothing to say and no drawing page. References lists the research questions the write-up rests on (M14).
-(GM, `specs/319-modal-writeups/request.md`, "Request (GM, 2026-10-03, verbatim)"; the name "About", GM 2026-10-03; the Depiction tab, GM 2026-10-04: *"I want 'How we draw it' things on its own
+(GM, `F319/request.md`, "Request (GM, 2026-10-03, verbatim)"; the name "About", GM 2026-10-03; the Depiction tab, GM 2026-10-04: *"I want 'How we draw it' things on its own
 tab"*)
 
 ## One account for every map
@@ -129,7 +129,7 @@ varies by settlement - nucleated or dispersed, back lane or side alleys, which b
 retirement house - is on the settlement's title card, where each choice opens its own modal. The one exception is M22: an item conditioned on the settlement's knobs, shown only where it holds
 - so two maps with the same values for those knobs show the same modal. About may say in a clause that a
 thing varies by settlement and that the title card says how ("how the houses are grouped differs by settlement; the title
-card says how this one is laid out"). (GM, `specs/319-modal-writeups/request.md`, "Request (GM, 2026-10-03, verbatim)")
+card says how this one is laid out"). (GM, `F319/request.md`, "Request (GM, 2026-10-03, verbatim)")
 
 ## Guesses, deviations and conventions
 
@@ -137,7 +137,7 @@ card says how this one is laid out"). (GM, `specs/319-modal-writeups/request.md`
 figure the map draws - and, in a clause, why: what was searched and not found, or what it was reckoned from ("Its size, 10 to
 140 sq m (about 110 to 1,500 sq ft): no record of a kitchen bed's area was found, so the range is reckoned from ..."). A
 guess is a property of one statement, not of the feature: a feature whose existence and purpose are known never reads as a
-guess. (GM: the garden's *"this is a guess"* opening *"is extremely misleading"*; guesses as a bulleted list of what we had to guess, `specs/319-modal-writeups/request.md`, "Request (GM, 2026-10-03, verbatim)")
+guess. (GM: the garden's *"this is a guess"* opening *"is extremely misleading"*; guesses as a bulleted list of what we had to guess, `F319/request.md`, "Request (GM, 2026-10-03, verbatim)")
 
 **M12. A reading is not a guess.** Where the research page calls something this project's reading of its sources (its
 evidence class `reading`), About may state it with an honest hedge ("most", "probably", "seems to have") and it is not a guess
@@ -195,7 +195,7 @@ shed, hen coop, a shrine hall.
    boards); whether its doorways closed (doors, shutters) or stood open. (GM)
 3. **How many.** Residents for a dwelling, the goods or harvest held for a store, the animals for a byre or coop - as a
    typical figure with a low and a high one, the low and high being ordinary cases, not records. Its size belongs here too
-   when the record gives it. (GM, `specs/319-modal-writeups/request.md`, "Request (GM, 2026-10-03, verbatim)")
+   when the record gives it. (GM, `F319/request.md`, "Request (GM, 2026-10-03, verbatim)")
 
 **M6. A ground or a plot that is not a field crop** - the kitchen garden, the threshing yard, a grave ground, a pond. (inferred;
 settled on the garden pilot's checks, 2026-10-04)
@@ -217,7 +217,7 @@ clause that it is not recorded ("how many hens a household kept is not recorded"
 bullet (M11) - labeled UNRESEARCHED where nobody has searched yet (it waits on the backlog, `make research-backlog`), GUESS
 where a search found nothing. A search still comes first where the answer is foundational or the guess is likely visibly
 wrong (`research-doctrine.md`). Never a figure the record does not give, stated as fact. (GM: *"certainly for accuracy, and
-consistency with the research"*; the spec's Assumption; the backlog, the GM 2026-11-25, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25, a research backlog: UNRESEARCHED, no search before a guess")
+consistency with the research"*; the spec's Assumption; the backlog, the GM 2026-11-25, `F451/request.md`, "2026-11-25, a research backlog: UNRESEARCHED, no search before a guess")
 
 **M10. Where it stands is said only as the reader sees it.** One sentence at most on where the thing is found ("one stands
 beside each farmhouse, on the sunny side of the yard") when that helps a reader find it or picture it. The placement rules -

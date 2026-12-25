@@ -70,7 +70,7 @@ pub fn dir(name: &str) -> TempDir {
     TempDir::new(&format!("guard-checks-{name}"))
 }
 
-// A clone under `dir`: `git init`, a feature pointer at `specs/999-x`.
+// A clone under `dir`: `git init`, a feature pointer at `F999`.
 //
 // # Panics
 //

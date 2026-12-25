@@ -10,7 +10,7 @@ Numbered so a finding names its rule; **GM** or **inferred** as in `modals.md`.
 **P1. What is particular.** A kind or a fact is particular when it belongs to this place or to the setting rather than to the
 history the maps draw on: the vermilion workshop and its threshold stones, a shrine with one altar to each aspect of Inari, a
 samurai's own garden on a country estate. Appearing on more than one sheet does not make a setting-specific thing standard.
-(GM, `specs/319-modal-writeups/request.md`, "Request (GM, 2026-10-03, verbatim)")
+(GM, `F319/request.md`, "Request (GM, 2026-10-03, verbatim)")
 
 **P2. Written once, for its sheet; not reused.** A particular modal or `### Features` entry is written for the sheet it stands
 on and is not expected to be reused or standardized. (GM: *"not things that we would expect to reuse"*)

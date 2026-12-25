@@ -93,10 +93,6 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
-      "name": "specs/491-fast-tests/request.md"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "477 T647"
     },
     {
@@ -578,10 +574,6 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
       "name": "rust/guard/tree_rules/src/guards/ledger_hooks/tests/e2e.rs"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/why.md",
-      "name": "specs/491-fast-tests/kept-slow"
     }
   ],
   "rules": [

@@ -839,10 +839,6 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/01.md",
-      "name": "specs/461-landing-lane/archive/plan-done/013-T120-T152.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/01.md",
       "name": "461 T20"
     },
     {
@@ -892,10 +888,6 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/01.md",
       "name": "489 T78"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/02.md",
-      "name": "specs/503-top-level-tidy/rulings-2026-12-03.md"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/02.md",
@@ -1340,110 +1332,6 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
       "name": "rust/guard/shared/lane/src/wait_for.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
-      "name": "specs/451-time-retro-and-efficiency/archive/tasks-done/001-T01-T88.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
-      "name": "specs/451-time-retro-and-efficiency/archive/tasks-done/003-T161-T240.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
-      "name": "specs/461-landing-lane/archive/plan-done/002-T08-T48.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
-      "name": "specs/461-landing-lane/archive/tasks-done/001-T01-T59.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
-      "name": "specs/461-landing-lane/plan.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
-      "name": "specs/464-develop-to-main-tier/archive/tasks-done/003-T44-T125.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
-      "name": "specs/464-develop-to-main-tier/archive/tasks-done/022-T160-T160.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
-      "name": "specs/464-develop-to-main-tier/archive/tasks-done/035-T170-T170.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
-      "name": "specs/470-builder-throughput/tasks-done.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
-      "name": "specs/477-lane-builder-followups/archive/plan-done/133-T399-T399.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
-      "name": "specs/477-lane-builder-followups/archive/plan-done/134-T400-T400.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
-      "name": "specs/477-lane-builder-followups/archive/plan-done/361-T488-T488.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
-      "name": "specs/477-lane-builder-followups/archive/plan-done/371-T494-T494.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
-      "name": "specs/477-lane-builder-followups/archive/plan-done/392-T548-T548.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
-      "name": "specs/477-lane-builder-followups/archive/tasks-done/172-T385-T385.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
-      "name": "specs/477-lane-builder-followups/archive/tasks-done/180-T399-T399.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
-      "name": "specs/477-lane-builder-followups/archive/tasks-done/181-T400-T400.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
-      "name": "specs/477-lane-builder-followups/archive/tasks-done/182-T398-T398.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
-      "name": "specs/477-lane-builder-followups/archive/tasks-done/183-T397-T397.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
-      "name": "specs/477-lane-builder-followups/archive/tasks-done/184-T401-T401.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
-      "name": "specs/477-lane-builder-followups/archive/tasks-done/320-T515-T515.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
-      "name": "specs/477-lane-builder-followups/archive/tasks-done/441-T543-T543.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
-      "name": "specs/477-lane-builder-followups/archive/tasks-done/443-T548-T548.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
-      "name": "specs/477-lane-builder-followups/tasks.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
-      "name": "specs/485-task-procedures-by-kind/tasks.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",
-      "name": "specs/486-one-writer-one-home/request.md"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/questions.md",

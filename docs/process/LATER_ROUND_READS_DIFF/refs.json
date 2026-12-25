@@ -130,10 +130,6 @@
   "names": [
     {
       "file": "docs/process/LATER_ROUND_READS_DIFF/history.md",
-      "name": "specs/477-lane-builder-followups/archive/plan-done/403-T566-T566.md"
-    },
-    {
-      "file": "docs/process/LATER_ROUND_READS_DIFF/history.md",
       "name": "266 T13"
     },
     {
@@ -198,10 +194,6 @@
     },
     {
       "file": "docs/process/LATER_ROUND_READS_DIFF/measurements.jsonl",
-      "name": "specs/485-task-procedures-by-kind"
-    },
-    {
-      "file": "docs/process/LATER_ROUND_READS_DIFF/measurements.jsonl",
       "name": "477 T389"
     },
     {
@@ -221,14 +213,6 @@
       "name": "483 T29"
     },
     {
-      "file": "docs/process/LATER_ROUND_READS_DIFF/measurements/2026-12-12/477-t390-spec-amend-rounds/before.tsv",
-      "name": "specs/461-landing-lane"
-    },
-    {
-      "file": "docs/process/LATER_ROUND_READS_DIFF/measurements/2026-12-12/477-t390-spec-amend-rounds/before.tsv",
-      "name": "specs/464-develop-to-main-tier"
-    },
-    {
       "file": "docs/process/LATER_ROUND_READS_DIFF/measurements/2026-12-12/477-t390-spec-amend-rounds/rounds.sh",
       "name": "477 T390"
     },
@@ -239,10 +223,6 @@
     {
       "file": "docs/process/LATER_ROUND_READS_DIFF/measurements/2026-12-12/477-t391-frozen-spec-cycles/cycles.sh",
       "name": "477 T391"
-    },
-    {
-      "file": "docs/process/LATER_ROUND_READS_DIFF/measurements/2026-12-12/477-t391-frozen-spec-cycles/record.md",
-      "name": "specs/485-task-procedures-by-kind"
     },
     {
       "file": "docs/process/LATER_ROUND_READS_DIFF/measurements/2026-12-12/477-t391-frozen-spec-cycles/record.md",
@@ -271,6 +251,10 @@
     {
       "file": "docs/process/LATER_ROUND_READS_DIFF/why.md",
       "name": "docs/process"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/why.md",
+      "name": "specs/open/features"
     }
   ],
   "rules": [

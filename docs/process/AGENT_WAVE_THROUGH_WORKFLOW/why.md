@@ -7,7 +7,7 @@ turn. So the saving is about 0.2 wakes a wave, real but small.
 - **`wave_through_check_wave`: four, because that is where the recommendation the GM adopted put it.** No measurement separates
   four from three. The saved workflow names the type on every call, so an agent loads its own small file (about 6k tokens at its
   first request) and not the default subagent's 35k (a probe of 2026-10-17,
-  `specs/383-tooling-caches-and-hourly-step-back/research.md`, R20 and R21). It covers agents of one type: a batch
+  `F383/research.md`, R20 and R21). It covers agents of one type: a batch
   of mixed types is no wave, and no source explains that boundary.
 - **`fourth_launch_refused`: a burst is what a wave looks like to a hook.** The guard sees one launch at a time, so it counts those
   of the type that passed in the last 10 seconds. It counts by the session's id, which a subagent's call carries too, so a

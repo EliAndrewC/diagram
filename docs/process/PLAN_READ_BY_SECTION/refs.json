@@ -104,16 +104,12 @@
       "name": "docs/process/FEATURE_CLOSES_WITH_REPORT"
     },
     {
+      "file": "docs/process/PLAN_READ_BY_SECTION/CLAUDE.md",
+      "name": "specs/open/features"
+    },
+    {
       "file": "docs/process/PLAN_READ_BY_SECTION/history.md",
       "name": "docs/records/measurements/2026-11-27/t536-record-readers/results.md"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/history.md",
-      "name": "specs/312-uncited-source-catalog/research.md"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/history.md",
-      "name": "specs/451-time-retro-and-efficiency/archive/plan-done/062-T513-T537.md"
     },
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/history.md",
@@ -226,14 +222,6 @@
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/plan-reads/plan-reads.py",
       "name": "451 T499"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/plan-reads/results-full.txt",
-      "name": "specs/451-time-retro-and-efficiency"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/plan-reads/results-full.txt",
-      "name": "specs/451-time-retro-and-efficiency/plan.md"
     },
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/plan-reads/results-full.txt",
@@ -629,14 +617,6 @@
     },
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/plan-reads/results.md",
-      "name": "specs/451-time-retro-and-efficiency"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/plan-reads/results.md",
-      "name": "specs/451-time-retro-and-efficiency/plan.md"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/plan-reads/results.md",
       "name": "451 T296"
     },
     {
@@ -682,10 +662,6 @@
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/measurements/CLAUDE.md",
       "name": "477 T201"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/results/2026-12-24T14-42-42Z/commands.txt",
-      "name": "specs/451-time-retro-and-efficiency/archive/plan-review/046-T243-T243.json"
     },
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/why.md",

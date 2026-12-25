@@ -1,6 +1,6 @@
 A feature's finished records are cut into parts, so a reader or a tool opens the part it needs and never the whole
 
-- `records_cut`: a feature's `plan-done.md` and `tasks-done.md` are cut into `specs/<feature>/archive/`, in the record's own order,
+- `records_cut`: a feature's `plan-done.md` and `tasks-done.md` are cut into `specs/open/features/<feature>/archive/`, in the record's own order,
   into parts of at most 20,000 bytes (the md-size bar). The records are cut whole task by whole task; a task is
   divided only where it is longer than a part, then at line breaks into parts that hold it alone.
 - `review_cut`: `make archive-split` also moves a closed task's entries out of `plan-review.json` into JSON parts of at most

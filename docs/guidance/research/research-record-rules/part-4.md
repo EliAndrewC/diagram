@@ -4,7 +4,7 @@ Part 4 of [research-record-rules.md](../research-record-rules.md), which lists e
 
 ## The record is a built site, and a pointer names a fragment (feature 301, GM 2026-10-01)
 
-The GM, `specs/301-record-site/request.md`, "2026-10-01, first message". So `make record` builds `research/site/` (`record/site.rs`): the home page,
+The GM, `F301/request.md`, "2026-10-01, first message". So `make record` builds `research/site/` (`record/site.rs`): the home page,
 a page per part (each page of the record), a page per question and per registry entry, and `all.html`, the whole
 record on one page under one table of contents - the navigation drawn on the left of every page from one `nav.js`. A
 small page numbers its notes from 1 and lists, at its foot, the notes and the works it cites (*"start the footnotes
@@ -35,9 +35,9 @@ page's directory, the old heading kept as written.
 <!-- PROCESS: RESEARCH_QUESTION_SIZE_CAPPED.prose_capped -->
 <!-- PROCESS: RESEARCH_QUESTION_SIZE_CAPPED.split_by_topic -->
 
-The GM, on the fourth measured page of feature 250, `specs/503-top-level-tidy/rulings-2026-09-26.md`, "A question has a size (2026-09-26)". Feature 258 had split the record into one file per QUESTION; nothing
+The GM, on the fourth measured page of feature 250, `F503/rulings-2026-09-26.md`, "A question has a size (2026-09-26)". Feature 258 had split the record into one file per QUESTION; nothing
 bounded a question. On that page one question of 23,000 bytes (prose 9,000, notes 14,000) was what doubled the reading
-of the check on it (`specs/250-close-the-record-checks/research.md` R5). The GM, asked for the size, `specs/503-top-level-tidy/rulings-2026-09-26.md`, "A question has a size (2026-09-26)"
+of the check on it (`F250/research.md` R5). The GM, asked for the size, `F503/rulings-2026-09-26.md`, "A question has a size (2026-09-26)"
 
 **The cap is 20,000 bytes, question file plus notes file.** When it was set the record held 288 questions: median
 6,750, 75th percentile 12,400, 90th 18,200, largest 56,200; 23 were over 20,000 (observed 2026-09-26; method:
@@ -47,7 +47,7 @@ first question split under it - `cities/government` 080, 38,500 bytes - came out
 holds its whole argument, which is the test of a sensible cap: the smallest coherent unit fits under it.
 
 **Since feature 292 the cap counts the prose only** (GM 2026-09-29, approving the session's proposal after asking
-that the cap not count the notes, since its point is to conserve tokens: `specs/292-research-presentation-style/request.md`, "The GM, 2026-09-29, on the size cap (verbatim, recorded at the sweep's close)"). Every check
+that the cap not count the notes, since its point is to conserve tokens: `F292/request.md`, "The GM, 2026-09-29, on the size cap (verbatim, recorded at the sweep's close)"). Every check
 and every editing session reads a question's prose whole; only the quote-check reads its notes whole, so the notes are
 bounded where that check reads them - in batches of at most 12,000 bytes (`rust/gate/crates/bundle/src/record/bundle/check.rs`, `NOTES_BUDGET`: with its
 excerpt of the prose, a batch stays within what the old 20,000-byte cap on prose and notes let one check read) - and the
@@ -77,10 +77,10 @@ must not be stranded and a later check must not meet a claim it cannot verify:
   wrote two such bridges and was corrected before it landed);
 - a split that would strip a finding of what it needs to be understood is not made; the session says so instead.
 - the source page keeps a POINTER where the moved section stood - a sentence and a link to the page that now holds it
-  (the GM 2026-11-23, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-23, the convergence talk: cascades that change nothing, size trims, labels, oscillation").
+  (the GM 2026-11-23, `F451/request.md`, "2026-11-23, the convergence talk: cascades that change nothing, size trims, labels, oscillation").
 
 **Never trim a claim to fit; split** (feature 451 T184, the GM 2026-11-23, told the 0009 and 0059 cuts of that day had
-dropped content, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-23, the convergence talk: cascades that change nothing, size trims, labels, oscillation"). The cuts (cce80ca436) took 0009's "So every depth above is modern extension guidance.", 0059's
+dropped content, `F451/request.md`, "2026-11-23, the convergence talk: cascades that change nothing, size trims, labels, oscillation"). The cuts (cce80ca436) took 0009's "So every depth above is modern extension guidance.", 0059's
 restatement of the lecture that intake works before the end of the Sengoku period "were mostly small, of timber frames
 packed with stone", and a run of qualifiers and glosses; both pages were restored and split (0332, 0333). The same
 commit also carried earlier checks' corrections (the canal sentence's "division works", an absence note's clause, the
@@ -100,7 +100,7 @@ classes ("large rivers") or a changed term ("diversion" to "division"): telling 
 reader, so those stay the page session's and the record checks' to catch - the rule binds every author either way.
 
 **The one exception: a page's own limit.** A page that is one indivisible topic - every split along its topics strands a
-finding from what it needs - may carry a limit of its own above the cap (the GM, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-23, the convergence talk: cascades that change nothing, size trims, labels, oscillation"). The session runs the `size-exception` agent (`.claude/agents/size-exception.md`) on the page
+finding from what it needs - may carry a limit of its own above the cap (the GM, `F451/request.md`, "2026-11-23, the convergence talk: cascades that change nothing, size trims, labels, oscillation"). The session runs the `size-exception` agent (`.claude/agents/size-exception.md`) on the page
 and its case; on INDIVISIBLE it records the page in `research/size-limits.json` - `limit`, `date`, `verdict`
 (`INDIVISIBLE - <why>`) and the `ledger` row of the pass - which the size check reads in place of the cap for that page
 alone. An entry without that verdict, or with a limit not above the cap, is refused. SPLITTABLE names the split, and the
@@ -110,7 +110,7 @@ page is split.
 
 The record's top level was its directories: a group "Research" beside a group "Cities" that was also research, "How our
 maps draw it" beside "How our maps draw cities", drawing conventions filed as research, and an order that opened on field
-archetypes because its folder sorted first. The GM (`specs/303-research-organization/request.md`, "Message 1"): a section about cities means the top level is about farming settlements; the
+archetypes because its folder sorted first. The GM (`F303/request.md`, "Message 1"): a section about cities means the top level is about farming settlements; the
 settlement tiers, the different types of places mapped, are the place to start; and of the order within a section, *"anything with a 'foundational' tag
 would get presented before anything with a 'subtype' tag or a 'detail' tag or a 'counts and measurements' tag ... running
 the makefile command twice in a row will never give output HTML files in two different orders."* And then: *"are we
@@ -121,13 +121,13 @@ page's notes and originals beside it - with a number that is its identity and ne
 `research/tags.json` (subjects, the first primary; settings; one level), and `research/contents.json` declares the
 sections, their nesting and order, and the rule over the tags each takes; a question lives in the first section that
 takes it, ordered by level and then number. Regrouping is an edit to `contents.json` and nothing else - the GM's reason
-for tags (`specs/303-research-organization/request.md`, "Message 1"). Every
+for tags (`F303/request.md`, "Message 1"). Every
 tag has its own page in the site, so a question with one home is found under all of them; a question's home follows the
 place a reader is looking at from the map, except that a section spanning settings (Estates and other compounds - the
 GM's name for the building-plan section - Trades and services, Religion and the dead) takes its subject wherever it
 stands. Every pointer by old path, old page or old number was rewritten (*"use the correct new number"*), with no
 redirect (*"Nothing is bookmarked"*); `research/moved-303.json` keeps the mapping so the pointer check names the new
-form to a late pointer. The measurements, the tag table and the decisions are in `specs/303-research-organization/`.
+form to a late pointer. The measurements, the tag table and the decisions are in `F303`.
 
 ## Comparative money sources (GM 2026-10-18, feature 391)
 

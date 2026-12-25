@@ -225,6 +225,10 @@
   "names": [
     {
       "file": "docs/process/HOUSE_STYLE_CORRECTED/CLAUDE.md",
+      "name": "specs/open/features"
+    },
+    {
+      "file": "docs/process/HOUSE_STYLE_CORRECTED/CLAUDE.md",
       "name": "tests/hooks/fixtures"
     },
     {
@@ -234,10 +238,6 @@
     {
       "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
       "name": "docs/process/audits/guards-text-and-commit-form.md"
-    },
-    {
-      "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
-      "name": "specs/503-top-level-tidy/rulings-2026-09-06.md"
     },
     {
       "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",

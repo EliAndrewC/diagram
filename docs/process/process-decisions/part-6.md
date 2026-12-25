@@ -191,7 +191,7 @@ become the cost to cut: then the summary line itself would have to shrink.
 
 ## An owed item is named only once it is due: 78,758 owed bytes and 8 held Stops in 2 h became 890 and none (468 T116, 2026-12-03)
 
-The GM, 2026-12-03, of the hourly owed holds, `specs/503-top-level-tidy/rulings-2026-12-03.md`, "An owed item is named only once it is due: 78,758 owed bytes and 8 held Stops in 2 h (2026-12-03)".
+The GM, 2026-12-03, of the hourly owed holds, `F503/rulings-2026-12-03.md`, "An owed item is named only once it is due: 78,758 owed bytes and 8 held Stops in 2 h (2026-12-03)".
 468 T106 names an owed item at a Stop and at a prompt only once its dated `when` has come, and a prompt otherwise carries one count
 line. 468 T116 measured it in the coordinating session's own transcript, two hours of the old code (04:41-06:41Z) against the
 session's last two hours (11:16-13:16Z, T106 on main since 10:58Z): `docs/records/measurements/2026-12-03/468-t116-owed-after/results.md`,
@@ -224,6 +224,6 @@ November (503 T47), a987753711 for one of 1 to 16 December (503 T48).
   182.6 GB against its 100 GB budget) and a dry eviction run. **Adopted**, as the evidence of the disk budget (`docs/process/audits/disk-budget.md`,
   451 T245/T246); that entry quotes 190 GB from its own run, and whether these files are that run the record does not say.
 - `2026-11-25/task-time` (deleted) - the task time breakdown of 2026-11-24/25 (`tt24-final.log`). **No decision**: the source
-  of the talk's figures (`specs/449-rust-codebase/port-talk-interrogations-draft.md`), each decision of the talk recorded in its own entry.
+  of the talk's figures (`F449/port-talk-interrogations-draft.md`), each decision of the talk recorded in its own entry.
 - `2026-11-25/trials` (deleted) - the builders' friction notes of 451 T227-T249 (the parallel trial). **No decision** of its
   own: the record names no decision taken from these notes; the trial's count decision is "Two code builders at once" above.

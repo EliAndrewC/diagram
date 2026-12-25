@@ -15,7 +15,7 @@
 // commit that takes such a file shows the reviewer another task's change, but never drops the bundle's; and in a pool tree no other task
 // edits.
 //
-// A sectioned file (`specs/<feature>/plan.md`, `tasks.md`, `plan-review.json`) is never printed as a task's, because it holds every task's
+// A sectioned file (`specs/open/features/<feature>/plan.md`, `tasks.md`, `plan-review.json`) is never printed as a task's, because it holds every task's
 // sections: where a task's line names it, it is left out of the output, and where none does, it is `unnamed`. The review commit keeps
 // HEAD's.
 

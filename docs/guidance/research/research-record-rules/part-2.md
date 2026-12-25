@@ -4,7 +4,7 @@ Part 2 of [research-record-rules.md](../research-record-rules.md), which lists e
 
 ## Every reference is a link (GM 2026-09-06, feature 190)
 
-The GM, `specs/190-source-keys-are-links/request.md`, "The GM's request, verbatim". So a key in a
+The GM, `F190/request.md`, "The GM's request, verbatim". So a key in a
 research file is never bare. Write it as a link, and the target follows from the key's CITATION LINE in
 `SOURCES.html` (the entry's first paragraph, the one that names the work and its URL):
 
@@ -27,27 +27,27 @@ suggest. A `**Pointers, not read:**` item with no entry, a page named only as si
 unregistered summary-only or withdrawn item stay plain; a REGISTERED name is linked whatever label surrounds it.
 The site's build refuses a bare key in a note, or one linked to the wrong kind of target (`rust/gate/crates/research/src/record/rules.rs`, 496 T26). The one-off conversion (459 keyed sites, 202
 prose-named citations, 32 new entries; five review rounds and the GM's ruling) is recorded in
-`specs/190-source-keys-are-links/`.
+`F190`.
 
 ## A reference QUOTES the passage it rests on, and the quote is checked (GM 2026-09-06, feature 194)
 
-The GM, `specs/194-quoted-footnotes-html-record/request.md`, "Feature 194 - the GM's request, verbatim (2026-09-06, via /goal)". So the citation form is a FOOTNOTE that quotes:
+The GM, `F194/request.md`, "Feature 194 - the GM's request, verbatim (2026-09-06, via /goal)". So the citation form is a FOOTNOTE that quotes:
 
-- after the assertion, `<sup class="fn"><a id="fnref-n" href="#fn-n">n</a></sup>` - one per assertion, even where a paragraph carries several (`specs/194-quoted-footnotes-html-record/request.md`, "Feature 194 - the GM's request, verbatim (2026-09-06, via /goal)"); a sentence that rests on two sources
+- after the assertion, `<sup class="fn"><a id="fnref-n" href="#fn-n">n</a></sup>` - one per assertion, even where a paragraph carries several (`F194/request.md`, "Feature 194 - the GM's request, verbatim (2026-09-06, via /goal)"); a sentence that rests on two sources
   carries two;
 - on the page's CITATIONS PAGE (feature 211, below; it was the page's own foot until then), in `<section class="footnotes"><ol>`, `<li id="fn-n"><a href="url"><code>key</code></a> -
   「the quoted passage」 (one clause on what it bears on when that is not plain) <a class="fnback" href="../<name>.html#fnref-n">back</a></li>` -
   and when the passage is not English, **the quote is the English translation, marked as one** (GM 2026-09-07, feature
-  202, `specs/202-quote-the-translation/request.md`, "The GM's request, verbatim"): `「English translation」 (translated; original:
+  202, `F202/request.md`, "The GM's request, verbatim"): `「English translation」 (translated; original:
   「原文」)` - since feature 292 (GM 2026-09-29) the language is the original's own and this project is presumed the translator, so only
   another translator is named (the GM's browser, a machine translation saved on a date), and English is presumed, so the source's
   own English carries no marker; the original follows the note as the anchor a checker finds on the page, never as a second quote; a
   translation is this project's own English and follows house style (the guard's 「」 exemption cannot tell it from an original - held
   by hand); a source's own English needs no note. The same form holds in body prose and in a `SOURCES.html` entry. The record's 472
-  foreign-language passages were converted on 2026-09-07 (`specs/202-quote-the-translation/`) - the key linked by feature 190's
+  foreign-language passages were converted on 2026-09-07 (`F202`) - the key linked by feature 190's
   rule, the passage VERBATIM from the page, or PASSAGES when one is not enough - verbatim INCLUDING the source's own spelling and
   dashes: the house-style guard holds quoted spans (「」, “”, a straight-quoted span in prose) out of its corrections (GM 2026-09-06,
-  `specs/503-top-level-tidy/rulings-2026-09-06.md`, "A reference QUOTES the passage it rests on, and the quote is checked
+  `F503/rulings-2026-09-06.md`, "A reference QUOTES the passage it rests on, and the quote is checked
   (2026-09-06)"), and a `quote-check` reports a hyphen for a dash or an Americanized spelling as `DIFFERS`. A SUMMARY-ONLY source is
   NOT cited (feature 195, below); the GM's own notes (`URL: none`) quote the note. Nothing is quoted from memory.
 <!-- PROCESS: RECORD_PAGE_WRITTEN_FOR_READER.shape_refused_at_build -->
@@ -90,20 +90,20 @@ to a page on the public internet where that passage can be read. So a footnote i
   evidence the question was asked before the note left the backlog.
 
 <!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.gm_notes_excepted -->
-The one exception, by KEY, RULED by the GM (2026-09-07, `specs/503-top-level-tidy/rulings-2026-09-07.md`, "Quote what you cite (2026-09-07)"): the GM's own campaign notes (`l7r.md`, `budgets.md`; today `l7r-median-domain`) are canon,
+The one exception, by KEY, RULED by the GM (2026-09-07, `F503/rulings-2026-09-07.md`, "Quote what you cite (2026-09-07)"): the GM's own campaign notes (`l7r.md`, `budgets.md`; today `l7r-median-domain`) are canon,
 not a source claimed to support a historical point - they keep their registry link. Nothing else is carved out: not a
 `URL: none` print-only book, not a page that has gone away, not a SUMMARY-ONLY entry. This superseded the 2026-08-27
 SUMMARY-ONLY citation clause; the 2026-09-06 sweep that brought the record under it - 780
-footnotes, every one without a recorded SEEN verdict re-fetched - is `specs/195-cite-only-what-can-be-read/`.
+footnotes, every one without a recorded SEEN verdict re-fetched - is `F195`.
 
 <!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.blocked_page_asked_for -->
 **A page the container cannot fetch is not thereby unreadable.** mdpi.com, Wiley, Springer, ScienceDirect and others
-refuse automated fetches while serving a person; when a source matters, the GM downloads it (2026-09-07, `specs/503-top-level-tidy/rulings-2026-09-07.md`, "A page the container cannot fetch is not thereby unreadable (2026-09-07)") into `l7r/academic-sources/`,
+refuse automated fetches while serving a person; when a source matters, the GM downloads it (2026-09-07, `F503/rulings-2026-09-07.md`, "A page the container cannot fetch is not thereby unreadable (2026-09-07)") into `l7r/academic-sources/`,
 mounted here at `/host-l7r-repo/academic-sources/`, and `make archive-inbox` moves it into the source archive once it is
 pushed (feature 309; `make archive-find` names the copy). The session reads the copy (an Opus reader per paper, passages
 verbatim with page or section), the footnote links the PUBLIC page and says the copy was read, and the quote-check runs
 against the copy. A paywalled full text whose abstract is public is cited for the abstract's words only. **Whether a page is public is the GM's
-test, not the container's**: the GM has no academic subscription, so a page they can open is open to anyone (GM 2026-09-07, `specs/503-top-level-tidy/rulings-2026-09-07.md`, "A page the container cannot fetch is not thereby unreadable (2026-09-07)") - a 403 to an automated fetch says nothing about
+test, not the container's**: the GM has no academic subscription, so a page they can open is open to anyone (GM 2026-09-07, `F503/rulings-2026-09-07.md`, "A page the container cannot fetch is not thereby unreadable (2026-09-07)") - a 403 to an automated fetch says nothing about
 a reader. The Wiley Biological Flora page behind `packer-2017-phragmites` was confirmed public that way. What the paper
 does NOT say is written down where the claim stands - the first six papers read this way (feature 195 T07) supported
 about half of what the record had attributed to them, and the rest is labeled GUESS now.
@@ -124,7 +124,7 @@ not; a clickable **Google-search link as the backup**, whose query is chosen so 
 resource (the title plus whatever it takes - author, host, a distinctive phrase, the file name - for the work to be the
 first result and no other work to match), URL-encoded so the link is live; **what rests on it** - which footnotes on which
 pages the record would lose if the work did not say what it is thought to say; and **what blocked the fetch, or why the
-item is on the list where nothing blocked it**. BOTH links on every entry, always: the GM (2026-09-14), `specs/242-cite-the-unfootnoted-assertions/request.md`, "The GM's addition on the download list's FORMAT (2026-09-14)". A wrong or dead
+item is on the list where nothing blocked it**. BOTH links on every entry, always: the GM (2026-09-14), `F242/request.md`, "The GM's addition on the download list's FORMAT (2026-09-14)". A wrong or dead
 direct link then costs them one extra click rather than a hunt. A list handed over only in a chat message is not saved.
 Since feature 313 it is enforced: the list is in this repository, `make download-add` checks an entry's parts and appends
 it, the push refuses an entry lost, moved or inserted, and `download-copy-hooks` refuses a write to the GM's copy.
@@ -143,7 +143,7 @@ the ACOUP hover (`html/`, below): hover a reference and the note appears beside 
 
 **A spreadsheet's cell, and a page of Morisada or Gamble (GM 2026-10-19, feature 407).** Asked whether a cell of a public
 .xls download counts as a readable page (the Bochum Zhili wage and freight rows of 0260 and 0275), and whether Morisada and
-Gamble notes may link their exact page rather than the volume (the registry's first URL), the GM, `specs/407-cite-the-page-itself/request.md`, "The GM's words, verbatim (2026-10-19, answering the money session's open items)".
+Gamble notes may link their exact page rather than the volume (the registry's first URL), the GM, `F407/request.md`, "The GM's words, verbatim (2026-10-19, answering the money session's open items)".
 The permission is for those two works and for spreadsheet files of any work; a general "link the page the passage is on"
 for every source was not asked and is not built. Such a link stands in a notes file only, and only to a URL on the key's citation
 line; nothing checks it.

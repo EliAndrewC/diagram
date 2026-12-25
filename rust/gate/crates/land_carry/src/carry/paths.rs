@@ -8,7 +8,7 @@ use l7r_records::features::lookup;
 
 use super::RECORD;
 
-// Is `path` `specs/<feature>/<name>`?
+// Is `path` `specs/open/features/<feature>/<name>`?
 #[must_use]
 pub fn spec_file(path: &str, name: &str) -> bool {
     // in either layout of the spec directories
@@ -22,7 +22,7 @@ pub fn record_file(path: &str) -> bool {
     spec_file(path, RECORD) || path.strip_suffix(RECORD).is_some_and(home)
 }
 
-// Is `path` a feature's plan: `specs/<feature>/plan.md`, or a rolled-over part of it, `specs/<feature>/plan/<name>.md`, whose whole task
+// Is `path` a feature's plan: `specs/open/features/<feature>/plan.md`, or a rolled-over part of it, `specs/open/features/<feature>/plan/<name>.md`, whose whole task
 // sections merge by section as plan.md's do?
 #[must_use]
 pub fn plan_file(path: &str) -> bool {
@@ -30,7 +30,7 @@ pub fn plan_file(path: &str) -> bool {
     spec_file(path, "plan.md") || part
 }
 
-// Is `path` a feature's `specs/<feature>/tasks.md`, or a rolled-over part of it, `specs/<feature>/tasks/<name>.md`, whose boxes merge as
+// Is `path` a feature's `specs/open/features/<feature>/tasks.md`, or a rolled-over part of it, `specs/open/features/<feature>/tasks/<name>.md`, whose boxes merge as
 // tasks.md's do?
 #[must_use]
 pub fn tasks_md(path: &str) -> bool {
@@ -38,7 +38,7 @@ pub fn tasks_md(path: &str) -> bool {
     spec_file(path, "tasks.md") || part
 }
 
-// The feature directory of a feature's file or of a file one directory under it (`specs/<feature>/`, with its slash).
+// The feature directory of a feature's file or of a file one directory under it (`specs/open/features/<feature>/`, with its slash).
 #[must_use]
 pub fn feature_dir(path: &str) -> String {
     // where the path has it, in either layout

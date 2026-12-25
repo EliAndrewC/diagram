@@ -144,10 +144,10 @@ Part 2 of [measurement-doc-reading.md](../measurement-doc-reading.md), which lis
 | G29 | 327 | figures | HOLDS | Makefile:1036-1038 | |
 | G30 | 327 | a moved count fails, a timing reported | HOLDS | figures.rs:1-6 | |
 | G31 | 329 | no target runs push-check-times or measure spec | HOLDS | Makefile (no match) | |
-| G32 | 329 | figures re-runs push-check-times | HOLDS | specs/449-rust-codebase/measurements.json | |
+| G32 | 329 | figures re-runs push-check-times | HOLDS | F449/measurements.json | |
 | G33 | 329-330 | push-check-times times each push check | HOLDS | push_check_times.rs:1-6 | |
 | G34 | 330-331 | measure spec: ported measurement scripts | HOLDS | spec.rs:1-4 | |
-| G35 | 330-331 | figures re-runs measure spec | HOLDS | specs/239-*/measurements.json:3 | |
+| G35 | 330-331 | figures re-runs measure spec | HOLDS | F239/measurements.json:3 | |
 | G36 | 335 | make done is the whole gate, tier 3 | HOLDS | Makefile:74 | |
 | G37 | 335-336 | runstats: snapshot, failures, phases | HOLDS | Makefile:81-91; runstats.rs:1-6 | |
 | G38 | 337 | the runtime ratchet, the median of green runs | HOLDS | Makefile:121-123; gatecost.rs:5-6 | |

@@ -15,18 +15,18 @@ covers: CHECK_TIER_CHECKS
 ---
 
 <!-- PROCESS: CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion, CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation -->
-The GM's rulings behind the default, his words (`specs/461-landing-lane/request.md`):
+The GM's rulings behind the default, his words (`F461/request.md`):
 
-- 2026-11-28 (evening), `specs/461-landing-lane/request.md`, "The GM, 2026-11-28 (evening): option 3, as three branches"
-- 2026-11-29 (early), `specs/461-landing-lane/request.md`, "The GM, 2026-11-29 (early): the correctness tier runs the changed crates' tests and only the changed hooks' suites; another dozen small tasks before the develop-to-main tier"
-- 2026-11-29, `specs/461-landing-lane/request.md`, "The GM, 2026-11-29: the crates built on a changed crate are retested at develop-to-main, not staging-to-develop, absent precedent"; the process reviewer is to measure it in time, and until data says otherwise it
+- 2026-11-28 (evening), `F461/request.md`, "The GM, 2026-11-28 (evening): option 3, as three branches"
+- 2026-11-29 (early), `F461/request.md`, "The GM, 2026-11-29 (early): the correctness tier runs the changed crates' tests and only the changed hooks' suites; another dozen small tasks before the develop-to-main tier"
+- 2026-11-29, `F461/request.md`, "The GM, 2026-11-29: the crates built on a changed crate are retested at develop-to-main, not staging-to-develop, absent precedent"; the process reviewer is to measure it in time, and until data says otherwise it
   stays at develop-to-main.
 
 Weighed and not taken (the session's): the whole `make rust-test` and `make hooks-test` at this tier - every suite and every crate
 built on a changed one run at the develop-to-main promotion instead (`full`, 461 FR-008; `docs/process/audits/land-tier-checks.md`).
 
 <!-- PROCESS: CHECK_RUN_AT_LATEST_STAGE.earlier_only_if_develop_breaks -->
-**What earns a check a place here or earlier (the GM, 2026-12-19; `specs/494-lane-builder-followups-5/request.md`, RN-213):** faults
+**What earns a check a place here or earlier (the GM, 2026-12-19; `F494/request.md`, RN-213):** faults
 that keep reaching `develop` and breaking it for others. That validation is slow, or is the first to find a fault, is not a reason:
 it is the stage for lint, coverage and other small faults, and a check added to every builder or promotion must not slow them for it.
 
@@ -39,8 +39,8 @@ again, finds it, and the batch's ONE fix-up (461 FR-004, which groups lint with 
 builder. Builders lint only on a lint-repair brief (`BUILDER_LINT=1` named in the CHECKS line only where the REPAIR line names a
 lint red), 464 T123's default reversed. A test red beside a lint red is placed and ejected as before; the lint is reported.
 
-Why, in the GM's words (`specs/462-efficiency-backlog/request.md`, 2026-11-28 evening), `specs/462-efficiency-backlog/request.md`, "The GM, 2026-11-28 (evening): blocking minutes against non-blocking minutes - the lint trial compared the wrong things". And again on
-2026-11-30, when the session had put builder lint back (05:30Z-07:00Z, 464 T123), `specs/464-develop-to-main-tier/request.md`, "The GM, 2026-11-29 (evening): the develop-to-main promotion's time, and its low-hanging fruit".
+Why, in the GM's words (`F462/request.md`, 2026-11-28 evening), `F462/request.md`, "The GM, 2026-11-28 (evening): blocking minutes against non-blocking minutes - the lint trial compared the wrong things". And again on
+2026-11-30, when the session had put builder lint back (05:30Z-07:00Z, 464 T123), `F464/request.md`, "The GM, 2026-11-29 (evening): the develop-to-main promotion's time, and its low-hanging fruit".
 
 The measure he rejected: 464 T145 (`docs/records/measurements/2026-11-30/464-t145-builder-lint/record.md`) compared MACHINE minutes -
 152.9 minutes of ejections and repairs with builder lint off against 128.5 minutes of builder lint saved - and kept builder lint

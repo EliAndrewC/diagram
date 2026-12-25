@@ -8,8 +8,8 @@
    "status": "accepted",
    "per_thing": 56.0,
    "exponent": 0.0,
-   "derivation": "specs/444-work-budget-program/phases/water_frame_greenfield.derivation.md",
-   "verdict": "specs/444-work-budget-program/phases/water_frame_greenfield.verdict-2.txt",
+   "derivation": "F444/phases/water_frame_greenfield.derivation.md",
+   "verdict": "F444/phases/water_frame_greenfield.verdict-2.txt",
    "items_at_20": 1,
    "items_at_40": 1,
    "items_at_80": 1,
@@ -18,14 +18,14 @@
     "40": 56.0,
     "80": 56.0
    },
-   "audit": "specs/444-work-budget-program/phases/water_frame.audit-3.txt"
+   "audit": "F444/phases/water_frame.audit-3.txt"
   },
   "field": {
    "status": "accepted",
    "per_thing": 1.9,
    "exponent": 0.86,
-   "derivation": "specs/444-work-budget-program/phases/field_greenfield.derivation.md",
-   "verdict": "specs/444-work-budget-program/phases/field_greenfield.verdict-2.txt",
+   "derivation": "F444/phases/field_greenfield.derivation.md",
+   "verdict": "F444/phases/field_greenfield.verdict-2.txt",
    "items_at_20": 34656,
    "items_at_40": 62494,
    "items_at_80": 114953,
@@ -33,15 +33,15 @@
     "40": 182061.5,
     "80": 291541.5
    },
-   "audit": "specs/444-work-budget-program/phases/field.audit-7.txt",
+   "audit": "F444/phases/field.audit-7.txt",
    "accept": "ask:444-T16-field-after-audit-6"
   },
   "sink": {
    "status": "accepted",
    "per_thing": 1.0,
    "exponent": 0.25,
-   "derivation": "specs/444-work-budget-program/phases/sink_greenfield.derivation.md",
-   "verdict": "specs/444-work-budget-program/phases/sink_greenfield.verdict-3.txt",
+   "derivation": "F444/phases/sink_greenfield.derivation.md",
+   "verdict": "F444/phases/sink_greenfield.verdict-3.txt",
    "items_at_20": 1967,
    "items_at_40": 2107,
    "items_at_80": 2316,
@@ -50,19 +50,19 @@
     "40": 149.0,
     "80": 235.0
    },
-   "second": "specs/444-work-budget-program/phases/sink_greenfield.verdict-4.txt",
+   "second": "F444/phases/sink_greenfield.verdict-4.txt",
    "accepted": {
     "40": 1454.75,
     "80": 1611.25
    },
-   "audit": "specs/444-work-budget-program/phases/sink.audit-5.txt"
+   "audit": "F444/phases/sink.audit-5.txt"
   },
   "seat": {
    "status": "budgeted",
    "per_thing": 1.0,
    "exponent": 0.2,
-   "derivation": "specs/444-work-budget-program/phases/seat_greenfield.derivation.md",
-   "verdict": "specs/444-work-budget-program/phases/seat_greenfield.verdict-11.txt",
+   "derivation": "F444/phases/seat_greenfield.derivation.md",
+   "verdict": "F444/phases/seat_greenfield.verdict-11.txt",
    "items_at_20": 28082,
    "items_at_40": 40741,
    "items_at_80": 60754
@@ -71,8 +71,8 @@
    "status": "accepted",
    "per_thing": 1.0,
    "exponent": 0.7,
-   "derivation": "specs/444-work-budget-program/phases/hem_greenfield.derivation.md",
-   "verdict": "specs/444-work-budget-program/phases/hem_greenfield.verdict-2.txt",
+   "derivation": "F444/phases/hem_greenfield.derivation.md",
+   "verdict": "F444/phases/hem_greenfield.verdict-2.txt",
    "items_at_20": 18531,
    "items_at_40": 29549,
    "items_at_80": 48991,
@@ -81,14 +81,14 @@
     "40": 28716.0,
     "80": 47061.5
    },
-   "audit": "specs/444-work-budget-program/phases/hem.audit-1.txt"
+   "audit": "F444/phases/hem.audit-1.txt"
   },
   "waterward": {
    "status": "accepted",
    "per_thing": 1.0,
    "exponent": 0.0,
-   "derivation": "specs/444-work-budget-program/phases/waterward_greenfield.derivation.md",
-   "verdict": "specs/444-work-budget-program/phases/waterward_greenfield.verdict-1.txt",
+   "derivation": "F444/phases/waterward_greenfield.derivation.md",
+   "verdict": "F444/phases/waterward_greenfield.verdict-1.txt",
    "items_at_20": 1,
    "items_at_40": 1,
    "items_at_80": 1,
@@ -97,13 +97,13 @@
     "40": 0.0,
     "80": 0.0
    },
-   "audit": "specs/444-work-budget-program/phases/waterward.audit-4.txt"
+   "audit": "F444/phases/waterward.audit-4.txt"
   },
   "homesteads": {
    "status": "budgeted",
    "per_thing": 1.0,
    "exponent": 1.0,
-   "derivation": "specs/444-work-budget-program/phases/homesteads_greenfield.derivation.md",
+   "derivation": "F444/phases/homesteads_greenfield.derivation.md",
    "verdict": "ask:444-homesteads-repin",
    "items_at_20": 2059,
    "items_at_40": 4118,
@@ -118,8 +118,8 @@
    "status": "budgeted",
    "per_thing": 1.0,
    "exponent": 0.41,
-   "derivation": "specs/444-work-budget-program/phases/track_greenfield.derivation.md",
-   "verdict": "specs/444-work-budget-program/phases/track_greenfield.verdict-8.txt",
+   "derivation": "F444/phases/track_greenfield.derivation.md",
+   "verdict": "F444/phases/track_greenfield.verdict-8.txt",
    "items_at_20": 352,
    "items_at_40": 443,
    "items_at_80": 626,
@@ -129,13 +129,13 @@
     "40": 223.0,
     "80": 321.0
    },
-   "second": "specs/444-work-budget-program/phases/track_greenfield.verdict-9.txt"
+   "second": "F444/phases/track_greenfield.verdict-9.txt"
   },
   "appurtenances": {
    "status": "budgeted",
    "per_thing": 1.0,
    "exponent": 1.04,
-   "derivation": "specs/444-work-budget-program/phases/appurtenances_greenfield.derivation.md",
+   "derivation": "F444/phases/appurtenances_greenfield.derivation.md",
    "verdict": "ask:444-T12-appurtenances_greenfield-round-3",
    "items_at_20": 347,
    "items_at_40": 713,
@@ -149,8 +149,8 @@
    "status": "budgeted",
    "per_thing": 1.0,
    "exponent": 0.0,
-   "derivation": "specs/444-work-budget-program/phases/pond_stock_greenfield.derivation.md",
-   "verdict": "specs/444-work-budget-program/phases/pond_stock_greenfield.verdict-1.txt",
+   "derivation": "F444/phases/pond_stock_greenfield.derivation.md",
+   "verdict": "F444/phases/pond_stock_greenfield.verdict-1.txt",
    "items_at_20": 1,
    "items_at_40": 1,
    "items_at_80": 1,
@@ -160,8 +160,8 @@
    "status": "budgeted",
    "per_thing": 1.0,
    "exponent": 0.9,
-   "derivation": "specs/444-work-budget-program/phases/burial_greenfield.derivation.md",
-   "verdict": "specs/444-work-budget-program/phases/burial_greenfield.verdict-1.txt",
+   "derivation": "F444/phases/burial_greenfield.derivation.md",
+   "verdict": "F444/phases/burial_greenfield.verdict-1.txt",
    "items_at_20": 42,
    "items_at_40": 77,
    "items_at_80": 147,
@@ -171,7 +171,7 @@
    "status": "budgeted",
    "per_thing": 1.0,
    "exponent": 0.9,
-   "derivation": "specs/444-work-budget-program/phases/web_greenfield.derivation.md",
+   "derivation": "F444/phases/web_greenfield.derivation.md",
    "verdict": "ask:444-T13-web_greenfield-round-3",
    "items_at_20": 611,
    "items_at_40": 1160,
@@ -185,7 +185,7 @@
    "status": "budgeted",
    "per_thing": 1.0,
    "exponent": 1.0,
-   "derivation": "specs/444-work-budget-program/phases/lane_wells_greenfield.derivation.md",
+   "derivation": "F444/phases/lane_wells_greenfield.derivation.md",
    "verdict": "ask:444-T12-lane_wells_greenfield-round-3",
    "items_at_20": 146,
    "items_at_40": 292,
@@ -199,8 +199,8 @@
    "status": "budgeted",
    "per_thing": 1.0,
    "exponent": 0.51,
-   "derivation": "specs/444-work-budget-program/phases/pond_bank_greenfield.derivation.md",
-   "verdict": "specs/444-work-budget-program/phases/pond_bank_greenfield.verdict-2.txt",
+   "derivation": "F444/phases/pond_bank_greenfield.derivation.md",
+   "verdict": "F444/phases/pond_bank_greenfield.verdict-2.txt",
    "items_at_20": 99,
    "items_at_40": 142,
    "items_at_80": 201,
@@ -210,7 +210,7 @@
    "status": "budgeted",
    "per_thing": 1.0,
    "exponent": 0.97,
-   "derivation": "specs/444-work-budget-program/phases/hinterland_greenfield.derivation.md",
+   "derivation": "F444/phases/hinterland_greenfield.derivation.md",
    "verdict": "ask:444-T14-hinterland_greenfield-round-3",
    "items_at_20": 10029,
    "items_at_40": 19058,
@@ -224,8 +224,8 @@
    "status": "budgeted",
    "per_thing": 1.0,
    "exponent": 0.0,
-   "derivation": "specs/444-work-budget-program/phases/woodland_greenfield.derivation.md",
-   "verdict": "specs/444-work-budget-program/phases/woodland_greenfield.verdict-1.txt",
+   "derivation": "F444/phases/woodland_greenfield.derivation.md",
+   "verdict": "F444/phases/woodland_greenfield.verdict-1.txt",
    "items_at_20": 5,
    "items_at_40": 5,
    "items_at_80": 5
@@ -234,8 +234,8 @@
    "status": "budgeted",
    "per_thing": 1.0,
    "exponent": 1.0,
-   "derivation": "specs/444-work-budget-program/phases/windbreak_greenfield.derivation.md",
-   "verdict": "specs/444-work-budget-program/phases/windbreak_greenfield.verdict-1.txt",
+   "derivation": "F444/phases/windbreak_greenfield.derivation.md",
+   "verdict": "F444/phases/windbreak_greenfield.verdict-1.txt",
    "items_at_20": 1593,
    "items_at_40": 3183,
    "items_at_80": 6363
@@ -244,8 +244,8 @@
    "status": "budgeted",
    "per_thing": 1.0,
    "exponent": 1.0,
-   "derivation": "specs/444-work-budget-program/phases/bamboo_greenfield.derivation.md",
-   "verdict": "specs/444-work-budget-program/phases/bamboo_greenfield.verdict-1.txt",
+   "derivation": "F444/phases/bamboo_greenfield.derivation.md",
+   "verdict": "F444/phases/bamboo_greenfield.verdict-1.txt",
    "items_at_20": 144,
    "items_at_40": 288,
    "items_at_80": 576,
@@ -255,8 +255,8 @@
    "status": "budgeted",
    "per_thing": 1.0,
    "exponent": 0.31,
-   "derivation": "specs/444-work-budget-program/phases/crossings_greenfield.derivation.md",
-   "verdict": "specs/444-work-budget-program/phases/crossings_greenfield.verdict-2.txt",
+   "derivation": "F444/phases/crossings_greenfield.derivation.md",
+   "verdict": "F444/phases/crossings_greenfield.verdict-2.txt",
    "items_at_20": 355,
    "items_at_40": 442,
    "items_at_80": 549
@@ -265,8 +265,8 @@
    "status": "budgeted",
    "per_thing": 1.0,
    "exponent": 1.0,
-   "derivation": "specs/444-work-budget-program/phases/sties_greenfield.derivation.md",
-   "verdict": "specs/444-work-budget-program/phases/sties_greenfield.verdict-1.txt",
+   "derivation": "F444/phases/sties_greenfield.derivation.md",
+   "verdict": "F444/phases/sties_greenfield.verdict-1.txt",
    "items_at_20": 70,
    "items_at_40": 138,
    "items_at_80": 274,
@@ -276,7 +276,7 @@
    "status": "budgeted",
    "per_thing": 1.0,
    "exponent": 1.0,
-   "derivation": "specs/444-work-budget-program/phases/washing_greenfield.derivation.md",
+   "derivation": "F444/phases/washing_greenfield.derivation.md",
    "verdict": "ask:444-T12-washing_greenfield-round-3",
    "items_at_20": 598,
    "items_at_40": 1194,
@@ -290,7 +290,7 @@
    "status": "budgeted",
    "per_thing": 1.0,
    "exponent": 0.52,
-   "derivation": "specs/444-work-budget-program/phases/frame_greenfield.derivation.md",
+   "derivation": "F444/phases/frame_greenfield.derivation.md",
    "verdict": "ask:444-T14-frame_greenfield-round-3",
    "items_at_20": 445,
    "items_at_40": 637,
@@ -305,7 +305,7 @@
    "status": "budgeted",
    "per_thing": 1.0,
    "exponent": 0.67,
-   "derivation": "specs/444-work-budget-program/phases/notice_greenfield.derivation.md",
+   "derivation": "F444/phases/notice_greenfield.derivation.md",
    "verdict": "ask:444-T14-notice_greenfield-round-3",
    "items_at_20": 753,
    "items_at_40": 1160,
@@ -319,8 +319,8 @@
    "status": "budgeted",
    "per_thing": 1.0,
    "exponent": 0.0,
-   "derivation": "specs/444-work-budget-program/phases/labels_greenfield.derivation.md",
-   "verdict": "specs/444-work-budget-program/phases/labels_greenfield.verdict-1.txt",
+   "derivation": "F444/phases/labels_greenfield.derivation.md",
+   "verdict": "F444/phases/labels_greenfield.verdict-1.txt",
    "items_at_20": 6,
    "items_at_40": 6,
    "items_at_80": 6,
@@ -330,7 +330,7 @@
    "status": "budgeted",
    "per_thing": 1.0,
    "exponent": 0.5,
-   "derivation": "specs/444-work-budget-program/phases/polder_greenfield.derivation.md",
+   "derivation": "F444/phases/polder_greenfield.derivation.md",
    "verdict": "ask:444-polder-round-3",
    "items_at_10": 4651,
    "items_at_20": 6584,
@@ -347,8 +347,8 @@
    "status": "accepted",
    "per_thing": 1.0,
    "exponent": 0.35,
-   "derivation": "specs/444-work-budget-program/phases/waterward_polder.derivation.md",
-   "verdict": "specs/444-work-budget-program/phases/waterward_polder.verdict-7.txt",
+   "derivation": "F444/phases/waterward_polder.derivation.md",
+   "verdict": "F444/phases/waterward_polder.verdict-7.txt",
    "items_at_10": 3549,
    "items_at_20": 4525,
    "sizes": [
@@ -364,14 +364,14 @@
     "10": 4439.0,
     "20": 5701.0
    },
-   "audit": "specs/444-work-budget-program/phases/waterward_polder.audit-5.txt"
+   "audit": "F444/phases/waterward_polder.audit-5.txt"
   }
  },
  "sheet_stages": {
   "placer": {
    "status": "budgeted",
-   "derivation": "specs/449-rust-codebase/derivations/T198-placer.md",
-   "verdict": "specs/449-rust-codebase/derivations/T198-placer.md.verdict-1.txt",
+   "derivation": "F449/derivations/T198-placer.md",
+   "verdict": "F449/derivations/T198-placer.md.verdict-1.txt",
    "sheets": {
     "county-magistracy-example": {
      "budget": 12344.0,
@@ -402,8 +402,8 @@
   },
   "compound": {
    "status": "budgeted",
-   "derivation": "specs/449-rust-codebase/derivations/T208-compound.md",
-   "verdict": "specs/449-rust-codebase/derivations/T208-compound.md.verdict-1.txt",
+   "derivation": "F449/derivations/T208-compound.md",
+   "verdict": "F449/derivations/T208-compound.md.verdict-1.txt",
    "sheets": {
     "county-magistracy-example": {
      "budget": 2400.0,
@@ -418,8 +418,8 @@
   },
   "pipeline": {
    "status": "budgeted",
-   "derivation": "specs/449-rust-codebase/derivations/T219-pipeline.md",
-   "verdict": "specs/449-rust-codebase/derivations/T219-pipeline.md.verdict-2.txt",
+   "derivation": "F449/derivations/T219-pipeline.md",
+   "verdict": "F449/derivations/T219-pipeline.md.verdict-2.txt",
    "sheets": {
     "pool": {
      "budget": 1894.0,

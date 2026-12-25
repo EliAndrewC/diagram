@@ -28,7 +28,7 @@ fn file_at(root: &Path, rev: &str, dir: &str, rel: &str) -> Option<String> {
         .map(|(_, out)| out)
 }
 
-// The whole open plan of `dir` (`specs/<feature>/`) at `rev` in `root`, with the parts it was split into, or "" where `rev` lacks it.
+// The whole open plan of `dir` (`specs/open/features/<feature>/`) at `rev` in `root`, with the parts it was split into, or "" where `rev` lacks it.
 #[must_use]
 pub fn open_plan_at(root: &Path, rev: &str, dir: &str) -> String {
     plan_parts::full_at(&|rel: &str| file_at(root, rev, dir, rel), root, rev, dir)

@@ -152,7 +152,7 @@ pub fn open_tasks(d: &Path) -> String {
     added(OPEN, tasks_parts::full(d), &of_dir(d))
 }
 
-// [`open_tasks`] of the feature directory `home` (`specs/<name>`, a `/` after it or not) as the revision `rev` of the repository at
+// [`open_tasks`] of the feature directory `home` (`specs/open/features/<name>`, a `/` after it or not) as the revision `rev` of the repository at
 // `dir` holds it, its lists read by `read`.
 #[must_use]
 pub fn open_tasks_at(read: super::archive::Read, dir: &Path, rev: &str, home: &str) -> String {

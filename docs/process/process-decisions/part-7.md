@@ -90,7 +90,7 @@ Part 7 of [process-decisions.md](../process-decisions.md), which lists every par
 ### 2026-11-28
 
 - `docs/records/measurements/2026-11-28/461-t126-three-branches/` - 461 T126's measurements for the three branches. **Adopted**: the plan's
-  D16 to D25 (`specs/461-landing-lane/archive/plan-done/010-T126-T126.md`), built as 461 T130-T142.
+  D16 to D25 (`F461/archive/plan-done/010-T126-T126.md`), built as 461 T130-T142.
 - `docs/records/measurements/2026-11-28/461-t23-lane-first-batches/` - 461 T23: the lane's first 8 batches. **Adopted** as recorded: D1 stands,
   D9 no limit to 27.4 min, D11 the clone's target kept; 461 T99-T101 filed.
 - `2026-11-28/long-task-minutes` (deleted) - where nine long tasks' minutes went, six ranked changes. **No decision** recorded

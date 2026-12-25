@@ -409,10 +409,10 @@ push_cmd() {
   # we are literally working on a feature and that feature is not yet done, you still pushed back to
   # main anyway. And that is the kind of thing that I am trying to prevent with this tooling."*).
   # The active feature is DERIVED, not declared, so it cannot be evaded by not setting the pointer:
-  # any specs/NNN-*/tasks.md with an open box that (a) our delta touches, or (b) .tooling/feature.json
+  # any specs/open/features/NNN-*/tasks.md with an open box that (a) our delta touches, or (b) .tooling/feature.json
   # names, is a feature in progress. While one exists the push is refused - DIRECT or GATED, no flag -
   # with ONE mechanical exception the GM kept: a delta consisting solely of that feature's own
-  # specs/NNN-*/ directory (the spec-number claim for concurrent sessions). Nothing else rides along.
+  # specs/open/features/NNN-*/ directory (the spec-number claim for concurrent sessions). Nothing else rides along.
   local active="" pointer="" f
   # GUARD_EDIT_OK: feature 383 FR-006 - the Python calls from here on stay out of `l7r-gate push-checks`, each for one reason: it runs
   # after the fetch (the checks above precede it) and its answer is a VALUE the shell's own branches read - the feature
@@ -475,7 +475,7 @@ push_cmd() {
   "$(dirname "$0")/gates/review-gate.sh" || exit 1
   # GUARD_EDIT_OK: feature 243 - AND A PLAN'S DECISIONS ARE REVIEWED BEFORE ITS TASKS ARE TICKED. review-gate
   # holds the spec; a plan is written after that verdict and nothing read it, so a narrowing reached ticked
-  # tasks and main unchecked (specs/243-*/research.md R1). `make tick` asks the same question, but a box can
+  # tasks and main unchecked (F243/research.md R1). `make tick` asks the same question, but a box can
   # be ticked by hand, so the push is where it holds.
   # PROCESS: PLAN_REVIEWED_BEFORE_TICK.push_held
   "$(dirname "$0")/gates/plan-gate.sh" || exit 1
@@ -536,7 +536,7 @@ push_cmd() {
   # the record gate and the claims gate are shell scripts with their own refusals, not Python checks (features 311, 316), and
   # the landing cohort's gate on the gated route (feature 386: a DIRECT delta changes no map). SIDE BY SIDE, EVERY REFUSAL
   # REPORTED (feature 430 T04, D4; the GM 2026-10-26, item 4): one after another they cost their sum - 5.7 s, 2.3 s and 8.8 s
-  # measured 2026-10-26 (each timed alone, `specs/430-faster-landings/request.md`) - and the first refusal hid the rest
+  # measured 2026-10-26 (each timed alone, `F430/request.md`) - and the first refusal hid the rest
 # PROCESS: RESEARCH_CLAIMS_CHECKED.owed_refused
   local gates=(entry-gate claims-gate) gdir g failed=()
   [ "$route" = GATED ] && gates+=(cohort-gate)

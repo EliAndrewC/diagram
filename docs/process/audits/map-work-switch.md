@@ -13,7 +13,7 @@ cadence-days: 30
 covers: docs/settings/switches.json
 ---
 
-The GM, 2026-12-16 (`specs/489-lane-builder-followups-2/request.md`), asked for "the map code switched off while the process
+The GM, 2026-12-16 (`F489/request.md`), asked for "the map code switched off while the process
 work runs", and for "map code kept apart from the process tooling". 477 T651 measured which code and checks are map-only, and
 where map and process code depend on each other, in `docs/records/measurements/2026-12-16/477-t651-map-split/results.md`. Its
 section 3 is the inventory for extracting the process tooling later. 477 T697 builds the switch: the rows of the record's section

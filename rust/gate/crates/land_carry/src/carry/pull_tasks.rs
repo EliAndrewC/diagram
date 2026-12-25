@@ -1,4 +1,4 @@
-// A `specs/*/tasks.md` merged by the carry's rules on the pulls of main: `l7r-gate land --merge-tasks %O %A %B %P`, the merge driver that
+// A `specs/open/features/*/tasks.md` merged by the carry's rules on the pulls of main: `l7r-gate land --merge-tasks %O %A %B %P`, the merge driver that
 // `.gitattributes` names `tasks` for every feature's tasks.md and that `scripts/sync-with-main.sh` defines on its own merges alone (of main
 // and of `develop`). It takes `git merge-file --diff3` of the three sides and settles each conflict by the carry's tasks.md rules
 // ([`super::keep_both`]): both sides' added task blocks are kept, and a block one side removed or ticked wins over the other's untouched or

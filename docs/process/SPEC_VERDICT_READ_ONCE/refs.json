@@ -203,6 +203,10 @@
       "name": "scripts/gates/review-gate.sh"
     },
     {
+      "file": "docs/process/SPEC_VERDICT_READ_ONCE/measurements/results/2026-12-24T17-30-49Z/commands.txt",
+      "name": "specs/open/features"
+    },
+    {
       "file": "docs/process/SPEC_VERDICT_READ_ONCE/measurements/results/2026-12-24T17-30-49Z/found.txt",
       "name": "scripts/gates/review-gate.sh"
     }

@@ -17,7 +17,7 @@ Only on an OCCASION (feature 294, GM 2026-10-01): a sheet new to the pool, a fea
 a declared `new-program: <type> <sheet>`. `l7r-gate reviews owed` (`rust/gate/crates/review_owed/src/reviews/owed.rs`) decides it; the dispatch names the sheet and the
 occasion. Run the sections that occasion owes (below) and say in one line which you skipped.
 
-What this review used to carry has gone where it belongs (`specs/294-settlement-review-rethink/research.md` R1): sizes are
+What this review used to carry has gone where it belongs (`F294/research.md` R1): sizes are
 `size-audit`'s and then the registry's bands; the registry checks (`rust/mode_a/src/audit/registry.rs`, run on every pool sheet by
 the pool sweep, `rust/mode_a/src/pool_sweep.rs`) hold program completeness, structures on walls, the crop, the scale bar, the furniture, a door
 on every lodging block, privies by zone, fire-water distribution, the size hierarchy, roads leaving the frame, palette roles,

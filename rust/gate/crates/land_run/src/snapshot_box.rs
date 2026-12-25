@@ -23,7 +23,7 @@ fn boxed(text: &str, task: &str) -> bool {
     })
 }
 
-// The tasks.md text (`rel`, `specs/<feature>/tasks.md`, its rolled-over parts too) of lane batch `batch`'s snapshot (its open
+// The tasks.md text (`rel`, `specs/open/features/<feature>/tasks.md`, its rolled-over parts too) of lane batch `batch`'s snapshot (its open
 // `batch` line's `snapshot`, [`batch_line`]'s terms), where it holds `task`'s box open; none where any of those fails.
 fn open_in(root: &Path, batch: &str, rel: &str, task: &str) -> Option<String> {
     let line = batch_line(root, batch)?;

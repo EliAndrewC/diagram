@@ -42,15 +42,15 @@ counts as a readable source, when a guess may be recorded, how a two-form findin
   SUMMARY-ONLY, CONTRADICTED or NOT-FOUND; the session then writes the entry from the quotes.
 <!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.passage_quoted -->
 <!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.gm_notes_excepted -->
-- **Quote what you cite** (GM 2026-09-06, `specs/194-quoted-footnotes-html-record/request.md`, "Feature 194 - the GM's request, verbatim (2026-09-06, via /goal)"). A citation is a FOOTNOTE at the assertion carrying the key, its link and the
+- **Quote what you cite** (GM 2026-09-06, `F194/request.md`, "Feature 194 - the GM's request, verbatim (2026-09-06, via /goal)"). A citation is a FOOTNOTE at the assertion carrying the key, its link and the
   quoted passage(s) verbatim, one per assertion, several in a sentence that makes several; the
   quote is confirmed to be on the page by a SCRIPT (`make quote-verbatim`, feature 251: a model reads
   tokens, not characters, and blurs exactly the hyphen-for-a-dash the record must keep), and the
   `quote-check` agent, handed its report, confirms the quote supports the assertion and that every
   relevant assertion has one, before the entry lands. A foreign-language passage is quoted in
-  English translation, marked as one (GM 2026-09-07, `specs/202-quote-the-translation/request.md`, "The GM's request, verbatim (2026-09-07, session "Diagram html")" - the note names the language and the translator, the original follows the note as
+  English translation, marked as one (GM 2026-09-07, `F202/request.md`, "The GM's request, verbatim (2026-09-07, session "Diagram html")" - the note names the language and the translator, the original follows the note as
   the checker's anchor). The one exception is the GM's own campaign notes, canon rather than
-  evidence (GM 2026-09-07, `specs/503-top-level-tidy/rulings-2026-09-07.md`, "Quote what you cite (2026-09-07)").
+  evidence (GM 2026-09-07, `F503/rulings-2026-09-07.md`, "Quote what you cite (2026-09-07)").
 - **The record is HTML**, hand-authored as one stem per question (`research/questions/NNNN-<heading id>.html`, how
   our maps draw it as its `.drawing.html`, each page's notes beside it; feature 303), tagged and grouped by
   `research/tags.json` and `research/contents.json`, and BUILT by `make record` into the site a reader opens (feature 301, GM 2026-10-01):
@@ -62,12 +62,12 @@ counts as a readable source, when a guess may be recorded, how a two-form findin
   cites the work. Every work carries TAGS - the period of its evidence, its region, its kind - from
   `research/source-tags.json`, and the build groups the works by them (`research/source-sections.json`) and shows each tag
   as a label whose tooltip is the category's standard strengths and limits, so a write-up states only the limits
-  specific to its work (feature 305, GM 2026-10-02, `specs/305-source-tags/request.md`, "Message 1 (2026-10-02)") - and a source is judged by the `source-applicability` agent when its write-ups
-  land and BEFORE a session integrates its numbers into a map (GM 2026-09-07, `specs/211-citations-pages/request.md`, "The GM's request, verbatim").
+  specific to its work (feature 305, GM 2026-10-02, `F305/request.md`, "Message 1 (2026-10-02)") - and a source is judged by the `source-applicability` agent when its write-ups
+  land and BEFORE a session integrates its numbers into a map (GM 2026-09-07, `F211/request.md`, "The GM's request, verbatim").
 <!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->
 <!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.both_links -->
 - **A source only the GM can fetch goes on the download list, in THEIR format, appended at the
-  end** (GM 2026-09-14, `specs/242-cite-the-unfootnoted-assertions/request.md`, "The GM's addition on the download list's FORMAT (2026-09-14)"):
+  end** (GM 2026-09-14, `F242/request.md`, "The GM's addition on the download list's FORMAT (2026-09-14)"):
   the canonical list `research/to-download/` through `make download-add` (feature 313; the GM's
   `academic-sources/TO-DOWNLOAD.md` is their marked copy, synced from it), one markdown entry per work with the guessed
   direct link AND the uniquely identifying Google-search link, what rests on it and what blocked it,
@@ -81,14 +81,14 @@ counts as a readable source, when a guess may be recorded, how a two-form findin
   Five Rings canon; showing a feature type on the sheet - the near samurai estate; a priced
   trade-off), a **map drawing convention** (a glyph drawn at a different scale or color than the
   feature would have, so the map reads to a human eye - the oversized well, the dark bund beads; GM
-  2026-09-05, `specs/183-deviation-versus-drawing-convention/request.md`, "The GM's request, verbatim"), a **guess** made because the record, searched, has no firm number, or an
-  **unresearched** best guess drawn before any search (feature 451 T236, the GM 2026-11-25, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25, a research backlog: UNRESEARCHED, no search before a guess"). On a city map,
+  2026-09-05, `F183/request.md`, "The GM's request, verbatim"), a **guess** made because the record, searched, has no firm number, or an
+  **unresearched** best guess drawn before any search (feature 451 T236, the GM 2026-11-25, `F451/request.md`, "2026-11-25, a research backlog: UNRESEARCHED, no search before a guess"). On a city map,
   highlight every tannery and learn that a tannery stands by water because hides are soaked. So every
   rendering decision - glyph, size, placement rule, distance, density - is recorded in one of those
   five classes, in `research/` (the finding), the operative doc (the rule) and at the point of change
   (the pointer), and listed in the feature's spec under "Decisions Recorded". An unlabeled guess is
   the one failure: the reader must never be told a guess is a finding.
-- **The reader reaches the record by QUESTION** (GM 2026-09-05): the audience is casual RPG enthusiasts curious why these settlements are the way they are (`specs/180-references-as-questions/request.md`, "The GM's request, verbatim"), so a modal's "See references" lists the research headings the feature was written
+- **The reader reaches the record by QUESTION** (GM 2026-09-05): the audience is casual RPG enthusiasts curious why these settlements are the way they are (`F180/request.md`, "The GM's request, verbatim"), so a modal's "See references" lists the research headings the feature was written
   from - the questions we asked - each linking to its section on the public GitHub rendering of
   `research/`, where the sources are; the third-party works themselves are one click further out,
   never in the reader's face. A research heading is therefore written as the question a reader would
@@ -105,7 +105,7 @@ counts as a readable source, when a guess may be recorded, how a two-form findin
   mechanical shapes raised for it by `make record-prepass`. The sensibility in full: the research directory's `CLAUDE.md`, "Who the record is for".
 <!-- PROCESS: DECISION_RECORDED_WHERE_MADE.accepted_limit_recorded -->
 - **Record a decision to ACCEPT a limitation, and the alternatives that were declined (REQUIRED)**
-  (GM 2026-08-17, `specs/503-top-level-tidy/rulings-2026-08-17.md`, "Record a decision to ACCEPT a limitation, and the alternatives that were declined (2026-08-17)"). The rule above covers a decision that produced a
+  (GM 2026-08-17, `F503/rulings-2026-08-17.md`, "Record a decision to ACCEPT a limitation, and the alternatives that were declined (2026-08-17)"). The rule above covers a decision that produced a
   rule; this covers the other kind - where we looked at something imperfect and deliberately chose
   to leave it. Undocumented, those are indistinguishable from bugs, and the next session "fixes"
   them. So write down **what was accepted, what it costs in observable terms, which alternatives were
@@ -127,7 +127,7 @@ counts as a readable source, when a guess may be recorded, how a two-form findin
   planted or lived in whose answer you do not know - from the GM, a reviewer, a test or your own
   doubt, however small. The "guess" label is for a record that was searched and found silent (`F503/rulings-2026-08-26.md`, "A guess
   is the last resort (2026-08-26)"). **Restated 2026-11-25 (feature 451 T236): a RESEARCH BACKLOG.** Told that of eight hamlet
-  searches in two days two changed what is drawn, the GM, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25, a research
+  searches in two days two changed what is drawn, the GM, `F451/request.md`, "2026-11-25, a research
   backlog: UNRESEARCHED, no search before a guess", proposed the backlog and approved this rule. So a NEW rendering decision may be
   drawn as a best guess labeled **UNRESEARCHED** with no search and no absence note - on its page item (`data-label="UNRESEARCHED"`)
   or its code claim (`<label> - UNRESEARCHED`) - and the research is a backlog, not a stop: `make research-backlog [STAGE=]` lists
@@ -137,7 +137,7 @@ counts as a readable source, when a guess may be recorded, how a two-form findin
   <!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.starts_refused -->
   <!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.thrown_with_reason -->
   <!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.escape_with_reason -->
-  **Restated 2026-11-25 (feature 451 T244): a RESEARCH SWITCH.** The GM, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25: the task time breakdown (451 T243)". So `docs/settings/switches.json` carries `research`, `open` (the rules above) or `deferred` (`make
+  **Restated 2026-11-25 (feature 451 T244): a RESEARCH SWITCH.** The GM, `F451/request.md`, "2026-11-25: the task time breakdown (451 T243)". So `docs/settings/switches.json` carries `research`, `open` (the rules above) or `deferred` (`make
   research-deferred REASON=` / `make research-open REASON=`, `make switches` shows it). While it is
   `deferred`: every new decision is drawn UNRESEARCHED, the foundational and likely-wrong ones too; a port
   stage's end LISTS the backlog it touched (`make research-backlog STAGE=<stage>`) and does not search it; a
@@ -159,7 +159,7 @@ counts as a readable source, when a guess may be recorded, how a two-form findin
   ladder). ("Calibrated liberty", part 1, covers a DEGREE along a continuum - how large, how dense,
   how often - never a choice between distinct FORMS.)
 - **A FORM ATTESTED ONLY IN MODERN SOURCES IS ELIMINATED FROM THE PREMODERN MAPS (REQUIRED)** (GM
-  2026-09-28: *"We should eliminate anything which is only modern"*; and of the dike crops, that nothing appearing only on modern lists stays, `specs/280-modern-only-sweep/request.md`, "The GM's request (verbatim)"). A form earns a place on a map, or a value in a
+  2026-09-28: *"We should eliminate anything which is only modern"*; and of the dike crops, that nothing appearing only on modern lists stays, `F280/request.md`, "The GM's request (verbatim)"). A form earns a place on a map, or a value in a
   knob, only when a premodern source attests it; one read only in a modern manual, survey or listing is
   not drawn, however well documented its modern practice. The rule applies to what the GM once asked for
   as well: the duck pen at a fish pond was drawn because the GM chose it and retired when the record found

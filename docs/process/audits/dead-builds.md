@@ -14,7 +14,7 @@ cadence-days: 30
 covers: RETRY
 ---
 
-The GM's go-ahead: `specs/494-lane-builder-followups-5/request.md`, "the build cache drops what nothing can use any more". Declined:
+The GM's go-ahead: `F494/request.md`, "the build cache drops what nothing can use any more". Declined:
 wiping a tree's cache after a split (a full rebuild each); age alone (days late, and on a disk that records no reads it can take a
 library still in use). The age rule (`cache-prune-stale.md`) takes old incremental directories it cannot tie to a unit; a settings
 change's old units stay until their profile is evicted. Built in `rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead.rs`;

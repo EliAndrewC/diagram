@@ -118,7 +118,7 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
 <!-- PROCESS: POOL_TREES_KEPT_BUSY.decision_clears -->
 <!-- PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking -->
 <!-- PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused -->
-- THE QUEUE IS A FILE, AND THE TOOLING NAMES THE NEXT TASK (451 T313, T395, T297): `specs/<feature>/queue.txt` holds one entry a
+- THE QUEUE IS A FILE, AND THE TOOLING NAMES THE NEXT TASK (451 T313, T395, T297): `specs/open/features/<feature>/queue.txt` holds one entry a
   line, its place ranking nothing - `<task[,task]> <kind> [jobs=] [measures=] [load=1] crates=<dirs|-> files=<paths|-> [waits=<T<n>,alone>]
   [note=...]` - a wait on the GM, the lane, the session or a feature's close is a hold outside git, `make pool-hold TASKS= ON="GM:<f>#<row> lane:<batch|repair> F<n> run pause filings session"`, which ends once each is met (498 T08) - written by `make queue-add`, which on an open entry's own tasks and kind amends its line: `WAITS=` adds waits (its GM, lane and session words go to the hold), `FILES="+<path> -<path>"` adds and drops paths (490 T60). `make queue` lists it with each state computed (landed, built, in
   flight, waiting, READY); `make builder-next`, and `make builder-done`'s first step, print the next READY entry (the scheduling policy's pick, `docs/settings/builder-policy.txt`, 461 T82, FR-011: `make builder-brief` refuses a departure from it; an open task no line names that the policy ranks first is named before it, with its `make queue-add`) whose crates and

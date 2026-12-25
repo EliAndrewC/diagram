@@ -558,7 +558,7 @@ fn check_approval(spec_dir: &Path) -> Vec<String> {
     vec![format!("{}:1: {CHECK6_MARK} {why} - a feature is filed only with the GM's approval; ask the GM, then add, verbatim: {APPROVAL_FORM}", spec.display())]
 }
 
-// Every complaint about one `specs/NNN-*/` directory; `tree_root` is what check 2 scans.
+// Every complaint about one `specs/open/features/NNN-*/` directory; `tree_root` is what check 2 scans.
 pub(super) fn lint(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
     lint_in(spec_dir, &Tree::Now(tree_root))
 }
@@ -722,7 +722,7 @@ fn dirs_of(top: &Path, files: &[String]) -> Vec<PathBuf> {
     out
 }
 
-// Every `specs/NNN-*/` the delta touches ([`touched_spec_files`]).
+// Every `specs/open/features/NNN-*/` the delta touches ([`touched_spec_files`]).
 fn touched_spec_dirs(root: &Path) -> Vec<PathBuf> {
     let (top, files) = touched_spec_files(root);
     dirs_of(&top, &files)

@@ -3,7 +3,7 @@
 // here, below the queue (`l7r_queue::builder_queue`, which re-exports it and computes each entry's state), so that a crate that only
 // reads the file does not name the queue and is not recompiled by its edits (519 T26).
 //
-// THE FILE is `specs/<feature>/queue.txt`, ONE ENTRY A LINE IN THE ORDER TO HAND OUT, a `#` line a comment:
+// THE FILE is `specs/open/features/<feature>/queue.txt`, ONE ENTRY A LINE IN THE ORDER TO HAND OUT, a `#` line a comment:
 //
 // ```text
 // <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,<feature>:T<n>,GM[:<f>#<row>],lane:<batch|repair>,alone,session>] [note=<the rest of the line>]

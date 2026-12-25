@@ -2,9 +2,9 @@
 
 `homesteads`, `track` and `appurtenances`, the stages after `waterward`, with `law` and `ways`, which only they use. No crate holds
 them: nothing here is compiled, tested, counted or checked. They were set aside because homesteads ran far over its work budget:
-13.2 million operations to seat about 40 farmhouses (`specs/444-work-budget-program/spec.md`).
+13.2 million operations to seat about 40 farmhouses (`F444/spec.md`).
 
-**No work on a stage here starts without the GM's word** (`specs/449-rust-codebase/request.md`, "2026-11-21, stop before the parked hamlet stages (T244)"). To
+**No work on a stage here starts without the GM's word** (`F449/request.md`, "2026-11-21, stop before the parked hamlet stages (T244)"). To
 resume one, move its files back under `rust/phases/src/` and declare it in that crate's `lib.rs`.
 
 ## For whoever takes a stage up
@@ -56,17 +56,17 @@ router pulled taut works, on these terms:
 
 **Speeding it up: tried, and given up.** Each stranded a house, ran slower or broke a rule; the figures are in the spec named.
 
-- A* in the router, a coarser grid, the carve's rows in arrays, a 24 px grid for the notice board (`specs/284-fourth-hotspot-pass`).
-- The full-pitch grid offered first in the last pass over the seats: another form, not a faster one (`specs/287-placer-guarantees`).
-- Each obstacle widened before a region is painted; a region of what is in line of sight (`specs/297-placement-by-construction`).
+- A* in the router, a coarser grid, the carve's rows in arrays, a 24 px grid for the notice board (`F284`).
+- The full-pitch grid offered first in the last pass over the seats: another form, not a faster one (`F287`).
+- Each obstacle widened before a region is painted; a region of what is in line of sight (`F297`).
 - The access tree's targets from a ring; the last pass pruned by regions, painted homesteads or a straight corridor
-  (`specs/304-homesteads-at-scale`).
+  (`F304`).
 - Room foretold by packing boxes; seats beside the tree, grown from the houses, or along planned lanes; a wider corridor search alone; the
-  shared sheds at the rim; the canvas grown with the houses' band (`specs/306-seat-by-packing`).
-- Straight paths only; an exact seat with no worked-out move (`specs/308-grow-the-cluster`).
+  shared sheds at the rim; the canvas grown with the houses' band (`F306`).
+- Straight paths only; an exact seat with no worked-out move (`F308`).
 - The route kept off the household's own beds; the map's grid for the route; house and yard asked before the layout; a heavier weight on
   the search's aim; seats with a straight run to the tree first; the check before settling at the first place alone
-  (`specs/314-seat-before-settle`).
+  (`F314`).
 
 **A rate is not rolled from a place.** A hash of where a thing stands suits its look, such as a wall's color. Along an even row it repeats:
 one storehouse in twelve households where three in ten were meant. A rate wants a count.

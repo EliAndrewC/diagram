@@ -150,12 +150,8 @@
   ],
   "names": [
     {
-      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
-      "name": "specs/133-reference-hamlet-acceptance/gm-request.md"
-    },
-    {
-      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
-      "name": "specs/405-engine-findings-from-385/landing-analysis.md"
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/CLAUDE.md",
+      "name": "specs/open/features"
     },
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
@@ -356,42 +352,6 @@
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
       "name": "rust/guard/guide/05-shared-more.md"
-    },
-    {
-      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
-      "name": "specs/477-lane-builder-followups/request.md"
-    },
-    {
-      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
-      "name": "specs/483-process-ident-format/pilot.md"
-    },
-    {
-      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
-      "name": "specs/483-process-ident-format/pilot/01-blocks-2026-12-08.md"
-    },
-    {
-      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
-      "name": "specs/483-process-ident-format/spec-2026-12-10.md"
-    },
-    {
-      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
-      "name": "specs/483-process-ident-format/spec-2026-12-11.md"
-    },
-    {
-      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
-      "name": "specs/483-process-ident-format/spec-us2-summary.md"
-    },
-    {
-      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
-      "name": "specs/483-process-ident-format/spec-us3-layouts.md"
-    },
-    {
-      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
-      "name": "specs/483-process-ident-format/spec.md"
-    },
-    {
-      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
-      "name": "specs/484-docs-dev-cleanup/moved.md"
     },
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",

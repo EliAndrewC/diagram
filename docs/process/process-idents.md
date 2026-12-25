@@ -16,7 +16,7 @@ without the field is about the tooling. When the tooling moves to a repository o
 <!-- PROCESS: RULES_KEPT_WITHOUT_CONSTITUTION.no_constitution_file -->
 <!-- PROCESS: DISAGREEING_DOCUMENTS_SETTLED.gm_words_first, DISAGREEING_DOCUMENTS_SETTLED.owning_decision_next, DISAGREEING_DOCUMENTS_SETTLED.wrong_one_corrected -->
 **Which document wins.** Where two live documents disagree, the GM's latest words win, then the process decision that owns the rule:
-the decisions are, in the GM's words (2026-12-18, `specs/496-retire-spec-kit/request.md`), "the canonical place for all of that".
+the decisions are, in the GM's words (2026-12-18, `F496/request.md`), "the canonical place for all of that".
 The document found wrong is corrected.
 
 ## Parts

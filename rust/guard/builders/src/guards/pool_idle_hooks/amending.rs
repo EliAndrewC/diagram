@@ -8,7 +8,7 @@
 // A running agent is one whose meta file (`<session>/subagents/agent-<id>.meta.json`) carries no `"finished": true` - the harness
 // writes it when the agent stops, and drops it again when a `SendMessage` resumes the agent - and whose transcript moved within
 // [`WINDOW_S`] (an agent killed with its session never writes the flag). The feature is the prompt's first `FEATURE=<n>`,
-// `SPECIFY_FEATURE=<n>-`, `Feature <n>` or feature directory (`specs/<n>-`), the forms tried in that order. The refusal names the
+// `SPECIFY_FEATURE=<n>-`, `Feature <n>` or feature directory (`specs/open/features/<n>-`), the forms tried in that order. The refusal names the
 // running agent's id, description and the age of its last write.
 //
 // A RESUME TOO: a `SendMessage` is no `Agent` dispatch, yet it sets a drafter to work as one does. So the session's `SendMessage` to

@@ -4,7 +4,7 @@ title: task numbers handed out by one writer
 for: two builders in two worktrees filing tasks on one feature never take the same T-number
 measured: 2026-11-25
 measurement: the parallel trials 2-5: builders in two worktrees each ran make task-add and filed T247, then T248, twice, renumbered by hand; on HEAD's numbering the new test's second worktree filed T10, the first's id
-command: make rust-test CRATE=rust/gate/crates/task (task_add::tests::two_worktrees_never_take_one_id); a duplicate's census: grep -ho '^- \[.\] T[0-9]*' specs/<feature>/tasks.md specs/<feature>/tasks-done.md | sort | uniq -d
+command: make rust-test CRATE=rust/gate/crates/task (task_add::tests::two_worktrees_never_take_one_id); a duplicate's census: grep -ho '^- \[.\] T[0-9]*' specs/open/features/<feature>/tasks.md specs/open/features/<feature>/tasks-done.md | sort | uniq -d
 falsifier: a T-number filed twice again, or the reservation's lock making a filing wait
 threshold: one duplicate id, or a filing waiting past 5 s on the lock (GUESS)
 cost: make task-add's run (its lock and the reads of main's files; seconds)

@@ -1,5 +1,5 @@
 // A change that is applied again files no task line the base already holds. After a pick is laid onto HEAD and before it is
-// committed, each `specs/*/tasks.md` the picked commit changes loses every task box that the pick added and whose id HEAD already
+// committed, each `specs/open/features/*/tasks.md` the picked commit changes loses every task box that the pick added and whose id HEAD already
 // holds with the same words, ticked or open. The lines the pick added under such a box go with it, so the id stands once.
 //
 // Without this, a repair that applies an ejected change again would file its tasks twice. The eject's revert keeps `specs/`
@@ -157,7 +157,7 @@ pub(super) fn withdrawn_once(ours: &str, theirs: &str, merged: &str) -> String {
     out
 }
 
-// Drops the boxes that the pick of `sha` filed again (see the top of this file) from each `specs/*/tasks.md` it changes in the
+// Drops the boxes that the pick of `sha` filed again (see the top of this file) from each `specs/open/features/*/tasks.md` it changes in the
 // working tree of `root`, and stages the result. Returns one line for each file changed, with the ids dropped.
 pub fn again(root: &Path, sha: &str) -> Result<Vec<String>, String> {
     // compared with its first parent, since `diff-tree` of a merge alone lists nothing

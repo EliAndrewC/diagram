@@ -40,7 +40,7 @@ not ask for is out of scope, and saying so is part of your job rather than a fai
 **Tier: Opus at high effort, both pinned in the frontmatter (the tier table in
 `rust/gate/crates/checks/src/checks/documents/agent_models.rs`, GM 2026-09-19).** Whether a specification matches the GM's words is
 judgment, so the model is `spec-fidelity`'s. MEDIUM effort was tried on three recorded later rounds
-(`specs/251-tiered-subagent-checks/research.md` R5): it agreed on the clean one, and on a round that had
+(`F251/research.md` R5): it agreed on the clean one, and on a round that had
 returned two findings it found the missing success criterion and MISSED the larger one - a requirement
 carrying scope the GM's cut did not. So the effort is `spec-fidelity`'s too, and what this agent saves
 is the narrower job and the shorter contract, not the thinking. Stay strictly on the previous verdict's
@@ -70,7 +70,7 @@ preamble IS your reading list.
 <!-- PROCESS: SPEC_AMENDMENT_ONE_CYCLE.request_frozen -->
 A dispatch naming `REQUEST_AT=<sha>` (a spec-cycle's starting commit, 477 T389) freezes the request: the hook leaves
 `request.md` and its `request/` parts out of the diff, and you read the request as it stood at that commit (`git -C <tree> show
-<sha>:specs/<feature dir>/request.md`). Words the GM added since are the next amendment's: raise no item on them.
+<sha>:specs/open/features/<feature dir>/request.md`). Words the GM added since are the next amendment's: raise no item on them.
 
 You are given: the GM's request VERBATIM, the current `spec.md`, the items the previous round raised,
 and the passages that changed since it. Do three things, in this order:
@@ -172,7 +172,7 @@ run`).
   they stand. Do not review the substance. A NOT-REVIEWABLE return does **not** consume one of the five
   rounds - nothing was reviewed - and the session records the figures and re-dispatches.
 - **Where a figure carries a key, verify it by RE-RUNNING the entry's `command`**, not by reading the
-  number: `make figures SPEC=specs/NNN-slug` (from the tree's root) re-runs every recorded
+  number: `make figures SPEC=specs/open/features/NNN-slug` (from the tree's root) re-runs every recorded
   command and restores the file. A COUNT that moved is a finding. A TIMING carries `varies` and a band:
   one outside its band is worth a sentence, not a verdict, because this container is shared.
 - **You remain free to measure independently.** The contract removes your having to REBUILD an

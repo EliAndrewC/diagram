@@ -22,7 +22,7 @@
 // A refusal exits 2 with nothing made and nothing appended: the command run from the mirror itself, a slug that is not lower-case
 // kebab or is already in use, a `--renumber` that names no existing feature directory, or the lock not taken within the timeout,
 // since a lock held so long means a hung process. A number main holds twice is reported on every claim and moved only by
-// `--renumber` (`make claim RENUMBER=specs/NNN-slug`), because which of the two moves is a person's decision.
+// `--renumber` (`make claim RENUMBER=specs/open/features/NNN-slug`), because which of the two moves is a person's decision.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -379,7 +379,7 @@ fn repo_root(cwd: &Path) -> Result<PathBuf, String> {
     Ok(PathBuf::from(strip(&String::from_utf8_lossy(&out.stdout))))
 }
 
-// `l7r-gate claim [--dry-run] [--root DIR] [--main DIR] [--lock-timeout S] [--renumber specs/NNN-slug] [--] [slug]` from `cwd`.
+// `l7r-gate claim [--dry-run] [--root DIR] [--main DIR] [--lock-timeout S] [--renumber specs/open/features/NNN-slug] [--] [slug]` from `cwd`.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     // what follows `--` is positional; the parser below takes up to one positional before it

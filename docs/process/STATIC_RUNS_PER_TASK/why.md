@@ -8,7 +8,7 @@ same question while it is being worked, and one full run at the end answers it f
   builder's `cd <worktree> && make static` would otherwise be shown none of its own. `STATIC_OK="<reason>"` in the command is for a closing
   run that confirms real fixes after both runs are spent: one task's first run was red on a file's length and its second on two new lints,
   each was fixed at its cause, and the round arbiter let the third stand (its ruling of
-  2026-11-25 in `specs/449-rust-codebase/arbiter.jsonl`, named in history.md's first entry). A run repeated blind, with nothing fixed since the last red, does
+  2026-11-25 in `F449/arbiter.jsonl`, named in history.md's first entry). A run repeated blind, with nothing fixed since the last red, does
   not qualify, nor does one made while still iterating, which `make crate-checks` answers. That command runs the changed crates' lint,
   format, tests and coverage, and not the file-length check `make static` also runs; the reason is recorded, and with none the call is
   refused. `STATIC_OK` opens the count alone, not the two refusals below. Where every builder's tree runs only its crates' checks, no

@@ -160,7 +160,7 @@ pub struct Of<'a> {
     pub(super) clone: &'a Path,
     pub(super) staged: bool,
     pub(super) key: &'a str,
-    // The feature directory's name, `specs/<name>/`.
+    // The feature directory's name, `specs/open/features/<name>/`.
     pub(super) name: &'a str,
     pub(super) kind: &'a str,
     pub(super) task: &'a str,

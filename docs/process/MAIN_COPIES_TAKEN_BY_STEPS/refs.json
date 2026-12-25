@@ -70,10 +70,6 @@
   "names": [
     {
       "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/history.md",
-      "name": "specs/528-undocumented-process-decisions/findings/VALIDATION_STOPS_APART.jsonl"
-    },
-    {
-      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/history.md",
       "name": "S88"
     },
     {
@@ -275,26 +271,6 @@
     {
       "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/replay_tool.txt",
       "name": "rust/guard/Cargo.toml"
-    },
-    {
-      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/replay_tool.txt",
-      "name": "specs/477-lane-builder-followups/archive/index.json"
-    },
-    {
-      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/replay_tool.txt",
-      "name": "specs/477-lane-builder-followups/archive/plan-done/142-T397-T402.md"
-    },
-    {
-      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/replay_tool.txt",
-      "name": "specs/477-lane-builder-followups/plan"
-    },
-    {
-      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/replay_tool.txt",
-      "name": "specs/477-lane-builder-followups/plan.md"
-    },
-    {
-      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/replay_tool.txt",
-      "name": "specs/477-lane-builder-followups/tasks.md"
     },
     {
       "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/replay_tool.txt",

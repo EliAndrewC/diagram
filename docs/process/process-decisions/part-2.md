@@ -8,8 +8,8 @@ Part 2 of [process-decisions.md](../process-decisions.md), which lists every par
 
 **Question.** Where does the full rigor run - at a builder's tree, at the session clone, or where work reaches main?
 
-**Adopted as a trial, round two of the worktree fixes** - the GM, 2026-11-26, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: two tiers of checking, and the plan review's later rounds (451 T308)"; and, asked whether round two runs under it and at what
-count, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: a builder runs no coverage (451 T308)"
+**Adopted as a trial, round two of the worktree fixes** - the GM, 2026-11-26, `F451/request.md`, "2026-11-26: two tiers of checking, and the plan review's later rounds (451 T308)"; and, asked whether round two runs under it and at what
+count, `F451/request.md`, "2026-11-26: a builder runs no coverage (451 T308)"
 
 **The arrangement.** FIRST TIER, in a builder's pool tree: `make builder-checks CRATE="..."` - the tests its change reaches,
 and format; a changed guard's own hook suite; no coverage build, no hook-suite fan-out. The builder ENDS at its report and is
@@ -17,7 +17,7 @@ not kept (*"being able to close out builders as they complete has some advantage
 I want to be wary of needing to keep them around for any reason"*). STAGING *(history, the session clone's)*: `make carry`
 brought each finished commit into the session clone, and `scripts/sync-with-main.sh backup` pushed the clone's head to
 `backup/<session>` after every carry, deleted when its work landed on main, the GM's words of that day:
-*(history)* (`specs/458-second-tier-threshold/request.md`, "The GM's request (verbatim)"). SECOND TIER: `make land` over the batch - one full gate, one push. A
+*(history)* (`F458/request.md`, "The GM's request (verbatim)"). SECOND TIER: `make land` over the batch - one full gate, one push. A
 gate failure is repaired by whoever is cheapest (the tooling for format, the session or a small fresh agent for a lint finding
 or an uncovered line, a fresh builder briefed from the plan section, the commit and the failure for anything larger). The plan
 review stays where it is. *Since 463's cutover (2026-12-02) the staging is the branch `staging`: a hand-in goes onto it, the
@@ -33,7 +33,7 @@ gain by waiting past a moment when the gate is free. With several sessions main 
 runs continuously on a snapshot may be the better form (trial 458, which was to weigh it, was withdrawn unmeasured, 502 T20; feature 459 is the several-sessions arrangement).
 
 **REVERSED the same night - coverage stays in the second tier only.** The paragraph below records an amendment the session
-made on its own reading and the GM then questioned, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: a builder runs no coverage (451 T308)". The session
+made on its own reading and the GM then questioned, `F451/request.md`, "2026-11-26: a builder runs no coverage (451 T308)". The session
 had decided on the wrong number: it counted batch gates that failed, where the goal is tasks through. By that goal the
 amendment costs each builder 7 to 111 s on its own critical path (about a minute of a 17 to 35 minute run, on every builder),
 to save repairs that block no builder: a failed batch gate delays the landing on main, while the builders go on from the
@@ -45,7 +45,7 @@ step would cost them.
 
 **REVERSED 2026-12-18 (489 T69) - a builder runs no coverage, as 451 T381's withdrawal left it.** The amendment below misread the
 GM: a builder writes tests that aim at 100% coverage and never runs with coverage on, promotion runs none either, and the builder
-coverage hook is off by default (`specs/489-lane-builder-followups-2/request/03-2026-12-17-a-hook-never-compiles-the.md`,
+coverage hook is off by default (`F489/request/03-2026-12-17-a-hook-never-compiles-the.md`,
 "2026-12-18: builder coverage was a misreading; lift the splits and the lane-test chain"). Its cost while it stood, 2026-12-17
 21:00Z to 12-18 15:16Z: 13,685 s, 22% of builders' compile, test and coverage seconds (RN-210). So `BUILDER_COVER` defaults to off,
 coverage is the landing tier's alone, and `BUILDER_COVER=1` is the opt-in. RN-210 weighs where coverage runs as a decision of its
@@ -79,7 +79,7 @@ follows over the same crates (`make crate-checks`; `make builder-checks` at `BUI
 was green on, on this code, leaves its whole run to that step, which runs every test of it (`rust/gate/crates/rustc/src/rustc/kept/part.rs`). Falsifier: a test red at a landing that its builder's checks passed over.
 
 **The amendment as the session recorded it (reversed, kept for its figures): the builder's closing step also runs coverage on the crates it changed** (recorded 2026-11-26 by the
-session, under the GM's standing pre-approval of what the measurements support - his pre-approval of whatever number and arrangement of parallel builders the measurements support (`specs/503-top-level-tidy/rulings-2026-11-26/part-2.md`, "The parallel builders the measurements support are pre-approved (2026-11-26)") covers the arrangement; this is the session's reading,
+session, under the GM's standing pre-approval of what the measurements support - his pre-approval of whatever number and arrangement of parallel builders the measurements support (`F503/rulings-2026-11-26/part-2.md`, "The parallel builders the measurements support are pre-approved (2026-11-26)") covers the arrangement; this is the session's reading,
 his to overturn). Under the first tier as first built, 4 of the first 9 batch gates failed on lines no test reached (an
 assertion's message on a line of its own, a closure no fixture drove), each costing a fixer or a hand repair and a second gate,
 5 to 15 minutes. From 21:40 UTC each builder's brief added `make crate-checks CRATE="<its crates>"` after its first tier was
@@ -107,14 +107,14 @@ they replaced, or a defect reaching main that a builder's closing checks would h
 
 ### Clones for sessions, pooled worktrees for builders (decided 2026-11-26; superseded by 463's layout, history)
 
-**Superseded.** The GM's variant (b) of 2026-11-28 (feature 463, `specs/461-landing-lane/request.md`, "The GM, 2026-11-28 (evening): do all of it now - the layout with the three branches"), cut over 2026-12-02 (463 T140): the session and its builders
+**Superseded.** The GM's variant (b) of 2026-11-28 (feature 463, `F461/request.md`, "The GM, 2026-11-28 (evening): do all of it now - the layout with the three branches"), cut over 2026-12-02 (463 T140): the session and its builders
 all work in worktrees of `/diagram`, at `/diagram/.worktrees/<role>` ([`worktrees.md`](../../process/worktrees.md), "The layout"); the session
 clone is parked (463 step 12). The record below is kept as it was decided, history.
 
 **Question.** Worktrees against clones as the working copies (the talk's item 8).
 
 **Decided** - a session works in its own clone and its builders in worktrees of it, handed out from the standing pool (451
-T285). The GM, 2026-11-26, `specs/503-top-level-tidy/rulings-2026-11-26/part-2.md`, "Clones for sessions, pooled worktrees for builders (2026-11-26)".
+T285). The GM, 2026-11-26, `F503/rulings-2026-11-26/part-2.md`, "Clones for sessions, pooled worktrees for builders (2026-11-26)".
 
 **Reasoning and measurement.** 2026-11-25: a fresh `git clone` of /diagram took 3.0 s and 615 MB, a worktree 2.2 s and 288
 MB with its history shared; a cold Rust build cache is 13-14 GB either way, which dwarfs both, so what matters is whether a

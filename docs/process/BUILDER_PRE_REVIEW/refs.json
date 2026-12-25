@@ -99,14 +99,6 @@
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/history.md",
-      "name": "specs/461-landing-lane/request.md"
-    },
-    {
-      "file": "docs/process/BUILDER_PRE_REVIEW/history.md",
-      "name": "specs/477-lane-builder-followups/request.md"
-    },
-    {
-      "file": "docs/process/BUILDER_PRE_REVIEW/history.md",
       "name": "461 T171"
     },
     {
@@ -375,10 +367,6 @@
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-3.md",
-      "name": "specs/461-landing-lane/request.md"
-    },
-    {
-      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-3.md",
       "name": "461 T25"
     },
     {
@@ -508,10 +496,6 @@
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-6.md",
       "name": "484 T05"
-    },
-    {
-      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-7.md",
-      "name": "specs/462-efficiency-backlog/request.md"
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-7.md",
@@ -3796,10 +3780,6 @@
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-12-09/477-t289-builder-pre-review-baseline/record.md",
       "name": "docs/process/process-decisions/part-10.md"
-    },
-    {
-      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-12-09/477-t289-builder-pre-review-baseline/record.md",
-      "name": "specs/477-lane-builder-followups/request.md"
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-12-09/477-t289-builder-pre-review-baseline/record.md",

@@ -473,10 +473,6 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "specs/503-top-level-tidy/rulings-2026-11-25.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "451 T17"
     },
     {
@@ -650,10 +646,6 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/03.md",
       "name": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-11-26/plan-review-rounds/t308-results.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/03.md",
-      "name": "specs/464-develop-to-main-tier/spec.md"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/03.md",
@@ -1466,74 +1458,6 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
       "name": "scripts/gates/plan-gate.sh"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
-      "name": "specs/243-plan-decisions-reviewed-before-tasks/research.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
-      "name": "specs/451-time-retro-and-efficiency/archive/plan-done/034-T227-T263.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
-      "name": "specs/451-time-retro-and-efficiency/archive/plan-done/035-T265-T272.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
-      "name": "specs/451-time-retro-and-efficiency/archive/plan-done/041-T324-T359.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
-      "name": "specs/451-time-retro-and-efficiency/archive/plan-done/054-T388-T499.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
-      "name": "specs/451-time-retro-and-efficiency/archive/tasks-done/001-T01-T88.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
-      "name": "specs/451-time-retro-and-efficiency/archive/tasks-done/004-T241-T300.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
-      "name": "specs/461-landing-lane/archive/tasks-done/003-T153-T173.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
-      "name": "specs/464-develop-to-main-tier/archive/tasks-done/009-T141-T141.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
-      "name": "specs/477-lane-builder-followups/archive/tasks-done/104-T311-T311.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
-      "name": "specs/477-lane-builder-followups/archive/tasks-done/107-T317-T317.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
-      "name": "specs/483-process-ident-format/archive/plan-done/027-T38-T40.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
-      "name": "specs/483-process-ident-format/archive/plan-done/030-T45-T45.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
-      "name": "specs/483-process-ident-format/archive/tasks-done/022-T40-T40.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
-      "name": "specs/483-process-ident-format/archive/tasks-done/024-T46-T46.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
-      "name": "specs/483-process-ident-format/archive/tasks-done/026-T45-T45.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
-      "name": "specs/483-process-ident-format/tasks.md"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",

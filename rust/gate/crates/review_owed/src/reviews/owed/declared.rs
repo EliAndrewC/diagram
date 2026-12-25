@@ -87,7 +87,7 @@ pub struct Started {
 
 impl Started {
     // `<feature> <task>[,<task> ...]` as `make verify` passes its `F=` and `T=`: the feature a number, a directory name or
-    // `specs/<dir>`, the tasks split at commas or spaces, the first the started one, as `make task-start` marks a bundle. None where
+    // `specs/open/features/<dir>`, the tasks split at commas or spaces, the first the started one, as `make task-start` marks a bundle. None where
     // the feature names no directory of `root`'s `specs/` or no task is given: the mark's rule then stands.
     #[must_use]
     pub fn read(root: &Path, text: &str) -> Option<Self> {

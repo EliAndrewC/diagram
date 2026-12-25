@@ -10,7 +10,7 @@ use l7r_records::features::lookup::PATTERN;
 
 use super::super::sections::re;
 
-// A cited request: `483 request.md`, `483's request.md`, `483 request` or `specs/483-process-ident-format/request.md`.
+// A cited request: `483 request.md`, `483's request.md`, `483 request` or `F483/request.md`.
 static CITED: LazyLock<Regex> = LazyLock::new(|| {
     re(&[
         r"(?:\b(\d{3})(?:'s)? request(?:\.md)?\b|\b",

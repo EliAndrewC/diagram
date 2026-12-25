@@ -1,4 +1,4 @@
-// A conflicted `specs/*/plan.md` merged by section, from its three whole sides - the carried commit's parent (the base), the clone's, the
+// A conflicted `specs/open/features/*/plan.md` merged by section, from its three whole sides - the carried commit's parent (the base), the clone's, the
 // builder's - and never from the conflict's hunks. A section is a `### T<n>` heading line with everything down to the next such line. Its
 // key is its whole heading line, which is unique where a task id is not: a task's `### T<n>`, `### T<n> Approach`, checklist, `part 2` and
 // `part B` headings are sections of their own. What stands before the first is the opening.

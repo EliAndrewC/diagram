@@ -9,7 +9,7 @@ is a GUESS: no measurement has set one, and `ident.json` holds each with its `me
   `check` column or a round ruling names. It stops at the reviewers those records name, since it reads nothing else: an agent
   whose runs write no ledger row is not read. The seeded-flaw test, which gives a self-assessment's assessor a
   known flaw, is not read either: the GM asked for that test to be built before
-  there was a use for it (`specs/479-process-idents/request.md`, amendment 3, 2026-12-07), and reading its outcomes here would be a
+  there was a use for it (`F479/request.md`, amendment 3, 2026-12-07), and reading its outcomes here would be a
   use he had not asked for (`history.md`'s first entry).
 - **`too_harsh`: findings that change nothing, or that the arbiter overturns.** A wording-only fix is a ledger row of class
   `paperwork` (the ledger's class for a wording or record finding, against `geometric` and `judgment`) whose `acted on` says it

@@ -117,18 +117,6 @@
     },
     {
       "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/history.md",
-      "name": "specs/170-escapes-with-reasons/spec.md"
-    },
-    {
-      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/history.md",
-      "name": "specs/479-process-idents/plan.md"
-    },
-    {
-      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/history.md",
-      "name": "specs/496-retire-spec-kit/archive/plan-done/007-T27-T27.md"
-    },
-    {
-      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/history.md",
       "name": "168 T07"
     },
     {
@@ -182,10 +170,6 @@
     {
       "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/measurements/results/2026-12-24T08-24-05Z/commands.txt",
       "name": "496 T33"
-    },
-    {
-      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/why.md",
-      "name": "specs/170-escapes-with-reasons/spec.md"
     }
   ],
   "rules": [

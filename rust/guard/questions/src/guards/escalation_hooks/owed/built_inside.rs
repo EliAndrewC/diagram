@@ -38,7 +38,7 @@ pub(super) fn lines(clone: &Path) -> Vec<String> {
     grep.extend(["-e", "Built here**: T", DEVELOP, "--"]);
     grep.extend(plans.iter().map(String::as_str));
     let found = git(clone, &grep);
-    // the files by feature key: `refs/heads/develop:specs/496-x/plan.md` is 496's
+    // the files by feature key: `refs/heads/develop:F496/plan.md` is 496's
     let mut files: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
     for at in found.lines() {
         let path = at.split_once(':').map_or(at, |(_, path)| path);

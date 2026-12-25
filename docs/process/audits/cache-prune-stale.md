@@ -13,9 +13,9 @@ cadence-days: 30
 covers: STALE_HOURS
 ---
 
-451 T515 (`rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/prune.rs`, `disk.rs`): the GM, 2026-11-27, on the disk at 82%, that with builder trees reused much of the cleanup relied on never happens (`specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: the order of the builders' queue (451 T313)"). A reused tree is never idle,
+451 T515 (`rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/prune.rs`, `disk.rs`): the GM, 2026-11-27, on the disk at 82%, that with builder trees reused much of the cleanup relied on never happens (`F451/request.md`, "2026-11-26: the order of the builders' queue (451 T313)"). A reused tree is never idle,
 so the eviction's whole-profile rule (451 T158, T245) never took anything from it; this prunes inside it. The 48 h default is the
-builder's GUESS within the GM's 2026-11-26 words, that nothing is cleaned up where it costs time later (`specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: the disk work and the principle behind it (451 T301, T278)"): two days of no read is well past any build a warm tree repeats. Idle pool-tree profiles past the budget are left for 451
+builder's GUESS within the GM's 2026-11-26 words, that nothing is cleaned up where it costs time later (`F451/request.md`, "2026-11-26: the disk work and the principle behind it (451 T301, T278)"): two days of no read is well past any build a warm tree repeats. Idle pool-tree profiles past the budget are left for 451
 T518, which prices their rebuild first; a landed task's scratch worlds under a session's scratchpad are 451 T517.
 
 494 T97 (2026-12-19): the cache's disk is mounted `noatime` and stays so, so "unread" was only "unwritten" and the rule could take a

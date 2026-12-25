@@ -63,7 +63,7 @@ His question, on finding that a task was ticked only once it landed on main: *"i
 it tick when it reaches develop?"* And, leaving for work: *"I think we should lock in a decision for now, which will eventually be
 subject to a more rigorous process review, as will all of our process decisions that are each represented by an ident. And I
 think the decision should probably be that we do indeed tick off tasks as they reach develop, rather than when they reach main."*
-His words in full: `specs/477-lane-builder-followups/request.md`, "2026-12-08 - a task's box ticks when it reaches develop". This
+His words in full: `F477/request.md`, "2026-12-08 - a task's box ticks when it reaches develop". This
 is an interim ruling, pending that review. Applied: the ident `docs/process/TASK_TICK_BRANCH/` (477 T198). Since 486 T05-T07
 the hand-in ticks the box in the commit carrying the work, which reaches `develop` with it; the promotion and landing tick none.
 

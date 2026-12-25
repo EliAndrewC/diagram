@@ -38,8 +38,8 @@ use state::{Desc, Part, Taking};
 // The lane log's event of a taking.
 pub const TOOK: &str = "spec-taken";
 
-// Whether `p` is a spec file that the lane takes: `specs/<feature>/tasks.md`, a part that it rolled over into, or a file under
-// `specs/<feature>/archive/`.
+// Whether `p` is a spec file that the lane takes: `specs/open/features/<feature>/tasks.md`, a part that it rolled over into, or a file under
+// `specs/open/features/<feature>/archive/`.
 fn spec_file(p: &str) -> bool {
     // the path within the feature's directory, in either layout of `specs/`
     let Some((_, r)) = spec_dir::feature_of(p) else {

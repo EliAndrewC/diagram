@@ -17,11 +17,11 @@ even collected by `make quick`:
 | `tests/full/` (feature 135, 2026-08-27) | the pool sweep, the seed sweeps, the determinism tests, the coverage carriers, the real-map cache round trip | `make done FULL=1` and the AWS check only |
 | `tests/tooling/` | tests that RUN the make/ci/pipeline tooling (+ the whole ci package) | the gate and FULL, never quick (GM 2026-09-27); skipped at the gate while unchanged (never in FULL) |
 
-Feature 135 (GM 2026-08-27, `specs/135-done-test-audit/gm-request.md`, "2026-08-27, the session "Diagram tests"") added the third tree and deleted the
+Feature 135 (GM 2026-08-27, `F135/gm-request.md`, "2026-08-27, the session "Diagram tests"") added the third tree and deleted the
 Makefile's deselect LIST, which had gone stale within a day of T29 - it still named
 `tests/hamletgen/test_driver.py` after the cohort ratchet moved to `tests/gate/`, so the FULL-only
 "seeds 41-44 ratchet" ran in every unlocked gate. A tree cannot go stale that way. The audit ledger is
-`specs/135-done-test-audit/research.md`.
+`F135/research.md`.
 
 Moved tests import their helpers from the source module; a fixture they take comes through the
 tree's `conftest.py` (a parameter name is a use pytest sees and ruff does not). The tier and
@@ -36,7 +36,7 @@ RSS per clone for as long as it lived, could not be shared across clones, and no
 stopped (five daemons, ~2.3 GB, one for a session that had ended). A `SessionEnd` hook and a
 `make quick` sweep (a `dmypy` hook, since removed) managed that for one day; the Rust checker made
 both unnecessary. Measurements and the pick (ty was as fast but has no rule for a missing
-annotation): `specs/142-rust-type-checker/research.md`.
+annotation): `F142/research.md`.
 
 
 ## DECLINED, by the GM (2026-08-26): a persistent test runner
@@ -67,7 +67,7 @@ reuse collection across processes.
 T11 recorded the first: an "elapsed 17 min" that was an estimate, corrected to 11 from the run-log.
 T32 did it again in the other direction - "~45 min" written into the task note at close, when the
 transcript clock says 12.5 min (request 02:19:00Z, final report 02:31:31Z). The GM then planned
-around the wrong number (`specs/503-top-level-tidy/rulings-2026-08-27.md`), which is the whole cost: a wrong clock does not just
+around the wrong number (`F503/rulings-2026-08-27.md`), which is the whole cost: a wrong clock does not just
 misstate one task, it misleads the decision about what kind of task is affordable. The rule stands
 (`GATE_TIME_ATTRIBUTED.clock_read`) and gets a mechanism: **at close, the `given` stamp is already in the entry, so `elapsed` is
 `date -u` minus it - compute it, never type it.** The transcript breakdown for T32: 9.4 min model
@@ -86,7 +86,7 @@ The motivating incident: the reference-hamlet period (feature 133) locked the sc
 two days, exactly as designed, and the tripwire seeds went unrolled the whole time. At the unlock
 four regressions surfaced at once and cost a 20-minute bisect across eight milestone commits to
 attribute - T10, T41 + T32, two new checks - where a look at those seeds on each night would have
-named each culprit while it was still the last commit. The GM, `specs/136-idle-background-tests/gm-request.md`, "The GM's request - verbatim and unedited (2026-08-27, during the landing of feature 133)".
+named each culprit while it was still the last commit. The GM, `F136/gm-request.md`, "The GM's request - verbatim and unedited (2026-08-27, during the landing of feature 133)".
 
 So from 2026-08-27 a session left idle for a staggered wait ran the whole `done` gate in its tree, and the next prompt opened with
 the verdict. The scope lock was relaxed for that run alone (the GM's ruling, 136 D1b); feature 185 retired the lock on 2026-09-05,
@@ -141,7 +141,7 @@ per plate until the walk ended, which the gate's own memory sampler had already 
 `make` run here does get killed, and it was killed between finishing its work and flushing the line the loop watched
 for. A waiter that assumes a process either prints its pattern or is still running waits forever on the third case.
 
-**What was done about it, which is the part worth copying.** The GM's ruling, `specs/227-homestead-envelope-first/request.md`, "The GM's fourth message (2026-09-12), verbatim - the tooling, the defect, the renders, the page". So:
+**What was done about it, which is the part worth copying.** The GM's ruling, `F227/request.md`, "The GM's fourth message (2026-09-12), verbatim - the tooling, the defect, the renders, the page". So:
 
 - the no-poll guard (`rust/guard/command_rules/src/guards/no_poll_hooks.rs`) ADDS the clause to every permitted file-watching wait that lacks one - `writer-alive.sh <the
   file the loop watches>`, `||`-negated for an `until` loop and ANDed for a `while` one - in the same rewrite that

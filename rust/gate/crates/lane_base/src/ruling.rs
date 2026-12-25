@@ -21,7 +21,7 @@ pub fn names_batch(text: &str, id: &str) -> bool {
     })
 }
 
-// The trees whose `specs/*/arbiter.jsonl` are read, once each: the one the verb runs in, then the coordinator's, where the
+// The trees whose `specs/open/features/*/arbiter.jsonl` are read, once each: the one the verb runs in, then the coordinator's, where the
 // arbiter records a ruling before anything commits it. Never the main checkout, which lags behind.
 #[must_use]
 pub fn roots(common: &Path, cwd: &Path) -> Vec<PathBuf> {

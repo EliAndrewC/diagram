@@ -7,7 +7,7 @@ Part 4 of [efficiency-tooling.md](../efficiency-tooling.md), which lists every p
 Feature 258's own report said the shared glossary asset "cannot be scoped away". The GM asked why not,
 and the measurement said the claim was wrong by 114,727 bytes: `record-format` judges VOCABULARY by
 asking whether a word is already defined, a question that needs every term's NAME and never a
-definition (`specs/259-glossary-per-term/research.md` R1).
+definition (`F259/research.md` R1).
 
 So `interactive/assets/glossary/NNNN-<term>.json`, 720 of them at about 154 bytes each, assembled by
 `make glossary` into the `glossary.json` the engine reads and the `glossary.js` the record's pages
@@ -47,12 +47,12 @@ The machinery in one picture, with the GM's rulings and the measurements: `docs/
 <!-- PROCESS: NO_POLLING.busy_waits -->
 - `make done` reports every failure together: fix them all, re-run once. Background the final gate
   and act on its notification; never poll.
-- **Speed work may ALWAYS change maps** (the GM, 2026-10-18, `specs/387-scale-the-placement-loops/request.md`, "Amendment 1, continued - the GM, 2026-10-18 (verbatim, mid-turn)"; earlier 2026-09-30, feature 297). A faster
+- **Speed work may ALWAYS change maps** (the GM, 2026-10-18, `F387/request.md`, "Amendment 1, continued - the GM, 2026-10-18 (verbatim, mid-turn)"; earlier 2026-09-30, feature 297). A faster
   placer that decides differently is held to the rules and the research claims - the cohort, the landing cohort, the gate,
   impl-drift on the code it touched - rather than to identical output; an equivalence test is needed only where an answer is
   kept on purpose.
 - **No port or change is held to its bytes** (the GM, 2026-11-18, feature 449 T180, `docs/process/feature-work/part-2.md` "A differing output is
-  not a regression"). After a round-arbiter ruling held a port's diagnostics to PIL's exact pixels on formats nobody passes, `specs/449-rust-codebase/request.md`, "2026-11-18, exactness again", and *"we should definitely amend our project guidelines and speckit constitution and whatever else we need to
+  not a regression"). After a round-arbiter ruling held a port's diagnostics to PIL's exact pixels on formats nobody passes, `F449/request.md`, "2026-11-18, exactness again", and *"we should definitely amend our project guidelines and speckit constitution and whatever else we need to
   update to clarify this and remove any references to things needing to be bitwise identical or anything like that as an
   exactness standard"*. His rule, for every port and every change, not maps alone: an output may differ from what it replaces -
   bytes, pixels, wording, order, format - so long as everything works: its tests pass, it does its job for its callers, its
@@ -72,7 +72,7 @@ The machinery in one picture, with the GM's rulings and the measurements: `docs/
   indexed.
 - Edit with `Edit`, not heredoc'd Python; a mechanical sweep uses `scripts/gates/l7r-gate.sh patch <file>`.
 <!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.edited_by_tool -->
-- A potentially large file is edited through tooling, never opened and edited by hand (feature 376, GM 2026-10-10, `specs/376-research-group-fixed-costs/request.md`, "The GM's request (verbatim, 2026-10-10, session "Diagram research")"),
+- A potentially large file is edited through tooling, never opened and edited by hand (feature 376, GM 2026-10-10, `F376/request.md`, "The GM's request (verbatim, 2026-10-10, session "Diagram research")"),
   as `make tick` edits `tasks.md`: the research claims sheet through `make research-claim` / `research-claims`. A new
   process that needs one gets its make target with it.
   Foreground-regenerate only the motivating map. Read derived data from the recorded manifest, not by

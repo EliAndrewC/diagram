@@ -81,7 +81,7 @@ main_git_config() {
     fi
 
     # THE PLAN REVIEW RECORD'S MERGE DRIVER (451 T256; here since 494 T93): `.gitattributes` names `merge=plan-review` for
-    # specs/*/plan-review.json, but a driver's command is local git config, which no checkout carries; every worktree shares the main
+    # specs/open/features/*/plan-review.json, but a driver's command is local git config, which no checkout carries; every worktree shares the main
     # checkout's. The stale binary runs (L7R_GATE_STALE_OK): mid-pick a Rust source may hold conflict markers, and a rebuild would fail.
     local driver='L7R_GATE_STALE_OK=1 scripts/gates/l7r-gate.sh plan merge-record %O %A %B' url
     if [ "$(git -C "$MAIN" config --get merge.plan-review.driver || true)" != "$driver" ]; then

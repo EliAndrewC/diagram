@@ -194,7 +194,7 @@ fn by_hand(file: &str) -> String {
     }
 }
 
-// THE OPEN FILES THEIR ONE WRITER ROLLS: whether `file` is a feature's own `specs/<feature>/plan.md` or `tasks.md`. `make task-add`,
+// THE OPEN FILES THEIR ONE WRITER ROLLS: whether `file` is a feature's own `specs/open/features/<feature>/plan.md` or `tasks.md`. `make task-add`,
 // `make tick` and a builder write into them, and only the writer onto `staging` (`make file-staged`, the hand-in's commit) rolls them over,
 // after its merge. So a copy past the bar is not judged, though their parts are. WHY: if each side rolled them over itself, the numbered
 // parts of the two sides would collide when they merge; and if they were held to the bar here, a side's own filing would be refused.

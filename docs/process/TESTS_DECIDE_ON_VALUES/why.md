@@ -19,6 +19,6 @@ decisions they checked take microseconds once what `git` said is a value.
 - `slow_test_rewritten`: tests of 100 ms or more were 42% of the tests and 97% of their time (measured 2026-12-21). The two bars are the
   GM's ruling.
   - A time is read with one test running at once. A loaded machine doubles it, so a time near a bar is taken again before it is judged.
-  - The named lists are `specs/491-fast-tests/kept-slow/`, one file a task, each row a test, its time and its reason.
+  - The named lists are `F491/kept-slow/`, one file a task, each row a test, its time and its reason.
   - Whether slow tests should run at a later stage is held for the GM's ruling, and whether a check should time a test as it is
     written is the process reviewer's to weigh. Until then a new slow test is found only by timing them all again.

@@ -238,7 +238,7 @@ fn bundle(at: At<'_>, lines: &[Value], tries: &[&Value], mark: &str) -> Result<P
     Ok(file)
 }
 
-// The lines that brief the task `name`: each of its ids' box in `tree`'s `specs/<feature>-*` tasks files, and its repair's entry.
+// The lines that brief the task `name`: each of its ids' box in `tree`'s `specs/open/features/<feature>-*` tasks files, and its repair's entry.
 fn task_lines(common: &Path, tree: &Path, name: &str) -> String {
     let (feature, ids) = feature_ids(name);
     let files = |dir: &Path| -> Vec<PathBuf> {

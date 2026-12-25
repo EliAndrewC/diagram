@@ -24,7 +24,7 @@ view; or you edit what the wet paddy's pop-up says of the blue plots. What was d
   measured, and leaving them out pays for decoding the picture.
 - **The picture is a JPEG**, quality 90 at 4:4:4. `raster/encode.rs` pastes its tiles and encodes it in process, one tile decoded at a time.
 
-The measurements and the alternatives priced are in `specs/200-raster-mode-below-the-vector/research.md` and in the specs of features 199,
+The measurements and the alternatives priced are in `F200/research.md` and in the specs of features 199,
 201, 203, 208, 222, 223 and 245; the settings in use are at the constants of `raster.rs`.
 
 ## The blue plot

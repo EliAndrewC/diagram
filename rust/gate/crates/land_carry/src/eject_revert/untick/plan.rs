@@ -41,7 +41,7 @@ fn own(text: &str, id: &str) -> Vec<(usize, usize)> {
         .collect()
 }
 
-// Whether the open plan of `dir` (`specs/<name>/`) holds a section of `id`'s own at `rev`.
+// Whether the open plan of `dir` (`specs/open/features/<name>/`) holds a section of `id`'s own at `rev`.
 fn open_at(tree: &Path, rev: &str, dir: &str, id: &str) -> bool {
     let read = |rel: &str| show(tree, rev, &format!("{dir}{rel}"));
     !own(&plan_parts::full_at(&read, tree, rev, dir), id).is_empty()

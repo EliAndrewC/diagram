@@ -1,5 +1,5 @@
 // The findings on code the change left unchanged, which are carried - filed into an open task - rather than held against the
-// change; and the push's claims gate. The carry's record is `specs/<feature>/claims-carried.jsonl`. Here too are the known
+// change; and the push's claims gate. The carry's record is `specs/open/features/<feature>/claims-carried.jsonl`. Here too are the known
 // drifts, and what the gate refuses and what it warns of.
 
 use std::collections::{BTreeSet, HashMap, HashSet};

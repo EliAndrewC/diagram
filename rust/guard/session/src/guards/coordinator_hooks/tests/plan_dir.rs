@@ -1,4 +1,4 @@
-// `COORDINATOR_ONLY_ORCHESTRATES.git_writes`, a feature's plan directory: a git write naming `specs/<f>/plan`, where the plan's
+// `COORDINATOR_ONLY_ORCHESTRATES.git_writes`, a feature's plan directory: a git write naming `specs/open/features/<f>/plan`, where the plan's
 // rolled-over parts lie, is a spec write as a feature's directory is.
 
 use super::{bash, put, refused, world};

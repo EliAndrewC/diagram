@@ -133,7 +133,7 @@ reached ticked tasks and main with no MODE 1 check.
 
 You are given: the GM's `request.md` VERBATIM, the accepted `spec.md`, and `plan.md`. Do this:
 
-1. **Record the digest FIRST**, before the plan: `sha256sum specs/NNN-slug/plan.md`. The record
+1. **Record the digest FIRST**, before the plan: `sha256sum specs/open/features/NNN-slug/plan.md`. The record
    is refused if the plan changed meanwhile. A plan split into `plan/` parts is reviewed on a bundle (below), whose MANIFEST
    gives each digest: the record reads such a plan whole, and the index file's own digest is refused.
 2. **Read the WHOLE plan and find the decisions yourself.** List every decision the plan makes that
@@ -221,7 +221,7 @@ method), or - in the Review history only - a round label (`on round N's own run`
   `make quick` runs spec-lint check 5, which finds the same thing mechanically; you are the backstop for
   a spec that reached you without it.
 - **Where a figure carries a key, verify it by RE-RUNNING the entry's `command`**, not by reading the
-  number. `make figures SPEC=specs/NNN-slug` re-runs every recorded command and restores the file. A
+  number. `make figures SPEC=specs/open/features/NNN-slug` re-runs every recorded command and restores the file. A
   COUNT that moved is a finding. A TIMING carries `varies` and a band, and the load at both ends of its
   run: one outside its band is worth a sentence, not a verdict, because this container is shared.
 - **You remain free to measure independently** (feature 239 FR-013). The contract removes your having to

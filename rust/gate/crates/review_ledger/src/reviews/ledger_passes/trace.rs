@@ -105,7 +105,7 @@ pub fn feature_questions(num: &str, repo: &Path, env: &Env) -> Result<BTreeSet<S
         }
     }
     let prefix = format!("{num}-");
-    // a feature's directory stands under `specs/` itself or under `specs/<open|closed>/features/`
+    // a feature's directory stands under `specs/` itself or under `specs/open/features/<open|closed>/features/`
     let mut dirs = l7r_gate_core::spec_dir::all(repo);
     dirs.retain(|d| l7r_gate_core::spec_dir::name(d).starts_with(&prefix));
     dirs.sort_by_key(|d| l7r_gate_core::spec_dir::name(d));

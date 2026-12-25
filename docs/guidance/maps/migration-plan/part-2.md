@@ -47,19 +47,19 @@ Ordered by value per unit of effort, not by tier.
 5. **Village tier** - the first new generator. Biggest single step in the project: it must learn the
    institutions (headman, shrine, tax-free plots) and multi-field composition, and the village's funerary
    grounds - its cremation ground and its own burial ground (the GM's ruling of 2026-09-27; the owed list is
-   `specs/350-village-funerary-grounds-headman-gate/`), and the shrine's
+   `F350`), and the shrine's
    wood in the form of the country-shrine program's knob 8, `grove form` - behind, behind and sides, sides or
    all around, by the hall's ground, rolled among the forms that fit, its edge never ruled (feature 279; the owed entry
    "the village generator draws no shrine grove, sacred tree or basin"). The scripted village MUST gate the
-   headman's house: the nagayamon was the headman's right, and the GM confirmed it on 2026-09-28 (`specs/269-research-backfill/rulings-2026-09-28.md`, "The GM's rulings on 269's escalated findings (verbatim, 2026-09-28)";
-   research/questions/0030-the-headmans-house-and-the-rich-farmers-homestead-shoya-gono.html and 520; `specs/269-research-backfill/rulings-2026-09-28.md`). The hand-drawn village maps
+   headman's house: the nagayamon was the headman's right, and the GM confirmed it on 2026-09-28 (`F269/rulings-2026-09-28.md`, "The GM's rulings on 269's escalated findings (verbatim, 2026-09-28)";
+   research/questions/0030-the-headmans-house-and-the-rich-farmers-homestead-shoya-gono.html and 520; `F269/rulings-2026-09-28.md`). The hand-drawn village maps
    are not changed for it. The rest of what 269 left owed here (the headman's kura or a village gogura, the house's
    size, the cluster's spacing, the dosojin at the entrance) is in the same feature (350). The architectural
    question this step used to be expected to surface - whether the hamlet generator (then the Python `hamletgen/`) generalizes or whether
    tiers share a stage library - is **ANSWERED**, see below.
 6. **Town, then provincial city.**
 7. **Capital** - last, scripted like every other tier (the GM, 2026-10-07: Shiro Daika's hand pass is
-   dropped; `legacy-hand-authored-pool/capitals/shiro-daika` stays as an exhibit, in the legacy pool since 2026-10-08). Its design inputs are `specs/344-fabric-first-generation-research-direction/`,
+   dropped; `legacy-hand-authored-pool/capitals/shiro-daika` stays as an exhibit, in the legacy pool since 2026-10-08). Its design inputs are `F344`,
    "Fabric-first generation".
 
 ### The architecture question, ANSWERED (GM 2026-08-17, feature 119)

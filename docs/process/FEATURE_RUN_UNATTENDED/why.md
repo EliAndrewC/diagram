@@ -13,7 +13,7 @@ where they left it.
   soft cap is the line because past it the week's allowance is a reason to stop, and under it there is none. Its value and the file that
   holds it are in `docs/process/BUILDER_ACCOUNT_BY_KNOB/why.md`, under `soft_cap_not_for_keys`.
   - A parked stage is a hamlet stage under `rust/parked/src/` that the GM asked the session to stop before and talk about
-    (`specs/449-rust-codebase/request.md`, 2026-11-21). Where only such tasks are open, the stop is one he asked for, so it passes.
+    (`F449/request.md`, 2026-11-21). Where only such tasks are open, the stop is one he asked for, so it passes.
   - A figure whose week has ended is the last week's and says nothing of this one, so it holds nothing back. Why a figure that is missing
     altogether lets the set-down through is unexplained.
   - A goal armed with a cap of its own is to be worked to that cap, so it stands in the soft cap's place.

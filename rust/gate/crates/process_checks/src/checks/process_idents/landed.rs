@@ -26,8 +26,8 @@ type Key = (String, String);
 // The marker of a commit's line in the log read here, its committer day after it.
 const MARK: &str = "@@commit ";
 
-// The task files of every feature in either layout (`l7r_records::features::lookup`: `specs/<feature>/`, and
-// `specs/<folder>/features/<feature>/`), a `*` for each level: a `**` keeps git from pruning the walk by directory, which took more
+// The task files of every feature in either layout (`l7r_records::features::lookup`: `specs/open/features/<feature>/`, and
+// `specs/open/features/<folder>/features/<feature>/`), a `*` for each level: a `**` keeps git from pruning the walk by directory, which took more
 // than a third longer over the same output. The spec root is cut from each: the move of `specs/` writes such a pattern for the new layout
 // alone (`numbered.rs`), and the history these read has both.
 const PATHS: [&str; 10] = [

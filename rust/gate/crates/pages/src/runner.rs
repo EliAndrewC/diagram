@@ -213,7 +213,7 @@ pub fn new_item(ctx: &Ctx, brief: &str, write: bool) -> Result<Value, Stop> {
     )
 }
 
-// The feature's directory from the root (`specs/NNN-slug` or `specs/open/features/NNN-slug`) for a brief under it, else "".
+// The feature's directory from the root (`specs/open/features/NNN-slug` or `specs/open/features/NNN-slug`) for a brief under it, else "".
 #[must_use]
 pub fn brief_feature(brief: &str, cwd: &str) -> String {
     use l7r_gate_core::spec_dir::{read_in, PathRead};

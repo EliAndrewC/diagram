@@ -124,7 +124,7 @@ pub fn problem(text: &str, messages: &[String]) -> &'static str {
     }
 }
 
-// Is this `specs/NNN-slug/spec.md` a new feature, rather than one that HEAD holds at this path or under another number, or that
+// Is this `specs/open/features/NNN-slug/spec.md` a new feature, rather than one that HEAD holds at this path or under another number, or that
 // the other side of a merge holds?
 // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.new_features_only
 pub(crate) fn is_new(top: &str, rel: &str, slug: &str) -> bool {
@@ -282,7 +282,7 @@ enum Close {
 static CLOSE_ASKED: LazyLock<Mutex<BTreeMap<(String, String), Close>>> =
     LazyLock::new(|| Mutex::new(BTreeMap::new()));
 
-// What the close check says of `specs/<dir>` in the tree `top`. The state rule asks it of a feature whose only open box is the GM
+// What the close check says of `specs/open/features/<dir>` in the tree `top`. The state rule asks it of a feature whose only open box is the GM
 // review. It is asked of the tree as it stands and not at the revision being read, because the implementation check reads the
 // working tree and its history and no revision can answer it. The guard and `make open-features` then agree on the feature's
 // state.

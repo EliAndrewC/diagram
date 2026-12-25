@@ -13,7 +13,7 @@ Use on the questions `make record-owed` names (their visible words changed - fea
 
 Why it is on Opus, at medium effort: Sonnet was
 tried on recorded runs with this pre-pass in hand, at medium and then at high effort -
-`specs/251-tiered-subagent-checks/research.md` R5 and R7 - and both times it found what the patterns found and
+`F251/research.md` R5 and R7 - and both times it found what the patterns found and
 the stray markup, and MISSED what only reading finds: a session note
 worded as prose, the one history passage left on a page, a sentence contradicting the clause before it, a
 drawing term with no definition. Those are this agent's whole reason, so the model stayed. Opus at MEDIUM found every one of them on

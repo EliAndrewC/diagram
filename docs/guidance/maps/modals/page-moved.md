@@ -22,7 +22,7 @@ check of the Guesses tab). Answer them with `make modal-bundle KIND=<key> FOR=mo
 the dispatch, then `make record-checked`. **The push REFUSES** (`scripts/gates/entry-gate.sh`, the record gate) until every owed unit
 is answered, or discharged with `RECORD_CHECKS_OK="<why>"`, which goes to `.git/l7r-records/bypass-log/` and `make audit`. A modal still
 in the old form owes `entry-drift` instead (`l7r-gate record entry-owed`, `rust/gate/crates/owed/src/record/entry.rs`), which `ENTRY_DRIFT_OK="<what moved, and why no modal
-is now wrong>"` discharges. It is enforced on the GM's ruling, `specs/234-entry-owed-when-the-record-moves/request.md`, "The GM's request, as written". No mechanical key separates "this page now says something different" from "this page was
+is now wrong>"` discharges. It is enforced on the GM's ruling, `F234/request.md`, "The GM's request, as written". No mechanical key separates "this page now says something different" from "this page was
 maintained" - that is a judgment about meaning, so the session supplies it in writing.
 
 <!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.other_checks_no_answer -->

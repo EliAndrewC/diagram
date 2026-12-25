@@ -146,10 +146,6 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
-      "name": "specs/485-task-procedures-by-kind/arbiter.jsonl"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "S89"
     },
     {
@@ -407,114 +403,6 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
       "name": "rust/gate/crates/measure/src/preflight/tests.rs"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "specs/375-enforced-wave-process/plan.md"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "specs/375-enforced-wave-process/spec.md"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "specs/375-enforced-wave-process/tasks.md"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "specs/405-engine-findings-from-385/landing-analysis-2.md"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "specs/405-engine-findings-from-385/plan-done.md"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "specs/405-engine-findings-from-385/plan.md"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "specs/405-engine-findings-from-385/tasks.md"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "specs/449-rust-codebase/archive/plan-done/003-T050-T75.md"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "specs/449-rust-codebase/archive/plan-done/004-T011-T86.md"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "specs/449-rust-codebase/archive/plan-done/033-T061-T417.md"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "specs/449-rust-codebase/archive/tasks-done/001-T001-T147.md"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "specs/449-rust-codebase/archive/tasks-done/003-T222-T288.md"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "specs/451-time-retro-and-efficiency/archive/tasks-done/001-T01-T88.md"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "specs/451-time-retro-and-efficiency/archive/tasks-done/003-T161-T240.md"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "specs/451-time-retro-and-efficiency/archive/tasks-done/008-T434-T466.md"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "specs/462-efficiency-backlog/tasks-done.md"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "specs/477-lane-builder-followups/archive/plan-done/143-T408-T409.md"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "specs/477-lane-builder-followups/archive/tasks-done/130-T331-T331.md"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "specs/477-lane-builder-followups/archive/tasks-done/134-T330-T330.md"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "specs/477-lane-builder-followups/plan-review.json"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "specs/481-guard-process-idents/archive/tasks-done/007-T10-T10.md"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "specs/483-process-ident-format/plan.md"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "specs/483-process-ident-format/queue.txt"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "specs/483-process-ident-format/request/03-the-gm-s-second-review-of-the-pilot-2026.md"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "specs/483-process-ident-format/request/04-the-gm-on-one-procedure-for-every-kind.md"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "specs/483-process-ident-format/tasks.md"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "specs/484-docs-dev-cleanup/archive/tasks-done/001-T01-T38.md"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",

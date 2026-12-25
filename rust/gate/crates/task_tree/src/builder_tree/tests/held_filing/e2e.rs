@@ -8,7 +8,7 @@ use crate::world::{env, layout_world, words};
 
 const STAGING: &str = "refs/heads/staging";
 
-// One held filing of the clone's HEAD: `staging` gets HEAD's tree less `specs/482-held` as a commit over its tip, and the clone
+// One held filing of the clone's HEAD: `staging` gets HEAD's tree less `F482` as a commit over its tip, and the clone
 // moves to HEAD merged with it, the drafts kept in its tree.
 fn file_held(root: &std::path::Path) {
     let head = git(root, &["rev-parse", "HEAD"]);

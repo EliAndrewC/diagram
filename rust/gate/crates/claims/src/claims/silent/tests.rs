@@ -188,7 +188,7 @@ fn the_develop_branch_layout_s_trees_each_keep_their_own_searches() {
 
 // The migration to the coordinator's worktree moves the clone's `claims-searched.json` to where the coordinator's tree reads it: its OWN
 // git directory (`own_git_dir` of the registry's coordinator tree), never the common directory, which every tree would share. The move's
-// destination is read off the entry naming the file in `specs/463-develop-branch-layout/migration.md`, so that a document that sends it
+// destination is read off the entry naming the file in `F463/migration.md`, so that a document that sends it
 // into the common directory is red.
 #[test]
 fn step_8_moves_the_clone_s_searches_where_the_coordinator_reads_them() {

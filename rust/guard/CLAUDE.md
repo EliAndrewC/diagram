@@ -1,7 +1,7 @@
 # `rust/guard/` - the guards on Claude Code's tool calls
 
 One binary, `l7r-guard`. Claude Code calls it once a hook event through `scripts/hooks/l7r-guard.sh`; it reads the input, runs every
-guard in a fixed order and merges their answers (`specs/449-rust-codebase/contracts/guard-protocol.md`).
+guard in a fixed order and merges their answers (`F449/contracts/guard-protocol.md`).
 
 **Where a guard stands.** `src/` holds `guards()`, the fixed order, with the command line, the suites' tools and the test of the Stop guards' one-second budget (`stop_budget.rs`). All but five guards are in seven
 family crates, each under its `src/guards/`:

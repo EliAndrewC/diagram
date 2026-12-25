@@ -4,7 +4,7 @@
 # WHY. Every exception takes an independent check (docs/process/feature-work/part-1.md), and review-gate.sh holds it
 # for a SPEC. A plan is written after that verdict and nothing read it, so feature 239's plan narrowed its
 # accepted spec - framed as an open question, not as a narrowing - and the narrowing reached ticked tasks
-# and main unchecked (specs/243-plan-decisions-reviewed-before-tasks/research.md R1).
+# and main unchecked (F243/research.md R1).
 #
 # WHY AT THE PUSH AS WELL AS AT `make tick`. A box can be ticked by a hand edit of tasks.md, and nothing
 # refuses that (spec D4). So every feature the delta touches - the set review-gate.sh check 1 judges - that

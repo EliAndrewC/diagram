@@ -5,9 +5,9 @@ Part 1 of [process-decisions.md](../process-decisions.md), which lists every par
 ## Open: the talk before the port resumes (449 T437)
 
 The questions raised by the GM on 2026-11-25 (fourteen that day), are listed with their context and the measurements each needs in
-`specs/449-rust-codebase/port-talk-agenda.md`. The figures come from `make task-time` (the task time breakdown, 451
+`F449/port-talk-agenda.md`. The figures come from `make task-time` (the task time breakdown, 451
 T243) and `make where-time`. When the talk decides an item, its entry moves here, and the agenda keeps one line pointing
-at it. The fresh session that holds the talk starts from `specs/449-rust-codebase/port-talk-handoff.md` (what landed
+at it. The fresh session that holds the talk starts from `F449/port-talk-handoff.md` (what landed
 overnight, what is closed under the pre-approval, what is the GM's to decide, how to restore a new container).
 
 ## The audit register (451 T259)
@@ -28,7 +28,7 @@ no entry names yet are `make audits`' BACKFILL list (451 T260).
 
 ## Decisions NOT to do something are recorded the same way (the GM, 2026-11-25)
 
-The GM, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25: the audit register (451 T259)". An option weighed and declined gets an entry
+The GM, `F451/request.md`, "2026-11-25: the audit register (451 T259)". An option weighed and declined gets an entry
 here like any decision: the question, the option, the GM's words or the measurement that declined it (dated, with its
 reproducing command), and **what would reopen it** - the measurement or change that would make it worth doing (the declined
 option's falsifier). A later session that wants the option starts from its entry and shows the reopening condition holds.
@@ -39,11 +39,11 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
 
 - **Raising the builders' context cap to 600k** (declined 2026-11-25 on measurement: across 61,271 builder turns since
   2026-11-19, time a wash at every size from 300k to 800k and tokens favoring the handoff, 33% fewer at 300k; method in
-  specs/449-rust-codebase/port-talk-agenda.md item 12). Reopens if the handoffs' re-read minutes exceed the slow-turn minutes
+  F449/port-talk-agenda.md item 12). Reopens if the handoffs' re-read minutes exceed the slow-turn minutes
   they save by more than noise AND tokens stop favoring the handoff.
 - **A terse output style for the main session** (not adopted 2026-11-25: the main session is about 8% of output tokens, most of
   it reasoning, briefs and commands, and the GM likes the conversational style). Reopens if the main session's visible reply
-  tokens become a significant share of the day's output. The GM, 2026-11-26, `specs/503-top-level-tidy/rulings-2026-11-26/part-2.md`, "A terse output style for the main session (2026-11-26)"
+  tokens become a significant share of the day's output. The GM, 2026-11-26, `F503/rulings-2026-11-26/part-2.md`, "A terse output style for the main session (2026-11-26)"
 - **Shallow clones** (not adopted 2026-11-25: a clone's git history is 404 MB; the disk was the build caches). Reopens if the
   object store grows past a gigabyte or so.
 - **The pool-idle Stop's ranking keyed finer** (declined 2026-12-10 on measurement, 477 T339: the lane runner's housekeeping
@@ -66,13 +66,13 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
   - *Dropping a tree's coverage build at each landing*: free for a worktree that ends at its landing (the sweep already takes a
     removed worktree's build directory, 451 T245); for a tree that lands again each drop costs a cold coverage build, up to
     512 s against 123 s warm, to free about 41 GB (the session clone) and 24 GB (the landing tree). Declined under the
-    pre-approval, and by the GM's own word, 2026-11-26, `specs/503-top-level-tidy/rulings-2026-11-26/part-2.md`, "Three build levers for disk and time (2026-11-26)". Reopens only on his word.
-  - THE PRINCIPLE, for every disk rule (the GM, 2026-11-26, on an idle cache the host session's scan had found), `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: the disk work and the principle behind it (451 T301, T278)". A cache is evicted for being unreusable (its tree removed, its hashes no live build
+    pre-approval, and by the GM's own word, 2026-11-26, `F503/rulings-2026-11-26/part-2.md`, "Three build levers for disk and time (2026-11-26)". Reopens only on his word.
+  - THE PRINCIPLE, for every disk rule (the GM, 2026-11-26, on an idle cache the host session's scan had found), `F451/request.md`, "2026-11-26: the disk work and the principle behind it (451 T301, T278)". A cache is evicted for being unreusable (its tree removed, its hashes no live build
     configuration can produce) or under real disk pressure (below 20% free), never for being idle (451 T278, T301). What the
     measurement found instead: 20 of cover-gate's 21 GB of incremental data is stale variants (the sweep keeps 16 a crate,
     after 12 idle hours); pruning them sooner is 451 T278.
 
-- **Building the fix beside its reproduction** (declined 2026-11-26 on measurement; the GM's question that day, `specs/503-top-level-tidy/rulings-2026-11-26/part-2.md`, "Building the fix beside its reproduction (2026-11-26)"). Over 47 defect fixes of 2026-11-24..26 (42 builder
+- **Building the fix beside its reproduction** (declined 2026-11-26 on measurement; the GM's question that day, `F503/rulings-2026-11-26/part-2.md`, "Building the fix beside its reproduction (2026-11-26)"). Over 47 defect fixes of 2026-11-24..26 (42 builder
   chains; `docs/records/measurements/2026-11-26/split-reproduction/m16-results.md`, its scripts beside it): the diagnosis in the brief was
   confirmed in 18, narrowed or widened in 13, wrong in 8 and no defect in 3; the reproduction is 2 to 4 minutes of a 34-minute
   median; a split would have saved 4 to 38 wall minutes of 1,440 builder-minutes (0.3% to 2.6%) for about 480 extra
@@ -95,7 +95,7 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
   THE FINDING THAT MATTERS MORE, open for the GM: on its pinned tier the check agreed with its own recorded rulings on 53% of
   items across twelve replays and cut something the recorded verdict had sent to him in 5 of 12 runs - the filter that decides
   what reaches him varies run to run.
-- **A merge driver for a feature's `tasks.md` and `plan.md`, and one file a task** (declined 2026-11-26 by the GM, `specs/459-multi-session-builders/request.md`, "The GM's request (verbatim)").
+- **A merge driver for a feature's `tasks.md` and `plan.md`, and one file a task** (declined 2026-11-26 by the GM, `F459/request.md`, "The GM's request (verbatim)").
   Within one session `make carry` keeps both sides (451 T289); across sessions no two append to one feature's files. One file a
   task stays a question of how features are laid out, for the structural discussion, not of conflicts. **Closed 2026-12-19**: the GM
   took one file a task (F498); [part-11.md](part-11.md), "Every task is a file of its own".
@@ -106,7 +106,7 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
   collide with carries or gates in the clone. *(History: since 463's cutover, 2026-12-02, the session's own tree is itself a
   worktree, `/diagram/.worktrees/coordinator`, the pool's reserved `coordinator` entry; the session still edits there, never in a
   pool tree, so one writer a tree stands.)*
-- **Keeping a builder alive for follow-up** (declined 2026-11-26 by the GM, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: two tiers of checking, and the plan review's later rounds (451 T308)"): a later fix, a gate failure or even a design that proved wrong, goes to a fresh agent briefed from the plan
+- **Keeping a builder alive for follow-up** (declined 2026-11-26 by the GM, `F451/request.md`, "2026-11-26: two tiers of checking, and the plan review's later rounds (451 T308)"): a later fix, a gate failure or even a design that proved wrong, goes to a fresh agent briefed from the plan
   section, the commit and the report. That day two fresh builders closed out others' work in 8 and 22 minutes while the
   originals had ended at 230k to 296k of their 300k. Reopens if a fresh builder is measured to cost markedly more than the
   original would have on a class of follow-up.
@@ -127,7 +127,7 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
 **Question.** A builder's report enters the coordinating session's context and is re-read on every later turn (the talk's item
 14). Would a fixed short format be shorter with nothing lost?
 
-**Decided** - adopted: `scripts/container/builder-report-format.md`, read by a builder at its stop point. The GM, 2026-11-25, `specs/503-top-level-tidy/rulings-2026-11-25.md`, "The builders' report has a fixed format (2026-11-25)" (item 14's report format, adopted if shorter with nothing lost), and 2026-11-26, `specs/503-top-level-tidy/rulings-2026-11-26/part-2.md`, "The builders' report has a fixed format (2026-11-26)".
+**Decided** - adopted: `scripts/container/builder-report-format.md`, read by a builder at its stop point. The GM, 2026-11-25, `F503/rulings-2026-11-25.md`, "The builders' report has a fixed format (2026-11-25)" (item 14's report format, adopted if shorter with nothing lost), and 2026-11-26, `F503/rulings-2026-11-26/part-2.md`, "The builders' report has a fixed format (2026-11-26)".
 
 **Measurement** (2026-11-26, read-only over the coordinating session's transcript;
 `docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-11-26/report-format/`,

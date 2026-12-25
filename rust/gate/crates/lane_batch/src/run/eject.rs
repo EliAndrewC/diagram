@@ -90,7 +90,7 @@ fn whole(
     Ok(filed)
 }
 
-// The repair a ruling asks for: each hold of a stopped batch whose ruling the clone's `specs/<spec>/arbiter.jsonl` now records is
+// The repair a ruling asks for: each hold of a stopped batch whose ruling the clone's `specs/open/features/<spec>/arbiter.jsonl` now records is
 // filed as one repair entry (`why` `arbiter`, its units the ruling, `attempt` the trigger), then an `eject` line for each held
 // change naming it (`of_batch`, `crate::tripwire`'s doc) and one `owed` line. True where one was filed. A kill between the entry
 // and its lines files it again under the same id (`repairs::file`). The clone is the coordinator's tree

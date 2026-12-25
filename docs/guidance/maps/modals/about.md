@@ -12,7 +12,7 @@ shed, hen coop, a shrine hall.
    boards); whether its doorways closed (doors, shutters) or stood open. (GM)
 3. **How many.** Residents for a dwelling, the goods or harvest held for a store, the animals for a byre or coop - as a
    typical figure with a low and a high one, the low and high being ordinary cases, not records. Its size belongs here too
-   when the record gives it. (GM, `specs/319-modal-writeups/request.md`, "Request (GM, 2026-10-03, verbatim)")
+   when the record gives it. (GM, `F319/request.md`, "Request (GM, 2026-10-03, verbatim)")
 
 **M6. A ground or a plot that is not a field crop** - the kitchen garden, the threshing yard, a grave ground, a pond. (inferred;
 settled on the garden pilot's checks, 2026-10-04)
@@ -34,7 +34,7 @@ clause that it is not recorded ("how many hens a household kept is not recorded"
 bullet (M11) - labeled UNRESEARCHED where nobody has searched yet (it waits on the backlog, `make research-backlog`), GUESS
 where a search found nothing. A search still comes first where the answer is foundational or the guess is likely visibly
 wrong (`research-doctrine.md`). Never a figure the record does not give, stated as fact. (GM: *"certainly for accuracy, and
-consistency with the research"*; the spec's Assumption; the backlog, the GM 2026-11-25, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-25, a research backlog: UNRESEARCHED, no search before a guess")
+consistency with the research"*; the spec's Assumption; the backlog, the GM 2026-11-25, `F451/request.md`, "2026-11-25, a research backlog: UNRESEARCHED, no search before a guess")
 
 **M10. Where it stands is said only as the reader sees it.** One sentence at most on where the thing is found ("one stands
 beside each farmhouse, on the sunny side of the yard") when that helps a reader find it or picture it. The placement rules -

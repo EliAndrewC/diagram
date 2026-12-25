@@ -20,7 +20,7 @@ use super::reply;
 use crate::Reply;
 
 // The file `file` of the past feature whose directory is named `name`, wherever it stands in the tree at `root`; the plain
-// `specs/<name>/` path where it stands nowhere.
+// `specs/open/features/<name>/` path where it stands nowhere.
 fn feature_file(root: &Path, name: &str, file: &str) -> std::path::PathBuf {
     l7r_records::features::spec_dir::file(root, name, file)
 }

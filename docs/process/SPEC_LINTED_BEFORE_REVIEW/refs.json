@@ -299,6 +299,10 @@
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/why.md",
       "name": "docs/records"
+    },
+    {
+      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/why.md",
+      "name": "specs/open/features"
     }
   ],
   "rules": [

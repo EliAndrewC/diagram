@@ -2,7 +2,7 @@
 # Tests for event-log-hooks.sh - every hook event becomes one line of the feature's event log (feature 375, FR-008).
 # Run: tests/hooks/test-event-log-hooks.sh   (exit 0 = all green)
 #
-# Each case drives the REAL hook with the payload shapes measured on 2026-10-10 (specs/375-enforced-wave-process/
+# Each case drives the REAL hook with the payload shapes measured on 2026-10-10 (F375
 # measurements.json `subagent-stop-probe`: a background agent's PostToolUse carries tool_response.agentId, its
 # SubagentStart and SubagentStop the same agent_id) inside a throwaway clone with a `.tooling/feature.json`.
 set -uo pipefail

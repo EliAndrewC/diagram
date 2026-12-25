@@ -77,12 +77,12 @@ pub struct Settings<'a> {
     pub claim: &'a dyn Fn(&str) -> Result<PathBuf, String>,
 }
 
-// The feature number of a spec directory `d` (`477` of `specs/477-x`).
+// The feature number of a spec directory `d` (`477` of `F477`).
 pub(crate) fn number(d: &Path) -> String {
     dir_name(d).split('-').next().unwrap_or_default().to_owned()
 }
 
-// The name of a spec directory `d` (`477-x` of `specs/477-x`), as a repair entry's `feature` names it.
+// The name of a spec directory `d` (`477-x` of `F477`), as a repair entry's `feature` names it.
 pub(crate) fn dir_name(d: &Path) -> String {
     d.file_name()
         .unwrap_or_default()

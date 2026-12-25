@@ -1,5 +1,5 @@
 // A FEATURE'S HANDOFF ROLLED OVER BY SESSION. Each write and check session of a research feature's queue appends its `## Session <name>`
-// section to `specs/<feature>/briefs/handoff.md` with `make append`, so the file grows a section a session, and past the md-size bar the
+// section to `specs/open/features/<feature>/briefs/handoff.md` with `make append`, so the file grows a section a session, and past the md-size bar the
 // queue's filing is refused at its end. So an append that would take the handoff to [`BAR`] first moves its whole earlier sections -
 // every one before the last `## ` heading, or every one where the line itself opens the next - into the next numbered part,
 // `handoff-<n>.md`, and leaves a pointer line naming them where they stood. The session's own section stays whole in the head, the file
@@ -14,10 +14,10 @@ use l7r_records::features::py_parent;
 // The md-size bar (`l7r_gate_tree::checks::MD_SIZE_CAP`), which the handoff is held within.
 pub const BAR: usize = 20_000;
 
-// Whether `path` is a feature's handoff, `specs/<feature>/briefs/handoff.md`.
+// Whether `path` is a feature's handoff, `specs/open/features/<feature>/briefs/handoff.md`.
 #[must_use]
 fn is_handoff(path: &Path) -> bool {
-    // the feature's directory in either layout of `specs/`, `specs/<feature>` or `specs/open/features/<feature>`
+    // the feature's directory in either layout of `specs/`, `specs/open/features/<feature>` or `specs/open/features/<feature>`
     let text = path.to_string_lossy();
     l7r_gate_core::spec_dir::read_in(&text).is_some_and(|r| {
         matches!(r.unit, l7r_records::features::lookup::Unit::Feature(_))

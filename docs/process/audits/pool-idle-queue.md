@@ -17,8 +17,8 @@ covers: rule of scripts/container/builder-brief.md: the queue is a file (queue.t
 ---
 
 451 T313, with T395 and the first half of T297 (`rust/guard/shared/queue/src/builder_queue.rs`, `rust/gate/crates/task_brief/src/builder_queue.rs`,
-`rust/guard/builders/src/guards/pool_idle_hooks.rs`). The GM, 2026-11-26, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-26: the tooling keeps the builder pool full (451 T313)". The queue is
-`specs/<feature>/queue.txt`, one entry a line (a dispatch: its tasks, its kind, its crates and files, what it waits on); `make queue`
+`rust/guard/builders/src/guards/pool_idle_hooks.rs`). The GM, 2026-11-26, `F451/request.md`, "2026-11-26: the tooling keeps the builder pool full (451 T313)". The queue is
+`specs/open/features/<feature>/queue.txt`, one entry a line (a dispatch: its tasks, its kind, its crates and files, what it waits on); `make queue`
 lists it with each state computed - landed, built, in flight, waiting, READY; `make builder-next` and `make builder-done`'s first
 step name the next READY entry (performance work first, FR-013) that overlaps no task holding a tree, with its `make builder-brief` command; and the coordinating
 session's Stop is refused while a pool tree stands free, fewer than `L7R_BUILDERS` trees are held and such an entry exists.
@@ -39,7 +39,7 @@ entry since its take on its `done` line; an entry is built when a done line name
 naming none counts as before - the larger of the two, not their sum, so a successor briefed by hand without `ENTRY=` re-offers an
 entry (seen) rather than skip one (unseen). Removing a line before its task lands renames the entries after it: the header of
 every queue.txt says a line stays. (2) "carried" is the done ref being gone, so a carry finished by hand reads as waiting until the next
-`make builder-done` clears the ref. (3) this reverses 451 T183's retirement of T88's Stop block (D10, on the GM's words that the block does nothing and adds nothing to the context while the session is active, `specs/451-time-retro-and-efficiency/request.md`, "2026-11-23, Stop hooks that keep the session busy, and a timer in their place"): T313's words are later; the block is one short message naming one command.
+`make builder-done` clears the ref. (3) this reverses 451 T183's retirement of T88's Stop block (D10, on the GM's words that the block does nothing and adds nothing to the context while the session is active, `F451/request.md`, "2026-11-23, Stop hooks that keep the session busy, and a timer in their place"): T313's words are later; the block is one short message naming one command.
 
 The rule is deliberately thin (the closing half, 2026-11-27): the GM is weighing whether the primary session becomes a pure
 orchestrator, so the guard holds no state and reads nothing of its own - everything it judges is `l7r_queue::builder_queue::idle`,

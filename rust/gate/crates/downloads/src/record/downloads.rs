@@ -26,7 +26,7 @@ pub mod parts;
 // The canonical list, a folder of parts ([`parts`]).
 pub const CANON: &str = "research/to-download";
 const STATE: &str = "research/to-download.state.json";
-const HIGH_RISK: &str = "specs/312-uncited-source-catalog/high-risk-sources.md";
+const HIGH_RISK: &str = "F312/high-risk-sources.md";
 const USAGE: &str = "usage: l7r-gate record downloads import [--gm F] [--high-risk F] | ingest [--keep IDS] [--drop IDS] [--mark ID=STATE ...] | sync | add <draft.md> | check [--base REF] | selftest | tag\n";
 
 fn compiled(pattern: &str) -> Regex {

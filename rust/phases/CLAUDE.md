@@ -1,7 +1,7 @@
 # `rust/phases/` - the hamlet generator
 
 A hamlet drawn from its spec, one stage after another; `make hamlet SPEC=<spec>` runs it. Each stage's work budget is derived in
-`specs/444-work-budget-program/phases/`. The stages after `waterward` are set aside in `rust/parked/`. Paths are under `src/`.
+`F444/phases/`. The stages after `waterward` are set aside in `rust/parked/`. Paths are under `src/`.
 
 While `make switches` shows `map-work` at `off`, `make done`'s `seeds` step still builds this crate and rolls seeds through it; no other
 check compiles or tests it.

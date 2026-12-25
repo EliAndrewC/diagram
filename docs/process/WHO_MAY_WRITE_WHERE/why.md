@@ -51,7 +51,7 @@ directory, which the shell refuses; a directory a file tool names (`rm -r`, a `c
   none, no path is the agent's own and the commit is refused, the refusal asking for a message that opens with the feature; a
   commit that carries nothing passes. It holds these two agents alone, the ones that
   commit side by side in one tree; every other session's and agent's commit passes this rule. Instead:
-  `git -C <tree> commit -m '<message>' -- specs/<feature dir>/`, which leaves the rest staged for the other cycle's commit, and
+  `git -C <tree> commit -m '<message>' -- specs/open/features/<feature dir>/`, which leaves the rest staged for the other cycle's commit, and
   for a path staged by mistake `git -C <tree> restore --staged -- <path>`. Escape `SPEC_COMMIT_OK`, for
   the one case the guard's refusal gives, `ledger_by_tool`'s: ledger rows already written without `COMMIT=`, all of them the
   cycle's own. No case is recorded for a path outside the feature, where the pathspec commit above is the way.
