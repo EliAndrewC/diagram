@@ -25,7 +25,8 @@ ask for the words, older rows having been written before.
 
 `question_filtered` is needed beside the review's rule because questions reached the GM with no review behind them. It reads the final
 message's own lines, outside code, quotations and `>` lines, for an ask's words or a `?` line that names him or the session. On an
-independently labeled sample it caught 9 of 11 asks with no false alarm in 89 messages: a missed one costs what it did before, a false
+independently labeled sample it caught 9 of 11 asks with no false alarm in 89 messages (`history.md`, "A question with no review
+behind it"): a missed one costs what it did before, a false
 one a filter pass. A statement is no ask: that nothing waits on him, a count of the minutes spent waiting, an item of a listed
 content, as in a table's row, a checklist's own questions, a report of an ask, or a request that he finish a message that cut off.
 That a kept question must then be named to him is `docs/process/GM_REVIEW_AFTER_LANDING/`'s; named in the turn of its filter, it meets
@@ -72,9 +73,9 @@ holds passes. When an item may wait on a condition is `COORDINATOR_KEPT_AWAKE.wa
 enforcement: the ruling is that a guard already holds it, that a named one is extended, that a task is filed (and ranked `[bugfix]`,
 so that it does not wait for days), or that nothing should. It stays open across turns until ruled. The hold reads a ruling by its
 time and matches no wording, so it cannot tell which promise a ruling was for. A Stop passes while the check is out, for 10 minutes (a
-GUESS, about five times its longest run found, 110 s), and is then held until it is sent again. A ruling recorded with no check
-dispatched counts for nothing, only the check's own being a judgment. The escape is for a line that promises no change, as one
-describing a rule that stands.
+GUESS, about five times its longest run found, 110 s among 76 runs on 2026-11-28, `docs/process/audits/owed-hold-interval.md`), and is then
+held until it is sent again. A ruling recorded with no check dispatched counts for nothing, only the check's own being a judgment. The
+escape is for a line that promises no change, as one describing a rule that stands.
 
 `lapse_mended` reads with a model because a fault is admitted in any words. It speaks after the turn because a read takes some seconds
 and the GM has the message by then: what it buys is that the fix follows at once, unasked. It is kept to the session's own lapses,

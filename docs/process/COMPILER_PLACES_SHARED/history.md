@@ -39,7 +39,8 @@
 - **Weighed**: the shortest build first; a lane one, two or three wide; one, two or three places of its own; and a ninth place for short
   builds alone. The GM's words are in 489's request.md, "2026-12-18: the queuing talk - an express lane and shortest-first for compiles",
   and on 497 T96's line.
-- **Rejected**: the shortest first: 18 to 21% off the replayed wait, where a further place that takes any build gave 69% (489 T56, 489 T74).
+- **Rejected**: the shortest first: 18 to 21% off the replayed wait, where a further place that takes any build gave 69% (489 T56, 489 T74;
+  `docs/records/measurements/2026-12-18/slot-queuing/results.md`).
 - **Rejected**: a lane one wide: 162 of 905 takers found it held; and three wide, which saved little more than two.
 - **Rejected**: one place for the lane: 509 minutes of waiting in a replay of 12 hours; and three, 2 minutes against 64 at two, each
   one fewer of the long builds'.

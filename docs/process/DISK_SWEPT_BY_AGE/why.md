@@ -75,16 +75,17 @@ goes only when space is short.
   landing do, for a reason not recorded here. The rule starts removals and refuses
   nothing: the floor of free space below which a gate refuses to start
   is separate, and no process ident owns it yet. It is 15 GB (`FLOOR_GB`, a GUESS): three landings' gates side by side, each
-  writing 4.6 GB when one was measured.
+  writing 4.6 GB when one was measured (2026-11-22; `history.md`, "the full disk").
 - **`swept_hourly`: a busy machine never came to its sweep.** The shares that wait for no build to run wait for days when one always
   does, so this one asks each tree by itself. A runner starts it because one stands and is restarted, where a prompt needs a session at
   work. The hour, the 40 GB, the 10 minutes between two starts on a short disk (`AGAIN_S`), the 15 minutes (`SECS`), the pause between
   trees (`PAUSE_MS`, half a second) and the watchdog's 3 hours (`STALE_S`) are GUESSES: the disk was once seen to lose 14 GB in 40
-  minutes, and 40 GB leaves over an hour of that before a gate is refused. A sweep on time can still free nothing, which its absence
-  would never show, so the watchdog judges what the last one freed too: under 1 GB (`SWEEP_LITTLE_GB`) from a disk that is short, the
-  image below its 40 GB or `/tmp` below 20 (`TMP_LOW_GB`), or that has 10 GB (`FALL_GB`) less free than 3 sweeps before (`PASSES`). It names
-  the largest folders passed over and why. These thresholds, the 5 folders named (`LISTED`) and the
-  2 minutes they are sized in (`SIZING_SECS`) are GUESSES. Only such a sweep sizes them, since the sizes cost a walk of every folder.
+  minutes (2026-12-24, no source recorded beyond this decision and the code's comment), and 40 GB leaves over an hour of that before a gate
+  is refused. A sweep on time can still free nothing, which its absence would never show, so the watchdog judges what the last one freed
+  too: under 1 GB (`SWEEP_LITTLE_GB`) from a disk that is short, the image below its 40 GB or `/tmp` below 20 (`TMP_LOW_GB`), or that has 10
+  GB (`FALL_GB`) less free than 3 sweeps before (`PASSES`). It names the largest folders passed over and why. These thresholds, the 5
+  folders named (`LISTED`) and the 2 minutes they are sized in (`SIZING_SECS`) are GUESSES. Only such a sweep sizes them, since the sizes
+  cost a walk of every folder.
 - **`busy_incremental`: the shorter age, by the clock.** `incremental_by_age` counts back from the profile's last build and keeps each
   crate's newest, so a tree at rest keeps gigabytes for good. The 6 h (`INCREMENTAL_HOURS`, a GUESS) outlasts a builder's pause; one
   wrongly taken costs one compile of its crate.
@@ -101,8 +102,8 @@ goes only when space is short.
   is the age the moves by hand used, and the 3 days (`KEPT_DAYS`) are counted from the move; both are GUESSES. A small loose file at the
   top of `/tmp` (under 1 MB, `LOOSE`, a GUESS) stays for `scratch_by_age`, since it may be a lock or a stamp. The stops of
   `scratch_by_age` hold here too: another user's entry, a name in `READ_LATER`, a socket or a pipe, and an entry holding a registered worktree, clean or not. One gives
-  way: the folders inside `l7r-check` and `l7r-pass`, both in `READ_LATER`, are moved one by one, because they were most of what filled
-  `/tmp`; what may still read an old one is not recorded. Nothing is moved onto a disk it would bring below the gate's floor
-  (`low_disk`).
+  way: the folders inside `l7r-check` and `l7r-pass`, both in `READ_LATER`, are moved one by one, because they were half of what filled
+  `/tmp`: 7.0 and 3.9 GB of 21.8 on 2026-12-23 (`history.md`, 2026-12-24); what may still read an old one is not recorded. Nothing is moved
+  onto a disk it would bring below the gate's floor (`low_disk`).
 - **`only_under_root`: it deletes with nobody watching.** An empty name in a path built from parts, or a link, could turn one entry's
   removal into its root's or another folder's.

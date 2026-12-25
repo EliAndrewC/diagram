@@ -10,7 +10,8 @@ decided to let off.
 - It is the value 100 (a ruling), of lines, not of branches. Why it stops at lines is unexplained: no source weighs it.
 - `make quick` is outside it, by the same ruling: a quick run tests what iterating most needs, so it cannot reach 100%.
 - The push's stamp check has its own escape, `GATE_STAMP_OK`, which is `docs/process/PUSH_NEEDS_GREEN_GATE/`'s and lets a push by
-  with no green gate of any kind; it was kept because it is logged with a reason and is not about coverage.
+  with no green gate of any kind; it was kept because it is logged with a reason and is not about coverage
+  (`history.md`'s first entry).
 
 ## `own_lines_own_tests`
 

@@ -4,7 +4,7 @@ conflicts were settled by hand. With one way in, main holds a record wherever it
 
 - `push_adds_nothing`: it reaches every record and not the ledger's rows alone, because the GM's words were about all state: any one
   record with two writers brings the same conflicts. Why `make land-tooling` keeps rows of its own: it is work arriving by another
-  route, and it carries them as a hand-in does.
+  route, and it carries them as a hand-in does (`history.md`'s first entry).
 - `compared_file_by_hand_in`: a file left to a later writer is stale until that writer comes, and the check that compares it is red for
   every session meanwhile. The change that moved the input is there to be asked, so only what it touches is written: a scan of every ident
   at each check would be slow.

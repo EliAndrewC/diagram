@@ -4,6 +4,8 @@
   configuration, the GM's own example (174, `request.md`).
 - **Taken**: the plain gate, 100% over the whole suite with nothing deselected, at a measured 237 s a gate against 89 s
   (`whole_gate_full`); the gate's standard named in the stamp's key (`older_standard_refused`).
+- **Taken**: `GATE_STAMP_OK` kept, though a push under it needs no gate: it asks a reason, is logged and is not about coverage, and the
+  GM had not asked for it to go (174's `spec.md`, FR-003a and D14).
 - **Rejected**: the optional run - a plain gate stamped green below 100% and the push took it. `fail_under` - it fires on every partial
   run. The 94% ratchet and the list of four trees left out - 13,357 statements stood outside the 100%.
 - **Reopens**: the GM would rather have the cheaper gate than the floor.

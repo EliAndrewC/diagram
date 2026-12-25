@@ -137,6 +137,7 @@
     "docs/process/NO_POLLING/refs.json",
     "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/history.md",
     "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/refs.json",
+    "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/why.md",
     "docs/process/STALLED_SESSION_MARKED/refs.json",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/refs.json",
     "docs/process/audits/citation-trials/522-T61.md",
@@ -207,6 +208,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/why.md",
+      "rule": "HEADLESS_SESSION_RESUMED.far_reset_stops"
+    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "HEADLESS_SESSION_RESUMED.reports_handed"

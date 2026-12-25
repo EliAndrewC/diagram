@@ -8,7 +8,8 @@
 ## 2026-11-22: the full disk (451 T158)
 
 - **Weighed**: the disk at 100% with every coverage run failing; 63 GB of `/tmp/t<N>` scratch, 27 GB of it idle over a day; and the
-  caches of scratch trees, hours old, which a rule of days could not reach.
+  caches of scratch trees, hours old, which a rule of days could not reach. One warm gate of a
+  landing wrote 4.56 GB (451 T158's plan section), from which the floor of 15 GB was taken.
 - **Taken**: `scratch_by_age`'s 24 h for scratch a tool names, `landed_scratch`, `dead_directory` on proof, `idle_profiles`' 100 GB
   budget, a session's first prompt sweeping (`swept_at_prompt`), and a crate's newest 16 variants kept in place of 4, since one
   landing's gate touched 13 of one crate's and keeping 4 took live ones. `make cache-clean` took those past the 16 once idle 12 h
@@ -175,7 +176,9 @@
 
 - **Weighed**: the repository's disk fell from 69 to 55 GB free in 40 minutes, with a build always running, and `/tmp` was back at 13.7 GB
   eight hours after its scratch had been moved by hand. 523 T49 asked for the output of gone trees and the builders' `tool/`; 516 T34
-  for an end to the scratch in `/tmp`.
+  for an end to the scratch in `/tmp`, where on 2026-12-23 `l7r-check` held 7.0 GB and `l7r-pass` 3.9 of the 21.8 there. The fall and the
+  13.7 GB were written here by the commit that made the sweep (b1534d8382); no source is
+  recorded for either.
 - **Taken**: `swept_hourly` and its rules, beside the sweeps at a prompt. `old_versions` changes the earlier choice that no unit goes by
   age while the disk is not short (494 T97, 501 T89): it needs a later build of the same thing as well as the day. Commit b1534d8382
   (2026-12-24) made it; neither 523 T49 nor 516 T34 asks for it, and no ruling that allows it is recorded.

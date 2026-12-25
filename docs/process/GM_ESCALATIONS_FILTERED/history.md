@@ -23,7 +23,8 @@
 
 - **Weighed**: a session's memory of the rule, against a guard on the final message, after a report of 2026-10-25 put two
   questions to the GM with no review behind it (429 `request.md`, the second guard it names).
-- **Taken**: `question_filtered`, once a message (429 FR-002), its detector measured on 1,426 past final messages before it shipped.
+- **Taken**: `question_filtered`, once a message (429 FR-002), its detector measured on 1,426 past final messages before it shipped. On a
+  second labeled sample, before the asks it missed there were fitted, it caught 9 of 11 with no false alarm in 89 (R1, below).
 - **Rejected**: the detector's first draft, which caught 5 of the 8 asks in the first labeled sample
   (`specs/429-memory-rules-as-guards/research.md` R1).
 - **Reopens**: in the span of the last 50 landed tasks, asks that reached the GM with no filter and refusals of a message that asked him

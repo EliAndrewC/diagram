@@ -13,7 +13,8 @@ every build slows. A limit on each build bounds the wrong thing, since a build a
 - `slots_hold_nothing_back`: a build holds its first place to its end, so the places already bound the builds at once, and a slot beside
   them only made a build wait while places stood free. The first place has no ceiling because a build let go without one would compile
   outside the count. The slots stand at 16, a GUESS set past every waiter seen, so none is waited for. The policy word `places` brings back
-  four: a replay had a fourth cut the wait for a slot by two thirds, and past four is a GUESS.
+  four: a replay had a fourth cut the wait for a slot by two thirds (69%; `history.md`, "Short
+  builds"), and past four is a GUESS.
 - `awaited_is_critical`: every change behind such a build waits as long as it does. Each run reads for itself whether its tree's repair is
   awaited, so that ends with the tree's hold.
 - `critical_first`: a place borrowed comes back only when its borrower's cargo has no crate ready, so the pool cannot take one back when it

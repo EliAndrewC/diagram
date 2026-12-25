@@ -3,6 +3,7 @@
 - **Weighed**: the landing going on committing its records onto main; every record written by the hand-in; or a split between the
   hand-in and a filing onto `staging`. The GM's words of 2026-12-13 (`specs/486-one-writer-one-home/request.md`) put all state through
   `staging`.
+- **Weighed**: `make land-tooling`, left as it was: its rows already land in its one commit, as a hand-in's do (486 D7, 486 T09).
 - **Rejected**: the landing's own commits: they were a second writer of the same records, met again as conflicts.
 - **Rejected**: every record written by the hand-in: what the gate regenerates under `pool/` is made at the landing, and no check compares
   it before the next gate writes it again, so it is filed (486 D7).

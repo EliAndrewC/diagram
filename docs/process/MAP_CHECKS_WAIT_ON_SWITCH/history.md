@@ -1,7 +1,7 @@
 ## The map code switched off (2026-12-16, 477 T651, 477 T697; the GM in 489 request.md, "the map code switched off ...", copied into 477's)
 
 - **Weighed**: keeping the maps' checks up with every process change; switching them off for a while; or moving the process tools out
-  to a project of their own now.
+  to a project of their own now. The 98% is from 477 T651 (`docs/records/measurements/2026-12-16/477-t651-map-split/results.md`).
 - **Rejected**: keeping them up: the GM judged one pass of repairs, when the maps are taken up, easier than the upkeep.
 - **Rejected**: moving the tools out now: the GM would rather have the process working first.
 - **Taken**: `map_crates_left_out`, `map_paths_skipped`, `shared_crates_kept`, `map_text_still_checked` and `skip_named`, as 477 T651's

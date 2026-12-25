@@ -2,7 +2,7 @@ A reader who doubts a claim should be able to settle it with one click. A name i
 source agreed.
 
 - **`passage_quoted`: writing out the passage is what shows that it says less than was claimed.** Of the first six papers read whole,
-  about half of what the record had drawn from them was not in them.
+  about half of what the record had drawn from them was not in them; `history.md`'s first entry has the source.
 - **`readable_page`: a quotation nobody can look up asks to be believed.** The test is a person's reach and not a program's: a site
   that refuses an automated fetch may still be public.
 - **`gm_notes_excepted`: the notes decide what is so in the setting**, and support no claim about history. The exception is by source,

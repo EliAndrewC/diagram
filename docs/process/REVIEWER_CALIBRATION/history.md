@@ -9,6 +9,8 @@
   GUESS; `acts_on_nothing`, enforcement `none`; for the reasons why.md gives.
 - **Rejected**: one ident a decision: FR-028 records calibration as one decision shared across reviewers, not one per
   decision, and gives no further reason.
+- **Rejected**: the seeded-flaw test's record read here (479 D25): the GM had that test built with no use for it yet (479's request.md,
+  amendment 3).
 - **Reopens**: the audit's falsifier (`docs/process/audits/reviewer-calibration.md`): a reviewer read too harsh whose
   wording-only fixes, read by hand, changed what the work says, or a regression mark later tied to a reviewer read within -
   two such misreadings in the span of 100 landed tasks (2%, a GUESS).

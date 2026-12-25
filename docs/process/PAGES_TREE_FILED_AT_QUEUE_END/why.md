@@ -5,8 +5,9 @@ The pages tree had no way to hand in. It is a linked worktree, which `make file-
   The sessions commit their own work, so only the review-ledger rows the runner wrote after them are left to commit; uncommitted, they
   would make a filed tree read as unfiled.
   - A queue is stopped early by its own runner: a follow-on brief is refused, or a session's failure names a usage limit that resets more
-    than 6 hours away. The briefs left are dropped. It files, since its earlier sessions' commits are finished. A session that ends in
-    failure otherwise stops nothing, and the next brief runs.
+    than 6 hours away (`HEADLESS_SESSION_RESUMED.far_reset_stops`, whose why.md gives the 6 hours' ground). The briefs left are dropped. It
+    files, since its earlier sessions' commits are finished. A session that ends in failure otherwise stops nothing, and the next brief
+    runs.
   - A runner fails where it cannot go on: a step or a session's command cannot be started, a directory or log cannot be written, or the
     runner is killed. Its log has no `ALL DONE`. Why it then files nothing is unexplained, no source giving a reason; the tree is free
     for `make file-pages`, and the end of the next queue there files it too.

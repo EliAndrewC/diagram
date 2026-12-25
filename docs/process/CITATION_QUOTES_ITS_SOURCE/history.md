@@ -1,6 +1,8 @@
 ## A source named, or quoted (2026-09-06, 194 and 195)
 
-- **Weighed**: a source's name with a link, against its words on a page that can be opened.
+- **Weighed**: a source's name with a link, against its words on a page that can be opened. The first six papers read
+  whole, which the GM downloaded, bore out about half of what the record had drawn from them (195 T07, 2026-09-07;
+  `docs/guidance/research/research-record-rules/part-2.md`).
 - **Taken**: `passage_quoted`, `readable_page` and `quote_verified`. The GM asked for it:
   `specs/194-quoted-footnotes-html-record/request.md`.
 - **Rejected**: a source seen only in a search summary, cited with a label saying so: a summary is no page on which the

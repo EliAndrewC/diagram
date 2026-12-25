@@ -26,7 +26,12 @@
 
 ## A metric that could only confirm (2026-08-20)
 
-- **Weighed**: the metric believed on the unknown maps, against known shapes tried first.
+- **Weighed**: the metric believed on the unknown maps, against known shapes tried first. The metric measured the turn in
+  the edge a cluster of houses stands along. The engine's lessons held the case, `docs/guidance/engine/lessons/part-1.md`, until 503 T44
+  (4bbab36038) took them out; the passage names no feature.
+- **Weighed**: for `accepts_something`, no alternative in any source found. Its case is a filter of August 2026 on the paddy fields'
+  canals, which tested the canal's upper end, always outside the field, and so refused every layout. The lessons held it too
+  (`part-3.md`, "Four lessons from the scripted-hamlet experiment"), with the five searches a map and no day or feature.
 - **Taken**: `known_cases_first`, and `accepts_something` for filters.
 - **Reopens**: an instrument for which no known case can be made.
 - **Measurements**: the first count

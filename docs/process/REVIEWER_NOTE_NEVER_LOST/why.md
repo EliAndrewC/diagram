@@ -25,8 +25,8 @@ So each item is counted until something answers it, and the count can be audited
     to the promotion, that fault would be found only after a whole run.
 - `one_place_for_notes`: a note written elsewhere would meet none of these refusals.
 - `coverage_judged_when_asked`: the check gives a note a second reading by someone who did not write the decision. It is informal by the
-  GM's word, so nothing waits for it. Its size of 8 items is a GUESS, sized by the code's own comment to fit one agent's context; no other
-  was tried.
+  GM's word (`specs/479-process-idents/request.md`, "The GM's request"), so nothing waits for it. Its size of 8 items is a GUESS, sized by
+  the code's own comment to fit one agent's context; no other was tried.
   - No source says what is done on a `MISSED`, or on a `PARTIAL` of one concern. The coordinating session keeps the ledger, and a status
     it then changes meets `coverage_lost_with_reason`.
   - Its rulings go to `docs/process/coverage-rulings.jsonl`, one line each, and a reply out of form is refused whole. The file does not
