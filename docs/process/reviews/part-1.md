@@ -137,7 +137,8 @@ almost all of it). The GM (2026-08-26), `F503/rulings-2026-08-26.md`, "Invoking 
   unit by unit as hand launches are. A verify step that runs on a unit's reply is declared with the unit:
   `Workflow({name: "check-wave", args: {agentType: "quote-check", units: [{label: "0105", prompt: "Read <bundle>/MANIFEST.md
   ..."}, ...]}})` - each unit comes back as `{label, verdict, text}`; record it from `text` as from a hand launch's reply.
-  Two or three stay plain Agent calls in one message.
+  Two or three stay plain Agent calls in one message. `size-audit` and `fix-check`, which `check-wave` does not take, are Agent
+  calls however many, all in one message, 4 or more of one with `WAVE_OK: <reason>` in each prompt.
 - **Every FINDING is a row in [`docs/records/review-ledger/`](../../records/review-ledger/), written by the SESSION, never by the reviewer**
   (the GM: you may disagree with the reviewer, and the log must say both what was found and whether it was acted on - fixed /
   recorded-only / declined with why / MISSED-BY-REVIEWER), in the same commit that acts on the review.

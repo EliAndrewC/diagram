@@ -94,7 +94,8 @@ we work and why, each decision with its numbers: `docs/process/process-decisions
   next carries `WAKE_OK="<why>"`.
 - An ad-hoc agent states its model: `model: sonnet` to read, fetch, translate or extract; no `model` and a prompt line
   `SESSION_MODEL: <what it judges or builds>` for anything that judges or builds. Review checks run on their occasion
-  (`docs/process/reviews.md`); a wave of 4 or more of one type is ONE `check-wave` Workflow call.
+  (`docs/process/reviews.md`); a wave of 4 or more of one type is ONE `check-wave` Workflow call
+  where it takes the type (the WAVE JOBS list; not `size-audit` or `fix-check`), else Agent calls.
 
 ## Verification and iteration
 
