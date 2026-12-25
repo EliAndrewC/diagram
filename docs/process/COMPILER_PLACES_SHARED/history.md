@@ -84,6 +84,18 @@
 - **Reopens**: over a day, the gate builds' cargo seconds not under the 213 a build of 2026-12-20 (44,208 s over 208 builds), or the tests',
   lints' and pre-warms' builds losing more than the gate's gain; a GUESS, which 499 T72 measures.
 
+## The gate build's trial read, and kept (2026-12-25, 499 T72)
+
+- **Weighed**: `gate_build_first` kept, or backed out by the word `off`.
+- **Rejected**: backed out: neither half of the trial's falsifier fired. The gate builds ran 171 s of cargo each, under the 213, and waited
+  a mean 14 s for a place against 131 in the same hours the day before. The builds they passed waited at most 178 s more in all, and
+  those beside them ran 0.98 times as long as beside another tool's build (0.81 to 1.20)
+  (`docs/records/measurements/2026-12-25/499-t72-gate-first-day/results.md`).
+- **Taken**: `gate_build_first`, no longer on trial. It covers the whole `l7r-gate` alone: the area programs built from 2026-12-21 to
+  2026-12-24 went in line, and a builder's tree has built one since.
+- **Reopens**: over a day, the waits left to the builds passed adding up to more than the gate builds' own waits fall short of the other
+  long builds'. From 2026-12-24T02:43Z on they were near even, 4,796 s against about 5,200.
+
 ## The CPU (2026-12-21 to 2026-12-24, 501 T37, 501 T40)
 
 - **Weighed**: builders' runs level with promotion's, or lowered to a niceness of 10; and, once measured, 10 kept or backed out. It landed

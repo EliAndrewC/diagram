@@ -31,7 +31,8 @@ every build slows. A limit on each build bounds the wrong thing, since a build a
   0.70 GiB for the guard's line and 1.42 for the largest build of one crate measured. It is left empty too at a count set by hand for one
   run or lowered by the memory limit.
 - `gate_build_first`: a builder waits on that build, and beside other compiles it ran at 3.5 to 4.8 times its time alone. Its place goes to no more
-  compilers, only to it before others. The two exceptions keep the GM's own asks, for promotion and for short builds.
+  compilers, only to it before others. Over its trial the wait for a place fell
+  from a mean 131 s to 14 at like load, and nothing beside it was measurably slower. The two exceptions keep the GM's own asks, for promotion and for short builds.
 - `longest_waiter_first`: it moves waiting between trees and takes none off the total. A line holds only builds that may take the same
   places, so it leaves none idle.
 - `one_wait_a_run`: a run of many builds stood in line again at each. Another tree's single wait can be longer for it.

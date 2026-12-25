@@ -1,0 +1,187 @@
+== windows.py
+before 12-20 whole
+  l7r-gate cargo s                   n  218  sum   45532  mean   209  median   160  p90   448
+  l7r-gate wait s (0 if no line)     n  218  sum   22159  mean   102  median    35  p90   257
+  l7r-guard cargo s                  n   76  sum   15211  mean   200  median   155  p90   532
+  l7r-guard wait s (0 if no line)    n   76  sum     581  mean     8  median     0  p90     0
+  l7r-rust cargo s                   n  137  sum    9617  mean    70  median    45  p90   196
+  l7r-rust wait s (0 if no line)     n  137  sum    7463  mean    54  median    12  p90   154
+  build s                            n 3239  sum  144501  mean    45  median    15  p90   129
+  lint s                             n    0  sum       0  mean     0  median     0  p90   nan
+  lint-fix s                         n  255  sum    7533  mean    30  median     1  p90   110
+  prewarm s                          n 1025  sum   15167  mean    15  median     7  p90    37
+  waits not a tool build             n 2688  sum   97812  mean    36  median    11  p90    94
+   other builder-tree waits overlapping a gate wait: 56796 s of 109543
+   other compiles beside a gate build: median 4.1
+  gate s, 0-2 others                 n   20  sum    1814  mean    91  median    75  p90   198
+  gate s, 2-4 others                 n   86  sum   15118  mean   176  median   117  p90   418
+  gate s, 4-99 others                n  112  sum   28600  mean   255  median   218  p90   541
+before 12-20 02:03-15:21
+  l7r-gate cargo s                   n  139  sum   33523  mean   241  median   189  p90   506
+  l7r-gate wait s (0 if no line)     n  139  sum   18194  mean   131  median    54  p90   354
+  l7r-guard cargo s                  n   48  sum    9696  mean   202  median   175  p90   532
+  l7r-guard wait s (0 if no line)    n   48  sum     581  mean    12  median     0  p90     0
+  l7r-rust cargo s                   n  101  sum    7711  mean    76  median    46  p90   208
+  l7r-rust wait s (0 if no line)     n  101  sum    5842  mean    58  median    17  p90   166
+  build s                            n 1751  sum  102366  mean    58  median    28  p90   150
+  lint s                             n    0  sum       0  mean     0  median     0  p90   nan
+  lint-fix s                         n   44  sum    4133  mean    94  median    92  p90   216
+  prewarm s                          n  200  sum    5565  mean    28  median    17  p90    59
+  waits not a tool build             n 1934  sum   71981  mean    37  median    11  p90   101
+   other builder-tree waits overlapping a gate wait: 47734 s of 79766
+   other compiles beside a gate build: median 4.5
+  gate s, 2-4 others                 n   55  sum   11203  mean   204  median   163  p90   449
+  gate s, 4-99 others                n   84  sum   22320  mean   266  median   218  p90   541
+trial day
+  l7r-gate cargo s                   n   54  sum    9241  mean   171  median    80  p90   583
+  l7r-gate wait s (0 if no line)     n   54  sum     730  mean    14  median     6  p90    35
+   lent at most: n 7 mean 3.9 median 5
+  area programs cargo s              n  283  sum   38187  mean   135  median    72  p90   335
+  area programs wait s (0 if no line) n  283  sum   13479  mean    48  median    13  p90   117
+   lent at most: n 214 mean 3.5 median 3.0
+  l7r-guard cargo s                  n   46  sum   12106  mean   263  median   203  p90   600
+  l7r-guard wait s (0 if no line)    n   46  sum       1  mean     0  median     0  p90     0
+   lent at most: n 30 mean 4.2 median 3.0
+  l7r-rust cargo s                   n   98  sum   10508  mean   107  median    34  p90   358
+  l7r-rust wait s (0 if no line)     n   98  sum    2842  mean    29  median    10  p90    87
+   lent at most: n 52 mean 2.3 median 1.0
+  build s                            n 3969  sum   97565  mean    25  median     0  p90    73
+  lint s                             n    0  sum       0  mean     0  median     0  p90   nan
+  lint-fix s                         n   26  sum    1348  mean    52  median     2  p90   157
+  prewarm s                          n  990  sum   42039  mean    42  median    17  p90    79
+  waits not a tool build             n 1172  sum   41510  mean    35  median    13  p90    90
+   other builder-tree waits overlapping a gate wait: 322 s of 57968
+   other compiles beside a gate build: median 2.4
+  gate s, 0-2 others                 n   20  sum    3287  mean   164  median    81  p90   583
+  gate s, 2-4 others                 n   27  sum    5098  mean   189  median    81  p90   711
+  gate s, 4-99 others                n    7  sum     856  mean   122  median    80  p90   421
+trial, gate builds ran 02:03-15:21
+  l7r-gate cargo s                   n   54  sum    9241  mean   171  median    80  p90   583
+  l7r-gate wait s (0 if no line)     n   54  sum     730  mean    14  median     6  p90    35
+   lent at most: n 7 mean 3.9 median 5
+  area programs cargo s              n  120  sum   13806  mean   115  median    79  p90   306
+  area programs wait s (0 if no line) n  120  sum    6484  mean    54  median    22  p90   143
+   lent at most: n 55 mean 1.9 median 1
+  l7r-guard cargo s                  n   22  sum    3926  mean   178  median   117  p90   464
+  l7r-guard wait s (0 if no line)    n   22  sum       1  mean     0  median     0  p90     0
+   lent at most: n 6 mean 3.0 median 2.5
+  l7r-rust cargo s                   n   56  sum    4483  mean    80  median    24  p90   213
+  l7r-rust wait s (0 if no line)     n   56  sum    1553  mean    28  median     9  p90    89
+   lent at most: n 11 mean 1.3 median 1
+  build s                            n 2271  sum   43974  mean    19  median     0  p90    58
+  lint s                             n    0  sum       0  mean     0  median     0  p90   nan
+  lint-fix s                         n   26  sum    1348  mean    52  median     2  p90   157
+  prewarm s                          n  626  sum   20610  mean    33  median    14  p90    59
+  waits not a tool build             n  619  sum   19433  mean    31  median    12  p90    79
+   other builder-tree waits overlapping a gate wait: 322 s of 27937
+   other compiles beside a gate build: median 2.4
+  gate s, 0-2 others                 n   20  sum    3287  mean   164  median    81  p90   583
+  gate s, 2-4 others                 n   27  sum    5098  mean   189  median    81  p90   711
+  gate s, 4-99 others                n    7  sum     856  mean   122  median    80  p90   421
+kept tools 12-24T02:43 on
+  l7r-gate cargo s                   n   36  sum   11142  mean   310  median   280  p90   565
+  l7r-gate wait s (0 if no line)     n   36  sum    2972  mean    83  median    13  p90   306
+   lent at most: n 30 mean 1.8 median 1.0
+  area programs cargo s              n    1  sum     495  mean   495  median   495  p90   495
+  area programs wait s (0 if no line) n    1  sum      11  mean    11  median    11  p90    11
+   lent at most: n 1 mean 1.0 median 1
+  l7r-guard cargo s                  n  144  sum   66895  mean   465  median   546  p90   808
+  l7r-guard wait s (0 if no line)    n  144  sum    9751  mean    68  median     0  p90     0
+   lent at most: n 144 mean 0.9 median 0.0
+  build s                            n 3610  sum  329806  mean    91  median     4  p90   302
+  lint s                             n    0  sum       0  mean     0  median     0  p90   nan
+  lint-fix s                         n    0  sum       0  mean     0  median     0  p90   nan
+  prewarm s                          n   27  sum    3192  mean   118  median    29  p90   516
+  waits not a tool build             n 1161  sum  225832  mean   195  median    72  p90   563
+   other builder-tree waits overlapping a gate wait: 5120 s of 236118
+   other compiles beside a gate build: median 6.2
+  gate s, 0-2 others                 n    3  sum     466  mean   155  median   147  p90   269
+  gate s, 2-4 others                 n    8  sum    2391  mean   299  median   285  p90   565
+  gate s, 4-99 others                n   25  sum    8285  mean   331  median   298  p90   630
+== passed.py
+before 12-20 whole gate waits 198 | earlier-come waits passed 81 by 58 gate builds, their wait left at that moment 9861 s, distinct waits 62 | later-come waits served before it 399
+before 12-20 02:03-15:21 gate waits 135 | earlier-come waits passed 63 by 44 gate builds, their wait left at that moment 8149 s, distinct waits 47 | later-come waits served before it 353
+trial day gate waits 41 | earlier-come waits passed 9 by 9 gate builds, their wait left at that moment 178 s, distinct waits 9 | later-come waits served before it 3
+trial, gate builds ran 02:03-15:21 gate waits 41 | earlier-come waits passed 9 by 9 gate builds, their wait left at that moment 178 s, distinct waits 9 | later-come waits served before it 3
+kept tools 12-24T02:43 on gate waits 30 | earlier-come waits passed 23 by 12 gate builds, their wait left at that moment 4796 s, distinct waits 23 | later-come waits served before it 9
+before 12-20 whole 
+  half or more beside a gate build: n 1219, geometric mean 1.33 of its usual, median 1.20 
+  beside another tool build instead: n 712, geometric mean 1.10 of its usual, median 1.02
+  ratio 1.21, 90% range 1.12 to 1.32
+before 12-20 02:03-15:21 
+  half or more beside a gate build: n 827, geometric mean 1.24 of its usual, median 1.10 
+  beside another tool build instead: n 545, geometric mean 1.08 of its usual, median 0.99
+  ratio 1.16, 90% range 1.05 to 1.27
+trial day 
+  half or more beside a gate build: n 136, geometric mean 0.95 of its usual, median 1.00 
+  beside another tool build instead: n 856, geometric mean 1.22 of its usual, median 1.21
+  ratio 0.78, 90% range 0.66 to 0.93
+trial, gate builds ran 02:03-15:21 
+  half or more beside a gate build: n 131, geometric mean 1.07 of its usual, median 1.09 
+  beside another tool build instead: n 278, geometric mean 1.09 of its usual, median 1.15
+  ratio 0.98, 90% range 0.81 to 1.20
+kept tools 12-24T02:43 on 
+  half or more beside a gate build: n 98, geometric mean 1.06 of its usual, median 1.06 
+  beside another tool build instead: n 384, geometric mean 1.22 of its usual, median 1.00
+  ratio 0.87, 90% range 0.63 to 1.22
+  l7r-gate wait                      n   54  sum     730  mean    14  median     6  p90    35
+  area, told wide wait               n  120  sum    6484  mean    54  median    22  p90   143
+  l7r-gate wait before, told wide    n  106  sum    8513  mean    80  median    43  p90   214
+  other long builds wait, kept tools n  142  sum   38456  mean   271  median   151  p90   774
+area builds after the split 05:57Z to 02:43Z 12-24: 757 whole 42
+== covered.py
+2026-12-21T02:13:07 /b3 builder-checks False 70 wait 7 lent None n 0 101
+2026-12-21T02:14:26 /b3 builder-checks False 33 wait None lent None n 0 0
+2026-12-21T02:18:07 /b1 builder-checks True 66 wait 5 lent 6 n 17 0
+2026-12-21T02:23:01 /b3 builder-checks False 45 wait None lent None n 0 0
+2026-12-21T02:39:27 /b2  False 29 wait None lent None n 0 0
+2026-12-21T02:41:49 /b4 rust-test nohead 289 wait 10 lent None n 0 0
+2026-12-21T02:49:09 /b3 builder-checks False 45 wait 29 lent None n 0 101
+2026-12-21T02:50:36 /b3 builder-checks False 79 wait 3 lent None n 0 0
+2026-12-21T02:59:24 /b3 builder-checks False 67 wait 1 lent None n 0 0
+2026-12-21T03:00:50 /b5 builder-checks True 29 wait 10 lent None n 0 0
+2026-12-21T03:06:20 /b3 builder-done True 91 wait 4 lent None n 0 0
+2026-12-21T03:12:02 /b3 builder-checks True 14 wait 13 lent None n 0 0
+2026-12-21T03:18:01 /b5 builder-done True 39 wait None lent None n 0 0
+2026-12-21T03:20:25 /b3 builder-done True 72 wait 5 lent None n 0 0
+2026-12-21T03:23:36 /b5 builder-checks True 101 wait 11 lent None n 0 0
+2026-12-21T03:36:54 /b5 builder-done True 84 wait None lent None n 0 0
+2026-12-21T03:50:24 /b5 builder-checks True 72 wait None lent None n 0 0
+2026-12-21T03:52:17 /b5 builder-checks True 64 wait 8 lent None n 0 0
+2026-12-21T03:58:08 /b1 carry-stacked True 79 wait 4 lent None n 0 0
+2026-12-21T04:00:10 /b1 carry-stacked True 60 wait None lent None n 0 0
+2026-12-21T04:01:10 /b4 decide nohead 311 wait 43 lent None n 0 0
+2026-12-21T04:01:34 /b1 carry-stacked True 86 wait 6 lent None n 0 0
+2026-12-21T04:05:35 /b1 carry-stacked True 45 wait 10 lent 2 n 4 0
+2026-12-21T04:15:15 /b1 builder-checks True 80 wait None lent 6 n 26 0
+2026-12-21T04:15:59 /b5 builder-checks True 62 wait 14 lent None n 0 0
+2026-12-21T04:23:04 /b6 builder-checks True 33 wait 1 lent None n 0 0
+2026-12-21T04:24:51 /b6 builder-checks True 58 wait 2 lent None n 0 0
+2026-12-21T04:27:47 /b4 plan-delta nohead 103 wait None lent None n 0 0
+2026-12-21T04:38:32 /b6 builder-checks True 81 wait None lent None n 0 0
+2026-12-21T04:51:20 /b2 tool-builds True 126 wait None lent None n 0 0
+2026-12-21T04:51:38 /b7 builder-done True 82 wait 9 lent None n 0 0
+2026-12-21T04:56:23 /b2  True 52 wait 8 lent None n 0 0
+2026-12-21T05:18:00 /b6 wait-reply True 88 wait 35 lent None n 0 0
+2026-12-21T05:47:56 /b6 builder-done True 711 wait 2 lent None n 0 101
+2026-12-21T05:49:23 /b9 rust-test nohead 832 wait 1 lent None n 0 0
+2026-12-21T05:52:02 /b1 builder-checks True 104 wait 4 lent None n 0 0
+2026-12-21T06:02:56 /b6 builder-done True 117 wait 165 lent 2 n 27 0
+2026-12-21T06:15:55 /b5 builder-checks True 16 wait 20 lent None n 0 0
+2026-12-21T06:19:54 /b7 builder-checks True 421 wait 21 lent None n 0 101
+2026-12-21T06:31:41 /b9 builder-done nohead 60 wait 0 lent None n 0 0
+2026-12-21T06:31:52 /b7 builder-checks True 182 wait 14 lent None n 0 101
+2026-12-21T06:36:52 /b7 builder-checks True 142 wait None lent 6 n 10 0
+2026-12-21T06:57:27 /b7 builder-checks True 21 wait 24 lent 0 n 3 0
+2026-12-21T07:09:21 /b1 builder-checks True 81 wait 14 lent None n 0 0
+2026-12-21T07:10:35 /b5 builder-checks True 88 wait None lent None n 0 0
+2026-12-21T08:12:03 /b4 rust-test True 730 wait 28 lent 5 n 92 0
+2026-12-21T08:23:27 /b3  True 236 wait 45 lent None n 0 0
+2026-12-21T08:34:51 /b7 builder-checks True 295 wait 7 lent None n 0 0
+2026-12-21T11:41:29 /b1 builder-checks True 583 wait 1 lent None n 0 0
+2026-12-21T11:55:56 /b2 builder-checks True 780 wait 7 lent None n 0 0
+2026-12-21T12:10:16 /b7 builder-checks True 550 wait 49 lent None n 0 0
+2026-12-21T12:30:27 /b1 wait-reply True 12 wait 11 lent None n 0 0
+2026-12-21T12:32:24 /b1 builder-checks True 8 wait 77 lent None n 0 0
+2026-12-21T15:10:45 /b7 builder-done True 635 wait 6 lent None n 0 0
+Counter({True: 42, False: 7, 'nohead': 5})
