@@ -27762,5 +27762,67 @@
   "variants": [
    "Tianhua tea garden"
   ]
+ },
+ "condrin": {
+  "def": "A small unit of silver money in the English traders' accounts at Hirado, a hundredth of a tael; the same unit as the candareen.",
+  "variants": [
+   "condrin",
+   "condrins"
+  ]
+ },
+ "mas": {
+  "def": "A unit of silver money in the English traders' accounts at Hirado, a tenth of a tael, or ten condrins; the same unit as the mace.",
+  "variants": [
+   "mas"
+  ]
+ },
+ "flux": {
+  "def": "An old medical word for dysentery or severe looseness of the bowels; red flux is passed with blood, white flux with mucus.",
+  "variants": [
+   "flux"
+  ]
+ },
+ "jurebasso": {
+  "def": "An interpreter, in the English traders' accounts at Hirado.",
+  "variants": [
+   "jurebasso",
+   "jurebassos"
+  ]
+ },
+ "British minister": {
+  "def": "Britain's chief diplomat in a country where it had a legation rather than an embassy, as in Edo-period Japan about 1860; not a member of a cabinet or a clergyman.",
+  "variants": [
+   "British minister"
+  ]
+ },
+ "goshawk": {
+  "def": "A large, strong, short-winged hawk of the woods, flown from the fist at game. It was the costly hunting hawk of Japanese lords, much bigger than a sparrowhawk.",
+  "variants": [
+   "goshawk",
+   "goshawks"
+  ]
+ },
+ "sparrowhawk": {
+  "def": "A small, short-winged hawk, like a goshawk in shape but far smaller, flown at small birds. Japanese records often list the male, which is smaller than the female, as a separate kind.",
+  "variants": [
+   "sparrowhawk",
+   "sparrowhawks"
+  ]
+ },
+ "falcon": {
+  "def": "A hunting bird with long, pointed wings that takes its prey in fast flight over open country, often by diving on it from above. Hawks such as the goshawk have shorter, rounder wings and make a short dash from the fist.",
+  "variants": [
+   "falcon",
+   "falcons"
+  ]
+ },
+ "molted in keeping": {
+  "def": "Said of a hawk that has shed and regrown its feathers while in human care. A hawk molts about once a year, so the words show that it is no longer a young bird and has been kept for some time.",
+  "variants": [
+   "molted in keeping",
+   "molted once in keeping",
+   "molted once",
+   "molted goshawks"
+  ]
  }
 }
