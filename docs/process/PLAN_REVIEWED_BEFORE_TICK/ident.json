@@ -105,6 +105,8 @@
     {"tests": "rust/guard/builders/src/guards/builder_stop_hooks/tests.rs::any_agent_s_live_background_shell_holds_its_stop", "why": "the builder-stop hold, which other_holds names no rule of this decision's"},
     {"tests": "rust/guard/builders/src/guards/builder_stop_hooks/tests.rs::the_hook_records_the_background_rule", "why": "the builder-stop hold, which other_holds names no rule of this decision's"},
     {"tests": "rust/guard/builders/src/guards/builder_stop_hooks/tests.rs::the_new_layout_s_coordinator_tree_and_common_dir_are_read", "why": "the builder-stop hold, which other_holds names no rule of this decision's"},
-    {"tests": "rust/gate/crates/plan/src/plan/tests/bundle.rs::decide_asks_the_approach_for_each_task_built_inside_the_section", "why": "the Approach make decide asks, which other_holds names no rule of this decision's"}
+    {"tests": "rust/gate/crates/plan/src/plan/tests/bundle.rs::decide_asks_the_approach_for_each_task_built_inside_the_section", "why": "the Approach make decide asks, which other_holds names no rule of this decision's"},
+    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/procedure.rs::a_procedure_task_s_questions_are_asked_at_its_hand_in", "why": "the question lists asked at a procedure task's hand-in, QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"},
+    {"tests": "rust/gate/crates/plan/src/plan/tests/questions.rs", "why": "the question lists at make decide and in the bundle, QUESTIONS_ANSWERED_IN_PROPORTION's rules"}
   ]
 }

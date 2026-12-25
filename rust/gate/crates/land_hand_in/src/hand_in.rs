@@ -332,6 +332,12 @@ pub fn pass(land: &Land, asked: &Asked) -> Vec<String> {
     if asked.staged {
         reasons.extend(wording::refusals(asked, &d));
     }
+    // the questions of a procedure task, whose box waits for its close-out: no other tick would ask its builder
+    reasons.extend(procedure::unanswered(
+        asked.tree,
+        asked.feature,
+        asked.tasks,
+    ));
     // which rule of its process decision a changed refusal or setting adds or changes
     reasons.extend(process_exits::refusals(asked));
     reasons.extend(record_refusal(asked));

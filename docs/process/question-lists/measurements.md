@@ -1,7 +1,7 @@
 # The question list for a measurement
 
 The GM signed this list off on 2026-12-22 (495 T43), with the additions to questions 3 and 9 and the lighter way for a quick count. `make
-task-add` writes its questions into each new task of the type Measurement (S1089), read from this page; its answers are checked from S1090 on.
+task-add` writes its questions into each new task of the type Measurement (S1089), read from this page; `make decide` and the hand-in ask for the answers (S1090).
 
 A measurement is work whose result is a figure someone will rely on, or a change to a tool that produces such figures
 ([types.md](types.md)). There are ten questions. The first two are asked before the work starts, because the answer may be not to do it.
@@ -155,8 +155,8 @@ is filed and the last when it is done. A tool checks that each is filled in. Thi
 
 The GM signed this off on 2026-12-22. So:
 
-- **For a measurement**, this list takes the checklist's place, once the tool checks these answers as it now checks those. Until that
-  day the checklist stays as it is.
+- **For a measurement**, this list takes the checklist's place, as soon as S1104 has taken the checklist out of a
+  measurement's filing. Until then the checklist is asked as well.
 - **For other work that changes no code**, such as a written rule, the checklist stays. Most of this list would make no sense there.
 - **A measurement that changes code**, as a new reporting tool does, keeps its plan review and answers this list as well.
 

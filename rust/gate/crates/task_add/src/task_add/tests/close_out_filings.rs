@@ -93,15 +93,15 @@ fn rendered() -> BTreeSet<String> {
 fn filed(command: &str, root: &std::path::Path) -> crate::Reply {
     let (head, title) = command.split_once(" TITLE=").unwrap();
     let (mut words, mut env) = (Vec::new(), Vec::new());
-    // the one value of two words
-    let head = match head.split_once(" TYPE=\"") {
-        Some((before, after)) => {
-            let (types, rest) = after.split_once('"').unwrap();
-            env.push(("TASK_TYPE".to_owned(), types.to_owned()));
-            format!("{before}{rest}")
+    // the values of two words
+    let mut head = head.to_owned();
+    for name in ["TYPE", "SORT"] {
+        if let Some((before, after)) = head.clone().split_once(&format!(" {name}=\"")) {
+            let (value, rest) = after.split_once('"').unwrap();
+            env.push((format!("TASK_{name}"), value.to_owned()));
+            head = format!("{before}{rest}");
         }
-        None => head.to_owned(),
-    };
+    }
     for given in head.split_whitespace().skip(2) {
         let (name, value) = given.split_once('=').unwrap();
         match name {
@@ -127,14 +127,21 @@ fn every_filing_the_close_out_makes_passes_task_add_s_own_checks() {
     }
     // both ranks a code fault is filed with
     for rank in [
-        " BLOCKING=0 PRIORITY=no TYPE=\"Rule text\" TITLE=\"X: ",
-        " DETECTION=1 PRIORITY=no TYPE=\"Rule text\" TITLE=\"X: ",
+        " BLOCKING=0 PRIORITY=no TYPE=\"Rule text\" SORT=\"put right\" TITLE=\"X: ",
+        " DETECTION=1 PRIORITY=no TYPE=\"Rule text\" SORT=\"put right\" TITLE=\"X: ",
     ] {
         assert!(commands.iter().any(|c| c.contains(rank)), "{commands:?}");
     }
     let (_dir, root) = quick_repo("task-add-close-out-filings");
     put(&root, "specs/9001-x/tasks.md", "- [ ] T05 the close-out\n");
     put(&root, "specs/9001-x/plan.md", "");
+    let page = "docs/process/question-lists/rule-text.md";
+    let here = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    put(
+        &root,
+        page,
+        &std::fs::read_to_string(here.join(page)).unwrap(),
+    );
     landed(&root);
     for command in &commands {
         let r = filed(command, &root);
@@ -152,6 +159,8 @@ fn every_filing_the_close_out_makes_passes_task_add_s_own_checks() {
         assert_eq!(r.code, 0, "{command}: {}", r.stderr);
         let r = filed(&command.replace(" TYPE=\"Rule text\"", ""), &root);
         assert!(r.stderr.contains("give TYPE=, "), "{}", r.stderr);
+        let r = filed(&command.replace(" SORT=\"put right\"", ""), &root);
+        assert!(r.stderr.contains("give SORT=, "), "{}", r.stderr);
     }
     // the check bites: a code fault's filing with its rank left out is refused
     let ranked = commands.iter().find(|c| c.contains(" BLOCKING=0 "));

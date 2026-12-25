@@ -2,9 +2,9 @@
 
 Look here when you answer, attach, check or write a question list. The GM signed the lists off on 2026-12-22 (495 T43). The pages
 marked "as signed" were moved here from `F495/question-lists/`, only their opening lines changed since, to say so. `make task-add`
-reads `hooks.md`, `measurements.md` and `speed-ups.md` and writes their questions into a new task of the type (S1089, S1528): keep the form of their tables
-and questions. No
-tool reads the others yet. A list written since then (`speed-ups.md`) says so at its head.
+reads the list of each type and writes its questions into a new task (S1089, S1090, S1528): keep the form of its table
+and questions.
+A list written since then (`speed-ups.md`) says so at its head.
 
 - `answering.md` - the four rules for whoever answers a list, and what counts as an answer.
 - `hooks.md` - the ten questions for a new, changed or standing hook, and which of them a small change answers.

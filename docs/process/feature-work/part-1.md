@@ -56,7 +56,7 @@ its own" in [`process-decisions/part-11.md`](../process-decisions/part-11.md).
 - **A new feature** is right where the work needs a spec: a goal several tasks reach together, or a choice to be judged against the GM's
   words before anything is built. It is filed only with their approval ("A feature is filed only with the GM's approval", above).
 
-**Filing one.** `make task-add` gives the id, writes the file and warns of a field it takes for a misspelling. A Hook or a Measurement is filed with `SORT=`, the sort of work, and its list's questions go into the file. Never write one by hand.
+**Filing one.** `make task-add` gives the id, writes the file and warns of a field it takes for a misspelling. It is filed with `SORT=`, the sort of work, and the questions of its types' lists go into the file, to be answered there before `make decide` and the hand-in (`docs/process/question-lists/answering.md`). Never write one by hand.
 
 | | a feature's task | a standalone task |
 |---|---|---|

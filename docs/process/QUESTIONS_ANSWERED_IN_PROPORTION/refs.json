@@ -2,12 +2,20 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": ".claude/agents/spec-fidelity.md",
+      "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.reviewer_judges -->"
+    },
+    {
       "file": "docs/process/question-lists/answering.md",
       "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.agent_only_where_asked -->"
     },
     {
       "file": "docs/process/question-lists/answering.md",
       "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answer_can_be_looked_up -->"
+    },
+    {
+      "file": "docs/process/question-lists/answering.md",
+      "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked -->"
     },
     {
       "file": "docs/process/question-lists/answering.md",
@@ -54,26 +62,74 @@
       "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase -->"
     },
     {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/procedure.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/bundle.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.reviewer_judges"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/questions.rs",
       "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.first_tasks_noted"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions.rs",
       "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.later_answers_void_nothing"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.later_answers_void_nothing"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.later_answers_void_nothing"
+    },
+    {
       "file": "rust/gate/crates/task_add/src/task_add/questions.rs",
       "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
     }
   ],
   "named_by": [
+    ".claude/agents/spec-fidelity.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/TASK_APPROACH_ANSWERED/refs.json",
     "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
     "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
+    "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/CLAUDE.md",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
     "docs/process/question-lists/answering.md",
     "docs/process/question-lists/changeover.md",
@@ -84,10 +140,21 @@
     "docs/process/question-lists/overhaul.md",
     "docs/process/question-lists/shapes.md",
     "docs/records/review-ledger/2026-12-146.md",
+    "rust/gate/crates/land_hand_in/src/hand_in/procedure.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/procedure.rs",
+    "rust/gate/crates/lane/src/flow/tests/standalone.rs",
+    "rust/gate/crates/plan/src/plan.rs",
+    "rust/gate/crates/plan/src/plan/bundle.rs",
     "rust/gate/crates/plan/src/plan/questions.rs",
+    "rust/gate/crates/plan/src/plan/questions/answers.rs",
+    "rust/gate/crates/plan/src/plan/questions/answers/tests.rs",
     "rust/gate/crates/plan/src/plan/questions/tests.rs",
+    "rust/gate/crates/plan/src/plan/status.rs",
+    "rust/gate/crates/plan/src/plan/tests/questions.rs",
     "rust/gate/crates/task_add/src/task_add/questions.rs",
-    "rust/gate/crates/task_add/src/task_add/tests/questions.rs"
+    "rust/gate/crates/task_add/src/task_add/tests/questions.rs",
+    "rust/gate/crates/task_tick/src/tick/refusal.rs",
+    "rust/gate/crates/task_tick/src/tick/tests/procedure.rs"
   ],
   "names": [
     {
@@ -95,8 +162,8 @@
       "name": "docs/process/question-lists"
     },
     {
-      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",
-      "name": "S1090"
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/criteria.md",
+      "name": ".claude/agents/spec-fidelity.md"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
@@ -168,7 +235,87 @@
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/procedure.rs"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "rust/gate/crates/lane/src/flow/tests/standalone.rs"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/bundle/tests.rs"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/questions/answers.rs"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/questions/answers/tests.rs"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/status/tests.rs"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/tests.rs"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/tests/bundle.rs"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/tests/checklist.rs"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/tests/cited.rs"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/tests/mention.rs"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/tests/parse.rs"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/tests/parts.rs"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/tests/shared.rs"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/tests/show.rs"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/tests/stub.rs"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/tests/tier.rs"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/tests/withdrawn.rs"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
       "name": "rust/gate/crates/task_add/src/task_add/questions.rs"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "rust/gate/crates/task_tick/src/tick/refusal/tests.rs"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "rust/gate/crates/task_tick/src/tick/tests/procedure.rs"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/results/2026-12-25T06-56-00Z/commands.txt",
@@ -185,12 +332,24 @@
   ],
   "rules": [
     {
+      "file": ".claude/agents/spec-fidelity.md",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.reviewer_judges"
+    },
+    {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing"
     },
     {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
+    },
+    {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/CLAUDE.md",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
     },
     {
       "file": "docs/process/question-lists/answering.md",
@@ -199,6 +358,10 @@
     {
       "file": "docs/process/question-lists/answering.md",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answer_can_be_looked_up"
+    },
+    {
+      "file": "docs/process/question-lists/answering.md",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
     },
     {
       "file": "docs/process/question-lists/answering.md",
@@ -245,12 +408,56 @@
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase"
     },
     {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/procedure.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/procedure.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/standalone.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/bundle.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.reviewer_judges"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/questions.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.first_tasks_noted"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.later_answers_void_nothing"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/tests.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/tests.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.first_tasks_noted"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/tests.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.later_answers_void_nothing"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions/tests.rs",
@@ -258,7 +465,31 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions/tests.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.first_tasks_noted"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/tests.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.later_answers_void_nothing"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/tests/questions.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/tests/questions.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/tests/questions.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.later_answers_void_nothing"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/tests/questions.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.reviewer_judges"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/questions.rs",
@@ -267,6 +498,14 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/questions.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/tests/procedure.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
     }
   ]
 }

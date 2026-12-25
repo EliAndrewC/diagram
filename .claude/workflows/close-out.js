@@ -357,7 +357,7 @@ const builderRound = async (step, verdict, what, title = what) => {
     fixes.push(`${ownF} ${ownT} ${step}`)
     return {}
   }
-  const file = await filing(`${step} file`, f => `Run: cd ${TREE} && make task-add F=${f} KIND=docs/tooling CLOSE_OUT=${closeIn(f)} TYPE="Rule text" TITLE="${ID} ${step} of ${taskIn(f)}: ${verdict}, ${fileable(title)}"\nThen, with the id it printed as <FIX>: cd ${TREE} && make builder-brief T=<FIX> F=${f} KIND=fix CLOSE_OUT=${closeIn(f)}\nReturn the id in line, the printed block whole in prompt; a refused brief: ok false, its first line in line and the id in text.`, 'Format')
+  const file = await filing(`${step} file`, f => `Run: cd ${TREE} && make task-add F=${f} KIND=docs/tooling CLOSE_OUT=${closeIn(f)} TYPE="Rule text" SORT="put right" TITLE="${ID} ${step} of ${taskIn(f)}: ${verdict}, ${fileable(title)}"\nThen, with the id it printed as <FIX>: cd ${TREE} && make builder-brief T=<FIX> F=${f} KIND=fix CLOSE_OUT=${closeIn(f)}\nReturn the id in line, the printed block whole in prompt; a refused brief: ok false, its first line in line and the id in text.`, 'Format')
   let filed = file.r
   // the feature the round is filed in, and its task
   const home = filesIn
@@ -617,7 +617,7 @@ const fileCode = async (pass, code) => {
   for (const [i, faults] of [...files.values()].entries()) {
     const rank = faults.some(c => WRONG_WRITE.test(c.note)) ? ' DETECTION=1' : ' BLOCKING=0'
     const items = faults.map((c, n) => `${faults.length > 1 ? `(${n + 1}) ` : ''}${fileable(c.key)} - ${fileable(c.note)}`).join('; ')
-    const { r, step } = await filing(`drift${pass} code ${i + 1} file`, f => `Run: cd ${TREE} && make task-add F=${f} KIND=local/tooling${rank} PRIORITY=no TYPE="Rule text" TITLE="${ID}: the code disagrees with the decision's text, which stands (process-drift in ${taskIn(f)}'s close-out): ${items}"\nReturn the id it printed in line.`, 'Claims')
+    const { r, step } = await filing(`drift${pass} code ${i + 1} file`, f => `Run: cd ${TREE} && make task-add F=${f} KIND=local/tooling${rank} PRIORITY=no TYPE="Rule text" SORT="put right" TITLE="${ID}: the code disagrees with the decision's text, which stands (process-drift in ${taskIn(f)}'s close-out): ${items}"\nReturn the id it printed in line.`, 'Claims')
     const id = !failed(r) && (r.line.match(/\b[ST]\d+\b/) || [])[0]
     if (!id) {
       stoppedStep = step
@@ -658,7 +658,7 @@ const driftText = async (pass, dfile, text) => {
     }
   }
   if (!left.length) return {}
-  const rule = `CHANGE NO CODE (490 T80): edit docs/process/${ID}/ and \`PROCESS:\` citation comment lines alone, and run no tests. In place of your brief's CHECKS line: ${CHECKED}; make builder-checks only where a crate's citation comment changed (it runs the format alone). A claim that proves to be the code's fault${CONVERSION ? ' (the old decision.md, or a recorded ruling, decides what the code does not do; a behavior the code states as chosen is no fault)' : ''}: make task-add F=${filesIn} KIND=local/tooling BLOCKING=0 PRIORITY=no TYPE="Rule text" TITLE="<it>" (refused at the cap or as Closed: in the successor the refusal names), the faults of one source file one task, with DETECTION=1 in place of BLOCKING=0 where one lets a wrong write through, then named by its feature and id in docs/process/${ID}/history.md (the text stands, the code is to follow: the task in its Taken, its Reopens what would overturn that choice, never the fix)`
+  const rule = `CHANGE NO CODE (490 T80): edit docs/process/${ID}/ and \`PROCESS:\` citation comment lines alone, and run no tests. In place of your brief's CHECKS line: ${CHECKED}; make builder-checks only where a crate's citation comment changed (it runs the format alone). A claim that proves to be the code's fault${CONVERSION ? ' (the old decision.md, or a recorded ruling, decides what the code does not do; a behavior the code states as chosen is no fault)' : ''}: make task-add F=${filesIn} KIND=local/tooling BLOCKING=0 PRIORITY=no TYPE="Rule text" SORT="put right" TITLE="<it>" (refused at the cap or as Closed: in the successor the refusal names), the faults of one source file one task, with DETECTION=1 in place of BLOCKING=0 where one lets a wrong write through, then named by its feature and id in docs/process/${ID}/history.md (the text stands, the code is to follow: the task in its Taken, its Reopens what would overturn that choice, never the fix)`
   return builderRound(step, dfile, `the claims whose fix is the text, as left by verdict-apply: ${left.join(', ')}. ${rule}`, left.map(i => i.split(' (')[0]).join(', '))
 }
 // THE ENTRY HOLDS THE FORMAT ITS DECISION PASSED (495 T20): it is written after process-format's three runs, and the closing run

@@ -399,8 +399,8 @@ pub(super) fn put_lists(root: &Path) {
         .ancestors()
         .nth(4)
         .unwrap();
-    for page in ["hooks", "measurements", "speed-ups"] {
-        let rel = format!("docs/process/question-lists/{page}.md");
+    for list in &l7r_gate_plan::plan::questions::LISTS {
+        let rel = list.page().to_owned();
         put(
             root,
             &rel,
@@ -471,7 +471,8 @@ fn in_the_new_layout_a_filing_gives_its_type() {
     let (said, _) = file(&root, &[], "t", &typed);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(kind_of(&format!("{STANDALONE}/S1.md")), "Speed-up, Hook");
-    let (said, _) = file(&root, &["--section", "typed.md"], "t", &[KIND]);
+    let claim = [KIND, ("TASK_SORT", "a claim alone")];
+    let (said, _) = file(&root, &["--section", "typed.md"], "t", &claim);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(kind_of(&format!("{STANDALONE}/S2.md")), "map");
     let (said, _) = super::super::cli_wrote_with(&nine, &root, "a slow hook", &none);

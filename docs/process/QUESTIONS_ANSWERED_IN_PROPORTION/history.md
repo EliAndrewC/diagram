@@ -65,3 +65,19 @@
 - **Taken**: `attached_at_filing` reads it from the types already given: Map beside Speed-up. No `SORT=` is asked for this list.
 - **Rejected**: `SORT="map work"`: the filer would say one thing twice, and the two answers could disagree.
 - **Reopens**: a speed-up of the maps found filed without the type Map, and so without its two questions.
+
+## The answers are checked, and every list is attached (2026-12-25, S1090)
+
+- **Weighed**: what a task's file holds of each question, when an answer is due, what stops an empty one, and what a tool can tell of a
+  bad one.
+- **Rejected**: the whole question in the file, as S1089 wrote it: three such lists pass the size bar on a .md file by themselves.
+- **Rejected**: a raised bar for a task's file: every reader of the file would pay for words its page already holds.
+- **Rejected**: every answer due before the plan review: a third of the lists ask what came of the work.
+- **Rejected**: a task built inside another's section left unasked: a hook built so would be done with every question of it open.
+- **Rejected**: a list taken out for any reason given: with no plan review nobody would weigh it, so it names what shows it.
+- **Rejected**: an escape: "not settled" with what is missing is always taken.
+- **Taken**: `answers_checked`, `reviewer_judges`, `later_answers_void_nothing` and `first_tasks_noted`; and `attached_at_filing` for all
+  eleven lists, those the GM has not read too, as he wants them in use at once.
+- **Taken**: the notes run until twenty tasks with the Hook or the Measurement list are filed, not twenty with any list: the trial counts
+  those two.
+- **Reopens**: the trial (S1092) reporting; or an answer refused that did name something.

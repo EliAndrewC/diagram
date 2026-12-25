@@ -1,8 +1,8 @@
 # The question list for research
 
 Written on 2026-12-25 (S1101) from the questions the GM signed off on 2026-12-22 (495 T43), at his word that the lists not yet written
-come first. The trial of the first lists (S1092) has not run, so nothing here is tuned by it, and he has not read this page yet. No
-tool attaches it until S1089 is live.
+come first. The trial of the first lists (S1092) has not run, so nothing here is tuned by it, and he has not read this page yet. `make task-add` writes its questions
+into each new task of the type, and `make decide` and the hand-in ask for the answers (S1090).
 
 Research is work on the record of history behind the maps: its questions, sources, quotations and translations, and the tools that
 keep them ([types.md](types.md)). The two collections hold no question gathered from research work itself. So this list draws on those

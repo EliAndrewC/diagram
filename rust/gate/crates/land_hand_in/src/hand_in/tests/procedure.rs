@@ -7,7 +7,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_task_tick::tick::Section;
 
 use super::super::super::tests::has;
-use super::super::procedure::{out_of_scope, section_for};
+use super::super::procedure::{out_of_scope, section_for, unanswered};
 use super::super::run;
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
@@ -30,6 +30,35 @@ fn a_hand_in_of_procedure_tasks_alone_puts_the_section_off() {
     assert_eq!(of(&["T01", "T02"], "fix"), Section::HandIn);
     assert_eq!(of(&["T02"], "build-half"), Section::Closing);
     assert_eq!(of(&[], "fix"), Section::HandIn);
+}
+
+// Would catch: a procedure task handed in with its questions open, which nobody is left to answer at its close-out.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked.
+#[test]
+fn a_procedure_task_s_questions_are_asked_at_its_hand_in() {
+    let dir = TempDir::new("hand-in-procedure-questions");
+    let root = dir.path();
+    put(root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
+    let tasks = "- [ ] T01 [procedure: conv] a\n- [ ] T02 b\n";
+    put(root, "specs/9001-x/tasks.md", tasks);
+    let list = |task: &str, said: &str| {
+        format!("### {task} Questions: Lane, new (docs/process/question-lists/lane.md)\n\n1. **Is it asked for?**\n   - **Answer**: {said}\n\n")
+    };
+    let both = ["T01".to_owned(), "T02".to_owned()];
+    let plan = format!("# plan\n\n{}{}", list("T01", "Yes."), list("T02", "Yes."));
+    put(root, "specs/9001-x/plan.md", &plan);
+    let said = unanswered(root, "9001-x", &both);
+    assert_eq!(said.len(), 1, "{said:?}");
+    has(
+        &said[0],
+        "T01's questions are not all answered - Lane: 1 names nothing",
+    );
+    put(
+        root,
+        "specs/9001-x/plan.md",
+        &plan.replace("Yes.", "RN-213."),
+    );
+    assert!(unanswered(root, "9001-x", &both).is_empty());
 }
 
 // A hand-in that mixes a procedure task with a default one asks nothing of the procedure task's close-out, which runs after the

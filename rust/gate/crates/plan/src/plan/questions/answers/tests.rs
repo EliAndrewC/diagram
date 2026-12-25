@@ -1,0 +1,264 @@
+// What is refused of a task's answers, over the real pages' questions.
+
+use std::path::{Path, PathBuf};
+
+use l7r_base::tempdir::TempDir;
+
+use super::super::tests::block;
+use super::super::{AFTER, AFTER_PROMPT, ANSWER, COST_PROMPT, PROMPT, TRIAL_PROMPT};
+use super::{fault, refusal, with_later};
+
+const SAW: &str = "the test `lane::x` holds it";
+const NOTE: &str = "cheap look settled it: yes; changed what was done: no";
+
+// A repository of standalone tasks in the new layout: its directory, and their home.
+fn home(tag: &str) -> (TempDir, PathBuf) {
+    let dir = TempDir::new(tag);
+    let home = dir.path().join("specs/open/standalone-tasks");
+    std::fs::create_dir_all(&home).unwrap();
+    std::fs::create_dir_all(dir.path().join("specs/open/features")).unwrap();
+    std::fs::create_dir_all(dir.path().join("specs/closed/standalone-tasks")).unwrap();
+    (dir, home)
+}
+
+// The file of task `id` with `text`, filed with the lists `lists`.
+fn put(home: &Path, id: &str, lists: &str, text: &str) {
+    let text = text.replace("T07", id);
+    let file = format!(
+        "---\nid: {id}\ntitle: a task\ntype: Hook\nquestions: {lists}\n---\n\n### {id} (a task)\n\nx\n{text}"
+    );
+    std::fs::write(home.join(format!("{id}.md")), file).unwrap();
+}
+
+// Why S1 with `text`, filed with the list Measurement, is refused, "" where it is not. Each case is a home of its own.
+fn why(text: &str, done: bool) -> String {
+    let (_dir, home) = home("answers");
+    put(&home, "S1", "Measurement", text);
+    refusal(&home, "S1", None, done).unwrap_or_default()
+}
+
+// `text` with every answer, note and cost written.
+fn answered(text: &str) -> String {
+    text.replace(PROMPT, SAW)
+        .replace(AFTER_PROMPT, "unchanged, `x.log`")
+        .replace(TRIAL_PROMPT, NOTE)
+        .replace(COST_PROMPT, "6 minutes, 3,000 tokens (GUESS)")
+}
+
+// Would catch: an empty or a bare answer let through, and one that names something, or says what is missing, refused.
+#[test]
+fn an_answer_names_something_or_says_what_is_missing() {
+    // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked.
+    for good in [
+        "The test `lane::x` fails without it.",
+        "Read in rust/gate/a.rs, twice.",
+        "Ruled in RN-213.",
+        "495 T43 says so.",
+        "The row of QUESTIONS_ANSWERED_IN_PROPORTION.",
+        "The run of 2026-12-24.",
+        "It came with dd6c6b18a5.",
+        "lane.jsonl holds none.",
+        "What make review-yield prints.",
+        "As question 3 of the Hook list.",
+        "He said \"high priority, please\".",
+        "Not settled: the log of that day is gone.",
+        "Not settled - nobody timed a slow run.",
+    ] {
+        assert_eq!(fault(good), None, "{good}");
+    }
+    for (bad, said) in [
+        ("", "not answered"),
+        ("\n", "not answered"),
+        (PROMPT, "not answered"),
+        ("Yes.", "names nothing"),
+        ("No, it is fine and/or not needed", "names nothing"),
+        ("Not settled.", "without what is missing"),
+    ] {
+        assert!(fault(bad).unwrap().contains(said), "{bad}");
+    }
+}
+
+// Would catch: a question asked before its list asks it, or one never asked; and the trial's notes left empty.
+#[test]
+fn each_question_is_due_when_its_list_asks_it() {
+    // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked, QUESTIONS_ANSWERED_IN_PROPORTION.first_tasks_noted.
+    let filed = block("Measurement", &["two compared"]);
+    let before = why(&filed, false);
+    // its page marks 1, 2 and 3 `before`, 4 and 6 `both`, the rest `after`
+    let opens = "S1's questions due before the work are not all answered - Measurement: ";
+    assert!(before.starts_with(opens), "{before}");
+    let due = |said: &str| {
+        said.split_once("Measurement: ")
+            .unwrap()
+            .1
+            .split(" not answered")
+            .next()
+            .unwrap()
+            .to_owned()
+    };
+    let marked = |words: &str| -> Vec<String> {
+        let lines = filed.lines().filter(|l| {
+            words
+                .split('|')
+                .any(|w| l.ends_with(&format!("(when: {w})")))
+        });
+        lines
+            .map(|l| l.split('.').next().unwrap().to_owned())
+            .collect()
+    };
+    assert_eq!(due(&before), marked("before|both").join(", "));
+    let all = why(&filed, true);
+    assert_eq!(due(&all), "1, 2, 3, 4, 5, 6, 7, 8, 9, 10");
+    let both = format!(
+        "{} not answered for after the work",
+        marked("both").join(", ")
+    );
+    assert!(all.contains(&both), "{all}");
+    assert!(all.contains("1, 2, 3, 4, 5, 6, 7, 8, 9, 10 its trial note not filled in"));
+    assert!(all.contains("; what the list cost not said, in minutes and tokens. An answer names"));
+
+    let whole = answered(&filed);
+    assert_eq!(why(&whole, true), "");
+    // before the work the later places may stand empty
+    let early: String = whole
+        .split_inclusive('\n')
+        .map(
+            |l| match l.starts_with(AFTER) || l.starts_with("   - **Trial**") {
+                true => format!("{}<empty>\n", l.split_inclusive("**: ").next().unwrap()),
+                false => l.to_owned(),
+            },
+        )
+        .collect();
+    assert_eq!(why(&early, false), "");
+    assert!(why(&early, true).contains("not answered for after the work"));
+    let once = whole.replacen(NOTE, "yes", 1);
+    assert!(why(&once, true).contains("Measurement: 1 its trial note not filled in"));
+    let bare = whole.replacen(SAW, "Yes.", 1);
+    assert!(why(&bare, false).contains("Measurement: 1 names nothing that can be looked up. An"));
+}
+
+// Would catch: an answer on the lines under its place read as none, or a comment read as one.
+#[test]
+fn an_answer_may_run_over_lines_and_a_comment_is_none() {
+    let filed = block("Measurement", &["quick count"]);
+    let long = answered(&filed.replacen(PROMPT, "The log\n     has it:\n     `x.log`", 1));
+    assert_eq!(why(&long, true), "");
+    let cost = long.replace("6 minutes,", "Little:\n6 minutes,");
+    assert_eq!(why(&cost, true), "");
+    let noted = answered(&filed.replacen(
+        &format!("{ANSWER}{PROMPT}"),
+        &format!("{}\n<!-- `x.log` -->\nmore `x.log`", ANSWER.trim_end()),
+        1,
+    ));
+    assert!(why(&noted, true).contains("Measurement: 1 not answered. An"));
+    // words before a list's first question are nobody's answer
+    let early = long.replacen("\n\n1. **", "\n\n   - **Answer**: `x`\n   more\n\n1. **", 1);
+    assert_eq!(why(&early, true), "");
+}
+
+// Would catch: a question or a whole list deleted from the file and never missed, and a list that was attached wrongly impossible to
+// take out.
+#[test]
+fn what_is_taken_out_is_seen_and_a_list_goes_with_a_reason() {
+    // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked.
+    let whole = answered(&block("Measurement", &["quick count"]));
+    let at = whole.find("\n3. **").unwrap() + 1;
+    let end = whole.find("\n4. **").unwrap() + 1;
+    let less = format!("{}{}", &whole[..at], &whole[end..]);
+    assert!(why(&less, false).contains("Measurement: 3 taken out of the list."));
+    let gone = "Measurement: the task was filed with this list and holds it no more";
+    assert!(why("", false).contains(gone));
+    // a reason is held as an answer is: it names what shows it
+    for reason in ["no", "it counts nothing", "not settled: what it counts"] {
+        let line = format!("Questions taken out: Measurement - {reason}\n");
+        assert!(why(&line, false).contains(gone), "{reason}");
+    }
+    let hook = "Questions taken out: Hook - `src/lib.rs` counts nothing\n";
+    assert!(why(hook, false).contains(gone));
+    let said = "- Questions taken out: Measurement - `src/lib.rs` counts nothing\n";
+    assert_eq!(why(said, true), "");
+}
+
+// Would catch: a list whose filing named no sort passed with no word of which sort it is, or asked of every sort.
+#[test]
+fn a_list_filed_with_no_sort_says_it_and_answers_that_sort_s_questions() {
+    // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked.
+    let filed = block("Measurement", &[]);
+    assert!(why(&filed, false).contains("Measurement: its heading still says `sort not said`"));
+    let as_sort = |sort: &str| filed.replacen("sort not said (", &format!("{sort} ("), 1);
+    assert!(why(&as_sort("odd"), false).contains("`odd` is no sort its questions are asked of"));
+    let quick = why(&as_sort("quick count"), true);
+    let open = "Measurement: 1, 3, 4, 10 not answered;";
+    assert!(quick.contains(open), "{quick}");
+    let both = why(&as_sort("Quick count and a tool"), true);
+    let open = "Measurement: 1, 2, 3, 4, 5, 9, 10 not answered;";
+    assert!(both.contains(open), "{both}");
+    let hook = block("Hook", &[]).replacen("sort not said (", "small change: 5 (", 1);
+    let (_dir, home) = home("answers-touched");
+    put(&home, "S1", "Hook", &hook);
+    assert!(refusal(&home, "S1", None, true)
+        .unwrap()
+        .contains("Hook: 1, 5 not answered;"));
+}
+
+// Would catch: a task built inside another's section done with its own questions unanswered.
+#[test]
+fn a_task_built_inside_another_is_answered_in_that_section() {
+    // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked.
+    let (dir, home) = home("answers-inside");
+    let filed = block("Hook", &["small change"]);
+    put(&home, "S1", "Hook", &answered(&filed));
+    put(&home, "S2", "Hook", &filed);
+    // the host's own list is not the other's
+    let why = refusal(&home, "S2", Some("S1"), false).unwrap();
+    assert!(why.contains("Hook: not in S1's section, where S2 is built - copy S2's list there, its heading `### S1 Questions: Hook, <its sort> (docs/process/question-lists/hooks.md), for S2`"), "{why}");
+    let copied = filed.replacen("hooks.md)\n", "hooks.md), for S2\n", 1);
+    put(
+        &home,
+        "S1",
+        "Hook",
+        &format!("{}{copied}", answered(&filed)),
+    );
+    assert!(refusal(&home, "S2", Some("S1"), false)
+        .unwrap()
+        .contains("Hook: 1 not answered."));
+    assert_eq!(refusal(&home, "S1", None, true), None);
+    put(&home, "S1", "Hook", &answered(&format!("{filed}{copied}")));
+    assert_eq!(refusal(&home, "S2", Some("S1"), true), None);
+    // where the host is done first, its closed file is read
+    let closed = dir.path().join("specs/closed/standalone-tasks/S1.md");
+    std::fs::rename(home.join("S1.md"), closed).unwrap();
+    super::super::super::once::held(|| assert_eq!(refusal(&home, "S2", Some("S1"), true), None));
+    assert!(refusal(&home, "S2", Some("S9"), true).is_some());
+    let line = "Questions taken out of S2: Hook - it changes `src/lib.rs` and no hook\n";
+    put(&home, "S3", "Hook", &format!("{}{line}", answered(&filed)));
+    assert_eq!(refusal(&home, "S2", Some("S3"), true), None);
+}
+
+// Would catch: a review voided by the answers written after the work, and one that stands over a changed answer it judged.
+#[test]
+fn the_later_places_are_put_back_and_no_other() {
+    // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.later_answers_void_nothing.
+    let filed = block("Measurement", &["two compared"]);
+    let mut was = String::new();
+    let mut later = false;
+    for line in filed.split_inclusive('\n') {
+        if line.contains(". **") {
+            later = line.contains("(when: after)");
+        }
+        let line = if later {
+            line.to_owned()
+        } else {
+            line.replace(PROMPT, SAW)
+        };
+        was += &line;
+    }
+    assert_ne!(was, answered(&filed));
+    assert_eq!(with_later(&was, &answered(&filed)), was);
+    let changed = answered(&filed).replacen(SAW, "the test `y`", 1);
+    let back = with_later(&was, &changed);
+    assert_ne!(back, was);
+    assert_eq!(back.replacen("the test `y`", SAW, 1), was);
+    // a list the review never read is left whole
+    assert_eq!(with_later("x\n", &changed), changed);
+}

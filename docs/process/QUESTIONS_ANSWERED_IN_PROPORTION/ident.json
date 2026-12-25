@@ -11,10 +11,40 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "make task-add (rust/gate/crates/task_add/src/task_add/questions.rs) attaches the Hook, Measurement and Speed-up lists and refuses a filing that names no sort of work; no tool checks the answers yet"
+      "what": "make task-add (rust/gate/crates/task_add/src/task_add/questions.rs) attaches the lists of a task's types and refuses a filing that names no sort of work"
+    },
+    {
+      "kind": "tool",
+      "what": "make decide, make tick and the hand-in's own tick (rust/gate/crates/plan/src/plan/questions/answers.rs) refuse a task whose questions are not answered"
+    },
+    {
+      "kind": "reviewer",
+      "what": "Each answer is borne out by what it names",
+      "agent": "spec-fidelity"
     }
   ],
   "self_assessment": [
     {"kind": "tool", "what": "the questions of the four lists that hold both lines, the tooling's files that name the lists, and the open tasks that would attach, check and try them, by a run's commands.txt"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/procedure.rs", "why": "a procedure task's hand-in: its section put off and its scope; the card is cited for the questions asked there, asserted by the test that names the rule"},
+    {"tests": "rust/gate/crates/lane/src/flow/tests/standalone.rs", "why": "a standalone task's way through the lane; the card is cited for the hand-in held on an open question, asserted by the test that names the rule"},
+    {"tests": "rust/gate/crates/plan/src/plan/bundle/tests.rs", "why": "what a plan review's bundle holds beside the questions; the card is cited for the words that send its reviewer to the answers"},
+    {"tests": "rust/gate/crates/plan/src/plan/questions/answers/tests.rs::an_answer_may_run_over_lines_and_a_comment_is_none", "why": "a parser's corner: where an answer ends"},
+    {"tests": "rust/gate/crates/plan/src/plan/status/tests.rs", "why": "what a changed section owes its review; the card is cited for the later answers left out, asserted where a test names the rule"},
+    {"tests": "rust/gate/crates/plan/src/plan/tests.rs", "why": "the plan verbs' own plumbing; the card is cited for the questions make decide asks"},
+    {"tests": "rust/gate/crates/plan/src/plan/tests/bundle.rs", "why": "the plan verbs' own reading of sections, records and stubs; the card is cited for the questions make decide asks, asserted in tests/questions.rs"},
+    {"tests": "rust/gate/crates/plan/src/plan/tests/checklist.rs", "why": "the plan verbs' own reading of sections, records and stubs; the card is cited for the questions make decide asks, asserted in tests/questions.rs"},
+    {"tests": "rust/gate/crates/plan/src/plan/tests/cited.rs", "why": "the plan verbs' own reading of sections, records and stubs; the card is cited for the questions make decide asks, asserted in tests/questions.rs"},
+    {"tests": "rust/gate/crates/plan/src/plan/tests/mention.rs", "why": "the plan verbs' own reading of sections, records and stubs; the card is cited for the questions make decide asks, asserted in tests/questions.rs"},
+    {"tests": "rust/gate/crates/plan/src/plan/tests/parse.rs", "why": "the plan verbs' own reading of sections, records and stubs; the card is cited for the questions make decide asks, asserted in tests/questions.rs"},
+    {"tests": "rust/gate/crates/plan/src/plan/tests/parts.rs", "why": "the plan verbs' own reading of sections, records and stubs; the card is cited for the questions make decide asks, asserted in tests/questions.rs"},
+    {"tests": "rust/gate/crates/plan/src/plan/tests/shared.rs", "why": "the plan verbs' own reading of sections, records and stubs; the card is cited for the questions make decide asks, asserted in tests/questions.rs"},
+    {"tests": "rust/gate/crates/plan/src/plan/tests/show.rs", "why": "the plan verbs' own reading of sections, records and stubs; the card is cited for the questions make decide asks, asserted in tests/questions.rs"},
+    {"tests": "rust/gate/crates/plan/src/plan/tests/stub.rs", "why": "the plan verbs' own reading of sections, records and stubs; the card is cited for the questions make decide asks, asserted in tests/questions.rs"},
+    {"tests": "rust/gate/crates/plan/src/plan/tests/tier.rs", "why": "the plan verbs' own reading of sections, records and stubs; the card is cited for the questions make decide asks, asserted in tests/questions.rs"},
+    {"tests": "rust/gate/crates/plan/src/plan/tests/withdrawn.rs", "why": "the plan verbs' own reading of sections, records and stubs; the card is cited for the questions make decide asks, asserted in tests/questions.rs"},
+    {"tests": "rust/gate/crates/task_tick/src/tick/refusal/tests.rs", "why": "the tick's other refusals; the card is cited for the questions, asserted in tick/tests/procedure.rs"},
+    {"tests": "rust/gate/crates/task_tick/src/tick/tests/procedure.rs", "why": "a procedure task's close-out at the tick; the card is cited for the questions, asserted by the test that names the rule"}
   ]
 }

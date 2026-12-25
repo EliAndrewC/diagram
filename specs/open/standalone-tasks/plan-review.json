@@ -712,6 +712,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S1090 (step 4, the check: a tool refuses a task whose attached questions are not each answered, each when its list asks it, and an answer that names nothing that can be looked up; 'not settled' with what is missing is an answer; where the task has a plan review, its reviewer judges the answers, opens what one or two of them name and checks that it says what the answer claims; no agent is started for it but where a question says so; and each of the first twenty tasks (GUESS) that carry a list notes, beside each answer, whether the cheap look settled it and whether it changed what was done, and what the whole list cost)": {
+   "sha256": "40ea5028c3773fb51413187d6db39b406abd01e46e7bf9dc1fb85a5d802d417d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1090 (a list nobody has to answer gets ticked off or skipped: the hand-in refuses a task whose questions are not answered)": {
+   "sha256": "708e4ccd28e0a0e9ddb4c1b66b1c5e9bfbb280ce067086a06f23d4f643f5ad8c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1090 Approach (checklist part A)": {
+   "sha256": "1bf2cc91646c77603c4d2faa6b1c7caaf393acfc742d087f01fe55c1ad367cd9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4557,6 +4575,187 @@
    "tasks": [
     "S1510"
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S1090 (a list nobody has to answer gets ticked off or skipped: the hand-in refuses a task whose questions are not answered)",
+    "### S1090 (step 4, the check: a tool refuses a task whose attached questions are not each answered, each when its list asks it, and an answer that names nothing that can be looked up; 'not settled' with what is missing is an answer; where the task has a plan review, its reviewer judges the answers, opens what one or two of them name and checks that it says what the answer claims; no agent is started for it but where a question says so; and each of the first twenty tasks (GUESS) that carry a list notes, beside each answer, whether the cheap look settled it and whether it changed what was done, and what the whole list cost)",
+    "### S1090 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "All eleven lists are attached, the unread ones too",
+     "class": "within",
+     "why": "The filing note asks for exactly this."
+    },
+    {
+     "id": "D2",
+     "summary": "The task file holds each question's title and answer place; the rest is printed from the page by make plan-section and in the bundle; the size bar stays",
+     "class": "within",
+     "why": "The filing says what is written per question has to shrink or the bar has to allow for it; this shrinks it and still shows the whole question to builder and reviewer."
+    },
+    {
+     "id": "D3",
+     "summary": "One SORT serves every list that has it, ambiguity refused, two sorts give both sets; an 'if touched' question is asked where the filer names it, and the builder is told to answer any other the change touches",
+     "class": "within",
+     "why": "It settles which questions are attached; the request's refusal is of attached questions, and an 'if touched' cell is conditional on the page itself."
+    },
+    {
+     "id": "D4",
+     "summary": "The Speed-up page gets its two missing columns; PERF=1 no longer writes the performance checklist where that list is attached",
+     "class": "within",
+     "why": "Needed to attach that list by sort of work; no question changes, and the page is cited as saying nobody is asked both."
+    },
+    {
+     "id": "D5",
+     "summary": "'after' questions due at the hand-in, every other at make decide; the tick asks for all at every tier; a build half is not asked because its closing half hands the task in",
+     "class": "within",
+     "why": "This is 'each when its list asks it'; the build half only moves the check to the tick that finishes the same task."
+    },
+    {
+     "id": "D5/D7-both",
+     "summary": "A question marked 'both' is due at make decide and afterwards only MAY be added to; nothing refuses a hand-in where its after-the-work part was never written",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The request refuses a question not answered 'each when its list asks it'. A list that marks a question 'both' asks it before and after the work; the plan enforces only the first. Nothing makes the second impossible to ask for, and the plan gives no reason. Fix: the hand-in refuses a 'both' question with nothing added after the work ('not settled' or 'unchanged', with what shows it, can pass)."
+    },
+    {
+     "id": "D6",
+     "summary": "What is refused, and what counts as naming something that can be looked up; no escape",
+     "class": "within",
+     "why": "Carries out the refusal as asked, 'not settled' with what is missing passing; whether the named thing bears the answer out is given to the reviewer, as asked."
+    },
+    {
+     "id": "D7",
+     "summary": "Answers due after the work do not void the plan review, so they are judged by the tool alone",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The request gives the judging to the task's plan review, which happens before these answers can exist, and says no agent is started for the answers but where a question says so. A second review for them would be that agent. Implied by the request's own words."
+    },
+    {
+     "id": "D8",
+     "summary": "The reviewer judges each answer, opens what one or two name, and an answer not borne out blocks; no agent started for the answers",
+     "class": "within",
+     "why": "As asked; blocking is the consequence of the judging."
+    },
+    {
+     "id": "D9",
+     "summary": "The trial's notes are asked until twenty tasks carrying the Hook or Measurement list have been filed with them, not merely the first twenty with any list",
+     "class": "within",
+     "why": "Wider than asked, never narrower: the first twenty tasks with any list all fall inside the window. Both notes and the whole list's cost are asked as filed."
+    },
+    {
+     "id": "D10a",
+     "summary": "A task built inside another's section is not asked its attached questions; the task that builds it answers only its own",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The request refuses a task whose attached questions are not each answered, with no exception for one built inside another. The host answers the questions of the HOST's types, so a Hook task built inside a Rule text task is done with every Hook question unanswered, which defeats the section's own goal that none is done with one skipped. An unwritten section does not make it impossible: the questions are in the task's own file, or the host can carry the lists of what it builds. Fix: the folded task's questions are answered in one of those places and checked at its tick."
+    },
+    {
+     "id": "D10b",
+     "summary": "Tasks filed before S1089 carry no list and are asked nothing",
+     "class": "within",
+     "why": "The request is about attached questions; these have none."
+    },
+    {
+     "id": "D10c",
+     "summary": "A whole list taken out of a task's file is not noticed",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The purpose is that a list cannot be skipped. D6 refuses one question taken out, yet taking out all of them passes unseen. The reason given, that a list attached for a wrong type must be removable, justifies a removal that is SAID, not one nobody notices. Fix: a removed list is refused unless the file says it was removed and why (or the task's type was changed by the tool)."
+    }
+   ],
+   "tasks": [
+    "S1090"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S1090 (a list nobody has to answer gets ticked off or skipped: the hand-in refuses a task whose questions are not answered)",
+    "### S1090 (step 4, the check: a tool refuses a task whose attached questions are not each answered, each when its list asks it, and an answer that names nothing that can be looked up; 'not settled' with what is missing is an answer; where the task has a plan review, its reviewer judges the answers, opens what one or two of them name and checks that it says what the answer claims; no agent is started for it but where a question says so; and each of the first twenty tasks (GUESS) that carry a list notes, beside each answer, whether the cheap look settled it and whether it changed what was done, and what the whole list cost)",
+    "### S1090 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "All eleven lists attached, the unread ones too",
+     "class": "within",
+     "why": "The task's own note asks for exactly this."
+    },
+    {
+     "id": "D2",
+     "summary": "The task holds each question's title and answer place; the rest is printed from the page to builder and reviewer",
+     "class": "within",
+     "why": "The note says what is written per question has to shrink or the bar allow for it; no question is dropped."
+    },
+    {
+     "id": "D3",
+     "summary": "One sort serves every list that has it; ambiguous sorts refused; 'if touched' questions asked where the filer names them, the block telling the builder to answer any other touched",
+     "class": "within",
+     "why": "This is 'each when its list asks it'; a tool cannot know what a change touches, and the builder is still told."
+    },
+    {
+     "id": "D4",
+     "summary": "Speed-up page gets its two missing columns; PERF=1 does not write a second checklist beside that list",
+     "class": "within",
+     "why": "Needed to attach that list; no question changes, and the page itself says nobody is asked both."
+    },
+    {
+     "id": "D5",
+     "summary": "Before-work questions due at make decide, 'after' ones at the hand-in, 'both' has two places each refused when empty; a build half is asked through its closing half",
+     "class": "within",
+     "why": "Fixes round 1's D5/D7-both: the after-the-work part now has its own place and is refused at the hand-in if unwritten."
+    },
+    {
+     "id": "D6a",
+     "summary": "What is refused, and what counts as naming something; whether the thing named is the right one is the reviewer's part",
+     "class": "within",
+     "why": "Matches the ask: unanswered, naming nothing, or not settled without what is missing. The reviewer's half is as asked."
+    },
+    {
+     "id": "D6b",
+     "summary": "A missing question or list is refused; a list attached for a type the work turned out not to be may be taken out by a line in the section saying why",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Fixes round 1's D10c: a removal is now seen and has to be stated. It is limited to a wrong type, whose questions are not this task's and ask about something the work does not contain; the reason stands in the section, and is judged wherever the task has a plan review, the only place the ask puts a judge."
+    },
+    {
+     "id": "D7",
+     "summary": "Answers due after the work, the after half of a 'both' question included, and the trial's notes do not void the plan review, so the tool alone judges them",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "As in round 1: the plan review comes before the work, so it cannot judge an answer that exists only after it. The tool still refuses an empty one or one naming nothing, and a changed before-work answer owes a review."
+    },
+    {
+     "id": "D8",
+     "summary": "The reviewer judges each answer, opens one or two named things, and an answer not borne out blocks; no agent started for the answers",
+     "class": "within",
+     "why": "As asked."
+    },
+    {
+     "id": "D9",
+     "summary": "Trial notes asked until twenty tasks carrying the Hook or Measurement list have them",
+     "class": "within",
+     "why": "Covers at least the first twenty tasks asked for, and more; both notes per answer and each list's cost are kept, and an empty note is refused."
+    },
+    {
+     "id": "D10a",
+     "summary": "A task built inside another's section has its lists copied there under its id, answered, reviewed, and refused if missing or open",
+     "class": "within",
+     "why": "Fixes round 1's D10a: its own attached questions are now asked, at make decide and at its tick."
+    },
+    {
+     "id": "D10b",
+     "summary": "Tasks filed before S1089 are asked nothing",
+     "class": "within",
+     "why": "The ask is a task's attached questions, and these have none attached."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -6592,6 +6791,88 @@
     }
    ],
    "verdict": "BLOCKED"
+  },
+  "S1090": {
+   "section_sha256": "e1e31806f958a104de4375f032d8ac50719d48e8a04df830d0088eb59317974f",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "All eleven lists attached, the unread ones too",
+     "class": "within",
+     "why": "The task's own note asks for exactly this."
+    },
+    {
+     "id": "D2",
+     "summary": "The task holds each question's title and answer place; the rest is printed from the page to builder and reviewer",
+     "class": "within",
+     "why": "The note says what is written per question has to shrink or the bar allow for it; no question is dropped."
+    },
+    {
+     "id": "D3",
+     "summary": "One sort serves every list that has it; ambiguous sorts refused; 'if touched' questions asked where the filer names them, the block telling the builder to answer any other touched",
+     "class": "within",
+     "why": "This is 'each when its list asks it'; a tool cannot know what a change touches, and the builder is still told."
+    },
+    {
+     "id": "D4",
+     "summary": "Speed-up page gets its two missing columns; PERF=1 does not write a second checklist beside that list",
+     "class": "within",
+     "why": "Needed to attach that list; no question changes, and the page itself says nobody is asked both."
+    },
+    {
+     "id": "D5",
+     "summary": "Before-work questions due at make decide, 'after' ones at the hand-in, 'both' has two places each refused when empty; a build half is asked through its closing half",
+     "class": "within",
+     "why": "Fixes round 1's D5/D7-both: the after-the-work part now has its own place and is refused at the hand-in if unwritten."
+    },
+    {
+     "id": "D6a",
+     "summary": "What is refused, and what counts as naming something; whether the thing named is the right one is the reviewer's part",
+     "class": "within",
+     "why": "Matches the ask: unanswered, naming nothing, or not settled without what is missing. The reviewer's half is as asked."
+    },
+    {
+     "id": "D6b",
+     "summary": "A missing question or list is refused; a list attached for a type the work turned out not to be may be taken out by a line in the section saying why",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Fixes round 1's D10c: a removal is now seen and has to be stated. It is limited to a wrong type, whose questions are not this task's and ask about something the work does not contain; the reason stands in the section, and is judged wherever the task has a plan review, the only place the ask puts a judge."
+    },
+    {
+     "id": "D7",
+     "summary": "Answers due after the work, the after half of a 'both' question included, and the trial's notes do not void the plan review, so the tool alone judges them",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "As in round 1: the plan review comes before the work, so it cannot judge an answer that exists only after it. The tool still refuses an empty one or one naming nothing, and a changed before-work answer owes a review."
+    },
+    {
+     "id": "D8",
+     "summary": "The reviewer judges each answer, opens one or two named things, and an answer not borne out blocks; no agent started for the answers",
+     "class": "within",
+     "why": "As asked."
+    },
+    {
+     "id": "D9",
+     "summary": "Trial notes asked until twenty tasks carrying the Hook or Measurement list have them",
+     "class": "within",
+     "why": "Covers at least the first twenty tasks asked for, and more; both notes per answer and each list's cost are kept, and an empty note is refused."
+    },
+    {
+     "id": "D10a",
+     "summary": "A task built inside another's section has its lists copied there under its id, answered, reviewed, and refused if missing or open",
+     "class": "within",
+     "why": "Fixes round 1's D10a: its own attached questions are now asked, at make decide and at its tick."
+    },
+    {
+     "id": "D10b",
+     "summary": "Tasks filed before S1089 are asked nothing",
+     "class": "within",
+     "why": "The ask is a task's attached questions, and these have none attached."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  }
 }

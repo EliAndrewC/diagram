@@ -90,6 +90,38 @@ fn a_standalone_task_is_handed_in_and_promoted_by_its_id() {
     assert_eq!(files(&w, &w.tip(DEVELOP)), [CLOSED]);
 }
 
+// Would catch: a hand-in that ticks its task with a question of the task's lists open.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked.
+#[test]
+fn a_task_with_an_open_question_is_not_handed_in_until_it_is_answered() {
+    let w = World::new("flow-standalone-questions");
+    let was = filed(&w);
+    let list = "### S2 Questions: Lane, new (docs/process/question-lists/lane.md)\n\n1. **Is it asked for?**\n   - **Answer**: ";
+    put(&w.tree, WORK, "the standalone task's work\n");
+    put(&w.tree, OPEN, &format!("{OWN}\n{list}Yes.\n"));
+    let said = hand_in_as(&w, "S2: the flow's work\n\nDecisions: none");
+    assert_ne!(said.code, 0, "{}", said.stdout);
+    let why = "S2's questions are not all answered - Lane: 1 names nothing that can be looked up";
+    assert!(said.stderr.contains(why), "{}", said.stderr);
+    assert_eq!(w.tip(STAGING), was);
+    put(
+        &w.tree,
+        OPEN,
+        &format!("{OWN}\n{list}RN-213 asks for it.\n"),
+    );
+    handed(&hand_in_as(&w, "S2: the flow's work\n\nDecisions: none"));
+    assert_eq!(files(&w, &w.tip(STAGING)), [CLOSED]);
+}
+
+// S2's hand-in from the pool tree with the message `msg`.
+fn hand_in_as(w: &World, msg: &str) -> Reply {
+    let var = |name: &str| match name {
+        "MSG" => msg.to_owned(),
+        _ => String::new(),
+    };
+    l7r_gate_land::hand_in_with(&["S2".to_owned(), KEY.to_owned()], &w.tree, &var)
+}
+
 // Ejected before its promotion, its file stands open again as it was filed, though the open folder had gone with it, and its repair names it.
 #[test]
 fn a_standalone_task_ejected_is_open_again() {

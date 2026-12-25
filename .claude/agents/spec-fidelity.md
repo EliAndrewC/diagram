@@ -170,6 +170,10 @@ its MANIFEST says (`BLOCKS=1` with each block's digest, or `TASK=`). A block nam
 its removal from its earlier text and give `"removed"` as its digest. `plan-done.md` holds finished sections and is read by
 no review.
 
+<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.reviewer_judges -->
+**Where a block answers a question list** (S1090) its MANIFEST says so: judge each answer as it says there, and open in the tree what
+one or two of the answers name, the one thing of the repository you read. An answer that is not borne out is NOT LEGITIMATE.
+
 ---
 
 ## No exactness standard: everything works, not bitwise identical (the GM, 2026-11-18)

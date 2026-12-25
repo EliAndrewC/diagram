@@ -536,6 +536,7 @@ pub(super) fn build(
         left
     };
     write("request-index.md", format!("# The request's sections left out - each earlier amendment, its heading and first line\n\n{shown}"));
+    let top = l7r_records::features::lookup::place_of(spec_dir).0;
     write(
         "blocks.md",
         under
@@ -543,14 +544,34 @@ pub(super) fn build(
             .map(|(k, b)| {
                 // The key as plan.md holds it, since the reviewer copies it into `make plan-verdict BLOCKS=1`: JSON-escaped, a heading's
                 // `"` would read `\"` and the record be refused. The plan hold's reader anchors on the digest's tail.
-                format!("<!-- block \"{k}\" sha256 {} -->\n{b}\n", block_digest(b))
+                let shown = super::questions::shown(&top, b);
+                format!(
+                    "<!-- block \"{k}\" sha256 {} -->\n{shown}\n",
+                    block_digest(b)
+                )
             })
             .collect(),
     );
     write("earlier.md", earlier_md(earlier));
+    let but = but_named(&bodies);
+    let answers = if but.is_empty() { "" } else { ANSWERS };
     let manifest = out.join("MANIFEST.md");
-    let _ = std::fs::write(&manifest, format!("# Plan review bundle - {feature}, {name}\n\nA MODE 4 plan review of the blocks in `blocks.md` and nothing else of the plan (feature 375 amendment 11). Read the files beside\nthis MANIFEST and nothing in the repository: `request.md` is the GM's words verbatim - the original request and every amendment\nfrom the one these blocks answer on, the earlier ones indexed in `request-index.md`; `spec-cited.md` holds every requirement,\ndecision and `m:` measurement the blocks name, in full; `rulings.md` the round arbiter's ruling, why, what and tooling fix, verbatim, for every `ask:`\nruling the blocks cite; {lines_named}{others_named}`spec-index.md` every other requirement's first sentence on one line, a long one cut and marked `[...]` - grep it for one the blocks\nshould have named; `earlier.md` what a changed block said when last judged, and the verdict it got.\n\nBuilt from the tree `{tree}`: record the verdict there, by the command below (451 T257).\n\nFind each decision in the blocks, class it `within` or `narrowing`, and rule on each narrowing (LEGITIMATE / NOT LEGITIMATE).\n\n{how}\n", tree = tree_of(spec_dir)));
+    let _ = std::fs::write(&manifest, format!("# Plan review bundle - {feature}, {name}\n\nA MODE 4 plan review of the blocks in `blocks.md` and nothing else of the plan (feature 375 amendment 11). Read the files beside\nthis MANIFEST and nothing in the repository{but}: `request.md` is the GM's words verbatim - the original request and every amendment\nfrom the one these blocks answer on, the earlier ones indexed in `request-index.md`; `spec-cited.md` holds every requirement,\ndecision and `m:` measurement the blocks name, in full; `rulings.md` the round arbiter's ruling, why, what and tooling fix, verbatim, for every `ask:`\nruling the blocks cite; {lines_named}{others_named}`spec-index.md` every other requirement's first sentence on one line, a long one cut and marked `[...]` - grep it for one the blocks\nshould have named; `earlier.md` what a changed block said when last judged, and the verdict it got.\n\n{answers}Built from the tree `{tree}`: record the verdict there, by the command below (451 T257).\n\nFind each decision in the blocks, class it `within` or `narrowing`, and rule on each narrowing (LEGITIMATE / NOT LEGITIMATE).\n\n{how}\n", tree = tree_of(spec_dir)));
     Ok(manifest)
+}
+
+// What a bundle's MANIFEST asks of the reviewer where a block holds a question list.
+// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.reviewer_judges
+const ANSWERS: &str = "The blocks answer question lists: judge each answer as a decision, against what its question asks and says it is settled by. Open, in the\ntree below and nowhere else, what ONE OR TWO of the answers name - those that matter most - and check that it says what the answer\nclaims. An answer that does not answer, or that what it names does not bear out, is `narrowing` and NOT LEGITIMATE, its id the list and the number\n(`Hook 3`). `not settled` with what is missing is an answer: rule whether the work can go on without it. A place marked for after the\nwork, a trial note and a list's cost are not yet due. Start no agent for an answer.\n\n";
+
+// What a reviewer may read in the repository beside the bundle of `bodies`: what the answers of a question list name, and "" where they hold
+// none.
+fn but_named(bodies: &[&str]) -> &'static str {
+    if bodies.iter().any(|b| super::questions::held(b)) {
+        " but what an answer names"
+    } else {
+        ""
+    }
 }
 
 // The tree a bundle is built from: the spec directory's, absolute, where the reviewed text is and where its verdict records.
@@ -609,13 +630,13 @@ pub(super) fn task_prompt(spec_dir: &Path, out_root: &Path, task: &str) -> Resul
         spec_dir,
         out_root,
         &name,
-        &[(format!("the section of {task}"), section)],
+        &[(format!("the section of {task}"), section.clone())],
         &earlier,
         &how,
     )?;
     rounds::name_rounds(&manifest, &review, &[task.to_owned()]);
     let feature = spec_dir.file_name().unwrap_or_default().to_string_lossy();
-    Ok(format!("MODE 4: PLAN REVIEW of one task's section - feature {feature}, task {task} (a decision preflight, feature 375 FR-003a), on its bundle: read {} and the files beside it, and nothing in the repository.", manifest.display()))
+    Ok(format!("MODE 4: PLAN REVIEW of one task's section - feature {feature}, task {task} (a decision preflight, feature 375 FR-003a), on its bundle: read {} and the files beside it, and nothing in the repository{}.", manifest.display(), but_named(&[&section])))
 }
 
 // `make plan-delta`'s dispatch on the bundle of the plan's changed blocks.
@@ -694,7 +715,7 @@ pub(super) fn delta_prompt(
     let manifest = build(spec_dir, out_root, &name, &under, &kept, &how)?;
     rounds::name_rounds(&manifest, &review_of(spec_dir), &listed);
     let feature = spec_dir.file_name().unwrap_or_default().to_string_lossy();
-    Ok(format!("MODE 4: PLAN REVIEW of {} changed block(s) of feature {feature}'s plan (feature 375 FR-043), on their bundle: read {} and the files beside it, and nothing in the repository.", under.len() + removed.len(), manifest.display()))
+    Ok(format!("MODE 4: PLAN REVIEW of {} changed block(s) of feature {feature}'s plan (feature 375 FR-043), on their bundle: read {} and the files beside it, and nothing in the repository{}.", under.len() + removed.len(), manifest.display(), but_named(&under.iter().map(|(_, b)| b.as_str()).collect::<Vec<_>>())))
 }
 
 mod cited;

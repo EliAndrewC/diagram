@@ -26,6 +26,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_base::py_text::strip;
+use l7r_gate_plan::plan::questions::FIELD;
 use l7r_records::features::archive::tasks_parts;
 use l7r_records::features::lookup::{self, At, Kind};
 use l7r_records::features::task_turned::{known, tags};
@@ -366,13 +367,17 @@ pub(super) fn cli(
     let line = title;
     let touches = super::procedure::touched(&line).unwrap_or_default();
     let (title, waits_on) = waiting(line.clone(), &home)?;
-    let (tags, title, warned) = tags(&title);
+    let (mut tags, title, warned) = tags(&title);
     let mut text = format!("{base}{list}");
     let files = env("TASK_FILES").unwrap_or_default();
     let shows = format!("{line} {}", super::one_line(&files));
     let (work, types) = typed(&home, (&shows, &text), (env, need_kind))?;
     let asked = super::questions::asked(&root, (&types, &text), (env, performance), need_kind);
-    text += &asked.map_err(|why| refusal(&why))?;
+    let asked = asked.map_err(|why| refusal(&why))?;
+    text += &asked.blocks;
+    if !asked.lists.is_empty() {
+        tags.push((FIELD.to_owned(), asked.lists));
+    }
     let also = super::questions::also(&shows, &types, &text);
     let said = Said {
         title,

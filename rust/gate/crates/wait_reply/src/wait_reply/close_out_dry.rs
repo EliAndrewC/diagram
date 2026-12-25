@@ -402,7 +402,7 @@ fn a_fix_round_is_filed_held_from_the_run_list_for_its_own_brief() {
     let (result, calls) = round("STATE: handed in to the lane", "", &filed);
     ends(&result, "; fallback none");
     let cmd = prompt_of(&calls, &format!("runner {FILE}"));
-    let want = "make task-add F=485 KIND=docs/tooling CLOSE_OUT=T136 TYPE=\"Rule text\" TITLE=";
+    let want = "make task-add F=485 KIND=docs/tooling CLOSE_OUT=T136 TYPE=\"Rule text\" SORT=\"put right\" TITLE=";
     assert!(cmd.contains(want), "{cmd}");
     let no = json!([{"ok": false, "line": "builder-brief: refused - x", "text": "T999"}]);
     let (result, _) = round("", "", &no);

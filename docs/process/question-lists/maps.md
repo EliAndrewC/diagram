@@ -1,7 +1,8 @@
 # The question list for map work
 
 Written on 2026-12-25 (S1102), at the GM's word that the lists still missing be written now. He has not seen this one, and the trial of
-the first lists (S1092) will tune it. No tool reads it yet: S1089 attaches lists to tasks.
+the first lists (S1092) will tune it. `make task-add` writes its questions
+into each new task of the type, and `make decide` and the hand-in ask for the answers (S1090).
 
 Map work is a change to what the engine draws, or to the claims in its code about why ([types.md](types.md)). There are only six
 questions, because only two were ever collected about maps. The other four are asked of every type of work, and are here because each

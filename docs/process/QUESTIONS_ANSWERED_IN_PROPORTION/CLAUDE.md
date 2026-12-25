@@ -13,15 +13,27 @@ The lists stand in `docs/process/question-lists/`. Each question has a `SETTLED 
   change to a check answers 1 and 5 of `checks.md` and those it touches, and names them (a GUESS); a quick count, one figure with
   nothing compared and no tool made or changed, answers 1, 3, 4 and 10 of `measurements.md`; a figure told to the GM in a message is
   asked question 3 of that list alone. No other list has a lighter way: small work there answers all the list asks of its kind.
-- `attached_at_filing`: `make task-add` writes the questions of a Hook or a Measurement into the task's file, those the list's table and its
-  lighter way ask of the sort of work that `SORT=` names (`SORT="changed"`, `SORT="small change: 5 10"`, `SORT="quick count"`). A filing
-  that names none is refused with the sorts there are. A tier review's carry is asked for none and gets the whole list, each question with
-  the sorts it is asked of. A Speed-up, or any task given `PERF=1`, gets the questions of `speed-ups.md`, those for map work where its types
-  name Map too, and is asked no `SORT=`. The other types' lists are attached from S1090 on.
+- `attached_at_filing`: `make task-add` writes the questions of each of a task's types into its file: the title of each question that the
+  list's table and its lighter way ask of the sort of work `SORT=` names, over a place for the answer. `SORT="changed"` serves every list
+  that has that sort; `SORT="Hook: new, Rule text: changed"` says whose each is; `SORT="changed: 4 6"` names the questions a change
+  touches where the table says `if touched`. A filing that names none is refused with the sorts there are. A tier review's carry is asked
+  for none and gets the whole lists, each question with the sorts it is asked of. A Speed-up, or any task given `PERF=1`, gets the
+  questions of `speed-ups.md`, those for map work where its types name Map too, and is asked no `SORT=`. `make plan-section` prints what
+  settles each question.
+- `answers_checked`: `make decide` refuses a section while a question due before the work has no answer, and the tick, the hand-in's own
+  among them, while any has none: one whose list marks it `after`, and the second place of one marked `both`, are due then. Refused too:
+  an answer that names nothing to look up, "not settled" with nothing missing, a trial note left empty, a question or a list taken out.
+  A list the work turned out not to need goes by a line `Questions taken out: <list> - <why>`, its reason held as an answer is. A task built inside another's section has
+  its lists copied and answered there. There is no escape.
+- `reviewer_judges`: where the task has a plan review, its reviewer judges the answers and opens what one or two of them name; an
+  answer that is not borne out blocks. No agent is started for it.
+- `later_answers_void_nothing`: an answer due after the work, a trial note or a list's cost, written after the plan review, does not void it.
+- `first_tasks_noted`: under each answer of the first tasks filed, until 20 (a GUESS) with the Hook or the Measurement list are, whoever
+  answers notes whether the cheap look settled it and whether it changed what was done; and under each list, its minutes and tokens.
 - `shape_asked_once_a_phase`: the ten questions of an overhaul or of a changeover are answered once for the feature, at the gate where
   each phase ends. A changeover replaces the way something works while work goes on: settle the new way, build it, move over,
   delete the old. A task answers its own types' questions and what the phase adds.
 - `overhaul_proven_before_rollout`: an overhaul, one change made many times over, goes design, one reference change the GM has said yes
   to, trials one at a time under a stopping rule agreed before the first, then the rollout on his word.
 
-No tool refuses an answer yet: whoever answers holds to the rules. A list missing by mistake is added to the task's file by hand.
+The tool sees that something is named, not that it is right. A list missing by mistake is added to the task's file by hand.

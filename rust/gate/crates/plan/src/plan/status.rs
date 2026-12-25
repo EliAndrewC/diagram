@@ -94,17 +94,16 @@ pub(super) fn section_current(
     if recorded == digest(section.as_bytes()) {
         return true;
     }
-    let section = strip_archive(section);
     let kept = text_of(entry, "section_text")
         .filter(|t| !t.is_empty())
         .map(str::to_owned);
     let Some(earlier) = kept.or_else(|| history?.section(task, recorded)) else {
         return false;
     };
-    let (was, now) = (
-        quiet_out(&strip_archive(&earlier), plan),
-        quiet_out(&section, plan),
-    );
+    // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.later_answers_void_nothing
+    let earlier = strip_archive(&earlier);
+    let section = super::questions::with_later(&earlier, &strip_archive(section));
+    let (was, now) = (quiet_out(&earlier, plan), quiet_out(&section, plan));
     let done = history
         .and_then(|h| h.path().parent().map(super::once::plan_done))
         .unwrap_or_default();
@@ -216,6 +215,8 @@ pub(super) fn block_status_of(
             let was = strip_archive(earlier.as_deref().unwrap_or(""));
             let current =
                 strip_archive(&lands_open_appended(earlier.as_deref().unwrap_or(""), body));
+            // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.later_answers_void_nothing
+            let current = super::questions::with_later(&was, &current);
             let title = heading_text(key);
             let own = leading_task(&title);
             let forgiven = earlier.is_some()

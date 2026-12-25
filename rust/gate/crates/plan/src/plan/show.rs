@@ -341,6 +341,12 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
                 );
                 // the filer's checklist answers stand among its blocks
                 out += &stub_lines(dir, task);
+                // and its question lists, which the builder answers whatever its section says
+                for (_, block, _) in blocks(&text) {
+                    if super::questions::held(&block) {
+                        out += &section(&format!("{task} ({file})"), &block, &mut printed);
+                    }
+                }
             }
             Some((file, text)) => {
                 out += &section(&format!("{task} ({file})"), &text, &mut printed);
@@ -392,7 +398,7 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
             );
         }
     }
-    out
+    super::questions::shown(&l7r_records::features::lookup::place_of(dir).0, &out)
 }
 
 // `task`'s unfilled stub as it stands in plan.md or a rolled-over part, each run of its blocks under the Read that lets the Edit

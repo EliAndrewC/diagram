@@ -22,4 +22,10 @@ from the start.
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answer_can_be_looked_up -->
 An answer has to name something that can be looked up: a decision, a test, a line in a log. "Yes" or "no" alone is not an answer.
 
+<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked -->
+In a task's file each question has a place for its answer, and `make plan-section` prints the two lines above under it. `make decide`
+wants the answers due before the work, and the hand-in wants all of them, with the trial's notes. Where a list marks a question `both`,
+its second place says what the work showed. A list for a type the work turned out not to be is taken out by a line of its own:
+`Questions taken out: Hook - <why>`, the reason naming what shows it, as an answer does.
+
 Whether this is the right amount of care is not known yet. The first twenty tasks (GUESS) that carry a list will show it (502 T07).

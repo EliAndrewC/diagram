@@ -15,4 +15,5 @@ A speed change aims at time, and the count of work is what refuses
   version alone shows nothing.
 - `checklist_answered`: whoever plans a task whose goal is speed answers `docs/process/question-lists/speed-ups.md` in the task's plan
   section, where `make task-add` writes its questions for `PERF=1` or `TYPE="Speed-up"`. A task filed with the older performance checklist
-  answers that one instead, never both. No check stops a task without them.
+  answers that one instead, never both. A task handed in with one of the list's questions unanswered is refused
+  (`QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked`).

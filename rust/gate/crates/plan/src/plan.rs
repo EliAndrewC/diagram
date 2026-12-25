@@ -312,6 +312,19 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
             .filter_map(|(_, t, _)| approach::refusal_of(&dir, &top, t, Some(&lead), true)),
     );
     checklist.extend(approach::apart(&plan, &members));
+    // the questions due before the work, of each member and of each task built inside the section
+    // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked
+    checklist.extend(
+        members
+            .iter()
+            .filter_map(|t| questions::refusal(&dir, t, None, false)),
+    );
+    checklist.extend(
+        inside::named(&section)
+            .iter()
+            .filter(|(_, t, _)| !members.contains(t))
+            .filter_map(|(_, t, _)| questions::refusal(&dir, t, Some(&lead), false)),
+    );
     let shown = members.join(", ");
     checklist.extend(checklist::refusal(&top, &dir, &section, &shown));
     let why = lint::decide_refusal(

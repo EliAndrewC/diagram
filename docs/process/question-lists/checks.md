@@ -1,7 +1,8 @@
 # The question list for a check
 
 Written on 2026-12-25 (S1098), at the GM's word that the lists still missing be written now. He has not seen this one, and the trial of the
-first lists (S1092) will tune it. No tool reads it yet: S1089 attaches lists to tasks.
+first lists (S1092) will tune it. `make task-add` writes its questions
+into each new task of the type, and `make decide` and the hand-in ask for the answers (S1090).
 
 A check is a test, the build that runs it, or any program that passes or fails the work ([types.md](types.md)). If an agent gives the
 answer it is a Review, and if it steps in by itself while someone is working it is a Hook. These ten questions are for a **new**

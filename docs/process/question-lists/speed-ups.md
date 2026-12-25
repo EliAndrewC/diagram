@@ -5,7 +5,7 @@ Load this file when: your task's type is Speed-up, or you judge someone's answer
 
 Written on 2026-12-25 (S1100) from the questions the GM signed off on 2026-12-22, in the form of the Hook list. He has not read this
 page. `make task-add` writes its questions into each new task of the type Speed-up, and into any it is given `PERF=1` for (S1528), read
-from this page; its answers are checked from S1090 on, and the trial of the first lists (S1092) will tune it.
+from this page, and `make decide` and the hand-in ask for the answers (S1090). The trial of the first lists (S1092) will tune it.
 
 A speed-up is work that leaves the outcome as it was and changes only the time, the tokens or the memory it takes
 ([types.md](types.md)). There are nine questions, and two more for map work. The first five are asked before the work starts,

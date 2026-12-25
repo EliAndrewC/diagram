@@ -1,13 +1,16 @@
-// The question lists as a task holds them, over the real pages: which questions each sort of work gets, and which block of a task is a
-// list nobody has answered.
+// The question lists as a task holds them, over the real pages: which questions each sort of work gets, how they are shown, and which
+// block of a task is a list nobody has answered.
 
 use std::path::{Path, PathBuf};
 
 use super::super::lint::decide_findings;
 use super::super::template::{stub_block, without_stub, TEMPLATE};
-use super::{lists, List, ANSWER, LISTS, PROMPT};
+use super::{
+    held, lists, shown, trial_wanted, List, AFTER, AFTER_PROMPT, ANSWER, COST, COST_PROMPT, LISTS,
+    PROMPT, TRIAL, TRIAL_PROMPT, TRIAL_TASKS,
+};
 
-fn root() -> PathBuf {
+pub(in crate::plan) fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .ancestors()
         .nth(4)
@@ -15,12 +18,13 @@ fn root() -> PathBuf {
         .to_owned()
 }
 
-// `list`'s block for `sort`, for task T07.
-fn block(list: &List, sort: &str) -> String {
-    let mut sorts = vec!["other".to_owned(), sort.to_owned()];
-    let out = list.attached(&root(), ("", &mut sorts), false);
-    let out = out.unwrap().unwrap();
-    assert_eq!(sorts, ["other"]);
+pub(in crate::plan) fn of(name: &str) -> &'static List {
+    LISTS.iter().find(|l| l.of == name).unwrap()
+}
+
+// The block of the list of type `name` for `sorts`, for task T07, with the trial's places.
+pub(in crate::plan) fn block(name: &str, sorts: &[&str]) -> String {
+    let out = of(name).attached(&root(), ("", sorts), true).unwrap();
     out.replace("{T}", "T07")
 }
 
@@ -32,101 +36,123 @@ fn numbers(block: &str) -> Vec<usize> {
         .collect()
 }
 
-// Would catch: a column of a page's table read wrong, or a lighter way that no longer says what its page does.
+// Would catch: a column of a page's table read wrong, a question named as touched left out, or a lighter way that no longer says what its
+// page does.
 #[test]
 fn each_sort_of_work_gets_the_questions_its_page_asks_of_it() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing, QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less.
-    let [hook, measure, _] = &LISTS;
     let all: Vec<usize> = (1..=10).collect();
-    for (list, sort, asked) in [
-        (hook, "New", vec![1, 2, 3, 4, 5, 6, 7, 9, 10]),
-        (hook, "changed", all.clone()),
-        (hook, "standing", vec![1, 2, 4, 5, 6, 9, 10]),
-        (hook, "small change", vec![1]),
-        (hook, "Small change: 10 5", vec![1, 5, 10]),
-        (measure, "one figure", vec![1, 2, 3, 4, 5, 7, 8, 9, 10]),
-        (measure, "two compared", all),
-        (measure, "a tool", vec![1, 2, 3, 4, 5, 9, 10]),
-        (measure, "quick count", vec![1, 3, 4, 10]),
+    for (name, sorts, asked) in [
+        ("Hook", &["New"][..], vec![1, 2, 3, 4, 5, 6, 7, 9, 10]),
+        ("Hook", &["changed"], all.clone()),
+        ("Hook", &["standing"], vec![1, 2, 4, 5, 6, 9, 10]),
+        ("Hook", &["small change"], vec![1]),
+        ("Hook", &["Small change: 10 5"], vec![1, 5, 10]),
+        (
+            "Measurement",
+            &["one figure"],
+            vec![1, 2, 3, 4, 5, 7, 8, 9, 10],
+        ),
+        ("Measurement", &["two compared"], all),
+        ("Measurement", &["quick count"], vec![1, 3, 4, 10]),
+        ("Check", &["changed"], vec![1, 2, 5]),
+        ("Check", &["changed: 4 6"], vec![1, 2, 4, 5, 6]),
+        ("Check", &["small change 3"], vec![1, 3, 5]),
+        ("Lane", &["mended"], vec![3, 6, 7]),
+        (
+            "Task handling",
+            &["a fault mended", "an order or a limit"],
+            vec![1, 2, 4, 6, 7, 8, 9, 10],
+        ),
+        ("Review", &["told"], vec![2, 4, 5, 6, 8, 9, 10]),
+        ("Rule text", &["put right"], vec![2, 4, 5]),
+        ("Map", &["a fault mended: 5"], vec![1, 2, 3, 4, 5, 6]),
+        ("Research", &["a finding"], vec![1, 3, 4, 5]),
+        ("Move", &["moved or renamed"], vec![1, 2, 3, 4, 5, 8]),
     ] {
-        let block = block(list, sort);
-        assert_eq!(numbers(&block), asked, "{sort}");
-        for part in [
-            "- **SETTLED BY**: ",
-            "- **DEEPER WHEN**: ",
-            &format!("{ANSWER}{PROMPT}"),
-        ] {
-            assert_eq!(block.matches(part).count(), asked.len(), "{sort} {part}");
-        }
+        let block = block(name, sorts);
+        assert_eq!(numbers(&block), asked, "{name} {sorts:?}");
         assert_eq!(
-            block.contains("touches as well"),
-            sort.to_lowercase().starts_with("small")
+            block.matches(&format!("{ANSWER}{PROMPT}\n")).count(),
+            asked.len()
         );
-        // no link of the page, which would lead nowhere from a task's file
-        assert!(!block.contains("](") && !block.contains("What happened"));
+        assert_eq!(
+            block.matches(&format!("{TRIAL}{TRIAL_PROMPT}\n")).count(),
+            asked.len()
+        );
+        assert_eq!(block.matches(&format!("{COST}{COST_PROMPT}\n")).count(), 1);
+        let after = block.matches(&format!("{AFTER}{AFTER_PROMPT}\n")).count();
+        assert_eq!(after, block.matches("(when: both)\n").count(), "{name}");
     }
-    let page = std::fs::read_to_string(root().join(hook.page())).unwrap();
-    assert!(page.contains(
-        "**A small change to a hook** answers question 1 and the questions the change touches"
-    ));
-    let page = std::fs::read_to_string(root().join(measure.page())).unwrap();
-    assert!(page.contains("**A quick count** answers questions 1, 3, 4 and 10 alone"));
-    assert!(
-        block(measure, "a tool").contains("1. **What will be decided from it?** (when: before)\n")
+    let says = |name: &str, words: &str| {
+        let page = std::fs::read_to_string(root().join(of(name).page())).unwrap();
+        assert!(page.contains(words), "{words}");
+    };
+    says(
+        "Hook",
+        "**A small change to a hook** answers question 1 and the questions the change touches",
     );
-    assert!(block(hook, "new").contains(
-        "\n1. **Is it needed at all?** What would go wrong without it? Can that still happen?"
-    ));
+    says(
+        "Measurement",
+        "**A quick count** answers questions 1, 3, 4 and 10 alone",
+    );
+    says(
+        "Check",
+        "**A small change to a check** answers questions 1 and 5 and those the change touches",
+    );
+    let touches = "touches as well, added here in the same form.";
+    assert!(block("Check", &["changed"]).contains(touches));
+    assert!(!block("Check", &["new"]).contains(touches));
+    let two = block("Research", &["A finding", "a tool"]);
+    assert!(two.contains("### T07 Questions: Research, a finding and a tool (docs/"));
+    assert!(two.contains(" Asked: 1, 2, 3, 4, 5, 6, 7, 8.\n"));
+    let bare = of("Hook").attached(&root(), ("", &["new"]), false).unwrap();
+    assert!(!bare.contains(TRIAL) && !bare.contains(COST));
 }
 
-// Would catch: a word that is no sort taken for one, a quick count that names more questions, and a small change that names none there is.
+// Would catch: a word that is no sort taken for one, a quick count that names more questions, a small change that names none there is, and
+// one list's sort given to another.
 #[test]
-fn a_word_that_is_no_sort_of_the_list_attaches_nothing() {
+fn a_list_takes_its_own_sorts_and_no_other_word() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
-    let [hook, measure, _] = &LISTS;
-    for (list, sort) in [
-        (hook, "one figure"),
-        (hook, "small change: 11"),
-        (hook, "small change ten"),
-        (measure, "changed"),
-        (measure, "quick count 5"),
+    let takes = |name: &str, given: &[&str]| -> Vec<(usize, String, bool)> {
+        let given: Vec<String> = given.iter().map(|s| (*s).to_owned()).collect();
+        let took = of(name).takes(&root(), &given).unwrap();
+        took.into_iter()
+            .map(|(at, s, own)| (at, s.to_owned(), own))
+            .collect()
+    };
+    for (name, sort) in [
+        ("Hook", "one figure"),
+        ("Hook", "small change: 11"),
+        ("Hook", "small change ten"),
+        ("Hook", "changed 4"),
+        ("Hook", "Check: changed"),
+        ("Measurement", "quick count 5"),
     ] {
-        let mut sorts = vec![sort.to_owned()];
-        let got = list.attached(&root(), ("", &mut sorts), false);
-        assert_eq!(got, Ok(None), "{sort}");
-        assert_eq!(sorts, [sort]);
+        assert_eq!(takes(name, &[sort]), [], "{sort}");
     }
-    let whole = hook
-        .attached(&root(), ("", &mut Vec::new()), true)
-        .unwrap()
-        .unwrap();
-    assert_eq!(numbers(&whole).len(), 10);
-    assert!(whole.contains("### {T} Questions: Hook, sort not said ("));
-    assert!(whole.contains("**Having fixed the fault we were shown, did we look for others like it?** (asked of: changed)"));
+    let given = ["one figure", "changed", "hook: Small change: 5"];
     assert_eq!(
-        hook.sorts(&root()).unwrap().unwrap(),
+        takes("Rule text", &given),
+        [(1, "changed".to_owned(), false)]
+    );
+    let own = (2, "Small change: 5".to_owned(), true);
+    assert_eq!(takes("Hook", &given), [own]);
+    assert_eq!(
+        of("Hook").sorts(&root()).unwrap().unwrap(),
         "Hook: new | changed | standing | small change <the numbers of the questions it touches> (docs/process/question-lists/hooks.md)"
     );
-    assert!(measure
-        .sorts(&root())
-        .unwrap()
-        .unwrap()
-        .contains("one figure | two compared | a tool | quick count ("));
-}
-
-#[test]
-fn a_type_has_its_list_and_a_section_that_carries_it_is_seen() {
-    // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
-    let of = |types: &str| lists(types).iter().map(|l| l.of).collect::<Vec<_>>();
-    assert_eq!(of("Lane, measurement,hook"), ["Hook", "Measurement"]);
-    assert_eq!(of("Map, speed-up"), ["Speed-up"]);
-    assert!(of("Lane").is_empty() && of("").is_empty());
-    let [hook, measure, _] = &LISTS;
-    let written = hook
-        .attached(&root(), ("", &mut vec!["new".to_owned()]), false)
-        .unwrap()
-        .unwrap();
-    assert!(hook.carried(&written) && !measure.carried(&written));
+    let sorts = of("Check").sorts(&root()).unwrap().unwrap();
+    assert!(sorts.starts_with(
+        "Check: new | changed <the numbers of the questions it touches> | standing |"
+    ));
+    let whole = of("Hook").attached(&root(), ("", &[]), true).unwrap();
+    assert_eq!(numbers(&whole).len(), 10);
+    assert!(whole.contains("### {T} Questions: Hook, sort not said ("));
+    assert!(whole.contains(
+        "\n1. **Is it needed at all?** (asked of: new, changed, standing, small change)\n"
+    ));
 }
 
 // The Speed-up list goes by the types: a task of the maps is asked two questions more, and no sort is asked for or taken.
@@ -135,18 +161,16 @@ fn a_type_has_its_list_and_a_section_that_carries_it_is_seen() {
 #[test]
 fn a_speed_up_is_asked_by_its_types_whether_or_not_it_is_map_work() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
-    let speed = &LISTS[2];
+    let speed = of("Speed-up");
     for (types, sort, last) in [
         ("Lane, Speed-up", "other work", 9),
         ("", "other work", 9),
         ("map,Speed-up", "map work", 11),
     ] {
-        let mut sorts = vec!["map work".to_owned()];
-        let block = speed.attached(&root(), (types, &mut sorts), false);
-        let block = block.unwrap().unwrap();
-        assert_eq!(sorts, ["map work"], "{types}");
+        let block = speed
+            .attached(&root(), (types, &["map work"]), false)
+            .unwrap();
         assert_eq!(numbers(&block), (1..=last).collect::<Vec<_>>(), "{types}");
-        assert_eq!(block.matches(PROMPT).count(), last, "{types}");
         let heading = format!(
             "### {{T}} Questions: Speed-up, {sort} (docs/process/question-lists/speed-ups.md)"
         );
@@ -156,6 +180,10 @@ fn a_speed_up_is_asked_by_its_types_whether_or_not_it_is_map_work() {
         assert!(stub_block("T07", block.replace("{T}", "T07").trim_start()));
     }
     assert_eq!(speed.sorts(&root()), Ok(None));
+    assert_eq!(
+        speed.takes(&root(), &["map work".to_owned()]),
+        Ok(Vec::new())
+    );
     let page = std::fs::read_to_string(root().join(speed.page())).unwrap();
     assert!(page.contains("whose types name both Map and Speed-up is map work"));
 
@@ -164,9 +192,32 @@ fn a_speed_up_is_asked_by_its_types_whether_or_not_it_is_map_work() {
     let path = dir.path().join(speed.page());
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(&path, page.replace("| Map work |", "| Maps |")).unwrap();
-    let got = speed.attached(dir.path(), ("Map", &mut Vec::new()), true);
+    let got = speed.attached(dir.path(), ("Map", &[]), true);
     let why = "docs/process/question-lists/speed-ups.md: its table has no column `map work`";
     assert_eq!(got, Err(why.to_owned()));
+}
+
+// Would catch: a type of work with no list, and a list whose name is no type.
+#[test]
+fn every_type_has_its_list_and_a_section_that_carries_it_is_seen() {
+    // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
+    let all = l7r_records::features::work_type::all();
+    for list in &LISTS {
+        assert!(all.contains(list.of), "{}", list.of);
+        assert!(root().join(list.page()).is_file());
+    }
+    let types = all.split_once(" of ").unwrap().1;
+    let types = types.split_once(", parted by").unwrap().0;
+    assert_eq!(types.split(", ").count(), LISTS.len(), "{all}");
+    let named = |types: &str| lists(types).iter().map(|l| l.of).collect::<Vec<_>>();
+    assert_eq!(
+        named("Lane, measurement,hook"),
+        ["Hook", "Lane", "Measurement"]
+    );
+    assert!(named("Other").is_empty() && named("").is_empty());
+    let written = of("Hook").attached(&root(), ("", &["new"]), true).unwrap();
+    assert!(of("Hook").carried(&written) && !of("Measurement").carried(&written));
+    assert!(held(&written) && !held("### T07 Questions: mine\n"));
 }
 
 // Would catch: a page that cannot be read, or whose questions do not match its table, attached as an empty or a short list.
@@ -174,7 +225,7 @@ fn a_speed_up_is_asked_by_its_types_whether_or_not_it_is_map_work() {
 fn a_page_that_does_not_read_as_a_list_is_an_error() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
     let dir = l7r_base::tempdir::TempDir::new("questions-page");
-    let hook = &LISTS[0];
+    let hook = of("Hook");
     assert!(hook
         .sorts(dir.path())
         .unwrap_err()
@@ -190,18 +241,20 @@ fn a_page_that_does_not_read_as_a_list_is_an_error() {
     ] {
         std::fs::write(&path, text).unwrap();
         assert!(hook.sorts(dir.path()).unwrap_err().contains("do not read as a question list's"));
+        assert!(hook.attached(dir.path(), ("", &[]), true).is_err());
+        assert!(hook.takes(dir.path(), &[]).is_err());
     }
 }
 
 // Would catch: a task just filed read as one whose plan is written, so that it owes a review of questions nobody has answered; and an
 // answered list taken for a stub and removed.
 #[test]
-fn a_list_is_part_of_the_stub_until_a_question_is_answered() {
+fn a_list_is_part_of_the_stub_until_a_place_is_filled() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
     let written = format!(
         "{}{}",
-        block(&LISTS[0], "changed"),
-        block(&LISTS[1], "a tool")
+        block("Hook", &["changed"]),
+        block("Measurement", &["a tool"])
     );
     let blocks = l7r_base::plan_text::blocks(&written);
     assert_eq!(blocks.len(), 3);
@@ -211,10 +264,10 @@ fn a_list_is_part_of_the_stub_until_a_question_is_answered() {
             "T07",
             &format!("{text}<!-- plan-archive: T01 moved -->\n")
         ));
-        assert!(!stub_block(
-            "T07",
-            &text.replacen(PROMPT, "the test `x`", 1)
-        ));
+        for prompt in [PROMPT, TRIAL_PROMPT, COST_PROMPT] {
+            let filled = text.replacen(prompt, "the test `x`", 1);
+            assert!(!stub_block("T07", &filled), "{prompt}");
+        }
         assert!(!stub_block("T07", &format!("{text}A note.\n")));
     }
     let stub = TEMPLATE.replace("{T}", "T07");
@@ -234,20 +287,93 @@ fn a_list_is_part_of_the_stub_until_a_question_is_answered() {
 fn the_words_of_the_lists_pass_the_plan_lint() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
     let dir = l7r_base::tempdir::TempDir::new("questions-lint");
-    for (list, sort) in [(&LISTS[0], "changed"), (&LISTS[1], "two compared")] {
-        let section = block(list, sort).replace(PROMPT, "the test `x` says it");
+    for list in &LISTS {
+        let filed = list.attached(&root(), ("", &[]), true).unwrap();
+        let section = filed
+            .replace("{T}", "T07")
+            .replacen(PROMPT, "the test `x` says it", 1)
+            .replace(COST_PROMPT, "12 minutes and 3,000 tokens");
         let found = decide_findings(dir.path(), &section, &["T07".to_owned()]);
-        assert_eq!(found.len(), 0, "{sort}");
-        let speed = LISTS[2].attached(&root(), ("Map", &mut Vec::new()), false);
-        let speed = speed.unwrap().unwrap().replace("{T}", "T07");
-        let speed = speed.replace(PROMPT, "the test `x` says it");
-        let found = decide_findings(dir.path(), &speed, &["T07".to_owned()]);
-        assert_eq!(found.len(), 0);
+        assert_eq!(found.len(), 0, "{}", list.of);
         // an answer is the author's own, and read where it stands
         let section = section.replacen("the test `x` says it", "It has 183 lines.", 1);
         let found = decide_findings(dir.path(), &section, &["T07".to_owned()]);
         let at = section.find("It has 183").unwrap();
-        assert_eq!(found.len(), 1, "{sort}");
-        assert!(found[0].start.abs_diff(at) < 40, "{sort}");
+        assert_eq!(found.len(), 1, "{}", list.of);
+        assert!(found[0].start.abs_diff(at) < 40, "{}", list.of);
     }
+}
+
+// Would catch: a file of three types over the size bar on a .md file (20,000 bytes) once its questions are answered.
+#[test]
+fn the_three_longest_lists_leave_most_of_a_file_for_the_answers() {
+    // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
+    let whole = |l: &List| l.attached(&root(), ("", &[]), true).unwrap().len();
+    let mut sizes: Vec<usize> = LISTS.iter().map(whole).collect();
+    sizes.sort_unstable();
+    let three: usize = sizes.iter().rev().take(3).sum();
+    let filed = TEMPLATE.len() + three;
+    assert!(filed < 14_000, "{filed} {sizes:?}");
+}
+
+// Would catch: a question shown with no word of what settles it, or with another list's.
+#[test]
+fn a_shown_list_has_what_settles_each_question_under_it() {
+    // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
+    let text = format!(
+        "1. **Not a question.** x\n{}\n### T07 Approach\n\n1. **Mine.** x\n",
+        block("Hook", &["new"])
+    );
+    let seen = shown(&root(), &text);
+    assert_eq!(seen.matches("   - **SETTLED BY**: ").count(), 9);
+    assert_eq!(seen.matches("   - **DEEPER WHEN**: ").count(), 9);
+    assert!(seen.contains(
+        "\n1. **Is it needed at all?**\n   What would go wrong without it? Can that still happen?"
+    ));
+    assert!(!seen.contains("](") && !seen.contains("What happened"));
+    let nowhere = l7r_base::tempdir::TempDir::new("questions-shown");
+    assert_eq!(shown(nowhere.path(), &text), text);
+}
+
+// Would catch: the trial's notes asked for ever, or stopped by tasks of the other lists, which it does not count.
+#[test]
+fn the_trial_is_noted_until_twenty_tasks_of_its_two_lists_have_been_filed() {
+    // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.first_tasks_noted.
+    let dir = l7r_base::tempdir::TempDir::new("questions-trial");
+    let home = |folder: &str| dir.path().join(format!("specs/{folder}/standalone-tasks"));
+    for folder in ["open", "closed"] {
+        std::fs::create_dir_all(home(folder)).unwrap();
+        std::fs::create_dir_all(dir.path().join(format!("specs/{folder}/features"))).unwrap();
+    }
+    let put = |n: usize, text: &str| {
+        let folder = if n.is_multiple_of(2) {
+            "open"
+        } else {
+            "closed"
+        };
+        let file = format!("---\nid: S{n}\ntitle: a task\ntype: Hook\n---\n\n{text}");
+        std::fs::write(home(folder).join(format!("S{n}.md")), file).unwrap();
+    };
+    assert!(trial_wanted(dir.path()));
+    let bare = of("Hook").attached(&root(), ("", &["new"]), false).unwrap();
+    for n in 1..=30 {
+        put(n, if n < 15 { &bare } else { "" });
+    }
+    for n in 31..60 {
+        put(n, &block("Lane", &["new"]));
+    }
+    // a feature's own tasks are counted with the standalone ones
+    let feature = dir.path().join("specs/open/features/375-x/tasks");
+    std::fs::create_dir_all(&feature).unwrap();
+    let text = block("Hook", &["new"]);
+    for n in [1, 2] {
+        let file = format!("---\nid: F375.T0{n}\ntitle: a task\ntype: Hook\n---\n\n{text}");
+        std::fs::write(feature.join(format!("F375.T0{n}.md")), file).unwrap();
+    }
+    for n in 60..57 + TRIAL_TASKS {
+        put(n, &text);
+    }
+    assert!(trial_wanted(dir.path()));
+    put(99, &block("Measurement", &["a tool"]));
+    assert!(!trial_wanted(dir.path()));
 }

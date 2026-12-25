@@ -54,14 +54,48 @@ fn a_filing_writes_the_questions_its_sort_of_work_is_asked() {
         assert!(filed.contains(heading), "{filed}");
     }
     assert_eq!(filed.matches(ANSWER).count(), 2 + 4, "{filed}");
+    // the header names the lists, so that one taken out is missed; and the first tasks have the trial's places
+    assert!(
+        filed.contains("\nquestions: Hook, Measurement\n"),
+        "{filed}"
+    );
+    assert_eq!(filed.matches("**Trial**: <").count(), 2 + 4, "{filed}");
     // its section is the stub alone, so it owes no plan review yet
     let section = filed.split_once("\n---\n").unwrap().1;
     let left = l7r_gate_plan::plan::template::without_stub(section, "S1").unwrap();
     assert_eq!(left.unwrap().trim(), "");
 
-    let (said, _) = file(&root, &[], "t", &[KIND, ("TASK_TYPE", "Lane")]);
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(!text(&root, "S2").contains("Questions:"));
+    // one word serves each list that has it, and a list may be named for its own
+    for (id, types, sort, heads) in [
+        (
+            "S2",
+            "Hook, Rule text",
+            "changed",
+            ["Hook, changed (", "Rule text, changed ("],
+        ),
+        (
+            "S3",
+            "Hook, Rule text",
+            "rule text: changed, new",
+            ["Hook, new (", "Rule text, changed ("],
+        ),
+        (
+            "S4",
+            "Research, Lane",
+            "a finding, a tool, new",
+            ["Lane, new (", "Research, a finding and a tool ("],
+        ),
+    ] {
+        let env = [KIND, ("TASK_TYPE", types), ("TASK_SORT", sort)];
+        let (said, _) = file(&root, &[], "t", &env);
+        assert_eq!(said.code, 0, "{}", said.stderr);
+        for head in heads {
+            assert!(
+                text(&root, id).contains(&format!("### {id} Questions: {head}")),
+                "{head}"
+            );
+        }
+    }
 }
 
 // Would catch: a filing whose questions cannot be told apart let through with none, and a mistyped sort dropped in silence.
@@ -102,13 +136,18 @@ fn a_sort_not_said_or_not_known_is_refused_with_the_sorts() {
         &odd,
         &format!("SORT=: `odd` {no_sort}: {HOOK_SORTS}\n"),
     );
-    let lane = [KIND, ("TASK_TYPE", "Lane"), ("TASK_SORT", "changed")];
+    // two sorts that two lists both have: which is whose is not said
+    let two = [
+        KIND,
+        ("TASK_TYPE", "Hook, Rule text"),
+        ("TASK_SORT", "new, changed"),
+    ];
     refused(
         &root,
         &[],
         "t",
-        &lane,
-        &format!("SORT=: `changed` {no_sort}: it attaches none that asks one\n"),
+        &two,
+        "SORT=: `new, changed` can be read two ways",
     );
     std::fs::remove_file(root.join("docs/process/question-lists/hooks.md")).unwrap();
     refused(
@@ -137,22 +176,23 @@ fn a_speed_task_is_asked_the_speed_up_list_and_never_the_old_checklist() {
     let gain = ("TASK_BENEFIT", "1 min/day, GUESS");
     let perf = &["--performance"][..];
     let told = "task-add: its words also show Speed-up: where its work is on that too, add it to its file's `type`\n";
-    for (n, (words, types, work, answers, warned)) in [
-        (perf, "Lane", "other work", 9, told),
-        (perf, "Speed-up", "other work", 9, ""),
-        (perf, "Map, Speed-up", "map work", 11, ""),
-        (&[][..], "Speed-up", "other work", 9, ""),
+    for (n, (words, types, sort, work, answers, warned)) in [
+        (perf, "Lane", "changed", "other work", 9, told),
+        (perf, "Speed-up", "", "other work", 9, ""),
+        (perf, "Map, Speed-up", "a claim alone", "map work", 11, ""),
+        (&[][..], "Speed-up", "", "other work", 9, ""),
     ]
     .into_iter()
     .enumerate()
     {
-        let env = [KIND, gain, ("TASK_TYPE", types)];
+        let env = [KIND, gain, ("TASK_TYPE", types), ("TASK_SORT", sort)];
         let (said, _) = file(&root, words, "t", &env);
         assert_eq!((said.code, said.stderr.as_str()), (0, warned), "{types}");
         let filed = text(&root, &format!("S{}", n + 1));
         let heading = format!("Questions: Speed-up, {work} (");
         assert_eq!(filed.matches(&heading).count(), 1, "{filed}");
-        assert_eq!(filed.matches(ANSWER).count(), answers, "{types}");
+        let (_, speed) = filed.split_once(&heading).unwrap();
+        assert_eq!(speed.matches(ANSWER).count(), answers, "{types}");
         assert!(!filed.contains("Performance checklist"), "{filed}");
         assert_eq!(
             filed.contains("\nperf: yes\n"),
@@ -194,6 +234,7 @@ fn a_carry_gets_the_whole_list_and_a_section_that_has_one_no_second() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     let filed = text(&root, "S1");
     assert!(filed.contains("mine") && !filed.contains(ANSWER), "{filed}");
+    assert!(filed.contains("\nquestions: Hook\n"), "{filed}");
 }
 
 // Would catch: a type its line or its files show and its filer left out, never said.
@@ -204,15 +245,24 @@ fn the_types_the_words_show_and_the_filer_left_out_are_told() {
     let lane = [
         KIND,
         ("TASK_TYPE", "lane"),
+        ("TASK_SORT", "changed"),
         ("TASK_FILES", "rust/guard/a.rs"),
     ];
     let (said, _) = file(&root, &[], "a landing moved to the end", &lane);
     assert_eq!(said.code, 0, "{}", said.stderr);
     let shown = "task-add: its words also show";
     let add = "where its work is on that too, add it to its file's `type`";
-    let page = "with the questions of docs/process/question-lists/hooks.md";
+    let pages = "with the questions of docs/process/question-lists/";
     let first = |said: &crate::Reply| said.stderr.lines().next().unwrap().to_owned();
-    assert_eq!(first(&said), format!("{shown} Hook, Move: {add}, {page}"));
-    let (said, _) = file(&root, &[], "a landing moved to the top", &lane[..2]);
-    assert_eq!(first(&said), format!("{shown} Move: {add}"));
+    assert_eq!(
+        first(&said),
+        format!(
+            "{shown} Hook, Move: {add}, {pages}hooks.md and docs/process/question-lists/moves.md"
+        )
+    );
+    let (said, _) = file(&root, &[], "a landing moved to the top", &lane[..3]);
+    assert_eq!(
+        first(&said),
+        format!("{shown} Move: {add}, {pages}moves.md")
+    );
 }

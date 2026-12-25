@@ -1,7 +1,8 @@
 # The question list for a review
 
 Written on 2026-12-25 (S1099) from the questions the GM signed off on 2026-12-22, at his word that the lists not yet in use come first.
-He has not read this one. No tool reads it yet: S1089 attaches lists to tasks and S1090 checks the answers. The trial of the first two
+He has not read this one. `make task-add` writes its questions
+into each new task of the type, and `make decide` and the hand-in ask for the answers (S1090). The trial of the first two
 lists (S1092) has not run, so nothing here is tuned by it.
 
 A review is a judgment made by an agent ([types.md](types.md)). If a program gives the answer, it is a Check. The list is for work that

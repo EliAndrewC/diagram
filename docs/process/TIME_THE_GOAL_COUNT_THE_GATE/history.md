@@ -22,3 +22,10 @@
 - **Rejected**: both: the list asks all that the seven asked, so one of the two would be answered twice.
 - **Rejected**: the seven kept for engine work alone: the list has its own two questions for the maps.
 - **Reopens**: the trial of the lists (S1092) finding that speed tasks answer the list worse than they answered the seven.
+
+## A speed task's answers are checked (2026-12-25, S1090)
+
+- **Weighed**: whether the check of the lists' answers holds a speed task as it holds any other.
+- **Taken**: `checklist_answered` says that a question of the list left unanswered is refused, with the rest of the lists.
+- **Rejected**: speed tasks excused: they would be the one type whose list could be left empty.
+- **Reopens**: the trial of the lists (S1092) finding the check too much for a speed task.

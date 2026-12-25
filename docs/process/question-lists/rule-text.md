@@ -1,8 +1,8 @@
 # The question list for a rule text
 
 Written on 2026-12-25 (S1097), at the GM's word that the lists still missing be written now, in the form of the two he signed off on
-2026-12-22, [hooks.md](hooks.md) and [measurements.md](measurements.md). He has not gone through this one. No tool reads it yet:
-S1089 will attach a list to a task and S1090 check its answers. The trial of the first two lists (S1092) will tune this one as well.
+2026-12-22, [hooks.md](hooks.md) and [measurements.md](measurements.md). He has not gone through this one. `make task-add` writes its questions
+into each new task of the type, and `make decide` and the hand-in ask for the answers (S1090). The trial of the first two lists (S1092) will tune this one as well.
 
 Rule text is any page someone will act on: a process decision, a guide, the instructions a builder or an agent reads, a checklist, the
 record of the GM's rulings ([types.md](types.md)). These nine questions are for a **new** rule or page, a rule that is **changed**,

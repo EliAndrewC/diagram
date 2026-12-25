@@ -227,3 +227,32 @@ fn make_tick_of_a_conversion_ticks_its_close_out_task_after_it() {
     assert!(ticked("T06") && ticked("T07") && !ticked("T08"), "{text}");
     assert!(text.contains("T06 closed out, ticked after it"), "{text}");
 }
+
+// Would catch: a task ticked with a question of its lists unanswered, at a review tier that asks no plan section too; and a build half,
+// whose closing half answers, held for them.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked.
+#[test]
+fn a_task_s_unanswered_questions_hold_its_tick_at_every_tier() {
+    let dir = held_repo("questions-tick");
+    let root = root_of(&dir);
+    let d = root.join("specs/9001-x");
+    put(&root, "specs/9001-x/tasks.md", "- [ ] T06 b\n");
+    let list = "# plan\n\n### T06 Questions: Lane, new (docs/process/question-lists/lane.md)\n\n1. **Is it asked for?**\n   - **Answer**: Yes.\n";
+    put(&root, "specs/9001-x/plan.md", list);
+    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let asked = |section: Section| {
+        checks(&root, &d, "n", &words(&["T06"]), false, &env, section)
+            .unwrap()
+            .remove(0)
+            .refusal
+    };
+    let held = "T06's questions are not all answered - Lane: 1 names nothing that can be looked up";
+    for tier in ["develop-to-main", "builder"] {
+        crate::tests::at_tier(&root, tier);
+        for section in [Section::Owed, Section::HandIn] {
+            let got = asked(section);
+            assert!(got.contains(held), "{tier}: {got}");
+        }
+        assert!(!asked(Section::Closing).contains("questions"), "{tier}");
+    }
+}

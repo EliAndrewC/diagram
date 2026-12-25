@@ -8,7 +8,7 @@ item ticked without a thought, which makes the list useless, or one item setting
 - `agent_only_where_asked`: an agent is the costliest look there is. Three questions ask for one, each in a narrow case where a mistake
   is dear: a hook that keeps work from being lost, a comparison costly to undo, and a figure someone is about to act on.
 - `answer_can_be_looked_up`: a bare "yes" reads the same whether or not the question was considered. Its limit: a
-  reviewer has to notice a bare one.
+  tool sees that something is named, not that it bears the answer out.
 - `unsettled_is_said`: without it, someone with no settled answer could only guess or start the costly review.
 - `small_work_asked_less`: the whole list costs more than a small piece of work is worth. The lighter ways for
   a hook and a count are the session's choice, on points the GM left to it; the one for a check follows the hook's, with question 5
@@ -17,6 +17,13 @@ item ticked without a thought, which makes the list useless, or one item setting
 - `attached_at_filing`: a question met only by someone who thinks to look for its list is asked of few tasks. The sort of work is asked of
   the filer because no sign on a task's line shows it, and a guess would leave out questions in silence. Its limit: a sort
   named wrongly asks the wrong questions.
+- `answers_checked`: a list nobody has to answer is passed over when the work presses. It is asked twice because some questions are about
+  the plan and some about what came of it. There is no escape because "not settled" always passes. Its limit: a task filed before
+  2026-12-25 carries no list and is asked nothing.
+- `reviewer_judges`: only a reader can tell whether what an answer names says so. One or two are opened, not all, to keep the review short.
+- `later_answers_void_nothing`: they are written once the work is done, so each would otherwise cost a second review. Its limit: the tool
+  alone judges them.
+- `first_tasks_noted`: the trial has nothing else to judge a question by. The count is of the two lists the trial was planned on.
 - `shape_asked_once_a_phase`: these questions are about the whole piece of work, so asking them of each task would give one answer
   many times. Only these two of the four shapes have questions: a target is a label alone, and a research request has its steps in
   its guides. Its limit: the tooling does not know a feature's shape, so whoever runs the feature has to name it.

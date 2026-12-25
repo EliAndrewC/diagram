@@ -1,7 +1,8 @@
 # The question list for a move
 
 Written on 2026-12-25 (S1096) at the GM's word that the lists not yet written should not wait. He has not read this one. It is in the
-form of the Hook list he signed off ([hooks.md](hooks.md)). No tool attaches it yet; that comes once S1089 is live.
+form of the Hook list he signed off ([hooks.md](hooks.md)). `make task-add` writes its questions
+into each new task of the type, and `make decide` and the hand-in ask for the answers (S1090).
 
 A move puts the same thing in a new place, splits it, renames it or deletes it ([types.md](types.md)). The behavior stays as it was,
 so the danger is whoever still looks in the old place. There are eight questions. The first is asked before the work starts, because

@@ -1,8 +1,8 @@
 # The question list for the lane
 
 Written on 2026-12-25 at the GM's word that the lists not yet in use come first (S1094), in the form of the two he signed off on
-2026-12-22, [hooks.md](hooks.md) and [measurements.md](measurements.md). He has not gone through this one. No tool reads it yet: S1089
-will attach a list to a task and S1090 check its answers. The trial of the first two lists (S1092) will tune this one as well.
+2026-12-22, [hooks.md](hooks.md) and [measurements.md](measurements.md). He has not gone through this one. `make task-add` writes its questions
+into each new task of the type, and `make decide` and the hand-in ask for the answers (S1090). The trial of the first two lists (S1092) will tune this one as well.
 
 The lane is what happens to finished work between a builder's hand-in and main: carrying it, testing it, sending it back, landing it
 ([types.md](types.md)). A task is asked the questions its column marks. **New** is a new step or rule of the lane, **changed** a step or
