@@ -17,6 +17,6 @@ Every acting branch of a guard records what it did, naming its rule, so what a g
 - `suites_log_apart`: a guard's tests write to a log of their own, never the live one.
 - `runner_exempt`: `idle-tests` writes no entry; it keeps its own record.
 - `no_typed_duration`: no guard message, Makefile prompt or message of the project's own tools states how long a command takes from
-  memory: it asks the run log, or says nothing. `make guard-messages` and `make static` refuse one that does.
+  memory: it asks the run log, or says nothing. `make guard-messages` and `make static` refuse a figure said as a run's cost.
 
 **Escapes**: none; a message refused for a typed run time is reworded.

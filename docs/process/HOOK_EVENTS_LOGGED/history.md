@@ -66,12 +66,14 @@
 
 ## 2026-11-21: a start with no brief yet, and a stale start (451 T53)
 
-- **Weighed**: which dispatch an agent's first line belongs to before its brief can be read; and how old a task start may be and still
-  name a feature.
+- **Weighed**: which dispatch an agent's first line belongs to before its brief can be read; how old a task start may be and still
+  name a feature; whether an `F=` with no `T=` or the brief is asked first; and whether an `F=` or `T=` in a heredoc is read.
 - **Taken**: in `own_task_filed`, the session's dispatches of `WINDOW_S` before it, where they agree; and `STALE_START_S`, sized from
   571 briefs (`measurements.jsonl`). A brief in 451 that named only T47 had been filed by another feature's T47 start of a month
-  before (451 T53's plan section).
-- **Rejected**: pairing dispatches and starts in order, since 11 pairs of one type started out of order (the same section).
+  before (451 T53's plan section). The brief comes before a bare `F=`, and heredocs are stripped before the words are read.
+- **Rejected**: `F=` first, as 451 T26 had it, because the time served the brief's task (the same section); a heredoc's words, since a
+  test file that quoted a make command had filed its builder's lines by them (the same section); and pairing dispatches and starts in
+  order, since 11 pairs of one type started out of order (the same section).
 - **Reopens**: a line filed under a feature by a start under 72 h old that was not its own.
 
 ## 2026-11-21: the log of the session's tree (451 T74)
@@ -88,9 +90,8 @@
 ## 2026-11-21: a Bash call's line names the files it wrote (451 T93)
 
 - **Weighed**: the files named at the call's start or at its end; and a directory counted as its files or left out.
-- **Taken**: `writes_named`, at the end. The closing checks could not set another task's shell-written files aside: Edit lines named
-  127 of the 796 files a night's landings had changed. It cost 3.89 ms a call's end and 1.56% more log, and named 18 more of 837
-  files over 15 landings.
+- **Taken**: `writes_named`, at the end, for its reason in `why.md`. Edit lines had named 127 of the 796 files a night's landings had
+  changed. It cost 3.89 ms a call's end and 1.56% more log, and named 18 more of 837 files over 15 landings.
 - **Rejected**: the start, at which 8,370 calls stood against 8,224 ends, so a refused call would have claimed its file (451
   T93's plan section); and a directory, which would claim every file in it (the same section).
 - **Reopens**: a file set apart as another task's that its line did not write.
@@ -187,6 +188,15 @@
 - **Rejected**: the wait left in ordinary blocking, which charged the cap's hour to the tasks that waited through it.
 - **Reopens**: the cap's own hook writing a log.
 
+## 2026-12-01: the registry before the claim (463 T002, plan D3)
+
+- **Weighed**: which record names the session's tree once the trees moved off one checkout: the claim map, or the builder pool's
+  registry with the coordinator's tree as a holder of its own.
+- **Taken**: `session_tree_log` asks the registry first and the claim only where the registry names no such tree, so that a session
+  needs no particular name (463's `plan.md`, D3).
+- **Rejected**: the claim first; no source gives a reason against it beyond that one.
+- **Reopens**: the registry naming a coordinator's tree that a session's lines do not belong to.
+
 ## 2026-12-06: one log for every tree (476 T79)
 
 - **Weighed**: whether the report still searches each tree's own git directory for a log, once the trees share one.
@@ -199,7 +209,8 @@
 - **Weighed**: which verdict word of a reply is its verdict, where a reply passes one unit and fails another.
 - **Taken**: in `line_fields`, a failing `VERDICT:` line (T93), then a FAIL after a unit's key or a `FIDELITY` or `BREVITY` label
   (T98), wherever it stands in the reply. A reply had been read as the pass that stood before its `VERDICT: FAIL`, and another as the
-  pass of its first unit. Of the 205 replies T98 read again, the 3 misread changed and no other.
+  pass of its first unit. Of the 205 replies 477 T96 had read, the 3 misread changed and no other (the commit of 477 T98,
+  `052bc25c41`; its task line counts 210 ledger rows, and no source says how the two differ).
 - **Rejected**: the first verdict word for those shapes, which gave both; it stands for every other reply.
 - **Reopens**: a check whose reply quotes a failure that is not its own.
 

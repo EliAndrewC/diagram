@@ -49,11 +49,20 @@
   bound on what the push asks under `every_route_asks`.
 - **Reopens**: a push refused for a feature whose one open box is the GM's review.
 
+## A feature's last box found already built (2026-12-03, 468 T143, 468 T148)
+
+- **Weighed**: such a box ticked by hand after `make feature-report`, or by `make builder-done ALREADY_BUILT=` itself.
+- **Rejected**: by hand: the task's line counts three such steps of the session on 2026-12-03, repairs among them.
+- **Taken**: the command writes the report and then ticks, the second path under `hand_in_writes_report`. No source gives a reason why
+  it writes over a report that stands, nor why a failed report stops only the tick where it answers a lane repair.
+- **Reopens**: none given by the source.
+
 ## The report of a closing hand-in: its own commit, or the hand-in's (2026-12-14, 486 T15)
 
 - **Weighed**: the report written and committed by the landing, as it was from 468 T148, against the report written by the hand-in that
   ticks the feature's last box.
-- **Rejected**: the landing's: the hand-in's tick had already been refused for the missing report, and one record had two writers.
+- **Rejected**: the landing's: the hand-in's tick had already been refused for the missing report, and one record had two writers
+  (486 T15's plan section, items 4 and 12).
 - **Taken**: `hand_in_writes_report`; the landing's writer went.
 - **Reopens**: a hand-in refused because its report could not be written, in more than 1 of the last 50 landed tasks (a GUESS).
 

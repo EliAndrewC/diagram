@@ -16,7 +16,8 @@ that writes it takes its figures from the logs and git, and no source asks for a
 hand. The work and its report have one writer and one commit. A report that already stands is left as it is.
 `make builder-done ALREADY_BUILT=` also writes the report before it ticks a feature's last boxes, but there it writes over one that
 stands; no reason is recorded. Where that command answers a lane repair as already done, a report that cannot be written
-stops the tick alone, and the answer stands. A `make tick` run by hand writes none and is refused by `report_stands`.
+stops the tick alone, and the answer stands. A `make tick` run by hand writes none and is refused by `report_stands`; no
+source gives the reason for that bound.
 
 `carried_key_held`: a criterion measured in another feature's work would otherwise be held by nobody once its own feature closes.
 The check looks for the key alone. It does not judge the value under it, and no source explains that limit. A key moves to another

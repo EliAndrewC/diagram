@@ -11,25 +11,28 @@ escape rate is what the guards are tuned on: a refusal escaped more often than o
   run. The test drives the guard because a search of its code shows that a call to the log is there, not that it is reached.
   Every guard has a row in that one suite, `tests/hooks/test-guard-log.sh`, because the guards' own suites assert their entries or
   not as each was written: the `checks` guard logged its escapes and not its refusals for a month, and none of them said so.
+  A guard with no row there is refused. The rows cover each guard and not each branch: another branch is its guard's own suite's to
+  test, and where that suite does not, a branch that logs nothing passes unseen.
 - `rule_named`: several guards enforce more than one thing, and a guard's count cannot say which rule carries the cost; a rule is
   what a later change acts on. A fault of the code: a branch that gives no rule is recorded under its event's name, so its entry
   names none.
 - `one_file_each`: this log is outside git and meets no merge; what it shares with the pointed-to rule's logs is several sessions
   writing at once. Two entries in one microsecond are both kept, the later at the next free microsecond.
-- `log_on_host`: a guard fires for commands that name no tree, and one place holds them all. The host packs each day before
-  today into `archive/` and deletes what is older than 30 days, so a question about an older time has no answer here; no source
-  gives a reason for the 30. The census and the listing read the archives beside today's entries.
-- `audit_fields`: whether a refused command could have been rewritten safely is seen only from the whole command and where it ran.
-  The session's name is found when the guard fires, because the transcripts a later search would read are deleted after 30 days.
-  `detail` alone is cut, at 200 characters, for the readers that came before; no source gives a reason for the 200. A tool that logs
-  outside a hook has no session or directory to give, and its entry says `unknown`.
+- `log_on_host`: a guard fires for commands that name no tree, and one place holds them all. The host packs each day before today into
+  `archive/` and deletes what is older than 30 days, so a question about an older time has no answer here; no source gives a reason
+  for the 30.
+- `audit_fields`: whether a refused command could have been rewritten safely is seen only from the whole command and where it ran. The
+  session's name is found when the guard fires, because the transcripts a later search would read are deleted after 30 days. `detail`
+  alone is cut, at 200 characters, for the readers that came before; no source gives a reason for the 200. An entry written outside a
+  hook has an empty directory, and its session is `unknown` only where the environment names none.
 - `failure_swallowed`: the entry is a record of the guard's work and no part of it, so a full or unwritable log loses the entry and
   the guard answers as it would have.
-- `census_rates`: the rate is the escapes over the escapes and blocks together, so a guard that does neither has none. The rules
-  are printed only for a guard whose rules say more than its events, and only its four commonest: the census does not say that
-  any were left out, and no source gives a reason for the four. `make guard-log GUARD=<name> SINCE=<day> EVENT=<event> FULL=1`
-  shows the entries themselves, for a look at single cases. `EVENT` takes `blocked`, `rewrote`, `escaped`, `reminded` or `passed`
-  and refuses any other, so an entry of another event, as `permitted` or `failed-open`, is listed only without `EVENT`.
+- `census_rates`: the rate is the escapes over the escapes and blocks together, so a guard that does neither has none. The census and
+  the listing read today's entries and the archives together, so a rate covers at most the 30 days the host keeps. The rules are
+  printed only for a guard whose rules say more than its events, and only its four commonest: the census does not say that any were
+  left out, and no source gives a reason for the four. `make guard-log GUARD=<name> SINCE=<day> EVENT=<event> FULL=1` shows the
+  entries themselves, for a look at single cases. `EVENT` takes `blocked`, `rewrote`, `escaped`, `reminded` or `passed` and refuses
+  any other, so an entry of another event, as `permitted` or `failed-open`, is listed only without `EVENT`.
 - `fixtures_left_out`: tests of three crates once wrote to the live log, and with their rows the plan gate's rate read 48% where
   it was 69%. No field marks such a row, so it is told by its content, or by the time of a test run. Four guards' rows are
   filtered: a `checks` row of the rule `check-closed` whose detail is exactly "nothing to close here"; a `plan-gate` or a
@@ -40,8 +43,10 @@ escape rate is what the guards are tuned on: a refusal escaped more often than o
   class of test row; the builder-stop tests' rows, found since, are counted too. A real row can match, as one naming a feature
   the reading tree does not have yet, which is why the line names each feature left out with its count. The rows are left in
   the log.
-- `told_rate`: it is for one guard, `sync-with-main`, whose old test rows are a real refusal's byte for byte. Below 20 rows one
-  row moves the rate by five points or more, so until then the line says how many are missing.
+- `told_rate`: it is for one guard, `sync-with-main`, whose old test rows are a real refusal's byte for byte. Old means a
+  `closing-owes` row from before the event logs' first `Phase` line, 2026-11-20T11:57:18Z: no record of a test run exists to set it
+  against. A later row can be told, and the rate is given over those. Below 20 rows one row moves the rate by five points or more, so
+  until then the line says how many are missing.
 - `suites_log_apart`: a census its own tests write to answers nothing, and that had happened. A suite sets `GUARD_LOG_DIR` to a
   directory of its own; a Rust test's log is set by `l7r_base::log::quiet`. A fault of the code: some tests of the builder-stop
   guard still write to the live log.

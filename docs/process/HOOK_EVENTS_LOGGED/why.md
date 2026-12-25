@@ -1,5 +1,5 @@
-A post-mortem of where a feature's time went was written from memory, or from hours of reading a transcript that a compaction or a
-clean-up may already have cut. A hook sees each event as it happens and saves its time, so the table can be counted.
+A post-mortem of where a feature's time went was written from memory. A hook sees each event as it happens and saves its time, so the
+table can be counted.
 
 `event_a_line`: a line for every tool and not only for the interesting ones, because the gap from one call's end to the next call's
 start is the model's own time, and a call left out would be counted as thinking. A payload that names no event writes nothing: it is
@@ -34,8 +34,9 @@ neither is filed by where its call ran, even where its name would have told.
 line would land in one log and both reports would be wrong. The line's own words are asked first: a make command's `F=` and `T=`, the
 brief its agent was sent, the page session's brief. An `F=` with no `T=` beside it yields to a brief that names a feature. For the
 feature, the start log comes next, then the tree's holder in the builder pool, then the session's environment
-(`L7R_FEATURE_DIRECTORY`, `SPECIFY_FEATURE`), and only then `feature.json`, whose lines are marked `fallback`, as the environment's
-are not. It stops at these bounds:
+(`L7R_FEATURE_DIRECTORY`, `SPECIFY_FEATURE`), and only then `feature.json`, whose lines are marked `fallback`. The environment's are
+not: it declares the session's own feature, while `feature.json` names only the feature started last, a guess. It stops at these
+bounds:
 
 - The task of a main session's line that names none is the pool's holder's before the last start's, because a handout makes no start and
   the last one in the tree may be an earlier builder's. A start made since the handout is the holder's own later word, and names it.
@@ -54,8 +55,9 @@ are not. It stops at these bounds:
 
 `correction_followed`: only `T<new>, not T<old>` counts, with `T<old>` the task the agent is filed under now: no ordinary mention of a
 task takes that wording. Why the main session's `SendMessage` alone counts, and no other message, is unexplained. The builder's own
-closing step catches a correction worded otherwise, but late in its run. The feature stays the brief's, and lines already written
-stay as filed. A brief of two tasks is not corrected by a step naming its second.
+closing step catches a correction worded otherwise, but late in its run. The three commands of the card count because the `T=` of each
+names the task its builder works on; why no other command with a `T=` does is unexplained. The feature stays the brief's, and lines
+already written stay as filed. A brief of two tasks is not corrected by a step naming its second.
 
 `writes_named`: a file written by a redirect or `sed -i` was nobody's, so the checks could not tell another task's from the caller's.
 

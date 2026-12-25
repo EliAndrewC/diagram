@@ -3,13 +3,14 @@ that many. So each standard is written once, and something other than its author
 
 - `reviewed_by_another`: the author reads what it meant, not what it wrote. A program holds what a program can test, since it reads
   every decision on every run; the agent is kept for what turns on meaning. A decision still in the old layout is held to none of it
-  until it is rewritten, but for the one rule on its name.
+  until it is rewritten, because the GM wanted the pilot agreed before any other decision's files changed. The one rule on its name
+  reaches it all the same, so that an escape's token is never read as a decision; no source says why that rule alone does.
 - `two_fix_rounds`: a further run finds little that is new. In the pilot's second to fourth runs, 27 of 31 findings fell on text an earlier
-  run had read whole and 4 on text a fix wrote (measured 2026-12-12). Two is a GUESS against those runs, which
-  the GM agreed to keep on 2026-12-16. The cost accepted is that a
-  fault an early run missed may stand until a later edit is reviewed.
+  run had read whole and 4 on text a fix wrote (measured 2026-12-12). Two is a GUESS against those runs. The cost
+  accepted is that a fault an early run missed may stand until a later edit is reviewed.
   - New ground is fixed unread because one more run would mostly report old text again; old text goes to the arbiter because the
     reviews before it had passed it.
+  - A close-out's later text gets a run of its own because no earlier run has read it: `closing_run`, in the format, gives the figures.
   - The rule is applied by whoever runs the review: no tool counts the runs of one made by hand.
 - `later_run_reads_change`: runs that each judge the whole keep reporting faults in text that has stood from the start: 65 of the 103
   findings of the third runs on ten decisions (measured 2026-12-16).
@@ -23,11 +24,12 @@ that many. So each standard is written once, and something other than its author
   this rule alone.
   - The tests asked are those of the files citing the decision, found in the tree as it stands: the stored list lacks a citation the
     work has just added.
-  - One comment form counts because the hand-in reads that form alone, and refused a file whose test named its rule in another.
+  - One comment form counts because the hand-in reads that form alone.
   - The baseline, `docs/settings/tested-behaviors-baseline.jsonl`, holds the tests that stood unstated when the rule first reached them;
     it held 955 on 2026-12-25.
-- `touched_lists_alone`: the GM did not want validation made slower by a pass over every decision. A change touches a decision where it
-  stands in its directory, in a file that cites or names it or did, or adds or deletes a path its files name.
+- `touched_lists_alone`: a change can move the lists of the decisions it touches alone, so the others need no writing. A change
+  touches a decision where it stands in its directory, in a file that cites or names it or did, or adds or deletes a path its files
+  name.
   - A list is itself a file that names decisions, so writing one can leave another a line short; the writing goes on until none moves.
   - Where an uncommitted change in a shared tree would enter a list, that list is written from a clean checkout instead.
 - `specs_left_out`: the GM ruled that references from `specs/` do not belong in the list. They were 650 of its 1,522 naming entries

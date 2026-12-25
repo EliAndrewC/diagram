@@ -2,7 +2,8 @@
 
 - **Weighed**: who holds a decision's files to the standards the GM set on the pilot: the check, `record-format`, or an agent of its own;
   and where its verdicts are kept.
-- **Rejected**: `record-format`: it reads research pages for a casual reader, not a decision against these standards.
+- **Rejected**: `record-format`: no source gives a reason; the task and 483's plan D13 name an agent of its own and take only its tier
+  and its record of verdicts from `record-format`.
 - **Rejected**: the verdicts kept in the decision's own directory: a review done is no decision weighed.
 - **Taken**: `reviewed_by_another`, the agent at Opus and medium effort, a GUESS. The GM asked for the review
   (`specs/483-process-ident-format/request/03-the-gm-s-second-review-of-the-pilot-2026.md`).
@@ -19,7 +20,9 @@
 
 - **Weighed**: the list of citers no longer stored; a stale one refused, naming the file that moved it; all of them written at each landing;
   or only those a change touches.
-- **Rejected**: all at each landing, about 1.5 to 2 s for 106 decisions: the GM would not have validation time made worse.
+- **Rejected**: all at each landing, about 1.5 to 2 s for 106 decisions: the GM would not have validation time made
+  "unnecessarily worse" (`specs/483-process-ident-format/request/03-the-gm-s-second-review-of-the-pilot-2026.md`, 2026-12-12).
+- **Rejected**: the list not stored, and a stale one only refused: the GM chose the writing, and no source gives a reason against either.
 - **Taken**: `touched_lists_alone`, his choice, at the landing and at `make file-staged`.
 - **Reopens**: a touched decision found left with a stale list.
 
@@ -28,7 +31,7 @@
 - **Weighed**: the list written from the working tree as it stands, a decision with a draft in it skipped, or its list written from a clean
   checkout.
 - **Rejected**: the working tree: another agent's draft entered the committed list, and the check then refused it as stale.
-- **Rejected**: skipping it: it would be filed stale where the commit had moved it.
+- **Rejected**: skipping it: it would be filed stale where the commit had moved it (483 T35's plan section, round 2).
 - **Taken**: the clean checkout, in `touched_lists_alone`.
 - **Reopens**: none given by the source.
 

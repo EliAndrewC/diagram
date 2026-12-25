@@ -16,8 +16,7 @@
   figures looked wrong (162's `request.md`).
 - **Rejected**: the correction: the figure had gone wrong because it was typed, and nothing would tell of the next time (162
   research R5).
-- **Taken**: `no_typed_duration`; 191 FR-005 kept it for the messages printed by Python as well as by `scripts/`. The check that
-  refused such a message was deleted with the Python tests (449 T78) and not ported: a fault 522 T60 found.
+- **Taken**: `no_typed_duration`; 191 FR-005 kept it for the messages printed by Python as well as by `scripts/`.
 - **Reopens**: a message found with a figure its target's median contradicts.
 
 ## Which guards record: two, a list, or every branch that acts (2026-08-30, 168)
@@ -28,10 +27,6 @@
   alone: `batching`, outside them, had fired 119 times (162 research R6).
 - **Taken**: `act_logged`, with the escape as a branch and a guard's own permits recorded; `rule_named` (168 FR-003);
   `suites_log_apart` (168 FR-005), after 24 entries of a suite's run had been found in the log; `runner_exempt` (168 FR-002).
-  The test file that drove the guards, and that refused a call with no rule in a guard of several branches, was deleted with the
-  Python tests (449 T78) and not ported: two faults 522 T60's close-out found, filed as 523 T47 (the test) and 523 T46 (the rule).
-  The test came back with 523 T47, over the guards' real binary, and a guard with no row in it is refused; the refusals of `checks`
-  are logged with it (523 T36).
 - **Reopens**: a guard that acts and has no entries in the log, or `idle-tests` given a branch that refuses or corrects a command.
 - **Measurements**:
   - `measurements/results/2026-12-24T08-49-44Z/` - the log of 2026-11-24 to 2026-12-24: 194,746 entries of 68 guards, 32,992
@@ -85,17 +80,20 @@
 ## Where the code and the text disagreed at the close-out (522 T60, drift run 1)
 
 - **Weighed**: the code brought to the text, against the text to the code, for the fault of `write_entry` in `log.rs` that `why.md`
-  states under `rule_named` (523 T48).
-- **Taken**: `rule_named` stands as decided before the conversion, for its reason in `why.md`; the code is to follow, filed as 523 T48.
+  states under `rule_named` (523 T46).
+- **Taken**: `rule_named` stands as decided before the conversion, for its reason in `why.md`; the code is to follow, filed as 523 T46.
 - **Rejected**: the text brought to the code: it would accept what the faults do: the census cannot say which rule of such a guard carries the cost, and nothing tells the guard's author that the rule is missing.
-- **Reopens**: a tuning of a guard whose entries carry only the event's name finds the rule that acted from those entries alone, because each of its events has a single rule behind it (523 T48).
+- **Reopens**: a tuning of a guard whose entries carry only the event's name finds the rule that acted from those entries alone, because each of its events has a single rule behind it (523 T46).
 
 ## The check that refuses a typed run time: the old one ported, or a new pattern (2026-12-24, 523 T38)
 
 - **Weighed**: the deleted Python test's rule, any duration on a line that names a command, against a pattern of the ways a run's
   cost is said; and the guards' rendered messages with the Makefile alone, against the scripts' and the Rust tools' own too.
-- **Rejected**: the old rule: on the messages the suites render it refused correct ones, as a finished run's logged seconds. The
-  narrower reach: the tools' own messages held typed figures as well.
+- **Rejected**: the old rule: on the messages the suites render it refused correct ones, as a finished run's logged seconds (523
+  T38's plan section). The narrower reach: the tools' own messages held typed figures as well, four of the eight then standing (the
+  same section).
 - **Taken**: `no_typed_duration` enforced again, by `l7r-guard messages check` and by the scan `typed-costs` of `l7r-gate check
-  tree-scans`, and stated for the tools' messages too. The figures then standing were cut.
+  tree-scans`, and stated for the tools' messages too, which 191 FR-005 had covered when they were in Python. The figures then
+  standing were cut. No ruling narrowed the rule, so the card keeps it whole; the check falls short of it by the builder's choice,
+  since a message does not show whether its figure was typed (the same section, "The bound").
 - **Reopens**: a message found with a typed run time that both checks pass, or a correct message that either refuses.
