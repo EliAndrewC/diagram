@@ -4,7 +4,7 @@ Part 1 of [process-idents.md](../process-idents.md), which lists every part; spl
 
 ## The rule (plan D15, D5; the root `CLAUDE.md`'s "Process idents" points here)
 
-<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.existing_ident_used -->
+<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.existing_ident_used, SETTING_CITES_ITS_DECISION.new_setting_cites -->
 - New and changed tooling - a setting, a check, a hook, an agent file - cites the process idents it carries out, in a comment
   opening `PROCESS:` (below), or `GUESS` where no ident stands yet, or `NONE` where no process decision is behind it. Which ident,
   or a new one: `docs/process/placement-checklist.md`.

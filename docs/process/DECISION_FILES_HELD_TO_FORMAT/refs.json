@@ -102,6 +102,8 @@
     "docs/process/PROCEDURE_BY_TASK_KIND/ident.json",
     "docs/process/PROCEDURE_BY_TASK_KIND/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/SETTING_CITES_ITS_DECISION/history.md",
+    "docs/process/SETTING_CITES_ITS_DECISION/refs.json",
     "docs/process/conversion-sites.md",
     "docs/process/procedures/process-decision-conversion.md",
     "docs/process/process-format.md",

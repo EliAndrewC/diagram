@@ -1,0 +1,6 @@
+# at 545e4edc79, 2026-12-25T07:52Z, from the repository root
+scripts/gates/l7r-gate.sh check process-idents    # its last line
+# the list's settings: the path is dev/process-citation-baseline.jsonl at 511f8b5091 and 89af5a452a, docs/settings/ after
+git show <commit>:<path> | grep -vc '"checklist"'
+git grep -hoE "PROCESS: (GUESS|NONE)" -- rust/gate rust/guard Makefile scripts | sort | uniq -c
+jq -r '.values[]?.at // empty' docs/process/*/ident.json | grep -E '^(rust/(gate|guard)/.*\.rs|Makefile|scripts/[^:]*):([A-Za-z_0-9]+\.)*[A-Z][A-Z0-9_]*(#[0-9]+)?$' | sed 's/#.*//' | sort -u | while IFS=: read -r f n; do if grep -qw -- "${n##*.}" "$f"; then echo found; else echo "missing $f:$n"; fi; done | sort | uniq -c

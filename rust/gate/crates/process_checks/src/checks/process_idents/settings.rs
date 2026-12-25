@@ -555,6 +555,7 @@ fn stood_at(root: &Path, base: &str, key: &Key) -> bool {
     then.iter().any(|s| !s.cited && s.key() == *key)
 }
 
+// PROCESS: SETTING_CITES_ITS_DECISION.old_settings_baseline_shrinks
 // What the baseline carries: (each uncited setting's index it carries, each baseline line it uses). A line carries its own key, then
 // one setting moved (same name and initializer) or renamed in its file (same file and initializer), one for one. Where more settings
 // could take the lines than there are lines, the longest-standing take them (`since`, asked only then), so that the one refused is the
@@ -629,6 +630,7 @@ fn since(root: &Path, s: &Setting) -> u64 {
         .unwrap_or(u64::MAX)
 }
 
+// PROCESS: SETTING_CITES_ITS_DECISION.new_setting_cites, SETTING_CITES_ITS_DECISION.old_settings_baseline_shrinks
 // The settings rule's refusals over `found`, the baseline at `root` read.
 pub(super) fn judge(root: &Path, found: &[Setting], problems: &mut Vec<String>) {
     let text = std::fs::read_to_string(root.join(BASELINE)).unwrap_or_default();
@@ -724,6 +726,7 @@ fn settings_file(file: &str) -> bool {
             && RUST.iter().any(|r| file.starts_with(&format!("{r}/"))))
 }
 
+// PROCESS: SETTING_CITES_ITS_DECISION.stated_value_matches_code
 // Each value of each ident whose `at` names a setting, checked against that setting's literal.
 pub(super) fn values(
     root: &Path,

@@ -1,0 +1,29 @@
+{
+  "label": "RULED",
+  "summary": "A number set in the tooling names the process decision it follows, and the value that decision records is the code's",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a decision's recorded value found by hand to differ from the code, or a setting found that chose something and the check does not read"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/process_checks/src/checks/process_idents/settings.rs, in l7r-gate check process-idents"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the check's own count of settings and markers, the list's length over time, and the recorded values whose setting is no longer in its file, by the commands of a run's commands.txt, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/settings/tests.rs::the_checklist_rules_lines_are_passed_over_and_kept_by_a_prune", "why": "the checklist rule's lines, which share the list's file"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/settings/tests.rs::a_prune_with_no_baseline_writes_nothing", "why": "a prune with no list to prune"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/settings/tests.rs::literals_are_read_outside_strings_chars_and_comments", "why": "how a number is read out of an expression, a parser's corners"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/settings/tests.rs::an_item_with_no_ending_semicolon_is_read_to_its_end", "why": "an unfinished item, a parser's corner"}
+  ]
+}

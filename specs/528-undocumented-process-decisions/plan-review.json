@@ -3989,6 +3989,63 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T76": {
+   "section_sha256": "432a9f5e067f9296b8cbfb63e2c11af3b6ef07d2d938ade47edb865ebc2e7e3b",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One new decision, SETTING_CITES_ITS_DECISION, made of the group file's findings from named sources and settings.rs as it stands; comments and documents alone",
+     "class": "within",
+     "why": "The GM asked for undocumented decisions to get a new ident in their current state; FR-003 and FR-006 say the same."
+    },
+    {
+     "id": "D2",
+     "summary": "Three rules; what a setting is stands under the first, a moved setting's line under the second",
+     "class": "within",
+     "why": "Matches 479 D13's three obligations (marker, shrinking baseline, value compared); only the placing of two definitions is chosen."
+    },
+    {
+     "id": "D3",
+     "summary": "One ident rather than two, weighed by the placement checklist against three existing idents, with the reasons in history.md",
+     "class": "within",
+     "why": "FR-003 gives placement to the checklist, and the GM's second message asks for exactly this check against existing decisions."
+    },
+    {
+     "id": "D4",
+     "summary": "Only sourced reasons are given; why a setting with no number is left out is said to be unexplained",
+     "class": "within",
+     "why": "FR-004 word for word in effect."
+    },
+    {
+     "id": "D5",
+     "summary": "The fault that an `at` whose name is gone from its file passes with no refusal is stated in why.md, not mended here, and filed as S6 to land before T92",
+     "class": "within",
+     "why": "FR-006: no tool's behavior changes, and a fault found becomes a task. The round 1 finding (no task filed, 'Found and left? None') is answered: it is now called a fault, filed, and given a landing point."
+    },
+    {
+     "id": "D6",
+     "summary": "The baseline list carries no citation, being JSON lines; the rule is cited at `carried` and the other code",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-005 asks that what carries a finding cite it; the format has no comment to hold a citation, so it is impossible there without changing data a tool reads (FR-006), and the code that reads the list carries the citation."
+    },
+    {
+     "id": "D7",
+     "summary": "Tests cite by an `Asserts` line; those of a parser's corners and plumbing are in untested_by_design",
+     "class": "within",
+     "why": "FR-005 binds what carries a documented finding; a test of parser plumbing asserts none of the three rules, and it is declared rather than left silent."
+    },
+    {
+     "id": "D8",
+     "summary": "Self-assessment records 957 settings, 541 marked and 416 listed, against 569 listed on 2026-12-07",
+     "class": "within",
+     "why": "479's amendment 1 asks each decision for its self-assessment; the figures carry their date, commit and method, and 541 + 416 = 957."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -8531,6 +8588,128 @@
      "summary": "No new self-assessment run for the three idents",
      "class": "within",
      "why": "Neither the request nor the spec asks for a measurement run; the ask is documentation and annotation, and the plan claims no new figure."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T76 (three rules that tie a number in the tooling to its decision were checked but named by no decision)",
+    "### T76 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A new decision SETTING_CITES_ITS_DECISION made of the group's three findings, comments and documents alone, no tool changed",
+     "class": "within",
+     "why": "The GM asked that effectively new process decisions be found, given idents and documented in their current state; FR-003 and FR-006 say the same."
+    },
+    {
+     "id": "D2",
+     "summary": "One ident with three rules, not two idents; what a setting is stands under new_setting_cites, a moved setting's line under old_settings_baseline_shrinks",
+     "class": "within",
+     "why": "FR-003 leaves placement to the checklist; 479's request sets one ident per decision, not per setting, and all three findings are documented."
+    },
+    {
+     "id": "D3",
+     "summary": "Weighed against three neighboring idents, with history.md saying why each is not the owner",
+     "class": "within",
+     "why": "Carries out the GM's 11:58 PM message: check whether this already exists in another process decision."
+    },
+    {
+     "id": "D4",
+     "summary": "Only sourced reasons given; why a setting with no number is left out is said to be unexplained",
+     "class": "within",
+     "why": "FR-004 in its own terms."
+    },
+    {
+     "id": "D5",
+     "summary": "An `at` whose name is gone from its file passes with no refusal: stated in the card as a limit, not mended, no task filed, and 'Found and left? None.'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-006 has two halves: no tool's behavior changes here, and a fault found becomes a task. Not mending it here is right; filing no task drops the second half. It is a fault by the project's definition, a check that passes bad work: rename or delete a setting and the decision's recorded value names nothing, is compared with nothing and passes, so stated_value_matches_code stops holding unseen. That none of the 180 values is in that state today shows no harm yet, not that the check is right. Header text describing the behavior documents it and gives no reason for it. Remedy: file the task, name it in this section, and correct 'Found and left? None.'"
+    },
+    {
+     "id": "D6",
+     "summary": "The baseline list itself carries no citation, being JSON lines; the rule is cited at `carried` and the other code",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-005 asks the documents and code that carry a finding to cite it; the format takes no comment, so it is impossible there, and the code that applies the list carries the citation."
+    },
+    {
+     "id": "D7",
+     "summary": "Cited at judge, carried, values, in process-idents parts 1 and 2, and at tests by Asserts lines, tests of parser corners and plumbing listed in untested_by_design",
+     "class": "within",
+     "why": "FR-005 asks citation where a finding is carried; a parser-corner test carries none of the three rules, and those left out are listed rather than dropped."
+    },
+    {
+     "id": "D8",
+     "summary": "Self-assessment by the counts of settings, marked and listed, against the list's size on 2026-12-07",
+     "class": "within",
+     "why": "479's amendment 1 requires a self-assessment of each decision and leaves its means open; the figures carry date, commit and method."
+    }
+   ],
+   "tasks": [
+    "T76"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T76 (three rules that tie a number in the tooling to its decision were checked but named by no decision)",
+    "### T76 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One new decision, SETTING_CITES_ITS_DECISION, made of the group file's findings from named sources and settings.rs as it stands; comments and documents alone",
+     "class": "within",
+     "why": "The GM asked for undocumented decisions to get a new ident in their current state; FR-003 and FR-006 say the same."
+    },
+    {
+     "id": "D2",
+     "summary": "Three rules; what a setting is stands under the first, a moved setting's line under the second",
+     "class": "within",
+     "why": "Matches 479 D13's three obligations (marker, shrinking baseline, value compared); only the placing of two definitions is chosen."
+    },
+    {
+     "id": "D3",
+     "summary": "One ident rather than two, weighed by the placement checklist against three existing idents, with the reasons in history.md",
+     "class": "within",
+     "why": "FR-003 gives placement to the checklist, and the GM's second message asks for exactly this check against existing decisions."
+    },
+    {
+     "id": "D4",
+     "summary": "Only sourced reasons are given; why a setting with no number is left out is said to be unexplained",
+     "class": "within",
+     "why": "FR-004 word for word in effect."
+    },
+    {
+     "id": "D5",
+     "summary": "The fault that an `at` whose name is gone from its file passes with no refusal is stated in why.md, not mended here, and filed as S6 to land before T92",
+     "class": "within",
+     "why": "FR-006: no tool's behavior changes, and a fault found becomes a task. The round 1 finding (no task filed, 'Found and left? None') is answered: it is now called a fault, filed, and given a landing point."
+    },
+    {
+     "id": "D6",
+     "summary": "The baseline list carries no citation, being JSON lines; the rule is cited at `carried` and the other code",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-005 asks that what carries a finding cite it; the format has no comment to hold a citation, so it is impossible there without changing data a tool reads (FR-006), and the code that reads the list carries the citation."
+    },
+    {
+     "id": "D7",
+     "summary": "Tests cite by an `Asserts` line; those of a parser's corners and plumbing are in untested_by_design",
+     "class": "within",
+     "why": "FR-005 binds what carries a documented finding; a test of parser plumbing asserts none of the three rules, and it is declared rather than left silent."
+    },
+    {
+     "id": "D8",
+     "summary": "Self-assessment records 957 settings, 541 marked and 416 listed, against 569 listed on 2026-12-07",
+     "class": "within",
+     "why": "479's amendment 1 asks each decision for its self-assessment; the figures carry their date, commit and method, and 541 + 416 = 957."
     }
    ]
   }

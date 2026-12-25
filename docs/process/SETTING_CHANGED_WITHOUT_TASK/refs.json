@@ -38,6 +38,8 @@
     "Makefile",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
+    "docs/process/SETTING_CITES_ITS_DECISION/history.md",
+    "docs/process/SETTING_CITES_ITS_DECISION/refs.json",
     "docs/settings/CLAUDE.md",
     "rust/gate/crates/lane_tier/src/tiers.rs",
     "rust/gate/crates/lane_tier/src/tiers/tests.rs",

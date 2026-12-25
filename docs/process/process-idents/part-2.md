@@ -141,10 +141,12 @@ a `mod` block; in the root `Makefile` a whole line `NAME = <number>`; under `scr
 default `${NAME:-<number>}` or `${NAME-<number>}` with an upper-case NAME, one setting per file, name and default however often it
 is read. A number has at most one decimal part, so a version is none.
 
+<!-- PROCESS: SETTING_CITES_ITS_DECISION.new_setting_cites -->
 A setting added or changed carries `PROCESS: <IDENT>`, `PROCESS: GUESS` or `PROCESS: NONE`: for a Rust item in its doc comment, on
 its own lines, or in the comments and attributes just above it (a module's header, its top comment block - `//!` lines in the old form - does not count); for a knob or a default, a `#`
 comment on its line or a comment line just above, at any one place its key is read. One marker carries every setting on its line.
 
+<!-- PROCESS: SETTING_CITES_ITS_DECISION.old_settings_baseline_shrinks -->
 THE BASELINE, `docs/settings/process-citation-baseline.jsonl`: every setting that stood uncited when T06 landed, keyed by file, name and
 initializer (a Rust item's whole initializer, read from its `=` to the item's ending `;` outside any bracket, with comments dropped
 and white space collapsed; 479 T25), not by line. A listed setting passes. The list only shrinks:
@@ -181,6 +183,7 @@ with none:
 And the reader holds 2 the command misses, `CODECS` (`research/src/verbatim/codecs.rs`) and `TABLES`
 (`guard/shared/base/src/html_text.rs`): each a `LazyLock::new(|| { ... })` whose first `;` comes before its digits.
 
+<!-- PROCESS: SETTING_CITES_ITS_DECISION.stated_value_matches_code -->
 THE VALUE MATCH: an `ident.json` value whose `at` names a setting, `<file>:<NAME>` (an `impl`'s constant `<file>:<Type>.<NAME>`), is
 compared with that setting's literal, and a difference is refused. Where the initializer holds several literals, `at` names one as
 `<file>:<NAME>#<n>`, the n-th in reading order, 1 on, and an `at` without it is refused. An `at` that names no setting (a function,

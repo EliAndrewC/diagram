@@ -11,7 +11,7 @@
     },
     {
       "file": "docs/process/process-idents/part-1.md",
-      "citation": "<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.existing_ident_used -->"
+      "citation": "<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.existing_ident_used, SETTING_CITES_ITS_DECISION.new_setting_cites -->"
     }
   ],
   "named_by": [
@@ -37,6 +37,7 @@
     "docs/process/REVIEW_ON_GREEN_GATE/history.md",
     "docs/process/REVIEW_ON_GREEN_GATE/refs.json",
     "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
+    "docs/process/SETTING_CITES_ITS_DECISION/refs.json",
     "docs/process/TOOL_CALLS_BATCHED/refs.json",
     "docs/process/audits/citation-trials/519-T87.md",
     "docs/process/claims-blocks.json",
@@ -161,6 +162,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/SETTING_CITES_ITS_DECISION/refs.json",
+      "rule": "CONCERN_FITS_EXISTING_IDENT.existing_ident_used"
+    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "CONCERN_FITS_EXISTING_IDENT.existing_ident_used"

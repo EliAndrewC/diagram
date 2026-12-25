@@ -40,6 +40,7 @@ fn each_kind_refused_and_passed(path: &str, uncited: &str, cited: &str, name: &s
     passes(&root);
 }
 
+// Asserts SETTING_CITES_ITS_DECISION.new_setting_cites.
 #[test]
 fn a_new_uncited_setting_of_each_kind_is_refused_and_a_cited_one_passes() {
     let rs = "rust/gate/crates/x/src/a.rs";
@@ -81,6 +82,7 @@ fn a_new_uncited_setting_of_each_kind_is_refused_and_a_cited_one_passes() {
     );
 }
 
+// Asserts SETTING_CITES_ITS_DECISION.new_setting_cites.
 #[test]
 fn what_is_no_setting_is_not_read() {
     let root = repo("pi-none");
@@ -110,6 +112,7 @@ fn what_is_no_setting_is_not_read() {
 
 // A `const` or `static` inside a function body is a setting, named after the functions it stands in, at its own line, cited as a
 // top-level item is, and its value matched through an `at` naming it.
+// Asserts SETTING_CITES_ITS_DECISION.new_setting_cites.
 #[test]
 fn a_const_inside_a_function_body_is_a_setting() {
     let root = repo("pi-infn");
@@ -139,6 +142,7 @@ fn a_const_inside_a_function_body_is_a_setting() {
 
 // A line that the base's copy lacks passes where its setting stood uncited in the base's own tree, file, name and initializer alike:
 // the reader has changed, not the setting. One that is new since the base is refused.
+// Asserts SETTING_CITES_ITS_DECISION.old_settings_baseline_shrinks.
 #[test]
 fn a_gained_line_for_a_setting_standing_uncited_at_the_base_passes() {
     let root = repo("pi-caught");
@@ -167,6 +171,7 @@ fn a_gained_line_for_a_setting_standing_uncited_at_the_base_passes() {
     refused(&root, &format!("{BASELINE} gained rust/gate/b.rs NEW (1)"));
 }
 
+// Asserts SETTING_CITES_ITS_DECISION.new_setting_cites.
 #[test]
 fn a_marker_above_through_attributes_and_comments_cites_and_a_module_doc_does_not() {
     let root = repo("pi-above");
@@ -195,6 +200,7 @@ fn a_marker_above_through_attributes_and_comments_cites_and_a_module_doc_does_no
     refused(&root, "scripts/c.sh:2: the setting B (2)");
 }
 
+// Asserts SETTING_CITES_ITS_DECISION.new_setting_cites.
 #[test]
 fn a_default_read_at_several_places_is_one_setting_cited_at_any() {
     let root = repo("pi-default");
@@ -212,6 +218,7 @@ fn a_default_read_at_several_places_is_one_setting_cited_at_any() {
     );
 }
 
+// Asserts SETTING_CITES_ITS_DECISION.old_settings_baseline_shrinks.
 #[test]
 fn the_baseline_carries_its_settings_and_only_shrinks() {
     let root = repo("pi-base");
@@ -296,6 +303,7 @@ fn the_baseline_carries_its_settings_and_only_shrinks() {
     passes(&root);
 }
 
+// Asserts SETTING_CITES_ITS_DECISION.old_settings_baseline_shrinks.
 #[test]
 fn a_listed_setting_moved_or_renamed_with_its_initializer_is_carried() {
     let root = repo("pi-move");
@@ -333,6 +341,7 @@ fn commit_at(root: &Path, seconds: u64) {
 
 // Catches a new setting taking, for its place in reading order, the baseline line of one moved long before, which is then refused in
 // its place: a Rust item, and a script's knob.
+// Asserts SETTING_CITES_ITS_DECISION.old_settings_baseline_shrinks.
 #[test]
 fn the_new_setting_is_refused_and_not_the_one_moved_before_it() {
     for (ext, text) in [("rs", "const DAY: u32 = 4;\n"), ("sh", "DAY=4\n")] {
@@ -442,6 +451,7 @@ fn values(all: &[(&str, &str)]) -> String {
     format!("[{}]", rows.join(", "))
 }
 
+// Asserts SETTING_CITES_ITS_DECISION.stated_value_matches_code.
 #[test]
 fn an_ident_value_is_matched_with_the_setting_it_names() {
     let root = repo("pi-value");
@@ -518,6 +528,7 @@ fn an_ident_value_is_matched_with_the_setting_it_names() {
 
 // An initializer is read to its item's ending `;` at depth 0, not to its first closing brace, so a change past that brace leaves the
 // baseline and owes its marker, and the value match counts every literal.
+// Asserts SETTING_CITES_ITS_DECISION.old_settings_baseline_shrinks.
 #[test]
 fn an_initializer_is_keyed_whole_to_its_ending_semicolon() {
     let root = repo("pi-whole");
@@ -564,6 +575,7 @@ fn an_initializer_is_keyed_whole_to_its_ending_semicolon() {
 
 // A base line keyed again because the reader now reads the key differently is no gained line, since the base's own source reads as
 // that new key; a line whose setting changed too is still gained.
+// Asserts SETTING_CITES_ITS_DECISION.old_settings_baseline_shrinks.
 #[test]
 fn a_base_line_keyed_again_by_the_reader_is_not_gained() {
     let root = repo("pi-rekey");
@@ -661,6 +673,7 @@ fn an_item_with_no_ending_semicolon_is_read_to_its_end() {
 // A marker written mid-line, after a comment's sentence, is no citation (`cite.rs` counts one only opening its comment line). The
 // refusal names its line and says to move it to a line of its own, in the comment's own form; a marker that would cite nothing even
 // there (a placeholder) is not named.
+// Asserts SETTING_CITES_ITS_DECISION.new_setting_cites.
 #[test]
 fn a_mid_line_marker_is_named_with_the_line_of_its_own_to_write() {
     let root = repo("pi-midline");
