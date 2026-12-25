@@ -378,14 +378,13 @@ pub fn watchdog_make(argv: &[String]) -> bool {
     exe.rsplit('/').next() == Some("make") && make_targets(rest) == ["watchdog"]
 }
 
-// Is `argv` the conditional waiter - a make whose one target is `wait-for`, or `owe` (which waits where its `WHEN=` is a condition and
-// returns at once where not)? It runs until its condition holds, up to its ceiling (`L7R_WAIT_FOR_CEILING_S`), by design, as `make
-// lane-wait` does, so a long one is no stall to tell.
+// Is `argv` the conditional waiter - a make whose one target is `wait-for`? It runs until its condition holds, up to its ceiling
+// (`L7R_WAIT_FOR_CEILING_S`), by design, as `make lane-wait` does, so a long one is no stall to tell.
 pub(crate) fn waiter_make(argv: &[String]) -> bool {
     let Some((exe, rest)) = argv.split_first() else {
         return false;
     };
-    exe.rsplit('/').next() == Some("make") && matches!(make_targets(rest)[..], ["wait-for" | "owe"])
+    exe.rsplit('/').next() == Some("make") && make_targets(rest) == ["wait-for"]
 }
 
 // A make's targets from its arguments (`argv` past the binary): each word that is no flag, no `VAR=` assignment and no valued flag's
@@ -742,7 +741,7 @@ fn make_in(dir: &Path, clone: &str, boot: u64, now: f64) -> Option<LongRun> {
 }
 
 // The oldest `make` in the clone that has run past the limit. A `make lane-wait`, a `make watchdog` and the conditional waiter (`make
-// wait-for`, `make owe` on a condition) are passed over: each runs until it has something to say, long by design.
+// wait-for`) are passed over: each runs until it has something to say, long by design.
 // PROCESS: `STALLED_SESSION_MARKED.long_make_told`
 fn long_run(p: &Paths, clone: &str, now: f64) -> Option<LongRun> {
     let stat = std::fs::read_to_string(p.proc.join("stat")).ok()?;

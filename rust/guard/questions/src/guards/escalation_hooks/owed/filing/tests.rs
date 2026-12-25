@@ -104,11 +104,9 @@ fn what_truly_waits_is_owed() {
         let (said, code) = owe(&d, what, "", "2026-12-20", "");
         assert_eq!(code, 0, "{what}: {said}");
     }
-    l7r_base::env::set("L7R_WAIT_FOR_POLL_S", "1");
-    l7r_base::env::set("L7R_WAIT_FOR_CEILING_S", "1");
     let tick = "make tick F=490 T=T53";
     let (said, code) = owe(&d, tick, "", "landed:490 T51", "");
-    assert_eq!(code, 1, "{said}");
+    assert_eq!(code, 0, "{said}");
     let owed = format!("owed #5: {tick} (when:");
     assert!(said.starts_with(&owed), "{said}");
     // a landing in words is sent to its condition, which the tick then takes

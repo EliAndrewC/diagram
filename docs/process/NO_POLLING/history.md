@@ -184,3 +184,12 @@
 - **Taken**: `leaking_waits`, its escape `DETACH_OK`, and the pause read as a `sleep`, made on the GM's word in no feature or task,
   the commit's message its one record.
 - **Reopens**: a `tail` found running after its command in a shape the rule passes. Set here, no source giving one.
+
+## `make owe` on a condition: waiting for it, or recording it alone (2026-12-25, 526 T20)
+
+- **Weighed**: `make owe WHEN=<condition>` blocking until its condition holds, backgrounded as `make wait-for` is, against a call that
+  records the item and returns.
+- **Rejected**: the block: `make watchdog` reads the owed list's conditions since, and wakes the session for the same item, so one item
+  woke it twice (the GM, RN-253, 2026-12-25).
+- **Taken**: `waiter_backgrounded` for `make wait-for` alone.
+- **Reopens**: an owed item whose condition held and that no watchdog said.

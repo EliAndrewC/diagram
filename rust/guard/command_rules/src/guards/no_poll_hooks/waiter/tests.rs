@@ -1,4 +1,4 @@
-// The conditional waiter's cases - a foreground `make wait-for`, or `make owe` on a condition - through the whole no-poll judge.
+// The conditional waiter's cases - a foreground `make wait-for` - through the whole no-poll judge.
 
 use std::path::PathBuf;
 
@@ -34,9 +34,6 @@ fn a_foreground_wait_is_backgrounded_and_told() {
     for cmd in [
         "make wait-for COND=\"on-develop:483 T38,T39\"",
         "cd /diagram/.worktrees/coordinator && make -s wait-for OWED=12",
-        "make owe NOTE=\"brief 483 T38\" WHEN=\"landed:483 T38\"",
-        "make owe NOTE=x WHEN='ref:develop 1f4f7bdfe5'",
-        "make owe NOTE=x WHEN=batch:lane-423",
     ] {
         let ti = json!({"command": cmd, "run_in_background": true});
         let told = vec![Answer::Rewrite(ti), Answer::Notice(WAITER.to_owned())];
@@ -47,14 +44,13 @@ fn a_foreground_wait_is_backgrounded_and_told() {
 
 // Asserts NO_POLLING.waiter_backgrounded.
 #[test]
-fn a_backgrounded_wait_and_an_owe_on_no_condition_pass_untouched() {
+fn a_backgrounded_wait_and_an_owe_pass_untouched() {
     for (cmd, bg) in [
         ("make wait-for COND=\"on-develop:483 T38\"", true),
-        ("make owe NOTE=x WHEN=\"landed:483 T38\"", true),
+        // an owed item is recorded and waited on by the watchdog, so its command returns at once
+        ("make owe NOTE=x WHEN=\"landed:483 T38\"", false),
         ("make owe NOTE=x WHEN=2026-12-13", false),
         ("make owe NOTE=x WHEN=\"once 483 T38 lands\"", false),
-        // a broken condition: make owe refuses it at once, so it blocks nothing
-        ("make owe NOTE=x WHEN=\"landed:483\"", false),
         // a mention is no run
         ("echo make wait-for", false),
         ("make owed", false),

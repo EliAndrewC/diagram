@@ -20,8 +20,6 @@ fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
     let d = l7r_base::tempdir::TempDir::new(&format!("guard-landing-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     l7r_base::env::set("L7R_OWED_NOW", "1000000");
-    l7r_base::env::set("L7R_WAIT_FOR_POLL_S", "1");
-    l7r_base::env::set("L7R_WAIT_FOR_CEILING_S", "1");
     let held = d.canonicalize().unwrap();
     d.hold(held)
 }

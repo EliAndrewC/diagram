@@ -70,3 +70,15 @@ fn a_harness_under_the_runner_still_holds_its_own_run() {
     w.add(101, "make", 60, &w.clone, &["make", "x"], None);
     assert_eq!(w.procs().judge_runs(&w.clone).len(), 1);
 }
+
+// A make of a quiet job (`make quiet-job`) is not the session's to wait on: the job's end is said in the lane's log.
+// Asserts LIVE_RUN_NOT_ABANDONED.runner_set_aside.
+#[test]
+fn a_make_of_a_quiet_job_is_not_the_session_s() {
+    let w = world("quiet-job");
+    let job = ["/x/l7r-gate", "lane", "--quiet-job", "i", "/s.sh", "land"];
+    w.add(40, "l7r-gate", 1, &w.clone, &job, None);
+    w.add(41, "bash", 40, &w.clone, &["bash", "/s.sh"], None);
+    w.add(42, "make", 41, &w.clone, &["make", "done"], None);
+    assert_eq!(w.run("Stop"), Vec::new());
+}

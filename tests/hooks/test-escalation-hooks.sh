@@ -459,7 +459,7 @@ rc=0; final_stop "$wait54" || rc=$?
 [ "$rc" -eq 2 ] && grep -q "A STEP WAITS ON A LANDING" "$HOOK_ERR" && grep -qF 'make owe NOTE="<the step>" WHEN="landed:490 T54"' "$HOOK_ERR" && ok "a step waiting on a task's landing is held, its make owe named" || no "a landing's wait passed" "(rc=$rc) $(cat "$HOOK_ERR")"
 rc=0; out=$(owe_cmd owe "$FIX" "tick 490 T53" "490 T51 landed") || rc=$?
 [ "$rc" -eq 2 ] && seen out -qF 'WHEN="landed:490 T51"' && ok "make owe refuses a landing said in words, its condition named" || no "a landing in words was owed" "(rc=$rc) $out"
-out=$(export L7R_WAIT_FOR_CEILING_S=1 L7R_WAIT_FOR_POLL_S=1; owe_cmd owe "$FIX" "resume the close-out" "landed:490 T54") || true
+out=$(owe_cmd owe "$FIX" "resume the close-out" "landed:490 T54")
 rc=0; final_stop "$wait54" || rc=$?
 [ "$rc" -eq 0 ] && ok "...and once the landing is owed the Stop passes" || no "an owed landing was still held" "(rc=$rc) $(cat "$HOOK_ERR")"
 rc=0; final_stop "I'm waiting on 490 T51.

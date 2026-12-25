@@ -31,8 +31,9 @@ rule here is either one or a check that one runs. No one layer sees every case.
   `run_in_background: true`.
 - **`woken_only_to_act`: a wake costs a turn of the session's whole context.** News - a batch landed, main fast-forwarded, a heartbeat while
   the lane's log still moves - asks for no such turn, nor does a repair that a builder takes, whose own silence `unheld_repair_said` and
-  `unbuilt_fixup_said` watch. An unknown kind wakes, since most of the lane's lines ask an act. With `run-dispatch` at `session` only `info`
-  lines are held.
+  `unbuilt_fixup_said` watch. An unknown kind wakes, since most of the lane's lines ask an act; so does a report's
+  item with no `NOTE:`, a forgotten one costing a wake, never an ask. With `run-dispatch` at `session` only `info` lines are held.
+- **`quiet_job`: the harness wakes a session at every background end, whatever it was.** Its limit: the session must choose it.
 - **`decline_said`: a runner that declines looks the same as one forming a batch.**  The 15 minutes are about the longest honest wait, one
   on a promotion check (15.4 minutes at the slowest of the day measured); a batch that can form does so in 1.5 to 2.4. The reason goes to
   the lane's log and `make lane`. Do instead: mend the state the line names.
@@ -56,13 +57,13 @@ rule here is either one or a check that one runs. No one layer sees every case.
 - **`wait_for_conditions`: a promise read later fails where its condition already held when it was made.** The owed list's conditions are
   words no code checks. A waiter checks at its start, then every 15 s (GUESS). Its conditions: a task's line on `develop`
   (`on-develop:<feature> T<n>`), a task's hand-in on `origin/main` (`landed:`), a ref at or past a commit (`ref:<ref> <commit>`, the ref's
-  slashes kept), a lane batch landed (`batch:`); `make owe WHEN=` with one of them starts one, a date starts none, and a broken form is
-  refused naming the forms. At its ceiling, 90 minutes (GUESS, the no-poll guard's ceiling on a file wait), it gives up and says so, so a
-  condition that never comes wakes the session once to arm it again or drop it. A landing owes the lane nothing, so a step waiting on one
+  slashes kept), a lane batch landed (`batch:`). `make owe WHEN=` waits on nothing: the watchdog reads its
+  list, and a wait's end was a second wake. A broken form is refused. At its ceiling, 90 minutes (GUESS, the no-poll guard's), a waiter
+  gives up and says so, to be armed again or dropped. A landing owes the lane nothing, so a step waiting on one
   and written only in a reply wakes no one: the Stop holds a final message that puts the session's own step off until a named task lands
   (`once it lands, I'll ...`, `I'm waiting on <feature> T<n>`) while that task is off `origin/main` and neither an open owed item nor a
   running `make wait-for` reads its landing. Do instead: run the `make owe` the block names. `make owe` refuses a landing said in words
-  (`<feature> T<n> landed`), which nothing reads, naming the condition. `LANDING_OK: <reason>` on a line of the final message, recorded, is
+  (`<feature> T<n> landed`), naming the condition. `LANDING_OK: <reason>` on a line of the final message, recorded, is
   for a task named in passing whose landing the session acts on in nothing. An ejected hand-in has not landed, though main's ancestry holds
   it. Its limits: a wait said another way, or of a task named with no feature, is not read. A filing (`make task-add`, `file-staged`,
   `tick`) waits on nothing: it goes onto `staging` beside a running check, gate or landing. `make owe` refuses one its `WHAT=` or `NOTE=`
@@ -70,9 +71,9 @@ rule here is either one or a check that one runs. No one layer sees every case.
   held while the coordinator's tree holds a commit whose change `staging` lacks, or an edit of a file the coordinator keeps, and no filing
   runs. It passes a commit a filing has already held back for what its directory owes, and what a running `spec-cycle`, `spec-amend`,
   `tier-cycle` or `verdict-apply` agent writes, its own to file: its feature's directory and the records, a verdict-apply's decision
-  directories; the coordinator's work beside it is held. It reads the coordinator's tree wherever in the repository the turn ends. The
+  directories; the coordinator's work beside it is held. The
   escapes, `make stop-pass RULE=unfiled` for this hold, each recorded, are for a filing that truly waits, as on the GM's words. Its limit: a
-  filing put off in words alone (`file it`) is only owed.
+  filing put off in words alone is only owed.
 - **`under_way_said_held`: a session does nothing between its turns.** Whoever reads otherwise waits for work no one is doing. Any agent or
   task at work passes it, since the words name none to match. Its limits: only `I'm <doing> ... now` and `I'll report ... once ...` are
   read, never another's work or a report that waits on the GM's own act, and a stop whose payload lists no tasks is not judged.
@@ -116,7 +117,7 @@ rule here is either one or a check that one runs. No one layer sees every case.
   over, since its owner moves it. Do instead: bring the tree to `develop`, or end what runs from it; for a folder, find what builds there
   first.
 - **`promotion_idle`: a tier with nothing in test is no slow run and no red, so nothing told of it.** The clock starts when both are true,
-  and a hold is the reason only where no runner lives and the tier has not run since it was placed. Such a hold, or a repair in work, is
+  or where a hold or a repair in work ends; a hold is the reason only where no runner lives and the tier has not run since it was placed. Such a hold, or a repair in work, is
   named once as held on purpose. The 3 minutes are past the ordinary: of 392 gaps between batches, 2026-12-21 to 24, the median was 28 s,
   the 95th percentile 130 s (commit `8482352321`). Do instead: act on what the line names, the lock's holder, the dead runner or the repair
   nobody works. Its limit: a red whose search has stopped with no line reads as in test, and is `lane_stall_said`'s.

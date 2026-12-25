@@ -38,8 +38,8 @@ Nothing inside a session can report that the session has stopped, so the watch s
   The bound, 30 minutes, is a convention: of 1,052 recorded gate runs, 1,051 ended within 1,300 s
   (`measurements.jsonl`). It is told by the tab, the bell and one nudge in the session's own pane; where that pane's input line
   holds text, all of it waits for a later pass, and a session with no pane is marked as `host_tab_marked` says. It only tells;
-  it never ends the make. `make lane-wait`, `make watchdog`, `make wait-for` and
-  `make owe` are passed over: each runs until it has something to say. Any other long make beside them is told.
+  it never ends the make. `make lane-wait`, `make watchdog` and `make wait-for`
+  are passed over: each runs until it has something to say. Any other long make beside them is told.
   The code falls short here: it reads only the oldest long make of a tree, so a second one goes untold until the first ends.
   A long run whose own program is not `make`, a bare `cargo` or a script, is not told. Why the line is drawn at `make` is
   unexplained.

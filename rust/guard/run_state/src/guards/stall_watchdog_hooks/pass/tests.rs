@@ -755,25 +755,19 @@ fn a_make_lane_wait_is_its_one_target_past_flags_and_assignments() {
 
 // Asserts STALLED_SESSION_MARKED.long_make_told.
 #[test]
-fn a_make_wait_for_or_owe_is_the_conditional_waiter() {
+fn a_make_wait_for_is_the_conditional_waiter() {
     let argv = |words: &[&str]| words.iter().map(|w| (*w).to_owned()).collect::<Vec<_>>();
     for yes in [
         &["make", "wait-for", "COND=on-develop:483 T38", ""][..],
-        &[
-            "make",
-            "-C",
-            "/c",
-            "-s",
-            "owe",
-            "NOTE=x",
-            "WHEN=landed:483 T38",
-        ],
+        &["make", "-C", "/c", "-s", "wait-for", "OWED=3"],
     ] {
         assert!(super::waiter_make(&argv(yes)));
     }
     for no in [
         &["make", "lane-wait"][..],
         &["make", "wait-for", "static"],
+        // `make owe` records its item and returns, so a long one is a stall
+        &["make", "owe", "NOTE=x", "WHEN=landed:483 T38"],
         &["cargo", "wait-for"],
         &[],
     ] {

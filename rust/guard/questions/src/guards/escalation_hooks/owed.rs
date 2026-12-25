@@ -332,7 +332,7 @@ pub(crate) struct Pace<'a> {
     sleep: &'a dyn Fn(u64),
 }
 
-// The wait of `make wait-for` and a conditional `make owe`: [`wait_for::wait`] on `cond` by `pace`, said - exit 0 where it
+// The wait of `make wait-for`: [`wait_for::wait`] on `cond` by `pace`, said - exit 0 where it
 // holds (at once or at its event), 1 at its ceiling naming the wait to arm again (`again`, its `make wait-for` arguments), 2
 // where it cannot be read; `item`, an owed item's id, is named for its `make owed-done`.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`
@@ -516,7 +516,7 @@ fn no(text: &str) -> Reply {
 }
 
 // The item recorded is WHAT= and NOTE= joined, or whichever one is given: a note alone may not say what is owed.
-fn owe(clone: &Path, (what, note): (&str, &str), when: &str, why: &str, pace: Pace) -> Reply {
+fn owe(clone: &Path, (what, note): (&str, &str), when: &str, why: &str) -> Reply {
     let said: Vec<&str> = [what.trim(), note]
         .into_iter()
         .filter(|s| !s.trim().is_empty())
@@ -530,19 +530,21 @@ fn owe(clone: &Path, (what, note): (&str, &str), when: &str, why: &str, pace: Pa
         return no(&text);
     }
     // PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`
-    // a WHEN= that is a condition is checked as written, then read at once and waited on; a landing said in words, which nothing
-    // reads, is refused with its condition
+    // a WHEN= that is a condition is checked as written, then read at once; a landing said in words, which nothing reads, is refused
+    // with its condition. Nothing waits here: the watchdog reads the list's conditions and wakes the session once one holds, so a
+    // wait's own end would be a second wake for the same item
     let cond = match (wait_cond::parse(when), landing::worded(when)) {
         (Some(Err(e)), _) => return no(&format!("make owe: WHEN={e}")),
         (Some(Ok(c)), _) => Some(c),
-        (None, Some(read)) => return no(&format!("make owe: WHEN=\"{when}\" names a landing in words, which nothing reads; with run_in_background: true:\n  make owe NOTE=\"{note}\" WHEN=\"{read}\"\nAnything else it waits on goes in NOTE=.")),
+        (None, Some(read)) => return no(&format!("make owe: WHEN=\"{when}\" names a landing in words, which nothing reads:\n  make owe NOTE=\"{note}\" WHEN=\"{read}\"\nAnything else it waits on goes in NOTE=.")),
         (None, None) => None,
     };
     // a condition git cannot read (an unknown ref or commit) is refused, nothing written: its item would never be due, with no
     // date and a condition that never reads as holding
-    if let Some(Err(e)) = cond.as_ref().map(|c| wait_for::holds(&dir(clone), c)) {
-        return no(&format!("make owe: WHEN={when} cannot be read: {e}"));
-    }
+    let holds = match cond.map(|c| wait_for::holds(&dir(clone), &c)).transpose() {
+        Err(e) => return no(&format!("make owe: WHEN={when} cannot be read: {e}")),
+        Ok(read) => read.flatten(),
+    };
     let (mut items, at) = (list(clone), now());
     items.push(json!({"utc": stamp(at), "at": at, "note": note, "when": when, "state": "open", "reminded": 0}));
     if !write_rows(&owed_file(clone), &items) {
@@ -550,14 +552,13 @@ fn owe(clone: &Path, (what, note): (&str, &str), when: &str, why: &str, pace: Pa
     }
     record("owed", "owed", note, when);
     let id = items.len();
-    if let Some(cond) = cond {
-        let mut r = waited(clone, &cond, Some(id), &format!("OWED={id}"), pace);
-        r.stdout = format!("owed #{id}: {note} (when: {when})\n{}", r.stdout);
-        return r;
-    }
-    ok(format!(
-        "owed #{id}: {note} (when: {when})\nclose it with: make owed-done ID={id}"
-    ))
+    let next = holds.map_or_else(
+        || format!("close it with: make owed-done ID={id}"),
+        |evidence| {
+            format!("{when} HOLDS already: {evidence}\ndo it now, then: make owed-done ID={id}")
+        },
+    );
+    ok(format!("owed #{id}: {note} (when: {when})\n{next}"))
 }
 
 fn open_list(clone: &Path) -> Reply {
@@ -844,7 +845,7 @@ fn cli_by(args: &[String], pace: Pace) -> Option<Reply> {
         return Some(no(&format!("{}: {} is in no git tree", arg(0), arg(1))));
     };
     Some(match arg(0) {
-        "owe" => owe(&clone, (arg(4), arg(2)), arg(3), arg(5), pace),
+        "owe" => owe(&clone, (arg(4), arg(2)), arg(3), arg(5)),
         "owed" => open_list(&clone),
         "owed-done" => done(&clone, arg(2), arg(3)),
         "wait-for" => wait_cmd(&clone, arg(2), pace),

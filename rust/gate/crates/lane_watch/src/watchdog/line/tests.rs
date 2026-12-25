@@ -5,8 +5,8 @@ use l7r_gate_task_tree::told;
 use serde_json::{json, Value};
 
 use super::{
-    found, unexplained, Asked, Bounds, Record, Shown, Tree, Waiting, EMPTY, FILE, GAP_S, LINE_KNOB,
-    LINE_S, OVER, PRIORITY, PRIORITY_S, STAGE,
+    found, live::Wait, noted, unexplained, Asked, Bounds, Record, Shown, Tree, Waiting, EMPTY,
+    FILE, GAP_S, LINE_KNOB, LINE_S, OVER, PRIORITY, PRIORITY_S, STAGE,
 };
 use crate::watchdog::Finding;
 
@@ -320,11 +320,24 @@ fn an_explained_priority_s_clock_starts_again() {
     let one = |record: &mut Record| found((&shown, &asked), record, &[], PRIORITY_S, &B);
     let left = |task: &str, record: &mut Record| {
         let all = one(record);
-        unexplained(all, record, PRIORITY_S, &[task.to_owned()]).len()
+        unexplained(all, record, PRIORITY_S, &[(task.to_owned(), Wait::Moving)]).len()
     };
     assert_eq!(left("498 T24", &mut record), 1);
     assert_eq!(left("498 T23", &mut record), 0);
     record.explained("no such task", PRIORITY_S);
     assert_eq!(said(2.0 * PRIORITY_S - 1.0, &mut record), 0);
     assert_eq!(said(2.0 * PRIORITY_S, &mut record), 1);
+}
+
+// Would catch a priority that waits on an open task told as a wake, as 498 T36 was on 2026-12-25 while 498 T13 stood open, or not at all.
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
+#[test]
+fn a_wait_on_an_open_task_is_noted_and_one_in_motion_is_not() {
+    let on = vec!["498 T13".to_owned(), "498 T14".to_owned()];
+    let why = [
+        ("498 T36".to_owned(), Wait::Open(on)),
+        ("498 T14".to_owned(), Wait::Moving),
+    ];
+    let want = "lane: 498 T36, a priority of the GM's, waits on 498 T13, 498 T14, still open";
+    assert_eq!(noted(&why), [want]);
 }

@@ -211,17 +211,33 @@ pub fn unexplained(
     mut found: Vec<Finding>,
     record: &mut Record,
     now: f64,
-    explained: &[String],
+    explained: &[(String, live::Wait)],
 ) -> Vec<Finding> {
     found.retain(|f| {
         let task = f.evidence["task"].as_str().unwrap_or_default();
-        let why = f.kind == PRIORITY && explained.iter().any(|t| t == task);
+        let why = f.kind == PRIORITY && explained.iter().any(|(t, _)| t == task);
         if why {
             record.explained(task, now);
         }
         !why
     });
     found
+}
+
+// The lines that tell of the priorities `explained` by a task still open, each said again no sooner than its clock's whole bound. They
+// owe nothing, so they wake no one and are summed up ahead of the next line that asks.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`
+pub fn noted(explained: &[(String, live::Wait)]) -> Vec<String> {
+    explained
+        .iter()
+        .filter_map(|(task, wait)| match wait {
+            live::Wait::Moving => None,
+            live::Wait::Open(on) => Some(format!(
+                "lane: {task}, a priority of the GM's, waits on {}, still open",
+                on.join(", ")
+            )),
+        })
+        .collect()
 }
 
 // Whole minutes in `s` seconds.

@@ -371,7 +371,7 @@ impl Procs {
     // runner (`l7r-gate lane --work`, the lane's or the correctness tier's). The runner is detached to init and runs `make
     // builder-brief` in the coordinator's tree for each task it hands out; with no harness above it, that make would read as the
     // session's unwatched run. A harness nearer than the runner, a headless builder the runner started, holds its own runs, judged
-    // like any other.
+    // like any other. A quiet job (`make quiet-job`) is set aside too: its end is said in the lane's log.
     // PROCESS: `LIVE_RUN_NOT_ABANDONED.runner_set_aside`
     fn runners(&self, anc: &[u32]) -> bool {
         anc.iter()
@@ -381,6 +381,7 @@ impl Procs {
                 let line = self.read(a, "cmdline");
                 let argv: Vec<&str> = line.split('\0').filter(|w| !w.is_empty()).collect();
                 crate::guards::builder_pool_hooks::runner::is_runner(&argv)
+                    || argv.contains(&l7r_lane::quiet_job::FLAG)
             })
     }
 

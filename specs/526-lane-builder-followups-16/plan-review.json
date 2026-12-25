@@ -1125,6 +1125,70 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T20": {
+   "section_sha256": "97060fb277cee3e66b32bb162d80235b7997795aade909464d0448865b3dc061",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "scope",
+     "summary": "Part (1) is taken as landed on 2026-12-24; this section builds parts (2) and (3). Wakes whose act nobody else does (a red, a refused hand-in, an owed item due) stay.",
+     "class": "within",
+     "why": "The task line says to read what stands first and silences only ends and lines that need no act."
+    },
+    {
+     "id": "D1-info",
+     "summary": "A handed-in report whose FOR THE SESSION items are all NOTE: writes an info line holding them and wakes nothing.",
+     "class": "within",
+     "why": "Part (3) asks that a report asking no act wake no turn and be kept."
+    },
+    {
+     "id": "D1-mark",
+     "summary": "An item without the NOTE: mark counts as an ask, so an unmarked note or fact still wakes; judging by a reader of the words is rejected.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line silences every report that asks nothing, marked or not. Guessing from the words can silence a real ask, which defeats the request's purpose of waking the session where something asks an act; the leftover error is one spare wake, never a lost ask."
+    },
+    {
+     "id": "D2",
+     "summary": "The PROMOTION STANDS IDLE clock restarts where promotion was last seen held on purpose, for a hold and a repair alike.",
+     "class": "within",
+     "why": "It removes the case the line names. The line words it as a class (a state cleared by the time it is said); the plan's read of the log of 10:00Z to 12:54Z names no other line of that class, so no known case is left out."
+    },
+    {
+     "id": "D3",
+     "summary": "A priority that waits on an open task is an info line naming that task, at most once per 60-minute clock, with no wake; a held tree with no builder still explains nothing.",
+     "class": "within",
+     "why": "Part (3) names this case (498 T36) and asks that it wake no turn and be kept."
+    },
+    {
+     "id": "D4",
+     "summary": "make owe with a condition records the item, says whether the condition already holds, and returns; the watchdog's line for the item stays.",
+     "class": "within",
+     "why": "Part (3) asks that a make owe's own end wake no turn; the item's own wake is kept."
+    },
+    {
+     "id": "D5",
+     "summary": "make quiet-job runs a script detached with its output in a file; a good end is an info line, a failure or an unsaid death wakes; a job at work counts as work under way and its makes are no unwatched run at the Stop.",
+     "class": "within",
+     "why": "Part (2) asks that an end needing no act wake no turn and its result go to a file; a failure needs an act."
+    },
+    {
+     "id": "D5-needed-next",
+     "summary": "A job whose result the session needs next still runs in the harness's background and wakes it.",
+     "class": "within",
+     "why": "Part (2) covers only an end that needs no act; this one needs one."
+    },
+    {
+     "id": "not-done",
+     "summary": "No guard makes the session choose quiet-job, so an end needing no act still wakes when the job was started in the ordinary background.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The harness wakes at every background end and has no switch, so the literal rule cannot hold for an ordinary background run, and only the session knows at launch whether it will need the end. Neither the GM nor the task line asks for a guard, and RN-261, where the GM names a background command's end as his example, asks for the daily sample the plan relies on to show misuse. The gap is stated in the plan, not hidden."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1520,6 +1584,18 @@
   },
   "### T41 Approach (checklist part A)": {
    "sha256": "1672d3aae4ba234af43627bf911765b941773d4b394dd2d14c88936f34410f01",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T20 (the GM, RN-253, a third time on 2026-12-25: wakes that asked nothing of the session)": {
+   "sha256": "fa6e42e89cbdca3bb9b68422da891e029caf0c10ec476918456624b7926b4306",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T20 Approach (checklist part A)": {
+   "sha256": "57d2e673c95c38df52de132e227d7820a8f14b4f94e455cf161cdd9747abda9a",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -4380,6 +4456,72 @@
      "summary": "Bot-wall pages recorded as archived are not fixed here but filed as S90",
      "class": "within",
      "why": "A different cause from a viewer without its picture, outside the line's subject, and filed as a task rather than dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T20 (the GM, RN-253, a third time on 2026-12-25: wakes that asked nothing of the session)",
+    "### T20 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "scope",
+     "summary": "Part (1) is taken as landed on 2026-12-24; this section builds parts (2) and (3). Wakes whose act nobody else does (a red, a refused hand-in, an owed item due) stay.",
+     "class": "within",
+     "why": "The task line says to read what stands first and silences only ends and lines that need no act."
+    },
+    {
+     "id": "D1-info",
+     "summary": "A handed-in report whose FOR THE SESSION items are all NOTE: writes an info line holding them and wakes nothing.",
+     "class": "within",
+     "why": "Part (3) asks that a report asking no act wake no turn and be kept."
+    },
+    {
+     "id": "D1-mark",
+     "summary": "An item without the NOTE: mark counts as an ask, so an unmarked note or fact still wakes; judging by a reader of the words is rejected.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line silences every report that asks nothing, marked or not. Guessing from the words can silence a real ask, which defeats the request's purpose of waking the session where something asks an act; the leftover error is one spare wake, never a lost ask."
+    },
+    {
+     "id": "D2",
+     "summary": "The PROMOTION STANDS IDLE clock restarts where promotion was last seen held on purpose, for a hold and a repair alike.",
+     "class": "within",
+     "why": "It removes the case the line names. The line words it as a class (a state cleared by the time it is said); the plan's read of the log of 10:00Z to 12:54Z names no other line of that class, so no known case is left out."
+    },
+    {
+     "id": "D3",
+     "summary": "A priority that waits on an open task is an info line naming that task, at most once per 60-minute clock, with no wake; a held tree with no builder still explains nothing.",
+     "class": "within",
+     "why": "Part (3) names this case (498 T36) and asks that it wake no turn and be kept."
+    },
+    {
+     "id": "D4",
+     "summary": "make owe with a condition records the item, says whether the condition already holds, and returns; the watchdog's line for the item stays.",
+     "class": "within",
+     "why": "Part (3) asks that a make owe's own end wake no turn; the item's own wake is kept."
+    },
+    {
+     "id": "D5",
+     "summary": "make quiet-job runs a script detached with its output in a file; a good end is an info line, a failure or an unsaid death wakes; a job at work counts as work under way and its makes are no unwatched run at the Stop.",
+     "class": "within",
+     "why": "Part (2) asks that an end needing no act wake no turn and its result go to a file; a failure needs an act."
+    },
+    {
+     "id": "D5-needed-next",
+     "summary": "A job whose result the session needs next still runs in the harness's background and wakes it.",
+     "class": "within",
+     "why": "Part (2) covers only an end that needs no act; this one needs one."
+    },
+    {
+     "id": "not-done",
+     "summary": "No guard makes the session choose quiet-job, so an end needing no act still wakes when the job was started in the ordinary background.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The harness wakes at every background end and has no switch, so the literal rule cannot hold for an ordinary background run, and only the session knows at launch whether it will need the end. Neither the GM nor the task line asks for a guard, and RN-261, where the GM names a background command's end as his example, asks for the daily sample the plan relies on to show misuse. The gap is stated in the plan, not hidden."
     }
    ]
   }

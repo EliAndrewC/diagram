@@ -122,7 +122,6 @@ key	verdict	chars	guard	kind	by	over	head
 3a133e4e5aab6458	BASELINE	839	measure-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (once): this tree's last full gate was GREEN N min ago.
 3a485398144b0bfa	PASS	505	readme-hooks	refuse	aa15677f9cbf0f681		BLOCKED: writing a README (README.md').write_text). A README is not loaded into context;
 3a7aebecb09d29c8	BASELINE	162	idle-tests-hooks	notice	unreviewed - stood before 451 T170		idle-tests: ran NTNZ in Ns on N (<path>; suspends N, deferrals N):
-3aeb1120680ff988	PASS	492	escalation-hooks	refuse	message-check a28c41d79ea2f0303		A STEP WAITS ON A LANDING, NOTHING WAKES YOU FOR IT: your
 3bc796316759183e	PASS	331	workflow-hooks	refuse	a3f4533b308fc243f		BLOCKED: an agent() call with no agentType: agent('x', {label: 'a'}) A default
 3c518d125bb41c89	PASS	165	static-runs-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: FOREGROUND_OK with no reason given. Give one where the token is,
 3c5c0ca843bd070c	BASELINE	209	new-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a new registry file takes a RESERVED prefix, so parallel queues
@@ -227,6 +226,7 @@ key	verdict	chars	guard	kind	by	over	head
 672098b8f7215184	PASS	502	static-runs-hooks	notice	a46136c7d5f8b8713		TN order: your last code edit not landed (<path>, N-N-NTN:N:N.NZ) has no
 67deaee627788400	PASS	396	guard-file-hooks	refuse	ad09236f2dad77e71		BLOCKED: this edit puts a COMMAND SUBSTITUTION inside a recipe comment of
 6912e21f55d05a02	PASS	100	escalation-hooks	refuse	a9227faf8730bb8ab		UNDERWAY_OK WITH NO REASON: say why in two words or more, on
+696ecb1ce5a42996	PASS	473	escalation-hooks	refuse	ae88853a97e9dd1d7		A STEP WAITS ON A LANDING, NOTHING WAKES YOU FOR IT: your
 69ab96179b42411b	PASS	191	workflow-hooks	refuse	af2a3c05966af4e2f		BLOCKED: check-wave is run by name from the Workflow tool, its args
 69bc4a02c5753daa	BASELINE	752	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this search over lNr prints lines of <path> - the old
 69ff0db9767cf825	BASELINE	713	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this search over lNr prints lines of <path> - the old

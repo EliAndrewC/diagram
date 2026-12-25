@@ -20,6 +20,7 @@ Judged at a session's Stop, from `/proc`, for each live make of the tree:
   runs in; or a live `tail --pid` waits on the run's own pid.
 
 - `pass_silent`: each such pass is recorded in the guard log, and the Stop says nothing of it.
-- `runner_set_aside`: a make the lane's runner started is not the session's, neither refused nor recorded.
+- `runner_set_aside`: a make the lane's runner or a quiet job (`make quiet-job`) started is not the session's, neither refused nor
+  recorded.
 
 **Escapes**: no token; the second end of the turn is the release (`once_per_root`).

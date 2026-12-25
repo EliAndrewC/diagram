@@ -54,6 +54,24 @@ pub fn repair(common: &Path, id: &str) -> Repair {
     }
 }
 
+// The file that keeps when promotion was last seen held on purpose, in the lane's directory: its epoch seconds.
+const HELD: &str = "promotion-held";
+
+// When promotion was last seen held on purpose under `common`; none where it never was.
+fn held(common: &Path) -> Option<f64> {
+    let kept = std::fs::read_to_string(l7r_base::names::lane_dir(common).join(HELD)).ok()?;
+    kept.trim().parse().ok()
+}
+
+// Keeps that promotion is held on purpose at `now`. A write that fails is passed over: the clock then starts earlier, and an idle
+// promotion is said too soon, never missed.
+fn holding(common: &Path, now: f64) {
+    let _ = std::fs::write(
+        l7r_base::names::lane_dir(common).join(HELD),
+        now.to_string(),
+    );
+}
+
 // The finding of promotion idle under `common` at `now` ([`idle`]); none where it is not, or was said this period.
 #[must_use]
 pub fn found(common: &Path, now: f64, b: &Bounds) -> Option<Finding> {
@@ -73,6 +91,8 @@ pub fn found(common: &Path, now: f64, b: &Bounds) -> Option<Finding> {
             .map(|h| h.said(now)),
         short: &short,
         repair: &|id| repair(common, id),
+        held: held(common),
+        holding: &|| holding(common, now),
     };
     idle(&seen, &super::super::lines(common), now, b)
 }

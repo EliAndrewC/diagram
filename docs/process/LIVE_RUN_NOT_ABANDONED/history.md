@@ -189,3 +189,11 @@
 - **Taken**: `tail --pid` for the gate too in `wait_named`, "Wait on it in the background" once over the runs, and that `tail` read as
   a waiter in `watched_passes`, as the loop it replaces was.
 - **Reopens**: a wait on a pid that outlived its run, or a gate's verdict missed in the last 20 lines of its output.
+
+## A quiet job's makes: the session's, or set aside (2026-12-25, 526 T20)
+
+- **Weighed**: a make that `make quiet-job` runs held at the Stop like the session's own, against one set aside as the runner's are.
+- **Rejected**: held: a failure, or a death, of the job already wakes the session (`COORDINATOR_KEPT_AWAKE.quiet_job`), so the Stop would ask
+  for a second wait on it, whose end is the wake the job was made to spare.
+- **Taken**: `runner_set_aside`, by the job's own mark on the process above the make.
+- **Reopens**: a quiet job that failed or died with the session never woken.

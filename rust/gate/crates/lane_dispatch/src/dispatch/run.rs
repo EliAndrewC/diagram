@@ -23,9 +23,10 @@
 //
 // The coordinator is woken only for what it owes ([`ended`], [`landed`], a sweep that panics, [`beside`]):
 //
-// - A run builder's end is read from its report file ([`report_of`]). One that handed in, or stopped before building, and owes
+// - A run builder's end is read from its report file ([`report_of`]). One that handed in, or stopped before building, and asks
 //   the session nothing ([`owes`]) writes an `owed` line marked [`INFO`], which wakes no one and is summed up at the next wake.
-//   Anything else - a FOR THE SESSION item, no hand-in, no report - writes one that wakes, naming the report or the output.
+//   Its notes (`NOTE:`, [`notes`]) go on that line. Anything else - a FOR THE SESSION item that asks, no hand-in, no report -
+//   writes one that wakes, naming the report or the output.
 // - A brief refused, or a builder that did not start, is written [`INFO`]: the runner tries it again itself ([`next`]).
 // - Every listed task, and every follow-up joined, being ticked is said once for `develop` and once for `origin/main`
 //   ([`landed`]); only the standing list's landing on `develop` wakes. A withdrawn task counts as settled, since `make
@@ -271,7 +272,7 @@ pub fn marker(name: &str) -> String {
 #[must_use]
 pub fn prompt(block: &str, name: &str) -> String {
     format!(
-        "{}\nTHE TASK: {name}, the run list's next task, started headless by the lane's runner (477 T416): no session reads your final message - your report file is the record. Its FOR THE SESSION field wakes the coordinator unless it is `nothing owed` or `none`, as does an end with nothing handed in or no report.\n",
+        "{}\nTHE TASK: {name}, the run list's next task, started headless by the lane's runner (477 T416): no session reads your final message - your report file is the record. Its FOR THE SESSION field wakes the coordinator unless it is `nothing owed`, `none` or `NOTE:` items alone, as does an end with nothing handed in or no report.\n",
         block.trim_end()
     )
 }
@@ -570,6 +571,7 @@ pub fn ended(
         let reaped = report::reaped(&lines, out);
         let tree = d[FIELD].as_str().unwrap_or_default();
         let stalled = empty.filter(|_| before > 0);
+        let noted = notes(text.as_deref()).map_or_else(String::new, |n| format!(", noted: {n}"));
         let line = match (&owed, empty) {
             // the second empty end of one repair is a stall, said whatever this end's report says
             _ if stalled.is_some() => format!(
@@ -581,7 +583,7 @@ pub fn ended(
                 empty.unwrap_or_default()
             ),
             (None, Some(r)) => format!("lane: the runner's run-list builder for {name} said it handed in, nothing owed, but its repair {r} is still open - nothing handed in (its report {report}{reaped})"),
-            (None, None) => format!("lane: the runner's run-list builder for {name} handed in, nothing owed (its report {report}{reaped})"),
+            (None, None) => format!("lane: the runner's run-list builder for {name} handed in, nothing owed{noted} (its report {report}{reaped})"),
             (Some(o), _) => format!(
                 "lane: the runner's run-list builder for {name} ended - {o} (its report {report}; {}; its tree {tree}{reaped})",
                 outputs(out)
@@ -923,7 +925,7 @@ pub mod one_path;
 pub mod refused;
 // whether a builder is finished, or its report a draft
 mod asks;
-pub use asks::{asks, owes};
+pub use asks::{asks, notes, owes};
 pub mod report;
 // the restarts past the runner's own, each a fresh reviewer's to decide
 pub mod restart;

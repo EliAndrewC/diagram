@@ -13,7 +13,7 @@
 // builder at work in its tree is moving it now, so its clock starts when that builder stops. It has LANDED once its box is ticked and
 // its commit, where the pool's log holds one, is on `develop`.
 //
-// A WAIT EXPLAINED ([`moving`]) is not said: its clock starts again, so it is asked again after another whole bound.
+// A WAIT EXPLAINED ([`wait`]) wakes no one: its clock starts again, so it is asked again after another whole bound.
 
 use std::collections::HashSet;
 use std::path::Path;
@@ -233,16 +233,28 @@ fn priorities(
     out
 }
 
-// Whether something in motion explains why the priority `name` has not moved, so that nobody owes it an act:
+// What explains why a priority has not moved, so that nobody owes it an act.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Wait {
+    // Something in motion.
+    Moving,
+    // These tasks its line waits on, still open, though no builder is at work on them.
+    Open(Vec<String>),
+}
+
+// What explains why the priority `name` has not moved; none where something is owed. Something in motion does:
 // - it is handed in and its hand-in was not ejected: promotion carries it, whose own stalls the watchdog says (`super::super::stall`);
 // - the ranking leaves it out because it is in work, waits for a time its line gives, or waits for a task a builder is at work on
 //   now ([`worked`]) - the one that holds its files, or any its line waits on, or one that such a task waits on in its turn. A tree
 //   that stands empty explains nothing.
 //
+// So does a task its line waits on that is still open, since the priority cannot start before that lands. No act on the priority itself
+// would help, and the open task has its own place in the ranking; the wait is told in a line that wakes no one ([`super::noted`]).
+//
 // It reads the kept ranking, which made afresh takes seconds, so it is asked only of a priority about to be said.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 #[must_use]
-pub fn moving(common: &Path, shown: &Shown, name: &str) -> bool {
+pub fn wait(common: &Path, shown: &Shown, name: &str) -> Option<Wait> {
     let pool = crate::log::pool_lean(common);
     let done = pool
         .iter()
@@ -256,7 +268,7 @@ pub fn moving(common: &Path, shown: &Shown, name: &str) -> bool {
         let out = |l: &Value| l["event"] == "eject" && l["change"] == commit;
         let ejected = || crate::log::read(common).iter().any(out);
         if !landed.contains(commit) {
-            return !ejected();
+            return (!ejected()).then_some(Wait::Moving);
         }
     }
     let ranking = policy::kept::ranked(
@@ -267,32 +279,34 @@ pub fn moving(common: &Path, shown: &Shown, name: &str) -> bool {
         let key = task.split(' ').next().unwrap_or_default();
         left_out(&ranking, task).map(|why| awaits(key, &why))
     };
-    let mut todo = match waits(name) {
-        Some(Awaits::Itself) => return true,
-        Some(Awaits::Tasks(on)) => on,
-        Some(Awaits::Other) | None => return false,
+    let (mut todo, open) = match waits(name)? {
+        Awaits::Itself => return Some(Wait::Moving),
+        Awaits::Tasks(on) => (on, None),
+        Awaits::Landing(on) => (on.clone(), Some(Wait::Open(on))),
+        Awaits::Other => return None,
     };
     let mut seen = HashSet::from([name.to_owned()]);
     while let Some(task) = todo.pop() {
         if worked(&ranking.held, shown, &task) {
-            return true;
+            return Some(Wait::Moving);
         }
-        if let Some(Awaits::Tasks(on)) = waits(&task).filter(|_| seen.insert(task)) {
+        if let Some(Awaits::Tasks(on) | Awaits::Landing(on)) =
+            waits(&task).filter(|_| seen.insert(task))
+        {
             todo.extend(on);
         }
     }
-    false
+    open
 }
 
-// The tasks among the priority findings `found` whose wait is explained ([`moving`]).
+// The tasks among the priority findings `found` whose wait is explained, each with what explains it ([`wait`]).
 #[must_use]
-pub fn explained(common: &Path, shown: &Shown, found: &[Finding]) -> Vec<String> {
+pub fn explained(common: &Path, shown: &Shown, found: &[Finding]) -> Vec<(String, Wait)> {
     found
         .iter()
         .filter(|f| f.kind == super::PRIORITY)
         .filter_map(|f| f.evidence["task"].as_str())
-        .filter(|t| moving(common, shown, t))
-        .map(str::to_owned)
+        .filter_map(|t| Some((t.to_owned(), wait(common, shown, t)?)))
         .collect()
 }
 

@@ -44,10 +44,9 @@ polled: the work is put in the background, and the turn goes to the next thing.
   set, not refused: the wait was right, only its place was not. `POLL_OK` is read before this correction, so an escaped file
   wait stays where it was run, a ceiling added: no case for that is stated, the order alone makes it; drop `POLL_OK` to have
   the loop backgrounded.
-- **`waiter_backgrounded`: the waiter's exit is what wakes the session.** `make wait-for`, and `make owe` whose `WHEN=` is a
-  condition, block until it holds; in the foreground they would hold the turn until the call's timeout killed them, the wake
-  lost. So the call is backgrounded and told, as a foreground file wait is; a `make owe` with a date, a trigger in words
-  or a broken condition, which `make owe` refuses, returns at once and is left alone.
+- **`waiter_backgrounded`: the waiter's exit is what wakes the session.** `make wait-for` blocks until its condition holds;
+  in the foreground it would hold the turn until the call's timeout killed it, the wake lost. So the call is backgrounded and
+  told, as a foreground file wait is. `make owe` returns at once and is left alone.
 - **`patterns_bracketed` and `make_waits_scoped`: the fix is known, so the guard makes it.** A literal `pgrep -f "make done"`
   matches the shell that searches, so its wait never ends; `[m]ake done` does not. A make target's words are the same in every
   tree, so a bracketed wait on one still finds another session's run; `own-make` counts only runs whose working directory is

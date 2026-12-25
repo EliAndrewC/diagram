@@ -123,7 +123,8 @@ pub(crate) fn rule(
 ) -> Option<String> {
     let tasks = event.input.get("background_tasks")?.as_array()?;
     let works = |t: &Value| !watches(field(t, "command"));
-    if tasks.iter().any(works) {
+    let quiet = || l7r_lane::quiet_job::running(&owed::dir(clone), Path::new("/proc"));
+    if tasks.iter().any(works) || quiet() {
         return None;
     }
     let message = field(&event.input, "last_assistant_message");

@@ -45,6 +45,8 @@ fn seen<'a>(lines: &'a [Value], staged: &'a Staged) -> Seen<'a> {
         hold: None,
         short: &|| None,
         repair: &|_| Repair::Closed,
+        held: None,
+        holding: &|| (),
     }
 }
 
@@ -267,6 +269,29 @@ fn what_is_held_on_purpose_is_named_as_that_once_and_is_no_freeze() {
     assert!(l.contains("repair r8, which is in work"), "{l}");
 }
 
+// The time promotion was held on purpose is no idle time: on 2026-12-25 the repair r715 closed a minute before 12:39, and the idle time was
+// counted from the batch's end at 12:24. Would catch the clock started before the hold's end, and a hold that is not recorded.
+// Asserts COORDINATOR_KEPT_AWAKE.promotion_idle.
+#[test]
+fn the_clock_starts_again_where_what_held_promotion_ends() {
+    let (lines, c) = (locked(), change(0.0));
+    let kept = std::cell::Cell::new(0);
+    let (short, holding) = (|| Some("r715".to_owned()), || kept.set(kept.get() + 1));
+    let mut s = seen(&lines, &c);
+    s.short = &short;
+    s.holding = &holding;
+    s.repair = &|_| Repair::Worked;
+    // held within the bound too, though nothing is said yet
+    assert_eq!(idle(&s, &[], t("18:19:00"), &B), None);
+    assert_eq!(kept.get(), 1);
+    s.repair = &|_| Repair::Closed;
+    s.held = Some(t("18:33:00"));
+    assert_eq!(idle(&s, &[], t("18:35:59"), &B), None);
+    let f = idle(&s, &[], t("18:36:00"), &B).unwrap();
+    assert_eq!(f.evidence["since"], "2026-12-24T18:33:00Z");
+    assert_eq!(kept.get(), 1);
+}
+
 // The live readers over a scratch clone: the oldest change's arrival is the move of `staging` that brought it, later than its commit;
 // the finding is made of the lane's own log and says a repair it waits on, open and unworked, then closed.
 // Asserts COORDINATOR_KEPT_AWAKE.promotion_idle.
@@ -326,9 +351,10 @@ fn the_live_readers_take_the_arrival_from_staging_s_reflog() {
     let f = found(&common, 2000.0 + IDLE_S, &B).unwrap();
     assert!(f.line.contains("by the GM: a talk"), "{}", f.line);
     // the tier ran under the hold, which therefore held validation alone: its dead runner is a freeze
+    // its clock starts where the hold was last seen
     let ran = json!({"tier": "check", "id": "c1"});
     crate::log::append(&common, "1970-01-01T00:10:00Z", "snapshot", &ran).unwrap();
-    let f = found(&common, 2000.0 + IDLE_S, &B).unwrap();
+    let f = found(&common, 2000.0 + 2.0 * IDLE_S, &B).unwrap();
     let freeze = f.line.contains("STANDS IDLE") && f.line.contains("no runner is alive");
     assert!(freeze, "{}", f.line);
     assert_eq!(repair(&common, "r9"), Repair::Closed);

@@ -354,6 +354,11 @@ fn line_faults(
     let found = line::found((shown, &asked), &mut record, &log, at, bounds);
     let why = explained(common, shown, &found);
     let left = line::unexplained(found, &mut record, at, &why);
+    for l in line::noted(&why) {
+        // a line that cannot be written is let go: the wait it tells of owes nothing
+        let told = json!({"line": l, "info": true});
+        let _ = l7r_lane::lane_log::write::append(common, &stamp(at), "owed", &told);
+    }
     record.write(common);
     left
 }
@@ -553,6 +558,7 @@ fn watched(
                 if unattended {
                     return Ok(None);
                 }
+                l7r_lane::quiet_job::fallen(common, proc.as_path(), &stamp(now()))?;
                 waiter.borrow_mut().step(wait)
             },
             heal: &|| {

@@ -10,6 +10,7 @@ pub mod end;
 pub mod hold;
 pub mod lane;
 pub mod pool_run;
+mod quiet_job;
 pub mod segment;
 pub mod validation;
 

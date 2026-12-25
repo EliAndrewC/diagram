@@ -5,7 +5,10 @@ The coordinating session never ends a turn with work owed and nothing set to wak
 - `lane_wait_running`: a Stop is held over an open batch, a waiting hand-in or lane work an hour (GUESS) short of `develop`, with no
   lane-wait or watchdog running.
 - `woken_only_to_act`: the lane's wait ends only on a line that asks something of the session, or one of an unknown kind. A line marked
-  `info`, or naming a repair the runner's builder takes, is kept and summed up ahead of the next that asks. No escape.
+  `info`, naming a repair the runner's builder takes, or telling of a builder's report whose FOR THE SESSION holds `NOTE:` items alone or
+  of a priority that waits on a task still open, is kept and summed up ahead of the next that asks. No escape.
+- `quiet_job`: `make quiet-job SCRIPT= WHAT=` runs a script apart from the session: a good end is such a kept line, a failure or a death
+  wakes. Work whose result the session needs next runs in its background. No escape.
 - `decline_said`: a runner's step that forms no batch while hand-ins wait writes why, once a state, and wakes the session once that
   state has stood 15 minutes (GUESS). No escape.
 - `unbuilt_fixup_said`: a batch's fix-up with no commit 45 minutes (GUESS) after it was asked or last briefed, and no builder at work
@@ -15,8 +18,8 @@ The coordinating session never ends a turn with work owed and nothing set to wak
 - `unwoken_stop`: a Stop is held over an open owed item, due or not, on a quiet lane, unless a wait, the watchdog or the session's
   agent or background task runs.
 - `owed_dispatch_stop`: a Stop is held over an owed tier review or fix-up check undispatched, whatever runs.
-- `wait_for_conditions`: a promise to act at a stage is a background `make wait-for COND=` or `make owe WHEN=`, exiting when it
-  holds, or at 90 minutes (GUESS). A final message putting a step off until a named task lands is held until its landing is waited on;
+- `wait_for_conditions`: a promise to act at a stage is `make owe WHEN=`, which returns at once, the watchdog waking the session
+  when its condition holds, or a background `make wait-for COND=`, exiting then or at 90 minutes (GUESS). A final message putting a step off until a named task lands is held until its landing is waited on;
   `LANDING_OK: <why>` passes. A filing waits on nothing: `make owe` refuses one put off (`FILING_WAITS_OK="<why>"`), and the Stop is
   held over the coordinator's work that `staging` lacks, no filing running (`make stop-pass RULE=unfiled WHY=`).
 - `under_way_said_held`: a final message saying the session's own work goes on past the turn is held while nothing of the session
@@ -38,7 +41,7 @@ The coordinating session never ends a turn with work owed and nothing set to wak
 - `stray_code_said`: the watchdog also says, then hourly, a live process started from a worktree's old scripts, 12 hours (GUESS) behind
   `develop`, and 3 tools (GUESS) built in an hour (GUESS) into a folder nobody owns. No hold silences it; no escape.
 - `promotion_idle`: the watchdog also says, then each 10 minutes (GUESS), that changes wait on `staging` with no batch in test for 3
-  minutes (GUESS), and what the runner does. No other alarm says it; no escape.
+  minutes (GUESS), and what the runner does. Time held on purpose, by a hold or a repair in work, is not counted. No other alarm says it; no escape.
 - `research_idle`: the watchdog also says, once, a research place (the knob `research-trees`) empty for 10 minutes (GUESS) while a
   pages tree holds work `staging` lacks or an open research task can start. No escape: `make pool-hold` the task, or lower the knob.
 - `watchdog_guarded`: a second waiter of the coordinator's hooks, one by its lock, wakes the session once no watchdog has run for 3

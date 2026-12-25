@@ -1,0 +1,119 @@
+// A quiet job's record (`make quiet-job`, `rust/gate/crates/lane/src/quiet_job.rs`): a script the session runs apart from itself, so
+// that its end wakes nobody where it went well. While the job runs its record stands in `l7r-lane/jobs` of the git common directory,
+// one file a job, removed once the lane's log holds its end. The Stop rule on work said to be under way reads it here, and the
+// watchdog finds a job that died without a word ([`fallen`]).
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{json, Value};
+
+use crate::lane_wake::INFO;
+use l7r_base::names::lane_dir;
+use l7r_base::state::field;
+
+// The argument that marks the process of a job, beside its id.
+pub const FLAG: &str = "--quiet-job";
+
+// The jobs' directory: each job's record, `<id>.json`, and its output, `<id>.log`.
+#[must_use]
+pub fn dir(common: &Path) -> PathBuf {
+    lane_dir(common).join("jobs")
+}
+
+// The output of the job `id`.
+#[must_use]
+pub fn output(common: &Path, id: &str) -> PathBuf {
+    dir(common).join(format!("{id}.log"))
+}
+
+fn record(common: &Path, id: &str) -> PathBuf {
+    dir(common).join(format!("{id}.json"))
+}
+
+// Writes the record of the job `id`, `what` it does, run by the process `pid`.
+//
+// # Errors
+// The directory or the file cannot be written.
+pub fn write(common: &Path, id: &str, what: &str, pid: u32) -> Result<(), String> {
+    let text = json!({"id": id, "what": what, "pid": pid}).to_string();
+    std::fs::create_dir_all(dir(common))
+        .and_then(|()| std::fs::write(record(common, id), text))
+        .map_err(|e| format!("the job's record could not be written: {e}"))
+}
+
+// Says the end of the job `id` at `now` in the lane's log and removes its record: `code` its exit code, none where it was killed. A
+// job that went well owes nothing, so it wakes no one and is summed up ahead of the next line that asks; any other wakes.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`
+//
+// # Errors
+// The line cannot be written; the record then stays, so that the watchdog says the end.
+pub fn ended(
+    common: &Path,
+    id: &str,
+    what: &str,
+    code: Option<i32>,
+    now: &str,
+) -> Result<(), String> {
+    let end = match code {
+        Some(0) => "done, nothing owed".to_owned(),
+        Some(c) => format!("FAILED (exit {c})"),
+        None => "ENDED WITH NO RESULT, killed perhaps".to_owned(),
+    };
+    let at = output(common, id);
+    let line = format!(
+        "lane: quiet job {end}: {what} (its output {})",
+        at.display()
+    );
+    let mut fields = json!({"line": line});
+    if code == Some(0) {
+        fields[INFO] = json!(true);
+    }
+    crate::lane_log::write::append(common, now, "owed", &fields)?;
+    let _ = std::fs::remove_file(record(common, id));
+    Ok(())
+}
+
+// The records that stand, each with whether its process lives by `proc` (`/proc`): one whose command line holds [`FLAG`] and the id,
+// so that a process id given again to another reads as ended.
+fn standing(common: &Path, proc: &Path) -> Vec<(Value, bool)> {
+    let files = std::fs::read_dir(dir(common)).into_iter().flatten();
+    files
+        .filter_map(Result::ok)
+        .filter(|f| f.path().extension().is_some_and(|x| x == "json"))
+        .filter_map(|f| {
+            serde_json::from_str::<Value>(&std::fs::read_to_string(f.path()).ok()?).ok()
+        })
+        .map(|r| {
+            let line = std::fs::read(proc.join(r["pid"].to_string()).join("cmdline"));
+            let line = line.unwrap_or_default();
+            let has = |w: &str| line.split(|b| *b == 0).any(|a| a == w.as_bytes());
+            let lives = has(FLAG) && has(field(&r, "id"));
+            (r, lives)
+        })
+        .collect()
+}
+
+// Whether any quiet job runs under `common`.
+#[must_use]
+pub fn running(common: &Path, proc: &Path) -> bool {
+    standing(common, proc).iter().any(|(_, lives)| *lives)
+}
+
+// Says at `now` the end of each job whose process is gone with its end unsaid, which nothing else would tell.
+//
+// # Errors
+// A line of the lane's log cannot be written.
+pub fn fallen(common: &Path, proc: &Path, now: &str) -> Result<(), String> {
+    // a job removes its record before its process ends, so one read just before that and gone now has said its end itself
+    let unsaid = |r: &Value| record(common, field(r, "id")).exists();
+    for (r, _) in standing(common, proc)
+        .iter()
+        .filter(|(r, lives)| !lives && unsaid(r))
+    {
+        ended(common, field(r, "id"), field(r, "what"), None, now)?;
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests;

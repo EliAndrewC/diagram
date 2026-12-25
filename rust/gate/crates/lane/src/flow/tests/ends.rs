@@ -63,12 +63,18 @@ fn a_builder_s_end_is_read_while_another_task_is_being_briefed() {
         SHELL => Some(shell.to_string_lossy().into_owned()),
         _ => None,
     };
+    // T01's report holds a note alone, which asks nothing of the session; it is dated after the dispatch, `now`
+    let reports = w.common.join("l7r-reports");
+    std::fs::create_dir_all(&reports).unwrap();
+    let report = reports.join("900-T01.md");
+    let said = "STATE: 900 T01; handed in: x\nFOR THE SESSION: NOTE: T09 is half built\n";
+    std::fs::write(&report, said).unwrap();
     let (briefing, read) = with_beside_as(&w.common, Which::Check, &env, 0.05, || {
         // the runner's loop at a step of its own all the while
         let briefing = within(15, || began.exists());
         // T01's builder ends now (a pid no process holds)
-        let mv = json!({"move": DISPATCHED, "task": "900 T01", "run": "u", "pid": 4_294_967_000_u64, "agent_log": "/a/1.log", "marker": "run-900-T01"});
-        log::append(&w.common, &utc_now(), moves::MOVE, &mv).unwrap();
+        let mv = json!({"move": DISPATCHED, "task": "900 T01", "run": "u", "pid": 4_294_967_000_u64, "agent_log": "/a/1.log", "marker": "run-900-T01", "report": report});
+        log::append(&w.common, &now, moves::MOVE, &mv).unwrap();
         let read = within(60, || {
             log::read(&w.common).iter().any(|l| l["move"] == ENDED)
         });
@@ -77,6 +83,9 @@ fn a_builder_s_end_is_read_while_another_task_is_being_briefed() {
     });
     assert!(briefing, "T02 was never briefed");
     assert!(read, "T01's end stood unread behind T02's brief");
+    let told = l7r_lane::lane_wake::take_unread_split(&w.common);
+    let of = told.iter().find(|(l, _)| l.contains("900 T01")).unwrap();
+    assert!(of.0.contains("noted: T09 is half built") && of.1, "{of:?}");
 }
 
 // A batch's fix-up builder and the correctness tier's repair builder gone with nothing handed in are said to the session while the batch's

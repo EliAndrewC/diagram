@@ -15,6 +15,7 @@ pub mod map_work;
 pub mod owed_due;
 pub mod pool_hold;
 pub mod queue_line;
+pub mod quiet_job;
 pub mod repair_type;
 pub mod respawn;
 pub mod task_refs;

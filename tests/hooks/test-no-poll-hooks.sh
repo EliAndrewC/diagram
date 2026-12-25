@@ -582,7 +582,7 @@ OWN=$(run 'until grep -q DONE /tmp/a.log; do sleep 30; done' 2>/dev/null | jq -r
 untouched "the guard's own file-wait rewrite, run again, passes as it stands" "$OWN" 1
 # GUARD_EDIT_OK: feature 477 T397 - the conditional waiter, run in the foreground, is backgrounded and told
 backgrounded "a foreground make wait-for is backgrounded and told (477 T397)" 'make wait-for COND="on-develop:483 T38,T39"'
-backgrounded "...and make owe on a condition" 'make owe NOTE="brief 483 T38" WHEN="landed:483 T38"'
+untouched "...and make owe on a condition, which waits on nothing" 'make owe NOTE="brief 483 T38" WHEN="landed:483 T38"' 0
 untouched "...make owe on a date returns at once, left alone" 'make owe NOTE=x WHEN=2026-12-13' 0
 check "SLOW_POLL_OK is no POLL_OK: a busy-wait stays refused" blocked 'while ! nc -z localhost 8080; do sleep 2; done  # SLOW_POLL_OK: a slow port here'
 }

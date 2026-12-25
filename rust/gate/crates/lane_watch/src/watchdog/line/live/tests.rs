@@ -11,7 +11,7 @@ use l7r_lane::pool_hold;
 use serde_json::{json, Value};
 
 use super::super::{Shown, Tree, Waiting};
-use super::{asked, explained, left_out, moving, policy, Finding};
+use super::{asked, explained, left_out, policy, wait, Finding, Wait};
 use crate::watchdog::line::PRIORITY;
 
 const SINCE: &str = "2026-12-22T20:00:00Z";
@@ -340,10 +340,11 @@ fn a_run_list_s_head_is_the_priority_and_an_open_task_handed_in_past_the_places_
 }
 
 // A priority's wait is explained by its own hand-in on the way, until that is ejected, and by a task its line waits on while a builder
-// works at that one, or at one that it waits on in its turn; a tree that stands empty, or a task the ranking offers, explains nothing.
+// works at that one, or at one that it waits on in its turn; a task still open that its line waits on
+// explains it too, though nobody works there. A task the ranking offers explains nothing.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
-fn a_priority_s_wait_is_explained_only_by_something_in_motion() {
+fn a_priority_s_wait_is_explained_by_something_in_motion_or_a_task_still_open() {
     let w = World::new("line-live-moving");
     let root = w.dir.path();
     put(
@@ -366,16 +367,17 @@ fn a_priority_s_wait_is_explained_only_by_something_in_motion() {
     // a run list puts its tasks forward, whatever their feature's place in the ranking
     let list = json!({"run": {"tasks": ["9001 T02", "9001 T03", "9001 T04", "9001 T05"], "reason": "w", "utc": SINCE, "priority": ["9001 T03", "9001 T05"]}});
     std::fs::write(w.common.join(pool_hold::FILE), list.to_string()).unwrap();
-    let ask = |shown: &Shown, task: &str| moving(&w.common, shown, &format!("9001 {task}"));
+    let why = |shown: &Shown, task: &str| wait(&w.common, shown, &format!("9001 {task}"));
+    let ask = |shown: &Shown, task: &str| why(shown, task) == Some(Wait::Moving);
     let working = Shown::default();
     assert!(ask(&working, "T01"));
     assert!(ask(&working, "T02"));
     let ranking = policy::ranked(&crate::git::pool_tree(&w.common), "");
-    let why = left_out(&ranking, "9001 T03");
-    assert!(ask(&working, "T03"), "{why:?}");
+    let left = left_out(&ranking, "9001 T03");
+    assert!(ask(&working, "T03"), "{left:?}");
     // through T03, which nobody works at
-    let why = left_out(&ranking, "9001 T05");
-    assert!(ask(&working, "T05"), "{why:?}");
+    let left = left_out(&ranking, "9001 T05");
+    assert!(ask(&working, "T05"), "{left:?}");
     let finding = |kind: &'static str, task: &str| Finding {
         kind,
         line: String::new(),
@@ -386,21 +388,26 @@ fn a_priority_s_wait_is_explained_only_by_something_in_motion() {
         finding(PRIORITY, "9001 T04"),
         finding("other", "9001 T02"),
     ];
-    assert_eq!(explained(&w.common, &working, &found), ["9001 T01"]);
+    assert_eq!(
+        explained(&w.common, &working, &found),
+        [("9001 T01".to_owned(), Wait::Moving)]
+    );
     // offered, and nobody has taken it up
     assert!(!ask(&working, "T04"));
     let empty = Shown {
         empty: vec!["b1".to_owned()],
         ..Shown::default()
     };
-    assert!(!ask(&empty, "T03"));
-    assert!(!ask(&empty, "T05"));
+    // nobody works at T02, which is still open: the wait is told, and wakes no one
+    let open = |t: &str| Some(Wait::Open(vec![format!("9001 {t}")]));
+    assert_eq!(why(&empty, "T03"), open("T02"));
+    assert_eq!(why(&empty, "T05"), open("T03"));
     // a builder that ended with a question for the session is at work no more
     let asking = Shown {
         asking: vec!["b1".to_owned()],
         ..Shown::default()
     };
-    assert!(!ask(&asking, "T03"));
+    assert_eq!(why(&asking, "T03"), open("T02"));
     w.lane(&[json!({"utc": SINCE, "event": "eject", "change": past, "repair": "r1"})]);
     assert!(!ask(&working, "T01"));
     // landed, its hand-in explains nothing more

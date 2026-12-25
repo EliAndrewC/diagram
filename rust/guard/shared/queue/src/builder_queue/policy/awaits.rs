@@ -7,8 +7,10 @@
 pub enum Awaits {
     // Nothing anybody owes: it is in work or handed in, or its own line gives a time still to come.
     Itself,
-    // These tasks (`491 T61`): the one in work that has its files, or those its line waits on.
+    // The task that has its files in a held tree (`491 T61`).
     Tasks(Vec<String>),
+    // These tasks, which its line or its queue line waits on, still open.
+    Landing(Vec<String>),
     // Something else: a ruling, a hold, the sizing rule, or no reason found.
     Other,
 }
@@ -44,6 +46,8 @@ pub fn awaits(key: &str, why: &str) -> Awaits {
         .collect();
     if named.is_empty() {
         Awaits::Other
+    } else if clash.is_none() {
+        Awaits::Landing(named)
     } else {
         Awaits::Tasks(named)
     }

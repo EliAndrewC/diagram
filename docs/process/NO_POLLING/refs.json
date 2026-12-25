@@ -3,7 +3,7 @@
   "citations": [
     {
       "file": "Makefile",
-      "citation": "# PROCESS: NO_POLLING"
+      "citation": "# PROCESS: NO_POLLING.waiter_backgrounded"
     },
     {
       "file": "docs/process/efficiency-tooling/part-4.md",
@@ -297,6 +297,10 @@
     },
     {
       "file": "docs/process/NO_POLLING/history.md",
+      "name": "526 T20"
+    },
+    {
+      "file": "docs/process/NO_POLLING/history.md",
       "name": "528 T72"
     },
     {
@@ -469,6 +473,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "Makefile",
+      "rule": "NO_POLLING.waiter_backgrounded"
+    },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-14-49Z/answers-no-history.md",
       "rule": "NO_POLLING.waiter_backgrounded"

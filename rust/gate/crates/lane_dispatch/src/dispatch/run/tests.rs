@@ -335,7 +335,7 @@ fn a_builder_s_end_wakes_the_session_only_where_its_report_owes_it_something_and
     let quiet = reports.join("477-T1.md");
     std::fs::write(
         &quiet,
-        "STATE: 477 T1; handed in: x\nFOR THE SESSION: nothing owed\n",
+        "STATE: 477 T1; handed in: x\nFOR THE SESSION: NOTE: T9 is half built\n",
     )
     .unwrap();
     let owing = reports.join("477-T2.md");
@@ -363,7 +363,7 @@ fn a_builder_s_end_wakes_the_session_only_where_its_report_owes_it_something_and
     assert!(owed[0]["line"]
         .as_str()
         .unwrap()
-        .contains("477 T1 handed in, nothing owed"));
+        .contains("477 T1 handed in, nothing owed, noted: T9 is half built (its report"));
     // the three that owe wake; the quiet one is read as info, waking nothing
     let split = l7r_lane::lane_wake::take_unread_split(&common);
     assert_eq!(split.iter().filter(|(_, info)| *info).count(), 1);

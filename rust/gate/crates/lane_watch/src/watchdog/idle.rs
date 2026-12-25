@@ -4,7 +4,9 @@
 // that stands are found elsewhere ([`super::progress`], [`super::stall`]), and neither sees a tier that has nothing in test at all.
 //
 // - The clock ([`idle`]) starts when both are true: at the later of the last batch's end ([`ended`]) and the oldest waiting
-//   change's arrival on `staging`, by the branch's reflog ([`live::staged`]). A batch's own minutes of testing are never counted.
+//   change's arrival on `staging`, by the branch's reflog ([`live::staged`]). A batch's own minutes of testing are never counted, nor is
+//   the time that something held promotion on purpose (below): the clock starts again where that ends, since the runner has yet to
+//   take the work up.
 // - The line says since when, and what the runner has done in that time ([`doing`]), so that its reader can act: the lock it waits
 //   for and whose it is, its tools asked for, no runner alive, how often it was started again, a repair nobody works.
 // - It is said once past [`IDLE_S`] and again each [`AGAIN_S`] that the freeze lasts.
@@ -75,7 +77,8 @@ pub enum Repair {
     Closed,
 }
 
-// What the finding is read from. The two that cost most are handed in as calls, made only once the bound has passed.
+// What the finding is read from. The two that cost most are handed in as calls, made only while
+// changes wait and nothing is in test.
 pub struct Seen<'a> {
     // The lane's log.
     pub lines: &'a [Value],
@@ -88,6 +91,9 @@ pub struct Seen<'a> {
     // The repair for which `develop` is held short of a change (`lane_log::promotion::held_short`); empty for a ruling awaited.
     pub short: &'a dyn Fn() -> Option<String>,
     pub repair: &'a dyn Fn(&str) -> Repair,
+    // When promotion was last seen held on purpose, and what records that it is now.
+    pub held: Option<f64>,
+    pub holding: &'a dyn Fn(),
 }
 
 // A line's `utc` as epoch seconds.
@@ -243,13 +249,19 @@ fn doing(s: &Seen, waits: Option<&(String, Repair)>) -> String {
 #[must_use]
 // PROCESS: `COORDINATOR_KEPT_AWAKE.promotion_idle`
 pub fn idle(s: &Seen, log: &[Value], now: f64, b: &Bounds) -> Option<Finding> {
-    let since = ended(s.lines, s.runner || s.supervisor)?.max(s.staged.since);
-    let n = period(since, now, b.idle_s, b.again_s)?;
+    let over = ended(s.lines, s.runner || s.supervisor)?.max(s.staged.since);
     let waits = waited(s).map(|id| {
         let state = (s.repair)(&id);
         (id, state)
     });
     let purpose = purpose(s, waits.as_ref());
+    let since = if purpose.is_some() {
+        (s.holding)();
+        over
+    } else {
+        over.max(s.held.unwrap_or(0.0))
+    };
+    let n = period(since, now, b.idle_s, b.again_s)?;
     let from = stamp(since);
     let k = purpose
         .as_ref()

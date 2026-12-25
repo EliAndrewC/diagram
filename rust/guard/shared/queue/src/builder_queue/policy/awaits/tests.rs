@@ -5,7 +5,9 @@ use super::{awaits, Awaits};
 #[test]
 fn a_reason_names_the_tasks_it_waits_for() {
     let of = |why: &str| awaits("498", why);
-    let tasks = |t: &[&str]| Awaits::Tasks(t.iter().map(|x| (*x).to_owned()).collect());
+    let named = |t: &[&str]| t.iter().map(|x| (*x).to_owned()).collect::<Vec<String>>();
+    let tasks = |t: &[&str]| Awaits::Tasks(named(t));
+    let landing = |t: &[&str]| Awaits::Landing(named(t));
     assert_eq!(
         of("overlaps 491 T61's held tree at rust/gate/crates/plan, a path its line names"),
         tasks(&["491 T61"])
@@ -18,8 +20,8 @@ fn a_reason_names_the_tasks_it_waits_for() {
         of("it overlaps 491 T67 in flight at rust/gate"),
         tasks(&["491 T67"])
     );
-    assert_eq!(of("it waits on T10, T23"), tasks(&["498 T10", "498 T23"]));
-    assert_eq!(of("its queue line waits on 451:T3"), tasks(&["451 T3"]));
+    assert_eq!(of("it waits on T10, T23"), landing(&["498 T10", "498 T23"]));
+    assert_eq!(of("its queue line waits on 451:T3"), landing(&["451 T3"]));
     // a feature by its whole name, another feature's task in a repair's tree, and what says more of the task
     for (why, want) in [
         ("overlaps 497-x T05,T06's held tree at rust/gate", "497 T05"),
@@ -34,7 +36,13 @@ fn a_reason_names_the_tasks_it_waits_for() {
             "497 T05",
         ),
     ] {
-        assert_eq!(of(why), tasks(&[want]), "{why}");
+        let queued = why.starts_with("its queue line");
+        let want = if queued {
+            landing(&[want])
+        } else {
+            tasks(&[want])
+        };
+        assert_eq!(of(why), want, "{why}");
     }
 }
 

@@ -97,8 +97,8 @@ pub fn due_or_held(common: &Path, row: &Value, now: u64) -> Option<String> {
 }
 
 // [`due_open`] with the items whose condition holds ([`due_or_held`]), their evidence said: what `make watchdog` wakes an idle
-// session on. `make lane-wait`'s own step asks [`due_open`] alone: the wait `make owe` starts wakes the session at the event, and
-// this reading backs it where that wait gave up at its ceiling or died.
+// session on. `make lane-wait`'s own step asks [`due_open`] alone, the condition being the watchdog's to read:
+// `make owe` waits on nothing itself.
 #[must_use]
 pub fn held_open(common: &Path, now: u64) -> Vec<(usize, String)> {
     open(common)

@@ -1,5 +1,5 @@
 // The conditional waiter's commands: `make wait-for` on a condition or an owed item, and `make owe` given a condition for its
-// `WHEN=` - recorded, read at once, and waited on; the list, the prompt and the Stop naming an item whose condition holds as due.
+// `WHEN=` - recorded and read at once, never waited on; the list, the prompt and the Stop naming an item whose condition holds as due.
 
 use std::path::{Path, PathBuf};
 
@@ -108,7 +108,7 @@ fn a_wait_refuses_what_is_no_condition_and_an_item_not_open() {
 }
 
 #[test]
-fn an_owe_on_a_condition_is_recorded_read_at_once_and_waited_on() {
+fn an_owe_on_a_condition_is_recorded_read_at_once_and_waits_on_nothing() {
     let (d, a, b) = world("owe");
     let at = d.to_string_lossy().into_owned();
     // a broken condition is refused and nothing written
@@ -119,13 +119,18 @@ fn an_owe_on_a_condition_is_recorded_read_at_once_and_waited_on() {
     // holding already: said at once, the item kept open for its owed-done
     let (out, _, code) = run(&["owe", &at, "brief T38", &format!("ref:develop {a}")]);
     assert_eq!(code, 0);
-    let head = format!("owed #1: brief T38 (when: ref:develop {a})\nref:develop {a} HOLDS, already as the wait started");
+    let head =
+        format!("owed #1: brief T38 (when: ref:develop {a})\nref:develop {a} HOLDS already: ");
     opens(&out, &head);
     ends(&out, "do it now, then: make owed-done ID=1\n");
-    // not yet: waited on to the ceiling, which names the item's own wait
-    let (out, _, code) = run(&["owe", &at, "brief T39", &format!("ref:develop {b}")]);
-    assert_eq!(code, 1);
-    has(&out, "make wait-for OWED=2 with run_in_background");
+    // not yet: recorded, and the call ends at once with no sleep; the watchdog wakes the session once it holds
+    let slept = || panic!("make owe waited");
+    let (out, _, code) = run_while(
+        &["owe", &at, "brief T39", &format!("ref:develop {b}")],
+        &slept,
+    );
+    assert_eq!(code, 0);
+    ends(&out, "close it with: make owed-done ID=2\n");
     assert_eq!(list(&d).len(), 2);
     // the item's wait reads its own condition
     git(&d, &["update-ref", "refs/heads/develop", &b]);

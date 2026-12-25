@@ -19,7 +19,7 @@ A wait the harness tracks is not polled: a sleeping loop is refused, a file wait
 
 - `file_waits`: a loop whose condition reads a file (`grep` on a path, a file test, a `<` from a path), each part a file read or
   a liveness test beside one, is a permitted wait; a foreground one is backgrounded, but under `POLL_OK`;
-- `waiter_backgrounded`: a foreground `make wait-for` or `make owe WHEN=<condition>` is backgrounded, with no escape;
+- `waiter_backgrounded`: a foreground `make wait-for` is backgrounded, with no escape;
 - `patterns_bracketed`: a literal `pgrep -f` or `pkill -f` pattern is bracketed, after the refusals;
 - `make_waits_scoped`: a process wait on a make run becomes `l7r-gate.sh own-make <target>`, with no escape; another
   tree's run gets no wait.

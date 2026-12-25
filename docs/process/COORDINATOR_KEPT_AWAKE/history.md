@@ -1,3 +1,14 @@
+## Wakes that asked nothing (2026-12-25, 526 T20; the GM, RN-253, a third time)
+
+- **Weighed**: a report's facts told from its asks by a reader of its words, or by a mark the builder writes.
+- **Rejected**: the reader: a wrong one loses an ask in silence. An item with no mark asks, so a forgotten one costs a wake.
+- **Weighed**: a job's end that asks nothing: its notice stopped, or the job run apart. The harness sends the notice and has no switch.
+- **Taken**: `NOTE:` items, a priority's wait on an open task and a quiet job's good end kept for the next wake (`woken_only_to_act`,
+  `quiet_job`); `make owe` returns at once; the idle clock starts again where a hold or a repair ends. On 2026-12-25 the line said 14 idle
+  minutes at 12:39Z, just after r715 closed, and a batch began 35 seconds later; 498 T36 was said at 12:44Z while 498 T13 stood open.
+- **Rejected**: saying a finding only after a second look a minute on: an alarm that is right would come later too.
+- **Reopens**: an ask lost under `NOTE:`, or a priority behind an open task that itself waited on the session unsaid.
+
 ## A longer queue said: by tasks ready, by tasks filed less closed, or not at all (2026-12-25, 527 T39)
 
 - **Weighed**: the queue-growth fault of `watchdog_idle_wake` on the count of tasks ready to start, against tasks filed less tasks closed.
@@ -104,30 +115,6 @@
 - **Weighed**: a recorded stop silencing the line, against the line naming the stop, nothing started over it.
 - **Rejected**: silencing it: a stop forgotten while the lane runs is as silent as the outage (T36's plan review).
 - **Reopens**: the watchdog down past 10 minutes while the lane ran, unsaid; or an idle coordinator that slept on a stand-in's line.
-
-## The session on an old version: restarted by the GM, or by the runner at a quiet moment (2026-12-19, 494 T91)
-
-- **Weighed**: an update waiting on the GM to restart the session, against the session restarting itself, against a process
-  outside it making the restart, against a status line saying one is due and safe.
-- **Rejected**: the GM's hand: he asked for the safe moment to be found for him (494 T91). The session itself: `claude respawn` ends its own
-  caller. The status line alone: 494 T91 kept it for a loss that cannot be mended, and its throwaway sessions of 2.1.353 showed none -
-  conversation, flags, scheduled job and background shell kept, each restart 1.2 s; the watchdog ended and an attached terminal closed, each
-  put back by one command.
-- **Taken**: `restart_on_update`, its switch off until the GM has seen one go right. Not seen: a restart across two versions, or
-  one over an agent, a workflow or a monitor, which is why any of the three holds it.
-- **Weighed**: the restarted session's next turn left to the GM's message, against started by its start hook.
-- **Rejected**: left: no turn began by itself in any of the throwaway restarts; an `asyncRewake` hook's exit 2 began one in 4 of 4.
-- **Reopens**: a restart that cut work or lost something its start did not name, or one the session was never told of.
-
-## The restart held while a terminal is attached (2026-12-21, 499 T25)
-
-- **Weighed**: a restart that closes an attached terminal, put back by `claude attach`, against a restart held while one is
-  attached.
-- **Rejected**: the closed terminal: a tab that a watched restart closed on 2026-12-20, which the GM ruled out for good (499 T25).
-- **Taken**: a live `claude attach` client of the session holds `restart_on_update`. A throwaway session's client (2.1.353,
-  2026-12-21) showed only in its argv, the job's state file saying nothing of it, so a client naming a name, or part of one, is
-  counted as the session's; one naming another job's id is not.
-- **Reopens**: a terminal closed by a restart all the same, or an attach that shows some other way.
 
 ## A filing put off: owed like any promise, or refused (2026-12-19, 494 T51)
 

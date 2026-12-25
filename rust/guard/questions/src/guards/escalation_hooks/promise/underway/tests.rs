@@ -249,3 +249,20 @@ fn each_branch_of_work_under_way_passes_its_word_check() {
     );
     matched(&super::SENTENCE, &["a b."]);
 }
+
+// A quiet job at work (`make quiet-job`) is work under way, though the harness lists nothing: its failure wakes the session.
+// Asserts COORDINATOR_KEPT_AWAKE.under_way_said_held.
+#[test]
+fn a_quiet_job_at_work_is_work_under_way() {
+    let d = world("quiet-job");
+    let mut job = std::process::Command::new("bash")
+        .args(["-c", "read -r _", l7r_lane::quiet_job::FLAG, "j"])
+        .stdin(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    l7r_lane::quiet_job::write(&d.join(".git"), "j", "land it", job.id()).unwrap();
+    assert!(stop(&d, SAID, &json!([])).is_empty());
+    drop(job.stdin.take());
+    job.wait().unwrap();
+    assert_eq!(stop(&d, SAID, &json!([])).len(), 1);
+}

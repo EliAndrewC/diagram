@@ -13,9 +13,8 @@
 // WHO: the coordinating session alone (`coordinator_hooks::coordinating`). A builder, whose checks are held in its foreground
 // (`builder_confine_hooks/background.rs`), any subagent, a session the lane's runner started and a clone with no pool pass.
 //
-// It comes after `no-poll-hooks` in the guards' order, whose own backgrounding of `make wait-for` and a conditional `make owe` reaches
-// this guard as a background call and passes. No escape: nothing is refused, and `make tiers SET=coordinator-foreground-s=0` lifts the
-// cap.
+// It comes after `no-poll-hooks` in the guards' order, whose own backgrounding of `make wait-for` reaches this guard as
+// a background call and passes. No escape: nothing is refused, and `make tiers SET=coordinator-foreground-s=0` lifts the cap.
 
 use std::path::Path;
 
