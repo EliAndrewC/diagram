@@ -31,7 +31,7 @@ directory"; "it should be .settings/ unless there's some reason not to do that" 
 - It is checked in. Its files are TOML, one format in place of three.
 - The code holds each default, and the file holds only what differs from it: "your settings files only contain the things that you have had
   to set because there is not a default, or that you've had to override" (10:54).
-- What moves is what is a setting: `switches.json`, `builder-policy.txt`, `status-line.txt` and `step-back.json`, by the session's reading.
+- What moves is what is a setting: `switches.json`, `builder-policy.txt`, `status-line.txt` (`status-line.jinja` since 2026-12-23) and `step-back.json`, by the session's reading.
   "if our settings were just, like, basically all in one place" (10:15) covers any other found by FR-024.
 - A switch whose trial is finished stops being a switch: what the trial settled is how the code works, and the other branch goes.
   [a documentation task where it is a deletion alone (FR-002); phase 2 only where code must be rewritten]

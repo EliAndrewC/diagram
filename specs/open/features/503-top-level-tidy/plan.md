@@ -56,9 +56,10 @@ each task that deletes one looks for that itself. Since 2026-12-25 it also takes
 | `l7r/diagram` | draft `links/taught-map-data.md` | T57, after that | draft `links/readers-map-data.md`, after T57 and T55 |
 | `docs/settings` | draft `links/taught-settings.md` | draft `links/settings-moved.md`, after that | T70, after the move and T55; T71, after T70 |
 
-- **These five drafts, and the three of the deletions below,** are task sections with no id: once this amendment is passed each is filed (`make task-add`, the draft its `SECTION=`) with
-  the wait the table gives, and its id put here, on the waits of T75 and T77, and on those of T57, T70, T71, T60 and T72 as the tables have it. The draft then goes. T57 stays held until
-  its first task is on its wait. T100 was filed on 2026-12-25, before this amendment was reviewed.
+- **These five drafts, and those of the deletions below,** are task sections with no id. Once this amendment is passed each is filed
+  (`make task-add`, the draft its `SECTION=`), `agents-deleted` only on its condition, with the wait the table gives. Its id goes here, on the
+  waits of T75 and T77, and on those of T57, T70, T71, T60 and T72 as the tables have it; the draft then goes. T57 stays held until its first
+  task is on its wait. T100 was filed on 2026-12-25, before this review.
 - **The links** (made where code compiles): `legacy-hand-authored-pool` to `pool/legacy`, `l7r/diagram` to `../map-data`, `docs/settings` to `../.settings`.
 - **What a link does not serve** (2026-12-25), each site named in its folder's first task:
   - `git ls-files`, `ls-tree` and `grep` over the old path see one link, and `git show <commit>:<old path>` fails: a check of what
@@ -81,17 +82,21 @@ each task that deletes one looks for that itself. Since 2026-12-25 it also takes
 
 ## Deletions that go now (FR-002, FR-013, FR-023 to FR-025)
 
-T59 closed on 2026-12-25 with nothing deleted: every dead script is named by something that must go with it. So what is a deletion alone is
+T59 closed on 2026-12-25 with nothing deleted: something that must go with it names every dead script. So what is a deletion alone is
 parted from what rewrites code. Each draft is a documentation task (`docs/tooling`), waits on nothing and is not held for low priority.
 
 | draft | the deletion alone | what stays compiled, at low priority |
 |---|---|---|
 | `links/scripts-deleted.md` | five dead scripts, with their targets, suites, fixtures and rows | T60, after it: `callgrind.sh` moved, and what the draft had to leave |
 | `links/agents-deleted.md` | `entry-drift` and `perf-audit`, with the rows and code that name them | T72: `settings.json` and the workflows corrected, and what the draft had to leave |
-| `links/settings-deleted.md` | two finished switches, two finished lists | T70: the six finished switches whose code is rewritten; T71: the lists that move |
+| `links/settings-deleted.md` | three finished switches, two finished lists | T70: a switch either draft had to leave; T71: the lists that move |
+| `links/settings-deleted-lane.md` | the other five finished switches | T70, the same |
+| `links/closing-checks-deleted.md` | the sixth dead script, `closing-checks.sh` | S1710: the suites that use its target as their example, the static-runs guard's rules on it |
 
 - **T72 was in a builder's tree when this was written** (taken 2026-12-25, 22:40 UTC), both agents already deleted there. So its own file is not
   changed under that builder, and `agents-deleted` is filed only if the hand-in leaves one of the two standing.
+- **S1710**, a standalone task, holds the sixth script and waits on T60, which has nothing to do with it. When its draft is filed, S1710's wait moves
+  from T60 to that task, and its title and files to what is left. The draft itself is filed standalone, as S1710 is.
 - **T61 stays compiled**: its reader is rewritten to ask the closed folder.
 
 ## Low priority: what the tasks carry, and what that does
@@ -105,7 +110,7 @@ parted from what rewrites code. Each draft is a documentation task (`docs/toolin
   compiled tasks; and a builder whose last work was here is offered more of it first. The policy has no form that says "last", and its words are
   the GM's to change, so none is invented here. Whenever a real fix is ready, the coordinating session puts it first (`make prioritize`) or
   holds the compiled tasks (`make pool-hold`) until it is handed out.
-- **Not at low priority since 2026-12-25** (FR-001): steps 1 and 2 of the three folders above, and the three drafts of deletions, which are phase 1.
+- **Not at low priority since 2026-12-25** (FR-001): steps 1 and 2 of the three folders above, and the drafts of deletions, which are phase 1.
 - **Each documentation task** is likewise without a class, so it too stands behind tagged fixes, though it uses no compiling tree.
 
 ## Waits a line cannot carry
@@ -113,17 +118,16 @@ parted from what rewrites code. Each draft is a documentation task (`docs/toolin
 A wait clause takes this feature's own tasks. These stand on another feature's, so the coordinating session puts them on the queue entry:
 
 - **T61** on 498 T13 (the move of closed features).
-- **T71** on S1059, once 500 T72 (the coverage floor's Python relics), or it takes that deletion over.
+- **T71** on S1059, formerly 500 T72 (the coverage floor's Python relics), or it takes that deletion over.
 - **An entry that joins a decision still to be converted**, on the task of feature 500 that converts it. Feature 500 had none open on 2026-12-22,
   so none can be named yet: T42 to T46 and T65, T66 and T80 file one task a decision as the sorting names it, with that id or saying there is none.
 
 ## What can start at once
 
-The documentation tasks that could (T01 to T08, T15 to T27, T29 to T32, T37 to T41) are all closed; the table of what each might change stood here
-until `87962e8142`.
+The documentation tasks that could (T01 to T08, T15 to T27, T29 to T32, T37 to T41) are all closed; their table stood here until `87962e8142`.
 
 The other documentation tasks each name what they wait for. Of the compiled tasks T53, T55, T56, T100 and, once filed,
-`taught-map-data` and `taught-settings` wait on nothing; nor do the three drafts of deletions.
+`taught-map-data` and `taught-settings` wait on nothing; nor do the drafts of deletions.
 
 ## Every requirement and its tasks
 
@@ -133,7 +137,7 @@ requirements stand in its parts.
 | requirement | tasks |
 |---|---|
 | FR-001 two phases | the order of `tasks.md`; the section on priority above |
-| FR-002 deleting in a documentation tree | T51 (built by S1513), T59; used by the drafts `scripts-deleted`, `agents-deleted`, `settings-deleted` |
+| FR-002 deleting in a documentation tree | T51 (built by S1513), T59; used by the drafts of deletions above |
 | FR-003 nothing lost | every section's "Not lost"; the comparisons of T25, T42, T43, T73, T74; T78, T79 for what the sweeps cut |
 | FR-004 comments | T15, T16, T17 |
 | FR-005 secrets file | T19, T52 |
@@ -144,7 +148,7 @@ requirements stand in its parts.
 | FR-010 Makefile | T55 |
 | FR-011 `map-data/` | T56, T57, drafts `taught-map-data`, `readers-map-data` |
 | FR-012 the scripts' Markdown | T58 |
-| FR-013 scripts reviewed | T23, T24, T59, T60, T61, draft `scripts-deleted` |
+| FR-013 scripts reviewed | T23, T24, T59, T60, T61, S1710, drafts `scripts-deleted`, `closing-checks-deleted` |
 | FR-014 sweep | T01 to T08, T75, T78, T79 |
 | FR-015 new `CLAUDE.md` files | T02, T07, T08, T75 |
 | FR-016 its reader | T09 to T14, T76 |
@@ -154,8 +158,8 @@ requirements stand in its parts.
 | FR-020 guidance | T29 to T32, T44 to T46, T65, T66, T74, T80 |
 | FR-021 its reader | T33 to T36 |
 | FR-022 records | T37 to T40, T47 to T50, T67 to T69 |
-| FR-023 `.settings/` | T41, T70, drafts `taught-settings`, `settings-moved`, `settings-deleted` |
-| FR-024 lists | T41, T71, draft `settings-deleted` |
+| FR-023 `.settings/` | T41, T70, drafts `taught-settings`, `settings-moved`, `settings-deleted`, `settings-deleted-lane` |
+| FR-024 lists | T41, T71, S1059, draft `settings-deleted` |
 | FR-025 agents | T20 to T22, T72, draft `agents-deleted` |
 | FR-026 dot files | T19, T41, T52, T67 |
 | FR-027 links | T100, T54, T57, T70, T71, the five drafts of the links |
@@ -213,6 +217,9 @@ requirements stand in its parts.
 ### T71 (the lists beside their tools)
 
 - **Serves**: FR-024, FR-027.
+- **First, the verdicts missing**: a line in `sorting/settings.md` for each file or switch it lacks, asked again when the task starts. On 2026-12-25:
+  `knobs.json`, `builder-steps.json`, `ledger-readers.jsonl`, `sheets/`, `status-line.jinja`, and the switches `builders-light`, `compiler-places`,
+  `research-trees` and `other-cpu-cores`.
 - **What changes**: by `sorting/settings.md`, each list out of `.settings/`, where the whole-folder move put it. The link `docs/settings` goes last, once `git
   grep` finds no live reader of it. The finished lists go in `links/settings-deleted.md`, but for what that had to leave. `coverage-exempt.json` is S1059's, open today: this task takes the folder's last step after it, or carries that deletion out if it is still there. The files FR-024 names elsewhere, and the templates of `.tooling/`, go or move as T41's verdicts say; rows of the size baseline whose files are within the bar go.
 - **Not lost**: the baselines' rows, which only shrink; the hand-in's leave to prune them, by their new paths.

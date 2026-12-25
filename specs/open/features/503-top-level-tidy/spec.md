@@ -101,3 +101,5 @@ Each is named where it is made; the ones a reader is likeliest to take for his:
 - 2026-12-22, the plan's round 3: FAITHFUL.
 - 2026-12-25, the links amendment, round 1: CHANGES REQUIRED, 2 items (deletions still phase 2 in FR-001, FR-013 and FR-025; T60, T70, T71 and T72
   unsplit), applied, T72 but for its own file, with two asides.
+- 2026-12-25, round 2: CHANGES REQUIRED, 3 items (six finished switches held back; the sixth dead script parked; new settings files
+  with no verdict), applied, S1710's own file left to the session, with the three asides.
