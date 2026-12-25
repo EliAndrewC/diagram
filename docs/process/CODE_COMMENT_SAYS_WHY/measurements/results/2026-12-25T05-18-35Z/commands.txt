@@ -1,0 +1,12 @@
+# at 459d1f23a2, 2026-12-25T05:18Z, run by bash from the tree's root
+P='(^\s*|\s)//.*?(GUARD_EDIT_OK|\bGM\b|\b20\d\d-\d\d-\d\d|\b\d\d:\d\d(:\d\d)?Z|\bfeature \d+|\b\d{3} T\d+|\bT\d+\b|\bD\d+\b|\bFR-\d+|\bUS\d+\b|\bSC-\d+|\bRN-\d+|\bask:|\b(lane|check)-\d+|\b[rf]\d{2,}\b|\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b|/tmp/|/home/|/diagram/|~/)'
+n() { awk -F: '{s+=$NF} END {print s+0}'; }
+files=$(git ls-files 'rust/*.rs' | wc -l)
+all=$(git grep -cP '(^\s*|\s)//' -- 'rust/*.rs' | n)
+hist=$(git grep -cP "$P" -- 'rust/*.rs' | n)
+dated=$(git grep -cP '(^\s*|\s)//.*\b20\d\d-\d\d-\d\d' -- 'rust/*.rs' ':!*tests.rs' ':!*/tests/*' | n)
+edit=$(git grep -cP '^\s*//.*GUARD_EDIT_OK' -- 'rust/*.rs' | n)
+old=$(git grep -nP '^\s*//[/!](?!/)' -- 'rust/*.rs' | wc -l)
+other=$(git grep -nP '^\s*(/\*[*!]|#!?\[doc\b)' -- 'rust/*.rs' | wc -l)
+doc=$(git grep -nP '"--doc"|test --doc' -- 'rust/*.rs' Makefile scripts ':!*tests.rs' ':!*/tests/*' | wc -l)
+printf 'what\tcount\n%s\t%s\n%s\t%s\n%s\t%s\n%s\t%s\n%s\t%s\n%s\t%s\n%s\t%s\n%s\t%s\n' 'Rust files under rust/' "$files" 'comment lines' "$all" 'comment lines the history search finds' "$hist" 'comment lines outside the tests holding a date' "$dated" 'of the found, a GUARD_EDIT_OK line' "$edit" 'lines opening with /// or //!, a string literal'"'"'s among them' "$old" 'block or attribute doc comments' "$other" 'lines of code asking cargo for a doc test' "$doc"

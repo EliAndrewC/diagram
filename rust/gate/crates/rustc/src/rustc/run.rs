@@ -204,6 +204,7 @@ pub(super) fn cargo_seen(
 // time on tests while other trees waited to compile. A run whose build was not asked first (`built` false, as `check` in `rustc.rs`
 // calls it) compiles, so it holds the slot for its length. The run names its test targets (`--tests`), so cargo looks for no doctest:
 // none can stand, since a doctest lives in a `///` or `//!` comment and this repository allows only plain `//`.
+// PROCESS: CODE_COMMENT_SAYS_WHY.no_doctest
 pub(super) fn tested(
     world: &World,
     cmd: &str,

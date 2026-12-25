@@ -1,0 +1,23 @@
+{
+  "label": "RULED",
+  "summary": "A Rust comment says why the code is as it is, not how it came to be, and is written in one form, plain `//`",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the process reviewer's note RN-236 weighed; or a run whose comment lines holding a date, outside the tests, have grown"
+    }
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "rust/gate/crates/checks/src/checks/comment_form.rs refuses a doc marker on a line the change wrote, and rewrites it"},
+    {"kind": "tool", "what": "rust/gate/crates/rustc/src/rustc/run.rs and side.rs run a crate's test targets alone, so no doctest is asked for"}
+  ],
+  "self_assessment": [
+    {"kind": "tool", "what": "the comment lines holding history, the dated ones outside the tests, and the doc comments and doctest calls, counted by the commands in a run's commands.txt"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/checks/src/checks/comment_form/tests.rs", "why": "a file that cannot be read, a corner of the rewrite"},
+    {"tests": "rust/gate/crates/comments/src/comment_form/tests.rs", "why": "a corner of the lexer that finds a doc marker, how a held tree's work is told from its base, and which files take a comment and by which opener"},
+    {"tests": "rust/gate/crates/rustc/src/rustc/tests/side.rs", "why": "how a crate's built test binaries are run and in what order, not which kinds of test there are"}
+  ]
+}

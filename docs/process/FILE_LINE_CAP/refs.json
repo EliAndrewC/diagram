@@ -81,6 +81,8 @@
   "named_by": [
     "Makefile",
     "docs/guidance/engine/rust-code.md",
+    "docs/process/CODE_COMMENT_SAYS_WHY/history.md",
+    "docs/process/CODE_COMMENT_SAYS_WHY/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/why.md",
     "docs/process/MARKDOWN_SIZE_CAPPED/history.md",

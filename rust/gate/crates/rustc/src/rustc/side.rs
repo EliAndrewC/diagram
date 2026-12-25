@@ -115,6 +115,7 @@ pub(super) fn family_by_family<'a>(
 // `TMPDIR` (`leak_checked`) - in cargo's order, stopping at the first that fails as cargo does. No doctest runs, and none can stand,
 // since a doctest lives in a `///` or `//!` comment and this repository allows only plain `//`. Its `test` phase line is the whole
 // crate's run.
+// PROCESS: CODE_COMMENT_SAYS_WHY.no_doctest
 fn run_built(world: &World, manifest: &Path, (exes, readers): Binaries) -> Ran {
     let dir = manifest.parent().unwrap_or(Path::new("."));
     let began = std::time::SystemTime::now();

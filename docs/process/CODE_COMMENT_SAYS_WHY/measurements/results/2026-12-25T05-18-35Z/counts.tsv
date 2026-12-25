@@ -1,0 +1,9 @@
+what	count
+Rust files under rust/	4167
+comment lines	117156
+comment lines the history search finds	3440
+comment lines outside the tests holding a date	296
+of the found, a GUARD_EDIT_OK line	20
+lines opening with /// or //!, a string literal's among them	2
+block or attribute doc comments	0
+lines of code asking cargo for a doc test	0

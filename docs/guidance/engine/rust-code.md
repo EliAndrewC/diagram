@@ -1,7 +1,7 @@
 # How the Rust code is written
 
 Load this file when: you write or review Rust under `rust/` - an exception to a lint, a long function, a test's name or its inputs, a
-test of an outside service, a constant, or a list that repeats what the code already says.
+test of an outside service, a constant, a comment, or a list that repeats what the code already says.
 
 <!-- PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full -->
 <!-- PROCESS: FILE_LINE_CAP.over_bar_refused -->
@@ -53,6 +53,13 @@ Tests are written with the code and both run together; the one case that runs a 
 - **No magic string and no constant that depends on the machine in production code.** The repository's root above all is asked of git,
   never written out: it was `/gm-assistant` and is now `/diagram`. No check; `/diagram` is still written in places, for one in
   `rust/guard/shared/base/src/layout.rs` (seen 2026-12-19), which is no model for new code.
+
+## Comments
+
+<!-- PROCESS: CODE_COMMENT_SAYS_WHY.why_never_history -->
+A comment says why the code exists or what would surprise its next reader: no restatement of the code, no account of how it came to be,
+no person's name. A reason is never dropped with the history around it. No check. The standard:
+`docs/process/CODE_COMMENT_SAYS_WHY/`.
 
 ## A list that repeats the code is derived from it
 

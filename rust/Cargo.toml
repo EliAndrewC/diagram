@@ -103,6 +103,7 @@ too_many_lines = "deny"
 allow_attributes_without_reason = "deny"
 # ONE COMMENT FORM, PLAIN // (477 T576, T580): clippy reads no doc from a `//` comment, so it cannot see the `// # Errors` and
 # `// # Panics` sections the sweep kept; these two pedantic lints were red on every crate (807 and 20 sites, lane-530 attempt 1)
+# PROCESS: CODE_COMMENT_SAYS_WHY.one_comment_form
 missing_errors_doc = "allow"
 missing_panics_doc = "allow"
 # TWO PEDANTIC LINTS ALLOWED (477 T680, a deliberate deviation from clippy's pedantic set): of the 46 lint sites the lane's lint fix

@@ -2108,6 +2108,7 @@ builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree 
 	[ $$rc -ne 0 ] || "$$top/scripts/gates/builder-green.sh" record "$$held" $(CRATE) || rc=1; \
 	exit $$rc
 
+# PROCESS: CODE_COMMENT_SAYS_WHY.one_comment_form
 # ONE RUST COMMENT FORM (477 T576, the GM 2026-12-15): plain `//`, no `///` or `//!`; `make builder-checks` and the hand-in refuse one
 # a change wrote (`l7r-gate check comment-form --delta`), and this rewrites exactly those lines - ALL=1 every `.rs` file under rust/,
 # a `//!` header running straight into code given a blank line after it: the workspace's one-time sweep.

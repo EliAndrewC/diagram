@@ -143,6 +143,8 @@
     "docs/guidance/engine/rust-code.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
+    "docs/process/CODE_COMMENT_SAYS_WHY/history.md",
+    "docs/process/CODE_COMMENT_SAYS_WHY/refs.json",
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",

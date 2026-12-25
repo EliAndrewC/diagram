@@ -4,6 +4,7 @@ use super::only::{comments_only, work_base, HAND_IN_REFS};
 use super::{doc_marks, item_doc, module_header, opener, plain, text};
 use l7r_gate_core::ci::fixtures::{commit, git, repo};
 
+// Asserts CODE_COMMENT_SAYS_WHY.one_comment_form.
 #[test]
 fn a_comment_line_says_its_words_past_its_two_slashes() {
     assert_eq!(text("    // a"), Some("a"));
@@ -16,6 +17,7 @@ fn a_comment_line_says_its_words_past_its_two_slashes() {
     assert_eq!(text(""), None);
 }
 
+// Asserts CODE_COMMENT_SAYS_WHY.one_comment_form.
 #[test]
 fn the_module_header_is_the_top_comment_block_a_blank_line_or_an_inner_attribute_ends() {
     assert_eq!(
@@ -33,6 +35,7 @@ fn the_module_header_is_the_top_comment_block_a_blank_line_or_an_inner_attribute
     assert_eq!(module_header(""), "");
 }
 
+// Asserts CODE_COMMENT_SAYS_WHY.one_comment_form.
 #[test]
 fn an_item_s_doc_is_the_comment_run_directly_above_it_through_its_attributes() {
     let lines: Vec<&str> =
@@ -46,6 +49,7 @@ fn an_item_s_doc_is_the_comment_run_directly_above_it_through_its_attributes() {
     assert!(item_doc(&lines, 99).len() <= lines.len());
 }
 
+// Asserts CODE_COMMENT_SAYS_WHY.one_comment_form.
 #[test]
 fn a_doc_mark_is_found_in_code_and_never_in_a_literal_or_block_comment() {
     let source = concat!(
@@ -80,6 +84,7 @@ fn an_unclosed_literal_or_comment_runs_to_the_end() {
     assert!(doc_marks("let c = '\\").is_empty());
 }
 
+// Asserts CODE_COMMENT_SAYS_WHY.one_comment_form.
 #[test]
 fn plain_rewrites_the_marks_it_is_let_through_and_nothing_else() {
     let source = "//! head\n/// doc é\nconst A: &str = \"/// kept\";\n    //! inner\n";

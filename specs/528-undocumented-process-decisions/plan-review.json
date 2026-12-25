@@ -551,6 +551,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T10": {
+   "section_sha256": "5f0db16e0077407c902a58edc7a85a92777793506235147aeb1987e9e0368f54",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A new ident CODE_COMMENT_SAYS_WHY with three rules, written from the code as it stands and the source that decided each",
+     "class": "within",
+     "why": "The request asks for a new ident or new rules for what was decided since the idents were made, in their current state; FR-003 and FR-004 ask the same."
+    },
+    {
+     "id": "D2",
+     "summary": "Findings 09.28 and 03.10 become one rule, one_comment_form",
+     "class": "within",
+     "why": "They are one rule found twice; the GM's second message asks that duplicates be caught. All four findings are still documented."
+    },
+    {
+     "id": "D3",
+     "summary": "One new ident rather than two, and not a rule under the four neighbouring idents or the survey's second name ONE_WAY_OF_DOING_A_THING",
+     "class": "within",
+     "why": "FR-003 leaves the ident to the placement checklist, which the block applies with reasons recorded; it is the check against existing decisions the GM described, and it drops no finding."
+    },
+    {
+     "id": "D4",
+     "summary": "The standard is recorded although 505 left a process decision on comments out of its scope (RN-236); the card says no check holds new comments to it and RN-236 stays open",
+     "class": "within",
+     "why": "The GM's later request asks for exactly this documentation. FR-006 limits the feature to documentation and comments, so adding no check is the spec's bound, and stating the gap documents the current state."
+    },
+    {
+     "id": "D5",
+     "summary": "Citations at the named code, lint, make and builder-contract sites, and a short Comments section in rust-code.md for the standard no guide stated",
+     "class": "within",
+     "why": "The request asks for the annotation in the code and in the documentation; the section states a decision already made and is documentation under FR-006."
+    },
+    {
+     "id": "D6",
+     "summary": "Tests that assert a rule name it; the other tests are listed as untested by design, by file",
+     "class": "within",
+     "why": "FR-005 asks for citation where a finding is carried; the remainder is listed openly rather than omitted."
+    },
+    {
+     "id": "D7",
+     "summary": "The comment lines the search still finds are counted and recorded, not rewritten",
+     "class": "within",
+     "why": "The request is to document decisions and annotate them, not to apply them across the tree; the count is stated as the current state."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1057,6 +1107,58 @@
      "summary": "FEATURE_FILED_WITH_GM_APPROVAL/why.md, which said no decision owns the cap, now names this one",
      "class": "within",
      "why": "It brings a stale document to the current state, which the request covers."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T10 (the survey of 2026-12-24 found rules on how code comments are written that no process decision held)",
+    "### T10 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A new ident CODE_COMMENT_SAYS_WHY with three rules, written from the code as it stands and the source that decided each",
+     "class": "within",
+     "why": "The request asks for a new ident or new rules for what was decided since the idents were made, in their current state; FR-003 and FR-004 ask the same."
+    },
+    {
+     "id": "D2",
+     "summary": "Findings 09.28 and 03.10 become one rule, one_comment_form",
+     "class": "within",
+     "why": "They are one rule found twice; the GM's second message asks that duplicates be caught. All four findings are still documented."
+    },
+    {
+     "id": "D3",
+     "summary": "One new ident rather than two, and not a rule under the four neighbouring idents or the survey's second name ONE_WAY_OF_DOING_A_THING",
+     "class": "within",
+     "why": "FR-003 leaves the ident to the placement checklist, which the block applies with reasons recorded; it is the check against existing decisions the GM described, and it drops no finding."
+    },
+    {
+     "id": "D4",
+     "summary": "The standard is recorded although 505 left a process decision on comments out of its scope (RN-236); the card says no check holds new comments to it and RN-236 stays open",
+     "class": "within",
+     "why": "The GM's later request asks for exactly this documentation. FR-006 limits the feature to documentation and comments, so adding no check is the spec's bound, and stating the gap documents the current state."
+    },
+    {
+     "id": "D5",
+     "summary": "Citations at the named code, lint, make and builder-contract sites, and a short Comments section in rust-code.md for the standard no guide stated",
+     "class": "within",
+     "why": "The request asks for the annotation in the code and in the documentation; the section states a decision already made and is documentation under FR-006."
+    },
+    {
+     "id": "D6",
+     "summary": "Tests that assert a rule name it; the other tests are listed as untested by design, by file",
+     "class": "within",
+     "why": "FR-005 asks for citation where a finding is carried; the remainder is listed openly rather than omitted."
+    },
+    {
+     "id": "D7",
+     "summary": "The comment lines the search still finds are counted and recorded, not rewritten",
+     "class": "within",
+     "why": "The request is to document decisions and annotate them, not to apply them across the tree; the count is stated as the current state."
     }
    ]
   }

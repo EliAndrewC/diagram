@@ -13,6 +13,7 @@ mod strip;
 pub use opener::opener;
 pub use strip::strip;
 
+// PROCESS: CODE_COMMENT_SAYS_WHY.one_comment_form
 // What a comment line says, its `//` and one space after it dropped, or None for a line that is not a comment.
 #[must_use]
 pub fn text(line: &str) -> Option<&str> {

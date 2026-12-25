@@ -67,6 +67,7 @@ fn added(root: &Path) -> Added {
 }
 
 // Each real `///` or `//!` on a line the change added: (path, line, marker).
+// PROCESS: CODE_COMMENT_SAYS_WHY.one_comment_form
 fn found(root: &Path) -> Vec<(String, usize, &'static str)> {
     let mut out = Vec::new();
     for (path, lines) in added(root) {

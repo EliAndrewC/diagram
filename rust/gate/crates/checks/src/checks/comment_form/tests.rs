@@ -11,6 +11,7 @@ fn read(dir: &std::path::Path, rel: &str) -> String {
     std::fs::read_to_string(dir.join(rel)).unwrap()
 }
 
+// Asserts CODE_COMMENT_SAYS_WHY.one_comment_form.
 #[test]
 fn a_doc_marker_the_change_wrote_is_refused_and_one_it_found_or_quoted_is_not() {
     let dir = repo("comment-form");
@@ -57,6 +58,7 @@ fn a_doc_marker_the_change_wrote_is_refused_and_one_it_found_or_quoted_is_not() 
     );
 }
 
+// Asserts CODE_COMMENT_SAYS_WHY.one_comment_form.
 #[test]
 fn the_hand_in_s_named_base_is_the_delta_s_and_a_flag_is_asked() {
     let dir = repo("comment-form-base");
@@ -80,6 +82,7 @@ fn the_hand_in_s_named_base_is_the_delta_s_and_a_flag_is_asked() {
     assert_eq!(cli(&[]).code, 2);
 }
 
+// Asserts CODE_COMMENT_SAYS_WHY.one_comment_form.
 #[test]
 fn the_sweep_rewrites_every_rust_file_and_keeps_a_header_the_module_s() {
     let dir = repo("comment-form-all");

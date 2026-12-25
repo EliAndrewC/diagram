@@ -113,6 +113,8 @@
   "named_by": [
     ".claude/agents/verdict-apply.md",
     "Makefile",
+    "docs/process/CODE_COMMENT_SAYS_WHY/history.md",
+    "docs/process/CODE_COMMENT_SAYS_WHY/refs.json",
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/CLAUDE.md",
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",

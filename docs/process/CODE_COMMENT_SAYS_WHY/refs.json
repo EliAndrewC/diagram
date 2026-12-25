@@ -1,0 +1,150 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: CODE_COMMENT_SAYS_WHY.one_comment_form"
+    },
+    {
+      "file": "docs/guidance/engine/rust-code.md",
+      "citation": "<!-- PROCESS: CODE_COMMENT_SAYS_WHY.why_never_history -->"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/comment_form.rs",
+      "citation": "// PROCESS: CODE_COMMENT_SAYS_WHY.one_comment_form"
+    },
+    {
+      "file": "rust/gate/crates/comments/src/comment_form.rs",
+      "citation": "// PROCESS: CODE_COMMENT_SAYS_WHY.one_comment_form"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/run.rs",
+      "citation": "// PROCESS: CODE_COMMENT_SAYS_WHY.no_doctest"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/side.rs",
+      "citation": "// PROCESS: CODE_COMMENT_SAYS_WHY.no_doctest"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: CODE_COMMENT_SAYS_WHY.one_comment_form -->"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/guidance/engine/rust-code.md",
+    "docs/process/COVERAGE_FLOOR_FULL/refs.json",
+    "docs/process/FILE_LINE_CAP/refs.json",
+    "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/refs.json",
+    "docs/process/GUARD_EDIT_STATES_REASON/refs.json",
+    "rust/Cargo.toml",
+    "rust/gate/crates/checks/src/checks/comment_form.rs",
+    "rust/gate/crates/checks/src/checks/comment_form/tests.rs",
+    "rust/gate/crates/comments/src/comment_form.rs",
+    "rust/gate/crates/comments/src/comment_form/tests.rs",
+    "rust/gate/crates/rustc/src/rustc/run.rs",
+    "rust/gate/crates/rustc/src/rustc/side.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/side.rs",
+    "scripts/container/builder/common.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/CODE_COMMENT_SAYS_WHY/CLAUDE.md",
+      "name": "docs/records/measurements"
+    },
+    {
+      "file": "docs/process/CODE_COMMENT_SAYS_WHY/CLAUDE.md",
+      "name": "specs/505-code-comments/spec.md"
+    },
+    {
+      "file": "docs/process/CODE_COMMENT_SAYS_WHY/history.md",
+      "name": "477 T574"
+    },
+    {
+      "file": "docs/process/CODE_COMMENT_SAYS_WHY/history.md",
+      "name": "477 T576"
+    },
+    {
+      "file": "docs/process/CODE_COMMENT_SAYS_WHY/history.md",
+      "name": "477 T580"
+    },
+    {
+      "file": "docs/process/CODE_COMMENT_SAYS_WHY/history.md",
+      "name": "528 T10"
+    },
+    {
+      "file": "docs/process/CODE_COMMENT_SAYS_WHY/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/comment_form.rs"
+    },
+    {
+      "file": "docs/process/CODE_COMMENT_SAYS_WHY/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/comment_form/tests.rs"
+    },
+    {
+      "file": "docs/process/CODE_COMMENT_SAYS_WHY/ident.json",
+      "name": "rust/gate/crates/comments/src/comment_form/tests.rs"
+    },
+    {
+      "file": "docs/process/CODE_COMMENT_SAYS_WHY/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/run.rs"
+    },
+    {
+      "file": "docs/process/CODE_COMMENT_SAYS_WHY/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/side.rs"
+    },
+    {
+      "file": "docs/process/CODE_COMMENT_SAYS_WHY/measurements/CLAUDE.md",
+      "name": "rust/parked"
+    },
+    {
+      "file": "docs/process/CODE_COMMENT_SAYS_WHY/why.md",
+      "name": "rust/Cargo.toml"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "CODE_COMMENT_SAYS_WHY.one_comment_form"
+    },
+    {
+      "file": "docs/guidance/engine/rust-code.md",
+      "rule": "CODE_COMMENT_SAYS_WHY.why_never_history"
+    },
+    {
+      "file": "rust/Cargo.toml",
+      "rule": "CODE_COMMENT_SAYS_WHY.one_comment_form"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/comment_form.rs",
+      "rule": "CODE_COMMENT_SAYS_WHY.one_comment_form"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/comment_form/tests.rs",
+      "rule": "CODE_COMMENT_SAYS_WHY.one_comment_form"
+    },
+    {
+      "file": "rust/gate/crates/comments/src/comment_form.rs",
+      "rule": "CODE_COMMENT_SAYS_WHY.one_comment_form"
+    },
+    {
+      "file": "rust/gate/crates/comments/src/comment_form/tests.rs",
+      "rule": "CODE_COMMENT_SAYS_WHY.one_comment_form"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/run.rs",
+      "rule": "CODE_COMMENT_SAYS_WHY.no_doctest"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/side.rs",
+      "rule": "CODE_COMMENT_SAYS_WHY.no_doctest"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/side.rs",
+      "rule": "CODE_COMMENT_SAYS_WHY.no_doctest"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "CODE_COMMENT_SAYS_WHY.one_comment_form"
+    }
+  ]
+}

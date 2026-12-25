@@ -146,6 +146,7 @@ fn a_failing_binary_stops_its_crate_and_a_leak_fails_it() {
 
 // No `cargo test --doc` runs: no comment here is a doc comment, so a fence in one is no doctest, and a doc pass would cost seconds a
 // crate to run no test.
+// Asserts CODE_COMMENT_SAYS_WHY.no_doctest.
 #[test]
 fn no_doc_pass_runs() {
     let (root, world) = built("one");

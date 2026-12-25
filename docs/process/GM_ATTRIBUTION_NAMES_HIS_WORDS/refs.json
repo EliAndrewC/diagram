@@ -19,6 +19,8 @@
     }
   ],
   "named_by": [
+    "docs/process/CODE_COMMENT_SAYS_WHY/history.md",
+    "docs/process/CODE_COMMENT_SAYS_WHY/refs.json",
     "rust/gate/crates/checks/src/checks/gm_attributions.rs",
     "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs"
   ],
