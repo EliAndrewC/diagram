@@ -69,6 +69,10 @@
     },
     {
       "kind": "tool",
+      "what": "rust/gate/crates/task_brief/src/builder_brief/waits.rs cites it: a task whose line waits on an open task or a time ahead refused, SCHED_OK or none"
+    },
+    {
+      "kind": "tool",
       "what": "rust/guard/shared/queue/src/sched_pass.rs cites it: a recorded SCHED_OK pass kept until its pick changes or it lapses"
     },
     {
@@ -238,7 +242,7 @@
     },
     {
       "tests": "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
-      "why": "the brief's sizing, trees, repairs and records, no rule of this ident's (the brief cites departure_refused at its departure call alone)"
+      "why": "the brief's sizing, trees, repairs and records, no rule of this ident's but in the two tests that name wait_never_passed"
     },
     {
       "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/again.rs",

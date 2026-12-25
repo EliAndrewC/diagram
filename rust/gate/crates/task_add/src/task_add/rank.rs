@@ -1,4 +1,4 @@
-// PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit
+// PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit, BUILDER_SCHEDULING_POLICY.ruled_priority_given_unasked
 // THE RANK IS ASKED AT FILING. The scheduling policy (`l7r_queue::builder_queue::policy`) ranks a task by the class marks of its line, so
 // a speed-up or an urgent fix filed without its mark waits as plain work until someone notices. So `make task-add` asks for the mark
 // where the kind says the task is one of these, and refuses, nothing written, where the filing does not answer:

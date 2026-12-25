@@ -175,3 +175,23 @@
   can be like a high priority to fix" on a line that neither quoted nor named him.
 - **Taken**: `priority_asked`.
 - **Reopens**: a prioritized task found behind work off the list that could have waited, or its hand-in losing a swap to another's.
+
+## A wait that `SCHED_OK` passed: the escape's to set aside, or never (2026-12-20, 499 T41; documented 2026-12-25, 528 T73)
+
+- **Weighed**: `make builder-brief` asking the departure from the pick alone, which `SCHED_OK` passes, against refusing on the line's
+  `(waits: ...)` clause whatever the escape. 499 T37 was built while T32, which its line waited on, had not landed.
+- **Taken**: the refusal, `wait_never_passed`, with no escape; a time still ahead is refused alike since 501 T51.
+- **Weighed**: which ident holds it, this one or `POOL_TREES_KEPT_BUSY`, whose `ready_entry` says when an entry waits.
+- **Taken**: this one, weighed together with `departure_refused`: it is the limit of that rule's escape.
+- **Rejected**: `POOL_TREES_KEPT_BUSY`: it decides what is offered to a free tree, not what a brief asked by hand may pass.
+- **Reopens**: a brief refused for a wait that had ended, its line not yet reworded on `staging`.
+
+## Work already ruled high priority: marked when found, or when the GM names it (2026-12-24, RN-256; documented by 528 T73)
+
+- **Weighed**: high-impact work waiting for the GM to call each task a priority, against its taking the rank his rulings already give
+  its kind, from his words of 2026-12-24 in 524's request. 519 T34, T35 and T36, filed at 7:55 PM on 2026-12-23 as kind structural with
+  no `[perf]` and no benefit, had not been started at noon the next day.
+- **Taken**: `ruled_priority_given_unasked`, for the reason why.md gives; weighed together with `rank_order`, whose classes it applies.
+  How it is made to happen he left open; `make task-tag` writing `[perf]` and a benefit is 526 T14's.
+- **Rejected**: `POOL_TREES_KEPT_BUSY`: it fills a free tree by the order and gives no task its rank.
+- **Reopens**: the process review's answer on how it is made to happen.

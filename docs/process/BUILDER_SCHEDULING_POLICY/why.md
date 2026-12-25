@@ -54,6 +54,12 @@ remember them. So the order is one written record, every handout reads it, and a
   ranked it, and the pick may have moved since. The pick is `make builder-next`'s one offer: a run-list pick the lane's runner takes
   is not one, and a pick the brief refuses as built is passed over, because the brief and builder-next once named different
   picks over one state.
+- **`wait_never_passed`: `SCHED_OK` sets aside the policy's pick, never a wait.** The brief once asked the departure alone, so the
+  escape could let through a task whose own line said what it waited on, its work then built on a base that lacked what it was to build
+  on. It has no escape because the line is the record: a wait that no longer holds is reworded out of it, and every reader then sees
+  the same. A task briefed together with the one it waits on does not wait. Only the clause is read, after the line's tags or at its
+  end: in mid-line it is how a line quotes one. The other holds the ranking knows, a GM question or an `after`, meet
+  `departure_refused` instead. A repair the lane owes is briefed for its entry, not its task's line, so it is not asked.
 - **`pass_kept`: a pass that satisfied one turn alone was asked again at every turn.** One morning a held turn-end named two
   picks that could not be worked at alternate turns, each a forced turn, so a pass stands while its pick's state reads the
   same. No Stop records a pass now, the turn-end demand being retired (`POOL_TREES_KEPT_BUSY.idle_pick`); a pass already kept
@@ -63,6 +69,12 @@ remember them. So the order is one written record, every handout reads it, and a
   `make pool-hold CLEAR=1`, and lapses after 4 hours (`LAPSE_SECS`, a GUESS longer than a builder's usual task), and `make builder-next` lists those over an hour (`STALE_SECS`, a GUESS): three passes once outlived their
   reasons by hours. A pass naming an owed repair ends when that repair holds a tree; one naming a held tree, when that tree
   frees. A pass file that does not parse keeps nothing: failing open costs one wake naming the pick.
+- **`ruled_priority_given_unasked`: a ruling on a kind of work is a ruling on each task of that kind.** Work measured to save hours,
+  of a kind the GM had ruled should come first, was filed with its saving in prose and no tag, so the ranking never saw it and none of
+  it was started until he asked. He should not have to rank each task himself. The rule reaches what a ruling already covers and stops
+  there: the record's own lines stay his (`policy_record`). The tools hold part of it. `make task-add` asks a speed filing its benefit
+  and whether it blocks, and a fix its class (`perf_by_benefit`); a `structural` filing that saves time is asked neither, nothing
+  looks again at a standing task whose worth is learned later, and `make task-tag` writes `[blocking]` and `[bugfix]` alone.
 - **`follow_by_kind`: a kind of change that leaves more work behind follows further.** The GM asked that each category of task
   carry its own defaults for how many follow-ups join a run and how deep. Each kind's depth and cap is a GUESS read off its
   expected follow-ups a landed change (`BUILDER_PRE_REVIEW.follow_ups_by_kind`): `structural` 3 levels and 12 joined,

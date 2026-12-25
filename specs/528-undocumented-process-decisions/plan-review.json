@@ -3738,6 +3738,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T73": {
+   "section_sha256": "77e75a5fea856a0d40f49a35250c3bb1453c4b1551de8d75662028540bd62ada",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Both findings become rules of the standing ident BUILDER_SCHEDULING_POLICY, not a new ident or POOL_TREES_KEPT_BUSY",
+     "class": "within",
+     "why": "The GM asked for either new idents or new rules, checked against what already exists; FR-003 leaves the placement to the checklist, and the task line names this card."
+    },
+    {
+     "id": "D2",
+     "summary": "wait_never_passed: the brief refuses a task waiting on an open task or a time ahead, with no escape; the text adds what the survey lacked (briefed together does not wait, mid-line clause is prose, lane repair not asked)",
+     "class": "within",
+     "why": "FR-003 documents the current state; the additions describe what the code does today and carve nothing out of the request."
+    },
+    {
+     "id": "D3",
+     "summary": "ruled_priority_given_unasked: work that meets what was already ruled high priority is given its tag when that is found",
+     "class": "within",
+     "why": "RN-256's own words: a task with the properties already ruled high priority should have it without the GM saying so."
+    },
+    {
+     "id": "D4",
+     "summary": "RN-256 stays UNCOVERED in coverage.jsonl though the rule is on the card",
+     "class": "within",
+     "why": "The GM's question in RN-256 is how to make the omission not happen; a written rule does not answer it, and leaving it open claims no more than was done."
+    },
+    {
+     "id": "D5",
+     "summary": "The second rule is cited at rank.rs and the Makefile's task-tag, which hold part of it, the survey having named no site",
+     "class": "within",
+     "why": "FR-005 asks for citations where a finding is carried; these are the parts that carry it and the plan says they are partial."
+    },
+    {
+     "id": "D6",
+     "summary": "Only documents and comments change; the two faults found (task-add asks no time saved of structural or mechanism filings; task-tag writes no [perf] nor benefit) are filed as 527 T92 and 526 T14, landing before T93",
+     "class": "within",
+     "why": "FR-006 says exactly this: no tool's behavior changes and a fault found becomes a task. The GM asked for a documentation task."
+    },
+    {
+     "id": "D7",
+     "summary": "Rules written from named sources: the code and tests, 499 T41, 501 T51, RN-256 and the GM's words in 524's request",
+     "class": "within",
+     "why": "FR-004 asks that each reason come from a named source."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -7928,6 +7978,58 @@
      "summary": "That a builder is not asked the check is not fixed here; it is filed as F527.T95",
      "class": "within",
      "why": "The request is a documentation task, and FR-006 settles this case in terms: no tool's behavior changes and a fault found becomes a task. The fault is named and filed, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T73 (the survey of the builders' scheduling policy: a wait's refusal and a ruled priority stood on no card)",
+    "### T73 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Both findings become rules of the standing ident BUILDER_SCHEDULING_POLICY, not a new ident or POOL_TREES_KEPT_BUSY",
+     "class": "within",
+     "why": "The GM asked for either new idents or new rules, checked against what already exists; FR-003 leaves the placement to the checklist, and the task line names this card."
+    },
+    {
+     "id": "D2",
+     "summary": "wait_never_passed: the brief refuses a task waiting on an open task or a time ahead, with no escape; the text adds what the survey lacked (briefed together does not wait, mid-line clause is prose, lane repair not asked)",
+     "class": "within",
+     "why": "FR-003 documents the current state; the additions describe what the code does today and carve nothing out of the request."
+    },
+    {
+     "id": "D3",
+     "summary": "ruled_priority_given_unasked: work that meets what was already ruled high priority is given its tag when that is found",
+     "class": "within",
+     "why": "RN-256's own words: a task with the properties already ruled high priority should have it without the GM saying so."
+    },
+    {
+     "id": "D4",
+     "summary": "RN-256 stays UNCOVERED in coverage.jsonl though the rule is on the card",
+     "class": "within",
+     "why": "The GM's question in RN-256 is how to make the omission not happen; a written rule does not answer it, and leaving it open claims no more than was done."
+    },
+    {
+     "id": "D5",
+     "summary": "The second rule is cited at rank.rs and the Makefile's task-tag, which hold part of it, the survey having named no site",
+     "class": "within",
+     "why": "FR-005 asks for citations where a finding is carried; these are the parts that carry it and the plan says they are partial."
+    },
+    {
+     "id": "D6",
+     "summary": "Only documents and comments change; the two faults found (task-add asks no time saved of structural or mechanism filings; task-tag writes no [perf] nor benefit) are filed as 527 T92 and 526 T14, landing before T93",
+     "class": "within",
+     "why": "FR-006 says exactly this: no tool's behavior changes and a fault found becomes a task. The GM asked for a documentation task."
+    },
+    {
+     "id": "D7",
+     "summary": "Rules written from named sources: the code and tests, 499 T41, 501 T51, RN-256 and the GM's words in 524's request",
+     "class": "within",
+     "why": "FR-004 asks that each reason come from a named source."
     }
    ]
   }

@@ -507,6 +507,7 @@ fn past(args: &[String], cwd: &Path, e: &Env, sizing_ok: &str) -> l7r_gate_core:
 // A task whose line's `(waits: ...)` clause names a task with an open box is refused before any tree is taken, naming the wait,
 // `SCHED_OK` or none, the clause after its tags or ending its line; a bundle's own task is no wait, and once the box is ticked the
 // task is briefed.
+// Asserts BUILDER_SCHEDULING_POLICY.wait_never_passed.
 #[test]
 fn a_task_whose_wait_has_not_landed_is_refused_naming_the_wait() {
     let (dir, root) = world("brief-unlanded");
@@ -545,6 +546,7 @@ fn a_task_whose_wait_has_not_landed_is_refused_naming_the_wait() {
 
 // A task whose line waits until a UTC time still ahead is refused before any tree is taken, and briefed once it has come.
 // Found 2026-12-21: 501 T24 and T40, their dates in prose, were each briefed and their builders stopped.
+// Asserts BUILDER_SCHEDULING_POLICY.wait_never_passed.
 #[test]
 fn a_task_whose_time_has_not_come_is_refused_naming_the_time() {
     let (dir, root) = world("brief-untimely");
