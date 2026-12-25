@@ -1,6 +1,4 @@
 S834 fix crates=- files=- waits=session
 S835 fix crates=- files=- note=built inside 477 T424 (262bfe9789); tick it with 477 T424's landing, never brief it; waits on 477 T424 dropped: done at the move
-S836 fix crates=- files=- note=not built (its two stray archive parts stand on develop, 2026-12-13); briefed by the runner once 492 T41 records that ruling
-S864 fix crates=- files=- note=waits on 485 T176 dropped: done at the move
 S1010 fix crates=- files=- procedure=process-decision-conversion
 S1360 fix crates=- files=- waits=S1334
