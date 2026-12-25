@@ -2,11 +2,26 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": ".claude/agents/modal-depiction.md",
+      "citation": "<!-- PROCESS: MODAL_ONE_FOR_EVERY_MAP.true_everywhere -->"
+    },
+    {
+      "file": ".claude/agents/modal-form.md",
+      "citation": "<!-- PROCESS: MODAL_ONE_FOR_EVERY_MAP.true_everywhere -->"
+    },
+    {
+      "file": ".claude/agents/modal-research.md",
+      "citation": "<!-- PROCESS: MODAL_ONE_FOR_EVERY_MAP.true_everywhere -->"
+    },
+    {
       "file": "docs/guidance/maps/modals.md",
       "citation": "<!-- PROCESS: MODAL_ONE_FOR_EVERY_MAP.true_everywhere -->"
     }
   ],
   "named_by": [
+    ".claude/agents/modal-depiction.md",
+    ".claude/agents/modal-form.md",
+    ".claude/agents/modal-research.md",
     "docs/guidance/maps/modals.md",
     "l7r/diagram/interactive/page-drawing.md"
   ],
@@ -25,6 +40,18 @@
     }
   ],
   "rules": [
+    {
+      "file": ".claude/agents/modal-depiction.md",
+      "rule": "MODAL_ONE_FOR_EVERY_MAP.true_everywhere"
+    },
+    {
+      "file": ".claude/agents/modal-form.md",
+      "rule": "MODAL_ONE_FOR_EVERY_MAP.true_everywhere"
+    },
+    {
+      "file": ".claude/agents/modal-research.md",
+      "rule": "MODAL_ONE_FOR_EVERY_MAP.true_everywhere"
+    },
     {
       "file": "docs/guidance/maps/modals.md",
       "rule": "MODAL_ONE_FOR_EVERY_MAP.true_everywhere"
