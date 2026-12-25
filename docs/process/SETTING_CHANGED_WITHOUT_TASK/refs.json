@@ -39,6 +39,14 @@
     },
     {
       "file": "rust/guard/shared/lane_facts/src/knobs/list.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.placed_when_added"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/knobs/list.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.placed_when_added"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/knobs/list.rs",
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant"
     }
   ],
@@ -72,7 +80,15 @@
   "names": [
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
+      "name": "docs/settings/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
       "name": "docs/settings/knobs.json"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
+      "name": "docs/settings/sheets"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
@@ -85,6 +101,10 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "docs/records/measurements/2026-12-23/519-t23-shared-crate-cuts/results.md"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "docs/settings/sheets/general.md"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
@@ -113,6 +133,14 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "528 T17"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "529 T09"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "529 T10"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
@@ -161,6 +189,10 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/results/2026-12-25T05-24-00Z/commands.txt",
       "name": "rust/guard/shared/lane_facts/src/knobs/built_in.json"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/why.md",
+      "name": "specs/open/features/529-process-changes-learn/request.md"
     }
   ],
   "rules": [
@@ -214,6 +246,10 @@
     },
     {
       "file": "rust/guard/shared/lane/src/tiers/tests.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.placed_when_added"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/tiers/tests.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.read_from_the_record"
     },
     {
@@ -230,7 +266,15 @@
     },
     {
       "file": "rust/guard/shared/lane_facts/src/knobs/list.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.placed_when_added"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/knobs/list.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/knobs/tests.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.placed_when_added"
     },
     {
       "file": "rust/guard/shared/lane_facts/src/knobs/tests.rs",

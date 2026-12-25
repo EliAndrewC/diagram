@@ -158,11 +158,6 @@ pub fn record(clone: &Path) -> Result<Arc<Map<String, Value>>, String> {
     })
 }
 
-// How a knob is set, the fix every refusal of a value ends on.
-fn setting(name: &str) -> String {
-    format!("make tiers SET={name}=<value> REASON=\"<why>\"")
-}
-
 // The knob `name`'s value in the clone `clone`'s record: its entry's `state`, the default where the file or the entry is
 // missing.
 //
@@ -181,12 +176,12 @@ pub fn value(clone: &Path, name: &str) -> Result<String, String> {
             "the {name} entry of {} is MALFORMED (no state): {name} takes {} - {}",
             file.display(),
             knob.values(),
-            setting(name)
+            knob.setting()
         ));
     };
     match knob.takes(state) {
         Ok(()) => Ok(state.to_owned()),
-        Err(why) => Err(format!("{why} ({}) - {}", file.display(), setting(name))),
+        Err(why) => Err(format!("{why} ({}) - {}", file.display(), knob.setting())),
     }
 }
 

@@ -272,11 +272,11 @@ fn knobs(root: &Path) -> serde_json::Map<String, Value> {
     held.into_iter().filter(|(k, _)| named(k)).collect()
 }
 
-// The tiers' knobs as `make tiers` shows them, read from the switch record's home that the layout resolver names (the coordinator's
+// The tiers' knobs as `make tiers` shows them, the switches shown above them left out, read from the switch record's home that the layout resolver names (the coordinator's
 // tree, whichever tree asks), else from `root` where no git directory stands above it.
 fn tiers(root: &Path) -> String {
     let home = Layout::of(root).map_or_else(|| root.to_path_buf(), |l| l.switch_home());
-    l7r_lane::tiers::describe(&home)
+    l7r_lane::tiers::describe_knobs(&home)
 }
 
 fn described(name: &str, a: &Axis, default: &str) -> String {
