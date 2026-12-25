@@ -5,11 +5,12 @@
 // brief lifts none, so the hold ends by itself after [`HELD_S`].
 //
 // A CONVERSION'S HAND-IN FILES ITS OWN CLOSE-OUT ([`filed`]): a docs task of the conversion's feature, or of its successor where that
-// one is at its cap or Closed. One that stands already is used, so a second hand-in files no second.
+// one is at its cap or Closed; a standalone conversion's is a standalone task, which no cap holds. One that stands already is used, so a second hand-in files no second.
 
 use std::path::Path;
 
 use l7r_lane::pool_hold;
+use l7r_records::features::lookup::is_home_dir;
 use l7r_records::features::task_view;
 use l7r_records::procedure::close_out;
 
@@ -61,7 +62,13 @@ pub fn filed(
     if let Some(own) = close_out::open_task(root, number, task) {
         return Ok((own, String::new()));
     }
-    let Some(full) = cap::refusal(d) else {
+    // the standalone tasks have no cap
+    let full = if is_home_dir(d) {
+        None
+    } else {
+        cap::refusal(d)
+    };
+    let Some(full) = full else {
         return put((root, d), number, (number, task, ident), utc);
     };
     for (home, at) in close_out::homes(root, number).into_iter().skip(1).rev() {
@@ -83,7 +90,11 @@ fn put(
     (number, task, ident): (&str, &str, &str),
     utc: &str,
 ) -> Result<((String, String), String), String> {
-    let own = id::next_id(d)?;
+    let own = if is_home_dir(d) {
+        id::next_standalone(root, d)
+    } else {
+        id::next_id(d)?
+    };
     id::reserve(d, &own)?;
     task_view::open_new(d, &own, &close_out::title(number, task, ident), "Rule text")?;
     let mut said = format!("hand-in: {home} {own} filed, the close-out of {number} {task}\n");

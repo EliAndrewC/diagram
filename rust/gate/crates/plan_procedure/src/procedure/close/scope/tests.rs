@@ -290,6 +290,16 @@ fn a_subject_carries_its_own_task_alone() {
     assert!(!carries("483 T590: x", "483", "T59"));
     assert!(!carries("484 T59: x", "483", "T59"));
     assert!(!carries("x 483 T59", "483", "T59"));
+    // a standalone task's id stands alone, and a feature's never does
+    assert!(carries("S1010: converted", "standalone", "S1010"));
+    assert!(carries(
+        "standalone S1010: its close-out's rows",
+        "standalone",
+        "S1010"
+    ));
+    assert!(!carries("S10100: x", "standalone", "S1010"));
+    assert!(!carries("S1010 filed from x", "standalone", "S1010"));
+    assert!(!carries("T59: x", "483", "T59"));
 }
 
 // A session's commit about a task, its subject the task's possessive or its filing, is no commit of the task's, so the
@@ -1039,3 +1049,26 @@ fn a_full_feature_s_successor_s_records_are_in_scope() {
 }
 
 mod told;
+
+// Catches a standalone conversion's commit unread, its subject opening with its id alone, and its queue file out of scope.
+#[test]
+fn a_standalone_conversion_s_commits_and_queue_file_are_its_own() {
+    let root = repo();
+    let made = |subject: &str| {
+        git(&root, &["commit", "-q", "--allow-empty", "-m", subject]);
+        git(&root, &["rev-parse", "HEAD"]).trim().to_owned()
+    };
+    let own = made("S10: X_Y converted");
+    let rows = made("standalone S10: its close-out's rows");
+    made("S100: another");
+    let read = commits_of(&root, "standalone", "S10").unwrap();
+    assert_eq!(read, [rows, own]);
+    let scope = Scope {
+        ident: "X_Y",
+        feature: "standalone-tasks",
+        declared: &[],
+    };
+    let queue = l7r_base::names::QUEUE_FILE;
+    assert!(scope.by_path(&format!("specs/open/standalone-tasks/{queue}")));
+    assert!(!scope.by_path(&format!("specs/open/features/485-f/{queue}")));
+}

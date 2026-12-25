@@ -1,7 +1,10 @@
 // A close-out as its own task: a conversion's hand-in files a task tagged `[procedure: close-out]`, `the close-out of <feature> T<n>,
-// ...`, and every tool that asks which conversion a close-out closes reads that line here.
+// ...` - `the close-out of standalone S<n>, ...` where the conversion is a standalone task -, and every tool that asks which conversion a close-out closes reads that line here.
 
 use std::path::{Path, PathBuf};
+
+use l7r_base::names::STANDALONE;
+use l7r_base::py_text::is_standalone;
 
 use crate::features::lookup::{feature as found, At};
 use crate::features::{successors, tasks::open_text};
@@ -33,8 +36,12 @@ pub fn closes(line: &str) -> Option<(String, String)> {
     let feature = words.next()?;
     let task = words.next()?.trim_end_matches([',', ':', '.']);
     let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
-    (digits(feature) && task.strip_prefix('T').is_some_and(digits))
-        .then(|| (feature.to_owned(), task.to_owned()))
+    let named = if feature == STANDALONE {
+        is_standalone(task)
+    } else {
+        digits(feature) && task.strip_prefix('T').is_some_and(digits)
+    };
+    named.then(|| (feature.to_owned(), task.to_owned()))
 }
 
 // The open close-out task of `task` of feature `feature` in `text`, a tasks.md's.
@@ -146,9 +153,29 @@ mod tests {
             "the close-out of 500 T",
             "the close-out of 500",
             "a close-out",
+            "the close-out of standalone T50",
+            "the close-out of 500 S50",
         ] {
             assert_eq!(closes(&tagged(bad, NAME)), None, "{bad}");
         }
+    }
+
+    // Catches the close-out of a standalone conversion read as none, or unfound among the standalone tasks' files (S1010, 2026-12-25).
+    #[test]
+    fn a_standalone_conversion_s_close_out_is_found_among_the_standalone_tasks() {
+        let own = title(STANDALONE, "S50", "SOME_RULE");
+        assert_eq!(closes(&own), Some((STANDALONE.into(), "S50".into())));
+        let dir = l7r_base::tempdir::TempDir::new("close-out-standalone");
+        let home = dir.join("specs/open/standalone-tasks");
+        assert_eq!(open_task(&dir, STANDALONE, "S50"), None);
+        std::fs::create_dir_all(&home).unwrap();
+        crate::features::task_view::open_new(&home, "S51", &own, "Rule text").unwrap();
+        assert_eq!(
+            open_task(&dir, STANDALONE, "S50"),
+            Some((STANDALONE.into(), "S51".into()))
+        );
+        assert_eq!(open_task(&dir, STANDALONE, "S5"), None);
+        assert_eq!(homes(&dir, STANDALONE), [(STANDALONE.to_owned(), home)]);
     }
 
     #[test]

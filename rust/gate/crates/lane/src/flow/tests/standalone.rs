@@ -8,7 +8,7 @@ use l7r_gate_land_carry::eject_revert::{eject, Ejection};
 
 use super::{handed, World, DEVELOP, STAGING, WORK};
 
-const KEY: &str = "standalone";
+pub(super) const KEY: &str = "standalone";
 const OPEN: &str = "specs/open/standalone-tasks/S2.md";
 const CLOSED: &str = "specs/closed/standalone-tasks/S2.md";
 const OWN: &str = "---\nid: S2\ntitle: the flow's own task\nkind: mechanism/tooling\nresearch: rendering\n---\n\nWhy.\n";
@@ -19,7 +19,7 @@ fn filed(w: &World) -> String {
 }
 
 // [`filed`], with the files `others` (path, text) in the same filing.
-fn filed_beside(w: &World, others: &[(&str, &str)]) -> String {
+pub(super) fn filed_beside(w: &World, others: &[(&str, &str)]) -> String {
     let filing = w.root.parent().unwrap().join("filing");
     let at = filing.to_string_lossy().into_owned();
     git(
@@ -44,7 +44,7 @@ fn filed_beside(w: &World, others: &[(&str, &str)]) -> String {
 }
 
 // The standalone tasks' files as `rev` holds them, open and closed.
-fn files(w: &World, rev: &str) -> Vec<String> {
+pub(super) fn files(w: &World, rev: &str) -> Vec<String> {
     let names = git(
         &w.root,
         &[
@@ -116,7 +116,7 @@ fn a_standalone_task_ejected_is_open_again() {
     assert_eq!(open[0].tasks, ["S2"]);
 }
 
-const RECORD: &str = "specs/open/standalone-tasks/plan-review.json";
+pub(super) const RECORD: &str = "specs/open/standalone-tasks/plan-review.json";
 
 // `task`'s hand-in from the pool tree.
 fn hand_in(w: &World, task: &str) -> Reply {

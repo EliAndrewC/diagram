@@ -1,5 +1,5 @@
 // A TASK FILED AS A FILE OF ITS OWN, as every new task is: a feature's by `make task-add F=` (`tasks/F498.T06.md` in its directory), a
-// standalone one by `FORM=file` with no `F=` (`S123`), so that a forgotten `F=` files none. It adds one file and changes no other tracked one. The file is written
+// standalone one by `F=standalone`, or by `FORM=file` with no `F=` (`S123`), so that a forgotten `F=` files none. It adds one file and changes no other tracked one. The file is written
 // by `l7r_records::features::task_file` and read back by it first, so that none is filed malformed.
 //
 // WHERE EACH THING GOES. The title's leading tags, which the same rules ask for as on a line ([`super::marked`]), become fields: `[kind:
@@ -350,7 +350,9 @@ pub(super) fn cli(
     no_note(env)?;
     let (title, wrapped) = marked(&tagged, &root, performance, env, need_kind)?;
     let place = super::priority::asked(&title, env, need_kind)?;
-    let (home, section_path) = home(&root, cwd, args.first(), &title, &section, env)?;
+    // the standalone tasks' home named as a feature is (`F=standalone`, a brief's own word for it) files a standalone task
+    let feature = args.first().filter(|f| !lookup::is_home(f));
+    let (home, section_path) = home(&root, cwd, feature, &title, &section, env)?;
     // the root, not the folder, which may not stand yet: both answer for the clone's review tier
     let list = super::checklist::asked((&root, &root), &title, &section_path, env, need_kind)?;
     let quick = super::quick_of(&root, env)?;

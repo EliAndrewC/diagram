@@ -133,6 +133,10 @@ fn a_close_out_task_s_run_leaves_its_one_commit_to_its_builder() {
     let (result, _) = dry_run(&next, "");
     let owed = result.contains("owed: make builder-done T=T3 F=486");
     assert!(owed, "{result}");
+    let alone = json!({"tree": "/diagram/.worktrees/light1", "feature": "standalone", "task": "S136", "as": "S140"});
+    let (result, _) = dry_run(&alone, "");
+    let owed = result.contains("owed: make builder-done T=S140 F=standalone");
+    assert!(owed, "{result}");
     let applied = |c: &str| c.contains(" VERDICT=") && !c.contains(" HELD=1");
     assert!(!calls.iter().any(|c| applied(&c.to_string())), "{sent}");
 }
@@ -147,6 +151,7 @@ fn a_pool_tree_and_a_close_out_task_go_together_or_nothing_runs() {
         ("/w/diagram-b3", ""),
         ("/diagram/.worktrees/lightly", "T140"),
         ("/diagram/.worktrees/light1", "500 T140"),
+        ("/diagram/.worktrees/light1", "500:S140"),
     ] {
         let (result, calls) = dry_run(&json!({"tree": tree, "as": own}), "");
         assert!(calls.is_empty(), "{tree}: {calls:?}");

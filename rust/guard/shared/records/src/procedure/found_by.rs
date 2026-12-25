@@ -38,9 +38,15 @@ pub fn open(root: &Path, (number, task): (&str, &str), named: &str) -> Result<St
             out.extend(lines(&d, &home, |own, _| id_key(own) == key)?);
         }
     }
-    let far = [format!("{number} {task}"), format!("F{number}.{task}")];
+    // a standalone task goes by its id alone, wherever the line that names it stands
+    let far = if number == STANDALONE {
+        [task.to_owned(), format!("{number} {task}")]
+    } else {
+        [format!("{number} {task}"), format!("F{number}.{task}")]
+    };
     let near = [&far[..], &[format!("by {task}"), format!("in {task}")]].concat();
-    for (home, d) in &homes {
+    // the standalone tasks are read below, for any conversion
+    for (home, d) in homes.iter().filter(|(home, _)| home != STANDALONE) {
         let words = if home == number { &near[..] } else { &far[..] };
         out.extend(lines(d, home, |_, line| finds(line, words))?);
     }

@@ -106,3 +106,24 @@ fn a_feature_or_a_list_that_cannot_be_read_is_an_error() {
     assert!(open(&d, ("485", "T136"), "486 T1").is_err());
     assert!(open(&d, ("486", "T1"), "").is_err());
 }
+
+// Catches a standalone conversion's faults left out, listed twice, or named by the home's key, which no reader of the list takes.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed.
+#[test]
+fn a_standalone_conversion_s_faults_are_found_once_each_by_their_ids() {
+    let d = TempDir::new("found-by-standalone");
+    let alone = "open/standalone-tasks";
+    file(&d, (alone, "S7"), "the wait S10 met", "");
+    file(&d, (alone, "S8"), "of S100", "");
+    file(&d, (alone, "S9"), "named by the report", "");
+    let closing = "procedure: close-out\n";
+    file(
+        &d,
+        (alone, "S11"),
+        "the close-out of standalone S10",
+        closing,
+    );
+    let said = open(&d, ("standalone", "S10"), "S9").unwrap();
+    let ids: Vec<&str> = said.lines().filter_map(|l| l.split(' ').next()).collect();
+    assert_eq!(ids, ["S7", "S9"]);
+}

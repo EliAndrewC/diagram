@@ -31,7 +31,7 @@ const { tree: TREE, feature: F, task: T, ident: ID } = A
 // Read by the tree's directory name as the pool names it (`l7r_base::builder_pool`), a script reaching no registry.
 const POOL_TREE = /(?:^|[/-])(?:b|light)\d+\/*$/
 const AS = A.as || ''
-if (AS && !/^(\d+:)?T\d+$/.test(AS)) throw new Error(`close-out: as ${AS} refused, nothing run - it is the close-out task's own id, T<n>, or <feature>:T<n> in a successor`)
+if (AS && !/^((\d+:)?T|S)\d+$/.test(AS)) throw new Error(`close-out: as ${AS} refused, nothing run - it is the close-out task's own id, T<n> or a standalone S<n>, or <feature>:T<n> in a successor`)
 const [ownT, ownF = F] = AS.split(':').reverse()
 if (POOL_TREE.test(String(TREE)) !== !!AS) throw new Error(`close-out: tree ${TREE} refused, nothing run (500 T62) - ${AS ? `as ${AS} is a close-out task's own form, run in the pool tree held for it` : `a builder's pool tree closes out only as its close-out task: give as: '<that task>', or run ${F} ${T}'s in its own tree: make paperwork-tree FOR=close-out-${F}-${T}, its path as tree`}`)
 const HELD = AS ? ' HELD=1' : ''
@@ -236,7 +236,7 @@ const said = r => {
   const line = String(r.line || '')
   const flat = String(r.text || '').replace(/\s+/g, ' ').trim()
   const more = flat.startsWith(line) ? flat.slice(line.length).trim() : flat
-  if (!failed(r) || !more || line.includes(more) || /^T\d+$/.test(more)) return line
+  if (!failed(r) || !more || line.includes(more) || /^[ST]\d+$/.test(more)) return line
   return `${line} ${more.length > STOP_TEXT_MAX ? `${more.slice(0, more.lastIndexOf(' ', STOP_TEXT_MAX))} ...` : more}`
 }
 
@@ -361,7 +361,7 @@ const builderRound = async (step, verdict, what, title = what) => {
   let filed = file.r
   // the feature the round is filed in, and its task
   const home = filesIn
-  const id = filed && (filed.ok ? filed.line : (String(filed.text).match(/^\s*(T\d+)\b/) || [])[1])
+  const id = filed && (filed.ok ? filed.line : (String(filed.text).match(/^\s*([ST]\d+)\b/) || [])[1])
   const brief = `make builder-brief T=${id} F=${home} KIND=fix CLOSE_OUT=${closeIn(home)}`
   const asksBrief = ask => id && failed(filed) && (NO_TREE.test(filed.line) || (ask === 1 && rerunAt(`${step} brief`)))
   for (let ask = 1; asksBrief(ask) && ask <= BRIEF_ASKS; ask++) {
@@ -618,12 +618,12 @@ const fileCode = async (pass, code) => {
     const rank = faults.some(c => WRONG_WRITE.test(c.note)) ? ' DETECTION=1' : ' BLOCKING=0'
     const items = faults.map((c, n) => `${faults.length > 1 ? `(${n + 1}) ` : ''}${fileable(c.key)} - ${fileable(c.note)}`).join('; ')
     const { r, step } = await filing(`drift${pass} code ${i + 1} file`, f => `Run: cd ${TREE} && make task-add F=${f} KIND=local/tooling${rank} PRIORITY=no TYPE="Rule text" TITLE="${ID}: the code disagrees with the decision's text, which stands (process-drift in ${taskIn(f)}'s close-out): ${items}"\nReturn the id it printed in line.`, 'Claims')
-    const id = !failed(r) && (r.line.match(/\bT\d+\b/) || [])[0]
+    const id = !failed(r) && (r.line.match(/\b[ST]\d+\b/) || [])[0]
     if (!id) {
       stoppedStep = step
       return { stop: `${step} filed no task: ${said(r)}` }
     }
-    filedCode.push(...faults.map(c => ({ key: c.key, feature: filesIn, id, note: c.note, reopens: c.reopens })))
+    filedCode.push(...faults.map(c => ({ key: c.key, feature: id[0] === 'S' ? '' : filesIn, id, note: c.note, reopens: c.reopens })))
   }
   return {}
 }

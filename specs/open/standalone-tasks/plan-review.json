@@ -580,6 +580,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S1505 (a standalone conversion's hand-in was refused, 2026-12-25)": {
+   "sha256": "9646c061a4b6be621e5e0c9897564477c53d63d438f24b44effae14ca4ccf7ec",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1505 Approach (checklist part A)": {
+   "sha256": "35692208ff72294a934f16fd03ed2b869071848e26c073f659a78447d4f63449",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3316,6 +3328,70 @@
      "why": "It is the part of this task's own cause that round 1 refused to have left out."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S1505 (a standalone conversion's hand-in was refused, 2026-12-25)",
+    "### S1505 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "A standalone conversion's close-out is filed as a standalone task with the next S<n>, no cap asked; a feature's conversion keeps its cap",
+     "class": "within",
+     "why": "The task asks exactly this: file it as a standalone task, never under the cap. The feature cap was not asked to move."
+    },
+    {
+     "id": "2",
+     "summary": "closes reads 'standalone S<n>' beside '<digits> T<n>' and refuses the mixed forms; task_for, homes, open_task and their callers follow",
+     "class": "within",
+     "why": "The named readers and callers are all covered. A mixed form names no task that can exist, so refusing it leaves out nothing asked for."
+    },
+    {
+     "id": "3",
+     "summary": "The home's review and arbiter records, its queue file and the standalone tasks' files count as a standalone conversion's own records",
+     "class": "within",
+     "why": "Parity with a feature's tasks/ files, needed for the hand-in and close-out to work; leaves out nothing asked."
+    },
+    {
+     "id": "4",
+     "summary": "A standalone task's commit subject is read as opening S<n>: with no feature",
+     "class": "within",
+     "why": "Needed for the close-out to find the conversion's commits; adds a reading and removes none."
+    },
+    {
+     "id": "5",
+     "summary": "Found tasks: the home is read once, each task named S<n>",
+     "class": "within",
+     "why": "The same standalone naming carried to the found-task reader."
+    },
+    {
+     "id": "6",
+     "summary": "make task-add F=standalone files a standalone task, as FORM=file with no F= does; a filing with neither is still refused",
+     "class": "within",
+     "why": "Lets the close-out file its fix rounds and faults for a standalone conversion; the refusal kept is the existing one."
+    },
+    {
+     "id": "7",
+     "summary": "The close-out workflow's as and reply ids take S<n>",
+     "class": "within",
+     "why": "The close-out the task wants filed is run by this workflow, so it must read the id."
+    },
+    {
+     "id": "A6/A9",
+     "summary": "Done is the lane flow test taking a standalone conversion from hand-in to a commit ticking both, plus a test of every listed site",
+     "class": "within",
+     "why": "The task asks for the lane flow test to be extended; this does so and adds site tests."
+    },
+    {
+     "id": "A5",
+     "summary": "Lands before S1010's second hand-in, which stays a separate later step",
+     "class": "within",
+     "why": "The task says S1010 is handed in again once this is live."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4640,6 +4716,68 @@
      "summary": "S1500 is built in this task's landing",
      "class": "within",
      "why": "It is the part of this task's own cause that round 1 refused to have left out."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S1505": {
+   "section_sha256": "035983606ca47b82052778427397861f55ba1a64f3e9c246d72b8ff22eec443f",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "A standalone conversion's close-out is filed as a standalone task with the next S<n>, no cap asked; a feature's conversion keeps its cap",
+     "class": "within",
+     "why": "The task asks exactly this: file it as a standalone task, never under the cap. The feature cap was not asked to move."
+    },
+    {
+     "id": "2",
+     "summary": "closes reads 'standalone S<n>' beside '<digits> T<n>' and refuses the mixed forms; task_for, homes, open_task and their callers follow",
+     "class": "within",
+     "why": "The named readers and callers are all covered. A mixed form names no task that can exist, so refusing it leaves out nothing asked for."
+    },
+    {
+     "id": "3",
+     "summary": "The home's review and arbiter records, its queue file and the standalone tasks' files count as a standalone conversion's own records",
+     "class": "within",
+     "why": "Parity with a feature's tasks/ files, needed for the hand-in and close-out to work; leaves out nothing asked."
+    },
+    {
+     "id": "4",
+     "summary": "A standalone task's commit subject is read as opening S<n>: with no feature",
+     "class": "within",
+     "why": "Needed for the close-out to find the conversion's commits; adds a reading and removes none."
+    },
+    {
+     "id": "5",
+     "summary": "Found tasks: the home is read once, each task named S<n>",
+     "class": "within",
+     "why": "The same standalone naming carried to the found-task reader."
+    },
+    {
+     "id": "6",
+     "summary": "make task-add F=standalone files a standalone task, as FORM=file with no F= does; a filing with neither is still refused",
+     "class": "within",
+     "why": "Lets the close-out file its fix rounds and faults for a standalone conversion; the refusal kept is the existing one."
+    },
+    {
+     "id": "7",
+     "summary": "The close-out workflow's as and reply ids take S<n>",
+     "class": "within",
+     "why": "The close-out the task wants filed is run by this workflow, so it must read the id."
+    },
+    {
+     "id": "A6/A9",
+     "summary": "Done is the lane flow test taking a standalone conversion from hand-in to a commit ticking both, plus a test of every listed site",
+     "class": "within",
+     "why": "The task asks for the lane flow test to be extended; this does so and adds site tests."
+    },
+    {
+     "id": "A5",
+     "summary": "Lands before S1010's second hand-in, which stays a separate later step",
+     "class": "within",
+     "why": "The task says S1010 is handed in again once this is live."
     }
    ],
    "verdict": "CLEAR"

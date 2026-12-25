@@ -19,7 +19,7 @@ replaces: plan review
 
 Run by `make builder-brief` before the tree is taken; a refusal names what stands in the way.
 
-- The task line names one conversion, `the close-out of <feature> T<n>`, its box still open.
+- The task line names one conversion, `the close-out of <feature> T<n>`, or `the close-out of standalone S<n>`, its box still open.
 - No paperwork tree is closing that conversion out already (`paperwork-close-out-<feature>-T<n>`).
   - Pitfall: a close-out started by hand or by a script stands in no pool registry; its tree's name is what shows it.
 

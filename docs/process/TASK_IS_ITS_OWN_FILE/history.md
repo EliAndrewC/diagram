@@ -59,3 +59,11 @@
 - **Rejected**: a set type for every tool's task whose line shows none: a guess would be wrong and look right (the same section).
 - **Taken**: `type_owed`, in the filing and in the reader, in the new layout alone.
 - **Reopens**: a kind of work that none of the eleven types holds.
+
+## `F=standalone` files one too (2026-12-25, S1505)
+
+- **Weighed**: what the filings of a standalone conversion's close-out ask for, which name the feature they serve as `F=standalone`, as a
+  builder's brief does.
+- **Rejected**: each of them changed to `FORM=file` with no `F=`: every script and brief that names a task's feature would need the exception.
+- **Taken**: `standalone_task` is asked for by `F=standalone` too. A filing that names nothing is refused as before.
+- **Reopens**: a task filed as a standalone one by mistake through `F=standalone`.

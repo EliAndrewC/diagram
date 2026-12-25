@@ -7,6 +7,7 @@ use l7r_gate_core::Reply;
 use l7r_queue::builder_queue::Verdict;
 use l7r_records::procedure::close_out;
 
+use super::standalone::{filed_beside, files, KEY, RECORD};
 use super::{handed, World, FEATURE, SPEC, STAGING};
 
 const PROCEDURE: &str = "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n";
@@ -102,4 +103,81 @@ fn a_conversion_handed_in_is_closed_out_in_a_light_tree_and_one_hand_in_ticks_bo
         w.tasks_at(&done)
     );
     assert_eq!(picked(), None);
+}
+
+// The pool tree at `staging`'s tip, held for the standalone `task`.
+fn taken(w: &World, task: &str) {
+    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+    let mut trees = builder_pool::read_all(&w.common);
+    for t in trees.iter_mut().filter(|t| t.tree == w.tree) {
+        KEY.clone_into(&mut t.feature);
+        t.tasks = vec![task.to_owned()];
+    }
+    builder_pool::write(&w.common, &trees).unwrap();
+}
+
+// A standalone conversion's hand-in files its close-out as a standalone task and leaves the conversion open to it; the close-out's one
+// hand-in ticks both. Catches the refusal of S1010's (2026-12-25), whose close-out had nowhere to be filed.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task.
+#[test]
+fn a_standalone_conversion_is_closed_out_by_a_standalone_task() {
+    const CONVERSION: &str = "specs/open/standalone-tasks/S3.md";
+    let w = World::new("flow-standalone-closing");
+    let text = "---\nid: S3\ntitle: convert `X_Y`\nkind: docs/tooling\nprocedure: process-decision-conversion\nresearch: rendering\n---\n";
+    let procedures = ["process-decision-conversion", "close-out"]
+        .map(|name| format!("docs/process/procedures/{name}.md"));
+    let [first, second] = procedures.each_ref().map(String::as_str);
+    let procedure = PROCEDURE;
+    filed_beside(
+        &w,
+        &[(CONVERSION, text), (first, procedure), (second, procedure)],
+    );
+    taken(&w, "S3");
+    let arbiter = "specs/open/standalone-tasks/arbiter.jsonl";
+    let ruled = |of: &str| {
+        let row = format!("{{\"trigger\": \"ask:{of}\", \"kind\": \"ask\", \"asked\": \"n\", \"ruling\": \"continue\", \"what\": \"n\"}}\n");
+        put(&w.tree, arbiter, &row);
+    };
+    let hand = |task: &str, msg: &str| {
+        let var = |name: &str| match name {
+            "MSG" => msg.to_owned(),
+            _ => String::new(),
+        };
+        let args = [task.to_owned(), KEY.to_owned()];
+        handed(&l7r_gate_land::hand_in_with(&args, &w.tree, &var));
+    };
+    ruled("x-y");
+    hand(
+        "S3",
+        "S3: X_Y converted\n\nLeaves open: S3\n\nDecisions: none",
+    );
+    let tip = w.tip(STAGING);
+    let own = "specs/open/standalone-tasks/S4.md";
+    let stand = files(&w, &tip);
+    assert!(
+        stand.iter().any(|f| f == own) && stand.iter().any(|f| f == CONVERSION),
+        "{stand:?}"
+    );
+    let filed = git(&w.root, &["show", &format!("{tip}:{own}")]);
+    assert!(
+        filed.contains("title: the close-out of standalone S3, "),
+        "{filed}"
+    );
+    let said = git(&w.root, &["log", "-1", "--format=%B", &tip]);
+    assert!(said.contains("Leaves open: S3 -> S4"), "{said}");
+
+    // the record written as `make procedure-close` writes it, and the close-out handed in
+    taken(&w, "S4");
+    ruled("x-y-closed");
+    let row = "{\"verdict\": \"CLEAR\", \"as\": \"procedure\"}";
+    let rows = format!("{{\"tasks\": {{\"S3\": {row}, \"S4\": {row}}}}}\n");
+    put(&w.tree, RECORD, &rows);
+    hand("S4", "S4: X_Y closed out\n\nDecisions: none");
+    let done = w.tip(STAGING);
+    assert_eq!(w.tip(&format!("{done}^")), tip);
+    let stand = files(&w, &done);
+    for closed in ["S3", "S4"] {
+        let at = format!("specs/closed/standalone-tasks/{closed}.md");
+        assert!(stand.contains(&at), "{stand:?}");
+    }
 }

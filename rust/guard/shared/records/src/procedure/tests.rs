@@ -69,6 +69,34 @@ fn a_file_under_a_records_directory_is_a_record() {
     }
 }
 
+// Catches a standalone conversion's own records refused as out of its scope, and another feature's, or a file beside them, let in.
+// Asserts PROCEDURE_BY_TASK_KIND.one_decision_in_scope.
+#[test]
+fn the_standalone_tasks_records_are_a_standalone_conversion_s() {
+    let of = |p: &str| is_conversion_record("standalone-tasks", p);
+    for p in [
+        "specs/open/standalone-tasks/plan-review.json",
+        "specs/open/standalone-tasks/arbiter.jsonl",
+        "specs/open/standalone-tasks/S12.md",
+        "specs/closed/standalone-tasks/S7.md",
+        "docs/process/claims-index.json",
+    ] {
+        assert!(of(p), "{p}");
+    }
+    for p in [
+        "specs/open/standalone-tasks/notes.md",
+        "specs/open/standalone-tasks-old/plan-review.json",
+        "specs/9001-x/plan-review.json",
+        "specs/open/features/9001-x/tasks/F9001.T1.md",
+    ] {
+        assert!(!of(p), "{p}");
+    }
+    assert!(!is_conversion_record(
+        "9001-x",
+        "specs/open/standalone-tasks/S12.md"
+    ));
+}
+
 // A file in the shape of `process-decision-conversion.md`: prose and a PROCESS comment before the first part, and pitfall lines nested
 // under the steps of every part, the close-out's among them.
 const WHOLE: &str = "# The x procedure\n\nLoad this file when: ...\n\n<!-- PROCESS: GUESS -->\n\n## Opening check\n\nreplaces: plan review\n\nRun first.\n\n- The task line names one ident.\n  - A change past it is not of this kind.\n\n## Working checklist\n\n- Read each source once.\n  - Pitfall: reading took 30%.\n\nThe builder hands in.\n\n## Close-out\n\n<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE -->\n\n- process-format under its stopping rule.\n  - Pitfall: 27 of 31 findings fell on old text.\n- The record: `make procedure-close F=<feature> T=<task>`.\n";

@@ -94,6 +94,29 @@ fn the_code_faults_of_one_file_are_filed_as_one_task() {
     );
 }
 
+// A standalone conversion's code fault is filed as a standalone task, named by its id alone to the second pass, whose `known` mark
+// settles it. Catches its id unread, which would stop the run as if nothing was filed.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed.
+#[test]
+fn a_standalone_conversion_s_fault_is_a_standalone_task() {
+    let first = drifted(&[("a.rs::f#X", SAFE)]);
+    let known = "DRIFTED - known (S901): x; fix: code; effect: the same";
+    let second = drifted(&[("a.rs::f#X", known)]);
+    let of = json!({"feature": "standalone", "task": "S136"});
+    let over = json!({STEP: [{"line": "S901"}]});
+    let (result, calls) = drift_run_with(&of, &json!([first, second]), &over);
+    has(
+        &prompt_of(&calls, &format!("runner {STEP}")),
+        "make task-add F=standalone KIND=",
+    );
+    has(
+        &prompt_of(&calls, "process-drift drift2"),
+        "a.rs::f#X (S901)",
+    );
+    has(&result, "for the close: S901;");
+    assert_eq!(filings(&calls).len(), 1);
+}
+
 // Refused at the cap, or as Closed, the filing is made again in the successor named, and every later one is made there.
 // Asserts CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed.
 #[test]

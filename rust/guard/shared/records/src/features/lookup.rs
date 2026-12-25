@@ -164,7 +164,7 @@ pub fn is_home(name: &str) -> bool {
 }
 
 // The standalone tasks' home as a feature ([`HOME`]). It stands whether or not its folder does: git keeps no empty one.
-pub(super) fn standalone_home() -> Feature {
+pub(crate) fn standalone_home() -> Feature {
     Feature {
         name: STANDALONE.to_owned(),
         path: format!("{SPECS}/{}/{STANDALONE}", Folder::Open.name()),

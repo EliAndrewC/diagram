@@ -73,10 +73,8 @@ impl Scope<'_> {
     // writes (`l7r_records::procedure::is_conversion_record`, the list the opening check reads too).
     fn by_path(&self, path: &str) -> bool {
         path.starts_with(&format!("docs/process/{}/", self.ident))
-            || l7r_records::features::lookup::read(path).is_some_and(|r| {
-                r.unit == l7r_records::features::lookup::Unit::Feature(self.feature)
-                    && r.file == l7r_base::names::QUEUE_FILE
-            })
+            || l7r_records::procedure::file_in(self.feature, path)
+                == Some(l7r_base::names::QUEUE_FILE)
             || l7r_records::procedure::is_conversion_record(self.feature, path)
     }
 
@@ -362,10 +360,15 @@ fn git(root: &Path, args: &[&str]) -> Option<String> {
 // Whether commit `subject` carries task `task` of feature `number`: it opens `<number> <task>`, no digit or letter following (`483
 // T59: ...` or `483 T59 (fix round 1): ...`, never `483 T590`), and it is no session's commit about the task, told by the task's
 // possessive (`490 T01's format runs ...`) or its filing (`490 T01 filed from ...`). Any other form is read, so an odd one may be
-// refused but is never passed unread. A hand-in is read from its ref whatever its subject says ([`own_commits`]).
+// refused but is never passed unread. A standalone task's opens with its id alone (`S1010: ...`), or with its home's key before it, as
+// the close-out's own commits do. A hand-in is read from its ref whatever its subject says ([`own_commits`]).
 pub(super) fn carries(subject: &str, number: &str, task: &str) -> bool {
+    let alone = subject
+        .strip_prefix(task)
+        .filter(|_| number == l7r_base::names::STANDALONE);
     subject
         .strip_prefix(&format!("{number} {task}"))
+        .or(alone)
         .is_some_and(|rest| {
             let word = rest.split_whitespace().next().unwrap_or_default();
             let about = rest.starts_with(['\'', '\u{2019}'])
@@ -442,7 +445,14 @@ fn read_commits(root: &Path, number: &str, task: &str) -> Result<Vec<(String, bo
     }
     let subjects: Vec<String> = ids
         .iter()
-        .map(|(n, t)| format!("--grep=^{n} {t}([^0-9A-Za-z]|$)"))
+        .map(|(n, t)| {
+            let optional = if n == l7r_base::names::STANDALONE {
+                "?"
+            } else {
+                ""
+            };
+            format!("--grep=^({n} ){optional}{t}([^0-9A-Za-z]|$)")
+        })
         .collect();
     let mut args = vec![
         "log",

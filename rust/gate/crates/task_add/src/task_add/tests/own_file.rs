@@ -461,3 +461,60 @@ fn a_conversion_s_file_names_its_ident_s_directory() {
     let twice = "[procedure: process-decision-conversion] `A_RULE` and `B_RULE`";
     assert_eq!(touched(twice), None);
 }
+
+// Catches `make task-add F=standalone`, which a builder's brief and the close-out workflow give, refused as no feature.
+// Asserts TASK_IS_ITS_OWN_FILE.standalone_task.
+#[test]
+fn a_filing_that_names_the_standalone_tasks_home_is_a_standalone_task() {
+    let (_dir, root) = world("own-file-home");
+    let env = [("TASK_KIND", "mechanism/tooling")];
+    let (said, _) = file(&root, &["standalone"], "a general improvement", &env);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let rel = format!("{STANDALONE}/S1.md");
+    assert!(
+        said.stdout
+            .contains(&format!("task-add: S1 filed in {rel}")),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(read(&root, &rel).title, "a general improvement");
+}
+
+// Catches a standalone conversion's close-out refused by a feature's cap, or given a feature's id (S1010's hand-in, 2026-12-25: 1503
+// standalone tasks against the cap of 100).
+// Asserts TASK_IS_ITS_OWN_FILE.standalone_task.
+#[test]
+fn a_standalone_conversion_s_close_out_is_a_standalone_task_past_any_cap() {
+    let (_dir, root) = world("close-out-standalone");
+    let home = root.join("specs/open/standalone-tasks");
+    let file = |id: &str, dir: &str| {
+        let text = format!("---\nid: {id}\ntitle: one\n---\n");
+        put(
+            &root,
+            &format!("specs/{dir}/standalone-tasks/{id}.md"),
+            &text,
+        );
+    };
+    file("S1", "open");
+    for n in 2..150 {
+        file(&format!("S{n}"), "closed");
+    }
+    let filed = || {
+        let of = ("standalone", "S1", "X_Y");
+        let utc = "2026-12-25T06:00:00Z";
+        super::super::close_out::filed((&root, &home), of, utc, &env_of(&[])).unwrap()
+    };
+    let (own, said) = filed();
+    assert_eq!(own, ("standalone".to_owned(), "S150".to_owned()));
+    assert!(
+        said.contains("standalone S150 filed, the close-out of standalone S1"),
+        "{said}"
+    );
+    let task = std::fs::read_to_string(home.join("S150.md")).unwrap();
+    assert!(
+        task.contains("title: the close-out of standalone S1, "),
+        "{task}"
+    );
+    // a second hand-in files no second
+    assert_eq!(filed(), (own, String::new()));
+}

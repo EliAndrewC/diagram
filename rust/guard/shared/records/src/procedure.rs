@@ -253,19 +253,36 @@ pub fn conversion_records(dir: &str) -> Vec<String> {
         .collect()
 }
 
+// The file `path` is in the directory of the feature named `feature`, in either layout; none where it is in no such directory. The
+// standalone tasks' home is a feature here (`standalone-tasks`), its files those that stand in its folder.
+#[must_use]
+pub fn file_in<'a>(feature: &str, path: &'a str) -> Option<&'a str> {
+    if lookup::is_home(feature) {
+        let home = lookup::standalone_home().path;
+        return path.strip_prefix(&home)?.strip_prefix('/');
+    }
+    let read = lookup::read(path).filter(|r| r.unit == lookup::Unit::Feature(feature))?;
+    Some(read.file)
+}
+
 // Whether `path` (from the tree's root, a closing `/` ignored) is one of the [`conversion_records`] of the feature named
-// `feature`, in either layout: a record itself, a records directory, or a file under one.
+// `feature`, in either layout: a record itself, a records directory, or a file under one. Of the standalone tasks' home, a standalone
+// task's file is one too, open or closed, as a file of a feature's `tasks/` is.
 #[must_use]
 pub fn is_conversion_record(feature: &str, path: &str) -> bool {
     let path = path.trim_end_matches('/');
     if PROCESS_RECORDS.contains(&path) {
         return true;
     }
-    let Some(read) = lookup::read(path).filter(|r| r.unit == lookup::Unit::Feature(feature)) else {
+    let task = |r: lookup::PathRead| matches!(r.unit, lookup::Unit::Standalone(_));
+    if lookup::is_home(feature) && lookup::read(path).is_some_and(task) {
+        return true;
+    }
+    let Some(file) = file_in(feature, path) else {
         return false;
     };
-    let top = read.file.split('/').next().unwrap_or_default();
-    FEATURE_RECORDS.contains(&read.file) || FEATURE_RECORD_DIRS.contains(&top)
+    let top = file.split('/').next().unwrap_or_default();
+    FEATURE_RECORDS.contains(&file) || FEATURE_RECORD_DIRS.contains(&top)
 }
 
 // `title` with the tag of procedure `name` written after its leading bracketed tags, as the kind tag is.
