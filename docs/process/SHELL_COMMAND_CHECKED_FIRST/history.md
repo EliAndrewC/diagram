@@ -131,3 +131,12 @@
   is still not judged.
 - **Rejected**: no other option was weighed.
 - **Reopens**: a glued script refused though its variable could not be empty.
+
+## 2026-12-25: a `sed -i` behind a wrapper with options is read (527 T30)
+
+- **Weighed**: `xargs -0 sed -i ${n}d` and `sudo -u x sed -i ${n}d f` passed `sed_address`, since the code stepped past the wrapper's
+  name but stopped at its options. A list of options kept by `sed_address` itself, against the reader of wrappers the guards share.
+- **Taken**: `sed_address` finds its `sed` by the shared reader, so it reads past the options of `env`, `xargs` and `sudo`, and past the
+  other wrappers that reader knows (`timeout`, `nice`, `command`, `flock` and the rest).
+- **Rejected**: a list of its own: a second copy to keep in step with the shared one.
+- **Reopens**: a wrapper the shared reader does not know is shown to run a `sed -i` whose variable came back empty.

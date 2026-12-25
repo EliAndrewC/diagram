@@ -24,6 +24,18 @@ fn a_script_opening_on_a_variable_that_may_be_empty_is_refused() {
         "sed -i -es/a/b/ -e${n}d f",
         "sed -i --expression=${n}d f",
         "sed --expression=\"${n}d\" -i f",
+        // behind a wrapper with its own options and their values
+        "grep -lZ x * | xargs -0 sed -i ${n}d",
+        "ls | xargs -r -n 1 sed -i \"${n}d\"",
+        "ls | xargs -I {} sed -i \"${n}d\" {}",
+        "sudo -u x sed -i ${n}d f",
+        "sudo --user=x -- sed -i ${n}d f",
+        "env -u A B=1 sed -i ${n}d f",
+        "sudo -E env -i /usr/bin/sed -i ${n}d f",
+        "timeout -k 5 60 sed -i ${n}d f",
+        "nice -n 5 sed -i ${n}d f",
+        "command sed -i ${n}d f",
+        "flock -w 5 /tmp/l sed -i ${n}d f",
     ] {
         let said = empty_address(cmd).unwrap_or_default();
         assert!(said.contains("`${n:?}`"), "{cmd}");
@@ -67,6 +79,13 @@ fn an_address_that_cannot_be_empty_or_no_edit_in_place_passes() {
         // a mention, and no sed at all
         "echo \"sed -i ${n}d f\"",
         "grep sed $f",
+        // behind a wrapper: a safe script, no edit in place, sed as an option's value or a lookup, another program, and no program
+        "ls | xargs -0 sed -i \"${n:?}d\"",
+        "ls | xargs -0 sed -n \"${n}p\"",
+        "sudo -u sed tee -i ${n}d f",
+        "command -v sed -i ${n}d",
+        "ls | xargs -0 grep sed -i ${n}d",
+        "echo $f sed | xargs -0",
         "sed -i 's/a/b/' f",
         "sed -i -- 's/a/b/' f",
         "sed",

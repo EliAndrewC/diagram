@@ -6,6 +6,7 @@
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::spelled::{command_at, names};
 
 use super::{segments, Word};
 
@@ -113,13 +114,12 @@ fn in_place_scripts(seg: &[Word], at: usize) -> Vec<String> {
     scripts
 }
 
-// Where `seg` runs sed: its first word that sets no variable, past an `env`, `xargs` or `sudo`.
+// Where `seg` runs sed: its command word, past the variables it sets and its wrappers, each with its own options (`xargs -0`,
+// `sudo -u x`).
 fn runs_sed(seg: &[Word]) -> Option<usize> {
-    seg.iter()
-        .position(|w| {
-            !w.value.contains('=') && !matches!(w.value.as_str(), "env" | "xargs" | "sudo")
-        })
-        .filter(|&at| seg[at].value == "sed" || seg[at].value.ends_with("/sed"))
+    let words: Vec<&str> = seg.iter().map(|w| w.value.as_str()).collect();
+    let at = command_at(&words);
+    names(words.get(at)?, "sed").then_some(at)
 }
 
 // The rule's problem with `cmd`, or None.

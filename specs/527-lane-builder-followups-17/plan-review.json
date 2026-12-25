@@ -573,6 +573,50 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T30": {
+   "section_sha256": "79d554fcf927bad6db193608fe6bce3a405d4645aaec07e744e4945805d1d7a0",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-cause",
+     "summary": "runs_sed drops its own list of three wrapper names and finds its sed by the guards' shared reader (command_at, names), which reads past wrappers with their options and values",
+     "class": "within",
+     "why": "It is the code fix the task line names: both of the line's examples, xargs -0 and sudo -u x, become judged, and the decision's text stands."
+    },
+    {
+     "id": "D2-class",
+     "summary": "Only sed_address is changed; the commit rules, cut_conflict, whole_disk and whole_history already use the shared reader",
+     "class": "within",
+     "why": "The class was looked for by a dated, stated method and no other member is said to have the fault, so nothing asked for is left out."
+    },
+    {
+     "id": "D3-other-wrappers",
+     "summary": "timeout, nice, command, flock and others the shared reader knows are judged too, though 526 T05 lists them; why.md loses that clause",
+     "class": "within",
+     "why": "Wider than the task line, not narrower, and inside the decision's text (a sed -i whose script opens on a variable that may be empty). No task is moved from 526 to 527 (FR-002): T05 stays in 526 with its other parts."
+    },
+    {
+     "id": "D4-T05-remainder",
+     "summary": "then, do and sed_address's other faults stay with 526 T05, which stays open",
+     "class": "within",
+     "why": "The task line files T30 as new, beside what 526 T05 files; those faults were never T30's, and they stay filed in an open task."
+    },
+    {
+     "id": "D5-passes",
+     "summary": "A wrapped ${n:?}, a wrapped sed with no -i, sudo -u sed tee, command -v sed and xargs grep sed pass, pinned by tests",
+     "class": "within",
+     "why": "None is a sed -i whose script opens on a variable that may be empty: the first stops the command when n is empty, the second edits no file in place, and the last three do not run sed. Not exceptions to the rule."
+    },
+    {
+     "id": "D6-wording",
+     "summary": "The refusal's wording is unchanged",
+     "class": "within",
+     "why": "The task asks for a code fix to what is judged; it asks nothing of the message."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -812,6 +856,18 @@
   },
   "### T22 Approach (checklist part A)": {
    "sha256": "39e775f90f8897e37b83d2740e2fcf99232423a26b1007ffc55527758763126d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T30 (a `sed -i` behind a wrapper with options is not read)": {
+   "sha256": "968e9774c4da57ffb0c86970c5b227d18fbd2d56f8326457ab8d276f78604602",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T30 Approach (checklist part A)": {
+   "sha256": "1741e24fc47b8c628ff4976b4cfb18c7cbd2c00a27181b718766e15a126d19e6",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -2104,6 +2160,52 @@
      "summary": "The decision's text stands and only the code changes.",
      "class": "within",
      "why": "The task line says the text stands and fix: code for all three."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T30 (a `sed -i` behind a wrapper with options is not read)",
+    "### T30 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-cause",
+     "summary": "runs_sed drops its own list of three wrapper names and finds its sed by the guards' shared reader (command_at, names), which reads past wrappers with their options and values",
+     "class": "within",
+     "why": "It is the code fix the task line names: both of the line's examples, xargs -0 and sudo -u x, become judged, and the decision's text stands."
+    },
+    {
+     "id": "D2-class",
+     "summary": "Only sed_address is changed; the commit rules, cut_conflict, whole_disk and whole_history already use the shared reader",
+     "class": "within",
+     "why": "The class was looked for by a dated, stated method and no other member is said to have the fault, so nothing asked for is left out."
+    },
+    {
+     "id": "D3-other-wrappers",
+     "summary": "timeout, nice, command, flock and others the shared reader knows are judged too, though 526 T05 lists them; why.md loses that clause",
+     "class": "within",
+     "why": "Wider than the task line, not narrower, and inside the decision's text (a sed -i whose script opens on a variable that may be empty). No task is moved from 526 to 527 (FR-002): T05 stays in 526 with its other parts."
+    },
+    {
+     "id": "D4-T05-remainder",
+     "summary": "then, do and sed_address's other faults stay with 526 T05, which stays open",
+     "class": "within",
+     "why": "The task line files T30 as new, beside what 526 T05 files; those faults were never T30's, and they stay filed in an open task."
+    },
+    {
+     "id": "D5-passes",
+     "summary": "A wrapped ${n:?}, a wrapped sed with no -i, sudo -u sed tee, command -v sed and xargs grep sed pass, pinned by tests",
+     "class": "within",
+     "why": "None is a sed -i whose script opens on a variable that may be empty: the first stops the command when n is empty, the second edits no file in place, and the last three do not run sed. Not exceptions to the rule."
+    },
+    {
+     "id": "D6-wording",
+     "summary": "The refusal's wording is unchanged",
+     "class": "within",
+     "why": "The task asks for a code fix to what is judged; it asks nothing of the message."
     }
    ]
   }
