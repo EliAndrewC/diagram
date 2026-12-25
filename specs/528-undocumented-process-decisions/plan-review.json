@@ -3171,6 +3171,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T88": {
+   "section_sha256": "701304e3d6217608cee36996641f62136bfcb2d9565697c06f0d574d287f6be4",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T88-D1",
+     "summary": "Two new idents (DOCS_IN_ONE_TREE_BY_KIND, DOCUMENT_LINKS_RESOLVE) though the task line names one; finding 24.17 becomes two rules",
+     "class": "within",
+     "why": "The request asks for a new ident per new decision and rules under it; all three findings are documented, none dropped (FR-003)."
+    },
+    {
+     "id": "T88-D2",
+     "summary": "Placed by the placement checklist, with existing idents weighed and set aside, reasons in each history.md",
+     "class": "within",
+     "why": "This is the GM's 11:58 PM point, check whether it already exists in another decision, and FR-003."
+    },
+    {
+     "id": "T88-D3",
+     "summary": "Reasons only from opened sources; why.md says so where none is recorded",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "T88-D4",
+     "summary": "The gaps are stated, not closed: rules of place unchecked, links of specs/ and other folders unread, the scan runs in make static only",
+     "class": "within",
+     "why": "The request is to document the current state; FR-006 bars a change of tool behavior."
+    },
+    {
+     "id": "T88-D5",
+     "summary": "Two documents that sent a decision's measurement to docs/records/measurements/ corrected to the decision's folder",
+     "class": "within",
+     "why": "A documentation change that brings the text to the GM's ruling as the plan cites it; FR-006 allows documentation to change."
+    },
+    {
+     "id": "T88-D6",
+     "summary": "Cited in the two indexes, process-idents/part-1.md, measurement/part-3.md, and at the scan and its test, by comments and documents alone",
+     "class": "within",
+     "why": "The annotation in code and documentation the GM asked for; FR-005, SC-004."
+    },
+    {
+     "id": "T88-D7",
+     "summary": "A first self-assessment run per ident by a script in its measurements/ folder",
+     "class": "within",
+     "why": "Adds a record beside the decision and removes nothing; no tool's behavior changes."
+    },
+    {
+     "id": "T88-D8",
+     "summary": "24 units still in docs/records/measurements/ and 7 stale paths left to T108, landing before T93",
+     "class": "within",
+     "why": "Moving measurement units is not the documenting asked for; FR-006 says a fault found becomes a task, and it is filed with an order."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -6663,6 +6719,64 @@
      "summary": "The filing lock's wait, which refuses filings while others still work, is not changed here and is filed as 527 T85, before 527 T24",
      "class": "within",
      "why": "The request is a documentation task, and FR-006 says a fault found becomes a task; it is filed and given an order, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T88 (survey findings 24.16 to 24.18: where a document stands and that its links resolve, held by no ident)",
+    "### T88 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T88-D1",
+     "summary": "Two new idents (DOCS_IN_ONE_TREE_BY_KIND, DOCUMENT_LINKS_RESOLVE) though the task line names one; finding 24.17 becomes two rules",
+     "class": "within",
+     "why": "The request asks for a new ident per new decision and rules under it; all three findings are documented, none dropped (FR-003)."
+    },
+    {
+     "id": "T88-D2",
+     "summary": "Placed by the placement checklist, with existing idents weighed and set aside, reasons in each history.md",
+     "class": "within",
+     "why": "This is the GM's 11:58 PM point, check whether it already exists in another decision, and FR-003."
+    },
+    {
+     "id": "T88-D3",
+     "summary": "Reasons only from opened sources; why.md says so where none is recorded",
+     "class": "within",
+     "why": "FR-004 as written."
+    },
+    {
+     "id": "T88-D4",
+     "summary": "The gaps are stated, not closed: rules of place unchecked, links of specs/ and other folders unread, the scan runs in make static only",
+     "class": "within",
+     "why": "The request is to document the current state; FR-006 bars a change of tool behavior."
+    },
+    {
+     "id": "T88-D5",
+     "summary": "Two documents that sent a decision's measurement to docs/records/measurements/ corrected to the decision's folder",
+     "class": "within",
+     "why": "A documentation change that brings the text to the GM's ruling as the plan cites it; FR-006 allows documentation to change."
+    },
+    {
+     "id": "T88-D6",
+     "summary": "Cited in the two indexes, process-idents/part-1.md, measurement/part-3.md, and at the scan and its test, by comments and documents alone",
+     "class": "within",
+     "why": "The annotation in code and documentation the GM asked for; FR-005, SC-004."
+    },
+    {
+     "id": "T88-D7",
+     "summary": "A first self-assessment run per ident by a script in its measurements/ folder",
+     "class": "within",
+     "why": "Adds a record beside the decision and removes nothing; no tool's behavior changes."
+    },
+    {
+     "id": "T88-D8",
+     "summary": "24 units still in docs/records/measurements/ and 7 stale paths left to T108, landing before T93",
+     "class": "within",
+     "why": "Moving measurement units is not the documenting asked for; FR-006 says a fault found becomes a task, and it is filed with an order."
     }
    ]
   }

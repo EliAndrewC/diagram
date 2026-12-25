@@ -1,0 +1,23 @@
+{
+  "label": "CONVENTION",
+  "summary": "Every relative link in a Markdown file under docs/ or pool/ leads to a file or folder that exists",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a dead link found by hand in a Markdown file the scan does not read, or of a kind it does not ask"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/checks/src/checks/documents/md_links.rs, the md-links scan of l7r-gate check tree-scans"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "measurements/links.py run from the repository root: the relative links and the dead ones, by top-level folder, the folders the scan does not read among them, recorded under measurements/results/"
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/CLAUDE.md",
+      "citation": "<!-- PROCESS: DOCS_IN_ONE_TREE_BY_KIND.one_tree_nested_by_kind -->"
+    },
+    {
+      "file": "docs/process/measurement/part-3.md",
+      "citation": "<!-- PROCESS: DOCS_IN_ONE_TREE_BY_KIND.measurement_with_its_decision -->"
+    },
+    {
+      "file": "docs/process/process-idents/part-1.md",
+      "citation": "<!-- PROCESS: DOCS_IN_ONE_TREE_BY_KIND.measurement_with_its_decision -->"
+    },
+    {
+      "file": "docs/records/CLAUDE.md",
+      "citation": "<!-- PROCESS: DOCS_IN_ONE_TREE_BY_KIND.measurement_with_its_decision -->"
+    },
+    {
+      "file": "docs/records/CLAUDE.md",
+      "citation": "<!-- PROCESS: DOCS_IN_ONE_TREE_BY_KIND.record_placed_by_who_cites_it -->"
+    }
+  ],
+  "named_by": [
+    "docs/CLAUDE.md",
+    "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
+    "docs/process/DOCUMENT_LINKS_RESOLVE/history.md",
+    "docs/process/DOCUMENT_LINKS_RESOLVE/refs.json",
+    "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
+    "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/refs.json",
+    "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/refs.json",
+    "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
+    "docs/process/measurement/part-3.md",
+    "docs/process/process-idents/part-1.md",
+    "docs/records/CLAUDE.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/CLAUDE.md",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/CLAUDE.md",
+      "name": "docs/records"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
+      "name": "484 T10"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
+      "name": "484 T12"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
+      "name": "528 T88"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
+      "name": "528 T108"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
+      "name": "docs/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
+      "name": "docs/process/process-idents/part-1.md"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
+      "name": "docs/records"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
+      "name": "docs/records/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/CLAUDE.md",
+      "name": "docs/records/measurements"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/units.py",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/units.py",
+      "name": "docs/records/measurements"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/why.md",
+      "name": "docs/records/measurements"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/why.md",
+      "name": "rust/gate/guide"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/why.md",
+      "name": "rust/guard/guide"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/CLAUDE.md",
+      "rule": "DOCS_IN_ONE_TREE_BY_KIND.one_tree_nested_by_kind"
+    },
+    {
+      "file": "docs/process/measurement/part-3.md",
+      "rule": "DOCS_IN_ONE_TREE_BY_KIND.measurement_with_its_decision"
+    },
+    {
+      "file": "docs/process/process-idents/part-1.md",
+      "rule": "DOCS_IN_ONE_TREE_BY_KIND.measurement_with_its_decision"
+    },
+    {
+      "file": "docs/records/CLAUDE.md",
+      "rule": "DOCS_IN_ONE_TREE_BY_KIND.measurement_with_its_decision"
+    },
+    {
+      "file": "docs/records/CLAUDE.md",
+      "rule": "DOCS_IN_ONE_TREE_BY_KIND.record_placed_by_who_cites_it"
+    }
+  ]
+}

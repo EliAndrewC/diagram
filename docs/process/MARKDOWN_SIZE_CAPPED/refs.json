@@ -84,6 +84,8 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
+    "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
     "docs/process/FEATURE_TASK_CAP/history.md",
     "docs/process/FEATURE_TASK_CAP/refs.json",
     "docs/process/FILE_LINE_CAP/refs.json",

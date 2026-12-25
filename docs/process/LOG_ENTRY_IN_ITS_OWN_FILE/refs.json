@@ -23,6 +23,8 @@
     }
   ],
   "named_by": [
+    "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
+    "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
     "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
     "docs/records/perf-log.md",

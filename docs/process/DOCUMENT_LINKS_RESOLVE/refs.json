@@ -1,0 +1,42 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/md_links.rs",
+      "citation": "// PROCESS: DOCUMENT_LINKS_RESOLVE.relative_link_checked"
+    }
+  ],
+  "named_by": [
+    "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
+    "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/refs.json",
+    "rust/gate/crates/checks/src/checks/documents/md_links.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/DOCUMENT_LINKS_RESOLVE/history.md",
+      "name": "484 T13"
+    },
+    {
+      "file": "docs/process/DOCUMENT_LINKS_RESOLVE/history.md",
+      "name": "484 T24"
+    },
+    {
+      "file": "docs/process/DOCUMENT_LINKS_RESOLVE/history.md",
+      "name": "491 T30"
+    },
+    {
+      "file": "docs/process/DOCUMENT_LINKS_RESOLVE/history.md",
+      "name": "528 T88"
+    },
+    {
+      "file": "docs/process/DOCUMENT_LINKS_RESOLVE/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/documents/md_links.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/md_links.rs",
+      "rule": "DOCUMENT_LINKS_RESOLVE.relative_link_checked"
+    }
+  ]
+}

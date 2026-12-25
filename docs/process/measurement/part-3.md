@@ -18,8 +18,10 @@ Part 3 of [measurement.md](../measurement.md), which lists every part; split by 
 - **Whether a tool earns its place.** `make tool-yield`, `make fix-yield`, `make review-census` and `make review-yield` say whether a
   guard, a check or a review catches enough to be worth its cost (`docs/process/efficiency-tooling.md`, section 8: does it cost less than
   what it saves).
-- **Decisions on the record.** A measurement behind a decision is kept under `docs/records/measurements/<date>/` and the decision in
-  `docs/process/process-decisions.md` with its falsifier; `make figures` re-runs the recorded ones.
+<!-- PROCESS: DOCS_IN_ONE_TREE_BY_KIND.measurement_with_its_decision -->
+- **Decisions on the record.** A measurement behind a process decision is kept in that decision's own folder,
+  `docs/process/<IDENT>/measurements/`, and one behind an entry of `docs/process/process-decisions.md`, which holds its falsifier, under
+  `docs/records/measurements/<date>/`; `make figures` re-runs the recorded ones.
 
 
 ## 8. Known limits

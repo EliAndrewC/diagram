@@ -1,0 +1,23 @@
+{
+  "label": "RULED",
+  "summary": "The project's documentation is one tree, docs/, divided by kind, and a record is placed by what cites it",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a kind of document that fits no folder of docs/, or a reason put forward for a documentation directory beside it"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "checklist",
+      "what": "docs/CLAUDE.md and docs/records/CLAUDE.md, the indexes read before a file is added there, and docs/process/process-idents/part-1.md, which lists what a decision's folder holds"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "measurements/units.py run from the repository root: the measurement units a decision's files name in docs/records/, against those in the decisions' own folders; beside it the folders of docs/, recorded under measurements/results/"
+    }
+  ]
+}

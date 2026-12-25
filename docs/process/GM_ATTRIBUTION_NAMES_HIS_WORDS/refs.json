@@ -53,6 +53,7 @@
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
     "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
     "docs/process/DISAGREEING_DOCUMENTS_SETTLED/refs.json",
+    "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
     "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/refs.json",
     "docs/process/reviewer-notes.md",
     "rust/gate/crates/checks/src/checks/gm_attributions.rs",
