@@ -71,9 +71,6 @@ with its pointer); a claim, doc or note restated to a page the record already ho
       research: rendering
 - [ ] T20 arch_on_approach measures to the plan's bounds: rust/mode_a/src/audit/shared/grounds.rs lines 162-169 measures the first arch to plan.bounds() while its claim says the ground's edge (0220 section 48: the shrine's ground, not the edge of its wood); part verified, whether bounds equal the shrine's ground was not read, so a misplaced arch may pass (449 found rows 53, 58, 63; found 2026-11-24 by the triage of the open found rows (session-records/found-triage-older.md))
       research: rendering
-- [x] T22 docs/building-programs.md line 130 kitchen row says the door is recorded often at the rear of the house, a frequency its cited pages do not give; cite what they say or drop the frequency (449 found row 210; found by the triage of 2026-11-24, session-records/found-triage.md)
-      research: rendering
-      verify: DONE. on staging 6bbff0b6bc: the kitchen row names the late Edo middle-rank houses its source speaks of; building-programs --check current
 - [ ] T24 a compound's shrine is always drawn as a hall, never as the small shrine of stone or wood that 0220 says most household shrines were (impl-drift 2026-11-24 on docs/buildings.md 'Sacred features#modest compound shrine', DRIFTED after T012's restatement; spec-fidelity's aside of the same day: a separate question from T012's material): rule whether the small-shrine form applies to an office's shrine (0218 gives an office's shrine no form; 0220's source is of households, an analog) and, if it does, roll the form per sheet from the map's seed, room first; visible effect: every compound's shrine reads as a building of 77 sq ft or more, never as a small stone or wooden shrine
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
