@@ -50,10 +50,6 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full"
     },
     {
-      "file": "rust/gate/crates/rustc/src/rustc/across.rs",
-      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.clean_result_stands"
-    },
-    {
       "file": "rust/gate/crates/rustc/src/rustc/assertline.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.unrun_message_named"
     },
@@ -185,14 +181,12 @@
     "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs",
     "rust/gate/crates/rustc/src/rustc.rs",
-    "rust/gate/crates/rustc/src/rustc/across.rs",
     "rust/gate/crates/rustc/src/rustc/assertline.rs",
     "rust/gate/crates/rustc/src/rustc/cover.rs",
     "rust/gate/crates/rustc/src/rustc/cover/red.rs",
     "rust/gate/crates/rustc/src/rustc/fmtfile.rs",
     "rust/gate/crates/rustc/src/rustc/kept/run_key.rs",
     "rust/gate/crates/rustc/src/rustc/tests.rs",
-    "rust/gate/crates/rustc/src/rustc/tests/across.rs",
     "rust/gate/crates/rustc/src/rustc/tests/assertline.rs",
     "rust/gate/crates/rustc/src/rustc/tests/changed/e2e.rs",
     "rust/gate/crates/rustc/src/rustc/tests/changed/shift.rs",
@@ -387,6 +381,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/tests.rs"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/across.rs"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
@@ -851,10 +849,6 @@
       "rule": "COVERAGE_FLOOR_FULL.whole_gate_full"
     },
     {
-      "file": "rust/gate/crates/rustc/src/rustc/across.rs",
-      "rule": "COVERAGE_FLOOR_FULL.clean_result_stands"
-    },
-    {
       "file": "rust/gate/crates/rustc/src/rustc/assertline.rs",
       "rule": "COVERAGE_FLOOR_FULL.unrun_message_named"
     },
@@ -889,10 +883,6 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests.rs",
       "rule": "COVERAGE_FLOOR_FULL.whole_gate_full"
-    },
-    {
-      "file": "rust/gate/crates/rustc/src/rustc/tests/across.rs",
-      "rule": "COVERAGE_FLOOR_FULL.clean_result_stands"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/assertline.rs",

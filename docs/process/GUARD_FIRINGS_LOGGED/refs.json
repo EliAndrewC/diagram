@@ -89,11 +89,14 @@
   "named_by": [
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/CLAUDE.md",
     "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/why.md",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/IDLE_SESSION_RUNS_TESTS/refs.json",
+    "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/CLAUDE.md",
+    "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/refs.json",
     "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
     "docs/process/STOP_HOOKS_TIME_BUDGET/refs.json",
     "docs/process/audits/citation-trials/522-T60.md",
@@ -237,6 +240,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/CLAUDE.md",
+      "rule": "GUARD_FIRINGS_LOGGED.act_logged"
+    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "GUARD_FIRINGS_LOGGED.act_logged"

@@ -14,3 +14,9 @@
 - **Measurements**: the first count
   - `2026-12-23T18-22-17Z`: 19 maps are frozen; 3 commits have changed a record among them since 2026-08-31, each of the three a
     move of folders or of pointers
+
+## A frozen map that breaks a later rule: ruled here, or with the new rule (2026-12-25, 528 T92)
+
+- **Weighed**: `converted_not_mended` kept beside `NEW_RULE_LANDS_IN_GENERATOR`, which says the same, against one owner.
+- **Taken**: one owner, `NEW_RULE_LANDS_IN_GENERATOR.inherited_on_conversion`; `converted_not_mended` is off this card.
+- **Reopens**: a frozen map that needs a treatment the other hand-drawn maps do not.

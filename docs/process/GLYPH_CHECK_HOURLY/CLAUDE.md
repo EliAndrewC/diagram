@@ -10,13 +10,9 @@ A `glyph-check` unit is owed on its occasion (`REVIEW_OWED_ON_OCCASION`). **When
   of every glyph unit owed at that moment; each stays due until it is dispatched. A unit owed after that, or owed again by a fix,
   waits for the next hour.
 - `landing_due`: with no live feature (none named, the named one closed, or no event log of it) a unit is due at the landing alone.
-  With a live feature or without, the push asks every owed unit but a hamlet's while the port switch reads `rust-only`, recorded for
-  later, whatever the hour; its refusal for an unanswered glyph unit makes them all due until a clean push. A unit is answered by
-  its reviewer's verdict record, PASS or NEEDS-WORK, at the pushed tree's engine key or on a sheet unchanged since that verdict but
-  for an edit a clean change-scoped round judged (`make review-fixed`), or by the round arbiter's accept of the sheet as it stands
-  (`REVIEW_OWED_ON_OCCASION.ships_on_verdict`). Instead:
-  dispatch the units, now due, and push again once each is answered. For a case genuinely exempt, such as a drawing change another
-  task declared: `REVIEW_GATE_OK="<reason>"` on the push, `REVIEW_OWED_ON_OCCASION.escape_skips_refusal`'s.
+  With a live feature or without, a push refused for an unanswered glyph unit makes every owed one due, whatever the hour, until a
+  clean push. Instead: dispatch the units, now due, and push again once each is answered. Which units the push asks, what answers one
+  and the escape are `REVIEW_OWED_ON_OCCASION`'s, `ships_on_verdict` and `escape_skips_refusal`.
 - `other_checks_unheld`: no other review check waits for the hour.
 - The feature's hourly checkpoint, which holds `make tick`, is `SESSION_STEPS_BACK_HOURLY`'s.
 

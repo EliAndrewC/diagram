@@ -62,8 +62,9 @@ finding, and one written sentence answers it better than a dispatch for each. It
 falls short: it answers only `entry-drift` units, and not an About-form modal's. A reason needs at least two words and at least eight
 characters, and one short of either is refused: `GUARD_ESCAPE_STATES_REASON`'s floor for every guard's escape, a ruling, not measured.
 
-**`entry_resolves`** - A pointer to a question that is not there is never right, so unlike a moved section it needs no judgment and has no
-escape. It also shows nowhere else: the page draws an empty reference list and gives no error. It covers the hamlet's kinds and the
+**`entry_resolves`** - An `Entry:` that leads nowhere is never right, so unlike a moved section it needs no judgment and has no escape. It
+also shows nowhere else: the page draws an empty reference list and gives no error. The check looks up each question's file too, beside
+the pointer check, which passes a name with no four-digit number. It covers the hamlet's kinds and the
 building maps', the latter named `sheet/<slug>` because four keys are in both. It stops at whether the question exists; whether it is the
 right one is `modal-research`'s to say. `make fragment-move` renames a question together with the tags that name it.
 

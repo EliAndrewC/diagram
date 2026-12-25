@@ -30,8 +30,8 @@ A map pop-up (modal) whose research moved is checked before the push, and its `E
 
 **The `Entry:` itself**
 
-- `entry_resolves`: an `Entry:` naming a question the record does not hold, or none, is refused at the push. No escape: mend the tag,
-  or restore the question.
+- `entry_resolves`: an `Entry:` naming no question is refused at the push. No escape: mend the tag. One naming a question that is not
+  there is `RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves`'s.
 - `silence_declared`: a section deliberately not written passes as `research/contents.json#<section> (no dedicated entry - recorded as
   silent)`, and `make audit` lists each.
 - `selftest_first`: the push runs that check's self-test before the check, and refuses where it fails.

@@ -3845,6 +3845,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T92": {
+   "section_sha256": "10c0e2f4bc58bf129198b43ff53604e5cc38ceb5b088a9e14155fb9c18c1a8a0",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-one-owner",
+     "summary": "All 11 pairs hold after reading both decisions' files, and the code where they differ; one decision owns each rule, the other's card points to it, and the outcome names the owner",
+     "class": "within",
+     "why": "The GM's second message asks for a sweep for duplicates, including ones already standing; this is the task line's own form of the mend, and no pair is dropped."
+    },
+    {
+     "id": "D2-owners-and-reasons",
+     "summary": "The owners are those the findings propose; a reason that stood only beside the copy moves to the owner's why.md (25.1, 25.2, 25.4, 25.6)",
+     "class": "within",
+     "why": "FR-003 and FR-004: which of two cards owns the rule is left open by the request, and the recorded reasons are kept rather than lost."
+    },
+    {
+     "id": "D3-rule-names",
+     "summary": "A rule that is now a pointer keeps its name, save LEGACY_MAPS_FROZEN.converted_not_mended, taken off the card with a history.md entry because nothing outside its directory cites it",
+     "class": "within",
+     "why": "Removing a duplicate statement is what the sweep is for; the rule itself still stands on its owner, and the removal is recorded in history."
+    },
+    {
+     "id": "D4-wrong-sentence",
+     "summary": "COVERAGE_FLOOR_FULL's why.md sentence on which crates are kept after a red is removed as wrong, checked against the owner and lane_batch's across.rs",
+     "class": "within",
+     "why": "The GM asked that the current state be documented; the text is corrected to what the code does, and no behavior changes (FR-006)."
+    },
+    {
+     "id": "D5-citations",
+     "summary": "Comments that cited the copy for the owner's rule now cite the owner, comment lines alone",
+     "class": "within",
+     "why": "FR-005 and FR-006: the annotation in the code the GM asked for, with comments alone changed."
+    },
+    {
+     "id": "D6-entry-lookup-stays",
+     "summary": "25.5: entry-headings keeps its Entry: lookup, since research-pointers passes a question name with no four-digit number that the lookup refuses",
+     "class": "within",
+     "why": "FR-006 forbids a change of tool behavior here, and the reason shows the two checks do different work, so no fault is left unfiled."
+    },
+    {
+     "id": "D7-order-and-exits",
+     "summary": "One landing, nothing waits on it, T93 (the contradictions) may touch the same cards after it; a red is recorded and set down, and a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "Order and exits only; no pair and no part of the request is left out by them."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -4156,6 +4206,18 @@
   },
   "### T64 Approach (checklist part A)": {
    "sha256": "20b5ccd7b63770464fcbe8d1ce6d431d73edf94a2a6ef3b2f9de964e19216b00",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T92 Approach (checklist part A)": {
+   "sha256": "192856b5f11a46177399c803a41385a4430879b32cea53acbb7f5e0d37c895cc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T92 (<why: the finding or measurement that files it>)": {
+   "sha256": "27d67030b38868184fd8dc5499964ba02124b7c63e5190517e388ee6b495751e",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -8217,6 +8279,60 @@
      "summary": "The sentence in research-record-rules/part-2.md that a note's form is only counted is corrected",
      "class": "within",
      "why": "Documenting the current state, and a documentation change alone."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T92 (<why: the finding or measurement that files it>)",
+    "### T92 (findings/STANDING_RULES_STATED_TWICE.jsonl: 11 pairs of standing decisions that state one rule twice)",
+    "### T92 Approach (checklist part A)",
+    "### T92 Approach (checklist part A)#2"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-one-owner",
+     "summary": "All 11 pairs hold after reading both decisions' files, and the code where they differ; one decision owns each rule, the other's card points to it, and the outcome names the owner",
+     "class": "within",
+     "why": "The GM's second message asks for a sweep for duplicates, including ones already standing; this is the task line's own form of the mend, and no pair is dropped."
+    },
+    {
+     "id": "D2-owners-and-reasons",
+     "summary": "The owners are those the findings propose; a reason that stood only beside the copy moves to the owner's why.md (25.1, 25.2, 25.4, 25.6)",
+     "class": "within",
+     "why": "FR-003 and FR-004: which of two cards owns the rule is left open by the request, and the recorded reasons are kept rather than lost."
+    },
+    {
+     "id": "D3-rule-names",
+     "summary": "A rule that is now a pointer keeps its name, save LEGACY_MAPS_FROZEN.converted_not_mended, taken off the card with a history.md entry because nothing outside its directory cites it",
+     "class": "within",
+     "why": "Removing a duplicate statement is what the sweep is for; the rule itself still stands on its owner, and the removal is recorded in history."
+    },
+    {
+     "id": "D4-wrong-sentence",
+     "summary": "COVERAGE_FLOOR_FULL's why.md sentence on which crates are kept after a red is removed as wrong, checked against the owner and lane_batch's across.rs",
+     "class": "within",
+     "why": "The GM asked that the current state be documented; the text is corrected to what the code does, and no behavior changes (FR-006)."
+    },
+    {
+     "id": "D5-citations",
+     "summary": "Comments that cited the copy for the owner's rule now cite the owner, comment lines alone",
+     "class": "within",
+     "why": "FR-005 and FR-006: the annotation in the code the GM asked for, with comments alone changed."
+    },
+    {
+     "id": "D6-entry-lookup-stays",
+     "summary": "25.5: entry-headings keeps its Entry: lookup, since research-pointers passes a question name with no four-digit number that the lookup refuses",
+     "class": "within",
+     "why": "FR-006 forbids a change of tool behavior here, and the reason shows the two checks do different work, so no fault is left unfiled."
+    },
+    {
+     "id": "D7-order-and-exits",
+     "summary": "One landing, nothing waits on it, T93 (the contradictions) may touch the same cards after it; a red is recorded and set down, and a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "Order and exits only; no pair and no part of the request is left out by them."
     }
    ]
   }

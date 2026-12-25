@@ -24,7 +24,8 @@ const ACROSS: &str = "L7R_KEPT_ACROSS";
 const ATTEMPT: &str = "L7R_LANE_ATTEMPT";
 
 // Catches: the fix-up's attempt running both crates' tests again because the fix moved their keys.
-// Asserts COVERAGE_FLOOR_FULL.clean_result_stands.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.lint_fix_keeps_tests.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.no_green_kept.
 #[test]
 fn a_crate_green_at_the_red_attempt_is_kept_across_its_fix_up_and_its_next_run_runs_it() {
     let (root, world) = binary_world();
@@ -56,7 +57,7 @@ fn a_crate_green_at_the_red_attempt_is_kept_across_its_fix_up_and_its_next_run_r
 
 // These run their tests: a check the fix-up does not keep, a red attempt the crate was not marked green at, a fresh run and a
 // filtered one.
-// Asserts COVERAGE_FLOOR_FULL.clean_result_stands.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.own_attempt_only.
 #[test]
 fn a_check_the_fix_up_does_not_keep_or_another_attempt_s_mark_runs_as_before() {
     let (root, world) = binary_world();
@@ -103,7 +104,7 @@ fn a_check_the_fix_up_does_not_keep_or_another_attempt_s_mark_runs_as_before() {
 
 // A fix-up answering a coverage gap or a test red keeps its checks only in the crates its commit does not touch (`untouched`): the
 // crate it touched runs again, the other stands on its red attempt's green; a commit git cannot read keeps nothing.
-// Asserts COVERAGE_FLOOR_FULL.clean_result_stands.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.test_fix_keeps_untouched.
 #[test]
 fn an_untouched_keep_runs_the_crate_the_fix_up_s_commit_touches_and_keeps_the_other() {
     let (root, world) = binary_world();
@@ -166,7 +167,7 @@ fn fix_up(root: &Path, file: &str, text: &str) -> String {
 // that validation runs again only what the fix-up touched: a crate's check runs where the fix-up's commit reaches it, its own
 // inputs or a crate it builds from (the kept key's reading, `Kept::reads_any`), and stands on its red attempt's green elsewhere.
 // rust/b builds from rust/a: a commit to rust/a runs both, one to rust/b runs rust/b alone.
-// Asserts COVERAGE_FLOOR_FULL.clean_result_stands.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.partial_rerun.
 #[test]
 fn a_reach_keep_runs_the_crates_the_fix_up_s_commit_reaches_and_keeps_the_rest() {
     let (root, world) = binary_world();
@@ -220,7 +221,7 @@ fn a_reach_keep_runs_the_crates_the_fix_up_s_commit_reaches_and_keeps_the_rest()
 }
 
 // Catches: a fix-up that moves one crate's lock entry running every crate's checks again (`changed/shift.rs`).
-// Asserts COVERAGE_FLOOR_FULL.clean_result_stands.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.test_fix_keeps_untouched.
 #[test]
 fn an_untouched_keep_reads_a_lock_change_for_the_crates_it_reaches() {
     let (root, world) = binary_world();

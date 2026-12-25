@@ -88,11 +88,7 @@ Each task documents one group of the survey's findings, by `findings/how.md`.
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
-### T92 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-<!-- plan-archive: T17 to T87 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
+<!-- plan-archive: T92 to T92 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
 ### T87 Approach (checklist part A)
 
 1. **The goal, in the world.** Whoever adds or judges a measurement finds that one document describes them all, what holds it whole, and why.

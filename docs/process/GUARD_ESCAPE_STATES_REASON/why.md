@@ -19,8 +19,7 @@ that reading.
   - In a command, words after a bare token are a reason only in a comment. Elsewhere they are the command's own, so
     `make done GATE_OK && git push` and `make done GATE_OK -j 4` are refused. After `=` the reason is the value as the
     shell ends it, at its closing quote or first unquoted blank. After `:` outside a comment it ends at an unquoted shell operator.
-- **`escape_recorded`: the reason is what is recorded, not only the command.** The later reader is judging reasons. The rule is held to each
-  branch that lets work through.
+- **`escape_recorded`: the reason is what is recorded, not only the command.** The later reader is judging reasons.
   - An escape a hook takes goes to the guard log. One a gate or a `make` recipe takes goes there too, and some go also to the bypass
     records. `make audit` prints the newest with their reasons, and `make guard-log EVENT=escaped` lists every one.
   - What else an entry holds is `docs/process/GUARD_FIRINGS_LOGGED/`'s.

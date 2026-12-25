@@ -105,14 +105,11 @@ rule here is either one or a check that one runs. No one layer sees every case.
   session's next prompt. A held tree whose builder ended with its report written and nothing left is freed by the watch itself,
   which goes on; only what no automation can do wakes the session. The coordinator's session's start and each Stop start it
   (`coordinator_alone`), its lock allowing one, so it stands again after each wake or death. Each wake is judged correct where
-  within 10 minutes (GUESS) the session closed an owed item, briefed a builder, filed a task or made the dispatch named;
-  `make watchdog-report` prints the share. A session rightly idle stops it with `make watchdog-stop REASON=`, recorded. No token
-  passes it: a session woken wrongly does nothing. The session's starts are not enough, since a start that fails says nothing. So
-  the stall watchdog, which outlives every session, asks at each pass (`STALLED_SESSION_MARKED`), and once it is down over 10
-  minutes while a runner lives, says so, once and then hourly, and starts a stand-in, or names the stop that stands and starts
-  nothing over it: a stop forgotten while the lane runs is as silent as the outage. A stand-in has no session to wake: it writes
-  what it finds as the lane's owed lines, read at the next prompt or by the session's own watchdog, which takes its lock over. Its
-  limit: an idle session is not woken by one. Do instead: end the turn, which starts the session's own.
+  within 10 minutes (GUESS) the session closed an owed item, briefed a builder, filed a task or made the dispatch named; `make
+  watchdog-report` prints the share. A session rightly idle stops it with `make watchdog-stop REASON=`, recorded. No token passes
+  it: a session woken wrongly does nothing. The session's starts are not enough, since a start that fails says nothing. So a loop
+  outside every session asks too: `STALLED_SESSION_MARKED.lane_watchdog_watched`. Do instead: end the turn, which starts the
+  session's own.
 - **`progress_judged`: a check that waits hours on compiler places leaves its runner alive and its log moving.** So no test of
   liveness finds it. Only green first runs make the median: a red run and its search take several times as long, and would pass a
   stuck check for an ordinary one. Three times leaves room for a slow but sound run, and the 30 minutes for a tier whose median is a
@@ -133,13 +130,13 @@ rule here is either one or a check that one runs. No one layer sees every case.
 - **`watchdog_guarded`: everything down is seen through the watchdog, so its own absence must be seen by something else.** A stop to
   take up new code left it off until the GM asked. The stall watchdog's line waits for a prompt and the status line wakes nobody.
   The second waiter runs as the watchdog does, by the session's start and Stop hooks, its exit the wake. It asks one thing, the
-  watchdog's lock, every 60 s (GUESS), so it shares none of the watchdog's faults. The stand-in counts as none, since it wakes no
-  session. The 3 minutes and the 10 are the coordinator's, unmeasured. After a wake the watchdog is off by design until the turn
-  ends, so the 3 minutes count from the session's last write, and from 10 minutes past the wake at the latest, so a turn at work is
-  not interrupted. A stop is a decision for a time, not for good, so past that time the waiter speaks. `make watchdog-restart`
-  leaves no step to forget: the running watchdog runs the kept tools' current build in its own place, so what started it is still
-  woken by it. Its limits: each waiter goes with the session, and both gone at once are seen by the stall watchdog alone. Do
-  instead: `make watchdog`, run in the background.
+  watchdog's lock, every 60 s (GUESS), so it shares none of the watchdog's faults. The stand-in that `STALLED_SESSION_MARKED` starts
+  counts as none, since it wakes no session. The 3 minutes and the 10 are the coordinator's, unmeasured. After a wake the watchdog
+  is off by design until the turn ends, so the 3 minutes count from the session's last write, and from 10 minutes past the wake at
+  the latest, so a turn at work is not interrupted. A stop is a decision for a time, not for good, so past that time the waiter
+  speaks. `make watchdog-restart` leaves no step to forget: the running watchdog runs the kept tools' current build in its own
+  place, so what started it is still woken by it. Its limits: each waiter goes with the session, and both gone at once are seen by
+  the stall watchdog alone. Do instead: `make watchdog`, run in the background.
 - **`one_wake_up`: two wake-ups for one line wake the session twice.** A second lane-wait, or one beside the watchdog, adds no wake
   source. `LANE_WAIT_OK="<why>"` in the command passes it, but no source names a case for it, so a session never uses it: where the
   running one is wrong, it stops that wait and starts one. Do instead: leave the running one. A second watchdog is refused before it

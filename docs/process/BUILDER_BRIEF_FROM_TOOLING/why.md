@@ -66,8 +66,8 @@ rules and prints the standing block, and the guard asks only that the block's ma
   own. The hand-in carries `staging` forward itself. Only an order is to be read, never a line that names a task or reports a
   merge, nor the command's own line on an integrate repair. A `git` command is an order by where it stands in its line, in words that are
   a GUESS. Instead: drop the line, or give `BLOCKS="<feature> T<n>"` to the command.
-- `builder_agent`: any other type loads both `CLAUDE.md` files, 27,859 bytes as measured when the rule was made. Asked last, of a marker
-  otherwise sound. Instead: the same prompt as `subagent_type: "builder"`.
+- `builder_agent`: why the type matters is `AGENT_OMITS_ROOT_CLAUDE_MD`'s. Asked last, of a marker otherwise sound. Instead: the
+  same prompt as `subagent_type: "builder"`.
 - `one_builder_a_tree`: a second builder writes over the first's edits. The guard reads the runner's launch record and `/proc`, so
   it sees the runner's builders alone. The command refuses a task the runner is briefing or has a live builder on, with no escape, and a
   tree held for the task where a builder this session dispatched moved its transcript within `LIVE_SECS`, 600 seconds, a GUESS about

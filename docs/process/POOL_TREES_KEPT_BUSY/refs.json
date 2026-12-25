@@ -143,14 +143,6 @@
     },
     {
       "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
-      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`"
-    },
-    {
-      "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
-      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`"
-    },
-    {
-      "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.wake_elsewhere`"
     },
     {
@@ -2381,10 +2373,6 @@
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/tests/filed.rs",
       "rule": "POOL_TREES_KEPT_BUSY.unfiled_commits_hold_no_tree"
-    },
-    {
-      "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
-      "rule": "POOL_TREES_KEPT_BUSY.pause_silences"
     },
     {
       "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",

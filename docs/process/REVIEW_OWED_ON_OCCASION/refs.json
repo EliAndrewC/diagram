@@ -585,14 +585,6 @@
       "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
     },
     {
-      "file": "docs/process/GLYPH_CHECK_HOURLY/CLAUDE.md",
-      "rule": "REVIEW_OWED_ON_OCCASION.escape_skips_refusal"
-    },
-    {
-      "file": "docs/process/GLYPH_CHECK_HOURLY/CLAUDE.md",
-      "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
-    },
-    {
       "file": "docs/process/GLYPH_CHECK_HOURLY/history.md",
       "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
     },

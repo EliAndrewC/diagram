@@ -23,7 +23,11 @@
 // over the fourth word; one without takes the fourth word's. The lane gives the one or the other, so with no fourth word a lint fix-up
 // can keep the tests everywhere (`test`) and the lint only out of its reach (`lint:reach`).
 
-// PROCESS: COVERAGE_FLOOR_FULL.clean_result_stands
+// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.lint_fix_keeps_tests
+// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.test_fix_keeps_untouched
+// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.partial_rerun
+// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.own_attempt_only
+// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.no_green_kept
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};

@@ -94,6 +94,7 @@
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/CLAUDE.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/SPEC_AMENDMENT_ONE_CYCLE/CLAUDE.md",
@@ -294,6 +295,10 @@
     {
       "file": ".claude/agents/spec-fidelity.md",
       "rule": "LATER_ROUND_READS_DIFF.routed_to_verify"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/CLAUDE.md",
+      "rule": "LATER_ROUND_READS_DIFF.pass_restarted"
     },
     {
       "file": "docs/process/claims-index.json",

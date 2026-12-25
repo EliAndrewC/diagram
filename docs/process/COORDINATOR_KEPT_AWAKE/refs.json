@@ -287,6 +287,10 @@
     },
     {
       "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.pause_holds_wake`"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`"
     },
     {
@@ -412,14 +416,6 @@
     {
       "file": "rust/guard/questions/src/guards/escalation_hooks/promise/unfiled.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`"
-    },
-    {
-      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch.rs",
-      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
-    },
-    {
-      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch.rs",
-      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
     },
     {
       "file": "rust/guard/shared/lane/src/deliberate.rs",
@@ -675,8 +671,6 @@
     "rust/guard/questions/src/guards/escalation_hooks/promise/underway/tests.rs",
     "rust/guard/questions/src/guards/escalation_hooks/promise/unfiled.rs",
     "rust/guard/questions/src/guards/escalation_hooks/promise/unfiled/tests.rs",
-    "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch.rs",
-    "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch/tests.rs",
     "rust/guard/shared/lane/src/deliberate.rs",
     "rust/guard/shared/lane/src/deliberate/tests.rs",
     "rust/guard/shared/lane/src/lane_wake.rs",
@@ -1092,10 +1086,6 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch/tests.rs"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "rust/guard/shared/lane/src/lane_wake/tests.rs"
     },
     {
@@ -1117,10 +1107,6 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "tests/hooks/test-escalation-hooks.sh"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
-      "name": "tests/hooks/test-stall-watchdog-hooks.sh"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
@@ -1481,6 +1467,10 @@
       "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
     },
     {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.pause_holds_wake"
+    },
+    {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history/02.md",
       "rule": "COORDINATOR_KEPT_AWAKE.unwoken_stop"
     },
@@ -1503,10 +1493,6 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/grades.md",
       "rule": "COORDINATOR_KEPT_AWAKE.unwoken_stop"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/why.md",
-      "rule": "COORDINATOR_KEPT_AWAKE.pause_holds_wake"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/why.md",
@@ -1814,6 +1800,10 @@
     },
     {
       "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.pause_holds_wake"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.unwoken_stop"
     },
     {
@@ -1995,14 +1985,6 @@
     {
       "file": "rust/guard/questions/src/guards/escalation_hooks/promise/unfiled/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
-    },
-    {
-      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch.rs",
-      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
-    },
-    {
-      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch/tests.rs",
-      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },
     {
       "file": "rust/guard/shared/lane/src/deliberate.rs",

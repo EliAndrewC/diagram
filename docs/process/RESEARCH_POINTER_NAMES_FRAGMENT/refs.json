@@ -94,6 +94,7 @@
     "docs/process/DOCUMENT_LINKS_RESOLVE/refs.json",
     "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
+    "docs/process/MODAL_ENTRY_DRIFT_CHECKED/CLAUDE.md",
     "docs/process/MODAL_ENTRY_DRIFT_CHECKED/refs.json",
     "docs/process/audits/citation-trials/524-T46.md",
     "docs/process/claims-index.json",
@@ -293,6 +294,10 @@
     {
       "file": "docs/guidance/research/research-record-rules/part-4.md",
       "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.source_named"
+    },
+    {
+      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/CLAUDE.md",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves"
     },
     {
       "file": "docs/process/claims-index.json",

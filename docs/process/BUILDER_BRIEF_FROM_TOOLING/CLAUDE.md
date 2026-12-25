@@ -22,7 +22,8 @@ The guard, on an Agent call, a workflow's `agent()` call whose prompt is a strin
   its tree held in the pool for every task named.
 - `measurement_edits_nothing`: a `KIND=measurement` brief with a `Job`, `Part` or `Step <n>` line ordering a fix is refused.
 - `no_build_on`: a line asking the builder to build on another task's commit is refused.
-- `builder_agent`: a marked builder goes as `subagent_type: "builder"`.
+- `builder_agent`: a marked builder sent as any type but `builder` is refused, which holds
+  `AGENT_OMITS_ROOT_CLAUDE_MD.launched_as_defined`.
 - `one_builder_a_tree`: a tree the lane runner's live builder works is refused a second; the command refuses it for the session's own too.
 - `reuse_by_knob`: a brief sent to a builder that has reported is refused unless the knob `builder-reuse` is `warm`.
 

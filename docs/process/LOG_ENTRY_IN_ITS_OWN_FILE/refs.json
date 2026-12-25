@@ -32,6 +32,8 @@
     "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
     "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
     "docs/process/FILING_REPLAYED_NEVER_MERGED/refs.json",
+    "docs/process/GUARD_FIRINGS_LOGGED/CLAUDE.md",
+    "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/why.md",
     "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
@@ -87,6 +89,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/CLAUDE.md",
+      "rule": "LOG_ENTRY_IN_ITS_OWN_FILE.one_file_an_entry"
+    },
     {
       "file": "docs/records/perf-log.md",
       "rule": "LOG_ENTRY_IN_ITS_OWN_FILE.one_file_an_entry"

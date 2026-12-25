@@ -26,13 +26,12 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   runs but a watcher, and no open owed item that line names would wake it. Instead: start the work, register its wake (`make owe`),
   or say what is left. A line `UNDERWAY_OK: <why>` passes where something else will wake it.
 - `watchdog_idle_wake`: `make watchdog`, started at session start and each Stop, checks each minute, waking the session on a finding
-  once idle a minute (GUESS), the lane's owed lines at once. Down 10 minutes while the lane runs, the stall watchdog says so, then
-  hourly, and starts a stand-in, whose findings are owed lines. `make watchdog-stop REASON=` stops it, nothing started over the
-  stop, which is said too; no escape. A tree held 10 minutes (GUESS) with no live builder is such a finding, said again hourly. It
-  also says, once each, where the status line shows for 10 minutes more builders than their count, an empty held tree, or a stage
-  with no process or switched off (GUESS); its queue a third up in 6 hours, by 5 or more (GUESS); or a priority of the GM's an hour
-  unmoved, its line on `staging`, with nothing in motion that explains it. Neither the pool's pause nor a `make lane-hold` silences
-  these.
+  once idle a minute (GUESS), the lane's owed lines at once. Down while the lane runs, it is seen to by
+  `STALLED_SESSION_MARKED.lane_watchdog_watched`. `make watchdog-stop REASON=` stops it; no escape. A tree held 10 minutes (GUESS)
+  with no live builder is such a finding, said again hourly. It also says, once each, where the status line shows for 10 minutes
+  more builders than their count, an empty held tree, or a stage with no process or switched off (GUESS); its queue a third up in 6
+  hours, by 5 or more (GUESS); or a priority of the GM's an hour unmoved, its line on `staging`, with nothing in motion that
+  explains it. Neither the pool's pause nor a `make lane-hold` silences these.
 - `progress_judged`: the watchdog also says, then hourly, a promotion check or a validation batch that has run 3 times (GUESS) the
   median of its tier's last ten (GUESS) green runs and at least 30 minutes (GUESS); `develop` or `main` unmoved an hour (GUESS) with
   work queued for it; and live builds that read different counts of compiler places. A hold

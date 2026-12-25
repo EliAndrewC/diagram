@@ -190,6 +190,8 @@
     ".claude/agents/builder.md",
     "Makefile",
     "docs/process/AGENT_MODEL_BY_WORK_KIND/refs.json",
+    "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/CLAUDE.md",
+    "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/refs.json",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/ident.json",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/refs.json",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/why.md",
@@ -1854,6 +1856,10 @@
     {
       "file": "Makefile",
       "rule": "BUILDER_BRIEF_FROM_TOOLING.sized_first"
+    },
+    {
+      "file": "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/CLAUDE.md",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.builder_agent"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",

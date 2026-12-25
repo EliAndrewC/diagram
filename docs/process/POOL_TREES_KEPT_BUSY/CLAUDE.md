@@ -17,8 +17,8 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
 - `no_handout_passes`: where `make builder-tree` would refuse every pick, no pick is offered.
 - `unfiled_commits_hold_no_tree`: a handout that starts from `develop` is not refused for the coordinator's commits `staging` lacks; those
   it may not file are named with the command that files them.
-- `pause_silences`: under `make pool-pause` no pick is offered, the lane hold's `stale_bound` is not read and each filing is held; a soft
-  cap's pause silences the Stop's lane rules too.
+- `pause_silences`: under `make pool-pause` no pick is offered and each filing is held. What it does to the Stop's lane rules is
+  `COORDINATOR_KEPT_AWAKE.pause_holds_wake`'s, to a lane hold's reminder `LANE_HOLD_RELEASED.stale_bound`'s.
 - `soft_cap_starts_nothing`: at the weekly soft cap the runner writes the pool's pause itself and briefs no new task; builders at work,
   their resumes, repairs, fix-ups and batches go on.
 - `run_list`: under `make pool-run` only its tasks, in order, and any owed lane repair are picks; filings are held, a

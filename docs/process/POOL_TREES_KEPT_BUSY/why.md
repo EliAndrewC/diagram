@@ -69,11 +69,11 @@ queue is a file code reads, and the tooling, not the session's memory, says when
 - **`unfiled_commits_hold_no_tree`: no unfiled commit reaches a tree that starts at `develop`'s or `staging`'s tip, nor its hand-in**, so
   refusing would stop all dispatch at each commit the coordinator makes. The handout files spec and coordinator files itself; any other
   commit waits for `make file-staged`. Off a `develop` start the tree stands at the coordinator's `HEAD`, and the refusal stands.
-- **`pause_silences`: a run the GM stopped has no free tree to fill.** Under `make pool-pause` no pick is offered, and each task filed
-  meanwhile is held as it is filed, so `make pool-resume`, which ends it, brings back no burst of picks. `make pool-hold FILINGS=on` holds
-  each filing the same way while handouts still run, with no pause. A pause set for the weekly soft cap (`SOFT_CAP=1`) records its account
-  and figure, and the first Stop after that account's cap is raised above it lifts it, said once; the GM's own pause never lifts itself
-  (unexplained: the source names only the soft cap's pause). What the pause leaves holding is `COORDINATOR_KEPT_AWAKE.pause_holds_wake`'s.
+- **`pause_silences`: a run the GM stopped has no free tree to fill.** Under `make pool-pause` no pick is offered, and each task
+  filed meanwhile is held as it is filed, so `make pool-resume`, which ends it, brings back no burst of picks. `make pool-hold
+  FILINGS=on` holds each filing the same way while handouts still run, with no pause. A pause set for the weekly soft cap
+  (`SOFT_CAP=1`) records its account and figure, and the first Stop after that account's cap is raised above it lifts it, said once;
+  the GM's own pause never lifts itself (unexplained: the source names only the soft cap's pause).
 - **`soft_cap_starts_nothing`: the runner's builders are headless and read no usage of their own**, so nothing else holds them to the cap.
   The GM set what goes on under it. The newest live reading of any session counts, the machine having one login. The pause is
   written once a list, account and cap, so one the session lifted is not written again; on an API key, `BUILDER_ACCOUNT_BY_KNOB`'s.

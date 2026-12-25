@@ -6,7 +6,8 @@ runner, the builders' queue, `make self-assessment-dispute` and `l7r-gate arbite
 **Tripwires**: each writes a trigger and refuses what it holds, naming `make arbiter-bundle`, until its ruling is recorded.
 
 - `round_capped`: a check's round on one unit past its kind's cap (2 a unit; a spec review's 5) holds that unit's dispatch
-  (`round:<unit>@<n>`). A `continue` lifts the cap one round. A spec changed after its FAITHFUL starts a new count.
+  (`round:<unit>@<n>`). A `continue` lifts the cap one round. A spec review's rounds are counted within a pass
+  (`LATER_ROUND_READS_DIFF.pass_restarted`).
 - `quote_fix_held`: a quote-check footnote flagged in `HOLD_AT` (2) rounds, changed between them, holds its page's next
   quote-check dispatch on the page's round trigger. One trigger a page and round names every such
   footnote, and its ruling clears them all.
