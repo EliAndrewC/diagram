@@ -5,15 +5,18 @@
 - **Taken**: `cheap_look_first`, `deeper_for_a_listed_reason`, `agent_only_where_asked`, `answer_can_be_looked_up` and
   `unsettled_is_said`: two lines on every question and four rules for whoever answers, signed off in the same request under 2026-12-22,
   round 4.
-- **Taken**: `small_work_asked_less`, on which the draft had made no suggestion: his acceptance left the unanswered points to the session.
-- **Reopens**: the trial of the first twenty tasks that carry a list (502 T07) finding a question always settled one way that changes
-  nothing, or one that often goes deeper and finds nothing.
+- **Taken**: `small_work_asked_less`, on which the draft had made no suggestion: the session took the lighter way, and the GM, asked,
+  left the points he had not answered to it (the same section).
+- **Reopens**: the trial of the first twenty tasks that carry a list (502 T07) finding a question settled one way in all of them that
+  changes nothing, or one that goes deeper and finds nothing in at least 5 of them (the 20 and the 5 both GUESSES).
 
 ## The questions of a whole feature (2026-12-22, 495 T43; drafted by 500 T37, T54 and T63)
 
 - **Weighed**: whether the overhaul is a type of task or of feature, and which other shapes a feature has.
 - **Rejected**: a sweep, an incident and an experiment as shapes: the first two are done as standalone tasks, and no recent feature was
   the third.
+- **Rejected**: trials in batches of five as the general rule: the GM asked for them of the process decisions' overhaul alone (500's
+  request, under 2026-12-22), and the list he signed later that day keeps one at a time; no further reason is recorded.
 - **Taken**: `shape_asked_once_a_phase`, for the overhaul and the changeover, and `overhaul_proven_before_rollout`, whose phases are the
   GM's own account in 500's request, under 2026-12-21 (RN-227). Its stopping rule set beforehand comes of the trials' own record.
 - **Reopens**: a second overhaul, the first these questions would be tried on that they were not written from.
@@ -29,6 +32,6 @@
 - **Rejected**: a second ident for the overhaul: its phases are the gates its questions are asked at, so neither changes without the other.
 - **Taken**: this ident. No behavior changed.
 - **Measurements**: the first run of its self-assessment.
-  - `measurements/results/2026-12-25T06-56-00Z/` - all 40 questions of the four lists hold both lines; no file of the tooling names the lists; the
-    four tasks that would attach, check and try them are open.
+  - `measurements/results/2026-12-25T06-56-00Z/` - all 40 questions of the four lists hold both lines; no file of the tooling
+    names the lists; the four tasks that would attach, check and try them are open.
 - **Reopens**: a rule on answering a list found in the tree that this card does not hold.

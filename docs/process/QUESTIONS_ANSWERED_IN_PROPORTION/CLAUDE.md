@@ -9,10 +9,12 @@ The lists stand in `docs/process/question-lists/`. Each question has a `SETTLED 
 - `answer_can_be_looked_up`: an answer names a decision, a test, a line in a log. "Yes" or "no" alone is not one.
 - `unsettled_is_said`: where the cheap look does not settle it and no reason to go deeper fits, the answer is "not settled" and what
   is missing. The reviewer decides.
-- `small_work_asked_less`: a small change to a hook answers question 1 and those it touches; a quick count answers 1, 3, 4 and 10; a
-  figure told to the GM in a message is asked question 3 alone.
+- `small_work_asked_less`: a small change to a hook answers question 1 of `hooks.md` and those it touches, and names them; a quick
+  count, one figure with nothing compared and no tool made or changed, answers 1, 3, 4 and 10 of `measurements.md`; a figure told to
+  the GM in a message is asked question 3 of that list alone.
 - `shape_asked_once_a_phase`: the ten questions of an overhaul or of a changeover are answered once for the feature, at the gate where
-  each phase ends. A task answers its own types' questions and what the phase adds.
+  each phase ends. A changeover replaces the way something works while work goes on: settle the new way, build it, move over,
+  delete the old. A task answers its own types' questions and what the phase adds.
 - `overhaul_proven_before_rollout`: an overhaul, one change made many times over, goes design, one reference change the GM has said yes
   to, trials one at a time under a stopping rule agreed before the first, then the rollout on his word.
 

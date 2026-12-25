@@ -7,16 +7,17 @@ item ticked without a thought, which makes the list useless, or one item setting
   or curious. Naming the reason lets a later count find a question that often goes deeper and finds nothing.
 - `agent_only_where_asked`: an agent is the costliest look there is. Three questions ask for one, each in a narrow case where a mistake
   is dear: a hook that keeps work from being lost, a comparison costly to undo, and a figure someone is about to act on.
-- `answer_can_be_looked_up`: a bare "yes" reads the same whether or not the question was considered.
+- `answer_can_be_looked_up`: a bare "yes" reads the same whether or not the question was considered. Its limit: a
+  reviewer has to notice a bare one.
 - `unsettled_is_said`: without it, someone with no settled answer could only guess or start the costly review.
-- `small_work_asked_less`: the whole list costs more than a small piece of work is worth. The lighter ways are the session's proposal,
-  which the GM accepted; no measurement chose those questions.
-- `shape_asked_once_a_phase`: these questions are about the whole piece of work, so asking them of each task would give one answer many
-  times. Only these two of the four shapes have questions: a target is a label alone, and a research request has its steps in its guides.
+- `small_work_asked_less`: the whole list costs more than a small piece of work is worth. The lighter ways are the session's
+  choice, on points the GM left to it; no measurement chose those questions. What makes a change to a hook small is drawn nowhere,
+  and no reason for that is recorded: whoever answers judges it.
+- `shape_asked_once_a_phase`: these questions are about the whole piece of work, so asking them of each task would give one answer
+  many times. Only these two of the four shapes have questions: a target is a label alone, and a research request has its steps in
+  its guides. Its limit: the tooling does not know a feature's shape, so whoever runs the feature has to name it.
 - `overhaul_proven_before_rollout`: a fault found after a rollout is redone in every piece. The rewriting of about 100 process decisions
   showed it: 14 trials in a row each needed a fix to the procedure, and when, after trial 11, one script ran the existing tools over every
-  remaining piece, it found three new faults in about 35 minutes. That overhaul ran its last trials in batches of five, by the GM's word
-  for it alone; the list he signed afterward keeps one at a time.
+  remaining piece, it found three new faults in about 35 minutes.
 
-Where the tooling falls short: nothing puts a list on a task, refuses a bare answer, or knows a feature's shape. Each has an open task.
 Whether this is the right amount of care is not known; the first twenty tasks (a GUESS) that carry a list are to show it.

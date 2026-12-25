@@ -71,18 +71,31 @@
     `(make land)` ticks since line 2's base while more than 200 tasks were ticked on their promotion, so it was never owed
     (why.md's `remeasured`; filed as 485 T160, moved to 490 T14).
 
+## A CLEAR plan review: a pass, or a finding by its row's class (2026-12-18, 489 T88)
+
+- **Weighed**: a run's rows read by their class alone, against a clean verdict read as no finding; and that for every CLEAR row, or
+  for those filled in from the reviewer's reply (489 T88's plan section, which every figure here comes from).
+- **Rejected**: the class alone: the ledger's writer did not know CLEAR as a clean verdict, so 2,207 CLEAR rows of `spec-fidelity`
+  said `judgment`, and 821 of its 836 passes since 2026-12-08 read as a finding.
+- **Rejected**: every CLEAR row: one written by hand with a class records a note the session acted on; there were 90.
+- **Taken**: the filled-in rows alone, as why.md's `too_lenient` says; 166 of the 836 then read as a finding. The rows already
+  written were left as they were; why is not recorded.
+- **Reopens**: a filled-in CLEAR row whose review did find something.
+
 ## The landings trigger counted by hand until it counts promotions (2026-12-18, 490 T01's format run)
 
 - **Weighed**: counting the `promoted onto develop` ticks by hand since the last `measurements.jsonl` line's base and running
   the command at 100 until 490 T14 lands, against waiting for 490 T14 or moving `since`.
-- **Taken**: the hand count, in `remeasured`, for the reason why.md gives.
+- **Taken**: the hand count, in `remeasured` until the next entry dropped it: it made the measure owed at 100 while the tool
+  counted `(make land)` subjects alone.
 - **Rejected**: waiting for 490 T14: the measure goes unread until it lands; moving `since`: the trigger still counts only
   `(make land)` subjects, so no `since` makes it owed.
 - **Reopens**: 490 T14 landing.
 
-## The hand count dropped, the trigger counting by itself (2026-12-25, 528 T65)
+## The hand count dropped, the trigger counting by itself (2026-12-25, commit `6d571f479c`)
 
-- **Weighed**: the hand count of the entry above, reopened since 490 T14 landed, against the count `make process-owed` now makes.
+- **Weighed**: the hand count of the entry above, reopened since 490 T14 landed, against the count `make process-owed` now makes. The commit
+  is 528 T65's, whose task line names another decision's card alone; no task line records this change.
 - **Taken**: `remeasured` by that count, for the reason why.md gives, read on `develop`, as the tool reads it
   (`WORK_COMPARED_WITH_DEVELOP`), where the card said `origin/main`.
 - **Rejected**: the hand count kept beside it: it reads one commit subject, and so misses each box ticked another way.

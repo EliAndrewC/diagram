@@ -2,34 +2,36 @@
 
 - **Weighed**: which of the 12 defects a review had found in batches' fix-ups, one of them a log committed at the root, a check of
   the hand-in's own delta could catch, and by what shape it would know a scratch file.
-- **Rejected**: running a builder's checks over a fix-up: a fix-up ran them already, and they catch none of the 12.
+- **Rejected**: running a builder's checks over a fix-up: a fix-up ran them already, and they catch none of the 12 (468 T151's
+  commit, `f827890d6b`).
 - **Taken**: `root_scratch_refused`, for root files alone, by name. Replayed on the history since 2026-11-01, it takes the 3 root
-  files added that were no project file, and no other.
+  files added that were no project file, and no other (the same commit).
 - **Reopens**: a correct file refused.
 
 ## The scratch directories too (2026-12-13, 477 T457)
 
 - **Weighed**: an empty log committed under `scratchpad/`, one directory below where the check looked: refuse such a file or leave it
   out of the commit, and tell it by its directory or its name.
-- **Rejected**: leaving it out silently: it would hide a log the builder meant to read.
-- **Rejected**: telling it by name at any depth: measurement records below the root are named so.
+- **Rejected**: leaving it out silently: it would hide a log the builder meant to read (477 T457's plan section). The task line
+  offered to leave it out and name it; why that was not taken is not recorded.
+- **Rejected**: telling it by name at any depth: measurement records below the root are named so (the same section).
 - **Taken**: `root_scratch_refused` widened to the three root directories, whatever the file's name.
 - **Reopens**: tracked work that needs one of the three directories.
 
 ## What stands in `.scratch/` set aside (2026-12-20, 497 T13)
 
-- **Weighed**: 17 files of `.scratch/` found on `staging`, and the other names a month of hand-ins had committed: how the hand-in
-  leaves them out.
-- **Rejected**: unstaging them after each staging: the hand-in stages at several places, and each would need it.
+- **Weighed**: 17 files of `.scratch/` found on `staging` (497 T13's plan section: the 16 of its task line and one landed after it),
+  and the other names a month of hand-ins had committed: how the hand-in leaves them out.
+- **Rejected**: unstaging them after each staging: every place the hand-in stages at would need it (the same section names them).
 - **Rejected**: a rule for a root `.md` file such as the one `t.md` found: it would refuse project files, and that one came by a
-  filing, not a hand-in.
+  filing, not a hand-in (the same section; the filing is `a31f4e863f`).
 - **Taken**: `scratch_set_aside`, for `.scratch/` and a root `.out`, with `.gitignore` naming both.
 - **Reopens**: a scratch file found committed by a hand-in under a name neither rule takes.
 
 ## A standalone task's prefix (2026-12-24, 498 T29)
 
 - **Weighed**: whether a standalone task's scratch, named `standalone-s<n>-`, is told by name as a feature task's is.
-- **Taken**: `root_scratch_refused` takes that prefix at the root as it takes `<feature>-t<n>-`.
+- **Taken**: `root_scratch_refused` takes that prefix at the root as it takes `<feature>-t<n>-`, for the reason why.md gives.
 - **Reopens**: a project file at the root with such a name.
 
 ## An ident of its own (2026-12-25, 528 T04)

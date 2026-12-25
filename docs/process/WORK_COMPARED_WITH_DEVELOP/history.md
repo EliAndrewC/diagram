@@ -1,14 +1,28 @@
+## A hand-in's checks read its own work (2026-11-27, 461 T34, 461 T38)
+
+- **Weighed**: a hand-in's checks reading from main, or from the commit the work is handed in onto; or the wider reading accepted
+  while the lane was new (461 T34's line).
+- **Rejected**: main: a hand-in could be refused for the owed record or claim of another task staged before it (the same line).
+- **Rejected**: the wider reading accepted for a while: no reason is recorded.
+- **Taken**: `handed_in_from_staging` for a hand-in: the base named to the checks it starts (461 T34) and to those it runs in its
+  own process (461 T38).
+- **Reopens**: a hand-in refused for work that is not its own.
+
 ## A builder's tree starts at `develop` (2026-11-28, 461 D18, 461 T134)
 
 - **Weighed**: a tree started at main, at `develop`'s tip or at `staging`'s; and, for what main alone held, `develop` itself taking
-  main at a handout, a handout waiting for promotion to carry it, or a merge of main kept in the tree's own base.
-- **Rejected**: `staging`'s tip: fresher, but a red there would sit under every tree handed out after it.
+  main at a handout, a handout waiting for promotion to carry it, the coordinator filing onto `develop`, or a merge of main kept
+  in the tree's own base.
+- **Rejected**: `staging`'s tip: fresher, but a red there would sit under every tree handed out after it
+  (`docs/process/audits/start-base.md`; 461 D18 does not price it).
 - **Rejected**: `develop` taking main at a handout: a second writer of `develop`, which promotion's move could then not fast-forward.
 - **Rejected**: the handout's wait: every newly filed task would wait a promotion, and a red `staging` would stop every handout.
+- **Rejected**: the coordinator filing onto `develop` in place of main: it moves the coordinator's workspace, another feature's
+  subject (463).
 - **Taken**: `starts_at_develop`, main merged into the tree's own base (given up on 2026-12-19, below), `origin` kept as a value, and the
   refusal of the two knobs that clash.
-- **Reopens**: hand-ins onto `staging` that conflict with work `develop` did not yet hold; the line, one a week, is a GUESS, kept in
-  `docs/process/audits/start-base.md`.
+- **Reopens**: hand-ins onto `staging` that conflict with work `develop` did not yet hold: one among the last 100 landed tasks, both
+  GUESSES, kept in `docs/process/audits/start-base.md`.
 
 ## What only `staging` holds (2026-12-02 to 2026-12-23, 468 T49, 470 T34, 477 T17, 500 T19, 511 T22)
 
@@ -22,9 +36,11 @@
 
 ## Nothing asked of main at a handout (2026-12-19, 494 T83)
 
-- **Weighed**: as the entry of that date in `docs/process/POOL_TREES_KEPT_BUSY/history.md` records it.
+- **Weighed**: main still merged into the tree's own base at a handout, or the tree at `develop`'s tip alone.
+- **Rejected**: the merge: whenever main did not merge, every handout was refused until that was repaired (494 T83's line; the
+  day's account is in `docs/process/POOL_TREES_KEPT_BUSY/history.md`).
 - **Taken**: `starts_at_develop` as it stands.
-- **Reopens**: that entry's trigger.
+- **Reopens**: work a builder had to redo because only main held a commit it needed.
 
 ## A filing's checks read what `staging` lacks (2026-12-23, 511 T09, 511 T27)
 
