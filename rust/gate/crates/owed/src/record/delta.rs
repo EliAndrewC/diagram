@@ -1,16 +1,19 @@
 // What one computation of the owed units reads of the repository, read once and handed to each family: the revisions, the delta's names
 // and untracked files, and a revision's listing and files. Each family asking git for itself would repeat the same slow calls, the
-// read of every question page at the base above all. The reads are held by the computation and passed down, never kept between
-// computations. A file the working tree holds unchanged from a revision is read from the tree, so a one-page delta asks git for that
-// page alone.
+// read of every question page at the base above all. The reads are held by the computation and passed down. A caller that edits the
+// working tree between two computations keeps the one [`Delta`] and says so ([`Delta::edited`]): what a revision holds is read once for
+// both, and the working tree again. A file the working tree holds unchanged from a revision is read from the tree, so a one-page delta
+// asks git for that page alone.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
+use super::history::{touching, Touch};
 use super::modals::MODALS;
 use super::owed::ENTRY_READS;
 use super::repo::{cat_blobs, git, git_show, universal, Fail};
-use super::units::{QUESTIONS, SOURCE_DIRS};
+use super::units::{Index, QUESTIONS, SOURCE_DIRS};
 
 // The revisions the families diff against, each asked once and only when needed: HEAD, and its merge base with origin/main.
 #[derive(Default)]
@@ -34,6 +37,8 @@ pub struct Delta {
     others: Option<String>,
     trees: HashMap<String, Tree>,
     flagged: Option<Result<HashSet<String>, Fail>>,
+    history: Option<Vec<Touch>>,
+    index: Option<(String, Arc<Index>)>,
     asked: usize,
 }
 
@@ -104,8 +109,37 @@ impl Delta {
             others: None,
             trees: HashMap::new(),
             flagged: None,
+            history: None,
+            index: None,
             asked: 0,
         }
+    }
+
+    // Lets go of what was read of the working tree, the diffs and the untracked files, for a caller that has edited files since. What
+    // an edit cannot move is kept: the revisions, their listings, texts and words ([`Delta::index_at`]), git's flags on its files and the
+    // notes' history. A caller that commits or moves HEAD takes a new [`Delta`] instead.
+    pub fn edited(&mut self) {
+        self.status.clear();
+        self.others = None;
+    }
+
+    // Each commit of HEAD's history touching a question's file, newest first, with the files it touched. The whole directory is asked
+    // for, never the files wanted: git holds every path of every commit against each name, so 200 names had not ended in 30 s where the
+    // directory took 4 s (S146, 2026-12-25), and one walk then answers every later question, whichever notes an edit has made stale by then.
+    pub fn history(&mut self) -> &[Touch] {
+        let root = &self.root;
+        self.history
+            .get_or_insert_with(|| touching(root, &[QUESTIONS.to_owned()]))
+    }
+
+    // The words of the whole record at `rev`, as marks, `read` once and kept: a revision's words never change.
+    pub fn index_at(&mut self, rev: &str, read: impl FnOnce(&mut Self) -> Index) -> Arc<Index> {
+        if let Some((_, kept)) = self.index.as_ref().filter(|(at, _)| at == rev) {
+            return Arc::clone(kept);
+        }
+        let ix = Arc::new(read(self));
+        self.index = Some((rev.to_owned(), Arc::clone(&ix)));
+        ix
     }
 
     // How many objects this computation has asked `git cat-file` for, which is what reading the base costs.

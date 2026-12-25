@@ -15,7 +15,7 @@ use serde_json::{Map, Value};
 
 use super::{fingerprint, pairs_in, unit_of, File, Pairs, Row, Where, GLOSS_KEY};
 use crate::record::delta::Delta;
-use crate::record::history::{touching, Touch};
+use crate::record::history::Touch;
 use crate::record::owed::answers::{answered, read_answer};
 use crate::record::repo::cat_blobs;
 use crate::record::units::{Keyed, Record};
@@ -138,14 +138,15 @@ pub(super) fn changed(
         .iter()
         .filter_map(|(slug, file)| Some((slug.as_str(), (*file)?)))
         .collect();
-    let mut names: Vec<String> = units.iter().flat_map(|(s, f)| read_of(s, &f.0)).collect();
-    names.sort_unstable();
-    names.dedup();
-    let walked = touching(&root, &names);
-    let read: HashMap<&str, String> = units
-        .into_iter()
-        .filter_map(|unit| Some((unit.0, last_read(&root, &store, unit, &walked)?)))
-        .collect();
+    let read: HashMap<&str, String> = if units.is_empty() {
+        HashMap::new()
+    } else {
+        let walked = delta.history();
+        units
+            .into_iter()
+            .filter_map(|unit| Some((unit.0, last_read(&root, &store, unit, walked)?)))
+            .collect()
+    };
     let mut asked: BTreeMap<&String, Vec<Asked>> = BTreeMap::new();
     for (slug, pair, w) in &candidates {
         if let Some(c) = read.get(slug.as_str()) {

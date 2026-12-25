@@ -435,7 +435,8 @@ fn record_units(
     if only.is_none() {
         return Ok(units::owed(now, &was));
     }
-    Ok(units::owed_against(now, &was, &base_index(delta, base)))
+    let ix = delta.index_at(base, |delta| base_index(delta, base));
+    Ok(units::owed_against(now, &was, &ix))
 }
 
 // How many questions the base's index reads of git at once, which bounds the texts held in memory.
@@ -956,7 +957,19 @@ pub fn zfill4(q: &str) -> String {
 //
 // Where what it reads, writes or runs fails: the error says which and why.
 pub fn fingerprints(root: &Path, wanted: &[String]) -> Result<Vec<(String, String)>, Fail> {
-    Ok(units(root, None, None, &FAMILIES, "")?
+    fingerprints_in(&mut Delta::new(root), wanted)
+}
+
+// [`fingerprints`], on one computation's reads.
+//
+// # Errors
+//
+// Where what it reads, writes or runs fails: the error says which and why.
+pub fn fingerprints_in(
+    delta: &mut Delta,
+    wanted: &[String],
+) -> Result<Vec<(String, String)>, Fail> {
+    Ok(units_in(delta, None, None, &FAMILIES, "")?
         .into_iter()
         .filter(|u| wanted.iter().any(|c| c == u.check()))
         .map(|u| (u.slug, u.fingerprint))

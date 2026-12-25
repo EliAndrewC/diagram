@@ -1,6 +1,6 @@
 // The translated quotations a delta owes, read in process by the `research` crate.
 
-use super::{cli, language_of, owed, report};
+use super::{cli, language_of, owed, owed_in, report};
 use crate::record::testkit::{commit, edit_everything, git, held, put, PAGE};
 use std::os::unix::fs::PermissionsExt as _;
 
@@ -143,6 +143,57 @@ fn a_pair_changed_since_its_answer_is_owed_though_the_base_holds_it() {
     let now = fp(&root, t).expect("the changed note owes its translation-check");
     write_answer(&s, t, &now, "1 pair: 1 FAITHFUL", None).unwrap();
     assert!(owed(&root).unwrap().is_empty());
+}
+
+// `make apply-edits` lists what is owed before its blocks and after them on one `Delta`, whose walk of the notes' history is kept. A
+// note that only the blocks made stale is found in that walk too: one asked for the first listing's notes alone would not hold it, and
+// the changed pair would owe nothing.
+#[test]
+fn a_note_an_edit_makes_stale_is_found_in_the_history_kept_from_before_it() {
+    use crate::record::delta::Delta;
+    use crate::record::owed::answers::{store, write_answer};
+    use crate::record::owed::units;
+    let root = held("translation-history-kept");
+    translated(&root);
+    // a second question with a pair of its own, so that the first walk is for another notes file than the second listing's
+    let other = "research/questions/0095-other.notes.html";
+    let note = "<li data-note=\"o\">\u{300c}a wall\u{300d} (translated; original: \u{300c}\u{7246}\u{300d})</li>\n";
+    put(&root, other, note);
+    put(
+        &root,
+        "research/questions/0095-other.html",
+        "<h2>Other</h2>\n<p>A wall.<sup class=\"fn\" data-note=\"o\"></sup></p>\n",
+    );
+    let owed_now = units(&root, None, None, &["translation"], "").unwrap();
+    commit(&root, "the pairs");
+    let s = store(&root);
+    for slug in ["translation-check:0094#t", "translation-check:0095#o"] {
+        let unit = owed_now.iter().find(|u| u.slug == slug).unwrap();
+        write_answer(&s, slug, &unit.fingerprint, "1 pair: 1 FAITHFUL", None).unwrap();
+    }
+    // the base holds both pairs mended since their answers; the tree still has the second note at the words answered
+    let mended = note.replace("a wall", "a rampart");
+    let trade = TRANSLATED.replace("the hedges", "the hedge rows");
+    put(&root, "research/questions/0094-trade.notes.html", &trade);
+    put(&root, other, &mended);
+    let landed = commit(&root, "mended").trim().to_owned();
+    git(&root, &["update-ref", "refs/remotes/origin/main", &landed]);
+    put(&root, other, note);
+    let mut delta = Delta::new(&root);
+    let words = |rows: Vec<super::Row>| rows.into_iter().map(|r| r.3).collect::<Vec<_>>();
+    let first = words(owed_in(&mut delta).unwrap());
+    // the first by the walk, the second as words the base does not hold
+    assert_eq!(first, ["the hedge rows", "a wall"]);
+    // the block puts the mended words in
+    put(&root, other, &mended);
+    delta.edited();
+    let before = l7r_base::testkit::git::asked();
+    let second = owed_in(&mut delta).unwrap();
+    let kept = l7r_base::testkit::git::asked() - before;
+    assert_eq!(second, owed(&root).unwrap());
+    let fresh = l7r_base::testkit::git::asked() - before - kept;
+    assert_eq!(words(second), ["the hedge rows", "a rampart"]);
+    assert!(kept < fresh, "{kept} git calls against {fresh}");
 }
 
 // A pair whose note names no language (`(translated; original: ...)`, the record's usual form) is headed by the language its

@@ -14,5 +14,5 @@ cadence-days: 30
 <!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS -->
 
 Much of a day's run is the wait for one of the three places heavy record commands share (`record-places`): 18 of the 27 runs whose output is
-kept waited. S147 halves the log with no store. S146 takes one of the two listings out of `make apply-edits`, and S145 cuts a wide listing's
+kept waited. S147 halves the log with no store. S146 has the second listing of `make apply-edits` reuse the first's history and base, and S145 cuts a wide listing's
 history walks.

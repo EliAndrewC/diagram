@@ -16,12 +16,15 @@ use l7r_base::env::Rooted;
 use l7r_check_rounds::checks::reply::factual;
 
 use super::{apply, text, touched_questions, unapply_by_hand, words_of, Block};
+use crate::record::delta::Delta;
 use crate::record::owed::answers;
 use crate::record::{modals, owed, units};
 use crate::Reply;
 
 // What a round read before its blocks were applied.
 struct Round {
+    // The repository's reads that every listing of the round shares.
+    delta: Delta,
     checks: Vec<String>,
     earlier: Vec<String>,
     before: BTreeMap<String, String>,
@@ -89,16 +92,20 @@ fn factual_blocks(checks: &[String], found: &[Block], skip: &HashSet<usize>) -> 
         .collect()
 }
 
-// Every owed unit's fingerprint, whatever its check.
-fn every_fingerprint(root: &Path) -> Result<BTreeMap<String, String>, String> {
-    Ok(owed::units(root, None, None, &owed::FAMILIES, "")?
+// Every owed unit's fingerprint, whatever its check. The working tree is read again each time, since blocks may have gone in since the
+// last reading; what the round's `delta` read of the base and of the notes' history stands, as no block moves it.
+fn every_fingerprint(delta: &mut Delta) -> Result<BTreeMap<String, String>, String> {
+    delta.edited();
+    Ok(owed::units_in(delta, None, None, &owed::FAMILIES, "")?
         .into_iter()
         .map(|u| (u.slug, u.fingerprint))
         .collect())
 }
 
-fn fingerprints(root: &Path, checks: &[String]) -> Result<BTreeMap<String, String>, String> {
-    Ok(owed::fingerprints(root, checks)?.into_iter().collect())
+// The fingerprints of the units of `checks` alone, read as [`every_fingerprint`] reads them.
+fn fingerprints(delta: &mut Delta, checks: &[String]) -> Result<BTreeMap<String, String>, String> {
+    delta.edited();
+    Ok(owed::fingerprints_in(delta, checks)?.into_iter().collect())
 }
 
 // Every note of `questions` as its quote-check slug, with what stands of it in the tree now.
@@ -149,12 +156,13 @@ impl Round {
         if reads_quotes {
             asked.push("quote-check".to_owned());
         }
+        let mut delta = Delta::new(root);
         let mut owed_now = if checks.is_empty() {
             BTreeMap::new()
         } else if wide {
-            every_fingerprint(root)?
+            every_fingerprint(&mut delta)?
         } else {
-            fingerprints(root, &asked)?
+            fingerprints(&mut delta, &asked)?
         };
         // a unit's check as `Unit::check` reads its slug
         let check_of = |slug: &str| slug.split_once(':').map_or(slug, |p| p.0).to_owned();
@@ -188,6 +196,7 @@ impl Round {
             owed_now
         };
         Ok(Self {
+            delta,
             checks,
             earlier,
             before,
@@ -266,12 +275,12 @@ impl Round {
     // Each owed unit the blocks alone moved, settled with its answer or left for `make record-checked` to record. A
     // record-format unit whose prepass raises a new word stays owed.
     // PROCESS: RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle
-    fn settle(&self, root: &Rooted) -> Result<Vec<String>, String> {
+    fn settle(&mut self, root: &Rooted) -> Result<Vec<String>, String> {
         let all: Vec<String> = self.checks.iter().chain(&self.earlier).cloned().collect();
         let after = if self.wide {
-            every_fingerprint(root)?
+            every_fingerprint(&mut self.delta)?
         } else {
-            fingerprints(root, &all)?
+            fingerprints(&mut self.delta, &all)?
         };
         let own_after = if self.own_notes.is_empty() {
             BTreeMap::new()
@@ -392,7 +401,7 @@ fn apply_round(
         .filter(|n| !r.factual.contains(n))
         .collect();
     let a = apply(root, found, (skip, refused, &r.factual), dry, form, said)?;
-    r.mid = every_fingerprint(root).ok();
+    r.mid = every_fingerprint(&mut r.delta).ok();
     let b = apply(root, found, (skip, refused, &wording), dry, form, said)?;
     Ok(a.plus(&b))
 }
@@ -457,7 +466,7 @@ pub(super) fn run(
             (dry, form),
             &mut said,
         );
-        if let (Ok(t), Some(rnd)) = (&tally, &rnd) {
+        if let (Ok(t), Some(rnd)) = (&tally, &mut rnd) {
             if !rnd.checks.is_empty() && t.edited > 0 {
                 let lines = rnd.settle(root).unwrap_or_else(|e| {
                     vec![format!(

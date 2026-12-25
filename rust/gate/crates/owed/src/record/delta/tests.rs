@@ -290,3 +290,49 @@ fn the_touched_paths_hold_a_rename_s_two_sides() {
     assert_eq!(delta.texts(&base, &[PAGE.to_owned()]), first);
     assert!(delta.blobs_asked() > asked);
 }
+
+#[test]
+fn a_listing_after_an_edit_reads_the_tree_again_and_the_base_no_more() {
+    // `make apply-edits` lists what is owed before its blocks and after them on one `Delta`. A read of the working tree kept past the
+    // blocks would settle a unit at words that no longer stand; a base read again would double the run.
+    use crate::record::owed::{units_in, FAMILIES};
+    let list = |delta: &mut Delta| {
+        let before = l7r_base::testkit::git::asked();
+        let rows: Vec<(String, String)> = units_in(delta, None, None, &FAMILIES, "")
+            .unwrap()
+            .into_iter()
+            .map(|u| (u.slug, u.fingerprint))
+            .collect();
+        (rows, l7r_base::testkit::git::asked() - before)
+    };
+    let root = held("delta-edited");
+    let mut delta = Delta::new(&root);
+    let (clean, _) = list(&mut delta);
+    // a page, a note, a write-up and a pop-up edited, and files git does not track yet
+    edit_everything(&root);
+    put(
+        &root,
+        "research/questions/0096-new.html",
+        "<h2>New</h2>\n<p>New words.</p>\n",
+    );
+    delta.edited();
+    let (kept, second) = list(&mut delta);
+    let (fresh, whole) = list(&mut Delta::new(&root));
+    assert_eq!(kept, fresh);
+    assert_ne!(kept, clean);
+    assert!(second < whole, "{second} against {whole}");
+}
+
+#[test]
+fn a_revision_s_words_are_read_once_and_another_s_apart() {
+    // The words of one revision handed for another would leave a changed block owing nothing.
+    let mut delta = Delta::new(std::path::Path::new("none"));
+    let mut read = Vec::new();
+    for rev in ["a", "a", "b"] {
+        let _ = delta.index_at(rev, |_| {
+            read.push(rev);
+            crate::record::units::Index::default()
+        });
+    }
+    assert_eq!(read, ["a", "b"]);
+}

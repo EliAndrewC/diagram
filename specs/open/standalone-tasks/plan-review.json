@@ -336,6 +336,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S146 (511 T56: `make apply-edits` lists what is owed before its blocks and after them, each time from nothing)": {
+   "sha256": "ff5cf37951a68526b12c4af48ab3dbb1dfc84e54b8927977b82af82570abe730",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S146 Approach (checklist part A)": {
+   "sha256": "acce88fb4103742d95f098b7d41eeda979497d42e168d07a506bb7b82c2e5cf1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2466,6 +2478,65 @@
      "why": "The cause given is in how the tests measure, not in the product code; no defect is left by it."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S146 (511 T56: `make apply-edits` lists what is owed before its blocks and after them, each time from nothing)",
+    "### S146 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-one-delta",
+     "summary": "A round keeps one Delta; Delta::edited drops the diffs and untracked files and keeps the rest, and is called before every listing",
+     "class": "within",
+     "why": "This is the handing-over the task asks for, and covers the listing between a mixed round's two passes as well."
+    },
+    {
+     "id": "D2-directory-walk",
+     "summary": "The history is one walk of research/questions, kept, in place of a walk over the stale notes' names",
+     "class": "within",
+     "why": "It is how the first listing's history can serve the second, whose stale notes the first never asked about. Each note still takes only commits touching its own files, so the answer is the same."
+    },
+    {
+     "id": "D3-base-marks-kept",
+     "summary": "The base's marks of every block and note are kept by revision (Delta::index_at)",
+     "class": "within",
+     "why": "This is the 'unmoved pages' half of the ask, on the base side."
+    },
+    {
+     "id": "D4-tree-half-reread",
+     "summary": "Pages and notes of the working tree are still read from disk by every listing, unmoved ones included; the working tree's half of the second listing stays",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task says to hand on the unmoved pages; the plan hands on their base marks and re-reads their tree text. The tree side is what a listing after the blocks exists to look at: a unit settles only at the words its blocks left (own_edits_settle), so a fresh read keeps the second listing true. What is left is some repeated work, not a wrong outcome, and the plan says openly that it stays. The words narrowed are the session's own filing, not a quotation of the GM."
+    },
+    {
+     "id": "D5-cat-file-left",
+     "summary": "The stale notes' texts at their commits are read again by each listing (43 git cat-file calls, about 1 s)",
+     "class": "within",
+     "why": "The task names the git log of the notes' history, which is handed on. These reads are a further cost it does not name, and they are declared with their measured size."
+    },
+    {
+     "id": "D6-outside-commit",
+     "summary": "A run reads the HEAD it started from throughout, even if another hand commits in the tree meanwhile",
+     "class": "within",
+     "why": "It follows from handing one listing's git answers to the next; apply-edits commits nothing itself."
+    },
+    {
+     "id": "D7-other-sites",
+     "summary": "record-owed gains the cheaper walk alone; no other site changes",
+     "class": "within",
+     "why": "The task is about apply-edits, the one place found to list more than once in a run."
+    },
+    {
+     "id": "D8-done-measure",
+     "summary": "Done is one history walk a run and the same lines printed; the wall is not compared",
+     "class": "within",
+     "why": "The task gives no wall target. The plan states why its builds cannot be compared and claims no wall saving."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3301,6 +3372,63 @@
      "summary": "The event-log line per step is taken as built by S135; this task times the steps before and after",
      "class": "within",
      "why": "The title's 'time each' is met by the landed lines and the plan's own table and report."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S146": {
+   "section_sha256": "4efe05fdff394a21f77aac466c3a3202c79ac686056e5525c306d783818c595f",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-one-delta",
+     "summary": "A round keeps one Delta; Delta::edited drops the diffs and untracked files and keeps the rest, and is called before every listing",
+     "class": "within",
+     "why": "This is the handing-over the task asks for, and covers the listing between a mixed round's two passes as well."
+    },
+    {
+     "id": "D2-directory-walk",
+     "summary": "The history is one walk of research/questions, kept, in place of a walk over the stale notes' names",
+     "class": "within",
+     "why": "It is how the first listing's history can serve the second, whose stale notes the first never asked about. Each note still takes only commits touching its own files, so the answer is the same."
+    },
+    {
+     "id": "D3-base-marks-kept",
+     "summary": "The base's marks of every block and note are kept by revision (Delta::index_at)",
+     "class": "within",
+     "why": "This is the 'unmoved pages' half of the ask, on the base side."
+    },
+    {
+     "id": "D4-tree-half-reread",
+     "summary": "Pages and notes of the working tree are still read from disk by every listing, unmoved ones included; the working tree's half of the second listing stays",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task says to hand on the unmoved pages; the plan hands on their base marks and re-reads their tree text. The tree side is what a listing after the blocks exists to look at: a unit settles only at the words its blocks left (own_edits_settle), so a fresh read keeps the second listing true. What is left is some repeated work, not a wrong outcome, and the plan says openly that it stays. The words narrowed are the session's own filing, not a quotation of the GM."
+    },
+    {
+     "id": "D5-cat-file-left",
+     "summary": "The stale notes' texts at their commits are read again by each listing (43 git cat-file calls, about 1 s)",
+     "class": "within",
+     "why": "The task names the git log of the notes' history, which is handed on. These reads are a further cost it does not name, and they are declared with their measured size."
+    },
+    {
+     "id": "D6-outside-commit",
+     "summary": "A run reads the HEAD it started from throughout, even if another hand commits in the tree meanwhile",
+     "class": "within",
+     "why": "It follows from handing one listing's git answers to the next; apply-edits commits nothing itself."
+    },
+    {
+     "id": "D7-other-sites",
+     "summary": "record-owed gains the cheaper walk alone; no other site changes",
+     "class": "within",
+     "why": "The task is about apply-edits, the one place found to list more than once in a run."
+    },
+    {
+     "id": "D8-done-measure",
+     "summary": "Done is one history walk a run and the same lines printed; the wall is not compared",
+     "class": "within",
+     "why": "The task gives no wall target. The plan states why its builds cannot be compared and claims no wall saving."
     }
    ],
    "verdict": "CLEAR"
