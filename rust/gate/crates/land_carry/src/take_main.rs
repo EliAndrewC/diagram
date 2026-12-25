@@ -75,18 +75,18 @@ fn records(tree: &Path, unmerged: &[String]) -> Result<Result<Vec<String>, Vec<S
     std::fs::create_dir_all(&scratch).map_err(super::io)?;
     let (mut done, mut stops) = (Vec::new(), Vec::new());
     for path in unmerged {
-        let mut files = Vec::new();
+        let mut stages = Vec::new();
         for stage in ["1", "2", "3"] {
             let (rc, text) = git(tree, &["show", &format!(":{stage}:{path}")])?;
-            if rc == 0 {
-                let file = scratch.join(stage);
-                std::fs::write(&file, text).map_err(super::io)?;
-                files.push(file);
-            }
+            stages.push((rc == 0).then_some(text));
         }
-        if files.len() < 3 {
+        let Some(sides) = carry::whole(path, &stages) else {
             stops.push(format!("{path} ({ONE_SIDE})"));
             continue;
+        };
+        let files = ["1", "2", "3"].map(|stage| scratch.join(stage));
+        for (file, text) in files.iter().zip(sides) {
+            std::fs::write(file, text).map_err(super::io)?;
         }
         let plan = path
             .strip_suffix(carry::RECORD)

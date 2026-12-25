@@ -968,6 +968,57 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T61": {
+   "section_sha256": "f8f04f5c2e1fd47a28ac09cc74da37745cbf5faf20219488233f48f08758566c",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A review record both sides added and the base lacks is merged with an empty base, in the carry, the hand-in and the taking of develop or main",
+     "class": "within",
+     "why": "The task line's own words: the rule takes a base without the file as an empty one."
+    },
+    {
+     "id": "D1-deletion",
+     "summary": "A record one side deleted and the other changed still stops",
+     "class": "within",
+     "why": "The task asks only for the case where the base lacks the file; here the base stands and a side does not."
+    },
+    {
+     "id": "D2",
+     "summary": "A feature's first filing of tasks.md to staging, with no plan-review.json beside it, writes an opened record holding only the feature's name",
+     "class": "within",
+     "why": "The task line: a feature's filing with a tasks.md writes the file."
+    },
+    {
+     "id": "D2-existing",
+     "summary": "A feature whose tasks.md already stands on staging is left alone, so a later filing writes no record",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says a filing with a tasks.md writes the file, without 'first', but its subject is a new feature's first hand-ins. The purpose, no hand merge of the record, still holds for a feature already on staging, because D1 merges a record both sides added there."
+    },
+    {
+     "id": "D3",
+     "summary": "A record with no key but feature is judged as a missing one by the plan gate, make tick and the hand-in's notice, and the reason says it holds no review",
+     "class": "within",
+     "why": "It keeps what the gate asks unchanged once D2 writes the file: an opened record never passes for a review. Nothing is relaxed."
+    },
+    {
+     "id": "other-sites",
+     "summary": "The dry run takes the change through the shared function; the filing's replay, the promotion, pull_archive.rs and eject_revert.rs are not changed",
+     "class": "within",
+     "why": "By the plan's own account the replay and promotion are already given an empty base and the other two merge no review record, so no site the task reaches is left out."
+    },
+    {
+     "id": "not-widened",
+     "summary": "Other files with a merge rule (.jsonl, tasks.md) keep the stop where both sides add them",
+     "class": "within",
+     "why": "The task line names plan-review.json alone, and its six hand-ins stopped on that file; the other files were not asked for."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1339,6 +1390,18 @@
   },
   "### T62 Approach (checklist part A)": {
    "sha256": "29bb661afd69fc2ad40f2ee01042c35b0c12f798df4dec6283d4679fe78b6f3b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T61 (a new feature's first hand-ins each add its plan-review.json, and the carry's rule asked a base neither side had)": {
+   "sha256": "92cb86159a0544061634fe0555f65243f3e4b4d3515f1a21ea3e2ac8bb3b7ba1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T61 Approach (checklist part A)": {
+   "sha256": "7e0c8f3fc1a54e42166ce0d0664be2bd604e0a53e1de0b5f62a259887d3e7787",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -3468,6 +3531,59 @@
      "summary": "The rule's card, why.md and history.md are brought to the new behavior in the same commit, with tests for each case",
      "class": "within",
      "why": "Keeps the rule's text true to the code; narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T61 (a new feature's first hand-ins each add its plan-review.json, and the carry's rule asked a base neither side had)",
+    "### T61 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A review record both sides added and the base lacks is merged with an empty base, in the carry, the hand-in and the taking of develop or main",
+     "class": "within",
+     "why": "The task line's own words: the rule takes a base without the file as an empty one."
+    },
+    {
+     "id": "D1-deletion",
+     "summary": "A record one side deleted and the other changed still stops",
+     "class": "within",
+     "why": "The task asks only for the case where the base lacks the file; here the base stands and a side does not."
+    },
+    {
+     "id": "D2",
+     "summary": "A feature's first filing of tasks.md to staging, with no plan-review.json beside it, writes an opened record holding only the feature's name",
+     "class": "within",
+     "why": "The task line: a feature's filing with a tasks.md writes the file."
+    },
+    {
+     "id": "D2-existing",
+     "summary": "A feature whose tasks.md already stands on staging is left alone, so a later filing writes no record",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says a filing with a tasks.md writes the file, without 'first', but its subject is a new feature's first hand-ins. The purpose, no hand merge of the record, still holds for a feature already on staging, because D1 merges a record both sides added there."
+    },
+    {
+     "id": "D3",
+     "summary": "A record with no key but feature is judged as a missing one by the plan gate, make tick and the hand-in's notice, and the reason says it holds no review",
+     "class": "within",
+     "why": "It keeps what the gate asks unchanged once D2 writes the file: an opened record never passes for a review. Nothing is relaxed."
+    },
+    {
+     "id": "other-sites",
+     "summary": "The dry run takes the change through the shared function; the filing's replay, the promotion, pull_archive.rs and eject_revert.rs are not changed",
+     "class": "within",
+     "why": "By the plan's own account the replay and promotion are already given an empty base and the other two merge no review record, so no site the task reaches is left out."
+    },
+    {
+     "id": "not-widened",
+     "summary": "Other files with a merge rule (.jsonl, tasks.md) keep the stop where both sides add them",
+     "class": "within",
+     "why": "The task line names plan-review.json alone, and its six hand-ins stopped on that file; the other files were not asked for."
     }
    ]
   }

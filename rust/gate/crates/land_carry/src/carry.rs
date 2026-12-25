@@ -125,8 +125,8 @@ const USAGE: &str =
 const CONTINUE: &str = "-c core.editor=true cherry-pick --continue";
 
 // The two stops no rule of the carry can lift. This one: a file no rule names that is no text, or that one of the three stages lacks.
-// [`ONE_SIDE`]: a file with a rule that a stage lacks, since a side deleted it or it was added after the base. Every other stop is a
-// rule's, and may pass on another pair of sides.
+// [`ONE_SIDE`]: a file with a rule that a stage lacks, since a side deleted it or it was added after the base (but a review record both
+// sides added, [`whole`]). Every other stop is a rule's, and may pass on another pair of sides.
 pub const NO_RULE: &str = "a file the carry has no rule for";
 // See [`NO_RULE`].
 pub const ONE_SIDE: &str = "added or deleted by one side";
@@ -402,9 +402,19 @@ pub(super) fn kept_at(root: &Path, sha: &str) -> Result<Vec<l7r_lane::task_refs:
         .collect())
 }
 
+// The base, ours and theirs of the unmerged `path` from its three stages, none where one its rule needs is missing. A review record both
+// sides added has an empty base: a new feature's first reviews each open the file, in trees neither of which holds the other's.
+// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped
+pub(super) fn whole(path: &str, stages: &[Option<String>]) -> Option<Vec<String>> {
+    if let [None, Some(ours), Some(theirs)] = stages {
+        return record_file(path).then(|| vec![String::new(), ours.clone(), theirs.clone()]);
+    }
+    stages.iter().cloned().collect()
+}
+
 // What the rules of a pick's unmerged paths read of its index, read once for them all.
 struct Unmerged {
-    // Each path's base, ours and theirs, for a path all three stages stand of.
+    // Each path's base, ours and theirs, for a path all three stages stand of, and for a review record both sides added.
     sides: HashMap<String, Vec<String>>,
     // The paths of git's union merge.
     union: HashSet<String>,
@@ -415,11 +425,10 @@ impl Unmerged {
         let stages = |p: &&String| [1, 2, 3].map(|n| format!(":{n}:{p}"));
         let names: Vec<String> = paths.iter().flat_map(stages).collect();
         let texts = l7r_gate_plan::plan::blobs(root, &names);
-        let whole = |of: &[Option<String>]| of.iter().cloned().collect::<Option<Vec<_>>>();
         let sides = paths.iter().zip(texts.chunks_exact(3));
         Ok(Self {
             sides: sides
-                .filter_map(|(p, of)| Some(((*p).clone(), whole(of)?)))
+                .filter_map(|(p, of)| Some(((*p).clone(), whole(p, of)?)))
                 .collect(),
             union: ledger::unions(root, paths)?,
         })

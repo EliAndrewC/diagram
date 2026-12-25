@@ -429,3 +429,43 @@ fn a_task_file_that_stops_leaves_the_record_as_git_left_it() {
     let got = json_at(&root, HOME_REVIEW);
     assert_eq!(got["blocks"][S5]["verdict"], "CLEAR", "{got}");
 }
+
+// Catches a record both sides added stopping the carry, as a new feature's first two reviews add it in two trees: both sides' verdicts
+// stand in the merge.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
+#[test]
+fn a_record_both_sides_added_holds_both_sides_verdicts() {
+    let new = "specs/452-y/plan-review.json";
+    let of = |task: &str| {
+        let v = json!({"feature": "452-y", "tasks": {task: {"verdict": "CLEAR", "reviewed": "2026-12-25"}}});
+        serde_json::to_string_pretty(&v).unwrap() + "\n"
+    };
+    let (_dir, root, builder) = trees("carry-record-added");
+    commit(&builder, "T1", &[(new, &of("T1"))]);
+    commit(&root, "T2", &[(new, &of("T2"))]);
+    let (code, out, err) = carried(&root, &builder);
+    assert_eq!((code, err.as_str()), (0, ""), "{out}");
+    let got: Value =
+        serde_json::from_str(&std::fs::read_to_string(root.join(new)).unwrap()).unwrap();
+    assert_eq!(got["feature"], "452-y");
+    for task in ["T1", "T2"] {
+        assert_eq!(got["tasks"][task]["verdict"], "CLEAR", "{got}");
+    }
+}
+
+// Catches a deleted record read as one both sides added: the base's verdicts would come back.
+#[test]
+fn a_record_one_side_deleted_stops_the_carry() {
+    let (_dir, root, builder) = trees("carry-record-deleted");
+    commit(
+        &builder,
+        "T5's review",
+        &[(REVIEW, &record(FILLED, "CLEAR"))],
+    );
+    git(&root, &["rm", "-q", REVIEW]);
+    git(&root, &["commit", "-qm", "the record deleted"]);
+    let (code, _, err) = carried(&root, &builder);
+    assert_eq!(code, 2);
+    let want = format!("{REVIEW} (added or deleted by one side)");
+    assert!(err.contains(&want), "{err}");
+}

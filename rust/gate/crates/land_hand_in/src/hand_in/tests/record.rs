@@ -78,6 +78,19 @@ fn a_stopped_hand_in_leaves_the_record_holding_both_sides_verdicts() {
     assert!(done(&root).1.contains(REVIEW));
 }
 
+// Catches a new feature's second hand-in stopping on the record its first one added: it lands at once, both reviews in the record.
+#[test]
+fn a_hand_in_meeting_a_record_the_base_added_too_keeps_both_sides_verdicts() {
+    let (_dir, root, tree) = pool("hand-in-record-added");
+    handed_out(&root, &tree);
+    commit(&root, "the clone's", &[(REVIEW, &record(Some("T02")))]);
+    put(&tree, "rust/lib.rs", "fn builder() {}\n");
+    put(&tree, REVIEW, &record(Some("T01")));
+    landed(&handed(&tree, "clone", &super::clear));
+    let held = git(&root, &["show", &format!("{}:{REVIEW}", super::DONE)]);
+    assert_eq!(verdicts(&held), ["T00", "T01", "T02"]);
+}
+
 fn has_path(text: &str, want: &str) {
     assert!(text.contains(want), "{want:?} not in:\n{text}");
 }

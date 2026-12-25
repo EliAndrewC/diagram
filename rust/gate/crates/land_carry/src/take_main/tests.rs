@@ -453,6 +453,26 @@ fn a_review_record_is_merged_by_its_own_form_keeping_the_entries_main_gained_bef
     assert_eq!(git(&w.tree, &["status", "--porcelain"]), "");
 }
 
+// Catches a record that each branch added stopping the taking.
+#[test]
+fn a_review_record_both_branches_added_is_merged_from_an_empty_base() {
+    let w = World::new("take-main-record-added", &[(PLAN, "# Plan\n")]);
+    w.on_staging(&[(REVIEW, &record(Some("T7")))]);
+    let main = w.on_main(&[(REVIEW, &record(Some("T5")))]);
+    assert_eq!(
+        take_main(&w.tree, NOW),
+        Ok(merged(
+            &w,
+            main,
+            vec![format!("{REVIEW} (the record's merge)")]
+        ))
+    );
+    let got: Value = serde_json::from_str(&w.text(REVIEW)).unwrap();
+    for task in ["T1", "T5", "T7"] {
+        assert!(got["tasks"][task].is_object(), "{task}: {got}");
+    }
+}
+
 // Catches the record beside the standalone tasks stopping the taking, and one merged with no word of the tasks' files: S5's section stands
 // as staging's verdict judged it, where main's is of the same day on another text.
 #[test]

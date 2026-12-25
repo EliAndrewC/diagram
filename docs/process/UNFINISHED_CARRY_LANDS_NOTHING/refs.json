@@ -42,6 +42,10 @@
       "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
     },
     {
+      "file": "rust/gate/crates/land_carry/src/carry.rs",
+      "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
+    },
+    {
       "file": "rust/gate/crates/land_carry/src/carry/apply.rs",
       "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carry_verified"
     },

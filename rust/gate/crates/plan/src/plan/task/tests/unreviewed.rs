@@ -315,3 +315,19 @@ fn the_standalone_tasks_a_push_ticks_are_held_on_their_sections_reviews() {
     let root = world("develop-to-main");
     assert_eq!(tick(&root, "S1", None), None);
 }
+
+// Catches the record a feature's first filing opens read as a review: a tick is held as with no record, and the hand-in is told of it.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.push_held.
+#[test]
+fn a_record_only_opened_is_no_review() {
+    let (owed, told) = pushed(|d| {
+        edit(d, "tasks.md", "- [ ] T05", "- [x] T05");
+        std::fs::write(d.join(REVIEW), super::super::super::opened("476-x")).unwrap();
+    });
+    assert_eq!(owed, MISSING);
+    let why = told[0].1.clone().unwrap_or_default();
+    assert!(
+        why.contains("plan-review.json holds no review yet"),
+        "{told:?}"
+    );
+}

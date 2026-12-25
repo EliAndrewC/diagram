@@ -21,6 +21,20 @@ use scope::cited_scope;
 pub(super) use scope::{push_scope, scope_of, Scope};
 
 pub const RECORD: &str = "plan-review.json";
+
+// The review record a feature opens with, before any review: `feature` its directory's name. A feature's first filing writes it, so that
+// the trees its tasks are built in share a base for the file and none of them adds it.
+#[must_use]
+pub fn opened(feature: &str) -> String {
+    super::pretty(&json!({ "feature": feature }))
+}
+
+// Whether `review` holds nothing past what [`opened`] writes: judged as a missing record is.
+pub(super) fn only_opened(review: &Value) -> bool {
+    review
+        .as_object()
+        .is_some_and(|r| r.len() == 1 && r.contains_key("feature"))
+}
 pub(super) const REMOVED: &str = "(removed) ";
 const HOW: &str = "dispatch `spec-fidelity` in its PLAN REVIEW mode with request.md, spec.md and plan.md, then record its JSON: make plan-verdict F=<feature> FILE=<json> AS=spec-fidelity";
 
@@ -688,6 +702,13 @@ fn base(
             Vec::new(),
         ));
     };
+    if only_opened(&review) {
+        return Base::Missing((
+            "plan-review-missing",
+            format!("{RECORD} holds no review yet - {HOW}"),
+            Vec::new(),
+        ));
+    }
     let text = String::from_utf8_lossy(plan).into_owned();
     if !review.get("blocks").is_some_and(Value::is_object)
         && text_of(&review, "plan_text").is_none()

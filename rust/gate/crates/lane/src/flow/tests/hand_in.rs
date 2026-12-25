@@ -69,6 +69,29 @@ fn a_hand_in_of_a_task_that_is_a_file_moves_it_to_closed_in_its_one_commit() {
     assert!(w.ticked_at(&w.tip(DEVELOP), "T01"));
 }
 
+// A new feature's review record, added by the builder's tree and by another task's hand-in before it, stops nothing: both tasks' reviews
+// stand on `staging`, and on `develop` once promoted.
+#[test]
+fn a_hand_in_whose_feature_s_record_staging_added_too_lands_with_both_reviews() {
+    let w = World::new("flow-hand-in-record-added");
+    let record = format!("{SPEC}/plan-review.json");
+    assert!(!w.tree.join(&record).exists());
+    let of = |task: &str| {
+        format!("{{\"tasks\": {{\"{task}\": {{\"verdict\": \"CLEAR\", \"reviewed\": \"2026-12-25\"}}}}}}\n")
+    };
+    filed(&w, &[(&record, &of("T02"))]);
+    put(&w.tree, &record, &of("T01"));
+    handed(&w.hand_in());
+    assert!(w.promote());
+    for tip in [w.tip(STAGING), w.tip(DEVELOP)] {
+        let text = git(&w.root, &["show", &format!("{tip}:{record}")]);
+        assert!(
+            text.contains("\"T01\"") && text.contains("\"T02\""),
+            "{text}"
+        );
+    }
+}
+
 // A task a builder files in its tree with no form asked for is a file, which its hand-in carries: the feature's list is changed by the
 // tick alone, and the task stands open once promoted.
 #[test]

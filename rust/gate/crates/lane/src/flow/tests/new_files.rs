@@ -114,6 +114,9 @@ fn each_pair_of_filings_side_by_side_is_on_develop_at_once_and_the_promotion_mee
             .flatten()
             .map(|(p, _)| format!("A\t{p}"))
             .collect();
+        // a new feature's review record, opened by its filing
+        let opened = |p: &String| Some(format!("{}plan-review.json", p.strip_suffix("tasks.md")?));
+        want.extend(want.clone().iter().filter_map(opened));
         want.sort();
         let got = git(
             &w.root,

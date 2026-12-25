@@ -7,7 +7,7 @@ use std::path::Path;
 use l7r_records::features::{archive, spec_dir, task_view, tasks::joined};
 
 use super::super::sections::{blocks, heading_text, leading_tasks, strip_archive};
-use super::super::status::{scope_of, RECORD};
+use super::super::status::{only_opened, scope_of, RECORD};
 use super::{range_base, show, touched_features};
 
 // A feature's tasks and plan as one commit holds them, each read whole: its rolled-over parts, and its archive in either layout.
@@ -142,9 +142,9 @@ pub fn newly_held(root: &Path, from: &str, to: &str) -> Vec<(String, String)> {
         .collect()
 }
 
-// Each feature the push of `range` touches that has a ticked task and no plan review at `reference`, with the gate's reason where it would
-// hold the push for it, None where it asks none ([`asks`]); nothing past review-tier `builder`, where the gate asks no builder's review.
-// The hand-in tells its builder of them, who would otherwise first meet the refusal at the lane.
+// Each feature the push of `range` touches that has a ticked task and no plan review at `reference` (no record, or one only opened), with
+// the gate's reason where it would hold the push for it, None where it asks none ([`asks`]); nothing past review-tier `builder`, where the
+// gate asks no builder's review. The hand-in tells its builder of them, who would otherwise first meet the refusal at the lane.
 #[must_use]
 pub fn unreviewed(root: &Path, range: &str, reference: &str) -> Vec<(String, Option<String>)> {
     if !l7r_lane_facts::knobs::review_tier_at(root).at_builder() {
@@ -155,7 +155,9 @@ pub fn unreviewed(root: &Path, range: &str, reference: &str) -> Vec<(String, Opt
         .into_iter()
         .filter(|feature| {
             show(root, reference, &format!("{feature}/tasks.md")).is_some()
-                && show(root, reference, &format!("{feature}/{RECORD}")).is_none()
+                && show(root, reference, &format!("{feature}/{RECORD}")).is_none_or(|record| {
+                    serde_json::from_slice(&record).is_ok_and(|r| only_opened(&r))
+                })
                 && super::has_ticked(&Side::at(root, reference, feature).tasks)
         })
         .map(|feature| {
