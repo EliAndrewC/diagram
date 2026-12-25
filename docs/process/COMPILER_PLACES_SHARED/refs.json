@@ -331,11 +331,43 @@
   "names": [
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "docs/process/audits/build-slot.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "docs/process/audits/build-slot/part-2.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "docs/process/audits/build-slot/part-3.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "docs/process/audits/build-slot/part-4.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "docs/process/audits/build-slot/part-5.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "docs/process/audits/build-slot/part-7.md"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "docs/process/audits/build-slot/part-8.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "docs/records/measurements/2026-12-23/501-t18-third-slot/results.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "docs/records/measurements/2026-12-24/501-t40-builder-nice/results.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "docs/settings/switches.json"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
@@ -356,6 +388,10 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "477 T676"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "477 T685"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
@@ -587,7 +623,19 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements.jsonl",
+      "name": "docs/process/audits/build-slot/part-7.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements.jsonl",
+      "name": "docs/records/measurements/2026-12-16/477-t621-compile-memory/compile-memory.py"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements.jsonl",
       "name": "docs/records/measurements/2026-12-18/489-t57-lane-width/results.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements.jsonl",
+      "name": "docs/records/measurements/2026-12-24/501-t40-builder-nice/load.py"
     }
   ],
   "rules": [

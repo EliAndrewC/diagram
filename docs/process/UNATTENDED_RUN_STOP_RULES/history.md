@@ -12,7 +12,8 @@
 - **Weighed**: the 6-hour rule coming back with each unattended run, against a rule in place only when the GM puts it there.
 - **Rejected**: its coming back by itself: that morning the pool was held on 477's follow-ups, the stop rules given as one reason, four days
   after their checks had ended (`specs/470-builder-throughput/gm-review.jsonl`, the question of 2026-12-09).
-- **Taken**: `window_only_when_gm_sets_it`. The GM ruled it: 477 `request.md`, 2026-12-09, about 10:3Z.
+- **Taken**: `window_only_when_gm_sets_it`. The GM ruled it: 477 `request.md`, 2026-12-09, headed "~10:3Z", which gives the minute no
+  closer.
 - **Reopens**: the GM's word that such a rule is to hold for every unattended run.
 
 ## An ident of its own (2026-12-25, 528 T91)
@@ -25,6 +26,7 @@
 - **Rejected**: `NEW_TASKS_COUNTED_BY_KIND`: it says how tasks opened are counted, and stops nothing.
 - **Rejected**: `POOL_TREES_KEPT_BUSY`: it says how a free tree is filled, and would not be weighed again if such a rule were set.
 - **Taken**: this ident; no behavior changed.
+- **Reopens**: one of the four rejected decisions changed so that it says when a stop rule of the GM's binds.
 - **Measurements**: the first run of its self-assessment.
   - `measurements/results/2026-12-25T08-11-10Z/` - checks of the open tooling list put on the owed list: 3 before the ruling of 2026-12-09, the last
     done on 2026-12-05, and none of the 335 items owed after it.

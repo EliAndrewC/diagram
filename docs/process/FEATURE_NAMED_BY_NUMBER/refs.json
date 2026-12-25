@@ -41,6 +41,7 @@
     "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
     "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
     "docs/process/audits/spec-paths-check.md",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/checks/src/checks/spec_paths.rs",
     "rust/gate/crates/checks/src/checks/spec_paths/tests.rs",
     "rust/gate/crates/cohort/src/open_features.rs",

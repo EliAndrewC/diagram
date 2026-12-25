@@ -6,7 +6,7 @@
       "name": "TOKENS",
       "value": 8,
       "date": "2026-12-17",
-      "measurement": null,
+      "measurement": 4,
       "at": "rust/guard/shared/lane/src/compiler_places.rs:TOKENS"
     },
     {
@@ -48,14 +48,14 @@
       "name": "DEFAULT",
       "value": 10,
       "date": "2026-12-21",
-      "measurement": null,
+      "measurement": 6,
       "at": "rust/gate/crates/rustc/src/rustc/nice.rs:DEFAULT"
     },
     {
       "name": "SHORT",
       "value": 8,
       "date": "2026-12-23",
-      "measurement": null,
+      "measurement": 5,
       "at": "rust/gate/crates/rustc/src/rustc/once.rs:SHORT"
     }
   ],

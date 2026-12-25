@@ -1,10 +1,12 @@
 ## A checklist for hand fixes (2026-12-24, RN-260)
 
 - **Weighed**: hand fixes held to the approach checklist, or to a list of their own.
-- **Taken**: `answered_before_edit`, on nine questions written that day (commit a22e84cfb5). The GM asked for a list apart from the one for
-  more considered work: `specs/526-lane-builder-followups-16/request.md`, "2026-12-24: hand edits have a checklist of their own (RN-260)".
-  `small_or_not_by_hand`, `branch_users_paused_first` and `seen_working_live` are the session's own questions, not his. That day `develop`
-  had been moved by hand while a batch was in test, and the green batch was lost.
+- **Taken**: `answered_before_edit`, on nine questions written that day (commit a22e84cfb5). The GM's ruling is in
+  `specs/526-lane-builder-followups-16/request.md`, "2026-12-24: hand edits have a checklist of their own (RN-260)". `small_or_not_by_hand`,
+  `branch_users_paused_first` and `seen_working_live` are the session's own questions, not his. Two incidents stand behind them. On
+  2026-12-24 `develop` was moved by hand while check-3877 was in test, and the green batch was lost (the lane's log, 17:56:23Z and
+  17:56:25Z). The 131 asks a check gave up on in 13 hours are the checklist's own words (its question 9), and no other record gives that
+  figure: RN-257 counts 103 in 13 hours for the same check (looked for 2026-12-25).
 - **Rejected**: the approach checklist: it is answered in a plan section, which a hand fix has none of.
 - **Reopens**: a fault of a hand fix that none of the nine questions would have caught.
 
@@ -12,8 +14,9 @@
 
 - **Weighed**: a speed fix judged by its ratio to the old time, or against what the work should take.
 - **Rejected**: the ratio: the session had set 2 s as the aim for a check whose git command takes 0.012 s.
-- **Taken**: `judged_by_what_it_should_take`. The GM's words are in `specs/524-lane-builder-followups-15/request.md`, "2026-12-24: a speed-up
-  is judged against what the work should take". He left the wider cure to the process reviewer's notes for now.
+- **Taken**: `judged_by_what_it_should_take`. The GM's words are in `specs/524-lane-builder-followups-15/request.md`, "2026-12-24: a
+  speed-up is judged against what the work should take"; the ten times is his "order of magnitude". He left the wider cure to the process
+  reviewer's notes for now.
 - **Reopens**: the process review taking up RN-258 for planned speed work.
 
 ## An exception noted in the code, or told to the GM (2026-12-24, RN-259)

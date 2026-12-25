@@ -3,7 +3,8 @@
 - **Weighed**: fewer builders; cargo's own job limit in every tree; a slot held for a whole run of the checks; a machine-wide slot for
   each cargo call that compiles. The GM's words are in 451's request.md, "2026-11-26: a build slot instead of a builder cap (451 T284)".
 - **Rejected**: fewer builders: a cap on work for the chance that its compiles coincide.
-- **Rejected**: the job limit: it slows a lone builder all its run to bound a coincidence of 1,396 of 2,602 s.
+- **Rejected**: the job limit: it slows a lone builder all its run to bound a coincidence of 1,396 of 2,602 s
+  (`docs/process/audits/build-slot.md`).
 - **Rejected**: a slot for the whole run: its tests and coverage runs would queue too, and they were not at the peaks.
 - **Taken**: two slots, and soon a lane for short builds, a build of two seconds having waited up to 57.3 s.
 - **Reopens**: the entries below, which moved the bound from cargo calls to compilers.
@@ -12,7 +13,8 @@
 
 - **Weighed**: a fixed `-j` for each slot's cargo, one shared queue of places for all, or a pool that each build draws on by a queue of its
   own. The GM's words are in 477's request.md, "2026-12-17: one machine-wide limit on compilers, not a -j a builder (477 T700)".
-- **Rejected**: the fixed `-j`: a cold build of one crate took 90 s at 22 and 194 to 211 at 3, and the total is still slots times jobs.
+- **Rejected**: the fixed `-j`: a cold build of one crate took 90 s at 22 and 194 to 211 at 3 (`docs/process/audits/build-slot/part-2.md`),
+  and the total is still slots times jobs.
 - **Rejected**: the one shared queue: a place read from it by a process that is then killed is lost for good.
 - **Taken**: `one_pool` at eight, two of them `critical_first`'s; the shell's tool builds joined it after (477 T707).
 - **Reopens**: a kill by the memory guard, or a sample past 9.0 GiB, with at most eight compilers live.
@@ -22,11 +24,14 @@
 - **Weighed**: which builds go before a builder's, case by case as each was found waiting. The GM's words are in 477's request.md,
   "2026-12-17: the promotion's build waiting on a slot, and a slot reserved for it (477 T676)" and "2026-12-17: the promotion grinding
   nearly to a halt (477 T706)".
-- **Rejected**: a second reserved slot for the tool builds: no more compiles at once (477 T706).
-- **Rejected**: a first place giving way to a critical build that is only growing: critical builds ran 830 of 1,440 minutes (497 T91).
-- **Taken**: `awaited_is_critical`: promotion's checks and the landing gate (477 T676); the tool refresh (477 T689, its slot 497 T11: 322
-  of 480 refreshes had waited, 463.9 minutes against 177.0 of compiling); a repair waited for (494 T58: single waits of 720, 180 and 900
-  s); main's conflict (497 T31); a batch's fix-up (497 T98: its batch held 43 changes). And `critical_first`'s rule on growth (497 T91).
+- **Rejected**: a second reserved slot for the tool builds, which 477 T706's line had asked for: 477 T685's ruling allowed no more compiles
+  at once (`docs/process/audits/build-slot/part-3.md`). They share the one.
+- **Rejected**: a first place giving way to a critical build that is only growing: critical builds ran 830 of 1,440 minutes (497 T91,
+  `docs/process/audits/build-slot/part-5.md`), and ordinary ones would stand still through them.
+- **Taken**: `awaited_is_critical`: promotion's checks and the landing gate (477 T676); the tool refresh (477 T689, its slot 497 T11: 322 of
+  480 refreshes had waited, 463.9 minutes against 177.0 of compiling, `docs/process/audits/build-slot/part-4.md`); a repair waited for (494
+  T58: single waits of 720, 180 and 900 s); main's conflict (497 T31); a batch's fix-up (497 T98: its batch held 43 changes). And
+  `critical_first`'s rule on growth (497 T91).
 - **Reopens**: a build that promotion or validation stands for, seen waiting as an ordinary one.
 
 ## Short builds (2026-12-18 to 2026-12-20, 489 T47, 489 T56, 489 T57, 497 T96)
@@ -39,8 +44,8 @@
 - **Rejected**: one place for the lane: 509 minutes of waiting in a replay of 12 hours; and three, 2 minutes against 64 at two, each
   one fewer of the long builds'.
 - **Taken**: `short_builds_apart`, and `extra_short_place`, which the replay was too coarse to rank and which is judged live.
-- **Reopens**: a kill by the memory guard, or a sample over 7 GiB, with two short builds running; or 18% of a day's short builds finding
-  both of the lane's places held. Both figures are GUESSes.
+- **Reopens**: a kill by the memory guard, or a sample over 7 GiB, with two short builds running; or, in more than 9 of the last 50 landed
+  tasks (18%), a short build that found both of the lane's places held, each wait put to the task that held its tree. All are GUESSes.
 
 ## A lowered memory limit (2026-12-18, 489 T76)
 
@@ -55,8 +60,9 @@
 - **Weighed**: the slots kept, retired alone, or retired with the idle places lent. The GM's words are in 494's request.md, "2026-12-19: why
   build slots at all, and the compiler limit alone (494 T22)".
 - **Rejected**: the slots retired alone: in a replay of nine hours that gained nothing.
-- **Taken**: `slots_hold_nothing_back` with the lending: the long builds' time from asked to done fell 58 to 76% in the replay, and the
-  builders' waits stood at 134.8 minutes an hour live, against 185.9 before the short builds' lane (499 T54).
+- **Taken**: `slots_hold_nothing_back` with the lending: the long builds' time from asked to done fell 58 to 76% in the replay
+  (`docs/process/audits/build-slot/part-5.md`), and the builders' waits stood at 134.8 minutes an hour live, against 185.9 before the short
+  builds' lane (499 T54).
 - **Reopens**: a kill by the memory guard with the slots past the count in use.
 
 ## Every real cargo, and a place taken back (2026-12-19 and 2026-12-20, 497 T12, 497 T54, 499 T52)
@@ -64,8 +70,8 @@
 - **Weighed**: launchers that hold a place with nothing under them left until they end, or ended; and a launcher's or a measurement's own
   cargo left outside the count, or brought in.
 - **Rejected**: leaving the holders: three of them held 3 of the 4 places in use for about an hour (497 T12).
-- **Rejected**: a cargo outside: 249 of 20,000 samples held more than eight compilers, 23 at the most (497 T54), and a measurement's own ran
-  1 to 3 beside the pool's 6 to 8 (499 T52).
+- **Rejected**: a cargo outside: 249 of 20,000 samples held more than eight compilers, 23 at the most (497 T54,
+  `docs/process/audits/build-slot/part-5.md`), and a measurement's own ran 1 to 3 beside the pool's 6 to 8 (499 T52).
 - **Taken**: `abandoned_place_taken_back` and `every_cargo_joins`.
 - **Reopens**: a sample over nine compilers whose cargo no one can name.
 
@@ -74,14 +80,18 @@
 - **Weighed**: that build in line as any other, or before the tests', lints' and other builds of a builder.
 - **Rejected**: in line: 200 of 208 such builds ran beside others, each a wait of its builder.
 - **Taken**: `gate_build_first`, on trial.
-- **Reopens**: 499 T72, which measures a day of it.
+- **Reopens**: over a day, the gate builds' cargo seconds not under the 213 a build of 2026-12-20 (44,208 s over 208 builds), or the tests',
+  lints' and pre-warms' builds losing more than the gate's gain; a GUESS, which 499 T72 measures.
 
 ## The CPU (2026-12-21 to 2026-12-24, 501 T37, 501 T40)
 
-- **Weighed**: builders' runs level with promotion's, or lowered to a niceness of 10; and, once measured, 10 kept or backed out.
-- **Rejected**: backed out: at like load promotion's builds ran 35% faster and the builders' 4% slower, both ranges wide (501 T40).
+- **Weighed**: builders' runs level with promotion's, or lowered to a niceness of 10; and, once measured, 10 kept or backed out. It landed
+  at 10: the 5 in 501 T40's line is a slip, as its results file says.
+- **Rejected**: backed out: at like load promotion's builds ran 35% faster and the builders' 4% slower, both ranges wide (501 T40,
+  `docs/records/measurements/2026-12-24/501-t40-builder-nice/results.md`).
 - **Taken**: `builders_yield_cpu`.
-- **Reopens**: 522 T48, which moves 10 to 15 and takes out the lever that was measured to do nothing.
+- **Reopens**: promotion's builds no faster against the builders' at like load over a day, or the builders' build seconds rising by more
+  than promotion's fall. 522 T48 measures it as it tries 15 and takes out the lever that does nothing.
 
 ## The critical two kept back, then one lent as a first place (2026-12-23 and 2026-12-24, 511 T14, 511 T60)
 
@@ -105,23 +115,39 @@
 
 ## The count a setting (2026-12-23, 501 T18)
 
-- **Weighed**: the count in the code alone, read from the settings' record by every build, or written beside the places' locks; and eight
-  or more. By hand on the GM's expedited route (`docs/process/audits/build-slot/part-8.md`, no task); 501 T18 kept eight.
+- **Weighed**: the count in the code alone, read from the settings' record by every build, or written beside the places' locks. By hand on
+  the GM's expedited route (`docs/process/audits/build-slot/part-8.md`, no task).
 - **Rejected**: the record read by every build: a kept tool knows no repository, and a suite would read the live count.
 - **Taken**: the file beside the locks, which `make tiers` writes: `one_pool`.
 - **Reopens**: the triggers of the pool's own entry, above.
+
+## Twelve places tried, then ten, and eight kept (2026-12-21 to 2026-12-24, 501 T18)
+
+- **Weighed**: eight, or more. The GM agreed to twelve on 2026-12-21 (499's `request.md`, "2026-12-21: raise the build slots, then the
+  builders"), and on 2026-12-23 to going up a little at a time from eight.
+- **Rejected**: twelve: with eight builders compiles took about twice as long, at a load of 44 on 22 cores
+  (`docs/process/audits/build-slot/part-8.md`). 501 T18 also found less memory room in the hours with more places
+  (`docs/records/measurements/2026-12-23/501-t18-third-slot/results.md`). No record says when the count went back.
+- **Rejected**: ten: set that evening, and put back within four hours, when the memory guard killed promotion's runner (commit 65de7902f4).
+- **Taken**: eight, `one_pool`. It was lowered to six and to five for some hours after further kills and raised again on the GM's word
+  (`docs/settings/switches.json`, 2026-12-24).
+- **Reopens**: a memory limit over 10 GiB that stays.
 
 ## A run's builds joined (2026-12-20 and 2026-12-23, 497 T67, 497 T76, 497 T98)
 
 - **Weighed**: a cargo call for each crate, or one a family, for the crates built on a changed one (497 T67, 497 T76), for a fix-up's lint
   fix (497 T98), then for whatever a run owes (by hand on the GM's expedited route, `docs/process/audits/build-slot/part-7.md`, no task).
-- **Rejected**: a call for each crate, kept a day earlier by 494 T92, the short builds' lane being about to take them: over a day 40,843 of the 66,456 s
-  that compiling the dependents took was waiting, and six crates' lint fix took 935 s in turn against 552 joined.
+- **Rejected**: a call for each crate, kept a day earlier by 494 T92, whose line asked for the joined call and whose replay of 12 hours
+  found that it saved nothing (its plan section, and `docs/process/audits/build-slot/part-4.md`). That was before the slots were retired.
+  Over a day 40,843 of the 66,456 s that compiling the dependents took was waiting, and six crates' lint fix took 935 s in turn against 552
+  joined.
 - **Rejected**: every build joined, the short ones too: four short crates took 170 s joined, 134 of them waiting, and 11 in turn.
-- **Rejected**: the two families in one call, for `why.md`'s reason.
+- **Rejected**: the two families in one call: the guard's tests turn on features of crates the two share, and cargo would compile those a
+  second way.
 - **Taken**: `builds_joined_by_family`. The dependents' tests took 19.7 s a crate over the day after, against 72.5 the day before.
-- **Reopens**: the waits of builds told alone more than half up on 46 s over a day; or the next five fix-ups of five or more crates taking
-  as long a crate in the lint fix as the one 497 T98 measured.
+- **Reopens**: in more than 10 of the last 50 landed tasks (20%, a GUESS), the builds told alone waiting over 69 s on the mean, half up on
+  the 46 s measured, each wait put to the task that held its tree; or the next five fix-ups of five or more crates taking as long a crate in
+  the lint fix as the one 497 T98 measured.
 
 ## The coordinator's build ahead (2026-12-10, 477 T358)
 
