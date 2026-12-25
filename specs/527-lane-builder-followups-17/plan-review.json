@@ -503,6 +503,76 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T22": {
+   "section_sha256": "e5f44a30080b3367e172fd7b571d6a9e72b7be0a7a05ee4262c7c7ee030675ef",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T22-D1-reader",
+     "summary": "The message reader walks the command with steps and reads git's option rules, cd and -C, in place of its own patterns.",
+     "class": "within",
+     "why": "Task line (1) names each of these missed routes and says fix: code."
+    },
+    {
+     "id": "T22-D1-substitution",
+     "summary": "A -m holding $( is read too: what the commands inside a subshell read is judged.",
+     "class": "within",
+     "why": "The same rule, by any route; it adds coverage and leaves nothing out."
+    },
+    {
+     "id": "T22-D1-written-earlier",
+     "summary": "New since round 1: a message file an earlier command of the same line writes from a heredoc is judged by the text given to that command, not by what the disk holds.",
+     "class": "within",
+     "why": "-F <file> is a route the task line names; the file is absent or older when the guard runs, so the text given is the message git will read. It widens coverage and excepts nothing."
+    },
+    {
+     "id": "T22-D1-variable",
+     "summary": "A message file or place held in a variable names no file and passes unread.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The guard reads the command before it runs, so the variable's value is not there to read: impossible, not awkward. The block cites the decision's own why.md for the same limit. Unchanged since round 1."
+    },
+    {
+     "id": "T22-D2-line-end",
+     "summary": "A moved message's body goes in at the newline bash ends the line at.",
+     "class": "within",
+     "why": "It is the fix task line (2) asks for."
+    },
+    {
+     "id": "T22-D2-uncertain",
+     "summary": "Where a (, a $' or an open string leaves the line's end uncertain, nothing is moved and the refusal stands.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the decided text the task line quotes: the guard rewrites a message it can move exactly. The command is still refused, so no wrong write passes. Unchanged since round 1."
+    },
+    {
+     "id": "T22-D2-message-file",
+     "summary": "A commit with a message file by any spelling is not moved, as -F f was not.",
+     "class": "within",
+     "why": "Applies the existing treatment of -F f to its other spellings; the message file is the message git reads."
+    },
+    {
+     "id": "T22-D3",
+     "summary": "commit_dash_m and coauthor_address are asked of a plain-words command too, bash still not started for one.",
+     "class": "within",
+     "why": "It is the fix task line (3) asks for, whole."
+    },
+    {
+     "id": "T22-other-sites",
+     "summary": "Faults of segments, and --trailer key=value, are left to the open tasks that hold them (526 T05, 527 T26, T27, T29).",
+     "class": "within",
+     "why": "None is a form this task line names; each is held by a named open task, and FR-003 keeps 527 open until its own are done."
+    },
+    {
+     "id": "T22-no-rule-change",
+     "summary": "The decision's text stands and only the code changes.",
+     "class": "within",
+     "why": "The task line says the text stands and fix: code for all three."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -730,6 +800,18 @@
   },
   "### T27 Approach (checklist part A)": {
    "sha256": "684e3658794cf8157cbe90a2cd5285c1edf3f9e71cb67bb1c67b2793be7b08a5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T22 (process-drift in 524 T58's close-out: the shell-check guard's code short of SHELL_COMMAND_CHECKED_FIRST's text)": {
+   "sha256": "68527e5041e090392c01609dadad46f8f3b6409fd6b33b61b4bb4767892d92f5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T22 Approach (checklist part A)": {
+   "sha256": "39e775f90f8897e37b83d2740e2fcf99232423a26b1007ffc55527758763126d",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -1884,6 +1966,144 @@
      "summary": "The refusal's wording is unchanged and shows the script without its option",
      "class": "within",
      "why": "Nothing asked for a wording change, and the decision's text stands."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T22 (process-drift in 524 T58's close-out: the shell-check guard's code short of SHELL_COMMAND_CHECKED_FIRST's text)",
+    "### T22 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T22-D1",
+     "summary": "Messages are read by walking the command with `steps` and git's option rules; a relative -F/--file= path follows the command's cds and git's -C.",
+     "class": "within",
+     "why": "Covers every route fault (1) of the task line names: a heredoc with more after its delimiter, a body with a one-word line, -aF, a glued -F<file>, -C, an earlier cd and --file=."
+    },
+    {
+     "id": "T22-D1-substitution",
+     "summary": "A -m \"$(cat <<'EOF' ...)\" is read too: where a message holds `$(`, what the commands inside a subshell read is judged.",
+     "class": "within",
+     "why": "A -m message is a named route of 'by any route'; reading its heredoc extends the refusal to a form the rule already covers and leaves nothing out."
+    },
+    {
+     "id": "T22-D1-variable",
+     "summary": "A message file or place held in a variable names no file and passes unread.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It leaves some -F <file> commits unread. The GM asked for a hook on what is knowable through static analysis, and a variable's value in general is not in the command's text. The plan cites the standing decision's why.md for the same limit, and the task line keeps that decision's text; the citation was not checked, as why.md is outside the bundle."
+    },
+    {
+     "id": "T22-D2",
+     "summary": "`line_end` finds the newline bash ends the line at, and the moved body goes in there.",
+     "class": "within",
+     "why": "It is the fix fault (2) asks for: a continued line no longer splits the message from its command."
+    },
+    {
+     "id": "T22-D2-uncertain",
+     "summary": "Where a `(`, a `$'` or an open string leaves the line's end uncertain, nothing is moved and the refusal stands.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM ruled on 2026-09-13 to correct in the hook rather than warn, and this refuses some shapes in place of correcting them. The decided rule is already 'a message it can move exactly', and a guessed insertion point is fault (2) itself, a correct commit turned into a wrong one, so correcting there would defeat the purpose. The command is still refused, so no wrong write passes."
+    },
+    {
+     "id": "T22-D2-message-file",
+     "summary": "A commit with a message file by any spelling (-aF f) is no longer moved, as -F f was not.",
+     "class": "within",
+     "why": "It applies the existing treatment of -F f to its other spellings; git itself refuses -m together with -F, so there is no valid commit to move."
+    },
+    {
+     "id": "T22-D3",
+     "summary": "commit_dash_m and coauthor_address are asked of a plain-word command as of any other; bash is still not started for one.",
+     "class": "within",
+     "why": "It closes fault (3) for all three commands the task line names; skipping the syntax parse leaves neither rule unasked."
+    },
+    {
+     "id": "T22-other-sites",
+     "summary": "The faults of `segments` stay with the open tasks said to hold them (527 T26, T27, T29; 526 T05), --trailer key=value and a delimiter such as END-MSG among them.",
+     "class": "within",
+     "why": "None is a form T22's line names, and FR-001 has each task worked as its own line says. They are filed work by the plan's account, not dropped; those task lines are not in the bundle."
+    },
+    {
+     "id": "T22-exits",
+     "summary": "Green is the route tests plus the guard's replay of real commands unchanged; red is recorded, the task set down, and a claim that it cannot be done goes to the arbiter. MESSAGE_FILE_BYTES moves file and keeps its value.",
+     "class": "within",
+     "why": "Working procedure: every command the task line names is still owed a test, and no rule or value changes."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T22 (process-drift in 524 T58's close-out: the shell-check guard's code short of SHELL_COMMAND_CHECKED_FIRST's text)",
+    "### T22 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T22-D1-reader",
+     "summary": "The message reader walks the command with steps and reads git's option rules, cd and -C, in place of its own patterns.",
+     "class": "within",
+     "why": "Task line (1) names each of these missed routes and says fix: code."
+    },
+    {
+     "id": "T22-D1-substitution",
+     "summary": "A -m holding $( is read too: what the commands inside a subshell read is judged.",
+     "class": "within",
+     "why": "The same rule, by any route; it adds coverage and leaves nothing out."
+    },
+    {
+     "id": "T22-D1-written-earlier",
+     "summary": "New since round 1: a message file an earlier command of the same line writes from a heredoc is judged by the text given to that command, not by what the disk holds.",
+     "class": "within",
+     "why": "-F <file> is a route the task line names; the file is absent or older when the guard runs, so the text given is the message git will read. It widens coverage and excepts nothing."
+    },
+    {
+     "id": "T22-D1-variable",
+     "summary": "A message file or place held in a variable names no file and passes unread.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The guard reads the command before it runs, so the variable's value is not there to read: impossible, not awkward. The block cites the decision's own why.md for the same limit. Unchanged since round 1."
+    },
+    {
+     "id": "T22-D2-line-end",
+     "summary": "A moved message's body goes in at the newline bash ends the line at.",
+     "class": "within",
+     "why": "It is the fix task line (2) asks for."
+    },
+    {
+     "id": "T22-D2-uncertain",
+     "summary": "Where a (, a $' or an open string leaves the line's end uncertain, nothing is moved and the refusal stands.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the decided text the task line quotes: the guard rewrites a message it can move exactly. The command is still refused, so no wrong write passes. Unchanged since round 1."
+    },
+    {
+     "id": "T22-D2-message-file",
+     "summary": "A commit with a message file by any spelling is not moved, as -F f was not.",
+     "class": "within",
+     "why": "Applies the existing treatment of -F f to its other spellings; the message file is the message git reads."
+    },
+    {
+     "id": "T22-D3",
+     "summary": "commit_dash_m and coauthor_address are asked of a plain-words command too, bash still not started for one.",
+     "class": "within",
+     "why": "It is the fix task line (3) asks for, whole."
+    },
+    {
+     "id": "T22-other-sites",
+     "summary": "Faults of segments, and --trailer key=value, are left to the open tasks that hold them (526 T05, 527 T26, T27, T29).",
+     "class": "within",
+     "why": "None is a form this task line names; each is held by a named open task, and FR-003 keeps 527 open until its own are done."
+    },
+    {
+     "id": "T22-no-rule-change",
+     "summary": "The decision's text stands and only the code changes.",
+     "class": "within",
+     "why": "The task line says the text stands and fix: code for all three."
     }
    ]
   }

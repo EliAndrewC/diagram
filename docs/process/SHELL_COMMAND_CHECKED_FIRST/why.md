@@ -69,18 +69,10 @@ search that wants every commit that touched the word, or a pattern, which `word-
 
 **Where the code falls short of the card.** Each is a fault of the code; the rules stand as the card states them.
 
-- `commit_dash_m` and `coauthor_address` are not asked of a command of plain words, so `git commit -m one -m two` passes.
-- `commit_dash_m`, `coauthor_address` and `sed_address` miss a command behind `then`, `do`, `else`, `{` or `(`, and `cut_conflict`
+- `commit_dash_m` and `sed_address` miss a command behind `then`, `do`, `else`, `{` or `(`, and `cut_conflict`
   one behind the script words; `sed_address` misses a `sed` behind any wrapper but `env`, `xargs` and `sudo`.
-- `coauthor_address` looks for a message file named by a relative path in the call's directory (`-F`) or the guard's own
-  (`--file=`), not where git's `-C` or an earlier `cd` puts it.
-- `coauthor_address` does not read a message file given by `-aF` or by a glued `-F<file>`, nor a heredoc with words after its
-  opener (`-F - <<'EOF' && git push`), and it reads a heredoc's body only as far as its first one-word line.
-- `message_moved` puts the body after the first newline even where a backslash continues the line, so the moved message loses its
-  subject to the command.
 - `heredoc_prompt` reads a delimiter of letters, digits and `_` alone, so it misses a body under `<<'END-PY'` or `<<'EOF.1'`.
 - `cut_conflict` does not read past git's `--config-env <value>`, so it misses a merge behind it.
 - `whole_history` does not read past `--config-env <value>` either, so it misses a `git log -S` behind it.
-- `commit_dash_m` and `coauthor_address` miss a commit on the line after `&& \`.
+- `commit_dash_m` misses a commit on the line after `&& \`.
 - `sed_address` misses a script on a line continued from `sed -i \`.
-- `message_moved` can put the body at a newline inside a later quoted string, which leaves the message empty.

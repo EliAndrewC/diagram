@@ -3,7 +3,7 @@
   "summary": "A Bash command that cannot work, or that parses into something its writer did not mean, is refused before it runs",
   "values": [
     {"name": "PARSE_LIMIT", "value": 10, "date": "2026-11-08", "measurement": null, "at": "rust/guard/command_rules/src/guards/shell_check_hooks.rs:PARSE_LIMIT"},
-    {"name": "MESSAGE_FILE_BYTES", "value": 200000, "date": "2026-11-08", "measurement": null, "at": "rust/guard/command_rules/src/guards/shell_check_hooks.rs:MESSAGE_FILE_BYTES"},
+    {"name": "MESSAGE_FILE_BYTES", "value": 200000, "date": "2026-11-08", "measurement": null, "at": "rust/guard/command_rules/src/guards/shell_check_hooks/message.rs:MESSAGE_FILE_BYTES"},
     {"name": "SHALLOW", "value": 2, "date": "2026-12-24", "measurement": null, "at": "rust/guard/command_rules/src/guards/shell_check_hooks/disk_walk.rs:SHALLOW"},
     {"name": "LIMIT_S", "value": 60, "date": "2026-12-24", "measurement": null, "at": "rust/gate/crates/core/src/word_origin.rs:LIMIT_S"},
     {"name": "WAIT_S", "value": 50, "date": "2026-12-24", "measurement": null, "at": "rust/gate/crates/core/src/word_origin.rs:WAIT_S"}

@@ -39,6 +39,10 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.commit_dash_m"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
       "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.escape"
     },
     {
@@ -94,6 +98,18 @@
       "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_history"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/message.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.coauthor_address"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/message.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.coauthor_address"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/message.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.message_moved"
+    },
+    {
       "file": "rust/guard/command_rules/src/guards/shell_check_hooks/prompt.rs",
       "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.heredoc_prompt"
     },
@@ -127,6 +143,8 @@
     "rust/guard/command_rules/src/guards/shell_check_hooks/disk_walk/tests.rs",
     "rust/guard/command_rules/src/guards/shell_check_hooks/history_search.rs",
     "rust/guard/command_rules/src/guards/shell_check_hooks/history_search/tests.rs",
+    "rust/guard/command_rules/src/guards/shell_check_hooks/message.rs",
+    "rust/guard/command_rules/src/guards/shell_check_hooks/message/tests.rs",
     "rust/guard/command_rules/src/guards/shell_check_hooks/prompt.rs",
     "rust/guard/command_rules/src/guards/shell_check_hooks/prompt/tests.rs",
     "rust/guard/command_rules/src/guards/shell_check_hooks/sed_address.rs",
@@ -240,6 +258,10 @@
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
       "name": "rust/guard/command_rules/src/guards/shell_check_hooks/disk_walk.rs"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
+      "name": "rust/guard/command_rules/src/guards/shell_check_hooks/message.rs"
     },
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
@@ -378,6 +400,22 @@
     {
       "file": "rust/guard/command_rules/src/guards/shell_check_hooks/history_search/tests.rs",
       "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_history"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/message.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.coauthor_address"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/message.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.message_moved"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/message/tests.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.coauthor_address"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks/message/tests.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.message_moved"
     },
     {
       "file": "rust/guard/command_rules/src/guards/shell_check_hooks/prompt.rs",

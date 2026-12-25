@@ -296,3 +296,73 @@ fn a_commit_is_read_however_git_is_spelled() {
         None
     );
 }
+
+// Would catch a foreign address passed by a route the reader of messages misses: words after a heredoc's opener, a one-word line in its
+// body, a bundled or glued `-F`, git's `-C`, an earlier `cd`, and `--file=` beside the call's directory.
+// Asserts SHELL_COMMAND_CHECKED_FIRST.coauthor_address.
+#[test]
+fn a_foreign_co_author_is_refused_by_every_route() {
+    let dir = l7r_base::tempdir::TempDir::new("guard-shell-every-route");
+    let base: &Path = &dir;
+    let trailer = "Co-Authored-By: A <a@b.c>";
+    std::fs::create_dir(base.join("sub")).unwrap();
+    std::fs::write(base.join("sub/msg"), format!("x\n\n{trailer}\n")).unwrap();
+    let passed: Vec<String> = [
+        format!("git commit -F - <<'EOF' && git push\nx\n\n{trailer}\nEOF"),
+        format!("git commit -F - <<'EOF'\nx\n\nword\n\n{trailer}\nEOF"),
+        "git commit -aF 'sub/msg'".to_owned(),
+        "git commit -F'sub/msg'".to_owned(),
+        "git -C sub commit -F 'msg'".to_owned(),
+        "cd sub && git commit -F msg".to_owned(),
+        "git commit --file='sub/msg'".to_owned(),
+    ]
+    .into_iter()
+    .filter(|cmd| coauthor_problem(cmd, base).is_none())
+    .collect();
+    assert!(passed.is_empty(), "{passed:#?}");
+}
+
+// Would catch the body put inside a continued line or a later string, where the message loses its subject to the command.
+// Asserts SHELL_COMMAND_CHECKED_FIRST.message_moved.
+#[test]
+fn a_moved_message_starts_after_the_whole_line() {
+    assert_eq!(
+        commit_dash_m_rewrite("git commit -m 'a' \\\n  -m 'b'").as_deref(),
+        Some("git commit -F - <<'EOF' \\\n\na\n\nb\nEOF")
+    );
+    assert_eq!(
+        commit_dash_m_rewrite("git commit -m 'a' -m 'b' && echo 'x\ny'\nls").as_deref(),
+        Some("git commit -F - <<'EOF' && echo 'x\ny'\na\n\nb\nEOF\nls")
+    );
+    for refused in [
+        "git commit -m 'a' -m 'b' && echo $(ls\n)",
+        "git commit -aF 'f' -m 'a\nb'",
+    ] {
+        assert_eq!(commit_dash_m_rewrite(refused), None, "{refused}");
+    }
+}
+
+// Would catch a commit of plain words passed before the commit's two rules are asked.
+// Asserts SHELL_COMMAND_CHECKED_FIRST.commit_dash_m.
+// Asserts SHELL_COMMAND_CHECKED_FIRST.coauthor_address.
+#[test]
+fn a_commit_of_plain_words_is_judged() {
+    let dir = l7r_base::tempdir::TempDir::new("guard-shell-plain");
+    let msg = dir.join("msg");
+    std::fs::write(&msg, "x\n\nCo-Authored-By: A <a@b.c>\n").unwrap();
+    for (cmd, rule) in [
+        ("git commit -m one -m two".to_owned(), "commit-dash-m"),
+        (
+            format!("git commit -F {}", msg.display()),
+            "coauthor-address",
+        ),
+        (
+            "git commit --trailer Co-authored-by:x@y.z".to_owned(),
+            "coauthor-address",
+        ),
+    ] {
+        assert!(super::plain_words(&cmd), "{cmd}");
+        assert!(refused(&run(&cmd), &format!("rule \"{rule}\"")), "{cmd}");
+    }
+    assert!(run("git commit -m one").is_empty());
+}

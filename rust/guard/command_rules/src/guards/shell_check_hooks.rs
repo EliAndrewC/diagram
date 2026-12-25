@@ -17,6 +17,7 @@
 mod conflict;
 mod disk_walk;
 mod history_search;
+mod message;
 mod prompt;
 mod sed_address;
 
@@ -47,9 +48,6 @@ const CO_AUTHOR_ADDRESS: &str = "noreply@anthropic.com";
 // PROCESS: SHELL_COMMAND_CHECKED_FIRST.parse
 // How long a parse may take, a guess; one that hangs refuses nothing.
 const PARSE_LIMIT: Duration = Duration::from_secs(10);
-// PROCESS: SHELL_COMMAND_CHECKED_FIRST.coauthor_address
-// The largest `-F <file>` message read, a guess; a larger file is not judged.
-const MESSAGE_FILE_BYTES: u64 = 200_000;
 
 fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
@@ -59,11 +57,8 @@ fn hit(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
 }
 
-static ASSIGNED: LazyLock<Regex> = LazyLock::new(|| re(r"^\w+="));
 static BUNDLED_M: LazyLock<Regex> = LazyLock::new(|| re(r"^-[a-zA-Z]*m$"));
 static GLUED_M: LazyLock<Regex> = LazyLock::new(|| re(r"^-[a-zA-Z]*m."));
-static HEREDOC_BODY: LazyLock<Regex> =
-    LazyLock::new(|| re(r#"(?sm)<<-?\s*['"]?\w+['"]?\n(.*?)\n\s*\w+\s*$"#));
 static CO_AUTHOR: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?im)^\s*co-authored-by\s*:\s*(.+?)\s*$"));
 static ADDRESS: LazyLock<Regex> = LazyLock::new(|| re(r"<([^>]+)>"));
@@ -201,25 +196,27 @@ fn backtick_problem(cmd: &str) -> Option<String> {
 }
 
 fn is_git_commit(seg: &[Word]) -> bool {
-    let words: Vec<&str> = seg
-        .iter()
-        .map(|w| w.value.as_str())
-        .filter(|v| !v.split(' ').next().unwrap_or("").contains('=') || !hit(&ASSIGNED, v))
-        .collect();
-    // git by its name behind any wrapper, and its subcommand past git's own options with their values, so that `nice git commit` and
-    // `git -C <dir> commit` are commits too
-    let head = &words[l7r_base::spelled::command_at(&words)..];
-    if !head
-        .first()
-        .is_some_and(|w| l7r_base::spelled::names(w, "git"))
-    {
-        return false;
+    commit_at(seg).is_some()
+}
+
+// Where the word `commit` of a `git commit` stands in `seg`, and the directories git's own `-C`s move it to first; None for another
+// command. git is known by its name behind any wrapper, and its subcommand past git's own options with their values, so that
+// `nice git commit` and `git -C <dir> commit` are commits too.
+fn commit_at(seg: &[Word]) -> Option<(usize, Vec<&str>)> {
+    let words: Vec<&str> = seg.iter().map(|w| w.value.as_str()).collect();
+    let mut at = l7r_base::spelled::command_at(&words);
+    if !l7r_base::spelled::names(words.get(at)?, "git") {
+        return None;
     }
-    let mut at = 1;
-    while let Some(w) = head.get(at).filter(|w| w.starts_with('-')) {
+    at += 1;
+    let mut moves = Vec::new();
+    while let Some(w) = words.get(at).filter(|w| w.starts_with('-')) {
+        if *w == "-C" {
+            moves.extend(words.get(at + 1).copied());
+        }
         at += if GIT_VALUED.contains(w) { 2 } else { 1 };
     }
-    head.get(at) == Some(&"commit")
+    (words.get(at) == Some(&"commit")).then_some((at, moves))
 }
 
 // git's own options that take the next word as their value.
@@ -299,13 +296,11 @@ fn literal(w: &Word) -> bool {
 
 // (the flag as written, its message) of each `-m`, or None for a shape not rewritten.
 fn message_pairs(seg: &[Word]) -> Option<Vec<(String, Word)>> {
-    let writes_file = |w: &Word| {
-        w.value == "-F"
-            || w.value == "--file"
-            || w.value.starts_with("--file=")
-            || w.value.starts_with("--message=")
-    };
-    if seg.iter().any(writes_file) {
+    let reads_file = |(gives, _): &(message::Gives, String)| *gives == message::Gives::File;
+    let (commit, _) = commit_at(seg)?;
+    if message::given(&seg[commit + 1..]).iter().any(reads_file)
+        || seg.iter().any(|w| w.value.starts_with("--message="))
+    {
         return None;
     }
     let (mut pairs, mut take) = (Vec::new(), None::<String>);
@@ -381,70 +376,17 @@ fn commit_dash_m_rewrite(cmd: &str) -> Option<String> {
     }
     let out = out.replacen("@@HEREDOC@@", &delim, 1);
     let tail = format!("\n{body}\n{delim}");
-    let out = match out[first?..].find('\n') {
-        None => out + &tail,
-        Some(at) => {
-            let nl = first? + at;
-            format!("{}{tail}{}", &out[..nl], &out[nl..])
-        }
-    };
+    let nl = first? + message::line_end(&out[first?..])?;
+    let out = format!("{}{tail}{}", &out[..nl], &out[nl..]);
     (parse_error(&out).is_none()
         && commit_dash_m_problem(&out).is_none()
         && backtick_problem(&out).is_none())
     .then_some(out)
 }
 
-// A message file's text, if it is a small file.
-fn file_text(path: &Path) -> Option<String> {
-    let meta = std::fs::metadata(path).ok()?;
-    if !meta.is_file() || meta.len() >= MESSAGE_FILE_BYTES {
-        return None;
-    }
-    Some(String::from_utf8_lossy(&std::fs::read(path).ok()?).into_owned())
-}
-
-// Every text that could carry a trailer: `-m`, `--trailer`, `-F -` (the heredoc) and `-F <file>`.
-fn messages(cmd: &str, base: &Path) -> Vec<String> {
-    let mut texts = Vec::new();
-    for seg in segments(&strip_heredocs(cmd))
-        .iter()
-        .filter(|s| is_git_commit(s))
-    {
-        texts.extend(dash_m_words(seg).into_iter().map(|w| w.value));
-        let mut take = "";
-        for w in seg {
-            if take == "trailer" {
-                texts.push(w.value.clone());
-                take = "";
-            } else if take == "file" {
-                take = "";
-                if w.value == "-" {
-                    texts.extend(
-                        HEREDOC_BODY
-                            .captures_iter(cmd)
-                            .map_while(Result::ok)
-                            .filter_map(|m| Some(m.get(1)?.as_str().to_owned())),
-                    );
-                } else {
-                    texts.extend(file_text(&base.join(&w.value)));
-                }
-            } else if w.value == "--trailer" {
-                take = "trailer";
-            } else if let Some(rest) = w.value.strip_prefix("--trailer=") {
-                texts.push(rest.to_owned());
-            } else if w.value == "-F" || w.value == "--file" {
-                take = "file";
-            } else if let Some(rest) = w.value.strip_prefix("--file=") {
-                texts.extend(file_text(Path::new(rest)));
-            }
-        }
-    }
-    texts
-}
-
 // PROCESS: SHELL_COMMAND_CHECKED_FIRST.coauthor_address
 fn coauthor_problem(cmd: &str, base: &Path) -> Option<String> {
-    for text in messages(cmd, base) {
+    for text in message::messages(cmd, base) {
         for m in CO_AUTHOR.captures_iter(&text).map_while(Result::ok) {
             let line = m.get(1).map_or("", |g| g.as_str());
             let inner = ADDRESS.captures(line).ok().flatten();
@@ -469,22 +411,30 @@ pub(crate) fn verdict(cmd: &str, base: &Path) -> Option<(&'static str, String)> 
     if let Some(bad) = backtick_problem(cmd) {
         return Some(("executing-backtick", format!("{bad}.\n\nInside double quotes, and in an unquoted `<<EOF` body, backticks are COMMAND SUBSTITUTION: bash runs what is between them and puts the output in their place, so the text you meant to write is corrupted and something runs that you did not ask for. Write a code span in single quotes or in a quoted heredoc (`<<'EOF'`); write a deliberate substitution as `$(...)`, which is what this project uses everywhere.")));
     }
+    commit_rules(cmd, base)
+        .or_else(|| conflict::cut_conflict(cmd).map(|bad| ("cut-conflict", bad)))
+        .or_else(|| prompt::harness_prompt(cmd).map(|bad| ("heredoc-prompt", bad)))
+        .or_else(|| sed_address::empty_address(cmd).map(|bad| ("sed-address", bad)))
+        .or_else(|| whole(cmd, base))
+}
+
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST.commit_dash_m
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST.coauthor_address
+// (rule, message) for a commit's message the shell would mangle or a co-author's address that is not ours, asked of a command of plain
+// words too: `git commit -m one -m two` and `git commit -F <file>` hold no other character.
+fn commit_rules(cmd: &str, base: &Path) -> Option<(&'static str, String)> {
     if let Some(bad) = commit_dash_m_problem(cmd) {
         return Some(("commit-dash-m", format!("{bad}.\n\nUse the heredoc form, whose body is literal:\n\n    git commit -F - <<'EOF'\n    <your message, quotes and newlines and all>\n    EOF\n\nThe delimiter is QUOTED (`<<'EOF'`, not `<<EOF`) so nothing in the message is expanded or executed. This is a refusal rather than a rewrite because the broken form parses cleanly into the WRONG message.")));
     }
     if let Some(bad) = coauthor_problem(cmd, base) {
         return Some(("coauthor-address", format!("{bad}.\n\nThe co-author address is <{CO_AUTHOR_ADDRESS}>. A placeholder address reached main once through an `||` fallback and the history cannot be rewritten to take it out. Other trailers (`Claude-Session:`) are fine.")));
     }
-    conflict::cut_conflict(cmd)
-        .map(|bad| ("cut-conflict", bad))
-        .or_else(|| prompt::harness_prompt(cmd).map(|bad| ("heredoc-prompt", bad)))
-        .or_else(|| sed_address::empty_address(cmd).map(|bad| ("sed-address", bad)))
-        .or_else(|| whole(cmd, base))
+    None
 }
 
 // PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_disk
 // PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_history
-// (rule, message) for a search of the whole container or of the whole history, the two rules a command of plain words can break.
+// (rule, message) for a search of the whole container or of the whole history, which a command of plain words can break.
 fn whole(cmd: &str, base: &Path) -> Option<(&'static str, String)> {
     disk_walk::whole_disk(cmd, base)
         .map(|bad| ("whole-disk", bad))
@@ -502,8 +452,9 @@ fn refusal(rule: &str, message: &str) -> String {
 }
 
 // PROCESS: SHELL_COMMAND_CHECKED_FIRST.parse
-// A command of plain words alone: no quote, separator, bracket, redirect or newline, and no reserved word first. No rule but `whole-disk`
-// and `whole-history` can fire on it and `bash -n` has nothing to find, so bash is not started, which would cost 3 ms on every plain Bash call.
+// A command of plain words alone: no quote, separator, bracket, redirect or newline, and no reserved word first. Only the commit's two
+// rules (`commit_rules`), `whole-disk` and `whole-history` can fire on it and `bash -n` has nothing to find, so bash is not started,
+// which would cost 3 ms on every plain Bash call.
 fn plain_words(cmd: &str) -> bool {
     const RESERVED: [&str; 16] = [
         "if", "then", "elif", "else", "fi", "for", "while", "until", "do", "done", "case", "esac",
@@ -547,7 +498,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: PathBuf) -> Vec<Answ
         PathBuf::from(given)
     };
     let found = if plain_words(cmd) {
-        whole(cmd, &base)
+        commit_rules(cmd, &base).or_else(|| whole(cmd, &base))
     } else {
         verdict(cmd, &base)
     };

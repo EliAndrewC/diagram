@@ -21,7 +21,7 @@ use l7r_tree_walk::tree::{steps, Step};
 const SHALLOW: usize = 2;
 
 // The words a command can stand behind in a script's own grammar.
-const KEYWORDS: [&str; 9] = [
+pub(super) const KEYWORDS: [&str; 9] = [
     "if", "then", "elif", "else", "do", "while", "until", "!", "{",
 ];
 
