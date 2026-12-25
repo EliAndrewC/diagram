@@ -415,7 +415,12 @@ fn dead_builds(c: &Config, dry: bool, by: &str) -> Vec<sweep::Item> {
 // cannot be made. It waits at all because a process that another thread forks inherits the lock until its exec, so a lock already let go
 // can look held for an instant.
 fn locked_by<T>(c: &Config, work: impl FnOnce() -> T) -> Option<T> {
-    let _lock = l7r_base::tool::flock_within(&c.state.join("lock"), c.lock_wait).ok()??;
+    locked_within(c, c.lock_wait, work)
+}
+
+// [`locked_by`] with the lock waited for `wait` seconds at most.
+fn locked_within<T>(c: &Config, wait: f64, work: impl FnOnce() -> T) -> Option<T> {
+    let _lock = l7r_base::tool::flock_within(&c.state.join("lock"), wait).ok()??;
     Some(work())
 }
 

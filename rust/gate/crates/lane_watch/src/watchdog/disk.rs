@@ -1,7 +1,8 @@
 // PROCESS: DISK_SWEPT_BY_AGE.swept_hourly
 // The hourly disk sweep missing: a finding where no sweep has ended for [`STALE_S`]. The runners start one each hour
-// (`rust/gate/crates/lane_dispatch/src/dispatch/disk.rs`), and a sweep that is never started, or is killed each time before its end, writes
-// no line, so without this the disk would fill with nothing said. It is said once and then hourly, as the stalls are ([`super::stall`]).
+// (`rust/gate/crates/lane_dispatch/src/dispatch/disk.rs`), and without this the disk would fill with nothing said. Each sweep records its
+// start, with the seconds it may take, and then its end or why it gave up. A start with neither once those seconds are past is a sweep that
+// died, and is said at once. Either is said once and then hourly, as the stalls are ([`super::stall`]).
 
 use std::path::Path;
 
@@ -27,32 +28,54 @@ fn record(common: &Path) -> Vec<Value> {
         .collect()
 }
 
-// When the last sweep under `common` ended, by its record's last line that gives a time; None where none does.
-fn ended(common: &Path) -> Option<f64> {
-    let lines = record(common);
+// When the last sweep in `lines` ended, by the last line that gives an end; None where none does.
+fn ended(lines: &[Value]) -> Option<f64> {
     lines
         .iter()
         .rev()
         .find_map(|l| l7r_base::iso::parse(l["utc"].as_str()?))
 }
 
-// The finding at `now`, where `bound` seconds have passed since the last sweep's end and `log`, the watchdog's, has not said it in this
-// period of `again` seconds. With no sweep recorded it stands from the first.
+// The last sweep in `lines` that died, as its start and the seconds it had: begun after `last`, the last end, with no later line of its own
+// and its time up at `now`.
+fn died(lines: &[Value], last: Option<f64>, now: f64) -> Option<(f64, f64)> {
+    lines.iter().enumerate().rev().find_map(|(i, l)| {
+        let start = l7r_base::iso::parse(l["started"].as_str()?)?;
+        let limit = l["limit"].as_f64()?;
+        let closed = lines[i + 1..]
+            .iter()
+            .any(|e| e["started"] == l["started"] && e["pid"] == l["pid"]);
+        let stands = !closed && last.is_none_or(|t| start > t) && now - start >= limit;
+        stands.then_some((start, limit))
+    })
+}
+
+// The finding at `now`, where a sweep begun since the last end died, or `bound` seconds have passed since that end, and `log`, the
+// watchdog's, has not said it in this period of `again` seconds. With no sweep recorded it stands from the first.
 #[must_use]
 pub fn found(common: &Path, log: &[Value], now: f64, bound: f64, again: f64) -> Option<Finding> {
-    let last = ended(common);
-    let since = last.unwrap_or(0.0);
+    let lines = record(common);
+    let last = ended(&lines);
+    let died = died(&lines, last, now);
+    let (since, bound) = died.unwrap_or((last.unwrap_or(0.0), bound));
     let key = stall::key(since, stall::period(since, now, bound, again)?);
     if stall::said(log, KIND, &key) {
         return None;
     }
-    let when = last.map_or_else(
-        || "no disk sweep is recorded".to_owned(),
-        |t| {
+    let mut when = match (died, last) {
+        (Some((start, limit)), _) => {
+            let (at, minutes) = (super::stamp(start), limit / 60.0);
+            format!("the disk sweep started at {at} never ended, and takes {minutes:.0} minutes at most: it was killed, or hangs")
+        }
+        (None, None) => "no disk sweep is recorded".to_owned(),
+        (None, Some(t)) => {
             let (hours, at) = ((now - t) / 3600.0, super::stamp(t));
             format!("no disk sweep has ended for {hours:.0} hours (the last at {at})")
-        },
-    );
+        }
+    };
+    if let Some(why) = lines.last().and_then(|l| l["refused"].as_str()) {
+        when += &format!("; the last to start gave up: {why}");
+    }
     Some(Finding {
         kind: KIND,
         line: format!(

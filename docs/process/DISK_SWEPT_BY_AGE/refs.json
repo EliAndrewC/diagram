@@ -294,6 +294,14 @@
       "citation": "// PROCESS: DISK_SWEPT_BY_AGE.swept_hourly"
     },
     {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.swept_hourly"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.swept_hourly"
+    },
+    {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly/passed.rs",
       "citation": "// PROCESS: DISK_SWEPT_BY_AGE.swept_hourly"
     },
@@ -586,6 +594,10 @@
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
       "name": "523 T49"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "527 T04"
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",

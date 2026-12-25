@@ -53,6 +53,14 @@ const KEPT_DAYS: f64 = 3.0;
 // How long a sweep may go on beginning things (GUESS, a knob: `L7R_SWEEP_SECS`): a quarter of the hour between two sweeps.
 // PROCESS: DISK_SWEPT_BY_AGE.swept_hourly
 const SECS: f64 = 900.0;
+// How long a sweep waits for the lock the sweeps share (GUESS, a knob: `L7R_SWEEP_LOCK_SECS`): past the longest a session's own sweep held
+// it, 338 s, over 171 of them on 2026-12-25. Those held it 43% of the time, so a sweep that waited one second was often never made.
+// PROCESS: DISK_SWEPT_BY_AGE.swept_hourly
+const LOCK_SECS: f64 = 600.0;
+// What a sweep may take past its bounds, in seconds, before its start reads as one that never ended (GUESS): the removal under way as its
+// time runs out goes on to its end.
+// PROCESS: DISK_SWEPT_BY_AGE.swept_hourly
+const SLACK_SECS: f64 = 300.0;
 // The pause between two trees, in milliseconds (GUESS, a knob: `L7R_SWEEP_PAUSE_MS`), in which the disk serves the builds alone.
 // PROCESS: DISK_SWEPT_BY_AGE.swept_hourly
 const PAUSE_MS: f64 = 500.0;
@@ -75,6 +83,8 @@ pub(crate) struct Knobs {
     // Under this many bytes freed of a disk, what the sweep passed over there is sized, for at most `sizing`.
     pub little: u64,
     pub sizing: Duration,
+    // How long the sweeps' lock is waited for.
+    pub lock: Duration,
 }
 
 impl Knobs {
@@ -97,7 +107,13 @@ impl Knobs {
             )]
             little: (knob(names::SWEEP_LITTLE_KNOB, names::SWEEP_LITTLE_GB) * 1e9) as u64,
             sizing: Duration::from_secs_f64(knob("L7R_SWEEP_SIZING_SECS", passed::SIZING_SECS)),
+            lock: Duration::from_secs_f64(knob("L7R_SWEEP_LOCK_SECS", LOCK_SECS)),
         }
+    }
+
+    // The seconds after its start by which a sweep that lives has ended.
+    fn limit(&self) -> f64 {
+        (self.lock + self.within + self.sizing).as_secs_f64() + SLACK_SECS
     }
 }
 
@@ -561,8 +577,14 @@ fn unbuilt(profile: &Path, cutoff: SystemTime) -> bool {
         .all(|p| !p.exists() || idle(&p, cutoff))
 }
 
-// `hourly [act]`: the sweep, only listed without `act`. One that acts takes the sweeps' lock and, as it ends, adds a line to its record.
-// Where the live processes cannot be read, nothing is judged.
+// `t` as the record writes a time.
+fn stamp(t: SystemTime) -> String {
+    l7r_lane::owed_due::stamp(t.duration_since(UNIX_EPOCH).unwrap_or_default().as_secs())
+}
+
+// `hourly [act]`: the sweep, only listed without `act`. One that acts adds a line to its record before it waits for the sweeps' lock, and
+// another as it ends or gives up. One that is killed leaves the first alone, which the watchdog says once its `limit` has passed
+// (`rust/gate/crates/lane_watch/src/watchdog/disk.rs`). Where the live processes cannot be read, nothing is judged.
 // PROCESS: DISK_SWEPT_BY_AGE.swept_hourly
 pub(crate) fn run(c: &Config, now: SystemTime, act: bool) -> Reply {
     let refused = |why: String| Reply {
@@ -570,6 +592,12 @@ pub(crate) fn run(c: &Config, now: SystemTime, act: bool) -> Reply {
         stderr: format!("disk-sweep: {why}\n"),
         code: 1,
     };
+    let (asked, started, pid) = (Instant::now(), stamp(now), std::process::id());
+    if act {
+        // a disk too full to take the line is swept all the same
+        let limit = c.hourly.limit();
+        let _ = record(c, &json!({"started": started, "pid": pid, "limit": limit}));
+    }
     let sweep = || {
         let live = live_paths(&c.proc)?;
         let mut round = Round {
@@ -591,9 +619,10 @@ pub(crate) fn run(c: &Config, now: SystemTime, act: bool) -> Reply {
         let written = if act {
             let freed = round.by_disk();
             let over = passed::over(&round, &live, freed);
-            let ended = now + round.began.elapsed();
             let line = json!({
-                "utc": l7r_lane::owed_due::stamp(ended.duration_since(UNIX_EPOCH).unwrap_or_default().as_secs()),
+                "utc": stamp(now + asked.elapsed()),
+                "started": started,
+                "pid": pid,
                 "secs": took.as_secs(),
                 "parts": round.parts(),
                 "skipped": round.skipped,
@@ -611,9 +640,16 @@ pub(crate) fn run(c: &Config, now: SystemTime, act: bool) -> Reply {
         Some((round.report(took.as_secs_f64()), written))
     };
     let done = if act {
-        super::super::locked_by(c, sweep)
+        super::super::locked_within(c, c.hourly.lock.as_secs_f64(), sweep)
     } else {
         Some(sweep())
+    };
+    // its starters read none of its output, so why it gave up goes in the record too
+    let gave_up = |why: &str| {
+        if act {
+            let _ = record(c, &json!({"started": started, "pid": pid, "refused": why}));
+        }
+        refused(why.to_owned())
     };
     match done {
         Some(Some((stdout, Ok(())))) => Reply {
@@ -622,12 +658,12 @@ pub(crate) fn run(c: &Config, now: SystemTime, act: bool) -> Reply {
             code: 0,
         },
         Some(Some((_, Err(e)))) => refused(format!("its record could not be written ({e})")),
-        Some(None) => refused("the live processes could not be read, so nothing is judged".into()),
-        None => refused("another sweep holds the lock; run it again once it ends".into()),
+        Some(None) => gave_up("the live processes could not be read, so nothing is judged"),
+        None => gave_up("another sweep holds the lock; run it again once it ends"),
     }
 }
 
-// The sweep's line added to its record.
+// A line added to the sweeps' record, in one write, since a start's is made outside the lock.
 fn record(c: &Config, line: &serde_json::Value) -> std::io::Result<()> {
     let dir = names::lane_dir(&c.mirror.join(".git"));
     std::fs::create_dir_all(&dir)?;
@@ -635,7 +671,7 @@ fn record(c: &Config, line: &serde_json::Value) -> std::io::Result<()> {
         .create(true)
         .append(true)
         .open(dir.join(names::DISK_SWEEP))?;
-    writeln!(file, "{line}")
+    file.write_all(format!("{line}\n").as_bytes())
 }
 
 #[cfg(test)]

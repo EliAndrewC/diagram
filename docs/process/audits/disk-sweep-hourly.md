@@ -16,6 +16,8 @@ covers: SCRATCH_HOURS
 covers: KEPT_DAYS
 covers: SECS
 covers: PAUSE_MS
+covers: LOCK_SECS
+covers: SLACK_SECS
 covers: LOOSE
 covers: EVERY_S
 covers: LOW_GB

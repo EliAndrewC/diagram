@@ -422,19 +422,68 @@ fn moved_scratch_is_deleted_once_it_has_stood_its_days_counted_from_the_move() {
     assert_eq!(entries(&c, "kept"), 3);
 }
 
+// The lines of the sweeps' record.
+fn lines(c: &Config) -> Vec<serde_json::Value> {
+    let text = std::fs::read_to_string(c.mirror.join(".git/l7r-lane/disk-sweep.jsonl"));
+    let text = text.unwrap_or_default();
+    text.lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect()
+}
+
 // Asserts DISK_SWEPT_BY_AGE.swept_hourly.
 #[test]
-fn a_sweep_beside_another_and_a_record_not_written_each_say_so() {
-    let (_base, mut c) = world("refused");
-    c.lock_wait = 0.0;
+fn a_sweep_records_its_start_before_the_lock_and_then_its_end_or_why_it_gave_up() {
+    let (_base, mut c) = world("started");
+    c.hourly.lock = Duration::ZERO;
     let lock = flock_within(&c.state.join("lock"), 60.0).unwrap().unwrap();
     let r = run(&c, at(30), true);
     assert!(r.code == 1 && r.stderr.contains("another sweep holds the lock"));
-    drop(lock);
-    c.lock_wait = 60.0;
+    let [start, end] = &lines(&c)[..] else {
+        panic!("not two lines");
+    };
+    // no line that only starts or gives up reads as an end; the limit is 0 + 900 + 120 + 300 s
+    assert!(start["utc"].is_null() && end["utc"].is_null());
+    assert_eq!(start["limit"], 1320.0);
+    assert!(end["refused"].as_str().unwrap().contains("holds the lock"));
+    assert!(start["started"].is_string() && start["pid"].is_u64());
+    assert_eq!(
+        (&start["started"], &start["pid"]),
+        (&end["started"], &end["pid"])
+    );
+    // a list alone writes nothing, whatever holds the lock
+    assert_eq!(run(&c, at(30), false).code, 0);
+    assert_eq!(lines(&c).len(), 2);
+    // one that waits is made once the lock is let go
+    c.hourly.lock = Duration::from_secs(60);
+    std::thread::scope(|s| {
+        let made = s.spawn(|| run(&c, at(31), true).code);
+        while lines(&c).len() < 3 {
+            std::thread::yield_now();
+        }
+        drop(lock);
+        assert_eq!(made.join().unwrap(), 0);
+    });
+    let all = lines(&c);
+    assert!(all.len() == 4 && all[3]["utc"].is_string());
+    assert_eq!(all[2]["started"], all[3]["started"]);
+    // the live processes not read
+    c.proc = c.mirror.join("none");
+    assert_eq!(run(&c, at(32), true).code, 1);
+    let why = lines(&c)[5]["refused"].clone();
+    assert!(why.as_str().unwrap().contains("could not be read"));
+}
+
+// Asserts DISK_SWEPT_BY_AGE.swept_hourly.
+#[test]
+fn a_record_not_written_is_said_and_the_sweep_is_made() {
+    let (_base, c) = world("unwritten");
+    let lost = c.cargo.join("lost");
+    profile(&lost.join("debug"));
     put(&c.mirror.join(".git/l7r-lane"));
     let r = run(&c, at(30), true);
     assert!(r.code == 1 && r.stderr.contains("record could not be written"));
+    assert!(!lost.exists());
 }
 
 // Asserts DISK_SWEPT_BY_AGE.only_under_root.

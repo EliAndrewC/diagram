@@ -201,3 +201,16 @@
   the guard and 197.8 s in place of 3.1 s for the measuring crate (measured 2026-11-27, 499 T96's line).
 - **Rejected**: `BUILDER_TREES_FROM_POOL`: it says how many trees there are, and would stand unchanged if this sweep took their caches.
 - **Reopens**: the pool's cap and the count kept here differ.
+
+## A sweep's start recorded, and the lock waited for (2026-12-25, 527 T04)
+
+- **Weighed**: the sweep started at 6:47 PM ET on 2026-12-24, which left no line. The runner's replacement at 6:53 PM is ruled out: the
+  lane's record gives the same process, 1936694, before and after, and the sweep runs in a session of its own. The lock is the likely
+  cause: a session's first prompt came at 6:46:54 PM and starts a sweep that takes the same lock, for 88 s at the median of 171
+  (first-prompt marks against the guard log's `swept` lines, 2026-12-25 00:02 to 10:56 UTC; the longest 338 s, the lock held 43% of the
+  time). That one sweep's own end is no longer in the guard log, so it is not proven.
+- **Taken**: `swept_hourly` waits up to 10 minutes for the lock, records its start and then its end or why it gave up,
+  and the watchdog says a start left with neither once its time is up.
+- **Rejected**: a lock of the hourly sweep's own, since two sweeps would then judge and remove the same paths at once; and a look at the
+  process by its number, since a sweep that hangs would pass it.
+- **Reopens**: a sweep that gave up at the lock after the 10 minutes, or one said to have died that then ended.

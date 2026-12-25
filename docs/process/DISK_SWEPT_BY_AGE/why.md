@@ -86,6 +86,11 @@ goes only when space is short.
   GB (`FALL_GB`) less free than 3 sweeps before (`PASSES`). It names the largest folders passed over and why. These thresholds, the 5
   folders named (`LISTED`) and the 2 minutes they are sized in (`SIZING_SECS`) are GUESSES. Only such a sweep sizes them, since the sizes
   cost a walk of every folder.
+  It waits for the lock the sweeps share because the sessions' own sweeps held that lock 43% of 11 hours on 2026-12-25 (171 sweeps, the
+  longest 338 s): a sweep that waited one second found it held and ended with nothing said, which is how the one of 6:47 PM ET on
+  2026-12-24 was most likely lost. The 10 minutes (`LOCK_SECS`) are a GUESS past that longest. A start is recorded before the wait, so a
+  sweep that dies anywhere leaves a trace, and with it the most the sweep may take: the wait, its 15 minutes, the sizing and 5 minutes
+  more (`SLACK_SECS`, a GUESS) for the removal under way as its time runs out.
 - **`busy_incremental`: the shorter age, by the clock.** `incremental_by_age` counts back from the profile's last build and keeps each
   crate's newest, so a tree at rest keeps gigabytes for good. The 6 h (`INCREMENTAL_HOURS`, a GUESS) outlasts a builder's pause; one
   wrongly taken costs one compile of its crate.

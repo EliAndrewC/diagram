@@ -351,6 +351,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T04 (a disk sweep that starts and never ends leaves no trace)": {
+   "sha256": "6c83a5ddb8ef3f4c0692d9f13a432992b88534b8818c8765d78a82bf2b8daf02",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T04 Approach (checklist part A)": {
+   "sha256": "b18b2f0d547f7d5992f2d4812a4a6870331c9550940594a398ed3fa4b67d6844",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -817,6 +829,64 @@
      "summary": "522 T36's code is not put back in the hand-in; its flow case is carried over, moved to the promotion",
      "class": "within",
      "why": "The task line says found at promotion, not in a builder's hand-in, a step nobody approved."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T04 (a disk sweep that starts and never ends leaves no trace)",
+    "### T04 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T04-1",
+     "summary": "A start line with pid and most seconds, written before the lock wait; the last line is the end or why it gave up",
+     "class": "within",
+     "why": "The task line asks for a row at the start as well as the end; giving-up reasons add to it."
+    },
+    {
+     "id": "T04-2",
+     "summary": "The existing disk-unswept finding also stands for a start with no later line of its own once its stated seconds are past, and names a giving up",
+     "class": "within",
+     "why": "This is the task line's 'existing sweep line tells of a start with no end after its time limit'."
+    },
+    {
+     "id": "T04-3",
+     "summary": "The runner's replacement ruled out as the cause; the held lock given as the likely one, stated as inferred and not proven",
+     "class": "within",
+     "why": "The task line asks for the replacement to be ruled in or out; it is, with the evidence given and the uncertainty about the remaining cause stated."
+    },
+    {
+     "id": "T04-4",
+     "summary": "The hourly sweep waits up to 600 s (LOCK_SECS) for the lock in place of 1 s",
+     "class": "within",
+     "why": "Goes to the likely cause of the unmade sweep; removes nothing asked for."
+    },
+    {
+     "id": "T04-5",
+     "summary": "The prompt-started sweeps (run, now, dead) keep the one-second wait and get no start line",
+     "class": "within",
+     "why": "The task line is about the sweep the runner starts and its record, disk-sweep.jsonl; these are not that sweep, and the next prompt starts another."
+    },
+    {
+     "id": "T04-6",
+     "summary": "evict is left as it is",
+     "class": "within",
+     "why": "Not the run the task line names; it runs only on a short disk, with the hourly sweep behind it."
+    },
+    {
+     "id": "T04-7",
+     "summary": "The start line carries no utc, so neither watchdog reader takes it for an end",
+     "class": "within",
+     "why": "How the row is written; the task line sets no format."
+    },
+    {
+     "id": "T04-8",
+     "summary": "SLACK_SECS, 300 s, added to the time limit as a stated guess",
+     "class": "within",
+     "why": "The task line leaves the time limit's value open."
     }
    ]
   }
