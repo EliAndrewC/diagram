@@ -172,3 +172,11 @@
 - **Taken**: `hand_in_own_claims` kept and bounded to them: the code still divides the owed claims there.
 - **Rejected**: striking it, which would leave that code with no rule.
 - **Reopens**: `staged` left the only setting of `hand-in-base`.
+
+## 2026-12-25: an added counter that reads a constant is owed (526 T17)
+
+- **Weighed**: how the code tells that an added counter reads a constant: by its all-capitals name, or by finding the constant's
+  definition as a claim's fingerprint does.
+- **Taken**: the name (`counter_only_cleared`), in a format string's braces too. The code now does what the text said.
+- **Rejected**: finding the definition: another crate's constant is not found so, and its counter would still be cleared.
+- **Reopens**: added counters found owed a triage for an all-capitals name that is no constant, such as a hexadecimal print.

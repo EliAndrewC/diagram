@@ -45,8 +45,8 @@ which finding it rests on, and a judge reads the two together whenever either si
   differ.
 - **`counter_only_cleared`**: a work counter compiles out of every map build. It is cleared only against the version at the
   merge base (or a hand-in's base), every old counter still in its place; one removed, moved, rewritten or reading a constant is
-  an edit like any other. A fault of the code: an added counter that reads a constant is cleared all the same, so its unit
-  lands with no check.
+  an edit like any other. A constant is known by its all-capitals name, whichever crate defines it, in a format string's braces
+  too. A name so written that is no constant costs a triage, never a wrong clear.
 - **`switch_decides`**: the long-run rule is that a finding is fixed in the task that notices it. Many findings were open
   already when the switch was made, and until those are closed out it is enough that each is marked and listed, so the check
   was built and turned down: `report` is its shipped state. `make claims-clean REASON="<why>"` and `make claims-report-only

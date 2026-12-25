@@ -469,6 +469,21 @@ pub fn rust_context(
     out
 }
 
+// Whether a statement's tokens read a constant: an all-capitals name [`named`] finds in them, whichever crate defines it, or one in a
+// string's braces (`"{BINS}"`, `"{x:>WIDTH$}"`), which the lexer leaves in the string's one token.
+pub(super) fn reads_constant(t: &[String]) -> bool {
+    let in_braces = |s: &String| {
+        s.split('{').skip(1).any(|p| {
+            let inner = p.split('}').next().unwrap_or_default();
+            inner
+                .split(|c: char| !c.is_alphanumeric() && c != '_')
+                .any(caps)
+        })
+    };
+    named(t.join("\0").as_bytes()).iter().any(|n| caps(n.0))
+        || t.iter().filter(|s| s.contains('"')).any(in_braces)
+}
+
 // Whether `path::qualname` names a constant (its last name all capitals).
 pub(super) fn constant(reference: &str) -> bool {
     let qual = reference.rsplit("::").next().unwrap_or_default();

@@ -18,8 +18,8 @@
 //
 // A unit's core holds the value of each crate constant it reads ([`super::reads`]), so the base version's core is rebuilt from
 // the base item's tokens and the constants those tokens read, at their values now. It equals the recorded code only where no
-// constant the unit read changed since its check: a counter added beside a changed constant is never cleared, and a counter
-// reading a constant the base did not (`BINS as u64`) still clears.
+// constant the unit read changed since its check: a counter added beside a changed constant is never cleared. Nor is an added counter
+// that itself reads a constant (`BINS as u64`), whichever crate defines it ([`super::context::reads_constant`]).
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -179,6 +179,8 @@ pub fn counter_only(
         if *n > 0 {
             *n -= 1;
             rest.extend(ht[a..b].iter().map(String::as_str));
+        } else if super::context::reads_constant(&ht[a..b]) {
+            return false; // an added counter that reads a constant is an edit like any other
         }
         at = b;
     }

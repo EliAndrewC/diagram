@@ -121,6 +121,39 @@ fn anything_else_is_code() {
     assert!(!counter_only(BASE, "", &u, &claim, None, &mut none));
 }
 
+// Catches an added counter that reads a constant cleared as if it read nothing: what it counts moves with the constant, so the edit is
+// one like any other. The constant may be one the unit reads already, another crate's, or read inside a gated block.
+#[test]
+fn an_added_counter_that_reads_a_constant_is_code() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.counter_only_cleared.
+    for added in [
+        "    tally(counts, \"test@reach\", BINS as u64);",
+        "    tally(counts, \"test@reach\", 2 * (n + BINS) as u64);",
+        "    self.counts.add(\"test@reach\", RING.len());",
+        "    #[cfg(feature = \"counters\")]\n    eprintln!(\"{}\", l7r_other::BINS);",
+        "    #[cfg(feature = \"counters\")]\n    eprintln!(\"{BINS}\");",
+        "    #[cfg(feature = \"counters\")]\n    eprintln!(\"at {n:>WIDTH$} of\");",
+        "    #[cfg(feature = \"counters\")]\n    {\n        for k in 0..BINS { counts.0.insert(k, 1); }\n    }",
+    ] {
+        assert!(!only(&with(added)), "{added}");
+    }
+    // capitals outside a string's braces name nothing
+    assert!(only(&with(
+        "    #[cfg(feature = \"counters\")]\n    eprintln!(\"BINS {n}\");"
+    )));
+    // the base's own counter reads one: it stands, a plain counter added beside it clears, and a second copy of it is owed
+    let base = BASE.replace("n as u64);", "BINS as u64);");
+    let judged = |added: &str| {
+        let now = base.replace("    n as u32\n", &format!("{added}\n    n as u32\n"));
+        let u = unit(&now);
+        let claim = u.claims[0].clone();
+        let was = unit(&base).code(&claim);
+        counter_only(&base, &now, &u, &claim, Some(&was), &mut |_| String::new())
+    };
+    assert!(judged("    tally(counts, \"test@reach\", n as u64);"));
+    assert!(!judged("    tally(counts, \"read@reach\", BINS as u64);"));
+}
+
 fn index(root: &std::path::Path) -> Value {
     serde_json::from_str(
         &std::fs::read_to_string(root.join("docs/generated/claims-index.json")).unwrap(),

@@ -11,7 +11,7 @@ The code's research claims are checked against the research, and stay checked
   for those its own work touches; the landing asks the rest.
 - `recheck_scoped`: a page edit owes a full check to the claims resting on a block it changed. `make claims-triage` clears a
   claim whose blocks all stand, with no agent; one with no blocks recorded gets a triage.
-- `counter_only_cleared`: a unit that only gained work counters owes no check.
+- `counter_only_cleared`: a unit that only gained work counters, none reading a constant, owes no check.
 - `switch_decides`: the claims switch says what an open finding does. At `report` it warns and is listed by `make
   claims-report`; at `clean` it refuses the push. An owed claim or a claim out of form refuses at both.
 - `introduced_refused`: at `clean`, a finding the change introduced is fixed, in the code or the claim, and checked again.

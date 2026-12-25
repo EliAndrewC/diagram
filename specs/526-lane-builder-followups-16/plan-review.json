@@ -1042,6 +1042,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T17 (an added counter that reads a constant is cleared, against `counter_only_cleared`)": {
+   "sha256": "82ccf5016faf2c829385f2b5dde667fe14bc406e10af8d92635d225a499999ed",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T17 Approach (checklist part A)": {
+   "sha256": "70108e3e322c98997fdaba9c4d3faafa0b5c142a92cbec25cb41d2721a43daba",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2679,6 +2691,132 @@
      "summary": "why.md and history.md are updated, the card's text stands, and 511 T87 is closed with this task",
      "class": "within",
      "why": "The task line says the text stands and that whichever is built first takes the other."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T17 (an added counter that reads a constant is cleared, against `counter_only_cleared`)",
+    "### T17 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T17-D1",
+     "summary": "counter_only answers no where an added counter statement reads a constant, so the claim keeps its code triage",
+     "class": "within",
+     "why": "This is the task's fix and the standing decision's text: a counter reading a constant is owed as before."
+    },
+    {
+     "id": "T17-D2",
+     "summary": "A base counter that already reads a constant stays as it was",
+     "class": "within",
+     "why": "446 FR-003 clears when the base's counter blocks stand unchanged; the task concerns a unit that gained such a counter."
+    },
+    {
+     "id": "T17-D3",
+     "summary": "A constant is any all-capitals name read in the statement, wherever defined, so another crate's constant is owed too",
+     "class": "within",
+     "why": "The decision says a constant, with no limit to those the core holds."
+    },
+    {
+     "id": "T17-D4",
+     "summary": "An all-capitals name that is no constant (a one-letter generic in a gated block) is owed as well",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It withholds a clear 446 FR-003 would give, but the name alone does not tell a generic from a constant defined elsewhere, and guessing the other way would clear a real constant, which the decision forbids. The claim is only owed its ordinary triage; nothing lands unchecked."
+    },
+    {
+     "id": "T17-D5",
+     "summary": "One test at the place an added statement is dropped covers all three counter forms; cohort.rs's function of the same name is left alone",
+     "class": "within",
+     "why": "It covers every form of the class; the other function compares built bytes and is not this clear."
+    },
+    {
+     "id": "T17-D6",
+     "summary": "What stays unread: a constant named only inside a format string (\"{BINS}\") in a gated print is still cleared",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Such a statement reads a constant, and the standing decision owes one reading a constant with no exception, so the task's own effect (recorded cleared, landing with no triage) survives here. None of the three grounds holds. The lexer giving one token is a difficulty, not an impossibility: the string's text is in that token. That the core's reading stops there too is consistency with existing code, and the plan sets the core aside as its measure when it owes another crate's constant the core does not hold. That no map build compiles a gated statement would excuse every gated counter reading a constant, which the plan rightly owes. It also contradicts the plan's own goal (part A item 1), 'never a wrong clear' and 'Found and left? none'."
+    },
+    {
+     "id": "T17-D7",
+     "summary": "Records: why.md's sentence calling this a fault goes, the card's rule says none reading a constant, history.md gains an entry",
+     "class": "within",
+     "why": "The decision's text stands and the records are brought to say it."
+    },
+    {
+     "id": "T17-D8",
+     "summary": "Order test, fix, decision's files; a counter reading no constant still clears; a cannot-be-done claim goes to the arbiter",
+     "class": "within",
+     "why": "Keeps 446 FR-003 and leaves nothing of the task out."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T17 (an added counter that reads a constant is cleared, against `counter_only_cleared`)",
+    "### T17 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T17-D1",
+     "summary": "counter_only answers no where an added counter statement reads a constant, so the claim keeps its triage",
+     "class": "within",
+     "why": "This is the task's fix as filed: the decision's text stands and the code is brought to it."
+    },
+    {
+     "id": "T17-D2",
+     "summary": "A base counter that reads a constant stays as it was",
+     "class": "within",
+     "why": "446 FR-003 clears a unit whose base counters stand unchanged; the finding is about counters the unit gained."
+    },
+    {
+     "id": "T17-D3",
+     "summary": "A constant is any all-capitals name read, asked by name alone, so another crate's constant is owed too",
+     "class": "within",
+     "why": "The decision's text owes a counter reading a constant without limiting whose constant it is."
+    },
+    {
+     "id": "T17-D4",
+     "summary": "An all-capitals name that is no constant (a one-letter generic in a gated block) is owed as well",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows 446 FR-003's clear, but the name alone cannot tell such a generic from a constant, and the error falls back to the triage owed by default. No claim goes unchecked. Unchanged from round 1."
+    },
+    {
+     "id": "T17-D5",
+     "summary": "One test at the one place an added statement is dropped covers all three counter forms",
+     "class": "within",
+     "why": "It covers the whole class the decision names and leaves no form out."
+    },
+    {
+     "id": "T17-D6",
+     "summary": "A constant named inside a format string, as the value or as a width or precision, is read and owed",
+     "class": "within",
+     "why": "This replaces the carve-out round 1 ruled NOT LEGITIMATE. A constant read in a string is now owed, as the decision's text says."
+    },
+    {
+     "id": "T17-D7",
+     "summary": "A hexadecimal print ({x:X}) and an escaped brace ({{BINS}}) inside a format string are owed though neither reads a constant",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from D4, since here the text could tell them apart. It narrows 446 FR-003's clear only for an added counter that prints in capital hexadecimal or prints a literal braced capital name. The outcome is the ordinary triage, the default the clear is an exception to: nothing is refused or recorded wrongly, and the purpose of both the task (no unchecked claim recorded cleared) and FR-003 (ordinary added counters cost no triage) holds."
+    },
+    {
+     "id": "T17-D8",
+     "summary": "why.md, the card, history.md and the header of counters.rs are brought to the fixed behavior",
+     "class": "within",
+     "why": "The decision's text stands; only the statements that contradict it or call it a code fault change."
+    },
+    {
+     "id": "T17-D9",
+     "summary": "Done is the new test failing on the old code and passing on the new, with the tests of what still clears unchanged",
+     "class": "within",
+     "why": "It shows the fix catches what it is meant to catch and that 446 FR-003's clear still works."
     }
    ]
   }
