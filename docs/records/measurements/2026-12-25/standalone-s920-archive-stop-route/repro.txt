@@ -1,0 +1,84 @@
+== parts, route split
+  file-staged exit 0: file-staged: 1 commit(s) of the clone filed onto refs/heads/staging, 6038b10d5f -> 2fd6a6efbf (replayed, 1 commit(s), resolved: specs/open/features/451-x/archive/INDEX.md (the archive's merge: the incoming side's parts kept, the other's renumbered after them, both indexes; renumbered tasks-done/002-T9-T9.md -> tasks-done/003-T9-T9.md), specs/open/features/451-x/archive/index.json (the archive's merge: the incoming side's parts kept, the other's renumbered after them, both indexes; renumbered tasks-done/002-T9-T9.md -> tasks-done/003-T9-T9.md))
+{"tasks-done.md":["tasks-done/001-T2-T2.md","tasks-done/002-T8-T8.md","tasks-done/003-T9-T9.md"]}
+  on disk: 001-T2-T2.md
+  on disk: 002-T8-T8.md
+  on disk: 003-T9-T9.md
+== flat, route split
+  file-staged exit 0: file-staged: 1 commit(s) of the clone filed onto refs/heads/staging, b57995432b -> 1f32292aca (replayed, 1 commit(s))
+{"tasks-done.md":["tasks-done/001-T2-T2.md","tasks-done/002-T9-T9.md"]}
+  on disk: 001-T2-T2.md
+  on disk: 002-T9-T9.md
+== stray, route split
+  file-staged exit 1: file-staged: STOPPED - refs/heads/staging unmoved, the clone untouched at its commit aab48d0265: the replay onto refs/heads/staging stops on specs/open/features/451-x/archive/tasks-done/stray.md (added or deleted by one side)
+  archive-split exit 0: split: 0 part(s) written under stray-split/specs/open/features/451-x/archive/ (what is where: stray-split/specs/open/features/451-x/archive/INDEX.
+  changed by it: 
+  file-staged exit 1: file-staged: STOPPED - refs/heads/staging unmoved, the clone untouched at its commit aab48d0265: the replay onto refs/heads/staging stops on specs/open/features/451-x/archive/tasks-done/stray.md (added or deleted by one side)
+  archive-split exit 0: split: 0 part(s) written under stray-split/specs/open/features/451-x/archive/ (what is where: stray-split/specs/open/features/451-x/archive/INDEX.
+  changed by it: 
+  file-staged exit 1: file-staged: STOPPED - refs/heads/staging unmoved, the clone untouched at its commit aab48d0265: the replay onto refs/heads/staging stops on specs/open/features/451-x/archive/tasks-done/stray.md (added or deleted by one side)
+  END: staging unmoved
+== stray, route theirs
+  file-staged exit 1: file-staged: STOPPED - refs/heads/staging unmoved, the clone untouched at its commit 2ccd9eec2e: the replay onto refs/heads/staging stops on specs/open/features/451-x/archive/tasks-done/stray.md (added or deleted by one side)
+  archive-split exit 0: split: 0 part(s) written under stray-theirs/specs/open/features/451-x/archive/ (what is where: stray-theirs/specs/open/features/451-x/archive/INDE
+  changed by it: 
+  file-staged exit 0: file-staged: 0 commit(s) of the clone filed onto refs/heads/staging, d81ec5c810 -> ca9f8bb52c (merged, staging's tip kept first)
+  END: staging moved, parts: {"tasks-done.md":["tasks-done/001-T2-T2.md"]}
+== strayflat, route split
+  file-staged exit 1: file-staged: STOPPED - refs/heads/staging unmoved, the clone untouched at its commit 06719cd98a: the replay onto refs/heads/staging stops on specs/open/features/451-x/archive/tasks-done/stray.md (added or deleted by one side)
+  archive-split exit 0: split: 1 part(s) written under strayflat-split/specs/open/features/451-x/archive/ (what is where: strayflat-split/specs/open/features/451-x/archiv
+  changed by it: M  specs/open/features/451-x/archive/INDEX.md M  specs/open/features/451-x/archive/index.json A  specs/open/features/451-x/archive/tasks-done/002-T8-T8.md D  specs/open/features/451-x/tasks-done.md 
+  file-staged exit 1: file-staged: STOPPED - refs/heads/staging unmoved, the clone untouched at its commit a7f244cd6c: the replay onto refs/heads/staging stops on specs/open/features/451-x/archive/tasks-done/stray.md (added or deleted by one side)
+  archive-split exit 0: split: 0 part(s) written under strayflat-split/specs/open/features/451-x/archive/ (what is where: strayflat-split/specs/open/features/451-x/archiv
+  changed by it: 
+  file-staged exit 1: file-staged: STOPPED - refs/heads/staging unmoved, the clone untouched at its commit a7f244cd6c: the replay onto refs/heads/staging stops on specs/open/features/451-x/archive/tasks-done/stray.md (added or deleted by one side)
+  END: staging unmoved
+== strayflat, route theirs
+  file-staged exit 1: file-staged: STOPPED - refs/heads/staging unmoved, the clone untouched at its commit 27e2f9ca73: the replay onto refs/heads/staging stops on specs/open/features/451-x/archive/tasks-done/stray.md (added or deleted by one side)
+  archive-split exit 0: split: 1 part(s) written under strayflat-theirs/specs/open/features/451-x/archive/ (what is where: strayflat-theirs/specs/open/features/451-x/arch
+  changed by it: M  specs/open/features/451-x/archive/INDEX.md M  specs/open/features/451-x/archive/index.json A  specs/open/features/451-x/archive/tasks-done/002-T8-T8.md D  specs/open/features/451-x/tasks-done.md 
+  file-staged exit 0: file-staged: 1 commit(s) of the clone filed onto refs/heads/staging, 64afc50fc7 -> 969940c147 (merged, staging's tip kept first)
+  END: staging moved, parts: {"tasks-done.md":["tasks-done/001-T2-T2.md","tasks-done/002-T8-T8.md"]}
+== gone, route split
+  file-staged exit 0: file-staged: 1 commit(s) of the clone filed onto refs/heads/staging, c659591cdf -> e4fdd6eba2 (replayed, 1 commit(s), resolved: specs/open/features/451-x/archive/tasks-done/001-T2-T2.md (the archive's merge: the incoming side's parts kept, the other's renumbered after them, both indexes; folded into the incoming side's tasks-done/001-T2-T2.md (the incoming side's copy kept)))
+{"tasks-done.md":["tasks-done/001-T2-T2.md"]}
+  on disk: 001-T2-T2.md
+== notjson, route split
+  file-staged exit 1: file-staged: STOPPED - refs/heads/staging unmoved, the clone untouched at its commit 7d650deb05: the replay onto refs/heads/staging stops on specs/open/features/451-x/archive/index.json (stage 2 is not JSON: key must be a string at line 1 column 3)
+  archive-split exit 0: split: 0 part(s) written under notjson-split/specs/open/features/451-x/archive/ (what is where: notjson-split/specs/open/features/451-x/archive/IN
+  changed by it: 
+  file-staged exit 1: file-staged: STOPPED - refs/heads/staging unmoved, the clone untouched at its commit 7d650deb05: the replay onto refs/heads/staging stops on specs/open/features/451-x/archive/index.json (stage 2 is not JSON: key must be a string at line 1 column 3)
+  archive-split exit 0: split: 0 part(s) written under notjson-split/specs/open/features/451-x/archive/ (what is where: notjson-split/specs/open/features/451-x/archive/IN
+  changed by it: 
+  file-staged exit 1: file-staged: STOPPED - refs/heads/staging unmoved, the clone untouched at its commit 7d650deb05: the replay onto refs/heads/staging stops on specs/open/features/451-x/archive/index.json (stage 2 is not JSON: key must be a string at line 1 column 3)
+  END: staging unmoved
+== notjson, route theirs
+  file-staged exit 1: file-staged: STOPPED - refs/heads/staging unmoved, the clone untouched at its commit 1efb2d73dd: the replay onto refs/heads/staging stops on specs/open/features/451-x/archive/index.json (stage 2 is not JSON: key must be a string at line 1 column 3)
+  archive-split exit 0: split: 0 part(s) written under notjson-theirs/specs/open/features/451-x/archive/ (what is where: notjson-theirs/specs/open/features/451-x/archive/
+  changed by it: 
+  file-staged exit 0: file-staged: 0 commit(s) of the clone filed onto refs/heads/staging, ef0d5479a6 -> ab49bcbb98 (merged, staging's tip kept first)
+  END: staging moved, parts: jq: parse error: Invalid numeric literal at line 1, column 6
+== clonejson, route split
+  file-staged exit 1: file-staged: STOPPED - refs/heads/staging unmoved, the clone untouched at its commit 57471ce82c: the replay onto refs/heads/staging stops on specs/open/features/451-x/archive/index.json (stage 3 is not JSON: key must be a string at line 1 column 3)
+  archive-split exit 0: split: 0 part(s) written under clonejson-split/specs/open/features/451-x/archive/ (what is where: clonejson-split/specs/open/features/451-x/archiv
+  changed by it: 
+  file-staged exit 1: file-staged: STOPPED - refs/heads/staging unmoved, the clone untouched at its commit 57471ce82c: the replay onto refs/heads/staging stops on specs/open/features/451-x/archive/index.json (stage 3 is not JSON: key must be a string at line 1 column 3)
+  archive-split exit 0: split: 0 part(s) written under clonejson-split/specs/open/features/451-x/archive/ (what is where: clonejson-split/specs/open/features/451-x/archiv
+  changed by it: 
+  file-staged exit 1: file-staged: STOPPED - refs/heads/staging unmoved, the clone untouched at its commit 57471ce82c: the replay onto refs/heads/staging stops on specs/open/features/451-x/archive/index.json (stage 3 is not JSON: key must be a string at line 1 column 3)
+  END: staging unmoved
+== clonejson, route theirs
+  file-staged exit 1: file-staged: STOPPED - refs/heads/staging unmoved, the clone untouched at its commit 195a2979a7: the replay onto refs/heads/staging stops on specs/open/features/451-x/archive/index.json (stage 3 is not JSON: key must be a string at line 1 column 3)
+  archive-split exit 0: split: 0 part(s) written under clonejson-theirs/specs/open/features/451-x/archive/ (what is where: clonejson-theirs/specs/open/features/451-x/arch
+  changed by it: 
+  file-staged exit 0: file-staged: 0 commit(s) of the clone filed onto refs/heads/staging, b5e05d4106 -> 3fa232e04b (merged, staging's tip kept first)
+  END: staging moved, parts: {"tasks-done.md":["tasks-done/001-T2-T2.md","tasks-done/002-T9-T9.md"]}
+== noindex, route split
+  file-staged exit 0: file-staged: 1 commit(s) of the clone filed onto refs/heads/staging, 06903fac78 -> ff3bfab727 (replayed, 1 commit(s), resolved: specs/open/features/451-x/archive/index.json (the archive's merge: the incoming side's parts kept, the other's renumbered after them, both indexes))
+{"tasks-done.md":["tasks-done/002-T8-T8.md"]}
+  on disk: 001-T2-T2.md
+  on disk: 002-T8-T8.md
+== edited, route split
+  file-staged exit 0: file-staged: 1 commit(s) of the clone filed onto refs/heads/staging, 41dad4b2ae -> 4fabe347f5 (replayed, 1 commit(s), resolved: specs/open/features/451-x/archive/tasks-done/001-T2-T2.md (the archive's merge: the incoming side's parts kept, the other's renumbered after them, both indexes; folded into the incoming side's tasks-done/001-T2-T2.md (the incoming side's copy kept)))
+{"tasks-done.md":["tasks-done/001-T2-T2.md"]}
+  on disk: 001-T2-T2.md
