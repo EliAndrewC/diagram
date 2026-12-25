@@ -1,6 +1,6 @@
 # Feature Specification: the season a hamlet's fields show, rolled per map
 
-**Status**: Filed - from feature 325's ruling R1, 2026-10-08
+**Status**: Withdrawn: closed as it stands, no task made of it (2026-12-25, S1734; the GM, 2026-12-25: "369 should be closed"). Kept for whoever takes seasons up: the GM's ruling of 2026-10-08 on feature 325 R1, "spring / summer / autumn", the season rolled per map and every crop drawn as it stands in it; and the harvest-season features carried below from 354, each drawable only in its season: the straw rick, the hasa drying frames, and the drained paddies with their winter crop. Was: Filed - from feature 325's ruling R1, 2026-10-08
 
 **Affects**: all settlements
 
