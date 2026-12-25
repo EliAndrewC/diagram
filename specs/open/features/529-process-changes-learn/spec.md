@@ -159,9 +159,9 @@ why they were not enough.
   given for work that Scope calls a process change. This is a criterion of the reviewer there is, put in its
   bundle (`REVIEWER_CRITERIA_IN_BUNDLE`), and no new agent.
 - **FR-010** (US1, US2): A process change made by hand answers the same block on `docs/process/hand-edit-checklist.md`, in the lines its
-  filing already requires. It has no reviewer beforehand, so the first daily run of FR-014 after it lands makes the search of FR-009 on it.
-  Any other process change that would skip the plan review, by a procedure or by a filing checklist, has its block judged under FR-009
-  before it lands.
+  filing already requires. It has no reviewer beforehand, so the first daily run of FR-014 after it lands judges its block under
+  FR-009, whatever it answered; what would have blocked a plan is filed as a task. Any other process change that would skip the plan
+  review, by a procedure or by a filing checklist, has its block judged under FR-009 before it lands.
 
 ### What is expected, and the looks
 
@@ -196,7 +196,7 @@ why they were not enough.
 - **FR-014** (US3): At every look, one agent asks what nobody thought to measure. It is one run a day at most, over every change with any
   look come due since the last run, given their rules, expectations and figures. It names at most one thing a change, with the command that
   would show it, or nothing. It takes no measurement itself, and what it names is filed only where that command shows a fault. The same run
-  makes FR-010's search. No other agent has a part in a look.
+  judges FR-010's hand fixes, apart from that limit. No other agent has a part in a look.
 
 ### The example and the proof
 
@@ -228,7 +228,8 @@ why they were not enough.
 - **SC-003** (FR-006, FR-007, FR-016): in the replay all four repeats are called repeats, with the earlier attempts named and a reason given
   that the record bears out, and neither first attempt is called one.
 - **SC-004** (FR-009, FR-010): given each replayed repeat with an answer that calls it a first attempt, the reviewer blocks it and names an
-  attempt left out, in all four; given one of them answered "no rule", it blocks that too. No process change but a hand fix lands unjudged.
+  attempt left out, in all four; given one of them answered "no rule", it blocks that too. No process change but a hand fix lands
+  unjudged, and each hand fix is judged by the next daily run.
 - **SC-005** (FR-008, FR-015): the rule S1509 names is cited in the code that carries it, and its history says why the attempts before it were
   not enough.
 - **SC-006** (FR-011, FR-012, FR-013): every process change landed after this has its first look recorded within an hour of its coming due
@@ -244,12 +245,14 @@ Of this spec, none of them the GM's words. The simpler route was taken in each.
 
 - **"Tooling" is kept as the word.** He is unsure of it, and every task's `KIND=` says it already; FR-002 says what it means.
 - **When a look is due** (FR-012): he asks for "some combination". The later of count and time, with a latest time, is one: enough work to
-  judge by, and enough time to have met different days. `BUILDER_PRE_REVIEW.check_ins` takes the first to come, which on a busy week would
-  look at 1,000 tasks before the week was out.
+  judge by, and enough time to have met different days. `BUILDER_PRE_REVIEW.check_ins` takes the first to come,
+  which in a busy week is before the week is out.
 - **The rule at the filing, the rest in the plan section**: the filer is often a tool or a builder with other work in hand.
 - **A miss files a task and wakes nobody**, since needless wakes are the fault this began with.
+- Also ours: the exceptions in FR-007, FR-010 and FR-013, and the one run a day in FR-014.
 
 ## Review history
 
-- 2026-12-25, round 1: CHANGES REQUIRED, 8 items (process change by behavior; every look adversarial; review before landing; use count's line;
-  open-task exception bounded; GM drops questions; rules added since filing; removed rule), applied.
+- 2026-12-25, round 1: CHANGES REQUIRED, 8 items (definition; every look; review before landing; use count; open task; dropped questions;
+  added rules; removed rule), applied.
+- 2026-12-25, round 2: CHANGES REQUIRED, 2 items (hand fix's later check; our choices listed), applied.
