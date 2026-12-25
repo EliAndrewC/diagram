@@ -16,8 +16,10 @@ fixes probably come first" (11:10).
   - the reading that decides: the review of every script (FR-013), the sorting of the GM's rulings, a line an entry
     (FR-018), of the guidance, with its adversarial check (FR-020, FR-021), of the records (FR-022) and of the settings (FR-023, FR-024).
     Each is a written verdict a file or an entry, carried out in whichever phase its change belongs to;
-  - the moves and deletions of documents that no program names by path.
-- **Phase 2, queued at low priority**: everything that changes code, or a path code reads. A phase 2 task never goes ahead of a real fix
+  - the moves and deletions of documents that no program names by path;
+  - the deletions FR-002 takes: dead scripts, finished settings and retired agents, with what names them. "Since it's only deletion?  So we can
+    dothat now." (2026-12-25, about 5:34 PM).
+- **Phase 2, queued at low priority**: everything else that changes code, or a path code reads. A phase 2 task never goes ahead of a real fix
   that is ready.
   - **Except** the whole-folder moves of FR-027, with what must come before each: they are not held for low priority. He asked on 2026-12-25
     which of the work may go now: "And moving folders sounds like docs only too, right?" That they may is a reading of that question, made

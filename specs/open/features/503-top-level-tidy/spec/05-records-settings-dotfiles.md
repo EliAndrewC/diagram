@@ -34,6 +34,7 @@ directory"; "it should be .settings/ unless there's some reason not to do that" 
 - What moves is what is a setting: `switches.json`, `builder-policy.txt`, `status-line.txt` and `step-back.json`, by the session's reading.
   "if our settings were just, like, basically all in one place" (10:15) covers any other found by FR-024.
 - A switch whose trial is finished stops being a switch: what the trial settled is how the code works, and the other branch goes.
+  [a documentation task where it is a deletion alone (FR-002); phase 2 only where code must be rewritten]
 - A setting's reason, its author and its date, where the old file holds them, go with it. The `why` of several switches is the GM's own
   words: they stand in the TOML file while the value does, and when the switch goes, in a dated rulings file that the decision's record names
   (FR-018).
@@ -53,10 +54,11 @@ directory"; "it should be .settings/ unless there's some reason not to do that" 
 **FR-024 - The lists and data that are no settings move beside the tools that use them.** "has anyone audited these settings files to see
 if, like, they are all actually still used" (10:54).
 
-- Each of the 15 files in `docs/settings/` gets a verdict: what reads it, what writes it, and whether it is still wanted. Then the folder
+- Each file in `docs/settings/`, 15 of them on 2026-12-22 and those added since, gets a verdict: what reads it, what writes it, and whether it is still wanted. Then the folder
   goes, its link last (FR-027). Until its own move, a file that is no setting stands in `.settings/` with the rest.
 - The finished ones are deleted with the code that reads them, if nothing needs them: `gm-attribution-baseline.jsonl` (0 bytes) and
   `coverage-exempt.json` (no entries) are the session's two.
+  [a documentation task where it is a deletion alone (FR-002); phase 2 only where code must be rewritten]
 - A list that a check allows exceptions by, or data a tool computes from, moves beside its tool.
 - The files that read as settings and stand elsewhere are judged the same way: `scripts/gates/room_table.json`, `scripts/tool-registry.json`,
   the `scripts/container/*.pin` files and `.tooling/affects.json`. (`closed-before-375.txt` is FR-013's, `knobs.json` FR-011's.) What a tool
@@ -68,7 +70,8 @@ if, like, they are all actually still used" (10:54).
   text names is live. The text is corrected. [phase 1]
 - An agent whose occasion no longer exists is deleted, with its row in `rust/gate/crates/checks/src/checks/documents/agent_models.rs` and
   whatever else names it. `perf-audit` says itself that it has nothing to run. One that has not run lately but whose occasion still stands,
-  a check on maps while map work is on hold for instance, is kept. [phase 2, since code names each agent]
+  a check on maps while map work is on hold for instance, is kept. [a documentation task where it is a
+  deletion alone, the rows that name the agent included (FR-002); phase 2 only where code must be rewritten]
 - Each names the process decisions it carries out, where they exist already: "in the long run, every agent would reference the specific
   process decisions and process decision rules that it, like, exists to carry out". Those not yet written are the conversion rollout's.
 - **No index is written for them.** He asked and left it open: "there should probably be one ... But maybe not. Maybe that's kind of pointless

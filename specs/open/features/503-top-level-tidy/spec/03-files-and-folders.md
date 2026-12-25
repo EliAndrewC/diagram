@@ -89,7 +89,8 @@ Or are some of them just, like, dead or temporary or old, and we can get rid of 
   whether that process is still wanted. The verdict is needed (kept), misplaced (moved) or dead, temporary or old (deleted). That little
   names a script is a first sign and no verdict; the session's list of 10:30 is such signs. [phase 1]
 - A deletion takes with it what served only that script: its make target, its test, its fixture, the code that read it, its row in
-  `scripts/CLAUDE.md`. [phase 2; a script nothing names, in a documentation tree after FR-002]
+  `scripts/CLAUDE.md`. [a documentation task where it is a deletion alone, the target, test, fixture and rows that name the script
+  included (FR-002); phase 2 only where code must be rewritten]
 - `scripts/gates/closed-before-375.txt`, which to him "screams "legacy"", goes with its reader in
   `rust/gate/crates/reviews/src/reviews/closing.rs` and its writer in `rust/gate/crates/cohort/src/close_check.rs`,
   once feature 498's closed folder can say which features were closed before the report existed. Until then it stays, or a finished feature
