@@ -137,6 +137,9 @@
       ],
       "T02": [
         "tasks-done/018-T02-T02.md"
+      ],
+      "T06": [
+        "tasks-done/019-T06-T06.md"
       ]
     }
   },
@@ -178,7 +181,8 @@
       "tasks-done/015-T75-T75.md",
       "tasks-done/016-T94-T94.md",
       "tasks-done/017-T01-T01.md",
-      "tasks-done/018-T02-T02.md"
+      "tasks-done/018-T02-T02.md",
+      "tasks-done/019-T06-T06.md"
     ]
   },
   "bound": 20000

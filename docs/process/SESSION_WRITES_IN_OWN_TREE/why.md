@@ -1,26 +1,25 @@
 The mirror is where every session's work is integrated, so a stray write or commit there mixes into another session's landing. The
 sessions made such writes without meaning to: a shell starts in `/diagram`, a subagent's starts where its parent's stands, and a
 bare `cd /diagram` in one call is still in force in the next. The guards that ran inside the tools saw no `git commit`. A guard that
-asked where the shell STOOD refused 173 commands in a week, 2 of them the shape it was built for; 146 held no `cd` and wrote a
-scratch file or a tree by its full path. So the question is where the write lands.
+asked where the shell STOOD refused almost only correct work: scratch files and trees written by their full paths. So the question
+is where the write lands.
 
 - **`landing_judged`: the shell's directory comes with the call, and the command's text moves it.** The walk (`l7r_tree_walk::tree`)
   takes the directory the hook is given, follows each `cd` (a `CDPATH`'s too), assignment and subshell, and classes each write: the
-  mirror, a tree under it, in the directory of trees of either layout, or elsewhere. A correct command is told nothing, since a
-  guard that speaks on correct work teaches sessions to skip what it says. It reads Bash commands alone: no guard holds an Edit or
-  Write call that names a file of the mirror, a fault of the code. The walk is shared: other guards that ask where a write lands
-  read it, under their own decisions. A scratch repository made inside a tree is taken for the mirror while the shell stands in it,
-  a fault of the code.
-- **`write_moved`: a refusal costs a round trip to say what the guard can do itself.** Putting `cd <tree> &&` in front, not
-  redirecting the one write, leaves the shell in the tree, so the next command is cured too. The session's tree is the one the
-  pool's registry names as the coordinator's; a subagent's command goes to its parent's, because its payload carries the parent's
-  session id and a move into another session's tree would mix their work. Every rewrite is judged again before it is given, so none
-  is returned that the guard would refuse.
+  mirror, a tree under it, in the directory of trees of either layout (`/diagram/.worktrees/`, or the older layout's), or elsewhere.
+  Both are read because a tree's write is never the mirror's in either. A correct command is told nothing. It reads Bash commands
+  alone: no guard holds an Edit or Write call that names a file of the mirror, a fault of the code. The walk is shared: other guards
+  that ask where a write lands read it, under their own decisions. A scratch repository made inside a tree is taken for the mirror
+  while the shell stands in it, a fault of the code.
+- **`write_moved`: a refusal costs a round trip to say what the guard can do itself.** Rewriting the `cd`, or putting `cd <tree> &&`
+  in front, not redirecting the one write, leaves the shell in the tree, so the next command is cured too. The session's tree is the
+  one the pool's registry names as the coordinator's; a subagent's command goes to its parent's, because its payload carries the
+  parent's session id and a move into another session's tree would mix their work. Every rewrite is judged again before it is given,
+  so none is returned that the guard would refuse.
 - **`unmovable_refused`: a wrong rewrite costs a session its command, a refusal one turn.** The refusal names its case: no tree
   found for the session, a tree that does not stand, or a shape the rewrite cannot rebuild - a command that opens with a function
-  definition, where `cd &&` would be a syntax error, or a `cd` into the mirror through a variable, which is not in the text to
-  rewrite. Do instead: `( cd <your tree> && <command> )`. The text of the first two still describes an older layout, a fault already
-  filed.
+  definition, or a `cd` into the mirror through a variable. Do instead: `( cd <your tree> && <command> )`. The text of the first
+  two still describes an older layout, a fault already filed.
 - **`named_refused`: a command that names the mirror says what it means**, and the guard does not guess at another meaning. Copying
   FROM the mirror is a read. The `.tooling/` directories lie in the mirror and are held with it.
 - **`git_forms_read`: each form was run in a scratch repository and what it changed was compared.** Where git runs, `commit`, `add`,
@@ -54,12 +53,13 @@ scratch file or a tree by its full path. So the question is where the write land
   other program that writes keeps the shell's place. A script file's program is not read here, and no source says why.
 - **`records_outside`: builders and the close-out write their reports there from every tree**, and a report moved into a tree would
   land as a stray file. Git's own files beside them (`HEAD`, `index`, `refs/`) stay the mirror's. The code knows the records by the
-  prefix `l7r-` alone, so it refuses those of the page runner (`.git/page-sessions/`), a fault of the code.
+  prefix `l7r-` alone, so it refuses those of the page runner (`.git/page-sessions/`) and a tree's own logs
+  (`.git/worktrees/<tree>/`), which the rule covers: a fault of the code.
 - **`reads_unheld`: a precise hook would fire on nearly every correct command.** To catch a diagnostic that reports the wrong tree
-  it would have to ask `git -C` of every git call, and the narrower one, two trees named in one command, would have caught neither
-  case seen. It rests on habit (`docs/process/worktrees/part-4.md`, "Name the tree in the command").
+  it would have to ask `git -C` of every git call. It rests on habit (`docs/process/worktrees/part-4.md`, "Name the tree in the
+  command").
 - **`corpus_replayed`: the commands are real ones, with the directory each ran in**, so a change to the walk that refuses correct
   work is seen by the row. Each row holds its verdict, and a red names the row that moved: mend the walk. The set is that one
   week's; no source says why it is not added to.
 - **`escape_reasoned`: the case is work the GM or a tool's own rule puts in the mirror**, such as a leftover he asked to have
-  removed. The reason is two words and eight characters or more (`GUARD_ESCAPE_STATES_REASON`), and a token without one is refused.
+  removed. Its reason is as `GUARD_ESCAPE_STATES_REASON` asks.

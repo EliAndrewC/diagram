@@ -4,7 +4,8 @@
   guards then standing saw, since none sees a `git commit`. Whether this reopens the hook declined on 2026-08-17
   (`docs/process/worktrees/part-4.md`).
 - **Taken**: a refusal of the write alone, now part of `landing_judged`; the 2026-08-17 decision stands beside it as `reads_unheld`.
-- **Rejected**: holding a read-only `cd` or asking `git -C` of every git call: the declined hook again.
+- **Rejected**: holding a read-only `cd` or asking `git -C` of every git call: the declined hook again. A narrower hook, for two
+  trees named in one command: it would have caught neither case seen.
 - **Reopens**: for `reads_unheld`, a mechanism that catches a single-`cd` command whose section header names the other tree.
 
 ## 2026-08-30: the shell's directory is read too, and an escape owes a reason (170 FR-005)
@@ -24,8 +25,12 @@
 - **Taken**: `landing_judged`, `write_moved` (D4), `unmovable_refused` (FR-005), `named_refused` (D2), `unknown_last_known` (D6) and
   `corpus_replayed` (FR-010), for the reasons in `why.md`; a Python `-c` program kept as a write (D5), the start of
   `program_judged`.
-- **Rejected**: a context line on a write that lands elsewhere (D3); a new log or a reader of transcripts beside the guard log (D1);
-  repairing a shape that cannot be rebuilt exactly.
+- **Rejected**: a context line on a write that lands elsewhere (204 D3), since a guard that speaks on correct work teaches
+  sessions to skip what it says. A new log beside the guard log (204 D1): the guard log already lies on a host mount, and its
+  entries can carry what the transcripts hold and the guard's own reasoning; one kept in source control would conflict on every
+  push. A reader of transcripts (204 D1): they are pruned and expensive to read, and do not say why a guard
+  decided. Repairing a shape that cannot be rebuilt exactly (204 FR-005): before a function definition the added `cd &&` would be
+  a syntax error, and a `cd` into the mirror through a variable is not in the command's text to rewrite.
 - **Reopens**: a rewrite that put a session's work in the wrong tree.
 
 ## 2026-11-20: a program that only reads is no write (451 T31, 451 T42)
@@ -50,8 +55,9 @@
 - **Taken**: the third, `text_resolved` before `unknown_last_known`, the same for every tool; and `quoted_word_whole`. Over 59,116
   recorded commands it passed 30 the guard had refused, each a scratch write, and refused 2 it had passed, each a Python program
   writing scratch through `sys.argv` in a loop.
-- **Rejected**: never the mirror's: it passed five writes of the mirror. Always the last known place: it refused 13 of the corpus's
-  scratch writes.
+- **Rejected**: both, by the measurements in 451 T79's plan section
+  (`specs/451-time-retro-and-efficiency/archive/plan-done/012-T78-T85.md`): never the mirror's, which passed the plan review's
+  five probes, each a write of the mirror; always the last known place, which kept 13 of the corpus's scratch writes refused.
 - **Reopens**: a write of the mirror that passed through a variable.
 
 ## 2026-11-22: the last value in straight-line code, and `sys.argv` (451 T89, 451 T91)
@@ -73,7 +79,8 @@
   and its read (T20).
 - **Taken**: each read as bash reads it, under `landing_judged`, `text_resolved`, `quoted_word_whole` and `program_judged`. The two
   loops 451 T89 had left refused were T18's case.
-- **Rejected**: placing a `cd` under a `CDPATH` whose first directory is not there yet: it stays unknown.
+- **Rejected**: placing a `cd` under a `CDPATH` whose first entry's directory is not there yet (467 T10). The task's line gives
+  no reason for it; it records that `CDPATH` stood in none of 9,646 recorded Bash commands.
 - **Reopens**: another form bash reads otherwise than the walk.
 
 ## 2026-12-01: the mirror and the trees come from the layout (463 T005, 463 T011)
@@ -85,8 +92,8 @@
 
 ## 2026-12-16: the records in the common git directory are no mirror (485 T157)
 
-- **Weighed**: a close-out's reply written under `/diagram/.git/l7r-close-out/` was refused as naming the mirror, and one written
-  after a `cd` there was moved to the tree's root.
+- **Weighed**: a close-out's reply written under `/diagram/.git/l7r-close-out/` was refused as naming the mirror, and a sort's file
+  landed in the tree's root.
 - **Taken**: `records_outside`, for the project's records alone.
 - **Rejected**: freeing the whole `.git`: git's own files there are the mirror's.
 - **Reopens**: a record of the project's kept there under another name (524 T98).
@@ -102,3 +109,10 @@
 - **Measurements**:
   - `measurements/results/2026-12-24T17-27-56Z/`: 144 firings from 2026-12-17 to 2026-12-23: 69 writes moved, 58 refused, 17
     escaped. Of the 54 refused for naming the mirror, the first write of 41 was the page runner's record under `.git/page-sessions/`.
+
+## Where the code and the text disagreed at the close-out (524 T56, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `main_tree_hooks.rs` (526 T04): `matcher: "Bash"` judges Bash commands alone, and the header gives no reason for leaving out Edit and Write, which why.md says no guard holds. `judge` in `main_tree_hooks.rs` (524 T99): `here.and_then(mirror)` takes the mirror from the repository the hook stands in, so a scratch repository inside a tree is judged as the mirror. `The stop-work procedure and render-sync` in `part-2.md` (527 T20): line 46 says the main-tree guard "refuse[s] a write there" and tells the session to rerun from its tree, with no word of the move.
+- **Taken**: the text stands, decided before the conversion ("A session's write lands in its own tree" and "one that names the mirror is refused"; "the mirror (`/diagram`)"; "is moved to the session's tree, the command rewritten with the reason said; one that names the mirror is refused"), and the code is to follow, filed as 526 T04, 524 T99, 527 T20.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes: an Edit or Write call naming a file under /diagram changes the mirror unrefused; a wrong write passes: from such a repository `echo x > /diagram/x` is classed elsewhere and allowed, while the scratch repository's own writes are moved or refused; a reader expects a refusal and a rerun where the command has already run in their tree, so may run it twice.
+- **Reopens**: an Edit or Write call that names a mirror file proves to be routine work the mirror itself must have, so that refusing it would stop correct work (526 T04); a repository standing inside a session's tree proves to be a checkout that several sessions integrate in, so that its own writes needed holding as the mirror's (524 T99); a write moved out of the mirror by where the shell stood was meant for the mirror, and the session went on without noticing the move (527 T20).
