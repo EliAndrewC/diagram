@@ -1,6 +1,51 @@
 {
  "feature": "493-lane-builder-followups-4",
- "tasks": {},
+ "tasks": {
+  "T34": {
+   "section_sha256": "89c01f646a3eb1fee57eba54d38c1e918cab9e24abf317e4146a01b02e4a307c",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Time every one of the crate's 345 tests first and report the slowest ten before changing any",
+     "class": "within",
+     "why": "This answers the GM's question ('what actually is making it take that long?') and is the task line's FIRST: one test holds 480.7 s of 489.7 s."
+    },
+    {
+     "id": "D2",
+     "summary": "The three owed stages ask await_new_reply with a zero wait instead of cli with its real 160 s wait; the cli calls that return at once stay",
+     "class": "within",
+     "why": "Same transcripts, PRIOR and exit 3 assertion, 345 tests before and after. Only the entry point of the three owed stages changes, stated openly; no case is dropped, which is what the task line asks."
+    },
+    {
+     "id": "D3",
+     "summary": "WAIT and STEP stay unchanged for real callers",
+     "class": "within",
+     "why": "The request concerns test time; it asks for no change to the tool's real wait."
+    },
+    {
+     "id": "D4",
+     "summary": "The landing is the tick alone: the fix already landed as 3b43170c4a under the task's old id, 477 T622",
+     "class": "within",
+     "why": "The work was done under the old number and moved with its box open (FR-001); nothing asked is left out by ticking it."
+    },
+    {
+     "id": "D5",
+     "summary": "The comparison of a crate's test time with its past is not built here but filed as T35, before T52",
+     "class": "within",
+     "why": "The task line says 'filed if not built here', and the GM asked for the matter to go to the process reviewer's notes (RN-193), not for a check to be built in this task. The gap is stated and filed."
+    },
+    {
+     "id": "D6",
+     "summary": "Treated as [perf] work, one landing, ahead of the T35 budget",
+     "class": "within",
+     "why": "FR-013 and the GM's 2026-12-16 words making test speed the primary focus."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ },
  "blocks": {
   "### T03 (486 T09 at a BLOCKED plan review and 486 T16 at its context cap, 2026-12-14: each run-list builder stopped with its work uncommitted in the tree its task still held, `make builder-next` said `holds a tree and the queue lists no entry in flight`, and the session briefed a fresh builder from the handoff by hand)": {
    "sha256": "82326851a4b33d0507d4c965c60c0d7389942938b82741d57ef99b3ab6e5aa87",
@@ -39,24 +84,16 @@
    "declared": "spec-fidelity"
   },
   "### T34 (the GM, 2026-12-16 ~15:1xZ: \"what actually is making it take that long?\" - the reviews crate's tests about 8.1 min in every correctness-tier snapshot since 2026-12-12, check-2921's reviews 8.12 min of 12.0, observed 2026-12-16, method: the task line's check-N.log counts)": {
-   "sha256": "9ca6e6df39190527ec4f5dfee6e315fa4602d6efee7551003bc63d5ad2a6cd32",
+   "sha256": "513f0a7eaea857435b9d0d8f267e402652f66b71babd060f41579a1bc32d3623",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-16",
-   "declared": "spec-fidelity",
-   "moved_from": {
-    "task": "477 T622",
-    "sha256": "6da9fb71d4ebab88dc687d10673b161e8e3ff2b31a9a88f7fcdfaaa9c0f52301"
-   }
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   },
   "### T34 Approach (checklist part A)": {
-   "sha256": "48ad4b117023d5f6f3272005ba4829fadd17894eaf303413c12bf3d2ea5ca3ad",
+   "sha256": "6a3eae3553145673035b4adec2576e48dd31a1119dea6e109bfeaf66606c41c2",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-16",
-   "declared": "spec-fidelity",
-   "moved_from": {
-    "task": "477 T622",
-    "sha256": "cf25d679b9d601eee1b95e3570d5c527ae2d2b233226563913acb0620fef86c1"
-   }
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   },
   "### T36 (make queue 37-46 s and make builder-next 76 s, measured 2026-12-16 at load ~36)": {
    "sha256": "99cd65b1953f463b8250e727cab25364482e4764fe718e09943ac14ce7212d8c",
@@ -169,6 +206,52 @@
      "summary": "One paragraph in the agent file, no code change, no change to ROUND_ARBITER_RULES_AT_TRIPWIRE, other sites left as they are",
      "class": "within",
      "why": "The task line names the agent file as the place lacking the road; the plan records its search of the other sites and that the builder's side names the road already."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T34 (the GM, 2026-12-16 ~15:1xZ: \"what actually is making it take that long?\" - the reviews crate's tests about 8.1 min in every correctness-tier snapshot since 2026-12-12, check-2921's reviews 8.12 min of 12.0, observed 2026-12-16, method: the task line's check-N.log counts)",
+    "### T34 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Time every one of the crate's 345 tests first and report the slowest ten before changing any",
+     "class": "within",
+     "why": "This answers the GM's question ('what actually is making it take that long?') and is the task line's FIRST: one test holds 480.7 s of 489.7 s."
+    },
+    {
+     "id": "D2",
+     "summary": "The three owed stages ask await_new_reply with a zero wait instead of cli with its real 160 s wait; the cli calls that return at once stay",
+     "class": "within",
+     "why": "Same transcripts, PRIOR and exit 3 assertion, 345 tests before and after. Only the entry point of the three owed stages changes, stated openly; no case is dropped, which is what the task line asks."
+    },
+    {
+     "id": "D3",
+     "summary": "WAIT and STEP stay unchanged for real callers",
+     "class": "within",
+     "why": "The request concerns test time; it asks for no change to the tool's real wait."
+    },
+    {
+     "id": "D4",
+     "summary": "The landing is the tick alone: the fix already landed as 3b43170c4a under the task's old id, 477 T622",
+     "class": "within",
+     "why": "The work was done under the old number and moved with its box open (FR-001); nothing asked is left out by ticking it."
+    },
+    {
+     "id": "D5",
+     "summary": "The comparison of a crate's test time with its past is not built here but filed as T35, before T52",
+     "class": "within",
+     "why": "The task line says 'filed if not built here', and the GM asked for the matter to go to the process reviewer's notes (RN-193), not for a check to be built in this task. The gap is stated and filed."
+    },
+    {
+     "id": "D6",
+     "summary": "Treated as [perf] work, one landing, ahead of the T35 budget",
+     "class": "within",
+     "why": "FR-013 and the GM's 2026-12-16 words making test speed the primary focus."
     }
    ]
   }
