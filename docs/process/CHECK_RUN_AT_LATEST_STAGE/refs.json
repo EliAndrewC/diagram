@@ -121,6 +121,18 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "docs/records/measurements/2026-12-15/485-t59-comment-cost/results.md"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "docs/records/measurements/2026-12-23/516-t01-hand-in-steps/results.md"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "docs/records/measurements/2026-12-23/516-t03-dependents-tests/results.md"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "464 T153"
     },
     {
@@ -145,7 +157,7 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "519 T06"
+      "name": "516 T51"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -190,6 +202,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/tests/comments.rs"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/why.md",
+      "name": "scripts/gates/builder-green.sh"
     }
   ],
   "rules": [

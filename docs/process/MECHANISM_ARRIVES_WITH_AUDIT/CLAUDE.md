@@ -17,16 +17,17 @@ the thing belongs to.
 
 - `entry_whole`: an entry with a field missing, or a date, kind or cadence that does not read. Instead: mend the line named.
 
-**Escape** for all six: `AUDIT_ENTRY_OK="<reason>"` before the command, two words and eight characters or more
-(`GUARD_ESCAPE_STATES_REASON.reason_floor`: a ruling, not a measured value; a shorter reason does not open the check), for a thing the
-check misreads as a mechanism; recorded in the guard log. It opens `entry_whole` too but is meant for no case there: mend the entry.
+**Escape** for all six: `AUDIT_ENTRY_OK="<reason>"` before `make static`, `make file-staged` or your own landing or push, two words and
+eight characters or more (`GUARD_ESCAPE_STATES_REASON.reason_floor`: a ruling, not a measured value; a shorter reason does not open the
+check), for a thing the check misreads as a mechanism; recorded in the guard log. It does not travel with a hand-in: where the lane lands
+the work, name the misread thing in an entry's `covers:` line. It opens `entry_whole` too but is meant for no case there: mend the entry.
 
 - `delta_alone`: only what the work adds to its base is judged; a rename, or a constant or call moved, adds nothing.
 - `asked_at_landing`: `make static` and the push ask it, and the lane's direct route to main before its push. A builder's checks and the
   hand-in do not.
 - `filing_asked`: `make file-staged` asks it before `staging` moves, unless the filing stays under `specs/`. A refusal, which the
   escape above passes here too, does to the filing what `LANDING_TAKES_FINISHED_WORK.filing_holds_back` says.
-- `adder_named_last`: a refusal opens with what it found and ends with the last of it, the entry to write between: each thing's name and
-  the file adding it (for a landing script, the script's own path alone, not its caller), each entry malformed, each measurement unnamed.
+- `adder_named_last`: a refusal opens with what it found and ends with the last of it, each with the file adding it, the entry to write
+  between.
 - `prose_by_hand`: a rule written in prose is not detected; its entry is written when the rule is, or when someone finds it missing.
 - `overdue_listed`: `make audits` lists every entry, the longest overdue first, then the mechanisms no entry names.

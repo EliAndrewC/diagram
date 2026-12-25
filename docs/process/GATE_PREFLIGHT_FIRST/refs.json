@@ -554,6 +554,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
       "name": "484 T04"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/why.md",
+      "name": "docs/generated/claims-index.json"
     }
   ],
   "rules": [

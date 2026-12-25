@@ -51,8 +51,8 @@
 
 - **Weighed**: a batch's refusal named a constant and no file, so the lane could place it on no change and stopped.
 - **Taken**: `adder_named_last`.
-- **Rejected**: the lane matching the name against each change's added lines: naming the path lets it route the refusal as it does any
-  other, reading no diff. 464 T146's line offers both repairs and gives no reason for the choice.
+- **Rejected**: the lane matching the name against each change's added lines. 464 T146's line offers both repairs and gives no reason for
+  the choice.
 - **Reopens**: a refusal of this check stops the lane as naming no change.
 
 ## 2026-12-01: scripts named indirectly (474 T13)
@@ -71,8 +71,17 @@
   road that asks none.
 - **Taken**: the hand-in asks it, judged against the base the work was applied onto. Reversed by 516 T01.
 - **Rejected**: asking it in the correctness tier: that tier judges correctness alone, a red there ejects work, and one already on
-  `develop` would hold every batch after it. 474 T40's line allows either place and gives none of these reasons.
+  `develop` would hold every batch after it (commit 7041ad65ac; 474 T40's line allows either place).
 - **Reopens**: superseded by the entry of 516 T01.
+
+## 2026-12-19: the guards' directories read from one list (494 T40, 494 T41)
+
+- **Weighed**: the guards moved out of the rule's two directories into crates of their own, and four tools each held a copy of the
+  directories, this check among them: the copies kept in step, or one list for all.
+- **Taken**: one list, `MODULE_DIRS`, which `guard_module` reads (494 T41's plan section). A directory where guards stood before stays on
+  it, for commits made before the split.
+- **Rejected**: the four copies; the plan section gives no reason. No source weighs the wider reach for this rule by itself.
+- **Reopens**: a guard lands in a directory the list does not hold.
 
 ## 2026-12-19: a filing is asked (494 T50)
 
@@ -85,8 +94,9 @@
 ## 2026-12-23: out of the hand-in (516 T01)
 
 - **Weighed**: the GM's question in `specs/516-lane-builder-followups-11/request.md`, why a hand-in tests anything at all, against the
-  hand-in's five checks. This one took 1.8 s of its 52.8 s median first pass. The ruling carried
-  out, which the task's line credits to the GM (2026-12-23): a hand-in compiles nothing and runs again nothing the builder has run.
+  hand-in's five checks. The five took a median of 52.8 s, this one 1.8 s in a run by hand
+  (`docs/records/measurements/2026-12-23/516-t01-hand-in-steps/results.md`). The ruling carried out, which the task's line credits to the
+  GM (2026-12-23): a hand-in compiles nothing and runs again nothing the builder has run.
 - **Taken**: `asked_at_landing` covers the hand-in again. The builder's checks asked three of the five already and took on
   one, md-size. 516 T01's line asks for this one to move there too; it was held back and stays at the landing, as 516 T01's plan
   section records, for the reason under Rejected.
@@ -98,7 +108,8 @@
 
 - **Weighed**: a session's filing could reach `develop` with what the landing's first pass refuses, and one such had ended a batch of 53
   changes with nothing landed. Every check of that pass a filing can fail was listed.
-- **Taken**: `filing_asked` covers a filing's move of `develop` where it touches an entry or a saved measurement.
+- **Taken**: `filing_asked` covers a filing's move of `develop` where it touches an entry or a saved measurement,
+  what a filing of documents can bring; the plan section does not weigh a mechanism filed alone.
 - **Rejected**: mending only the check that had stopped that batch, since the others can stop one in the same way.
 - **Reopens**: a filing puts on `develop` a mechanism no entry there names.
 
@@ -108,8 +119,7 @@
 - **Taken**: `landing_step` keeps every phase and gate, though the code misses some: the gates are 516 T09's to mend, and 524 T62 holds
   the gates and the phases outside the one file read. `entry_whole`'s cost to work that never touched the bad entry is 519 T18's.
 - **Rejected**: narrowing the card to what the code reads, since no ruling changed the rule.
-- **Reopens**: a ruling accepts one of the misses. Two faults had no task when this was written, 523 being at its task limit: the direct road
-  to main that `asked_at_landing` misses, and a guard-log line that names nothing refused.
+- **Reopens**: a ruling accepts one of the misses.
 
 ## Where the code and the text disagreed at the close-out (523 T09, drift run 1)
 
@@ -141,8 +151,7 @@
 
 - **Weighed**: the fault 523 T09 left with no task: since 516 T01 the hand-in asks nothing, and blocking work is pushed to main with no
   landing. The route was in use, 36 pushes in the lane's log by this date; none was looked at for a missing entry.
-- **Taken**: `asked_at_landing` holds on that road too, asked of what main would take, against main as just fetched. A refusal leaves
-  the work to the batch, as a change that does not apply to main is left.
+- **Taken**: `asked_at_landing` holds on that road too, against main as just fetched, for the reason in `why.md`.
 - **Rejected**: asking it in the hand-in again, which 516 T01 took out. Sending the work back at once: the batch does that already, and
   the entry may stand in a change the batch carries beside it.
 - **Reopens**: blocking work is held off main by an entry somebody else left malformed.

@@ -59,11 +59,10 @@
 ## The coverage step: in every gate, or on demand (2026-10-21, 405 T47, plan D25)
 
 - **Weighed**: the changed lines' coverage in every gate's preflight, against only in `make preflight`.
-- **Rejected**: every gate: it was 98 s of T19's 5-minute gate, the gate's own run measured coverage again, and the quick tests
-  ran twice (13 s); since 2026-10-20 the preflight ran 46 times and refused 8, of which the coverage step refused about 2,
-  one of them wrong (measured 2026-10-21, 405 T47's plan, its item 4), the question 405 T47's line set: "It earns its time
-  when it refuses a gap in seconds, not when the gate runs anyway - measure how often it refuses"; the gate's own 100% floor
-  judges every changed line minutes later (D25).
+- **Rejected**: every gate: it was 98 s of T19's 5-minute gate, the gate's own run measured coverage again, and the quick tests ran twice
+  (13 s); since 2026-10-20 the preflight ran 46 times and refused 8, of which the coverage step refused about 2, one of them wrong
+  (measured 2026-10-21, 405 T47's plan, its item 4), the question 405 T47's line set, how often the step refuses a gap the gate would find
+  later; the gate's own 100% floor judges every changed line minutes later (D25).
 - **Weighed**: reusing the step's coverage pass inside the gate, against the gate's own coverage run alone.
 - **Rejected**: the reuse: the gate measures coverage over the full suite, a different run (405 T47's plan, its exits).
 - **Taken**: on demand, `make done` passing `--no-coverage` (commit 177098da7c); 449 T071's plan kept the step a Python door
@@ -206,8 +205,8 @@
 
 ## 2026-12-24: the engine line is read as it is written now (516 T09)
 
-- **Weighed**: the test of `quick_engine_last` looked for the engine line by the launcher's full path. Once the line kept that path in a
-  variable the test found no engine line, and passed whatever the order.
+- **Weighed**: the test of `quick_engine_last` reading the engine line's new form alone, against reading both forms and failing on a
+  `_quick:` where it finds none, after the line's change of form had left the order unenforced.
 - **Taken**: both ways of calling the launcher are read, and a `_quick:` with no engine line the test can read fails it.
 - **Rejected**: the new form alone added: the next change of form would pass in silence as this one did.
 - **Reopens**: `make quick` no longer builds the engine.
@@ -219,12 +218,14 @@
 - **Taken**: `builder_checks_cheap_first`, at the GM's question of 2026-12-19 (497 T36), for the reason why.md gives (commit c35c7906dc).
 - **Rejected**: the cheap checks run side by side: their lines would come out of order, and they are seconds together (497 T36's plan
   section).
-- **Reopens**: the checks that compile nothing taking a minute or more of a builder's run (a GUESS).
+- **Reopens**: the checks that compile nothing taking a minute or more in the builder runs of more than 10% of the last 50 landed tasks
+  (the minute, the share and the window a GUESS).
 
 ## Where a builder's order of checks belongs (2026-12-25, 528 T62)
 
 - **Weighed**: this decision, `CHECK_RUN_AT_LATEST_STAGE` and `BUILDER_STEP_WEIGHED`.
-- **Taken**: this one, by the same rule for the same reason, at another place: what is cheap is asked before what is dear.
+- **Taken**: this one, by the same rule for the same reason, at another place: what is cheap is asked before what is dear (528's plan
+  section for T62, its D4).
 - **Rejected**: `CHECK_RUN_AT_LATEST_STAGE`: it says which stage runs a check, not the order within one.
-- **Rejected**: `BUILDER_STEP_WEIGHED`: it says whether a builder runs a step at all.
+- **Rejected**: `BUILDER_STEP_WEIGHED`: it says whether a builder runs a step at all. D4 does not name this one, and no other source does.
 - **Reopens**: a builder's checks ordered by something other than their cost.

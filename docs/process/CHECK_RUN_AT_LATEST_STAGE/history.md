@@ -14,7 +14,8 @@
 - **Rejected**: lint in the builders, put back for some hours on 2026-11-30 on a sum of machine minutes: 152.9 minutes of ejections and
   repairs without it against 128.5 saved. The minutes a task waits are the measure, and lint's are none once it leaves the builder.
 - **Taken**: `lint_at_validation`, promotion still linting and only reporting.
-- **Reopens**: minutes a landed task waits on lint as it is now placed.
+- **Reopens**: more than 10% of the last 50 landed tasks waiting on lint as it is now placed (the share and the window a GUESS:
+  `docs/process/audits/check-tier-checks.md` names the measure and no number).
 
 ## Lint leaves promotion too (2026-12-05, the session's, on the GM's question; `docs/process/audits/check-tier-checks.md`)
 
@@ -28,8 +29,9 @@
 
 - **Weighed**: every step for every change; the skip for plain comments, a documentation comment still linted; or the skip for every comment.
 - **Rejected**: documentation comments linted in the builder: the GM's words part no comment from another.
-- **Taken**: `comments_compile_nothing`. 485 T59 sized it: a plain comment was spared already by the kept greens, a documentation
-  comment cost one crate a test build of 15.9 s and more, and the builds of every crate on a shared one.
+- **Taken**: `comments_compile_nothing`. 485 T59 sized it (`docs/records/measurements/2026-12-15/485-t59-comment-cost/results.md`): a
+  plain comment was spared already by the kept greens, a documentation comment cost one crate a test build of 15.9 s and more, and the
+  builds of every crate on a shared one.
 - **Reopens**: a red at validation that a skipped change caused, or a skip that misses most changes of comments alone
   (`docs/process/audits/builder-checks-comment-skip.md`).
 
@@ -40,22 +42,33 @@
 - **Taken**: `earlier_only_if_develop_breaks`, the GM's ruling.
 - **Reopens**: the GM's word.
 
+## Promotion tests no crate for its comments (2026-12-23, 516 T51)
+
+- **Weighed**: promotion testing each crate whose comments changed, where the GM's words for 485 T58 had put the compile a builder skips;
+  or leaving that to validation too.
+- **Rejected**: testing them: one batch of comment edits had promotion test 31 of 79 crates.
+- **Taken**: a comment is no input under `correctness_at_promotion`, on the GM's word, which commit abb73cc95c records and 516 T51's line
+  does not. A crate whose tests read the file, or that compiles its text in, is still tested.
+- **Reopens**: a change of comments alone that breaks `develop` for others. Set here, no source giving a trigger.
+
 ## The dependents leave the builders as well (2026-12-23, 516 T03, 516 T19)
 
 - **Weighed**: the dependents' tests in each builder's checks, where they had stood since one change reddened another crate's tests on
   `develop`, or at validation; and a compile of the dependents alone.
 - **Rejected**: the tests: 715 minutes of building and 268 of running in a day; 40 of their 65 red lines were two crates' tests, red in
-  task after task.
-- **Rejected**: the compile alone (516 T19): 132 minutes that day and no red.
-- **Taken**: `dependents_at_validation` holds for the builders too. The option that ran them was deleted by 519 T06.
+  task after task (`docs/records/measurements/2026-12-23/516-t03-dependents-tests/results.md`).
+- **Rejected**: the compile alone (516 T19): 132 minutes that day and no red, waits left out, by the same file; the 166 of 516 T19's line
+  holds the waits.
+- **Taken**: `dependents_at_validation` holds for the builders too.
 - **Reopens**: `docs/process/audits/builder-dependents-tests.md` holds the threshold.
 
 ## A hand-in confirms (2026-12-23, 516 T01)
 
 - **Weighed**: the hand-in asking its checks again and compiling where its work meets newer work; or confirming the builder's own green.
 - **Rejected**: asking again: 796 first passes at a median of 52.8 s, and hand-ins waiting in line for each other, a median of 584.6 s
-  over 143 waits.
-- **Rejected**: the compile where two works meet: 33 runs, no red.
+  over 143 waits (`docs/records/measurements/2026-12-23/516-t01-hand-in-steps/results.md`).
+- **Rejected**: the compile where two works meet: 33 runs at a median of 134 s, no red (the same file; 516 T19's line asks for its
+  removal).
 - **Taken**: `green_confirmed_at_hand_in`, the GM's ruling.
 - **Reopens**: a promotion red for a fault that a check run again at the hand-in would have found, in work with a green of its own.
   Set here, no source giving a trigger.

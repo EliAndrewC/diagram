@@ -53,16 +53,18 @@ which the same check prints; its escape opens both.
   where work leaves `develop`. `make builder-checks BUILDER_AUDIT_REGISTER=1` asks it early. The cost is that a missing entry can stop
   a whole batch. Work tagged as blocking all other work goes straight to main, past the landing, so the lane asks it of exactly what
   main would take, just before that push. Work refused there is not sent back: it waits for the batch, where the landing asks again.
-- `filing_asked`: a session's filing passes no builder and no review, so what it adds unnamed would stop a batch none of whose work was
-  at fault. A filing under `specs/` alone is not asked: nothing there is a mechanism or an entry, and an entry someone else left
-  malformed must not stop a task being filed. Where the filing also moves `develop`, one that touches an entry or a saved measurement is
-  asked again, since an entry may stand on `staging` alone.
+- `filing_asked`: a session's filing passes no builder and no review, so what it adds unnamed would stop a batch none of whose work was at
+  fault. A filing under `specs/` alone is not asked: nothing there is a mechanism or an entry, and an entry someone else left malformed
+  must not stop a task being filed. Where the filing also moves `develop`, one that touches an entry or a saved measurement is asked
+  again, since an entry may stand on `staging` alone. One that adds a mechanism and touches neither is asked at `staging` only; no source
+  explains why.
 - `delta_alone`: the base is the one the landing or filing names, else where the work left `develop`. Without that, work would be
   refused for what other work waiting beside it adds. No escape is needed: what it leaves out is never refused.
-- `adder_named_last`: the landing shows only a long refusal's first three lines and its last, and the lane finds the change to blame by a
-  path in them. So up to four findings are shown; of more, the rest are counted, and come at the next landing or by running the check.
-  A refusal naming no file stops the lane instead of returning the work. The rule stops nothing, so it has no escape.
-  No source says why a landing script's caller is not named. The limit: a change that only adds the call to an existing script is not
-  found by the path the refusal prints.
+- `adder_named_last`: of a refusal longer than four lines the landing shows the first three and the last, each cut to 240 characters (both
+  numbers a GUESS, `OWN_FIRST` and `OWN_LINE` in `rust/gate/crates/cohort/src/push.rs`), and the lane finds the change to blame by a path
+  in them. So up to four findings are shown; of more, the rest are counted, and come at the next landing or by running the check. A
+  refusal naming no file stops the lane instead of returning the work. The rule stops nothing, so it has no escape. Of a landing script
+  the refusal names the script's own path and not its caller; no source says why. The limit: a change that only adds the call to an
+  existing script is not found by the path the refusal prints.
 - `overdue_listed`: an entry never audited comes before every dated one. Being overdue refuses nothing: the list is for whoever next
   audits, and the thing overdue is still in force.
