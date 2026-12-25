@@ -56,7 +56,7 @@ fn the_code_faults_of_one_file_are_filed_as_one_task() {
     let cmd = prompt_of(&calls, "runner drift1 code 1 file");
     has(
         &cmd,
-        "make task-add F=485 KIND=local/tooling DETECTION=1 PRIORITY=no RESEARCH=rendering LANDS_CODE=\"the code the decision's text corrects\" DOCS_MINUTES=0 TYPE=\"Rule text\" SORT=\"put right\" SPEEDUP=\"no: a close-out's own filing\" TITLE=\"X: ",
+        "make task-add F=485 KIND=local/tooling DETECTION=1 PRIORITY=no RESEARCH=rendering LANDS_CODE=\"the code the decision's text corrects\" DOCS_MINUTES=0 TYPE=\"Hook\" SORT=\"changed\" SPEEDUP=\"no: a close-out's own filing\" TITLE=\"X: ",
     );
     // each fault is named to the second pass and in history.md with the one task, whose id the result gives once
     let judge = prompt_of(&calls, "process-drift drift2");

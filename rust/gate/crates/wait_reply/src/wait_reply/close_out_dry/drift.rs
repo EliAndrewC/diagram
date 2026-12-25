@@ -92,7 +92,7 @@ fn a_drift_claim_whose_fix_is_code_is_filed_and_settled_for_the_close() {
     // a fault that lets a wrong write through goes first in the queue
     let urgent = prompt_of(&calls, "runner drift1 code 2 file");
     let detection =
-        "KIND=local/tooling DETECTION=1 PRIORITY=no RESEARCH=rendering LANDS_CODE=\"the code the decision's text corrects\" DOCS_MINUTES=0 TYPE=\"Rule text\" SORT=\"put right\" SPEEDUP=\"no: a close-out's own filing\" TITLE=";
+        "KIND=local/tooling DETECTION=1 PRIORITY=no RESEARCH=rendering LANDS_CODE=\"the code the decision's text corrects\" DOCS_MINUTES=0 TYPE=\"Hook\" SORT=\"changed\" SPEEDUP=\"no: a close-out's own filing\" TITLE=";
     assert!(urgent.contains(detection), "{urgent}");
 
     // the text is verdict-apply's, the two tasks named by the runner: no builder
