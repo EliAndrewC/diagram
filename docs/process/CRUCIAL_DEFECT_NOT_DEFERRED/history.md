@@ -2,16 +2,19 @@
 
 - **Weighed**: whether a hook or a check was missing, which the GM asked in RN-058 of `docs/gm-rulings.md` after a defect of `make lane-stop`
   (464 T58) was left to the queue; and which words, tasks and answers such a hold takes.
-- **Rejected**: `is open` alone, and waiting until a gate finishes, as words that put a defect off: `why.md` says why.
+- **Rejected**: `is open` alone, and waiting until a gate finishes, as words that put a defect off: a task is open while it is built, and
+  waiting for a gate is work in hand.
 - **Taken**: `deferral_held` with its escape; `lane_and_tools_only`, as features 461 and 464 (a CONVENTION); and `in_hand_passes` for a
   task ranked `[blocking]`, the class 461 T228 made from the same words, or held by a builder's tree.
 - **Reopens**: a crucial defect of the lane or the tools found waiting in the queue, its deferral not held; or `DEFER_OK` taken in more than 5
-  of the last 50 landed tasks (a GUESS).
+  of the last 50 landed tasks (a GUESS). That share is a bound from above: the guard log names no task, so each escape logged over the span of
+  those 50 counts as a task of its own.
 
 ## A built task is not put off (2026-11-30, 461 T241)
 
 - **Weighed**: a task whose hand-in had landed and whose box was still open, held as a deferral or passed.
-- **Taken**: `in_hand_passes` covers it, a hand-in on `develop` counting as one on `staging`, whose copy it is.
+- **Taken**: `in_hand_passes` covers it. The task's line names `main` and `staging` alone; `develop` came with the run list's reading of
+  hand-ins, which the hold uses and which had counted it since 464 T80 (dfe1930945, 2026-11-29).
 - **Reopens**: what reopens the entry above.
 
 ## A decision of its own (2026-12-25, 528 T69)

@@ -150,6 +150,7 @@
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
     "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/history.md",
     "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/refs.json",
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/history.md",
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/refs.json",
@@ -222,6 +223,18 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "rust/mode_a"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "rust/phases"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "scripts/gates/static-run.sh"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "specs/449-rust-codebase/archive/plan-done/005-T82-T94.md"
     },
     {
@@ -282,6 +295,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "468 T17"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "468 T19"
     },
     {
@@ -307,6 +324,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "477 T94"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "477 T651"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
@@ -723,6 +744,14 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/why.md",
       "name": "docs/process/PUSH_NEEDS_GREEN_GATE"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/why.md",
+      "name": "rust/mode_a"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/why.md",
+      "name": "rust/phases"
     }
   ],
   "rules": [

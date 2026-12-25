@@ -4,8 +4,9 @@ decided to let off.
 
 ## `whole_gate_full`
 
-- Covers every Rust crate on each run of `make static`, `make done` or the landing gate. It prints `cover FAILED on <crate>` and
-  each file's `lines no test reaches`. Instead of an escape: a test that runs the line, or the line deleted.
+- Covers every Rust crate that `every_crate_owes` holds, on each run of `make static`, `make done` or the landing gate. Its step runs beside
+  the others and every red is reported together, so a red of the floor hides no other failure of the run. It prints `cover FAILED on
+  <crate>` and each file's `lines no test reaches`. Instead of an escape: a test that runs the line, or the line deleted.
 - It is the value 100 (a ruling), of lines, not of branches. Why it stops at lines is unexplained: no source weighs it.
 - `make quick` is outside it, by the same ruling: a quick run tests what iterating most needs, so it cannot reach 100%.
 - The push's stamp check has its own escape, `GATE_STAMP_OK`, which is `docs/process/PUSH_NEEDS_GREEN_GATE/`'s and lets a push by
@@ -13,7 +14,8 @@ decided to let off.
 
 ## `own_lines_own_tests`
 
-- A crate nested in another's directory owns its own lines, so neither answers for the other.
+- A crate nested in another's directory owns its own lines, so neither answers for the other. Why another crate's test does not count
+  is unexplained: no source weighs it.
 - A fault of the code, its task in `history.md`: the run builds the crate's library tests alone, so a binary's own lines stand in no report, and a
   test in a binary or under a crate's `tests/` directory runs no line for the count. Until it is mended, keep a binary's logic in
   its crate's library.
@@ -25,26 +27,31 @@ decided to let off.
 ## `every_crate_owes`
 
 - The crates are found by walking `rust/` for a manifest with a package, so a new one owes it with nobody adding it to a list.
+- The two crates left out are `rust/mode_a` and `rust/phases`, which draw maps and serve nothing else. They are out only while the switch
+  `map-work` stands at `off`, because the map work is on hold and compiling and testing them slowed every process change. The switch set
+  to `on` ends it; `MAP_CHECKS_WAIT_ON_SWITCH` holds the reasons for the line.
 - It covers Rust alone: shell, the Makefile and the documents hold no line the run measures. It has no escape; a crate not worth
   testing is not shipped.
 
 ## `nothing_marked_out`
 
-- A marker moves the number and not the coverage.
+- A marker moves the number and not the coverage. A closure lifted out into its own function is called by its test with simple inputs, with
+  no long setup.
 - The Rust build's one such form, `#[cfg(not(coverage))]`, is for a test too slow or too time-bound when instrumented, whose lines
   other tests run. There are 2 such uses, both on tests: `make rust-test` runs one, and the other, a time bar, is run by hand.
 - `check coverage-marks`, a step of `make static`, refuses the form on any other code, naming its file and line. It has no escape: the
   attribute comes off and the lines are tested, or they are deleted. A left-out test's helper says `#[cfg(all(test, not(coverage)))]`.
-- It works the condition out and does not match its spelling, so `all(unix, not(coverage))` is refused and `any(test, not(coverage))`,
-  which the coverage build keeps, is not.
-- It does not read `#[cfg(not(test))]`, which leaves code out of the same build under another name: the author holds that one.
+- It works out which builds the code is in, whatever the spelling of the condition.
+- It does not read `#[cfg(not(test))]`, which leaves code out of the same build under another name: the author holds that one. The check
+  stops there because the uses of that form, 43 on 2026-12-23, have not been ruled on.
 
 ## `exempt_record`
 
 - It let off only the Python engine files the Rust port was replacing, since tests for code about to be deleted buy nothing; tools
   and the checks of hand-drawn maps kept the floor.
 - An entry is stale once its file is gone or every stage it names is accepted in Rust. A stale entry stops a landing in its first
-  pass, with no escape: `make coverage-exempt PRUNE=1` drops it. An entry naming no stage is refused as unreadable: name its stages.
+  pass, with no escape: `make coverage-exempt PRUNE=1` drops it. The gate itself asks no more, since the floor that read the record is
+  gone. An entry naming no stage is refused as unreadable: name its stages.
 - The record holds no entry and the Rust coverage step never reads it, so it lets off no Rust file.
 
 ## `older_standard_refused`
@@ -73,16 +80,19 @@ decided to let off.
 
 - An uncovered line is a standard not yet met, not a wrong result, so it need not hold work others can build on. The run costs each
   builder time on its own path, while a red at the landing goes to the batch's fix-up and blocks no builder.
-- A builder still writes tests aiming at 100%. `make builder-checks CRATE="<dir>" BUILDER_COVER=1` measures it where asked. A
-  builder sent to mend a coverage red runs `make crate-checks CRATE="<dir>"`, since coverage is what it mends.
-- A session's note with a builder's brief that asks for a coverage run is refused: drop the line. `COVERAGE_ASK_OK: <reason of two
-  words or more>` on a line of the notes passes the ask, and is recorded. The one case the guard's tests give for it is a run the
+- A builder still writes tests aiming at 100%. `make builder-checks CRATE="<dir>" BUILDER_COVER=1` measures it, an opt-in that no brief
+  names; no source gives the case it is for, and it lifts nothing from the refusal below. A builder sent to mend a coverage red runs `make
+  crate-checks CRATE="<dir>"`, since coverage is what it mends.
+- A session's note with a builder's brief that asks for a coverage run is refused: drop the line. `COVERAGE_ASK_OK: <reason>` on a
+  line of the notes passes the ask, and is recorded; a reason under the floor of `GUARD_ESCAPE_STATES_REASON.reason_floor`, two words,
+  does not. The one case the guard's tests give for it is a run the
   GM asked for; which others it is for is unexplained. A coverage repair needs no token: the guard passes any note where the
   brief's block has a `REPAIR` line naming a coverage red, or a `CHECKS:` line that opens with `make crate-checks`. A lint
   repair's note is held as any other. The guard reads the notes above and below the brief's own block and not the block, which
   names coverage in telling the builder what not to run. An ask in words outside its verb list (a GUESS) passes.
   A note that only declines a run passes, since a negation (no, not, never, without, skip) excuses the words it governs. It excuses
-  no others: "Run coverage before you hand in, do not skip it" is refused. How far it reaches in a sentence is a GUESS too.
+  no others: an ask beside a negation of something else is refused. It reaches to the end of its clause, and over each later clause that
+  has no ask verb of its own or stands in a list closed by `or` (a GUESS).
 
 ## `direct_route_unasked`
 

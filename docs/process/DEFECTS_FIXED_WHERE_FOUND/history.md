@@ -15,7 +15,7 @@
   failing check left alone under another's feature, as one wording then had it.
 - **Taken**: `fixed_here`, whoever caused it. The GM ruled it: `specs/503-top-level-tidy/rulings-2026-08-17.md`, and had the other wording struck:
   `specs/503-top-level-tidy/rulings-2026-10-01.md`.
-- **Reopens**: work at hand that did not land for a week because of the defects mended with it.
+- **Reopens**: work at hand held from landing by the defects mended with it, in more than 5 of the last 50 landed tasks (a GUESS).
 
 ## Asked first, or fixed (2026-09-12, 2026-10-04)
 
@@ -35,10 +35,26 @@
 ## Every defect in place, or the edge case filed (2026-12-05, 468 T165)
 
 - **Weighed**: each finding fixed where it was met, against filing the ones that hold up work that mostly works.
-- **Taken**: `filed_same_turn`, for the edge case and for what needs other files. The GM's question of that day raised it
+- **Taken**: `filed_same_turn`, for the edge case, as a trial. The GM's question of that day raised it
   (`specs/503-top-level-tidy/rulings-2026-12-05/part-1.md`, RN-073); `EDGE_FINDING_CARRIED_AS_TASK` is the same choice in a batch's
-  review.
-- **Reopens**: filed defects outrunning the ones closed over the last 50 landed tasks.
+  review. The rule's other two cases, a defect that needs other files or another review round, stood beside it in
+  `docs/process/feature-work/part-2.md`; no source records who decided them.
+- **Reopens**: more defects filed than closed over the last 50 landed tasks (a GUESS).
+
+## A redesign made in passing, or deferred with its evidence (no date recorded)
+
+- **Weighed**: no source records what was weighed. The rule stood in `docs/process/feature-work/part-2.md` as the one exception to fixing a
+  defect in place, under a heading that cites the GM's ruling of 2026-08-17; his words there name no exception.
+- **Taken**: `redesign_deferred`, as that passage had it, when 503 T42 made the passage a decision.
+- **Reopens**: a redesign so deferred whose task lacked what the next session needed to make it.
+
+## A check's note on text the change did not write (2026-12-25, S27)
+
+- **Weighed**: `fixed_here` as it stood, whoever caused the defect, against `DEFECT_IS_WRONG_OUTCOME.outside_note_filed`, which files such a
+  finding. The sweep of 528 had found the two at odds.
+- **Taken**: an exception to `fixed_here`, pointing to that rule, whose own entry holds the tasks behind it (375 T10, 451 T219 and 451 T229).
+  The GM's words behind it: `specs/451-time-retro-and-efficiency/request.md`, "a cascading set of reviews".
+- **Reopens**: what reopens that entry.
 
 ## A passage of the workflow document, or a decision (2026-12-22, 503 T42)
 

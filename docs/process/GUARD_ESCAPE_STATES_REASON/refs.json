@@ -113,6 +113,8 @@
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/CLAUDE.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+    "docs/process/COVERAGE_FLOOR_FULL/refs.json",
+    "docs/process/COVERAGE_FLOOR_FULL/why.md",
     "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/CLAUDE.md",
     "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/CLAUDE.md",
@@ -404,6 +406,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/why.md",
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {

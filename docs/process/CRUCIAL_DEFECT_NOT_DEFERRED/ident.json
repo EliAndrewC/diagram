@@ -3,7 +3,7 @@
   "summary": "A crucial defect of the lane or the tools is put ahead of the other work, or the session says why it can wait",
   "values": [],
   "triggers": [
-    {"kind": "event", "case": "a crucial defect of the lane or the tools found waiting in the queue, its deferral not held; or DEFER_OK taken in more than 5 of the last 50 landed tasks (a GUESS)"}
+    {"kind": "event", "case": "a crucial defect of the lane or the tools found waiting in the queue, its deferral not held; or DEFER_OK taken in more than 5 of the last 50 landed tasks (a GUESS), a bound from above: each escape logged over the span of those 50 counted as a task of its own"}
   ],
   "enforcement": [
     {"kind": "tool", "what": "rust/guard/questions/src/guards/escalation_hooks/promise/defer.rs holds the session's Stop over the final message"}

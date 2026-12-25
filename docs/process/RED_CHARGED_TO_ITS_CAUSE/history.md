@@ -17,7 +17,6 @@
 
 - **Weighed**: a repair's builder left to find nothing to do, or the red's tests run on `staging`'s tip first; and which repairs to ask.
 - **Rejected**: the builder: 16 of 102 single repairs since 2026-12-14 had ended with nothing to build, 443 minutes.
-- **Rejected**: asking of a change its revert took out, and of a red merge of `main`.
 - **Taken**: `mended_red_starts_no_builder`.
 - **Reopens**: a repair closed so whose red came back.
 
@@ -34,16 +33,22 @@
 - **Weighed**: what a red prefix proves, on the round arbiter's rulings `ask:check-3479-frozen` and `ask:501-tier-51ae244124-stuck`.
 - **Rejected**: any red prefix as a hit: two searches ended on one mended change, and 142 changes stood about 7 hours.
 - **Rejected**: searching on over a suite whose failing case moves: it froze promotion about 8 hours.
-- **Rejected**: a kept green keyed by more of what a test depends on: no key over the tree holds the machine's state.
+- **Rejected**: a kept green keyed by everything a test depends on, which 501 T60's line asked for: the test had read the machine, and no
+  key over the tree holds the machine's state (T60's plan section, `specs/501-lane-builder-followups-8/archive/plan-done/025-T60-T60.md`).
 - **Taken**: `cured_red_passed_over`, `moving_suite_red_run_again` and `asked_afresh`.
 - **Reopens**: a red promoted by the second run that then stood on `develop`.
 
 ## Every refused change in one attempt (2026-12-22, 501 T15)
 
 - **Weighed**: the refusals asked again at once after an ejection, by the next attempt, or already at the hand-in; on the round arbiter's
-  ruling `ask:lane-634-bar`.
+  ruling `ask:lane-634-bar`. And the review gate, asked again with the others or left to the next attempt.
 - **Rejected**: the next attempt: lane-634 spent 4 attempts and 126 minutes so.
-- **Rejected**: the hand-in: each of its later refusals stood only once an ejection had taken away what hid it.
+- **Rejected**: the hand-in. The GM keeps a check at validation unless a slip keeps breaking others (RN-213, 2026-12-19). This slip does
+  recur, 127 attempts in 14 days, but a check there would not have spared lane-634: each of its later refusals stood only once an ejection
+  had taken away its mend or its cover (501 T15's plan section, `specs/501-lane-builder-followups-8/archive/plan-done/039-T15-T15.md`, read from the four attempts'
+  logs). The ruling, which has every one of them missed at the hand-in, did not have that reading.
+- **Rejected**: the review gate asked again. It was still running at 160 s, where the slowest of the others took 64, and in the log's whole
+  life it had refused two attempts, neither after an ejection (the same section, 2026-12-22).
 - **Taken**: `refused_changes_ejected_together`.
 - **Reopens**: the review gate refusing an attempt after an ejection.
 
@@ -59,7 +64,9 @@
 - **Weighed**: `develop` asked for crates' tests alone, or for any red about to be charged; and a `[blocking]` fix left out of a prefix that
   lacks its base, or run and then run without.
 - **Rejected**: crates' tests alone: a lint or a check's finding of `develop`'s own would fall on whoever last edited its file.
-- **Rejected**: the fix left out: nearly every prefix lacks something it was built on, and the red it cures would fall on the first change.
+- **Rejected**: the fix left out, which 526 T46's line offered. A hand-in's record lists every commit its base held that `main` lacked,
+  needed or not, so nearly every prefix lacks one (T46's plan section, `specs/526-lane-builder-followups-16/archive/plan-done/004-T46-T46.md`). The red it cures
+  would then fall on the first change, as 526 T91 saw in a scenario test.
 - **Taken**: `develop_asked_first` and `absence_not_charged`. Most of these cases were read in the code and not seen to happen.
 - **Reopens**: a change ejected for a red that `develop`, or a lack of the prefix, explains.
 
@@ -71,7 +78,8 @@
 - **Rejected**: `FOREIGN_RED_EJECTS_NOTHING`: it says how a stopped batch ends and forms again, which could change with every charge the same.
 - **Rejected**: `EJECTED_COMMITS_ONE_REPAIR` and `RED_CHANGE_TAKEN_OFF_STAGING`: they begin once the change to put out is known.
 - **Taken**: this ident, each rule as the code has it; no behavior changed.
-- **Reopens**: the share of changes put out for a red whose repair had nothing to build not falling below the first run's.
+- **Reopens**: of the last 50 changes put out for a red, all after 2026-12-25, 15% or more with a repair that had nothing to build. The bar
+  is the first run's share over its whole span; the bar and the 50 are each a GUESS.
 - **Measurements**: the first run of its self-assessment.
   - `measurements/results/2026-12-25T07-15-51Z/` - from 2026-11-28 to 2026-12-25, 239 changes were put out for a red, 165 by promotion and 74 by
     validation, and the repairs of 37 (15%) had nothing to build: 16 of the 59 since 2026-12-18. `make lane-eject` was never used.

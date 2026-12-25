@@ -51,7 +51,8 @@
 
 - **Weighed**: the Python tests and their floor kept until the last Python went; both deleted at once.
 - **Taken**: deleted at once, the floor left on Rust, each crate at 100% by its own tests (`whole_gate_full`; the GM's words in 449's
-  `spec.md`, FR-001b).
+  `spec.md`, FR-001b). The gate's refusal of a stale exempt entry went with the Python floor, whose step made it (448's plan, D4);
+  the landing's, which D4 set beside it, is what is left of `exempt_record`.
 - **Rejected**: keeping them - the Python no longer changed, except by being deleted.
 - **Reopens**: a language other than Rust enters the tooling.
 
@@ -77,7 +78,10 @@
 ## 2026-11-12: a whole-tree test may leave the coverage build (449 T116)
 
 - **Weighed**: the test that reads the whole repository kept in the coverage build; left out of it by `#[cfg(not(coverage))]`.
-- **Taken**: left out, the plain test run still owing it and fixture tests reaching every line it did (`nothing_marked_out`).
+- **Taken**: left out, the plain test run still owing it and fixture tests reaching every line it did (`nothing_marked_out`). The GM had
+  agreed on 2026-11-11 that this test's time be cut (449's `request.md`, "make static's own caching, and the three next candidates").
+  His words do not say that a test may be left out; that was the task's own choice. It lets no line off, since a line only that test ran
+  would turn the floor red.
 - **Rejected**: keeping it - 8.9 s alone and 15-16 s beside the others, the floor of a core edit's coverage step.
 - **Reopens**: a line that only such a test reaches.
 
@@ -115,6 +119,16 @@
 - **Rejected**: the wait - the change was holding up everything else.
 - **Reopens**: more than 20 of the last 200 changes to reach main take this route (10%, a GUESS).
 
+## 2026-12-01: the floor is read beside the other checks, not after them (468 T17)
+
+- **Weighed**: the steps of `make static` one after another, stopping at the first red; all of them side by side, each red reported.
+- **Taken**: side by side (`whole_gate_full`). The GM had asked that day for "separate things that can be shown to work independently"
+  (`specs/503-top-level-tidy/rulings-2026-12-01.md`, RN-065), and `scripts/gates/static-run.sh` quotes him for it. The floor had been read
+  last so that a run's own failures were reported; they still are.
+- **Rejected**: one after another - in lane-69's first attempt a red lint hid the coverage step, which never ran, and each hidden red
+  cost a fix-up round more.
+- **Reopens**: a red of the floor that hid another failure of its run.
+
 ## 2026-12-01: a clean crate stays clean across its batch's fix-up (468 T19, T23, T203, T222)
 
 - **Weighed**: covering again each crate the fix moved; keeping every crate clean at the red attempt; keeping only those the fix does not
@@ -148,6 +162,14 @@
   refused, while an ask before or after a refusal in the same sentence is still held, and one above the brief's block as one below it.
 - **Rejected**: any naming - it refused a note on two checks whose names hold the word (477 T94).
 - **Reopens**: a note that asks for a run in words this passes.
+
+## 2026-12-16: the two map crates are let off while the map work waits (477 T651, T697)
+
+- **Weighed**: the floor kept on `rust/mode_a` and `rust/phases` while no map is worked on; lifted for them by a switch.
+- **Taken**: lifted (`every_crate_owes`), on the GM's ruling in 489's `request/01-2026-12-16-close-out-a-long-lived.md`, "the map code
+  switched off while the process work runs", with every other check of the two crates.
+- **Rejected**: the floor kept there - it held process work to tests of code that he had put on hold.
+- **Reopens**: the switch `map-work` set to `on`, which ends it.
 
 ## 2026-12-18: coverage is asked at the landing alone (451 T308, 451 T381, 477 T678, 489 T69)
 
@@ -189,6 +211,7 @@
 
 - **Weighed**: a function inside another left there and tested through a long setup, against moving it out to where a test can call it.
 - **Taken**: `nothing_marked_out`, its second half. The GM's words: `specs/503-top-level-tidy/rulings-2026-08-28.md`.
+- **Rejected**: left inside - its test needs "a lot of very complicated setup", in his words.
 - **Reopens**: a function lifted out for its test that other code then came to depend on, to its harm.
 
 ## 2026-12-23: two checks that serve the floor are named here (500 T75)

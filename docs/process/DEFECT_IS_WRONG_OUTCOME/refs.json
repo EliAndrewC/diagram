@@ -130,6 +130,10 @@
       "rule": "DEFECT_IS_WRONG_OUTCOME.outside_note_filed"
     },
     {
+      "file": "docs/process/DEFECTS_FIXED_WHERE_FOUND/history.md",
+      "rule": "DEFECT_IS_WRONG_OUTCOME.outside_note_filed"
+    },
+    {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
       "rule": "DEFECT_IS_WRONG_OUTCOME.outside_note_filed"
     },
