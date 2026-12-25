@@ -12,8 +12,8 @@
 
 **Form**: an overhaul ("This is an overhaul feature, I guess"), so it carries adversarial checks of its own (FR-016, FR-021).
 
-**Input**: `request.md` and its two `request/` parts: every section, 9:49 AM to 11:15 AM Eastern, all of 2026-12-22, cited here by their
-times. Quoted words are his, dictated. What stands outside quotation marks there is the session's note, and is cited here as such. His
+**Input**: `request.md` and its two `request/` parts: every section of 2026-12-22, 9:49 AM to 11:15 AM Eastern, cited here by their
+times, and that of 2026-12-25, about 5:34 and 5:41 PM, cited with its date. Quoted words are his, dictated. What stands outside quotation marks there is the session's note, and is cited here as such. His
 11:10 words close the list and lift the hold ("I'm done with the things that I would like to see touched"), so the line "NOT TO BE WORKED
 YET" that opens `request.md` is out of date.
 
@@ -26,7 +26,7 @@ the Makefile's split ("less about ease of browsing and that's more about, like, 
 
 ## Scope
 
-In: FR-001 to FR-026, in the parts below.
+In: FR-001 to FR-027, in the parts below.
 
 Out:
 
@@ -45,8 +45,8 @@ folder goes, "moving what's still useful and deleting the rest" (FR-022).
 Each is under the 20,000-byte bar; a reader of the whole spec reads them in order.
 
 - [`spec/01-user-scenarios.md`](spec/01-user-scenarios.md): the user stories and the edge cases.
-- [`spec/02-order-and-safety.md`](spec/02-order-and-safety.md): FR-001 to FR-004 - the two phases, deleting in a documentation tree, what
-  must not be lost, comments in code. Every other requirement is held to these.
+- [`spec/02-order-and-safety.md`](spec/02-order-and-safety.md): FR-001 to FR-004 and FR-027 - the two phases, deleting in a documentation
+  tree, what must not be lost, comments in code, the links in place of moved folders. Every other requirement is held to these.
 - [`spec/03-files-and-folders.md`](spec/03-files-and-folders.md): FR-005 to FR-013 - the root's files, `.clones`, `pool/legacy/`, the
   Makefile, `map-data/`, `scripts/`.
 - [`spec/04-documents.md`](spec/04-documents.md): FR-014 to FR-021 - the `CLAUDE.md` files, "Mode A" and "Mode B", the GM's rulings, the
@@ -84,6 +84,9 @@ Each is named where it is made; the ones a reader is likeliest to take for his:
 - The `CLAUDE.md` sweep's verdict is not shown to him before it lands (FR-016). He said that of the guidance alone.
 - A ruling's words go into a dated rulings file in this feature's folder (FR-018). That they stand in the specs and in no decision is his.
 - Where no decision covers a switch that stands at its default, its reason, author and date go to a comment beside that default (FR-023).
+- **The link in place of a moved folder is checked in** (FR-027), where he asked for links "not checked into source control": the session's
+  change to his words, for his aim, and the coordinating session tells him so.
+- The whole-folder moves are taken out of phase 2's low priority (FR-001), on his asking on 2026-12-25 whether they could go now.
 - The names left to the plan: the `mode_a` crate's new one, the home of the live logs, and the folder the scripts' Markdown goes to.
 
 ## Review history

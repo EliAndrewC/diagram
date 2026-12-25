@@ -74,15 +74,16 @@ FR-002, FR-004).
 **Why this priority**: "I would like for us to figure out what can be done soon so that we can knock out, like, some of this right away"
 (11:10).
 
-**Independent Test**: the lane's record: no phase 1 task held a tree that compiles, and no phase 2 task went ahead of a waiting fix.
+**Independent Test**: the lane's record: no phase 1 task held a tree that compiles, and no phase 2 task went ahead of a waiting fix but
+the folder moves FR-001 excepts.
 
 **Acceptance Scenarios**:
 
 1. **Given** a comment in a Rust file that says "Mode A", **When** a documentation tree rewords it, **Then** its hand-in is accepted.
-2. **Given** a script nothing names, **When** a documentation tree deletes it after FR-002's task, **Then** its hand-in is accepted; and
-   where something still names the file, it is refused, with the place named.
-3. **Given** a Rust source file that is named nowhere by its file name, **When** a documentation tree deletes it, **Then** its hand-in is
-   refused.
+2. **Given** a script no code names by its path, **When** a documentation tree deletes it and its message says why that is safe, **Then** its
+   hand-in is accepted; with no reason given it is turned back, and so it is where code still names the path, the naming file said.
+3. **Given** a Rust source file that no `mod` line names, **When** a documentation tree deletes it with the reason it is safe, **Then** its
+   hand-in is accepted and promotion confirms it; where the hand-in also adds or rewrites code, it is turned back.
 
 ### User Story 6 - A Makefile change costs less to read (Priority: P3)
 
@@ -98,7 +99,8 @@ An agent changing one target finds its piece by the index and reads that piece a
 ### Edge Cases
 
 - **A session is at work when `.clones` goes**: its claim is carried to the new home, and its next hook finds it (FR-008).
-- **A running tool reads an old settings path**: the readers and the writers change in one landing with the file (FR-003, FR-023).
+- **A running tool reads an old settings path**: the link at the old folder's place answers it (FR-027); where one file changes its form or its
+  place after that, its readers and writers change in one landing with it (FR-003, FR-023).
 - **An open feature's branch or tree still holds an old path**: the move names each open feature that touches it, and the merge puts the
   work at the new path.
 - **A file is cited only by a finished spec**: that is a record, not a reader; the file may go, and the spec is not edited (FR-003).

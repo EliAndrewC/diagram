@@ -26,6 +26,8 @@ The session counted 2,206 files, 52.6 MB, 1,756 of the files in 237 units of mea
 **FR-023 - Settings stand in `.settings/`, at the top level.** "I approve of what you're saying about settings, but can we make it a .settings/
 directory"; "it should be .settings/ unless there's some reason not to do that" (11:10). No such reason has been found.
 
+- `docs/settings/` moves there whole first, behind a link, its files in their present format (FR-027). What the rest of this requirement asks
+  of a file comes after that, file by file.
 - It is checked in. Its files are TOML, one format in place of three.
 - The code holds each default, and the file holds only what differs from it: "your settings files only contain the things that you have had
   to set because there is not a default, or that you've had to override" (10:54).
@@ -45,14 +47,14 @@ directory"; "it should be .settings/ unless there's some reason not to do that" 
   - `claims` (`report`): to the decision that covers it, `docs/process/RESEARCH_CLAIMS_CHECKED/`, whose history describes the switch.
   - `validation` (`on`): no decision covers it, so to the comment.
   - `port` (`rust-only`): judged first as a finished trial, since its Python stages are deleted; if it is found live, it follows this rule.
-- The commands that read or change a setting (`make switches` and the rest) work on the new files. The readers, the writers and the files
-  change in one landing, so no session at work reads a default where a value was set.
+- The commands that read or change a setting (`make switches` and the rest) work on the new files. A file changes its form in one
+  landing with its readers and its writers, so no session at work reads a default where a value was set.
 
 **FR-024 - The lists and data that are no settings move beside the tools that use them.** "has anyone audited these settings files to see
 if, like, they are all actually still used" (10:54).
 
 - Each of the 15 files in `docs/settings/` gets a verdict: what reads it, what writes it, and whether it is still wanted. Then the folder
-  goes.
+  goes, its link last (FR-027). Until its own move, a file that is no setting stands in `.settings/` with the rest.
 - The finished ones are deleted with the code that reads them, if nothing needs them: `gm-attribution-baseline.jsonl` (0 bytes) and
   `coverage-exempt.json` (no entries) are the session's two.
 - A list that a check allows exceptions by, or data a tool computes from, moves beside its tool.

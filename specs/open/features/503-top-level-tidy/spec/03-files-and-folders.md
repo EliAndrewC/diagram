@@ -38,12 +38,13 @@ the git directory (`rust/guard/command_rules/src/guards/guard_file_hooks.rs`), a
 **FR-009 - `legacy-hand-authored-pool` moves to `pool/legacy/`.** "yes that should include moving legacy-hand-authored-pool into a new
 pool/legacy/ directory" (9:55).
 
+- The folder moves whole, behind a link (FR-027).
 - The legacy maps stay frozen: no walk of `pool/` takes one for a live map, or `legacy` for a tier. `rust/gate/crates/pool/src/walk.rs`
   tells the two apart today by the root folder's name, and reads each folder in `pool/` as a tier.
 - `.gitignore`'s rules for `pool/` match maps two folders down; the legacy maps will be three down, so their renders get a rule of their own.
 - **The 39 untracked renders in `/diagram/legacy-hand-authored-pool`** (19 `.svg`, 19 `.png`, 1 `.html`) cannot be rebuilt, and `git mv`
-  leaves them behind. They are moved in `/diagram` itself, a checksum of each taken before and compared after, and the old folder is
-  deleted only when all 39 match. The old copies are not deleted on the strength of another archive: the one `.gitignore` names
+  leaves them behind. They are moved in `/diagram` itself, a checksum of each taken before and compared after. A copy of all 39, compared and
+  matching, stands outside the old folder before the move is handed in, since the link that takes the folder's place removes them (FR-027). The old copies are not deleted on the strength of another archive: the one `.gitignore` names
   (`/host-l7r-repo/diagram-render-archive/`) is not to be found from this container.
 
 **FR-010 - The Makefile is split into includes, as its own separate task.** It "should be its own separate, like, task"; "Makefile includes
@@ -61,6 +62,7 @@ live" (9:55).
 **FR-011 - `l7r/` becomes `map-data/`.** "moving L7R into map data does seem like a good idea"; "I don't think we need a diagram subfolder";
 "map data (map data -> map-data/) is a good name" (10:15).
 
+- `l7r/diagram/` moves whole, behind a link (FR-027). Its readers follow, and `l7r/` goes with the link.
 - What the Rust reads there (the pop-up and glossary texts, the building types) stands in `map-data/` with no `diagram` level. "you can use
   your best judgment" covers the arrangement inside it.
 - `knobs.json` "would either go away completely or become part of our settings". The first choice is that it goes away: the session found

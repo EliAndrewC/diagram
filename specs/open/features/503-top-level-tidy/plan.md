@@ -2,7 +2,7 @@
 
 **Branch**: none (each builder's own tree) | **Date**: 2026-12-22 | **Spec**: [`spec.md`](spec.md)
 
-**Input**: `spec.md` (FAITHFUL, 2026-12-22) and `request.md`
+**Input**: `spec.md` (FAITHFUL, 2026-12-22; amended 2026-12-25) and `request.md`
 
 ## Summary
 
@@ -17,14 +17,14 @@ folder go whole into dated rulings files here, and no decision quotes him (FR-01
 
 **This feature's folders** (made by the first task that writes in each): `sweep/` (what a sweep opened), `readers/` (the two readers' briefs,
 written with this plan), `readings/` (verdicts and figures), `sorting/` (a line an item), `steps/` (what the coordinating session runs in
-`/diagram`). A list past the 20,000-byte bar goes in parts.
+`/diagram`), `links/` (the drafts of tasks still to be filed). A list past the 20,000-byte bar goes in parts.
 
 **What a documentation tree hands in today** (`rust/gate/crates/land_hand_in/src/hand_in/light.rs`, `rust/gate/crates/core/src/comment_form/`,
 read 2026-12-22): any Markdown file, edited, added, moved or deleted; a Rust file whose comments alone change; whole-line `#` comments of a
 shell, make, TOML or YAML file; a decision's `ident.json`, `refs.json` and measurements; the usual kinds of file under
 `docs/records/measurements/`. It turns back `.html`, `.gitignore`, `.gitattributes`, other `.json`, a target's help text, and any other
 deletion. Each documentation task below was held against that list. The deletion of a Markdown file passes even where a program names it, so
-each task that deletes one looks for that itself.
+each task that deletes one looks for that itself. Since 2026-12-25 it also takes a deletion of code that states its reason (S1513, FR-002).
 
 ## Rules Check
 
@@ -48,6 +48,38 @@ each task that deletes one looks for that itself.
 - **A settings file missing altogether is reported and closes the switches, as today; an empty file means every default** (US4). A missing file
   is a fault, an emptied one a choice, and a guard must be able to refuse a research start on the first.
 
+## Links in place of the moved folders (FR-027)
+
+| folder | 1. taught both paths | 2. moved, its link | 3 and 4. readers, then the link's end |
+|---|---|---|---|
+| `legacy-hand-authored-pool` | T100 | T54, after T100 | draft `links/readers-legacy.md`, after T54 |
+| `l7r/diagram` | draft `links/taught-map-data.md` | T57, after that | draft `links/readers-map-data.md`, after T57 and T55 |
+| `docs/settings` | draft `links/taught-settings.md` | draft `links/settings-moved.md`, after that | T70, after the move and T55; T71, after T70 |
+
+- **The five drafts** are task sections with no id: once this amendment is passed each is filed (`make task-add`, the draft its `SECTION=`) with
+  the wait the table gives, and its id put here and on the waits of T57, T70, T71, T75 and T77. The draft then goes. T57 stays held until
+  its first task is on its wait. T100 was filed on 2026-12-25, before this amendment was reviewed.
+- **The links**: `legacy-hand-authored-pool` to `pool/legacy`, `l7r/diagram` to `../map-data`, `docs/settings` to `../.settings`.
+- **What a link does not serve**, looked up 2026-12-25, each site named in its folder's first task:
+  - `git ls-files`, `ls-tree` and `grep` over the old path see one link, and `git show <commit>:<old path>` fails: a check of what
+    changed would find nothing and pass;
+  - `git add` of a path beyond the link is refused: `make tiers`, `make step-back-off`;
+  - what compares a path's text no longer knows the file: the guards that hold `switches.json`, the rules of what counts as code, the
+    manifests' `reads`, by which a change picks its tests;
+  - `.gitattributes` merges by path: `glossary.json` and `known-seeds.txt`.
+  Each fails unseen or stops a daily command, so step 1 comes first.
+- **A clean merge needs** git's `merge.directoryRenames=true`, set by `setup-dev-env.sh` and passed by `sync-with-main.sh`. At git's own
+  default an added file conflicts (tried 2026-12-25).
+- **Who moves them**: a builder whose tree compiles; a documentation tree's hand-in takes no moved data file.
+- **Waits that go**: T57's on T55 and T56; the folder half of T70's on T55; and the low-priority hold on T54 and T57. What edits many
+  lines of the Makefile still waits on T55: the readers of `l7r/diagram`, T62 and T70. T56 deletes `knobs.json` wherever it then is.
+- **Tasks no link fits**:
+  - T53: `.clones/` is untracked and one file of it is wanted, which its task reads at the old place while the new is absent.
+  - T58: the Markdown leaves `scripts/container/`, which stays, and a link for each file conflicted.
+  - T65, T66, T80, T73, T74, T68, T69: the guidance, rulings and measurements go to many homes, and what is left is deleted.
+  - T67: single files, and `review-ledger/`, whose rows every session adds by path under a merge rule by path; they move with their writers.
+  - T62 renames code (132 lines) and stays as it was.
+
 ## Low priority: what the tasks carry, and what that does
 
 - **What they carry**: a kind and no class - never `[blocking]`, `[bugfix]`, `[perf]` or `[detection]` - and they stand after the documentation
@@ -59,6 +91,7 @@ each task that deletes one looks for that itself.
   compiled tasks; and a builder whose last work was here is offered more of it first. The policy has no form that says "last", and its words are
   the GM's to change, so none is invented here. Whenever a real fix is ready, the coordinating session puts it first (`make prioritize`) or
   holds the compiled tasks (`make pool-hold`) until it is handed out.
+- **Not at low priority since 2026-12-25** (FR-001's exception): steps 1 and 2 of the three folders above.
 - **Each documentation task** is likewise without a class, so it too stands behind tagged fixes, though it uses no compiling tree.
 
 ## Waits a line cannot carry
@@ -112,7 +145,8 @@ No two overlap, measured 2026-12-22 (a script): each row's patterns were run ove
 that has none, and each list named here, and no path matched more than one row. A task that finds it must change a file outside its row
 writes that down for the task that owns it, or for T78 or T79, and does not change it.
 
-The other documentation tasks each name what they wait for. Of the compiled tasks T51 and T53 to T56 wait on nothing.
+The other documentation tasks each name what they wait for. Of the compiled tasks T53, T55, T56, T100 and, once filed,
+`taught-map-data` and `taught-settings` wait on nothing.
 
 ## Every requirement and its tasks
 
@@ -122,16 +156,16 @@ requirements stand in its parts.
 | requirement | tasks |
 |---|---|
 | FR-001 two phases | the order of `tasks.md`; the section on priority above |
-| FR-002 deleting in a documentation tree | T51, used by T59 |
+| FR-002 deleting in a documentation tree | T51 (built by S1513), used by T59 |
 | FR-003 nothing lost | every section's "Not lost"; the comparisons of T25, T42, T43, T73, T74; T78, T79 for what the sweeps cut |
 | FR-004 comments | T15, T16, T17 |
 | FR-005 secrets file | T19, T52 |
 | FR-006 permits file | T52 |
 | FR-007 leftovers | T52 |
 | FR-008 `.clones` | T53 |
-| FR-009 legacy maps | T54 |
+| FR-009 legacy maps | T100, T54, draft `readers-legacy` |
 | FR-010 Makefile | T55 |
-| FR-011 `map-data/` | T56, T57 |
+| FR-011 `map-data/` | T56, T57, drafts `taught-map-data`, `readers-map-data` |
 | FR-012 the scripts' Markdown | T58 |
 | FR-013 scripts reviewed | T23, T24, T59, T60, T61 |
 | FR-014 sweep | T01 to T08, T75, T78, T79 |
@@ -143,21 +177,24 @@ requirements stand in its parts.
 | FR-020 guidance | T29 to T32, T44 to T46, T65, T66, T74, T80 |
 | FR-021 its reader | T33 to T36 |
 | FR-022 records | T37 to T40, T47 to T50, T67 to T69 |
-| FR-023 `.settings/` | T41, T70 |
+| FR-023 `.settings/` | T41, T70, drafts `taught-settings`, `settings-moved` |
 | FR-024 lists | T41, T71 |
 | FR-025 agents | T20 to T22, T72 |
 | FR-026 dot files | T19, T41, T52, T67 |
+| FR-027 links | T100, T54, T57, T70, T71, the five drafts |
 | SC-001 to SC-008 | T77, each first by the tasks that bring it about |
 
 ## Task sections
 
-### T54 (the legacy maps to `pool/legacy/`)
+### T54 (the legacy maps to `pool/legacy/`, behind a link)
 
-- **Serves**: FR-009.
-- **What changes**: `git mv` of the folder; `rust/gate/crates/pool/src/walk.rs` and every other walk of `pool/` tells a legacy map by `pool/legacy/`, and none reads `legacy` as a tier; a `.gitignore` rule for renders three folders down; the size baseline's rows and every live reference.
-- **The untracked renders, by the session in `/diagram`** (`steps/legacy.md`): before the landing reaches `/diagram`, `sha256sum` of all 39 kept in a file and each copied to its new place; after it, the sums compared, and the old folder deleted only when all 39 match.
-- **An open feature's branch**: as T57, for this task's old paths; found on 2026-12-22: 444 T43.
-- **Done**: `l7r-gate pool list` before and after gives the same maps of the same kinds, only the legacy paths differing (SC-004); a test that `legacy` is no tier.
+- **Serves**: FR-027, FR-009.
+- **What changes**: `git mv legacy-hand-authored-pool pool/legacy`, and the checked-in link at the old path. With it only what the move breaks: relative
+  links in the moved notes, one folder deeper, and the three rows of the size baseline that name them. No code: that is T100's, before this.
+- **The untracked renders, by the session in `/diagram`** (`steps/legacy.md`, T100's): not handed in until `steps/legacy-sums.txt` shows all 39 copied and
+  matching, since the landing removes the originals from `/diagram`. After it the copies go to `pool/legacy/` and are compared again.
+- **Done**: `l7r-gate pool list` before and after gives the same maps of the same kinds (SC-004; the path it prints may be either until the readers
+  change), and all 39 renders match at `pool/legacy/`.
 
 ### T58 (the builders' instructions to `docs/instructions/`)
 
@@ -198,8 +235,9 @@ requirements stand in its parts.
 
 ### T71 (the lists beside their tools)
 
-- **Serves**: FR-024.
-- **What changes**: by `sorting/settings.md`. `gm-attribution-baseline.jsonl` goes with the code that reads it. `coverage-exempt.json` is feature 500's T72, open today: this task takes the folder's last step after it, or carries that deletion out if it is still there. The files FR-024 names elsewhere, and the templates of `.tooling/`, go or move as T41's verdicts say; rows of the size baseline whose files are within the bar go.
+- **Serves**: FR-024, FR-027.
+- **What changes**: by `sorting/settings.md`, each list out of `.settings/`, where the whole-folder move put it. The link `docs/settings` goes last, once `git
+  grep` finds no live reader of it. `gm-attribution-baseline.jsonl` goes with the code that reads it. `coverage-exempt.json` is feature 500's T72, open today: this task takes the folder's last step after it, or carries that deletion out if it is still there. The files FR-024 names elsewhere, and the templates of `.tooling/`, go or move as T41's verdicts say; rows of the size baseline whose files are within the bar go.
 - **Not lost**: the baselines' rows, which only shrink; the hand-in's leave to prune them, by their new paths.
 - **An open feature's branch**: as T57, for this task's old paths; found on 2026-12-22: 444 T24, 444 T34, 444 T43, 478 T01, 489 T07, 490 T97, 497 T88, 499 T83, 500 T51, 500 T72, 501 T65, 501 T86.
 - **Done**: each check passes on the tree and its tests pass, the red fixtures among them; each moved list is shown to be read at its new path (an exception it allows passes, one it does not allow is refused), and the folder is gone.
