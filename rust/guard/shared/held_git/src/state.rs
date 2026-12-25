@@ -365,6 +365,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
         "log" => &[
             "--all",
             "--all-match",
+            "-c",
             "--cherry-pick",
             "--date=iso",
             "--date=unix",

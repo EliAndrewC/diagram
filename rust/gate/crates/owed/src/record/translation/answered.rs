@@ -15,8 +15,9 @@ use serde_json::{Map, Value};
 
 use super::{fingerprint, pairs_in, unit_of, File, Pairs, Row, Where, GLOSS_KEY};
 use crate::record::delta::Delta;
+use crate::record::history::{touching, Touch};
 use crate::record::owed::answers::{answered, read_answer};
-use crate::record::repo::{cat_blobs, git};
+use crate::record::repo::cat_blobs;
 use crate::record::units::{Keyed, Record};
 
 // A pair a unit was asked about, with where it stands.
@@ -64,39 +65,18 @@ fn fingerprint_in(now: &Record, file: &File, slug: &str) -> String {
     fingerprint(now, &stem, key)
 }
 
-// Each commit of HEAD's history touching `names`, newest first, with the names it touched. One walk serves all the stale units
-// together, since a walk for each took about half a second on the real record.
-fn history(root: &Path, names: &[String]) -> Vec<(String, HashSet<String>)> {
-    let mut args = vec![
-        "log",
-        "--format=%x00%H",
-        "--name-only",
-        "--no-renames",
-        "HEAD",
-        "--",
-    ];
-    args.extend(names.iter().map(String::as_str));
-    git(root, &args)
-        .split('\0')
-        .filter_map(|entry| {
-            let mut lines = entry.lines().filter(|l| !l.is_empty());
-            Some((lines.next()?.to_owned(), lines.map(str::to_owned).collect()))
-        })
-        .collect()
-}
-
 // The latest commit of `history` whose words for `slug`'s note an answer read; None where no commit within [`DEPTH`] holds them.
 fn last_read(
     root: &Path,
     store: &Path,
     (slug, file): (&str, &File),
-    history: &[(String, HashSet<String>)],
+    history: &[Touch],
 ) -> Option<String> {
     let names = read_of(slug, &file.0);
     let revs: Vec<&String> = history
         .iter()
-        .filter(|(_, touched)| names.iter().any(|n| touched.contains(n)))
-        .map(|(rev, _)| rev)
+        .filter(|t| names.iter().any(|n| t.names.contains(n)))
+        .map(|t| &t.rev)
         .take(DEPTH)
         .collect();
     let objects: Vec<String> = revs
@@ -161,11 +141,7 @@ pub(super) fn changed(
     let mut names: Vec<String> = units.iter().flat_map(|(s, f)| read_of(s, &f.0)).collect();
     names.sort_unstable();
     names.dedup();
-    let walked = if names.is_empty() {
-        Vec::new()
-    } else {
-        history(&root, &names)
-    };
+    let walked = touching(&root, &names);
     let read: HashMap<&str, String> = units
         .into_iter()
         .filter_map(|unit| Some((unit.0, last_read(&root, &store, unit, &walked)?)))

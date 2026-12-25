@@ -34,7 +34,7 @@ pub use cli::{
     file_outside, file_outside_home, file_outside_in, file_outside_with, keep_noted_rows,
     keeps_notes, run_in, Outside,
 };
-pub use depiction::{amendment1_depiction_answered, legacy_depiction_answered};
+pub use depiction::{amendment1_depiction_answered, legacy_depiction_answered, modals_then};
 
 // The result [`settle`] records. Its words name the commonest case, a round's own EDIT blocks; the other changes that [`settle`] carries
 // an answer over are recorded with it too.
@@ -796,12 +796,19 @@ pub fn unanswered_in(delta: &mut Delta, rows: Vec<Unit>) -> Result<Vec<Unit>, Fa
     let s = delta.store();
     let root = delta.root();
     let modals_now = modals::modals_now(root, true)?;
+    let fresh = |u: &Unit| answered(&s, &u.slug, &u.fingerprint, &u.reading);
+    let depictions = rows.iter().filter(|u| u.check() == "modal-depiction");
+    let moved: Vec<&str> = depictions
+        .filter(|u| !fresh(u))
+        .map(|u| u.slug.as_str())
+        .collect();
+    let then = modals_then(root, &s, &moved, &modals_now);
     let mut owed: Vec<Unit> = Vec::new();
     let mut judged = Judged::new(root);
     for u in rows {
-        if answered(&s, &u.slug, &u.fingerprint, &u.reading)
-            || legacy_depiction_answered(root, &s, &u.slug, &modals_now)?
-            || amendment1_depiction_answered(root, &s, &u.slug, &modals_now)?
+        if fresh(&u)
+            || legacy_depiction_answered(root, &s, &u.slug, &modals_now, &then)?
+            || amendment1_depiction_answered(root, &s, &u.slug, &modals_now, &then)?
         {
             // PROCESS: RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes
             if unit_link_unread(&s, &u) {

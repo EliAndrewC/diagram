@@ -6,8 +6,8 @@ use serde_json::{json, Value};
 
 use super::answers::{
     amendment1_depiction_answered, answer, answered, file_outside, file_outside_in, keep_reading,
-    legacy_depiction_answered, read_answer, reply_checks, settle, store, unanswered, write_answer,
-    Named,
+    legacy_depiction_answered, modals_then, read_answer, reply_checks, settle, store, unanswered,
+    write_answer, Named,
 };
 use super::answers::{keep_parts, store_given};
 use super::{cli, command, entry_report, entry_units_of, modal_classes, read_at, units, FAMILIES};
@@ -296,15 +296,15 @@ fn a_depiction_answered_under_an_older_formula_still_answers() {
         rec.to_string(),
     )
     .unwrap();
-    assert!(legacy_depiction_answered(&root, &s, slug, &now).unwrap());
-    assert!(!amendment1_depiction_answered(&root, &s, slug, &now).unwrap());
+    assert!(by_first(&root, slug, &now));
+    assert!(!by_second(&root, slug, &now));
     let rec = json!({"unit": slug, "answered": [modals::amendment1_depiction_fingerprint(&root, well).unwrap()], "utc": "2099-01-01T00:00:00Z"});
     std::fs::write(
         s.join("modal-depiction%3Ahamlet%2Fwell.json"),
         rec.to_string(),
     )
     .unwrap();
-    assert!(amendment1_depiction_answered(&root, &s, slug, &now).unwrap());
+    assert!(by_second(&root, slug, &now));
     for (other, utc) in [
         ("modal-form:hamlet/well", "x"),
         ("modal-depiction:nope", "x"),
@@ -316,9 +316,21 @@ fn a_depiction_answered_under_an_older_formula_still_answers() {
             json!({"utc": utc, "answered": []}).to_string(),
         )
         .unwrap();
-        assert!(!legacy_depiction_answered(&root, &s, other, &now).unwrap());
-        assert!(!amendment1_depiction_answered(&root, &s, other, &now).unwrap());
+        assert!(!by_first(&root, other, &now));
+        assert!(!by_second(&root, other, &now));
     }
+}
+
+// Whether the kept answer of `slug` answers it under the first formula of the fingerprint.
+fn by_first(root: &Path, slug: &str, now: &[modals::Modal]) -> bool {
+    let then = modals_then(root, &store(root), &[slug], now);
+    legacy_depiction_answered(root, &store(root), slug, now, &then).unwrap()
+}
+
+// [`by_first`], under the second.
+fn by_second(root: &Path, slug: &str, now: &[modals::Modal]) -> bool {
+    let then = modals_then(root, &store(root), &[slug], now);
+    amendment1_depiction_answered(root, &store(root), slug, now, &then).unwrap()
 }
 
 // The layout and edits of [`an_answer_in_a_store_under_clones_answers_nothing`], the hamlet well's depiction redrawn and committed and
@@ -348,6 +360,53 @@ fn a_depiction_answered_under_amendment_1_is_not_unanswered() {
     )
     .unwrap();
     assert!(!unanswered(&root).unwrap().iter().any(|u| u.slug == slug));
+}
+
+// Two pop-ups asked together are each read from their own file at their own answer's time: neither the newest words of a file changed since,
+// nor the other's commit.
+#[test]
+fn pop_ups_are_read_each_as_its_file_stood_at_its_answer() {
+    const BOARD: &str = "l7r/diagram/interactive/assets/modals/hamlet/notice-board.md";
+    let (base, _) = well_redrawn("owed-then-each");
+    let root = base.join("diagram");
+    let text = |rel: &str, drawn: &str| {
+        put(
+            &root,
+            rel,
+            &format!("Name: It\nAbout: It stands.\nDepiction: {drawn}\n"),
+        );
+    };
+    let at = |when: &str| {
+        git(&root, &["add", "-A"]);
+        let mut cmd = std::process::Command::new("git");
+        cmd.arg("-C").arg(&root).args(["commit", "-qm", when]);
+        let done = l7r_gate_core::spawn::output(cmd.env("GIT_COMMITTER_DATE", when)).unwrap();
+        assert!(done.status.success());
+    };
+    text(WELL, "Well one.");
+    text(BOARD, "Board one.");
+    at("2090-01-01T00:00:00Z");
+    text(WELL, "Well two.");
+    at("2090-01-02T00:00:00Z");
+    text(BOARD, "Board two.");
+    at("2090-01-03T00:00:00Z");
+    let (well, board) = (
+        "modal-depiction:hamlet/well",
+        "modal-depiction:hamlet/notice-board",
+    );
+    let now = modals::modals_now(&root, true).unwrap();
+    let drawn = |utc: &str| {
+        for name in ["well", "notice-board"] {
+            let file = format!("modal-depiction%3Ahamlet%2F{name}.json");
+            std::fs::write(store(&root).join(file), json!({ "utc": utc }).to_string()).unwrap();
+        }
+        let then = modals_then(&root, &store(&root), &[well, board], &now);
+        [well, board].map(|slug| then[slug].depiction().trim().to_owned())
+    };
+    // a commit at the very second counts
+    assert_eq!(drawn("2090-01-01T00:00:00Z"), ["Well one.", "Board one."]);
+    assert_eq!(drawn("2090-01-02T12:00:00Z"), ["Well two.", "Board one."]);
+    assert_eq!(drawn("2090-01-04T00:00:00Z"), ["Well two.", "Board two."]);
 }
 
 #[test]
@@ -828,7 +887,7 @@ fn an_old_answer_is_never_taken_for_a_docstring_modal() {
         rec.to_string(),
     )
     .unwrap();
-    assert!(!legacy_depiction_answered(&root, &s, slug, &now).unwrap());
+    assert!(!by_first(&root, slug, &now));
 }
 
 #[test]

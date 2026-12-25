@@ -309,6 +309,19 @@ impl Repo {
         said(out)
     }
 
+    // The files of the merge `c` under `specs` that differ from every parent's, as `-c --name-only` lists them.
+    fn resolved(&self, c: &Commit, specs: &[String]) -> Vec<String> {
+        let now = limited(&c.tree, specs);
+        let mut each = c.parents.iter().map(|p| {
+            let was = limited(&self.commit_of(p).unwrap().tree, specs);
+            let rows = changes(&was, &now, false).into_iter().map(|c| c.path);
+            rows.collect::<Vec<String>>()
+        });
+        let mut names = each.next().unwrap();
+        each.for_each(|other| names.retain(|n| other.contains(n)));
+        names
+    }
+
     // The files `c` changed on its parent under `specs`, a row each in the words of `w` where it lists them. None where a letter or what is
     // `sought` is asked for and no file changed so. Git names no file of a merge, but with `-m --first-parent` those that differ from its first parent.
     fn changed(
@@ -328,6 +341,11 @@ impl Repo {
         // git lists such a merge once for each parent, which nothing has asked here
         let each_parent = w.has("-m") && !first && c.parents.len() > 1;
         assert!(!each_parent, "`-m` alone over a merge is not known here");
+        let combined = w.has("-c");
+        assert!(!combined || (w.has("--name-only") && !picks && !first));
+        if combined && c.parents.len() > 1 {
+            return Some(self.resolved(c, specs));
+        }
         if (c.parents.len() > 1 && !first) || !(lists || picks) {
             return (!picks).then(Vec::new);
         }

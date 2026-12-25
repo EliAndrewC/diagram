@@ -12,5 +12,6 @@ Paths are under `src/`.
 | `record/modals.rs`, `modals/`, `item_relabel.rs` | `record modal-owed`: pop-ups, their Guesses filled from item tags, a split page, a label that moved |
 | `record/triage.rs` | `make modal-triage` |
 | `record/translation.rs`, `translation/answered.rs` | `make translation-owed` |
+| `record/history.rs` | the commits that touched some files, in one walk |
 | `record/entry.rs` | `record entry-owed`: the pop-ups whose research section moved |
 | `record/leaves.rs` | `record edit-route`, `moved-only`, `americanize` |

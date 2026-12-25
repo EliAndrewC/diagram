@@ -300,6 +300,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S145 (the pop-ups' histories are asked in one walk)": {
+   "sha256": "1b9c968af91ae1105632baa546161aaede5265c7df9f368070417551c27a0a79",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S145 Approach (checklist part A)": {
+   "sha256": "d80ffe00910541111a46dc5d96f448f85108efd9cf593fe5a2e0a2089839d36e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2238,6 +2250,58 @@
      "why": "The task asks that the cure be measured and leaves the comparison open."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S145 (the pop-ups' histories are asked in one walk)",
+    "### S145 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "modals_then gathers the pop-ups not at today's fingerprint and finds their commits in one git log and one cat-file --batch; both older formulas read that result",
+     "class": "within",
+     "why": "This is the one walk the task's title asks for."
+    },
+    {
+     "id": "D2",
+     "summary": "the walk uses -c so a file as its merge resolved it is listed",
+     "class": "within",
+     "why": "It keeps the one walk finding the commit the per-pop-up calls found (0 of 253 differ with it, 5 without)."
+    },
+    {
+     "id": "D3",
+     "summary": "the translation check's walk becomes the shared touching, with -c, so a translation answered at a merge's own words is now found",
+     "class": "within",
+     "why": "The task names that walk as the model; sharing it adds a fix of a wrong answer and drops nothing asked, at a small stated cost."
+    },
+    {
+     "id": "D4",
+     "summary": "ruled.rs at_ruling keeps its own rev-list --before call",
+     "class": "within",
+     "why": "The task is the pop-ups' calls only; this site names no file and does not have the measured cost."
+    },
+    {
+     "id": "D5",
+     "summary": "held_git learns log -c --name-only, checked against real git; any other use of -c stops the test",
+     "class": "within",
+     "why": "Test support the new walk needs; the unknown-flag stop is kept."
+    },
+    {
+     "id": "D6",
+     "summary": "an answer whose time is not in the form the tool writes answers nothing, where git read it loosely",
+     "class": "within",
+     "why": "No kept answer is affected (all 253 have the form) and such a unit would be asked again, not passed; a difference, not a defect or a case dropped from the request."
+    },
+    {
+     "id": "D7",
+     "summary": "no process rule changes; older formulas still count, and no such pop-up means no git call",
+     "class": "within",
+     "why": "An answer kept under an older formula still stands, so the speedup is not bought by dropping a check."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2933,6 +2997,56 @@
      "summary": "Done is judged by words per turn the GM did not start, the week after against the week before; the rule reopens where they are no fewer.",
      "class": "within",
      "why": "The task asks that the cure be measured and leaves the comparison open."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S145": {
+   "section_sha256": "6ab1f04dfd73e79a9d51d8ce26782bd0af5f357ec0262266b25ab4ab1b392be7",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "modals_then gathers the pop-ups not at today's fingerprint and finds their commits in one git log and one cat-file --batch; both older formulas read that result",
+     "class": "within",
+     "why": "This is the one walk the task's title asks for."
+    },
+    {
+     "id": "D2",
+     "summary": "the walk uses -c so a file as its merge resolved it is listed",
+     "class": "within",
+     "why": "It keeps the one walk finding the commit the per-pop-up calls found (0 of 253 differ with it, 5 without)."
+    },
+    {
+     "id": "D3",
+     "summary": "the translation check's walk becomes the shared touching, with -c, so a translation answered at a merge's own words is now found",
+     "class": "within",
+     "why": "The task names that walk as the model; sharing it adds a fix of a wrong answer and drops nothing asked, at a small stated cost."
+    },
+    {
+     "id": "D4",
+     "summary": "ruled.rs at_ruling keeps its own rev-list --before call",
+     "class": "within",
+     "why": "The task is the pop-ups' calls only; this site names no file and does not have the measured cost."
+    },
+    {
+     "id": "D5",
+     "summary": "held_git learns log -c --name-only, checked against real git; any other use of -c stops the test",
+     "class": "within",
+     "why": "Test support the new walk needs; the unknown-flag stop is kept."
+    },
+    {
+     "id": "D6",
+     "summary": "an answer whose time is not in the form the tool writes answers nothing, where git read it loosely",
+     "class": "within",
+     "why": "No kept answer is affected (all 253 have the form) and such a unit would be asked again, not passed; a difference, not a defect or a case dropped from the request."
+    },
+    {
+     "id": "D7",
+     "summary": "no process rule changes; older formulas still count, and no such pop-up means no git call",
+     "class": "within",
+     "why": "An answer kept under an older formula still stands, so the speedup is not bought by dropping a check."
     }
    ],
    "verdict": "CLEAR"
