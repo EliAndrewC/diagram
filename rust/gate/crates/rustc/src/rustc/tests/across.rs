@@ -163,7 +163,7 @@ fn fix_up(root: &Path, file: &str, text: &str) -> String {
     git(root, &["rev-parse", "HEAD"])
 }
 
-// Where the setting `land-tier-checks` (`make tiers`) is `fixup-partial`, the lane tells the fix-up's attempt the scope `reach`, so
+// The lane tells the fix-up's attempt the scope `reach`, so
 // that validation runs again only what the fix-up touched: a crate's check runs where the fix-up's commit reaches it, its own
 // inputs or a crate it builds from (the kept key's reading, `Kept::reads_any`), and stands on its red attempt's green elsewhere.
 // rust/b builds from rust/a: a commit to rust/a runs both, one to rust/b runs rust/b alone.
@@ -201,7 +201,7 @@ fn a_reach_keep_runs_the_crates_the_fix_up_s_commit_reaches_and_keeps_the_rest()
     let ran = answer(&world, "test", &[], false);
     assert_eq!(test_runs(&world), 5, "both run: {}", ran.stdout);
     assert!(!ran.stdout.contains("kept across"));
-    // a check's own scope, `<check>:<scope>` - `test:untouched` (a coverage gap's class at fixup-partial) runs rust/a, which the
+    // a check's own scope, `<check>:<scope>` - `test:untouched` (a coverage gap's class) runs rust/a, which the
     // commit touches, and stands rust/b, which builds from it
     let sha = fix_up(&root, "rust/a/src/lib.rs", "//! a's gap fix\n");
     test_binary(&world.target.join("exe"), "a's gap fix");
@@ -211,7 +211,7 @@ fn a_reach_keep_runs_the_crates_the_fix_up_s_commit_reaches_and_keeps_the_rest()
     assert_eq!(test_runs(&world), 6, "rust/a alone run: {}", kept.stdout);
     let on = |c: &str| format!("test kept across fix-up {sha} on {c}");
     assert!(kept.stdout.contains(&on("rust/b")), "{}", kept.stdout);
-    // and bare among scoped ones (a lint fix-up's tests at fixup-partial): kept wherever marked, the commit's reach aside
+    // and bare among scoped ones (a lint fix-up's tests): kept wherever marked, the commit's reach aside
     let sha = fix_up(&root, "rust/a/src/lib.rs", "//! a's lint fix\n");
     test_binary(&world.target.join("exe"), "a's lint fix");
     let across = format!("{sha} lane-1-1 lint:reach,test");

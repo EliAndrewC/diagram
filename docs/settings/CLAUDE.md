@@ -31,7 +31,6 @@ file: it is to say so, never to take the setting as unset.
 - `coverage-exempt.json` - engine files the Rust port replaces, exempt from the coverage floor: `make coverage-exempt`.
 - `claims-deferred.json` - claims units and keys whose findings are deferred.
 - `claims-ports.json` - the port map, a deleted `.py` unit to the Rust file its claims moved to: `make claims-rekey`.
-- `gm-attribution-baseline.jsonl` - the GM attributions with no pointer when `check gm-attributions` landed; it only shrinks.
 - `process-citation-baseline.jsonl` - checklist rows owing a process citation when the check landed; it only shrinks.
 - `md-size-baseline.jsonl` - every `.md` over the 20,000-byte bar when 484 T08 armed `check md-size`, each held to its bytes; it
   only shrinks.

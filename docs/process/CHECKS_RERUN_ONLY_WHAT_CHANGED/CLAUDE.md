@@ -9,10 +9,10 @@ At a lane's fix-up:
   passed beside the red stay passed.
 - `test_fix_keeps_untouched`: after one that answers a test, a coverage gap or a review's finding of an edge case, a redo, scope or
   prose, they stay passed in the crates the fix does not touch.
-- `other_red_keeps_nothing`: a red of any other kind, a build's among them, keeps nothing.
-- `partial_rerun`: with `land-tier-checks` at `fixup-partial`, where it stands by the GM's ruling, whatever the fix-up's commit cannot
-  reach is not run again either, lint included and whatever the red. What the rules above keep stays kept: a lint fix's own crate keeps
-  its tests, and after a build red only what is out of reach is kept. At `full` the rules above hold alone.
+- `other_red_keeps_nothing`: a red of any other kind, a build's among them, keeps nothing by its kind.
+- `partial_rerun`: whatever the fix-up's commit cannot reach is not run again either, lint included and whatever the red. What the
+  rules above keep stays kept: a lint fix's own crate keeps its tests, and after a build red only what is out of reach is kept. No
+  setting turns this off.
 - `own_attempt_only`: all this holds for the fix-up's own attempt, over the same batch and the same main. Any other attempt runs
   everything.
 - `no_green_kept`: a result kept at a fix-up is not recorded as a pass of the fixed code. The next landing's gate runs it again.

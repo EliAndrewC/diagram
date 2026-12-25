@@ -54,7 +54,7 @@ review's red, which has no class, so the reach rule alone decided. GUARD SUITES:
 299 suite-seconds against 1,259 to 2,923 at the red attempt, no later gate red in a kept suite, every landing pushed. CRATE CHECKS:
 0 kept in all four - the `reach` test reads the stamp key's own inputs, so an unreached crate already stands unchanged; rust
 cover (156 to 419 s, 34 crates where a fix-up touched rust/guard/shared) was the re-run's longest step. Re-runs 4.1, 6.1, 9.8, 6.3
-min. The knob stays `fixup-partial`; the rest measured under 468 T252 (by 468 T251's `measure fixup-reruns`), a review red's class
+min. The knob stayed `fixup-partial`, and is gone since 503 T103, the partial run the one way; the rest measured under 468 T252 (by 468 T251's `measure fixup-reruns`), a review red's class
 row priced as 468 T253.
 
 **Measured, 6 of 6** (468 T252, 2026-12-06 ~06:00Z; `docs/records/measurements/2026-12-06/468-t252-partial-rerun/results.md`, its tables

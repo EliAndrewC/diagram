@@ -4,9 +4,9 @@ use serde_json::json;
 
 use super::*;
 
-// At `fixup-partial` a lint or format fix-up keeps what `full` keeps - the crate checks' tests and coverage in every crate and the
-// guard suites, unscoped - and the rest of the partial set where its commit does not reach. With every check scoped `reach` it
-// would run more again than at `full`. A coverage gap's keeps stay its class's (`untouched`), and a red of no class keeps all in
+// A lint or format fix-up keeps what its class keeps - the crate checks' tests and coverage in every crate and the guard suites,
+// unscoped - and the rest of the partial set where its commit does not reach. With every check scoped `reach` it would run more
+// again than by its class. A coverage gap's keeps stay its class's (`untouched`), and a red of no class keeps all in
 // `reach`.
 // Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.partial_rerun.
 #[test]
@@ -124,27 +124,18 @@ fn a_review_red_keeps_the_crate_checks_in_the_crates_its_fix_up_does_not_touch()
 #[test]
 fn a_fix_up_s_own_attempt_is_told_its_commit_the_red_attempt_and_what_its_reds_keep() {
     let line = json!({"n": 1, "units": ["lib/two lint"], "carried": ["c1", "c2"]});
-    let told = |units: &[&str], partial: bool| {
+    let told = |units: &[&str]| {
         let units: Vec<String> = units.iter().map(|u| (*u).to_owned()).collect();
         let on = ("lane-1", &line, &units[..]);
-        kept(on, ("f1x0123456789", partial), ("m0", "m0"), &["c1", "c2"])
+        kept(on, "f1x0123456789", ("m0", "m0"), &["c1", "c2"])
     };
     let said = |s: &str| Some(format!("f1x0123456 lane-1-1 {s}"));
     assert_eq!(
-        told(&["lib/two lint", "lib/two format"], false),
-        said("test,test-counters,cover,hooks")
-    );
-    assert_eq!(
-        told(&["a.txt cover-run"], false),
-        said("test,test-counters,cover untouched")
-    );
-    assert_eq!(
-        told(&["a.txt cover-run"], true),
+        told(&["a.txt cover-run"]),
         said("test:untouched,test-counters:untouched,cover:untouched,lint:reach,dead:reach,format:reach,hooks:reach")
     );
-    // a red of no class keeps nothing, and at `fixup-partial` what its commit does not reach
-    assert_eq!(told(&["lib/two build"], false), None);
-    assert!(told(&["lib/two build"], true).is_some());
+    // a red of no class keeps what its commit does not reach
+    assert!(told(&["lib/two build"]).is_some());
 }
 
 // Another set than the fix-up was asked over, a main that moved beneath it, and a base with no main keep nothing.
@@ -155,7 +146,7 @@ fn an_attempt_that_is_not_the_fix_up_s_own_keeps_nothing() {
     let units = ["lib/two lint".to_owned()];
     let told = |mains, shas: &[&str]| {
         let on = ("lane-1", &line, &units[..]);
-        kept(on, ("f1", false), mains, shas)
+        kept(on, "f1", mains, shas)
     };
     assert!(told(("m0", "m0"), &["c1"]).is_some());
     assert_eq!(told(("m0", "m0"), &["c1", "c2"]), None);

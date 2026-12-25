@@ -79,3 +79,11 @@
 - **Measurements**: what the count still finds, and the attributions still unbacked
   - `2026-12-25T07-02-28Z`: 25 quotations in 17 files, 3 of them his; the baseline still empty
 - **Reopens**: the count finding a long quotation of his beyond those three.
+
+## The list of old attributions removed (2026-12-25, 503 T103)
+
+- **Weighed**: the list `gm-attribution-baseline.jsonl` kept empty, or deleted with the code that read it.
+- **Taken**: deleted, and `baseline_shrinks` with it. Every attribution it had listed is mended: it was empty at each run since
+  2026-12-22, so `record_named` now refuses every one with no record.
+- **Rejected**: the check's `--seed` and `--prune` kept, which only wrote the list.
+- **Reopens**: `record_named` widened to wordings that many standing comments use, too many to mend at once.

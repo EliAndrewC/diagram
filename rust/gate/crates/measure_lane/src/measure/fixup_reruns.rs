@@ -1,6 +1,6 @@
 // The partial re-run's table, one batch at a time: `l7r-gate measure fixup-reruns --lane <l7r-lane dir> [--repo <dir>] [--since ISO]
 // [--until ISO]`, behind `make fixup-reruns`. After a fix-up the lane may keep, from the red attempt, the green checks that the fix-up does
-// not reach or that its kind of fix cannot turn red (`land-tier-checks` `fixup-partial`), and run the others again; this shows what that
+// not reach or that its kind of fix cannot turn red (`lane_batch`'s `across.rs`), and run the others again; this shows what that
 // saves, and whether a check it kept went red in the next batch.
 //
 // - A BATCH is one whose first `fixup` line of `lane.jsonl` falls in the window; a later `fixup` line of it adds its units.

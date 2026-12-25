@@ -104,3 +104,12 @@
 - **Taken**: `specs_pick_no_test`. The three tests that read a closed feature's file were given fixtures; one had read a path that was gone
   since the features moved, and so passed on empty text.
 - **Reopens**: a red that only a test reading the live `specs/` would have caught.
+
+## The setting for the partial run removed (2026-12-25, 503 T103)
+
+- **Weighed**: the setting `land-tier-checks` kept with its two values, `full` and `fixup-partial`, or the one in use made the only way.
+- **Taken**: the only way, in `partial_rerun`. It had stood at `fixup-partial` since 2026-12-05T18:48:33Z, set by Eli Courtwright, its
+  reason "the GM 2026-12-05, Validation re-runs only what the fix-up touched (468 T203)"; six batches measured by 468 T252 kept it
+  there. The GM asked that a finished setting go (503's FR-023).
+- **Rejected**: `full` kept beside it, the default, which kept only what the kind of red keeps.
+- **Reopens**: a red at a later gate in a crate or suite that a second run had kept.

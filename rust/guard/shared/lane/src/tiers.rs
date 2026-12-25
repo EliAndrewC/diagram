@@ -25,8 +25,6 @@ pub const START_BASE: &str = "start-base";
 pub const CHECK_TIER_CHECKS: &str = "check-tier-checks";
 // The seconds the correctness tier waits before a snapshot.
 pub const CHECK_TIER_WAIT_S: &str = "check-tier-wait-s";
-// The landing tier's checks.
-pub const LAND_TIER_CHECKS: &str = "land-tier-checks";
 // The seconds the lane waits before a batch forms.
 pub const LAND_TIER_WAIT_S: &str = "land-tier-wait-s";
 
@@ -207,13 +205,6 @@ pub fn run_dispatches(common: &Path) -> bool {
 #[must_use]
 pub fn session_restarts(common: &Path) -> bool {
     value(&clone_of(common), SESSION_RESTART).is_ok_and(|v| v == "on")
-}
-
-// Whether a batch's attempt after its fix-up re-runs only what the fix-up's commit reaches ([`LAND_TIER_CHECKS`]
-// `fixup-partial`); a record that does not read is the whole gate, the default.
-#[must_use]
-pub fn fixup_partial(common: &Path) -> bool {
-    value(&clone_of(common), LAND_TIER_CHECKS).is_ok_and(|v| v == "fixup-partial")
 }
 
 // Where a builder's tree starts ([`START_BASE`]).

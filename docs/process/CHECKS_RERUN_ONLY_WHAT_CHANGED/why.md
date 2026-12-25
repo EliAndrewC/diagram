@@ -10,7 +10,7 @@ the queue; in a builder, on the builder, many times a day.
 - **`other_red_keeps_nothing`: only the kinds in the table were judged**, and the table is a GUESS: no row has been measured.
 - **`partial_rerun`: slow checks do not become quick by being asked twice.** Reach is followed through the crates built on a touched
   one, so it is safer than the class rule and keeps less. Both hold together, since reach alone would run more again after a lint fix
-  than `full` does.
+  than the class rule does.
 - **`own_attempt_only`: a different batch or a moved main holds changes no check has seen.**
 - **`no_green_kept`: this is the backstop the fix-up's rules lean on.**
 - **`builder_runs_reached_tests`: a builder should wait for the tests its change can break.** Reach is read from names in the source,

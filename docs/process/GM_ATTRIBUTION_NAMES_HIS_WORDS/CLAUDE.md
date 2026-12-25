@@ -9,10 +9,6 @@ The GM's words are kept in one place, and a rule said to be the GM's names the f
   `docs/gm-rulings.md` and its parts. Instead: name the record by its feature's number (`F498/request.md`); a path already written
   still passes.
 - `second_hand_refused`: a task list, an audit or a commit message that quotes him is no such record.
-- `baseline_shrinks`: an attribution that stood unbacked when the check was made is listed in
-  `docs/settings/gm-attribution-baseline.jsonl`, which only shrinks. A row added is refused. Instead: take it out and name the
-  record. A row whose attribution is mended or gone is refused. Instead: `scripts/gates/l7r-gate.sh check gm-attributions
-  --prune`.
 
 **Refused** by `l7r-gate check process-coverage`, in `make quick` and at the push:
 

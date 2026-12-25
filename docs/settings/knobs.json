@@ -31,16 +31,6 @@
     "sets": "the seconds the correctness tier waits, once staging has moved, before it takes its snapshot",
     "place": "never moved: it has stood at its default since it came in, and no one has asked for another figure"
   },
-  "land-tier-checks": {
-    "takes": [
-      "full",
-      "fixup-partial"
-    ],
-    "default": "full",
-    "sets": "the landing tier's checks: the gate and the push checks whole on every attempt (full), or whole on the first and, on the attempt after a batch's fix-up over the same main, only what the fix-up's commit reaches - its crates and those built on them, the guard suites its paths select - every other check standing on the red attempt's green (fixup-partial)",
-    "why": "the default is the stricter of the two: the whole gate on every attempt",
-    "place": "never moved: it was set once to bring this way of working in, and goes back only where that way is given up"
-  },
   "land-tier-wait-s": {
     "takes": "seconds",
     "default": "0",

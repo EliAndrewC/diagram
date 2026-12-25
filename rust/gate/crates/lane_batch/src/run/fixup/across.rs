@@ -20,16 +20,14 @@
 // the tree's). A halving's set, a candidate with changes held out and a carry onto a moved main keep nothing, so a check is kept
 // only where nothing but the fix itself can have changed what it judges.
 //
-// The partial run (`land-tier-checks` set to `fixup-partial`; `docs/process/process-decisions.md`, "Validation re-runs only what
-// the fix-up touched"): the fix-up's own attempt keeps what either rule keeps ([`partial`]). Each check the class table keeps is
-// kept at the class's own scope, and every other check of [`PARTIAL`] in the scope [`REACH`]: only the crates the commit touches
-// and those built on them, and the guard suites its paths select, run again. Both rules are needed, since a lint fix-up under the
-// second alone would run more tests and suites again than at `full`. A unit red at the red attempt was never marked green, so it
-// runs again. `full`, the default, is the class table alone.
+// The partial run (`docs/process/process-decisions.md`, "Validation re-runs only what the fix-up touched"): the fix-up's own attempt
+// keeps what either rule keeps ([`partial`]). Each check the class table keeps is kept at the class's own scope, and every other
+// check of [`PARTIAL`] in the scope [`REACH`]: only the crates the commit touches and those built on them, and the guard suites its
+// paths select, run again. Both rules are needed, since a lint fix-up under the second alone would run more tests and suites again.
+// A unit red at the red attempt was never marked green, so it runs again.
 //
-// How: the attempt's `make land` is told `L7R_KEPT_ACROSS=<the fix-up's short sha> <batch>-<red attempt> <check,check>`, with
-// `untouched` after it where the keep is the untouched crates' alone; at `fixup-partial` each check carries its own scope,
-// `<check>:<scope>`, and there is no fourth word. Every attempt is told `L7R_LANE_ATTEMPT=<batch>-<n>` ([`ATTEMPT`]). The crate
+// How: the attempt's `make land` is told `L7R_KEPT_ACROSS=<the fix-up's short sha> <batch>-<red attempt> <check,check>`,
+// each check with its own scope, `<check>:<scope>`. Every attempt is told `L7R_LANE_ATTEMPT=<batch>-<n>` ([`ATTEMPT`]). The crate
 // checks mark each crate green at the attempt that ran it and stand on that mark where told to, saying `kept across fix-up <sha>`.
 // They keep no new green for it, so that the next landing's gate runs the check again (`l7r-gate`'s `rustc/across.rs`).
 
@@ -50,15 +48,15 @@ const CRATE_CHECKS: &[&str] = &["test", "test-counters", "cover"];
 // keeps it, and one test or coverage red among a fix-up's reds runs every suite again.
 const LINT_CHECKS: &[&str] = &["test", "test-counters", "cover", "hooks"];
 
-// The fourth word of [`ACROSS`]: the keep holds only in the crates the fix-up's commit does not touch (`rustc/across.rs` reads it).
+// A check's scope in [`ACROSS`]: the keep holds only in the crates the fix-up's commit does not touch (`rustc/across.rs` reads it).
 pub const UNTOUCHED: &str = "untouched";
 
-// A check's scope at `land-tier-checks` `fixup-partial`: the keep holds only where the fix-up's commit does not reach - a crate
+// A check's scope in [`ACROSS`]: the keep holds only where the fix-up's commit does not reach - a crate
 // none of whose kept key's inputs it changes (`rustc/across.rs`), a guard suite its paths do not select (`tests/hooks/hookrun.sh`,
 // `make hooks-test`'s `deps --own` over its files).
 pub const REACH: &str = "reach";
 
-// Every check a fix-up's attempt keeps at `fixup-partial`, whatever its reds' classes, at the least in the scope [`REACH`]
+// Every check a fix-up's attempt keeps, whatever its reds' classes, at the least in the scope [`REACH`]
 // ([`partial`]): the crate checks the rust-checks mark at an attempt, the lint, dead code and format among them, and the guard
 // suites.
 pub const PARTIAL: &[&str] = &[
@@ -137,7 +135,7 @@ pub fn keeps(units: &[String]) -> Vec<&'static str> {
         .collect()
 }
 
-// The checks a fix-up answering every red of `units` keeps at `fixup-partial`, each `<check>:<scope>` in [`PARTIAL`]'s order. One
+// The checks a fix-up answering every red of `units` keeps, each `<check>:<scope>` in [`PARTIAL`]'s order. One
 // the class table keeps ([`keeps`]) has the class's scope: `untouched` where [`untouched`], else the bare check, which is kept
 // everywhere. Every other has [`REACH`].
 #[must_use]
@@ -178,40 +176,23 @@ pub fn answered(line: &Value, entry: &Value) -> Option<Vec<String>> {
 // [`ACROSS`]'s value for an attempt of batch `id` over the commits `shas`: the checks kept where the attempt is the fix-up's own
 // (the module's doc), else none, and none where no check is kept. `line` is its fix-up's `fixup` line, `units` the reds that fix-up
 // answered ([`answered`]) and `commit` its commit. `then` and `now` are the main beneath the red attempt and beneath this one, each
-// a merge base with `origin/main`, "" where there is none. The checks are those the reds' classes keep or, where `partial`
-// (`land-tier-checks` is `fixup-partial`), every check of [`PARTIAL`], each at its own scope ([`partial`]).
+// a merge base with `origin/main`, "" where there is none. The checks are every one of [`PARTIAL`], each at its own
+// scope ([`partial`]).
 pub fn kept(
     (id, line, units): (&str, &Value, &[String]),
-    (commit, partial): (&str, bool),
+    commit: &str,
     (then, now): (&str, &str),
     shas: &[&str],
 ) -> Option<String> {
-    let checks = if partial {
-        self::partial(units)
-    } else {
-        keeps(units).into_iter().map(str::to_owned).collect()
-    };
+    let checks = partial(units);
     let carried: Vec<&str> = line["carried"]
         .as_array()?
         .iter()
         .filter_map(Value::as_str)
         .collect();
     let same = carried == shas && !then.is_empty() && then == now;
-    let scope = if partial {
-        String::new()
-    } else if untouched(units) {
-        format!(" {UNTOUCHED}")
-    } else {
-        String::new()
-    };
-    (same && !checks.is_empty()).then(|| {
-        format!(
-            "{} {id}-{} {}{scope}",
-            short(commit),
-            line["n"],
-            checks.join(",")
-        )
-    })
+    (same && !checks.is_empty())
+        .then(|| format!("{} {id}-{} {}", short(commit), line["n"], checks.join(",")))
 }
 
 // [`ACROSS`]'s value for an attempt over `shas` of batch `id` in `tree`, read from the lane's log and its fix-up's repair entry:
@@ -233,13 +214,7 @@ pub fn of(l: &Lane, id: &str, tree: &Path, shas: &[&str]) -> Option<String> {
             .to_owned()
     };
     let then = main(line["base"].as_str()?);
-    let partial = l7r_lane::tiers::fixup_partial(l.common);
-    kept(
-        (id, line, &units),
-        (&commit, partial),
-        (&then, &main("HEAD")),
-        shas,
-    )
+    kept((id, line, &units), &commit, (&then, &main("HEAD")), shas)
 }
 
 // What every gate of attempt `n` of batch `id` over `shas` in `tree` is told: its attempt [`ATTEMPT`], `<batch>-<n>`, and, where it

@@ -47,10 +47,10 @@ fn of(w: &World, event: &str) -> Vec<Value> {
     w.lane().into_iter().filter(own).collect()
 }
 
-// The landing's stand-in writes what each attempt was told to the common directory's `told`: its attempt, and what it keeps.
+// The landing's stand-in writes what each attempt was told to the common directory's `told`: its attempt.
 fn telling(w: &World) {
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
-    let told = "land:\n\t@echo \"$$L7R_LANE_ATTEMPT|$$L7R_KEPT_ACROSS\" >> \"$$(git rev-parse --path-format=absolute --git-common-dir)/told\"\n";
+    let told = "land:\n\t@echo \"$$L7R_LANE_ATTEMPT\" >> \"$$(git rev-parse --path-format=absolute --git-common-dir)/told\"\n";
     put(&w.clone, "Makefile", &makefile.replacen("land:\n", told, 1));
     git(&w.clone, &["commit", "-qam", "the told stand-in"]);
     git(&w.clone, &["push", "-q", "origin", "main"]);

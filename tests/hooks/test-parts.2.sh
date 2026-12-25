@@ -317,13 +317,13 @@ check "a fix-up told to keep no hooks stands on nothing" '! across "abc1234 lane
 check "a suite not marked at the red attempt stands on nothing" '! across "abc1234 lane-1-2 hooks" ac.sh > /dev/null && ! across "abc1234 lane-1-1 hooks" none.sh > /dev/null'
 check "a run told nothing stands on nothing" '! env -u L7R_KEPT_ACROSS bash "$A/hookrun.sh" --across "$A/g" ac.sh > /dev/null && ! across "abc1234" ac.sh > /dev/null'
 # feature 468 T203 (the GM 2026-12-05, "Validation re-runs only what the fix-up touched"): a fix-up's attempt told the scope `reach`
-# (land-tier-checks fixup-partial) stands a suite on its mark only where the fix-up's commit's paths do not select it - make
+# stands a suite on its mark only where the fix-up's commit's paths do not select it - make
 # hooks-test's HOOKS_REACHED, the suites `l7r-guard deps --own` names over the commit's files; unread (`!` or none), nothing stands
 reach() { env -u L7R_LANE_ATTEMPT L7R_KEPT_ACROSS="abc1234 lane-1-1 test,hooks reach" HOOKS_REACHED="$1" bash "$A/hookrun.sh" --across "$A/g" ac.sh; }
 check "a reach keep stands a suite the fix-up's paths do not select" '[ "$(reach " held.sh ")" = "k1b abc1234 lane-1-1" ] && [ "$(reach " ")" = "k1b abc1234 lane-1-1" ]'
 check "a reach keep runs a suite the fix-up's paths select, and any suite where the selection was not read" '! reach " held.sh ac.sh " > /dev/null && ! reach "!" > /dev/null && ! env -u HOOKS_REACHED L7R_KEPT_ACROSS="abc1234 lane-1-1 hooks reach" bash "$A/hookrun.sh" --across "$A/g" ac.sh > /dev/null'
 # review f261: a suite's own scope, `hooks:<scope>`, over the fourth word - `hooks:reach` reads the selection, bare `hooks` beside
-# scoped checks (a lint fix-up at fixup-partial) stands wherever marked
+# scoped checks (a lint fix-up) stands wherever marked
 own() { env -u L7R_LANE_ATTEMPT L7R_KEPT_ACROSS="abc1234 lane-1-1 $1" HOOKS_REACHED="$2" bash "$A/hookrun.sh" --across "$A/g" ac.sh; }
 check "a suite's own scope reach runs it where its fix-up's paths select it" '! own "test:untouched,hooks:reach" " ac.sh " > /dev/null && [ "$(own "test,hooks:reach,lint:reach" " held.sh ")" = "k1b abc1234 lane-1-1" ]'
 check "a bare hooks beside scoped checks stands though the paths select it" '[ "$(own "lint:reach,hooks" " ac.sh ")" = "k1b abc1234 lane-1-1" ]'

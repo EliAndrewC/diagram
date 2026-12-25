@@ -15,11 +15,11 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/gm_attributions.rs",
-      "citation": "// PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.baseline_shrinks"
+      "citation": "// PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.disclaimer_passes"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/gm_attributions.rs",
-      "citation": "// PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.disclaimer_passes"
+      "citation": "// PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.record_named"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/gm_attributions.rs",
@@ -81,14 +81,6 @@
       "name": "docs/guidance/maps/buildings.md"
     },
     {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/CLAUDE.md",
-      "name": "docs/settings/gm-attribution-baseline.jsonl"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/CLAUDE.md",
-      "name": "scripts/gates/l7r-gate.sh"
-    },
-    {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
       "name": "docs/gm-rulings.md"
     },
@@ -142,6 +134,10 @@
     },
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
+      "name": "503 T103"
+    },
+    {
+      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
       "name": "527 T79"
     },
     {
@@ -150,15 +146,7 @@
     },
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/ident.json",
-      "name": "docs/settings/gm-attribution-baseline.jsonl"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/ident.json",
       "name": "rust/gate/crates/checks/src/checks/gm_attributions.rs"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/ident.json",
-      "name": "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs"
     },
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/ident.json",
@@ -175,14 +163,6 @@
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/ident.json",
       "name": "rust/gate/crates/review_owed/src/reviews/coverage/tests.rs"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-22T22-18-38Z/commands.txt",
-      "name": "docs/settings/gm-attribution-baseline.jsonl"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/commands.txt",
-      "name": "docs/settings/gm-attribution-baseline.jsonl"
     },
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
@@ -450,10 +430,6 @@
     },
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/commands.txt",
-      "name": "docs/settings/gm-attribution-baseline.jsonl"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/commands.txt",
       "name": "527 T79"
     },
     {
@@ -552,10 +528,6 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/gm_attributions.rs",
-      "rule": "GM_ATTRIBUTION_NAMES_HIS_WORDS.baseline_shrinks"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/gm_attributions.rs",
       "rule": "GM_ATTRIBUTION_NAMES_HIS_WORDS.disclaimer_passes"
     },
     {
@@ -565,10 +537,6 @@
     {
       "file": "rust/gate/crates/checks/src/checks/gm_attributions.rs",
       "rule": "GM_ATTRIBUTION_NAMES_HIS_WORDS.second_hand_refused"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs",
-      "rule": "GM_ATTRIBUTION_NAMES_HIS_WORDS.baseline_shrinks"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs",

@@ -155,12 +155,9 @@ fn a_batch_red_only_in_lines_no_test_reaches_ejects_nothing_waits_frozen_and_lan
     );
     assert_eq!(w.origin_holds("fixed.txt"), "fixed");
     assert_eq!(w.origin_holds("a.txt"), "a");
-    // what each landing was told: a coverage gap's fix-up keeps the crates its commit does not touch
-    let kept = format!(
-        "lane-1-2|{} lane-1-1 test,test-counters,cover untouched",
-        &fixed[..10]
-    );
-    assert_eq!(told(&w), ["lane-1-1|".to_owned(), kept]);
+    // what each landing was told: which attempt it is
+    let kept = "lane-1-2";
+    assert_eq!(told(&w), ["lane-1-1", kept]);
     // the batch's ref is gone with it, and the late hand-in is the next batch's
     assert!(git(&w.clone, &["for-each-ref", fixup::REF]).is_empty());
     the_next_batch(&w, &l, &late);

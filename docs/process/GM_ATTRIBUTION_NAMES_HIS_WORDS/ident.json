@@ -24,18 +24,10 @@
   "self_assessment": [
     {
       "kind": "tool",
-      "what": "the rows left in docs/settings/gm-attribution-baseline.jsonl, counted by the command in a run's commands.txt"
-    },
-    {
-      "kind": "tool",
       "what": "the quotations of the GM still standing in the documents under docs/, counted by measurements/quotes-in-docs.sh"
     }
   ],
   "untested_by_design": [
-    {
-      "tests": "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs::a_bad_command_line_and_an_unwritable_baseline_are_told",
-      "why": "the command line's own refusals, no attribution read"
-    },
     {
       "tests": "rust/gate/crates/process_checks/src/checks/process_coverage/tests.rs",
       "why": "the notes' id lines and the coverage ledger's rows, splits and returns, which say nothing of where his words stand"

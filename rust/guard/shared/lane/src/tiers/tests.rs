@@ -7,10 +7,10 @@ use serde_json::{json, Value};
 
 use super::{builders_at, whole, RUN_FOLLOW_CAP, RUN_FOLLOW_DEPTH};
 use super::{
-    describe, describe_knobs, env_refusal, fixup_partial, hand_in_branch, host_io_report_only,
-    runner_dispatches, seconds, set, slot_wait_report_only, start_base, targets, By, Start,
-    BUILDER_COUNT, CHECK_TIER_CHECKS, CHECK_TIER_WAIT_S, HAND_IN_REF, HOST_IO_REPORT_ONLY,
-    LAND_TIER_CHECKS, LAND_TIER_WAIT_S, LANE_DISPATCH, SLOT_WAIT_REPORT_ONLY, START_BASE,
+    describe, describe_knobs, env_refusal, hand_in_branch, host_io_report_only, runner_dispatches,
+    seconds, set, slot_wait_report_only, start_base, targets, By, Start, BUILDER_COUNT,
+    CHECK_TIER_CHECKS, CHECK_TIER_WAIT_S, HAND_IN_REF, HOST_IO_REPORT_ONLY, LAND_TIER_WAIT_S,
+    LANE_DISPATCH, SLOT_WAIT_REPORT_ONLY, START_BASE,
 };
 // the light builders' count
 use super::{lights, lights_at, BUILDERS_LIGHT};
@@ -134,7 +134,6 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
         targets(&common, CHECK_TIER_CHECKS).unwrap(),
         ["rust-changed", "lint-changed", "hooks-changed"]
     );
-    assert_eq!(targets(&common, LAND_TIER_CHECKS).unwrap(), ["full"]);
     // a record that holds other switches and none of the knobs: the same
     write(
         t.path(),
@@ -163,15 +162,12 @@ fn each_knob_reads_each_value_it_takes() {
     let record = json!({
         "check-tier-checks": {"state": "rust-test"},
         "check-tier-wait-s": {"state": "30"},
-        "land-tier-checks": {"state": "full"},
         "land-tier-wait-s": {"state": "600"},
     });
     let (_t, common) = recorded("tiers-rest", &record);
     assert_eq!(targets(&common, CHECK_TIER_CHECKS).unwrap(), ["rust-test"]);
     assert_eq!(seconds(&common, CHECK_TIER_WAIT_S), Ok(30));
     assert_eq!(seconds(&common, LAND_TIER_WAIT_S), Ok(600));
-    // a knob that is none of seconds, asked for seconds, is 0
-    assert_eq!(seconds(&common, LAND_TIER_CHECKS), Ok(0));
 }
 
 #[test]
@@ -441,23 +437,6 @@ fn a_builder_reuse_no_build_takes_is_set_right() {
     let done = set(t.path(), BUILDER_REUSE, "warm", BY).unwrap();
     assert_eq!((done.from.as_str(), done.to.as_str()), ("hot", "warm"));
     assert!(describe(t.path()).contains("  builder-reuse      warm "));
-}
-
-// The landing tier's re-run after a fix-up is partial only where the record says `fixup-partial`; no record, `full`, or one that
-// does not read is the whole gate.
-#[test]
-fn a_fix_up_s_re_run_is_partial_only_where_the_record_says_fixup_partial() {
-    let (t, common) = recorded("tiers-partial", &json!({}));
-    assert!(!fixup_partial(&common));
-    set(t.path(), LAND_TIER_CHECKS, "fixup-partial", BY).unwrap();
-    assert!(fixup_partial(&common));
-    set(t.path(), LAND_TIER_CHECKS, "full", BY).unwrap();
-    assert!(!fixup_partial(&common));
-    let (_t, bad) = recorded(
-        "tiers-partial-bad",
-        &json!({"land-tier-checks": {"state": "partial"}}),
-    );
-    assert!(!fixup_partial(&bad));
 }
 
 // The lane's runner dispatches only where the record says `runner`; no record, or one that does not read, is the session's.

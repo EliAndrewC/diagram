@@ -3,7 +3,6 @@
   "start-base": {"takes": ["origin", "develop"], "default": "origin"},
   "check-tier-checks": {"takes": "targets", "default": "rust-changed lint-changed hooks-changed"},
   "check-tier-wait-s": {"takes": "seconds", "default": "0"},
-  "land-tier-checks": {"takes": ["full", "fixup-partial"], "default": "full"},
   "land-tier-wait-s": {"takes": "seconds", "default": "0"},
   "review-tier": {"takes": ["builder", "staged-to-develop", "develop-to-main"], "default": "develop-to-main"},
   "builders": {"takes": "count", "default": "4"},

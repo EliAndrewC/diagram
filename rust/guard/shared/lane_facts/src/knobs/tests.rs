@@ -291,7 +291,6 @@ fn a_value_a_knob_does_not_take_is_refused_with_the_values_it_takes() {
         "start-base": {"state": "staging"},
         "check-tier-checks": {"state": "rust-test  hooks-test"},
         "check-tier-wait-s": {"state": "-1"},
-        "land-tier-checks": {"state": "quick"},
         "land-tier-wait-s": {"state": "a while"},
     });
     let (t, common) = recorded("tiers-refused", &record);
@@ -300,7 +299,6 @@ fn a_value_a_knob_does_not_take_is_refused_with_the_values_it_takes() {
         ("start-base", "start-base takes origin, develop, not \"staging\""),
         ("check-tier-checks", "check-tier-checks takes make targets, a space between (rust-test hooks-test), not \"rust-test  hooks-test\""),
         ("check-tier-wait-s", "check-tier-wait-s takes a whole number of seconds, not \"-1\""),
-        ("land-tier-checks", "land-tier-checks takes full, fixup-partial, not \"quick\""),
         ("land-tier-wait-s", "land-tier-wait-s takes a whole number of seconds, not \"a while\""),
     ];
     for (name, said) in want {

@@ -204,17 +204,6 @@ fn beside_minutes(w: &World, m: f64) {
     std::fs::write(&path, out).unwrap();
 }
 
-// The gate after a fix-up told what it keeps across it (`land-tier-checks` `fixup-partial`).
-fn fixup_partial(w: &World) {
-    let by = l7r_lane::tiers::By {
-        why: "468 T203's test",
-        who: "test",
-        utc: "2026-12-05T18:30:00Z",
-    };
-    let knob = l7r_lane::tiers::LAND_TIER_CHECKS;
-    l7r_lane::tiers::set(&w.clone, knob, "fixup-partial", by).unwrap();
-}
-
 // The check's `reply` under `other`, not the commit `fixed` the batch waits on, is refused, saying which.
 fn refused_under(w: &World, other: &str, fixed: &str, reply: &str) {
     let file = w.dir.path().join("check-other.md");
@@ -234,7 +223,6 @@ fn refused_under(w: &World, other: &str, fixed: &str, reply: &str) {
 fn a_red_review_joins_the_gate_s_one_pass_reds_to_one_fix_up_whose_arrival_records_it_fixed_and_the_batch_lands_whole(
 ) {
     let w = review_world_with("lane-snapshot-review-red", TOLD);
-    fixup_partial(&w);
     std::fs::write(w.common.join("gap"), "a.txt - lines no test reaches: 3\n").unwrap();
     let one = w.on_develop("T01", "a.txt", "a\n");
     let two = w.on_develop("T02", "b.txt", "b\n");

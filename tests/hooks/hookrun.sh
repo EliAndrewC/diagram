@@ -139,10 +139,10 @@ across_of() { # <gitdir> <guard>: `<key> <sha> <attempt>` where the fix-up keeps
   local sha at checks scope key
   read -r sha at checks scope _ <<< "${L7R_KEPT_ACROSS:-}"
   [ -n "${checks:-}" ] || return 1
-  # `hooks` takes the fourth word's scope, `hooks:<scope>` its own (review f261: at fixup-partial a lint fix-up's suites bare, a
+  # `hooks` takes the fourth word's scope, `hooks:<scope>` its own (review f261: a lint fix-up's suites bare, a
   # coverage gap's `hooks:reach`)
   case ",$checks," in *,hooks,*) ;; *,hooks:*) scope=${checks#*hooks:}; scope=${scope%%,*} ;; *) return 1 ;; esac
-  # the scope `reach` (468 T203, land-tier-checks fixup-partial): a suite the fix-up's paths select (HOOKS_REACHED, make
+  # the scope `reach` (468 T203): a suite the fix-up's paths select (HOOKS_REACHED, make
   # hooks-test's `deps --own` over its commit's files) runs, and every suite where that selection was not read (`!` or unset)
   if [ "${scope:-}" = reach ]; then case "${HOOKS_REACHED:-!}" in '!' | *" $2 "*) return 1 ;; esac; fi
   key=$(awk -v a="$at" '$1 == a && NF >= 2 { k = $2 } END { if (k != "") print k; else exit 1 }' "$1/hooks-test/$2.attempts" 2>/dev/null) || return 1

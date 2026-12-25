@@ -2,8 +2,8 @@
 
 use std::path::Path;
 
-use super::{cli, BASELINE, NAMES};
-use crate::checks::tests::{based, commit, put, repo};
+use super::{cli, NAMES};
+use crate::checks::tests::{put, repo};
 
 fn run(root: &Path, mode: &[&str]) -> crate::checks::Outcome {
     let mut args: Vec<String> = mode.iter().map(|s| (*s).to_owned()).collect();
@@ -207,118 +207,9 @@ fn each_naming_form_is_matched_and_a_plain_mention_is_not() {
     for said in ["the GM's notes", "asked the GM", "GM review", "a GM review"] {
         assert!(!NAMES.is_match(said).unwrap(), "{said}");
     }
-}
-
-// Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.baseline_shrinks.
-#[test]
-fn the_baseline_lists_the_old_ones_and_only_shrinks() {
-    let root = tree("gma-base");
-    assert_eq!(run(&root, &["--seed"]).code, 0);
-    assert_eq!(run(&root, &[]).code, 0);
-    let seeded = std::fs::read_to_string(root.join(BASELINE)).unwrap();
-    assert_eq!(seeded.lines().count(), 2);
-    assert!(seeded.contains("\"kind\":\"claim\""));
-    assert_eq!(run(&root, &["--seed"]).code, 1);
-    // a line moved keeps it listed; its text edited owes the pointer
-    put(
-        &root,
-        PAGE,
-        "<p>new</p>\n\n<!-- the GM's ruling, 2026-07:\n dry plots are rectangles -->\n",
-    );
-    assert_eq!(run(&root, &[]).code, 0);
-    put(
-        &root,
-        PAGE,
-        "<!-- the GM's ruling, 2026-07: dry plots are squares -->\n",
-    );
-    let out = run(&root, &[]);
-    assert!(out.stderr.contains(&format!("{PAGE}:1: a comment")));
-    assert!(out.stderr.contains("no longer found (fixed or edited) - drop it: scripts/gates/l7r-gate.sh check gm-attributions --prune"));
-    // the fix: the pointer, then the prune
-    put(
-        &root,
-        PAGE,
-        "<!-- the GM's ruling, 2026-07: dry plots are squares (docs/gm-rulings.md) -->\n",
-    );
-    put(&root, "docs/gm-rulings.md", "x");
-    assert_eq!(run(&root, &[]).code, 1);
-    assert_eq!(run(&root, &["--prune"]).code, 0);
-    assert_eq!(
-        std::fs::read_to_string(root.join(BASELINE))
-            .unwrap()
-            .lines()
-            .count(),
-        1
-    );
-    assert_eq!(run(&root, &[]).code, 0);
-}
-
-// Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.baseline_shrinks.
-#[test]
-fn an_entry_the_merge_base_lacks_is_refused() {
-    let root = tree("gma-grow");
-    commit(&root);
-    based(&root);
-    assert_eq!(run(&root, &["--seed"]).code, 0); // no baseline at the base: the first one is free
-    assert_eq!(run(&root, &[]).code, 0);
-    commit(&root);
-    based(&root);
-    put(
-        &root,
-        RUST,
-        "//     square - CANON: the GM's ruling of 2026-07-26\n",
-    );
-    let gone = std::fs::read_to_string(root.join(BASELINE)).unwrap();
-    std::fs::remove_file(root.join(BASELINE)).unwrap();
-    assert_eq!(run(&root, &["--seed"]).code, 0);
-    let out = run(&root, &[]);
-    assert_eq!(out.code, 1);
-    assert!(out
-        .stderr
-        .contains("which the merge base's copy does not list - the baseline only shrinks"));
-    assert!(gone.lines().count() == 2);
-}
-
-// At a hand-in the baseline is held to the copy at the base it names: an entry a staged batch below that base added is not the work's, and
-// one the work adds, uncommitted on the base, is.
-// Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.baseline_shrinks.
-#[test]
-fn at_a_hand_in_the_baseline_is_held_to_the_base_it_names() {
-    let root = tree("gma-hand-in");
-    assert_eq!(run(&root, &["--seed"]).code, 0);
-    commit(&root);
-    based(&root);
-    let grow = |rel: &str| {
-        put(
-            &root,
-            rel,
-            "//     square - CANON: the GM's ruling of 2026-07-26\n",
-        );
-        std::fs::remove_file(root.join(BASELINE)).unwrap();
-        assert_eq!(run(&root, &["--seed"]).code, 0);
-    };
-    grow("rust/phases/src/staged.rs");
-    commit(&root);
-    let base = l7r_gate_core::record::repo::git(&root, &["rev-parse", "HEAD"]);
-    let at = || l7r_gate_core::delta_base::with(base.trim(), || run(&root, &[]));
-    assert_eq!(run(&root, &[]).code, 1);
-    assert_eq!(at().code, 0);
-    grow("rust/phases/src/work.rs");
-    let out = at();
-    assert_eq!(out.code, 1);
-    assert!(out.stderr.contains("work.rs") && !out.stderr.contains("staged.rs"));
-}
-
-#[test]
-fn a_bad_command_line_and_an_unwritable_baseline_are_told() {
-    let root = tree("gma-usage");
+    // a bad command line is told
     assert_eq!(cli(&["--nope".to_owned()]).code, 2);
     assert_eq!(cli(&["a".to_owned(), "b".to_owned()]).code, 2);
-    let none = repo("gma-none");
-    assert_eq!(run(&none, &["--seed"]).code, 1);
-    assert_eq!(run(&none, &["--prune"]).code, 0);
-    assert!(!none.join(BASELINE).exists());
-    assert_eq!(run(&root, &["--prune"]).code, 0);
 }
 
 // A procedure document's prose line is read, not only its CANON claim lines; a line that says no record of the GM's words backs it is not

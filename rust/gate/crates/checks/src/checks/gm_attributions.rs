@@ -21,28 +21,18 @@
 // Whether the record named really holds those words is not checked. The comments paraphrase rather than quote, so a mechanical match of
 // words would refuse most correct pointers; a pointer to the wrong record passes, and is the reviewers' to catch.
 //
-// THE BASELINE (`docs/settings/gm-attribution-baseline.jsonl`) lists the attributions that had no pointer when the check began, too many
-// to mend at once. Each is keyed by its file and its whitespace-normalized text, not its line, so an edit elsewhere on the page keeps it
-// listed; editing the comment itself changes its text, so the edited comment owes its pointer. A listed one is not refused; one not
-// listed is. The baseline only shrinks: an entry the merge base's copy lacks is refused, `--prune` drops the entries no longer found and
-// adds none, and `--seed` writes the list only where there is none. Fixing a listed comment is page work, which waits for the research
-// switch (`docs/settings/switches.json`).
-//
 // A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
 
-use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_records::features::lookup::PATTERN;
-use serde_json::{json, Value};
 
-use super::{git_text, Outcome};
+use super::Outcome;
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-gm-attributions";
-const BASELINE: &str = "docs/settings/gm-attribution-baseline.jsonl";
 const PAGES: &str = "research/questions";
 const PROCEDURES: [&str; 2] = [
     "docs/guidance/maps/buildings.md",
@@ -80,14 +70,8 @@ struct Found {
     line: usize,
     kind: &'static str,
     says: String,
-    key: String,
-    excerpt: String,
     // A pointer it names that does not exist.
     missing: Option<String>,
-}
-
-fn normalized(text: &str) -> String {
-    text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 // The words by which `text` names a ruling of the GM's, and the first pointer it gives, if any (none of them resolves). `None` when it
@@ -116,14 +100,11 @@ fn unbacked(root: &Path, text: &str) -> Option<(String, Option<String>)> {
 
 fn found(root: &Path, file: &str, line: usize, kind: &'static str, text: &str) -> Option<Found> {
     let (says, missing) = unbacked(root, text)?;
-    let flat = normalized(text);
     Some(Found {
         file: file.to_owned(),
         line,
         kind,
         says,
-        key: l7r_base::sha256::hex(flat.as_bytes())[..16].to_owned(),
-        excerpt: flat.chars().take(120).collect(),
         missing,
     })
 }
@@ -219,112 +200,31 @@ fn findings(root: &Path) -> Vec<Found> {
     out
 }
 
-// A baseline's rows and their `(file, key)`s, in its order.
-fn rows(text: &str) -> Vec<(Value, (String, String))> {
-    text.lines()
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .map(|v| {
-            let id = (
-                v["file"].as_str().unwrap_or("").to_owned(),
-                v["key"].as_str().unwrap_or("").to_owned(),
-            );
-            (v, id)
-        })
-        .collect()
-}
-
-fn row(f: &Found) -> String {
-    json!({"file": f.file, "key": f.key, "kind": f.kind, "says": f.says, "excerpt": f.excerpt})
-        .to_string()
-        + "\n"
-}
-
-// The entries of the merge base's baseline, where the base has one; at a hand-in, of the base it names
-// (`l7r_gate_core::delta_base`).
-fn base_ids(root: &Path) -> Option<BTreeSet<(String, String)>> {
-    let base = l7r_gate_core::delta_base::of(root);
-    let spec = format!("{}:{BASELINE}", base.trim());
-    if base.trim().is_empty() || git_text(root, &["cat-file", "-t", &spec]).trim() != "blob" {
-        return None;
-    }
-    Some(
-        rows(&git_text(root, &["show", &spec]))
-            .into_iter()
-            .map(|(_, id)| id)
-            .collect(),
-    )
-}
-
-// PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.baseline_shrinks
-fn refusals(root: &Path, listed: &[(Value, (String, String))], found: &[Found]) -> String {
-    let ids: BTreeSet<(String, String)> = listed.iter().map(|(_, id)| id.clone()).collect();
+// PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.record_named
+fn refusals(found: &[Found]) -> String {
     let mut out = String::new();
-    for f in found
-        .iter()
-        .filter(|f| !ids.contains(&(f.file.clone(), f.key.clone())))
-    {
+    for f in found {
         let pointer = f
             .missing
             .as_ref()
             .map_or_else(String::new, |p| format!(" ({p} does not exist)"));
         let _ = writeln!(out, "check-gm-attributions: {}:{}: a {} names a ruling of the GM's (\"{}\") with no pointer to his recorded words{pointer} - {FIX}", f.file, f.line, f.kind, f.says);
     }
-    let now: BTreeSet<(String, String)> = found
-        .iter()
-        .map(|f| (f.file.clone(), f.key.clone()))
-        .collect();
-    for (file, key) in ids.difference(&now) {
-        let _ = writeln!(out, "check-gm-attributions: {BASELINE} lists {file} {key}, no longer found (fixed or edited) - drop it: scripts/gates/l7r-gate.sh check gm-attributions --prune");
-    }
-    if let Some(base) = base_ids(root) {
-        for (file, key) in ids.difference(&base) {
-            let _ = writeln!(out, "check-gm-attributions: {BASELINE} gained {file} {key}, which the merge base's copy does not list - the baseline only shrinks: take the entry out and give the attribution its pointer ({FIX})");
-        }
-    }
     out
 }
 
-fn write(root: &Path, text: &str) -> Outcome {
-    match std::fs::write(root.join(BASELINE), text) {
-        Ok(()) => Outcome::out(String::new()),
-        Err(e) => Outcome::refuse(format!(
-            "check-gm-attributions: cannot write {BASELINE}: {e}\n"
-        )),
-    }
-}
-
 pub(super) fn cli(args: &[String]) -> Outcome {
-    let (mode, rest) = match args.first().map(String::as_str) {
-        Some(m @ ("--prune" | "--seed")) => (m, &args[1..]),
-        _ => ("", args),
-    };
+    let rest = args;
     if rest.len() > 1 || rest.first().is_some_and(|a| a.starts_with("--")) {
-        return Outcome::usage("usage: l7r-gate check gm-attributions [--prune | --seed] [ROOT]\n");
+        return Outcome::usage("usage: l7r-gate check gm-attributions [ROOT]\n");
     }
     let root = PathBuf::from(rest.first().map_or(".", String::as_str));
-    let have = std::fs::read_to_string(root.join(BASELINE)).ok();
     let found = findings(&root);
-    match (mode, have) {
-        ("--seed", Some(_)) => Outcome::refuse(format!("check-gm-attributions: {BASELINE} exists and only shrinks - --prune drops the entries no longer found\n")),
-        ("--seed", None) => write(&root, &found.iter().map(row).collect::<String>()),
-        ("--prune", None) => Outcome::out(String::new()),
-        ("--prune", Some(have)) => {
-            let now: BTreeSet<(String, String)> = found.iter().map(|f| (f.file.clone(), f.key.clone())).collect();
-            let kept: String = rows(&have)
-                .into_iter()
-                .filter(|(_, id)| now.contains(id))
-                .map(|(v, _)| v.to_string() + "\n")
-                .collect();
-            write(&root, &kept)
-        }
-        (_, have) => {
-            let said = refusals(&root, &rows(&have.unwrap_or_default()), &found);
-            if said.is_empty() {
-                Outcome::out(String::new())
-            } else {
-                Outcome::refuse(said)
-            }
-        }
+    let said = refusals(&found);
+    if said.is_empty() {
+        Outcome::out(String::new())
+    } else {
+        Outcome::refuse(said)
     }
 }
 
