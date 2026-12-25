@@ -25,3 +25,12 @@ a widened ask or a stop for a ruling nobody needed. The cycle holds the handover
   a batch whose changed blocks have no CLEAR.
   - Where the cycle falls short: the plan's wording is linted only here, after FAITHFUL, so an unlabeled figure the drafter could have
     mended stops a finished cycle. A task is open on it.
+- `draft_sized_to_ask`: a long draft is slow because of what is read for it, not because of its writing: one first spec took 11.6 minutes,
+  10.5 of them before a word was written. What was traced through the code is traced again by the task's builder, who opens the spec in
+  about one run of four and their own plan section in nearly all.
+  - The size is the sign the drafter can see of having gone too far. A cap in tooling would invite a cut to the byte, as the general bar
+    for a document did: the slow feature's two files both stood within 100 bytes of it.
+- `plan_drafted_beside_review`: a review seldom changes what the plan rests on, so the drafter need not stand idle through it.
+  - The scratch file is there because a later round's reviewer is given every change in the feature's directory, and would read the plan
+    as part of the spec's change.
+  - The verdict waits until the draft is reported, so that one agent is never told two things at once.

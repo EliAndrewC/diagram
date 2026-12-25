@@ -1,0 +1,148 @@
+The commands behind results.md, run 2026-12-25 from the session transcripts of this machine (~/.claude/projects).
+
+=== steps.sh - the steps of each cycle: steps.sh 11 > steps.tsv
+set -u
+S=~/.claude/projects/-diagram/dee7e504-e8dc-424a-812b-0370fcfbf1fd/subagents
+for m in $(grep -lE '"agentType": ?"spec-cycle"' $S/*.meta.json | xargs ls -t | head -${1:-10}); do
+ t=${m%.meta.json}.jsonl; echo "# $(basename $t .jsonl)"
+ jq -r 'select(.type=="user" and (.message.content|type)=="string")|[.timestamp,"PROMPT",(.message.content|gsub("\n";" ")|.[0:330])]|@tsv' $t
+ jq -r 'select(.type=="assistant")|.timestamp as $s|.message.content[]?|select(.type=="text")|select(.text|test("^spec-cycle [0-9]+"))|[$s,"REPLY",(.text|gsub("\n";" ")|.[0:240])]|@tsv' $t
+ grep -oE 'agentId: a[0-9a-f]+' $t | sort -u | cut -d' ' -f2 | while read id; do a=$S/agent-$id.jsonl; [ -f $a ]||continue
+  k=$(jq -r .agentType $S/agent-$id.meta.json)
+  jq -r -s --arg k $k 'def ts: sub("\\.[0-9]+Z$";"Z")|fromdateiso8601;
+   [.[]|select(.timestamp!=null and (.type=="user" or .type=="assistant"))] as $r
+   | [range(0;$r|length)|select($r[.].type=="user" and (($r[.].message.content|type)=="string" or (($r[.].message.content|type)=="array" and ($r[.].message.content[0].type?=="text"))))] as $p
+   | range(0;$p|length) as $i | $p[$i] as $a | ((if $i+1<($p|length) then $p[$i+1] else ($r|length) end)-1) as $b
+   | ([$r[$a:$b+1][]|select(.type=="assistant")]|group_by(.message.id)|map(.[-1].message.usage.output_tokens//0)|add//0) as $o
+   | [$r[$a].timestamp,$k,((($r[$b].timestamp|ts)-($r[$a].timestamp|ts))/6|round/10|tostring)+" min",($o|tostring)+" out",($r[$a].message.content|if type=="array" then .[0].text else . end|gsub("\n";" ")|.[0:90])]|@tsv' $a
+ done | sort
+done
+
+=== table.py - one line a cycle, from steps.tsv
+import re
+from datetime import datetime as D,timedelta as T
+p=lambda s:D.fromisoformat(s.replace('Z','+00:00'))
+runs=[];
+for l in open('/tmp/standalone-s1585-steps.tsv'):
+    c=l.rstrip('\n').split('\t')
+    if l[0]=='#': runs.append([l[2:].strip(),[],[]]);continue
+    if c[1]=='PROMPT': runs[-1][1].append(p(c[0]))
+    elif c[1]!='REPLY':
+        m=float(c[2].split()[0]); 
+        if m>0: runs[-1][2].append((p(c[0]),c[1],m,int(c[3].split()[0]),c[4]))
+print('run\tstart (UTC)\twall\tdraft\treviews\tfixes\tplan reviews\tno agent at work\tdrafter output tokens')
+for r,ps,s in runs[:10]:
+    first=[];fix=[];rev=[];pr=[];last=None
+    for t,k,m,o,x in s:
+        if k=='spec-amend':
+            cont='being continued' in x or 'NOTIFICATION' in x or 'Stop hook' in x
+            if x.startswith('Feature') : first.append(m)
+            elif cont and first and not fix: first.append(m)
+            elif cont: (first if '525' and m>9 else fix).append(m)
+            else: fix.append(m)
+        elif 'MODE 4' in x: pr.append(m)
+        else: rev.append(m)
+    end=max(t+T(minutes=m) for t,_,m,_,_ in s); st=min(ps)
+    iv=sorted((t,t+T(minutes=m)) for t,_,m,_,_ in s);cov=T();cur=st
+    for a,b in iv:
+        a=max(a,cur)
+        if b>a: cov+=b-a;cur=b
+    w=(end-st).total_seconds()/60
+    f=lambda v:' + '.join('%g'%z for z in v) or '-'
+    n=re.search(r'eature (?:specs/\S*?)?(\d{3})|specs/(?:open/features/)?(\d{3})',' '.join(x[4] for x in s)); 
+    print('\t'.join([(n[1] or n[2]),st.strftime('%m-%d %H:%MZ'),'%.1f'%w,f(first),f(rev),f(fix),f(pr),'%.1f'%(w-cov.total_seconds()/60),str(sum(o for _,k,_,o,_ in s if k=='spec-amend'))]))
+
+=== draft.py - a first draft's minutes before its first write, and after
+import json,glob,re,os
+from datetime import datetime as D
+S=os.path.expanduser('~/.claude/projects'); p=lambda s:D.fromisoformat(s.replace('Z','+00:00'))
+out=[]
+for m in glob.glob(S+'/*/*/subagents/*.meta.json'):
+    if '"spec-amend"' not in open(m).read(): continue
+    f=m.replace('.meta.json','.jsonl')
+    if os.path.getmtime(f)<D(2026,12,19).timestamp(): continue
+    first=None;w=None;calls=0;bytes_=0;edits=0;end=None;kind=None;feat=None
+    for l in open(f):
+        r=json.loads(l);t=r.get('timestamp');c=(r.get('message') or {}).get('content')
+        if r.get('type')=='user' and (isinstance(c,str) or (c and c[0].get('type')=='text')):
+            s=c if isinstance(c,str) else c[0]['text']
+            k=re.search(r"first (spec|plan)\b",s,re.I)
+            if first and w and k is None: break
+            if k and 'verdict' not in s[:200]:
+                if first and w:
+                    break
+                first=p(t);kind=k[1].lower();w=None;calls=edits=0
+                g=re.search(r'Feature (\d+)',s);feat=g[1] if g else feat
+        if r.get('type')=='assistant' and first:
+            end=p(t)
+            for x in c or []:
+                if x.get('type')!='tool_use':continue
+                i=x['input'];cmd=i.get('command','')
+                if w is None and ((x['name']=='Write' and re.search(kind+r'\.md$',i.get('file_path',''))) or re.search(r'cat >\s*\S*'+kind+r'\.md',cmd)):
+                    w=p(t);bytes_=len(i.get('content') or cmd)
+                elif w is None: calls+=1
+                else: edits+=1
+    if first and w: out.append((first,feat,kind,(w-first).seconds/60,(end-w).seconds/60,calls,edits,bytes_))
+for o in sorted(out)[-24:]: print(o[0].strftime('%m-%dT%H:%MZ'),o[1],o[2],'to first write %.1f min, after %.1f; %d calls before, %d after; %d bytes written'%o[3:])
+
+=== calls.sh - one agent's calls: calls.sh <agent id>
+S=~/.claude/projects/-diagram/dee7e504-e8dc-424a-812b-0370fcfbf1fd/subagents
+jq -r 'select(.type=="assistant")|.timestamp[11:19] as $s|(.message.usage.output_tokens|tostring) as $o|.message.content[]?|select(.type=="tool_use")|[$s,$o,.name,((.input.command//.input.file_path//.input.message//"")|tostring|gsub("\n";" ")|.[0:170]),((.input.content//.input.new_string//"")|length|tostring),((.input.old_string//"")|length|tostring)]|@tsv' $S/agent-$1.jsonl
+
+=== reads.py - what runs open of a spec or a plan: reads.py builder|spec-fidelity|spec-fidelity-verify
+import json,glob,re,os,collections,sys,time
+S=os.path.expanduser('~/.claude/projects'); since=time.time()-7*86400
+marks={'story':r'User Stor(y|ies)','why-priority':r'Why this priority','indep-test':r'Independent Test','acceptance':r'Acceptance Scenarios|\*\*Given\*\*','edge':r'### Edge Cases','FR':r'\*\*FR-\d+','SC':r'\*\*SC-\d+','entities':r'Key Entities','assumptions':r'## Assumptions','choices':r'## Choices','history':r'## Review history','why/scope':r'^.*## (Why|Scope)\b',
+'P:summary':r'## Summary','P:technical':r'## Technical Context','P:rules':r'## (Rules|Constitution) Check','P:structure':r'## Project Structure','P:decisions':r'^.*### D\d+|\*\*D\d+','P:complexity':r'## Complexity'}
+rows=[]
+def run(f):
+    first=None; use={}; got=collections.defaultdict(set); by=set(); nb=collections.Counter(); txt=''
+    for l in open(f,errors='replace'):
+        try:r=json.loads(l)
+        except:continue
+        m=r.get('message') or {}; c=m.get('content')
+        if r.get('type')=='user':
+            if first is None: first=c if isinstance(c,str) else ' '.join(x.get('text','') for x in c or [] if isinstance(x,dict))
+            for x in c if isinstance(c,list) else []:
+                if isinstance(x,dict) and x.get('type')=='tool_result' and x.get('tool_use_id') in use:
+                    t=x.get('content'); t=t if isinstance(t,str) else ' '.join(y.get('text','') for y in t or [] if isinstance(y,dict))
+                    for k in use[x['tool_use_id']]:
+                        nb[k]+=len(t)
+                        for n,p in marks.items():
+                            if (n[:2]=='P:')==(k!='spec') and re.search(p,t,re.M): got[k].add(n)
+        elif r.get('type')=='assistant':
+            for x in c or []:
+                if x.get('type')=='text': txt=x['text'] 
+                if x.get('type')=='tool_use':
+                    i=json.dumps(x['input'])
+                    if x['name'] in('Edit','Write','Agent'):continue
+                    k=[]
+                    if re.search(r'specs/[^ "\\]*spec\.md',i):k.append('spec')
+                    if re.search(r'specs/[^ "\\]*plan\.md',i):k.append('plan')
+                    if 'plan-section' in i:k.append('section')
+                    if k:use[x['id']]=k
+    return first or '',got,nb,txt
+kind=sys.argv[1]
+if kind=='builder':
+    fs=[f for f in glob.glob(S+'/-diagram--worktrees-*/*.jsonl') if re.search(r'worktrees-(b|light)\d+/',f)]
+else:
+    fs=[m.replace('.meta.json','.jsonl') for m in glob.glob(S+'/*/*/subagents/*.meta.json') if os.path.getmtime(m)>since and '"%s'%kind in open(m).read()]
+fs=[f for f in fs if os.path.exists(f) and os.path.getmtime(f)>since]
+n=0;sees=collections.Counter();m=collections.defaultdict(collections.Counter);by=collections.defaultdict(list);cite=collections.Counter()
+for f in fs:
+    first,got,nb,txt=run(f)
+    if kind=='builder':
+        g=re.search(r'BUILDER-BRIEF (\S+)',first)
+        if not g or g[1].startswith('standalone'):continue
+    n+=1
+    for k in nb: sees[k]+=1; by[k].append(nb[k])
+    for k in got:
+        for x in got[k]:m[k][x]+=1
+    for x,p in {'FR':r'FR-\d+','SC':r'SC-\d+','story':r'\bUS\d|[Uu]ser stor','edge':r'[Ee]dge case','D':r'\bD\d+\b','assumption':r'[Aa]ssumption','figure':r'figure'}.items():
+        if re.search(p,txt):cite[x]+=1
+print(kind,'runs',n,'open',dict(sees),'median bytes',{k:sorted(v)[len(v)//2] for k,v in by.items()})
+for k in m:print(' ',k,m[k].most_common())
+print('  last message cites',cite.most_common())
+
+=== sizes
+git ls-tree -r --name-only staging | grep -E 'features/<n>-.*/(spec|plan).md' and git cat-file -s staging:<path>; tasks: the files of tasks/ by the same listing

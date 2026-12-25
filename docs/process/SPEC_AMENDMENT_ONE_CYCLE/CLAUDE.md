@@ -18,6 +18,11 @@ dispatches; an amendment reviewed by hand outside a cycle breaks `one_agent_runs
   SETTLED:`, `NOT RULABLE`).
 - `plan_review_inside`: after FAITHFUL and before it closes, the cycle has the plan blocks owed a review judged by a fresh reviewer, and
   commits a CLEAR. BLOCKED, a refusal or a block still owed ends it STOPPED.
+- `draft_sized_to_ask`: a first spec is about 3 KB and 1 KB for each point the GM agreed, a first plan about 2 KB and 0.7 KB for each
+  decision (GUESS), from the templates. The drafter reads for the words it writes, traces no design through the code and measures nothing
+  new: how a task does its work is its builder's plan section.
+- `plan_drafted_beside_review`: where a first plan is asked with the first spec, the drafter writes it to a scratch file while round 1
+  judges the spec, and commits it, aligned, once the spec is FAITHFUL.
 
 No escape: a cycle that cannot keep one stops and says why. The round cap is `ROUND_ARBITER_RULES_AT_TRIPWIRE`'s, the later round's diff
 `LATER_ROUND_READS_DIFF`'s, and what a plan block owes `PLAN_REVIEWED_BEFORE_TICK`'s.

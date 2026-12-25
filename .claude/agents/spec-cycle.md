@@ -22,7 +22,8 @@ carries:
   path, made off `staging`'s tip so the session never waits on its own tree (477 T656), or the coordinator's tree
   (`/diagram/.worktrees/coordinator`; the key `coordinator_hooks.rs` writes, `CLONE=` until 476 T16); and `FEATURE=<the number>` (its
   directory is the one `specs/open/features/<number>-*` names);
-- `WHAT=<what to draft>`: an amendment to the spec, to the plan, or a new feature's first spec, in a sentence;
+- `WHAT=<what to draft>`: an amendment to the spec, to the plan, or a new feature's first spec, with its first plan where asked, in a
+  sentence;
 - `HEADING=<the request.md section that holds the GM's words>`;
 - `TASK=<T<n>>` where the amendment serves a task line of `tasks.md` (optional);
 <!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted -->
@@ -92,9 +93,8 @@ this cycle are `request.md` and its `request/` parts as they stood at `<START>`,
 below ends ` REQUEST_AT=<START>.`: each reads the request there (`git -C <TREE> show <START>:<path>`), and on that key
 `review_round_hooks.rs` leaves the request's files out of a later round's diff. Words the GM adds mid-cycle, committed or not,
 are the NEXT amendment's: never sent on, named in your reply (step 7). WHY (RN-187, the GM 2026-12-12): 483 T29-T31's cycle read
-request.md live; it moved four times in the run (07:03, 07:06, 07:31, 07:37), the amendment widened to T32 and T33 at round 2,
-round 3's reviewer judged an uncommitted request.md hunk the diff carried, and the cycle took five rounds (its saved replies 07:01 to 07:44), the cap's arbiter ruling the fifth. Frozen
-at the start rather than at round 1's draft, so drafter and judge read one text (477 plan, T389).
+request.md live; it moved four times in the run, the amendment widened, and the cycle took five rounds. Frozen at the start, so
+drafter and judge read one text (`docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.md`).
 
 ## The loop
 
@@ -128,6 +128,12 @@ at the start rather than at round 1's draft, so drafter and judge read one text 
    `spec-fidelity-verify` - dispatch it as `spec-fidelity` every round and let the guard route it. Wait for its reply with
    `make wait-reply FORM=spec-fidelity` (above). A refusal by a guard is answered as
    its message says (the prompt amended, never an escape token you were not given) and the dispatch sent again once.
+   <!-- PROCESS: SPEC_AMENDMENT_ONE_CYCLE.plan_drafted_beside_review -->
+   A FIRST SPEC WITH ITS FIRST PLAN (S1585): in the same turn as round 1's dispatch, `SendMessage` the drafter `Draft the first plan
+   on the spec at <sha>, to /tmp/spec-cycle-<FEATURE>/plan.md alone, while the spec is reviewed. REQUEST_AT=<START>.` Wait for the
+   review, then for this report (`PRIOR=` the draft's, `REPLY=` `<FEATURE>-plan-draft.md`), and only then send the verdict. The
+   FAITHFUL message adds `Then align the plan's draft to the spec as passed, commit it as plan.md and report that commit.`; step 5
+   reviews it, and it has no round of its own here. A `NOT RULABLE` or a fifth round leaves the draft where it is, named in your reply.
 3. **Read the verdict word** - the reply's last `FAITHFUL`, `CHANGES REQUIRED` or `NOT-REVIEWABLE`:
    - `CHANGES REQUIRED`: `SendMessage` the round-1 `spec-amend` (above): `Apply this spec-fidelity verdict, round <n>, on commit
      <sha>, to <WHAT>. REQUEST_AT=<START>. The verdict, verbatim:` then the whole reply as its saved file holds it; wait with `make wait-reply

@@ -7,6 +7,10 @@
     },
     {
       "file": ".claude/agents/spec-amend.md",
+      "citation": "<!-- PROCESS: SPEC_AMENDMENT_ONE_CYCLE.draft_sized_to_ask -->"
+    },
+    {
+      "file": ".claude/agents/spec-amend.md",
       "citation": "<!-- PROCESS: SPEC_AMENDMENT_ONE_CYCLE.one_agent_runs_loop -->"
     },
     {
@@ -16,6 +20,10 @@
     {
       "file": ".claude/agents/spec-amend.md",
       "citation": "<!-- PROCESS: SPEC_AMENDMENT_ONE_CYCLE.open_items_ruled_in_round -->"
+    },
+    {
+      "file": ".claude/agents/spec-amend.md",
+      "citation": "<!-- PROCESS: SPEC_AMENDMENT_ONE_CYCLE.plan_drafted_beside_review -->"
     },
     {
       "file": ".claude/agents/spec-cycle.md",
@@ -32,6 +40,10 @@
     {
       "file": ".claude/agents/spec-cycle.md",
       "citation": "<!-- PROCESS: SPEC_AMENDMENT_ONE_CYCLE.open_items_ruled_in_round -->"
+    },
+    {
+      "file": ".claude/agents/spec-cycle.md",
+      "citation": "<!-- PROCESS: SPEC_AMENDMENT_ONE_CYCLE.plan_drafted_beside_review -->"
     },
     {
       "file": ".claude/agents/spec-cycle.md",
@@ -104,6 +116,10 @@
     },
     {
       "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.md",
+      "name": "S1585"
+    },
+    {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.md",
       "name": "461 T129"
     },
     {
@@ -171,11 +187,19 @@
       "name": "477 T389"
     },
     {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/measurements/results/2026-12-25T20-03-59Z/results.md",
+      "name": "S1585"
+    },
+    {
       "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/why.md",
       "name": "docs/process/audits/review-cycle-agents.md"
     }
   ],
   "rules": [
+    {
+      "file": ".claude/agents/spec-amend.md",
+      "rule": "SPEC_AMENDMENT_ONE_CYCLE.draft_sized_to_ask"
+    },
     {
       "file": ".claude/agents/spec-amend.md",
       "rule": "SPEC_AMENDMENT_ONE_CYCLE.one_agent_runs_loop"
@@ -187,6 +211,10 @@
     {
       "file": ".claude/agents/spec-amend.md",
       "rule": "SPEC_AMENDMENT_ONE_CYCLE.open_items_ruled_in_round"
+    },
+    {
+      "file": ".claude/agents/spec-amend.md",
+      "rule": "SPEC_AMENDMENT_ONE_CYCLE.plan_drafted_beside_review"
     },
     {
       "file": ".claude/agents/spec-amend.md",
@@ -207,6 +235,10 @@
     {
       "file": ".claude/agents/spec-cycle.md",
       "rule": "SPEC_AMENDMENT_ONE_CYCLE.open_items_ruled_in_round"
+    },
+    {
+      "file": ".claude/agents/spec-cycle.md",
+      "rule": "SPEC_AMENDMENT_ONE_CYCLE.plan_drafted_beside_review"
     },
     {
       "file": ".claude/agents/spec-cycle.md",

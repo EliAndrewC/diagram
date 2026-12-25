@@ -63,3 +63,20 @@
     (43 rounds) and a fresh one in 124 s (11). Of 78 cycle reports 32 told of a stop: 11 on an item not settled, 8 on the plan's
     wording after FAITHFUL.
 - **Reopens**: a rule of the cycle found in its agent's file that this card does not hold.
+
+## The draft sized to what was asked, and the plan beside the review (2026-12-25, S1585)
+
+- **Weighed**: shorter templates alone, a cap on the size held by a check, a bound on what the drafter reads with a size as its sign, or a
+  cheaper model for the draft; and the plan drafted after the spec's review or beside it. The GM asked why a small feature's spec took so
+  long (his words of 2026-12-25, S1585's title).
+- **Rejected**: shorter templates alone: the slow feature's drafter never opened one. They are shortened all the same, by the parts that
+  builders and reviewers seldom read.
+- **Rejected**: a check on the size: a drafter would trim to it, and trimming is not where the minutes go.
+- **Rejected**: a cheaper model: untried, and it needs a trial of its own on recorded cases.
+- **Taken**: `draft_sized_to_ask` and `plan_drafted_beside_review`, both held by the agents' files. The sizes are a GUESS from feature
+  528's two files and the overflow specs.
+- **Measurements**: the ten latest cycles by step, and what builders and reviewers open.
+  - `measurements/results/2026-12-25T20-03-59Z/` - feature 525's first spec and plan took 46.2 minutes, 22.0 of them the two drafts; 27%
+    of 1,788 builder runs opened a spec.
+- **Reopens**: either of the next two features drafted this way over 30 minutes from dispatch to a CLEAR plan (a GUESS; about 24 is
+  expected of four points), or a reviewer or builder stopped by something a short draft left out.
