@@ -59,8 +59,8 @@ each task that deletes one looks for that itself. Since 2026-12-25 it also takes
 - **The five drafts** are task sections with no id: once this amendment is passed each is filed (`make task-add`, the draft its `SECTION=`) with
   the wait the table gives, and its id put here and on the waits of T57, T70, T71, T75 and T77. The draft then goes. T57 stays held until
   its first task is on its wait. T100 was filed on 2026-12-25, before this amendment was reviewed.
-- **The links**, made in a tree that compiles: `legacy-hand-authored-pool` to `pool/legacy`, `l7r/diagram` to `../map-data`, `docs/settings` to `../.settings`.
-- **What a link does not serve**, looked up 2026-12-25, each site named in its folder's first task:
+- **The links** (made where code compiles): `legacy-hand-authored-pool` to `pool/legacy`, `l7r/diagram` to `../map-data`, `docs/settings` to `../.settings`.
+- **What a link does not serve** (2026-12-25), each site named in its folder's first task:
   - `git ls-files`, `ls-tree` and `grep` over the old path see one link, and `git show <commit>:<old path>` fails: a check of what
     changed would find nothing and pass;
   - `git add` of a path beyond the link is refused: `make tiers`, `make step-back-off`;
