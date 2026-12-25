@@ -235,3 +235,4 @@ The rounds of 2026-12-19 in full: `spec-history.md`.
 
 - 2026-12-19, a feature's task as a file, round 2: FAITHFUL.
 - 2026-12-25, edits onto `develop` (FR-014), round 1: CHANGES REQUIRED, 3 items (edits' ground; no tests; plan D3), applied.
+- 2026-12-25, edits onto `develop` (FR-014), round 2: FAITHFUL.
