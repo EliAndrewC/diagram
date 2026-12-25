@@ -30404,16 +30404,14 @@
  "rust/mode_a/src/programs.rs::blocks#the programs page's tables": {
   "body": "35f5df3408be1c2b",
   "claim": "the programs page's tables - NONE: rendered from the declaration, deciding nothing; the page's own claims are in `docs/guidance/maps/building-programs.md`",
-  "code": "53cd68089be03306",
-  "core": "01fea717c8d1fb1e",
-  "date": "2026-11-21",
-  "note": "plumbing: it maps each `types.json:<id>` marker pair in the page text to the byte span of its contents and decides nothing physical; the import path the change moved does not alter it",
+  "code": "59e12731f8ec854c",
+  "core": "428ba3f194398890",
+  "date": "2026-12-25",
+  "note": "indexes the byte spans of the page's marked blocks by name; text parsing only, nothing physical decided",
   "pages": {},
-  "reads": "c36aef973b5a5794",
+  "reads": "60730821cd4aaf4f",
   "research": "",
   "rests": [],
-  "triage": "touched",
-  "triaged": "2026-12-18",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/programs.rs::long#the programs page's tables": {
