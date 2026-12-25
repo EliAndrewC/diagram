@@ -231,3 +231,4 @@ Of this spec, none of them the GM's words. The simpler route was taken in each.
 - 2026-12-25, round 1: CHANGES REQUIRED, 6 items (quick failure `develop` has; compiling never quick; answer within ten minutes; no limit on
   reruns; 10 chance cases; S972 stays open), applied.
 - 2026-12-25, round 2: CHANGES REQUIRED, 1 item (what a promoted batch may add), applied.
+- 2026-12-25, round 3: FAITHFUL.
