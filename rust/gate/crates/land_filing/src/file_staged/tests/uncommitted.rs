@@ -11,6 +11,7 @@ use super::{at_tip, with_task, World, PLAN_MD, STAGED, TASKS_MD};
 // were, the clone at its own commit beside the tip and nothing laid onto the tip's text (the pages tree, where no session runs, still
 // carries them: `carried`). The next filing finds nothing of its own to file.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
+// Asserts FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout.
 #[test]
 fn the_session_s_uncommitted_lines_stand_as_they_were_under_a_committed_filing() {
     let w = World::new("file-staged-carried-over", STAGED);

@@ -9,6 +9,7 @@ use super::super::{World, STAGED};
 // A pick that refuses to start - an untracked file in its way in the scratch tree, here a post-checkout hook's - stops the filing,
 // `staging` unmoved, the commit and git's words named.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
+// Asserts FILING_REPLAYED_NEVER_MERGED.own_commits_replayed.
 #[test]
 fn a_pick_that_refuses_to_start_stops_the_filing_with_staging_unmoved() {
     let w = World::on_git("file-staged-replay-refused", STAGED);

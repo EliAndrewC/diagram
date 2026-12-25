@@ -28,6 +28,7 @@ fn filing(root: &Path, base: &str, tasks: Option<&str>, plan: Option<&str>) -> S
     sha
 }
 
+// Asserts FILING_REPLAYED_NEVER_MERGED.held_commit_skipped.
 #[test]
 fn a_filing_the_tip_holds_by_content_is_held_and_no_other_is() {
     let (_dir, root) = repo("filed-held");

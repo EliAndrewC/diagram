@@ -12,6 +12,7 @@ cost: one run of stops.sh (minutes) and a hand classification of each stop
 last-audited: never
 cadence-days: 14
 ---
+<!-- PROCESS: FILING_REPLAYED_NEVER_MERGED.own_commits_replayed -->
 477 T577 counted every merge stop of 2026-12-15 - file-staged's STOPPED lines, the sync-in stops, the runner's handout
 refusals, the builders' hand-in carry stops, the coordinator's hand merges and the lane's take-main and eject-revert conflicts -
 by file and by cause, and proposed a structural fix for each top cause, filed as 477 T588 (roll-overs by one writer), T589 (one

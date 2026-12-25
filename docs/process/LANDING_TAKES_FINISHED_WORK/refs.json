@@ -78,6 +78,8 @@
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/why.md",
+    "docs/process/FILING_REPLAYED_NEVER_MERGED/history.md",
+    "docs/process/FILING_REPLAYED_NEVER_MERGED/refs.json",
     "docs/process/PAID_CI_RUN_CONDITIONS/history.md",
     "docs/process/PAID_CI_RUN_CONDITIONS/refs.json",
     "docs/process/PAID_CI_RUN_CONDITIONS/why.md",

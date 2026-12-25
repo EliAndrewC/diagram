@@ -195,6 +195,7 @@ fn a_closing_that_owes_what_closing_owes_is_held_back_with_the_push_s_reasons() 
 // A file filed beside a held directory files again when the clone changes it further. `staging` takes such a filing in a commit of its own
 // that the clone's commit is no ancestor of, so the clone's next change to the same lines would meet `staging`'s copy as a second change
 // from their older common ancestor, and stop. The clone's commit merged with the held filing is kept, so what was filed is common ground.
+// Asserts FILING_REPLAYED_NEVER_MERGED.held_place_by_ref.
 #[test]
 fn a_file_filed_beside_a_held_directory_files_again_once_the_clone_changes_it_further() {
     // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
@@ -252,6 +253,7 @@ fn a_file_filed_beside_a_held_directory_files_again_once_the_clone_changes_it_fu
 
 // A held filing beside another agent's draft: the clone never moves - its own commit merged with the held filing is kept as its ref, the
 // draft untouched - and where a hand-in changed the drafted file, nothing changes for the clone: no checkout to name.
+// Asserts FILING_REPLAYED_NEVER_MERGED.held_place_by_ref.
 #[test]
 fn a_filing_aside_that_holds_back_keeps_the_clone_s_merge_as_its_ref() {
     // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
@@ -309,6 +311,7 @@ fn a_filing_aside_that_holds_back_keeps_the_clone_s_merge_as_its_ref() {
 // A file filed beside a held directory, filed from a held tree (`land --file-onto-staging`, a `develop` handout filing the clone's HEAD):
 // the clone's own commit merged with the held filing is kept as its ref, the clone and its uncommitted edit untouched, and its next round
 // on the same lines files.
+// Asserts FILING_REPLAYED_NEVER_MERGED.held_place_by_ref.
 #[test]
 fn a_held_filing_from_a_held_tree_keeps_the_clone_beside_staging_by_ref_and_its_next_round_files() {
     // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
@@ -380,6 +383,7 @@ fn a_held_filing_from_a_held_tree_keeps_the_clone_beside_staging_by_ref_and_its_
 // The clone's next round filed through the held tree's door again (the next `develop` handout): the door merges the clone's kept ref first,
 // as `make file-staged` does, and drops it once a filing holds nothing back. The clone's HEAD taken alone would stop on the lines filed
 // beside the held directory.
+// Asserts FILING_REPLAYED_NEVER_MERGED.held_place_by_ref.
 #[test]
 fn a_held_tree_s_filing_of_the_clone_s_next_round_takes_its_kept_ref_and_drops_it_once_nothing_is_held(
 ) {
@@ -437,6 +441,7 @@ fn a_held_tree_s_filing_of_the_clone_s_next_round_takes_its_kept_ref_and_drops_i
 
 // A held filing from a held tree beside the clone's other states: with another agent's draft in the clone, the clone is untouched all the
 // same, its merge kept as its ref; a released pool tree filing its own HEAD (`make task-add`'s) moves itself, the clone untouched.
+// Asserts FILING_REPLAYED_NEVER_MERGED.held_place_by_ref.
 #[test]
 fn a_held_filing_from_a_held_tree_keeps_the_clone_s_merge_or_moves_the_tree_that_filed_its_own_head(
 ) {

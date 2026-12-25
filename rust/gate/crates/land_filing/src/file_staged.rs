@@ -382,6 +382,7 @@ fn requests_split(tree: &Path, changed: &str) -> Result<Vec<String>, String> {
 // At the pages door no session runs, so step 5 is done here: the tree is moved to the tip by a plain checkout, which carries its
 // uncommitted work. Where that checkout would overwrite an edit, the edits are laid onto the tip's text ([`carried`]); where they do
 // not lay, the tree is left at `head` and the second value says so.
+// PROCESS: FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout
 fn filed_aside(
     tree: &Path,
     head: &str,
@@ -416,6 +417,7 @@ const UNDER: &str = "moved under the filing";
 // Where the tree's HEAD no longer stands at `from`, the commit the filing read, because another writer committed there while the filing
 // ran, the note that it is left there; else none. Without this the filing's checkout would move the clone off that writer's commit,
 // leaving the commit on no ref.
+// PROCESS: FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout
 fn under(tree: &Path, from: &str, to: &str) -> Result<Option<String>, String> {
     let now = must(tree, &["rev-parse", "HEAD"])?;
     Ok((now != from).then(|| {
@@ -510,6 +512,8 @@ fn on_first_parent_line(tree: &Path, head: &str, tip: &str) -> Result<bool, Stri
 // `head` brought onto `tip`, and how: itself where `tip` is on its first-parent line (a fast-forward), a merge that keeps the tip as its
 // first parent where `head` holds `tip` off that line, else `head`'s own commits replayed onto `tip`. Where the replay stops, a clean
 // merge of a tree that merged `staging` in itself ([`own_merge::merged`]), else the files that stop it, the tree put back at `head`.
+// PROCESS: FILING_REPLAYED_NEVER_MERGED.own_commits_replayed
+// PROCESS: FILING_REPLAYED_NEVER_MERGED.own_merge_taken
 fn brought(tree: &Path, head: &str, tip: &str) -> Result<Result<(String, String), Stop>, String> {
     let subject = format!(
         "file-staged: the clone's {} filed onto staging {}",
@@ -840,6 +844,8 @@ fn committed_only(tree: &Path, between: Option<&dyn Fn()>) -> Result<Reply, Stri
 // stands on `staging`'s line and no hand merge of `staging` there makes a second merge base. That is a plain checkout, never a reset,
 // and the clone is left where it stands where a commit was made under the filing or the checkout stops on uncommitted work. Then its
 // kept ref is set, or dropped where nothing was held.
+// PROCESS: FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout
+// PROCESS: FILING_REPLAYED_NEVER_MERGED.held_place_by_ref
 fn clone_moved(
     tree: &Path,
     head: &str,

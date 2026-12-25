@@ -47,6 +47,7 @@ fn chmod(path: &Path) {
 // The ledger's rows written while the replay runs: NOT VERIFIED, `staging` unmoved, the clone untouched at its commits and its ledger as it
 // stands.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
+// Asserts FILING_REPLAYED_NEVER_MERGED.end_verified.
 #[test]
 fn an_unverified_replay_s_end_files_nothing_and_leaves_the_clone_as_it_stands() {
     let (w, head, handed) = raced(
@@ -71,6 +72,7 @@ fn an_unverified_replay_s_end_files_nothing_and_leaves_the_clone_as_it_stands() 
 // A commit of the ledger's rows made on the replay while it runs: NOT VERIFIED on the replay's line, the clone untouched at its own
 // commits.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
+// Asserts FILING_REPLAYED_NEVER_MERGED.end_verified.
 #[test]
 fn a_commit_made_on_the_replay_under_the_filing_files_nothing() {
     let hook = format!("echo 'a row' >> {LEDGER} && git commit -qam 'the ledger row'");
@@ -90,6 +92,7 @@ fn a_commit_made_on_the_replay_under_the_filing_files_nothing() {
 // A writer that moves the scratch tree back off the clone's filing while the replay runs - the replay's end lost the clone's own file, its
 // line short - files nothing, the file named, the clone at its own commit; the next filing, no writer, files it.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
+// Asserts FILING_REPLAYED_NEVER_MERGED.end_verified.
 #[test]
 fn a_replay_that_lost_a_file_is_never_filed_and_the_next_filing_files_it() {
     let (w, head, handed) = raced(

@@ -34,6 +34,8 @@ fn their_commit(w: &World, rel: &str) {
     git(&w.root, &["commit", "-qm", "483: the spec-cycle's commit"]);
 }
 
+// Asserts FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout.
+// Asserts FILING_REPLAYED_NEVER_MERGED.own_commits_replayed.
 #[test]
 fn a_filing_replaying_onto_a_moved_tip_leaves_the_coordinator_s_tree_where_a_commit_made_meanwhile_stands(
 ) {
@@ -110,6 +112,7 @@ fn a_filing_replaying_onto_a_moved_tip_leaves_the_coordinator_s_tree_where_a_com
 
 // The kept ref's three cases: none, or one HEAD already holds, files HEAD itself; one HEAD does not hold files HEAD merged with it;
 // one that does not merge cleanly with HEAD files HEAD, the filing's own merge saying what stops.
+// Asserts FILING_REPLAYED_NEVER_MERGED.held_place_by_ref.
 #[test]
 fn a_filing_files_head_merged_with_the_kept_ref_only_where_head_lacks_it_and_it_merges() {
     use super::super::kept_ref::{from, set, REF};
@@ -148,6 +151,7 @@ fn a_filing_files_head_merged_with_the_kept_ref_only_where_head_lacks_it_and_it_
 
 // A filing that held nothing back drops the clone's kept ref only where the clone still stands at the head it filed: a clone that moved on
 // keeps it for its next filing.
+// Asserts FILING_REPLAYED_NEVER_MERGED.held_place_by_ref.
 #[test]
 fn a_filing_holding_nothing_keeps_the_ref_of_a_clone_that_moved_on() {
     use super::super::kept_ref::{beside, set, REF};
@@ -175,6 +179,7 @@ fn a_filing_holding_nothing_keeps_the_ref_of_a_clone_that_moved_on() {
 // A clone whose HEAD holds `staging`'s tip only as the second parent of a hand merge (`git merge --no-edit staging`, as a stopped filing's
 // words say) is filed by a merge that keeps `staging`'s tip first. A fast-forward to that HEAD would make the clone's line `staging`'s
 // first-parent line, and the correctness tier, which follows that line from `develop`, would run over commits that lack `develop`'s own.
+// Asserts FILING_REPLAYED_NEVER_MERGED.own_merge_taken.
 #[test]
 fn a_clone_holding_staging_off_its_first_parent_line_is_filed_by_a_merge_keeping_staging_first() {
     let w = World::new("file-staged-second-parent", STAGED);

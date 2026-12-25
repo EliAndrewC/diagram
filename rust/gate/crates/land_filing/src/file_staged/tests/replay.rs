@@ -21,6 +21,8 @@ fn merges_since(w: &World, since: &str) -> String {
     )
 }
 
+// Asserts FILING_REPLAYED_NEVER_MERGED.own_commits_replayed.
+// Asserts FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout.
 #[test]
 fn a_diverged_clone_is_replayed_onto_staging_commit_by_commit_and_moved_there() {
     let w = World::new("file-staged-replay", STAGED);
@@ -78,6 +80,7 @@ fn a_diverged_clone_is_replayed_onto_staging_commit_by_commit_and_moved_there() 
 
 // A commit of the clone's whose change a hand-in made too (one of several, so git's patch ids differ) is picked empty and skipped:
 // the replay makes the others alone.
+// Asserts FILING_REPLAYED_NEVER_MERGED.held_commit_skipped.
 #[test]
 fn a_commit_whose_change_the_tip_holds_is_skipped_by_the_replay() {
     let w = World::new("file-staged-replay-empty", STAGED);
@@ -100,6 +103,8 @@ fn a_commit_whose_change_the_tip_holds_is_skipped_by_the_replay() {
 }
 
 // One commit of the clone's laid on the tip a hand-in moved, the clone moved there and the reply saying so.
+// Asserts FILING_REPLAYED_NEVER_MERGED.own_commits_replayed.
+// Asserts FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout.
 #[test]
 fn a_tip_a_hand_in_moved_is_replayed_onto_and_the_clone_moves_there() {
     let w = World::new("file-staged-merge", STAGED);
@@ -173,6 +178,8 @@ fn filed_beside(tag: &str, base: &[&str], tip: &[&str], plan: &[&str]) -> (World
 // A clone left off `staging` since an earlier filing replayed its task-add there replays it again: git's patch ids differ, staging having
 // archived the two boxes above it since. Git's clean pick would lay the box a second time with the same words, and `taken_ids` would stop
 // every later filing. The replay skips a filing the tip holds whole, and the clone, with nothing of its own left, is moved onto the tip.
+// Asserts FILING_REPLAYED_NEVER_MERGED.held_commit_skipped.
+// Asserts FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout.
 #[test]
 fn a_task_filing_the_tip_holds_by_id_and_words_is_not_replayed_again() {
     let tip = ["T12", "T15", "T16", "T17"];
@@ -198,6 +205,7 @@ fn a_task_filing_the_tip_holds_by_id_and_words_is_not_replayed_again() {
 
 // What is not held of a filing: its box under other words, a box it removes that the tip still holds, a plan line the tip lacks, or
 // no box at all - each replayed, never skipped.
+// Asserts FILING_REPLAYED_NEVER_MERGED.held_commit_skipped.
 #[test]
 fn a_filing_the_tip_does_not_hold_whole_is_not_held() {
     let base = ["T12", "T13", "T14"];
@@ -232,6 +240,7 @@ fn a_filing_the_tip_does_not_hold_whole_is_not_held() {
 }
 
 // The held tree's door (`file_from`) never moves the clone: a "nothing to file" there says the clone was left where it stands.
+// Asserts FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout.
 #[test]
 fn nothing_to_file_off_the_clone_s_own_head_says_the_clone_was_not_moved() {
     let (w, sha) = filed_beside(

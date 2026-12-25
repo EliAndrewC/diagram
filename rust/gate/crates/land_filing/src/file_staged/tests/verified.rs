@@ -14,6 +14,7 @@ const LEDGER: &str = "docs/records/review-ledger/2026-11.md";
 // A commit made in the clone while a filing runs aside of another agent's draft stays at the clone's HEAD, the reply saying so: the filing
 // takes the clone by ref, and moves it onto the tip only where its HEAD still stands where the filing read it. A checkout made without
 // asking would drop that commit.
+// Asserts FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout.
 #[test]
 fn a_commit_made_in_the_clone_under_a_filing_run_aside_is_kept() {
     let w = super::with_a_foreign_draft("file-staged-aside-raced");
@@ -50,6 +51,7 @@ fn a_commit_made_in_the_clone_under_a_filing_run_aside_is_kept() {
 // A swap lost to a hand-in while a commit was made in the clone: the next try runs in the filing's scratch tree from `staging`'s new tip
 // and the filing's own commit, never over the clone, so it files, the commit made meanwhile at the clone's HEAD and left for the next
 // filing.
+// Asserts FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout.
 #[test]
 fn a_lost_swap_with_a_commit_made_under_it_files_and_keeps_the_commit() {
     let w = World::new("file-staged-lost-raced", STAGED);
@@ -94,6 +96,7 @@ fn standing(root: &Path) -> PathBuf {
 
 // A swap lost while the filing's own scratch tree took a commit: the next try never merges over it - the filing stops, `staging` as the
 // hand-in left it, the clone untouched at its HEAD.
+// Asserts FILING_REPLAYED_NEVER_MERGED.end_verified.
 #[test]
 fn a_lost_swap_with_a_commit_made_in_the_scratch_tree_stops_the_filing() {
     let w = World::new("file-staged-lost-aside", STAGED);

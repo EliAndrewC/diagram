@@ -185,6 +185,7 @@ fn off_staged_on_each_ground_nothing_is_done() {
     assert_eq!(said.code, 1, "{}", said.stderr);
 }
 
+// Asserts FILING_REPLAYED_NEVER_MERGED.own_commits_replayed.
 #[test]
 fn a_filing_on_staging_s_own_tip_is_a_fast_forward_and_nothing_left_is_nothing_to_file() {
     let w = World::new("file-staged-ff", STAGED);
@@ -241,6 +242,7 @@ fn filed_under(w: &World) -> bool {
     asked.status.success()
 }
 
+// Asserts FILING_REPLAYED_NEVER_MERGED.own_commits_replayed.
 #[test]
 fn a_conflict_the_carry_s_rules_resolve_is_resolved_and_one_they_cannot_stops_with_staging_unmoved()
 {
@@ -487,6 +489,8 @@ fn the_tick_s_own_paths_are_a_feature_directory_s_archive_and_done_records_alone
 // The session's own commit, made on the sync's merge of `origin/main`, filed onto `staging` from a held tool tree, the clone's HEAD and its
 // uncommitted work untouched; the merge and main's commits are left to the taking of main. Refused in a tree not clean, on a sha naming
 // nothing and where `hand-in-base` is not `staged`; once filed, nothing to file.
+// Asserts FILING_REPLAYED_NEVER_MERGED.own_commits_replayed.
+// Asserts FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout.
 #[test]
 fn the_sync_s_merge_is_filed_from_a_held_tree_and_the_clone_is_untouched() {
     let w = World::new("file-staged-from", STAGED);
@@ -555,6 +559,7 @@ fn the_sync_s_merge_is_filed_from_a_held_tree_and_the_clone_is_untouched() {
 // A filing that puts a task id on a second task line - here beside a hand-in that filed another task under the same id - stops with
 // `staging` unmoved, naming the id; a fix filed after it files. The hand-in's box has other words, since one the tip holds with the same
 // words is that filing again, and is skipped.
+// Asserts FILING_REPLAYED_NEVER_MERGED.held_commit_skipped.
 #[test]
 fn a_filing_that_puts_a_task_id_on_a_second_line_stops_with_staging_unmoved() {
     let w = World::new("file-staged-taken", STAGED);
@@ -586,6 +591,7 @@ fn a_filing_that_puts_a_task_id_on_a_second_line_stops_with_staging_unmoved() {
 
 // The filing from a held tree where the clone's commit and a hand-in both changed one code file: stopped, `staging` unmoved, the file
 // named; a staged change in the held tree refused; with no `staging`, refused; outside a repository, not filed.
+// Asserts FILING_REPLAYED_NEVER_MERGED.own_commits_replayed.
 #[test]
 fn a_filing_from_a_held_tree_that_no_rule_finishes_stops_with_staging_unmoved() {
     let w = World::new("file-staged-from-stop", STAGED);
@@ -720,6 +726,7 @@ fn a_filing_commits_the_coordinator_s_own_paths_and_leaves_another_agent_s_draft
 // A hand-in on `staging` changed the very file an agent is drafting in the clone: the filing is replayed aside and `staging` moved, but the
 // clone's checkout of the tip would overwrite the draft. So the clone stays at its commit (whose replay `staging` holds), the draft
 // untouched, and the reply says how to move it once the draft is committed.
+// Asserts FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout.
 #[test]
 fn a_tip_that_changed_the_drafted_file_leaves_the_clone_at_its_commit_and_the_draft_alone() {
     let w = with_a_foreign_draft("file-staged-foreign-tip");

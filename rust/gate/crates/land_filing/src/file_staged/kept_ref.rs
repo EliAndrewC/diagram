@@ -14,10 +14,12 @@ use super::super::unfinished::{git, merge_tree};
 use super::{must, Done};
 
 // The clone's own commit merged with the last held filing's tip, where a filing held something back.
+// PROCESS: FILING_REPLAYED_NEVER_MERGED.held_place_by_ref
 pub const REF: &str = "refs/worktree/l7r-file-staged-kept";
 
 // The commit a filing of `tree` files: its HEAD `head`, merged with [`REF`] where that stands and `head` does not hold it; `head`
 // itself where the two do not merge cleanly (the filing's merge onto `staging` then says what stops).
+// PROCESS: FILING_REPLAYED_NEVER_MERGED.held_place_by_ref
 pub fn from(tree: &Path, head: &str) -> Result<String, String> {
     let Some(kept) = tip(tree, REF)? else {
         return Ok(head.to_owned());
@@ -75,6 +77,7 @@ pub(super) fn of_clone(clone: &Path, head: &str) -> Result<String, String> {
 //
 // A filing that held nothing back, or whose every change was held back so that `staging` did not move, drops the clone's [`REF`] where
 // the clone's HEAD is still `head`.
+// PROCESS: FILING_REPLAYED_NEVER_MERGED.held_place_by_ref
 pub fn beside(
     tree: &Path,
     clone: &Path,

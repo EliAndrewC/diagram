@@ -73,6 +73,7 @@ fn changed(root: &Path, sha: &str, path: &str) -> Result<(Vec<String>, Vec<Strin
 }
 
 // Whether `sha` is a task filing whose every change `rev` holds (see the top of this file).
+// PROCESS: FILING_REPLAYED_NEVER_MERGED.held_commit_skipped
 pub fn held(root: &Path, sha: &str, rev: &str) -> Result<bool, String> {
     let names = lines(
         &git(

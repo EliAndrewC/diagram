@@ -89,6 +89,7 @@ fn page_commit(pages: &std::path::Path, text: &str) -> String {
     git(pages, &["rev-parse", "HEAD"])
 }
 
+// Asserts FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout.
 #[test]
 fn the_pages_tree_s_commits_are_filed_onto_staging_and_the_tree_stands_at_its_tip() {
     let w = World::new("file-pages", STAGED);
@@ -303,6 +304,7 @@ pub(super) fn merged_on(
 
 // A queue's end after a criss-cross, each side having merged the same two commits: the replay leaves the pages tree's merge out, so
 // tasks.md stays as `staging` has it. A checks brief that `staging` holds as a stub and the session appended to takes the session's text.
+// Asserts FILING_REPLAYED_NEVER_MERGED.own_commits_replayed.
 #[test]
 fn a_criss_cross_merge_and_a_checks_brief_the_session_appended_to_file_by_the_rules() {
     let w = World::new("file-pages-crossed", STAGED);
@@ -436,6 +438,7 @@ fn no_pages_tree_reply_names_make_file_staged() {
 // A filing from the pages door whose tree's move to the tip stops on a session's untracked file the tip adds: the tree left at its own
 // commit and the move named - to `staging` where nothing was held, to its own merge with the tip where a page session's draft spec was held
 // back.
+// Asserts FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout.
 #[test]
 fn a_pages_filing_whose_move_stops_leaves_the_tree_and_names_where_to_go() {
     for (tag, held) in [

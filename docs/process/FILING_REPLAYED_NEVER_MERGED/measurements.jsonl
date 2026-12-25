@@ -1,0 +1,1 @@
+{"date": "2026-12-15", "command": "A=2026-12-15T00:00:00Z B=2026-12-16T00:00:00Z bash docs/records/measurements/2026-12-15/477-t577-merge-stops/stops.sh", "window": "2026-12-15, 27 merge episodes", "result": "7 stops in 4 episodes from a second merge base in the coordinator's tree, one of them 42 messages, 9.3 minutes and 29.3M cache-read tokens"}

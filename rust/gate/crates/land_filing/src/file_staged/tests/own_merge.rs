@@ -39,6 +39,7 @@ fn stops(w: &World, pages: &Path, [tip, head]: [&str; 2]) {
 }
 
 // Catches the replay's stop on a commit the tree's own merge settled, which no merge made again gets past while `staging` moves.
+// Asserts FILING_REPLAYED_NEVER_MERGED.own_merge_taken.
 #[test]
 fn a_conflict_the_tree_s_own_merge_settled_files_though_staging_moved_since() {
     let w = World::new("file-pages-own-merge", STAGED);
@@ -58,6 +59,7 @@ fn a_conflict_the_tree_s_own_merge_settled_files_though_staging_moved_since() {
     assert_eq!(git(&pages, &["rev-parse", "HEAD"]), filed);
 }
 
+// Asserts FILING_REPLAYED_NEVER_MERGED.own_merge_taken.
 #[test]
 fn a_conflict_with_what_staging_took_after_the_merge_still_stops() {
     let w = World::new("file-pages-own-merge-conflict", STAGED);
@@ -67,6 +69,7 @@ fn a_conflict_with_what_staging_took_after_the_merge_still_stops() {
 }
 
 // A tree that merged nothing of `staging`'s stops as before, though its end would merge clean: its second commit took the first back.
+// Asserts FILING_REPLAYED_NEVER_MERGED.own_merge_taken.
 #[test]
 fn a_tree_that_never_merged_staging_stops_though_its_end_would_merge() {
     let w = World::new("file-pages-no-merge", STAGED);
@@ -80,6 +83,7 @@ fn a_tree_that_never_merged_staging_stops_though_its_end_would_merge() {
 }
 
 // A commit of `develop`'s that the tree holds and `staging` lacks is never brought by a page tree's filing.
+// Asserts FILING_REPLAYED_NEVER_MERGED.own_merge_taken.
 #[test]
 fn a_tree_holding_a_commit_of_develop_s_that_staging_lacks_stops() {
     let w = World::new("file-pages-own-merge-develop", STAGED);

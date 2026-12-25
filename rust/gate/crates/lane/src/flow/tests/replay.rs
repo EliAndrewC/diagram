@@ -19,6 +19,9 @@ fn a_round(w: &World, rel: &str, [was, task]: [&str; 2]) -> String {
     said.stdout
 }
 
+// Asserts FILING_REPLAYED_NEVER_MERGED.own_commits_replayed.
+// Asserts FILING_REPLAYED_NEVER_MERGED.held_commit_skipped.
+// Asserts FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout.
 #[test]
 fn the_coordinator_s_filings_are_replayed_onto_staging_once_and_its_tree_moved_there() {
     let w = World::new("flow-filing-replayed");
@@ -75,6 +78,7 @@ fn a_filing_staging_holds_is_skipped(w: &World) {
 // THE TREE'S OWN MERGE OF `staging` TAKEN WHERE THE REPLAY STOPS. The coordinator's tree settles a conflict by merging `staging` in, and
 // another writer moves `staging` before the filing: the replay of the older commit alone conflicts again, so `staging` takes the tree's
 // merge, its own tip first.
+// Asserts FILING_REPLAYED_NEVER_MERGED.own_merge_taken.
 #[test]
 fn a_filing_whose_tree_merged_staging_itself_files_though_staging_moved_since() {
     let w = World::new("flow-filing-own-merge");

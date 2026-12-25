@@ -13,6 +13,7 @@ use super::{must, on_first_parent_line};
 
 // `head` merged onto `tip` as a commit with `tip` its first parent and `subject` its message, and how; none where the replay's stop
 // stands: the tree never merged `staging` in, it holds commits of [`NOT_OWN`]'s that `tip` lacks, or the merge has a conflict.
+// PROCESS: FILING_REPLAYED_NEVER_MERGED.own_merge_taken
 pub(super) fn merged(
     tree: &Path,
     head: &str,

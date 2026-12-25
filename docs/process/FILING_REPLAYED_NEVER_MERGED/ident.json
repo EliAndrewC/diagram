@@ -1,0 +1,41 @@
+{
+  "label": "MEASURED",
+  "summary": "A filing lays its tree's own commits on `staging`'s tip one by one, and merges only a tree that merged `staging` itself",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a filing's merge on staging whose two parents have more than one merge base, or a task line that a filing laid twice"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land_filing/src/file_staged/replay.rs lays the tree's own commits on the tip, verifies the end and moves the tree"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land_filing/src/file_staged/own_merge.rs takes the tree's own merge where the replay stops"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land_filing/src/file_staged/kept_ref.rs keeps the tree's place beside a held filing"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "measurements/filing-merges.sh counts, by day, the filings staging took as a merge and those with more than one merge base, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/land_filing/src/file_staged/tests.rs",
+      "why": "which trees may file, which files a filing commits, its lost swap and its command line, none of them how the commits are laid on the tip"
+    },
+    {
+      "tests": "rust/gate/crates/land_filing/src/file_staged/tests/",
+      "why": "what a filing commits, holds back, rolls over, checks and locks, each another decision's rule or plumbing, and not how the commits are laid on the tip"
+    }
+  ]
+}

@@ -601,6 +601,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T23": {
+   "section_sha256": "f13a3772963385a3067669441513f4b41c8f5d234fb2ed71a13a05cced3bca45",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The group's findings become a new ident, FILING_REPLAYED_NEVER_MERGED, rather than rules on COORDINATOR_ONLY_ORCHESTRATES, UNFINISHED_CARRY_LANDS_NOTHING or LANDING_TAKES_FINISHED_WORK",
+     "class": "within",
+     "why": "The GM asked for either a new ident or new rules, and for a check whether another decision already holds it; the section makes that check against three cards and gives the reason for each (FR-003)."
+    },
+    {
+     "id": "D2",
+     "summary": "Six rules: own_commits_replayed, held_commit_skipped, own_merge_taken, end_verified, moved_by_one_checkout, held_place_by_ref, each cited in the code and documents that carry it and named by its tests",
+     "class": "within",
+     "why": "Documents the current state and annotates code and documentation, as the request and FR-005 ask; the citations are comments."
+    },
+    {
+     "id": "D3",
+     "summary": "Where findings 03.8 and 02.25 are out of date, the card states what the code does now",
+     "class": "within",
+     "why": "The GM: 'Document the current state of it'; FR-003 says the same. The differences are stated, not dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "The commit lock, the pages tree's filing time and the spec-only filing onto develop are left to three other named idents",
+     "class": "within",
+     "why": "Each is assigned to a named ident of the same survey, so nothing goes undocumented; it avoids the duplicates the GM's second message warns of."
+    },
+    {
+     "id": "D5",
+     "summary": "Reasons come from the five tasks' plan sections, 477 T577's results and code comments; where none is recorded (specs/ files not compared at the replay's end) why.md says so",
+     "class": "within",
+     "why": "FR-004 exactly."
+    },
+    {
+     "id": "D6",
+     "summary": "The first self-assessment run is a dated count by a script in measurements/ over staging's first-parent merges",
+     "class": "within",
+     "why": "Evidence for the card, dated and with its method named; it changes no tool and removes nothing asked for."
+    },
+    {
+     "id": "D7",
+     "summary": "No tool's behavior changes: comments and documents alone, nothing fixed",
+     "class": "within",
+     "why": "FR-006, and the GM called it a documentation task; the section reports no fault found and left."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1159,6 +1209,58 @@
      "summary": "The comment lines the search still finds are counted and recorded, not rewritten",
      "class": "within",
      "why": "The request is to document decisions and annotate them, not to apply them across the tree; the count is stated as the current state."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T23 (the survey's group FILING_REPLAYED_NEVER_MERGED: how a filing reaches `staging`, built by 477 T355, T433, T591, T619 and 527 T15, that no card states)",
+    "### T23 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The group's findings become a new ident, FILING_REPLAYED_NEVER_MERGED, rather than rules on COORDINATOR_ONLY_ORCHESTRATES, UNFINISHED_CARRY_LANDS_NOTHING or LANDING_TAKES_FINISHED_WORK",
+     "class": "within",
+     "why": "The GM asked for either a new ident or new rules, and for a check whether another decision already holds it; the section makes that check against three cards and gives the reason for each (FR-003)."
+    },
+    {
+     "id": "D2",
+     "summary": "Six rules: own_commits_replayed, held_commit_skipped, own_merge_taken, end_verified, moved_by_one_checkout, held_place_by_ref, each cited in the code and documents that carry it and named by its tests",
+     "class": "within",
+     "why": "Documents the current state and annotates code and documentation, as the request and FR-005 ask; the citations are comments."
+    },
+    {
+     "id": "D3",
+     "summary": "Where findings 03.8 and 02.25 are out of date, the card states what the code does now",
+     "class": "within",
+     "why": "The GM: 'Document the current state of it'; FR-003 says the same. The differences are stated, not dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "The commit lock, the pages tree's filing time and the spec-only filing onto develop are left to three other named idents",
+     "class": "within",
+     "why": "Each is assigned to a named ident of the same survey, so nothing goes undocumented; it avoids the duplicates the GM's second message warns of."
+    },
+    {
+     "id": "D5",
+     "summary": "Reasons come from the five tasks' plan sections, 477 T577's results and code comments; where none is recorded (specs/ files not compared at the replay's end) why.md says so",
+     "class": "within",
+     "why": "FR-004 exactly."
+    },
+    {
+     "id": "D6",
+     "summary": "The first self-assessment run is a dated count by a script in measurements/ over staging's first-parent merges",
+     "class": "within",
+     "why": "Evidence for the card, dated and with its method named; it changes no tool and removes nothing asked for."
+    },
+    {
+     "id": "D7",
+     "summary": "No tool's behavior changes: comments and documents alone, nothing fixed",
+     "class": "within",
+     "why": "FR-006, and the GM called it a documentation task; the section reports no fault found and left."
     }
    ]
   }
