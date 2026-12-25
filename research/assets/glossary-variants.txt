@@ -547,6 +547,7 @@ break of slope	break of slope
 brinjal	brinjal
 brinjals	brinjal
 british factory	British factory
+british minister	British minister
 broadcast	broadcast sowing
 broadcast oilseed stand	broadcast sowing
 broadcast sowing	broadcast sowing
@@ -998,6 +999,8 @@ compters	compter
 concave bank	concave bank
 concave banks	concave bank
 concave-bank	concave bank
+condrin	condrin
+condrins	condrin
 confluence	confluence
 confluences	confluence
 confraternities	kō
@@ -1678,6 +1681,8 @@ fair copies	fair copy
 fair copy	fair copy
 fair market rent	fair market rent
 fairway	fairway
+falcon	falcon
+falcons	falcon
 fall line	fall line
 false mother	false mother
 false mothers	false mother
@@ -1895,6 +1900,7 @@ flume	kakehi
 flush gable roof	flush gable roof
 flush gable roofs	flush gable roof
 flush-gable roof	flush gable roof
+flux	flux
 fmr	fair market rent
 fmrs	fair market rent
 foehn	fohn
@@ -2240,6 +2246,8 @@ goryeo	Goryeo
 goryeo's	Goryeo
 gosekku	five festivals
 gosha	gōsha
+goshawk	goshawk
+goshawks	goshawk
 goshi	gōshi
 gossypium	Gossypium
 gossypium arboreum	G. arboreum
@@ -3187,6 +3195,8 @@ jujutsu	jujutsu
 juku	shukuba
 junk	junk
 junks	junk
+jurebasso	jurebasso
+jurebassos	jurebasso
 jurojin	Jurojin
 jurojin's	Jurojin
 juyangyuan	juyangyuan
@@ -4016,6 +4026,7 @@ marquis zuo	Marquis Zuo
 marshmallow	marshmallow
 martial temple	Martial temple
 martial temples	Martial temple
+mas	mas
 massed	massing
 massha	subsidiary shrine
 massing	massing
@@ -4107,6 +4118,7 @@ metropolitan examination	metropolitan examination
 metropolitan examinations	metropolitan examination
 metropolitan graduate	metropolitan graduate
 metropolitan graduates	metropolitan graduate
+mews	mews
 mexican	Mexican dollar
 mexican dollar	Mexican dollar
 mexican dollars	Mexican dollar
@@ -4241,6 +4253,10 @@ moist sugar	soft sugar
 mokoshi	mokoshi
 mokuroku	mokuroku
 mokutachibana	mokutachibana
+molted goshawks	molted in keeping
+molted in keeping	molted in keeping
+molted once	molted in keeping
+molted once in keeping	molted in keeping
 momi	momi
 momiage	momiage
 momme	monme
@@ -6080,6 +6096,8 @@ sozu	sōzu
 spanish dollar	Spanish dollar
 spanish dollars	Spanish dollar
 sparrow clan	Sparrow Clan
+sparrowhawk	sparrowhawk
+sparrowhawks	sparrowhawk
 sparse rafter	sparse rafters
 sparse rafters	sparse rafters
 spate	spate
