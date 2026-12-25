@@ -734,9 +734,9 @@
    "declared": "spec-fidelity"
   },
   "## Decisions": {
-   "sha256": "0b80469174581e7150321b43d37f15f9beede436740a1b4230f00c465447fb2b",
+   "sha256": "04069d9a5474accd7785a9561d6cb34b166fc0de4778f91604f4ea5e1d575cce",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-16",
+   "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
   },
   "## Review history": {
@@ -8810,6 +8810,263 @@
      "summary": "The gate's hooks-test reds (test-discard-hooks.sh 1 of 33; test-l7r-gate.3.sh rc 137 under memguard's 10 GB kill) re-ran 33/33 and were not reproduced; nothing changed.",
      "class": "within",
      "why": "Both were run again and did not reproduce (observed 2026-12-16); the rc 137 is a kill by the memory guard, not a wrong outcome of T176's code. No identified defect is left unfixed, so this leaves nothing the request asked undone; the same passage was judged within in the block's previous CLEAR round."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "## Decisions"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The kind is a [procedure: <name>] tag, copied to the queue entry; an untagged task or a listed kind with no file runs the default.",
+     "class": "within",
+     "why": "FR-003 and FR-002 leave the form to the plan."
+    },
+    {
+     "id": "D2",
+     "summary": "One file per procedure, three headings and a replaces: line; replaces: plan review with no recorder named is refused.",
+     "class": "within",
+     "why": "FR-001's three parts and FR-004's condition."
+    },
+    {
+     "id": "D3",
+     "summary": "The brief names the procedure file and its three parts without printing them; the default brief keeps its lines.",
+     "class": "within",
+     "why": "The builder is sent to the three parts and reads the file whole; SC-003's outcome holds."
+    },
+    {
+     "id": "D4-scope",
+     "summary": "The opening check refuses a declared scope past one ident's directory and its citing files, no escape; T169 admits test files of declared citing files.",
+     "class": "within",
+     "why": "FR-006; the test files enter for comments naming the card's rules, and D6 holds them to comment lines."
+    },
+    {
+     "id": "D4-records",
+     "summary": "Files make targets write as the conversion's records stand outside the scope.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A tagged task cannot be filed or closed without those writes, so the literal rule would refuse every conversion; hand edits elsewhere in the feature folder stay refused."
+    },
+    {
+     "id": "D5",
+     "summary": "The close-out is held at the tick, push and landing, not at the builder's stop or hand-in; the tier's batched review leaves such tasks out.",
+     "class": "within",
+     "why": "FR-004 leaves the hold's place to the plan and names this very choice."
+    },
+    {
+     "id": "D6-format",
+     "summary": "FORMAT may be the round arbiter's reply on the ident's format trigger, with any of its three rulings.",
+     "class": "within",
+     "why": "FR-005 asks process-format under its stopping rule, and the block states that rule makes each ruling bind. Judged on that statement; process-format.md is not in the bundle."
+    },
+    {
+     "id": "D6-ruled-waiver",
+     "summary": "An arbiter's accept of the close-out (RULED=<trigger>) waives the scope refusal of any file its ruling names by path.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-006 says without exception that a task reaching past the decision's directory and its citing comments is not of the conversion kind. As written the waiver covers any file, code changes included, so such a task keeps the kind and skips the plan review, while process-format and the claims triage do not validate that file. The GM dropped the plan review because the specialized validation covers the write-up; it does not cover this. Nothing makes the rule impossible: the file can leave the diff for its own task, or the task be re-filed without the tag. No GM words in request.md give it. A waiver limited to files whose change IS within FR-006 (the ident's directory or citing comments) and which the path or comment-line guess misread would be within."
+    },
+    {
+     "id": "D6-path-alone",
+     "summary": "The recorder tells a make target's write from a hand edit by path alone; other hand edits of tasks.md or plan.md are an accepted limit of the first cut.",
+     "class": "within",
+     "why": "A limit of detection on the feature's own records, stated openly; the rule itself is unchanged."
+    },
+    {
+     "id": "D7",
+     "summary": "No quiz at the close-out and no sample; make decision-quiz stays for a hand run.",
+     "class": "within",
+     "why": "FR-005 as amended on the GM's words of 2026-12-16."
+    },
+    {
+     "id": "D8",
+     "summary": "Order: T01-T04 are the conversion kind, 483's trial waits on them, then T05 and T06.",
+     "class": "within",
+     "why": "The GM's order of 2026-12-12."
+    },
+    {
+     "id": "D9",
+     "summary": "The checklist names the source_notes rule and path and runs the cheap checks first.",
+     "class": "within",
+     "why": "Checklist content under FR-001 and FR-005."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "## Decisions"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The [procedure: <name>] tag, its reader, task-add and queue-add; a name with no procedure file runs the default, a name in neither list is refused.",
+     "class": "within",
+     "why": "FR-003 asks the kind on the task line and queue entry and leaves the form open; FR-002 gives the default."
+    },
+    {
+     "id": "D2",
+     "summary": "One procedure file per kind with three headings and a replaces: line; a file replacing the plan review with no recorder named is refused.",
+     "class": "within",
+     "why": "FR-001's three parts, and FR-004's condition that only a named close-out replaces the plan review."
+    },
+    {
+     "id": "D3",
+     "summary": "The brief names the procedure file's three parts and the file; it does not print their text.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "SC-003 says the brief carries the parts. Printing them would pass the size at which the prefix guard refuses a repeated block, so the literal reading would stop the dispatch; the builder is sent to read the whole file, so the purpose is kept."
+    },
+    {
+     "id": "D4-tests",
+     "summary": "The scope admits a test file of a citing file the same files= declares.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-006 bounds the kind to the directory and its citing comments. A test's comments naming the card's rules are comments about that ident, the conversion's own check asks for them, and D6 holds the change to comment lines; other tests stay refused."
+    },
+    {
+     "id": "D4-records",
+     "summary": "The task's own records, written by make targets, and claims-index.json stand outside the scope.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Filing and closing any task writes these files, so FR-006 read literally would refuse every conversion; no other file of the feature's folder is admitted."
+    },
+    {
+     "id": "D5",
+     "summary": "The close-out is held at the tick, the push and the landing's first pass; the builder's stop and the hand-in are quiet; a batched review leaves these tasks out.",
+     "class": "within",
+     "why": "FR-004 leaves the hold's place to the plan, naming tick and push alone as one choice; every other gate asks the close-out."
+    },
+    {
+     "id": "D6-ruling",
+     "summary": "FORMAT may be the round arbiter's reply on the ident's format trigger.",
+     "class": "within",
+     "why": "FR-005 asks process-format under its stopping rule, and the block states that rule makes the arbiter's ruling bind."
+    },
+    {
+     "id": "D6-fixes-unchecked",
+     "summary": "The command does not check that the fixes a ruling orders were made.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Whether a prose fix answers a ruling is a judgment no recorder can make mechanically; the plan still requires the fixes first, and the binding ruling itself is recorded."
+    },
+    {
+     "id": "D6-fourth-run-unchecked",
+     "summary": "The command records the close-out on a ruling that orders a fourth run without checking that the run was made.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "SC-001 frees the tick and push once the process-format verdicts under the stopping rule are recorded, and FR-004 drops the plan review only because the gates ask the close-out instead. A fourth run the arbiter orders is such a verdict; here its absence still writes the row and opens every gate. Unlike a prose fix, a run leaves a verdict file the command can ask for, so nothing makes the check impossible, and the block gives no reason. Require that run's verdict as evidence beside the ruling, refusing when it is missing."
+    },
+    {
+     "id": "D6-scope",
+     "summary": "The recorder checks the diff against D4's scope with no escape; RULED= is gone; a make target's write is told from a hand edit by path alone.",
+     "class": "within",
+     "why": "Removing the waiver restores FR-006's bound. The diff check at close-out goes past what FR-006 asks of the opening check, so its stated limit narrows nothing asked."
+    },
+    {
+     "id": "D7",
+     "summary": "No quiz at the close-out, no sample, no knob; make decision-quiz stays for a hand run.",
+     "class": "within",
+     "why": "FR-005 as amended and the GM's words of 2026-12-16."
+    },
+    {
+     "id": "D8",
+     "summary": "T01 and T02, then T03 and T04, then T05; 483's trial waits on the first four.",
+     "class": "within",
+     "why": "The GM's order: the conversion kind first, then one trial."
+    },
+    {
+     "id": "D9",
+     "summary": "Source notes kept outside the tree by process-format's rule; the cheap checks run before make quick.",
+     "class": "within",
+     "why": "Carries out US2 scenario 2's steps as the block cites them; nothing asked is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "## Decisions"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The tag is [procedure: <name>] on the task line, copied to the queue entry; a listed name with no file yet runs the default, a name with neither is refused.",
+     "class": "within",
+     "why": "FR-003 asks for the kind on the line and entry; FR-002 gives the default to a kind with no procedure."
+    },
+    {
+     "id": "D2",
+     "summary": "One file per procedure, three headed parts and a replaces: line; replacing the plan review with no recorder named is refused.",
+     "class": "within",
+     "why": "FR-001's three parts, and FR-004's rule that only a named close-out replaces the plan review."
+    },
+    {
+     "id": "D3",
+     "summary": "The brief names the procedure's three parts, their counts and the file, and does not print their text.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "SC-003 and FR-003 say the brief carries the procedure, and naming is less than printing. The purpose, that a builder works by its kind's own checklist in place of the default's opening steps, is kept: the brief sends the builder to read the file whole, the default's lines are out, and a printed block would pass the size a hook refuses a repeat of. The GM's words ask for a checklist per kind, not for its text in the brief."
+    },
+    {
+     "id": "D4",
+     "summary": "The opening check runs before the pool tree is taken; scope is one ident's directory, its citing files, a declared citing file's test file, and the records make targets write; no escape.",
+     "class": "within",
+     "why": "FR-006's scope. The test files enter only for comments naming the card's rules, since D6 holds every file outside the directory to comment lines, and the records are the tools' writes, not the conversion's edits."
+    },
+    {
+     "id": "D5",
+     "summary": "The close-out is held at the tick, the push and the landing's first pass; the builder's stop and hand-in stay quiet; the tier's batched review leaves such tasks out.",
+     "class": "within",
+     "why": "FR-004 leaves the builder-stop choice to the plan and asks every other gate to ask the close-out instead; the three holds do."
+    },
+    {
+     "id": "D6-format",
+     "summary": "FORMAT is the stopping rule's last run, passing, or the round arbiter's recorded reply, any of its three rulings.",
+     "class": "within",
+     "why": "FR-005's close-out is process-format under its stopping rule, and the plan cites that rule as making each ruling bind."
+    },
+    {
+     "id": "D6-fourth-run",
+     "summary": "Changed text: a ruling ordering a fourth run passes only with that run's verdict beside it, refused where missing (527 T67 builds the refusal).",
+     "class": "within",
+     "why": "It replaces the earlier text under which the command did not check the ordered run; the close-out is now held to the whole stopping rule, as FR-004 and FR-005 ask."
+    },
+    {
+     "id": "D6-fixes",
+     "summary": "Changed text: the fixes a ruling orders are made first, a judgment the command cannot check.",
+     "class": "within",
+     "why": "The fixes stay owed. Only a mechanical check of them is absent, and the spec asks for recorded verdicts, not for a command that judges prose fixes."
+    },
+    {
+     "id": "D6-scope",
+     "summary": "The recorder holds the diff to D4's scope and comment lines, with no escape, telling a make target's write from a hand edit by path alone.",
+     "class": "within",
+     "why": "FR-006 asks the opening check to refuse the declared scope; this diff check adds to it, and its limit covers only the feature's own records."
+    },
+    {
+     "id": "D7",
+     "summary": "No quiz at the close-out and no sample knob; make decision-quiz stays for a hand run.",
+     "class": "within",
+     "why": "FR-005 as amended on the GM's words of 2026-12-16: 'we don't need the quiz going forward'."
+    },
+    {
+     "id": "D8",
+     "summary": "The conversion kind first (T01-T04), then the kinds list to the GM, then the trial's measurement.",
+     "class": "within",
+     "why": "The GM's order of 2026-12-12; FR-007 and SC-004 are kept."
+    },
+    {
+     "id": "D9",
+     "summary": "The checklist names the source-notes rule and path outside the tree, and the cheap checks before make quick.",
+     "class": "within",
+     "why": "Steps and pitfalls of FR-005's working checklist; nothing asked is left out."
     }
    ]
   }

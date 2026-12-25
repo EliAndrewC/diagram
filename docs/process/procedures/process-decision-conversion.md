@@ -136,8 +136,9 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
   sets aside completed from the code by `fix-reader`, its rest a fix-round builder's (490 T68). At most two fix
   rounds (`fix_rounds`); the third run's findings are classed (`third_run_classed`), those on text a fix wrote or on a file new
   to the bundle fixed with no further run (`new_ground_fixed`), and those on text an earlier run saw put to the round arbiter
-  in one `make arbiter-ask` (`old_text_to_arbiter`), whose ruling binds. Closes on the last run's verdict passing, or an
-  arbiter ruling of accept.
+  in one `make arbiter-ask` (`old_text_to_arbiter`), whose ruling binds. Closes on the last run's verdict passing, or on
+  that ruling, whichever of `continue`, `accept` and `process-fault` it is (485 T29), once
+  the fixes and any fourth run it orders are made (`make procedure-close` does not refuse a missing run yet, 527 T67).
   - Pitfall: in the pilot's runs after the first, 27 of 31 findings fell on text an earlier run had read whole (483 T31), so a
     run past the rule's last finds little new ground.
   - Pitfall: a run does not find fewer as the rounds go - the citation trials' three runs found 31, 29 and 17 (485 T65), 15, 7

@@ -37,7 +37,8 @@ directories. The scope bounds the builder's own edits: what `make task-add`, `ma
 and the other make targets that write records write is the tool's write, not the conversion's edit, and stands outside it; no
 other file of `specs/<feature>/` is in it (this plan's choice; its source notes are outside the tree, D9). T03 as built admits any
 file under `specs/<feature>/`; T10 narrows its opening check to this scope. T169 widens it by those test files alone: a test
-file's comments name the card's rules (`tested_behaviors_stated`, 485 T131), 485 T140 added two such files to its entry by hand,
+file's comments name the card's rules (`tested_behaviors_stated`, 485 T131), 485 T140 added two such files to its entry by hand
+(observed 2026-12-25, method: the message of its commit 6dfa3f1409 names both),
 and `make task-add` now lists them; a test of a citing file the entry does not declare, or of a file citing another ident, stays
 refused. A diff that grows past that scope later is caught by
 the close-out recorder (D6).
@@ -64,7 +65,11 @@ Done line; one it finds beyond these is handled the same way, through `plan deci
 **D6 - the close-out record (US1 scenario 4: "recorded as the plan review's verdict is").** `make procedure-close F=<feature>
 T=<task> FORMAT=<verdict file> TRIAGE=<claims-triaged reply>` writes the task's row into its
 `plan-review.json` in the verdict's form, `as: procedure` and its evidence paths, after checking each: FORMAT's verdict is the
-last of the stopping rule's runs and passes, or an arbiter ruling of accept is named; TRIAGE names the ident's process claims; and the task's diff holds to D4's scope: each touched file
+last of the stopping rule's runs and passes, or it is the round arbiter's reply recorded on the ident's format trigger, whichever of
+its three rulings it gives - `continue`, `accept` or `process-fault` - since the stopping rule makes each bind (`old_text_to_arbiter`,
+`docs/process/process-format.md`; 485 T29, amended by 490 T30). A ruling that orders a fourth run passes only with that run's
+verdict beside it, refused where the run is missing (527 T67 builds the refusal); the fixes a ruling orders are made first, a
+judgment the command cannot check. TRIAGE names the ident's process claims; and the task's diff holds to D4's scope: each touched file
 outside the ident's directory is in the queue entry's declared `files=` or carries the ident's `PROCESS: <IDENT>` citation, and
 changes comment lines alone (`//` in a `.rs` file, `#` in a shell, Makefile or Python file, `<!--` in a `.md` file, a GUESS of
 what a citing comment is), past the records D4 leaves to the make targets that write them (`make task-add`'s `tasks.md` line and plan stub, and
