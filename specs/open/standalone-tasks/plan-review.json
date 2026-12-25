@@ -604,6 +604,102 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S1501 (`scripts/hooks/lib/build-slot.sh` stood at 1,035 lines, measured 2026-12-25 (`wc -l`), past the 1,000-line bar of `FILE_LINE_CAP`)": {
+   "sha256": "9508d86cf09ec3e73cc17f37612e7b29995bb116a0f13a74392ac37a564b06b6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1501 Approach (checklist part A)": {
+   "sha256": "011dade6fe18960c1bbca9b79c9731e6d4b17afd39703ed200b357b7e8dbf4f4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1509 (the coordinating session still shows the GM lines nobody needs: \"I'm still seeing some chattiness in the terminal also\", 2026-12-25)": {
+   "sha256": "755c2548f023903f99675b7bafe44c560a0813b3c5dd3d1dd9887d239a2fa5e8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1509 Approach (checklist part A)": {
+   "sha256": "7c0b301d256754aa79e98a7a6c27edaf9210a80f83d6c93c8a41f9348483742d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1498 (a plan review's verdict is still written to one checked-in file many tasks share, plan-review.json of the feature or of specs/open/standalone-tasks: 148 of the 183 hand-in conflicts from 2026-12-24T12:00Z to 12-25T16:00Z named one (builder-pool.log, hand-in-conflict), and with 663 tasks now standalone (498 T13) they share a single one; each task's verdict goes in the task's own file or one beside it, or outside git if nothing reads it after the landing (498 FR-013, the GM 2026-12-19: fast-changing status stays out of git); the same look at INDEX.md and index.json of the archives (23 and 20 conflicts), arbiter.jsonl, gm-review.jsonl and queue.txt of specs/open/standalone-tasks; say first how many of these conflicts the hand-in settles by itself and what they cost)": {
+   "sha256": "121a066c01d59fcf5399c5d7a0662cefd632c7928b55599baec161e92a857830",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1498 (a plan review's verdict is written outside git)": {
+   "sha256": "cd3ccedba67e99d868585e3200c6a5707eb2cd396303ed382a72e11b7cb41cfb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1498 Approach (checklist part A)": {
+   "sha256": "d1468d2137e9a9b994fb0969b5de6194b7f5f9cc11f417aa23cc15035bd1791c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1524 (a filing of task files compiled Rust crates at the promotion)": {
+   "sha256": "e9688d86dd6d9d57e5deac3aaf6953c3a0076a48e1afaf25428d5faace3fe1b8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1524 Approach (checklist part A)": {
+   "sha256": "d3159b737f1051aceb0b119d4ab009605037ed1d3fcb7bae9f651d860efc0af6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1103 (tooling work answers questions about drawing maps)": {
+   "sha256": "96ffe11a89606a0d9aa460a06900edec963236f9961c34e67cd157b3e6269d0b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1103 Approach (checklist part A)": {
+   "sha256": "72201db0cfa29d2312ea465bac6ca7ad2af6c4c1f0fd8554e4fe01ee92ff3491",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1089 (a list nobody is handed is answered for few tasks: `make task-add` attaches the questions of a task's types)": {
+   "sha256": "f386b372a72e753b05e70fd465084ac4cc7b18df5bfa5547bbeed98fe22898c1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1089 Approach (checklist part A)": {
+   "sha256": "4476e50e8c20828107b7ec9c6c326ed67b43a33055be49378831e0492e59e9ba",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1507 (a change of comments alone still compiles the crate and every crate built on it: cargo judges a file by its time, so before a builder's compile a Rust file whose code, comments and blank lines left out, is what the tree last compiled is given the time it had then (the GM, 2026-12-25: 'if a comment changed or if something that we don't care about changed, then what are we actually recompiling, and do we need to'); a wrong line number in a panic message until the next real compile is accepted if the GM's words on paths in messages carry it, else said; doc comments that a macro or a test reads, include_str! and line!() are the cases that must still compile; goes with S167 (same content, new time))": {
+   "sha256": "459b61c1026b1a33d104a293819c6c6f4d0fca0224e5e2f2d863f402aee99aa2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1507 (S138's finding: one comment in `l7r_base` compiled every crate built on it again)": {
+   "sha256": "2948f12624571ef637e52c68eff7f7c10353799b48f9da84a418769c188aeeba",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1507 Approach (checklist part A)": {
+   "sha256": "8cd895021226e098bac2bb17e71a144e26345276ac4c6c177a5d359f9659d6d5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3566,6 +3662,763 @@
      "why": "The task asks for the hand-in's time, not its failure reporting. The defect is stated, filed and ordered, and the known cause of the failures is mended here."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S1501 (`scripts/hooks/lib/build-slot.sh` stood at 1,035 lines, measured 2026-12-25 (`wc -l`), past the 1,000-line bar of `FILE_LINE_CAP`)",
+    "### S1501 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "cut",
+     "summary": "Split in two by subject: the compiler-token half (_build_slot_join to _build_slot_broker, with its header paragraphs and the memory-limit counts among them) moves to build-slot-pool.sh; no function's text changes",
+     "class": "within",
+     "why": "The task asks for the file to be split under the 1,000-line bar; 606 and 439 lines do that, and where to cut is left open."
+    },
+    {
+     "id": "load",
+     "summary": "build-slot.sh sources the new file from its own folder as its last command, so launchers still source one file and a missing half fails the source",
+     "class": "within",
+     "why": "How the halves are joined is left open by the request; every caller keeps the whole library."
+    },
+    {
+     "id": "sites",
+     "summary": "Sites that copy the library by name (eight hook suites, the lane flow test, the carry's CHECKED list) take both files; sites that source it are unchanged",
+     "class": "within",
+     "why": "Needed for the split to work everywhere the file is used; nothing is left out of the stated list."
+    },
+    {
+     "id": "tools-lib-list",
+     "summary": "tools_lib's list of libraries a kept copy must hold is not extended with the new file",
+     "class": "within",
+     "why": "The request does not ask for it. Requiring the file would turn away whole pre-split copies; a copy with only the first half does not arise by the plan's account, and fails its source if it did. No known defect is left."
+    },
+    {
+     "id": "comments-citations",
+     "summary": "Comments, document rows and COMPILER_PLACES_SHARED's citations follow the moved functions; no rule's behavior changes",
+     "class": "within",
+     "why": "Upkeep that follows from the move."
+    },
+    {
+     "id": "tests",
+     "summary": "declare -f hash before and after, the driving suites, a new case that a copy without the second half fails its source, the carry test reading the new file, case 48 green",
+     "class": "within",
+     "why": "Covers both symptoms the task names, the file-scale refusal and case_48. The hash is a self-check that a pure move changed no function, not an exactness standard on a port's output."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S1501 (`scripts/hooks/lib/build-slot.sh` stood at 1,035 lines, measured 2026-12-25 (`wc -l`), past the 1,000-line bar of `FILE_LINE_CAP`)",
+    "### S1501 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "cut",
+     "summary": "Split build-slot.sh by subject: the token half to build-slot-pool.sh, 439 and 606 lines, no function's text changed",
+     "class": "within",
+     "why": "The task asks for this file to be split under the 1,000-line bar; both halves are under it."
+    },
+    {
+     "id": "load",
+     "summary": "build-slot.sh sources the second half as its last command, so launchers still source one file and a missing half fails the source",
+     "class": "within",
+     "why": "How the split is wired; keeps every caller working."
+    },
+    {
+     "id": "sites",
+     "summary": "Every place that copies the library by name takes both files; those that source it are unchanged",
+     "class": "within",
+     "why": "What the split needs for its callers to go on working."
+    },
+    {
+     "id": "tools-lib-not-asked",
+     "summary": "tools_lib's list for a kept copy does not name the new file",
+     "class": "within",
+     "why": "The task does not ask for it; naming it would turn away a whole copy from before the split, and a copy is one commit's files."
+    },
+    {
+     "id": "rules-tests",
+     "summary": "COMPILER_PLACES_SHARED's citations move with no change of behavior; declare -f compared, one case added for a missing half, case 48 to go green",
+     "class": "within",
+     "why": "Shows the split changed nothing, and case 48 is the red the task names."
+    },
+    {
+     "id": "done-this-file",
+     "summary": "Done is restated from file-scale passing over the tree to file-scale naming neither half, with case 48 green",
+     "class": "within",
+     "why": "The task's title is one file: the check 'refuses it', build-slot.sh. The earlier wording claimed more than was asked, and the new one still covers both reds the title names."
+    },
+    {
+     "id": "other-files-left",
+     "summary": "19 other files over the bar stay red: five held by S1440 and S1398, 14 filed as S1523, which lands before S1440",
+     "class": "within",
+     "why": "The request names build-slot.sh alone. The section says plainly that the push's row is still refused by the others, and files them with an order rather than dropping them."
+    },
+    {
+     "id": "shard-5-wait",
+     "summary": "test-l7r-gate.5.sh's one-second start wait is lengthened to 600 looks, marked a GUESS",
+     "class": "within",
+     "why": "A flaky test of the same library found on the way and fixed; the case still asks that the build starts, and nothing asked for is reduced."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S1509 (the coordinating session still shows the GM lines nobody needs: \"I'm still seeing some chattiness in the terminal also\", 2026-12-25)",
+    "### S1509 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "5a",
+     "summary": "The runner takes only items marked RUNNER: naming a tick, a tree's release or 'a Rust builder takes it'; a step left in free words still wakes the session",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Part (1) reaches a line that names ONLY a step the runner can take itself. Free words cannot be told from an ask ('To withdraw: ...' waits on a decision), so acting on them would lose an ask. The marker covers each step the request lists, and the report format tells builders to use it."
+    },
+    {
+     "id": "5b",
+     "summary": "'a Rust builder takes it' (the refile) is for a light builder with nothing to hand in",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the request's 'names only': where the light builder also has work to hand in, the refile is not the only thing left, and what becomes of that work is not the runner's to settle. A turned-back light task with nothing else owed is covered in full."
+    },
+    {
+     "id": "5c",
+     "summary": "The step is taken once, at the end of a builder that is done (handed in, stopped before building, turned back), never where the task may be briefed again",
+     "class": "within",
+     "why": "The request says 'a finished builder'; a builder to be briefed again is not finished."
+    },
+    {
+     "id": "5d",
+     "summary": "Command rebuilt from checked F=, T=, NOTE= values with no escape; a refusal wakes the session with why",
+     "class": "within",
+     "why": "How the step is taken; a refused step is no longer one the runner can take itself, so a wake is owed."
+    },
+    {
+     "id": "4a/5e",
+     "summary": "A turned-back task's end is read from the pool's log and its own field, so 'nothing owed' wakes nobody",
+     "class": "within",
+     "why": "Part (1)'s 'a report with nothing owed', made true for the one kind of end that still woke."
+    },
+    {
+     "id": "7",
+     "summary": "News (info) lines are passed over for every reader - the wait, the watchdog, the prompt hook; the summing-up goes; notes stand in the report alone",
+     "class": "within",
+     "why": "Part (2): such lines go in no wake. Taking them from the prompt hook too serves the same complaint, and the notes are still kept in the report."
+    },
+    {
+     "id": "8",
+     "summary": "The line says no line before a command and no text at the end, or a lone '.' where the harness needs some; nothing is refused",
+     "class": "within",
+     "why": "Part (3) as worded; the lone '.' is 'the shortest there is', and part (3) asks for what the line says, not for a refusal."
+    },
+    {
+     "id": "9a",
+     "summary": "make session-turns counts lines as text blocks, beside words; kept days are remade once from transcripts",
+     "class": "within",
+     "why": "Part (4): the count, with the before made comparable to the after."
+    },
+    {
+     "id": "9b",
+     "summary": "A text block with no letter or digit is not counted as a line",
+     "class": "within",
+     "why": "Part (4) counts 'those lines', the ones nobody needs; the lone '.' is the ending part (3) itself prescribes."
+    },
+    {
+     "id": "12",
+     "summary": "Judged by lines a turn the GM did not start, a week after against the week before; the rule reopens where they are no fewer",
+     "class": "within",
+     "why": "The before-and-after of part (4), on the turns the complaint is about."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S1498 (a plan review's verdict is still written to one checked-in file many tasks share, plan-review.json of the feature or of specs/open/standalone-tasks: 148 of the 183 hand-in conflicts from 2026-12-24T12:00Z to 12-25T16:00Z named one (builder-pool.log, hand-in-conflict), and with 663 tasks now standalone (498 T13) they share a single one; each task's verdict goes in the task's own file or one beside it, or outside git if nothing reads it after the landing (498 FR-013, the GM 2026-12-19: fast-changing status stays out of git); the same look at INDEX.md and index.json of the archives (23 and 20 conflicts), arbiter.jsonl, gm-review.jsonl and queue.txt of specs/open/standalone-tasks; say first how many of these conflicts the hand-in settles by itself and what they cost)",
+    "### S1498 (a plan review's verdict is written outside git)",
+    "### S1498 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "One record per feature and one for the standalone tasks, in the git common directory, through one module every writer and reader uses",
+     "class": "within",
+     "why": "The ruling puts the verdict outside git beside the holds and has every reader read the new place; one file per feature there meets no hand-in, and D1 covers two writers."
+    },
+    {
+     "id": "D1",
+     "summary": "Writers lock, re-read and change only their own entries; a record that is not JSON is refused; a failed write is an error",
+     "class": "within",
+     "why": "What a shared record outside git needs to hold verdicts safely; takes nothing from the request."
+    },
+    {
+     "id": "D2",
+     "summary": "A replaced or removed verdict is kept under `earlier`, and each tree reads the verdict on the text it holds",
+     "class": "within",
+     "why": "Verdicts stay bound to their text's digest, so a tick still needs a CLEAR verdict on the text it lands."
+    },
+    {
+     "id": "D3",
+     "summary": "make plan-delta says a recorded block outside every task's section is removed only where the plan at HEAD holds it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "With one record for all trees, a recorded block the plan lacks is ordinarily another tree's new decision, so the old rule would send each one to every other tree's reviewer as a removal: it follows from the ruled place. A real removal against HEAD is still sent, and the plan states the tick and the push still ask a block they remove, as before."
+    },
+    {
+     "id": "D4-merge",
+     "summary": "Trees handed out before this lands still write a checked-in plan-review.json and the merge driver still merges it, though the ruling's paragraph says none is written or merged any more",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Those trees run the tools they were handed out with, so this landing cannot stop their writes; dropping the driver now would turn those hand-ins into the very conflicts the task ends. Bounded to those trees, no new code writes the file, and the driver's removal is filed as S1518."
+    },
+    {
+     "id": "D4-read",
+     "summary": "The checked-in file is still read where the outside record has no verdict on the text",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A departure from readers reading only the new place, taken separately from the merge: without it every open task's verdict already given would be lost and reviewed again. It is read only on a digest match, never written, and causes no conflict."
+    },
+    {
+     "id": "D5",
+     "summary": "plan-delta's read of staging's record, the filing's empty record and archive-split's cut of the review go; parts already cut are still read",
+     "class": "within",
+     "why": "Each either wrote verdicts into git, which the ruling ends, or is made needless by the shared record."
+    },
+    {
+     "id": "D6",
+     "summary": "The record is not backed up; a lost container costs open tasks a second review",
+     "class": "within",
+     "why": "A direct consequence of the place the GM ruled, the same as the holds'."
+    },
+    {
+     "id": "Measure-first",
+     "summary": "The title's `say first how many of these conflicts the hand-in settles by itself and what they cost` is not answered and not mentioned",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Those are the session's filing words, and the figure was to inform the choice of place; the GM has since made that choice and asked for it as quickly as possible, so measuring first would delay what he ruled."
+    },
+    {
+     "id": "S1518",
+     "summary": "The old checked-in files, their merge driver and the carry's rule are removed by a later task",
+     "class": "within",
+     "why": "The ruling asks that they no longer be written or merged, not that they be deleted in this landing; the continued merge is ruled under D4-merge."
+    },
+    {
+     "id": "S1519",
+     "summary": "The archives' indexes, arbiter.jsonl, gm-review.jsonl and queue.txt go to a second task",
+     "class": "within",
+     "why": "The request says to do this part alone and file those as a second task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S1524 (a filing of task files compiled Rust crates at the promotion)",
+    "### S1524 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "P1-laid-at-once",
+     "summary": "A filing whose every file is under specs/ (the idents' refs.json aside) goes onto develop at once, new or edited, merged by git over the filing's own base.",
+     "class": "within",
+     "why": "This is item (1) of the title; allowing refs.json beside it only widens what is laid."
+    },
+    {
+     "id": "P1-first-pass",
+     "summary": "What the landing's first pass would refuse is still asked of the commit laid.",
+     "class": "within",
+     "why": "The title conditions the lay on the filing's checks having passed; this asks them of the commit that lands."
+    },
+    {
+     "id": "W1-removal",
+     "summary": "A filing that takes a file away (a close or reopening) still waits.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The title names files new or edited, and a removal is neither: the limit is in its own words. The GM's complaint is the compiler at a filing of tasks, and by part 2 the waiting removal picks no crate."
+    },
+    {
+     "id": "W2-lacks-or-conflicts",
+     "summary": "An edit of a file develop lacks, or one that conflicts, still waits.",
+     "class": "within",
+     "why": "The title says 'where it merges clean'; neither case does."
+    },
+    {
+     "id": "W3-finishes-a-task",
+     "summary": "A filing that finishes a task still waits.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from the others. A tick reports work built rather than filing a task. Laid literally it has develop call built what it lacks, and the plan check then refuses for want of a review record on staging alone: the plan cites a batch refused so (lane-593), which holds up the promotion the request means to free. It compiles nothing by part 2."
+    },
+    {
+     "id": "W4-tasks-md-diverged",
+     "summary": "An edit of a tasks.md that develop holds with other text still waits.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The closest case, since filing a task in a feature edits its tasks.md. Git reports no conflict yet can lose or double a box, so the merge is not clean in the sense the title conditions on, and laying it could lose the very task filed. It is bounded to a diverged tasks.md, and the GM's own words (no compiler, no tests) are still met by part 2."
+    },
+    {
+     "id": "P2-under",
+     "summary": "A path under specs/ is under no declared read, so it picks no crate in rust-changed, builder-checks or the kept keys.",
+     "class": "within",
+     "why": "Item (2) of the title, applied in every run that asks."
+    },
+    {
+     "id": "P2-refusal",
+     "summary": "A Cargo.toml whose reads name a file of specs/ is refused with the way out.",
+     "class": "within",
+     "why": "Holds item (2)'s second half, that no test reads the live specs/; it takes nothing from what was asked."
+    },
+    {
+     "id": "P2-fixtures",
+     "summary": "The three tests that read the live specs/ (tree state, claims silent, checks spec_lint) are given fixtures.",
+     "class": "within",
+     "why": "The title offers exactly this: a fixture, or a check of the filing."
+    },
+    {
+     "id": "FR-014",
+     "summary": "F498 FR-014, which sends other changes of a feature through staging, gives way to the title, and its text is amended.",
+     "class": "within",
+     "why": "The title asks for edited files to be laid at once, so following it over the older requirement is what was asked. FR-014's text was NOT FOUND in the bundle; this rests on the block's account of it."
+    },
+    {
+     "id": "RULES",
+     "summary": "specs_alone_laid_at_once replaces new_files_laid_at_once, waits_where_it_would_break gains an edit's grounds, specs_pick_no_test is new.",
+     "class": "within",
+     "why": "Records the decisions above and adds no other limit."
+    },
+    {
+     "id": "DONE",
+     "summary": "Done is measured on lane.jsonl: no check row for a specs-only filing that merges cleanly, no crate in rust-changed for any other.",
+     "class": "within",
+     "why": "Measures both items of the title; the waits W1, W3 and W4 are the 'any other', though the wording 'merges cleanly' does not say so."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S1103 (tooling work answers questions about drawing maps)",
+    "### S1103 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "The task's own kind tag decides tooling or map; an untagged or unreadable tag is asked all twelve; each task of a bundle is judged by its own tag",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Untagged tooling work keeps the long list, so the cut does not reach it. But nothing in such a file says which kind it is, and the same request keeps all twelve for map work: cutting an unknown task could drop questions the request keeps. Every new filing carries the tag, and tagging an old one gives it the cut."
+    },
+    {
+     "id": "2",
+     "summary": "Tooling answers items 1, 3, 9 and 12, marked in the one checklist file; 12 owed outright for tooling; extra items are not refused; map work's item 12 rule stays as it is",
+     "class": "within",
+     "why": "The four are exactly the four the request names, and map work's twelve are unchanged."
+    },
+    {
+     "id": "3",
+     "summary": "make task-add writes tooling tasks the four, map and untagged tasks the twelve as before; older twelve-item stubs are still known as unfilled",
+     "class": "within",
+     "why": "Carries the cut into the stub. Leaving the map stub unchanged is what 'kept for map work' says, not an exactness standard on a port."
+    },
+    {
+     "id": "4",
+     "summary": "Part B charged to no tooling task, and an older charge no longer holds a tooling task's tick or set-down",
+     "class": "within",
+     "why": "The request: part B kept for map work and no longer owed by tooling work."
+    },
+    {
+     "id": "4b",
+     "summary": "An Approach owed again after a changed decision stays owed by tooling work, by the four; the round arbiter still rules on tooling work that resists",
+     "class": "within",
+     "why": "The request drops part B alone; re-answering part A and the arbiter are neither part B nor questions it cut."
+    },
+    {
+     "id": "5",
+     "summary": "make decide's lint reads item 6 (the exits) only where written; the approach gate still refuses a map task without it",
+     "class": "within",
+     "why": "Item 6 is not among tooling's four, so a lint demanding it would undo the cut. Map work still owes the item, refused at the approach gate."
+    },
+    {
+     "id": "L1",
+     "summary": "Part B's rename is left to S1069",
+     "class": "within",
+     "why": "This task asks who owes part B, not that its name be changed; the name is used in the task's words only to identify it, and an open task carries the rename."
+    },
+    {
+     "id": "L2",
+     "summary": "The cut lands before the types' own question lists are attached and checked (S1090), so until then tooling work is asked the four alone",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The request says the types' lists ask the rest, and this landing does not make them do so. The clause says where the other questions belong, not that this task builds them; the building is filed as open S1090. The cut itself is made whole, and holding it back or keeping the twelve meanwhile would withhold what was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S1089 (a list nobody is handed is answered for few tasks: `make task-add` attaches the questions of a task's types)",
+    "### S1089 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "Types suggested from FILES= as well as the line's words; Hook and Measurement lists alone; SORT= added beside TYPE=",
+     "class": "within",
+     "why": "The task asks for suggestion from files, commands and words, those two lists first, and no second type field; SORT names the sort of work inside a type, not a type."
+    },
+    {
+     "id": "D1",
+     "summary": "The filer names the sort of work in SORT=, lighter ways included; a filing naming none is refused with the sorts listed",
+     "class": "within",
+     "why": "The table and lighter ways turn on the sort of work, and the task has the filer settle what the tool cannot."
+    },
+    {
+     "id": "D2",
+     "summary": "A tier review's carry names no sort and gets the whole list, each question marked with its sorts, the builder answering those of its sort",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task says only the questions the table asks of such work go in. Here a program files, so there is no filer to settle the sort, and a guess would drop questions unseen. Nothing is lost: every question is there, and the table still decides which are answered."
+    },
+    {
+     "id": "D3",
+     "summary": "Questions read from the page at filing; lighter ways' numbers in code, pinned by a test; an unreadable page refuses the filing",
+     "class": "within",
+     "why": "How the list's own table and lighter ways are followed."
+    },
+    {
+     "id": "D4",
+     "summary": "Title, what is asked, SETTLED BY, DEEPER WHEN and an empty answer are written; past cases and sources stay on the page",
+     "class": "within",
+     "why": "The questions go into the task, as asked."
+    },
+    {
+     "id": "D5",
+     "summary": "An unanswered list is part of the unfilled stub; one answer makes it a plan block; the lint reads the answers alone",
+     "class": "within",
+     "why": "How attached questions sit with the existing stub and lint; no question is removed."
+    },
+    {
+     "id": "D6",
+     "summary": "A type the signs show but the filer left out is told in one line, never refused, its list added by hand if the filer agrees",
+     "class": "within",
+     "why": "The task says the signs are good enough to suggest, not to settle, and that the filer settles."
+    },
+    {
+     "id": "D7a",
+     "summary": "A measurement still answers the filing checklist too, until S1090",
+     "class": "within",
+     "why": "Keeps an existing check; takes nothing from what was asked."
+    },
+    {
+     "id": "D7b",
+     "summary": "A task filed as a line of tasks.md gets no type and no list",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task says 'when a task is filed', with types suggested from what 'its line names'; it limits the lists, not the tasks. Its clause on tasks filed as files only forbids a second type field there. The one reason given, that a line has no type, is what the suggestion is for, not an impossibility. A hook or measurement filed as a line would reach its builder without its questions, against the section's own goal, and no later task is named to cover it. Mend: suggest and attach for a line-filed task too, or show that no such filing can still be made or that its form cannot hold the questions."
+    },
+    {
+     "id": "D7c",
+     "summary": "Tasks filed before this get no list",
+     "class": "within",
+     "why": "The task speaks of when a task is filed."
+    }
+   ],
+   "tasks": [
+    "S1089"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S1089 (a list nobody is handed is answered for few tasks: `make task-add` attaches the questions of a task's types)",
+    "### S1089 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "Types are suggested from FILES= as well as the line's words, on the existing TYPE= field",
+     "class": "within",
+     "why": "The task asks for types suggested from the files, commands and words the line names, and for no second type field."
+    },
+    {
+     "id": "D1",
+     "summary": "The filer names the sort of work in SORT=, lighter ways included; a filing that names none is refused with the sorts listed",
+     "class": "within",
+     "why": "The task wants only the questions the list's table and lighter ways ask of such work, and has the filer settle; the sort is what the table is keyed by."
+    },
+    {
+     "id": "D2",
+     "summary": "A tier review's carry names no sort and gets each of its lists whole, each question marked with its sorts, the builder answering those of its sort",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The filer is a program that cannot know the sort. No question is dropped, and the marks still limit what is answered to what the list asks of such work, so the purpose is kept."
+    },
+    {
+     "id": "D2b",
+     "summary": "A carry's types are those its words show, with no filer settling them",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task says the signs suggest and the filer settles, but here no person files, so nobody can settle at filing. The types are the ones the existing type field already gets (498 T37), and the task forbids a second one; attaching follows that field. The exception covers program-filed carries alone."
+    },
+    {
+     "id": "D3",
+     "summary": "Questions are read from the page at filing; the lighter ways' numbers are in code pinned by a test; an unreadable page refuses the filing",
+     "class": "within",
+     "why": "How the list's own table and lighter ways are read; nothing asked is dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "Title, what is asked, SETTLED BY, DEEPER WHEN and an empty answer are written; past cases and sources stay on the page",
+     "class": "within",
+     "why": "The task asks for the questions to go into the task, and each goes in with what is needed to answer it."
+    },
+    {
+     "id": "D5",
+     "summary": "An unanswered list is part of the unfilled stub and owes no plan review; the plan lint reads the answers alone",
+     "class": "within",
+     "why": "How the attached text sits with existing tools; the questions are still attached and an answered one is reviewed."
+    },
+    {
+     "id": "D6",
+     "summary": "A type the signs show but the filer left out is told in one line, never refused",
+     "class": "within",
+     "why": "The task's own words: good enough to suggest, not to settle."
+    },
+    {
+     "id": "D7",
+     "summary": "A measurement still answers the filing checklist until S1090; tasks filed before this get no list",
+     "class": "within",
+     "why": "It adds to what is asked, and the task speaks of when a task is filed, so earlier tasks are outside it."
+    },
+    {
+     "id": "D8",
+     "summary": "A filing typed FORM=line gets no type and no list; the form is left as it is until F498.T36 removes it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the task's own words: the type field belongs to a task filed as a file and no second one is made, so a line has no type to attach by, and one line has no section to hold questions. The purpose is kept: a file is the default, the plan records no open task as a line, and an open task removes the form. Round 1's block was on an exclusion given with no reason."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S1507 (S138's finding: one comment in `l7r_base` compiled every crate built on it again)",
+    "### S1507 (a change of comments alone still compiles the crate and every crate built on it: cargo judges a file by its time, so before a builder's compile a Rust file whose code, comments and blank lines left out, is what the tree last compiled is given the time it had then (the GM, 2026-12-25: 'if a comment changed or if something that we don't care about changed, then what are we actually recompiling, and do we need to'); a wrong line number in a panic message until the next real compile is accepted if the GM's words on paths in messages carry it, else said; doc comments that a macro or a test reads, include_str! and line!() are the cases that must still compile; goes with S167 (same content, new time))",
+    "### S1507 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1-mechanism",
+     "summary": "Record each Rust file's time, code and text as a run ends; give the recorded time back to a file whose code is unchanged",
+     "class": "within",
+     "why": "It is the build the task names, and it does what the ruling asks."
+    },
+    {
+     "id": "D2-builders-only",
+     "summary": "Builders' trees alone; promotion and validation compile as before",
+     "class": "within",
+     "why": "The GM: 'I'm okay with it doing that at promotion ... and also validation'."
+    },
+    {
+     "id": "D3-launchers",
+     "summary": "Nothing is done for the shell launchers, since a builder's tree runs develop's build of the tools",
+     "class": "within",
+     "why": "As the plan states it, no comment change in a builder's tree compiles through them."
+    },
+    {
+     "id": "D4-what-is-left-out",
+     "summary": "Plain comments, blank lines and white space between tokens are left out; string contents count as code",
+     "class": "within",
+     "why": "String contents are not comments, and white space goes a little past the request, not short of it."
+    },
+    {
+     "id": "D5-every-doc-comment-compiles",
+     "summary": "Every doc comment counts as code, so a change to any of them still compiles the crate and those built on it",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM ruled 'in the builders, I don't want comment changes to recompile crates', and a doc comment is a comment. The task's own filing excepts only 'doc comments that a macro or a test reads'; the plan widens that to all of them, with no reason given and without saying so. Most of the class is prose no macro or test reads, and nothing shows it cannot be told from the rest. Keep the exception to those a macro reads (on or in an item under a derive or attribute macro, or inside a macro call) and those a test runs (a code block that is a doctest)."
+    },
+    {
+     "id": "D6-own-line",
+     "summary": "A file using line!(), column!() or Location::caller still compiles",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The program reads the position as a value, so a moved line changes what the source makes. The filing names line!(), and the other two are the same case."
+    },
+    {
+     "id": "D7-included-as-text",
+     "summary": "A file another compiles in as text still compiles, as does one that may be, where the path is built at compile time",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "There the comment is part of the program's data, and the filing names include_str!. A path built at compile time cannot be resolved from the text; this covers only the files such a path could name, not every file in the tree."
+    },
+    {
+     "id": "D8a-coverage",
+     "summary": "The coverage run first gives every file at an old time under other text a new time, so it compiles",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Coverage is a verdict per line of the source; on old line maps it would charge the wrong lines, so the check would answer wrongly. This covers the coverage run's own compile, not compiles it leaves to later test runs."
+    },
+    {
+     "id": "D8b-clippy-fix",
+     "summary": "clippy --fix first gives those files a new time",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It edits the source at the recorded positions, so old positions would damage the file."
+    },
+    {
+     "id": "D8c-plain-lint",
+     "summary": "The lint, with no --fix, also first gives those files a new time, so a comment change compiles the crate and those built on it at each lint",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The plan bundles this with coverage and --fix, but a lint that passed on the same code passes again, and a finding printed some lines off is what the plan already accepts for a panic message. As written, the comment change the GM ruled on compiles crates in a builder's tree at the next lint, and since the new time stays on the file, the next test run may compile them again. Give a new time only where the lint's answer can turn on it: where the last lint had findings to report, or where a lint in force reads plain comments (a SAFETY comment). If the lint never runs in a builder's tree, say so and this falls away."
+    },
+    {
+     "id": "D9-unknown-build",
+     "summary": "No time is given where a cargo unit began after the record closed or a cargo is at work",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The record cannot then say what was last compiled, which is the condition the task's rule rests on; an old time could pass off a stale program as current."
+    },
+    {
+     "id": "D10-panic-line",
+     "summary": "A panic message's line may be off until the next real compile; a red run names the files and how to compile them",
+     "class": "within",
+     "why": "The filing says accepted if the GM's words carry it, 'else said'; the plan found no such words and says it."
+    },
+    {
+     "id": "D11-fresh",
+     "summary": "FRESH=1 gives the files a new time on request",
+     "class": "within",
+     "why": "It acts only when asked for."
+    },
+    {
+     "id": "D12-rule-and-done",
+     "summary": "New rule comments_compile_nothing, one landing, done measured by crates compiled after a comment in l7r_base with and without the rule",
+     "class": "within",
+     "why": "It records and measures what was asked."
+    }
+   ],
+   "tasks": [
+    "S1507"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S1507 (S138's finding: one comment in `l7r_base` compiled every crate built on it again)",
+    "### S1507 (a change of comments alone still compiles the crate and every crate built on it: cargo judges a file by its time, so before a builder's compile a Rust file whose code, comments and blank lines left out, is what the tree last compiled is given the time it had then (the GM, 2026-12-25: 'if a comment changed or if something that we don't care about changed, then what are we actually recompiling, and do we need to'); a wrong line number in a panic message until the next real compile is accepted if the GM's words on paths in messages carry it, else said; doc comments that a macro or a test reads, include_str! and line!() are the cases that must still compile; goes with S167 (same content, new time))",
+    "### S1507 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-recorded-time",
+     "summary": "A run in a builder's tree records each Rust file's time, code and text at its end; the next gives a file whose code is unchanged its recorded time",
+     "class": "within",
+     "why": "This is the mechanism the task's title asks for, and it does what the GM ruled for the builders."
+    },
+    {
+     "id": "D2-builders-only",
+     "summary": "Only the builders' trees; promotion and validation compile as before",
+     "class": "within",
+     "why": "The GM's ruling allows compiling at promotion and validation."
+    },
+    {
+     "id": "D3-every-check-run",
+     "summary": "Applies around every cargo call of the crates' checks; the shell launchers are left, since a builder's tree runs develop's build of the tools",
+     "class": "within",
+     "why": "As stated, the launchers compile nothing from a builder's edits, so no comment change there compiles a crate."
+    },
+    {
+     "id": "D4-what-is-left-out",
+     "summary": "Plain comments, blank lines and white space between tokens are left out; string contents count as code",
+     "class": "within",
+     "why": "Covers the comments and blank lines asked for; a string is code."
+    },
+    {
+     "id": "D5-doc-comments-as-code",
+     "summary": "Any doc comment is read as code, whether or not a macro or a test reads it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Round 1 refused this as wider than the task's case, doc comments a macro or test reads. The block now records that the Rust sources hold no doc comment (dated, with its method) and that builder-checks and the hand-in refuse a new one, so the excepted class is empty and no comment change a builder can hand in compiles because of it. The ruling rests on that record, not on the cost of a parser, which would not justify it; if doc comments are ever allowed, it is owed again."
+    },
+    {
+     "id": "D6-own-line",
+     "summary": "A file using line!(), column!() or Location::caller still compiles",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "There a comment changes what the program computes, so it is not a change nobody cares about; the task names line!() as a case that must compile, and the others are the same case."
+    },
+    {
+     "id": "D7-included-as-text",
+     "summary": "A file another compiles in as text still compiles, as does one that may be, where the path is built at compile time",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The comment is then data in the program; the task names include_str!. Where the path cannot be read, skipping could run a program its sources do not make."
+    },
+    {
+     "id": "D8a-coverage",
+     "summary": "The coverage run first gives files at an old time under other text a new time",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Its answer is lines; from an old compile it would name the wrong ones, so the compile is needed there."
+    },
+    {
+     "id": "D8b-clippy-fix",
+     "summary": "clippy --fix first gives those files a new time",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It edits the source at the compiled positions; stale ones would damage the file."
+    },
+    {
+     "id": "D8c-plain-lint",
+     "summary": "The lint without --fix also first gives those files a new time; in a builder's tree it runs only for a lint repair (BUILDER_LINT=1)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Round 1 refused this as a compile at each lint in the builders. The block now states that builder-checks skips the lint and only a lint-repair brief turns it on, so the ordinary builder pays nothing. In that repair the lint's findings and their lines are what the builder edits by, and replayed from an old compile they would point at the wrong lines: the text is something that matters there, which is the GM's own test ('do we need to')."
+    },
+    {
+     "id": "D9-unknown-build",
+     "summary": "No time is given where a cargo unit began after the record closed or a cargo is at work; the run ends with a new record",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The record then does not say what was compiled, and an old time could pass changed code as built. It ends with the next record."
+    },
+    {
+     "id": "D10-panic-line",
+     "summary": "A panic message's line may be off by the comment until the next real compile; a red run names those files and how to compile them",
+     "class": "within",
+     "why": "The task says: accepted if the GM's words carry it, else said. None were found, and it is said."
+    },
+    {
+     "id": "D11-fresh",
+     "summary": "FRESH=1 gives those files a new time",
+     "class": "within",
+     "why": "A compile someone asks for by name, not one a comment causes."
+    },
+    {
+     "id": "D12-done-measured",
+     "summary": "Done is the count of crates compiled by one make rust-test after a comment in l7r_base, with and without the rule, plus a test for each case; one landing, after S167 and before S1516",
+     "class": "within",
+     "why": "Measures the outcome the GM asked for."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4964,6 +5817,521 @@
      "summary": "Lands before S1010's second hand-in, which stays a separate later step",
      "class": "within",
      "why": "The task says S1010 is handed in again once this is live."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S1501": {
+   "section_sha256": "72c73a4954e664d03369fc3067344bd389795da4d2db067978a8e561e80bc263",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "cut",
+     "summary": "Split build-slot.sh by subject: the token half to build-slot-pool.sh, 439 and 606 lines, no function's text changed",
+     "class": "within",
+     "why": "The task asks for this file to be split under the 1,000-line bar; both halves are under it."
+    },
+    {
+     "id": "load",
+     "summary": "build-slot.sh sources the second half as its last command, so launchers still source one file and a missing half fails the source",
+     "class": "within",
+     "why": "How the split is wired; keeps every caller working."
+    },
+    {
+     "id": "sites",
+     "summary": "Every place that copies the library by name takes both files; those that source it are unchanged",
+     "class": "within",
+     "why": "What the split needs for its callers to go on working."
+    },
+    {
+     "id": "tools-lib-not-asked",
+     "summary": "tools_lib's list for a kept copy does not name the new file",
+     "class": "within",
+     "why": "The task does not ask for it; naming it would turn away a whole copy from before the split, and a copy is one commit's files."
+    },
+    {
+     "id": "rules-tests",
+     "summary": "COMPILER_PLACES_SHARED's citations move with no change of behavior; declare -f compared, one case added for a missing half, case 48 to go green",
+     "class": "within",
+     "why": "Shows the split changed nothing, and case 48 is the red the task names."
+    },
+    {
+     "id": "done-this-file",
+     "summary": "Done is restated from file-scale passing over the tree to file-scale naming neither half, with case 48 green",
+     "class": "within",
+     "why": "The task's title is one file: the check 'refuses it', build-slot.sh. The earlier wording claimed more than was asked, and the new one still covers both reds the title names."
+    },
+    {
+     "id": "other-files-left",
+     "summary": "19 other files over the bar stay red: five held by S1440 and S1398, 14 filed as S1523, which lands before S1440",
+     "class": "within",
+     "why": "The request names build-slot.sh alone. The section says plainly that the push's row is still refused by the others, and files them with an order rather than dropping them."
+    },
+    {
+     "id": "shard-5-wait",
+     "summary": "test-l7r-gate.5.sh's one-second start wait is lengthened to 600 looks, marked a GUESS",
+     "class": "within",
+     "why": "A flaky test of the same library found on the way and fixed; the case still asks that the build starts, and nothing asked for is reduced."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S1509": {
+   "section_sha256": "e91b60c5615bdaa123ab5a7815a4fed086bc862420e2dcb004cc2fcb10c49b43",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "5a",
+     "summary": "The runner takes only items marked RUNNER: naming a tick, a tree's release or 'a Rust builder takes it'; a step left in free words still wakes the session",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Part (1) reaches a line that names ONLY a step the runner can take itself. Free words cannot be told from an ask ('To withdraw: ...' waits on a decision), so acting on them would lose an ask. The marker covers each step the request lists, and the report format tells builders to use it."
+    },
+    {
+     "id": "5b",
+     "summary": "'a Rust builder takes it' (the refile) is for a light builder with nothing to hand in",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the request's 'names only': where the light builder also has work to hand in, the refile is not the only thing left, and what becomes of that work is not the runner's to settle. A turned-back light task with nothing else owed is covered in full."
+    },
+    {
+     "id": "5c",
+     "summary": "The step is taken once, at the end of a builder that is done (handed in, stopped before building, turned back), never where the task may be briefed again",
+     "class": "within",
+     "why": "The request says 'a finished builder'; a builder to be briefed again is not finished."
+    },
+    {
+     "id": "5d",
+     "summary": "Command rebuilt from checked F=, T=, NOTE= values with no escape; a refusal wakes the session with why",
+     "class": "within",
+     "why": "How the step is taken; a refused step is no longer one the runner can take itself, so a wake is owed."
+    },
+    {
+     "id": "4a/5e",
+     "summary": "A turned-back task's end is read from the pool's log and its own field, so 'nothing owed' wakes nobody",
+     "class": "within",
+     "why": "Part (1)'s 'a report with nothing owed', made true for the one kind of end that still woke."
+    },
+    {
+     "id": "7",
+     "summary": "News (info) lines are passed over for every reader - the wait, the watchdog, the prompt hook; the summing-up goes; notes stand in the report alone",
+     "class": "within",
+     "why": "Part (2): such lines go in no wake. Taking them from the prompt hook too serves the same complaint, and the notes are still kept in the report."
+    },
+    {
+     "id": "8",
+     "summary": "The line says no line before a command and no text at the end, or a lone '.' where the harness needs some; nothing is refused",
+     "class": "within",
+     "why": "Part (3) as worded; the lone '.' is 'the shortest there is', and part (3) asks for what the line says, not for a refusal."
+    },
+    {
+     "id": "9a",
+     "summary": "make session-turns counts lines as text blocks, beside words; kept days are remade once from transcripts",
+     "class": "within",
+     "why": "Part (4): the count, with the before made comparable to the after."
+    },
+    {
+     "id": "9b",
+     "summary": "A text block with no letter or digit is not counted as a line",
+     "class": "within",
+     "why": "Part (4) counts 'those lines', the ones nobody needs; the lone '.' is the ending part (3) itself prescribes."
+    },
+    {
+     "id": "12",
+     "summary": "Judged by lines a turn the GM did not start, a week after against the week before; the rule reopens where they are no fewer",
+     "class": "within",
+     "why": "The before-and-after of part (4), on the turns the complaint is about."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S1498": {
+   "section_sha256": "9fdf8403ffd1c7104a4170d70ca1205513631e41dd6378c128d98bfc3bacefae",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "One record per feature and one for the standalone tasks, in the git common directory, through one module every writer and reader uses",
+     "class": "within",
+     "why": "The ruling puts the verdict outside git beside the holds and has every reader read the new place; one file per feature there meets no hand-in, and D1 covers two writers."
+    },
+    {
+     "id": "D1",
+     "summary": "Writers lock, re-read and change only their own entries; a record that is not JSON is refused; a failed write is an error",
+     "class": "within",
+     "why": "What a shared record outside git needs to hold verdicts safely; takes nothing from the request."
+    },
+    {
+     "id": "D2",
+     "summary": "A replaced or removed verdict is kept under `earlier`, and each tree reads the verdict on the text it holds",
+     "class": "within",
+     "why": "Verdicts stay bound to their text's digest, so a tick still needs a CLEAR verdict on the text it lands."
+    },
+    {
+     "id": "D3",
+     "summary": "make plan-delta says a recorded block outside every task's section is removed only where the plan at HEAD holds it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "With one record for all trees, a recorded block the plan lacks is ordinarily another tree's new decision, so the old rule would send each one to every other tree's reviewer as a removal: it follows from the ruled place. A real removal against HEAD is still sent, and the plan states the tick and the push still ask a block they remove, as before."
+    },
+    {
+     "id": "D4-merge",
+     "summary": "Trees handed out before this lands still write a checked-in plan-review.json and the merge driver still merges it, though the ruling's paragraph says none is written or merged any more",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Those trees run the tools they were handed out with, so this landing cannot stop their writes; dropping the driver now would turn those hand-ins into the very conflicts the task ends. Bounded to those trees, no new code writes the file, and the driver's removal is filed as S1518."
+    },
+    {
+     "id": "D4-read",
+     "summary": "The checked-in file is still read where the outside record has no verdict on the text",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A departure from readers reading only the new place, taken separately from the merge: without it every open task's verdict already given would be lost and reviewed again. It is read only on a digest match, never written, and causes no conflict."
+    },
+    {
+     "id": "D5",
+     "summary": "plan-delta's read of staging's record, the filing's empty record and archive-split's cut of the review go; parts already cut are still read",
+     "class": "within",
+     "why": "Each either wrote verdicts into git, which the ruling ends, or is made needless by the shared record."
+    },
+    {
+     "id": "D6",
+     "summary": "The record is not backed up; a lost container costs open tasks a second review",
+     "class": "within",
+     "why": "A direct consequence of the place the GM ruled, the same as the holds'."
+    },
+    {
+     "id": "Measure-first",
+     "summary": "The title's `say first how many of these conflicts the hand-in settles by itself and what they cost` is not answered and not mentioned",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Those are the session's filing words, and the figure was to inform the choice of place; the GM has since made that choice and asked for it as quickly as possible, so measuring first would delay what he ruled."
+    },
+    {
+     "id": "S1518",
+     "summary": "The old checked-in files, their merge driver and the carry's rule are removed by a later task",
+     "class": "within",
+     "why": "The ruling asks that they no longer be written or merged, not that they be deleted in this landing; the continued merge is ruled under D4-merge."
+    },
+    {
+     "id": "S1519",
+     "summary": "The archives' indexes, arbiter.jsonl, gm-review.jsonl and queue.txt go to a second task",
+     "class": "within",
+     "why": "The request says to do this part alone and file those as a second task."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S1524": {
+   "section_sha256": "ca8499533cf2cea1e77f17fef1856b6c33a65e7a9074c7ff159572a30cda8430",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "P1-laid-at-once",
+     "summary": "A filing whose every file is under specs/ (the idents' refs.json aside) goes onto develop at once, new or edited, merged by git over the filing's own base.",
+     "class": "within",
+     "why": "This is item (1) of the title; allowing refs.json beside it only widens what is laid."
+    },
+    {
+     "id": "P1-first-pass",
+     "summary": "What the landing's first pass would refuse is still asked of the commit laid.",
+     "class": "within",
+     "why": "The title conditions the lay on the filing's checks having passed; this asks them of the commit that lands."
+    },
+    {
+     "id": "W1-removal",
+     "summary": "A filing that takes a file away (a close or reopening) still waits.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The title names files new or edited, and a removal is neither: the limit is in its own words. The GM's complaint is the compiler at a filing of tasks, and by part 2 the waiting removal picks no crate."
+    },
+    {
+     "id": "W2-lacks-or-conflicts",
+     "summary": "An edit of a file develop lacks, or one that conflicts, still waits.",
+     "class": "within",
+     "why": "The title says 'where it merges clean'; neither case does."
+    },
+    {
+     "id": "W3-finishes-a-task",
+     "summary": "A filing that finishes a task still waits.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from the others. A tick reports work built rather than filing a task. Laid literally it has develop call built what it lacks, and the plan check then refuses for want of a review record on staging alone: the plan cites a batch refused so (lane-593), which holds up the promotion the request means to free. It compiles nothing by part 2."
+    },
+    {
+     "id": "W4-tasks-md-diverged",
+     "summary": "An edit of a tasks.md that develop holds with other text still waits.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The closest case, since filing a task in a feature edits its tasks.md. Git reports no conflict yet can lose or double a box, so the merge is not clean in the sense the title conditions on, and laying it could lose the very task filed. It is bounded to a diverged tasks.md, and the GM's own words (no compiler, no tests) are still met by part 2."
+    },
+    {
+     "id": "P2-under",
+     "summary": "A path under specs/ is under no declared read, so it picks no crate in rust-changed, builder-checks or the kept keys.",
+     "class": "within",
+     "why": "Item (2) of the title, applied in every run that asks."
+    },
+    {
+     "id": "P2-refusal",
+     "summary": "A Cargo.toml whose reads name a file of specs/ is refused with the way out.",
+     "class": "within",
+     "why": "Holds item (2)'s second half, that no test reads the live specs/; it takes nothing from what was asked."
+    },
+    {
+     "id": "P2-fixtures",
+     "summary": "The three tests that read the live specs/ (tree state, claims silent, checks spec_lint) are given fixtures.",
+     "class": "within",
+     "why": "The title offers exactly this: a fixture, or a check of the filing."
+    },
+    {
+     "id": "FR-014",
+     "summary": "F498 FR-014, which sends other changes of a feature through staging, gives way to the title, and its text is amended.",
+     "class": "within",
+     "why": "The title asks for edited files to be laid at once, so following it over the older requirement is what was asked. FR-014's text was NOT FOUND in the bundle; this rests on the block's account of it."
+    },
+    {
+     "id": "RULES",
+     "summary": "specs_alone_laid_at_once replaces new_files_laid_at_once, waits_where_it_would_break gains an edit's grounds, specs_pick_no_test is new.",
+     "class": "within",
+     "why": "Records the decisions above and adds no other limit."
+    },
+    {
+     "id": "DONE",
+     "summary": "Done is measured on lane.jsonl: no check row for a specs-only filing that merges cleanly, no crate in rust-changed for any other.",
+     "class": "within",
+     "why": "Measures both items of the title; the waits W1, W3 and W4 are the 'any other', though the wording 'merges cleanly' does not say so."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S1103": {
+   "section_sha256": "75f49f246a5b63c98b3694470e47f0ae9d4b8eea6e00fff9c62360490f7827e5",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "The task's own kind tag decides tooling or map; an untagged or unreadable tag is asked all twelve; each task of a bundle is judged by its own tag",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Untagged tooling work keeps the long list, so the cut does not reach it. But nothing in such a file says which kind it is, and the same request keeps all twelve for map work: cutting an unknown task could drop questions the request keeps. Every new filing carries the tag, and tagging an old one gives it the cut."
+    },
+    {
+     "id": "2",
+     "summary": "Tooling answers items 1, 3, 9 and 12, marked in the one checklist file; 12 owed outright for tooling; extra items are not refused; map work's item 12 rule stays as it is",
+     "class": "within",
+     "why": "The four are exactly the four the request names, and map work's twelve are unchanged."
+    },
+    {
+     "id": "3",
+     "summary": "make task-add writes tooling tasks the four, map and untagged tasks the twelve as before; older twelve-item stubs are still known as unfilled",
+     "class": "within",
+     "why": "Carries the cut into the stub. Leaving the map stub unchanged is what 'kept for map work' says, not an exactness standard on a port."
+    },
+    {
+     "id": "4",
+     "summary": "Part B charged to no tooling task, and an older charge no longer holds a tooling task's tick or set-down",
+     "class": "within",
+     "why": "The request: part B kept for map work and no longer owed by tooling work."
+    },
+    {
+     "id": "4b",
+     "summary": "An Approach owed again after a changed decision stays owed by tooling work, by the four; the round arbiter still rules on tooling work that resists",
+     "class": "within",
+     "why": "The request drops part B alone; re-answering part A and the arbiter are neither part B nor questions it cut."
+    },
+    {
+     "id": "5",
+     "summary": "make decide's lint reads item 6 (the exits) only where written; the approach gate still refuses a map task without it",
+     "class": "within",
+     "why": "Item 6 is not among tooling's four, so a lint demanding it would undo the cut. Map work still owes the item, refused at the approach gate."
+    },
+    {
+     "id": "L1",
+     "summary": "Part B's rename is left to S1069",
+     "class": "within",
+     "why": "This task asks who owes part B, not that its name be changed; the name is used in the task's words only to identify it, and an open task carries the rename."
+    },
+    {
+     "id": "L2",
+     "summary": "The cut lands before the types' own question lists are attached and checked (S1090), so until then tooling work is asked the four alone",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The request says the types' lists ask the rest, and this landing does not make them do so. The clause says where the other questions belong, not that this task builds them; the building is filed as open S1090. The cut itself is made whole, and holding it back or keeping the twelve meanwhile would withhold what was asked."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S1089": {
+   "section_sha256": "e7d3a70cf51ce89fc1697037322c122e01a224d6e9c1ec30ecf02de7cc509a72",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "Types are suggested from FILES= as well as the line's words, on the existing TYPE= field",
+     "class": "within",
+     "why": "The task asks for types suggested from the files, commands and words the line names, and for no second type field."
+    },
+    {
+     "id": "D1",
+     "summary": "The filer names the sort of work in SORT=, lighter ways included; a filing that names none is refused with the sorts listed",
+     "class": "within",
+     "why": "The task wants only the questions the list's table and lighter ways ask of such work, and has the filer settle; the sort is what the table is keyed by."
+    },
+    {
+     "id": "D2",
+     "summary": "A tier review's carry names no sort and gets each of its lists whole, each question marked with its sorts, the builder answering those of its sort",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The filer is a program that cannot know the sort. No question is dropped, and the marks still limit what is answered to what the list asks of such work, so the purpose is kept."
+    },
+    {
+     "id": "D2b",
+     "summary": "A carry's types are those its words show, with no filer settling them",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task says the signs suggest and the filer settles, but here no person files, so nobody can settle at filing. The types are the ones the existing type field already gets (498 T37), and the task forbids a second one; attaching follows that field. The exception covers program-filed carries alone."
+    },
+    {
+     "id": "D3",
+     "summary": "Questions are read from the page at filing; the lighter ways' numbers are in code pinned by a test; an unreadable page refuses the filing",
+     "class": "within",
+     "why": "How the list's own table and lighter ways are read; nothing asked is dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "Title, what is asked, SETTLED BY, DEEPER WHEN and an empty answer are written; past cases and sources stay on the page",
+     "class": "within",
+     "why": "The task asks for the questions to go into the task, and each goes in with what is needed to answer it."
+    },
+    {
+     "id": "D5",
+     "summary": "An unanswered list is part of the unfilled stub and owes no plan review; the plan lint reads the answers alone",
+     "class": "within",
+     "why": "How the attached text sits with existing tools; the questions are still attached and an answered one is reviewed."
+    },
+    {
+     "id": "D6",
+     "summary": "A type the signs show but the filer left out is told in one line, never refused",
+     "class": "within",
+     "why": "The task's own words: good enough to suggest, not to settle."
+    },
+    {
+     "id": "D7",
+     "summary": "A measurement still answers the filing checklist until S1090; tasks filed before this get no list",
+     "class": "within",
+     "why": "It adds to what is asked, and the task speaks of when a task is filed, so earlier tasks are outside it."
+    },
+    {
+     "id": "D8",
+     "summary": "A filing typed FORM=line gets no type and no list; the form is left as it is until F498.T36 removes it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the task's own words: the type field belongs to a task filed as a file and no second one is made, so a line has no type to attach by, and one line has no section to hold questions. The purpose is kept: a file is the default, the plan records no open task as a line, and an open task removes the form. Round 1's block was on an exclusion given with no reason."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S1507": {
+   "section_sha256": "61b3e8d91bd3f17548c5d6b65d6f5090d90ea5994f9673ba8f5991e9412e9039",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-recorded-time",
+     "summary": "A run in a builder's tree records each Rust file's time, code and text at its end; the next gives a file whose code is unchanged its recorded time",
+     "class": "within",
+     "why": "This is the mechanism the task's title asks for, and it does what the GM ruled for the builders."
+    },
+    {
+     "id": "D2-builders-only",
+     "summary": "Only the builders' trees; promotion and validation compile as before",
+     "class": "within",
+     "why": "The GM's ruling allows compiling at promotion and validation."
+    },
+    {
+     "id": "D3-every-check-run",
+     "summary": "Applies around every cargo call of the crates' checks; the shell launchers are left, since a builder's tree runs develop's build of the tools",
+     "class": "within",
+     "why": "As stated, the launchers compile nothing from a builder's edits, so no comment change there compiles a crate."
+    },
+    {
+     "id": "D4-what-is-left-out",
+     "summary": "Plain comments, blank lines and white space between tokens are left out; string contents count as code",
+     "class": "within",
+     "why": "Covers the comments and blank lines asked for; a string is code."
+    },
+    {
+     "id": "D5-doc-comments-as-code",
+     "summary": "Any doc comment is read as code, whether or not a macro or a test reads it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Round 1 refused this as wider than the task's case, doc comments a macro or test reads. The block now records that the Rust sources hold no doc comment (dated, with its method) and that builder-checks and the hand-in refuse a new one, so the excepted class is empty and no comment change a builder can hand in compiles because of it. The ruling rests on that record, not on the cost of a parser, which would not justify it; if doc comments are ever allowed, it is owed again."
+    },
+    {
+     "id": "D6-own-line",
+     "summary": "A file using line!(), column!() or Location::caller still compiles",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "There a comment changes what the program computes, so it is not a change nobody cares about; the task names line!() as a case that must compile, and the others are the same case."
+    },
+    {
+     "id": "D7-included-as-text",
+     "summary": "A file another compiles in as text still compiles, as does one that may be, where the path is built at compile time",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The comment is then data in the program; the task names include_str!. Where the path cannot be read, skipping could run a program its sources do not make."
+    },
+    {
+     "id": "D8a-coverage",
+     "summary": "The coverage run first gives files at an old time under other text a new time",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Its answer is lines; from an old compile it would name the wrong ones, so the compile is needed there."
+    },
+    {
+     "id": "D8b-clippy-fix",
+     "summary": "clippy --fix first gives those files a new time",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It edits the source at the compiled positions; stale ones would damage the file."
+    },
+    {
+     "id": "D8c-plain-lint",
+     "summary": "The lint without --fix also first gives those files a new time; in a builder's tree it runs only for a lint repair (BUILDER_LINT=1)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Round 1 refused this as a compile at each lint in the builders. The block now states that builder-checks skips the lint and only a lint-repair brief turns it on, so the ordinary builder pays nothing. In that repair the lint's findings and their lines are what the builder edits by, and replayed from an old compile they would point at the wrong lines: the text is something that matters there, which is the GM's own test ('do we need to')."
+    },
+    {
+     "id": "D9-unknown-build",
+     "summary": "No time is given where a cargo unit began after the record closed or a cargo is at work; the run ends with a new record",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The record then does not say what was compiled, and an old time could pass changed code as built. It ends with the next record."
+    },
+    {
+     "id": "D10-panic-line",
+     "summary": "A panic message's line may be off by the comment until the next real compile; a red run names those files and how to compile them",
+     "class": "within",
+     "why": "The task says: accepted if the GM's words carry it, else said. None were found, and it is said."
+    },
+    {
+     "id": "D11-fresh",
+     "summary": "FRESH=1 gives those files a new time",
+     "class": "within",
+     "why": "A compile someone asks for by name, not one a comment causes."
+    },
+    {
+     "id": "D12-done-measured",
+     "summary": "Done is the count of crates compiled by one make rust-test after a comment in l7r_base, with and without the rule, plus a test for each case; one landing, after S167 and before S1516",
+     "class": "within",
+     "why": "Measures the outcome the GM asked for."
     }
    ],
    "verdict": "CLEAR"

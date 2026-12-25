@@ -155,7 +155,7 @@ fn a_standalone_task_is_asked_its_section_s_review_and_never_a_spec() {
     commit(&dir, "specs/closed/standalone-tasks/S2.md", task);
     let st = feature_status(&dir, Some("standalone-tasks"));
     let why = st.why();
-    let owed = why.contains("no reviewed plan section: no plan-review.json");
+    let owed = why.contains("no reviewed plan section: no plan review recorded");
     assert!(owed && !why.contains("FAITHFUL"), "{why}");
     assert!(!st.complete());
 }

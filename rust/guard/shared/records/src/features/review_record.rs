@@ -1,0 +1,184 @@
+// A PLAN REVIEW'S VERDICTS, KEPT OUTSIDE GIT: one record a feature (and one for the standalone tasks), `l7r-plan-reviews/<feature>.json` of
+// the git common directory, which every tree of the repository reads and writes, so that recording a verdict changes no tracked file. WHY:
+// the record was a checked-in file that many tasks share, and 148 of the 183 hand-in conflicts of 2026-12-24T12Z to 12-25T16Z named one.
+//
+// THE CHECKED-IN `plan-review.json` IS READ AND NEVER WRITTEN. A feature with no record here is read from its own ([`place`]), and the
+// first verdict recorded starts from what it holds.
+//
+// A TREE WRITES ONLY WHAT IT CHANGED ([`store`]): the record as it stands is read again under a lock and takes the keys the caller
+// changed, so of two builders recording at once neither loses the other's. AN ENTRY REPLACED OR TAKEN OUT IS KEPT under `earlier`, a
+// replaced one where its digest is another text's: two trees can hold different texts of one block, and a verdict on the one leaves the other's standing. The reader
+// takes the entry at its own plan's digest (the plan crate's `status/kept.rs`).
+//
+// Outside a repository there is no common directory: the file beside the plan is the record.
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{json, Map, Value};
+
+// The record's directory in the git common directory.
+pub const DIR: &str = "l7r-plan-reviews";
+// The checked-in record of before, beside the plan.
+pub const FILE: &str = "plan-review.json";
+// The replaced entries, by map and key, each a list.
+pub const EARLIER: &str = "earlier";
+// The maps written key by key, and the field an entry of each keeps its text's digest in.
+pub const KEYED: [(&str, &str); 2] = [("blocks", "sha256"), ("tasks", "section_sha256")];
+// The log of rounds, each row kept.
+const ROWS: &str = "block_reviews";
+// A writer holds the lock for one read and one write, so a wait this long is a hung holder.
+// PROCESS: GUESS
+const WAIT: f64 = 30.0;
+
+// Where feature directory `dir`'s record is written.
+#[must_use]
+pub fn path(dir: &Path) -> PathBuf {
+    let name = dir.file_name().unwrap_or_default().to_string_lossy();
+    l7r_base::layout::common_dir(dir).map_or_else(
+        || dir.join(FILE),
+        |common| common.join(DIR).join(format!("{name}.json")),
+    )
+}
+
+// The file `dir`'s record is read from: [`path`], or the checked-in one while nothing is written there.
+#[must_use]
+pub fn place(dir: &Path) -> PathBuf {
+    let own = path(dir);
+    if own.is_file() {
+        own
+    } else {
+        dir.join(FILE)
+    }
+}
+
+// The record's text, or None where the feature has none.
+#[must_use]
+pub fn text(dir: &Path) -> Option<String> {
+    std::fs::read_to_string(place(dir)).ok()
+}
+
+// The record parsed, or None where there is none or it is no JSON.
+#[must_use]
+pub fn value(dir: &Path) -> Option<Value> {
+    serde_json::from_str(&text(dir)?).ok()
+}
+
+// What changed from `was`, the record as the caller read it, to `now`, written into the record as it stands.
+//
+// # Errors
+//
+// The record is not a JSON object, its lock is not got, or it cannot be written; nothing is written then.
+pub fn store(dir: &Path, was: &Value, now: &Value) -> Result<(), String> {
+    let to = path(dir);
+    let said = |why: String| format!("{}: {why}", to.display());
+    if to == dir.join(FILE) {
+        return std::fs::write(&to, printed(now)).map_err(|e| said(e.to_string()));
+    }
+    let lock = l7r_base::tool::flock_within(&to.with_extension("lock"), WAIT)
+        .map_err(|e| said(e.to_string()))?
+        .ok_or_else(|| said(format!("its lock was held for {WAIT} s")))?;
+    let written = written(dir, &to, was, now).map_err(said);
+    l7r_base::tool::flock_released(&lock);
+    written
+}
+
+// [`store`] under its lock, through a file beside the record.
+fn written(dir: &Path, to: &Path, was: &Value, now: &Value) -> Result<(), String> {
+    let mut stands = match text(dir) {
+        Some(text) => serde_json::from_str::<Value>(&text)
+            .ok()
+            .filter(Value::is_object)
+            .ok_or("the record is not a JSON object, so it is left as it is")?,
+        None => json!({}),
+    };
+    changed(&mut stands, was, now);
+    let beside = to.with_extension("tmp");
+    std::fs::write(&beside, printed(&stands))
+        .and_then(|()| std::fs::rename(&beside, to))
+        .map_err(|e| e.to_string())
+}
+
+fn printed(record: &Value) -> String {
+    format!("{record:#}\n")
+}
+
+fn object(v: &Value, key: &str) -> Map<String, Value> {
+    v.get(key)
+        .and_then(Value::as_object)
+        .cloned()
+        .unwrap_or_default()
+}
+
+// `stands` with each change from `was` to `now` made in it: the two maps by key, the rounds by row, any other field whole.
+fn changed(stands: &mut Value, was: &Value, now: &Value) {
+    let of = |v: &Value| v.as_object().cloned().unwrap_or_default();
+    let (before, after) = (of(was), of(now));
+    let apart = |k: &str| k == ROWS || KEYED.iter().any(|(map, _)| *map == k);
+    for (key, value) in after.iter().filter(|(k, _)| !apart(k)) {
+        if before.get(key) != Some(value) {
+            stands[key.as_str()] = value.clone();
+        }
+    }
+    if let Some(all) = stands.as_object_mut() {
+        all.retain(|k, _| apart(k) || !before.contains_key(k) || after.contains_key(k));
+    }
+    for (map, field) in KEYED {
+        let (old, new) = (object(was, map), object(now, map));
+        for (key, entry) in new.iter().filter(|(k, e)| old.get(*k) != Some(*e)) {
+            put(stands, (map, field), key, entry);
+        }
+        for key in old.keys().filter(|k| !new.contains_key(*k)) {
+            drop_kept(stands, (map, field), key);
+        }
+    }
+    let rows = |v: &Value| {
+        let all = v.get(ROWS).and_then(Value::as_array).cloned();
+        all.unwrap_or_default()
+    };
+    // the rounds are a log: a row past those the caller read is its own, the same words twice being two rounds
+    let own: Vec<Value> = rows(now).into_iter().skip(rows(was).len()).collect();
+    if !own.is_empty() {
+        let mut all = rows(stands);
+        all.extend(own);
+        stands[ROWS] = Value::Array(all);
+    }
+}
+
+// `entry` as `record[map][key]`; the entry it replaces kept under [`EARLIER`] where it is on another text, and one kept there on this text
+// dropped, since this verdict replaces it.
+fn put(record: &mut Value, (map, field): (&str, &str), key: &str, entry: &Value) {
+    let digest = |e: &Value| e.get(field).cloned();
+    let was = object(record, map).get(key).cloned();
+    let mut kept: Vec<Value> = earlier(record, map, key).to_vec();
+    let held = !kept.is_empty();
+    kept.extend(was.filter(|w| digest(w).is_some()));
+    kept.retain(|e| digest(e) != digest(entry));
+    if held || !kept.is_empty() {
+        record[EARLIER][map][key] = Value::Array(kept);
+    }
+    record[map][key] = entry.clone();
+}
+
+// `record[map][key]` taken out, and kept under [`EARLIER`]: a block one tree's plan no longer has may stand in another's.
+fn drop_kept(record: &mut Value, (map, field): (&str, &str), key: &str) {
+    let taken = record.get_mut(map).and_then(Value::as_object_mut);
+    let Some(was) = taken.and_then(|m| m.shift_remove(key)) else {
+        return;
+    };
+    let mut kept: Vec<Value> = earlier(record, map, key).to_vec();
+    kept.retain(|e| e.get(field) != was.get(field));
+    kept.push(was);
+    record[EARLIER][map][key] = Value::Array(kept);
+}
+
+// The replaced entries of `record[map][key]`, the oldest first.
+#[must_use]
+pub fn earlier<'v>(record: &'v Value, map: &str, key: &str) -> &'v [Value] {
+    record
+        .get(EARLIER)
+        .and_then(|e| e.get(map)?.get(key)?.as_array())
+        .map_or(&[], Vec::as_slice)
+}
+
+#[cfg(test)]
+mod tests;

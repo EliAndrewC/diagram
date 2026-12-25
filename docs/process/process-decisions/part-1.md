@@ -61,8 +61,9 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
   - *Incremental builds off* (`CARGO_INCREMENTAL=0`): target disk -81%, cold -5-9%, but a one-file rebuild 55 s to 363 s
     (gate) and 24 s to 100 s (guard). Reopens only for a tree that builds once and is thrown away.
   - *A shared compiler cache* (sccache 0.13.0, installed, unused): 0 hits of 18 cacheable calls in a fresh target directory
-    after priming, cold +23%, no disk saved (guard family only). Reopens if a run shows hits across worktrees - why a fresh
-    directory misses was not found.
+    after priming, cold +23%, no disk saved (guard family only). **Reopened 2026-12-25** (S158,
+    `docs/records/measurements/2026-12-25/standalone-s158-shared-cache/`): the target directory's path was in the key, and sccache
+    0.23.0 leaves it out; a trial for a task's first build is filed as S1527.
   - *Dropping a tree's coverage build at each landing*: free for a worktree that ends at its landing (the sweep already takes a
     removed worktree's build directory, 451 T245); for a tree that lands again each drop costs a cold coverage build, up to
     512 s against 123 s warm, to free about 41 GB (the session clone) and 24 GB (the landing tree). Declined under the

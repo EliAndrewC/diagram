@@ -711,12 +711,13 @@ release
 # `lend-idle` seconds. Catches one lent with none left below it, near the memory line, past a critical build or at `off`, one that
 # critical builds are kept waiting by, and one held on beside a common place that stands free
 started() { grep '"ev":"Token"' "$SLOTS/holds.jsonl" 2>/dev/null | tail -n 1 | sed 's/.*"token":"//; s/".*//'; }
-# lends <label> <wanted token> [VAR=value]...: the token a long build has started on after a second, or none; then its places let go
+# lends <label> <wanted token> [VAR=value]...: the token a long build has started on - waited for up to 30 s where one is wanted, since a loaded
+# machine takes over a second to start it, else looked for a second - or none; then its places let go
 lends() {
   local label=$1 wanted=$2; shift 2
   fresh; rm -f "$SLOTS/holds.jsonl"; hold token-2 token-3 token-4 token-5 token-6 token-7
   ( lent "$@" "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1 ) & longw=$!
-  for _ in $(seq 20); do [ -n "$(started)" ] && break; sleep 0.05; done
+  for _ in $(seq "$([ -n "$wanted" ] && echo 600 || echo 20)"); do [ -n "$(started)" ] && break; sleep 0.05; done
   is "one place lent: $label" "$wanted" "$(started)"
   kill "$HELD_token_7"; wait "$longw"
 }

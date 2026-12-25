@@ -173,7 +173,7 @@ fn a_builder_that_stopped_in_its_held_tree_is_briefed_again_there_from_its_repor
     // its end read once, and woke no one: the runner took it on
     let ends = moves_named(&h.common, ENDED);
     assert_eq!(ends.len(), 1);
-    // nor is it summed up at the next wake: its handoff is the next builder's to read
+    // nor is it left unread: its handoff is the next builder's to read
     assert_eq!(take_unread_split(&h.common), []);
     let said = log::read(&h.common)
         .to_vec()

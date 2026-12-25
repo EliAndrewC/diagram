@@ -41,7 +41,7 @@ use l7r_records::features::archive::{request, stage_paths, tasks_parts};
 use l7r_records::features::lookup::{is_home_dir, place_of};
 use l7r_records::features::task_view;
 use l7r_records::features::tasks::{done_text, id_key};
-use l7r_records::features::{moved, successors, TASK_CAP, TASK_FILL};
+use l7r_records::features::{moved, review_record, successors, TASK_CAP, TASK_FILL};
 use serde_json::{json, Value};
 
 use super::id::{count, next_id, next_standalone, reserve};
@@ -235,14 +235,9 @@ fn with_boxes(text: &str, boxes: &str) -> String {
     }
 }
 
-// The files a further successor `d` starts with: the first successor's request.md with its `request/` parts, and empty tasks, plan,
-// review and queue for the move to fill.
+// The files a further successor `d` starts with: the first successor's request.md with its `request/` parts, and empty tasks, plan
+// and queue for the move to fill.
 fn started(d: &Path, first: &Path) -> Result<(), String> {
-    let name = d
-        .file_name()
-        .unwrap_or_default()
-        .to_string_lossy()
-        .into_owned();
     let text = std::fs::read_to_string(first.join(request::REQUEST)).unwrap_or_default();
     write_file(&d.join(request::REQUEST), text.as_bytes())?;
     for part in request::parts(first) {
@@ -256,11 +251,6 @@ fn started(d: &Path, first: &Path) -> Result<(), String> {
     write_file(
         &d.join("plan.md"),
         format!("# Implementation Plan: feature {}\n\n", number(d)).as_bytes(),
-    )?;
-    let review = json!({"feature": name, "tasks": {}, "blocks": {}});
-    write_file(
-        &d.join("plan-review.json"),
-        format!("{review:#}\n").as_bytes(),
     )?;
     write_file(&d.join("queue.txt"), b"")
 }
@@ -284,13 +274,6 @@ struct OldPlan {
     sections: BTreeMap<String, String>,
     blocks: BTreeMap<String, String>,
     review: Value,
-}
-
-fn json_at(path: &Path, or: Value) -> Value {
-    std::fs::read_to_string(path)
-        .ok()
-        .and_then(|t| serde_json::from_str(&t).ok())
-        .unwrap_or(or)
 }
 
 // The move of `d` into `to` settled: every box gathered, the units filled into the named successors and those it claims, and every new
@@ -386,7 +369,7 @@ pub fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result<String
     let old = OldPlan {
         sections: task_sections(&plan),
         blocks: blocks(&plan).into_iter().map(|(k, b, _)| (k, b)).collect(),
-        review: json_at(&d.join("plan-review.json"), Value::Null),
+        review: review_record::value(d).unwrap_or_default(),
     };
     let mut out = String::new();
     for k in 0..m.dirs.len() {
@@ -402,7 +385,10 @@ pub fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result<String
     let mut repaired = 0;
     if let Some(common) = &s.common {
         let path = common.join(l7r_lane::pool_hold::FILE);
-        let holds = json_at(&path, Value::Null);
+        let holds: Value = std::fs::read_to_string(&path)
+            .ok()
+            .and_then(|t| serde_json::from_str(&t).ok())
+            .unwrap_or_default();
         if !holds.is_null() {
             write_file(
                 &path,
@@ -476,7 +462,9 @@ fn carry_into(m: &Settled, old: &OldPlan, k: usize, out: &mut String) -> Result<
         .unwrap_or_default()
         .to_string_lossy()
         .into_owned();
-    let mut rec = json_at(&dir.join("plan-review.json"), json!({ "feature": feature }));
+    let was = review_record::value(dir).unwrap_or(json!({}));
+    let mut rec = was.clone();
+    rec["feature"] = json!(feature);
     for (o, n) in pairs {
         let b = m
             .found
@@ -516,10 +504,7 @@ fn carry_into(m: &Settled, old: &OldPlan, k: usize, out: &mut String) -> Result<
     for (pair, from) in pairs.iter().zip(&froms) {
         reviewed(&mut rec, (old, &now), pair, (from, &num, closing), &m.moved);
     }
-    write_file(
-        &dir.join("plan-review.json"),
-        format!("{rec:#}\n").as_bytes(),
-    )?;
+    review_record::store(dir, &was, &rec)?;
     let mut q = std::fs::read_to_string(dir.join("queue.txt")).unwrap_or_default();
     if !q.is_empty() && !q.ends_with('\n') {
         q.push('\n');
@@ -648,13 +633,13 @@ fn closed(d: &Path, found: &gather::Found, moved: &Moved, date: &str) -> Result<
 
 // The reviews of the moved tasks taken out of `d`'s record: they went with their tasks.
 fn unreviewed(d: &Path, moved: &Moved) -> Result<(), String> {
-    let path = d.join("plan-review.json");
-    let mut rec = json_at(&path, Value::Null);
+    let was = review_record::value(d).unwrap_or_default();
+    let mut rec = was.clone();
     let Some(tasks) = rec["tasks"].as_object_mut() else {
         return Ok(());
     };
     tasks.retain(|id, _| !moved.contains_key(&id_key(id)));
-    write_file(&path, format!("{rec:#}\n").as_bytes())
+    review_record::store(d, &was, &rec)
 }
 
 // PROCESS: FEATURE_TASK_CAP.general_to_standalone

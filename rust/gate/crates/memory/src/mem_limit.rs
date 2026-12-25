@@ -9,7 +9,7 @@
 // slots at each sample. A reader takes the lower of its own `memory.max` and that file, and the file only while it was written
 // within [`FRESH_S`], so that a sampler that stopped leaves no lowered limit behind.
 //
-// The counts follow from the limit in whole MiB, so that `scripts/hooks/lib/build-slot.sh` can reckon the same in shell. Process
+// The counts follow from the limit in whole MiB, so that `scripts/hooks/lib/build-slot-pool.sh` can reckon the same in shell. Process
 // memory is to stay under the limit less [`HEADROOM_MIB`]. Two wide builds are allowed while that margin is at least
 // [`TWO_WIDE_MIB`]; the compiler tokens are as many as fit in it, [`BASE_MIB`] taken once and [`RUSTC_MIB`] for each token. At 10
 // GiB both are the defaults; at 8 GiB they are one wide slot and 4 tokens.

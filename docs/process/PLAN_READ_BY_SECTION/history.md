@@ -78,3 +78,11 @@
 - **Rejected**: `BUILDER_CONTEXT_CAP`: its bar is on the bytes of a call's reads, whatever the file.
 - **Rejected**: `WHO_MAY_WRITE_WHERE`: it shares the guard and says where a builder writes, not what it reads.
 - **Reopens**: a builder refused a plan read that `make plan-section` could not answer.
+
+## The plan review cut no more (2026-12-25, S1498)
+
+- **Weighed**: `make archive-split` still cutting the review's closed entries into parts under `archive/`, against leaving the record whole.
+- **Taken**: whole. The record left git (`docs/process/PLAN_REVIEWED_BEFORE_TICK/`, `one_record_every_tree`), and a cut would write its verdicts
+  back into it. `review_cut` and its `BOUND` go; the parts already cut are read still.
+- **Rejected**: the cut kept: it was made for a checked-in file sessions and merges had to carry.
+- **Reopens**: a record so large that reading it slows a tick or `make plan-delta`.

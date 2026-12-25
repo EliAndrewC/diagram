@@ -186,10 +186,17 @@ fn the_develop_branch_layout_s_trees_each_keep_their_own_searches() {
     assert_ne!(dir, layout.common());
 }
 
+// The entry of `F463/migration.md` for the clone's own state, as that feature closed with it: a fixture, since no test reads the live
+// `specs/`.
+const MIGRATED: &str = "
+- **per-tree state, the clone's only - moved to the coordinator's OWN git directory, `/diagram/.git/worktrees/coordinator/`**
+  (3): `claims-searched.json` - its reader, `silent::kept_at`, asks `layout::own_git_dir` of the tree
+- **the tooling-state branch - carried at step 8**
+";
+
 // The migration to the coordinator's worktree moves the clone's `claims-searched.json` to where the coordinator's tree reads it: its OWN
 // git directory (`own_git_dir` of the registry's coordinator tree), never the common directory, which every tree would share. The move's
-// destination is read off the entry naming the file in `F463/migration.md`, so that a document that sends it
-// into the common directory is red.
+// destination is read off the entry naming the file ([`MIGRATED`]).
 #[test]
 fn step_8_moves_the_clone_s_searches_where_the_coordinator_reads_them() {
     let world = crate::checks::scratch("claims-silent-step8");
@@ -209,10 +216,7 @@ fn step_8_moves_the_clone_s_searches_where_the_coordinator_reads_them() {
     let layout = l7r_base::layout::Layout::of(&tree).unwrap();
     assert_eq!(layout.shape(), l7r_base::layout::Shape::Layout);
 
-    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let doc = l7r_records::features::spec_dir::resolve(&repo, "F463/migration.md");
-    let text = std::fs::read_to_string(&doc).unwrap();
-    let bucket = text
+    let bucket = MIGRATED
         .split("\n- **")
         .find(|b| b.contains(&format!("`{}`", super::SEARCHED)))
         .expect("migration.md names claims-searched.json");

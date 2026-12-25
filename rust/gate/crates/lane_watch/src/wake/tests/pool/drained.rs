@@ -83,7 +83,7 @@ fn run(common: &Path, at_sleep: &dyn Fn(usize)) -> (Vec<String>, usize) {
 }
 
 // `staging` is ahead of main as the wait starts, so there is work in the lane; then the batch lands and the lane drains. The wait
-// returns at once, the landed line summed up before its own line.
+// returns at once, the landed line unsaid.
 #[test]
 fn a_lane_that_drains_while_the_wait_runs_wakes_it_once() {
     let t = told::dir("lane-wake-drained");
@@ -101,10 +101,6 @@ fn a_lane_that_drains_while_the_wait_runs_wakes_it_once() {
         }
     });
     assert_eq!(sleeps, 10, "{lines:?}");
-    assert!(
-        lines[0].starts_with("lane: meanwhile, owing nothing: batch lane-230 landed"),
-        "{lines:?}"
-    );
-    assert!(lines[1].starts_with("lane: the lane is idle"), "{lines:?}");
-    assert_eq!(lines.len(), 2, "{lines:?}");
+    assert!(lines[0].starts_with("lane: the lane is idle"), "{lines:?}");
+    assert_eq!(lines.len(), 1, "{lines:?}");
 }

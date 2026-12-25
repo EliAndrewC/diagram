@@ -193,3 +193,15 @@
 - **Rejected**: no park at the tools' build: the hand-in alone writes the work's files out and back.
 - **Reopens**: a tree found running a program its sources do not make, or a handed-out tree's first build compiling a crate whose sources
   its last build had read, on more than 5 (a GUESS) of the last 50 landed tasks.
+
+## A comment's compile: the old time given back, a compiler wrapper, or none (2026-12-25, standalone S1507)
+
+- **Weighed**: how a builder's tree is kept from compiling for a comment, from the GM's ruling of 2026-12-25: "in the builders, I don't want
+  comment changes to recompile crates." One comment in `l7r_base` had compiled 23 crates (524 T71).
+- **Taken**: `comments_compile_nothing`, the time of the last run given back to a file whose code is the same, in the builders' trees alone.
+- **Taken**: a record written by the checks' run, though S167 rejected a note written by every build: a build that wrote none is seen by
+  its cargo unit's start, and then no old time is given.
+- **Rejected**: a wrapper around the compiler that answers with the last output: cargo would still start it for every crate built on the
+  changed one, each in a build slot.
+- **Rejected**: the same at promotion and validation: the GM asked it of the builders, and those trees' lines must be true.
+- **Reopens**: a builder's tree found running a program its sources do not make, or a red run's line number that misled a builder.

@@ -82,8 +82,20 @@
       "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/specs.rs",
+      "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.specs_pick_no_test"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/reaching.rs",
       "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests"
+    },
+    {
+      "file": "rust/gate/crates/rustc_base/src/specs.rs",
+      "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.specs_pick_no_test"
+    },
+    {
+      "file": "rust/gate/crates/rustc_base/src/specs.rs",
+      "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.specs_pick_no_test"
     }
   ],
   "named_by": [
@@ -100,6 +112,8 @@
     "docs/process/COVERAGE_FLOOR_FULL/why.md",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
+    "docs/process/FILING_STRAIGHT_TO_DEVELOP/refs.json",
+    "docs/process/FILING_STRAIGHT_TO_DEVELOP/why.md",
     "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/history.md",
     "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/refs.json",
     "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
@@ -115,6 +129,7 @@
     "docs/process/audits/check-tier-checks.md",
     "docs/process/claims-blocks.json",
     "docs/process/process-decisions/part-2.md",
+    "docs/process/question-lists/checks.md",
     "docs/records/measurements/2026-12-24/citation-trials/HOOK_SUITES_RUN_BY_CHANGE.md",
     "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/checks/Cargo.toml",
@@ -125,13 +140,17 @@
     "rust/gate/crates/rustc/src/rustc/kept/part.rs",
     "rust/gate/crates/rustc/src/rustc/kept/reach.rs",
     "rust/gate/crates/rustc/src/rustc/kept/readers.rs",
+    "rust/gate/crates/rustc/src/rustc/kept/specs.rs",
     "rust/gate/crates/rustc/src/rustc/reaching.rs",
     "rust/gate/crates/rustc/src/rustc/tests/across.rs",
     "rust/gate/crates/rustc/src/rustc/tests/part.rs",
     "rust/gate/crates/rustc/src/rustc/tests/reach.rs",
     "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
     "rust/gate/crates/rustc/src/rustc/tests/readers.rs",
-    "rust/gate/crates/rustc/src/rustc/tests/stood.rs"
+    "rust/gate/crates/rustc/src/rustc/tests/specs.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/stood.rs",
+    "rust/gate/crates/rustc_base/src/specs.rs",
+    "rust/gate/crates/rustc_base/src/specs/tests.rs"
   ],
   "names": [
     {
@@ -141,6 +160,10 @@
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
       "name": "docs/records/measurements/2026-12-18/489-t70-own-crate-selection/results.md"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "S1524"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
@@ -313,6 +336,10 @@
       "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.whole_left_to_coverage"
     },
     {
+      "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/why.md",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.specs_pick_no_test"
+    },
+    {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.partial_rerun"
     },
@@ -413,6 +440,10 @@
       "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/specs.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.specs_pick_no_test"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/reaching.rs",
       "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests"
     },
@@ -457,8 +488,20 @@
       "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/specs.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.specs_pick_no_test"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/tests/stood.rs",
       "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.fresh_red_drops_greens"
+    },
+    {
+      "file": "rust/gate/crates/rustc_base/src/specs.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.specs_pick_no_test"
+    },
+    {
+      "file": "rust/gate/crates/rustc_base/src/specs/tests.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.specs_pick_no_test"
     }
   ]
 }

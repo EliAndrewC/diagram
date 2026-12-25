@@ -139,6 +139,7 @@
     "docs/guidance/engine/rust-code.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
+    "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/CLAUDE.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
@@ -614,11 +615,19 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/same_code.rs"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/tests/side.rs"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/tests/slot.rs"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/specs.rs"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",

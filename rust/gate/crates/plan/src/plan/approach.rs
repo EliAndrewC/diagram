@@ -38,6 +38,8 @@ static NEXT_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{2,4}\s"));
 // A checklist item marked asked where written: owed only by a section that writes its line, so that a new item does not refuse the sections
 // written before it.
 static ASKED: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^(\d+)\.\s.*\(asked where written\)"));
+// A checklist item a tooling task is asked too; the rest are map work's alone.
+static TOOLING: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^(\d+)\.\s.*\(tooling too\)"));
 static WRITTEN: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^(\d+)\.(.*)$"));
 static BOLD_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"\A\s*\*\*[^*]*\*\*"));
 
@@ -104,6 +106,44 @@ fn part_text<'a>(list: &'a str, part: &str) -> &'a str {
 
 fn part_items(list: &str, part: &str) -> Vec<u32> {
     numbers(part_text(list, part))
+}
+
+// Whether the task whose line is `line` is tooling work by its kind tag (`[kind: <kind>/tooling]`): it is asked the checklist's `(tooling
+// too)` items alone and never part B. A task with no line or no tag that reads is asked every item, as map work is.
+// PROCESS: TASK_APPROACH_ANSWERED.tooling_asked_less
+#[must_use]
+pub fn tooling_line(line: &str) -> bool {
+    matches!(l7r_base::change_kind::of(line), Some(Ok(t)) if t.domain == "tooling")
+}
+
+// [`tooling_line`] of `task` of the feature at `dir`, open or closed.
+fn tooling(root: &Path, dir: &Path, task: &str) -> bool {
+    let open = format!("- [ ] {task} ");
+    let tasks = super::once::tasks(dir);
+    if let Some(line) = tasks.lines().find(|l| l.starts_with(&open)) {
+        return tooling_line(line);
+    }
+    let name = dir.file_name().unwrap_or_default().to_string_lossy();
+    l7r_gate_core::change_kind::lines(root, &name)
+        .get(&l7r_records::features::tasks::id_key(task))
+        .is_some_and(|line| tooling_line(line))
+}
+
+// [`split_items`] as a task is asked them: a tooling task owes those the checklist marks `(tooling too)`, whether or not its section
+// writes them, and any other task what [`split_items`] says. A checklist that marks none asks every task alike.
+// PROCESS: TASK_APPROACH_ANSWERED.tooling_asked_less
+fn asked_items(list: &str, part: &str, tooling: bool) -> (Vec<u32>, Vec<u32>) {
+    let (owed, asked) = split_items(list, part);
+    let marked: Vec<u32> = TOOLING
+        .captures_iter(part_text(list, part))
+        .map_while(Result::ok)
+        .map(|c| c[1].parse().unwrap_or(0))
+        .collect();
+    if tooling && !marked.is_empty() {
+        (marked, asked)
+    } else {
+        (owed, asked)
+    }
 }
 
 // (the items every section of `part` owes, the items asked only where a section writes them).
@@ -233,6 +273,8 @@ fn best(
         .map(|(_, b)| {
             let mut left = unanswered(b, items);
             left.extend(left_empty(b, asked));
+            left.sort_unstable();
+            left.dedup();
             left
         })
         .collect();
@@ -280,7 +322,9 @@ pub(super) fn owe(
 }
 
 // Record that each of `tasks` owes `part` after `trigger`; the message naming the one block that answers for them all - a bundle heading,
-// `### T1, T2 part B (<UTC>)`, which [`task_blocks`] reads as each task's - or "" where `tasks` is empty.
+// `### T1, T2 part B (<UTC>)`, which [`task_blocks`] reads as each task's - or "" where none owes it: `tasks` is empty, or `part` is
+// B and all of them are tooling work.
+// PROCESS: TASK_APPROACH_ANSWERED.tooling_asked_less
 // PROCESS: TASK_APPROACH_ANSWERED.trigger_answered
 fn owe_all(
     root: &Path,
@@ -290,6 +334,13 @@ fn owe_all(
     part: &str,
     now: Option<&str>,
 ) -> String {
+    let home = super::task::feature_home(root, feature);
+    let owing: Vec<String> = tasks
+        .iter()
+        .filter(|t| part != "B" || !tooling(root, &root.join(&home), t))
+        .cloned()
+        .collect();
+    let tasks = owing.as_slice();
     let Some(first) = tasks.first() else {
         return String::new();
     };
@@ -314,8 +365,7 @@ fn owe_all(
         format!("### {named} Approach (re-answered {minute}Z)")
     };
     let title = part_title(part);
-    let home = super::task::feature_home(root, feature);
-    let place = format!("to {home}/plan.md directly after {first}'s other sections (never at the plan's end: {PLACE}), every item of part {part} numbered");
+    let place = format!("to {home}/plan.md directly after {first}'s other sections (never at the plan's end: {PLACE}), every item of part {part} it is asked numbered");
     if tasks.len() == 1 {
         return format!("approach owed: {trigger} - {first} owes the checklist's {title}, answered before the next attempt: add `{head}` {place}; `make tick` refuses {first} until it is there");
     }
@@ -390,9 +440,10 @@ pub(super) fn refusal_of(
     let done = super::once::plan_done(spec_dir);
     let both = format!("{text}\n{done}");
     let whose = Whose { task, host };
+    let tooling = tooling(root, spec_dir, task);
     if part_a {
         let part_a_text = if host.is_some() { &both } else { &text };
-        if let Some(why) = part_a_refusal(part_a_text, &lines, whose, &name) {
+        if let Some(why) = part_a_refusal(part_a_text, &lines, (whose, tooling), &name) {
             return Some(why);
         }
     }
@@ -400,7 +451,12 @@ pub(super) fn refusal_of(
         if row["feature"] != *name || row["task"] != task {
             continue;
         }
-        if let Some(why) = owed_refusal(&both, &lines, whose, &row) {
+        // a part B charged before a tooling task was asked none
+        // PROCESS: TASK_APPROACH_ANSWERED.tooling_asked_less
+        if tooling && row["part"] != "A" {
+            continue;
+        }
+        if let Some(why) = owed_refusal(&both, &lines, (whose, tooling), &row) {
             return Some(why);
         }
     }
@@ -409,8 +465,13 @@ pub(super) fn refusal_of(
 
 // Why no block of `text` answers the checklist's part A for the task, or None.
 // PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick
-fn part_a_refusal(text: &str, lines: &str, whose: Whose<'_>, name: &str) -> Option<String> {
-    let (items, asked) = split_items(lines, "A");
+fn part_a_refusal(
+    text: &str,
+    lines: &str,
+    (whose, tooling): (Whose<'_>, bool),
+    name: &str,
+) -> Option<String> {
+    let (items, asked) = asked_items(lines, "A", tooling);
     let task = whose.task;
     let (exists, missing) = best(text, whose, "A", (&items, &asked), None);
     if let Some(host) = whose.host.filter(|_| !exists || !missing.is_empty()) {
@@ -435,13 +496,18 @@ fn part_a_refusal(text: &str, lines: &str, whose: Whose<'_>, name: &str) -> Opti
 
 // Why no block of `text` answers what `row`'s trigger owes the task, or None.
 // PROCESS: TASK_APPROACH_ANSWERED.trigger_answered
-fn owed_refusal(text: &str, lines: &str, whose: Whose<'_>, row: &Value) -> Option<String> {
+fn owed_refusal(
+    text: &str,
+    lines: &str,
+    (whose, tooling): (Whose<'_>, bool),
+    row: &Value,
+) -> Option<String> {
     let part = row["part"]
         .as_str()
         .filter(|p| !p.is_empty())
         .unwrap_or("B");
     let utc = row["utc"].as_str().unwrap_or("None");
-    let (owed, asked) = split_items(lines, part);
+    let (owed, asked) = asked_items(lines, part, tooling);
     let since = parse_utc(&minute_of(utc));
     let (exists, missing) = best(text, whose, part, (&owed, &asked), since);
     if exists && missing.is_empty() {
@@ -516,7 +582,8 @@ fn flight(root: &Path) -> Option<(PathBuf, String, Vec<String>)> {
     Some((dir, name, tasks))
 }
 
-// Charge the trigger to every in-flight task of the active feature; the messages, or None when no task is active.
+// Charge the trigger to every in-flight task of the active feature; the messages, or None when no task is active or none of them owes the
+// part.
 pub(super) fn owe_in_flight(
     root: &Path,
     trigger: &str,
@@ -528,9 +595,11 @@ pub(super) fn owe_in_flight(
         tasks
             .iter()
             .map(|t| owe(root, &name, t, trigger, part, now))
+            .filter(|said| !said.is_empty())
             .collect::<Vec<_>>()
             .join("\n"),
     )
+    .filter(|said| !said.is_empty())
 }
 
 // The round arbiter ruled: an `hour:` or `red-gate@` ruling owes part B. A red gate's owes one section for the batch: the run log keeps a

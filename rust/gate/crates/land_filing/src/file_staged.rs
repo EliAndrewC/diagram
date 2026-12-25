@@ -29,7 +29,7 @@
 //      filing from a held tree ([`file_from`]) does the same ([`kept_ref::beside`]). While a directory is held, `staging..HEAD` keeps
 //      every commit since the hold, so the reply counts the commits whose change `staging` lacks by content
 //      ([`l7r_gate_task_base::lacked`]).
-//    - Where `start-base` is `develop`, a filing that only adds files is laid onto `develop` at once, `staging` taking that
+//    - Where `start-base` is `develop`, a filing of files under `specs/` alone is laid onto `develop` at once, `staging` taking that
 //      commit by a merge ([`super::fast_track`]), so that its tasks are offered while `staging` stands ahead of `develop`.
 // 4. A lost swap (a hand-in moved `staging` first) is done again on the tip that stands, at most [`take_main::TAKE_TRIES`] times.
 // 5. Where nothing was held, the clone is moved onto the tip it filed ([`replay::moved_plain`]) by one plain checkout of its detached
@@ -680,7 +680,7 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
         }
         match branches::advance(tree, STAGING, &to, &tip)? {
             Swap::Moved => {
-                // a filing that only adds files is put onto develop at once, staging taking it
+                // a filing of files under specs/ alone is put onto develop at once, staging taking it
                 let track = super::fast_track::filed(tree, &tip, &to)?;
                 let own = to.clone();
                 let to = match &track {

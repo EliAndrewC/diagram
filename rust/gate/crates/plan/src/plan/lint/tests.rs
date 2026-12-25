@@ -132,10 +132,8 @@ fn a_figure_with_a_unit_anywhere_needs_a_label() {
 fn an_approach_block_without_the_red_exit_is_refused() {
     assert_eq!(missing_red_exit(&approach("T01", RED)), "");
     assert_eq!(missing_red_exit(&approach("T01", "Green: landed.")), "T01");
-    assert_eq!(
-        missing_red_exit("### T01 Approach\n\n1. no item six\n"),
-        "T01"
-    );
+    // no item 6 at all is the approach gate's to ask, of map work alone
+    assert_eq!(missing_red_exit("### T01 Approach\n\n1. no item six\n"), "");
     assert!(
         refusal(Path::new("/no/such"), &approach("T01", "Green: landed."))
             .contains("make arbiter-ask")

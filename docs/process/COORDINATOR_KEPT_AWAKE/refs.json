@@ -82,6 +82,10 @@
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/steps.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.runner_takes_step`"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/wake.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`"
     },
@@ -482,6 +486,10 @@
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`"
     },
     {
+      "file": "rust/guard/shared/lane/src/lane_wake.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`"
+    },
+    {
       "file": "rust/guard/shared/lane/src/lane_wake/heartbeat.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
@@ -655,6 +663,8 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/respawn.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/respawn/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/asks.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/steps.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/steps/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/owed.rs",
     "rust/gate/crates/lane_dispatch/src/research/tests.rs",
     "rust/gate/crates/lane_watch/src/wake.rs",
@@ -1104,6 +1114,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/04.md",
       "name": "501 T71"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/05.md",
+      "name": "S1509"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/05.md",
@@ -1618,6 +1632,14 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/asks.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.woken_only_to_act"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/steps.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.runner_takes_step"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/steps/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.runner_takes_step"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/owed.rs",

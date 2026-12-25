@@ -58,7 +58,11 @@ pub(super) fn feature_at(
         std::fs::write(dir.join("plan.md"), text).unwrap();
     }
     if let Some(value) = review {
-        std::fs::write(dir.join("plan-review.json"), value.to_string()).unwrap();
+        std::fs::write(
+            l7r_records::features::review_record::place(&dir),
+            value.to_string(),
+        )
+        .unwrap();
     }
     dir
 }
@@ -697,7 +701,7 @@ fn an_escape_is_dropped_where_the_gate_owes_nothing_and_its_record_carries_what_
         assert_eq!(record.get("task"), task.as_ref(), "{record}");
     }
     // a feature held on no block of its own (no record of a review) lists none
-    std::fs::remove_file(dir.join("plan-review.json")).unwrap();
+    std::fs::remove_file(l7r_records::features::review_record::place(&dir)).unwrap();
     assert!(ask("the record is rebuilt next").1.contains("BYPASSED"));
     assert!(bypass_records(&root).iter().any(|r| r["held"]
         == json!([{"feature": "specs/375-x", "rule": "plan-review-missing", "blocks": []}])));

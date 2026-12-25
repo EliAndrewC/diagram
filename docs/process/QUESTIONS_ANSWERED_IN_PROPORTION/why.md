@@ -10,9 +10,13 @@ item ticked without a thought, which makes the list useless, or one item setting
 - `answer_can_be_looked_up`: a bare "yes" reads the same whether or not the question was considered. Its limit: a
   reviewer has to notice a bare one.
 - `unsettled_is_said`: without it, someone with no settled answer could only guess or start the costly review.
-- `small_work_asked_less`: the whole list costs more than a small piece of work is worth. The lighter ways are the session's
-  choice, on points the GM left to it; no measurement chose those questions. What makes a change to a hook small is drawn nowhere,
-  and no reason for that is recorded: whoever answers judges it.
+- `small_work_asked_less`: the whole list costs more than a small piece of work is worth. The lighter ways for
+  a hook and a count are the session's choice, on points the GM left to it; the one for a check follows the hook's, with question 5
+  added because a check that passes for the wrong reason looks just like one that works. No measurement chose any of them. What makes
+  a change to a hook or a check small is drawn nowhere, and no reason for that is recorded: whoever answers judges it.
+- `attached_at_filing`: a question met only by someone who thinks to look for its list is asked of few tasks. The sort of work is asked of
+  the filer because no sign on a task's line shows it, and a guess would leave out questions in silence. Its limit: a sort
+  named wrongly asks the wrong questions.
 - `shape_asked_once_a_phase`: these questions are about the whole piece of work, so asking them of each task would give one answer
   many times. Only these two of the four shapes have questions: a target is a label alone, and a research request has its steps in
   its guides. Its limit: the tooling does not know a feature's shape, so whoever runs the feature has to name it.

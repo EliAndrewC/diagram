@@ -60,7 +60,8 @@ fn a_free_tree_the_runner_is_refused_wakes_no_one_until_its_bound() {
     let found = swept("2026-12-19T19:56:10Z").unwrap();
     let why = "last said: refused: builder-tree: refused - its builder still lives";
     assert!(found.line.contains(why), "{}", found.line);
-    assert_eq!(take_unread(&w.common).len(), 1);
+    let told = l7r_lane::lane_wake::take_unread_split(&w.common);
+    assert!(told.len() == 1 && told[0].1, "{told:?}");
     assert!(l7r_base::tool::flock(&lock, "-u"));
 }
 

@@ -394,12 +394,12 @@ fn a_freshly_claimed_spec_and_an_empty_directory_pass() {
 
 // Asserts SPEC_LINTED_BEFORE_REVIEW.requirements_matched.
 #[test]
-fn this_feature_s_own_spec_passes_checks_1_and_3() {
-    let own = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../../specs/236-catch-mistakes-early-and-cheaply/spec.md");
-    let text = read(&own);
-    assert_eq!(check_figures(&own, &text), Vec::<String>::new());
-    assert_eq!(check_orphans(&own, &text), Vec::<String>::new());
+fn a_sound_spec_passes_checks_1_and_3_and_one_requirement_unmatched_does_not() {
+    let own = Path::new("specs/999-a-feature/spec.md");
+    assert_eq!(check_figures(own, GOOD), Vec::<String>::new());
+    assert_eq!(check_orphans(own, GOOD), Vec::<String>::new());
+    let unmatched = GOOD.replace("(FR-001, FR-001a)", "(FR-001)");
+    assert_eq!(check_orphans(own, &unmatched).len(), 1);
 }
 
 #[test]

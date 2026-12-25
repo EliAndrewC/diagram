@@ -828,7 +828,7 @@ fn a_plan_review_s_ruling_stays_in_the_tree_that_asked_it() {
         );
     }
     let review: Value = serde_json::from_str(
-        &std::fs::read_to_string(check.join("specs/463-layout/plan-review.json")).unwrap(),
+        &l7r_records::features::review_record::text(&check.join("specs/463-layout")).unwrap(),
     )
     .unwrap();
     assert_eq!(review["tasks"]["T05"]["declared"], "round-arbiter");

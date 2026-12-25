@@ -424,7 +424,8 @@ fn a_closing_feature_moves_into_its_successor_and_a_claimed_one() {
     let sec = &task_sections(&plan)["T04"];
     let want = "## T04 (why: after 9001 T01)\n\nThe approach, naming 9001 T01 and 9003 T01.\n\n";
     assert_eq!(sec, want);
-    let rec: Value = serde_json::from_str(&read(&to.join("plan-review.json"))).unwrap();
+    let rec: Value =
+        serde_json::from_str(&l7r_records::features::review_record::text(&to).unwrap()).unwrap();
     assert_eq!(
         rec["tasks"]["T04"]["section_sha256"],
         l7r_base::sha256::hex(sec.as_bytes())
@@ -943,7 +944,8 @@ fn a_task_that_is_a_file_moves_as_one() {
     put(&d.join("plan.md"), &format!("# Plan\n\n#{SECTION}"));
     let sections = task_sections(&plan_parts::full(&d));
     // T08's section was the plan's last at its review, and T02's and T07's were each reviewed before the next was filed
-    let mut review: Value = serde_json::from_str(&read(&d.join("plan-review.json"))).unwrap();
+    let mut review: Value =
+        serde_json::from_str(&l7r_records::features::review_record::text(&d).unwrap()).unwrap();
     for t in ["T02", "T07", "T08"] {
         let was = format!("{}\n", sections[t].trim_end());
         let sha = l7r_base::sha256::hex(was.as_bytes());
@@ -986,7 +988,8 @@ fn a_task_that_is_a_file_moves_as_one() {
     let line = task_view::open_tasks(&to);
     assert!(line.contains("- [ ] T06 [kind: local/tooling] [moved-from: F9001.T07] "));
     let now = task_sections(&plan_parts::full(&to));
-    let rec: Value = serde_json::from_str(&read(&to.join("plan-review.json"))).unwrap();
+    let rec: Value =
+        serde_json::from_str(&l7r_records::features::review_record::text(&to).unwrap()).unwrap();
     for t in ["T03", "T06", "T07"] {
         let sha = l7r_base::sha256::hex(now[t].as_bytes());
         assert_eq!(rec["tasks"][t]["section_sha256"], sha, "{t}");
@@ -1056,7 +1059,8 @@ fn a_general_feature_s_tasks_become_standalone_but_a_held_one() {
     assert!(home.join("S2.md").is_file() && !home.join("S3.md").exists());
     assert!(!d.join("tasks/F9001.T07.md").exists() && !d.join("tasks/closed").exists());
     assert!(d.join("tasks/F9001.T09.md").is_file());
-    let left: Value = serde_json::from_str(&read(&d.join("plan-review.json"))).unwrap();
-    assert_eq!(left, json!({"tasks": {"T09": {"verdict": "CLEAR"}}}));
+    let left: Value =
+        serde_json::from_str(&l7r_records::features::review_record::text(&d).unwrap()).unwrap();
+    assert_eq!(left["tasks"], json!({"T09": {"verdict": "CLEAR"}}));
     assert!(read(&root.join(super::MAP)).contains("9001 T08\tS2\t"));
 }

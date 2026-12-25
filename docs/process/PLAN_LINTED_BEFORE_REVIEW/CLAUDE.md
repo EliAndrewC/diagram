@@ -10,7 +10,7 @@ A plan section reaches its review only once what a script can find in it has bee
 - `gm_words_held`: a quotation given as the GM's that `request.md` does not hold;
 - `figures_labeled`: a measured figure or count with no label in its own sentence;
 - `differential_cited`: a differential's case count citing no `diff-run-verify` report;
-- `red_exit_routed`: an Approach block's item 6 naming neither `make arbiter-ask` nor `make budget-change`;
+- `red_exit_routed`: an Approach block's item 6, where it writes one, naming neither `make arbiter-ask` nor `make budget-change`;
 - `deferral_formed`: a found-and-left item lacking why it is not fixed here, its filed task or the task it lands before;
 - `class_fix_shown`: a fix of a class of defect not saying how every instance was found.
 

@@ -56,7 +56,7 @@ its own" in [`process-decisions/part-11.md`](../process-decisions/part-11.md).
 - **A new feature** is right where the work needs a spec: a goal several tasks reach together, or a choice to be judged against the GM's
   words before anything is built. It is filed only with their approval ("A feature is filed only with the GM's approval", above).
 
-**Filing one.** `make task-add` gives the id, writes the file and warns of a field it takes for a misspelling. Never write one by hand.
+**Filing one.** `make task-add` gives the id, writes the file and warns of a field it takes for a misspelling. A Hook or a Measurement is filed with `SORT=`, the sort of work, and its list's questions go into the file. Never write one by hand.
 
 | | a feature's task | a standalone task |
 |---|---|---|
@@ -77,10 +77,10 @@ one, never a path, since closing moves the file. In a header a bare number or a 
 
 **What goes straight onto `develop`.** `make file-staged` decides it, and its reply says which way a filing went.
 
-- A filing that only adds files goes onto `develop` at once, waiting for no promotion: a new feature, a new standalone task, a new task of a
-  feature that stands.
-- Any other change of a feature goes through `staging` and reaches `develop` at the next promotion: its spec, its plan, a task that stands,
-  words added to its `request.md`. One filing that does both waits whole, so file a new task apart from such a change
+- A filing of files under `specs/` alone goes onto `develop` at once, new or edited, waiting for no promotion: a new feature or task, and a
+  change of a spec, a plan, a `request.md` or a task that stands.
+- It waits for the next promotion where it carries a file outside `specs/`, takes one away, finishes a task, or edits what `develop` lacks
+  or cannot merge cleanly. Such a filing waits whole, so file a new task apart from it
   (`docs/process/FILING_STRAIGHT_TO_DEVELOP/`).
 
 ## The trial form, dropped (438; dropped by 502 T20)

@@ -36395,38 +36395,6 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
- "rust/gate/crates/plan/src/plan/split.rs::pack#PLAN_READ_BY_SECTION": {
-  "checked": "2026-12-24",
-  "claim": "// PROCESS: PLAN_READ_BY_SECTION.review_cut",
-  "code": "b4073bd919ce58b4",
-  "note": "CLAUDE.md `review_cut` says \"JSON parts of at most `BOUND`\", but `p.2 + size <= BOUND` counts only the groups and `body[\"part\"]` (a label of over 100 bytes) is added after, so a part packed close to BOUND passes it with no group larger than BOUND; the old decision says only \"parts of a bounded size\"; fix: claim - say the entries are packed to at most `BOUND`, the part's own label line not counted (from pack's code; no reason recorded); effect: none",
-  "pages": {
-   "PLAN_READ_BY_SECTION": {
-    "blocks": [
-     "8028507979c500b2",
-     "82aca1f1c6b12fd9",
-     "7d8612cc5d66c566",
-     "80ad66fa662bc23b",
-     "3cb7f7d7fa3c79ec",
-     "fc11af45eea0155c",
-     "ab8214af0c277ee0",
-     "411fae687443faac",
-     "c457d6a8a4bf5080",
-     "bedfec7d2e5f3582",
-     "937f2be1a5603178",
-     "d65eda05fab474ba",
-     "9d982cd658d2d70c",
-     "c38e5b9eb16c45f9",
-     "2ff4f9d2d530049b",
-     "005fc35940dc1ccd"
-    ],
-    "ident": "b6e97ca84e188aea"
-   }
-  },
-  "research": "97796d5f33f62320",
-  "triaged": "2026-12-24",
-  "verdict": "DRIFTED"
- },
  "rust/gate/crates/plan/src/plan/status.rs::block_status_of#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`",
@@ -74492,38 +74460,6 @@
   },
   "research": "41667a82da3d654f",
   "triage": "touched",
-  "triaged": "2026-12-24",
-  "verdict": "IN-STEP"
- },
- "rust/guard/shared/records/src/features/archive.rs::BOUND#PLAN_READ_BY_SECTION": {
-  "checked": "2026-12-24",
-  "claim": "// PROCESS: PLAN_READ_BY_SECTION.review_cut",
-  "code": "4e9e12aed3516eee",
-  "note": "65,536, a GUESS, as ident.json holds",
-  "pages": {
-   "PLAN_READ_BY_SECTION": {
-    "blocks": [
-     "8028507979c500b2",
-     "82aca1f1c6b12fd9",
-     "7d8612cc5d66c566",
-     "80ad66fa662bc23b",
-     "3cb7f7d7fa3c79ec",
-     "fc11af45eea0155c",
-     "ab8214af0c277ee0",
-     "411fae687443faac",
-     "c457d6a8a4bf5080",
-     "bedfec7d2e5f3582",
-     "937f2be1a5603178",
-     "d65eda05fab474ba",
-     "9d982cd658d2d70c",
-     "c38e5b9eb16c45f9",
-     "2ff4f9d2d530049b",
-     "005fc35940dc1ccd"
-    ],
-    "ident": "b6e97ca84e188aea"
-   }
-  },
-  "research": "97796d5f33f62320",
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },

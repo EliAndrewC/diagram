@@ -198,6 +198,46 @@
       "citation": "# PROCESS: COMPILER_PLACES_SHARED.every_cargo_joins"
     },
     {
+      "file": "scripts/hooks/lib/build-slot-pool.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.critical_first - a GUESS: the reserve, `slot/pool.rs`'s `RESERVED_DEFAULT`"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot-pool.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.critical_first - the tokens never lent to an ordinary build, `slot/policy.rs`'s `KEPT`"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot-pool.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.extra_short_place - a GUESS: `mem_limit.rs`' `QUICK_ROOM_MIB`"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot-pool.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.idle_critical_place_lent - a GUESS: `slot/policy.rs`'s `LEND_DEFAULT`"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot-pool.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places - a GUESS: `mem_limit.rs`' `FRESH_S`"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot-pool.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places - a GUESS: `mem_limit.rs`' `FRESH_S`"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot-pool.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.longest_waiter_first - a GUESS: `slot/ticket.rs`'s `STALE`"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot-pool.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.no_place_held_idle"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot-pool.sh",
+      "citation": "# PROCESS: COMPILER_PLACES_SHARED.short_builds_apart - the lane's own tokens, `slot/pool.rs`'s `EXPRESS_DEFAULT`"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot-pool.sh",
+      "citation": "case $count in ''|*[!0-9]*) # PROCESS: COMPILER_PLACES_SHARED.one_pool - a GUESS: the pool's count, `slot/pool.rs`'s `TOKENS_DEFAULT`"
+    },
+    {
       "file": "scripts/hooks/lib/build-slot.sh",
       "citation": "# PROCESS: COMPILER_PLACES_SHARED.abandoned_place_taken_back"
     },
@@ -215,19 +255,7 @@
     },
     {
       "file": "scripts/hooks/lib/build-slot.sh",
-      "citation": "# PROCESS: COMPILER_PLACES_SHARED.critical_first - a GUESS: the reserve, `slot/pool.rs`'s `RESERVED_DEFAULT`"
-    },
-    {
-      "file": "scripts/hooks/lib/build-slot.sh",
-      "citation": "# PROCESS: COMPILER_PLACES_SHARED.critical_first - the tokens never lent to an ordinary build, `slot/policy.rs`'s `KEPT`"
-    },
-    {
-      "file": "scripts/hooks/lib/build-slot.sh",
       "citation": "# PROCESS: COMPILER_PLACES_SHARED.every_cargo_joins"
-    },
-    {
-      "file": "scripts/hooks/lib/build-slot.sh",
-      "citation": "# PROCESS: COMPILER_PLACES_SHARED.extra_short_place - a GUESS: `mem_limit.rs`' `QUICK_ROOM_MIB`"
     },
     {
       "file": "scripts/hooks/lib/build-slot.sh",
@@ -235,31 +263,7 @@
     },
     {
       "file": "scripts/hooks/lib/build-slot.sh",
-      "citation": "# PROCESS: COMPILER_PLACES_SHARED.idle_critical_place_lent - a GUESS: `slot/policy.rs`'s `LEND_DEFAULT`"
-    },
-    {
-      "file": "scripts/hooks/lib/build-slot.sh",
       "citation": "# PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places - `mem_limit.rs`'s `WIDE`"
-    },
-    {
-      "file": "scripts/hooks/lib/build-slot.sh",
-      "citation": "# PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places - a GUESS: `mem_limit.rs`' `FRESH_S`"
-    },
-    {
-      "file": "scripts/hooks/lib/build-slot.sh",
-      "citation": "# PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places - a GUESS: `mem_limit.rs`' `FRESH_S`"
-    },
-    {
-      "file": "scripts/hooks/lib/build-slot.sh",
-      "citation": "# PROCESS: COMPILER_PLACES_SHARED.longest_waiter_first - a GUESS: `slot/ticket.rs`'s `STALE`"
-    },
-    {
-      "file": "scripts/hooks/lib/build-slot.sh",
-      "citation": "# PROCESS: COMPILER_PLACES_SHARED.no_place_held_idle"
-    },
-    {
-      "file": "scripts/hooks/lib/build-slot.sh",
-      "citation": "# PROCESS: COMPILER_PLACES_SHARED.short_builds_apart - the lane's own tokens, `slot/pool.rs`'s `EXPRESS_DEFAULT`"
     },
     {
       "file": "scripts/hooks/lib/build-slot.sh",
@@ -268,10 +272,6 @@
     {
       "file": "scripts/hooks/lib/build-slot.sh",
       "citation": "# PROCESS: COMPILER_PLACES_SHARED.slots_hold_nothing_back - a GUESS: the room slots past the count, `slot/room.rs`'s `OPEN_DEFAULT`, and `EXTRA_DEFAULT` at `places` (494 T22, 489 T74)"
-    },
-    {
-      "file": "scripts/hooks/lib/build-slot.sh",
-      "citation": "case $count in ''|*[!0-9]*) # PROCESS: COMPILER_PLACES_SHARED.one_pool - a GUESS: the pool's count, `slot/pool.rs`'s `TOKENS_DEFAULT`"
     }
   ],
   "named_by": [
@@ -342,6 +342,7 @@
     "rust/guard/shared/lane/src/lane_log/promotion.rs",
     "rust/guard/shared/lane/src/lane_log/promotion/tests.rs",
     "scripts/gates/rust-compiles.sh",
+    "scripts/hooks/lib/build-slot-pool.sh",
     "scripts/hooks/lib/build-slot.sh",
     "tests/hooks/test-l7r-gate.12.sh",
     "tests/hooks/test-l7r-gate.18.sh",
@@ -964,6 +965,38 @@
       "rule": "COMPILER_PLACES_SHARED.every_cargo_joins"
     },
     {
+      "file": "scripts/hooks/lib/build-slot-pool.sh",
+      "rule": "COMPILER_PLACES_SHARED.critical_first"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot-pool.sh",
+      "rule": "COMPILER_PLACES_SHARED.extra_short_place"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot-pool.sh",
+      "rule": "COMPILER_PLACES_SHARED.idle_critical_place_lent"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot-pool.sh",
+      "rule": "COMPILER_PLACES_SHARED.limit_lowers_places"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot-pool.sh",
+      "rule": "COMPILER_PLACES_SHARED.longest_waiter_first"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot-pool.sh",
+      "rule": "COMPILER_PLACES_SHARED.no_place_held_idle"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot-pool.sh",
+      "rule": "COMPILER_PLACES_SHARED.one_pool"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot-pool.sh",
+      "rule": "COMPILER_PLACES_SHARED.short_builds_apart"
+    },
+    {
       "file": "scripts/hooks/lib/build-slot.sh",
       "rule": "COMPILER_PLACES_SHARED.abandoned_place_taken_back"
     },
@@ -985,31 +1018,11 @@
     },
     {
       "file": "scripts/hooks/lib/build-slot.sh",
-      "rule": "COMPILER_PLACES_SHARED.extra_short_place"
-    },
-    {
-      "file": "scripts/hooks/lib/build-slot.sh",
       "rule": "COMPILER_PLACES_SHARED.gate_build_first"
     },
     {
       "file": "scripts/hooks/lib/build-slot.sh",
-      "rule": "COMPILER_PLACES_SHARED.idle_critical_place_lent"
-    },
-    {
-      "file": "scripts/hooks/lib/build-slot.sh",
       "rule": "COMPILER_PLACES_SHARED.limit_lowers_places"
-    },
-    {
-      "file": "scripts/hooks/lib/build-slot.sh",
-      "rule": "COMPILER_PLACES_SHARED.longest_waiter_first"
-    },
-    {
-      "file": "scripts/hooks/lib/build-slot.sh",
-      "rule": "COMPILER_PLACES_SHARED.no_place_held_idle"
-    },
-    {
-      "file": "scripts/hooks/lib/build-slot.sh",
-      "rule": "COMPILER_PLACES_SHARED.one_pool"
     },
     {
       "file": "scripts/hooks/lib/build-slot.sh",

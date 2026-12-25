@@ -185,13 +185,14 @@ fn a_plan_reviews_record_answers_by_task_or_block() {
     let unknown = "MODE 4: PLAN REVIEW of feature 449-x task T9";
     assert!(!in_the_record(&p(unknown, Some("2026-11-01")), &repo).unwrap());
     // a closed task's verdict in the review's archived parts answers too
-    let cut = vec![(
-        "T9".to_owned(),
-        "T9".to_owned(),
-        vec!["T9".to_owned()],
-        r#"{"tasks": {"T9": {"reviewed": "2026-11-01"}}}"#.to_owned(),
-    )];
-    l7r_records::features::archive::add_review(&repo.join("specs/449-x"), cut).unwrap();
+    let part = "plan-review/001-T9-T9.json";
+    let index = json!({"parts": {"plan-review.json": [part]}, "tasks": {"plan-review.json": {"T9": [part]}}});
+    put(&repo, "specs/449-x/archive/index.json", &index.to_string());
+    put(
+        &repo,
+        &format!("specs/449-x/archive/{part}"),
+        r#"{"tasks": {"T9": {"reviewed": "2026-11-01"}}}"#,
+    );
     assert!(in_the_record(&p(unknown, Some("2026-11-01")), &repo).unwrap());
     let record = |text: &str| put(&repo, "specs/449-x/plan-review.json", text);
     record("{");

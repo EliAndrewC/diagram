@@ -11,7 +11,7 @@ use l7r_base::py_text::{strip, SPACE_CLASS};
 use l7r_check_rounds::checks::reply::reply_of;
 use l7r_event_log::guards::event_log_hooks::verdict_of;
 use l7r_gate_core::change_kind;
-use l7r_records::features::tasks::id_key;
+use l7r_records::features::{review_record, tasks::id_key};
 use serde_json::Value;
 
 use super::settle::Transcripts;
@@ -261,7 +261,7 @@ fn or_empty<'a>(value: Option<&'a Value>, empty: &'a Value) -> &'a Value {
         .unwrap_or(empty)
 }
 
-// Whether the `plan-review.json` of the pass's feature holds a verdict for its task (for a block review, for a block) dated the
+// Whether the review record of the pass's feature holds a verdict for its task (for a block review, for a block) dated the
 // pass's day. The record is asked because a reply's words vary, and one that says only "I recorded it" quotes nothing.
 //
 // # Errors
@@ -271,7 +271,7 @@ pub fn in_the_record(p: &Pass, repo: &Path) -> Result<bool, String> {
     Records::default().holds(p, repo)
 }
 
-// Each feature's `plan-review.json`, read once a run, since many owed plan reviews can ask the same one; none where it is
+// Each feature's review record, read once a run, since many owed plan reviews can ask the same one; none where it is
 // unreadable or not JSON.
 #[derive(Default)]
 pub(super) struct Records(HashMap<PathBuf, Option<Value>>);
@@ -290,7 +290,7 @@ impl Records {
             }
             None => (feature, None),
         };
-        let path = l7r_gate_core::spec_dir::file(repo, &feature, "plan-review.json");
+        let path = review_record::place(&l7r_gate_core::spec_dir::dir(repo, &feature));
         let rec = self.0.entry(path).or_insert_with_key(|path| {
             std::fs::read_to_string(path)
                 .ok()
@@ -320,6 +320,7 @@ fn held(
             let d = l7r_gate_core::spec_dir::dir(repo, feature);
             let parts = l7r_records::features::archive::review(
                 &l7r_records::features::archive::files(&d),
+                review_record::text(&d),
                 task,
             );
             parts["tasks"]

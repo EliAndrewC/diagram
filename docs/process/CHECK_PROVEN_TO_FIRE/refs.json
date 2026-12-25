@@ -44,6 +44,7 @@
     "docs/process/TESTS_WRITTEN_WITH_CODE/history.md",
     "docs/process/TESTS_WRITTEN_WITH_CODE/refs.json",
     "docs/process/map-work-checklist.md",
+    "docs/process/question-lists/checks.md",
     "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
     "rust/gate/crates/checks/src/checks/documents/citation_inventory.rs",

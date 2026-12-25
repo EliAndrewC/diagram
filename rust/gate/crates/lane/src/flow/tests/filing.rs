@@ -164,10 +164,7 @@ fn a_tick_filed_after_its_record_waited_stands_on_staging_alone() {
     assert!(said.contains("not put onto develop at once"), "{said}");
     let ticked = format!("{tasks}- [x] T09 a close-out\n");
     let said = file(&[(&rel, &ticked)]);
-    assert!(
-        said.contains(&format!("it changes {rel}, which stands")),
-        "{said}"
-    );
+    assert!(said.contains("it ticks 900 T09"), "{said}");
     // open lines and archived ones: the filing archives the tick
     assert!(w.tasks_at(STAGING).contains("- [x] T09 a close-out"));
     let tasks = w.tasks_at(DEVELOP);
@@ -191,7 +188,9 @@ fn a_withdrawal_s_tick_archived_by_the_next_filing_reaches_develop_with_its_stub
     let [tasks_md, plan_md] = ["tasks.md", "plan.md"].map(|f| format!("{SPEC}/{f}"));
     let tasks = std::fs::read_to_string(c.join(&tasks_md)).unwrap();
     let plan = std::fs::read_to_string(c.join(&plan_md)).unwrap();
-    let stub = l7r_gate_plan::plan::template::stubs("T09")[1].clone();
+    // a tooling task's stub, its own four questions (S1103)
+    let line = "T09 [kind: local/tooling] cite a rule";
+    let stub = l7r_gate_plan::plan::template::section_for(line).replace("{T}", "T09");
     let commit = |files: &[(&str, &str)], msg: &str| {
         for (path, text) in files {
             put(c, path, text);
@@ -200,14 +199,14 @@ fn a_withdrawal_s_tick_archived_by_the_next_filing_reaches_develop_with_its_stub
         git(c, &["commit", "-qm", msg]);
         git(c, &["rev-parse", "HEAD"])
     };
-    let opened = format!("{tasks}- [ ] T09 cite a rule\n");
+    let opened = format!("{tasks}- [ ] {line}\n");
     let stubbed = format!("{plan}\n{stub}");
     let start = commit(&[(&tasks_md, &opened), (&plan_md, &stubbed)], "T09 filed");
     for r in [STAGING, DEVELOP] {
         git(&w.root, &["update-ref", r, &start]);
     }
     // what `make builder-done ALREADY_BUILT=` commits onto `staging`, the coordinator's tree moved there
-    let ticked = format!("{tasks}- [x] T09 cite a rule\n");
+    let ticked = format!("{tasks}- [x] {line}\n");
     let built = commit(
         &[(&tasks_md, &ticked), (&plan_md, &plan)],
         "withdrawn as already built: 900 T09",
@@ -266,7 +265,7 @@ fn a_measurement_no_entry_names_never_reaches_staging() {
 
 // The launcher and what it sources, as the repository holds them.
 const LAUNCHER: &str = include_str!("../../../../../../../scripts/gates/l7r-gate.sh");
-const LIBS: [(&str, &str); 5] = [
+const LIBS: [(&str, &str); 6] = [
     (
         "scripts/hooks/lib/tool-source.sh",
         include_str!("../../../../../../../scripts/hooks/lib/tool-source.sh"),
@@ -282,6 +281,10 @@ const LIBS: [(&str, &str); 5] = [
     (
         "scripts/hooks/lib/build-slot.sh",
         include_str!("../../../../../../../scripts/hooks/lib/build-slot.sh"),
+    ),
+    (
+        "scripts/hooks/lib/build-slot-pool.sh",
+        include_str!("../../../../../../../scripts/hooks/lib/build-slot-pool.sh"),
     ),
     (
         "scripts/hooks/lib/tool-store.sh",
@@ -390,7 +393,7 @@ fn a_tick_with_no_plan_review_reaches_neither_branch_and_a_withdrawal_reaches_bo
     let ticked = open.replace("[ ]", "[x]");
     let said = file(&ticked);
     assert!(
-        said.contains("the plan gate refuses it: no plan-review.json"),
+        said.contains("the plan gate refuses it: no plan review recorded"),
         "{said}"
     );
     for branch in [STAGING, DEVELOP] {

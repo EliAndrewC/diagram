@@ -521,7 +521,7 @@ fn plan_cap_refusal(root: &Path, here: Option<&Path>, prompt: &str, ctx: &Ctx) -
     if named.is_empty() {
         return String::new();
     }
-    let doc = block_reviews(&dir.join("plan-review.json"));
+    let doc = block_reviews(&l7r_records::features::review_record::place(&dir));
     named
         .into_iter()
         .map(|t| plan_cap_held(root, &dir, t, doc.as_ref()))

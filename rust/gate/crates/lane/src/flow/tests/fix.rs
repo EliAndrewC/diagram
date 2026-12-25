@@ -151,10 +151,7 @@ fn reverted_whole(w: &World, tip: &str) {
     assert!(tasks.contains("- [ ] T01 "), "{tasks}");
     assert!(!w.ticked_at(tip, "T01"), "{tasks}");
     assert!(tasks.contains("- [ ] T02 "), "{tasks}");
-    let record = git(
-        &w.root,
-        &["show", &format!("{tip}:{SPEC}/plan-review.json")],
-    );
+    let record = l7r_records::features::review_record::text(&w.root.join(SPEC)).unwrap();
     assert!(record.contains("CLEAR"), "{record}");
     let rows = w.ledger_at(tip);
     assert!(rows.contains("task T01"), "{rows}");

@@ -8,7 +8,7 @@ each file cites as `PROCESS:`; a file's head comment says how it works and why. 
 | `sections.rs`, `sections/digests.rs` | a plan read into task sections and blocks, and their digests |
 | `status.rs` | which blocks a review still owes |
 | `status/scope.rs` | which of them a tick or a push asks |
-| `status/staged.rs`, `status/stubs.rs` | a verdict read off `staging`; a stub's leaving, which asks no new review |
+| `status/kept.rs`, `status/stubs.rs` | the record read at this tree's texts; a stub's leaving, which asks no new review |
 | `lint.rs`, `lint/` | what `make decide` refuses before a review: `deferral.rs`, `perf_line.rs`, `task_line.rs` (the GM's words on a task's line) |
 | `defer.rs` | the escape `DEFER_FORM_OK=` |
 | `approach.rs` | the Approach block, answered before a tick and again after a trigger |
@@ -18,7 +18,7 @@ each file cites as `PROCESS:`; a file's head comment says how it works and why. 
 | `folded.rs` | a finding noted under an open task's box |
 | `bundle.rs`, `bundle/` | what a reviewer is given: `cited.rs` (the texts its blocks cite), `rounds.rs`, `rulings.rs`, `task_lines.rs`, `other_requests.rs` |
 | `record.rs` | `make plan-verdict` |
-| `merge.rs` | git's merge driver for `plan-review.json` |
+| `merge.rs` | git's merge driver for the checked-in `plan-review.json`, which older trees still bring (S1518 removes it) |
 | `history.rs`, `history/index.rs`, `once.rs` | earlier texts of a block, their index on disk, and each file read once a call |
 | `elsewhere.rs` | the tree that holds a text the verdict was written on |
 | `task.rs`, `task/pushed.rs` | the active task, the plan's archive, and what a push asks |

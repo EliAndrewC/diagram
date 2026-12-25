@@ -68,7 +68,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/gate/crates/rustc/src/rustc/slot.rs and slot/, target_lock.rs, once.rs, kept/joined.rs, lint/joined.rs and nice.rs beside it; scripts/hooks/lib/build-slot.sh for the shell's tool builds"
+      "what": "rust/gate/crates/rustc/src/rustc/slot.rs and slot/, target_lock.rs, once.rs, kept/joined.rs, lint/joined.rs and nice.rs beside it; scripts/hooks/lib/build-slot.sh and build-slot-pool.sh for the shell's tool builds"
     },
     {
       "kind": "tool",

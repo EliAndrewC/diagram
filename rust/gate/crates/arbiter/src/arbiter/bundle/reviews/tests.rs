@@ -21,7 +21,7 @@ fn aged(root: &std::path::Path, rel: &str, secs: u64) {
 fn plans_specs_reviews_and_the_feature() {
     let root = scratch("arbiter-plans");
     let d = root.join("specs/500-f");
-    assert!(plan_rounds(&d, None).0[0].contains("(none recorded in plan-review.json)"));
+    assert!(plan_rounds(&d, None).0[0].contains("(none recorded)"));
     put(&root, "specs/500-f/plan-review.json", &json!({"block_reviews": [{"blocks": ["T1"], "verdict": "CHANGES", "reviewed": "d1", "decisions": [{"id": "D1", "class": "narrowing", "summary": "s", "why": "w"}, {"class": "within"}, "x"]}, {"blocks": ["T2"]}, {"blocks": ["T1", "T2"], "decisions": []}]}).to_string());
     let (lines, plan) = plan_rounds(&d, None);
     assert!(

@@ -69,6 +69,23 @@ fn a_hand_in_of_a_task_that_is_a_file_moves_it_to_closed_in_its_one_commit() {
     assert!(w.ticked_at(&w.tip(DEVELOP), "T01"));
 }
 
+// Catches a plan review's verdict carried in a hand-in, where it would meet every other task's: it stands outside git, read from the
+// coordinator's tree as from the builder's, and no commit on `staging` or `develop` holds a record.
+#[test]
+fn a_reviewed_task_s_hand_in_carries_no_verdict() {
+    let w = World::new("flow-hand-in-verdict");
+    w.review_t01();
+    handed(&w.hand_in());
+    assert!(w.promote());
+    for tip in [w.tip(STAGING), w.tip(DEVELOP)] {
+        let held = git(&w.root, &["ls-tree", "-r", "--name-only", &tip]);
+        assert!(!held.contains("plan-review.json"), "{held}");
+    }
+    let record = l7r_records::features::review_record::value(&w.root.join(SPEC)).unwrap();
+    assert_eq!(record["tasks"]["T01"]["verdict"], "CLEAR");
+}
+
+// The same of trees handed out before the verdicts left git (S1498), which still bring them in the checked-in record.
 // A new feature's review record, added by the builder's tree and by another task's hand-in before it, stops nothing: both tasks' reviews
 // stand on `staging`, and on `develop` once promoted.
 #[test]

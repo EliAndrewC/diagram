@@ -110,7 +110,8 @@ among() {
     esac
     case $w in :\(exclude*) left="$left${left:+|}$re" ;; *) took="$took${took:+|}$re" ;; esac
   done
-  awk -v took="$took" -v left="$left" '$0 ~ took && (left == "" || $0 !~ left)'
+  # by the environment: `-v` reads escapes in its value first, and gawk makes `\.` a `.` there, any character, with a warning (main r720)
+  took=$took left=$left awk '$0 ~ ENVIRON["took"] && (ENVIRON["left"] == "" || $0 !~ ENVIRON["left"])'
 }
 
 # What the tree the directory stands in holds under the paths given, as one hash, $1 its untracked files ([untracked]); nothing, red,

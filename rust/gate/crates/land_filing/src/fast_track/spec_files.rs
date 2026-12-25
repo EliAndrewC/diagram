@@ -17,7 +17,7 @@
 // - An ident's `refs.json` is no one's words: the first side's copy is taken, and [`super::refs`] writes the list from the merged tree.
 //
 // The same rules serve [`super::under_staging`] and `promote`'s merge of a snapshot with `develop`'s tip. A filing's lay onto `develop` is
-// no merge: it adds files alone ([`with_files`]).
+// git's own merge, and waits where that conflicts (`specs_alone.rs`).
 //
 // Any other conflicted path, a side missing, or a rule's stop leaves the merge undone, said with the path and why. The tick is not made
 // again on `staging`'s tip instead: that would run every check of the tick twice, on a tip whose own state can refuse it, and a retry

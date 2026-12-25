@@ -11,7 +11,7 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
   the bundle - every member's refusal asked first, nothing written while one stands; a phase task is never a member - under its
   first task, which the event log, the static-runs guard and the plan-round tripwire count it by, so its `make static` runs and its
   review rounds count once. Its ONE plan section is `### Ta, Tb, Tc (bundle)` (the alone-off table) and `### Ta, Tb, Tc Approach
-  (checklist part A)` (the 12 items, each answered per task where they differ), with each member's own template headings, which
+  (checklist part A)` (every item a member is asked, answered per task where they differ), with each member's own template headings, which
   `make task-add` wrote, deleted - `make decide` refuses a member whose section stands apart, or a `T=` that is not the heading's
   list. `make closing-checks T=Ta,Tb,Tc F=` judges the members' files together as one task's, another task's red still apart;
   `make decide F= T=Ta,Tb,Tc` prints one MODE 4 dispatch judging every task in it; its one verdict, recorded under the first task,

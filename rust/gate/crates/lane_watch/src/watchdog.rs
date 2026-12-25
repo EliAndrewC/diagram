@@ -159,7 +159,7 @@ fn said(found: &[Finding]) -> Vec<Value> {
 // the trees that can be freed (`heal`), waking no one. The watch ends, giving the lines to print, where
 //
 // - a stop was recorded since it started;
-// - a restart was ([`restart`]), its first line then [`restart::TAKEN`] and the held lines after it;
+// - a restart was ([`restart`]), its line then [`restart::TAKEN`];
 // - the wait's step wakes, its lines given at once ([`find::LANE`]);
 // - a session's own watchdog asks the stand-in for its lock; or
 // - a finding holds and the session has been inactive for `idle_s`. The stand-in hands such a finding on ([`hand_on`]) and
@@ -175,8 +175,6 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
     }
     record(w.common, &start)?;
     let mut checked = started;
-    // the step's lines that owe nothing, held until a line that owes something is said
-    let mut held: Vec<String> = Vec::new();
     loop {
         (w.sleep)(w.poll_s);
         let now = (w.now)();
@@ -184,8 +182,7 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
             return Ok(vec![format!("watchdog: stopped ({why})")]);
         }
         if restart::asked(w.common, started) {
-            held.insert(0, restart::TAKEN.to_owned());
-            return Ok(held);
+            return Ok(vec![restart::TAKEN.to_owned()]);
         }
         if w.unattended && asked_since(w.common, started) {
             return Ok(vec![
@@ -194,16 +191,8 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
         }
         let idle = || (w.active)().map(|t| (now - t).max(0.0));
         // a runner's stop that only says again what a wake already said wakes no one
-        let fresh = (w.lane)()?.map(|got| unsaid(w.common, got));
-        // a step may be left with only its summary of lines that owe nothing, where its owing line was dropped just above. The
-        // summary wakes no one and is said ahead of the next line that owes
-        let (info, owes): (Vec<String>, Vec<String>) = fresh
-            .unwrap_or_default()
-            .into_iter()
-            .partition(|l| l.starts_with(INFO_HEAD));
-        held.extend(info);
-        if !owes.is_empty() {
-            let lines: Vec<String> = std::mem::take(&mut held).into_iter().chain(owes).collect();
+        let lines = unsaid(w.common, (w.lane)()?.unwrap_or_default());
+        if !lines.is_empty() {
             let line = lines.join("\n");
             let said =
                 [json!({"kind": find::LANE, "line": line, "evidence": {"lines": lines.len()}})];
@@ -249,8 +238,6 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
             &json!({"utc": stamp(now), "t": now, "event": "wake", "idle_s": idle, "found": said(&found)}),
         )?;
         let mut out: Vec<String> = found.into_iter().map(|f| f.line).collect();
-        // the held lines that owe nothing are said with it, so that none is dropped
-        out.append(&mut held);
         out.push(RESTART.to_owned());
         return Ok(out);
     }
@@ -279,9 +266,6 @@ fn unsaid(common: &Path, got: Vec<String>) -> Vec<String> {
         .filter(|l| !crate::wake::step::restated(l).is_some_and(said))
         .collect()
 }
-
-// How the wait's step opens its one line that sums up the lines owing nothing (`l7r_lane::lane_wake::wake_lines`).
-pub const INFO_HEAD: &str = "lane: meanwhile, owing nothing: ";
 
 // A wake's last line, which tells the session what to do next.
 pub const RESTART: &str = "watchdog: act on it - this turn's end starts it again (the Stop's watchdog entry); or, rightly idle, make watchdog-stop REASON=\"<why, two words or more>\" FOR=<minutes>";
@@ -504,7 +488,7 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, ask: &apart::Ask
     let got = watched(env, &k, (&live, &readers, &asked), unattended);
     match got {
         Ok(Ok(l)) if l.first().is_some_and(|f| f == restart::TAKEN) => {
-            restart::again(common, env, held, &l[1..], &restart::live)
+            restart::again(common, env, held, &restart::live)
         }
         Ok(watched) => lines_reply(watched),
         Err(e) => reply(String::new(), e, 2),

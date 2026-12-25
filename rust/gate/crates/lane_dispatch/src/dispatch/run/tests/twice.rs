@@ -6,7 +6,6 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_lane::lane_wake::take_unread;
 use l7r_lane::tiers::{set, LANE_DISPATCH};
 use l7r_lane_facts::agent::lives;
 
@@ -88,7 +87,7 @@ fn a_fix_up_s_owed_line_whose_builder_already_works_names_it_and_claims_no_tree(
     }
     kill(first.sent.pid);
     assert_eq!(owed, None);
-    let said = take_unread(&common);
+    let said = stand::unread(&common);
     let head = format!(
         "lane: r530 - the runner's brief took the pool tree {} but started no builder: a builder already works {}: pid {} (lane-486, launched ",
         tree.display(),
@@ -133,7 +132,7 @@ fn the_fix_up_s_launch_into_a_tree_the_run_list_s_builder_works_is_refused() {
     assert_eq!(first.last().unwrap()["move"], DISPATCHED);
     assert!(second.is_err(), "{second:?}");
     assert_eq!(owed, None);
-    let said = take_unread(&common);
+    let said = stand::unread(&common);
     let head = format!(
         "lane: r530 - the run list's builder run-477-r530 (pid {pid}, output {}) works it in {}, ",
         first.last().unwrap()["agent_log"].as_str().unwrap(),

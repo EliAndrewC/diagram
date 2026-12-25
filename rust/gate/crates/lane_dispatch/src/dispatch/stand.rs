@@ -258,6 +258,12 @@ pub fn over(told: Told) -> Stand {
     Stand { table, was, told }
 }
 
+// Every unread owed line under `common`, those that owe nothing too, which no wake says: a test of a line's words reads it here.
+pub fn unread(common: &Path) -> Vec<String> {
+    let all = l7r_lane::lane_wake::take_unread_split(common);
+    all.into_iter().map(|(line, _)| line).collect()
+}
+
 // A stand whose repository is a scratch directory with one commit on `main`; its common directory.
 pub fn repo(tag: &str) -> (Stand, PathBuf) {
     let stand = dir(tag);

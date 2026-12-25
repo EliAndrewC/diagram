@@ -103,3 +103,14 @@
   it: of the 696 filings laid at once from 2026-12-22 to 2026-12-25, only 47 added files alone (F498.T16's plan section); the rest would
   have waited.
 - **Reopens**: work held up because a change of a standing task or plan is not yet on `develop`.
+
+## Files under `specs/` alone, new or edited (2026-12-25, S1524)
+
+- **Weighed**: a filing laid at once only where it adds files, or wherever it holds files under `specs/` alone and merges cleanly.
+- **Rejected**: new files alone, as F498.T16 had it that morning: nine standing task files, their `waits-on` taken off, waited for a batch
+  of their own (check-3995), which compiled three crates. The GM on hearing it: "Surely that shouldn't be a thing that we do"
+  (S1524's title). F498's FR-014 had sent such a change through `staging` on his earlier "probably does need to".
+- **Rejected**: the carry's rules for two copies of a list that conflict, as before F498.T16: a filing that conflicts waits.
+- **Rejected**: a tick laid at once: 489 T95's ground holds still. It compiles nothing at the promotion either.
+- **Taken**: `specs_alone_laid_at_once`, in place of `new_files_laid_at_once`; `waits_where_it_would_break` with the grounds an edit has.
+- **Reopens**: a batch refused for a spec file that a filing edited on `develop`.

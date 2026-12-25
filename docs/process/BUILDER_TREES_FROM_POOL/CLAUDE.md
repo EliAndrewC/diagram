@@ -20,6 +20,9 @@ A builder's worktree comes from the standing pool alone, so its cache is warm, a
 
 - `built_times_kept`: across a hand-in, a park and the next handout, a source that holds again what it held at the hand-in has its time
   of then back, so cargo does not compile it again. Anything built in the tree meanwhile, or being built, leaves every new time.
+- `comments_compile_nothing`: as a run of the crates' checks begins, a Rust file changed in plain comments or spacing alone has its time of
+  the last run back, so nothing is compiled for it; a red run names such files, whose line numbers may be off. A doc comment still compiles,
+  as does any file for the coverage run and the lint. To compile them: `make rust-test CRATE=<dir> FRESH=1 REASON="<why>"`.
 
 **Freeing a tree and holding it**, by the pool's commands:
 

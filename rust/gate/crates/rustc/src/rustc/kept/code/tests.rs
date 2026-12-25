@@ -1,6 +1,6 @@
 // A Rust file's code: what a comment-only edit leaves the same, and what it does not.
 
-use super::{code_text, interface_text, modules, View};
+use super::{code_text, compiled, compiled_in, interface_text, modules, View};
 
 #[test]
 fn plain_comments_go_and_doc_comments_stay() {
@@ -151,3 +151,49 @@ fn a_file_s_module_declarations_are_read_and_tagged() {
 }
 
 mod reach;
+
+// Catches a comment, a blank line or an indent that would compile a crate again, and a change the compiler does see that would not.
+#[test]
+fn a_file_gives_the_compiler_its_code_its_docs_and_its_literals() {
+    let of = |t: &str| compiled(t);
+    let code = "/// doc\nfn f() {\n    g(\"a  // b\", 'x', r#\"\n\n/*\"#);\n}\n";
+    for same in [
+        "// top\n/// doc\nfn f() {\n\n  g(\"a  // b\", /* one\n two */ 'x', r#\"\n\n/*\"#); // end\n}",
+        "//// four\n\n/// doc\nfn f() { g(\"a  // b\", 'x', r#\"\n\n/*\"#); }",
+    ] {
+        assert_eq!(of(code), of(same).as_str(), "{same}");
+    }
+    for other in [
+        code.replace("/// doc", "/// docs"),
+        code.replace("a  //", "a //"),
+        code.replace("'x'", "'y'"),
+        code.replace("\n\n/*", "\n/*"),
+        code.replace("fn f", "/** block */ fn f"),
+        code.replace("fn f", "fn g"),
+    ] {
+        assert_ne!(of(code), of(&other), "{other}");
+    }
+    assert_ne!(of("a/**/b"), of("ab"));
+    assert_ne!(of("//! crate\na"), of("a"));
+    for asks in ["line!()", "column!()", "Location::caller()"] {
+        assert_ne!(of(asks), of(&format!("// moved\n{asks}")), "{asks}");
+    }
+}
+
+// Catches a path built at compile time taken for none, and a macro only spoken of taken for one.
+#[test]
+fn a_path_no_plain_string_names_is_told_by_its_strings() {
+    let of = |t: &str| compiled_in("rust/a/src/lib.rs", t);
+    let named = vec!["rust/a/src/b.rs".to_owned()];
+    assert_eq!(
+        of("include_str!(\"b.rs\"); // include_str!(x)"),
+        (named.clone(), Vec::new())
+    );
+    assert_eq!(
+        of("f(\"include_str!(x)\", '\"'); my_include!(x); include!"),
+        (Vec::new(), Vec::new())
+    );
+    let built = "include_bytes!(\"b.rs\"); include_str! (concat!(env!(\"D\"), \"/c\", $x, \".rs\")); include!($x)";
+    let parts = vec![vec!["/c".to_owned(), ".rs".to_owned()], Vec::new()];
+    assert_eq!(of(built), (named, parts));
+}

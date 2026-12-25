@@ -8,7 +8,7 @@
 
 use std::collections::BTreeSet;
 
-use l7r_lane::lane_wake::{owes, take_unread_split, wake_lines};
+use l7r_lane::lane_wake::{owes, take_unread};
 use l7r_lane::owed_due;
 use serde_json::json;
 
@@ -91,24 +91,24 @@ impl Waiter {
         loop {
             // appended reds that stand alone are held a while for others to join them (`settling`), and lines that owe nothing
             // (`INFO`) wait past the mark for one that asks something. A quiet wait ends only on the lines `quiet` names, and the
-            // rest stay past the mark. When a line wakes, all of them are printed with it: those that owe nothing summed up
-            // first, the rest in the log's order
+            // rest stay past the mark. When a line wakes, every other that asks something is printed with it, in the log's order,
+            // and those that owe nothing are passed over
             let quiet_owes = || {
                 w.quiet
                     .as_ref()
                     .is_none_or(|q| quiet::owes(&unread_owed(w.common), q))
             };
             if !settling(w.common, (w.now)(), w.settle_s) && owes(w.common) && quiet_owes() {
-                let taken = take_unread_split(w.common);
+                let taken = take_unread(w.common);
                 // the prompt's reader may have taken the owing line between the two reads: nothing owed is no wake
-                if taken.iter().any(|(_, info)| !info) {
-                    return Ok(Some(wake_lines(taken)));
+                if !taken.is_empty() {
+                    return Ok(Some(taken));
                 }
             }
             // what wakes the session from outside the lane's log
             let outside = outside(w, &self.due_before, &mut self.seen, &self.drain);
             if !outside.is_empty() {
-                let mut lines = wake_lines(take_unread_split(w.common));
+                let mut lines = take_unread(w.common);
                 lines.extend(outside);
                 return Ok(Some(lines));
             }

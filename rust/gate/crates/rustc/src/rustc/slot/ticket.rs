@@ -9,7 +9,7 @@
 //
 // NOBODY HOLDS THE LINE UP: a ticket whose lock can be taken is a dead waiter's, and is removed. A stopped process keeps its lock, so
 // a waiter also touches its ticket at each look, and one untouched for [`STALE`] is passed over but left standing: its waiter has
-// its place again once it runs on. The shell's own wait (`build-slot.sh`, `_build_slot_behind`) stands in the same line by the same
+// its place again once it runs on. The shell's own wait (`build-slot-pool.sh`, `_build_slot_behind`) stands in the same line by the same
 // names, a builder's gate build in one of its own; an older build of either knows no tickets and takes any free token.
 
 use std::fs::{File, OpenOptions};

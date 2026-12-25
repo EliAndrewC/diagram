@@ -14,7 +14,7 @@ fn args(words: &[&str]) -> Vec<String> {
 
 // The side tests' two crates, `b` building on `a` and declaring it reads `scripts/`, committed and marked `base`; the world runs
 // `--own base`.
-fn based(tag: &str) -> (TempDir, Held<World>) {
+pub(super) fn based(tag: &str) -> (TempDir, Held<World>) {
     let (root, world) = built(tag);
     let world = marked(&root, world);
     (root, world)
@@ -39,7 +39,7 @@ fn marked(root: &Path, world: Held<World>) -> Held<World> {
 }
 
 // The crates whose test binaries ran since `from` calls, by the binary's crate letter.
-fn ran(world: &World, from: usize) -> Vec<String> {
+pub(super) fn ran(world: &World, from: usize) -> Vec<String> {
     let mut got: Vec<String> = calls(world)[from..]
         .iter()
         .filter_map(|c| c.strip_prefix("exe "))

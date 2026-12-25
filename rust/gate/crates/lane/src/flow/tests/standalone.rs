@@ -144,7 +144,7 @@ fn cleared(w: &World, task: &str) {
 }
 
 // Catches S2's review looked for in a feature's record, or not asked at all: at review-tier `builder` its hand-in is refused while no CLEAR
-// stands for its section, and taken with one in the record beside its file, which the hand-in's one commit carries.
+// stands for its section, and taken with one in the record outside git, which no commit carries.
 #[test]
 fn a_standalone_task_s_hand_in_asks_its_own_plan_review() {
     let w = World::new("flow-standalone-review");
@@ -163,12 +163,12 @@ fn a_standalone_task_s_hand_in_asks_its_own_plan_review() {
     cleared(&w, "S2");
     handed(&hand_in(&w, "S2"));
     let changed = w.changed(&w.tip(STAGING));
-    assert!(changed.iter().any(|p| p == RECORD), "{changed:?}");
+    assert!(!changed.iter().any(|p| p == RECORD), "{changed:?}");
     assert!(changed.iter().any(|p| p == CLOSED), "{changed:?}");
 }
 
 // Catches a hand-in stopped on the tasks' one record because another task's review reached `staging` first (S8, 2026-12-25, three times): S3
-// is reviewed, handed in and closed while S2 is worked from the tip before it, and S2's hand-in keeps the verdicts of both.
+// is reviewed, handed in and closed while S2 is worked from the tip before it, and S2's hand-in meets no record of S3's: the verdicts of both stand outside git, the checked-in record as it was.
 #[test]
 fn a_standalone_task_is_handed_in_over_another_s_review() {
     const THIRD: &str = "specs/open/standalone-tasks/S3.md";
@@ -196,7 +196,9 @@ fn a_standalone_task_is_handed_in_over_another_s_review() {
         handed(&hand_in(&w, task));
     }
     let record = git(&w.root, &["show", &format!("{STAGING}:{RECORD}")]);
-    let got: serde_json::Value = serde_json::from_str(&record).unwrap();
+    assert_eq!(record, empty.trim_end());
+    let home = w.root.join(RECORD);
+    let got = l7r_records::features::review_record::value(home.parent().unwrap()).unwrap();
     for task in ["S2", "S3"] {
         assert_eq!(got["tasks"][task]["verdict"], "CLEAR", "{got}");
     }

@@ -255,8 +255,7 @@ impl World {
     }
 
     // T01's plan review, as its builder's review leaves it: the pass logged in the common directory's `check-passes.jsonl` (the
-    // guards' `checks::passes`, at the agent's return) and its CLEAR recorded in the pool tree's `plan-review.json` (`make
-    // plan-verdict`), the same day - so the review ledger owes its row (`reviews`' `ledger-owed --write-plan-reviews`).
+    // guards' `checks::passes`, at the agent's return) and its CLEAR recorded outside git (`make plan-verdict`), the same day - so the review ledger owes its row (`reviews`' `ledger-owed --write-plan-reviews`).
     pub fn review_t01(&self) {
         let pass = serde_json::json!({"date": "2026-12-13", "check": "spec-fidelity", "agent": "flow-t01",
             "subject": "MODE 4: PLAN REVIEW of one task's section - feature 900-flow, task T01 (the flow's first task)",
@@ -264,11 +263,8 @@ impl World {
         put(&self.common, "check-passes.jsonl", &format!("{pass}\n"));
         let record = serde_json::json!({"feature": "900-flow",
             "tasks": {"T01": {"verdict": "CLEAR", "reviewed": "2026-12-13"}}});
-        put(
-            &self.tree,
-            &format!("{SPEC}/plan-review.json"),
-            &format!("{record}\n"),
-        );
+        let dir = self.tree.join(SPEC);
+        l7r_records::features::review_record::store(&dir, &serde_json::json!({}), &record).unwrap();
     }
 
     // The coordinator's filing onto `staging` (a stand-in for `make file-staged`'s by-ref filing): one commit on `staging`'s tip changing

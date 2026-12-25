@@ -14,22 +14,17 @@ use super::sections::{
     task_sections, typo_only, PART_B,
 };
 
+mod kept;
 mod scope;
-mod staged;
 mod stubs;
+pub(super) use kept::{at_texts, reviewed};
 use scope::cited_scope;
 pub(super) use scope::{push_scope, scope_of, Scope};
 
-pub const RECORD: &str = "plan-review.json";
+// The checked-in record of before, read and never written (`l7r_records::features::review_record`).
+pub(super) const RECORD: &str = l7r_records::features::review_record::FILE;
 
-// The review record a feature opens with, before any review: `feature` its directory's name. A feature's first filing writes it, so that
-// the trees its tasks are built in share a base for the file and none of them adds it.
-#[must_use]
-pub fn opened(feature: &str) -> String {
-    super::pretty(&json!({ "feature": feature }))
-}
-
-// Whether `review` holds nothing past what [`opened`] writes: judged as a missing record is.
+// Whether `review` holds nothing past its feature's name, as a filing opened the checked-in record: judged as a missing one is.
 pub(super) fn only_opened(review: &Value) -> bool {
     review
         .as_object()
@@ -571,6 +566,9 @@ fn procedure_block(key: &str, layout: &Layout, tasks: &BTreeMap<String, String>)
 // ONE READER: it reads the plan, its record and plan-done.md through the tick's own [`read_base`] and [`owed_in`], a missing or unparsed
 // record read as empty (a first review owes every block). Two readers of one record would come to disagree: a tick refused on a block
 // plan-delta never bundles, or a reviewer sent a block no tick asks for.
+//
+// ANOTHER TREE'S BLOCK IS NO REMOVAL OF THIS ONE'S: the record is every tree's, so it holds shared blocks (`## D7 ...`) this tree never had. A
+// shared block is said removed only where the plan at HEAD holds it.
 pub(super) fn delta_keys(spec_dir: &Path, history: &History) -> Vec<String> {
     let base = read_base(spec_dir, history, true);
     let Base::Judged {
@@ -606,15 +604,25 @@ pub(super) fn delta_keys(spec_dir: &Path, history: &History) -> Vec<String> {
             keys.push(key);
         }
     }
+    let mut had = None;
+    keys.retain(|key| {
+        key.strip_prefix(REMOVED).is_none_or(|gone| {
+            !leading_tasks(&heading_text(gone)).is_empty()
+                || had
+                    .get_or_insert_with(|| super::task::headings_at_head(spec_dir))
+                    .as_ref()
+                    .is_none_or(|had| had.contains(gone))
+        })
+    });
     keys
 }
 
 // [`base`] of `spec_dir`'s whole plan, review record and plan-done.md, each read through [`super::once`]: the tick's and plan-delta's one
 // read. `delta`, plan-delta's read, takes a missing or unparsed record as `{}`, as `make plan-delta` bundles a first review where a tick is
-// held for it, and reads staging's verdicts at the plan's digests as its own ([`staged`]).
+// held for it.
 fn read_base(spec_dir: &Path, history: &History, delta: bool) -> Base {
     let plan = super::once::plan_bytes(spec_dir);
-    let mut review = super::once::read(&spec_dir.join(RECORD));
+    let mut review = reviewed(spec_dir);
     let parsed = review
         .as_deref()
         .is_some_and(|r| serde_json::from_str::<Value>(r).is_ok());
@@ -622,9 +630,6 @@ fn read_base(spec_dir: &Path, history: &History, delta: bool) -> Base {
     let unbegun = review.is_none() && l7r_records::features::lookup::is_home_dir(spec_dir);
     if (delta || unbegun) && !parsed {
         review = Some("{}".to_owned());
-    }
-    if let (true, Some(text), Some(bytes)) = (delta, review.as_deref(), plan.as_deref()) {
-        review = Some(staged::with_staged(spec_dir, text, bytes));
     }
     let done = super::once::plan_done(spec_dir);
     base(plan.as_deref(), review.as_deref(), Some(history), &done)
@@ -691,21 +696,21 @@ fn base(
     let Some(review_text) = review_text else {
         return Base::Missing((
             "plan-review-missing",
-            format!("no {RECORD} - {HOW}"),
+            format!("no plan review recorded - {HOW}"),
             Vec::new(),
         ));
     };
     let Ok(mut review) = serde_json::from_str::<Value>(review_text) else {
         return Base::Missing((
             "plan-review-missing",
-            format!("{RECORD} is not JSON - {HOW}"),
+            format!("the plan review's record is not JSON - {HOW}"),
             Vec::new(),
         ));
     };
     if only_opened(&review) {
         return Base::Missing((
             "plan-review-missing",
-            format!("{RECORD} holds no review yet - {HOW}"),
+            format!("the plan review's record holds no review yet - {HOW}"),
             Vec::new(),
         ));
     }
@@ -895,7 +900,7 @@ fn stale_reason(owed: &[String], text: &str) -> String {
 pub(super) fn owed(spec_dir: &Path) -> Option<(&'static str, String)> {
     let plan_path = spec_dir.join("plan.md");
     let plan = super::once::plan_bytes(spec_dir);
-    let review = std::fs::read_to_string(spec_dir.join(RECORD)).ok();
+    let review = reviewed(spec_dir);
     let done = l7r_records::features::archive::plan_done(spec_dir);
     judge(
         plan.as_deref(),

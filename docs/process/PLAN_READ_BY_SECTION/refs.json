@@ -10,10 +10,6 @@
       "citation": "// PROCESS: PLAN_READ_BY_SECTION.part_by_index"
     },
     {
-      "file": "rust/gate/crates/plan/src/plan/split.rs",
-      "citation": "// PROCESS: PLAN_READ_BY_SECTION.review_cut"
-    },
-    {
       "file": "rust/gate/crates/task_tick/src/tick.rs",
       "citation": "// PROCESS: PLAN_READ_BY_SECTION.cut_when"
     },
@@ -46,10 +42,6 @@
       "citation": "// PROCESS: PLAN_READ_BY_SECTION.records_cut"
     },
     {
-      "file": "rust/guard/shared/records/src/features/archive.rs",
-      "citation": "// PROCESS: PLAN_READ_BY_SECTION.review_cut"
-    },
-    {
       "file": "rust/guard/shared/records/src/features/archive/merge.rs",
       "citation": "// PROCESS: PLAN_READ_BY_SECTION.part_numbers"
     },
@@ -68,6 +60,7 @@
     "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
     "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
     "docs/process/SPEC_WORKING_FILES_WHOLE/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
@@ -83,7 +76,6 @@
     "docs/records/review-ledger/2026-12-119.md",
     "rust/gate/crates/plan/src/plan.rs",
     "rust/gate/crates/plan/src/plan/show.rs",
-    "rust/gate/crates/plan/src/plan/split.rs",
     "rust/gate/crates/plan/src/plan/split/tests.rs",
     "rust/gate/crates/plan/src/plan/tests/show.rs",
     "rust/gate/crates/task_tick/src/tick.rs",
@@ -109,11 +101,19 @@
     },
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/history.md",
+      "name": "docs/process/PLAN_REVIEWED_BEFORE_TICK"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/history.md",
       "name": "docs/records/measurements/2026-11-27/t536-record-readers/results.md"
     },
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/history.md",
       "name": "S89"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/history.md",
+      "name": "S1498"
     },
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/history.md",
@@ -706,10 +706,6 @@
       "rule": "PLAN_READ_BY_SECTION.report_elsewhere"
     },
     {
-      "file": "docs/process/claims-index.json",
-      "rule": "PLAN_READ_BY_SECTION.review_cut"
-    },
-    {
       "file": "rust/gate/crates/plan/src/plan.rs",
       "rule": "PLAN_READ_BY_SECTION.cut_when"
     },
@@ -718,16 +714,8 @@
       "rule": "PLAN_READ_BY_SECTION.part_by_index"
     },
     {
-      "file": "rust/gate/crates/plan/src/plan/split.rs",
-      "rule": "PLAN_READ_BY_SECTION.review_cut"
-    },
-    {
       "file": "rust/gate/crates/plan/src/plan/split/tests.rs",
       "rule": "PLAN_READ_BY_SECTION.cut_when"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/split/tests.rs",
-      "rule": "PLAN_READ_BY_SECTION.review_cut"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/tests/show.rs",
@@ -772,10 +760,6 @@
     {
       "file": "rust/guard/shared/records/src/features/archive.rs",
       "rule": "PLAN_READ_BY_SECTION.records_cut"
-    },
-    {
-      "file": "rust/guard/shared/records/src/features/archive.rs",
-      "rule": "PLAN_READ_BY_SECTION.review_cut"
     },
     {
       "file": "rust/guard/shared/records/src/features/archive/merge.rs",

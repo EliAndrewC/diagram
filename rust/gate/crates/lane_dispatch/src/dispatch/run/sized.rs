@@ -2,7 +2,7 @@
 // A LISTED TASK SET ASIDE FOR ITS SIZE: where the sizing rule refuses the brief of a task of the standing run list, the ranking
 // sets the task aside (`policy::passed::set_aside`, `unlisted_aside`) and the runner never briefs it, so no refusal of the
 // runner's says why it stands unbuilt. Each such task gets one `owed` line a list, naming it, what holds it and what mends it.
-// The line is written [`INFO`], to be summed up at the session's next wake, because the tasks below it on the list fill the trees
+// The line is written [`INFO`], so that it wakes no one, because the tasks below it on the list fill the trees
 // meanwhile.
 //
 // It is read after the sweep's briefs, as `super::dry` is, and only where the sweep wrote a line or a tree stands free, so that a

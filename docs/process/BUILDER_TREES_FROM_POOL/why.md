@@ -82,3 +82,8 @@ commands make, hand out and remove the trees, and a guard refuses the hand forms
   be idle - a unit, a program, a file of no known kind, a cargo at work - ends the note: a wrong guess costs a compile, never a program that
   is not the source's. The launchers' stamps (`.tools-*`, `.suite.*`) written meanwhile are removed for the same cause, each a compare made
   again. A build sent to a target directory outside the tree's cache is not seen, an accepted limit.
+- **`comments_compile_nothing`: a comment is no change to a program.** The GM, 2026-12-25: "in the builders, I don't want comment changes to
+  recompile crates." One in `l7r_base` compiled 23. The checks' own run keeps the record, so it knows each build it made; one it did
+  not make shows as a cargo unit begun since, and then no old time is given. Two kinds of reader need the text as it is and get it: a macro,
+  through doc comments, `line!()` or `include_str!`, and a check that maps lines, the coverage run and the lint. A panic's line number may be
+  off until the next real compile, an accepted limit that a red run states. Promotion and validation compile as before, as the GM allowed.

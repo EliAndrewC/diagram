@@ -220,6 +220,7 @@ tools_lib() {
   tools_first "$TOOLS/good/commit"
   for d in "$TOOLS/good.$TOOLS_LINE" "$1"; do
     [ "$d" = "$1" ] || { [ -e "$d/main-checkout" ] && [ ! -e "$TOOLS/failed" ]; } || continue
+    # (`build-slot-pool.sh` is not asked for: a develop from before it is whole without it, and a copy holds one commit's files)
     for f in tool-source tool-refresh tool-store build-slot; do [ -r "$d/scripts/hooks/lib/$f.sh" ] || continue 2; done
     TOOLS_LIB=$d/scripts/hooks/lib/tool-source.sh; return 0
   done

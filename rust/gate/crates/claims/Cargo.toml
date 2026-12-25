@@ -5,9 +5,9 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
-# silent::tests reads migration.md's step 8 line for claims-searched.json (feature 463 T82)
+# claims::tests counts the crate's own modules
 [package.metadata.l7r]
-reads = ["F463/migration.md"]
+reads = ["rust/gate/crates/claims/src/claims/"]
 
 [dependencies]
 fancy-regex = { workspace = true }

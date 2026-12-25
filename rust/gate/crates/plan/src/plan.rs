@@ -14,6 +14,7 @@
 // `make tick` and `make task-start` ask it in process (`l7r-gate tick`, `l7r-gate task-start`, the task gate's crate).
 
 mod approach;
+pub use approach::tooling_line;
 mod bundle;
 pub mod checklist;
 mod defer;
@@ -28,6 +29,7 @@ pub use lint::red_exit_unrouted;
 mod merge;
 mod once;
 mod procedure;
+pub mod questions;
 pub use merge::{merge_carried, merge_files, Carried};
 mod record;
 pub use {
@@ -48,6 +50,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_base::log::{civil, write as log_write, Entry};
 use l7r_base::{escape, sha256};
+use l7r_records::features::review_record;
 use serde_json::{json, Value};
 
 pub use history::blobs;
@@ -58,7 +61,7 @@ pub use procedure::{
 use record::Stop;
 use sections::{blocks, digest, task_sections};
 use status::owed;
-pub use status::{opened, unwritten, Shared, RECORD};
+pub use status::{unwritten, Shared};
 use task::resolve;
 pub use task::{newly_held, standalone_held, touched_features, unreviewed};
 
@@ -448,16 +451,16 @@ fn plan_delta(dir: &Path, out_root: &Path, env: defer::Env<'_>) -> crate::Reply 
 }
 
 fn slim(dir: &Path) -> crate::Reply {
-    let path = dir.join(RECORD);
-    let Ok(before) = std::fs::read_to_string(&path) else {
+    let Some(was) = review_record::value(dir) else {
         return said("");
     };
-    let slimmed = pretty(&record::slim_record(
-        &serde_json::from_str(&before).unwrap_or(json!({})),
-    ));
-    let _ = std::fs::write(&path, &slimmed);
+    let before = review_record::text(dir).unwrap_or_default();
+    if let Err(why) = review_record::store(dir, &was, &record::slim_record(&was)) {
+        return fail(format!("slim: {why}\n"), 1);
+    }
+    let slimmed = review_record::text(dir).unwrap_or_default();
     said(format!(
-        "slim: {}/{RECORD} {} KB -> {} KB, its verdicts kept\n",
+        "slim: {}'s plan review {} KB -> {} KB, its verdicts kept\n",
         dir.file_name().unwrap_or_default().to_string_lossy(),
         before.len() / 1024,
         slimmed.len() / 1024
@@ -480,7 +483,7 @@ fn record_verb(words: &[String], root: &Path) -> crate::Reply {
             .and_then(|r| record::record(&dir, &r, &words[4], None))
             .map(|out| {
                 format!(
-                    "plan-verdict: {} recorded in {name}/{RECORD} ({} decision(s))\n",
+                    "plan-verdict: {} recorded for {name}, outside git ({} decision(s))\n",
                     out["verdict"].as_str().unwrap_or(""),
                     count(&out)
                 )

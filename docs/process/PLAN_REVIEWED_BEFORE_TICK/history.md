@@ -202,3 +202,13 @@
 - **Rejected**: `PLAN_LINTED_BEFORE_REVIEW`, what a script mends before a review; `LATER_ROUND_READS_DIFF`, a spec review's later round;
   `BUILDER_STOPS_READY_TO_LAND`, where a builder ends. None is weighed again when one of the four changes.
 - **Reopens**: one of the four changed for a reason that is not the plan review's.
+
+## Where a verdict stands: a checked-in file, one file a task, or outside git (2026-12-25, S1498)
+
+- **Weighed**: the feature's checked-in `plan-review.json` with its merge driver, against each task's verdict in a file of its own, against a
+  record in the git common directory.
+- **Rejected**: the checked-in record: many tasks share it, and most hand-in conflicts named one (`why.md`). A file for each task: a verdict
+  is still status that changes while others work, which 498's FR-013 keeps out of git.
+- **Taken**: `one_record_every_tree`, the GM's ruling (S1498's file). It replaces `staged_verdicts_read`: with one record there is no other
+  branch's to read.
+- **Reopens**: a tick held, or passed, on a verdict given in another tree on another text.

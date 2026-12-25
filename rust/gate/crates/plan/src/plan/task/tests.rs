@@ -9,9 +9,10 @@ use super::super::sections::{digest, task_sections};
 use super::super::tests::{current, feature_at, git, repo, within, PLAN, PLAN_TASKS, TASKS};
 use super::{
     active_task, archive, decision_refusal, feature_home, home_of, owed, owed_for, push_owed,
-    resolve, touched_features, RECORD,
+    resolve, touched_features,
 };
 use crate::checks::scratch;
+use l7r_records::features::review_record::FILE as RECORD;
 
 fn activate(root: &Path) {
     std::fs::create_dir_all(root.join(".tooling")).unwrap();
@@ -54,7 +55,7 @@ fn a_check_waits_for_its_task_s_decisions() {
     .unwrap();
     assert!(decision_refusal(&root).contains("T05: its plan section"));
     std::fs::write(dir.join("plan.md"), PLAN_TASKS).unwrap();
-    std::fs::remove_file(dir.join("plan-review.json")).unwrap();
+    std::fs::remove_file(l7r_records::features::review_record::place(&dir)).unwrap();
     let sha = digest(task_sections(PLAN_TASKS)["T05"].as_bytes());
     record_task(
         &dir,
@@ -473,7 +474,7 @@ fn a_heading_that_names_a_ticked_task_leaves_none_of_its_own_section_behind() {
     )
     .unwrap();
     // the block's own entry made stale, as a merge that keeps an older verdict on the unfilled stub's text makes it
-    let path = dir.join(RECORD);
+    let path = l7r_records::features::review_record::place(&dir);
     let mut review: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
     review["blocks"]["### T02 Approach (checklist part A)"]["sha256"] =

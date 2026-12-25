@@ -1,6 +1,6 @@
 // `make quiet-job SCRIPT=<file> WHAT="<what it does>"`: a script run apart from the session, for work whose good end asks nothing of it
 // (a landing, a filing, a sweep). A command run in the session's background always wakes it at its end, whatever that end is. This one
-// runs detached: a good end is a line that owes nothing, summed up at the next wake, and a failure or a death wakes the session
+// runs detached: a good end is a line that owes nothing, kept in the lane's log alone, and a failure or a death wakes the session
 // (`l7r_lane::quiet_job`). Work whose result the session needs is still run in its background.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`
 

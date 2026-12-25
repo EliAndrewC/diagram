@@ -228,8 +228,7 @@ fn a_finished_section_is_archived_at_the_tick() {
         &root,
     );
     assert_eq!(recorded.code, 0, "{}", recorded.stderr);
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "plan"]);
+    assert_eq!(git(&root, &["status", "--porcelain", "--", "specs"]), "");
     let mut gated = ask(&root, &d, "T01", "n");
     gated.escaped = None;
     let said = tick(&gated, false, false);

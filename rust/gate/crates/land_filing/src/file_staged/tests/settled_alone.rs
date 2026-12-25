@@ -120,49 +120,21 @@ fn a_roll_over_takes_the_rows_of_the_files_it_removes_out_of_the_size_baseline()
     assert_eq!(rows, row("docs/other.md").trim_end());
 }
 
-// Catches a new feature filed with no review record: each of its tasks' trees would add the file at its first review. A later filing
-// writes nothing, and a feature filed with a record keeps it.
+// Catches a filing that writes a review record into git: a new feature's verdicts stand in the git common directory.
 #[test]
-fn a_feature_s_first_filing_opens_its_review_record() {
+fn a_feature_s_first_filing_writes_no_review_record() {
     let w = with_a_foreign_draft("file-staged-record");
     git(&w.root, &["checkout", "-q", "--", "."]);
     let spec = std::fs::read_to_string(w.root.join(super::SPEC_MD)).unwrap();
-    let new = |feature: &str, record: Option<&str>| {
-        let at = |name: &str| format!("specs/{feature}/{name}");
-        put(&w.root, &at("spec.md"), &spec);
-        put(&w.root, &at("tasks.md"), "# Tasks\n\n- [ ] T01 open\n");
-        if let Some(text) = record {
-            put(&w.root, &at("plan-review.json"), text);
-        }
-        let said = file(
-            &w.root,
-            "a new feature",
-            &[format!("specs/{feature}")],
-            None,
-        );
-        assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
-        let held = git(
-            &w.root,
-            &["show", &format!("{STAGING}:{}", at("plan-review.json"))],
-        );
-        (held, said.stdout)
-    };
-    let (held, said) = new("452-y", None);
-    assert_eq!(held, l7r_gate_plan::plan::opened("452-y").trim_end());
-    assert!(
-        said.contains("specs/452-y/plan-review.json opened"),
-        "{said}"
-    );
-    assert_eq!(w.rev(STAGING), w.rev("HEAD"));
+    put(&w.root, "specs/452-y/spec.md", &spec);
     put(
         &w.root,
         "specs/452-y/tasks.md",
-        "# Tasks\n\n- [ ] T01 open\n- [ ] T02 open\n",
+        "# Tasks\n\n- [ ] T01 open\n",
     );
-    let said = file(&w.root, "452 T02 filed", &[], None);
+    let said = file(&w.root, "a new feature", &["specs/452-y".to_owned()], None);
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
-    assert!(!said.stdout.contains("opened"), "{}", said.stdout);
-    let (held, said) = new("453-z", Some("{\"tasks\": {}}\n"));
-    assert_eq!(held, "{\"tasks\": {}}");
-    assert!(!said.contains("opened"), "{said}");
+    let held = git(&w.root, &["ls-tree", "-r", "--name-only", STAGING]);
+    assert!(held.contains("specs/452-y/tasks.md"), "{held}");
+    assert!(!held.contains("specs/452-y/plan-review.json"), "{held}");
 }

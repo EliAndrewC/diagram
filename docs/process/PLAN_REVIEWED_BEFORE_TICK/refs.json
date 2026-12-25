@@ -202,6 +202,10 @@
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_scope`"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/status/kept.rs",
+      "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.one_record_every_tree"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/status/scope.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
     },
@@ -212,10 +216,6 @@
     {
       "file": "rust/gate/crates/plan/src/plan/status/scope.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_scope`"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/status/staged.rs",
-      "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.staged_verdicts_read"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/status/stubs.rs",
@@ -355,6 +355,8 @@
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/why.md",
+    "docs/process/PLAN_READ_BY_SECTION/history.md",
+    "docs/process/PLAN_READ_BY_SECTION/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/PROCEDURE_BY_TASK_KIND/history.md",
     "docs/process/PROCEDURE_BY_TASK_KIND/refs.json",
@@ -423,8 +425,9 @@
     "rust/gate/crates/plan/src/plan/sections.rs",
     "rust/gate/crates/plan/src/plan/sections/tests.rs",
     "rust/gate/crates/plan/src/plan/status.rs",
+    "rust/gate/crates/plan/src/plan/status/kept.rs",
+    "rust/gate/crates/plan/src/plan/status/kept/tests.rs",
     "rust/gate/crates/plan/src/plan/status/scope.rs",
-    "rust/gate/crates/plan/src/plan/status/staged.rs",
     "rust/gate/crates/plan/src/plan/status/stubs.rs",
     "rust/gate/crates/plan/src/plan/status/stubs/tests.rs",
     "rust/gate/crates/plan/src/plan/status/tests.rs",
@@ -470,6 +473,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "docs/process/audits/building-before-review-clears.md"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S1498"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -1830,6 +1837,14 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_scope"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/status/kept.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.one_record_every_tree"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status/kept/tests.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.one_record_every_tree"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/status/scope.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
     },
@@ -1840,10 +1855,6 @@
     {
       "file": "rust/gate/crates/plan/src/plan/status/scope.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_scope"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/status/staged.rs",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.staged_verdicts_read"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/status/stubs.rs",
@@ -1860,10 +1871,6 @@
     {
       "file": "rust/gate/crates/plan/src/plan/status/tests.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.push_scope"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/status/tests.rs",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.staged_verdicts_read"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/status/tests.rs",

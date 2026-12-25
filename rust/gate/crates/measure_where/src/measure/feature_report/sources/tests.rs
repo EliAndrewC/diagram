@@ -198,3 +198,14 @@ fn a_moved_features_blocked_reviews_are_read_at_both_paths() {
     let set: HashSet<&str> = shas.split_whitespace().collect();
     assert_eq!(plan_blocks(&d, "901-s", &set).unwrap(), 2);
 }
+
+// Catches the report counting the checked-in file's versions of a feature whose reviews are recorded outside git, or a CLEAR round as BLOCKED.
+#[test]
+fn blocked_reviews_are_counted_from_the_record_outside_git() {
+    let d = tree("measure-sources-outside");
+    let set = HashSet::new();
+    assert_eq!(plan_blocks(&d, "901-s", &set).unwrap(), 0);
+    let rows = json!({"block_reviews": [{"verdict": "BLOCKED"}, {"verdict": "CLEAR"}, {"verdict": "BLOCKED"}]});
+    put(&d, ".git/l7r-plan-reviews/901-s.json", &rows.to_string());
+    assert_eq!(plan_blocks(&d, "901-s", &set).unwrap(), 2);
+}

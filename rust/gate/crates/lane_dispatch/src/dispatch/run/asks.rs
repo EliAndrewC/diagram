@@ -1,16 +1,33 @@
 // What a builder's report puts to the session: its STATE and its FOR THE SESSION field, read.
 
+use std::fmt::Write as _;
+
+use super::steps::RUNNER;
+
 // How an item of the field opens that tells the session something and asks nothing of it: a fact, a warning, a part built elsewhere.
-// It wakes no one, and is said in the summary ahead of the next line that asks. An item with no such opening asks, so a builder
+// It wakes no one and stands in the report and the lane's log alone. An item with no such opening asks, so a builder
 // that forgets it costs a wake and never loses an ask.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`
 pub const NOTE: &str = "NOTE:";
 
-// What a run builder's report `text` owes the session: none where its STATE says it handed in (or stopped before building) and
-// its FOR THE SESSION field asks nothing - `nothing owed`, `none`, a blank heading with no item under it, or notes alone
-// ([`NOTE`]); else its items ([`session_of`]), or what is missing.
+// What a run builder's report `text` owes the session, as [`owed`] reads one that no hand-in turned back; an item for the runner is
+// owed still, since nothing has taken it.
 #[must_use]
 pub fn owes(text: Option<&str>) -> Option<String> {
+    owed(text, false, &mut |_| None)
+}
+
+// What a run builder's report `text` owes the session: none where the builder is done - its STATE says it handed in or stopped before
+// building, or its hand-in was turned `back` - and its FOR THE SESSION field asks nothing: `nothing owed`, `none`, a blank heading with
+// no item under it, notes alone ([`NOTE`]), or steps the runner took ([`RUNNER`]). Else its items ([`session_of`]), or what is missing.
+//
+// `take` takes the step an item's words name, and says why where it did not (none: not tried). It is asked only of a builder that is
+// done: another's task may be briefed again, which its step might undo.
+pub fn owed(
+    text: Option<&str>,
+    back: bool,
+    take: &mut dyn FnMut(&str) -> Option<Result<(), String>>,
+) -> Option<String> {
     let Some(text) = text else {
         return Some(super::handed_off::NO_REPORT.to_owned());
     };
@@ -19,12 +36,23 @@ pub fn owes(text: Option<&str>) -> Option<String> {
         .map(str::trim)
         .find_map(|l| l.strip_prefix("STATE:").map(str::trim))
         .unwrap_or_default();
-    let handed = state.contains("handed in") || state.contains("stopped before building");
-    let Some(items) = session_of(text) else {
+    let handed = back || state.contains("handed in") || state.contains("stopped before building");
+    let Some(mut items) = session_of(text) else {
         return Some(format!(
             "its report has no FOR THE SESSION line (STATE: {state})"
         ));
     };
+    if handed {
+        items.retain_mut(|i| {
+            let Some(tried) = i.strip_prefix(RUNNER).and_then(&mut *take) else {
+                return true;
+            };
+            if let Err(why) = &tried {
+                let _ = write!(i, " (the runner could not: {why})");
+            }
+            tried.is_err()
+        });
+    }
     let said = said(&items);
     match (handed, nothing(&items)) {
         (true, true) => None,
@@ -33,10 +61,14 @@ pub fn owes(text: Option<&str>) -> Option<String> {
     }
 }
 
-// The notes of a report `text` that asks nothing, joined by ` | `; none where it asks something or holds no note.
+// The notes of a report `text`, joined by ` | `, for the line of an end that owes nothing; none where it asks something or holds no note.
 #[must_use]
 pub fn notes(text: Option<&str>) -> Option<String> {
     let items = session_of(text?)?;
+    let items: Vec<String> = items
+        .into_iter()
+        .filter(|i| !i.starts_with(RUNNER))
+        .collect();
     let notes: Vec<&str> = items.iter().filter_map(|i| note(i)).collect();
     (nothing(&items) && !notes.is_empty()).then(|| notes.join(" | "))
 }
@@ -79,6 +111,7 @@ fn session_of(text: &str) -> Option<Vec<String>> {
         .trim();
     let heading = |l: &str| {
         !l.starts_with(NOTE)
+            && !l.starts_with(RUNNER)
             && l.split_once(':').is_some_and(|(h, _)| {
                 !h.is_empty() && h.chars().all(|c| c.is_ascii_uppercase() || c == ' ')
             })

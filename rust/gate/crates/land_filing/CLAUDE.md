@@ -7,7 +7,7 @@ says how it works and why. A changed filing extends the flow test's cases in `la
 | open | for |
 |---|---|
 | `file_staged.rs` | `make file-staged`, its steps in order; each step's file is below |
-| `fast_track.rs` | a filing that only adds files put onto `develop` at once, and the promotion's merge of `develop` |
+| `fast_track.rs` | a filing of files under `specs/` alone put onto `develop` at once, and the promotion's merge of `develop` |
 | `process_refs.rs` | the process decisions' `refs.json` written again when what they list moves |
 | `guides.rs` | a gate crate's `CLAUDE.md` table past the size bar moved into `guide/` parts |
 
@@ -27,7 +27,7 @@ In `src/file_staged/`:
 
 In `src/fast_track/`:
 
-- `new_files.rs`: whether a filing only adds files, which, and why it waits where it does more.
+- `specs_alone.rs`: whether a filing holds files under `specs/` alone, which, their merge onto `develop`, and why it waits.
 - `refs.rs`: the idents' `refs.json` written from `develop`'s own tree with the filing laid, and from a merged one.
 - `spec_files.rs` and `spec_files/`: the merge of tasks.md, plan.md and the archive's index on a tree, by `land_carry`'s rules.
   `spec_files/archived_box.rs` leaves out a box the merged archive holds.

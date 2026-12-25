@@ -411,9 +411,17 @@ fn in_the_new_layout_the_lane_s_run_is_known_from_its_tree() {
     assert!(!lane_run(&bare, &run));
 }
 
+// The entry of `F463/migration.md` for the clone's own state, as that feature closed with it: a fixture, since no test reads the live
+// `specs/`.
+const MIGRATED: &str = "
+- **per-tree state, the clone's only - moved to the coordinator's OWN git directory, `/diagram/.git/worktrees/coordinator/`**
+  (3): `claims-searched.json`; `maps-state.json` and `verification-state.json`, since each is a tree's own last run
+- **the tooling-state branch - carried at step 8**
+";
+
 // The move to the develop branch layout puts the clone's record where the coordinator's tree reads it: the layout resolver's home of a
-// [`TREE_RECORDS`](l7r_base::layout::TREE_RECORDS) record, the coordinator's own git directory. The migration document must say so for
-// each such record, so one that sends a record into the common directory is red.
+// [`TREE_RECORDS`](l7r_base::layout::TREE_RECORDS) record, the coordinator's own git directory. The move's entry ([`MIGRATED`])
+// names each such record, so one added to the list and not moved there is red.
 #[test]
 fn in_the_new_layout_the_move_in_puts_each_tree_record_where_the_coordinator_reads_it() {
     use l7r_base::layout::{Layout, TREE_RECORDS};
@@ -426,12 +434,9 @@ fn in_the_new_layout_the_move_in_puts_each_tree_record_where_the_coordinator_rea
     assert_eq!(state_file(&coordinator), home.join(super::NAME));
     assert_ne!(home, common);
 
-    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let doc = l7r_records::features::spec_dir::resolve(&repo, "F463/migration.md");
-    let text = std::fs::read_to_string(doc).unwrap();
     for name in TREE_RECORDS {
         let named = format!("`{name}`");
-        let bucket = text.split("\n- **").find(|b| b.contains(&named));
+        let bucket = MIGRATED.split("\n- **").find(|b| b.contains(&named));
         let into_own = bucket.is_some_and(|b| b.contains("worktrees/coordinator"));
         assert!(into_own, "{name}: {bucket:?}");
     }

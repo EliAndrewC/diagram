@@ -18,12 +18,17 @@ A fix made by hand, with no plan section, answers `hand-edit-checklist.md` inste
 
 Answer each in writing in the task's plan section. One line each is enough where one line is true.
 
-1. **The goal, in the world.** What will the reader of the map or sheet see when this task is done, and what real process
+<!-- PROCESS: TASK_APPROACH_ANSWERED.tooling_asked_less -->
+**Map work answers every item. Tooling work** (a task tagged `[kind: <kind>/tooling]`) **answers the four marked `(tooling too)`**: the
+goal, where each constraint comes from, how we will know it is done, and what is actually wrong. The question lists of the task's own
+types ask it the rest. A task with no kind tag answers every item.
+
+1. **The goal, in the world.** (tooling too) What will the reader of the map or sheet see when this task is done, and what real process
    produces that thing? (*Footpaths are the routes people walk round what already stands; that is why lanes are laid after
    the homesteads* - the GM, 2026-10-17.)
 2. **The constraints, listed.** Every rule, threshold, band, cap and seed set the task will be judged against: validators, the
    lane law's rules, size bands, reaches, the cohort.
-3. **Where each comes from - checked, not remembered.** For each constraint: **R** (research: name the question file its
+3. **Where each comes from - checked, not remembered.** (tooling too) For each constraint: **R** (research: name the question file its
    `Research:` claim cites), **G** (a GM ruling: quote and date it), or **O** (ours: an implementation detail or a
    convenience). Find it - grep the claim, `make word-origin WORD=` the number - before answering. An **O** constraint is a knob to move,
    never a target to defend (`docs/guidance/research/research-doctrine/part-4.md`, "Room before packing"; *the 700 ft reach was O, and hours went into meeting it* -
@@ -62,7 +67,7 @@ Answer each in writing in the task's plan section. One line each is enough where
    advance that the space already provides? (The exit strip and field way, dropped 2026-10-04.)
 8. **The budget.** About how long should this task take? Where its goal is time, which of the minutes it cuts does work wait on
    (`docs/process/measurement/part-1.md`, section 3)? Twice that is a trigger for part B.
-9. **Done, measured.** What shows the task done - the test that is red now, the seeds, the map - and the baseline it is
+9. **Done, measured.** (tooling too) What shows the task done - the test that is red now, the seeds, the map - and the baseline it is
    compared with (taken at HEAD, CLAUDE.md "No known regressions").
    **One goal.** It names ONE goal; a second goal found in the task becomes its own task (a new box, or a carried row) before
    any work on it starts (amendment 4, FR-015: T03's merge was a second goal - 21 min, failed, and it pulled the seeds' landing
@@ -73,7 +78,7 @@ Answer each in writing in the task's plan section. One line each is enough where
 11. **Before fitting things into room.** Write the capacity arithmetic - how many, how wide, against how much room - before
    rolling anything - or n/a. (*T06's 20-minute experiment was households x farmstead width against the margin's length,
    two minutes on paper* - step-back, 2026-10-18.)
-12. **Before any fix.** (asked where written) What would a reader of the map see differently - or which research finding, check or tool does it put
+12. **Before any fix.** (tooling too) (asked where written) What would a reader of the map see differently - or which research finding, check or tool does it put
    right? If nothing, it is not a defect (`docs/process/feature-work/part-2.md`): a claim the code does not literally match, where the
    behavior is fine, is fixed by restating the claim, and a found-and-left item is filed only with its visible effect or the
    finding it breaks. Asked where written: a section that writes a `12.` line answers it, and one written before this item was
@@ -85,6 +90,9 @@ Answer each in writing in the task's plan section. One line each is enough where
 ## B. When the work resists
 <!-- PROCESS: TASK_APPROACH_ANSWERED.trigger_owes -->
 <!-- PROCESS: TASK_APPROACH_ANSWERED.trigger_answered -->
+
+Asked of map work alone: a task tagged `[kind: <kind>/tooling]` owes none of it.
+<!-- PROCESS: TASK_APPROACH_ANSWERED.tooling_asked_less -->
 
 Triggers: a seed or cohort the change refuses; the same validator failing on a second attempt; a second red gate; the hourly
 step-back; the task past twice its budget; an approach about to change. Answer before the next attempt, dated, beside the task.

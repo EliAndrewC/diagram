@@ -8,7 +8,12 @@
       "case": "the trial of the first twenty tasks that carry a list reports; or a second overhaul begins"
     }
   ],
-  "enforcement": {"none": "no tool attaches a list or checks its answers yet; whoever answers holds to the rules"},
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "make task-add (rust/gate/crates/task_add/src/task_add/questions.rs) attaches the Hook and Measurement lists and refuses a filing that names no sort of work; no tool checks the answers yet"
+    }
+  ],
   "self_assessment": [
     {"kind": "tool", "what": "the questions of the four lists that hold both lines, the tooling's files that name the lists, and the open tasks that would attach, check and try them, by a run's commands.txt"}
   ]

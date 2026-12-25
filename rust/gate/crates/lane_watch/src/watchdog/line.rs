@@ -225,7 +225,7 @@ pub fn unexplained(
 }
 
 // The lines that tell of the priorities `explained` by a task still open, each said again no sooner than its clock's whole bound. They
-// owe nothing, so they wake no one and are summed up ahead of the next line that asks.
+// owe nothing, so they wake no one and stand in the lane's log alone.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`
 pub fn noted(explained: &[(String, live::Wait)]) -> Vec<String> {
     explained

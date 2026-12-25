@@ -3,7 +3,6 @@
 use std::fmt::Write as _;
 
 use super::*;
-use crate::features::archive::BOUND;
 use l7r_base::tempdir::TempDir;
 
 // A report far past [`MD_BOUND`]: a title, a small section, a large table of three-row runs per task, a small table and a large
@@ -186,7 +185,7 @@ fn report_484() -> String {
 #[test]
 fn a_report_past_the_md_bar_is_cut_and_every_file_stands_within_it() {
     let text = report_484();
-    assert!(text.len() > MD_BOUND && text.len() < BOUND);
+    assert!(text.len() > MD_BOUND && text.len() < 65_536);
     let (index, parts) = split("484-scratch", &text).unwrap();
     assert!(index.len() <= MD_BOUND, "{}", index.len());
     assert!(index.contains("## Where the time went\n") && index.contains("## Process signals\n"));

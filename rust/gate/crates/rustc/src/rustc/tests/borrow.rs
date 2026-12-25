@@ -309,7 +309,7 @@ fn a_critical_build_that_leaves_its_offer_unread_lets_the_long_ones_grow() {
     }));
 }
 
-// A builder's gate build's mark `name` as `build-slot.sh` holds it: a shared lock on the file beside the tokens, held while
+// A builder's gate build's mark `name` as `build-slot-pool.sh` holds it: a shared lock on the file beside the tokens, held while
 // the file returned is.
 fn gate_mark(dir: &Path, name: &str) -> File {
     let file = OpenOptions::new()

@@ -67,3 +67,10 @@
 - **Rejected**: each of them changed to `FORM=file` with no `F=`: every script and brief that names a task's feature would need the exception.
 - **Taken**: `standalone_task` is asked for by `F=standalone` too. A filing that names nothing is refused as before.
 - **Reopens**: a task filed as a standalone one by mistake through `F=standalone`.
+
+## The types a filing left out are told (2026-12-25, S1089)
+
+- **Weighed**: what a tool does where a task's words show a type its filer did not give.
+- **Rejected**: a refusal: of the 213 types the signs gave over 140 tasks, 37 were wrong (`docs/process/question-lists/types.md`).
+- **Taken**: `type_owed` tells of them in one line, and its suggestion reads `FILES=` beside the line.
+- **Reopens**: the line shown at most filings and changing no task's type.

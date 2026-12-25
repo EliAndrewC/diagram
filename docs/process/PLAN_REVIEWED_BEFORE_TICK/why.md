@@ -67,12 +67,11 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   to rule on. It stops where the removal may take a decision with it, and the block is then owed as any removed block is: no
   block somebody wrote under the task's heading stands, the stub's round was BLOCKED (that round's to answer), its reviewed text
   is not found and so not known to be a stub, or its heading is a bundle's.
-- **`staged_verdicts_read`: a builder's tree starts at `develop`, and a sibling task's review reaches `staging` first.** Read on
-  its own record alone, a tree would send its reviewer the sibling's blocks and the plan's shared decisions, and could be
-  BLOCKED on them. A matching digest is the same text another review ruled on; a block `staging` judged at another text stays
-  owed. The tree's own verdict at a digest stands over `staging`'s, and none of `staging`'s is written to the tree's record. It changes
-  only what is bundled: the tick, the push and `make decide` read the tree's own record. Why they do not
-  read `staging`'s too is not recorded.
+- **`one_record_every_tree`: a verdict in a checked-in file met every other task's at the hand-in.** Of the 183 hand-in conflicts from
+  2026-12-24T12Z to 12-25T16Z, 148 named a `plan-review.json` (`builder-pool.log`). Outside git no commit carries one, and a sibling's
+  verdict is read as soon as it is given. A verdict replaced or taken out is kept beside the new one, since two trees may hold different
+  texts under one heading; its digest says which text it is on. The checked-in files are read still, for the trees handed out before,
+  and nothing writes them. A lost container loses the record, and the tasks still open would be reviewed again.
 - **`build_half_later`: a build half's section is its closing half's to write.** Its hand-in asks neither the plan gate nor
   the Approach block of the task, and puts off the feature-close check (`report.md`, the close's ledger rows) with them;
   every other ask stands, and the closing half's hand-in and the tick owe the section and the close. A

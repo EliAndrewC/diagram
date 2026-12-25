@@ -348,7 +348,7 @@ fn plan_gaps(d: &Path, trigger: &str) -> Vec<String> {
     let before = n.saturating_sub(1);
     if had < before {
         gaps.push(format!(
-            "plan-review.json holds {had} of the {before} rounds before round {n} of {task}"
+            "the plan review's record holds {had} of the {before} rounds before round {n} of {task}"
         ));
     }
     gaps

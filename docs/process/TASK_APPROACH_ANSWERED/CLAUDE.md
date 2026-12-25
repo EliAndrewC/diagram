@@ -2,6 +2,9 @@ A task's approach is answered in its plan before its tick, and again after a tri
 
 - `one_checklist`: the questions are those of `docs/process/approach-checklist.md`, for every feature's plan. No line in a plan names
   another list.
+- `tooling_asked_less`: map work, and a task with no kind tag, is asked every item. A task tagged `[kind: <kind>/tooling]` is asked the
+  items marked `(tooling too)`: the goal, where each constraint comes from, what shows it done, and what is actually wrong. It owes no
+  part B. `make task-add` writes each kind its own items.
 - `property_traced`: a task that builds on something the engine does says who decided it: the research, the GM or us. What nobody
   decided is ours, free to move, and is never given to the GM as a finding.
 - `map_work_questioned`: work on a map answers, in the same plan section, the questions of its occasion in
@@ -11,7 +14,7 @@ A task's approach is answered in its plan before its tick, and again after a tri
 
 **Refused**, by `make tick` and `make decide`:
 
-- `answered_before_tick`: a task with no `### T<n> Approach` block, or one that leaves a numbered item of part A unanswered. A bundle's
+- `answered_before_tick`: a task with no `### T<n> Approach` block, or one that leaves an item of part A it is asked unanswered. A bundle's
   block answers for each task its heading lists.
 - `asked_where_written`: an item the checklist marks `(asked where written)`, only where the block writes its number and leaves it empty.
 - `trigger_answered`: a task that owes a part after a trigger, until a block stamped at or after it answers every item.
@@ -21,9 +24,9 @@ A task's approach is answered in its plan before its tick, and again after a tri
 **Owed**:
 
 - `trigger_owes`: a round arbiter's ruling on an `hour:` or `red-gate@` trigger, or a cohort seed that fails and passed at its baseline
-  on main, owes part B. A Decisions block reviewed again after a CLEAR, changed by more than a typo, owes the Approach answered again.
+  on main, owes part B, of map work alone. A Decisions block reviewed again after a CLEAR, changed by more than a typo, owes the Approach answered again.
   The checklist's part B names further triggers; no tool charges them.
-- `every_task_in_flight`: an `hour:` ruling or a seed charges the active task and each open one started since the feature's last tick.
+- `every_task_in_flight`: an `hour:` ruling or a seed charges the active task and each open one, tooling work aside, started since the feature's last tick.
 - `one_section_a_gate`: a red gate's ruling owes one part B for all it charges: the open tasks of the landing it names, or, naming none,
   those in flight.
 

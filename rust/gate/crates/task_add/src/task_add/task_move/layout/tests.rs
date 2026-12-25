@@ -202,8 +202,10 @@ fn a_repository_is_moved_whole_and_its_dry_run_says_the_same_and_writes_nothing(
         "# Tasks\n\nWhat is no task.\n"
     );
     assert!(read(&root, &format!("{real}/plan.md")).contains("D1 - a decision"));
-    let review: Value =
-        serde_json::from_str(&read(&root, &format!("{real}/plan-review.json"))).unwrap();
+    let review: Value = serde_json::from_str(
+        &l7r_records::features::review_record::text(&root.join(real)).unwrap(),
+    )
+    .unwrap();
     let now = task_sections(&plan_parts::full(&root.join(real)));
     assert_eq!(
         review["tasks"]["T04"]["section_sha256"],

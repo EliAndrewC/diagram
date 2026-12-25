@@ -746,3 +746,82 @@ fn a_misfiled_ruling_s_owing_is_withdrawn_and_a_standing_one_is_refused() {
     );
     assert!(!why(&dir, &root, "T01").contains("red-gate@misfiled"));
 }
+
+// The real checklist asks a tooling task the goal, where each constraint comes from, how it is known done and what is wrong, and nothing
+// after a trigger; a map task and an untagged one are asked all of it. Catches a marker lost from the checklist, a kind misread, and a
+// part B charged to, or still held against, tooling work.
+// Asserts TASK_APPROACH_ANSWERED.tooling_asked_less.
+#[test]
+fn a_tooling_task_is_asked_four_items_and_no_part_b() {
+    let (root, dir) = feature();
+    let list = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../../docs/process/approach-checklist.md");
+    let real = std::fs::read_to_string(list).unwrap();
+    std::fs::write(root.join("docs/process/approach-checklist.md"), &real).unwrap();
+    let tasks = "- [ ] T01 [kind: local/tooling] a\n- [ ] T02 [kind: local/map] b\n- [ ] T03 c\n";
+    std::fs::write(dir.join("tasks.md"), tasks).unwrap();
+    let block = |t: &str, items: &[u32]| {
+        let items: String = items
+            .iter()
+            .map(|n| format!("{n}. **x.** answered\n"))
+            .collect();
+        format!("### {t} Approach (checklist part A)\n\n{items}\n")
+    };
+    let write = |items: &[u32]| {
+        let plan: String = ["T01", "T02", "T03"].map(|t| block(t, items)).concat();
+        std::fs::write(dir.join("plan.md"), plan).unwrap();
+    };
+    write(&[1, 3, 9, 12]);
+    assert_eq!(refusal(&dir, &root, "T01"), None);
+    for t in ["T02", "T03"] {
+        assert!(why(&dir, &root, t).contains("item(s) 2, 4, 5, 6, 7, 8, 10, 11 unanswered"));
+    }
+    // what is wrong is owed whether or not the section writes its line, and left empty it is named once
+    write(&[1, 3, 9]);
+    assert!(why(&dir, &root, "T01").contains("item(s) 12 unanswered"));
+    let empty = format!(
+        "{}12.\n\nend\n",
+        block("T01", &[1, 3, 9]).trim_end_matches('\n').to_owned() + "\n"
+    );
+    std::fs::write(dir.join("plan.md"), empty).unwrap();
+    assert!(why(&dir, &root, "T01").contains("item(s) 12 unanswered"));
+    // a closed task is read by its closed line
+    std::fs::write(
+        dir.join("tasks-done.md"),
+        "- [x] T04 [kind: docs/tooling] d\n",
+    )
+    .unwrap();
+    std::fs::write(dir.join("plan.md"), block("T04", &[1, 3, 9, 12])).unwrap();
+    assert_eq!(refusal(&dir, &root, "T04"), None);
+    // a trigger charges the map task alone, and says nothing where only tooling work is in flight
+    write(&(1..13).collect::<Vec<u32>>());
+    let both = ["T01", "T02"].map(str::to_owned);
+    let said = owe_all(&root, "999-x", &both, "red-gate@x", "B", None);
+    assert!(said.contains("T02 owes") && !said.contains("T01"), "{said}");
+    assert_eq!(owed_entries(&root).len(), 1);
+    let active = json!({"feature": "999-x", "task": "T01"}).to_string();
+    std::fs::write(root.join(".git/active-task"), active).unwrap();
+    assert_eq!(super::owe_in_flight(&root, "hour:999-x@1", "B", None), None);
+    // a part B charged before the cut holds a tooling task no longer, an Approach to answer again does, by its four
+    let row = |part: &str| {
+        json!([{"feature": "999-x", "task": "T01", "trigger": "old", "part": part, "utc": "2026-10-17T21:40:00Z"}]).to_string()
+    };
+    let owed = root.join(".git/approach-owed.json");
+    std::fs::write(&owed, row("B")).unwrap();
+    assert_eq!(refusal(&dir, &root, "T01"), None);
+    std::fs::write(&owed, row("A")).unwrap();
+    assert!(why(&dir, &root, "T01").contains("no block stamped after it"));
+    let again = block("T01", &[1, 3, 9, 12])
+        .replace("(checklist part A)", "(re-answered 2026-10-17T21:41Z)");
+    std::fs::write(dir.join("plan.md"), block("T01", &[1, 3, 9, 12]) + &again).unwrap();
+    assert_eq!(refusal(&dir, &root, "T01"), None);
+}
+
+// Asserts TASK_APPROACH_ANSWERED.tooling_asked_less.
+#[test]
+fn a_checklist_that_marks_no_item_asks_a_tooling_task_every_one() {
+    assert_eq!(
+        super::asked_items(CHECKLIST, "A", true),
+        (vec![1, 2, 3], vec![])
+    );
+}

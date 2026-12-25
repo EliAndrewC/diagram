@@ -55,9 +55,11 @@
     "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/refs.json",
     "docs/process/PROCEDURE_BY_TASK_KIND/refs.json",
     "docs/process/PROCEDURE_BY_TASK_KIND/why.md",
+    "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/task_add/src/task_add/own_file.rs",
     "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/questions.rs",
     "rust/guard/shared/records/src/features/lookup.rs",
     "rust/guard/shared/records/src/features/task_file.rs",
     "rust/guard/shared/records/src/features/task_file/tests.rs",
@@ -82,6 +84,14 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/CLAUDE.md",
       "name": "S123"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "docs/process/question-lists/types.md"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S1089"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
@@ -110,6 +120,10 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
       "name": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/tests/questions.rs"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
@@ -175,6 +189,10 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.type_owed"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/questions.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.type_owed"
     },
     {

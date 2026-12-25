@@ -148,5 +148,6 @@
 # the coordinator's watchdog, while it is down
 {% if watchdog_down %}· watchdog down since {{ watchdog_down }}{% endif %}
 {% if watchdog_stopped %}· watchdog stopped on purpose since {{ watchdog_stopped }}{% endif %}
-# the coordinating session's turns, on a day past the bar
-{% if turns_today %}· {{ turns_today }} turns today, over {{ turns_bar }}: {{ turns_causes | join(", ") }}{% endif %}
+# the coordinating session's turns, on a day past the bar: filled still, not shown since 2026-12-25 (the GM: "I don't think I really
+# need to see all of that"). To show them again, take the # and the space off the front of the next line.
+# {% if turns_today %}· {{ turns_today }} turns today, over {{ turns_bar }}: {{ turns_causes | join(", ") }}{% endif %}

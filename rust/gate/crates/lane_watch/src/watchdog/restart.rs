@@ -8,7 +8,6 @@
 // woken by its exit; one started from here would wake no session. The command waits until the new one's start is on the log.
 
 use std::fs::File;
-use std::io::Write as _;
 use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -48,23 +47,16 @@ pub fn live(c: &mut Command) -> std::io::Error {
     c.exec()
 }
 
-// The watch replaced by a new one, its lock `held` let go first. What the old one had still to say (`carried`) goes to the same
-// output, ahead of the new one's words. The reply is the failure's.
+// The watch replaced by a new one, its lock `held` let go first. The reply is the failure's.
 #[must_use]
 pub fn again(
     common: &Path,
     env: &dyn Fn(&str) -> Option<String>,
     held: File,
-    carried: &[String],
     exec: &dyn Fn(&mut Command) -> std::io::Error,
 ) -> Reply {
     let tree = l7r_base::layout::Layout::from_common(common).coordinator();
     let gate = env(GATE_VAR).map_or_else(|| tree.join("scripts/gates/l7r-gate.sh"), PathBuf::from);
-    let mut out = std::io::stdout();
-    for l in carried {
-        let _ = writeln!(out, "{l}");
-    }
-    let _ = out.flush();
     l7r_base::tool::flock_released(&held);
     drop(held);
     let mut c = Command::new(&gate);

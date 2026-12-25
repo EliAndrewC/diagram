@@ -17,7 +17,7 @@
 //
 // THE TURN: cargo takes its lock only a while after it starts, so two calls that each saw it free would each hold a token. A call with
 // a token takes the file `.l7r-turn` beside the lock, never waiting for it, and holds it with its token; one that finds it taken gives the
-// token back. The shell's tool builds take the same file (`build-slot.sh`, `_build_slot_turn`), and a cheap one builds in the checks' own
+// token back. The shell's tool builds take the same file (`build-slot-pool.sh`, `_build_slot_turn`), and a cheap one builds in the checks' own
 // directory. A take under a holder takes neither token nor turn, so no call waits for its own. The wait writes no `Phase` line of its own: it falls in its step's span (`build`, `lint`); a
 // coverage build's falls in none, its clock starting after its slot is taken.
 // PROCESS: COMPILER_PLACES_SHARED.no_place_held_idle

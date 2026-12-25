@@ -13,12 +13,6 @@ it. The parts keep every word and bound what one read costs.
   archived into an existing part does not cut that part again, so it can pass the bound. Another: the code keeps the record's
   order and holds together only a task's adjacent sections, so a task whose sections stand apart can be in several parts, all
   named by the index.
-- `review_cut`: the review record is still being written while its feature is open, so only its closed tasks' entries can leave
-  it, and the flat file keeps its format for the tools that write and merge it. `BOUND` is a GUESS: about 16,000 tokens at 4 bytes
-  a token, meant to sit under the Read tool's cap for one call. Its source (`history.md`, the 2026-11-27 entry on the review
-  record) gives no value for that cap. An earlier feature had found (2026-10-02) that the tool returns about 60,000 characters of a
-  file, so a part near `BOUND` may not come back whole. The parts are JSON, which the md-size bar does not judge, so they keep the
-  larger bound. A tick does not cut the review; no source explains why.
 - `cut_when`: a tick is when a record grows, so cutting there leaves no large record waiting for someone to run a command. The
   `archive/` condition keeps a small feature from being split unasked; the size condition cuts a large record with no one asking.
   Where an `archive/` stands, the flat file is only what ticks wrote since the last cut, and the cut moves it into the parts; no

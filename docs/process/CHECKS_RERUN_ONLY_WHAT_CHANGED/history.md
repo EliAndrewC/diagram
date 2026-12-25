@@ -94,3 +94,13 @@
 - **Rejected**: `GATE_RUNS_WHOLE_SUITE`: it forbids a subset picked by hand before the gate; these are picked by a tool.
 - **Rejected**: `COVERAGE_FLOOR_FULL`: it keeps a coverage result, for coverage's own reasons.
 - **Reopens**: one of the four changed for a reason that leaves the others as they were.
+
+## A change under `specs/` runs no test (2026-12-25, S1524)
+
+- **Weighed**: `specs/` read like any other directory a crate declares, or left out of every declared read.
+- **Rejected**: read like any other: three crates declare the whole tree, so each batch of filings alone compiled and ran them, 3.51
+  minutes for check-3995, though none of their tests reads `specs/`.
+- **Rejected**: the three crates' `reads` listed directory by directory: the next crate to declare `"."` would bring the fault back.
+- **Taken**: `specs_pick_no_test`. The three tests that read a closed feature's file were given fixtures; one had read a path that was gone
+  since the features moved, and so passed on empty text.
+- **Reopens**: a red that only a test reading the live `specs/` would have caught.

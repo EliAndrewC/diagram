@@ -153,7 +153,7 @@ fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
         "{\"tasks\": {\"T02\": {\"reviewed\": \"2026-11-26\"}}}",
     );
     let ruled = cli_with(&words(&["9001", "T02"]), &root, WHY, &env);
-    assert!(ruled.stderr.contains("  T02's plan section carries a review verdict (9001-x/plan-review.json): a reviewed task is no withdrawal but a landing - make land F=9001 T=T02\n"), "{}", ruled.stderr);
+    assert!(ruled.stderr.contains("  T02's plan section carries a review verdict: a reviewed task is no withdrawal but a landing - make land F=9001 T=T02\n"), "{}", ruled.stderr);
     put(&root, "specs/9001-x/plan-review.json", "not json");
     // started in a tree: a mark naming it, a bundle's member among them
     let start_env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);

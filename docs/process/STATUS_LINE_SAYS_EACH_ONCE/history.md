@@ -132,3 +132,18 @@
 - **Rejected**: messages: one long message costs the GM more than three short ones.
 - **Taken**: words, beside the turns in `make session-turns`, the days already counted made again once so that they can be compared.
 - **Reopens**: a day the GM calls chatty whose words are few.
+
+## The session's turns off the line, their count kept (2026-12-25, the GM; the commit that adds this entry)
+
+- **Weighed**: the count taken out, or its fields kept and the template printing none of them.
+- **Rejected**: taking it out. The GM, 2026-12-25: "definitely don't take that out or anything, but I think I'm okay with my status line
+  ending with validation off 182 queued without the turns today".
+- **Taken**: the template's line made a comment; `turns_today`, `turns_bar` and `turns_causes` are filled as before.
+- **Reopens**: the GM asking to see the count, or a chatty day that nobody noticed.
+
+## The lines of those turns (2026-12-25, S1509)
+
+- **Weighed**: words alone, against the lines they stand in beside them.
+- **Rejected**: words alone: "Nothing for you yet." is four words and a whole message to the GM, so that a day of them reads as quiet.
+- **Taken**: `busy_day_said`, both counted; the days already counted are made again once.
+- **Reopens**: a day the GM calls chatty whose words and lines are both few.

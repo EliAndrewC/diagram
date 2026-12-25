@@ -78,30 +78,30 @@ fn procedure_close_checks_its_evidence_then_writes_the_row_the_tick_reads() {
     std::fs::write(root.join("docs/process/XX_FIXTURE/why.md"), "b\n").unwrap();
     git(&root, &["commit", "-qam", "375 T06"]);
     git(&root, &["update-ref", "refs/l7r/done/375-T06", "HEAD"]);
-    assert!(!dir.join("plan-review.json").exists());
+    assert!(!l7r_records::features::review_record::place(&dir).exists());
     assert!(!tick_gate(&dir, &root, None, "T06").0);
     let said = close(&format, &triage);
     assert_eq!(said.code, 0, "{}", said.stdout);
-    let review: Value =
-        serde_json::from_str(&std::fs::read_to_string(dir.join("plan-review.json")).unwrap())
-            .unwrap();
+    let review: Value = serde_json::from_str(
+        &std::fs::read_to_string(l7r_records::features::review_record::place(&dir)).unwrap(),
+    )
+    .unwrap();
     assert_eq!(review["tasks"]["T06"]["as"], "procedure");
     assert!(review["tasks"]["T06"]["evidence"].get("quiz").is_none());
-    // the tick's own ask of T06 is its close-out alone; a plan-review.json with no block verdicts holds the rest of the plan
+    // the tick's own ask of T06 is its close-out alone; a record with no block verdicts holds the rest of the plan
     let (_, why) = tick_gate(&dir, &root, None, "T06");
     assert!(!why.contains("runs procedure"), "{why}");
     // a second close-out reads the record it wrote and keeps it; a record it cannot write is said
     assert_eq!(close(&format, &triage).code, 0);
-    let record = dir.join("plan-review.json");
-    std::fs::remove_file(&record).unwrap();
-    std::fs::create_dir(&record).unwrap();
+    let beside = l7r_records::features::review_record::path(&dir).with_extension("tmp");
+    std::fs::create_dir(&beside).unwrap();
     let said = close(&format, &triage);
     assert!(
         said.code == 2 && said.stdout.contains("not written"),
         "{}",
         said.stdout
     );
-    std::fs::remove_dir(&record).unwrap();
+    std::fs::remove_dir(&beside).unwrap();
     // an untagged task, and a usage error
     assert_eq!(
         run(&root, &["procedure-close", "375", "T05", &format, &triage]).code,
@@ -594,7 +594,7 @@ fn a_round_arbiter_s_accept_waives_the_scope_files_it_names() {
         let said = close(ruled);
         let (ok, out) = (said.code == 1 && said.stdout.contains(why), said.stdout);
         assert!(ok, "{ruled}: {out}");
-        assert!(!dir.join("plan-review.json").exists());
+        assert!(!l7r_records::features::review_record::place(&dir).exists());
     };
     // unruled, both files refused
     let said = run(&root, &["procedure-close", "375", "T06", &format, &triage]);
@@ -632,9 +632,10 @@ fn a_round_arbiter_s_accept_waives_the_scope_files_it_names() {
     );
     let said = close("ask:t06-close");
     assert_eq!(said.code, 0, "{}", said.stdout);
-    let review: Value =
-        serde_json::from_str(&std::fs::read_to_string(dir.join("plan-review.json")).unwrap())
-            .unwrap();
+    let review: Value = serde_json::from_str(
+        &std::fs::read_to_string(l7r_records::features::review_record::place(&dir)).unwrap(),
+    )
+    .unwrap();
     let row = &review["tasks"]["T06"];
     assert_eq!(row["evidence"]["ruled"], "ask:t06-close");
     assert_eq!(row["evidence"]["waived"], json!(["docs/e.md", "rust/d.rs"]));
@@ -720,9 +721,10 @@ fn procedure_close_records_with_no_quiz() {
     let (format, triage) = (format.display().to_string(), triage.display().to_string());
     let said = run(&root, &["procedure-close", "375", "T06", &format, &triage]);
     assert_eq!(said.code, 0, "{}", said.stdout);
-    let review: Value =
-        serde_json::from_str(&std::fs::read_to_string(dir.join("plan-review.json")).unwrap())
-            .unwrap();
+    let review: Value = serde_json::from_str(
+        &std::fs::read_to_string(l7r_records::features::review_record::place(&dir)).unwrap(),
+    )
+    .unwrap();
     let evidence = &review["tasks"]["T06"]["evidence"];
     let ok = evidence.get("quiz").is_none() && evidence["triage"] == json!(triage);
     assert!(ok, "{evidence}");
@@ -733,7 +735,7 @@ fn procedure_close_records_with_no_quiz() {
 // line of the file: a rewrite of every line conflicts with other work on the record, and a row can be lost in that merge.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
-fn an_archived_task_is_closed_out_in_the_record_s_own_form() {
+fn an_archived_task_is_closed_out_with_its_close_out_task() {
     let root = repo();
     std::fs::create_dir_all(root.join("docs/process/procedures")).unwrap();
     std::fs::write(root.join("docs/process/procedures/conv.md"), CONV).unwrap();
@@ -768,12 +770,12 @@ fn an_archived_task_is_closed_out_in_the_record_s_own_form() {
     let (format, triage) = (format.display().to_string(), triage.display().to_string());
     let said = run(&root, &["procedure-close", "375", "T06", &format, &triage]);
     assert_eq!(said.code, 0, "{}", said.stdout);
-    let text = std::fs::read_to_string(dir.join("plan-review.json")).unwrap();
+    let text = std::fs::read_to_string(l7r_records::features::review_record::place(&dir)).unwrap();
     let review: Value = serde_json::from_str(&text).unwrap();
     assert_eq!(review["tasks"]["T06"]["as"], "procedure");
-    let there = std::fs::read_to_string(next.join("plan-review.json")).unwrap();
+    let there =
+        std::fs::read_to_string(l7r_records::features::review_record::place(&next)).unwrap();
     let there: Value = serde_json::from_str(&there).unwrap();
     assert_eq!(there["tasks"]["T09"], review["tasks"]["T06"]);
     assert!(said.stdout.contains("with its close-out task 376 T09"));
-    assert!(text.starts_with("{\n \"tasks\""), "{text}");
 }

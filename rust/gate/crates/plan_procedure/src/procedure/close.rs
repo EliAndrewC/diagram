@@ -19,7 +19,8 @@ use serde_json::{json, Map, Value};
 
 use l7r_records::procedure::close_out;
 
-use l7r_gate_plan::plan::{self, PROCEDURE_ROW as AS, RECORD};
+use l7r_gate_plan::plan::{self, PROCEDURE_ROW as AS};
+use l7r_records::features::review_record;
 
 // A round arbiter's rulings on an ask (`.claude/agents/round-arbiter.md`'s reply; the `arbiter` crate's `RULINGS`). On the format
 // trigger each of them binds as the process-format verdict (`old_text_to_arbiter` in `docs/process/process-format.md`).
@@ -647,19 +648,15 @@ pub fn scope_at_hand_in(root: &Path, dir: &Path, revs: (&str, &str), task: &str)
     scope::at_hand_in(root, &dir, revs, (&task, &ident), &waived)
 }
 
-// The record at `path`, empty where none reads.
-fn record_at(path: &Path) -> Value {
-    std::fs::read_to_string(path)
-        .ok()
-        .and_then(|t| serde_json::from_str(&t).ok())
-        .unwrap_or_else(|| json!({}))
+// The review record of feature directory `dir`, empty where none reads.
+fn record_of(dir: &Path) -> Value {
+    review_record::value(dir).unwrap_or_else(|| json!({}))
 }
 
-// `review` written to `path` in the record's own form: any other layout would reformat every line beside the one row added, and
-// conflict with other trees' work on the same record.
-fn kept(path: &Path, review: &Value) -> Result<(), String> {
-    std::fs::write(path, plan::pretty(review))
-        .map_err(|e| format!("procedure-close: {} not written: {e}\n", path.display()))
+// `review`, made from `was`, written into the record of `dir`, outside git.
+fn kept(dir: &Path, was: &Value, review: &Value) -> Result<(), String> {
+    review_record::store(dir, was, review)
+        .map_err(|why| format!("procedure-close: not written: {why}\n"))
 }
 
 // The conversion's `row` written for its close-out task `own` too, in the record of the feature that task stands in.
@@ -668,10 +665,10 @@ fn own_row(root: &Path, own: Option<&(String, String)>, row: Value) -> Result<()
         return Ok(());
     };
     let dir = plan::resolve_feature(home, root).unwrap_or_default();
-    let path = dir.join(RECORD);
-    let mut review = record_at(&path);
+    let was = record_of(&dir);
+    let mut review = was.clone();
     review["tasks"][own.as_str()] = row;
-    kept(&path, &review)
+    kept(&dir, &was, &review)
 }
 
 // `l7r-gate plan procedure-close <feature> <task> <format> <triage> [<ruled trigger>]`: (code, what to print).
@@ -715,8 +712,8 @@ pub(super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, String) {
     if !why.is_empty() {
         return (1, format!("procedure-close: refused - {task} ({name}) closes out with evidence missing:\n  {}\n", why.join("\n  ")));
     }
-    let path = dir.join(RECORD);
-    let mut review = recorded(record_at(&path), task, &evidence, utc);
+    let was = record_of(&dir);
+    let mut review = recorded(was.clone(), task, &evidence, utc);
     if let Some(w) = &waiver {
         review["tasks"][task.as_str()]["evidence"]["ruled"] = json!(w.trigger);
         review["tasks"][task.as_str()]["evidence"]["waived"] = json!(spared);
@@ -724,14 +721,14 @@ pub(super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, String) {
     // its close-out task closes with it: the same row is written for that task too, since each task is judged by its own row
     let own = close_out::open_task(root, number, task);
     let row = review["tasks"][task.as_str()].clone();
-    let written = kept(&path, &review).and_then(|()| own_row(root, own.as_ref(), row));
+    let written = kept(&dir, &was, &review).and_then(|()| own_row(root, own.as_ref(), row));
     if let Err(why) = written {
         return (2, why);
     }
     let with = own.map_or_else(String::new, |(home, own)| {
         format!(", with its close-out task {home} {own}")
     });
-    (0, format!("procedure-close: {task}'s close-out ({name}){with} recorded in {} - its tick, push and landing now pass it\n", path.display()))
+    (0, format!("procedure-close: {task}'s close-out ({name}){with} recorded in {} - its tick, push and landing now pass it\n", review_record::path(&dir).display()))
 }
 
 pub(super) mod scope;

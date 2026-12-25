@@ -5,7 +5,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_lane::lane_wake::{owes as wakes, take_unread};
+use l7r_lane::lane_wake::owes as wakes;
 use l7r_lane::pool_hold::run::Run;
 use l7r_lane::tiers::{set, By, RUN_DISPATCH};
 use l7r_queue::builder_queue::{Idle, Unlisted, Verdict};
@@ -200,7 +200,7 @@ fn the_run_list_s_pick_is_briefed_without_the_runner_s_marker_and_its_builder_st
             .as_ref()
     );
     // the dispatch wakes no one; the builder runs in its tree with the run's marker on the block and the task
-    assert!(take_unread(&common).is_empty());
+    assert!(stand::unread(&common).is_empty());
     let out = PathBuf::from(d["agent_log"].as_str().unwrap());
     let want = format!(
         "started run-477-T416 in {}: BUILDER-BRIEF 477 T416",
@@ -295,7 +295,7 @@ fn a_refused_brief_writes_its_move_alone_and_a_failed_start_is_said() {
         "refused: builder-brief: refused - the memory line"
     );
     assert_eq!(next(&common, &env, now, pick.clone()).len(), 1);
-    assert!(take_unread(&common).is_empty());
+    assert!(stand::unread(&common).is_empty());
     // a new list tries it again; a brief that printed nothing is said so
     run_list(&common, &["477 T416"], "2026-12-12T21:00:00Z");
     let silent = Some(("477 T416".to_owned(), "exit 3".to_owned()));
@@ -314,7 +314,7 @@ fn a_refused_brief_writes_its_move_alone_and_a_failed_start_is_said() {
         next(&common, &env, now, Some(("477 T416".to_owned(), block))).len(),
         2
     );
-    let said = take_unread(&common);
+    let said = stand::unread(&common);
     assert!(said[0].contains(&format!(
         "its brief took the pool tree {} but the builder did not start (/no/such/claude could not start: ",
         tree.display()
@@ -436,7 +436,7 @@ fn the_run_list_ticked_whole_is_said_once_on_develop_and_once_on_main() {
     assert_eq!(made.len(), 2);
     // the standing list ticked whole on develop asks the session for its next list, so it wakes
     assert!(wakes(&common));
-    let woke = take_unread(&common);
+    let woke = stand::unread(&common);
     assert_eq!(woke, ["lane: the run list set u1 is ticked whole on develop (3 tasks) - make pool-run lists it; a new list, CLEAR=1 or make pool-resume ends it"]);
     assert!(landed(&common, now).is_empty());
     git(
@@ -446,7 +446,7 @@ fn the_run_list_ticked_whole_is_said_once_on_develop_and_once_on_main() {
     assert_eq!(landed(&common, now).len(), 2);
     // the same list landing on origin/main asks nothing more, so it is information
     assert!(!wakes(&common));
-    assert!(take_unread(&common)[0].contains("ticked whole on origin/main"));
+    assert!(stand::unread(&common)[0].contains("ticked whole on origin/main"));
     assert!(landed(&common, now).is_empty());
     assert_eq!(moves_named(&common, LANDED).len(), 2);
     // a list with a task not ticked says nothing
@@ -471,7 +471,7 @@ fn a_list_set_again_before_it_lands_keeps_its_landing_owed() {
     assert!(landed(&common, now).is_empty());
     run_list(&common, &["477 T451"], "u2");
     assert_eq!(landed(&common, now).len(), 2);
-    assert!(take_unread(&common)[0].contains("the run list set u2 is ticked whole on develop"));
+    assert!(stand::unread(&common)[0].contains("the run list set u2 is ticked whole on develop"));
     // T450 settles: the replaced list's landing is said, once, on develop
     std::fs::write(spec.join("tasks.md"), "- [x] T450 a\n- [x] T451 b\n").unwrap();
     git(t.path(), &["commit", "-q", "-am", "tick"]);
@@ -482,7 +482,7 @@ fn a_list_set_again_before_it_lands_keeps_its_landing_owed() {
     // a list set again since asks nothing of the session, so it is information
     assert!(!wakes(&common));
     assert_eq!(
-        take_unread(&common),
+        stand::unread(&common),
         ["lane: the run list set u1 (set again since) is ticked whole on develop (2 tasks)"]
     );
     assert!(landed(&common, now).is_empty());

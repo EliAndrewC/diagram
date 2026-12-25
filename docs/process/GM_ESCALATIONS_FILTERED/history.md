@@ -196,3 +196,14 @@
   cause but the GM).
 - **Reopens**: `make session-turns` showing no fewer words a turn the GM did not start in the week after it lands than in the week before,
   or something the GM needed that was left unsaid.
+
+## The turns that end with nothing to say (2026-12-25, S1509)
+
+- **Weighed**: the line leaving it to the session to be silent, against the line saying how such a turn ends.
+- **Rejected**: the first: such turns ended with "Nothing for you yet.", and the GM wrote "I'm still seeing some chattiness in the terminal
+  also" the day the line landed.
+- **Taken**: `unasked_turn_quiet`, with no line before a command and no text at the end, or a lone `.`.
+- **Measurements**: before it, lines written a turn the GM did not start: 2.2 on 12-22 (462 over 208), 1.9 on 12-23 (880 over 466), 1.7 on
+  12-24 (996 over 602) and 1.6 by 12:06 PM on 12-25 (456 over 289); measured 2026-12-25 over the session's transcript with `jq`, by the
+  rule `make session-turns` now counts by.
+- **Reopens**: `make session-turns` showing no fewer lines a turn the GM did not start in the week after it lands than in the week before.

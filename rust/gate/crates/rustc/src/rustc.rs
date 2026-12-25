@@ -458,10 +458,13 @@ fn answer(world: &World, cmd: &str, named: &[String], formatting_check: bool) ->
 // Each crate of a run with its kept result, asked: none where `test-counters` passes over it.
 type Asked<'a> = Vec<(&'a PathBuf, Option<(Verdict, bool)>)>;
 
-// The refusal of a test run over a crate whose sources read the tree undeclared, or whose readers are not all named.
+// The refusal of a test run over a crate that declares a read of `specs/`, whose sources read the tree undeclared, or whose readers are not all named.
 fn unread(world: &World, reads: Option<Reads>, found: &[PathBuf]) -> Option<Reply> {
     if reads != Some(Reads::Tests) {
         return None;
+    }
+    if let Some(refused) = kept::specs::refused(world, found) {
+        return Some(refused);
     }
     let blind = undeclared(found);
     if !blind.is_empty() {
@@ -858,7 +861,7 @@ fn locked_dispatch(world: &World, args: &[String], taker: &runlock::Taker) -> Re
     });
     phase::wrote_long::<&Path>(world, "lock-wait", &[], began);
     match held {
-        Ok(_held) => dispatch(world, args),
+        Ok(_held) => kept::same_code::around(world, &args[0], &|| dispatch(world, args)),
         Err(why) => Reply {
             stdout: String::new(),
             stderr: why,
