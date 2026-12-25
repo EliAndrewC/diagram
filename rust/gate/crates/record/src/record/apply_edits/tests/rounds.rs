@@ -221,7 +221,7 @@ fn a_round_settles_another_check_s_quote_but_not_a_word_its_prepass_now_raises()
     );
     assert!(format.stdout.contains("record-format:0094: still owed - its prepass now raises Grounds:, added, grounds, which the round never ruled on"), "{}", format.stdout);
     assert!(format.stdout.contains(
-        "quote-check:0094#k: settled - another check's fix, outside its quotation and its claim"
+        "quote-check:0094#k: settled - another check's fix, outside its link, its quotation and its claim"
     ));
     assert!(format.stdout.contains(
         "quote-check:0094#n: still owed - not answered at the words before these blocks"
@@ -295,10 +295,84 @@ fn a_quote_whose_quotation_moved_stays_owed() {
         .collect();
     let moved = run(&root, &format!("intro-check: 0094 - 1\n{inside}"), &[]);
     assert!(
-        moved
-            .stdout
-            .contains("quote-check:0094#n: still owed - its quotation or its claim changed"),
+        moved.stdout.contains(
+            "quote-check:0094#n: still owed - its link, its quotation or its claim changed"
+        ),
         "{}",
         moved.stdout
     );
+}
+
+// A record whose note `n` is quote-checked as it stands, its quotation key kept, and the note's own line.
+fn note_checked(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf, String) {
+    let (root, store) = settling(tag);
+    let slug = "quote-check:0094#n".to_owned();
+    let unit = owed::units(&root, None, None, &owed::FAMILIES, "")
+        .unwrap()
+        .into_iter()
+        .find(|u| u.slug == slug)
+        .unwrap();
+    answers::write_answer(&store, &slug, &unit.fingerprint, "0 findings", None).unwrap();
+    let keys = answers::quotation_keys(&root, None, std::slice::from_ref(&slug)).unwrap();
+    answers::keep_reading(&store, &slug, &keys[&slug], "qkeys").unwrap();
+    let line = std::fs::read_to_string(root.join(NOTES))
+        .unwrap()
+        .lines()
+        .find(|l| l.contains("data-note=\"n\""))
+        .unwrap()
+        .to_owned();
+    (root, store, line)
+}
+
+#[test]
+fn a_quote_whose_link_moved_under_the_same_source_stays_owed() {
+    // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim.
+    let (root, _, line) = note_checked("apply-edits-link");
+    let moved = line
+        .replace("https://e.org/n", "https://e.org/elsewhere")
+        .replace("</li>", " Page 3.</li>");
+    let said = run(
+        &root,
+        &format!(
+            "source-reader: 1 claim - 1 READ\n{}",
+            edit(NOTES, &line, Some(&moved))
+        ),
+        &[],
+    );
+    assert!(
+        said.stdout.contains(
+            "quote-check:0094#n: still owed - its link, its quotation or its claim changed"
+        ),
+        "{}",
+        said.stdout
+    );
+}
+
+#[test]
+fn a_link_moved_by_hand_since_the_answer_is_not_settled_by_a_later_round() {
+    // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles.
+    for by_hand in [false, true] {
+        let (root, _, line) = note_checked("apply-edits-link-by-hand");
+        let mut stands = line.clone();
+        if by_hand {
+            stands = line.replace("https://e.org/n", "https://e.org/elsewhere");
+            let notes = std::fs::read_to_string(root.join(NOTES)).unwrap();
+            std::fs::write(root.join(NOTES), notes.replace(&line, &stands)).unwrap();
+        }
+        let located = stands.replace("</li>", " Page 3.</li>");
+        let said = run(
+            &root,
+            &format!(
+                "source-reader: 1 claim - 1 READ\n{}",
+                edit(NOTES, &stands, Some(&located))
+            ),
+            &[],
+        );
+        let want = if by_hand {
+            "quote-check:0094#n: still owed - not answered at the words before these blocks"
+        } else {
+            "quote-check:0094#n: settled - another check's fix"
+        };
+        assert!(said.stdout.contains(want), "{by_hand} {}", said.stdout);
+    }
 }

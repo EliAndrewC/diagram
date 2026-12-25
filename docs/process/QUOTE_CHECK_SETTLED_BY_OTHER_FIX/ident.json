@@ -7,13 +7,13 @@
   ],
   "enforcement": [
     {"kind": "tool", "what": "rust/gate/crates/record/src/record/apply_edits/round.rs settles the footnotes another check's EDIT blocks moved"},
-    {"kind": "tool", "what": "rust/gate/crates/owed/src/record/owed/answers.rs verifies a declared hand fix and refuses one whose quotation or claim moved"}
+    {"kind": "tool", "what": "rust/gate/crates/owed/src/record/owed/answers.rs verifies a declared hand fix and refuses one whose link, quotation or claim moved"}
   ],
   "self_assessment": [
     {"kind": "tool", "what": "the quote-check answers settled at make apply-edits and by declaration, and the check each names, counted by a run's commands.sh"}
   ],
   "untested_by_design": [
-    {"tests": "rust/gate/crates/core/src/record/units/tests.rs", "why": "how the record's units, notes and fingerprints are read; the quotation key is only asked for its length there"},
+    {"tests": "rust/gate/crates/core/src/record/units/tests.rs", "why": "how the record's units, notes and fingerprints are read"},
     {"tests": "rust/gate/crates/owed/src/record/owed/tests.rs", "why": "the list of what is owed, the answer store and its commands, whatever the check"},
     {"tests": "rust/gate/crates/owed/src/record/owed/tests/answer_modes.rs", "why": "how a check's own answer is recorded: by bundle, by kind or key, and a source-reader's reply kept"},
     {"tests": "rust/gate/crates/record/src/record/apply_edits/tests.rs", "why": "how a reply's EDIT and GLOSSARY blocks are read and applied, before anything is settled"},

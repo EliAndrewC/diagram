@@ -1,9 +1,9 @@
 // Tests of the decision over plain text: what changed, what it owes, and each unit's fingerprint.
 
 use super::{
-    claims_of, digest, fingerprint, mark, notes_in, originals_in, owed, pairs_of, question,
-    quotation_key, read_notes, reading, reading_of, stem_of, Index, Keyed, Record, Unit, NOTE,
-    ORIG_STORED,
+    claims_of, digest, fingerprint, links_half, mark, notes_in, originals_in, owed, pairs_of,
+    question, quotation_key, read_notes, reading, reading_of, stem_of, Index, Keyed, Record, Unit,
+    NOTE, ORIG_STORED,
 };
 use crate::record::testkit;
 
@@ -127,9 +127,34 @@ fn a_fingerprint_hashes_what_its_check_reads() {
     assert_eq!(reading_of(&rec, "source-reader:0094#o").len(), 16);
     assert_eq!(reading_of(&rec, "quote-check:0094#k").len(), 16);
     assert_eq!(reading_of(&rec, "source-reader:0099#x"), "");
-    assert_eq!(quotation_key(&rec, "quote-check:0094#k").len(), 16);
-    assert_eq!(quotation_key(&rec, "quote-check:0099#k").len(), 16);
-    assert_eq!(quotation_key(&rec, "nocolon").len(), 16);
+    // two digests of 16 and the `@` between; a note the record lacks has no links half
+    assert_eq!(quotation_key(&rec, "quote-check:0094#k").len(), 33);
+    assert_eq!(quotation_key(&rec, "quote-check:0099#k").len(), 17);
+    assert_eq!(quotation_key(&rec, "nocolon").len(), 17);
+}
+
+// Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim.
+#[test]
+fn a_link_moved_under_one_source_key_moves_the_links_half_alone() {
+    let at = |notes: &str| {
+        let rec = Record::of(
+            &files(&[
+                ("0094-trade.html", BASE_PAGE),
+                ("0094-trade.notes.html", notes),
+            ]),
+            &Keyed::default(),
+        );
+        quotation_key(&rec, "quote-check:0094#k")
+    };
+    let was = at(BASE_NOTES);
+    let moved = at(&BASE_NOTES.replace("https://e.org/a", "https://e.org/b"));
+    assert_eq!(
+        was.split_once('@').unwrap().0,
+        moved.split_once('@').unwrap().0
+    );
+    assert_ne!(links_half(&was), links_half(&moved));
+    assert_eq!(at(&BASE_NOTES.replace("same", "other")), was);
+    assert_eq!(links_half("0123456789abcdef"), None);
 }
 
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.answer_stands.

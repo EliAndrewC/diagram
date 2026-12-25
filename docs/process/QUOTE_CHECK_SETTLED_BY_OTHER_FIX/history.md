@@ -52,3 +52,14 @@
   colon open with another check of the record and do not name quote-check.
 - **Reopens**: the GM rules that a hand fix of quote-check's own finding, made outside the quotation and claim, owes no confirming
   pass; or a refused declaration is shown to have been another check's finding misnamed by the session.
+
+## 2026-12-25: the link compared (524 T42)
+
+- **Weighed**: the tool compared the source keys a footnote names and not its link, so a link moved to another page of the same source
+  settled unread. How to compare the link, and what the answers recorded before it are worth.
+- **Rejected**: refusing every older answer, which would owe a pass for thousands of footnotes whose links never moved.
+- **Taken**: `quotation_and_claim` and `hand_fix_declared` compare
+  the link. An older answer counts unless main's footnote links another page. `other_fix_settles`
+  also leaves owed a footnote whose link was moved by hand since its answer, and `variant_settles`
+  no longer covers a mark inside a link.
+- **Reopens**: a footnote owed again for a change of its address that opens the same page, more than once in a month (a GUESS).

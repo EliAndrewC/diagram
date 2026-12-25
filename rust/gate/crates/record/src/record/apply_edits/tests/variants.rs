@@ -2,7 +2,7 @@
 // full-width stop for an ideographic one) settles every unit it alone moved that was answered at the words before it, since it
 // changes no word a check reads.
 
-use l7r_gate_core::record::testkit::{edit_everything, held as record, put};
+use l7r_gate_core::record::testkit::{edit_everything, held as record, put, NOTES};
 
 use super::{assemblable, edit, run};
 use crate::record::owed::{self, answers};
@@ -87,4 +87,40 @@ fn a_variant_is_a_mark_for_its_own_mark() {
     assert!(!variant("ab", "a\u{3001}b"));
     assert!(!variant("\u{ff21}", "A"));
     assert!(!variant("a,", "a,"));
+}
+
+#[test]
+fn a_variant_swapped_inside_a_link_moves_it_and_does_not_settle() {
+    // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.variant_settles.
+    let root = record("apply-edits-variant-link");
+    edit_everything(&root);
+    assemblable(&root);
+    let notes = std::fs::read_to_string(root.join(NOTES)).unwrap();
+    let was = notes
+        .lines()
+        .find(|l| l.contains("data-note=\"n\""))
+        .unwrap()
+        .to_owned();
+    let line = was
+        .replace("https://e.org/n", "https://e.org/n,1")
+        .replace("</li>", " Pages 3, 4.</li>");
+    put(&root, NOTES, &notes.replace(&was, &line));
+    let store = answers::store_in(&l7r_base::env::Rooted::with(&*root, &[]));
+    for u in owed::units(&root, None, None, &owed::FAMILIES, "").unwrap() {
+        answers::write_answer(&store, &u.slug, &u.fingerprint, "0 findings", None).unwrap();
+    }
+    let said = run(
+        &root,
+        &format!(
+            "source-reader: 1 claim - 1 READ\n{}",
+            edit(NOTES, &line, Some(&line.replace(',', "\u{ff0c}")))
+        ),
+        &[],
+    );
+    assert!(
+        said.stdout
+            .contains("quote-check:0094#n: still owed - its link"),
+        "{}",
+        said.stdout
+    );
 }

@@ -191,6 +191,40 @@ fn holds(rec: &Map<String, Value>, field: &str, text: &str) -> bool {
         .is_some_and(|a| a.iter().any(|v| v.as_str() == Some(text)))
 }
 
+// The links halves of the quotation keys an answer keeps; empty for one that kept none, or only keys older than the links in them.
+fn links_read(rec: &Map<String, Value>) -> Vec<&str> {
+    rec.get("qkeys")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|k| ru::links_half(k.as_str()?))
+        .collect()
+}
+
+// Whether a quote-check note's answer is known to have read other links than those of `key`, the note's quotation key now.
+// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim
+#[must_use]
+pub fn link_unread(store_dir: &Path, slug: &str, key: &str) -> bool {
+    let rec = read_answer(store_dir, slug);
+    let read = links_read(&rec);
+    !read.is_empty() && !read.iter().any(|l| Some(*l) == ru::links_half(key))
+}
+
+// Whether quote-check has read a note as its quotation key `now` has it: its answer `rec` keeps that key, or main's words (`base`) have
+// it. A key kept before the links were in it cannot say which page was read. It counts where the answer keeps no newer key and main's
+// note, if there is one, links the same pages.
+// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim
+fn quotation_read(rec: &Map<String, Value>, now: &str, base: Option<&String>) -> bool {
+    if holds(rec, "qkeys", now) || base.is_some_and(|b| b == now) {
+        return true;
+    }
+    let (quotation, links) = now.split_once('@').unwrap_or((now, ""));
+    let on_main = base.and_then(|b| ru::links_half(b)).unwrap_or("");
+    holds(rec, "qkeys", quotation)
+        && links_read(rec).is_empty()
+        && (on_main.is_empty() || on_main == links)
+}
+
 // Records an answer; every fingerprint ever answered is kept.
 //
 // # Errors
@@ -721,7 +755,7 @@ fn quotation_keys_in(
 
 // PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared
 // Answers quote-check notes that a hand fix of another check's finding changed, as the caller declares: at today's words, where the
-// quotation and its claim stand. It answers all of them or none, and gives the units answered and the units refused.
+// quotation, its link and its claim stand. It answers all of them or none, and gives the units answered and the units refused.
 //
 // # Errors
 //
@@ -757,7 +791,7 @@ pub fn fixed_answer(
         .iter()
         .filter(|u| {
             now.get(&u.slug).is_none_or(|key| {
-                !holds(&read_answer(&s, &u.slug), "qkeys", key) && Some(key) != base.get(&u.slug)
+                !quotation_read(&read_answer(&s, &u.slug), key, base.get(&u.slug))
             })
         })
         .map(|u| u.slug.clone())

@@ -794,7 +794,9 @@ pub fn reading_of(rec: &Record, slug: &str) -> String {
 }
 
 // PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim
-// The fingerprint of a quote-check note's quotation, the sources it cites and the claim it backs, and of nothing else of the note.
+// What quote-check judges of a note, and nothing else of it, in two halves joined by `@`: the digest of its quotation, the sources it
+// cites and the claim it backs, then the digest of the pages it links ("" where the record has no such note). An answer recorded
+// before the links were in the key kept the first half alone, with no `@`.
 pub fn quotation_key(rec: &Record, slug: &str) -> String {
     let (stem, note) = stem_note(slug.split_once(':').map_or("", |p| p.1));
     let w = note_of(rec, stem, note);
@@ -814,7 +816,18 @@ pub fn quotation_key(rec: &Record, slug: &str) -> String {
     for b in blocks_carrying(rec, stem, note) {
         parts.extend(claims_of(&b, note));
     }
-    digest_of(&parts)
+    let links = rec.links.get(stem).and_then(|l| l.get(note));
+    format!(
+        "{}@{}",
+        digest_of(&parts),
+        links.map_or_else(String::new, |l| digest_of(l))
+    )
+}
+
+// The links half of a [`quotation_key`]; None for one kept before the links were in it.
+#[must_use]
+pub fn links_half(key: &str) -> Option<&str> {
+    key.split_once('@').map(|p| p.1)
 }
 
 // A hash of exactly the words the unit's check reads.

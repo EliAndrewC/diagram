@@ -327,7 +327,7 @@ fn run_fixed(root: &Path, parsed: &Parsed) -> Result<Reply, Fail> {
         return Ok(fail_line(
             2,
             &format!(
-                "record-checked: REFUSED - the quotation or its claim changed, so quote-check is owed (feature 399): {} - check it: make check-bundle Q={} FOR=quote-check NOTES={notes}",
+                "record-checked: REFUSED - the link, the quotation or its claim changed, so quote-check is owed (feature 399): {} - check it: make check-bundle Q={} FOR=quote-check NOTES={notes}",
                 refused.join(" "),
                 zfill4(q)
             ),

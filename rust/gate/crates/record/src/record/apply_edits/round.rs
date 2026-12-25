@@ -27,7 +27,8 @@ struct Round {
     before: BTreeMap<String, String>,
     words: BTreeMap<String, HashSet<String>>,
     quotes: BTreeMap<String, (String, String)>,
-    quote_owed: HashSet<String>,
+    // The quote-check units owed before the blocks, each with its fingerprint.
+    quote_owed: BTreeMap<String, String>,
     // The round has a wording EDIT, so the units of every check are read. One that only its wording EDITs moved, and that was
     // answered before them, settles, so that a wording finding does not owe other checks again. Quote-check is the exception:
     // its unit is owed again where the quotation or the claim itself changed.
@@ -178,9 +179,9 @@ impl Round {
             BTreeMap::new()
         };
         let quote_owed = if quotes.is_empty() {
-            HashSet::new()
+            BTreeMap::new()
         } else {
-            owed_now.into_keys().collect()
+            owed_now
         };
         Ok(Self {
             checks,
@@ -203,8 +204,9 @@ impl Round {
     // PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles
     // PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim
     // PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.variant_settles
-    // Each quote-check note this run's blocks moved. It settles where its quotation and claim stand as before, or where only
-    // punctuation variants were swapped, unless it was already owed and unanswered.
+    // Each quote-check note this run's blocks moved. It settles where its link, quotation and claim stand as before, or where only
+    // punctuation variants were swapped and its link stands, unless it was already owed and unanswered. A link moved by hand since
+    // the answer leaves it unanswered: its owed fingerprint, or the links its answer kept, say so.
     fn settle_quotes(&self, root: &Path, store: &Path) -> Result<Vec<String>, String> {
         let questions: HashSet<String> = self
             .quotes
@@ -223,11 +225,15 @@ impl Round {
             if fp2.is_empty() || fp2 == *fp {
                 continue;
             }
-            if key2 != *key && !self.variants {
+            let same_link = units::links_half(&key2) == units::links_half(key);
+            let unread = self.quote_owed.get(slug).is_some_and(|owed| {
+                !answers::answered(store, slug, owed, "") || answers::link_unread(store, slug, key)
+            });
+            if key2 != *key && !(self.variants && same_link) {
                 out.push(format!(
-                    "  {slug}: still owed - its quotation or its claim changed"
+                    "  {slug}: still owed - its link, its quotation or its claim changed"
                 ));
-            } else if self.quote_owed.contains(slug) && !answers::answered(store, slug, fp, "") {
+            } else if unread {
                 out.push(format!(
                     "  {slug}: still owed - not answered at the words before these blocks"
                 ));
@@ -240,7 +246,7 @@ impl Round {
                 answers::write_answer(store, slug, &fp2, &result, was.get("pages"))?;
                 answers::keep_reading(store, slug, &key2, "qkeys")?;
                 out.push(if key2 == *key {
-                    format!("  {slug}: settled - another check's fix, outside its quotation and its claim")
+                    format!("  {slug}: settled - another check's fix, outside its link, its quotation and its claim")
                 } else {
                     format!("  {slug}: settled - only punctuation marks swapped for their variants moved it (477 T123)")
                 });

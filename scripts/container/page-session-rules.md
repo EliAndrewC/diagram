@@ -114,7 +114,7 @@ on. The research record's own `CLAUDE.md` still loads when you touch `research/`
 <!-- PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles -->
 - A fix you make BY HAND for another check's finding (source-reader words no EDIT blocks) that leaves a note's link, quoted
   passages and claim sentences as they were owes no quote-check pass: declare it, `make record-checked CHECK=quote-check
-  Q=<NNNN> NOTES=<k> FIXED_BY="<check>: <its finding>"` - refused, naming the note, if the quotation or claim moved (feature
+  Q=<NNNN> NOTES=<k> FIXED_BY="<check>: <its finding>"` - refused, naming the note, if the link, quotation or claim moved (feature
   399). Another check's EDIT blocks settle the same way at `make apply-edits`, without a word.
 - A pop-up's checks run in order - `modal-form`, then `modal-research`, then `modal-depiction` - each round's EDITs applied
   (`make apply-edits`) before the next check is bundled; `make modal-bundle` refuses a check while one before it is owed,

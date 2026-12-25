@@ -5,7 +5,7 @@ use super::super::answers::{
     bundle_less_refusal, fixed_answer, keep_reading, read_answer, store, write_answer,
 };
 use super::run;
-use crate::record::testkit::{edit_everything, held, put};
+use crate::record::testkit::{edit_everything, held, put, NOTES};
 
 // A record-format answer is refused without its result, a bundle or a reason and recorded with them, and an answer matching no owed
 // unit records nothing.
@@ -371,4 +371,72 @@ fn a_fix_on_a_note_owed_nothing_answers_none() {
     assert!(bundle_less_refusal("source-reader", "n", "").is_empty());
     let (done, refused) = fixed_answer(&root, "94", "zzz", "x").unwrap();
     assert!(done.is_empty() && refused.is_empty());
+}
+
+// The exit code of a declared hand fix of note `note` of question 0094.
+fn declared(root: &std::path::Path, note: &str) -> i32 {
+    let fixed = [
+        "--answer",
+        "quote-check",
+        "--fixed-by",
+        "source-reader: locator",
+        "--q",
+        "94",
+        "--notes",
+        note,
+    ];
+    run(root, &fixed).code
+}
+
+// A hand fix is refused where the note's link moved since its quotation was checked, though its source key stands.
+#[test]
+fn a_hand_fix_is_refused_once_the_note_s_link_moved() {
+    // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared.
+    // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim.
+    let root = held("owed-answers-link-moved");
+    edit_everything(&root);
+    let (slug, at) = ("quote-check:0094#n".to_owned(), store(&root));
+    let keys =
+        super::super::answers::quotation_keys(&root, None, std::slice::from_ref(&slug)).unwrap();
+    write_answer(&at, &slug, "old", "r", None).unwrap();
+    keep_reading(&at, &slug, &keys[&slug], "qkeys").unwrap();
+    let notes = std::fs::read_to_string(root.join(NOTES)).unwrap();
+    put(
+        &root,
+        NOTES,
+        &notes.replace("https://e.org/n", "https://e.org/elsewhere"),
+    );
+    assert_eq!(declared(&root, "n"), 2);
+    put(&root, NOTES, &notes);
+    assert_eq!(declared(&root, "n"), 0);
+}
+
+// A quotation key kept before the links were in it still counts, except where main's note links another page or the answer has
+// since kept a key with its links.
+#[test]
+fn a_key_kept_without_its_links_is_still_read() {
+    // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared.
+    // `n` is new since main; `k` links another page there.
+    for (note, code) in [("n", 0), ("k", 2)] {
+        let root = held("owed-answers-old-key");
+        edit_everything(&root);
+        let (slug, at) = (format!("quote-check:0094#{note}"), store(&root));
+        let keys = super::super::answers::quotation_keys(&root, None, std::slice::from_ref(&slug))
+            .unwrap();
+        let old = keys[&slug].split_once('@').unwrap().0;
+        write_answer(&at, &slug, "old", "r", None).unwrap();
+        keep_reading(&at, &slug, old, "qkeys").unwrap();
+        assert_eq!(declared(&root, note), code, "{note}");
+    }
+    let root = held("owed-answers-old-key-and-new");
+    edit_everything(&root);
+    let (slug, at) = ("quote-check:0094#n".to_owned(), store(&root));
+    let keys =
+        super::super::answers::quotation_keys(&root, None, std::slice::from_ref(&slug)).unwrap();
+    let old = keys[&slug].split_once('@').unwrap().0;
+    write_answer(&at, &slug, "old", "r", None).unwrap();
+    for kept in [old.to_owned(), format!("{old}@another")] {
+        keep_reading(&at, &slug, &kept, "qkeys").unwrap();
+    }
+    assert_eq!(declared(&root, "n"), 2);
 }

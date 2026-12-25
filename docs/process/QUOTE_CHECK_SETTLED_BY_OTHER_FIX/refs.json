@@ -14,6 +14,14 @@
       "citation": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared"
     },
     {
+      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "citation": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "citation": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim"
+    },
+    {
       "file": "rust/gate/crates/owed/src/record/owed/answers/cli.rs",
       "citation": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared"
     },
@@ -68,6 +76,7 @@
     "docs/records/measurements/2026-12-24/citation-trials/QUOTE_CHECK_SETTLED_BY_OTHER_FIX.md",
     "docs/records/review-ledger/2026-12-120.md",
     "rust/gate/crates/core/src/record/units.rs",
+    "rust/gate/crates/core/src/record/units/tests.rs",
     "rust/gate/crates/owed/src/record/owed/answers.rs",
     "rust/gate/crates/owed/src/record/owed/answers/cli.rs",
     "rust/gate/crates/owed/src/record/owed/tests.rs",
@@ -175,8 +184,16 @@
       "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim"
     },
     {
+      "file": "rust/gate/crates/core/src/record/units/tests.rs",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim"
+    },
+    {
       "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
       "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/answers.rs",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim"
     },
     {
       "file": "rust/gate/crates/owed/src/record/owed/answers/cli.rs",
@@ -189,6 +206,10 @@
     {
       "file": "rust/gate/crates/owed/src/record/owed/tests/answer_modes.rs",
       "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared"
+    },
+    {
+      "file": "rust/gate/crates/owed/src/record/owed/tests/answer_modes.rs",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim"
     },
     {
       "file": "rust/gate/crates/record/src/record/apply_edits.rs",

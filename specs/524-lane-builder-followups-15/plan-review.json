@@ -714,6 +714,58 @@
     ],
     "verdict": "BLOCKED"
    }
+  },
+  "T42": {
+   "section_sha256": "b1cd9ca2577bd1d4bb439c50759304a158feb4be92b57a96b4edf82a58f78ad6",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T42-1",
+     "summary": "The key becomes <quotation digest>@<links digest>, an old key told apart by having no @",
+     "class": "within",
+     "why": "The task line asks for the note's links in the key with the old qkeys still read; the shape is how."
+    },
+    {
+     "id": "T42-2",
+     "summary": "A declared hand fix stands only where the whole key (links included) is today's or main's",
+     "class": "within",
+     "why": "This is the line's own ask: a moved link no longer settles unread."
+    },
+    {
+     "id": "T42-3",
+     "summary": "An old key counts on its quotation half alone, bounded by main's link; where the note is not on main it counts with no link compared, by a hand fix or by EDIT blocks",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line, which FR-001 makes the spec, says the qkeys kept before are still read. An old key holds no link, so a moved link cannot be shown from it; the plan compares main's link where there is one, and the case ends when the note lands or is answered again."
+    },
+    {
+     "id": "T42-4",
+     "summary": "Another check's EDIT blocks settle a note only where the whole key stands; a punctuation variant may change the quotation half, never the links half",
+     "class": "within",
+     "why": "Keeps the existing allowance for quotations and holds the link strictly, as the line asks."
+    },
+    {
+     "id": "T42-5",
+     "summary": "A link moved by hand before the blocks is not settled by them (answered at the owed fingerprint, link_unread false)",
+     "class": "within",
+     "why": "The same fault by the second road that reads the key; nothing is excluded."
+    },
+    {
+     "id": "T42-6",
+     "summary": "Refusals and help name the link; the decision's why.md and history.md updated; the link stays out of every note's fingerprint",
+     "class": "within",
+     "why": "Wording and record of the change; the line asks for the key, not the fingerprint, to hold the link."
+    },
+    {
+     "id": "T42-7",
+     "summary": "A footnote quote-checked on its branch whose link then moves owes no check at all: left out, filed as 527 T50 to land before 527 T22",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A real defect, but in what is owed, not in the key or in what settles, which is all the task line names; it stands under another decision. The plan states it openly as unfixed, files it with an order to land by, and does not count it as done here."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
