@@ -44,8 +44,9 @@ the setting's sheet then says what this trial showed.
 - **FR-019**: Setting a value owes none of the block, no task and no review. It is one command with a reason, as now
   (`SETTING_CHANGED_WITHOUT_TASK`). Adding a setting, or changing what one does, is a process change.
 - **FR-020**: Every setting is gone through once and placed: its own sheet, the general sheet, or never moved in practice, with a line saying
-  why. That is the 48 in `knobs.json` and the switches that `switches.json` holds beside them. The GM's example of the last kind is the branch
-  the tools are built from. A new setting is placed as it is added.
+  why. That is the 48 in `knobs.json`, the switches that `switches.json` holds beside them, and the two other settings records
+  `MISSING_SETTINGS_RECORD_SAID` names: `step-back.json` and `builder-policy.txt`. The GM's example of the last kind is the branch the tools
+  are built from. A new setting is placed as it is added.
 - **FR-021**: A setting's own sheet holds: the figure that decides; the figures that explain it; the exact command for each; the span a trial
   needs before it can be judged; how large a difference counts as one; the settings that must not move in the same span; and what the past
   trials found, each with its date, its values and its figures or that none were taken.

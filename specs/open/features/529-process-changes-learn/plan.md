@@ -212,7 +212,9 @@ entry these mechanisms owe, `docs/process/audits/process-changes-learn.md`, is b
 - **The place of each** (T09): a field on the setting's row of `docs/settings/knobs.json`: `sheet`, `general`, or `never moved: <why>`. The
   three switches outside the list (`claims`, `port`, `research`) get rows of the same kind. `make tiers` prints it, and a check refuses a new
   row without one. Of the 48, six were moved since 2026-12-01 (observed 2026-12-25, method: `spec/02-settings.md`, Why), so most lines will
-  say never.
+  say never. The two other settings records, `step-back.json` and `builder-policy.txt`, have no row there: the line of each stands in its
+  entry in `docs/settings/CLAUDE.md`. The first is an on/off switch, unmoved since 2026-10-21. The second is never moved to
+  see how it goes: its line says that the GM's words alone set it, as they did in December.
 - **The form of a sheet** (T09): a page a setting, `docs/settings/sheets/<setting>.md`, whose table a tool reads: a figure, whether it decides
   or explains, its command with the span left open, and how large a difference counts. Under it, the span, the settings that must stand still,
   and the past trials. `general.md` is the fallback.
