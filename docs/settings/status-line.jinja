@@ -54,6 +54,8 @@
 # Promotion runs the tests, so it reads testing (the GM, 2026-12-22); a run after the first `retest #2` (the GM, 2026-12-21).
 # `last landed H:MM` where the oldest change waits past the first try: a retest, a hunt for the bad commit, or something landed since
 # that change came in (the GM, 2026-12-23: "how do we also communicate how long it has been since anything landed on develop?").
+# The categories on hold are left out (the GM, 2026-12-25: "I don't want to see `on hold: 13 research, 72 map` right now"); true shows them.
+{% set show_on_hold = false %}
 {% set promotion_words = {
   "checking": "testing",
   "finding bad commit": "finding bad commit",
@@ -106,7 +108,7 @@
   {% if asking %}{% if handing_in or filing or waiting or empty %};{% endif %} waiting for an answer: {{ asking | join(", ") }}{% endif %})
 {% endif %}
 {% if queued %}, {{ queued }} queued{% endif %}
-{% if on_hold %}, on hold: {{ on_hold | join(", ") }}{% endif %}
+{% if show_on_hold and on_hold %}, on hold: {{ on_hold | join(", ") }}{% endif %}
 ·
 # promotion
 {% if promoting_state %}
