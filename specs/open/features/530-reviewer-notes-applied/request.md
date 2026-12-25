@@ -1,6 +1,6 @@
 # Request: what the process reviewer's notes ask for that can be done now
 
-The GM, 2026-12-25, about 3:10 PM ET, verbatim (dictated):
+The GM, 2026-12-25, 3:06 PM ET, verbatim (dictated):
 
 > Okay. So something that we can probably start doing right now is filing a new feature, which is probably an overhaul feature, where we go over our process reviewer notes and then figure out which of the things that are there can we today either add as new process decisions or add as updates to existing checklists or add as new checklists or add as fixes to existing write-ups of existing process decision rules, et cetera. And I think we have some process by which we kind of check off things that we've done or indicate it so that later on when we look at our process reviewer notes, we know which things we consider to be fully done and which things we have partially done and which things we haven't even started yet. But this seems like a good way to do that.
 >
@@ -13,7 +13,7 @@ The GM, 2026-12-25, about 3:10 PM ET, verbatim (dictated):
 - It has no mark for "partly done" but the splitting of an item into parts, each with a row of its own, and `COVERED` means a decision speaks to the concern, not that the concern is solved.
 - Many items are likely done already without a mark: 528 wrote decisions for what was built, RN-240 to RN-264 were worked on as they came.
 
-## The GM, 2026-12-25, about 3:20 PM ET, verbatim: marking what is addressed, and where the marks are kept
+## The GM, 2026-12-25, 3:09 PM ET, verbatim: marking what is addressed, and where the marks are kept
 
 > And for the thing that you said about a good share of the notes to be done already, that's a great point. And I think that part of what we should be doing here is marking off which of our process reviewer notes kind of have already been addressed in full, which of them have been addressed partially, but maybe not measured or if we don't know if we're doing a good job or whatever, and which ones have been not even started. Like, that's you know, gonna be important for making sure that we sort of haven't missed stuff, you know? And I don't know. Honestly, that information about the notes feels like it's maybe metadata that shouldn't result in checked-in files, you know? Kind of for the same reason that task metadata is not checked in. What do you think?
 
