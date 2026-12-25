@@ -61,7 +61,7 @@ fn a_mark_left_by_a_killed_runner_holds_nothing() {
 }
 
 // The pages role's tree of the fixture's layout: `<main checkout>/.worktrees/pages`, a linked tree detached at `staging`.
-fn pages_tree(w: &World) -> PathBuf {
+pub(super) fn pages_tree(w: &World) -> PathBuf {
     pages_named(w, "pages")
 }
 
@@ -267,7 +267,12 @@ const BRIEF: &str = "specs/451-x/briefs/c8-checks.md";
 const STUB: &str = "# C8 checks: session C8 appends one line per check below.\n";
 
 // `files` committed in `tree` on `from`, as `msg`: its sha.
-fn commit_on(tree: &std::path::Path, from: &str, files: &[(&str, &str)], msg: &str) -> String {
+pub(super) fn commit_on(
+    tree: &std::path::Path,
+    from: &str,
+    files: &[(&str, &str)],
+    msg: &str,
+) -> String {
     git(tree, &["checkout", "-q", "--detach", from]);
     for (rel, text) in files {
         put(tree, rel, text);
@@ -278,7 +283,7 @@ fn commit_on(tree: &std::path::Path, from: &str, files: &[(&str, &str)], msg: &s
 }
 
 // `theirs` merged onto `ours` in `tree`, its conflict settled by hand to `files`, as `msg`: its sha.
-fn merged_on(
+pub(super) fn merged_on(
     tree: &std::path::Path,
     ours: &str,
     theirs: &str,

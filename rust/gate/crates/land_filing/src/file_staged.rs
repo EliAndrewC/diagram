@@ -508,8 +508,8 @@ fn on_first_parent_line(tree: &Path, head: &str, tip: &str) -> Result<bool, Stri
 }
 
 // `head` brought onto `tip`, and how: itself where `tip` is on its first-parent line (a fast-forward), a merge that keeps the tip as its
-// first parent where `head` holds `tip` off that line, else `head`'s own commits replayed onto `tip`. Where the replay stops, its
-// files, the tree put back at `head`.
+// first parent where `head` holds `tip` off that line, else `head`'s own commits replayed onto `tip`. Where the replay stops, a clean
+// merge of a tree that merged `staging` in itself ([`own_merge::merged`]), else the files that stop it, the tree put back at `head`.
 fn brought(tree: &Path, head: &str, tip: &str) -> Result<Result<(String, String), Stop>, String> {
     let subject = format!(
         "file-staged: the clone's {} filed onto staging {}",
@@ -539,7 +539,7 @@ fn brought(tree: &Path, head: &str, tip: &str) -> Result<Result<(String, String)
         ))),
         Err(stop) => {
             onto(tree, tip, head)?;
-            Ok(Err(stop))
+            Ok(own_merge::merged(tree, head, tip, &subject)?.map_or(Err(stop), Ok))
         }
     }
 }
@@ -970,6 +970,7 @@ mod held;
 mod kept_ref;
 mod md_size;
 mod new_files;
+mod own_merge;
 mod own_passes;
 mod pages;
 mod plan_rows;

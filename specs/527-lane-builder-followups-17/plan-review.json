@@ -1,0 +1,137 @@
+{
+ "feature": "527-lane-builder-followups-17",
+ "tasks": {
+  "T15": {
+   "section_sha256": "49c496372f4beae5816b0659ea806774478e7dac299fa86453dcfa4471e212c8",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The commit-by-commit replay stays first; the merge is tried only where the replay stops on a conflict and the tree merged staging in since it left it",
+     "class": "within",
+     "why": "The task line's defect is exactly that stop, on a tree whose own merge settled the conflict; filings that work today are untouched."
+    },
+    {
+     "id": "D2",
+     "summary": "The fallback is git's merge of staging's tip and the tree's HEAD, committed with the tip first and HEAD second",
+     "class": "within",
+     "why": "The means of filing the settled work, in the shape a hand merge is already filed in; nothing asked for is left out."
+    },
+    {
+     "id": "D3",
+     "summary": "Where that merge conflicts too, the stop stays as it is (five of the ten measured filings)",
+     "class": "within",
+     "why": "The task is about conflicts the tree's own merge has settled. These are with what staging took after that merge, so nothing has settled them, and once settled by hand the new path covers staging moving again."
+    },
+    {
+     "id": "D4",
+     "summary": "A tree that never merged staging in keeps today's stop",
+     "class": "within",
+     "why": "The task line names only a tree with its own later merge of staging; without one no conflict was settled."
+    },
+    {
+     "id": "D5",
+     "summary": "A tree whose HEAD holds commits of develop or main that the tip lacks keeps today's stop, even if its own merge of staging settled the conflict",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line does not except this case, so it narrows. But a merge with HEAD as a parent necessarily brings all of HEAD's history, so filing such a tree this way cannot avoid putting develop's or main's unlanded commits on staging, which is not the tree's finished page work. The request's purpose is filing that work, not carrying another line's commits in; the exception guts nothing, and the case still stops openly as today."
+    },
+    {
+     "id": "D6",
+     "summary": "The fix applies to make file-pages, make file-staged and the filing from a held tree; replay::nothing_own and the hand-in are left alone",
+     "class": "within",
+     "why": "All doors sharing the cause take the fix; the two left alone are stated not to pick the history of a tree that merges by hand, so they lack the defect."
+    },
+    {
+     "id": "D7",
+     "summary": "The archive writer, task ids, register, hold-back, coverage and swap judge the merged commit as they judge a hand merge",
+     "class": "within",
+     "why": "No existing check is relaxed or removed."
+    },
+    {
+     "id": "D8",
+     "summary": "Tests: the settled case files; a real later conflict, no merge, and a develop commit each stop with staging unmoved; the flow test gains the first case",
+     "class": "within",
+     "why": "They cover the reported failure and each bound."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ },
+ "blocks": {
+  "### T15 (a page tree that merged staging itself could not be filed: the replay left its merge out, 2026-12-24)": {
+   "sha256": "1bcf74cfc3f47cc46f012b9859d7bfc81f8109a748e63db390f2375e70898af3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T15 Approach (checklist part A)": {
+   "sha256": "11a4dac7bf63b01e0352cccb0b74f79b0561f656655ded2ff42d8636dbdf9477",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T15 (a page tree that merged staging itself could not be filed: the replay left its merge out, 2026-12-24)",
+    "### T15 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The commit-by-commit replay stays first; the merge is tried only where the replay stops on a conflict and the tree merged staging in since it left it",
+     "class": "within",
+     "why": "The task line's defect is exactly that stop, on a tree whose own merge settled the conflict; filings that work today are untouched."
+    },
+    {
+     "id": "D2",
+     "summary": "The fallback is git's merge of staging's tip and the tree's HEAD, committed with the tip first and HEAD second",
+     "class": "within",
+     "why": "The means of filing the settled work, in the shape a hand merge is already filed in; nothing asked for is left out."
+    },
+    {
+     "id": "D3",
+     "summary": "Where that merge conflicts too, the stop stays as it is (five of the ten measured filings)",
+     "class": "within",
+     "why": "The task is about conflicts the tree's own merge has settled. These are with what staging took after that merge, so nothing has settled them, and once settled by hand the new path covers staging moving again."
+    },
+    {
+     "id": "D4",
+     "summary": "A tree that never merged staging in keeps today's stop",
+     "class": "within",
+     "why": "The task line names only a tree with its own later merge of staging; without one no conflict was settled."
+    },
+    {
+     "id": "D5",
+     "summary": "A tree whose HEAD holds commits of develop or main that the tip lacks keeps today's stop, even if its own merge of staging settled the conflict",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line does not except this case, so it narrows. But a merge with HEAD as a parent necessarily brings all of HEAD's history, so filing such a tree this way cannot avoid putting develop's or main's unlanded commits on staging, which is not the tree's finished page work. The request's purpose is filing that work, not carrying another line's commits in; the exception guts nothing, and the case still stops openly as today."
+    },
+    {
+     "id": "D6",
+     "summary": "The fix applies to make file-pages, make file-staged and the filing from a held tree; replay::nothing_own and the hand-in are left alone",
+     "class": "within",
+     "why": "All doors sharing the cause take the fix; the two left alone are stated not to pick the history of a tree that merges by hand, so they lack the defect."
+    },
+    {
+     "id": "D7",
+     "summary": "The archive writer, task ids, register, hold-back, coverage and swap judge the merged commit as they judge a hand merge",
+     "class": "within",
+     "why": "No existing check is relaxed or removed."
+    },
+    {
+     "id": "D8",
+     "summary": "Tests: the settled case files; a real later conflict, no merge, and a develop commit each stop with staging unmoved; the flow test gains the first case",
+     "class": "within",
+     "why": "They cover the reported failure and each bound."
+    }
+   ]
+  }
+ ]
+}

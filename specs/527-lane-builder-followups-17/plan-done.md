@@ -46,3 +46,29 @@
 3. **What it must run before.** 503 T73, which deletes docs/gm-rulings
 4. **What is left and where filed.** Nothing left.
 
+<!-- plan-archive: archived 2026-12-25 -->
+### T15 (a page tree that merged staging itself could not be filed: the replay left its merge out, 2026-12-24)
+
+- **Cause**: `brought` (`rust/gate/crates/land_filing/src/file_staged.rs`) takes a tree's own hand merge of `staging` only while that merge
+  holds `staging`'s tip. Any commit on `staging` after the merge, and it moves about once a minute, sends the filing to the replay
+  (`replay.rs`), which leaves every merge out and picks each older commit onto the tip. A commit the merge had settled then conflicts again.
+  The stop's advice, merge by hand and file again, is right only if nothing moves in between, so sessions repeated it.
+- **Seen**: pages3's `f8cf6f6a7f` and `f9d7a140c5`, both stopped on question 0268, in `run-f523c205.log` and `run-7068f960.log` of the
+  page sessions' logs, 2026-12-24.
+- **Approach**: the replay stays first. Where it stops on a conflict and the tree merged `staging` in since it left it, the filing asks git's
+  merge of the tip and the tree's HEAD (`git merge-tree --write-tree`, the merge the stop tells the session to make). A clean one is
+  committed with the tip as first parent and HEAD as second, as a tree that holds the tip off its line is filed today. A conflict leaves the
+  stop as it is.
+- **Bounds**, each keeping today's stop: a tree that never merged `staging` in (its merge base with the tip is on its own first-parent
+  line); a tree whose HEAD holds commits of `develop` or `main` the tip lacks, which the replay never brings.
+- **What runs after it is unchanged**: the archive and roll-over writer, the taken task ids, the register, the hold-back, the coverage and
+  the swap judge the merged commit as they judge a hand merge.
+- **Every site with this cause**: `brought` is the one place a filing is laid on `staging`, for `make file-pages`, `make file-staged` and
+  the filing from a held tree, so all three take it. `replay::nothing_own` and the hand-in pick no history of a tree that merges by hand.
+- **Measured** on the ten stopped filings in the page sessions' logs of 2026-12-24, by `git merge-tree` of each HEAD with `staging`'s tip at
+  its log's last write (the reflog): every HEAD held a merge of its own; five come out clean (`f8cf6f6a7f`, `f9d7a140c5`, `6663b03949`,
+  `2f360adcaf`, `b1585166f0`) and five conflict with what `staging` took after the merge, which still needs a hand.
+- **Tests**: a page tree whose merge settled a conflict, `staging` moved since, files with the settled text, the tip first and the tree at
+  the new tip; the same with a real conflict since, with no merge, and with a commit of `develop`'s, stops with `staging` unmoved; the flow
+  test gains the first case.
+
