@@ -21,7 +21,7 @@ Guesses:
 - Its size, a frame 16 ft long and 6 ft deep, within the sizes of those measured at two post towns on the Tokaido: no office's or
   village's board was measured.
 
-Depiction: The plan stands the board just outside the main gate, within a few paces of the gateway, where everyone who
+Depiction: The plan stands the board just outside the main gate, within about 40 ft of the gateway, where everyone who
 comes to the court passes it. Where the magistrate has a bounty out, a second board stands beside it for the bounty.
 
 Name: notice board
