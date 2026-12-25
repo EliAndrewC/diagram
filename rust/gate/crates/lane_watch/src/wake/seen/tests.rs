@@ -128,6 +128,7 @@ fn answers(common: &Path, full: &[Value], now: f64) -> String {
 fn the_lines_kept_answer_as_the_whole_log_does() {
     let all = lines(3);
     let t = TempDir::new("lane-seen-kept");
+    std::fs::create_dir_all(l7r_base::names::lane_dir(t.path())).unwrap();
     // promotion idle said after the second of the three snapshots
     let said = at(all.len() / 2);
     let wake = json!({"event": "wake", "t": said, "found": [{"kind": idle::IDLE}]});
