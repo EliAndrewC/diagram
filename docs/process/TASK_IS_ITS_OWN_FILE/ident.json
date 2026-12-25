@@ -31,6 +31,7 @@
     {"tests": "rust/guard/shared/records/src/features/task_view/tests.rs", "why": "how a file is worded as the line and the plan section its readers know, plumbing no card rule states"},
     {"tests": "rust/guard/shared/records/src/features/lookup/tests.rs", "why": "the finding of a feature or a task by its number, FEATURE_NAMED_BY_NUMBER.one_lookup"},
     {"tests": "rust/guard/shared/records/src/features/lookup/tests/e2e.rs", "why": "the pathspecs git takes for a file of every feature, plumbing no card rule states"},
-    {"tests": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs", "why": "what a filed file shares with a filed line - its waits, hint, hold, a conversion's directory, and how a red or late one is taken out - and not what a task's file is"}
+    {"tests": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs", "why": "what a filed file shares with a filed line - its waits, hint, hold, a conversion's directory, and how a red or late one is taken out - and not what a task's file is"},
+    {"tests": "rust/gate/crates/task_add/src/task_add/tests/questions.rs", "why": "the questions of a task's types written into its file, QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing; the one test of a type asserts type_owed"}
   ]
 }

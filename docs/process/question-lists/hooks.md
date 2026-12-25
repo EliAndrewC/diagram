@@ -1,7 +1,7 @@
 # The question list for a hook
 
-The GM signed this list off on 2026-12-22 (495 T43), its tenth question and the lighter way for a small change with it. No tool reads
-it yet: a list is attached to a task from 502 T04 on, and its answers are checked from 502 T05 on.
+The GM signed this list off on 2026-12-22 (495 T43), its tenth question and the lighter way for a small change with it. `make
+task-add` writes its questions into each new task of the type Hook (S1089), read from this page; its answers are checked from S1090 on.
 
 A hook is a rule that steps in by itself while a session or a builder is working ([types.md](types.md)). These ten questions are for
 a **new** hook, a **changed** one, and a **standing** one that is being looked at again. They go in order: if the first answer is

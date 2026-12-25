@@ -9,7 +9,7 @@ A new task is a file of its own, named by its id alone, with a header that tools
   required; `type`, `waits-on` and `touches` are the other fields every tool knows. A field a tool does not know is ignored, and the
   filing warns of one that looks misspelled. A field that names a task or a feature says which: `S118`, `F123.T118` or `F123`.
 - `type_owed`: once the features stand in `specs/open/features/`, an open task's `type` is required too, one or more of the eleven in
-  `docs/process/question-lists/types.md`. A filing with no `TYPE=` is refused, with the types its line suggests. An open file with none, or
+  `docs/process/question-lists/types.md`. A filing with no `TYPE=` is refused, with the types its line and `FILES=` suggest; one that gives some is told of any other they show, never refused. An open file with none, or
   with an unknown one, is malformed. A finished task owes none.
 - `malformed_reported`: a file that breaks the header's form stays in every list, tagged malformed with each fault. Mend the file. The
   filing writes none: one that would be malformed is refused.

@@ -34,7 +34,7 @@ fn over_specs(at: &Path) -> (i32, String) {
 }
 
 // [`quick_repo`] with feature 9001's list, landed.
-fn world(tag: &str) -> (l7r_gate_task_tree::told::Told, PathBuf) {
+pub(super) fn world(tag: &str) -> (l7r_gate_task_tree::told::Told, PathBuf) {
     let (dir, root) = quick_repo(tag);
     one_check("specs", over_specs);
     put(&root, "specs/9001-x/spec.md", "# X\n\n**Status**: Open\n");
@@ -64,7 +64,7 @@ fn read(root: &Path, rel: &str) -> task_file::TaskFile {
 }
 
 // What git sees changed under specs/, each new file by its path.
-fn changed(root: &Path) -> String {
+pub(super) fn changed(root: &Path) -> String {
     let args = ["status", "--porcelain", "-uall", "--", "specs"];
     String::from_utf8_lossy(&crate::git(root, &args).1).into_owned()
 }
@@ -223,14 +223,14 @@ fn a_draft_s_header_is_taken_and_a_likely_misspelling_warned_of() {
 }
 
 // [`file`] refused for `why`, and nothing named as written.
-fn refused(root: &Path, args: &[&str], title: &str, env: &[(&str, &str)], why: &str) {
+pub(super) fn refused(root: &Path, args: &[&str], title: &str, env: &[(&str, &str)], why: &str) {
     let (said, wrote) = file(root, args, title, env);
     assert_eq!(said.code, 2, "{why}: {}{}", said.stdout, said.stderr);
     assert!(said.stderr.contains(why), "{why}: {}", said.stderr);
     assert_eq!(wrote, Wrote::default());
 }
 
-const KIND: (&str, &str) = ("TASK_KIND", "mechanism/tooling");
+pub(super) const KIND: (&str, &str) = ("TASK_KIND", "mechanism/tooling");
 
 #[test]
 fn a_filing_whose_words_cannot_stand_is_refused_with_nothing_written() {
@@ -389,6 +389,25 @@ fn a_file_gets_the_waits_the_hint_and_the_hold_a_line_gets() {
     assert!(held.contains("9001 T10"), "{held}");
 }
 
+// The sorts of a hook's work, as a refusal lists them.
+pub(super) const HOOK_SORTS: &str = "Hook: new | changed | standing | small change <the numbers of the questions it touches> (docs/process/question-lists/hooks.md)";
+
+// The two pages a filing attaches questions from, as this tree holds them.
+pub(super) fn put_lists(root: &Path) {
+    let tree = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .ancestors()
+        .nth(4)
+        .unwrap();
+    for page in ["hooks", "measurements"] {
+        let rel = format!("docs/process/question-lists/{page}.md");
+        put(
+            root,
+            &rel,
+            &std::fs::read_to_string(tree.join(&rel)).unwrap(),
+        );
+    }
+}
+
 // Would catch: a filing after the move that leaves its task without a type or with one of no list, one refused that gives it in its
 // SECTION= file, and a tier review's finding filed untyped where no sign shows a type.
 #[test]
@@ -408,13 +427,15 @@ fn in_the_new_layout_a_filing_gives_its_type() {
     put(&root, "typed.md", "---\ntype: map\n---\n\nWhy.\n");
     put(&root, "odd.md", "---\ntype: Other\n---\n");
     put(&root, "open.md", "---\ncolor: red\n");
+    put_lists(&root);
     landed(&root);
     let before = changed(&root);
     let all = l7r_records::features::work_type::all();
     let ask = format!("a task's file says what its work is on (498 FR-002): give TYPE=, {all}");
     for args in [&[][..], &["9002"]] {
         refused(&root, args, "t", &[KIND], &format!("{ask}\n"));
-        let shown = format!("{ask}; its line shows TYPE=\"Hook\"\n");
+        let shown =
+            format!("{ask}; its line shows TYPE=\"Hook\", and SORT=, one of {HOOK_SORTS}\n");
         refused(&root, args, "mend a hook", &[KIND], &shown);
         let other = [KIND, ("TASK_TYPE", "Hook, Other")];
         refused(
@@ -441,7 +462,11 @@ fn in_the_new_layout_a_filing_gives_its_type() {
     assert_eq!(changed(&root), before);
 
     let kind_of = |rel: &str| read(&root, rel).work_type.unwrap();
-    let typed = [KIND, ("TASK_TYPE", "speed-up,hook")];
+    let typed = [
+        KIND,
+        ("TASK_TYPE", "speed-up,hook"),
+        ("TASK_SORT", "changed"),
+    ];
     let (said, _) = file(&root, &[], "t", &typed);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(kind_of(&format!("{STANDALONE}/S1.md")), "Speed-up, Hook");

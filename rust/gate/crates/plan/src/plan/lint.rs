@@ -538,6 +538,8 @@ fn tasks_without_approach(spec_dir: &Path, plan: &str) -> Vec<String> {
 // span, since the one label clears both; a span inside a longer one stays, its own label owed.
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.all_at_once`
 pub(super) fn findings(spec_dir: &Path, section: &str) -> Vec<Finding> {
+    // the question lists' own words are not the section's
+    let section = &super::questions::unasked(section);
     let req = super::request::of(spec_dir, &[section]);
     let mut out: Vec<Finding> = gm_quotes_missing(section, &req)
         .into_iter()
@@ -720,6 +722,7 @@ pub(super) fn plan_lines(plan: &str, section: &str) -> Vec<usize> {
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.deferral_open`
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.built_here_stands`
 pub(super) fn decide_findings(spec_dir: &Path, section: &str, tasks: &[String]) -> Vec<Finding> {
+    let section = &super::questions::unasked(section);
     let mut out = findings(spec_dir, section);
     out.extend(
         task_line::missing(spec_dir, tasks)

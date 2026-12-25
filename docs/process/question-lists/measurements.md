@@ -1,7 +1,7 @@
 # The question list for a measurement
 
-The GM signed this list off on 2026-12-22 (495 T43), with the additions to questions 3 and 9 and the lighter way for a quick count. No
-tool reads it yet: a list is attached to a task from 502 T04 on, and its answers are checked from 502 T05 on.
+The GM signed this list off on 2026-12-22 (495 T43), with the additions to questions 3 and 9 and the lighter way for a quick count. `make
+task-add` writes its questions into each new task of the type Measurement (S1089), read from this page; its answers are checked from S1090 on.
 
 A measurement is work whose result is a figure someone will rely on, or a change to a tool that produces such figures
 ([types.md](types.md)). There are ten questions. The first two are asked before the work starts, because the answer may be not to do it.

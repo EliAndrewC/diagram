@@ -52,12 +52,28 @@
     {
       "file": "docs/process/question-lists/shapes.md",
       "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase -->"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/questions.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing"
     }
   ],
   "named_by": [
+    "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+    "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
     "docs/process/TASK_APPROACH_ANSWERED/refs.json",
+    "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+    "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
     "docs/process/question-lists/answering.md",
     "docs/process/question-lists/changeover.md",
     "docs/process/question-lists/checks.md",
@@ -66,12 +82,20 @@
     "docs/process/question-lists/measurements.md",
     "docs/process/question-lists/overhaul.md",
     "docs/process/question-lists/shapes.md",
-    "docs/records/review-ledger/2026-12-146.md"
+    "docs/records/review-ledger/2026-12-146.md",
+    "rust/gate/crates/plan/src/plan/questions.rs",
+    "rust/gate/crates/plan/src/plan/questions/tests.rs",
+    "rust/gate/crates/task_add/src/task_add/questions.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/questions.rs"
   ],
   "names": [
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",
       "name": "docs/process/question-lists"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",
+      "name": "S1090"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
@@ -80,6 +104,14 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
       "name": "docs/process/reviewer-notes/part-18.md"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "S1089"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "S1090"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
@@ -130,6 +162,10 @@
       "name": "528 T82"
     },
     {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/questions.rs"
+    },
+    {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/results/2026-12-25T06-56-00Z/commands.txt",
       "name": "docs/process/question-lists"
     },
@@ -143,6 +179,14 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing"
+    },
     {
       "file": "docs/process/question-lists/answering.md",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.agent_only_where_asked"
@@ -194,6 +238,30 @@
     {
       "file": "docs/process/question-lists/shapes.md",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/tests.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/tests.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/questions.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/questions.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing"
     }
   ]
 }

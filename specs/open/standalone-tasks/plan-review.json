@@ -670,6 +670,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S1089 (a list nobody is handed is answered for few tasks: `make task-add` attaches the questions of a task's types)": {
+   "sha256": "f386b372a72e753b05e70fd465084ac4cc7b18df5bfa5547bbeed98fe22898c1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1089 Approach (checklist part A)": {
+   "sha256": "4476e50e8c20828107b7ec9c6c326ed67b43a33055be49378831e0492e59e9ba",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4034,6 +4046,154 @@
      "why": "The request says the types' lists ask the rest, and this landing does not make them do so. The clause says where the other questions belong, not that this task builds them; the building is filed as open S1090. The cut itself is made whole, and holding it back or keeping the twelve meanwhile would withhold what was asked."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S1089 (a list nobody is handed is answered for few tasks: `make task-add` attaches the questions of a task's types)",
+    "### S1089 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "Types suggested from FILES= as well as the line's words; Hook and Measurement lists alone; SORT= added beside TYPE=",
+     "class": "within",
+     "why": "The task asks for suggestion from files, commands and words, those two lists first, and no second type field; SORT names the sort of work inside a type, not a type."
+    },
+    {
+     "id": "D1",
+     "summary": "The filer names the sort of work in SORT=, lighter ways included; a filing naming none is refused with the sorts listed",
+     "class": "within",
+     "why": "The table and lighter ways turn on the sort of work, and the task has the filer settle what the tool cannot."
+    },
+    {
+     "id": "D2",
+     "summary": "A tier review's carry names no sort and gets the whole list, each question marked with its sorts, the builder answering those of its sort",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task says only the questions the table asks of such work go in. Here a program files, so there is no filer to settle the sort, and a guess would drop questions unseen. Nothing is lost: every question is there, and the table still decides which are answered."
+    },
+    {
+     "id": "D3",
+     "summary": "Questions read from the page at filing; lighter ways' numbers in code, pinned by a test; an unreadable page refuses the filing",
+     "class": "within",
+     "why": "How the list's own table and lighter ways are followed."
+    },
+    {
+     "id": "D4",
+     "summary": "Title, what is asked, SETTLED BY, DEEPER WHEN and an empty answer are written; past cases and sources stay on the page",
+     "class": "within",
+     "why": "The questions go into the task, as asked."
+    },
+    {
+     "id": "D5",
+     "summary": "An unanswered list is part of the unfilled stub; one answer makes it a plan block; the lint reads the answers alone",
+     "class": "within",
+     "why": "How attached questions sit with the existing stub and lint; no question is removed."
+    },
+    {
+     "id": "D6",
+     "summary": "A type the signs show but the filer left out is told in one line, never refused, its list added by hand if the filer agrees",
+     "class": "within",
+     "why": "The task says the signs are good enough to suggest, not to settle, and that the filer settles."
+    },
+    {
+     "id": "D7a",
+     "summary": "A measurement still answers the filing checklist too, until S1090",
+     "class": "within",
+     "why": "Keeps an existing check; takes nothing from what was asked."
+    },
+    {
+     "id": "D7b",
+     "summary": "A task filed as a line of tasks.md gets no type and no list",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task says 'when a task is filed', with types suggested from what 'its line names'; it limits the lists, not the tasks. Its clause on tasks filed as files only forbids a second type field there. The one reason given, that a line has no type, is what the suggestion is for, not an impossibility. A hook or measurement filed as a line would reach its builder without its questions, against the section's own goal, and no later task is named to cover it. Mend: suggest and attach for a line-filed task too, or show that no such filing can still be made or that its form cannot hold the questions."
+    },
+    {
+     "id": "D7c",
+     "summary": "Tasks filed before this get no list",
+     "class": "within",
+     "why": "The task speaks of when a task is filed."
+    }
+   ],
+   "tasks": [
+    "S1089"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S1089 (a list nobody is handed is answered for few tasks: `make task-add` attaches the questions of a task's types)",
+    "### S1089 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "Types are suggested from FILES= as well as the line's words, on the existing TYPE= field",
+     "class": "within",
+     "why": "The task asks for types suggested from the files, commands and words the line names, and for no second type field."
+    },
+    {
+     "id": "D1",
+     "summary": "The filer names the sort of work in SORT=, lighter ways included; a filing that names none is refused with the sorts listed",
+     "class": "within",
+     "why": "The task wants only the questions the list's table and lighter ways ask of such work, and has the filer settle; the sort is what the table is keyed by."
+    },
+    {
+     "id": "D2",
+     "summary": "A tier review's carry names no sort and gets each of its lists whole, each question marked with its sorts, the builder answering those of its sort",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The filer is a program that cannot know the sort. No question is dropped, and the marks still limit what is answered to what the list asks of such work, so the purpose is kept."
+    },
+    {
+     "id": "D2b",
+     "summary": "A carry's types are those its words show, with no filer settling them",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task says the signs suggest and the filer settles, but here no person files, so nobody can settle at filing. The types are the ones the existing type field already gets (498 T37), and the task forbids a second one; attaching follows that field. The exception covers program-filed carries alone."
+    },
+    {
+     "id": "D3",
+     "summary": "Questions are read from the page at filing; the lighter ways' numbers are in code pinned by a test; an unreadable page refuses the filing",
+     "class": "within",
+     "why": "How the list's own table and lighter ways are read; nothing asked is dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "Title, what is asked, SETTLED BY, DEEPER WHEN and an empty answer are written; past cases and sources stay on the page",
+     "class": "within",
+     "why": "The task asks for the questions to go into the task, and each goes in with what is needed to answer it."
+    },
+    {
+     "id": "D5",
+     "summary": "An unanswered list is part of the unfilled stub and owes no plan review; the plan lint reads the answers alone",
+     "class": "within",
+     "why": "How the attached text sits with existing tools; the questions are still attached and an answered one is reviewed."
+    },
+    {
+     "id": "D6",
+     "summary": "A type the signs show but the filer left out is told in one line, never refused",
+     "class": "within",
+     "why": "The task's own words: good enough to suggest, not to settle."
+    },
+    {
+     "id": "D7",
+     "summary": "A measurement still answers the filing checklist until S1090; tasks filed before this get no list",
+     "class": "within",
+     "why": "It adds to what is asked, and the task speaks of when a task is filed, so earlier tasks are outside it."
+    },
+    {
+     "id": "D8",
+     "summary": "A filing typed FORM=line gets no type and no list; the form is left as it is until F498.T36 removes it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the task's own words: the type field belongs to a task filed as a file and no second one is made, so a line has no type to attach by, and one line has no section to hold questions. The purpose is kept: a file is the default, the plan records no open task as a line, and an open task removes the form. Round 1's block was on an exclusion given with no reason."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -5777,6 +5937,77 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "The request says the types' lists ask the rest, and this landing does not make them do so. The clause says where the other questions belong, not that this task builds them; the building is filed as open S1090. The cut itself is made whole, and holding it back or keeping the twelve meanwhile would withhold what was asked."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S1089": {
+   "section_sha256": "e7d3a70cf51ce89fc1697037322c122e01a224d6e9c1ec30ecf02de7cc509a72",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "Types are suggested from FILES= as well as the line's words, on the existing TYPE= field",
+     "class": "within",
+     "why": "The task asks for types suggested from the files, commands and words the line names, and for no second type field."
+    },
+    {
+     "id": "D1",
+     "summary": "The filer names the sort of work in SORT=, lighter ways included; a filing that names none is refused with the sorts listed",
+     "class": "within",
+     "why": "The task wants only the questions the list's table and lighter ways ask of such work, and has the filer settle; the sort is what the table is keyed by."
+    },
+    {
+     "id": "D2",
+     "summary": "A tier review's carry names no sort and gets each of its lists whole, each question marked with its sorts, the builder answering those of its sort",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The filer is a program that cannot know the sort. No question is dropped, and the marks still limit what is answered to what the list asks of such work, so the purpose is kept."
+    },
+    {
+     "id": "D2b",
+     "summary": "A carry's types are those its words show, with no filer settling them",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task says the signs suggest and the filer settles, but here no person files, so nobody can settle at filing. The types are the ones the existing type field already gets (498 T37), and the task forbids a second one; attaching follows that field. The exception covers program-filed carries alone."
+    },
+    {
+     "id": "D3",
+     "summary": "Questions are read from the page at filing; the lighter ways' numbers are in code pinned by a test; an unreadable page refuses the filing",
+     "class": "within",
+     "why": "How the list's own table and lighter ways are read; nothing asked is dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "Title, what is asked, SETTLED BY, DEEPER WHEN and an empty answer are written; past cases and sources stay on the page",
+     "class": "within",
+     "why": "The task asks for the questions to go into the task, and each goes in with what is needed to answer it."
+    },
+    {
+     "id": "D5",
+     "summary": "An unanswered list is part of the unfilled stub and owes no plan review; the plan lint reads the answers alone",
+     "class": "within",
+     "why": "How the attached text sits with existing tools; the questions are still attached and an answered one is reviewed."
+    },
+    {
+     "id": "D6",
+     "summary": "A type the signs show but the filer left out is told in one line, never refused",
+     "class": "within",
+     "why": "The task's own words: good enough to suggest, not to settle."
+    },
+    {
+     "id": "D7",
+     "summary": "A measurement still answers the filing checklist until S1090; tasks filed before this get no list",
+     "class": "within",
+     "why": "It adds to what is asked, and the task speaks of when a task is filed, so earlier tasks are outside it."
+    },
+    {
+     "id": "D8",
+     "summary": "A filing typed FORM=line gets no type and no list; the form is left as it is until F498.T36 removes it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the task's own words: the type field belongs to a task filed as a file and no second one is made, so a line has no type to attach by, and one line has no section to hold questions. The purpose is kept: a file is the default, the plan records no open task as a line, and an open task removes the form. Round 1's block was on an exclusion given with no reason."
     }
    ],
    "verdict": "CLEAR"

@@ -6,8 +6,8 @@
 // speed/tooling]` is `kind: speed/tooling`, `[bugfix]` is `bugfix: yes`. `TYPE=`, `WAITS=` (each task by its id, `S118` or `F123.T118`)
 // and `FILES=` are `type`, `waits-on` and `touches`; a feature's title may give its waits as a line does, `(waits: T07 lands)`, which goes
 // to `waits-on`; the research line is `research`. From the features' new layout on a filing must give its
-// type, in `TYPE=` or in the SECTION= file's header ([`typed`]). What a line's plan section would hold is the text
-// under the header, with `{T}` for the id as a plan section writes it, `T06`: every reader of a section knows its headings by that bare
+// type, in `TYPE=` or in the SECTION= file's header ([`typed`]), and the questions of its types go after its text
+// ([`super::questions`]). What a line's plan section would hold is the text under the header, with `{T}` for the id as a plan section writes it, `T06`: every reader of a section knows its headings by that bare
 // id (`plan_text::leading_tasks`), so one opening `F498.T06` would be in no task's section (T34). A SECTION= file may open with a header of
 // its own, whose fields are added, `{T}` there the whole id.
 //
@@ -263,21 +263,22 @@ fn composed(said: &Said, (own, id): (&str, &str), env: Env) -> Result<(String, S
 }
 
 // PROCESS: TASK_IS_ITS_OWN_FILE.type_owed
-// The `type` that the filing in `home` writes, `line` the task's as a line, `text` what goes under its header: `TYPE=` as it is given where the
-// layout owes none; else its types as the list has them, "" where `text`'s own header gives them. A filing that gives none is refused with
-// what the signs of its line suggest; one whose caller is asked for no kind (`need`), a tier review's carry, takes what they show, and is
-// refused where they show nothing, which its reader answers by hand.
+// The `type` that the filing in `home` writes, and the task's types: `line` is the task's as a line with its FILES=, `text` what goes under
+// its header. It writes `TYPE=` as it is given where the layout owes none; else the types as the list has them, "" where `text`'s own header
+// gives them. A filing that gives none is refused with what the signs of its line suggest, and the sorts of work their question lists go by;
+// one whose caller is asked for no kind (`need`), a tier review's carry, takes what they show, and is refused where they show nothing, which
+// its reader answers by hand.
 fn typed(
     home: &Home,
     (line, text): (&str, &str),
     (env, need): (Env, bool),
-) -> Result<String, Reply> {
+) -> Result<(String, String), Reply> {
     let given = env("TASK_TYPE").unwrap_or_default();
     let given = super::one_line(&given);
     let given = strip(&given);
     let (root, rel) = lookup::place_of(&home.d);
     if !work_type::owed_at(At::Tree(&root), &rel).map_err(|why| refusal(&why))? {
-        return Ok(given.to_owned());
+        return Ok((given.to_owned(), given.to_owned()));
     }
     // a header that does not read is refused where the file is composed
     let header = task_file::split(text).map_or(Vec::new(), |(fields, _)| fields);
@@ -287,19 +288,22 @@ fn typed(
     let named =
         |types: &str| work_type::named(types).map_err(|why| refusal(&format!("TYPE=: {why}")));
     if let Some((_, own)) = own.filter(|_| given.is_empty()) {
-        return named(own).map(|_| String::new());
+        return named(own).map(|types| (String::new(), types));
     }
     if !given.is_empty() {
-        return named(given);
+        return named(given).map(|types| (types.clone(), types));
     }
     let signs = work_type::of(line);
     if !need && !signs.is_empty() {
-        return Ok(signs);
+        return Ok((signs.clone(), signs));
     }
     let like = if signs.is_empty() {
         String::new()
     } else {
-        format!("; its line shows TYPE=\"{signs}\"")
+        // a page that does not read is refused once the type is given
+        let sorts = super::questions::sorts(&root, &signs).ok().flatten();
+        let sorts = sorts.map_or(String::new(), |s| format!(", and SORT=, one of {s}"));
+        format!("; its line shows TYPE=\"{signs}\"{sorts}")
     };
     Err(refusal(&format!(
         "a task's file says what its work is on (498 FR-002): give TYPE=, {}{like}",
@@ -365,8 +369,13 @@ pub(super) fn cli(
     let touches = super::procedure::touched(&line).unwrap_or_default();
     let (title, waits_on) = waiting(line.clone(), &home)?;
     let (tags, title, warned) = tags(&title);
-    let text = format!("{base}{extra}");
-    let work = typed(&home, (&line, &text), (env, need_kind))?;
+    let mut text = format!("{base}{extra}");
+    let files = env("TASK_FILES").unwrap_or_default();
+    let shows = format!("{line} {}", super::one_line(&files));
+    let (work, types) = typed(&home, (&shows, &text), (env, need_kind))?;
+    let asked = super::questions::asked(&root, (&types, &text), env, need_kind);
+    text += &asked.map_err(|why| refusal(&why))?;
+    let also = super::questions::also(&shows, &types);
     let said = Said {
         title,
         tags,
@@ -382,6 +391,9 @@ pub(super) fn cli(
     let tree = in_flight::hold(&root).map_err(raise)?;
     let (own, mut done) = filed(&root, (&home, &said), quick, env, wrote)?;
     drop(tree);
+    if done.code == 0 {
+        done.stderr.insert_str(0, &also);
+    }
     done.stderr.insert_str(0, &wrapped);
     let done = super::fold::told(&root, &home.d, &own, &line, env, done);
     let done = super::paused(&root, &home.d, &own, done, env);

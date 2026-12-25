@@ -389,6 +389,10 @@
       "why": "quick's checks over a filing, the filing's"
     },
     {
+      "tests": "rust/gate/crates/task_add/src/task_add/tests/questions.rs",
+      "why": "the questions of a task's types that make task-add writes into its file, QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing; the ranking reads none of them"
+    },
+    {
       "tests": "rust/gate/crates/task_add/src/task_add/tests/regresses.rs",
       "why": "the regresses tag's form, the filing's"
     },

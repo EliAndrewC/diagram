@@ -29,6 +29,7 @@ pub use lint::red_exit_unrouted;
 mod merge;
 mod once;
 mod procedure;
+pub mod questions;
 pub use merge::{merge_carried, merge_files, Carried};
 mod record;
 pub use {

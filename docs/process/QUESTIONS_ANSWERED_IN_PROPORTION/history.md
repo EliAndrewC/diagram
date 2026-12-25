@@ -48,3 +48,13 @@
 - **Rejected**: a lighter way made up here for the other eight: most of them already ask less of their smaller kinds of work, by a
   column of their own, and no task has yet answered one of them.
 - **Reopens**: the trial of the first lists (S1092) finding that small work answers questions that change nothing.
+
+## The questions go into the task as it is filed (2026-12-25, S1089)
+
+- **Weighed**: how a tool learns which column of a list's table a task falls under, and where the questions stand.
+- **Rejected**: the sort guessed from the line's words: nothing measured says which words show it, and a wrong guess drops questions unseen.
+- **Rejected**: every question attached to every task, for its builder to choose from: the table and the lighter ways exist to ask less.
+- **Rejected**: a link to the list alone: S1090's check needs a place for each answer, and the table would be left to whoever answers.
+- **Taken**: `attached_at_filing`, for the Hook and Measurement lists; S1090 attaches the others.
+- **Taken**: a list nobody has answered is part of the task's unfilled stub, so attaching one makes no plan review owed by itself.
+- **Reopens**: the trial (S1092) reporting; or a list whose lighter way fits neither of the two forms the tool knows.

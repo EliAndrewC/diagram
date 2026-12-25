@@ -164,9 +164,11 @@ pub fn stub_block(task: &str, block: &str) -> bool {
         }
         text.to_owned()
     };
-    // the filing checklist as `make task-add` wrote it, its last item still the builder's
+    // the filing checklist as `make task-add` wrote it, its last item still the builder's; and the question lists as it wrote them, none answered
     let block = bare(block);
-    if super::checklist::filed(&block, task).is_some_and(|f| f == block) {
+    if super::checklist::filed(&block, task).is_some_and(|f| f == block)
+        || super::questions::filed(&block, task)
+    {
         return true;
     }
     let stubs = stubs(task);
@@ -195,8 +197,9 @@ pub fn without_stub(plan: &str, task: &str) -> Result<Option<String>, ()> {
     if !headed(plan) {
         return Ok(None);
     }
-    // the filing checklist as filed goes with the stub it was written after
-    let plan = &super::checklist::without_filed(plan, task);
+    // the filing checklist and the question lists as filed go with the stub they were written after
+    let plan = super::checklist::without_filed(plan, task);
+    let plan = &super::questions::without_filed(&plan, task);
     // each wording a stub may stand in, removed only where it is found byte for byte
     for stub in stubs(task) {
         let stub = stub.trim_end_matches('\n');
