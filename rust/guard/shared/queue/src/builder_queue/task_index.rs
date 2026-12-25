@@ -135,10 +135,7 @@ pub fn spec_facts(dirs: &[PathBuf]) -> Vec<Facts> {
 // `staging`'s commit and its feature directories' tree ids by name, read by one `rev-parse` and one `ls-tree`: `None` where
 // either fails.
 pub(crate) fn generations(clone: &Path) -> Option<(String, BTreeMap<String, String>)> {
-    let at = format!("{}^{{commit}}", super::facts::STAGING);
-    let commit = super::facts::git_ok(clone, &["rev-parse", "--verify", "-q", &at])?
-        .trim()
-        .to_owned();
+    let commit = l7r_os::ref_tips::id(clone, super::facts::STAGING)?;
     // the folders of features under `specs/open/` and `specs/closed/` are listed beside the spec root: git names what stands in them, not
     // the folders themselves
     let homes = l7r_records::features::spec_dir::folders();

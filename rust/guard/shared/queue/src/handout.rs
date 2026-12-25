@@ -39,6 +39,7 @@ pub fn owed(common: &Path, held: &[Tree]) -> Vec<Repair> {
 // each question of one command.
 #[must_use]
 pub fn owed_in(read: &l7r_lane::lane_wake::Reading, held: &[Tree]) -> Vec<Repair> {
+    let _tips = l7r_os::ref_tips::Reading::begin(); // as `repairs::offer`'s
     let offer = repairs::offer_in(held, read);
     let runners: Vec<String> = repairs::runner_owned_read(read)
         .into_iter()

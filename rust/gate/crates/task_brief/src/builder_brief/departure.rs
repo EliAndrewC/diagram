@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use l7r_queue::builder_queue::light::Lights;
-use l7r_queue::builder_queue::policy;
+use l7r_queue::builder_queue::{memo, policy};
 use l7r_queue::sched_escape;
 use l7r_text::builder_pool;
 
@@ -61,6 +61,7 @@ pub(super) fn departure(
     if own {
         return Ok(None);
     }
+    let _memo = memo::Scope::begin(); // the walk over the ranking asks each piece the same of `staging` and `develop`
     let r = policy::ranked(clone, "");
     let name = format!("{key} {}", tasks.join(","));
     // the pick is the first piece a brief takes, as `make builder-next` offers it (`offered.rs`)

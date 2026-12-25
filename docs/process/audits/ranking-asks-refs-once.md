@@ -1,0 +1,20 @@
+---
+kind: adopted
+title: a ranking asks git once where a branch stands
+for: the lane worker, make builder-next, make builder-brief and the watchdog start far fewer git processes (standalone S1603)
+measured: 2026-12-25
+first-audit: the asks of where staging and develop stand in one make builder-next, by git's trace, and their share of all git calls by S1573's sampler
+measurement: one make builder-next over the live state under git's trace - 595 git processes before, 297 of them asking where staging or develop stands; 354 after, 13 of them asking. One run of each, 80 minutes apart, the pool's state not the same. The seconds were not compared, the new code having run in an unoptimized build
+command: GIT_TRACE=<file> make builder-next, then count the file's rev-parse lines that name refs/heads/staging, refs/heads/develop or a commit's :specs
+falsifier: a ranking whose asks grow again with the features it reads, or a pick made on a tip of staging older than the ranking
+threshold: more than 40 such asks in one make builder-next (a GUESS), or one such pick
+cost: a branch that moves during a ranking is seen by the next one
+last-audited: never
+cadence-days: 30
+---
+
+`rust/guard/shared/os/src/ref_tips.rs`. Each ranking starts with nothing, so an answer is never older than the ranking. The walk that follows a
+ranking, and the lane's list of open repairs, hold an answer for their own length too.
+
+Not taken: the answer kept for some seconds across rankings in the lane worker. It saves a few asks a ranking, and a pick could then rest on a
+branch that has moved.

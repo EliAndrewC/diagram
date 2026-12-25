@@ -384,6 +384,7 @@ fn walked<'a>(
 }
 
 fn said(p: &Pool, r: &policy::Ranking, pad: &str, builders: usize) -> Said {
+    let _memo = queue::memo::Scope::begin(); // the walk asks each pick the same of `staging` and `develop`
     let (all, taken) = crate::builder_brief::offered::of(p, r); // the runner's picks and the built ones passed over
     let walk = walked(p, &all, builders);
     // while every take is refused for the clone's own commits no pick is named, the refusal and its route said instead

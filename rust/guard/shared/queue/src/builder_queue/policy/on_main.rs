@@ -644,11 +644,12 @@ fn placed(
         if left.is_empty() {
             break;
         }
-        // what `rev` lacks of them (`^rev` then the commits); `--ignore-missing` would read a missing `rev` as lacking all
-        let lacks = git(clone, &["rev-parse", "--verify", "--quiet", rev], &[]).and_then(|_| {
+        // what `rev` lacks of them (`^rev` then the commits); `--ignore-missing` would read a missing `rev` as lacking all, so its
+        // commit is asked first, once a ranking (`l7r_os::ref_tips`)
+        let lacks = l7r_os::ref_tips::id(clone, rev).and_then(|tip| {
             git(
                 clone,
-                &["rev-list", "--ignore-missing", "--not", rev, "--not"],
+                &["rev-list", "--ignore-missing", "--not", &tip, "--not"],
                 &left,
             )
         });

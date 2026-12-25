@@ -132,9 +132,9 @@ fn what_is_made_of_a_root_is_made_once_while_it_stands() {
     put(root, "specs/9-x/tasks.md", "- [ ] T1 one\n");
     let times = std::cell::Cell::new(0);
     let made = |what: &str| {
-        of_root(root, "main", what, || {
+        of_root(root, "main", what, |at| {
             times.set(times.get() + 1);
-            super::super::TextsAt::new(root, "main").get("9").to_owned()
+            super::super::TextsAt::new(root, at).get("9").to_owned()
         })
     };
     assert_eq!((made("a"), times.get()), ("- [ ] T1 one\n".to_owned(), 1));
@@ -147,16 +147,16 @@ fn what_is_made_of_a_root_is_made_once_while_it_stands() {
     assert_eq!((made("a"), times.get()), ("- [ ] T1 two\n".to_owned(), 5));
     let _ = read(root, "main", &many());
     let mut moving = 0;
-    let moves = of_root(root, "main", "c", || {
+    let moves = of_root(root, "main", "c", |at| {
         moving += 1;
         put(root, "specs/9-x/tasks.md", "- [ ] T1 three\n");
-        "three".to_owned()
+        super::super::TextsAt::new(root, at).get("9").to_owned()
     });
-    assert_eq!(moves, "three");
-    let next = |text: &str| of_root(root, "main", "c", || text.to_owned());
+    assert_eq!(moves, "- [ ] T1 two\n", "read at the root it is kept under");
+    let next = |text: &str| of_root(root, "main", "c", |_| text.to_owned());
     assert_eq!((next("four").as_str(), moving), ("four", 1));
     let _ = read(root, "main", &many());
-    let cut = of_root(root, "main", "c", || {
+    let cut = of_root(root, "main", "c", |_| {
         failed();
         String::new()
     });
@@ -228,4 +228,46 @@ fn a_directory_outside_the_spec_root_is_left_to_git() {
         Some(vec!["specs/open/a.md".to_owned()])
     );
     assert_eq!(asked("docs/specs/"), None);
+}
+
+// Would catch: a ranking's reads each asking git where the branch stands, a text made in it asking again, and a branch that moves in it
+// read at two commits or leaving a text of the one kept as the other's.
+#[test]
+fn a_ranking_asks_where_a_branch_stands_once_and_reads_it_at_one_commit() {
+    let t = TempDir::new("specs-listed-ranking");
+    let root = t.path();
+    run(root, &["init", "-q", "-b", "main"]);
+    put(root, "specs/9-x/tasks.md", "- [ ] T1 ranking one\n");
+    let rev = "refs/heads/main";
+    let one = |rels: &[String]| text(read(root, rev, rels), "9-x/tasks.md").unwrap();
+    let made = |what: &str| {
+        of_root(root, rev, what, |at| {
+            super::super::TextsAt::new(root, at).get("9").to_owned()
+        })
+    };
+    let asked = std::rc::Rc::new(Cell::new(0));
+    let count = std::rc::Rc::clone(&asked);
+    let answers = std::rc::Rc::new(move |cmd: &Command, _: &str| {
+        let asks = cmd.get_args().any(|a| a == "rev-parse");
+        count.set(count.get() + usize::from(asks));
+        None
+    });
+    let reading = ref_tips::Reading::begin();
+    let before = l7r_os::spawn::answering(Some(answers));
+    for rels in [&many()[..], &many()[..1], &many()[..1]] {
+        assert_eq!(one(rels), "- [ ] T1 ranking one\n");
+    }
+    for what in ["a", "b", "a"] {
+        assert_eq!(made(what), "- [ ] T1 ranking one\n");
+    }
+    l7r_os::spawn::answering(before);
+    assert_eq!(asked.get(), 2, "the commit, and its spec root");
+    put(root, "specs/9-x/tasks.md", "- [ ] T1 ranking two\n");
+    let still = (one(&many()[..1]), made("c"));
+    let first = "- [ ] T1 ranking one\n".to_owned();
+    assert_eq!(still, (first.clone(), first));
+    drop(reading);
+    let moved = (one(&many()), made("c"));
+    let second = "- [ ] T1 ranking two\n".to_owned();
+    assert_eq!(moved, (second.clone(), second));
 }

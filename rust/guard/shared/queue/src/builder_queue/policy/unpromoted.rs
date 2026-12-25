@@ -22,17 +22,7 @@ pub(super) fn held_back(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed
         return;
     }
     // no develop: the handout refuses on its own (`builder_tree/base.rs`), so nothing is held back here for it
-    if git_ok(
-        g.clone,
-        &[
-            "rev-parse",
-            "-q",
-            "--verify",
-            &format!("{DEVELOP}^{{commit}}"),
-        ],
-    )
-    .is_none()
-    {
+    if l7r_os::ref_tips::id(g.clone, DEVELOP).is_none() {
         return;
     }
     let mut keys: Vec<&str> = out

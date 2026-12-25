@@ -388,18 +388,15 @@ pub(super) fn empty_apply(common: &Path, r: &Repair) -> Option<String> {
             .filter(|o| o.status.success())
             .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
     };
-    let tree = read(&[
-        "rev-parse",
-        "-q",
-        "--verify",
-        &format!("{STAGING}^{{tree}}"),
-    ])?;
+    // staging's commit and its tree are asked once for all the repairs of a reading, and each merge is made onto that same commit
+    let staging = l7r_os::ref_tips::pinned(common, STAGING);
+    let tree = l7r_os::ref_tips::id(common, &format!("{staging}^{{tree}}"))?;
     for c in &r.changes {
         if deletions_only(common, c) {
             return None;
         }
         let base = format!("--merge-base={c}^");
-        let merged = read(&["merge-tree", "--write-tree", &base, STAGING, c])?;
+        let merged = read(&["merge-tree", "--write-tree", &base, &staging, c])?;
         if merged.lines().next() != Some(tree.as_str()) {
             return None;
         }

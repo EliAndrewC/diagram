@@ -17,3 +17,28 @@ pub fn no_repository(dir: &Path) {
     let apart = dir.join("elsewhere");
     git(&apart, &["init", "-q"]);
 }
+
+// What `read` gave, and each `rev-parse` it asked git of where `staging` or `develop` stands, or of a commit's tree, as it was named.
+pub fn branch_asks<T>(read: impl FnOnce() -> T) -> (T, Vec<String>) {
+    let asks = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+    let seen = std::rc::Rc::clone(&asks);
+    let answers = std::rc::Rc::new(move |cmd: &std::process::Command, _: &str| {
+        let args: Vec<_> = cmd.get_args().map(|a| a.to_string_lossy()).collect();
+        let branch = |a: &str| {
+            [l7r_text::names::STAGING, "refs/heads/develop"]
+                .iter()
+                .any(|b| a.starts_with(b))
+                || a.ends_with("^{tree}")
+        };
+        if args.iter().any(|a| a == "rev-parse") {
+            let named = args.iter().filter(|a| branch(a)).map(ToString::to_string);
+            seen.borrow_mut().extend(named);
+        }
+        None
+    });
+    let before = l7r_os::spawn::answering(Some(answers));
+    let out = read();
+    l7r_os::spawn::answering(before);
+    let asks = asks.borrow().clone();
+    (out, asks)
+}

@@ -8,6 +8,43 @@ use super::{ask, run};
 use crate::told::layout_world;
 use crate::world::common_of;
 
+// Asserts POOL_TREES_KEPT_BUSY.next_named: the pick is named with its command, its tasks read on `staging`.
+// Would catch: a ranking, or the walk over it, asking git where `staging` or `develop` stands once for each feature it reads.
+#[test]
+fn builder_next_asks_where_the_branches_stand_as_often_for_many_features_as_for_few() {
+    let (_dir, root) = layout_world("queue-walk-asks");
+    let staged = r#"{"hand-in-base": {"state": "staged"}, "start-base": {"state": "develop"}}"#;
+    put(&root, "docs/settings/switches.json", staged);
+    // enough features that their files are read over one listing of the spec root, as the repository's are
+    let asked = |features: usize| {
+        for n in 0..features {
+            let dir = format!("specs/{}-x", 9001 + n);
+            put(&root, &format!("{dir}/tasks.md"), "- [ ] T01 open\n");
+            let line = "T01 fix crates=rust/guard files=-\n";
+            put(&root, &format!("{dir}/queue.txt"), line);
+        }
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-qm", "tasks"]);
+        for name in ["refs/heads/staging", "refs/heads/develop"] {
+            git(&root, &["update-ref", name, "HEAD"]);
+        }
+        let count = std::rc::Rc::new(std::cell::Cell::new(0));
+        let asks = std::rc::Rc::clone(&count);
+        let answers = std::rc::Rc::new(move |cmd: &std::process::Command, _: &str| {
+            let asked = cmd.get_args().any(|a| a == "rev-parse");
+            asks.set(asks.get() + usize::from(asked));
+            None
+        });
+        let before = l7r_os::spawn::answering(Some(answers));
+        let r = run("builder-next", &[], &root, "", 3);
+        let said = r.stdout + &r.stderr;
+        l7r_os::spawn::answering(before);
+        assert!(said.contains("make builder-brief T=T01 F=9001"), "{said}");
+        count.get()
+    };
+    assert_eq!(asked(20), asked(40));
+}
+
 // Asserts POOL_TREES_KEPT_BUSY.next_named.
 // Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]

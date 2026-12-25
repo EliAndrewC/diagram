@@ -873,7 +873,10 @@ fn an_empty_apply_repair_moot_would_refuse_stays_offered() {
         .map(|l| l + "\n")
         .concat(),
     );
-    let o = offer(&common, &[]);
+    let (o, asks) = crate::testkit::branch_asks(|| offer(&common, &[]));
+    // Would catch: a branch, or `staging`'s tree, asked of git once for each repair it is held against (r2 and r3 here)
+    let tree = sha(&checkout, "refs/heads/staging") + "^{tree}";
+    assert_eq!(asks, ["refs/heads/develop", "refs/heads/staging", &tree]);
     // r1's ruling asks work, r3 only deletes: offered; r2's accept is answered by the change on staging: passed over
     assert_eq!(ids(&o.ready), ["r1", "r3"]);
     assert_eq!(o.passed.len(), 1, "{o:?}");

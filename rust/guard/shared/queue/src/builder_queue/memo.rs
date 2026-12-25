@@ -9,6 +9,8 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
+use l7r_os::ref_tips::Reading;
+
 // A reading kept: what it is and where it was read, to the reading.
 type Kept = HashMap<(&'static str, PathBuf), Box<dyn Any>>;
 
@@ -19,15 +21,20 @@ thread_local! {
     static KEPT: RefCell<Kept> = RefCell::new(HashMap::new());
 }
 
-// A ranking's length: readings are kept while it stands, and dropped with the outermost.
+// A ranking's length: readings are kept while it stands, and dropped with the outermost. Where a branch stands is asked anew by each, the
+// inner too ([`Reading`] says why).
 #[must_use = "the memo lasts only while the scope is held"]
-pub struct Scope(());
+pub struct Scope {
+    _tips: Reading,
+}
 
 impl Scope {
     // A scope begun on this thread.
     pub fn begin() -> Self {
         DEPTH.set(DEPTH.get() + 1);
-        Self(())
+        Self {
+            _tips: Reading::begin(),
+        }
     }
 }
 
@@ -97,6 +104,33 @@ mod tests {
         assert_eq!(after, 3, "the inner scope's end keeps the outer's");
         drop(outer);
         assert_eq!(kept("n", at, read), 6);
+    }
+
+    // Would catch: a ranking whose reads each ask git where `staging` stands, and one given the answer of the walk it is made in, older
+    // than the print of the refs it is kept under.
+    #[test]
+    fn a_ranking_asks_where_staging_stands_once_and_for_itself() {
+        let clone = l7r_os::testkit::clone_at("memo-tips");
+        let git = |args: &[&str]| crate::builder_queue::facts::git_ok(&clone, args).unwrap();
+        let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+        let commit = ["commit", "-q", "--allow-empty", "-m", "more"];
+        let moved = || {
+            git(&[&who[..], &commit[..]].concat());
+            git(&["update-ref", l7r_text::names::STAGING, "HEAD"]);
+            git(&["rev-parse", "HEAD"]).trim().to_owned()
+        };
+        let tip = || l7r_os::ref_tips::id(&clone, l7r_text::names::STAGING).unwrap();
+        let first = moved();
+        let walk = Scope::begin();
+        assert_eq!(tip(), first);
+        let second = moved();
+        assert_eq!(tip(), first);
+        let ranking = Scope::begin();
+        assert_eq!(tip(), second);
+        drop(ranking);
+        assert_eq!(tip(), first);
+        drop(walk);
+        assert_eq!(tip(), second);
     }
 
     // Would catch: a knob read from another tree's record or outliving its ranking, or one that cannot be read taken for a word.

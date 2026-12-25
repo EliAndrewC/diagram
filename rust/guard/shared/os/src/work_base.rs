@@ -29,7 +29,7 @@ fn line(dir: &Path, args: &[&str]) -> String {
 }
 
 fn stands(dir: &Path, name: &str) -> bool {
-    !line(dir, &["rev-parse", "-q", "--verify", name]).is_empty()
+    crate::ref_tips::id(dir, name).is_some()
 }
 
 // The branch work in `dir`'s repository is compared with.

@@ -4,8 +4,8 @@
 // thousands of names, each file in the three places a feature may stand.
 //
 // So a call that asks many names lists the spec root once and reads its files by id. What is kept in the process answers later calls:
-// the listing under the id of the tree it lists, asked of git at every call so that a moved branch is seen, and each file's text under
-// its own id. An id names its content, so neither can go stale; both are dropped as the listings that name them are replaced. Of the
+// the listing under the id of the tree it lists, asked of git at every call, or once a ranking (`l7r_os::ref_tips`), so that a moved
+// branch is seen, and each file's text under its own id. An id names its content, so neither can go stale; both are dropped as the listings that name them are replaced. Of the
 // commits asked by their ids the last few listings are kept (`recent.rs`), so that a filing's two ends, read in turn, are listed once each.
 
 use std::cell::Cell;
@@ -15,6 +15,7 @@ use std::process::Command;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use crate::features::recent::{is_id, Recent};
+use l7r_os::ref_tips;
 
 // The names from which a call lists the spec root rather than asks git by name: a listing and its `rev-parse` cost about what 48 names
 // do (0.06 s against 1.2 ms a name, 2026-12-24). A GUESS knob: it moves cost alone, the texts read are the same.
@@ -66,10 +67,11 @@ impl Kept {
         self.listings.values().chain(commits)
     }
 
-    // Whether a listing is kept that may be `rev`'s: its own by its name, or any commit's where it is a commit's id.
+    // Whether a listing is kept that may be `rev`'s: its own by its name, or any there where it is a commit's id.
     fn may_hold(&self, dir: &Path, rev: &str) -> bool {
         if is_id(rev) {
-            self.commits.iter().any(|((d, _), _)| d == dir)
+            let named = self.listings.keys().any(|(d, _)| d == dir);
+            named || self.commits.iter().any(|((d, _), _)| d == dir)
         } else {
             let key = (dir.to_path_buf(), rev.to_owned());
             self.listings.contains_key(&key)
@@ -101,31 +103,29 @@ fn git(dir: &Path, args: &[&str]) -> Option<String> {
     Some(String::from_utf8_lossy(&said).into_owned())
 }
 
-// The id of `rev`'s spec root; none where it has none.
+// The id of `rev`'s spec root, asked once a ranking ([`ref_tips`]); none where it has none.
 fn root(dir: &Path, rev: &str) -> Option<String> {
-    let specs = format!("{rev}:specs");
-    let id = git(dir, &["rev-parse", "--verify", "--quiet", &specs])?;
-    Some(id.trim().to_owned())
+    ref_tips::id(dir, &format!("{}:specs", ref_tips::pinned(dir, rev)))
 }
 
 // What `read` makes of `rev`'s spec root alone, told from other readers' by `what`: kept while a listing of that root is, so that a text
-// one ranking asks for many times is put together once. With no listing kept it is read each time.
-pub fn of_root(dir: &Path, rev: &str, what: &str, read: impl FnOnce() -> String) -> String {
-    let Some(id) = kept(|k| k.may_hold(dir, rev))
-        .then(|| root(dir, rev))
+// one ranking asks for many times is put together once. With no listing kept it is read each time. `read` is given the revision to read:
+// the commit `rev` stands at where its text is kept, so that a branch that moves meanwhile gives no text of another root.
+pub fn of_root(dir: &Path, rev: &str, what: &str, read: impl FnOnce(&str) -> String) -> String {
+    let found = kept(|k| k.may_hold(dir, rev))
+        .then(|| ref_tips::id(dir, rev))
         .flatten()
-    else {
-        return read();
+        .and_then(|at| Some((root(dir, &at)?, at)));
+    let Some((id, at)) = found else {
+        return read(rev);
     };
     let key = (id, what.to_owned());
     if let Some(text) = kept(|k| k.made.get(&key).cloned()) {
         return text;
     }
     let before = FAILED.get();
-    let text = read();
-    let whole = FAILED.get() == before;
-    // the reading asks `rev` by its name, so it is this root's only where the name still gives it
-    if whole && root(dir, rev).as_ref() == Some(&key.0) {
+    let text = read(&at);
+    if FAILED.get() == before {
         kept(|k| {
             if k.all().any(|l| l.0 == key.0) {
                 k.made.insert(key, text.clone());

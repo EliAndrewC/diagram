@@ -353,6 +353,7 @@ fn ejects_by_repair(lane: &[Value]) -> std::collections::BTreeMap<&str, Vec<&Val
 // The open repair entries under the git common directory `common`, every one (the module's OPEN), in the order filed.
 #[must_use]
 pub fn open(common: &Path) -> Vec<Repair> {
+    let _tips = l7r_os::ref_tips::Reading::begin(); // each entry asks the same of the two branches
     open_with(
         common,
         &mut l7r_records::features::tasks::TextsAt::new(common, l7r_os::work_base::of(common)),
@@ -546,6 +547,7 @@ fn superseded(
 // held trees.
 #[must_use]
 pub fn offer(common: &Path, held: &[Tree]) -> Offer {
+    let _tips = l7r_os::ref_tips::Reading::begin(); // as [`open`]'s
     offer_in(
         held,
         &l7r_lane::lane_wake::Reading::new(common.to_path_buf()),

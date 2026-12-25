@@ -209,7 +209,12 @@ fn the_2026_11_30_case_a_hand_in_on_develop_is_owed_its_tick_and_one_on_staging_
         ]
         .concat(),
     );
-    let r = ranked(&clone, "");
+    let (r, asks) = crate::testkit::branch_asks(|| ranked(&clone, ""));
+    // Would catch: a reader of the ranking that asks git for itself where a branch stands, as this one did
+    for branch in ["refs/heads/staging", "refs/heads/develop"] {
+        let times = asks.iter().filter(|a| *a == branch).count();
+        assert_eq!(times, 1, "{asks:?}");
+    }
     let offered = names(&r.work);
     for gone in ["461 T207", "461 T210", "462 T582", "462 T604", "462 T611"] {
         assert!(

@@ -10,6 +10,7 @@ pub mod iso;
 pub mod log;
 pub mod os_lock;
 pub mod plan_text;
+pub mod ref_tips;
 pub mod session;
 pub mod sha1;
 pub mod signal;

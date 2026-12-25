@@ -229,14 +229,10 @@ pub fn clear(common: &Path, names: &[String]) -> Result<Vec<String>, String> {
 #[must_use]
 pub fn open_tasks(common: &Path) -> Vec<OpenWork> {
     let clone = knobs::clone_of(common);
-    let mut cmd = std::process::Command::new("git");
-    cmd.arg("-C").arg(&clone);
-    cmd.args(["rev-parse", "--verify", "-q", STAGING]);
-    let said = l7r_os::spawn::output(&mut cmd).ok();
-    let Some(said) = said.filter(|o| o.status.success()) else {
+    // asked once for all the readers of the holds in one ranking
+    let Some(commit) = l7r_os::ref_tips::id(&clone, STAGING) else {
         return open_work::open_work(At::Tree(&clone)).unwrap_or_default();
     };
-    let commit = String::from_utf8_lossy(&said.stdout).trim().to_owned();
     let file = common.join(KEPT);
     if let Some(all) = kept(&file, &commit) {
         return all;

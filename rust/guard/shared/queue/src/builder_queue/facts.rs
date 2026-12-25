@@ -540,7 +540,7 @@ pub(super) fn promoted(
         return BTreeSet::new();
     }
     let what = format!("promoted of {}", l7r_records::features::spec_dir::name(dir));
-    let read = || promoted_text(clone, dir);
+    let read = |at: &str| promoted_text(clone, at, dir);
     // asked of every queue at each ranking, and moved only as `develop` is
     ticked_in(&l7r_records::features::tasks::listed::of_root(
         clone,
@@ -550,8 +550,8 @@ pub(super) fn promoted(
     ))
 }
 
-// The text [`promoted`] reads its boxes in.
-fn promoted_text(clone: &Path, dir: &Path) -> String {
+// The text [`promoted`] reads its boxes in, `develop` read at `at`.
+fn promoted_text(clone: &Path, at: &str, dir: &Path) -> String {
     let open = l7r_records::features::tasks::OPEN;
     let (done, index) = (
         l7r_records::features::tasks::DONE,
@@ -560,7 +560,7 @@ fn promoted_text(clone: &Path, dir: &Path) -> String {
     let spec = l7r_records::features::spec_dir::name(dir);
     let at_develop = |rels: &[String]| {
         let rels: Vec<String> = rels.iter().map(|r| format!("{spec}/{r}")).collect();
-        l7r_records::features::spec_dir::blobs(clone, super::branches::DEVELOP, &rels)
+        l7r_records::features::spec_dir::blobs(clone, at, &rels)
     };
     let first = at_develop(&[open, index, done].map(str::to_owned));
     let read = |rel: &str| first.get(&format!("{spec}/{rel}")).cloned().flatten();
@@ -573,7 +573,7 @@ fn promoted_text(clone: &Path, dir: &Path) -> String {
         |rel: &str| read(rel).or_else(|| more.get(&format!("{spec}/{rel}")).cloned().flatten());
     let open_md = l7r_records::features::archive::tasks_parts::full_with(&both);
     // a finished task that is a file of its own is ticked too (498 T07)
-    let files = task_view::of_named(clone, super::branches::DEVELOP, &spec);
+    let files = task_view::of_named(clone, at, &spec);
     let filed = task_view::lines(&files, false);
     open_md + "\n" + &l7r_records::features::archive::text(&both, done) + "\n" + &filed
 }

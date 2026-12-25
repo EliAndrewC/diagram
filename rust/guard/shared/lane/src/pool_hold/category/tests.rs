@@ -231,7 +231,12 @@ fn the_open_tasks_are_read_at_staging_and_kept_for_its_commit() {
     let text = std::fs::read_to_string(&file).unwrap();
     std::fs::write(&file, text.replace("standalone S20", "standalone S99")).unwrap();
     assert!(names().contains(&"standalone S99".to_owned()));
+    // Would catch: each reader of the holds in a ranking asking git for itself where `staging` stands
+    let ranking = l7r_os::ref_tips::Reading::begin();
+    assert_eq!(names(), names());
     filed("S21");
+    assert!(names().contains(&"standalone S99".to_owned()));
+    drop(ranking);
     let next = names();
     assert!(next.contains(&"standalone S21".to_owned()), "{next:?}");
     assert!(!next.contains(&"standalone S99".to_owned()));

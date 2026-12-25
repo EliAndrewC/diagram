@@ -203,7 +203,7 @@ pub fn all_text(d: &Path) -> Result<String, String> {
 // of a rev no tree has checked out, such as the lane and the repair entries asking what `origin/main` ticks.
 #[must_use]
 pub fn all_text_at(dir: &Path, rev: &str, key: &str) -> String {
-    let read = || TextsAt::new(dir, rev).get(key).to_owned();
+    let read = |at: &str| TextsAt::new(dir, at).get(key).to_owned();
     listed::of_root(dir, rev, &format!("tasks of {key}"), read)
 }
 

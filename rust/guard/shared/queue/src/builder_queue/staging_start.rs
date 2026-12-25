@@ -65,8 +65,7 @@ pub fn staging_start_waiting(
     tasks: &[String],
     waits: &str,
 ) -> Option<String> {
-    let tip = format!("{STAGING}^{{commit}}");
-    git_ok(clone, &["rev-parse", "-q", "--verify", &tip])?;
+    l7r_os::ref_tips::id(clone, STAGING)?;
     tasks.iter().find_map(|t| {
         let (f, id) = l7r_text::names::own(key, t);
         let all = l7r_records::features::tasks::all_text_at(clone, STAGING, f);
