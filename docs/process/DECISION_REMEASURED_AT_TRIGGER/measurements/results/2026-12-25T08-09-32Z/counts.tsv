@@ -1,0 +1,11 @@
+what	count
+live decisions	188
+live decisions with event triggers alone	184
+triggers, event	218
+triggers, date	4
+triggers, landings	3
+triggers, figure	0
+triggers owed	5
+decisions owed (BUILDER_PRE_REVIEW 4 triggers, REVIEWER_CALIBRATION 1)	2
+measurements.jsonl files whose last line names a base	1
+measurements.jsonl files whose last line names none	38

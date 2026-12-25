@@ -23,6 +23,7 @@ fn log(root: &Path, args: &[String]) -> String {
     git_text(root, &args.iter().map(String::as_str).collect::<Vec<_>>())
 }
 
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.counted_from_last_measurement
 // The base commit of `name`'s last `measurements.jsonl` line, where it names one in hex that this clone holds.
 fn last_base(root: &Path, name: &str) -> Option<String> {
     let path = root.join(super::DIR).join(name).join("measurements.jsonl");
@@ -118,6 +119,7 @@ fn figure(name: &str, t: &Value, read: Figure<'_>, owed: &mut Vec<String>) {
     }
 }
 
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed, DECISION_REMEASURED_AT_TRIGGER.owed_not_refused
 // Each of `name`'s triggers read on `today`; `read` given, its figure and event triggers too.
 pub(super) fn due(
     main: &Main<'_>,

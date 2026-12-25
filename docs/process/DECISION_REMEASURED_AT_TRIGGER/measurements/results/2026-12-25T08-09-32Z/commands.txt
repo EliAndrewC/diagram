@@ -1,0 +1,6 @@
+# at d02eff062e, 2026-12-25T08:09Z, from the repository root
+jq -r 'select(.retired==null)|.triggers[].kind' docs/process/*/ident.json | sort | uniq -c
+jq -r 'select(.retired==null)|1' docs/process/*/ident.json | wc -l
+jq -r 'select(.retired==null)|select(all(.triggers[];.kind=="event"))|1' docs/process/*/ident.json | wc -l
+make process-owed
+for f in docs/process/*/measurements.jsonl; do tail -1 "$f" | jq -r '.base // "none"'; done | sort | uniq -c

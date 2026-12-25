@@ -78,6 +78,8 @@
     "Makefile",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/why.md",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",

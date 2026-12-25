@@ -60,6 +60,8 @@
     "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/results/2026-12-25T08-09-32Z/counts.tsv",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/NEW_TASKS_COUNTED_BY_KIND/CLAUDE.md",
     "docs/process/NEW_TASKS_COUNTED_BY_KIND/refs.json",
     "docs/process/NEW_TASKS_COUNTED_BY_KIND/why.md",

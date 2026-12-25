@@ -4365,6 +4365,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T77": {
+   "section_sha256": "d16f2a34348493b55b4671af685a622fb174eac8eca7c8136b1fe4b435c900ad",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "One new ident written from the code as it stands and the named sources, rules cited where carried; documents and comments alone",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented and annotated in the code and documents, as a documentation task; FR-003, FR-005 and FR-006 say the same."
+    },
+    {
+     "id": "Decision 1",
+     "summary": "An ident of its own, after comparison with REVIEWER_CALIBRATION, MECHANISM_ARRIVES_WITH_AUDIT, DECISION_RECORDED_WHERE_MADE and DECISION_SELF_ASSESSED",
+     "class": "within",
+     "why": "The GM asked for a new ident where a thing is a new decision, and for a check whether it already exists elsewhere; the block makes that check and gives the difference for each."
+    },
+    {
+     "id": "Decision 2",
+     "summary": "Findings 24.10 and 24.11 give three rules; a fourth, landing_is_a_ticked_box, is added from 490 T14, a source finding 24.10 names",
+     "class": "within",
+     "why": "Both findings are carried whole, and the added rule is a choice made in the span the GM asked to have documented, from a named source (FR-004). It widens the group and drops nothing."
+    },
+    {
+     "id": "Decision 3",
+     "summary": "The card says landings are counted on develop, as the code does; the process-idents parts that said origin/main are corrected, dated figures keeping their range",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented. 479 D12's origin/main is the earlier wording; correcting documents changes no tool (FR-006)."
+    },
+    {
+     "id": "Decision 4",
+     "summary": "why.md says that no source records why a due decision refuses nothing",
+     "class": "within",
+     "why": "FR-004 requires exactly this where no source records a reason."
+    },
+    {
+     "id": "Decision 5",
+     "summary": "The ident's own trigger is an event, a decision found out of date by hand while no trigger was due; label RULED",
+     "class": "within",
+     "why": "479 D12 provides the event kind for a case in words, and 479 FR-011 quotes the GM asking for triggers by time and by tasks landed, which is the ruling the label names. The event is the failure the decision exists to prevent."
+    },
+    {
+     "id": "Found and left 1",
+     "summary": "A measurement with no base does not clear its landings trigger; not fixed here, filed as S12, before T92",
+     "class": "within",
+     "why": "FR-006 settles it: no tool's behavior changes and a fault found becomes a task. It is filed with a landing point."
+    },
+    {
+     "id": "Found and left 2",
+     "summary": "REVIEWER_CALIBRATION is owed a new measurement; not taken here, filed as S11, before T92",
+     "class": "within",
+     "why": "The request is to document decisions, not to re-measure another one; the owed measurement is filed as a task."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -4730,6 +4786,12 @@
   },
   "### T95 Approach (checklist part A)": {
    "sha256": "5a8e5b270b46f2df1afa15c331a63677f298c3d0a93c76633154bdf5608408f5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T77 Approach (checklist part A)": {
+   "sha256": "7b0a78c98873b409e93d887ea2996afe6cf6e30f4a09d79858cb34ac610c2d3c",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -9448,6 +9510,64 @@
      "summary": "The finding's outcome names the rule",
      "class": "within",
      "why": "SC-001 and SC-002 require each finding to have an outcome naming its rule."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T77 (the group of `findings/DECISION_REMEASURED_AT_TRIGGER.jsonl`, the survey of 2026-12-24)",
+    "### T77 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "One new ident written from the code as it stands and the named sources, rules cited where carried; documents and comments alone",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented and annotated in the code and documents, as a documentation task; FR-003, FR-005 and FR-006 say the same."
+    },
+    {
+     "id": "Decision 1",
+     "summary": "An ident of its own, after comparison with REVIEWER_CALIBRATION, MECHANISM_ARRIVES_WITH_AUDIT, DECISION_RECORDED_WHERE_MADE and DECISION_SELF_ASSESSED",
+     "class": "within",
+     "why": "The GM asked for a new ident where a thing is a new decision, and for a check whether it already exists elsewhere; the block makes that check and gives the difference for each."
+    },
+    {
+     "id": "Decision 2",
+     "summary": "Findings 24.10 and 24.11 give three rules; a fourth, landing_is_a_ticked_box, is added from 490 T14, a source finding 24.10 names",
+     "class": "within",
+     "why": "Both findings are carried whole, and the added rule is a choice made in the span the GM asked to have documented, from a named source (FR-004). It widens the group and drops nothing."
+    },
+    {
+     "id": "Decision 3",
+     "summary": "The card says landings are counted on develop, as the code does; the process-idents parts that said origin/main are corrected, dated figures keeping their range",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented. 479 D12's origin/main is the earlier wording; correcting documents changes no tool (FR-006)."
+    },
+    {
+     "id": "Decision 4",
+     "summary": "why.md says that no source records why a due decision refuses nothing",
+     "class": "within",
+     "why": "FR-004 requires exactly this where no source records a reason."
+    },
+    {
+     "id": "Decision 5",
+     "summary": "The ident's own trigger is an event, a decision found out of date by hand while no trigger was due; label RULED",
+     "class": "within",
+     "why": "479 D12 provides the event kind for a case in words, and 479 FR-011 quotes the GM asking for triggers by time and by tasks landed, which is the ruling the label names. The event is the failure the decision exists to prevent."
+    },
+    {
+     "id": "Found and left 1",
+     "summary": "A measurement with no base does not clear its landings trigger; not fixed here, filed as S12, before T92",
+     "class": "within",
+     "why": "FR-006 settles it: no tool's behavior changes and a fault found becomes a task. It is filed with a landing point."
+    },
+    {
+     "id": "Found and left 2",
+     "summary": "REVIEWER_CALIBRATION is owed a new measurement; not taken here, filed as S11, before T92",
+     "class": "within",
+     "why": "The request is to document decisions, not to re-measure another one; the owed measurement is filed as a task."
     }
    ]
   }

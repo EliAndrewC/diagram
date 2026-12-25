@@ -124,9 +124,10 @@ ident's `measurements.jsonl`: its `date`, its `command` as run, the guards and t
 - `about`, `"maps"` on a decision about how maps are drawn and left out of every other; no tool reads it.
 - `values`, where a value stands: each `{name, value, date, measurement, at}`. `measurement` is its line in `measurements.jsonl`, or
   `null`. `at` is the code item that holds it (plan D13).
+<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed -->
 - `triggers`, one or more (plan D12), each of four kinds:
   - `{"kind": "date", "due": "YYYY-MM-DD"}`: due on that day.
-  - `{"kind": "landings", "count": <n>, "since": "YYYY-MM-DD"}`: due once n tasks have landed on `origin/main` since that day.
+  - `{"kind": "landings", "count": <n>, "since": "YYYY-MM-DD"}`: due once n tasks have landed on `develop` since that day.
   - `{"kind": "figure", "target": "<make target>", "figure": "<a pattern whose first group is the number>", "above": <n>}`, or
     `"below"`: due when the target's printed figure crosses the line.
 <!-- PROCESS: IDENT_SPLIT_WHEN_OVERGROWN.first_case_writes_procedure -->

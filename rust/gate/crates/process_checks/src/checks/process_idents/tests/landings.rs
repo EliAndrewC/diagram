@@ -32,6 +32,7 @@ const DONE: &str = "specs/480-x/archive/tasks-done/001-T01-T09.md";
 // Catches a landing missed or miscounted by the road its box took: a tick in place and a tick moved to an archive part each land,
 // once however often; a done line moved alone, a withdrawal, an amendment, a tick its revert took back and a move to another
 // feature land nothing; a tick before `since` is left out.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.landing_is_a_ticked_box.
 #[test]
 fn a_task_lands_where_its_box_is_ticked_whatever_the_road() {
     // oldest first; git prints newest first
@@ -116,6 +117,8 @@ fn boxes(root: &Path, feature: &str, ids: &[&str], ticked: bool) {
 
 // Catches a landings trigger never owed because its tasks were ticked under another commit subject: the boxes ticked under any
 // subject count, the trigger owed at its count and not before; a count of 0 and a day to come owe nothing.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.landing_is_a_ticked_box.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.owed_not_refused.
 #[test]
 fn landings_are_counted_from_main_s_ticked_boxes() {
     let root = repo("pi-landed");
@@ -153,6 +156,7 @@ fn head(root: &Path) -> String {
 
 // Catches a re-measure that leaves its trigger owed: a landings trigger counts from its ident's last measurement's base
 // commit whatever the day; with no base this clone holds, from its `since` day.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.counted_from_last_measurement.
 #[test]
 fn a_landings_trigger_counts_from_its_last_measurement_s_base() {
     let root = repo("pi-landed-base");
@@ -199,6 +203,7 @@ fn a_landings_trigger_counts_from_its_last_measurement_s_base() {
 
 // A task that is a file of its own lands where its file moves to `closed/`, read from git itself in both layouts, and a standalone task
 // where its file moves to the closed folder; an edit, a filing and a withdrawal land nothing.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.landing_is_a_ticked_box.
 #[test]
 fn a_task_s_own_file_lands_as_it_moves_to_closed() {
     let d = repo("landed-files");

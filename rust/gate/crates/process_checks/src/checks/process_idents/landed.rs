@@ -141,6 +141,7 @@ fn commits(log: &str) -> Vec<Commit> {
     out
 }
 
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.landing_is_a_ticked_box
 // The tasks a log `args` printed landed, read from the day `since` where one is given.
 #[must_use]
 pub fn landed(log: &str, since: Option<&str>) -> usize {

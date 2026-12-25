@@ -1,0 +1,38 @@
+{
+  "label": "RULED",
+  "summary": "Every live decision names what makes it due to be measured again, and what is due is listed as owed",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a decision found by hand to be out of date while no trigger of its own was due"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs refuses a missing or malformed trigger, and owed.rs beside it lists what is due, in l7r-gate check process-idents"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the live decisions' triggers by kind, the decisions no tool can find due, and what make process-owed lists as owed, by the commands of a run's commands.txt, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/landed.rs::a_feature_s_directory_alone_is_no_file_of_it", "why": "which path belongs to a feature, plumbing of the reader"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/landings.rs::the_log_starts_at_a_day_git_reads", "why": "the arguments handed to git, plumbing of the reader"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs::a_well_formed_ident_and_its_citations_in_each_kind_of_file_pass", "why": "an ident's files, label, declarations and citations, which are other checks of the same tool"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs::a_tree_with_no_ident_and_the_ledger_s_files_at_the_top_passes", "why": "an ident's files, label, declarations and citations, which are other checks of the same tool"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs::a_missing_required_file_an_unknown_file_and_a_misnamed_ident_are_refused", "why": "an ident's files, label, declarations and citations, which are other checks of the same tool"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs::an_ident_json_that_is_no_object_or_no_json_is_refused", "why": "an ident's files, label, declarations and citations, which are other checks of the same tool"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs::an_unknown_label_is_refused_and_measured_needs_its_measurements", "why": "an ident's files, label, declarations and citations, which are other checks of the same tool"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs::the_two_declarations_are_each_required_and_checked_apart", "why": "an ident's files, label, declarations and citations, which are other checks of the same tool"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs::a_self_assessment_checklist_declared_wants_its_file", "why": "an ident's files, label, declarations and citations, which are other checks of the same tool"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs::a_citation_of_no_ident_is_refused_and_a_quoted_one_is_none", "why": "an ident's files, label, declarations and citations, which are other checks of the same tool"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs::a_ledger_row_covered_by_no_ident_is_refused", "why": "an ident's files, label, declarations and citations, which are other checks of the same tool"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs::a_bad_argument_is_a_usage_error", "why": "the command's own errors, plumbing"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs::a_git_that_cannot_start_is_said", "why": "the command's own errors, plumbing"}
+  ]
+}
