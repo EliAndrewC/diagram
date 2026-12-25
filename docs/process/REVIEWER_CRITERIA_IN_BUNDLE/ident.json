@@ -1,0 +1,45 @@
+{
+  "label": "RULED",
+  "summary": "A decision's reviewer criterion stays in the decision's own files and is given to a shared agent in its bundle",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a decision declares a reviewer criterion, or an agent is made or its bundle's writer changed"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/process_checks/src/checks/process_idents/criteria.rs, in l7r-gate check process-idents, for an entry's agent and criterion"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_dispatch/src/review.rs, criteria_text, which writes the criteria into the tier review's bundle"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the criteria declared, the agents they name and the bundle writers that ask for them, by the commands of a run's commands.txt, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/review/tests.rs",
+      "why": "the batch review's bundle, record and filings, which hold no criteria"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/review/tests/e2e.rs",
+      "why": "how a carried change is found again by its patch"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/review/tests/named.rs",
+      "why": "which commits a batch or a check names"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/review/tests/record_carry.rs",
+      "why": "what a recorded finding is filed as"
+    }
+  ]
+}

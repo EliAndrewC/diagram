@@ -35,6 +35,8 @@ fn tree(tag: &str, json: &str, criteria: Option<&str>) -> l7r_base::tempdir::Tem
     root
 }
 
+// Asserts REVIEWER_CRITERIA_IN_BUNDLE.criterion_kept_with_decision.
+// Asserts REVIEWER_CRITERIA_IN_BUNDLE.no_agent_for_one_criterion.
 #[test]
 fn an_enforcement_reviewer_entry_names_an_agent_with_a_file_and_a_criterion_criteria_md_holds() {
     let root = tree("pi-crit-good", &reviewer(ENTRY), Some(CRITERIA));
@@ -105,6 +107,7 @@ fn diff(files: &[(&str, &str)]) -> String {
     out
 }
 
+// Asserts REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria.
 #[test]
 fn the_idents_a_diff_cites_are_read_from_its_hunks_in_the_cited_paths_and_kinds() {
     let d = diff(&[
@@ -138,6 +141,7 @@ fn reader(root: &Path) -> impl Fn(&str) -> Option<String> + '_ {
     move |p: &str| std::fs::read_to_string(root.join(p)).ok()
 }
 
+// Asserts REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria.
 #[test]
 fn an_agent_is_fed_the_criteria_its_entries_name_and_no_other() {
     let entries = format!("{ENTRY}, {{\"kind\": \"reviewer\", \"what\": \"Other agent's\", \"agent\": \"impl-drift\"}}");

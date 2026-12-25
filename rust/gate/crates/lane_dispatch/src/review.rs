@@ -323,6 +323,7 @@ fn section(out: &mut String, s: &Shown) {
     let _ = writeln!(out, "```diff\n{}\n```\n", s.diff.trim_end());
 }
 
+// PROCESS: REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria
 // THE PROCESS DECISIONS' REVIEWER CRITERIA the changes `shown` cite: for each ident a change's diff cites whose `enforcement` names
 // [`AGENT`] in a `reviewer` entry, its criteria from its own `criteria.md`, under a heading of their own. They are read at the last
 // change citing it (`git show <commit>:<path>` in `tree`), so a change that writes or moves a criterion is judged by it as it stands

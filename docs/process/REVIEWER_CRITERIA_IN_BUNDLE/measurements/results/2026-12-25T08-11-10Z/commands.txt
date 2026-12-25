@@ -1,0 +1,9 @@
+# at d02eff062e, 2026-12-25T08-11-10Z, from the repository root
+# the reviewer entries, each its agent: all, those naming the tier review's agent, and the agents counted once
+jq -r '.enforcement | if type=="array" then .[] else empty end | select(.kind=="reviewer") | .agent' docs/process/*/ident.json | sort | uniq -c
+# the decisions with one
+jq -r 'select(.enforcement|type=="array")|select(any(.enforcement[];.kind=="reviewer"))|input_filename' docs/process/*/ident.json | wc -l
+# the bundle writers that ask for criteria, tests apart
+git grep -n 'criteria::for_agent(' -- rust
+# the criteria files whose text sends the reader to an agent's own file
+grep -lE '\.claude/agents/' docs/process/*/criteria.md | wc -l

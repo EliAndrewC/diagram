@@ -23,6 +23,7 @@ pub struct Criterion {
     pub text: String,
 }
 
+// PROCESS: REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria
 // Every name of an ident's form that a unified `diff` cites on a line of its hunks (added, removed or context), in a file under
 // `CITED` whose kind cites; GUESS and NONE are no ident. A file is named by its `+++ b/` line, or its `--- a/` line where it was
 // deleted; a hunk's lines run from its `@@` to the next `diff --git`, so a removed line reading like a header is still the hunk's.
@@ -111,6 +112,7 @@ fn text<'a>(v: &'a Value, key: &str) -> Option<&'a str> {
         .filter(|s| !s.is_empty())
 }
 
+// PROCESS: REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria
 // Of ident `ident`, the criteria its `enforcement`'s `reviewer` entries naming `agent` name, each as its `criteria.md` holds it;
 // `read` gives a file's text by its path from the tree's root (a commit's or a checkout's). A named criterion `criteria.md`
 // lacks feeds nothing: the check refuses it.
@@ -139,6 +141,7 @@ pub fn for_agent(
         .collect()
 }
 
+// PROCESS: REVIEWER_CRITERIA_IN_BUNDLE.criterion_kept_with_decision, REVIEWER_CRITERIA_IN_BUNDLE.no_agent_for_one_criterion
 // The check of ident `name`'s `ident.json` `v` at `root`: each `enforcement` `reviewer` entry names an agent with a file and a
 // criterion `criteria.md` holds (an entry with no `what` is the declaration's own refusal).
 pub(super) fn check(root: &Path, name: &str, v: &Value, problems: &mut Vec<String>) {

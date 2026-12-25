@@ -4421,6 +4421,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T75": {
+   "section_sha256": "0c7befaa51aaa2f28715e7f68a6a196e6c3e19a3f716159d9b529378f6a3586c",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D-a",
+     "summary": "A new ident, REVIEWER_CRITERIA_IN_BUNDLE, rather than a rule on one of three neighboring idents; history.md says why each is not the owner",
+     "class": "within",
+     "why": "The GM asked for a new ident or new rules for each undocumented decision and for a check against existing ones; FR-003 leaves the choice to the placement checklist, which was used."
+    },
+    {
+     "id": "D-b",
+     "summary": "The finding's one rule written as three: criterion_kept_with_decision, no_agent_for_one_criterion, shared_agent_fed_criteria",
+     "class": "within",
+     "why": "All three are in 479's amendments 1 and 2 as approved (criteria in the decision's own directory, few shared agents, a new one only where verdicts, reading or tools differ, fed through bundles); splitting drops nothing."
+    },
+    {
+     "id": "D-c",
+     "summary": "A self-assessment's reviewer is left out of this ident, as the assessor's",
+     "class": "within",
+     "why": "479 amendment 1 separates enforcement from self-assessment and amendment 2 gives the latter its own measurer and assessor; D17 says the same. It is a boundary of the ident, not a case dropped from the rule."
+    },
+    {
+     "id": "D-d",
+     "summary": "The fault that no declared criterion reaches its reviewer in a bundle is stated in why.md and filed as S10, not mended here; the card keeps the rule as decided",
+     "class": "within",
+     "why": "The GM asked for a documentation task that records the current state; FR-006 says no tool's behavior changes and a fault found becomes a task. The shortfall is written down and has a task due before T92, so it is neither hidden nor dropped."
+    },
+    {
+     "id": "D-e",
+     "summary": "Citations at cited, for_agent, check and criteria_text, at their tests by Asserts lines, and in process-idents part-1; the other review.rs tests listed in untested_by_design",
+     "class": "within",
+     "why": "FR-005 asks for citation where the finding is carried; tests that do not assert this decision are not its carriers."
+    },
+    {
+     "id": "D-f",
+     "summary": "The self-assessment is the count of declared criteria against those a bundle carries, kept with its commands as the first run",
+     "class": "within",
+     "why": "479 amendments 1 and 2 leave the means to each decision and ask for actual measurements; this one is a measurement with its command."
+    },
+    {
+     "id": "D-g",
+     "summary": "The rules are attributed to 479 amendments 1 and 2 as the session's answer the GM approved; the rest to D17 and T11",
+     "class": "within",
+     "why": "FR-004 asks for a named source, and the attribution matches the request: the words are the session's, the approval the GM's."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -9568,6 +9618,58 @@
      "summary": "REVIEWER_CALIBRATION is owed a new measurement; not taken here, filed as S11, before T92",
      "class": "within",
      "why": "The request is to document decisions, not to re-measure another one; the owed measurement is filed as a task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T75 (how a decision's reviewer criterion reaches a shared agent was built but named by no decision)",
+    "### T75 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D-a",
+     "summary": "A new ident, REVIEWER_CRITERIA_IN_BUNDLE, rather than a rule on one of three neighboring idents; history.md says why each is not the owner",
+     "class": "within",
+     "why": "The GM asked for a new ident or new rules for each undocumented decision and for a check against existing ones; FR-003 leaves the choice to the placement checklist, which was used."
+    },
+    {
+     "id": "D-b",
+     "summary": "The finding's one rule written as three: criterion_kept_with_decision, no_agent_for_one_criterion, shared_agent_fed_criteria",
+     "class": "within",
+     "why": "All three are in 479's amendments 1 and 2 as approved (criteria in the decision's own directory, few shared agents, a new one only where verdicts, reading or tools differ, fed through bundles); splitting drops nothing."
+    },
+    {
+     "id": "D-c",
+     "summary": "A self-assessment's reviewer is left out of this ident, as the assessor's",
+     "class": "within",
+     "why": "479 amendment 1 separates enforcement from self-assessment and amendment 2 gives the latter its own measurer and assessor; D17 says the same. It is a boundary of the ident, not a case dropped from the rule."
+    },
+    {
+     "id": "D-d",
+     "summary": "The fault that no declared criterion reaches its reviewer in a bundle is stated in why.md and filed as S10, not mended here; the card keeps the rule as decided",
+     "class": "within",
+     "why": "The GM asked for a documentation task that records the current state; FR-006 says no tool's behavior changes and a fault found becomes a task. The shortfall is written down and has a task due before T92, so it is neither hidden nor dropped."
+    },
+    {
+     "id": "D-e",
+     "summary": "Citations at cited, for_agent, check and criteria_text, at their tests by Asserts lines, and in process-idents part-1; the other review.rs tests listed in untested_by_design",
+     "class": "within",
+     "why": "FR-005 asks for citation where the finding is carried; tests that do not assert this decision are not its carriers."
+    },
+    {
+     "id": "D-f",
+     "summary": "The self-assessment is the count of declared criteria against those a bundle carries, kept with its commands as the first run",
+     "class": "within",
+     "why": "479 amendments 1 and 2 leave the means to each decision and ask for actual measurements; this one is a measurement with its command."
+    },
+    {
+     "id": "D-g",
+     "summary": "The rules are attributed to 479 amendments 1 and 2 as the session's answer the GM approved; the rest to D17 and T11",
+     "class": "within",
+     "why": "FR-004 asks for a named source, and the attribution matches the request: the words are the session's, the approval the GM's."
     }
    ]
   }

@@ -197,12 +197,14 @@ NEEDS-MEASUREMENT included. The lines under the open question are not read.
 
 ## A reviewer criterion and the reviewer it goes to (479 T11; spec FR-020, SC-013; plan D17)
 
+<!-- PROCESS: REVIEWER_CRITERIA_IN_BUNDLE.criterion_kept_with_decision, REVIEWER_CRITERIA_IN_BUNDLE.no_agent_for_one_criterion -->
 An `enforcement` entry of kind `reviewer` is `{"kind": "reviewer", "what": "<the criterion>", "agent": "<the agent>"}`. `what`
 names a criterion of the ident's own `criteria.md`, which holds each criterion as a `## <the criterion>` heading and the text under
 it; `agent` names the existing agent that applies it, a file `.claude/agents/<agent>.md` (no new reviewer is made for a criterion).
 The checker refuses such an entry with no `agent`, an `agent` with no file, and a criterion `criteria.md` has no heading for. A
 `self_assessment` entry of kind `reviewer` is the assessor's (plan D18) and names no agent.
 
+<!-- PROCESS: REVIEWER_CRITERIA_IN_BUNDLE.shared_agent_fed_criteria -->
 The criterion reaches its reviewer in that reviewer's bundle, never its brief: the GM asked (2026-12-07) whether the shared standard subagents get a detailed structural brief and are then fed each decision's context (`specs/479-process-idents/request.md`, "Amendment 1: enforcement and self-assessment (2026-12-07)"), and the session's answer he
 approved was a few shared agents fed each decision's criteria with the work. The lane's tier review (`make tier-review DO=bundle`,
 and a fix-up's check) reads each change's diff for its `PROCESS:` lines - added, removed or context, under the paths and in the
