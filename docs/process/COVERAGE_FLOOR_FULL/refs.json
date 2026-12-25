@@ -15,6 +15,10 @@
     },
     {
       "file": "docs/guidance/engine/rust-code.md",
+      "citation": "<!-- PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out -->"
+    },
+    {
+      "file": "docs/guidance/engine/rust-code.md",
       "citation": "<!-- PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full -->"
     },
     {
@@ -137,6 +141,7 @@
   "named_by": [
     "Makefile",
     "docs/guidance/engine/rust-code.md",
+    "docs/guidance/engine/rust-tooling.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
@@ -765,7 +770,15 @@
     },
     {
       "file": "docs/guidance/engine/rust-code.md",
+      "rule": "COVERAGE_FLOOR_FULL.nothing_marked_out"
+    },
+    {
+      "file": "docs/guidance/engine/rust-code.md",
       "rule": "COVERAGE_FLOOR_FULL.whole_gate_full"
+    },
+    {
+      "file": "docs/guidance/engine/rust-tooling.md",
+      "rule": "COVERAGE_FLOOR_FULL.nothing_marked_out"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/CLAUDE.md",

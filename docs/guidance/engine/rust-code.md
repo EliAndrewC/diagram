@@ -50,8 +50,10 @@ Tests are written with the code and both run together; the one case that runs a 
 - **A module at an external boundary is tested on saved responses**, not on a mock of the transport: an HTTP client, a browser session,
   an API call, files read from an outside service. The responses are real ones, kept in a `fixtures/` directory beside the tests that
   read them. No check.
-- **A boundary that cannot be reached has its exclusion stated where it is made**, and the module is still measured: the exclusion
-  covers that call, never the module.
+<!-- PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out -->
+- **A call no test can reach is not marked out of the coverage count**: the part that decides is lifted out to where a test calls it, a
+  boundary's answer is read from a saved response (above), and a line nothing can run is deleted. `l7r-gate check coverage-marks`
+  refuses shipped code left out by a `cfg` that names `coverage`.
 - **No list of tests, and no list of tests to skip.** A crate's tests are in the crate, and every crate is found by walking `rust/`
   (`find_manifests` in `rust/gate/crates/rustc_base/src/lib.rs`). A kept skip list went stale within a day (feature 135). No check.
 
