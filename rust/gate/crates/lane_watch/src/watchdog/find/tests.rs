@@ -4,7 +4,7 @@
 use l7r_gate_task_tree::told;
 use serde_json::json;
 
-use super::super::{disk, progress, stall};
+use super::super::{disk, flag, progress, stall, twice};
 use super::{find, last_write, transcript, Finding, Live, Readers, Tier};
 
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
@@ -143,6 +143,11 @@ fn each_alarm_is_silent_under_a_hold_of_its_own_tier_and_said_under_the_other_s(
         (progress::SLOW, json!({"check": false}), validation),
         (progress::DEVELOP, json!({}), promotion),
         (progress::MAIN, json!({}), validation),
+        (twice::KIND, json!({"tier": "check"}), promotion),
+        (twice::KIND, json!({"tier": "land"}), validation),
+        // a builder's check is of no tier, and an open flag is said until it is answered
+        (twice::KIND, json!({"tier": null}), None),
+        (flag::OPEN, json!({"flag": "check-1"}), None),
         (stall::TIER_RED, json!({}), promotion),
         (stall::HAND_IN, json!({}), validation),
         (stall::QUEUED, json!({}), validation),

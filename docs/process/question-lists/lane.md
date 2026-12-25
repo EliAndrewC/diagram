@@ -134,7 +134,8 @@ It may not need to be stopped at all: a small finding can be a task of its own. 
   two figures a month ago; and what it adds to them. Also anything shared that it holds, such as a tree or a place to build, and
   whether it is using it all that time. A new one that reads logs or transcripts also says what it should
   take, worked out from what it must read, keep and print, and how many times above that its first version stands
-  (question 11 of `measurements.md`).
+  (question 11 of `measurements.md`). And who is told when the stage gets slower, by which count: `make watchdog` flags a run past three
+  times the usual, or five minutes of crates compiled twice, and `slow-run.md` is what is asked of it.
 - **DEEPER WHEN**: the time has grown by a fifth (GUESS) in the month; the change adds more than a minute (GUESS); or it holds something
   while only waiting. Then read the five slowest runs step by step, and name the step that grew.
 - **What happened**: landings went from a few minutes to as many as 36 and nobody noticed. Later promotion had grown to 20 to 40 minutes,

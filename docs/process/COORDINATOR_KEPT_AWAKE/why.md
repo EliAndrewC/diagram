@@ -32,10 +32,10 @@ rule here is either one or a check that one runs. No one layer sees every case.
 - **`woken_only_to_act`: a wake costs a turn of the session's whole context.** News, such as a batch landed,
   asks for no such turn, nor does a repair that a builder takes, whose own silence `unheld_repair_said` and
   `unbuilt_fixup_said` watch. An unknown kind wakes, since most ask an act; so does a report's
-  item with no `NOTE:`, costing a wake, never an ask. With `run-dispatch` at `session` only `info` lines are held.
+  item with no `NOTE:`, costing a wake, never an ask.
 - **`runner_takes_step`: no judgment, no turn.** Only a step's own words are run.
 - **`quiet_job`: the harness wakes a session at every background end, whatever it was.** Sessions seldom chose it, so a hook
-  does, and a failed filing that exits 0 is noted.
+  does.
 - **`decline_said`: a runner that declines looks the same as one forming a batch.** 15 minutes is about the longest honest wait, on a
   promotion check (15.4 at the day's slowest); a batch that can form does so in 1.5 to 2.4. The reason goes to
   the lane's log and `make lane`. Do instead: mend the state the line names.
@@ -45,7 +45,7 @@ rule here is either one or a check that one runs. No one layer sees every case.
   command the line gives.
 - **`unheld_repair_said`: a repair nobody works says nothing itself.** The clock starts at the last sign of a builder, so one left again is
   said again; once a stall, since one set aside on purpose would wake the session for good. The 15 minutes leave the runner time to brief it
-  again itself, 5 minutes (GUESS) after the last brief. The line says why the repair is passed over, or the tree that holds it. While a hold
+  again itself, 5 minutes (GUESS) after the last brief. While a hold
   stops promotion (`deliberate_stop`) it wakes nobody. Do instead: `make builder-next`.
 - **`unwoken_stop`: an owed item waiting on an event is never due, yet the session must act when the event comes.** Any agent or background
   task of the session's own counts as a wake source for this rule alone, since its case is the session's own wake, which any notice gives;
@@ -57,10 +57,9 @@ rule here is either one or a check that one runs. No one layer sees every case.
   set-down, when the batch is meant to wait. Do instead: dispatch the review the block names. Its limit: a dispatch is read by its bundle's
   path, so one made under another name is not seen.
 - **`wait_for_conditions`: a promise read later fails where its condition already held when it was made.** The owed list's conditions are
-  words no code checks. A waiter checks at its start, then every 15 s (GUESS). Its conditions: a task's line on `develop`
-  (`on-develop:<feature> T<n>`), a task's hand-in on `origin/main` (`landed:`), a ref at or past a commit (`ref:<ref> <commit>`, the ref's
-  slashes kept), a lane batch landed (`batch:`). `make owe WHEN=` waits on nothing: the watchdog reads its
-  list, and a wait's end was a second wake. A broken form is refused. At its ceiling, 90 minutes (GUESS, the no-poll guard's), a waiter
+  words no code checks. A waiter checks at its start, then every 15 s (GUESS), one of the
+  conditions that `make help` lists for `wait-for`. `make owe WHEN=` waits on nothing: the watchdog reads its
+  list, and a wait's end was a second wake. At its ceiling, 90 minutes (GUESS, the no-poll guard's), a waiter
   gives up and says so, to be armed again or dropped. A landing owes the lane nothing, so a step waiting on one
   and written only in a reply wakes no one: the Stop holds a final message that puts the session's own step off until a named task lands
   (`once it lands, I'll ...`, `I'm waiting on <feature> T<n>`) while that task is off `origin/main` and neither an open owed item nor a
@@ -84,7 +83,7 @@ rule here is either one or a check that one runs. No one layer sees every case.
   lane's runner hands the work out, only once the runner has not filled the tree in 10 minutes, a GUESS, and has no brief under way, the
   wake naming what refused it; a light tree only where fewer than their count work and none was taken for an hour, a GUESS), a dispatch the
   lane owes, open owed items with nothing running - and a builder tree held 10 minutes (GUESS, past the seconds from a brief to its
-  builder's launch) with no live builder, which no Stop rule asks. It does the lane-wait's work too. It wakes on a
+  builder's launch) with no live builder, which no Stop rule asks. It wakes on a
   finding only once the session has written nothing for 60 s (GUESS, within the 30 s to two minutes the GM ruled),
   since a session at work has begun what it would be woken for; the lane's owed lines wake it at once,
   as the wait did, since a held line could be lost to a busy session's next prompt. A held tree whose builder ended with its report written
@@ -107,6 +106,12 @@ rule here is either one or a check that one runs. No one layer sees every case.
   promotion's usual checks or more. Builds that count more places than others starve them. The line says what the run spent its time on. A
   hold silences its own tier's lines, never the compiler places'. Do instead: the command it gives. Its limit: with fewer than 3 (GUESS)
   green runs there is no median and no line.
+- **`compiled_twice_said`: a run's time does not tell waste from a large change.** Where one crate turns on a feature of a shared library,
+  the library and all built on it are compiled again, and the run looks like any long one. No source is edited inside a run, so a crate it
+  builds twice is waste whatever changed. Do instead: give the library one feature set. Its limits: a build is counted at its end, and the
+  library is known only where the run's output names it.
+- **`slow_run_answered`: a large change is a cause always at hand, so it gets given without a look.** So the answer is held to the count.
+  Do instead: read the six figures `make slow-run` prints. Every bound here is a guess, and the marks are what moves it, either way.
 - **`lane_stall_said`: a quiet wait holds the heartbeat back while the runners live.** The 20 minutes are meant to outlast an ordinary red's
   search and eject. A red someone deals with needs no one woken. Do instead: file the red's repair, or ask the arbiter.
 - **`still_command_said`: a hung command keeps its agent waiting with nothing to say so.** Passed over are the `make` targets that wait by
@@ -132,11 +137,10 @@ rule here is either one or a check that one runs. No one layer sees every case.
   session. The 3 minutes and the 10 are the coordinator's, unmeasured. After a wake the watchdog is off by design until the turn ends, so
   the 3 minutes count from the session's last write, and from 10 minutes past the wake at the latest (unmeasured), so a turn at work is not
   interrupted. A stop is a decision for a time, so past it the waiter speaks. `make watchdog-restart` leaves no step to forget: the running
-  watchdog runs the current build in its own place, so what started it is still woken by it. The watchdog says where the second waiter is
-  gone. Its limit: both go with the session, seen then by the stall watchdog alone. Do instead: `make watchdog`, run in the background.
+  watchdog runs the current build in its own place, so what started it is still woken by it. Its limit: both go with the session, seen then by the stall watchdog alone. Do instead: `make watchdog`, run in the background.
 - **`one_wake_up`: two wake-ups for one line wake the session twice.** A second lane-wait, or one beside the watchdog, adds no wake source.
   No source names a case for `LANE_WAIT_OK` here, so a session never uses it. Do instead: leave the running one, or where it is wrong stop
-  it and start one. A second watchdog is refused before it launches, so the refusal costs no turn of its own.
+  it and start one.
 - **`pause_holds_wake`: the pool's pause stops handouts, not the duty to stay woken.** The pause is for a run the GM stopped, but a session
   under it may still work his asks and owe the lane. A session the GM stopped with work standing passes by `LANE_WAIT_OK` naming his stop,
   recorded. A soft cap's pause is the one set-down the Stop can read: the session is told to wind down, so the Stop asks no watchdog and no
@@ -151,11 +155,10 @@ rule here is either one or a check that one runs. No one layer sees every case.
   whoever runs it from inside, so the lane's runner makes it, looking every 60 s (GUESS); with no runner alive none is made. It restarts
   only the session whose last Stop the handover note names. A restart keeps the conversation and background shells, and ends the watchdog
   and an attached terminal; an agent, a workflow or a monitor was never tried, so any of them in flight, a question waiting on the GM, a
-  queued message, a live `claude attach` client of the session, or a state or transcript that does not read holds it. The lane's own `make`
-  runs are the runner's and do not. The try is recorded before it is made, so a failed one is never repeated: a line that wakes no one says
+  queued message, a live `claude attach` client of the session, or a state or transcript that does not read holds it. The try is recorded before it is made, so a failed one is never repeated: a line that wakes no one says
   it and the command to run by hand. No turn starts by itself after a restart, so the start hook starts one, once, with both versions, the
-  shells that go on and the line owed to the GM. The session comes back where it was first opened, no coordinator's tree, so the watchdog's
-  start knows it by its id in the restart's record, and the end of that first turn starts the watchdog again. Do instead: to restart at
+  shells that go on and the line owed to the GM. The end of that
+  first turn starts the watchdog again. Do instead: to restart at
   another time, run `claude respawn <id>` from outside the session. Its limit: a terminal is seen only as a `claude attach` process, so a
   session the GM keeps attached is not restarted till he detaches.
 

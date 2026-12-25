@@ -71,9 +71,11 @@ pub struct Readers<'a> {
 // The tier whose alarm the finding `f` is; none for one of the machine's, as the split token pool and the disk are, which no hold silences.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
 fn tier_of(f: &Finding) -> Option<Tier> {
-    use super::{progress, stall};
+    use super::{progress, stall, twice};
     match f.kind {
         progress::SLOW if f.evidence["check"] == true => Some(Tier::Promotion),
+        twice::KIND if f.evidence["tier"] == progress::CHECK.tree => Some(Tier::Promotion),
+        twice::KIND if f.evidence["tier"] == progress::LAND.tree => Some(Tier::Validation),
         progress::SLOW | progress::MAIN | stall::HAND_IN | stall::QUEUED => Some(Tier::Validation),
         progress::DEVELOP | stall::TIER_RED => Some(Tier::Promotion),
         _ => None,

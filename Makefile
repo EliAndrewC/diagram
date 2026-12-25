@@ -1235,6 +1235,10 @@ watchdog-restart: ## [project] the running watchdog onto the kept tools' current
 watchdog-report: ## [project] the coordinator watchdog's wakes judged: the share the session acted on within LANE_WATCHDOG_ACT_S (600, a GUESS knob) - an owed item closed, a builder briefed, a filing (an open box added to a tasks.md on develop or staging), or the owed dispatch made - by kind, the wakes pending and the stops recorded (477 T398)   [LANE_WATCHDOG_ACT_S=<seconds>]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane watchdog report
 
+# PROCESS: `COORDINATOR_KEPT_AWAKE.slow_run_answered`
+slow-run:       ## [project] a slow run's flag gone through: a figure for each question of docs/process/question-lists/slow-run.md, and with CAUSE= the flag answered (big-change refused while a crate was compiled twice), with MARK= marked later as right, a false alarm or a miss; make watchdog says an open flag again every 10 minutes and make watchdog-report counts the marks (S1639)   [RUN=<check-4027 | b2-3548992; default the last open flag>] [CAUSE=compiled-twice|big-change|mixed|waited|failed|other WHY="<what the figures show>" TASK=<id>|NO_TASK="<why none>"] [MARK=right|false-alarm|miss WHY="<how it was seen>"]
+	@SLOW_RUN="$(RUN)" "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane watchdog slow-run
+
 # PROCESS: STATUS_LINE_SAYS_EACH_ONCE.busy_day_said
 session-turns:  ## [project] the coordinating session's turns, a row a day: what started each (the GM, a command's end, an agent's, a hook, the watchdog, another session, its own check), the tokens read and the words and lines written to the GM in turns they did not start, a day past the bar marked; then those of these turns that ended with nothing to tell, by what woke them, and how many ended in a lone mark   [DAYS=<n>, 14]
 	@DAYS="$(DAYS)" "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane watchdog turns

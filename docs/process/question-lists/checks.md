@@ -126,7 +126,8 @@ that can hold it (`CHECK_RUN_AT_LATEST_STAGE`). Being found earlier is not a rea
 ## 8. Is its limit measured, and would we notice it growing slower?
 
 - **SETTLED BY**: beside each limit in it, where the number was measured and on what day, or the word GUESS. How far the same thing varies when
-  nothing has changed. The time of one run today, where that is written down, and what will compare it later.
+  nothing has changed. The time of one run today, where that is written down, and what will compare it later: who is told
+  when it gets slower, and by which count.
 - **DEEPER WHEN**: a limit has no measurement, or what it was measured under has changed; it goes red with nothing changed; or a run now takes
   half as long again as it did (GUESS). Then measure again: the same thing five times unchanged for a limit, or where the added time went.
 - **What happened**: an old limit sent work back over chance differences. A 20% allowance then let the time grow anyway. And one set of tests

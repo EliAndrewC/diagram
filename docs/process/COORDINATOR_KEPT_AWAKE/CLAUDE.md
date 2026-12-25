@@ -33,10 +33,16 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   once idle a minute (GUESS), on the lane's owed lines at once. Its findings: what the Stop rules hold a stop over, a tree held 10
   minutes (GUESS) with no live builder, a read of its own failing, and four faults of the status line, which neither the pool's pause
   nor a `make lane-hold` silences. `make watchdog-stop REASON=` stops it; no escape.
-- `progress_judged`: the watchdog also says, then hourly, a promotion check or validation batch that has run 3 times (GUESS) the
-  median of its tier's last ten (GUESS) green runs and at least 30 minutes (GUESS); `develop` or `main` unmoved an hour (GUESS) with
-  work queued for it; and live builds that would use different counts of compiler places, one that sets none using the default. No
-  escape.
+- `progress_judged`: the watchdog also says a promotion check or validation batch that has run 3 times (GUESS) the median of its
+  tier's last ten (GUESS) green runs and at least 30 minutes (GUESS), a flag under `slow_run_answered`; and, then hourly, `develop` or
+  `main` unmoved an hour (GUESS) with work queued for it, and live builds that would use different counts of compiler places, one that
+  sets none using the default. No escape.
+- `compiled_twice_said`: the watchdog also flags a promotion check, a batch or a builder's check that has spent 5 minutes (GUESS)
+  compiling crates it had already compiled, naming them, the minutes and the library whose features differ. No escape.
+- `slow_run_answered`: a flagged run is said again every 10 minutes (GUESS) until `make slow-run RUN= CAUSE= WHY=` with `TASK=` or
+  `NO_TASK=` answers it, from `docs/process/question-lists/slow-run.md`. `CAUSE=big-change` is refused while a crate was compiled twice.
+  A run that its change alone explains is said once. `MARK=` says later whether a flag was right, a false alarm or a miss, and the counts
+  are due to be read at the tenth flag (GUESS). No escape: a wrong flag is answered too.
 - `lane_stall_said`: the watchdog also says, then hourly, a promotion check red for 20 minutes with nothing ejected and no repair filed; a
   hand-in an hour short of `develop`; and hand-ins queued with no batch open and the lane's work unmoved for 30 minutes (each a GUESS).
   A red that a later snapshot has replaced, or that an open task or a recorded ruling of the arbiter's names, is not said.

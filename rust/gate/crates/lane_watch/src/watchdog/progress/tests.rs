@@ -4,9 +4,10 @@
 
 use serde_json::{json, Value};
 
+use super::super::twice::Count;
 use super::{
     found, green, median, running, slow, spent, split, token_split, unmoved, Bounds, Branch, Reads,
-    Seen, Taker, CHECK, DEVELOP, LAND, MAIN, SLOW, SPLIT,
+    Seen, Taker, Whole, CHECK, DEVELOP, LAND, MAIN, SLOW, SPLIT,
 };
 
 const TIER: &str = include_str!("fixtures/tier-2026-12-21.jsonl");
@@ -35,6 +36,7 @@ fn bounds() -> Bounds {
         slow_s: 0.0,
         unmoved_s: 3600.0,
         again_s: 3600.0,
+        twice_s: 300.0,
     }
 }
 
@@ -48,6 +50,7 @@ fn reads<'a>(attempt: &'a dyn Fn(&str) -> Option<(String, String)>) -> Reads<'a>
     Reads {
         attempt,
         built: &|_, _| None,
+        whole: &|_, _, _| None,
     }
 }
 
@@ -72,6 +75,7 @@ fn a_slow_run_s_line_names_the_crates_it_picked_of_how_many() {
     let both = Reads {
         attempt: &log,
         built: &built,
+        whole: &|_, _, _| None,
     };
     let f = slow((&lines, &[]), &CHECK, now, &bounds(), &both).unwrap();
     let want = "its check picked 76 of 76 crate(s), 31 built so far by the build slots' log - its log /a/c.log";
@@ -338,7 +342,8 @@ fn found_says_each_in_order_and_the_knobs_read() {
             slow_x: 4.0,
             slow_s: super::SLOW_S,
             unmoved_s: super::UNMOVED_S,
-            again_s: 60.0
+            again_s: 60.0,
+            twice_s: 300.0,
         })
     );
     assert!(Bounds::of(&|_| Some("x".to_owned()), 60.0).is_err());
@@ -362,4 +367,94 @@ fn a_slow_run_says_whether_its_log_is_red() {
     let got = found(&seen, &[], now, &bounds(), &reads(&red));
     let said = "; red: error: no such file;";
     assert!(got[0].line.contains(said), "{}", got[0].line);
+}
+
+// Catches a slow run its change explains said each hour, and one that turned out to waste its time left unsaid: the first is said once as a
+// one-off; once a crate of it is compiled twice it is said anew, an hour on.
+// Asserts COORDINATOR_KEPT_AWAKE.compiled_twice_said.
+#[test]
+fn a_run_its_change_explains_is_said_once_as_a_one_off() {
+    let lines = tier_before("check-3486");
+    let once = Whole {
+        count: Count {
+            crates: 60,
+            first_s: 3000.0,
+            ..Count::default()
+        },
+        should: Some(40.0),
+        change: Some("2 crate(s) changed".to_owned()),
+    };
+    let mut again = once.clone();
+    (again.count.again, again.count.again_s) = (12, 420.0);
+    again.count.builds = vec![("rust/a".to_owned(), 12, 420.0)];
+    let ask = |log: &[Value], whole: &Whole, now: &str| {
+        let tell = |t: &super::Tier, id: &str, since: f64| {
+            assert_eq!(
+                (t.tree, id, since),
+                ("check", "check-3485", at("2026-12-21T16:57:06Z"))
+            );
+            Some(whole.clone())
+        };
+        let none = |_: &str| None;
+        let r = Reads {
+            whole: &tell,
+            ..reads(&none)
+        };
+        slow((&lines, log), &CHECK, at(now), &bounds(), &r)
+    };
+    let f = ask(&[], &once, "2026-12-21T18:12:00Z").unwrap();
+    let want = "no crate compiled twice; 60 crate(s) compiled once in 50.0 minutes, where one compile of each should take 40.0; 2 crate(s) \
+                changed - a one-off, by its change - ";
+    assert!(f.line.contains(want), "{}", f.line);
+    assert_eq!(
+        (&f.evidence["flag"], &f.evidence["one_off"]),
+        (&json!("check-3485"), &json!(true))
+    );
+    let mut log = woke(&f);
+    log[0]["t"] = json!(at("2026-12-21T18:12:00Z"));
+    let mut later = once.clone();
+    (later.count.first_s, later.should) = (5000.0, Some(50.0));
+    assert!(ask(&log, &later, "2026-12-21T19:30:00Z").is_none());
+    assert!(ask(&log, &again, "2026-12-21T18:40:00Z").is_none());
+    let f = ask(&log, &again, "2026-12-21T19:30:00Z").unwrap();
+    let want =
+        " - 12 crate(s) compiled twice, 7.0 minutes: rust/a (12 crate(s), 7.0 min); 60 crate(s)";
+    assert!(
+        f.line.contains(want) && !f.line.contains("one-off"),
+        "{}",
+        f.line
+    );
+}
+
+// A one-off is a run that compiled each crate once, in about the time that takes, and did little else: each other cause alone denies it.
+// Asserts COORDINATOR_KEPT_AWAKE.compiled_twice_said.
+#[test]
+fn any_other_cause_denies_a_one_off() {
+    let whole = |again, first_s, should| Whole {
+        count: Count {
+            again,
+            first_s,
+            ..Count::default()
+        },
+        should,
+        change: None,
+    };
+    let spent = |waited_s, red: Option<&str>| super::Spent {
+        waited_s,
+        red: red.map(str::to_owned),
+        ..super::Spent::default()
+    };
+    let quiet = spent(1799, None);
+    let ok = |w: &Whole, s: &super::Spent| w.one_off(s, 3600.0);
+    assert!(ok(&whole(0, 1800.0, Some(15.0)), &quiet));
+    for (w, s) in [
+        (whole(1, 1800.0, Some(15.0)), &quiet),
+        (whole(0, 1799.0, Some(15.0)), &quiet),
+        (whole(0, 1801.0, Some(15.0)), &quiet),
+        (whole(0, 1800.0, None), &quiet),
+        (whole(0, 1800.0, Some(15.0)), &spent(1800, None)),
+        (whole(0, 1800.0, Some(15.0)), &spent(0, Some("error"))),
+    ] {
+        assert!(!ok(&w, s), "{w:?} {s:?}");
+    }
 }

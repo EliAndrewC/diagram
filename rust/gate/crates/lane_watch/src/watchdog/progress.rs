@@ -11,14 +11,16 @@
 // - The token pool split ([`SPLIT`]): the processes that take compiler tokens (`make`, `cargo`, `rustc`, `l7r-gate*` but the
 //   memory sampler) would use different counts of the pool ([`split`]), so that those counting more starve the others.
 //
-// Each is said once and then hourly, and none of a tier that a lane hold holds (`super::find`).
+// Each is said once and then hourly, and none of a tier that a lane hold holds (`super::find`). A slow run is a flag (`super::flag`): it
+// stays open until it is answered, and one its change explains ([`Whole::one_off`]) is said once, as a one-off.
 
 use std::collections::BTreeMap;
 
 use serde_json::{json, Value};
 
 use super::stall::{period, said};
-use super::Finding;
+use super::twice::Count;
+use super::{flag, twice, Finding};
 
 // GUESS knob (`LANE_WATCHDOG_SLOW_X`): how many times its tier's recent median a run may take before it is said. Three leaves
 // room for a slow but sound run; the slow check it was set against ran over six times the usual 9 to 14 minutes.
@@ -58,6 +60,8 @@ pub struct Bounds {
     pub slow_s: f64,
     pub unmoved_s: f64,
     pub again_s: f64,
+    // The seconds of second compiles that flag a run ([`super::twice`]).
+    pub twice_s: f64,
 }
 
 impl Bounds {
@@ -71,6 +75,7 @@ impl Bounds {
             slow_s: crate::locks::knob(env, SLOW_S_KNOB, SLOW_S)?,
             unmoved_s: crate::locks::knob(env, UNMOVED_KNOB, UNMOVED_S)?,
             again_s,
+            twice_s: crate::locks::knob(env, twice::TWICE_KNOB, twice::TWICE_S)?,
         })
     }
 }
@@ -289,6 +294,66 @@ pub struct Reads<'a> {
     pub attempt: &'a dyn Fn(&str) -> Option<(String, String)>,
     // The crates the build slots' log shows built in the tier's tree since a time; none where it has no such log.
     pub built: &'a dyn Fn(&Tier, f64) -> Option<usize>,
+    // What the run of a tier with an id, begun at a time, compiled; none where the event logs hold no build of it.
+    pub whole: &'a dyn Fn(&Tier, &str, f64) -> Option<Whole>,
+}
+
+// GUESS: how many times what one compile of each crate should take a run's compiling may take and still be a one-off.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.compiled_twice_said`
+const ONE_OFF_X: f64 = 2.0;
+
+// What a run compiled so far, beside what one compile of each crate should take.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Whole {
+    pub count: Count,
+    // The minutes that one compile of each crate should take; none with nothing to compare with.
+    pub should: Option<f64>,
+    // What the change reaches, in words.
+    pub change: Option<String>,
+}
+
+impl Whole {
+    // Whether the run is slow because its change is large and for no other reason: nothing compiled twice, no red, less than half its
+    // time spent waiting, at least half spent compiling, and that no more than [`ONE_OFF_X`] times what it should take.
+    #[must_use]
+    pub fn one_off(&self, s: &Spent, elapsed_s: f64) -> bool {
+        #[expect(clippy::cast_precision_loss, reason = "seconds in a day")]
+        let waited = s.waited_s as f64;
+        let took = self.count.first_s;
+        self.count.again == 0
+            && s.red.is_none()
+            && waited * 2.0 < elapsed_s
+            && took * 2.0 >= elapsed_s
+            && self.should.is_some_and(|m| took <= ONE_OFF_X * m * 60.0)
+    }
+
+    // What the line of a slow run says of it.
+    fn said(&self, one_off: bool) -> String {
+        let c = &self.count;
+        let twice = if c.again == 0 {
+            "no crate compiled twice".to_owned()
+        } else {
+            let (n, m) = (c.again, c.again_s / 60.0);
+            format!("{n} crate(s) compiled twice, {m:.1} minutes: {}", c.named())
+        };
+        let should = self.should.map_or_else(String::new, |m| {
+            format!(", where one compile of each should take {m:.1}")
+        });
+        let change = self
+            .change
+            .as_deref()
+            .unwrap_or("what changed is not known");
+        let one = if one_off {
+            " - a one-off, by its change"
+        } else {
+            ""
+        };
+        format!(
+            "{twice}; {} crate(s) compiled once in {:.1} minutes{should}; {change}{one}",
+            c.crates,
+            c.first_s / 60.0
+        )
+    }
 }
 
 // The finding of `tier`'s run standing in `lines` at `now`, where it is past `b.slow_x` times the median and `b.slow_s`, and not said
@@ -307,15 +372,20 @@ pub fn slow(
         "{id}#{}",
         period(since, now, (b.slow_x * med * 60.0).max(b.slow_s), b.again_s)?
     );
-    if said(log, SLOW, &k) {
+    if said(log, SLOW, &k) || !flag::may(log, &id, now, b.again_s, false) {
         return None;
     }
     let (path, text) =
         (reads.attempt)(&id).unwrap_or_else(|| ("(no attempt log)".to_owned(), String::new()));
     let s = spent(&text);
+    let whole = (reads.whole)(tier, &id, since).unwrap_or_default();
+    let one_off = whole.one_off(&s, now - since);
+    if !flag::may(log, &id, now, b.again_s, one_off) {
+        return None;
+    }
     let line = format!(
         "watchdog: {} {id} has run {:.0} minutes, past {}x the median {med:.1} minutes of its last {n} runs - {} - its log {path}: {} \
-         compiler-token wait(s), {} s at least; {} test run(s) finished; {}; its last line: {} - {}",
+         compiler-token wait(s), {} s at least; {} test run(s) finished; {}; its last line: {} - {} - {} - {}",
         tier.name,
         ((now - since) / 60.0).floor(),
         b.slow_x,
@@ -325,13 +395,16 @@ pub fn slow(
         s.tests,
         s.red.as_deref().map_or_else(|| "no red".to_owned(), |r| format!("red: {r}")),
         s.last,
-        clears(&s, now - since, &path)
+        whole.said(one_off),
+        clears(&s, now - since, &path),
+        flag::ask(&id)
     );
     Some(Finding {
         kind: SLOW,
         line,
         evidence: json!({"key": k, "since": super::stamp(since), "run": id, "check": tier.check, "median": med, "waited_s": s.waited_s,
-            "tests": s.tests, "picked": s.picked}),
+            "tests": s.tests, "picked": s.picked, "flag": id, "one_off": one_off, "twice": whole.count.again,
+            "twice_s": whole.count.again_s}),
     })
 }
 

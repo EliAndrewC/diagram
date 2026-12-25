@@ -143,7 +143,8 @@ another step, at another time, or under another name.
 ## 9. What was decided, and where is it written?
 
 - **SETTLED BY**: the entry, by its path: a process decision's `history.md` or a page of `docs/process/audits/`. It holds the
-  figures, what was turned down, what would change our mind, and the date someone looks again.
+  figures, what was turned down, what would change our mind, and the date someone looks again. And who is told if the thing gets
+  slower again, by which count.
 - **DEEPER WHEN**: something measured was not taken. Then it has an entry too, with its figure, however small the saving. There is
   nothing further to look at.
 - **What happened**: on 2026-11-26, 254 of the 267 things in force had no record of whether they worked. The GM also says that 3% here

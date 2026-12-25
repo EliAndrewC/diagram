@@ -144,6 +144,11 @@ fn the_runner_s_verbs_are_asked_of_the_clone_s_common_directory() {
     assert_eq!(bare.code, 2);
     assert!(bare.stderr.contains("REASON="), "{}", bare.stderr);
     assert_eq!(ask(&["watchdog", "report"], dir.path()).code, 0);
+    let slow = ask(&["watchdog", "slow-run"], dir.path());
+    assert_eq!(
+        (slow.code, slow.stderr.as_str()),
+        (1, "slow-run: no run in the last day\n")
+    );
     let turns = ask(&["watchdog", "turns"], dir.path());
     assert!(turns.stdout.contains("tokens read"), "{turns:?}");
     // the reads the watchdog asks of a child

@@ -40,6 +40,7 @@ use crate::{locks, real, turns};
 pub mod apart;
 pub mod disk;
 pub mod find;
+pub mod flag;
 pub mod guard;
 pub mod heal;
 pub mod hooks;
@@ -55,6 +56,7 @@ pub mod restart;
 pub mod stall;
 pub mod still;
 pub mod stray;
+pub mod twice;
 pub mod urgent;
 
 pub use find::Finding;
@@ -313,17 +315,63 @@ fn lane_stalls(
         (unswept, bounds.again_s),
         &disk::filling::Bounds::of(env),
     ));
+    let seen = progress::live::read(common, &real::proc(), progress::live::pool(env));
+    found.extend(compiled_twice(common, &seen.lines, &log, at, progressed));
     found.extend(progress::found(
-        &progress::live::read(common, &real::proc(), progress::live::pool(env)),
+        &seen,
         &log,
         at,
         progressed,
         &progress::Reads {
             attempt: &|id| progress::live::attempt(&attempts, id),
             built: &|tier, since| progress::live::built(common, env, tier, since),
+            whole: &|tier, id, since| whole(common, &seen.lines, tier, id, since),
         },
     ));
     found
+}
+
+// The runs that compiled crates twice ([`twice`]) and the flags still open ([`flag`]) at `at`, by the lane's `lines` and the watchdog's
+// `log`.
+fn compiled_twice(
+    common: &Path,
+    lines: &[Value],
+    log: &[Value],
+    at: f64,
+    bounds: &progress::Bounds,
+) -> Vec<Finding> {
+    let builds = twice::live::builds(&events_dir(common), at - twice::live::BACK_S);
+    let reads = twice::Reads {
+        name: &|clone, pid, start| twice::live::name(common, lines, (clone, pid), start),
+        output: &|named, clone, start| flag::figures::output(common, named, clone, start),
+    };
+    let mut found = twice::found(&builds, log, at, bounds.twice_s, &reads);
+    found.extend(flag::found(log, at));
+    found
+}
+
+// What the run `id` of `tier`, begun at `since`, compiled, beside the last day's usual; none where the event logs hold no build of it.
+fn whole(
+    common: &Path,
+    lines: &[Value],
+    tier: &progress::Tier,
+    id: &str,
+    since: f64,
+) -> Option<progress::Whole> {
+    let builds = twice::live::builds(&events_dir(common), since - twice::live::DAY_S);
+    let tree = l7r_text::layout::Layout::from_common(common).role_tree(tier.tree);
+    let runs = twice::runs(&builds);
+    let (key, own) = runs
+        .iter()
+        .filter(|((clone, _), own)| tree == Path::new(clone) && own.iter().all(|b| b.from >= since))
+        .min_by(|a, b| a.1[0].from.total_cmp(&b.1[0].from))?;
+    let count = twice::count(own.iter().copied());
+    let should = twice::usual(&builds, *key).map(|u| flag::figures::should(&count, u));
+    Some(progress::Whole {
+        count,
+        should,
+        change: flag::figures::change(common, lines, tier, id),
+    })
 }
 
 // The faults of the status line `shown` under `common` at `at` ([`line`]), the session's agents' `briefs` read beside the
@@ -640,6 +688,12 @@ pub fn report_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: f64)
         }
         Err(e) => reply(String::new(), e, 2),
     }
+}
+
+// `l7r-gate lane watchdog slow-run` (`make slow-run`): a flagged run's figures, its answer or its mark ([`flag::figures::cli`]).
+#[must_use]
+pub fn slow_run_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: f64) -> Reply {
+    flag::figures::cli(common, &events_dir(common), env, now)
 }
 
 // `l7r-gate lane watchdog turns` (`make session-turns [DAYS=<n>]`): the coordinating session's turns, a row a day ([`turns::cli`]).

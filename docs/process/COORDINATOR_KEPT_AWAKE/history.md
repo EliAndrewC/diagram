@@ -1,3 +1,18 @@
+## A slow run explained with no look (2026-12-25, S1639; the GM)
+
+- **Measurements**: check-4027 took 39 minutes and woke the session twice by its time. The session put that down to a base library's change, and
+  the GM found that 26.5 of the minutes were second compiles, from one crate that had turned on a feature of a shared library.
+- **Weighed**: what a run is flagged by - a lower bar of time, the first crate compiled twice, or minutes of second compiles.
+- **Rejected**: the lower bar: it says as little of the cause. The first crate: 46 promotion checks since
+  2026-12-24T12Z had one, measured 2026-12-25 (the event logs' build rows), and most were not slow for it.
+- **Weighed**: how a second compile is known - a field of features in each build row, or a crate named again in the same run's rows.
+- **Rejected**: the field: the rows of old runs lack it, and the run's own output now names the library.
+- **Weighed**: what closes a flag - the session's next turn, or a cause held to the count.
+- **Rejected**: the next turn: it is what check-4027's two wakes got.
+- **Taken**: `compiled_twice_said`, whose five minutes check-4027 passed 16 minutes after its start and the day's ordinary checks never did
+  (figures: `docs/process/audits/slow-run-flags.md`), and `slow_run_answered`; `progress_judged` says a slow run as such a flag.
+- **Reopens**: more than half of the first ten flags marked false alarms, or misses that outnumber the flags marked right.
+
 ## Wakes that asked nothing (2026-12-25, 526 T20; the GM, RN-253, a third time)
 
 - **Weighed**: a report's facts told from its asks by a reader of its words, or by a mark the builder writes.
@@ -115,20 +130,6 @@
 - **Weighed**: a recorded stop silencing the line, against the line naming the stop, nothing started over it.
 - **Rejected**: silencing it: a stop forgotten while the lane runs is as silent as the outage (T36's plan review).
 - **Reopens**: the watchdog down past 10 minutes while the lane ran, unsaid; or an idle coordinator that slept on a stand-in's line.
-
-## A filing put off: owed like any promise, or refused (2026-12-19, 494 T51)
-
-- **Weighed**: a filing written to the owed list for later, against one refused there and held at the Stop.
-- **Rejected**: owed for later: on 2026-12-19 the coordinator held three task filings from 01:45Z to 02:00Z for a running promotion check
-  (owed #345, #347, #348), while builders' own filings moved `develop` three times under that check. The cost it waited out, a filing
-  discarding a running check's green, is 489 T99's to mend, not the session's to wait on.
-- **Taken**: `make owe`'s refusal and the Stop's hold, in `wait_for_conditions` (why.md).
-- **Weighed**: refusing words that put a filing off (`file it`), against its command alone.
-- **Rejected**: the words: owed #246, #285 and #291 say `filing` or `files` of steps that did wait.
-- **Weighed**: the Stop passing whole while an agent that commits in the tree runs, against that agent's own paths alone.
-- **Rejected**: whole: the coordinator's filings beside a running spec-cycle wait on nothing either (T51's plan review).
-- **Reopens**: a filing held for a running check with neither rule firing, or the two escapes together in the span of more than 10% of the
-  last 50 landed tasks (GUESS; a bound, each such line taken as a task).
 
 ## A free tree the runner fills: the session woken at once, or past a bound (2026-12-20, 497 T16)
 

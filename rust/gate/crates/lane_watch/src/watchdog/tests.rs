@@ -326,6 +326,8 @@ fn the_report_judges_each_wake_by_what_the_session_did_in_its_window() {
     // no wakes: none judged
     let empty = told::dir("lane-watchdog-judge-none");
     let none = super::judge::report(empty.path(), &events, 600.0, base);
+    let flags = "watchdog: slow runs: 0 flag(s), 0 with no answer; 0 marked right, 0 false alarm(s), 0 not marked; 0 miss(es)";
+    assert!(none.iter().any(|l| l == flags), "{none:?}");
     let zero = none[0].starts_with("watchdog: 0 wake(s) judged, 0 correct (0%)");
     assert!(zero, "{none:?}");
 }
@@ -941,4 +943,37 @@ fn the_command_runs_a_stand_in_by_its_variable() {
         (0, "watchdog: stopped (the test is over)\n")
     );
     assert!(lines(&common).iter().all(|l| l["event"] != "wake"));
+}
+
+// Catches the count and the flags written and never asked for: the watch says a check that compiled twice and a flag with no answer, a slow
+// run is told with what it compiled, and `make slow-run` reads the same logs.
+// Asserts COORDINATOR_KEPT_AWAKE.compiled_twice_said.
+// Asserts COORDINATOR_KEPT_AWAKE.slow_run_answered.
+// Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
+#[test]
+fn the_watch_counts_second_compiles_and_says_an_open_flag() {
+    use super::progress::{self, CHECK, LAND};
+    let t = told::dir("lane-watchdog-twice");
+    let (common, _) = super::flag::figures::tests::clone(t.path());
+    let at = |s: &str| l7r_os::iso::parse(s).unwrap();
+    let starts = progress::live::lines(&common);
+    let raised = json!({"event": "wake", "t": 1.0, "found": [{"kind": "slow-run", "evidence": {"flag": "check-1"}}]});
+    let bounds = progress::Bounds::of(&|_| None, 3600.0).unwrap();
+    let now = at("2026-12-25T20:26:00Z");
+    let found = super::compiled_twice(&common, &starts, &[raised], now, &bounds);
+    let said = |kind: &str, words: &str| {
+        let of = |f: &&Finding| f.kind == kind && f.line.contains(words);
+        found.iter().filter(of).count()
+    };
+    assert_eq!(said(super::twice::KIND, "check-4027 has compiled "), 1,);
+    assert_eq!(said(super::flag::OPEN, "the flag of check-1"), 1);
+    let whole = |tier, since: &str| super::whole(&common, &starts, tier, "check-4027", at(since));
+    let own = whole(&CHECK, "2026-12-25T20:09:26Z").unwrap();
+    assert!(own.count.again > 0 && own.should.is_some_and(|m| m > 0.0));
+    assert_eq!(own.change, None);
+    assert_eq!(whole(&LAND, "2026-12-25T20:09:26Z"), None);
+    assert_eq!(whole(&CHECK, "2026-12-25T23:00:00Z"), None);
+    let env = |n: &str| (n == "SLOW_RUN").then(|| "check-4027".to_owned());
+    let shown = super::slow_run_cli(&common, &env, at("2026-12-25T21:00:00Z"));
+    assert!(shown.stdout.contains("2. Was anything compiled twice? 1"),);
 }

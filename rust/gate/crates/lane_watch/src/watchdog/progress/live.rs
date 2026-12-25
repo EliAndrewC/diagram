@@ -130,12 +130,18 @@ const READ: [&str; 5] = [
     "\"fixup\"",
 ];
 
+// The lines of the lane's log that name its runs' starts and ends.
+#[must_use]
+pub fn lines(common: &Path) -> Vec<serde_json::Value> {
+    crate::log::holding(&crate::log::path(common), &READ)
+}
+
 // What the progress checks read under `common`, the processes under `proc`, `pool` the tokens' default count.
 #[must_use]
 pub fn read(common: &Path, proc: &Path, pool: usize) -> Seen {
     let (develop, main) = branches(common);
     Seen {
-        lines: crate::log::holding(&crate::log::path(common), &READ),
+        lines: lines(common),
         develop,
         main,
         takers: takers(proc),

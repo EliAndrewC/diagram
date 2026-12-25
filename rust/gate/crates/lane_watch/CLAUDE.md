@@ -14,6 +14,8 @@
 |  | `watchdog/pick.rs`: a free tree with work offered; `orphan.rs` a held tree with no builder; `heal.rs` one it frees itself |  |
 |  | `watchdog/stall.rs`: a red or a hand-in left standing; `stall/placed.rs` a red already in hand |  |
 |  | `watchdog/progress.rs`: a run too slow, a branch that does not move; `progress/live.rs` its readers |  |
+|  | `watchdog/twice.rs`: what a run compiled twice, by the event logs' rows; `twice/live.rs` its readers |  |
+|  | `watchdog/flag.rs`: a slow run's flag, open until answered; `flag/figures.rs` `make slow-run` |  |
 |  | `watchdog/idle.rs`: promotion with work waiting and nothing in test; `idle/live.rs` its readers |  |
 |  | `watchdog/urgent.rs`: an urgent question of the GM's left unsaid |  |
 |  | `watchdog/research.rs`: a research place empty with work waiting |  |
