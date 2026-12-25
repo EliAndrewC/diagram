@@ -36,6 +36,8 @@ unset DISK_OK MAKEFLAGS MFLAGS MAKEOVERRIDES MAKELEVEL
 export L7R_GUARD_BUILD_SECS=600
 
 echo "1. below the floor the guard refuses, naming the space, the targets and the command"
+# Asserts GATE_ASKS_FREE_DISK.asked_first.
+# Asserts GATE_ASKS_FREE_DISK.refusal_says_what_to_clear.
 out=$(L7R_DISK_FLOOR_GB=1000000000 "$GUARD" --scratch-sweep floor </dev/null 2>&1); rc=$?
 [ "$rc" = 1 ] && ok "refused (exit 1)" || no "refused" "exit $rc: $out"
 for want in "REFUSED: " "below the 1000000000.0 GB floor" "live-clone  (a live tree's" "gone-trial  (no live tree's" "make cache-clean frees" 'DISK_OK="<reason>"'; do
@@ -45,6 +47,7 @@ out=$(L7R_DISK_FLOOR_GB=0 "$GUARD" --scratch-sweep floor </dev/null 2>&1); rc=$?
 [ "$rc" = 0 ] && [ -z "$out" ] && ok "above the floor: silent, exit 0" || no "above the floor" "exit $rc: $out"
 
 echo "2. make done, make land and make closing-checks stop at the floor before anything else runs"
+# Asserts GATE_ASKS_FREE_DISK.asked_first.
 for target in "done" "land F=451 T=T0" "closing-checks T=T0"; do
   # asked of the recipe first: a target that lost its floor is named here, never run
   awk -v t="${target%% *}:" '$1 == t { r = 1; next } !/^\t/ { r = 0 } r && /^\t\$\(DISK_FLOOR\)$/ { f = 1 } END { exit !f }' "$ROOT/Makefile" \

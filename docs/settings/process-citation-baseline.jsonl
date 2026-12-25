@@ -1,5 +1,4 @@
 {"file":"Makefile","name":"COHORT_FRESH","kind":"knob","init":"4"}
-{"file":"Makefile","name":"L7R_GUARD_COLD_SECS","kind":"default","init":"600"}
 {"file":"Makefile","name":"QUICK_BUDGET","kind":"knob","init":"60"}
 {"file":"rust/gate/crates/arbiter/src/arbiter/bundle/sections.rs","name":"BETWEEN_DIFF_LINES","kind":"rust","init":"1500"}
 {"file":"rust/gate/crates/archive/src/backfill.rs","name":"PUSH_EVERY","kind":"rust","init":"200 * (1 << 20)"}
@@ -365,8 +364,6 @@
 {"file":"rust/guard/src/guards/readme_hooks.rs","name":"SEGMENT_KEPT","kind":"rust","init":"120"}
 {"file":"rust/guard/src/guards/review_round_hooks/count.rs","name":"READS","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
 {"file":"rust/guard/src/guards/scratch_sweep_hooks.rs","name":"DAY","kind":"rust","init":"86_400.0"}
-{"file":"rust/guard/src/guards/scratch_sweep_hooks/disk.rs","name":"FLOOR_GB","kind":"rust","init":"15.0"}
-{"file":"rust/guard/src/guards/scratch_sweep_hooks/disk.rs","name":"NAMED","kind":"rust","init":"6"}
 {"file":"rust/guard/src/guards/scratch_sweep_hooks/disk/audit.rs","name":"GB","kind":"rust","init":"1_000_000_000"}
 {"file":"rust/guard/src/guards/scratch_sweep_hooks/disk/audit.rs","name":"LARGEST","kind":"rust","init":"4"}
 {"file":"rust/guard/src/guards/scratch_sweep_hooks/sweep/prune.rs","name":"DEPTH","kind":"rust","init":"4"}

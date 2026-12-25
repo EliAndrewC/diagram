@@ -456,6 +456,7 @@ fn a_prompt_starts_it_and_the_floor_and_the_eviction_take_it_first() {
         std::fs::read_to_string(&marker)
             .is_ok_and(|t| t.contains("--scratch-sweep dead --keep sid"))
     }));
+    // Asserts GATE_ASKS_FREE_DISK.dead_builds_first.
     // above the floor nothing goes; below it the dead builds do, and the refusal stands on what is free then
     c.floor = 0;
     assert_eq!(run(&mut c, "floor").code, 0);

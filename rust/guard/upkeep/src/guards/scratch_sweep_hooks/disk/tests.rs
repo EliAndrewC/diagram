@@ -84,6 +84,9 @@ fn removed(c: &Config, name: &str) -> bool {
     !c.cargo.join(name).exists()
 }
 
+// Asserts GATE_ASKS_FREE_DISK.asked_first.
+// Asserts GATE_ASKS_FREE_DISK.refusal_says_what_to_clear.
+// Asserts GATE_ASKS_FREE_DISK.unread_disk_passes.
 #[test]
 fn below_the_floor_the_gate_is_refused_naming_the_space_the_targets_the_cleanup_and_the_scratch_trees(
 ) {

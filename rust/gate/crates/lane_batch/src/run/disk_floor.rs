@@ -37,6 +37,7 @@ pub fn refusal(output: &str) -> Option<&str> {
 // Answers the refused gate of attempt `n` (its file `at`) of batch `id`. Where free clean trees past the builder count were
 // dropped, an `again` line names them and the answer is Ok: the caller runs the gate again. With none to drop, the runner stops
 // with the batch open, naming the refusal's `line`.
+// PROCESS: GATE_ASKS_FREE_DISK.runner_frees_or_stops
 pub fn freed(l: &Lane, id: &str, n: usize, line: &str, at: &str) -> Result<(), String> {
     let gone = l7r_gate_task_tree::builder_tree::shed::for_floor(&l.coordinator_tree(), l.env);
     on(l, id, (n, line, at), &gone)

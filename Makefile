@@ -92,6 +92,7 @@ STATE = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" state writ
 # PROCESS: PUSH_NEEDS_GREEN_GATE.hooks_test_skipped
 # PROCESS: TARGET_TIME_RATCHETED.done_on_the_median
 # PROCESS: TARGET_TIME_RATCHETED.full_runs_only
+# PROCESS: GATE_ASKS_FREE_DISK.asked_first
 done:          ## [tests] tier 3, the whole gate: lint, the static checks, the reference map, every test and the 100% floors; run once at the end, backgrounded   FULL=1 INCREMENTAL=0
 	$(DISK_FLOOR)
 	$(if $(ARBITER_OK),$(LOGESCAPE) ARBITER_OK "$$ARBITER_OK",@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" arbiter gate-held || exit 1)
@@ -614,6 +615,7 @@ done land closing-checks: export DISK_OK := $(DISK_OK)
 # THE FLOOR BUILDS A NEVER-BUILT GUARD (451 T286): its call is often a tree's first of its own guard binary (hooks run the mirror's), and
 # past the hook limit (45 s, passed by a cold build at load 56 on 2026-11-26) it died with none built; L7R_GUARD_COLD_SECS (600, a GUESS
 # knob: ten times the slowest cold build the guard suite has measured, 60.0 s on 2026-11-11) bounds the wait and the build instead.
+# PROCESS: GATE_ASKS_FREE_DISK.asked_first, GATE_ASKS_FREE_DISK.floor_waits_for_guard
 DISK_FLOOR = $(if $(DISK_OK),$(LOGESCAPE) DISK_OK "$$DISK_OK",@L7R_GUARD_COLD_SECS="$${L7R_GUARD_COLD_SECS:-600}" "$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" --scratch-sweep floor </dev/null)
 SCRATCH_TREES = "$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" --scratch-sweep trees </dev/null
 
@@ -995,6 +997,7 @@ land: export LAND_BOXES = $(BOXES)
 # PROCESS: WORK_COMPARED_WITH_DEVELOP.landing_from_main
 # a landing's checks read their delta from main, and an empty base says so (rust/gate/crates/core/src/delta_base.rs)
 land: export L7R_DELTA_BASE :=
+# PROCESS: GATE_ASKS_FREE_DISK.asked_first
 land:           ## [project] land one task or several (it ticks nothing since 486 T07: a box ticks inside its hand-in): each task's done commit carried first (make builder-done's, 451 T397; make carry kept for a carry by hand or a stopped one), then every cheap refusal together, then make done and make cohort-landing where needed (neither cohort on a counter-only delta, feature 446; no coverage run beside them, gone with the Python tests, 449 FR-001b), the push (feature 405 T33); T= takes commas or spaces (451 T18); refused before anything runs outside the landing lane's tree (the pool's lane entry), naming make builder-done and make lane-start, escape LAND_HERE_OK="<reason>" for the lane's own failure, recorded (461 T29); several features' tasks land from one gate and one push, each feature's rows and hold its own (461 T101)   F=405 T="T12 [T13]" (or T=T12,T13; several features: F="461 462" T="461:T01 462:T05") NOTE="what was verified" [BOXES=1 ticks a physical task's research boxes] [LAND_HERE_OK="<why the lane cannot>"]
 	@if [ -z "$(F)" ] || { [ -z "$(T)" ] && [ -z "$$L7R_LANE_BATCH" ]; }; then printf 'make land: F=<feature> and T="<task ids>" are required (an empty T= only for a lane batch that completes nothing, 461 T262)\n' >&2; exit 2; fi
 	$(DISK_FLOOR)
@@ -1941,6 +1944,7 @@ _doc-checks:
 # One run of `make static` for static-runs-hooks; FRESH=1 REASON= and HOOKS_ALL=1 reach the checks as on their own targets.
 # THE CALLER'S TASK (451 T86): T= (F= when two features share a task number) judges the files and crates that task changed, another
 # task's red in the same tree reported apart and not counted (the script's header); with no T= the whole tree, as before.
+# PROCESS: GATE_ASKS_FREE_DISK.asked_first
 closing-checks:  ## [tests] make static, make hooks-test and make quick at once, one combined result (each verdict and log; red if any is): start it with run_in_background once the code is done, then write the plan section and run make decide while it runs (451 T55); T= judges that task's files and crates, another task's red reported apart, not counted (451 T86); T=a,b,c judges a bundle's files as one task's (451 T141); without F= the task's feature is SPECIFY_FEATURE, else the pool registry's holder of this tree, else this tree's start mark, else refused with the command, as is a run that sets files apart while none is one the task's own edits name (451 T303)   T=<task> [F=<feature>] [FRESH=1 REASON="..."] [HOOKS_ALL=1]
 	$(DISK_FLOOR)
 	@CLOSING_TASK="$(T)" CLOSING_FEATURE="$(F)" "$$(git rev-parse --show-toplevel)/scripts/gates/closing-checks.sh"

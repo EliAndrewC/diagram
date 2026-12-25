@@ -274,10 +274,6 @@
       "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.watchdog_idle_wake, COORDINATOR_KEPT_AWAKE.lane_stall_said"
     },
     {
-      "file": "rust/gate/crates/lane_watch/src/watchdog/stall.rs",
-      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.watchdog_idle_wake, COORDINATOR_KEPT_AWAKE.lane_stall_said"
-    },
-    {
       "file": "rust/gate/crates/lane_watch/src/watchdog/stall/placed.rs",
       "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.lane_stall_said"
     },

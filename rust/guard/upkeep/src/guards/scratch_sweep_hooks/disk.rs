@@ -33,6 +33,7 @@ use l7r_hooks::protocol::Reply;
 // The floor (GUESS, a knob: `L7R_DISK_FLOOR_GB`): above what one gate run writes with another builder's beside it. A landing's warm
 // gate was measured to write 4.6 GB, so fifteen is three of them side by side. A cold coverage build of every crate writes about twice
 // the floor, which the floor does not promise; the refusal's listing says what to clear for one.
+// PROCESS: GATE_ASKS_FREE_DISK.asked_first
 pub(super) const FLOOR_GB: f64 = 15.0;
 // How long a loose file, a shell of cargo's markers (within the budget) or, past the budget or with the disk short, a tree's profile
 // sits idle before it goes (GUESS, a knob: `L7R_CACHE_IDLE_HOURS`): half a day, far past any one builder's closing run (about ten
@@ -61,6 +62,7 @@ pub(super) const FREE_PCT: f64 = 20.0;
 // PROCESS: DISK_SWEPT_BY_AGE.snapshots_by_age
 pub(super) const SNAPSHOT_DAYS: f64 = 7.0;
 // How many of the largest build directories the refusal names.
+// PROCESS: GATE_ASKS_FREE_DISK.refusal_says_what_to_clear
 const NAMED: usize = 6;
 
 mod audit;
@@ -96,6 +98,7 @@ pub(super) fn free(dir: &Path) -> Option<u64> {
 }
 
 // `floor`: silent above the floor; below it, refused with what to clear; unchecked (said, not refused) where df cannot say.
+// PROCESS: GATE_ASKS_FREE_DISK.asked_first, GATE_ASKS_FREE_DISK.unread_disk_passes
 pub(super) fn floor(c: &Config, free: Option<u64>, now: SystemTime) -> Reply {
     let say = |stderr: String, code: i32| Reply {
         stdout: String::new(),
@@ -115,6 +118,7 @@ pub(super) fn floor(c: &Config, free: Option<u64>, now: SystemTime) -> Reply {
     }
 }
 
+// PROCESS: GATE_ASKS_FREE_DISK.refusal_says_what_to_clear
 fn refusal(c: &Config, free: u64, now: SystemTime) -> String {
     let mut out = vec![
         format!(

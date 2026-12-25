@@ -74,8 +74,7 @@ goes only when space is short.
   not run `landed_scratch`, which only a landing can, nor remove `scratch_by_age`'s clean worktrees, which the prompt's sweep and a
   landing do, for a reason not recorded here. The rule starts removals and refuses
   nothing: the floor of free space below which a gate refuses to start
-  is separate, and no process ident owns it yet. It is 15 GB (`FLOOR_GB`, a GUESS): three landings' gates side by side, each
-  writing 4.6 GB when one was measured (2026-11-22; `history.md`, "the full disk").
+  is `GATE_ASKS_FREE_DISK`'s.
 - **`swept_hourly`: a busy machine never came to its sweep.** The shares that wait for no build to run wait for days when one always
   does, so this one asks each tree by itself. A runner starts it because one stands and is restarted, where a prompt needs a session at
   work. The hour, the 40 GB, the 10 minutes between two starts on a short disk (`AGAIN_S`), the 15 minutes (`SECS`), the pause between

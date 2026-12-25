@@ -348,6 +348,7 @@ pub(crate) fn with(args: &[String], c: &mut Config, now: SystemTime) -> Reply {
         // the disk and the build cache (`disk.rs`)
         Some("floor") => {
             // below it, what no build can use goes first, and the disk is read again
+            // PROCESS: GATE_ASKS_FREE_DISK.dead_builds_first
             let short = disk::free(&c.cargo).is_some_and(|f| f < c.floor);
             if short {
                 let _ = locked_by(c, || dead_builds(c, false, "floor"));

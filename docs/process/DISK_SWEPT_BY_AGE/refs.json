@@ -423,6 +423,10 @@
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
     "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/refs.json",
+    "docs/process/GATE_ASKS_FREE_DISK/history.md",
+    "docs/process/GATE_ASKS_FREE_DISK/ident.json",
+    "docs/process/GATE_ASKS_FREE_DISK/refs.json",
+    "docs/process/GATE_ASKS_FREE_DISK/why.md",
     "docs/process/audits/citation-trials.md",
     "docs/process/audits/dead-builds.md",
     "docs/process/audits/disk-sweep-hourly.md",
@@ -729,6 +733,10 @@
     {
       "file": "Makefile",
       "rule": "DISK_SWEPT_BY_AGE.swept_hourly"
+    },
+    {
+      "file": "docs/process/GATE_ASKS_FREE_DISK/why.md",
+      "rule": "DISK_SWEPT_BY_AGE.dead_builds"
     },
     {
       "file": "docs/process/claims-index.json",

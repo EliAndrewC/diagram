@@ -41,7 +41,7 @@
     {"tests": "rust/guard/shared/base/src/names/tests.rs", "why": "the names the crates share; the sweep's bound there is asserted where it is read"},
     {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/tests.rs::the_environment_sets_the_paths_and_the_command_line_its_modes", "why": "how the paths, the knobs and the modes are read"},
     {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/tests.rs::a_moved_home_sweeps_its_own_fixture_never_the_machine_s_tmp", "why": "how the paths, the knobs and the modes are read"},
-    {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/tests.rs::below_the_floor_the_gate_is_refused_naming_the_space_the_targets_the_cleanup_and_the_scratch_trees", "why": "the floor of free space, which is not this decision's"},
+    {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/tests.rs::below_the_floor_the_gate_is_refused_naming_the_space_the_targets_the_cleanup_and_the_scratch_trees", "why": "the floor of free space, which is GATE_ASKS_FREE_DISK's"},
     {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/tests.rs::the_command_line_reaches_each_mode_and_the_knobs_read_from_the_environment", "why": "how the paths, the knobs and the modes are read"},
     {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/tests.rs::df_reads_a_directory_s_free_space_and_nothing_of_a_missing_one", "why": "how the free space is read"},
     {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/tests.rs::in_the_develop_branch_layout_the_floor_names_none_of_the_main_checkout_s_own_trees", "why": "the notice of scratch worktrees, which removes nothing"},
@@ -51,10 +51,10 @@
     {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/leftovers/tests.rs::the_gate_asked_is_the_newest_built", "why": "which gate binary is asked for the owed units"},
     {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/prune/tests.rs::a_deep_profile_is_found_and_files_beside_profiles_are_passed_over", "why": "how a file is found and its name or bytes are read"},
     {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/prune/tests.rs::names_read_as_crates_and_kinds", "why": "how a file is found and its name or bytes are read"},
-    {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::refused (exit 1)", "why": "the floor of free space, which is not this decision's"},
-    {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::names: $want", "why": "the floor of free space, which is not this decision's"},
-    {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::above the floor: silent, exit 0", "why": "the floor of free space, which is not this decision's"},
-    {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::make $target refused at the floor", "why": "the floor of free space, which is not this decision's"},
-    {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::DISK_OK takes the escape in place of the floor", "why": "the floor of free space, which is not this decision's"}
+    {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::refused (exit 1)", "why": "the floor of free space, which is GATE_ASKS_FREE_DISK's"},
+    {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::names: $want", "why": "the floor of free space, which is GATE_ASKS_FREE_DISK's"},
+    {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::above the floor: silent, exit 0", "why": "the floor of free space, which is GATE_ASKS_FREE_DISK's"},
+    {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::make $target refused at the floor", "why": "the floor of free space, which is GATE_ASKS_FREE_DISK's"},
+    {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::DISK_OK takes the escape in place of the floor", "why": "the floor of free space, which is GATE_ASKS_FREE_DISK's"}
   ]
 }

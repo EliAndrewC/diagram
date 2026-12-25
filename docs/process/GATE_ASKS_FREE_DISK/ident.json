@@ -1,0 +1,27 @@
+{
+  "summary": "A gate asks for free disk before it starts, and does not start where the build cache's disk is short.",
+  "label": "GUESS",
+  "values": [
+    {"name": "FLOOR_GB", "value": 15, "date": "2026-11-22", "measurement": 1, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs:FLOOR_GB"},
+    {"name": "NAMED", "value": 6, "date": "2026-11-22", "measurement": null, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs:NAMED"},
+    {"name": "L7R_GUARD_COLD_SECS", "value": 600, "date": "2026-11-27", "measurement": 2, "at": "Makefile:L7R_GUARD_COLD_SECS"}
+  ],
+  "triggers": [
+    {"kind": "event", "case": "a gate that passed the floor failed for want of disk space, or the build cache's disk was replaced by one of another size"}
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "DISK_FLOOR, the first line of make done, make land and make closing-checks, runs the guard's --scratch-sweep floor; the lane's runner answers its refusal"}
+  ],
+  "self_assessment": [
+    {"kind": "tool", "what": "measurements/floor-refusals.sh counts the lane's gates refused at the floor, by batch, the escapes taken and the space free, recorded under measurements/results/"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/tests.rs", "why": "what the sweeps take and what they leave, which is DISK_SWEPT_BY_AGE's, and how the paths, the knobs and the disk are read"},
+    {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead/tests.rs", "why": "what the sweeps take and what they leave, which is DISK_SWEPT_BY_AGE's, and how the paths, the knobs and the disk are read"},
+    {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/tests.rs", "why": "what the sweeps take and what they leave, which is DISK_SWEPT_BY_AGE's, and how the paths, the knobs and the disk are read"},
+    {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::DRY=1 lists the dead one", "why": "what the sweeps take and what they leave, which is DISK_SWEPT_BY_AGE's, and how the paths, the knobs and the disk are read"},
+    {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::DRY=1 removes nothing", "why": "what the sweeps take and what they leave, which is DISK_SWEPT_BY_AGE's, and how the paths, the knobs and the disk are read"},
+    {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::a build runs: the dead one removed, the rest left for the next run", "why": "what the sweeps take and what they leave, which is DISK_SWEPT_BY_AGE's, and how the paths, the knobs and the disk are read"},
+    {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::the dead one removed, the live one kept", "why": "what the sweeps take and what they leave, which is DISK_SWEPT_BY_AGE's, and how the paths, the knobs and the disk are read"}
+  ]
+}

@@ -87,6 +87,9 @@
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
+    "docs/process/GATE_ASKS_FREE_DISK/history.md",
+    "docs/process/GATE_ASKS_FREE_DISK/refs.json",
+    "docs/process/GATE_ASKS_FREE_DISK/why.md",
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
     "docs/process/RED_BATCH_SEARCH/history.md",
@@ -217,6 +220,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/GATE_ASKS_FREE_DISK/why.md",
+      "rule": "FOREIGN_RED_EJECTS_NOTHING.unrun_gate_is_no_red"
+    },
     {
       "file": "docs/process/RED_BATCH_SEARCH/why.md",
       "rule": "FOREIGN_RED_EJECTS_NOTHING.foreign_row_ejects_nothing"

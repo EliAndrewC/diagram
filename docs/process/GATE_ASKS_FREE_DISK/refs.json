@@ -1,0 +1,177 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: GATE_ASKS_FREE_DISK.asked_first"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: GATE_ASKS_FREE_DISK.asked_first"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: GATE_ASKS_FREE_DISK.asked_first"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: GATE_ASKS_FREE_DISK.asked_first, GATE_ASKS_FREE_DISK.floor_waits_for_guard"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/disk_floor.rs",
+      "citation": "// PROCESS: GATE_ASKS_FREE_DISK.runner_frees_or_stops"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks.rs",
+      "citation": "// PROCESS: GATE_ASKS_FREE_DISK.dead_builds_first"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
+      "citation": "// PROCESS: GATE_ASKS_FREE_DISK.asked_first"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
+      "citation": "// PROCESS: GATE_ASKS_FREE_DISK.asked_first, GATE_ASKS_FREE_DISK.unread_disk_passes"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
+      "citation": "// PROCESS: GATE_ASKS_FREE_DISK.refusal_says_what_to_clear"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
+      "citation": "// PROCESS: GATE_ASKS_FREE_DISK.refusal_says_what_to_clear"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
+    "docs/process/DISK_SWEPT_BY_AGE/ident.json",
+    "docs/process/DISK_SWEPT_BY_AGE/refs.json",
+    "docs/process/DISK_SWEPT_BY_AGE/why.md",
+    "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
+    "rust/gate/crates/lane_batch/src/run/disk_floor.rs",
+    "rust/gate/crates/lane_batch/src/run/disk_floor/tests.rs",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks.rs",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/tests.rs",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead/tests.rs",
+    "tests/hooks/test-l7r-guard.sh",
+    "tests/hooks/test-scratch-sweep-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/GATE_ASKS_FREE_DISK/history.md",
+      "name": "S1060"
+    },
+    {
+      "file": "docs/process/GATE_ASKS_FREE_DISK/history.md",
+      "name": "451 T158"
+    },
+    {
+      "file": "docs/process/GATE_ASKS_FREE_DISK/history.md",
+      "name": "451 T286"
+    },
+    {
+      "file": "docs/process/GATE_ASKS_FREE_DISK/history.md",
+      "name": "494 T61"
+    },
+    {
+      "file": "docs/process/GATE_ASKS_FREE_DISK/history.md",
+      "name": "494 T71"
+    },
+    {
+      "file": "docs/process/GATE_ASKS_FREE_DISK/history.md",
+      "name": "494 T97"
+    },
+    {
+      "file": "docs/process/GATE_ASKS_FREE_DISK/history.md",
+      "name": "500 T60"
+    },
+    {
+      "file": "docs/process/GATE_ASKS_FREE_DISK/ident.json",
+      "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs"
+    },
+    {
+      "file": "docs/process/GATE_ASKS_FREE_DISK/ident.json",
+      "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/tests.rs"
+    },
+    {
+      "file": "docs/process/GATE_ASKS_FREE_DISK/ident.json",
+      "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead/tests.rs"
+    },
+    {
+      "file": "docs/process/GATE_ASKS_FREE_DISK/ident.json",
+      "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/GATE_ASKS_FREE_DISK/ident.json",
+      "name": "tests/hooks/test-scratch-sweep-hooks.sh"
+    },
+    {
+      "file": "docs/process/GATE_ASKS_FREE_DISK/measurements.jsonl",
+      "name": "451 T158"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "GATE_ASKS_FREE_DISK.asked_first"
+    },
+    {
+      "file": "Makefile",
+      "rule": "GATE_ASKS_FREE_DISK.floor_waits_for_guard"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/disk_floor.rs",
+      "rule": "GATE_ASKS_FREE_DISK.runner_frees_or_stops"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/disk_floor/tests.rs",
+      "rule": "GATE_ASKS_FREE_DISK.runner_frees_or_stops"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks.rs",
+      "rule": "GATE_ASKS_FREE_DISK.dead_builds_first"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
+      "rule": "GATE_ASKS_FREE_DISK.asked_first"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
+      "rule": "GATE_ASKS_FREE_DISK.refusal_says_what_to_clear"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
+      "rule": "GATE_ASKS_FREE_DISK.unread_disk_passes"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/tests.rs",
+      "rule": "GATE_ASKS_FREE_DISK.asked_first"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/tests.rs",
+      "rule": "GATE_ASKS_FREE_DISK.refusal_says_what_to_clear"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/tests.rs",
+      "rule": "GATE_ASKS_FREE_DISK.unread_disk_passes"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead/tests.rs",
+      "rule": "GATE_ASKS_FREE_DISK.dead_builds_first"
+    },
+    {
+      "file": "tests/hooks/test-l7r-guard.sh",
+      "rule": "GATE_ASKS_FREE_DISK.floor_waits_for_guard"
+    },
+    {
+      "file": "tests/hooks/test-scratch-sweep-hooks.sh",
+      "rule": "GATE_ASKS_FREE_DISK.asked_first"
+    },
+    {
+      "file": "tests/hooks/test-scratch-sweep-hooks.sh",
+      "rule": "GATE_ASKS_FREE_DISK.refusal_says_what_to_clear"
+    }
+  ]
+}

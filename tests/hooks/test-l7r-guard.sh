@@ -255,6 +255,7 @@ out=$(L7R_GUARD_FRESH="$W/elsewhere/l7r-guard.good" run ok v9)
 check "another name: walked and built as before" "$out" "v9 PreToolUse"
 check "another name: one more build" "$(calls)" 9
 
+# Asserts GATE_ASKS_FREE_DISK.floor_waits_for_guard.
 # 6e. A NEVER-BUILT GUARD BEFORE A MAKE STEP (451 T286): a fresh tree's first `make closing-checks` died at its disk floor, the wrapper's
 # 45 s build limit passed by a cold build at load 56 (2026-11-26; two dead starts). With L7R_GUARD_COLD_SECS (the floor's, never a hook
 # entry's) and no good binary, the call waits for another call's build and builds within that bound; with a good binary, or without the
