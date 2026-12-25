@@ -166,8 +166,9 @@ fn text_of(content: Option<&Value>) -> String {
 }
 
 // The verdict in a reviewer's final message: that of an explicit "Verdict: <word>" line, else the last of the three words to
-// appear.
+// appear. A NOT FAITHFUL is no FAITHFUL: read as one, it would start a new pass and its round count over.
 pub(crate) fn verdict_of(text: &str) -> String {
+    let text = &l7r_records::features::refusal::without_refusals(text);
     if let Some(word) = group_of(&STATED, text) {
         return word;
     }

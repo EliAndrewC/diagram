@@ -10,6 +10,8 @@ fn a_reply_is_read_for_its_verdict() {
         ("plan-verdict: recorded PASS for x", "PASS"),
         ("  VERDICT: needs-work\n", "NEEDS-WORK"),
         ("The plan is CLEAR.", "CLEAR"),
+        ("The spec is FAITHFUL.", "FAITHFUL"),
+        ("Verdict: **NOT** FAITHFUL.", "NOT FAITHFUL"),
         ("impl-drift: 3 findings in all", "findings"),
         ("nothing to act on here", "clean"),
         ("COVERAGE 0; TRUTH 0", "clean"),

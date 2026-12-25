@@ -159,6 +159,11 @@ fn the_last_word_or_a_stated_line_is_the_verdict() {
         "FAITHFUL"
     );
     assert_eq!(verdict_of("nothing"), "");
+    assert_eq!(
+        verdict_of("CHANGES REQUIRED\n\nD1 is **NOT** FAITHFUL."),
+        "CHANGES REQUIRED"
+    );
+    assert_eq!(verdict_of("- round 2: NOT FAITHFUL"), "");
 }
 
 #[test]

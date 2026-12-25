@@ -31,7 +31,6 @@ fn re(pattern: &str) -> Regex {
 }
 
 // PROCESS: SPEC_VERDICT_READ_ONCE.line_names_review
-static FAITHFUL_NOT: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)NOT\s+\**FAITHFUL"));
 static FAITHFUL_REVIEW: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)status|verdict|round|spec-fidelity"));
 static HANDS_THE_GM: LazyLock<Regex> = LazyLock::new(|| {
@@ -217,7 +216,7 @@ pub fn spec_verdict(d: &Path) -> String {
     let body = std::fs::read_to_string(d.join("spec.md")).unwrap_or_default();
     let line_says = body.lines().any(|ln| {
         ln.contains("FAITHFUL")
-            && !FAITHFUL_NOT.is_match(ln).unwrap_or(false)
+            && !l7r_records::features::refusal::says_not_faithful(ln)
             && FAITHFUL_REVIEW.is_match(ln).unwrap_or(false)
     });
     if line_says {

@@ -347,6 +347,8 @@ fn verdicts_read_the_spec_and_its_rulings() {
     )
     .unwrap();
     assert_eq!(spec_verdict(&d), "");
+    std::fs::write(d.join("spec.md"), "# t\n\n- round 2: **NOT** FAITHFUL\n").unwrap();
+    assert_eq!(spec_verdict(&d), "");
     std::fs::write(d.join("spec.md"), "# t\n\nRound 2 verdict: FAITHFUL\n").unwrap();
     assert_eq!(spec_verdict(&d), "FAITHFUL");
     std::fs::write(d.join("arbiter.jsonl"), format!("x\n{}\n", json!({"unit": "c|u", "trigger": "round:c|u@3", "ruling": "accept", "content_key": "ck"}))).unwrap();

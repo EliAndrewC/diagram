@@ -110,7 +110,7 @@ pattern!(
 );
 pattern!(
     VERDICT,
-    r"\b(NOT-REVIEWABLE|NOT FAITHFUL|CHANGES REQUIRED|BLOCKED|FAITHFUL|CLEAR|NEEDS-WORK|PASS|FAIL)\b"
+    r#"\b(NOT-REVIEWABLE|NOT[\s*_`"']+FAITHFUL|CHANGES REQUIRED|BLOCKED|FAITHFUL|CLEAR|NEEDS-WORK|PASS|FAIL)\b"#
 );
 pattern!(
     RECORDED,
@@ -193,7 +193,12 @@ pub fn verdict_of(text: &str) -> String {
     }
     let lead = head(text, 600);
     if let Some(v) = first_group(&VERDICT, lead) {
-        return v;
+        // however its NOT is marked up (`**NOT** FAITHFUL`), a refusal is logged in one form
+        return if l7r_records::features::refusal::says_not_faithful(&v) {
+            "NOT FAITHFUL".to_owned()
+        } else {
+            v
+        };
     }
     // whitespace and line ends are Python's here, which are not quite Rust's
     let first = l7r_base::py_text::py_lines(l7r_base::py_text::strip(text))

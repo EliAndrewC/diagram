@@ -253,6 +253,50 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T08": {
+   "section_sha256": "eabfce2326a5f8f3e01902951c7acefc771a7bb54561db4304b463c4ce8e602c",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One shared reading of the negation (says_not_faithful, without_refusals): NOT and FAITHFUL with whitespace, markup or a quote mark between, whatever the case",
+     "class": "within",
+     "why": "The task says fix the code so a line saying NOT FAITHFUL never counts; the reading takes the filed form and all the old pattern took."
+    },
+    {
+     "id": "D2",
+     "summary": "spec_verdict in the arbiter crate uses it, for the push, the merge and the filing",
+     "class": "within",
+     "why": "It is the task line's own named case and effect."
+    },
+    {
+     "id": "D3",
+     "summary": "held_back, the review-round verdict_of and the event log's verdict_of are brought to the same rule, in this task",
+     "class": "within",
+     "why": "The same rule at the other readers that could take a refusal for a pass; it widens the fix and drops nothing asked."
+    },
+    {
+     "id": "D4",
+     "summary": "A NOT FAITHFUL last verdict now holds a feature back from the queue, and no longer starts a new review pass",
+     "class": "within",
+     "why": "It follows from the rule that a refusal never counts as a pass; the plan states that no feature offered today is held."
+    },
+    {
+     "id": "D5",
+     "summary": "The arbiter's bundle (prints no verdict) and make wait-reply (wants the line to open with the word) are left as they are",
+     "class": "within",
+     "why": "The task's defect is a refusal read as FAITHFUL; as the plan describes them neither does that, so leaving them drops nothing the task line asks."
+    },
+    {
+     "id": "D6",
+     "summary": "The decision card stands word for word; why.md loses the sentence that the code falls short, history.md gains an entry",
+     "class": "within",
+     "why": "The task line says the decision's text stands and the fix is to the code; the dropped sentence is untrue once fixed."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -396,6 +440,18 @@
   },
   "### T05 Approach (checklist part A)": {
    "sha256": "dfa736aba0bcf4978821b05958569746e5b61d6640b0ee7fe31f96e3d0928a85",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T08 (process-drift in 524 T59's close-out: a bolded `**NOT** FAITHFUL` read as a verdict)": {
+   "sha256": "81a51d7005928f02c5260c914a44bbdd263bed4073fa9e82bbaeac76735a1386",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T08 Approach (checklist part A)": {
+   "sha256": "dd283b7d23ad6ce9d97d399dac2300efd86043ebdb8debcb89c56d6512c1f906",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -1128,6 +1184,52 @@
      "summary": "Validation (lane_snapshot's red/step.rs) has the same gap and is not fixed here; filed as S108",
      "class": "within",
      "why": "The task line is about a promotion snapshot's ejection and names lane_tier's placed.rs and bisect.rs; validation's batch hold-out is another crate the line does not ask for. The defect is named in the plan and filed as its own task, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T08 (process-drift in 524 T59's close-out: a bolded `**NOT** FAITHFUL` read as a verdict)",
+    "### T08 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One shared reading of the negation (says_not_faithful, without_refusals): NOT and FAITHFUL with whitespace, markup or a quote mark between, whatever the case",
+     "class": "within",
+     "why": "The task says fix the code so a line saying NOT FAITHFUL never counts; the reading takes the filed form and all the old pattern took."
+    },
+    {
+     "id": "D2",
+     "summary": "spec_verdict in the arbiter crate uses it, for the push, the merge and the filing",
+     "class": "within",
+     "why": "It is the task line's own named case and effect."
+    },
+    {
+     "id": "D3",
+     "summary": "held_back, the review-round verdict_of and the event log's verdict_of are brought to the same rule, in this task",
+     "class": "within",
+     "why": "The same rule at the other readers that could take a refusal for a pass; it widens the fix and drops nothing asked."
+    },
+    {
+     "id": "D4",
+     "summary": "A NOT FAITHFUL last verdict now holds a feature back from the queue, and no longer starts a new review pass",
+     "class": "within",
+     "why": "It follows from the rule that a refusal never counts as a pass; the plan states that no feature offered today is held."
+    },
+    {
+     "id": "D5",
+     "summary": "The arbiter's bundle (prints no verdict) and make wait-reply (wants the line to open with the word) are left as they are",
+     "class": "within",
+     "why": "The task's defect is a refusal read as FAITHFUL; as the plan describes them neither does that, so leaving them drops nothing the task line asks."
+    },
+    {
+     "id": "D6",
+     "summary": "The decision card stands word for word; why.md loses the sentence that the code falls short, history.md gains an entry",
+     "class": "within",
+     "why": "The task line says the decision's text stands and the fix is to the code; the dropped sentence is untrue once fixed."
     }
    ]
   }

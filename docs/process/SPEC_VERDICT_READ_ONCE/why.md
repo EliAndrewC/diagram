@@ -17,8 +17,8 @@ landing; the second refusal cost about 10 minutes.
   - One such line anywhere in the file is enough, so that a spec rejected and then passed counts as passed. The order is not read:
     a later round that asks for changes takes nothing from an earlier FAITHFUL. Having an amended spec reviewed again is the
     review rounds' work, not this reading's; no source says why the line, unlike a ruling, is not tied to the text it judged.
-  - The code falls short of the card in one case: a line whose NOT is bolded on its own, `**NOT** FAITHFUL`, is not seen as negated
-    and counts as a verdict; the fault is filed.
+  - A NOT is read through its markup, so that `**NOT** FAITHFUL` is a refusal as `NOT FAITHFUL` is. The queue, the round counter and
+    the event log, which read the word for themselves, ask or match the same negation.
 - **`ruling_stands`: past the round cap the arbiter rules in the reviewer's place**, so its ruling is the review's verdict.
   - An asked question counts as a capped round does because the arbiter was asked about the same review; the ask must say so with
     `REVIEW=spec`, or its ruling is no verdict.

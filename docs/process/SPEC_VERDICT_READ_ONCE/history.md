@@ -55,3 +55,12 @@
 - **Taken**: the text stands, decided before the conversion ("a FAITHFUL line naming its review (no NOT, no mere mention)"), and the code is to follow, filed as 527 T08.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes, by a rejected spec whose reviewer's NOT is bolded on its own being read as FAITHFUL at the push, the merge and the filing.
 - **Reopens**: a spec its reviewer passed is refused because its FAITHFUL round line also bolds a NOT that negates something other than the verdict (527 T08).
+
+## A NOT read through its markup, by every reader of the word (2026-12-25, 527 T08)
+
+- **Weighed**: the pattern in `spec_verdict` widened alone, against one reading of the negation for every reader that looks for FAITHFUL.
+- **Taken**: one reading, `rust/guard/shared/records/src/features/refusal.rs`: NOT and FAITHFUL with whitespace, markup or quote marks between
+  them. `line_names_review`'s text is unchanged; the code now does what it says.
+- **Rejected**: the one pattern alone. The builder queue took a last line `NOT FAITHFUL`, bolded or not, as FAITHFUL and would have handed
+  out a refused spec's tasks; the round counter took it as the end of a pass; the event log logged the bolded form as FAITHFUL.
+- **Reopens**: a refusal written with other words between the two, such as `NOT yet FAITHFUL`, found counted as a verdict.

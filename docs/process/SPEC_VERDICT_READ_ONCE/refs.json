@@ -54,6 +54,10 @@
       "citation": "// PROCESS: SPEC_VERDICT_READ_ONCE.one_reader"
     },
     {
+      "file": "rust/guard/shared/records/src/features/refusal.rs",
+      "citation": "// PROCESS: SPEC_VERDICT_READ_ONCE.line_names_review"
+    },
+    {
       "file": "scripts/gates/review-gate.sh",
       "citation": "# PROCESS: SPEC_REVIEWED_BEFORE_BUILD, REVIEW_OWED_ON_OCCASION, SPEC_VERDICT_READ_ONCE"
     },
@@ -112,6 +116,7 @@
     "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.theirs",
     "rust/gate/crates/land_filing/src/file_staged/held.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/held.rs",
+    "rust/guard/shared/records/src/features/refusal.rs",
     "scripts/gates/review-gate.sh",
     "tests/hooks/test-review-gate.sh",
     "tests/hooks/test-sync-with-main.sh"
@@ -124,6 +129,10 @@
     {
       "file": "docs/process/SPEC_VERDICT_READ_ONCE/CLAUDE.md",
       "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/SPEC_VERDICT_READ_ONCE/history.md",
+      "name": "rust/guard/shared/records/src/features/refusal.rs"
     },
     {
       "file": "docs/process/SPEC_VERDICT_READ_ONCE/history.md",
@@ -266,6 +275,10 @@
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/held.rs",
       "rule": "SPEC_VERDICT_READ_ONCE.one_reader"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/refusal.rs",
+      "rule": "SPEC_VERDICT_READ_ONCE.line_names_review"
     },
     {
       "file": "scripts/gates/review-gate.sh",

@@ -55,6 +55,9 @@ pub fn held_back(spec: &str) -> Option<String> {
         Some(l) if l.contains("CHANGES REQUIRED") => {
             Some("its spec's last verdict is CHANGES REQUIRED, not FAITHFUL".to_owned())
         }
+        Some(l) if l7r_records::features::refusal::says_not_faithful(l) => {
+            Some("its spec's last verdict is NOT FAITHFUL".to_owned())
+        }
         Some(_) => None,
     }
 }
@@ -125,7 +128,7 @@ fn read_features(clone: &Path) -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{not_forward, ready};
+    use super::{held_back, not_forward, ready};
 
     // Each cause is said only where it was checked and holds, in turn; "set down" only where the log says so.
     #[test]
@@ -183,6 +186,12 @@ mod tests {
         assert!(!ready(&format!(
             "**Status**: Open\n{h}- round 3: CHANGES REQUIRED, 1 item.\n"
         )));
+        // a refusal in its own words is no pass, its NOT bolded or not
+        for refused in ["NOT FAITHFUL", "**NOT** FAITHFUL"] {
+            let said = held_back(&format!("**Status**: Open\n{h}- round 3: {refused}.\n"));
+            let want = Some("its spec's last verdict is NOT FAITHFUL");
+            assert_eq!(said.as_deref(), want, "{refused}");
+        }
         assert!(ready(&format!(
             "**Status**: Open\n{h}- amended in place.\n"
         )));
