@@ -12,7 +12,7 @@ use super::{
     part_items, refusal, refusal_of, ruled, ruled_for, split_items, unanswered, Whose,
 };
 
-const CHECKLIST: &str = "# Checklist\n\n## A. At task start\n\n1. **The goal.** x\n2. **The constraints.** y\n3. **Where from.** z\n\n## B. When the work resists\n\n1. **What refuses.** a\n2. **Again.** b\n\n## C. Habits\n\n1. **Edit once.** c\n";
+const CHECKLIST: &str = "# Checklist\n\n## A. At task start\n\n1. **The goal.** x\n2. **The constraints.** y\n3. **Where from.** z\n\n## B. Repeated failure to achieve a goal\n\n1. **What refuses.** a\n2. **Again.** b\n\n## C. Habits\n\n1. **Edit once.** c\n";
 const PLAN: &str = "# Plan\n\n## T01 - the first\n\n### T01 Approach (checklist part A)\n\n1. **The goal.** a lane.\n2. **The constraints.** the law.\n3. **Where from.** R.\n\n### T01 Decisions\n\n**D1 - the lane.** It is laid after the houses.\n\n## T02 - the second\n\n### T02 Approach (checklist part A)\n\n1. **The goal.** a well.\n3. **Where from.** O.\n\n### T02 Decisions\n\n**D2 - the well.** By the lane.\n";
 const TASKS: &str =
     "- [ ] T01 the first\n      research: rendering\n- [ ] T02 the second\n- [ ] T03 the third\n";
@@ -97,7 +97,7 @@ fn a_trigger_owes_a_block_stamped_after_it() {
         Some("2026-10-17T21:40:00Z"),
     );
     assert!(
-        msg.contains("part B - when the work resists")
+        msg.contains("part B - repeated failure to achieve a goal")
             && msg.contains("`### T01 part B (2026-10-17T21:40Z)`")
             && msg.contains("plan.md directly after T01's other sections (never at the plan's end")
     );

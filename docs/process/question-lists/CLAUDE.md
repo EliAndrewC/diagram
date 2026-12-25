@@ -1,9 +1,9 @@
 # `docs/process/question-lists/` - the questions worth asking of each type of work
 
 Look here when you answer, attach, check or write a question list. The GM signed the lists off on 2026-12-22 (495 T43). The pages
-marked "as signed" were moved here unchanged from `F495/question-lists/`, so their opening lines still
-call them drafts that are not in force: that was true before the sign-off, not now. `make task-add` reads `hooks.md`, `measurements.md`
-and `speed-ups.md` and writes their questions into a new task of the type (S1089, S1528): keep the form of their tables and questions. No
+marked "as signed" were moved here from `F495/question-lists/`, only their opening lines changed since, to say so. `make task-add`
+reads `hooks.md`, `measurements.md` and `speed-ups.md` and writes their questions into a new task of the type (S1089, S1528): keep the form of their tables
+and questions. No
 tool reads the others yet. A list written since then (`speed-ups.md`) says so at its head.
 
 - `answering.md` - the four rules for whoever answers a list, and what counts as an answer.

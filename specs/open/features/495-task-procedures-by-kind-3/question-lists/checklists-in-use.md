@@ -16,7 +16,7 @@ For the GM. This is the detail behind the table in [review.md](review.md#the-che
 - **We suggest**: keep all twelve for map work. For tooling keep the goal, where each constraint comes from, how we will know it is done
   and what is actually wrong, and let the type's own list ask the rest.
 
-## When work resists
+## Repeated failure to achieve a goal
 
 - **For**: stopping to think when the same thing fails again and again. It is the second part of the approach checklist: nine
   questions. A third part is a list of habits that nobody answers.

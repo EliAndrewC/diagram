@@ -1,8 +1,8 @@
 # The approach checklist - v1 (draft, 2026-10-17)
 <!-- PROCESS: TASK_APPROACH_ANSWERED.one_checklist -->
 
-Load this file when: starting a task of any feature that writes a plan section (its **Approach** block answers part A), or when the
-work resists (part B); part C holds the execution habits. Each item names where it comes from: `audit #n` is pitfall n of
+Load this file when: starting a task of any feature that writes a plan section (its **Approach** block answers part A), or after
+repeated failure to achieve a goal (part B); part C holds the execution habits. Each item names where it comes from: `audit #n` is pitfall n of
 `F385/audit.md` (the GM's messages, the round arbiter's rulings and the feature reports of the two weeks to
 2026-10-17), and a bare `T<nn>` is a task of that feature (`retro.md` beside it).
 
@@ -87,7 +87,7 @@ types ask it the rest. A task with no kind tag answers every item.
    <!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.effect_named -->
    <!-- PROCESS: TASK_APPROACH_ANSWERED.asked_where_written -->
 
-## B. When the work resists
+## B. Repeated failure to achieve a goal
 <!-- PROCESS: TASK_APPROACH_ANSWERED.trigger_owes -->
 <!-- PROCESS: TASK_APPROACH_ANSWERED.trigger_answered -->
 

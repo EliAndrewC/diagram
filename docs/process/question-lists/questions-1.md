@@ -1,6 +1,6 @@
 # Questions from the process reviewer notes, RN-001 to RN-110
 
-A draft for the GM's review (495 T38, 2026-12-19). Nothing reads this file, and nothing is in force until he signs it off.
+The GM signed the lists off on 2026-12-22 (495 T43), this page with them (written by 495 T38, 2026-12-19). No tool reads it.
 
 These are the questions the first 110 notes ask of our work, sorted by the types in [types.md](types.md). They are raw material: the
 short lists for hooks and measurements (T40, T41) choose from them. Notes from RN-111 on are in T39's file.

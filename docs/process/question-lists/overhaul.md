@@ -1,6 +1,6 @@
 # The question list for an overhaul
 
-A draft for the GM's review (500 T37, 2026-12-21). Nothing reads this file, and nothing is in force until he signs it off.
+The GM signed this list off on 2026-12-22 (495 T43; written by 500 T37). No tool reads it yet.
 
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase -->
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.overhaul_proven_before_rollout -->

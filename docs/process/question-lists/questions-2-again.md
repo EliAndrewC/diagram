@@ -1,7 +1,7 @@
 # Questions asked again
 
-The second part of [questions-2.md](questions-2.md), which says how its sources are named. A draft for the GM's review (495 T39,
-2026-12-19): nothing reads this file, and nothing is in force until he signs it off.
+The second part of [questions-2.md](questions-2.md), which says how its sources are named. The GM signed the lists off
+on 2026-12-22 (495 T43), this page with them (written by 495 T39, 2026-12-19). No tool reads it.
 
 Each question stands in [questions-1.md](questions-1.md), in the same words. What follows it is what the later sources add.
 

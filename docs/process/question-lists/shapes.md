@@ -1,7 +1,7 @@
 # The shape of a feature
 
-**The four shapes are approved** (the GM, 2026-12-22: "yes those 4 shapes are right"). The rest of this page is still a draft for his
-review (500 T54 and T63). No tool reads it yet, and no question list is in force until he signs it off.
+**The four shapes are approved** (the GM, 2026-12-22: "yes those 4 shapes are right"). He signed off the rest of
+this page (500 T54 and T63) and the question lists the same day (495 T43). No tool reads it yet.
 
 The [type](types.md) says what one task is about. The shape says how the whole feature runs, and in which order.
 After the GM's second round the shapes were drafted again, this time from the record: all 101 features from 400 to 501 were placed

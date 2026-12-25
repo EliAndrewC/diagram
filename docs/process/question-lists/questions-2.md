@@ -1,6 +1,6 @@
 # Questions from the reviewer notes RN-111 on, and from the mistakes on record
 
-A draft for the GM's review (495 T39, 2026-12-19). Nothing reads this file, and nothing is in force until he signs it off.
+The GM signed the lists off on 2026-12-22 (495 T43), this page with them (written by 495 T39, 2026-12-19). No tool reads it.
 
 This is the second half of [questions-1.md](questions-1.md), sorted by the same types ([types.md](types.md)). Together they are the
 raw material for the short lists for hooks and measurements (T40, T41).

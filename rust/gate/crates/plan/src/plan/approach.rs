@@ -57,7 +57,7 @@ fn part_title(part: &str) -> &str {
     if part == "A" {
         "part A - at task start"
     } else if part == "B" {
-        "part B - when the work resists"
+        "part B - repeated failure to achieve a goal"
     } else {
         part
     }

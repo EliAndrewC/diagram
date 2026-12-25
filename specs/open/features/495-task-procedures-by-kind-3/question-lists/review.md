@@ -1,7 +1,7 @@
 # Your review, round 4: the question lists
 
-For the GM (500 T63, 2026-12-22). Nothing here is in force but the four shapes, which you have approved. The rest waits for your
-sign-off, in as many rounds as you want.
+For the GM (500 T63, 2026-12-22). **You signed all of it off on 2026-12-22** (495 T43), with one rename: "When work resists" is now
+"Repeated failure to achieve a goal". The rest of this page is as you read it that day, before you signed.
 
 **What we ask of you:** read [the ten questions for a Changeover](../../../docs/process/question-lists/changeover.md) and say whether they are the right ones. That list is
 the only new thing in this round. The questions you have not answered yet are at the end, with our suggestions.
@@ -122,7 +122,7 @@ of what these checklists catch**, as nothing writes down that a question changed
 | Checklist | Answered since 1 December | Known to have caught | We suggest |
 |---|---|---|---|
 | [Approach](checklists-in-use.md#approach) | 690 tasks | nothing recorded this month | keep, but cut it for tooling work |
-| [When work resists](checklists-in-use.md#when-work-resists) | 0 | nothing this month; useful in October | keep for map work |
+| [Repeated failure to achieve a goal](checklists-in-use.md#repeated-failure-to-achieve-a-goal) | 0 | nothing this month; useful in October | keep for map work |
 | [Performance](checklists-in-use.md#performance) | 11 tasks | nothing recorded | merge into the Speed-up list |
 | [Filing](checklists-in-use.md#filing) | 19 tasks | leftover work filed in 7 of the 19 | merge for measurements, keep for the rest |
 | [Phase](checklists-in-use.md#phase-and-budget) | 0 | nothing this month | keep, asleep until map work resumes |

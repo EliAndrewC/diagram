@@ -1,6 +1,6 @@
 # The question list for a changeover
 
-A draft for the GM's review (500 T63, 2026-12-22). Nothing reads this file, and nothing is in force until he signs it off.
+The GM signed this list off on 2026-12-22 (495 T43; written by 500 T63). No tool reads it yet.
 
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.shape_asked_once_a_phase -->
 A changeover replaces the way something works with a new way, while work goes on ([shapes.md](shapes.md)). It goes through four
