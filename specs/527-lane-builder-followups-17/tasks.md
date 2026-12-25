@@ -45,3 +45,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T31 [detection] [bugfix] [kind: local/tooling] a knob set by make tiers SET= is lost at the coordinator's next filing: it is committed in the coordinator's tree alone, and the next checkout of staging drops it without a word - on 2026-12-24 research-trees=1, set at 8:43 PM to stop a loop, was 9 again within minutes while the session told the GM that starts were paused; the command puts its commit on staging itself, as make task-add does, and make tiers names a setting that differs from staging's
       research: rendering
+- [ ] T32 [detection] [bugfix] [kind: local/tooling] ARBITER OWED is said at every prompt for rounds of tasks closed long ago: on 2026-12-24 its three were of 500 T35, 500 T88 and 491 T46, all ticked, up to a day old, and no ruling could change anything; a trigger that names a task is owed only while that task is open on staging, and the runner's own start of an arbiter (526 T44) reads the same list
+      research: rendering
