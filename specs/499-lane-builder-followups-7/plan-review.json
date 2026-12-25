@@ -762,6 +762,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T62 (T55 gave the `rebuilt` list to `l7r-gate.sh`'s build alone; the guard's build and develop's tools refresh book a `tool-build` line that says nothing of what cargo compiled)": {
+   "sha256": "0ae80e880b6872baa3b383674f5c9acebae0600276ae52583bd07eca6b3211ea",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T62 Approach (checklist part A)": {
+   "sha256": "8435e221d7f598de20a39dd3817088b756f065699fb8f3f160cc6b8118265fa3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -5378,6 +5390,65 @@
      "why": "Every site found by the stated search is accounted for, none left with the fault."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T62 (T55 gave the `rebuilt` list to `l7r-gate.sh`'s build alone; the guard's build and develop's tools refresh book a `tool-build` line that says nothing of what cargo compiled)",
+    "### T62 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The guard's two cargo builds (first and link-failure heal) go through one function, cargo_run, appending to one JSON file, so their one Phase line names what both compiled",
+     "class": "within",
+     "why": "The task line asks for both of the guard's cargo builds to name what was recompiled on their Phase line; there is one line for the two and it names both."
+    },
+    {
+     "id": "D2",
+     "summary": "guard.cargo.json sits at a fixed path outside the profile directory, under the build's lock, removed by the next build if a kill leaves it",
+     "class": "within",
+     "why": "Placement of a scratch file, chosen so the hung build's watch keeps working; takes nothing away from the ask."
+    },
+    {
+     "id": "D3",
+     "summary": "The refresh is changed in scripts/hooks/lib/tool-refresh.sh, where the plan says tool-source.sh's refresh now is",
+     "class": "within",
+     "why": "The same refresh the task line names, at its present file."
+    },
+    {
+     "id": "D4",
+     "summary": "The side build of l7r-embed and l7r-browser gets the same field, though the task line does not name it",
+     "class": "within",
+     "why": "It books the same tool-build line through the same writer; it covers more of the task's stated purpose, and is disclosed."
+    },
+    {
+     "id": "D5",
+     "summary": "scripts/measure/callgrind.sh, named by the task line, gets no change",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The plan states the script has compiled nothing since 2026-12-24 (its header; REF= runs a kept build). With no cargo call there is no compile to name and no JSON to capture, so the rule has nothing to apply to rather than being inconvenient. Ruled on the plan's statement; the bundle review does not open the script."
+    },
+    {
+     "id": "D6",
+     "summary": "Left as they are: rust-compiles.sh (step check), guard-cases.sh (step guard-cases), the tool-wait line, crate_split/build.rs (step build)",
+     "class": "within",
+     "why": "None is named by the task line and, as the plan lists them, none books a tool-build line of a cargo build, which is what the task covers."
+    },
+    {
+     "id": "D7",
+     "summary": "A gate binary older than --cargo-json still writes its line, without the crates, by build_slot_phase asking again",
+     "class": "within",
+     "why": "Keeps the existing record line while an older binary is in place; it is T55's path, which the task extends."
+    },
+    {
+     "id": "D8",
+     "summary": "Done is shown by a suite case for each of the three builds through a stand-in Phase writer, with T55's real event lines as the evidence that a real cargo writes the JSON",
+     "class": "within",
+     "why": "How the work is shown to be done; it drops none of the asked builds."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -5868,6 +5939,63 @@
      "summary": "No other tool site is changed: lane_dispatch's review/at_once.rs commits its own text alone already",
      "class": "within",
      "why": "Every site found by the stated search is accounted for, none left with the fault."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T62": {
+   "section_sha256": "4620a7730b6f56b93a55c791876a80a50d66be89195d22cfda5d836ef0b7a934",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The guard's two cargo builds (first and link-failure heal) go through one function, cargo_run, appending to one JSON file, so their one Phase line names what both compiled",
+     "class": "within",
+     "why": "The task line asks for both of the guard's cargo builds to name what was recompiled on their Phase line; there is one line for the two and it names both."
+    },
+    {
+     "id": "D2",
+     "summary": "guard.cargo.json sits at a fixed path outside the profile directory, under the build's lock, removed by the next build if a kill leaves it",
+     "class": "within",
+     "why": "Placement of a scratch file, chosen so the hung build's watch keeps working; takes nothing away from the ask."
+    },
+    {
+     "id": "D3",
+     "summary": "The refresh is changed in scripts/hooks/lib/tool-refresh.sh, where the plan says tool-source.sh's refresh now is",
+     "class": "within",
+     "why": "The same refresh the task line names, at its present file."
+    },
+    {
+     "id": "D4",
+     "summary": "The side build of l7r-embed and l7r-browser gets the same field, though the task line does not name it",
+     "class": "within",
+     "why": "It books the same tool-build line through the same writer; it covers more of the task's stated purpose, and is disclosed."
+    },
+    {
+     "id": "D5",
+     "summary": "scripts/measure/callgrind.sh, named by the task line, gets no change",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The plan states the script has compiled nothing since 2026-12-24 (its header; REF= runs a kept build). With no cargo call there is no compile to name and no JSON to capture, so the rule has nothing to apply to rather than being inconvenient. Ruled on the plan's statement; the bundle review does not open the script."
+    },
+    {
+     "id": "D6",
+     "summary": "Left as they are: rust-compiles.sh (step check), guard-cases.sh (step guard-cases), the tool-wait line, crate_split/build.rs (step build)",
+     "class": "within",
+     "why": "None is named by the task line and, as the plan lists them, none books a tool-build line of a cargo build, which is what the task covers."
+    },
+    {
+     "id": "D7",
+     "summary": "A gate binary older than --cargo-json still writes its line, without the crates, by build_slot_phase asking again",
+     "class": "within",
+     "why": "Keeps the existing record line while an older binary is in place; it is T55's path, which the task extends."
+    },
+    {
+     "id": "D8",
+     "summary": "Done is shown by a suite case for each of the three builds through a stand-in Phase writer, with T55's real event lines as the evidence that a real cargo writes the JSON",
+     "class": "within",
+     "why": "How the work is shown to be done; it drops none of the asked builds."
     }
    ],
    "verdict": "CLEAR"

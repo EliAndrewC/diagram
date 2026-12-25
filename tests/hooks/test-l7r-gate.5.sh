@@ -162,6 +162,11 @@ is "guard build: under the mark, in a wide slot" "mark=1 small-0:free slot-0:hel
 is "guard build: it holds its own directory's turn" "$G/tool/.l7r-turn" "$(last "$TURNS")"
 has "guard build: its Phase line names l7r-guard" ":0:l7r-guard" "$(last "$PHASES")"
 has "guard build: its line says it is never told" "--wide the guard's build is never told" "$(last "$PHASES")"
+# what cargo compiled, named as a gate build names it (section 23), by the guard's build and the refresh (499 T62)
+fresh; rm -rf "$G"; rm -f "$PHASES.json"
+echo '{}' | PROBE_JSON=1 L7R_GUARD_BUILD_SECS=20 guard Stop > /dev/null 2>&1
+has "guard build: cargo's JSON named to the Phase writer" '"name":"l7r_probe"},"fresh":false}' "$(cat "$PHASES.json" 2>/dev/null)"
+is "guard build: the file gone after" "" "$(ls "$G" | grep cargo.json)"
 has "guard build: its start mark, rooted at the tree and named l7r-guard" '"step":"tool-build","name":"l7r-guard"' "$(lasthold "$SLOTS/holds.jsonl")"
 # every slot held: a call with a good binary waits its own limit (1 s), not the slot's, and the build carries on detached
 touch "$C/rust/guard/lib.rs"; sleep 1.1; touch "$C/rust/guard/lib.rs"
@@ -190,6 +195,10 @@ has "tools refresh: named for the tools" ":0:l7r-tools" "$(last "$PHASES")"
 has "tools refresh: filed under its owner, 464 T62" "--feature 464 --task T62 " "$(last "$PHASES")"
 has "tools refresh: the owner a knob" "--feature 999 --task T9 " "$(rm -rf "$TMP/tools/failed" "$TMP"/tools/good*; L7R_TOOLS_OWNER="999 T9" L7R_TOOLS_DIR="$TMP/tools" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" refresh "$R" "$(git -C "$R" rev-parse HEAD)" > /dev/null 2>&1; last "$PHASES")"
 has "tools refresh: its start mark, rooted at the coordinator's tree and named for the tools" "\"clone\":\"$R\"" "$(grep '"name":"l7r-tools"' "$SLOTS/holds.jsonl" | tail -n 1)"
+rm -rf "$TMP/tools/failed" "$TMP"/tools/good*; rm -f "$PHASES.json"
+PROBE_JSON=1 L7R_TOOLS_DIR="$TMP/tools" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" refresh "$R" "$(git -C "$R" rev-parse HEAD)" > /dev/null 2>&1
+has "tools refresh: cargo's JSON named to the Phase writer" '"name":"l7r_probe"},"fresh":false}' "$(cat "$PHASES.json" 2>/dev/null)"
+is "tools refresh: the file gone after" "" "$(ls "$TMP/tools/target" | grep cargo.json)"
 has "tools refresh: build.log names the cargo that ran" "with cargo $TMP/cargo" "$out10"
 # told by the three binaries' lists (489 T47): none of their sources moved since the last green refresh, so no slot; one that did, the critical one
 again10() { rm -f "$SLOTS/holds.jsonl"; rm -rf "$TMP/tools/failed" "$TMP/tools/good" "$TMP/tools/good."*; : > "$CALLS"; L7R_TOOLS_DIR="$TMP/tools" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" refresh "$R" "$(git -C "$R" rev-parse HEAD)" > /dev/null 2>&1; }

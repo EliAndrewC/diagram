@@ -28,6 +28,7 @@ for w in l7r_guard:l7r-guard:guard l7r_gate:l7r-gate:gate l7r_gate_rustc:l7r-rus
   case "$* " in *"-p ${w%%:*} "*) bins+=" ${w#*:}" ;; esac
 done
 echo "$out$(for b in $bins; do printf ' %s' "${b%%:*}"; done)" >> "$CALLS"
+[ -z "${SAYS:-}" ] || echo "compiled$bins"
 case "$bins" in *embed*|*browser*) [[ ! -e "$HOLDS" || $bins != *$(cat "$HOLDS")* ]] || while [ ! -e "$GO" ]; do sleep 0.05; done ;; esac
 case "$bins" in *"$(cat "$BREAKS" 2>/dev/null || echo none)"*) echo "error: x" >&2; exit 101 ;; esac
 mkdir -p "$CARGO_TARGET_DIR/$out"; cd "$CARGO_TARGET_DIR/$out" || exit 1
@@ -100,5 +101,12 @@ is "the search program kept, the browser's still compiling: not waited for" "l7r
 : > "$GO"; settle; rm -f "$HOLDS" "$GO"
 settle; rm -rf "$TOOLS/side" "$TOOLS/store"; echo l7r- > "$BREAKS"; built > /dev/null
 gate "$L" embed x > /dev/null; is "it fails: refused, saying where" "1 1" "$? $(grep -c "$TOOLS/side/l7r-embed/l7r-embed, and none is there" "$TMP/err")"
+
+# 7. its Phase line names what cargo compiled, as the refresh's does (499 T62; test-l7r-gate.5.sh)
+printf '#!/usr/bin/env bash\nwhile [ $# -gt 1 ]; do [ "$1" = --cargo-json ] && cat "$2" >> "%s/said"; shift; done\n' "$TMP" > "$TMP/phase-gate"; chmod +x "$TMP/phase-gate"
+settle; rm -f "$BREAKS" "$TOOLS"/failed "$TOOLS"/side/failed.*
+move rust/embed/src/main.rs; SAYS=1 L7R_TOOL_PHASE_GATE="$TMP/phase-gate" side; settle
+is "its Phase line names what cargo compiled" "compiled l7r-embed:embed" "$(grep embed "$TMP/said")"
+is "...and the file is gone after" "" "$(ls "$TOOLS/side/target" | grep cargo.json)"
 settle; [ "$FAILED" -eq 0 ] && echo "$(basename "$0"): all passed"
 exit "$FAILED"

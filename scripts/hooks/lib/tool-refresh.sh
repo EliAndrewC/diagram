@@ -211,13 +211,21 @@ tools_slot() {
 }
 
 # tools_cargo_build <word>...: cargo's build of the crates <word>... in its caller's `src` and `tgt`, by its `cargo` and with its `yields`, in the
-# gate's build environment (l7r-gate.sh's `plain`, 451 T247): no coverage flag or wrapper a caller's cover run set reaches it
+# gate's build environment (l7r-gate.sh's `plain`, 451 T247): no coverage flag or wrapper a caller's cover run set reaches it. What cargo
+# compiled goes to <tgt>/cargo.json, which `tools_phase` reads; the diagnostics are still rendered to the log (499 T62)
 tools_cargo_build() {
+  mkdir -p "$tgt"
   ( cd "$src" && env -u RUSTFLAGS -u CARGO_ENCODED_RUSTFLAGS -u CARGO_BUILD_RUSTFLAGS -u RUSTDOCFLAGS -u CARGO_ENCODED_RUSTDOCFLAGS \
     -u RUSTC_WORKSPACE_WRAPPER -u RUSTC_WRAPPER -u LLVM_PROFILE_FILE -u CARGO_LLVM_COV -u CARGO_LLVM_COV_SHOW_ENV \
     -u CARGO_LLVM_COV_TARGET_DIR -u CARGO_LLVM_COV_BUILD_DIR RUSTUP_HOME="${RUSTUP_HOME:-$TOOLS_REAL/.rustup}" \
     CARGO_HOME="${CARGO_HOME:-$TOOLS_REAL/.cargo}" CARGO_TARGET_DIR="$tgt" "${yields[@]}" \
-    "$cargo" build --profile tool --quiet --manifest-path "$src/rust/Cargo.toml" "$@" ) 9>&-
+    "$cargo" build --profile tool --quiet --message-format=json-render-diagnostics --manifest-path "$src/rust/Cargo.toml" "$@" ) > "$tgt/cargo.json" 9>&-
+}
+
+# tools_phase <name>: the build's Phase line, in its caller's `gate`, `clone`, `t0`, `rc`, `owner` and `tgt`, naming what cargo compiled
+tools_phase() {
+  BUILD_SLOT_CARGO_JSON=$tgt/cargo.json build_slot_phase "$gate" "$clone" "$t0" "$rc" "$1" "${owner[0]:-}" "${owner[1]:-}"
+  rm -f "$tgt/cargo.json"
 }
 
 # tools_compile: STORE_MINE built in <tgt>, checked and each kept in the store; false, and TOOLS_WHY says why, where one is not
@@ -248,7 +256,7 @@ tools_compile() {
   # lines sat in 9 features' logs on 2026-12-02 (358: 95, 464: 252, 471: 109, 474: 34, 475: 28, ...), so a one-feature census missed
   # dc7abca978's and `make task-time F=` booked it to whatever feature started last. `L7R_TOOLS_OWNER` ("<feature> <task>") moves it
   owner=(${L7R_TOOLS_OWNER:-464 T62})
-  build_slot_phase "$gate" "$clone" "$t0" "$rc" l7r-tools "${owner[0]:-}" "${owner[1]:-}"
+  tools_phase l7r-tools
   if [ -n "$TOOLS_GAVE" ]; then TOOLS_WHY="gave way"
   elif [ "$rc" -ne 0 ]; then TOOLS_WHY="did not build (cargo exit $rc; $TOOLS/build.log)"
   else
@@ -497,7 +505,7 @@ tools_side_compile() {
   build_slot_drop
   [ -n "$gate" ] || [ -z "$BUILD_SLOT_REAL" ] || gate=$TOOLS/good/l7r-gate
   owner=(${L7R_TOOLS_OWNER:-464 T62})  # the refresh's own (470 T74)
-  build_slot_phase "$gate" "$clone" "$t0" "$rc" "$b" "${owner[0]:-}" "${owner[1]:-}"
+  tools_phase "$b"
   if [ "$rc" -ne 0 ]; then TOOLS_WHY="did not build (cargo exit $rc; $TOOLS/side/build.log)"
   elif ! tools_side_passes "$tgt/tool/$b"; then TOOLS_WHY="does not start"
   else tool_store_put "$b"; return 0; fi

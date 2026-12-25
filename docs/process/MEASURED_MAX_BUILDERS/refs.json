@@ -166,6 +166,7 @@
     "docs/records/measurements/2026-12-24/citation-trials/MEASURED_MAX_BUILDERS.md",
     "docs/records/review-ledger/2026-12-118.md",
     "docs/records/review-ledger/2026-12-147.md",
+    "docs/records/review-ledger/2026-12-149.md",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/climb.rs",

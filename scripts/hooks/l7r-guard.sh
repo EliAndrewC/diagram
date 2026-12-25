@@ -253,13 +253,14 @@ build() {
 # at each file written under the profile's directory: a wait for the store, a slot or a token is no hang, and a slow build
 # writes as it goes. WHY: one clock over the waits and the build together cut 13 of 32 builds from 03:00Z to 06:10Z on 2026-12-25, each
 # cut crate begun again by the next call. FILES, NOT CPU: a compiler that loops uses CPU for ever and would hold its token for ever.
-# NOT CAUGHT: a hang while another build writes in the same directory, until that build ends. Exits 124 where it cut
+# NOT CAUGHT: a hang while another build writes in the same directory, until that build ends. Exits 124 where it cut. What cargo compiled
+# goes to its caller's <json>, a heal's second run after the first's; the diagnostics are still rendered to the log (499 T62)
 cargo_run() {
   local pid watch rc cut="$TARGET/guard.cut"
   rm -f "$cut"
   # `timeout` is no limit here, 30 days: it hands the watcher's signal on to cargo and its compilers, as it did at the ceiling. Never
   # `timeout 0`: this machine's (uutils 0.10.0) then takes the signal and does nothing
-  CARGO_TARGET_DIR="$TARGET" timeout 30d "$cargo" build --profile "$PROFILE" --quiet --manifest-path "$TREE/rust/Cargo.toml" -p l7r_guard >&2 9>&- &
+  CARGO_TARGET_DIR="$TARGET" timeout 30d "$cargo" build --profile "$PROFILE" --quiet --message-format=json-render-diagnostics --manifest-path "$TREE/rust/Cargo.toml" -p l7r_guard >> "$json" 9>&- &
   pid=$!
   hung_watch "$pid" "$secs" "$cut" &
   watch=$!
@@ -336,6 +337,9 @@ detached_build() {
     L7R_TOOLS_WAIT_SECS=${secs%.*} tool_store_open "$TREE" "$TARGET/$OUT" l7r-guard
   fi
   if tool_store_turn take_slot; then tool_store_serve l7r-guard && served=1 || tool_store_turn take_slot; fi
+  # beside the profile's directory, never in it: a write there is progress to `hung_watch`. One path, so a killed build leaves one file
+  local json="$TARGET/guard.cargo.json"
+  rm -f "$json"
   rc=0; [ -n "$served" ] || cargo_run || rc=$?
   # A LINK FAILURE IS HEALED ONCE (feature 451 T449): from 2026-11-27T05:47Z the clone's l7r_guard rlib held ten `.llvm.<n>` symbols no
   # member defined (rust-lld: undefined hidden symbol) while its fingerprint was fresh, so every build relinked the binary against it,
@@ -367,7 +371,8 @@ detached_build() {
   if [ -z "$gate" ] && [ -n "$BUILD_SLOT_REAL" ]; then
     gate=$TARGET/tool/l7r-gate; [ -x "$gate" ] || gate=${L7R_TOOLS_DIR:-$BUILD_SLOT_HOME/.cache/l7r-tools}/good/l7r-gate
   fi
-  [ -n "$served" ] || build_slot_phase "$gate" "$TREE" "$(_build_slot_s "${t0/./}")" "$rc" l7r-guard
+  [ -n "$served" ] || BUILD_SLOT_CARGO_JSON=$json build_slot_phase "$gate" "$TREE" "$(_build_slot_s "${t0/./}")" "$rc" l7r-guard
+  rm -f "$json"
   # the store's log says which (499 T29): the hung build's limit, or cargo's exit
   if [ "$rc" -eq 124 ]; then tool_store_fail "limit $secs s"; elif [ "$rc" -ne 0 ]; then tool_store_fail "cargo exit $rc"; fi
   if [ "$rc" -eq 124 ]; then

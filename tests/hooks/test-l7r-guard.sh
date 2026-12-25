@@ -40,6 +40,7 @@ printf 'fn main() {}\n' > "$T/rust/guard/src/main.rs"; : > "$T/rust/Cargo.toml";
 cat > "$W/cargo" <<'EOF'
 #!/usr/bin/env bash
 echo build >> "$CALLS"
+[ -z "${SAYS:-}" ] || echo "compiled by build $(wc -l < "$CALLS" | tr -d ' ')"
 pwd > "$CALLS.dir"
 ps -o sid= -p $$ | tr -d ' ' > "$CALLS.sid"
 # hold <secs>: a slow build's length. Where the test names a file in $HOLD the build ends on an EVENT - that file appearing (60 s at
@@ -285,8 +286,10 @@ seed_bad() {
 }
 left() { ( cd "$TD" && ls -d deps/* .fingerprint/* incremental/* 2>/dev/null | grep -v '^deps/l7r-guard' | tr '\n' ' ' ); }
 seed_bad; touch_sources; : > "$CALLS"
-check "link failure: rebuilt once and the new build runs" "$(run linkonce v10)" "v10 PreToolUse"
+printf '#!/usr/bin/env bash\nwhile [ $# -gt 1 ]; do [ "$1" = --cargo-json ] && cat "$2" > "%s/said"; shift; done\n' "$W" > "$W/phase-gate"; chmod +x "$W/phase-gate"
+check "link failure: rebuilt once and the new build runs" "$(SAYS=1 L7R_TOOL_PHASE_GATE="$W/phase-gate" run linkonce v10)" "v10 PreToolUse"
 check "link failure: two builds" "$(calls)" 2
+check "link failure: the Phase line names what both builds compiled (499 T62)" "$(paste -sd, "$W/said")" "compiled by build 1,compiled by build 2"
 check "link failure: the guard's and the shared crates' state dropped, the rest kept" "$(left)" ".fingerprint/serde-0ok deps/libserde-0ok.rlib incremental/serde-0ok "
 grep -q "the link failed (rust-lld: undefined hidden symbol.*rebuilding once (feature 451 T449)" "$W/target/build.log" && ok || bad "link failure: said in build.log [$(cat "$W/target/build.log")]"
 [ ! -e "$W/target/guard.failed" ] && ok || bad "link failure: a healed build is not stamped failed"
