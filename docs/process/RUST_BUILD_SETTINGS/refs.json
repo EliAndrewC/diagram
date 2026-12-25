@@ -1,0 +1,219 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs",
+      "citation": "// PROCESS: RUST_BUILD_SETTINGS.one_feature_set"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs",
+      "citation": "// PROCESS: RUST_BUILD_SETTINGS.one_feature_set"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets.rs",
+      "citation": "// PROCESS: RUST_BUILD_SETTINGS.one_feature_set"
+    }
+  ],
+  "named_by": [
+    ".cargo/config.toml",
+    "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
+    "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
+    "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/refs.json",
+    "rust/Cargo.toml",
+    "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs",
+    "rust/gate/crates/checks/src/checks/guard_deps/outside_sets.rs",
+    "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/CLAUDE.md",
+      "name": ".cargo/config.toml"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/CLAUDE.md",
+      "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "449 T001"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "449 T95"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "449 T96"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "451 T246"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "451 T325"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "477 T580"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "477 T655"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "477 T661"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "477 T680"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "477 T691"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "477 T735"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "489 T47"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "489 T49"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "494 T40"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "494 T41"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "497 T06"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "501 T46"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "501 T94"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "502 T02"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "528 T09"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
+      "name": ".cargo/config.toml"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
+      "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements.jsonl",
+      "name": "docs/records/measurements/2026-11-26/feature-unify/family.sh"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements.jsonl",
+      "name": "docs/records/measurements/2026-12-16/477-t672-first-attempt-reds/results.md"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements.jsonl",
+      "name": "docs/records/measurements/2026-12-16/rust-opt-level-0/bench.sh"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements.jsonl",
+      "name": "449 T95"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements.jsonl",
+      "name": "451 T246"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements.jsonl",
+      "name": "451 T325"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements.jsonl",
+      "name": "477 T661"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements.jsonl",
+      "name": "477 T672"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/CLAUDE.md",
+      "name": "docs/records/measurements/2026-12-16/rust-opt-level-0"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/CLAUDE.md",
+      "name": "477 T680"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/results/2026-12-25T05-15-27Z/commands.txt",
+      "name": ".cargo/config.toml"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/results/2026-12-25T05-15-27Z/commands.txt",
+      "name": "rust/Cargo.toml"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".cargo/config.toml",
+      "rule": "RUST_BUILD_SETTINGS.linked_by_lld"
+    },
+    {
+      "file": "rust/Cargo.toml",
+      "rule": "RUST_BUILD_SETTINGS.few_lints_allowed"
+    },
+    {
+      "file": "rust/Cargo.toml",
+      "rule": "RUST_BUILD_SETTINGS.no_debug_info"
+    },
+    {
+      "file": "rust/Cargo.toml",
+      "rule": "RUST_BUILD_SETTINGS.one_feature_set"
+    },
+    {
+      "file": "rust/Cargo.toml",
+      "rule": "RUST_BUILD_SETTINGS.own_crates_unoptimized"
+    },
+    {
+      "file": "rust/Cargo.toml",
+      "rule": "RUST_BUILD_SETTINGS.tools_incremental"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs",
+      "rule": "RUST_BUILD_SETTINGS.one_feature_set"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets.rs",
+      "rule": "RUST_BUILD_SETTINGS.one_feature_set"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs",
+      "rule": "RUST_BUILD_SETTINGS.one_feature_set"
+    }
+  ]
+}

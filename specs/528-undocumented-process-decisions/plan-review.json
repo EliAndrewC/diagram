@@ -319,6 +319,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T09": {
+   "section_sha256": "851b5580871b186bc40c078d70815b2f01fdd6a81c306fec5419fec365847ca4",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One ident, RUST_BUILD_SETTINGS, for the whole group, not one per finding",
+     "class": "within",
+     "why": "The GM asked for each finding as a new ident or a new rule; every finding still becomes a rule, and the nearest standing idents are weighed in history.md, which is the exists-already check he asked for."
+    },
+    {
+     "id": "D2",
+     "summary": "Three rules beyond the findings: no_debug_info, tools_incremental, linked_by_lld",
+     "class": "within",
+     "why": "Adds undocumented choices the survey missed; the request is to find all of them, and the section says no other ident or group holds them."
+    },
+    {
+     "id": "D3",
+     "summary": "few_lints_allowed holds which lints are allowed; comment form is left to CODE_COMMENT_SAYS_WHY and the 100-line cap to FUNCTION_SPLIT_BY_STEPS",
+     "class": "within",
+     "why": "Each is still documented, under one ident only, which is the GM's concern about duplicates."
+    },
+    {
+     "id": "D4",
+     "summary": "Card states the settings as they stand; the shared crates' optimization level stays at 0, with 489 T49 named as what would reopen it",
+     "class": "within",
+     "why": "The GM asked to document the current state; FR-006 allows only documentation and comments to change, and the change is already an open task."
+    },
+    {
+     "id": "D5",
+     "summary": "The outside scan's tests of cargo's resolver and of its own failure are listed as untested by design",
+     "class": "within",
+     "why": "Those tests carry no rule of the card, so no finding goes undocumented or uncited."
+    },
+    {
+     "id": "D6",
+     "summary": "Comments and documents alone; no setting and no tool moves",
+     "class": "within",
+     "why": "The GM called it a documentation task with annotation in code and documents; FR-006 says the same."
+    },
+    {
+     "id": "D7",
+     "summary": "Exits: a rule another group's ident holds is left to it; a red is recorded and the task set down, a cannot-be-done claim goes to the arbiter",
+     "class": "within",
+     "why": "Avoids duplicates, and drops no finding on the session's own word."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -629,6 +679,58 @@
      "summary": "A first self-assessment run's counts and median are recorded with the ident",
      "class": "within",
      "why": "Dated, with its method named; it adds evidence to the documentation and removes nothing asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T09 (observed 2026-12-24, method: the survey's group file: three findings on `rust/Cargo.toml` and its feature-set scans that no process decision holds)",
+    "### T09 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One ident, RUST_BUILD_SETTINGS, for the whole group, not one per finding",
+     "class": "within",
+     "why": "The GM asked for each finding as a new ident or a new rule; every finding still becomes a rule, and the nearest standing idents are weighed in history.md, which is the exists-already check he asked for."
+    },
+    {
+     "id": "D2",
+     "summary": "Three rules beyond the findings: no_debug_info, tools_incremental, linked_by_lld",
+     "class": "within",
+     "why": "Adds undocumented choices the survey missed; the request is to find all of them, and the section says no other ident or group holds them."
+    },
+    {
+     "id": "D3",
+     "summary": "few_lints_allowed holds which lints are allowed; comment form is left to CODE_COMMENT_SAYS_WHY and the 100-line cap to FUNCTION_SPLIT_BY_STEPS",
+     "class": "within",
+     "why": "Each is still documented, under one ident only, which is the GM's concern about duplicates."
+    },
+    {
+     "id": "D4",
+     "summary": "Card states the settings as they stand; the shared crates' optimization level stays at 0, with 489 T49 named as what would reopen it",
+     "class": "within",
+     "why": "The GM asked to document the current state; FR-006 allows only documentation and comments to change, and the change is already an open task."
+    },
+    {
+     "id": "D5",
+     "summary": "The outside scan's tests of cargo's resolver and of its own failure are listed as untested by design",
+     "class": "within",
+     "why": "Those tests carry no rule of the card, so no finding goes undocumented or uncited."
+    },
+    {
+     "id": "D6",
+     "summary": "Comments and documents alone; no setting and no tool moves",
+     "class": "within",
+     "why": "The GM called it a documentation task with annotation in code and documents; FR-006 says the same."
+    },
+    {
+     "id": "D7",
+     "summary": "Exits: a rule another group's ident holds is left to it; a red is recorded and the task set down, a cannot-be-done claim goes to the arbiter",
+     "class": "within",
+     "why": "Avoids duplicates, and drops no finding on the session's own word."
     }
    ]
   }

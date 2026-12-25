@@ -101,6 +101,7 @@ fn aho(gate_aho: Entry) -> Vec<Pkg> {
     graph(&m, "/top")
 }
 
+// Asserts RUST_BUILD_SETTINGS.one_feature_set.
 #[test]
 fn an_outside_library_with_two_sets_across_the_gate_is_told_and_one_set_passes() {
     let pkgs = aho(plain("aho", &[]));
@@ -226,6 +227,7 @@ fn a_dev_dependency_a_weak_feature_a_host_build_and_the_platform_are_followed_as
     assert!(got[0].starts_with("x 1.0.0: the gate's test builds compile it with 2 feature sets - [default, f] for 1 (`gate/crates/a`); [u] for 1"));
 }
 
+// Asserts RUST_BUILD_SETTINGS.one_feature_set.
 #[test]
 fn more_than_three_roots_are_shown_as_three_and_a_host_split_is_named_so() {
     let mut pkgs: Vec<Package> = vec![("s", None, false, &[("default", &[])], vec![])];

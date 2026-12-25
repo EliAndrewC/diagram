@@ -1,0 +1,9 @@
+# at ae7a15203a, 2026-12-25T05-15-27Z
+grep -nE '^(\[profile|opt-level|debug|incremental|inherits)' rust/Cargo.toml
+grep -c 'fuse-ld=lld' .cargo/config.toml
+T() { awk -v h="$2" '$0==h{on=1;next} /^\[/{on=0} on&&/^[a-z_]+ *=/' "$1" | sort; }
+T rust/Cargo.toml '[workspace.lints.clippy]' >/tmp/528-t09-ws
+for f in $(git ls-files 'rust/*Cargo.toml' | grep -vx rust/Cargo.toml); do
+  if T $f '[lints]' | grep -q 'workspace = true'; then echo inherits; elif T $f '[lints.clippy]' | cmp -s - /tmp/528-t09-ws; then echo same; else echo "differs $f"; fi
+done | sort | uniq -c
+git grep -hoE 'clippy::(similar_names|case_sensitive_file_extension_comparisons)' -- 'rust/*.rs' | sort | uniq -c

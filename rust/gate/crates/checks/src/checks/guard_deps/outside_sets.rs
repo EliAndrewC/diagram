@@ -3,6 +3,7 @@
 // `default`, where the others reach it through `regex-automata` with its features by name, is enough to have every library above it
 // compiled twice, and nothing else says so.
 //
+// PROCESS: RUST_BUILD_SETTINGS.one_feature_set
 // THE RULE: over the test build of each crate of the gate (`rust/gate` and `rust/gate/crates/*`), an outside library is compiled with
 // the same features whichever crate is the root. The guard's family (its `test-env`), `embed` and `mode_a` build sets of their own and
 // are not judged.

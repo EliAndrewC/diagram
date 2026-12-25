@@ -10,6 +10,7 @@
 members = ["phases", "guard", "guard/run_state", "guard/command_rules", "guard/upkeep", "guard/session", "guard/builders", "guard/questions", "guard/tree_rules", "guard/shared/*", "gate", "gate/crates/*", "gate/programs/*", "browser", "embed", "mode_a"]
 resolver = "2"
 
+# PROCESS: RUST_BUILD_SETTINGS.one_feature_set
 # ONE FEATURE SET FOR EVERY OUTSIDE CRATE (feature 449 T92): a gate crate names an outside dependency only as `{ workspace = true }`, so
 # testing one crate never rebuilds an OUTSIDE crate another built with other features. A crate of the gate names another by its `path`,
 # which the Rust checks read to know what a crate depends on (`l7r-gate rust`, `rustc.rs`).
@@ -94,6 +95,7 @@ minijinja = { version = "=3.1.0", default-features = false, features = ["builtin
 [workspace.lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ["cfg(coverage)"] }
 
+# PROCESS: RUST_BUILD_SETTINGS.few_lints_allowed
 [workspace.lints.clippy]
 all = { level = "deny", priority = -1 }
 pedantic = { level = "deny", priority = -1 }
@@ -110,6 +112,7 @@ missing_panics_doc = "allow"
 similar_names = "allow"
 case_sensitive_file_extension_comparisons = "allow"
 
+# PROCESS: RUST_BUILD_SETTINGS.own_crates_unoptimized
 # THE WORKSPACE'S OWN CRATES BUILT UNOPTIMIZED, EVERY DEPENDENCY AND THE MAP CRATES OPTIMIZED (477 T691). `cargo test` and
 # `cargo llvm-cov` both build this profile, and llvm-cov instruments before optimizing. At opt-level 2 everywhere (set 2026-11-07
 # for the map crates, the GM: "There's no way anything should be running for that long": unoptimized, the hamlet stages' own tests
@@ -120,6 +123,7 @@ case_sensitive_file_extension_comparisons = "allow"
 # `docs/records/measurements/2026-12-16/rust-compile-time/results.md`). The map crates, measured in neither trial, stay at 2.
 [profile.dev]
 opt-level = 0
+# PROCESS: RUST_BUILD_SETTINGS.no_debug_info
 # LINE TABLES ONLY (feature 449 T96, measured 2026-11-11, scratchpad/t96/bench.py, each edit and its revert): full debug info made a
 # gate crate's test binary 136 MB and its link 1.2-15 s under GNU ld; line tables keep a panic's file and line and the coverage
 # report (llvm-cov reads its own mapping, not DWARF: claims' and core's reports the same line for line), and halved the target.
@@ -174,6 +178,7 @@ opt-level = 2
 [profile.dev.package.l7r_guard_tree_rules]
 opt-level = 2
 
+# PROCESS: RUST_BUILD_SETTINGS.tools_incremental
 # THE TOOLS BUILD INCREMENTALLY (feature 449 T95, the GM 2026-11-11, `request.md` "the Rust tooling's efficiency"): `l7r-gate`, `l7r-rust`
 # and `l7r-guard` build this profile (`scripts/gates/l7r-gate.sh`, `scripts/hooks/l7r-guard.sh`), into `<target>/tool/`. Cargo's release
 # default has incremental off, so a one-line edit of a gate crate rebuilt the whole binary: 38-45 s after core, 8-9 s after claims; with

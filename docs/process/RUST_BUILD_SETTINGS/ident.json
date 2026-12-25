@@ -1,0 +1,34 @@
+{
+  "label": "MEASURED",
+  "summary": "The Rust workspace's build and lint settings are set by what each was measured to cost, and an exception is named",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the Rust toolchain moves, or a build setting or a lint level is proposed for change"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/Cargo.toml and .cargo/config.toml, which cargo reads on every build"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs and outside_sets.rs, scans of l7r-gate check tree-scans, fail on a library with two feature sets"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the profile, linker and lint settings read from the manifests by grep and awk, each crate's lint table compared with the workspace's, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs::a_dev_dependency_a_weak_feature_a_host_build_and_the_platform_are_followed_as_cargo_does", "why": "how the scan follows cargo's own feature resolver over its metadata, plumbing no card rule states"},
+    {"tests": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs::an_unlisted_edge_is_passed_over_and_an_optional_dependencys_own_feature_turned_on", "why": "how the scan follows cargo's own feature resolver over its metadata, plumbing no card rule states"},
+    {"tests": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs::a_graph_too_small_to_be_the_gate_s_is_named", "why": "the scan's own refusal where the graph it read is not the gate's or could not be read, plumbing no card rule states"},
+    {"tests": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs::a_graph_whose_checks_crate_reaches_serde_json_is_not_told_the_resolver_fell_short", "why": "the scan's own refusal where the graph it read is not the gate's or could not be read, plumbing no card rule states"},
+    {"tests": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs::the_metadata_is_read_and_a_failed_run_s_words_are_told", "why": "the scan's own refusal where the graph it read is not the gate's or could not be read, plumbing no card rule states"}
+  ]
+}

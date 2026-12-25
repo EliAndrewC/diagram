@@ -3,6 +3,7 @@
 // `testkit`, can be on in one call and off in the next, and then the library and every crate above it are compiled again under another
 // hash.
 //
+// PROCESS: RUST_BUILD_SETTINGS.one_feature_set
 // THE RULE: over the test build of every crate under `rust/` - the crate, what it names in `[dependencies]` and
 // `[dev-dependencies]`, and what those name in `[dependencies]`, a feature turning on what its `[features]` line lists - a
 // workspace crate gets the SAME features whichever crate is the root. A root that gets fewer is told the line to add to its
@@ -18,6 +19,7 @@ use std::path::Path;
 
 use super::{manifests, uncommented};
 
+// PROCESS: RUST_BUILD_SETTINGS.one_feature_set
 // A feature that is NOT one set across the workspace, on purpose: the crate, the feature, and the directory whose crates alone are held
 // to it. The shared crates' `test-env` makes `env` read a test thread's own map. The guard's tests need that, and a gate crate's tests
 // read the process's environment, so only the guard's family is held to one set.
@@ -237,6 +239,7 @@ mod tests {
         .collect()
     }
 
+    // Asserts RUST_BUILD_SETTINGS.one_feature_set.
     #[test]
     fn a_root_that_gets_fewer_features_is_told_its_line() {
         let mut crates = seeded();
@@ -272,6 +275,7 @@ mod tests {
         assert_eq!(problems(&crates), Vec::<String>::new());
     }
 
+    // Asserts RUST_BUILD_SETTINGS.one_feature_set.
     #[test]
     fn a_feature_held_apart_is_one_set_in_its_own_family_alone() {
         let shared = "[package]\nname = \"l7r_base\"\n[features]\ntest-env = []\n";

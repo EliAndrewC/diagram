@@ -166,6 +166,30 @@
 
 **Decided by a measurement?** no
 
+### T09 (observed 2026-12-24, method: the survey's group file: three findings on `rust/Cargo.toml` and its feature-set scans that no process decision holds)
+
+- **Approach**: a new ident, `docs/process/RUST_BUILD_SETTINGS/`, by `how.md`: its files written from the settings as they stand and from the sources opened (444 `request.md`; 449 T95, T96; 451 T246, T325; 477 T580, T655, T661, T680, T691, T735; 497 T06), each rule cited where it is carried, each line of the group file given its outcome. Comments and documents alone; no setting and no tool moves.
+- **Decisions**:
+  - One ident for the whole group, not one a finding: each is a setting of the one workspace, kept or dropped on its measured cost. No standing ident decides what a compile is asked to do; the three nearest are weighed in its `history.md`.
+  - Three rules beyond the findings, `no_debug_info`, `tools_incremental` and `linked_by_lld`: the same files carry them, each was chosen by a trial, and no ident or other group of the survey holds them.
+  - `few_lints_allowed` holds which lints are allowed. That Rust comments have one form is left to the CODE_COMMENT_SAYS_WHY group, and the 100-line function cap to FUNCTION_SPLIT_BY_STEPS.
+  - The card gives the settings as they stand. The crates the guard shares with the gate are at 0 though 477 T735 measured their tests faster at 2: that change is 489 T49, open already, so nothing new is filed; `history.md` names it as what would reopen the rule.
+  - The outside scan's tests of cargo's resolver and of the scan's own failure are listed as untested by design, since no rule of the card states either.
+
+### T09 Approach (checklist part A)
+
+1. **The goal, in the world.** Whoever changes a Rust build setting or a lint level learns that it was chosen, from what figures and what would reopen it.
+2. **The constraints.** `how.md`, `process-format.md`, `placement-checklist.md`, and that no tool's behavior changes.
+3. **Where each comes from.** G: the feature's `request.md`. O: the choice of one ident and its rule names.
+4. **Do they describe the world here?** Yes: the manifests and both scans were read as they stand, observed 2026-12-25, method: the run under the ident's `measurements/results/`.
+5. **The order.** None: the CODE_COMMENT_SAYS_WHY group is left its own rule, whichever lands first.
+6. **The exits.** Conform (e); a rule another group's ident holds is left to it. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** Each line of the group file has an outcome naming a rule of the card, and `make builder-checks` passes the ident.
+10. **Before moving a constant.** n/a: none moves.
+11. **Before fitting things into room.** n/a.
+
 <!-- plan-archive: archived 2026-12-25 -->
 ### T15 (the survey's group CRATE_SPLIT_BY_ITS_USERS: how a Rust crate is split was decided and no card says so)
 
