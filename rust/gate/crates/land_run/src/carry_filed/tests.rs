@@ -135,3 +135,18 @@ fn a_written_file_that_cannot_be_removed_is_an_error() {
     let err = got.unwrap_err();
     has(&err, "land: specs/449-x/claims-carried.jsonl: ");
 }
+
+// Catches a row beside the standalone tasks' home refused as "staging holds no tasks.md", which that home never has.
+#[test]
+fn a_row_of_the_standalone_tasks_is_filed() {
+    let fx = staged("carry-filed-standalone");
+    let rel = "specs/open/standalone-tasks/gm-review.jsonl";
+    put(
+        &fx.root,
+        rel,
+        "{\"kind\": \"known-drift\", \"claim\": \"k\"}\n",
+    );
+    assert_eq!(fx.land.file_records(&[rel.to_owned()], "m"), Ok(()));
+    let (_, err) = fx.said();
+    assert!(!err.contains("staging holds no"), "{err}");
+}

@@ -539,3 +539,25 @@ fn a_directory_s_name_or_a_kept_path_finds_it_after_the_move() {
         assert_eq!(place_of(Path::new(d)), want, "{d}");
     }
 }
+
+// Catches a standalone task's change that asks after no started task, and a path of no task that asks after one.
+#[test]
+fn a_changed_path_names_the_directory_whose_started_tasks_hold_it() {
+    const HOME: &str = "specs/open/standalone-tasks";
+    for (path, want) in [
+        ("specs/498-a/plan.md", Some("specs/498-a")),
+        (
+            "specs/open/features/498-a/tasks/F498.T1.md",
+            Some("specs/open/features/498-a"),
+        ),
+        ("specs/open/standalone-tasks/S7.md", Some(HOME)),
+        ("specs/closed/standalone-tasks/S7.md", Some(HOME)),
+        ("specs/open/standalone-tasks/plan-review.json", Some(HOME)),
+        ("specs/498-a", None),
+        (HOME, None),
+        ("specs/open/standalone-tasks-old/x", None),
+        ("rust/x.rs", None),
+    ] {
+        assert_eq!(holder_of(path).as_deref(), want, "{path}");
+    }
+}

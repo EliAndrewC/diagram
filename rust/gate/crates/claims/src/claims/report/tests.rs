@@ -1,6 +1,8 @@
 // The report's counts and lists, the form problems, and each way `classify` reads a finding against the merge base.
 
 use std::collections::{HashMap, HashSet};
+use std::os::unix::process::ExitStatusExt as _;
+use std::process::{Command, ExitStatus, Output};
 use std::rc::Rc;
 
 use serde_json::{json, Map, Value};
@@ -13,7 +15,9 @@ use crate::claims::grammar::parse_claim;
 use crate::claims::index::{research_fp, Cur, Row};
 use crate::claims::tests::fixture;
 use crate::claims::units::{Pair, Unit};
-use crate::record::testkit::{commit, git, put};
+use crate::record::testkit::{commit, git, git_held, put};
+
+mod e2e;
 
 fn unit(qual: &str, claims: &[&str], errors: &[&str]) -> Unit {
     Unit {
@@ -117,25 +121,30 @@ fn a_form_problem_in_a_changed_file_refuses_and_the_base_tree_is_read() {
     assert_eq!(got.len(), 1);
     assert!(got[0].starts_with("a.rs:1 a: bad - the claims grammar: a claim is one line"));
     let into = crate::checks::scratch("claims-report-base");
-    base_tree("git", &root, "HEAD", &into).unwrap();
+    base_tree(&root, "HEAD", &into).unwrap();
     assert!(
         into.join("research/questions/0001-gap.html").is_file()
             && into.join("l7r/diagram/hamletgen").is_dir()
             && into.join("rust/phases/src/lib.rs").is_file()
     );
-    let fake = into.join("fake-git");
-    crate::write_executable(
-        &fake,
-        "#!/bin/sh\ncase \"$3\" in ls-tree) echo l7r; exit 0;; esac\necho 'fatal: no' >&2\nexit 128\n",
-    );
-    let err = base_tree(&fake.to_string_lossy(), &root, "HEAD", &into).unwrap_err();
+    // git's own refusal of an archive, as `e2e.rs` meets it
+    let refused = |cmd: &Command, _: &str| {
+        cmd.get_args().any(|a| a == "archive").then(|| Output {
+            status: ExitStatus::from_raw(128 << 8),
+            stdout: Vec::new(),
+            stderr: b"fatal: no\n".to_vec(),
+        })
+    };
+    let before = l7r_base::spawn::answering(Some(Rc::new(refused)));
+    let err = base_tree(&root, "HEAD", &into).unwrap_err();
+    l7r_base::spawn::answering(before);
     assert_eq!(
         err,
         "RuntimeError: claims: the base tree could not be read at HEAD: fatal: no"
     );
     let none = crate::checks::scratch("claims-report-none");
-    git(&none, &["init", "-q"]);
-    base_tree("git", &none, "HEAD", &none).unwrap();
+    git_held(&none);
+    base_tree(&none, "HEAD", &none).unwrap();
 }
 
 // At a hand-in the form problems judged are the work's, read against the base it names with the work uncommitted on it, and not those of
@@ -368,7 +377,7 @@ fn a_split_procedure_document_s_part_carries_its_form_problems_and_its_base() {
     crate::claims::tests::split_buildings(&root);
     crate::claims::tests::commit_as_origin(&root, "split");
     let into = crate::checks::scratch("claims-report-split-base");
-    base_tree("git", &root, "HEAD", &into).unwrap();
+    base_tree(&root, "HEAD", &into).unwrap();
     assert!(into
         .join("docs/guidance/maps/buildings/part-1.md")
         .is_file());

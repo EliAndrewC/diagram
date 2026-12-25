@@ -15,10 +15,15 @@ stood at the last sync, and reads any difference in the copy as an edit the GM m
   asks for is made from the shell. It wants a reason (`docs/process/GUARD_ESCAPE_STATES_REASON/`), and nothing checks that the
   words are the GM's.
 
-The code falls short of the rule: the hook knows a shell write by its form, and misses some. It reads a redirect (`>`, `>>`),
-`tee`, `sed -i` with `-i` first, a `cp`, `mv` or `install` of one file onto the copy, and Python's `write_text`, `write_bytes` and
-`open` for writing. Run against it, these passed: `truncate`, `dd of=`, `sed -E -i`, `perl -pi`, `cp` of two files, `rsync`, `>|`,
-`rm`, and a redirect to the bare file name after a `cd` into its folder. Each is a write the rule refuses.
+The hook asks where a shell command's writes land, not how they are spelled: a redirect of any kind, `sed -i` or `perl -pi` in any
+order of options, `tee`, `truncate`, `dd of=`, `cp`, `mv`, `rsync`, `rm`, a git restore, a path relative to a `cd` or held in a
+variable the command sets. A file of the copy's name put into its folder counts, and so does the folder moved or removed, a glob the
+copy matches, and a script whose text the command itself hands a shell: `bash -c` with its arguments, `eval`, a heredoc, an `echo`
+piped to it.
+
+What it does not see is what the call's text does not hold: a variable set outside the command, a script run from a file or piped from
+one, the files a source glob matches. Nor does it know a program that writes by an option or a language of its own (`sponge`, `ed`,
+`sort -o`). Those are gaps, not permission: the rule refuses them too.
 
 ## `blocked_page_asked_for`
 

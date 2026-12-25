@@ -38,6 +38,10 @@
       "why": "a finished run's report (FINISHED_RUN_REPORTED), a waiter on a dead producer (WAIT_BOUNDED_BY_PRODUCER), the repeat said in one line (no ident yet) and the reading's plumbing; no rule of this card"
     },
     {
+      "tests": "rust/guard/run_state/src/guards/finished_run_hooks/tests/ended.rs",
+      "why": "what is said of a run that has ended, FINISHED_RUN_REPORTED's; no rule of this card"
+    },
+    {
       "tests": "rust/guard/run_state/src/guards/finished_run_hooks/runs/tests.rs",
       "why": "what a text writes and whether a file's writer lives, WAIT_BOUNDED_BY_PRODUCER's, and the readings' plumbing; no rule of this card"
     },

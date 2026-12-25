@@ -45,11 +45,7 @@ pub(super) fn gm_reviews(root: &Path) -> Vec<String> {
 
 // `git -C <at> <args>`'s stdout, "" where it fails.
 fn git(at: &Path, args: &[&str]) -> String {
-    Command::new("git")
-        .arg("-C")
-        .arg(at)
-        .args(args)
-        .output()
+    l7r_base::spawn::output(Command::new("git").arg("-C").arg(at).args(args))
         .ok()
         .filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())

@@ -190,3 +190,70 @@
 3. **What it must run before.** four shared pages say a figure is missing that another page holds
 4. **What is left and where filed.** Nothing left.
 
+<!-- plan-archive: archived 2026-12-25 -->
+### T08 Approach (checklist part A)
+
+1. **The goal, in the world.** n/a
+2. **The constraints.** D5, D7; FR-006, FR-009.
+3. **Where each comes from.** The FRs named, from `request.md`; the choices as D1 to D7 give them.
+4. **Do they describe the world here?** Yes.
+5. **The order.** Once queue C has landed, whatever A and B do, and once each file that a `WAITS ON:` line of its handoff names has landed; a file that will not land holds nothing: its part is searched and answered here (FR-009). Nothing waiting is said and ticked.
+6. **The exits.** Green: the waiting parts landed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** Every `WAITS ON:` line that bears on #58 is written in by file, or searched and answered here because the other question is silent on it or will not land; `make record-owed` names no unit of the changed questions.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** n/a: not a fix; the task joins the answers of several features.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+<!-- plan-archive: archived 2026-12-25 -->
+### T09 Approach (checklist part A)
+
+1. **The goal, in the world.** n/a
+2. **The constraints.** D1, D4, D5, D7; FR-001, FR-002, FR-006 to FR-011, FR-014.
+3. **Where each comes from.** The FRs named, from `request.md`; the choices as D1 to D7 give them.
+4. **Do they describe the world here?** Yes.
+5. **The order.** After queue C and T08, whatever queues A and B do.
+6. **The exits.** Green: the reply posted on #58. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** SC-001 for #58: every part and figure with a fragment file, a verdict and what is still open; a verdict for each thing the issue names, the house's cut, the charges of an evening by rank and what kept a term from ending among them; the periods, places, grades, ranks and kinds found and empty.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** n/a: not a fix; the task answers the issue.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+<!-- plan-archive: archived 2026-12-25 -->
+### T10 Approach (checklist part A)
+
+1. **The goal, in the world.** n/a
+2. **The constraints.** D1, D7; FR-005.
+3. **Where each comes from.** The FRs named, from `request.md`; the choices as D1 to D7 give them.
+4. **Do they describe the world here?** Yes.
+5. **The order.** After the three queues, T04, T06 and T08 have landed, with the correction tasks their handoffs asked for filed, and no archive search of this feature still owed or its reason said.
+6. **The exits.** Green: `implementation-check.md` landed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `make impl-check F=518` reports nothing missing.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** n/a: not a fix; the task closes the feature's record of what no code decides.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+<!-- plan-archive: T11 to T11 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->

@@ -10,4 +10,5 @@ pub mod ref_names;
 pub mod runner;
 pub mod session_proc;
 pub mod switches;
+pub mod tree_memory;
 pub mod wait_cond;

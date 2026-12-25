@@ -46,7 +46,7 @@ fn in_merge(call: &GitCall) -> bool {
 // PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.any_spelling_read
 // Where `git` stands among a simple command's words, where it is the program they run: past the shell's keywords, assignments and
 // wrappers. An `echo git checkout` runs no git.
-fn git_at(words: &[String]) -> Option<usize> {
+pub(super) fn git_at(words: &[String]) -> Option<usize> {
     let mut at = command_at(words);
     while words.get(at).is_some_and(|w| LEADING.contains(&w.as_str())) {
         at += 1 + command_at(&words[at + 1..]);
@@ -105,21 +105,24 @@ const CHECKOUT_VALUED: [&str; 6] = [
 ];
 const RESTORE_VALUED: [&str; 5] = ["-s", "--source", "--conflict", "--pathspec-from-file", "-U"];
 
-// The words of a checkout or a restore: its options, each short one of a cluster (`-qf`) on its own and none with its value; its
+// The words of a git subcommand: its options, each short one of a cluster (`-qf`) on its own, with the value written onto it; its
 // other words before a `--`; and those after it, None where it has no `--`.
-struct Words<'a> {
-    options: Vec<String>,
-    free: Vec<&'a str>,
-    dashed: Option<Vec<&'a str>>,
+pub(super) struct Words<'a> {
+    pub(super) options: Vec<(String, Option<String>)>,
+    pub(super) free: Vec<&'a str>,
+    pub(super) dashed: Option<Vec<&'a str>>,
 }
 
 impl Words<'_> {
-    fn has(&self, names: &[&str]) -> bool {
-        self.options.iter().any(|o| names.contains(&o.as_str()))
+    pub(super) fn has(&self, names: &[&str]) -> bool {
+        self.options
+            .iter()
+            .any(|(o, _)| names.contains(&o.as_str()))
     }
 }
 
-fn read<'a>(args: &'a [String], valued: &[&str]) -> Words<'a> {
+// `valued` are the options that take the next word as their value; `sticky`, the short ones whose value may only be written onto them.
+pub(super) fn read<'a>(args: &'a [String], valued: &[&str], sticky: &[&str]) -> Words<'a> {
     let mut words = Words {
         options: Vec::new(),
         free: Vec::new(),
@@ -134,17 +137,24 @@ fn read<'a>(args: &'a [String], valued: &[&str]) -> Words<'a> {
         if a == "-" || !a.starts_with('-') {
             words.free.push(a);
         } else if a.starts_with("--") {
-            let name = a.split('=').next().unwrap_or(a);
-            if name == a && valued.contains(&a) {
+            let (name, value) = a.split_once('=').map_or((a, None), |(n, v)| (n, Some(v)));
+            if value.is_none() && valued.contains(&a) {
                 args.next();
             }
-            words.options.push(name.to_owned());
+            words
+                .options
+                .push((name.to_owned(), value.map(str::to_owned)));
         } else {
             let mut letters = a[1..].chars();
             while let Some(c) = letters.next() {
                 let name = format!("-{c}");
+                if sticky.contains(&name.as_str()) {
+                    let value = Some(letters.as_str().to_owned()).filter(|v| !v.is_empty());
+                    words.options.push((name, value));
+                    break;
+                }
                 let takes = valued.contains(&name.as_str());
-                words.options.push(name);
+                words.options.push((name, None));
                 if takes {
                     // the rest of the cluster is its value, or the next word where nothing is left
                     if letters.next().is_none() {
@@ -217,12 +227,12 @@ fn checked_out<'a>(call: &GitCall, words: &Words<'a>) -> Option<Over<'a>> {
 fn overwritten(call: &GitCall) -> Vec<String> {
     let (words, over) = match call.sub {
         "checkout" => {
-            let words = read(call.args, &CHECKOUT_VALUED);
+            let words = read(call.args, &CHECKOUT_VALUED, &[]);
             let over = checked_out(call, &words);
             (words, over)
         }
         "restore" => {
-            let words = read(call.args, &RESTORE_VALUED);
+            let words = read(call.args, &RESTORE_VALUED, &[]);
             let over = restored(&words);
             (words, over)
         }

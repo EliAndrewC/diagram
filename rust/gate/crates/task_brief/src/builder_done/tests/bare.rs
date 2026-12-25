@@ -44,9 +44,9 @@ pub struct Says {
     // The done commits: the ref, the commit, its subject; and those the clone's HEAD lacks.
     pub dones: Vec<(String, String, String)>,
     pub uncarried: BTreeSet<String>,
-    // Why an integrate repair's rest is not all applied, and the commits the tree's base held beyond main.
+    // Why an integrate repair's rest is not all applied, and the commit the tree's base stood at.
     pub unapplied: Option<String>,
-    pub base_held: Vec<String>,
+    pub base_at: Option<String>,
     // A fix-up's merge owed in the tree, its batch's next fix-up moved on, and a turning back refused.
     pub owed: bool,
     pub moved_on: Option<String>,
@@ -242,7 +242,7 @@ impl World {
             dones: Box::new(move |_| Ok(d.borrow().dones.iter().flat_map(done_of).collect())),
             uncarried: Box::new(move |_, _| u.borrow().uncarried.clone()),
             unapplied: Box::new(move |_, _| un.borrow().unapplied.clone()),
-            base_held: Box::new(move |_, _| b.borrow().base_held.clone()),
+            base_at: Box::new(move |_, _| b.borrow().base_at.clone()),
             delete: Box::new(move |_, name, sha| act(da.clone(), format!("delete {name} {sha}"))),
             release: Box::new(move |_, (tasks, feature), _| release(tasks, feature)),
             release_merge: Box::new(move |_, _, (tasks, feature), _| merge(tasks, feature)),

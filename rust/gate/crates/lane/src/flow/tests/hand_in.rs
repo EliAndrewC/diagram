@@ -7,7 +7,7 @@ use l7r_gate_plan::plan::folded::{FOLDED, LATE};
 use l7r_records::features::task_view::with_notes;
 use std::fmt::Write as _;
 
-use super::{handed, World, DEVELOP, SPEC, STAGING, WORK};
+use super::{handed, World, DEVELOP, FEATURE, SPEC, STAGING, WORK};
 
 const OWN: &str = "---\nid: F900.T01\ntitle: the flow's first task\n---\n\nWhy.\n";
 
@@ -67,6 +67,32 @@ fn a_hand_in_of_a_task_that_is_a_file_moves_it_to_closed_in_its_one_commit() {
     assert!(w.ticked_at(&tip, "T01") && !w.ticked_at(&tip, "T02"));
     assert!(w.promote());
     assert!(w.ticked_at(&w.tip(DEVELOP), "T01"));
+}
+
+// A task a builder files in its tree with no form asked for is a file, which its hand-in carries: the feature's list is changed by the
+// tick alone, and the task stands open once promoted.
+#[test]
+fn a_task_filed_in_a_builder_s_tree_is_a_file_its_hand_in_carries() {
+    let w = World::new("flow-hand-in-filing");
+    let words = [FEATURE.to_owned()];
+    let title = "a find left for later";
+    // a filing runs `make quick`'s checks, which the world has no Makefile for
+    put(&w.tree, "Makefile", "quick:\n\t@true\n");
+    let (said, _) = l7r_gate_task_add::task_add::cli_wrote(&words, &w.tree, title);
+    std::fs::remove_file(w.tree.join("Makefile")).unwrap();
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let id = said.stdout["task-add: ".len()..].split_once(' ').unwrap().0;
+    let rel = format!("{SPEC}/tasks/F900.{id}.md");
+    assert!(w.tree.join(&rel).is_file(), "{}", said.stdout);
+    handed(&w.hand_in());
+    assert!(w.promote());
+    for tip in [w.tip(STAGING), w.tip(DEVELOP)] {
+        let text = git(&w.root, &["show", &format!("{tip}:{rel}")]);
+        assert!(text.contains(&format!("title: {title}\n")), "{text}");
+        let list = git(&w.root, &["show", &format!("{tip}:{SPEC}/tasks.md")]);
+        assert!(!list.contains(title), "{list}");
+        assert!(w.ticked_at(&tip, "T01") && !w.ticked_at(&tip, id));
+    }
 }
 
 // The same with two notes folded into the task's file: the one its builder had goes with it to `tasks/closed/`, and the one filed late, once

@@ -105,6 +105,14 @@ impl World {
     }
 }
 
+// The context a minute after `World::ctx`'s.
+fn later(w: &World) -> Ctx {
+    Ctx {
+        now: 1_000_000_060,
+        ..w.ctx()
+    }
+}
+
 impl World {
     // A Stop over runs that will wake the session says nothing. Returns the lines made for those runs' passes.
     fn quiet_stop(&self, transcript: Option<&Path>) -> String {
@@ -180,7 +188,7 @@ fn a_finished_run_is_surfaced_once_with_its_age() {
         "",
     )
     .unwrap();
-    assert!(report(&w.clone, 1_000_000_060)
+    assert!(report(&w.clone, Some("t"), &later(&w))
         .unwrap()
         .line
         .contains("finished 60s ago and it is failed (47s) - NOT still running."));
@@ -814,8 +822,8 @@ fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
     let own = l7r_event_log::guards::event_log_hooks::own_git_dir(&tree);
     w.clone = tree.clone();
     w.record("a.json", "2001-09-09T01:46:40Z", "green");
-    super::told(&report(&tree, 1_000_000_060).unwrap().mark);
-    assert!(report(&tree, 1_000_000_060).is_none());
+    super::told(&report(&tree, Some("t"), &later(&w)).unwrap().mark);
+    assert!(report(&tree, Some("t"), &later(&w)).is_none());
     assert_eq!(
         std::fs::read_to_string(own.join("finished-run.seen")).unwrap(),
         "a.json"
@@ -838,7 +846,7 @@ fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
         log.join("b.json").display().to_string(),
     )
     .unwrap();
-    let other = report(&clone, 1_000_000_060).unwrap();
+    let other = report(&clone, Some("t"), &later(&w)).unwrap();
     assert!(other.line.contains("green"));
     super::told(&other.mark);
     assert_eq!(
@@ -848,7 +856,7 @@ fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
         .unwrap(),
         "b.json"
     );
-    assert!(report(&tree, 1_000_000_060).is_none());
+    assert!(report(&tree, Some("t"), &later(&w)).is_none());
     let out = w.root.join("run.log");
     std::fs::write(&out, "").unwrap();
     w.add(100, "make", 1, &tree, &["make", "done"], Some(&out));
@@ -875,8 +883,8 @@ fn a_tree_that_names_no_run_of_its_own_is_told_of_none() {
         r#"{"utc": "2001-09-09T01:46:40Z", "target": "done", "result": "green"}"#,
     )
     .unwrap();
-    assert_eq!(report(&tree, 1_000_000_060), None);
-    assert_eq!(report(&clone, 1_000_000_060), None);
+    assert_eq!(report(&tree, Some("t"), &later(&w)), None);
+    assert_eq!(report(&clone, Some("t"), &later(&w)), None);
 }
 
 // In the develop branch layout every tree is nested in the main checkout and its `.git` is a file. A run is the nearest tree's, the
@@ -991,6 +999,7 @@ fn a_log_last_written_before_the_run_began_is_not_read() {
 }
 
 mod detached;
+mod ended;
 mod quiet;
 mod runner;
 

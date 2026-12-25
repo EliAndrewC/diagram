@@ -152,3 +152,13 @@ fn a_stdin_that_cannot_be_read_is_said() {
         ("l7r-gate find: cannot read stdin: gone\n", 2)
     );
 }
+
+#[test]
+fn the_directories_a_push_asks_after_are_named_once_each() {
+    let given = "specs/498-a/plan.md\nspecs/498-a/spec.md\nrust/x.rs\nspecs/closed/standalone-tasks/S7.md\nspecs/open/standalone-tasks/S8.md\n";
+    let want = "specs/498-a\nspecs/open/standalone-tasks\n";
+    assert_eq!(
+        find(Path::new("/"), &["--holders"], given),
+        (want.to_owned(), String::new(), 0)
+    );
+}

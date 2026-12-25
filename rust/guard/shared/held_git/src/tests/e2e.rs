@@ -186,6 +186,9 @@ const SCRIPT: &[Step] = &[
     Git("commit -q -m four"),
     Git("ls-tree --name-only HEAD moved/"),
     Git("ls-tree --name-only origin/main sub/"),
+    // a directory with no last `/` is an entry itself, and so is one inside another
+    Git("ls-tree --name-only origin/main -- sub sub/deep a.md none"),
+    Git("ls-tree --name-only origin/main sub/deep"),
     // several directories, one inside another and one that is not there, named and in full
     Git("ls-tree --name-only origin/main sub/ sub/deep/ sub/none/x/"),
     Git("ls-tree -z --full-tree origin/main sub/"),
@@ -210,6 +213,7 @@ const SCRIPT: &[Step] = &[
     Git("log --format=%x01%s --grep=^wo"),
     // what each commit changed, and when
     Git("log -1 --format=%ct"),
+    Git("log -n2 --format=%s"),
     Git("log --format=@%ct --name-only --since=7.days"),
     Git("log --format=@%ct --name-only origin/main..HEAD"),
     Git("log --format=@%ct nowhere"),

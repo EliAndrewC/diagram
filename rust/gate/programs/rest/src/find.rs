@@ -5,6 +5,8 @@
 //   `498 T06`, `S123`, an old path), or of `<file>` inside the feature it names. A task that is a line gives the file it stands in.
 // - `find --paths` - for each changed path on stdin that belongs to a feature or a standalone task, a line of three fields, a tab
 //   between: its name (`498-standalone-tasks`, `S123`), its own path, and the file inside it. Any other path prints nothing.
+// - `find --holders` - the directories whose started tasks a push of the changed paths on stdin asks after, each once: the features' whose
+//   files they are, and the standalone tasks' home for theirs (`lookup::holder_of`).
 // - `find --tasks [<feature>]` - every task that is a file of its own: the feature's, or with none the standalone ones and every
 //   feature's. A line each, a tab between: its id, `open` or `closed`, its title. A malformed file is in its place, `MALFORMED` and its
 //   path and faults for the title, so none drops out unseen.
@@ -20,7 +22,7 @@ use l7r_gate_core::Reply;
 use l7r_records::features::lookup::{self, At, Feature, Missed, Which};
 use l7r_records::features::task_file;
 
-const USAGE: &str = "usage: l7r-gate find [--root <dir>] [--rev <rev>] <feature or task> [<file in the feature>] | l7r-gate find --paths (changed paths on stdin) | l7r-gate find --tasks [<feature>]\n";
+const USAGE: &str = "usage: l7r-gate find [--root <dir>] [--rev <rev>] <feature or task> [<file in the feature>] | l7r-gate find --paths (changed paths on stdin) | l7r-gate find --holders (the same) | l7r-gate find --tasks [<feature>]\n";
 
 // What is asked, the root first.
 struct Asked<'a> {
@@ -73,10 +75,11 @@ fn printed(stdout: String) -> Reply {
 // The command line. `root` is the tree it runs in.
 #[must_use]
 pub fn cli(args: &[String], stdin: &mut dyn Read, root: &Path) -> Reply {
-    if args == ["--paths"] {
+    if args == ["--paths"] || args == ["--holders"] {
+        let answer = if args == ["--paths"] { paths } else { holders };
         let mut text = Vec::new();
         return match stdin.read_to_end(&mut text) {
-            Ok(_) => printed(paths(&String::from_utf8_lossy(&text))),
+            Ok(_) => printed(answer(&String::from_utf8_lossy(&text))),
             Err(why) => refused(&format!("l7r-gate find: cannot read stdin: {why}\n"), 2),
         };
     }
@@ -148,6 +151,13 @@ fn paths(text: &str) -> String {
         let _ = writeln!(out, "{}\t{}\t{}", read.unit.name(), read.home, read.file);
     }
     out
+}
+
+// `--holders`' lines for the changed paths `given`, in name order.
+fn holders(given: &str) -> String {
+    let dirs: std::collections::BTreeSet<String> =
+        given.lines().filter_map(lookup::holder_of).collect();
+    dirs.into_iter().map(|d| d + "\n").collect()
 }
 
 #[cfg(test)]

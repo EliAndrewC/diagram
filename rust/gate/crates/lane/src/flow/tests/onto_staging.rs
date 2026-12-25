@@ -105,7 +105,7 @@ fn a_held_tree_is_brought_onto_staging_past_a_conflict_and_nothing_is_handed_in_
     assert!(said.stdout.contains("nothing handed in"));
     // work only brought onto `staging` logs no line of the usage log
     assert!(!w.common.join("l7r-events/usage/usage.jsonl").exists());
-    // the registry and the task branch stand at the tip, so the hand-in's `built_on` names what the tip brought
+    // the registry and the task branch stand at the tip, so the hand-in's `base_at` is the tip
     let now = builder_pool::started(&w.common, &w.tree).unwrap();
     assert_eq!((now.start.as_str(), now.base.as_str()), ("staging", &*tip));
     assert_eq!(git(&w.tree, &["symbolic-ref", "--short", "HEAD"]), BRANCH);
@@ -113,9 +113,9 @@ fn a_held_tree_is_brought_onto_staging_past_a_conflict_and_nothing_is_handed_in_
     // the base's file is in the tree, and the hand-in that follows is one commit on that tip holding the work alone
     assert!(w.tree.join("b.txt").is_file());
     handed(&done(&w, &[("MSG", MSG)]));
-    let log = std::fs::read_to_string(w.common.join(l7r_base::names::POOL_BUILT)).unwrap();
-    let line = log.lines().last().unwrap();
-    assert!(line.contains(&tip), "{line}");
+    let log = std::fs::read_to_string(w.common.join("builder-pool.log")).unwrap();
+    let line = log.lines().rfind(|l| l.contains("\"base_at\"")).unwrap();
+    assert!(line.contains(&format!("\"base_at\":\"{tip}\"")), "{line}");
     assert_eq!(w.tip(&format!("{STAGING}^")), tip);
     let changed = w.changed(STAGING);
     assert!(changed.contains(&LIB.to_owned()) && !changed.contains(&"b.txt".to_owned()));

@@ -230,5 +230,11 @@
     "default": "10",
     "sets": "the percent of the last minute every task of the container stood waiting on memory, past which the lane's runner starts no builder until it falls",
     "why": "A GUESS (docs/process/audits/builder-count-auto/part-2.md), to be moved on the tasks finished before and after."
+  },
+  "builder-mem-gib": {
+    "takes": "whole",
+    "default": "3",
+    "sets": "the GiB of memory one builder's tree may take before the memory sampler has its builder warned, at the end of its next Bash call; 0 warns nobody",
+    "why": "Measured 2026-12-24 over 668 tasks (docs/process/audits/builder-memory-cap.md): the 99th percentile task's peak was 3.24, and over the last 38 hours nobody passed 2.53."
   }
 }

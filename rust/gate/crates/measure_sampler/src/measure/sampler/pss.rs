@@ -7,10 +7,11 @@
 // inside the coordinating session's process, which is in no tree, so its own memory is not counted.
 //
 // A process gone between its two reads, or one whose files cannot be read, is in no sum, and a tree with no process is left out.
-// `make task-time-turns-and-tokens` reads the sums back per task (`usage_log/report/memory.rs`).
+// `make task-time-turns-and-tokens` reads the sums back per task (`usage_log/report/memory.rs`), and a tree past the
+// memory one builder may take has its builder warned (`over.rs`).
 
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use l7r_base::builder_pool::Tree;
 
@@ -18,8 +19,31 @@ use l7r_base::builder_pool::Tree;
 #[must_use]
 pub fn of(proc: &Path, trees: &[&Tree]) -> BTreeMap<String, u64> {
     let mut sums = BTreeMap::new();
+    for held in working(proc, trees) {
+        *sums.entry(held.tree.holder()).or_insert(0) += held.bytes;
+    }
+    sums
+}
+
+// The largest of the processes working in `tree`: its directory in `proc` and its PSS.
+#[must_use]
+pub fn largest(proc: &Path, tree: &Tree) -> Option<(PathBuf, u64)> {
+    let all = working(proc, &[tree]).into_iter();
+    all.max_by_key(|w| w.bytes).map(|w| (w.dir, w.bytes))
+}
+
+// A process working in a held tree.
+struct Working<'a> {
+    tree: &'a Tree,
+    dir: PathBuf,
+    bytes: u64,
+}
+
+// Every process under `proc` that works in one of `trees` and gives its PSS.
+fn working<'a>(proc: &Path, trees: &[&'a Tree]) -> Vec<Working<'a>> {
+    let mut out = Vec::new();
     if trees.is_empty() {
-        return sums;
+        return out;
     }
     for entry in std::fs::read_dir(proc).into_iter().flatten().flatten() {
         let name = entry.file_name();
@@ -34,10 +58,10 @@ pub fn of(proc: &Path, trees: &[&Tree]) -> BTreeMap<String, u64> {
             continue;
         };
         if let Some(bytes) = pss(&dir) {
-            *sums.entry(tree.holder()).or_insert(0) += bytes;
+            out.push(Working { tree, dir, bytes });
         }
     }
-    sums
+    out
 }
 
 // A process's `Pss:` line of its `smaps_rollup` in bytes (the file gives kB); none where it gives none (`SwapPss:` is another line).

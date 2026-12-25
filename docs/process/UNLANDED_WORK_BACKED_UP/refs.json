@@ -50,7 +50,7 @@
       "citation": "// PROCESS: UNLANDED_WORK_BACKED_UP.guards_pass_it"
     },
     {
-      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/rewrites.rs",
       "citation": "// PROCESS: UNLANDED_WORK_BACKED_UP.guards_pass_it"
     },
     {
@@ -136,7 +136,7 @@
     "rust/guard/src/guards/case_tables/repo_safety.rs",
     "rust/guard/tree_rules/src/guards/no_branch_hooks.rs",
     "rust/guard/tree_rules/src/guards/no_branch_hooks/tests.rs",
-    "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
+    "rust/guard/tree_rules/src/guards/repo_safety_hooks/rewrites.rs",
     "scripts/land-tooling.sh",
     "scripts/sync-with-main.sh",
     "tests/hooks/sync-with-main-cases.land.sh",
@@ -210,7 +210,7 @@
     },
     {
       "file": "docs/process/UNLANDED_WORK_BACKED_UP/ident.json",
-      "name": "rust/guard/tree_rules/src/guards/repo_safety_hooks/tests.rs"
+      "name": "rust/guard/tree_rules/src/guards/repo_safety_hooks/rewrites/tests.rs"
     },
     {
       "file": "docs/process/UNLANDED_WORK_BACKED_UP/ident.json",
@@ -279,7 +279,7 @@
       "rule": "UNLANDED_WORK_BACKED_UP.guards_pass_it"
     },
     {
-      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
+      "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/rewrites.rs",
       "rule": "UNLANDED_WORK_BACKED_UP.guards_pass_it"
     },
     {

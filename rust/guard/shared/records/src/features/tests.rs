@@ -617,6 +617,54 @@ fn a_landings_ticks_exempt_no_other_features_started_task_of_the_same_id() {
     assert!(holding_with(&eight, "T7708").unwrap().is_empty());
 }
 
+// Catches a started standalone task that holds nothing, its home having no `tasks.md`: this tree's own holds, another tree's where the push
+// carries its edit, and neither where the landing ticks it, rules it ready, or its file is closed.
+#[test]
+fn a_started_standalone_task_holds_as_a_features_does() {
+    // Asserts LANDING_TAKES_FINISHED_WORK.active_task_holds.
+    const HOME: &str = "standalone-tasks";
+    let (_d, at) = repo("holding-standalone");
+    let d = at.join("specs/open/standalone-tasks");
+    let own = |id: &str| format!("---\nid: {id}\ntitle: the {id} one\n---\n\nWhy.\n");
+    for id in ["S2", "S3"] {
+        put(&d, &format!("{id}.md"), &own(id));
+    }
+    git(&at, &["add", "-A"]);
+    commit_all(&at, "base");
+    git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    assert!(holding(&d).unwrap().is_empty());
+    mark(&at, &at, HOME, "S2", "2026-12-24T10:00:00Z");
+    let held = holding(&d).unwrap();
+    assert_eq!(held.len(), 1, "{held:?}");
+    assert!(held[0].starts_with("S2 ") && held[0].contains("the S2 one"));
+    assert!(held[0].ends_with("make builder-done F=standalone T=S2"));
+    // a file that cannot be read as a task's still holds, by its name
+    put(&d, "S2.md", "no header\n");
+    assert_eq!(holding(&d).unwrap().len(), 1);
+    put(&d, "S2.md", &own("S2"));
+    assert!(holding_with(&d, "S2").unwrap().is_empty());
+    l7r_base::env::set("L7R_LAND_READY", "standalone-tasks:S3");
+    assert!(holding(&d).unwrap().is_empty());
+    l7r_base::env::unset("L7R_LAND_READY");
+    // S3, started in another tree
+    let other = at.join("other");
+    let there = other.to_string_lossy().into_owned();
+    git(&at, &["worktree", "add", "-q", "--detach", &there]);
+    mark(&at, &other, HOME, "S3", "2026-12-24T11:00:00Z");
+    assert!(holding_with(&d, "S2").unwrap().is_empty());
+    put(&at, "b.rs", "fn b() {}\n");
+    git(&at, &["add", "b.rs"]);
+    commit_all(&at, "carried over");
+    edited(&at, &other, HOME, "S3", "b.rs");
+    let held = holding_with(&d, "S2").unwrap();
+    assert_eq!(held.len(), 1, "{held:?}");
+    assert!(held[0].starts_with("S3 ") && held[0].contains("its edit of b.rs in this push"));
+    // closed, it holds nothing
+    std::fs::remove_file(d.join("S3.md")).unwrap();
+    put(&at, "specs/closed/standalone-tasks/S3.md", &own("S3"));
+    assert!(holding_with(&d, "S2").unwrap().is_empty());
+}
+
 #[test]
 fn every_feature_directory_is_read_in_name_order() {
     let (_d, at) = repo("features");

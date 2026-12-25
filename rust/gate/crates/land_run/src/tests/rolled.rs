@@ -35,3 +35,16 @@ fn the_open_tasks_are_read_whole_from_a_rolled_over_tasks_md() {
         "# Tasks\n\n- [ ] T01 one\n- [ ] T02 two\n- [ ] T03 [touches: none] three\n"
     );
 }
+
+// The standalone tasks' home has no tasks.md: catches its open tasks refused as a list that cannot be read, which would fail the landing
+// its own started task holds.
+#[test]
+fn the_standalone_home_s_open_tasks_are_read_from_their_files() {
+    let t = TempDir::new("land-tasks-standalone");
+    let d = t.join("specs/open/standalone-tasks");
+    put(&d, "S3.md", "---\nid: S3\ntitle: three\n---\n");
+    let open = super::super::tasks_read(&d).unwrap();
+    assert_eq!(open.trim(), "- [ ] S3 [touches: none] three");
+    // a feature's directory with none is still an error
+    assert!(super::super::tasks_read(&t.join("specs/999-x")).is_err());
+}

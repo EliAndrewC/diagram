@@ -587,10 +587,9 @@ impl Found {
         if let Some(base) = handed_in {
             line["handed_in"] = json!(true);
             line["base"] = json!(base);
-            // the commits its base held that main lacks, so the correctness tier can hold this commit back for an ejected one's repair
-            let on = (self.doors.base_held)(p, tree);
-            if !on.is_empty() {
-                line["built_on"] = json!(on);
+            // the commit its base stood at, so the correctness tier can hold this commit back for the repair of an ejected one the base held
+            if let Some(at) = (self.doors.base_at)(p, tree) {
+                line[l7r_lane::lane_log::built::bases::BASE_AT] = json!(at);
             }
         }
         line

@@ -32,5 +32,6 @@
   "research-trees": {"takes": "count", "default": "3"},
   "coordinator-foreground-s": {"takes": "seconds", "default": "5"},
   "start-room-mib": {"takes": "whole", "default": "2560"},
-  "start-stall-pct": {"takes": "whole", "default": "10"}
+  "start-stall-pct": {"takes": "whole", "default": "10"},
+  "builder-mem-gib": {"takes": "whole", "default": "3"}
 }

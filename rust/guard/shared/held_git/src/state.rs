@@ -574,8 +574,7 @@ impl Repo {
                     "-G",
                     "-S",
                 ];
-                // or how many commits to show, `-<n>`
-                options.iter().any(|o| f.starts_with(o)) || f[1..].parse::<usize>().is_ok()
+                options.iter().any(|o| f.starts_with(o)) || super::list::most(f).is_some()
             }
             "rev-list" => ["--since=", "--before="]
                 .iter()

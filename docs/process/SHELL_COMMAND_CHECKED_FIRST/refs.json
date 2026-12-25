@@ -109,10 +109,14 @@
   "named_by": [
     "Makefile",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/audits/citation-trials/524-T58.md",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-25/citation-trials/SHELL_COMMAND_CHECKED_FIRST.md",
+    "docs/records/review-ledger/2026-12-130.md",
     "rust/gate/crates/core/src/word_origin.rs",
     "rust/gate/crates/core/src/word_origin/tests.rs",
     "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
@@ -139,6 +143,26 @@
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
       "name": "specs/236-catch-mistakes-early-and-cheaply/request.md"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "specs/451-time-retro-and-efficiency/archive/plan-done/050-T444-T466.md"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "specs/477-lane-builder-followups/plan-review.json"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "specs/497-lane-builder-followups-6/archive/plan-done/060-T83-T85.md"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "specs/500-task-procedures-by-kind-4/archive/plan-done/014-T17-T17.md"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "451 T306"
     },
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
@@ -177,6 +201,38 @@
       "name": "526 T05"
     },
     {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "527 T22"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "527 T23"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "527 T24"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "527 T25"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "527 T26"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "527 T27"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "527 T29"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "527 T30"
+    },
+    {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
       "name": "rust/gate/crates/core/src/word_origin.rs"
     },
@@ -212,6 +268,50 @@
   "rules": [
     {
       "file": "Makefile",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_history"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.coauthor_address"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.commit_dash_m"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.cut_conflict"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.escape"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.executing_backtick"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.heredoc_prompt"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.message_moved"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.parse"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.sed_address"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_disk"
+    },
+    {
+      "file": "docs/process/claims-index.json",
       "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_history"
     },
     {

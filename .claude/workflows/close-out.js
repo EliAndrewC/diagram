@@ -542,16 +542,21 @@ const driftOwed = text => {
 }
 // A FAULT AN OPEN TASK HOLDS IS NOT FILED AGAIN (500 T87): the first two conversions closed filed 500 T77 beside T65 and 500 T82 and T83
 // beside T68, each a fault their own builder had filed, though `filed` named both tasks, its words matching no claim's key. So the open
-// tasks the conversion's builder filed (its report's `filed: T<n>`), those `filed` names and those whose line says the task found them
-// are written to one file, and the fix-reader answers for each code claim whether one of them holds it; a held claim is settled by that
-// task as a filed one is. The conversion and its close-out, `[procedure: ...]` lines, hold no fault. None open, nothing is asked.
+// tasks the conversion's builder filed (its report's `filed: T<n>`), those `filed` names and those whose line says the task found them,
+// in its feature or in a successor that takes the filings of a feature at its cap (each spec's Successors line in turn, as
+// `close_out::keys` walks them; there the line names the task with its feature), are written to one file, and the fix-reader answers for
+// each code claim whether one of them holds it; a held claim is settled by that task as a filed one is. The conversion and its
+// close-out, `[procedure: ...]` lines, hold no fault. None open, nothing is asked. The successors since 522 T92: 519 T92's close-out,
+// 519 full, filed 522 T89 beside 522 T41, the same fault in that report's words.
 const heldBy = []
 const openTasks = pass => {
   const file = `${OUT}/${F}-${T}-held${pass}.md`
   const given = [...new Set(FILED.map(f => `"${f.feature} ${f.id}"`))].join(' ')
   const reported = `grep -oiE "\\bfiled(:| as) ([0-9]+ )?T[0-9]+" ${take.path}/l7r-reports/${F}-${T}.md 2>/dev/null | sed -E "s/^.*(:| as) //; s/^T/${F} T/"`
   const linesOf = (feature, pattern) => `grep -rhE "^- \\[ \\] ${pattern}" specs/${feature}-*/tasks.md specs/${feature}-*/tasks 2>/dev/null | sed "s/^- \\[ \\]/${feature}/"`
-  const all = `{ { ${given ? `printf "%s\\n" ${given}; ` : ''}${reported}; } | while read -r f t; do ${linesOf('$f', '$t\\b')}; done; ${linesOf(F, `T.*\\b(by|in) (${F} )?${T}\\b`)}; }`
+  const homes = `h="${F}"; r=""; while [ "$h" != "$r" ]; do r="$h"; for k in $r; do for s in $(sed -n "s/^[*][*]Successors[*][*]://p" specs/$k-*/spec.md 2>/dev/null | tr -cs 0-9 " "); do case " $h " in *" $s "*) ;; *) h="$h $s";; esac; done; done; done`
+  const found = `${linesOf(F, `T.*\\b(${F} |(by|in) )${T}\\b`)}; ${homes}; for k in $h; do [ "$k" = "${F}" ] || ${linesOf('$k', `T.*\\b${F} ${T}\\b`)}; done`
+  const all = `{ { ${given ? `printf "%s\\n" ${given}; ` : ''}${reported}; } | while read -r f t; do ${linesOf('$f', '$t\\b')}; done; ${found}; }`
   const body = `Run: cd ${TREE} && ${all} | grep -vF "[procedure: " | sort -u > ${file}; if [ -s ${file} ]; then awk '{print $1, $2}' ${file} | paste -sd,; else echo NONE; fi\nReturn its last line in line.`
   return { file, step: `drift${pass} open tasks`, body }
 }

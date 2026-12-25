@@ -45,3 +45,11 @@
 - **Taken**: `no_dependent` stands as the card states it, as decided before the conversion, and the code is to follow, filed as 523 T28.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes, by a manifest that names the guard in one of these forms going green in make static, after which every hook edit rebuilds that crate and all built on it.
 - **Reopens**: a crate under rust/ has to name the guard by a dotted or inline `dependencies` key, and a hook edit is measured to leave that crate uncompiled (523 T28).
+
+## Every way of writing a dependency is read (2026-12-24, 523 T28)
+
+- **Weighed**: a pattern for each form that passed unseen, or one reading of a manifest's keys by their full path.
+- **Taken**: the one reading, in `keys.rs`, so that `no_dependent` holds a table, a dotted key, an inline
+  table and a quoted key alike.
+- **Rejected**: a pattern a form, which leaves the next form unseen; a TOML library, a new outside crate for one check.
+- **Reopens**: a manifest that cargo reads and `keys.rs` reads otherwise.

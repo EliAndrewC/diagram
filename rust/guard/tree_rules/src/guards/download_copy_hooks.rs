@@ -2,6 +2,9 @@
 // `download-copy-hooks`: A SESSION DOES NOT WRITE THE GM'S COPY OF THE DOWNLOAD LIST. `/host-l7r-repo/academic-sources/TO-DOWNLOAD.md` is
 // the GM's working copy, whose boxes the GM ticks; the canonical list is `research/to-download/`, a folder of parts. `DOWNLOAD_COPY_OK`
 // with a reason that quotes the GM is the escape.
+//
+// A shell command's writes are read by the shared walk, each judged by where it lands (`reach.rs`). `SHAPES` stays beside it for the
+// text the walk does not follow, a program's body naming a copy that is not on the disk among it.
 
 use std::sync::LazyLock;
 
@@ -12,6 +15,8 @@ use l7r_base::log;
 use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+
+mod reach;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -27,11 +32,12 @@ fn re(pattern: &str) -> Regex {
 
 const COPY: &str = r"(?:/host-l7r-repo/)?academic-sources/TO-DOWNLOAD\.md";
 
-static FILE: LazyLock<Regex> = LazyLock::new(|| re(r"(^|/)academic-sources/TO-DOWNLOAD\.md$"));
+pub(crate) static FILE: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(^|/)academic-sources/TO-DOWNLOAD\.md$"));
 static SHAPES: LazyLock<[Regex; 3]> = LazyLock::new(|| {
     [
         re(&format!(
-            r#"(?:>>?\s*|sed\s+-i\b[^;|&]*?|tee\s+(?:-a\s+)?|(?:cp|mv|install)\s+(?:-\S+\s+)*\S+\s+)['"]?[\w./-]*{COPY}"#
+            r#"(?:>>?\s*|sed\s+-i\b[^;|&]*?|tee\s+(?:-a\s+)?|(?:cp|mv|install)\s+(?:-\S+\s+)*\S+\s+)['"]?[\w./-]*{COPY}(?![\w.-])"#
         )),
         re(&format!(
             r#"{COPY}['"]\s*\)?\s*\)?\s*\.(?:write_text|write_bytes)"#
@@ -53,9 +59,11 @@ pub(crate) fn hit(event: &Event) -> Option<String> {
             .then(|| path.to_owned());
     }
     let cmd = field(input, "command");
-    SHAPES
-        .iter()
-        .find_map(|r| r.find(cmd).ok().flatten().map(|m| m.as_str().to_owned()))
+    reach::shell_write(cmd, field(&event.input, "cwd")).or_else(|| {
+        SHAPES
+            .iter()
+            .find_map(|r| r.find(cmd).ok().flatten().map(|m| m.as_str().to_owned()))
+    })
 }
 
 fn shown(event: &Event) -> String {
@@ -69,7 +77,12 @@ fn shown(event: &Event) -> String {
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
-    if !event.input.to_string().contains("TO-DOWNLOAD") {
+    let text = event.input.to_string();
+    // the folder's names too: a command may take the copy away by its folder alone
+    if !["TO-DOWNLOAD", "host-l7r-repo", "academic-sources"]
+        .iter()
+        .any(|n| text.contains(n))
+    {
         return Vec::new();
     }
     let cmd = event

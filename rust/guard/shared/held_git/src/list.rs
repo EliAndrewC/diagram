@@ -248,6 +248,12 @@ pub fn of_a_day(value: &str) -> bool {
     value.as_bytes().get(10) == Some(&b'T')
 }
 
+// How many commits the option `flag` asks for at most: `-<n>`, or `-n<n>`.
+pub fn most(flag: &str) -> Option<usize> {
+    let n = flag.strip_prefix("-n").or_else(|| flag.strip_prefix('-'))?;
+    n.parse().ok()
+}
+
 impl Repo {
     // `log`, and `show -s` of one commit: each commit in the format's words, and where its files are asked for, those it changed on its
     // parent under the paths named, one of them at least where a letter or a line is looked for.
@@ -270,7 +276,7 @@ impl Repo {
             false => Sought::Words(words),
         };
         let sought = pattern.or(option("-S").map(counted));
-        let most = w.flags.iter().find_map(|f| f[1..].parse().ok());
+        let most = w.flags.iter().find_map(|f| most(f));
         let most = most.unwrap_or(each.len());
         let shown = each.into_iter().filter_map(|c| {
             let rows = self.changed(c, &w, &specs, sought.as_ref())?;
@@ -349,7 +355,7 @@ impl Repo {
         }
         let form = w.flags.iter().find_map(|f| f.strip_prefix("--format="));
         let form = form.expect("the test's git in memory");
-        let most = w.flags.iter().find_map(|f| f[1..].parse().ok());
+        let most = w.flags.iter().find_map(|f| most(f));
         let short = ["refs/heads/", "refs/remotes/"]
             .iter()
             .find_map(|p| name.strip_prefix(p))

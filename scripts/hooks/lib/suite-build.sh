@@ -5,7 +5,7 @@
 # (hookrun.sh's), and the one a fixture's seam does not turn away.
 # PROCESS: NONE
 
-# suite_engine <name>: TOOLS_BIN, the tool store's newest build of an engine (mode-a, browser, embed, hamlet), of which no shared build is
+# suite_engine <name>: TOOLS_BIN, the tool store's newest build of an engine (mode-a, hamlet), of which no shared build is
 # kept. The store records no commit, so TOOLS_SHA is empty: always other code
 suite_engine() {
   TOOLS_SHA= TOOLS_BIN=
@@ -43,8 +43,7 @@ suite_kept() {
   [ -z "$key" ] || { [ -r "$stamp" ] && read -r was bin < "$stamp" && [ "$was" = "$key" ]; } || bin=
   if [ -z "$bin" ]; then
     bin=own
-    if [ -n "$TOOLS_CLONE" ] && ! tools_check_tree "$tree" && tools_unedited "$tree" HEAD "${own[@]}" \
-      && [ -z "$(git -C "$tree" rev-list -n 1 HEAD --not '--branches=develo[p]' '--branches=stagin[g]' -- "${own[@]}")" ] \
+    if [ -n "$TOOLS_CLONE" ] && ! tools_check_tree "$tree" && ! tools_own_work "$tree" "${own[@]}" \
       && { tools_newest "$tree" "$name" "$TOOLS_CLONE" || suite_engine "$name"; }; then
       bin=$TOOLS_BIN
       [ -z "${L7R_SUITE_OTHER:-}" ] || tools_unedited "$tree" "$TOOLS_SHA" "$@" || : > "$L7R_SUITE_OTHER"

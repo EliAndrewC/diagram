@@ -22,7 +22,9 @@
 ## 2026-11-27: a commit is read behind a wrapper and git's own options (451 T453)
 
 - **Weighed**: which spellings of `git commit` `commit_dash_m` and `coauthor_address` read. `git -C <dir> commit` was read as no
-  commit, and 456 such calls a week went unjudged.
+  commit, and 456 such calls with a `-m` went unjudged in the transcripts modified from 2026-11-20 to 11-27 (T453-D6 in
+  `specs/451-time-retro-and-efficiency/archive/plan-done/050-T444-T466.md`; the earlier count, 451 T306's, had not counted
+  `git -C`).
 - **Taken**: git is known by its name behind a path, a backslash or a wrapper, and its command past its own options.
 - **Rejected**: reading the string of a shell's `-c`: one real use in the week's 71,565 Bash calls, a probe.
 - **Reopens**: commits given to a shell's `-c` in real work.
@@ -33,7 +35,8 @@
   nothing.
 - **Taken**: `$'...'` outside other quotes is quoted, its `\'` closing nothing; inside double quotes it is two plain characters and
   a span there is still held.
-- **Rejected**: mending this guard's call alone: the fault was in the walk it shares with another guard.
+- **Rejected**: mending this guard's call alone: the fault was in the walk it shares with `guard_file_hooks`, which gains the
+  mend too (the decisions in commit c3bd8d7afe's message).
 - **Reopens**: another quoted form in which bash runs nothing and the walk finds a span.
 
 ## 2026-12-18: a merge's conflict is not cut from its output (477 T549)
@@ -41,13 +44,17 @@
 - **Weighed**: a merge, cherry-pick or revert piped into `head`, `tail` or `grep`. On 2026-12-14 a carry of commits failed silently
   so, and was filed as a records commit alone.
 - **Taken**: `cut_conflict`, from inside a subshell or a brace group too.
-- **Rejected**: leaving a group's output unread, a limit its plan review blocked.
+- **Rejected**: leaving a group's output unread, a limit the plan review of 2026-12-18 blocked: `(git merge x) | tail` hides the
+  conflict and loses the exit status as the incident did (`T549-subshell-limit` in
+  `specs/477-lane-builder-followups/plan-review.json`).
 - **Reopens**: a conflict hidden by a program other than the three.
 
 ## 2026-12-20: a heredoc that stops on a prompt is refused (497 T83)
 
 - **Weighed**: 40 calls of 2026-12-14 to 12-20 were denied after a permission prompt no one answered; 19 held `$$(` in a quoted
-  heredoc's body. Refuse the form, refuse only the pairs seen to prompt, or answer the prompt with a hook.
+  heredoc's body (measured 2026-12-20 from those days' transcripts; this entry's 40, 19, 27 and 4 are in 497 T83's plan section,
+  `specs/497-lane-builder-followups-6/archive/plan-done/060-T83-T85.md`). Refuse the form, refuse only the pairs seen to prompt,
+  or answer the prompt with a hook.
 - **Taken**: `heredoc_prompt`, on the whole form, for `why.md`'s reason. 27 commands of the form had run with no prompt; each would
   now cost a turn.
 - **Rejected**: the pairs alone: 4 of the 19 held none of them.
@@ -57,8 +64,10 @@
 ## 2026-12-21: a `sed -i` address that may be empty is refused (500 T17)
 
 - **Weighed**: a `sed -i` whose line number came back empty had appended a sentence to all 19 lines of a feature's `tasks.md`, and
-  plan reviews then read it as part of another task.
+  plan reviews then read it as part of another task. The session's transcript showed the `sed -i` behind commit 2bac65082b (500
+  T17's plan section, `specs/500-task-procedures-by-kind-4/archive/plan-done/014-T17-T17.md`).
 - **Taken**: `sed_address`, so that the command does not run. The check that finds such a line already written is not this decision's.
+- **Rejected**: no other option is recorded.
 - **Reopens**: a refusal of a script whose variable could not be empty.
 
 ## 2026-12-24: a search of the whole container is refused (519 T94)
@@ -86,3 +95,29 @@
 - **Reopens**: a gap that cannot be closed without refusing work that is right.
 - **Measurements**:
   - `measurements/results/2026-12-24T17-29-23Z`: 30 days of the guard log: 390 refusals, 743 messages moved, no escape.
+
+## Where the code and the text disagreed at the close-out (524 T58, drift run 1)
+
+- **Weighed**: process-drift found further faults in `commit_dash_m`, `coauthor_address`, `message_moved`, `cut_conflict`,
+  `heredoc_prompt`, `sed_address` and `whole_history`; `why.md` lists them at its end. Bring the code to the text, or the text to
+  the code.
+- **Taken**: the rules stand as the card states them (`commit_dash_m`, `coauthor_address`, `message_moved`, `cut_conflict`,
+  `heredoc_prompt`, `sed_address`, `whole_history`); the code is to follow, filed as 526 T05 and 527 T22 to T25.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes, as `if ok; then git commit -m "a "b" c"; fi` commits a mangled message; a wrong write passes, as `(git commit -m "say "hi" now")` commits a message nobody wrote; a wrong write passes, as `for f in a b; do sed -i "${n}s/$/ x/" $f; done` with `n` empty edits every line; a wrong write passes, a commit with a foreign co-author address by any of these forms; a wrong write passes, a correct commit rewritten into one that fails on a path or, where its subject names files, commits those with the wrong message; a wrong write passes, a foreign co-author address in a message file commits unread; a wrong write passes, as `if ok; then git merge x | tail -3; fi` hides the conflict and the work goes on over it; that rare form of the whole-history search runs for minutes and slows every session; such a command can still stop on the permission prompt and be denied after 120 s.
+- **Reopens**: a commit inside an `if`, a loop or a group is shown to reach git with its message intact where the same commit at top level is mangled (526 T05); an inner double quote in a `-m` after `then` or `(` is found to make bash fail the parse, so no wrong message could be committed from there (526 T05); `sed -i` run in a loop or behind `nice` with an empty address variable is shown to leave the file's other lines unedited (526 T05); a trailer in a message given by `-aF`, or by a heredoc with words after its opener, is shown never to reach the commit git records (527 T22); bash is shown to begin a heredoc's body at a backslash-continued newline, so the moved subject stays in the message (527 T22); a count of real commits shows that none written in plain words alone carries a second `-m` or a message file with a co-author trailer (527 T22); a conflicted merge piped to `tail` inside an `if` or a loop is shown to stop the script or still print its CONFLICT lines (527 T23); git is found to refuse a `--config-env` whose value is the next word, so no `git log -S` could run behind one (527 T24); Claude Code is seen to run a `$$(` body under a hyphenated or dotted delimiter beside a comment or an `rm` without asking a permission (527 T25).
+
+## Where the code and the text disagreed at the close-out (524 T58, drift run 2)
+
+- **Weighed**: process-drift found further faults in `commit_dash_m`, `coauthor_address`, `message_moved` and `sed_address`;
+  `why.md` lists them at its end. Bring the code to the text, or the text to the code.
+- **Taken**: the rules stand as the card states them (`commit_dash_m`, `coauthor_address`, `message_moved`, `sed_address`); the code
+  is to follow, filed as 527 T26 and T27.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes, a commit or a `sed -i` written over continued lines goes unjudged; a wrong write passes, a foreign co-author address in a commit that follows `&& \`; a wrong write passes, the mangled message is committed; a correct commit is rewritten into one with an empty message, which git refuses, and after `;` the later command runs with the commit message in its text; a wrong write passes, either form with `n` empty edits every line.
+- **Reopens**: a commit on the line after `&& \` is shown to reach the word splitter already joined to one line, so `commit_dash_m`, `coauthor_address` and `sed_address` judge it as they do a one-line command (527 T26); a foreign co-author trailer in a commit written after `&& \` is shown to be refused under `coauthor_address` (527 T26); an inner double quote in a `-m` on the line after `&& \` is shown to be refused under `commit_dash_m`, or to reach git with its quotes intact (527 T26); bash is shown to read a pending heredoc's body at a newline inside a later double-quoted string, so the moved message still reaches git whole (527 T26); sed is shown to refuse, or to leave the file unchanged for, a script given on a continued line or glued to `--expression=` when its address variable is empty (527 T27).
+
+## Where the code and the text disagreed at the close-out (524 T58, drift run 3)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `shell_check_hooks.rs` (527 T29): new, beside what 526 T05 and 527 T26 file: `HEREDOC_BODY` takes a delimiter of `\w+` alone, so `messages` reads no body under `git commit -F - <<'END-MSG'` or `<<\EOF`. `coauthor_problem` in `shell_check_hooks.rs` (527 T29): new, beside what 527 T22 and 527 T26 file: `CO_AUTHOR` wants a `:` after the key, but git's `--trailer` also takes `=`, so `git commit --trailer "Co-authored-by=X <x@example.com>"` is not judged. `commit_dash_m_problem` in `shell_check_hooks.rs` (527 T29): new, beside what 526 T05, 527 T22 and 527 T26 file: only the `-m` word's own pieces are counted, so an inner quote around a phrase with a space is missed. `commit_dash_m_rewrite` in `shell_check_hooks.rs` (527 T29): known: `out[first?..].find('\n')` puts the body after the first newline even where a backslash continues the line or the newline is inside a later quoted string. `sed_address.rs` (527 T30): new, beside what 526 T05 and 527 T27 file: `runs_sed` steps past the word `env`, `xargs` or `sudo` but not past its options.
+- **Taken**: the text stands, decided before the conversion ("by any route (`-m`, `-F -`, `-F <file>`, `--trailer`)"; "a co-author trailer addressed to anything but `noreply@anthropic.com`, by any route (`-m`, `-F -`, `-F <file>`, `--trailer`)"; "a `git commit -m` carrying a double quote, a newline or a second `-m`, because the broken form parses cleanly into the wrong message"; "Where the message is unambiguous and the result passes every rule, the command is rewritten into a quoted `-F -` heredoc"; "a `sed -i` whose script opens on a variable that may be empty, which would then edit every line of the file"), and the code is to follow, filed as 527 T29, 527 T30.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes, a foreign co-author address in a message under such a delimiter is committed; a wrong write passes, git writes the foreign address as an ordinary `Co-authored-by:` trailer; a wrong write passes, the cut message is committed where the stray word matches a path, and otherwise the command runs only to fail on the pathspec; a wrong write passes, the moved message loses its subject to the command or is left empty; a wrong write passes, with `n` empty every line of every file `xargs` hands over is edited.
+- **Reopens**: a foreign co-author trailer in a `-F -` body under `<<'END-MSG'` is shown to be refused under `coauthor_address` (527 T29); git is shown to write no co-author trailer for a `--trailer` value that joins `Co-authored-by` to its name with `=` (527 T29); a `-m` message whose inner double quotes enclose two or more words is shown to be refused under `commit_dash_m` (527 T29); bash is shown to start a pending heredoc's body at a backslash-continued newline or at one inside a later quoted string, so the moved message reaches git whole (527 T29); a `sed -i "${n}d"` run through `xargs -0` or `sudo -u <user>` is shown to be refused under `sed_address` (527 T30).

@@ -406,8 +406,8 @@ push_cmd() {
   local touched=""
   if grep -q '^specs/' <<< "$ours"; then
     # PROCESS: LANDING_TAKES_FINISHED_WORK.active_task_holds
-    touched=$("$ROOT/scripts/gates/l7r-gate.sh" find --paths <<< "$ours") || { printf 'sync-with-main: l7r-gate find --paths failed (above), so the features this push changes are unknown\n' >&2; exit 1; }
-    touched=$(awk -F'\t' '$3 != "" {print $2}' <<< "$touched" | sort -u)
+    # GUARD_EDIT_OK: 498 T35 - the standalone tasks' home is asked as a feature's directory is, though it has no tasks.md
+    touched=$("$ROOT/scripts/gates/l7r-gate.sh" find --holders <<< "$ours") || { printf 'sync-with-main: l7r-gate find --holders failed (above), so the features this push changes are unknown\n' >&2; exit 1; }
   fi
   for f in $touched "$pointer"; do
     # feature 330 (FR-002, GUARD_EDIT_OK; plan review round 4): ANY open box still makes a feature in progress - indented,
@@ -420,7 +420,7 @@ push_cmd() {
     # task being worked holds a landing: `l7r-gate open-features --holding` names each started task (`make task-start`, a mark per task,
     # any worktree's - GUARD_EDIT_OK: feature 451 T254) whose edits this delta carries, while it is open and `L7R_LAND_TICKS` (set by
     # `make land`) does not name it; a task nobody has started holds nothing.
-    if [ -n "$f" ] && [ -f "$ROOT/$f/tasks.md" ] && [ -n "$("$ROOT/scripts/gates/l7r-gate.sh" open-features --holding "$ROOT/$f" 2>/dev/null || echo fail-closed)" ]; then
+    if [ -n "$f" ] && [ -n "$("$ROOT/scripts/gates/l7r-gate.sh" open-features --holding "$ROOT/$f" 2>/dev/null || echo fail-closed)" ]; then
       [ "$("$ROOT/scripts/gates/l7r-gate.sh" open-features --closed-by-status "$ROOT/$f" 2>/dev/null)" = yes ] || active="$active $f"
     fi
   done

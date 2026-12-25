@@ -3,7 +3,9 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::record::testkit::{git, put};
+use crate::record::testkit::{git, git_held, put};
+
+const ORIGIN: &str = "refs/remotes/origin/main";
 
 pub const LIB: &str = "// The probe.
 //
@@ -47,8 +49,8 @@ pub const PAGE: &str = "<h2 id=\"gap\">The gap</h2>\n<p class=\"intro\">Why.</p>
 pub const BUILDINGS: &str = "# Buildings\n\n## Walls\n<!-- Research: walls - CONVENTION -->\n<!-- Research: wall height - research/questions/0001-gap.html: 12 ft -->\n\nWalls stand.\n\n- a list item\n  continued\n| a | table |\n|---|---|\n\n### Deep\n\nNo claim here.\n\n##### Too deep\n";
 
 // A repository with a small Rust crate ([`LIB`]), a procedure document ([`BUILDINGS`]) and question pages ([`PAGE`] one of them),
-// committed and set as origin/main; its root. Each test is meant to stay under a tenth of a second (`make test-times`), so the fixtures
-// here write by hand what git or a command would take a process each to write.
+// committed and set as origin/main; its root. Its commits, refs and index are held in memory (`l7r_base::testkit::git`) and its files on
+// disk, so every `git` this thread asks of it is answered with no process.
 pub fn fixture(tag: &str) -> l7r_base::tempdir::TempDir {
     fixture_with(tag, &|_| {})
 }
@@ -56,13 +58,8 @@ pub fn fixture(tag: &str) -> l7r_base::tempdir::TempDir {
 // [`fixture`], `more` writing its own files into the tree before the one commit, which saves a test a commit of its own.
 pub fn fixture_with(tag: &str, more: &dyn Fn(&Path)) -> l7r_base::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
-    // the repository `git init -b main` makes, with its three settings, written as git writes them: it saves four processes a test
-    put(&root, ".git/HEAD", "ref: refs/heads/main\n");
-    // `maintenance.auto` off: each commit would start `git maintenance run --auto`, a process of 2 ms more
-    put(&root, ".git/config", "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n[user]\n\temail = t@example.org\n\tname = t\n[commit]\n\tgpgsign = false\n[maintenance]\n\tauto = false\n");
-    for dir in ["objects", "refs/heads", "refs/tags"] {
-        std::fs::create_dir_all(root.join(".git").join(dir)).unwrap();
-    }
+    git_held(&root);
+    unpacked_in_process();
     put(&root, "rust/phases/src/lib.rs", LIB);
     put(
         &root,
@@ -81,19 +78,48 @@ pub fn fixture_with(tag: &str, more: &dyn Fn(&Path)) -> l7r_base::tempdir::TempD
     more(&root);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "base"]);
-    // origin/main set as `git update-ref` sets it, the new branch's loose ref copied: it saves a process
-    let head = std::fs::read_to_string(root.join(".git/refs/heads/main")).unwrap();
-    put(&root, ".git/refs/remotes/origin/main", &head);
+    git(&root, &["update-ref", ORIGIN, "HEAD"]);
     root
 }
 
-// Every change of the tree committed, and that commit made `origin/main` as the fixture makes it: the loose ref copied, which saves the
-// process of a `git update-ref`.
+// The base tree's `git archive` and its `tar` ([`super::report::base_tree`]) answered on this thread with no process: the archive is its
+// files as a JSON list of path and text, read from the repository in memory, and the unpacking writes them. `report::tests::e2e` runs
+// the two programs.
+fn unpacked_in_process() {
+    l7r_base::spawn::answering(Some(std::rc::Rc::new(|cmd, _| {
+        let words: Vec<&str> = cmd.get_args().filter_map(std::ffi::OsStr::to_str).collect();
+        let stdout = match (cmd.get_program().to_str()?, words.as_slice()) {
+            ("git", ["-C", root, "archive", "--format=tar", base, "--", paths @ ..]) => {
+                let root = Path::new(root);
+                let listed = [&["ls-tree", "-r", "--name-only", base, "--"], paths].concat();
+                let names: Vec<String> = git(root, &listed).lines().map(str::to_owned).collect();
+                let objects: Vec<String> = names.iter().map(|n| format!("{base}:{n}")).collect();
+                let texts = crate::record::repo::cat_blobs(root, &objects);
+                serde_json::to_vec(&names.iter().zip(texts).collect::<Vec<_>>()).unwrap()
+            }
+            ("tar", ["-xf", tar, "-C", into]) => {
+                let files: Vec<(String, String)> =
+                    serde_json::from_slice(&std::fs::read(tar).unwrap()).unwrap();
+                for (name, text) in files {
+                    put(Path::new(into), &name, &text);
+                }
+                Vec::new()
+            }
+            _ => return None,
+        };
+        Some(std::process::Output {
+            status: std::process::ExitStatus::default(),
+            stdout,
+            stderr: Vec::new(),
+        })
+    })));
+}
+
+// Every change of the tree committed, and that commit made `origin/main`.
 pub fn commit_as_origin(root: &Path, msg: &str) {
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", msg, "--allow-empty"]);
-    let head = std::fs::read_to_string(root.join(".git/refs/heads/main")).unwrap();
-    put(root, ".git/refs/remotes/origin/main", &head);
+    git(root, &["update-ref", ORIGIN, "HEAD"]);
 }
 
 // `l7r-gate claims --root <root> args...`.
@@ -203,7 +229,7 @@ fn the_arbiter_reads_the_rows_and_the_index() {
         super::stdin_git(&root, &["hash-object", "--stdin"], "x\n").map(|s| s.len()),
         Some(41)
     );
-    assert!(super::stdin_git(&root, &["no-such-command"], "").is_none());
+    assert!(super::stdin_git(&root, &["rev-parse", "--verify", "no-such-rev"], "").is_none());
 }
 
 #[test]
@@ -340,8 +366,26 @@ fn the_claims_hints_warm_the_walk_s_patterns_alone_and_every_other_command_all_o
     for cmd in ["report", "bundle", "triage", "rekey", "gate"] {
         assert_eq!(super::warm_sets(cmd).len(), all, "{cmd}");
     }
-    let patterns: usize = super::warm_sets("report").iter().map(|s| s.len()).sum();
-    assert_eq!(patterns, 51);
+}
+
+// Catches a pattern added to a module that warms its own and left out of its `WARM`, and a module's `WARM` left out of both of the
+// command's sets: the patterns warmed are as many as those modules' sources declare, so no number is kept here to follow a change.
+#[test]
+fn every_pattern_of_a_module_that_warms_its_own_is_warmed() {
+    let modules = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/claims");
+    let declared: usize = std::fs::read_dir(modules)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| path.is_file())
+        .map(|path| std::fs::read_to_string(path).unwrap())
+        .filter(|text| {
+            text.lines()
+                .any(|line| line.starts_with("pub(super) static WARM: ["))
+        })
+        .map(|text| text.matches(": LazyLock<Regex> =").count())
+        .sum();
+    let warmed: usize = super::warm_sets("report").iter().map(|s| s.len()).sum();
+    assert_eq!(warmed, declared);
 }
 
 #[test]

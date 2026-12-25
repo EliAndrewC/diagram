@@ -120,6 +120,14 @@ fn the_standalone_home_is_there_and_a_late_notes_box_holds() {
     let text = "---\nid: S2\ntitle: two\n---\n\nWhy.\n";
     put(&dir, "specs/open/standalone-tasks/S2.md", text);
     assert!(feature_status(&dir, Some("standalone-tasks")).exists);
+    put(
+        &dir,
+        ".git/active-task",
+        r#"{"feature": "standalone-tasks", "task": "S2"}"#,
+    );
+    let st = feature_status(&dir, Some("standalone-tasks"));
+    assert_eq!(st.open_tasks.len(), 1, "{:?}", st.open_tasks);
+    assert!(st.open_tasks[0].starts_with("S2 "));
     put(&dir, "specs/9-x/tasks.md", "- [ ] T01a a late note\n");
     let mark = r#"{"feature": "9-x", "task": "T01a"}"#;
     put(&dir, ".git/active-task", mark);

@@ -70,12 +70,8 @@ then cherry-pick into it any unpushed commits (git -C {root} log --oneline HEAD 
         let mut dirs: Vec<String> = self
             .delta_names()?
             .iter()
-            // the feature's directory where the path has it, in either layout of `specs/`
-            .filter_map(|n| {
-                let r = l7r_gate_core::spec_dir::read(n)?;
-                let feature = matches!(r.unit, l7r_records::features::lookup::Unit::Feature(_));
-                (feature && n.len() > r.home.len()).then(|| r.home.to_owned())
-            })
+            // the feature's directory, in either layout of `specs/`, or the standalone tasks' home
+            .filter_map(|n| l7r_records::features::lookup::holder_of(n))
             .collect();
         dirs.push(self.pointer());
         dirs.sort();
@@ -85,7 +81,7 @@ then cherry-pick into it any unpushed commits (git -C {root} log --oneline HEAD 
         let mut out = Vec::new();
         for rel in dirs.iter().filter(|r| !r.is_empty() && !own.contains(r)) {
             let dir = self.root.join(rel);
-            if !dir.join("tasks.md").is_file() {
+            if !l7r_records::features::spec_dir::has_tasks(&dir) {
                 continue;
             }
             // asked with no tasks of the landing's, which are its own feature's: another feature's started task of the same id

@@ -72,6 +72,20 @@ fn a_file_tool_and_make_are_read_the_same_way() {
     }
 }
 
+// `sed`'s in-place switch is read in a cluster as it is alone, and a script or a file whose name only holds an `i` is not one.
+#[test]
+fn seds_in_place_switch_is_read_in_a_cluster() {
+    let (_d, m, c) = mirror("spelled-sed");
+    for sed in ["-i", "-i.bak", "-Ei", "-nEi.bak", "-E -i", "--in-place=.b"] {
+        let cmd = format!("sed {sed} s/a/b/ {m}/b");
+        assert!(!writes(&cmd, &c, &m).is_empty(), "{cmd}");
+    }
+    for sed in ["-n", "-E", "-ei", "-f i", "--silent"] {
+        let cmd = format!("sed {sed} s/a/b/ {m}/b");
+        assert!(writes(&cmd, &c, &m).is_empty(), "{cmd}");
+    }
+}
+
 #[test]
 fn a_program_whose_name_only_ends_in_git_is_not_git() {
     let (_d, m, c) = mirror("spelled-not");

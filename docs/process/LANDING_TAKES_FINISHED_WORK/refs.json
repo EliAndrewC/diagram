@@ -124,7 +124,8 @@
     "rust/gate/crates/task_tick/src/tick/refusal/tests.rs",
     "rust/guard/shared/records/src/features.rs",
     "rust/guard/shared/records/src/features/tests.rs",
-    "scripts/sync-with-main.sh"
+    "scripts/sync-with-main.sh",
+    "tests/hooks/sync-with-main-cases.land.sh"
   ],
   "names": [
     {
@@ -190,6 +191,10 @@
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
       "name": "490 T25"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "name": "498 T35"
     },
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
@@ -408,6 +413,10 @@
     {
       "file": "scripts/sync-with-main.sh",
       "rule": "LANDING_TAKES_FINISHED_WORK.spec_claim_passes"
+    },
+    {
+      "file": "tests/hooks/sync-with-main-cases.land.sh",
+      "rule": "LANDING_TAKES_FINISHED_WORK.active_task_holds"
     }
   ]
 }

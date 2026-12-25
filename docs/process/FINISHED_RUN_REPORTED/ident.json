@@ -11,11 +11,11 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/run_state/src/guards/finished_run_hooks.rs says the tree's last finished run at a prompt and at a Stop, there as added context or in its own refusal, and marks it told where the line reaches the session"
+      "what": "rust/guard/run_state/src/guards/finished_run_hooks.rs says each of the tree's finished runs at a prompt and at a Stop, there as added context or in its own refusal, and marks it told where the line reaches the session: those its gate recorded, and the background makes noted at their launch"
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/core/src/logs.rs leaves the name of each recorded run in its tree's git directory"
+      "what": "rust/gate/crates/core/src/logs.rs leaves the names of the newest recorded runs in their tree's git directory"
     }
   ],
   "self_assessment": [

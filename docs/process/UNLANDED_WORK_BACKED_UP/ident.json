@@ -83,8 +83,8 @@
       "why": "the guard's own refusals of branches made, moved or pushed by hand, their escape and their wording, asserting no rule of this card but where a test names the backup"
     },
     {
-      "tests": "rust/guard/tree_rules/src/guards/repo_safety_hooks/tests.rs",
-      "why": "the refusals of force pushes, history rewrites and writes at the host's repository, other decisions' rules; the backup's passing is held by the case table"
+      "tests": "rust/guard/tree_rules/src/guards/repo_safety_hooks/rewrites/tests.rs",
+      "why": "the refusals of force pushes and history rewrites, another decision's rules; the backup's passing is held by the case table"
     },
     {
       "tests": "tests/hooks/test-no-branch-hooks.sh",

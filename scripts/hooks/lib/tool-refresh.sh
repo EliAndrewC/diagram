@@ -207,6 +207,16 @@ tools_slot() {
   L7R_TOOL_BUILD_SLOT=${BUILD_SLOT_TOLD:-${L7R_TOOL_BUILD_SLOT:-}} HOME=$TOOLS_REAL build_slot_take "l7r-tools (pid $$): cargo build --profile tool of develop's ${sha:0:10}" "" "$clone" l7r-tools tool-build "" critical
 }
 
+# tools_cargo_build <word>...: cargo's build of the crates <word>... in its caller's `src` and `tgt`, by its `cargo` and with its `yields`, in the
+# gate's build environment (l7r-gate.sh's `plain`, 451 T247): no coverage flag or wrapper a caller's cover run set reaches it
+tools_cargo_build() {
+  ( cd "$src" && env -u RUSTFLAGS -u CARGO_ENCODED_RUSTFLAGS -u CARGO_BUILD_RUSTFLAGS -u RUSTDOCFLAGS -u CARGO_ENCODED_RUSTDOCFLAGS \
+    -u RUSTC_WORKSPACE_WRAPPER -u RUSTC_WRAPPER -u LLVM_PROFILE_FILE -u CARGO_LLVM_COV -u CARGO_LLVM_COV_SHOW_ENV \
+    -u CARGO_LLVM_COV_TARGET_DIR -u CARGO_LLVM_COV_BUILD_DIR RUSTUP_HOME="${RUSTUP_HOME:-$TOOLS_REAL/.rustup}" \
+    CARGO_HOME="${CARGO_HOME:-$TOOLS_REAL/.cargo}" CARGO_TARGET_DIR="$tgt" "${yields[@]}" \
+    "$cargo" build --profile tool --quiet --manifest-path "$src/rust/Cargo.toml" "$@" ) 9>&-
+}
+
 # tools_compile: STORE_MINE built in <tgt>, checked and each kept in the store; false, and TOOLS_WHY says why, where one is not
 tools_compile() {
   local gate=${L7R_TOOL_PHASE_GATE:-} t0 rc b crates=() owner yields=() watch=
@@ -222,12 +232,7 @@ tools_compile() {
     yields=(RUSTC_WRAPPER="$dir/rustc-yield" L7R_TOOLS_GIVE_WAY="$dir/give-way")
     tools_watch "$BASHPID" < /dev/null > /dev/null 2>&1 & watch=$!
   fi
-  # the gate's build environment (l7r-gate.sh's `plain`, 451 T247): no coverage flag or wrapper a caller's cover run set reaches it
-  ( cd "$src" && env -u RUSTFLAGS -u CARGO_ENCODED_RUSTFLAGS -u CARGO_BUILD_RUSTFLAGS -u RUSTDOCFLAGS -u CARGO_ENCODED_RUSTDOCFLAGS \
-    -u RUSTC_WORKSPACE_WRAPPER -u RUSTC_WRAPPER -u LLVM_PROFILE_FILE -u CARGO_LLVM_COV -u CARGO_LLVM_COV_SHOW_ENV \
-    -u CARGO_LLVM_COV_TARGET_DIR -u CARGO_LLVM_COV_BUILD_DIR RUSTUP_HOME="${RUSTUP_HOME:-$TOOLS_REAL/.rustup}" \
-    CARGO_HOME="${CARGO_HOME:-$TOOLS_REAL/.cargo}" CARGO_TARGET_DIR="$tgt" "${yields[@]}" \
-    "$cargo" build --profile tool --quiet --manifest-path "$src/rust/Cargo.toml" "${crates[@]}" ) 9>&-
+  tools_cargo_build "${crates[@]}"
   rc=$?
   [ -z "$watch" ] || { kill "$watch" 2>/dev/null; wait "$watch" 2>/dev/null; }
   [ "$rc" -eq 0 ] || [ -z "$watch" ] || { tools_first "$dir/give-way"; TOOLS_GAVE=$TOOLS_LINE; }
@@ -402,4 +407,142 @@ tools_prune() {
     n=$((n + 1)); [ "$n" -le $((keep - 2)) ] || rm -rf "$d"
   done < <(ls -1dt "$TOOLS"/good.*/ 2>/dev/null)
   return 0
+}
+
+# THE SEARCH PROGRAM AND THE BROWSER PROGRAM ARE BUILT ONCE TOO (the GM, 2026-12-24: tools are compiled in one place, for develop):
+# `l7r-embed` and `l7r-browser` were compiled in whichever tree ran them. They stand apart from the three above because no hook asks
+# for them: each is built after the tools every hook needs, in a checkout, a target and a lock of its own and a common build slot, so
+# neither holds the refresh up; and only where its own sources moved, which the two did in 6 commits of develop in the ten days before.
+# UNDER `side/`: `<name>` a link to `<name>.<sha>/` (the program, its `.build.json`, `commit`, `clone`, and `key`, the store's of its
+# content), `src/` the checkout of what a build reads, `target/`, `lock`, `failed.<name>` and `build.log`. The drawing programs (mode-a,
+# hamlet) are not here: each tree builds its own.
+# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
+
+# tools_side_paths <name>: SIDE_PATHS, the sources of one of the two; false for any other program
+tools_side_paths() {
+  case $1 in
+    l7r-embed) SIDE_PATHS=(rust/embed scripts/container/onnxruntime.pin) ;;
+    l7r-browser) SIDE_PATHS=(rust/browser scripts/container/chromium.pin) ;;
+    *) return 1 ;;
+  esac
+}
+
+# tools_side_owed <clone> <name> <sha>: true where develop's <sha> holds other sources of <name> than its kept build's, comments apart, and
+# no build of those failed within the hour. The workspace's files count here; the store's key then says whether what <name> reads of them moved
+tools_side_owed() {
+  local clone=$1 name=$2 sha=$3 at=$TOOLS/side/$2 was
+  tools_side_paths "$name" && git -C "$clone" cat-file -e "$sha:${SIDE_PATHS[0]}/Cargo.toml" 2>/dev/null || return 1
+  local paths=("${SIDE_PATHS[@]}" rust/Cargo.toml rust/Cargo.lock .cargo/config.toml ':(exclude)*.md')
+  tools_first "$at/clone"; was=$TOOLS_LINE; tools_first "$at/commit"
+  [ "$was" = "$clone" ] && [ -x "$at/$name" ] \
+    && { [ "$TOOLS_LINE" = "$sha" ] || git -C "$clone" "${TOOLS_QUIET[@]}" "$TOOLS_LINE" "$sha" -- "${paths[@]}" 2>/dev/null; } && return 1
+  tools_first "$TOOLS/side/failed.$name"
+  # PROCESS: GUESS - an hour: a build stopped by the machine is tried again, one that cannot pass costs a try an hour
+  [ -z "$TOOLS_LINE" ] || [ -z "$(find "$TOOLS/side/failed.$name" -mmin -60 2>/dev/null)" ] \
+    || ! git -C "$clone" "${TOOLS_QUIET[@]}" "$TOOLS_LINE" "$sha" -- "${paths[@]}" 2>/dev/null
+}
+
+# tools_side_any <clone>: true where one of the two is owed at develop's tip, TOOLS_WANT (`tools_develop` first)
+tools_side_any() { [ -n "$TOOLS_WANT" ] && { tools_side_owed "$1" l7r-embed "$TOOLS_WANT" || tools_side_owed "$1" l7r-browser "$TOOLS_WANT"; }; }
+
+# tools_side_lib <clone>: TOOLS_LIB (`tools_lib`), but this copy where that one, an older develop's, knows no `side`
+tools_side_lib() {
+  tools_lib "$1"
+  grep -q '^tools_side_build()' "${TOOLS_LIB%/*}/tool-refresh.sh" 2>/dev/null || TOOLS_LIB=$(cd "${BASH_SOURCE[0]%/*}" && pwd)/tool-source.sh
+}
+
+# tools_side_start <clone>: the build of what is owed of the two started detached, where none runs. Called at the end of develop's refresh and by a
+# call of either. EVERY DESCRIPTOR BUT ITS STDIO IS CLOSED: the refresh's own lock is among them, and would be held to this build's end
+tools_side_start() {
+  local f
+  [ -z "${L7R_TOOLS_NO_SIDE:-}" ] || return 0  # a suite's, that counts another build's calls of cargo
+  tools_develop "$1"
+  tools_side_any "$1" && mkdir -p "$TOOLS/side" || return 0
+  tools_side_lib "$1"
+  ( for f in /proc/"$BASHPID"/fd/*; do f=${f##*/}; case $f in 0|1|2|255) ;; *) eval "exec $f>&-" ;; esac; done
+    L7R_TOOLS_DIR="$TOOLS" tools_detached setsid nice -n 10 flock -n "$TOOLS/side/lock" bash "$TOOLS_LIB" side "$1" ) < /dev/null >> "$TOOLS/side/build.log" 2>&1 &
+}
+
+# tools_side_wait <clone> <name>: for a call that finds no kept <name>: one build of what is owed, started or stood behind, and waited for
+# until <name> is kept (the other's may go on) or it ends, whatever ended it
+tools_side_wait() {
+  local pid
+  mkdir -p "$TOOLS/side" || return 0
+  tools_side_lib "$1"
+  # PROCESS: GUESS - half an hour at most, as `tools_wait`; a look every half second
+  L7R_TOOLS_DIR="$TOOLS" tools_detached setsid -w flock -w "${L7R_TOOLS_WAIT_SECS:-1800}" "$TOOLS/side/lock" bash "$TOOLS_LIB" side "$1" < /dev/null >> "$TOOLS/side/build.log" 2>&1 &
+  pid=$!
+  while tools_use "$1" "$2"; [ -z "$TOOLS_BIN" ] && kill -0 "$pid" 2>/dev/null; do sleep 0.5; done
+}
+
+# tools_side_slot: the slot for <b>'s build, `tool_store_turn`'s <take>, in tools_side_build's names: a common one, never the critical one or
+# the reserved tokens, which are the refresh's
+tools_side_slot() {
+  if [ -z "$BUILD_SLOT_REAL${L7R_BUILD_SLOT_DIR:-}" ]; then BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; return 0; fi
+  HOME=$TOOLS_REAL build_slot_tell "$tgt/tool/$b.began" "$src" "" "$tgt/tool/$b"
+  L7R_TOOL_BUILD_SLOT=${BUILD_SLOT_TOLD:-${L7R_TOOL_BUILD_SLOT:-}} HOME=$TOOLS_REAL build_slot_take "l7r-tools (pid $$): cargo build --profile tool of develop's ${sha:0:10}, $b" "" "$clone" "$b" tool-build
+}
+
+# tools_side_compile: <b> built in <tgt> and kept in the store; false, and TOOLS_WHY says why, where it is not
+tools_side_compile() {
+  local gate=${L7R_TOOL_PHASE_GATE:-} t0 rc yields=() owner
+  t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
+  build_slot_began "$tgt/tool/$b.began"
+  tools_cargo_build -p "${b//-/_}" --bin "$b"; rc=$?
+  build_slot_ended "$tgt/tool/$b.began" "$rc"
+  build_slot_drop
+  [ -n "$gate" ] || [ -z "$BUILD_SLOT_REAL" ] || gate=$TOOLS/good/l7r-gate
+  owner=(${L7R_TOOLS_OWNER:-464 T62})  # the refresh's own (470 T74)
+  build_slot_phase "$gate" "$clone" "$t0" "$rc" "$b" "${owner[0]:-}" "${owner[1]:-}"
+  if [ "$rc" -ne 0 ]; then TOOLS_WHY="did not build (cargo exit $rc; $TOOLS/side/build.log)"
+  elif ! tools_side_passes "$tgt/tool/$b"; then TOOLS_WHY="does not start"
+  else tool_store_put "$b"; return 0; fi
+  tool_store_fail "$TOOLS_WHY"; return 1
+}
+
+# tools_side_passes <program>: asked nothing it answers with its usage, so it is linked and runs here
+tools_side_passes() { "$1" < /dev/null 2>&1 | grep -q "^usage: ${1##*/}"; }
+
+# tools_side_build <clone> <sha>: each of the two that is owed built from develop's <sha> and kept; one that fails leaves its last kept one and
+# the other as they are. Run under `side/lock`
+tools_side_build() {
+  local clone=$1 sha=$2 dir=$TOOLS/side b tree from key new cargo
+  local src=$dir/src tgt=$dir/target
+  tools_cargo; cargo=$TOOLS_CARGO; build_slot_cargo "$cargo"
+  # the checkout is of what a build reads alone: a tree of those paths, laid by a private index, so a file that did not move keeps its time
+  mkdir -p "$src" "$tgt/tool"; rm -f "$dir/tree.index"
+  if ! tree=$(export GIT_INDEX_FILE="$dir/tree.index"; set -o pipefail
+      git -C "$clone" ls-tree -r "$sha" -- rust .cargo scripts/container | git -C "$clone" update-index --add --index-info && git -C "$clone" write-tree) \
+    || ! GIT_INDEX_FILE="$dir/src.index" git -C "$clone" --work-tree="$src" read-tree --reset -u "$tree"; then
+    echo "l7r-tools: develop's ${sha:0:10} could not be checked out into $src"; return 1
+  fi
+  for b in l7r-embed l7r-browser; do
+    tools_side_owed "$clone" "$b" "$sha" || continue
+    echo "l7r-tools: $b of develop's ${sha:0:10} ($(date -u +%FT%TZ))"
+    TOOLS_WHY= STORE_PLAIN=1  # PROCESS: NONE - `tools_cargo_build` clears the compiler flags itself
+    tool_store_open "$src" "$tgt/tool" "$b"; key=${STORE_KEYS[$b]:-}
+    tools_first "$dir/$b/key"
+    if [ -n "$key" ] && [ "$TOOLS_LINE" = "$key" ] && [ -x "$dir/$b/$b" ]; then from=$dir/$b/$b  # what moved is nothing it reads
+    else
+      until tool_store_turn tools_side_slot; do tools_side_compile || break; done
+      from=$tgt/tool/$b
+      [ -n "$TOOLS_WHY" ] || [ -n "${STORE_DONE[$b]:-}" ] || { tool_store_at "$b"; from=$STORE_AT/$b; touch "$STORE_AT"; tool_store_log "$b" "${STORE_WAITED:-served}"; }
+    fi
+    new=$dir/new.$b
+    [ -n "$TOOLS_WHY" ] || { rm -rf "$new" "$dir/$b.$sha.old" && mkdir "$new" && cp "$from" "$new/$b" \
+      && printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/$b.build.json" && printf '%s\n' "$sha" > "$new/commit" \
+      && printf '%s\n' "$clone" > "$new/clone" && printf '%s\n' "$key" > "$new/key" \
+      && { [ ! -e "$dir/$b.$sha" ] || mv -T "$dir/$b.$sha" "$dir/$b.$sha.old"; } && mv -T "$new" "$dir/$b.$sha" \
+      && ln -sfn "$b.$sha" "$dir/link.$b" && mv -T "$dir/link.$b" "$dir/$b"; } || TOOLS_WHY="could not be kept"
+    if [ -n "$TOOLS_WHY" ]; then
+      printf '%s\n' "$sha" > "$dir/failed.$b"
+      printf "l7r-tools: %s of develop's %s %s: %s\n" "$b" "${sha:0:10}" "$TOOLS_WHY" \
+        "$([ -x "$dir/$b/$b" ] && echo "the last kept one goes on" || echo "none is kept, so a call of it is refused")" | tee "$TOOLS/notice"
+      continue
+    fi
+    rm -f "$dir/failed.$b"
+    # the one before it stays: a search server started from it may start itself again by its own path
+    ls -1dt "$dir/$b".*/ 2>/dev/null | tail -n +3 | xargs -r -d '\n' rm -rf
+    echo "l7r-tools: develop's ${sha:0:10} is $b's build"
+  done
 }

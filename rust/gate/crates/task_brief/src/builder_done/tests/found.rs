@@ -96,8 +96,8 @@ fn a_found_tree_s_commit_made_elsewhere_is_kept_as_a_hand_in() {
         (&done["commit"], &done["handed_in"], &done["base"]),
         (&json!(SHA), &json!(true), &json!("staged"))
     );
-    // no commit of its base beyond main: none named
-    assert!(done.get("built_on").is_none(), "{done}");
+    // no start recorded for its tree: no base named
+    assert!(done.get("base_at").is_none(), "{done}");
 }
 
 // The kind a tree's builder was briefed as is its last `brief` line's since the take, for its own holder only; none where no brief
@@ -126,32 +126,24 @@ fn the_kind_is_the_tree_s_last_brief_since_its_take() {
     assert_eq!(w.last("done")["entry"], 3);
 }
 
-// A hand-in's `done` line names the commits of its start base that `origin/main` lacks (`built_on`), so that the correctness tier can
-// hold it while one of them is ejected and unrepaired: in the lists' own file, never in the log's line, which every reader of the log
-// reads. A commit that is no hand-in names none.
+// A hand-in's `done` line names the commit its start base stood at (`base_at`), so that the correctness tier can hold it while a change the
+// base held is ejected and unrepaired, and no list of commits, which every reader of the log would read. A tree with no start recorded,
+// and a commit that is no hand-in, name none.
 #[test]
-fn a_hand_in_s_done_line_names_the_commits_its_base_held_beyond_main() {
-    let w = world("done-built-on", "T01");
-    let held = vec![OLD.to_owned(), HEAD.to_owned()];
-    w.says.borrow_mut().base_held.clone_from(&held);
-    let kept = |base| {
-        assert_eq!(w.found("T01", "s").ok().unwrap().kept(SHA, base).code, 0);
+fn a_hand_in_s_done_line_names_the_commit_its_base_stood_at_and_no_list() {
+    let w = world("done-base-at", "T01");
+    let kept = |handed: Option<&str>| {
+        assert_eq!(w.found("T01", "s").ok().unwrap().kept(SHA, handed).code, 0);
         let line = w.last("done");
         w.log("take", "9001 T01", &json!({}));
         line
     };
-    let lists = || {
-        let text = std::fs::read_to_string(w.common.join(l7r_base::names::POOL_BUILT)).unwrap();
-        let of = |l| serde_json::from_str::<serde_json::Value>(l).unwrap();
-        text.lines().map(of).collect::<Vec<_>>()
-    };
-    assert!(kept(Some("staged")).get("built_on").is_none());
-    assert_eq!(
-        lists(),
-        [json!({"event": "done", "handed_in": true, "commit": SHA, "built_on": held})]
-    );
-    assert!(kept(None).get("built_on").is_none());
-    assert_eq!(lists().len(), 1);
+    assert!(kept(Some("staged")).get("base_at").is_none());
+    w.says.borrow_mut().base_at = Some(OLD.to_owned());
+    let line = kept(Some("staged"));
+    assert_eq!(line["base_at"], json!(OLD));
+    assert!(line.get("built_on").is_none());
+    assert!(kept(None).get("base_at").is_none());
 }
 
 // The same command finishes a fix-up's merge owed in its tree, its `done` line written already; with none owed the tree is refused as

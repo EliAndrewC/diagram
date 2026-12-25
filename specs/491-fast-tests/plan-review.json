@@ -1266,6 +1266,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T72 (claims)": {
+   "sha256": "b36f1be2d69877bb0f12453786840db2f992e39bd1cff5b01590f86b54530bf4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T72 Approach (checklist part A)": {
+   "sha256": "294d27035cd9c08e33815fb93d8c03abe23658a489810253c4da20c69a3b8790",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T72 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "345cf184ffb4b35e055db65460cb5352247227910b5fc8be3910157456b3b43a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -8915,6 +8933,90 @@
      "why": "Every slow test's before and after is recorded, which is what the 2026-12-21 ask needs. FR-006's tier split belongs to the landing of a module begun under FR-005; this is a census task on the later amendment, and the section does not say the split is waived."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T72 (claims)",
+    "### T72 Approach (checklist part A)",
+    "### T72 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T72-fixture",
+     "summary": "The crate's one fixture holds commits, refs and index in memory; its files stay on disk; tests with their own repository or a bare git Command move with it",
+     "class": "within",
+     "why": "FR-001 asks that unit tests run no git or make subprocess, and the GM's bars are times. The task line's 'files as values' is the session's wording, not the GM's; files on disk do not relax either bar, which still binds each test."
+    },
+    {
+     "id": "T72-spawn",
+     "summary": "Three product call sites start git through l7r_base::spawn; base_tree's git parameter, there for one test, goes",
+     "class": "within",
+     "why": "The command and the handling of a failure are stated the same, so FR-004's unchanged behavior holds; the refusal the parameter served is still tested, in process."
+    },
+    {
+     "id": "T72-base-tree",
+     "summary": "git archive and tar are answered in process by the fixture, with one e2e test on the real programs",
+     "class": "within",
+     "why": "FR-001's no-subprocess rule, with a kept end-to-end test as FR-003 and D4 provide."
+    },
+    {
+     "id": "T72-held-git-gaps",
+     "summary": "Questions the in-memory git lacks are added there and compared with real git by its e2e scripts; an unknown command stops the test",
+     "class": "within",
+     "why": "A means to FR-001 that keeps the substitute honest; it leaves nothing asked undone."
+    },
+    {
+     "id": "T72-no-git-slow",
+     "summary": "Tests slow for a cause other than git are measured after the fixture moves and mended where the fix is plain",
+     "class": "within",
+     "why": "For 10 to 99 ms this is the GM's 'probably anything over 10ms if that seems doable'. For 100 ms or more it excuses nothing: the same section keeps one over the upper bar only for a real program or a wait that is its subject, so a fix that is not plain is still owed there."
+    },
+    {
+     "id": "T72-lower-bar-kept",
+     "summary": "A test left over 10 ms is kept with its row and reason in kept-slow/T72.tsv",
+     "class": "within",
+     "why": "The GM's words on this bar are 'probably' and 'if that seems doable'; each one left is named with its reason and its milliseconds."
+    },
+    {
+     "id": "T72-upper-bar-kept-program",
+     "summary": "A test over 100 ms may be kept where it runs a real program, at most five a module, in the module's e2e",
+     "class": "within",
+     "why": "Settled by the accepted spec: FR-003 and D4's KEPT_E2E cap, each named with its reason."
+    },
+    {
+     "id": "T72-upper-bar-kept-wait",
+     "summary": "A test over 100 ms may be kept where a wait is its subject",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The spec's kept class is real-git tests, so this is a further exception to 'definitely fixing anything over 100ms'. The GM's own words of the same day allow 'extremely special circumstances', and a test whose subject is real elapsed time cannot be made shorter than that time and still test it. It reaches only a wait that is the subject: one that is incidental, or that a clock taken as a value can stand for, is not covered and must be rewritten. Each needs its row and reason."
+    },
+    {
+     "id": "T72-assertions",
+     "summary": "Every other test keeps its assertions, so no decision is left unchecked",
+     "class": "within",
+     "why": "FR-004: nothing is removed without a test that checks its decision."
+    },
+    {
+     "id": "T72-other-sites",
+     "summary": "Other crates' slow tests are left to the census's other tasks",
+     "class": "within",
+     "why": "The task's scope is the claims crate; the census files the rest under its own tasks."
+    },
+    {
+     "id": "T72-measure",
+     "summary": "Before and after are passes of the two binaries one test at a time with the load beside them, in kept-slow/T72.tsv and the report, no results file of its own",
+     "class": "within",
+     "why": "FR-006 asks for serial seconds before and after in a record and does not name the file. The section does not say the tier's test minutes and split are dropped, so FR-006 and SC-003 stand as written wherever they apply to this landing."
+    },
+    {
+     "id": "T72-exits",
+     "summary": "A failure is recorded and the task set down; a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "The task does not excuse itself from the bars; an independent ruling is needed."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -12775,6 +12877,87 @@
      "summary": "Serial milliseconds before and after by the census's scripts, with the host's load, in kept-slow/T71.tsv and the report; no results file of its own",
      "class": "within",
      "why": "Every slow test's before and after is recorded, which is what the 2026-12-21 ask needs. FR-006's tier split belongs to the landing of a module begun under FR-005; this is a census task on the later amendment, and the section does not say the split is waived."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T72": {
+   "section_sha256": "e8ac2155203634e6420d148a75148b21e71bd9ede118c6b433ee7cdf0b8f535f",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T72-fixture",
+     "summary": "The crate's one fixture holds commits, refs and index in memory; its files stay on disk; tests with their own repository or a bare git Command move with it",
+     "class": "within",
+     "why": "FR-001 asks that unit tests run no git or make subprocess, and the GM's bars are times. The task line's 'files as values' is the session's wording, not the GM's; files on disk do not relax either bar, which still binds each test."
+    },
+    {
+     "id": "T72-spawn",
+     "summary": "Three product call sites start git through l7r_base::spawn; base_tree's git parameter, there for one test, goes",
+     "class": "within",
+     "why": "The command and the handling of a failure are stated the same, so FR-004's unchanged behavior holds; the refusal the parameter served is still tested, in process."
+    },
+    {
+     "id": "T72-base-tree",
+     "summary": "git archive and tar are answered in process by the fixture, with one e2e test on the real programs",
+     "class": "within",
+     "why": "FR-001's no-subprocess rule, with a kept end-to-end test as FR-003 and D4 provide."
+    },
+    {
+     "id": "T72-held-git-gaps",
+     "summary": "Questions the in-memory git lacks are added there and compared with real git by its e2e scripts; an unknown command stops the test",
+     "class": "within",
+     "why": "A means to FR-001 that keeps the substitute honest; it leaves nothing asked undone."
+    },
+    {
+     "id": "T72-no-git-slow",
+     "summary": "Tests slow for a cause other than git are measured after the fixture moves and mended where the fix is plain",
+     "class": "within",
+     "why": "For 10 to 99 ms this is the GM's 'probably anything over 10ms if that seems doable'. For 100 ms or more it excuses nothing: the same section keeps one over the upper bar only for a real program or a wait that is its subject, so a fix that is not plain is still owed there."
+    },
+    {
+     "id": "T72-lower-bar-kept",
+     "summary": "A test left over 10 ms is kept with its row and reason in kept-slow/T72.tsv",
+     "class": "within",
+     "why": "The GM's words on this bar are 'probably' and 'if that seems doable'; each one left is named with its reason and its milliseconds."
+    },
+    {
+     "id": "T72-upper-bar-kept-program",
+     "summary": "A test over 100 ms may be kept where it runs a real program, at most five a module, in the module's e2e",
+     "class": "within",
+     "why": "Settled by the accepted spec: FR-003 and D4's KEPT_E2E cap, each named with its reason."
+    },
+    {
+     "id": "T72-upper-bar-kept-wait",
+     "summary": "A test over 100 ms may be kept where a wait is its subject",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The spec's kept class is real-git tests, so this is a further exception to 'definitely fixing anything over 100ms'. The GM's own words of the same day allow 'extremely special circumstances', and a test whose subject is real elapsed time cannot be made shorter than that time and still test it. It reaches only a wait that is the subject: one that is incidental, or that a clock taken as a value can stand for, is not covered and must be rewritten. Each needs its row and reason."
+    },
+    {
+     "id": "T72-assertions",
+     "summary": "Every other test keeps its assertions, so no decision is left unchecked",
+     "class": "within",
+     "why": "FR-004: nothing is removed without a test that checks its decision."
+    },
+    {
+     "id": "T72-other-sites",
+     "summary": "Other crates' slow tests are left to the census's other tasks",
+     "class": "within",
+     "why": "The task's scope is the claims crate; the census files the rest under its own tasks."
+    },
+    {
+     "id": "T72-measure",
+     "summary": "Before and after are passes of the two binaries one test at a time with the load beside them, in kept-slow/T72.tsv and the report, no results file of its own",
+     "class": "within",
+     "why": "FR-006 asks for serial seconds before and after in a record and does not name the file. The section does not say the tier's test minutes and split are dropped, so FR-006 and SC-003 stand as written wherever they apply to this landing."
+    },
+    {
+     "id": "T72-exits",
+     "summary": "A failure is recorded and the task set down; a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "The task does not excuse itself from the bars; an independent ruling is needed."
     }
    ],
    "verdict": "CLEAR"

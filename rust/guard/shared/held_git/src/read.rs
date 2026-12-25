@@ -240,11 +240,11 @@ pub(super) fn patch(c: &Change, a: &Tree, b: &Tree, around: usize) -> String {
     )
 }
 
-// The entry `ls-tree <dirs>` shows for the file `path` under one of them, each of `dirs` ending in `/`: git goes down into every
-// directory that is one of them or leads to one, and names what it meets there.
-fn shown<'a>(dirs: &[String], path: &'a str) -> &'a str {
+// The entry `ls-tree <asked>` shows for the file `path` under one of them: git goes down into every directory that leads to one of them,
+// or is one written with its last `/`, and names what it meets there.
+fn shown<'a>(asked: &[&str], path: &'a str) -> &'a str {
     let mut ends = path.match_indices('/').map(|(at, _)| at);
-    let cut = ends.find(|at| !dirs.iter().any(|d| d.starts_with(&path[..=*at])));
+    let cut = ends.find(|at| !asked.iter().any(|d| d.starts_with(&path[..=*at])));
     cut.map_or(path, |at| &path[..at])
 }
 
@@ -747,11 +747,7 @@ impl Repo {
             return refused(128, why);
         };
         let asked: Vec<&str> = w.free[1..].iter().chain(&w.paths).copied().collect();
-        let dirs: Vec<String> = asked
-            .iter()
-            .map(|s| format!("{}/", s.trim_end_matches('/')))
-            .collect();
-        let specs: Vec<String> = dirs
+        let specs: Vec<String> = asked
             .iter()
             .map(|d| d.trim_end_matches('/').to_owned())
             .collect();
@@ -773,7 +769,7 @@ impl Repo {
                     found.entry(&path[..at]).or_default().0 = true;
                 }
                 // without -r, `specs/` lists what stands in the directory, not what stands below it
-                let cut = Some(shown(&dirs, path)).filter(|_| !w.has("-r"));
+                let cut = Some(shown(&asked, path)).filter(|_| !w.has("-r"));
                 let name = cut.unwrap_or(path);
                 let entry = found.entry(name).or_default();
                 entry.0 = name != path;

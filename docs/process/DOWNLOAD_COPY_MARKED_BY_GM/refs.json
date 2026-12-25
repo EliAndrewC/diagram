@@ -98,6 +98,10 @@
       "citation": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
     },
     {
+      "file": "rust/guard/tree_rules/src/guards/download_copy_hooks/reach.rs",
+      "citation": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
+    },
+    {
       "file": "scripts/container/page-session-rules.md",
       "citation": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->"
     },
@@ -132,6 +136,7 @@
     "rust/gate/crates/downloads/src/record/downloads/parts/tests.rs",
     "rust/gate/crates/downloads/src/record/downloads/tests.rs",
     "rust/guard/tree_rules/src/guards/download_copy_hooks.rs",
+    "rust/guard/tree_rules/src/guards/download_copy_hooks/reach.rs",
     "rust/guard/tree_rules/src/guards/download_copy_hooks/tests.rs",
     "scripts/container/page-session-rules.md",
     "tests/hooks/test-download-copy-hooks.sh"
@@ -385,6 +390,10 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/download_copy_hooks.rs",
+      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/download_copy_hooks/reach.rs",
       "rule": "DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
     },
     {

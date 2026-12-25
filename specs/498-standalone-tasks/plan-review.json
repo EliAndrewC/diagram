@@ -320,7 +320,25 @@
    "declared": "spec-fidelity"
   },
   "### T33 Approach (checklist part A)": {
-   "sha256": "a79ffed782c7c692dbf851d0b438eac9ea3b2bab4b97421bc7b173d4124d6220",
+   "sha256": "33e09d63bcff43444e8c13c42aac247bfdb8f54f73e829d7c5549aeb4e511f84",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T33 repair r713 (a test that counted the claims tools' patterns by a fixed number)": {
+   "sha256": "83b2e0a15f4daeb7ae35b3471baa37550f64d04df8c1c973e32f66b2fecc239c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T35 (a started standalone task holds a landing, as a feature's does)": {
+   "sha256": "86efe77f7a29f67fed329c3890d68f167fa7eda1b3f450826306982f6a216590",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T35 Approach (checklist part A)": {
+   "sha256": "5335f2709b056e852a642b8d11782c8dc44d081d429e268a66fda767246a37bd",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -3132,6 +3150,168 @@
      "summary": "Lines already open are worked as before; order after T23, T32, T34 and before T12; one landing; done is tests of each filer and a hand-in",
      "class": "within",
      "why": "The changeover of FR-005 and D1; nothing asked is left out."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T33 Approach (checklist part A)",
+    "### T33 repair r713 (a test that counted the claims tools' patterns by a fixed number)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T33-r713-reland-as-built",
+     "summary": "T33's own work goes in again as built and reviewed; only the claims test changes",
+     "class": "within",
+     "why": "The one-file-a-task default the GM asked for lands whole; nothing of it is dropped to get past the red."
+    },
+    {
+     "id": "T33-r713-count-from-sources",
+     "summary": "The fixed number is replaced by a test that expects as many compiled patterns as the sources of the modules with a WARM declare",
+     "class": "within",
+     "why": "The test keeps its job, as the plan states it: a pattern or a module's list left out is still caught. The old number failed a right change, since T33 removed a pattern nothing uses."
+    },
+    {
+     "id": "T33-r713-four-sites-stay",
+     "summary": "Four other tests that hold a listed constant's length as a number are left as they are",
+     "class": "within",
+     "why": "The request asks nothing of these tests, and the plan gives no wrong outcome in them: each names its list itself, so a builder's own checks run it when the list changes. A difference in style, not a defect left."
+    },
+    {
+     "id": "T33-r713-selection-to-T39",
+     "summary": "make builder-checks missing a test that meets a changed constant through another constant is not fixed here; filed as T39, before T13",
+     "class": "within",
+     "why": "Neither the request nor the indexed requirements cover how builder-checks picks tests, so leaving it narrows nothing asked; the gap is named, filed and ordered before the move, and the correctness tier still catches such a red."
+    },
+    {
+     "id": "T33-r713-approach-replaced",
+     "summary": "T33's Approach now states the repair's goal, constraint and done-test in place of the original's",
+     "class": "within",
+     "why": "The original was judged CLEAR and its work is carried unchanged; goal 1 still requires that T33 lands. The earlier leftover, FORM=line, stays filed as T36."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T35 (a started standalone task holds a landing, as a feature's does)",
+    "### T35 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T35-1",
+     "summary": "holding_for asks has_tasks, so the standalone tasks' home holds a landing as a feature does, its line naming F=standalone T=S3",
+     "class": "within",
+     "why": "Applies the existing hold to standalone tasks, which the GM made one file each like a feature's tasks; the task asks for exactly this."
+    },
+    {
+     "id": "T35-2",
+     "summary": "The feature rule is reused unchanged: own tree's started task holds, another tree's only where the push carries its edits, the landed tasks hold nothing, a landing ruled ready is not held",
+     "class": "within",
+     "why": "The conditions are the standing rule's own, not new carve-outs; the task is 'as a feature's does', and none is loosened."
+    },
+    {
+     "id": "T35-3",
+     "summary": "lookup::holder_of is the one answer for which directories a push asks after: the feature, or the home for a standalone task's file open or closed or a record beside them",
+     "class": "within",
+     "why": "Covers both state folders of FR-008, so a close that moves the file still asks after the home; same reach as for a feature."
+    },
+    {
+     "id": "T35-4",
+     "summary": "sync-with-main.sh changed too, through a new l7r-gate find --holders, though the task line did not name it",
+     "class": "within",
+     "why": "Widens to what the task's purpose needs: without it the push itself would hold nothing."
+    },
+    {
+     "id": "T35-5",
+     "summary": "tasks_read reads the home's tasks from their files",
+     "class": "within",
+     "why": "Named in the task line; keeps not_ready and the first pass from failing."
+    },
+    {
+     "id": "T35-6",
+     "summary": "carry_filed.rs mended for the same cause",
+     "class": "within",
+     "why": "A tool refusing valid input for the same cause, fixed as found; nothing asked for is reduced."
+    },
+    {
+     "id": "T35-7",
+     "summary": "The other sites that join tasks.md are left as they are",
+     "class": "within",
+     "why": "They read a feature's own list or have their own road for a standalone task, and per the plan none decides a hold; the task concerns the hold alone."
+    },
+    {
+     "id": "T35-8",
+     "summary": "Done is measured by tests of the hold in its own tree, from another tree by its edits, the landing's own task, the push's first pass, and the extended flow test",
+     "class": "within",
+     "why": "Covers each branch of the rule and the flow test the task line asks for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T35 (a started standalone task holds a landing, as a feature's does)",
+    "### T35 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T35-hold",
+     "summary": "holding_for asks has_tasks, which knows the standalone home; a feature's unreadable tasks.md stays an error",
+     "class": "within",
+     "why": "The task's own ask: a started standalone task holds a landing as a feature's does."
+    },
+    {
+     "id": "T35-rule-unchanged",
+     "summary": "The hold's rule is a feature's, unchanged: own tree holds, another tree's only where the push carries its edits, the landed tasks hold nothing, a landing ruled ready is not held",
+     "class": "within",
+     "why": "Parity with a feature's task is what was asked; no case is carved out for standalone tasks."
+    },
+    {
+     "id": "T35-holder-of",
+     "summary": "One answer, lookup::holder_of, to which directories a push asks after, used by parity.rs and by sync-with-main.sh through find --holders",
+     "class": "within",
+     "why": "Carries the hold to the push itself; goes beyond the task line's named sites only where the ask would otherwise do nothing."
+    },
+    {
+     "id": "T35-tasks-read",
+     "summary": "tasks_read reads the home's tasks from their files",
+     "class": "within",
+     "why": "Named by the task line."
+    },
+    {
+     "id": "T35-carry-filed",
+     "summary": "carry_filed.rs asks has_tasks too, so a claims row can be filed beside the home",
+     "class": "within",
+     "why": "Same cause, one more site; refuses nothing that was asked."
+    },
+    {
+     "id": "T35-other-sites",
+     "summary": "The other tasks.md sites are left, since none decides whether a landing is held",
+     "class": "within",
+     "why": "The task asks for the hold; as described those sites do not bear on it."
+    },
+    {
+     "id": "T35-unreadable-keeps-line",
+     "summary": "A home file that cannot be read as a task's keeps its line by its id, so a started one still holds",
+     "class": "within",
+     "why": "Agrees with FR-004: a malformed file is reported and never dropped from a list. It widens the hold."
+    },
+    {
+     "id": "T35-flow-test",
+     "summary": "The flow test starts S3 in the lane's own tree and lands feature 900's T01, which touches the home; S2's own landing goes while S3 is started. It replaces the earlier test of S3 started in another tree",
+     "class": "within",
+     "why": "The task line asks for the flow test extended, and it is. The case it no longer covers is one where a feature's task does not hold either, disclosed under Found and left and filed as T38."
+    },
+    {
+     "id": "T35-left-T38",
+     "summary": "The lane's landing is never held by a task started in another tree, a feature's or a standalone one; left here and filed as T38, to land before T13",
+     "class": "within",
+     "why": "A real defect, but one the shared hold already had for every feature. T35 asks for parity, which is delivered; neither the request nor the spec asks for more of the hold. It is disclosed and scheduled before the move, not dropped. This rests on T38 being filed with that order."
     }
    ]
   }

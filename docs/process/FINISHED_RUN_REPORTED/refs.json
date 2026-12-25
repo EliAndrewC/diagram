@@ -6,6 +6,10 @@
       "citation": "// PROCESS: FINISHED_RUN_REPORTED.own_tree_run"
     },
     {
+      "file": "rust/gate/crates/core/src/logs.rs",
+      "citation": "// PROCESS: FINISHED_RUN_REPORTED.told_once"
+    },
+    {
       "file": "rust/guard/run_state/src/guards/finished_run_hooks.rs",
       "citation": "// PROCESS: FINISHED_RUN_REPORTED.own_tree_run"
     },
@@ -27,6 +31,22 @@
     },
     {
       "file": "rust/guard/run_state/src/guards/finished_run_hooks.rs",
+      "citation": "// PROCESS: FINISHED_RUN_REPORTED.told_once"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/background.rs",
+      "citation": "// PROCESS: FINISHED_RUN_REPORTED.own_tree_run"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/background.rs",
+      "citation": "// PROCESS: FINISHED_RUN_REPORTED.told_once"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/recorded.rs",
+      "citation": "// PROCESS: FINISHED_RUN_REPORTED.own_tree_run"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/recorded.rs",
       "citation": "// PROCESS: FINISHED_RUN_REPORTED.told_once"
     },
     {
@@ -61,7 +81,10 @@
     "rust/gate/crates/core/src/logs.rs",
     "rust/gate/crates/core/src/logs/tests.rs",
     "rust/guard/run_state/src/guards/finished_run_hooks.rs",
+    "rust/guard/run_state/src/guards/finished_run_hooks/background.rs",
+    "rust/guard/run_state/src/guards/finished_run_hooks/recorded.rs",
     "rust/guard/run_state/src/guards/finished_run_hooks/tests.rs",
+    "rust/guard/run_state/src/guards/finished_run_hooks/tests/ended.rs",
     "scripts/hooks/finished-run-hooks.sh",
     "tests/hooks/test-finished-run-hooks.sh"
   ],
@@ -149,8 +172,16 @@
       "rule": "FINISHED_RUN_REPORTED.own_tree_run"
     },
     {
+      "file": "rust/gate/crates/core/src/logs.rs",
+      "rule": "FINISHED_RUN_REPORTED.told_once"
+    },
+    {
       "file": "rust/gate/crates/core/src/logs/tests.rs",
       "rule": "FINISHED_RUN_REPORTED.own_tree_run"
+    },
+    {
+      "file": "rust/gate/crates/core/src/logs/tests.rs",
+      "rule": "FINISHED_RUN_REPORTED.told_once"
     },
     {
       "file": "rust/guard/run_state/src/guards/finished_run_hooks.rs",
@@ -165,6 +196,22 @@
       "rule": "FINISHED_RUN_REPORTED.told_once"
     },
     {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/background.rs",
+      "rule": "FINISHED_RUN_REPORTED.own_tree_run"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/background.rs",
+      "rule": "FINISHED_RUN_REPORTED.told_once"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/recorded.rs",
+      "rule": "FINISHED_RUN_REPORTED.own_tree_run"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/recorded.rs",
+      "rule": "FINISHED_RUN_REPORTED.told_once"
+    },
+    {
       "file": "rust/guard/run_state/src/guards/finished_run_hooks/tests.rs",
       "rule": "FINISHED_RUN_REPORTED.own_tree_run"
     },
@@ -174,6 +221,14 @@
     },
     {
       "file": "rust/guard/run_state/src/guards/finished_run_hooks/tests.rs",
+      "rule": "FINISHED_RUN_REPORTED.told_once"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/tests/ended.rs",
+      "rule": "FINISHED_RUN_REPORTED.own_tree_run"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/finished_run_hooks/tests/ended.rs",
       "rule": "FINISHED_RUN_REPORTED.told_once"
     },
     {

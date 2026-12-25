@@ -11,7 +11,7 @@
 //   repair, stood on `staging`'s tip by its handout with a merge or revert in progress, which the apply cannot carry
 //   (`integrate.rs`).
 // - The registry records the new base and the tree stands on its task branch there, as a handout at `staging`'s tip leaves it
-//   ([`recorded`]). The hand-in's `built_on` then names the commits the tip brought, so it waits where one of them is ejected.
+//   ([`recorded`]). The hand-in's `base_at` is then the tip, so it waits where a commit the tip holds is ejected.
 // - The tree's first work is remembered (`late.rs`): the notes filed on `staging` meanwhile are now in the tree and its builder
 //   never saw them, so the first scratch commit is kept in `<key>.brought` beside the hand's files for the hand-in that follows.
 //   The hold's time is kept with it, since another hold's file says nothing of this one.

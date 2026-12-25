@@ -34,8 +34,8 @@ pub(super) struct Doors {
     pub uncarried: Box<dyn Fn(&Path, &[Done]) -> BTreeSet<String>>,
     // Why a tree's changed paths lack a change its integrate repair's rest names.
     pub unapplied: Box<dyn Fn(&Path, &[(String, String)]) -> Option<String>>,
-    // The commits a tree's start base held beyond `origin/main`.
-    pub base_held: Box<dyn Fn(&Pool, &Path) -> Vec<String>>,
+    // The commit a tree's start base stood at.
+    pub base_at: Box<dyn Fn(&Pool, &Path) -> Option<String>>,
     // A hand-in ref deleted where it still stands at the commit read.
     pub delete: Box<dyn Fn(&Path, &str, &str)>,
     // The tree of a hold released.
@@ -70,7 +70,7 @@ impl Doors {
                 waiting.iter().map(|d| d.sha.clone()).collect()
             }),
             unapplied: Box::new(rest::unapplied),
-            base_held: Box::new(pool_log::base_held),
+            base_at: Box::new(pool_log::base_at),
             delete: Box::new(|clone, refname, sha| {
                 let _ = l7r_lane::task_refs::delete(clone, refname, sha);
             }),

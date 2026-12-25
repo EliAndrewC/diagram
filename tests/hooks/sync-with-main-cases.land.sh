@@ -75,6 +75,16 @@ expect_out "note.md"
 [ "$(git -C "$D/github.git" rev-parse main)" != "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" ] && PASS=$((PASS+1)) || { echo "FAIL  a feature in progress landed"; FAIL=$((FAIL+1)); }
 }
 
+case_11s() {
+echo "7d. A STARTED STANDALONE TASK HOLDS A PUSH AS A FEATURE'S DOES (498 T35): their home has no tasks.md"
+# Asserts LANDING_TAKES_FINISHED_WORK.active_task_holds.
+D=$(topology fs)
+( cd "$D/main/.worktrees/c" && mkdir -p specs/open/standalone-tasks && printf -- '---\nid: S2\ntitle: open\n---\n' > specs/open/standalone-tasks/S2.md && echo docs > note.md && git add -A && git commit -qm "the task's work" ); start "$D" S2 standalone-tasks
+OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: a started standalone task + an unrelated file -> refused" 1 $?
+expect_out "IN PROGRESS"
+expect_out "S2"
+}
+
 case_11d() {  # split from case_11 (feature 444 T36, measured 2026-11-07: its nine pushes in a row, 19.2 s, were the suite's long pole)
 echo "7d (cont). the spec directory alone, then the pointer, the plan gate and the GATED route"
 D=$(topology fq)

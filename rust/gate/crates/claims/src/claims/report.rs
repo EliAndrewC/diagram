@@ -12,6 +12,7 @@ use std::process::{Command, Stdio};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_base::spawn;
 use serde_json::Value;
 
 use super::bundle::{cited_pages, read_pages};
@@ -318,16 +319,15 @@ pub fn report(
 }
 
 // The engine, procedures and questions at `base`, extracted under `into`.
-pub fn base_tree(git: &str, root: &Path, base: &str, into: &Path) -> Result<(), Fail> {
+pub fn base_tree(root: &Path, base: &str, into: &Path) -> Result<(), Fail> {
     // which of the paths the base holds, asked of one `git ls-tree` rather than a process a path; `git archive` fails whole on one
     // missing pathspec, so only these are archived
-    let listed = Command::new(git)
-        .arg("-C")
+    let mut list = Command::new("git");
+    list.arg("-C")
         .arg(root)
         .args(["ls-tree", "--name-only", base, "--"])
-        .args(BASE_PATHS)
-        .stderr(Stdio::null())
-        .output()
+        .args(BASE_PATHS);
+    let listed = spawn::output(&mut list)
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
         .unwrap_or_default();
     let present: Vec<&str> = BASE_PATHS
@@ -336,13 +336,12 @@ pub fn base_tree(git: &str, root: &Path, base: &str, into: &Path) -> Result<(), 
         .filter(|p| listed.lines().any(|l| l == *p))
         .collect();
     if !present.is_empty() {
-        let archive = Command::new(git)
-            .arg("-C")
+        let mut pack = Command::new("git");
+        pack.arg("-C")
             .arg(root)
             .args(["archive", "--format=tar", base, "--"])
-            .args(&present)
-            .output()
-            .map_err(fail)?;
+            .args(&present);
+        let archive = spawn::output(&mut pack).map_err(fail)?;
         if !archive.status.success() {
             return Err(format!(
                 "RuntimeError: claims: the base tree could not be read at {base}: {}",
@@ -351,13 +350,15 @@ pub fn base_tree(git: &str, root: &Path, base: &str, into: &Path) -> Result<(), 
         }
         let tar = into.join("base.tar");
         std::fs::write(&tar, &archive.stdout).map_err(fail)?;
-        let done = Command::new("tar")
+        let mut unpack = Command::new("tar");
+        // what tar has to say goes to the session, as it did
+        unpack
             .arg("-xf")
             .arg(&tar)
             .arg("-C")
             .arg(into)
-            .status();
-        done.map_err(fail)?;
+            .stderr(Stdio::inherit());
+        spawn::output(&mut unpack).map_err(fail)?;
     }
     std::fs::create_dir_all(into.join("l7r/diagram/hamletgen")).map_err(fail)
 }

@@ -63,3 +63,26 @@ For the talk with the GM that sets the strategy; no spec, plan or build of 525 b
 | all | 541 / 2480 | 553 / 3162 | 181 / 716 |
 
 The shared copy takes about 3 minutes each time: how often it is rebuilt is a question for the talk.
+
+## Measured the evening of 2026-12-24 (8 to 11 PM ET), beside the night before (11 PM to 8 AM)
+
+Three hours only, so the counts are small. Times in minutes.
+
+| what | the night before | this evening |
+|---|---|---|
+| A hand-in, the call that reaches staging: mean | 5.9 (98 of them) | **1.3** (39) |
+| A hand-in, from its first call: median, mean | 8.3, 23.9 | 1.5, 5.6 |
+| The hand-in's conflict check: caught, gave up | 13, 63 | 9, 0 |
+| A green batch, snapshot to `develop`: median, mean | 4.3, 6.2 (42) | **15.9, 14.6** (7) |
+| Changes in a batch, mean | 14 | 36 |
+| Red batches | 11 of 55 | 2 of 10 |
+| A change's wait from staging to `develop`: median | 20 | **34** |
+| Shared tool builds: count, median | 81 in 9 h, 2.0 | 9 in 3 h, 5.8 |
+
+- **Promotion is now the slow part, not the hand-in.** Tonight's batches took in changes to the crates others build on (lane, core, the guard's base), so 26 to 30 crates were tested each time.
+- **Most of a batch is compiling.** In check-3911 (16.4 minutes, 26 crates) the crates' own test times add up to about 3.5 minutes even one after another; in check-3912 (15.9 minutes, 30 crates) to about 3.
+- **By the hour the green batches fell**: 22.6, 18.8, then 10.4 minutes; a change that came at 10 PM waited 18 minutes. Too few to call a trend.
+- **The two reds**: check-3907, a test disturbed by the tests beside it (31 minutes to a hand move); check-3910, a number written in a test that a change had made wrong (35 minutes to the next green).
+- **A batch tests the crates it changes, not those that use them.** Such a red shows one or two batches late, on changes that did not cause it (check-3894, 3901, 3902).
+- **No shared tool build followed a move of `develop` without a Rust change** (0 of 33 in 12 hours).
+- Longest builder waits: five of 19 to 29 minutes, 1.85 hours together, all on compiling; three were builders building the guards for themselves, which the change of 10:11 PM ends.

@@ -149,31 +149,21 @@ fn a_hold_taken_and_never_briefed_is_read_as_unbriefed() {
     assert!(!pool_log::unbriefed(&p, b, holder));
 }
 
-// Catches a hand-in's `built_on` listing commits `origin/main` holds, a merge, or something where no start is recorded or the chain
-// cannot be read.
+// Catches a hand-in naming another commit than the one its tree started at, or one where no start is recorded.
 #[test]
-fn what_a_hand_in_was_built_on_is_its_base_s_chain_main_lacks() {
+fn a_hand_in_s_base_is_the_commit_its_tree_started_at() {
     let (dir, root) = layout_world("pool-log-base");
     let e = env(&dir);
     let took = builder_tree::run(&words(&["take", "T01", "9001"]), &root, &e);
     let tree = std::path::PathBuf::from(took.stdout.trim());
     let p = pool(&root);
-    let common = common_of(&root);
-    git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    commit(&root, "scripts/b.py", "b = 1\n");
-    let own = git(&root, &["rev-parse", "HEAD"]);
-    // the base a take of main made: a merge of it onto the commit, left out
-    let of = ["commit-tree", "HEAD^{tree}", "-p", "HEAD", "-p", "HEAD~1"];
-    let base = git(&root, &[&of[..], &["-m", "take main"]].concat());
-    let at = |base: &str| l7r_base::builder_pool::Started {
-        start: "origin".to_owned(),
-        base: base.to_owned(),
+    let at = l7r_base::builder_pool::Started {
+        start: "staging".to_owned(),
+        base: git(&root, &["rev-parse", "HEAD"]),
     };
-    l7r_base::builder_pool::set_started(&common, &tree, &at(&base)).unwrap();
-    assert_eq!(pool_log::base_held(&p, &tree), [own]);
-    l7r_base::builder_pool::set_started(&common, &tree, &at("no-such-commit")).unwrap();
-    assert!(pool_log::base_held(&p, &tree).is_empty());
-    assert!(pool_log::base_held(&p, Path::new("/not/held")).is_empty());
+    l7r_base::builder_pool::set_started(&common_of(&root), &tree, &at).unwrap();
+    assert_eq!(pool_log::base_at(&p, &tree), Some(at.base));
+    assert_eq!(pool_log::base_at(&p, Path::new("/not/held")), None);
 }
 
 // A world whose 9001 T01 handed in as `kind` (its brief and done lines logged), its commit on no ref: the root and the commit.

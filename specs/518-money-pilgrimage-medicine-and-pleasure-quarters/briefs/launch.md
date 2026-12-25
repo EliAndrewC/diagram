@@ -29,7 +29,7 @@ bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh 11 specs/518-money-pil
 
 - **What waits on another feature** (2026-12-23): questions written in the page trees and not landed: 0495, 0497, 0498, 0511, 0516 and 0521 (`pages10`, feature 507), 0505 (`pages4`, 514), 0522 and 0523 (`pages6`, 517), and feature 517's question on a banquet with entertainers, not written yet. No queue waits for them: a figure of theirs goes under `WAITS ON:`, and T04 (#56), T06 (#57) or T08 (#58) names it once it has landed.
 - **Keys other page trees were defining** (2026-12-23) stand in each write brief, "Keys other trees held". No queue waits for them. The ones that weigh most are queue C's: `morisada-manko-21-ndl` (`pages7`) for Kyoto's and Osaka's charges and `nightless-city-1899` (517's queue C) for contracts.
-- **The archive searches owed: all twelve.**
+- **The archive searches: all twelve have run (2026-12-24, the table below).** What follows is how they were run.
   - **HOLD: OFF since 2026-12-23, 4:50 PM Eastern** (ON from 2026-12-22): every tree's searches share one model, about 0.93 GB in all.
   - **When it says OFF**: the queue's search or write session, or its next continuation, runs its own queue's searches FIRST, one after another, in the background, as `export L7R_GATE_STALE_OK=1; <the command below>`. It reads the result and settles each "nothing found" verdict of that question. The check session runs none.
   - **A "nothing found" that rests on one is PROVISIONAL until it has run**, and the handoff says so with the KEY.
@@ -39,9 +39,9 @@ bash /home/agent/.claude/jobs/dee7e504/tmp/start-queue.sh 11 specs/518-money-pil
 
 | Queue | KEYS | Questions | State |
 |---|---|---|---|
-| A | 518a-1, 518a-2, 518a-3, 518a-4 | #56 Q1 to Q4 | all owed |
-| B | 518b-1, 518b-2, 518b-3, 518b-4 | #57 Q1 to Q4 | all owed |
-| C | 518c-1, 518c-2, 518c-3, 518c-4 | #58 Q1 to Q4 | all owed |
+| A | 518a-1, 518a-2, 518a-3, 518a-4 | #56 Q1 to Q4 | all done 2026-12-23 and 24 (`qa-handoff-3.md`, `f1-handoff.md`) |
+| B | 518b-1, 518b-2, 518b-3, 518b-4 | #57 Q1 to Q4 | all done 2026-12-23 (`qb-handoff-3.md`) |
+| C | 518c-1, 518c-2, 518c-3, 518c-4 | #58 Q1 to Q4 | all done 2026-12-24 (`f1-handoff.md`, `qc-handoff-2.md`) |
 
 In `TERMS`, `;` parts one set from the next and every word of a set joined by `|` is REQUIRED. The Japanese and Chinese words are what is searched for; the search briefs give the reading and meaning of the chief ones.
 

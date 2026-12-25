@@ -47,6 +47,7 @@ fi
 if [ "${1:-}" = browser ]; then
   shift; BIN="$TARGET/tool/l7r-browser"; PKG=(-p l7r_browser --bin l7r-browser)
   SOURCES=("$TREE"/rust/browser "$TREE"/scripts/container/chromium.pin)
+  GUARD_SRC=()  # it builds on no guard crate but in its tests
 fi
 # THE EMBEDDER IS ITS OWN PROGRAM (feature 449 T138, `ask:449-phase4-slices` Q11): `embed <cmd>` runs `l7r-embed`, the one crate that
 # runs BGE-M3 through ONNX Runtime (`rust/embed/`), built alone from its own sources and the runtime's pin; neither `l7r-gate` nor
@@ -208,17 +209,19 @@ own_detached() {
 # query, spawn and exec) in any tree run it, print-fresh among them. None of them compiles: with none kept a call waits for develop's
 # refresh and with none after it is refused, and a hook's query is skipped (exit 75). L7R_GATE_OWN_BUILD=1 is the one way to
 # the tree's own there, said and logged. L7R_GATE_STALE_OK and L7R_GATE_TOOLS are needed by no caller there and change nothing but the
-# wait. The variants (browser, embed, mode-a, hamlet) are engines and stay their tree's, but a light tree's, which is refused (497 T09,
-# 501 T23). A call with the target or cargo seam and no `L7R_TOOLS_DIR` is a test's fixture.
+# wait. The search and browser programs (embed, browser) are kept the same way, in a place of their own (`tools_side_build`). The drawing
+# programs (mode-a, hamlet) are engines and stay their tree's, but a light tree's, which is refused (497 T09, 501 T23). A call with the
+# target or cargo seam and no `L7R_TOOLS_DIR` is a test's fixture.
 # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
 SEAM= TOOLS_OWED=; [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ] || SEAM=1
-TOOLS_WHICH=own
+TOOLS_WHICH=own SIDE=; case $SHARED in l7r-embed|l7r-browser) SIDE=1 ;; esac
 if [ -z "$SEAM" ]; then
   declare -F tools_which > /dev/null || { [ -r "$HERE/../hooks/lib/tool-source.sh" ] && . "$HERE/../hooks/lib/tool-source.sh"; }
   case $SHARED in
-    l7r-gate|l7r-rust)
+    l7r-gate|l7r-rust|l7r-embed|l7r-browser)
       ask=${L7R_GATE_OWN_BUILD:+own}; [ -z "${L7R_GATE_TOOLS:-}" ] || ask=tools; [ -z "$HOOK" ] || ask=hook
       wait=; [ -z "${L7R_GATE_PRINT_FRESH:-}" ] || [ "$ask" != tools ] || wait=wait
+      [ -z "$SIDE" ] || wait=  # nothing waits for the refresh to run one it does not build
       [ -z "${L7R_GATE_TOOLS_AHEAD:-}" ] || [ -z "$wait" ] || wait=ahead  # promotion's query waits for no build
       tools_at "$real"; tools_which "$TREE" "$SHARED" "$ask" $wait ;;
     *) ! tools_light "$TREE" || { echo "l7r-gate: refused - $SHARED is built in the tree that runs it, and ${TREE##*/} is a light tree, where nothing compiles; a Rust builder runs it - a measurement that needs it hands in as it stands (make builder-done) and goes to one (497 T09, 501 T23)" >&2; exit 1; } ;;
@@ -228,7 +231,8 @@ if [ "$TOOLS_WHICH" = kept ]; then
   # a light tree and a paperwork one stand at older commits: the kept build their sources match goes first, the match kept in the
   # tree's target or, a paperwork tree having none, its own git directory
   match=
-  if tools_paper "$TREE"; then match="$TOOLS_PAPER/.tools-same.$SHARED$TAG"
+  if [ -n "$SIDE" ]; then :
+  elif tools_paper "$TREE"; then match="$TOOLS_PAPER/.tools-same.$SHARED$TAG"
   elif tools_light "$TREE"; then match="$TARGET/tool/.tools-same.$SHARED$TAG"; fi
   use_kept() {
     [ -n "$match" ] && tools_same "$TREE" "$SHARED" "$match" "${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml" \
@@ -261,14 +265,14 @@ if [ "$TOOLS_WHICH" = kept ]; then
     [ -z "${L7R_SUITE_OTHER:-}" ] || tools_unedited "$TREE" "$sha" "${SOURCES[@]}" "${GUARD_SRC[@]}" || : > "$L7R_SUITE_OTHER"
     # DEVELOP'S COPY OLDER THAN THE DATA IT READS, where git can tell: said once a make, by no hook, runner or call that takes what there is
     case ${1:-} in layout|log|escape|json-field|--version) ;; *)
-      [ -n "$HOOK${L7R_GATE_STALE_OK:-}${L7R_GATE_NO_BUILD:-}${L7R_GATE_PRINT_FRESH:-}${L7R_GATE_KEPT_SAID:-}" ] || ! tools_behind "$TREE" "$SHARED" "${1:-}" "$TARGET/tool" \
+      [ -n "$SIDE$HOOK${L7R_GATE_STALE_OK:-}${L7R_GATE_NO_BUILD:-}${L7R_GATE_PRINT_FRESH:-}${L7R_GATE_KEPT_SAID:-}" ] || ! tools_behind "$TREE" "$SHARED" "${1:-}" "$TARGET/tool" \
         || echo "l7r-gate: develop's $SHARED, ${sha:0:10}, runs this; ${TREE##*/} is ahead of it in $TOOLS_CRATE or what that builds on, so it may misread data written for the newer code, until develop takes that$(tools_never "$TREE" || echo "; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own")" >&2 ;;
     esac
   fi
   if [ -z "$HOOK$match${L7R_GATE_PRINT_FRESH:-}" ]; then
     # the failed build's one line, said once by the next call that runs the tools (not by a runner's query, whose stderr is kept)
     [ ! -e "$TOOLS/notice" ] || { cat "$TOOLS/notice" >&2; rm -f "$TOOLS/notice"; }
-    export L7R_GATE_FRESH="$TOOLS_BIN"
+    [ -n "$SIDE" ] || export L7R_GATE_FRESH="$TOOLS_BIN"
   fi
   run_shared "$@"
 fi
@@ -510,10 +514,10 @@ elif stale; then
   # A BUILDER'S OWN BUILD IS THE CHEAP ONE (the GM, 2026-12-23: "We should **definitely** not have builders use the same fast-running
   # slow-to-build version we all use for tools"): the dev profile, whose crates the tree's own test builds have mostly compiled
   # (`<target>/debug`), copied to `<target>/cheap/`, never `tool/`: so no store keeps it, and nothing that shares or adopts a build
-  # looks there. The engines keep the tool profile: a map's engine id is its binary's, and their run is the work.
+  # looks there. The drawing programs keep the tool profile: a map's engine id is its binary's, and their run is the work.
   # PROCESS: NONE
   CHEAP= PROFILE=tool OUT=tool
-  if [ -n "${TOOLS_CLONE:-}" ] && { gate_like || [ "$SHARED" = l7r-rust ]; } && tools_builder_tree "$TREE"; then
+  if [ -n "${TOOLS_CLONE:-}" ] && { gate_like || [ "$SHARED" = l7r-rust ] || [ -n "$SIDE" ]; } && tools_builder_tree "$TREE"; then
     CHEAP=1 PROFILE=dev OUT=debug BIN="$TARGET/cheap/${BIN##*/}"; RUN=$BIN; mkdir -p "$TARGET/cheap"
     stale || run_it "$@"
   fi
