@@ -58,13 +58,13 @@ the titles).
   figures by hand.
 - **The form of a sheet** (T09): a page a setting, `docs/settings/sheets/<setting>.md`, whose table a tool reads: a figure, whether the
   setting is judged by it or it explains, its command with the span left open, and how large a difference counts. Under it, the span, the
-  settings that must stand still, and the past trials. `general.md` is the fallback.
+  other settings that do affect a trial of it, each with the reason (FR-021), and the past trials. `general.md` is the fallback.
 - **The first four** (T10): `builders`, `compiler-places`, `builders-light` and `research-trees`, from the reasons and figures on record. A
   trial with no figures is entered as such, never filled in afterwards. `research-trees` has only one value on record, 9 since 2026-12-24, so
   its sheet begins with that and no trial.
 - **What spoils a trial** (T10; FR-021). Each of the four sheets names the settings that do affect a trial of it, with the past trial that
-  shows it: this is the list the form keeps under the span, and T10 words the form's heading for it so. A setting that no past trial shows to
-  matter is left off, and the sheet says what was looked at. The list is a starting answer, changed as trials show more.
+  shows it: this is the list the form keeps under the span. A setting that no past trial shows to matter is left off, and the sheet says what
+  was looked at. The list is a starting answer, changed as trials show more.
 - **What a value is judged by** (T10; FR-022). One new command prints, for a window, the tasks landed an hour in all and for each kind, and
   the time compiled tasks take from their take to their hand-in, by the pool's log. The kind is read from the task's tag, as the light
   builders' reader does: research is `docs/map`, documentation is the other work whose tree compiles nothing, and compiled is the rest.
