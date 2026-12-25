@@ -37,6 +37,8 @@ pub const VERIFY: &str = "verify";
 pub const BUILT_INSIDE: &str = "built-inside";
 // The field a withdrawal writes: its day and why.
 pub const WITHDRAWN: &str = "withdrawn";
+// The field `make task-move` writes: the task's id before it, `F498.T06`. Its line has it as a tag.
+pub const MOVED_FROM: &str = "moved-from";
 // What opens a folded finding's line under a box: `make task-add FOLD_INTO=` (the plan crate's `folded`). A task's file has these lines
 // at the opening of its text ([`notes_of`]).
 pub const FOLDED: &str = "      folded in: ";

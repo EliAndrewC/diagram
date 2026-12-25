@@ -13,6 +13,8 @@ Findings, questions and offers reach the GM only after an independent check has 
   the decision might otherwise have been put to him as a question. No escape.
 - `required_fix_cut`: the filter cuts an item whose only choice is whether to carry out a fix the work cannot move on without;
   the session carries it out. No escape.
+- `answered_question_cut`: the filter cuts a question that our documentation or history already answers; the session does as they
+  say. Where it has a specific reason not to, the departure and its reason are the item, judged as any other. No escape.
 - `one_off_owed`: a turn that puts a one-off off (`I'll file X once it lands`) is held until `make owe NOTE= WHEN=` has it on the
   owed list. Already done, or the next step in hand: a final-message line `OWED_OK: <why>`, which opens this hold alone. An item
   past its date holds a Stop, at most once an hour (GUESS), until `make owed-done ID=`; no escape. One that cannot be done yet is

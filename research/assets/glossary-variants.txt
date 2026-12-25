@@ -283,6 +283,8 @@ bangumi	bangumi
 banner	banner
 banner garrison	banner
 banner garrisons	banner
+banner-bearer	banner-bearer
+banner-bearers	banner-bearer
 bannerman	hatamoto
 bannerman's	hatamoto
 bannermen	hatamoto
@@ -1856,6 +1858,8 @@ fixed courier house	fixed courier house
 fixed courier houses	fixed courier house
 fixed rate	fixed-rate
 fixed-rate	fixed-rate
+flag-bearer	banner-bearer
+flag-bearers	banner-bearer
 flat grain	flat grain
 flat-grained	flat grain
 fletched	fletcher
@@ -1911,6 +1915,8 @@ forelock	forelock
 forelocks	forelock
 foremast hand	foremast hand
 foremast hands	foremast hand
+foreshore	foreshore
+foreshores	foreshore
 forest litter	forest litter
 forest litters	forest litter
 forest stand	forest stand
@@ -2118,6 +2124,8 @@ gate-land lots	gate-land
 gate-mound	mitsuke
 gate-mounds	mitsuke
 gate-rowhouse	nagayamon
+gate-servant	gate-servant
+gate-servants	gate-servant
 gate-throat	gate throat
 gate-town	monzen
 gazetted	gazetted
@@ -4780,6 +4788,7 @@ patrol strips	patrol strip
 paul pelliot	Pelliot
 paulownia	paulownia
 paulownias	paulownia
+pavilion of admonition	pavilion of admonition
 pawned service	pawned service
 pearl ash	pearl ash
 pearl delta	Pearl delta
@@ -5750,6 +5759,8 @@ shen kuo	Shen Kuo
 shen shi nongshu	Shen shi nongshu
 shenbao	Shenbao
 sheng	sheng
+shenming pavilion	pavilion of admonition
+shenming pavilions	pavilion of admonition
 shi	shi
 shi of silver	shi of silver
 shiba shinmei	Shiba Shinmei
@@ -6588,6 +6599,7 @@ thatch fields	thatch field
 the pool	the pool
 the reform and opening-up	reform and opening-up
 the sparrow's	Sparrow Clan
+the three wu	Three Wu
 thief-taker	thief-taker
 thief-taker's	thief-taker
 thief-takers	thief-taker
@@ -6621,6 +6633,7 @@ three parts a month	three parts a month
 three patrols	three patrols
 three rations	men's rations
 three treasures	Three Treasures
+three wu	Three Wu
 three-bay two-corridor house	three-bay two-corridor house
 three-bay two-corridor houses	three-bay two-corridor house
 three-shuttle cloth	three-shuttle cloth

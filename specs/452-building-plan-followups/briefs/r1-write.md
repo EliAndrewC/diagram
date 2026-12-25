@@ -1,7 +1,7 @@
 <!-- page-load: kind=assertions -->
 # Brief - feature 452, the building plans' open research. Session R1: write (0099, 0331)
 
-You are a FRESH session for record edits. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all.
+You are a FRESH session for record edits. Work in this tree (`/diagram/.worktrees/pages11`). The research record's `CLAUDE.md` applies to you above all.
 
 **FIRST, read `F521/briefs/shared.md`** (`scripts/gates/l7r-gate.sh find F521/briefs/shared.md` prints its path): its section 1 (the machine, the other queues, reserving, bundles) and section 3, steps 1, 2, 4, 6, 7 and 8, bind you. Its section 2 and every line on money do NOT: this queue holds no price. Read `521` there as `452`: your commits open `452: `, your bundles are `OUT=/tmp/l7r-check/452a-<key or n>-<check>`, your handoff is `F452/briefs/qa-handoff.md`. A continuation keeps this paragraph.
 
@@ -16,8 +16,8 @@ You are a FRESH session for record edits. Work in this tree (`@TREE@`). The rese
 Both were run on 2026-11-24 and never written up; the files were deleted from the tree on 2026-12-08 and stand in git:
 
 ```
-git -C @TREE@ show 8c2cad05c0^:docs/records/session-records/c6fd72d1/passes/pass-452-t002-hearing-court.md
-git -C @TREE@ show 8c2cad05c0^:docs/records/session-records/c6fd72d1/passes/pass-452-t001-menservants.md
+git -C /diagram/.worktrees/pages11 show 8c2cad05c0^:docs/records/session-records/c6fd72d1/passes/pass-452-t002-hearing-court.md
+git -C /diagram/.worktrees/pages11 show 8c2cad05c0^:docs/records/session-records/c6fd72d1/passes/pass-452-t001-menservants.md
 ```
 
 They run 58 KB and 36 KB: save each to your scratchpad and read it in parts, the "Reading" section first. Each gives its passages verbatim with address and archive path (paths under `/diagram/.specify/source-archive/`). Read each passage on its own page before citing it. Do not run the passes again; one new search only for a lead named below.

@@ -211,13 +211,36 @@ pub fn blobs(dir: &Path, rev: &str, rels: &[impl AsRef<str>]) -> HashMap<String,
         .iter()
         .map(|r| HOMES.map(|home| held(home, r.as_ref())))
         .collect();
-    let held = tasks::blobs(dir, rev, "specs", &asked.concat());
-    rels.iter()
-        .zip(&asked)
-        .map(|(r, places)| {
-            let text = places.iter().find_map(|p| held.get(p).cloned().flatten());
-            (r.as_ref().to_owned(), text)
-        })
+    let mut held = tasks::blobs(dir, rev, "specs", &asked.concat());
+    let there = |p: &&String| held.get(*p).is_some_and(Option::is_some);
+    let from: Vec<String> = asked
+        .iter()
+        .map(|places| places.iter().find(there).unwrap_or(&places[0]).clone())
+        .collect();
+    let texts = handed(&mut held, &from);
+    let names = rels.iter().map(|r| r.as_ref().to_owned());
+    names.zip(texts).collect()
+}
+
+// The texts of `read` that `names` name, in order, each handed on at the last asking of its name and copied at an earlier one: a ranking
+// asks every feature's files, 67 MB (2026-12-24), and each reader's copy stood beside the one it was made from.
+pub fn handed<S: std::hash::BuildHasher>(
+    read: &mut HashMap<String, Option<String>, S>,
+    names: &[impl AsRef<str>],
+) -> Vec<Option<String>> {
+    let last: HashMap<&str, usize> = names.iter().map(AsRef::as_ref).zip(0..).collect();
+    let one = |(n, name): (usize, &str)| {
+        if last[name] == n {
+            read.remove(name).flatten()
+        } else {
+            read.get(name).cloned().flatten()
+        }
+    };
+    names
+        .iter()
+        .map(AsRef::as_ref)
+        .enumerate()
+        .map(one)
         .collect()
 }
 

@@ -487,6 +487,36 @@ fn a_hand_in_is_not_blamed_for_a_silent_red_develop_has_itself() {
     git(&w.root, &["merge-base", "--is-ancestor", &sound, DEVELOP]);
 }
 
+// A SHELL CHECK'S FINDING THAT `develop` HOLDS ITSELF, in a file a hand-in edits: the record places it on that hand-in, which is not
+// ejected. `develop`'s repair is filed, and its hand-in promotes them both.
+#[test]
+fn a_hand_in_is_not_blamed_for_a_finding_develop_holds_in_a_file_it_edits() {
+    let w = World::new("flow-promotion-develop-finding");
+    handed(&w.hand_in());
+    let start = w.tip(DEVELOP);
+    let sound = onto_staging(&w, &["scripts/tool.sh"], "901: a sound edit of the script");
+    let red = |tree: &Path, _: &str| {
+        if tree.join("notes/mended.txt").exists() {
+            return (0, String::new());
+        }
+        let said = "pipe-race: scripts/tool.sh:6: x\nhooks-test FAILED: pipe-race\n";
+        (2, said.to_owned())
+    };
+    w.promote_check("hooks-changed", &red);
+    let log = crate::log::read(&w.common).to_vec();
+    let placed = log.iter().find(|l| l["event"] == "attribute").unwrap();
+    assert_eq!(placed["how"], "record");
+    assert!(log.iter().all(|l| l["event"] != "eject"), "{log:?}");
+    assert_eq!(w.tip(DEVELOP), start);
+    let repairs = crate::repairs::read(&w.common);
+    assert_eq!(repairs.len(), 1, "{repairs:?}");
+    assert_eq!(repairs[0]["why"], "develop");
+    let fix = answering(&w, "notes/mended.txt", &repairs[0]["repair"]);
+    w.promote_check("hooks-changed", &red);
+    assert_eq!(w.tip(DEVELOP), fix);
+    git(&w.root, &["merge-base", "--is-ancestor", &sound, DEVELOP]);
+}
+
 // A PLAN STUB REPEATED ON `develop` AND `staging`: crossed filings can leave one stub several times, the same bytes, on both. A section
 // filed onto `develop` while the next snapshot runs meets the snapshot's own beside it, and the green is promoted, the stub there once.
 #[test]

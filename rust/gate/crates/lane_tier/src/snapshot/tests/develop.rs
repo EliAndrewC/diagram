@@ -292,19 +292,22 @@ fn a_crate_develop_does_not_hold_is_probed_green_without_a_run() {
     assert_eq!(of(&w, "probe")[0]["code"], 0);
 }
 
-// A red `build` is no test, so there is nothing to probe. It stands here rather than a red `lint`, which is only reported and never
-// reaches the attribution.
+// A crate that does not build on `develop` either: the change that edited it is not ejected. It stands here rather than a red `lint`, which
+// is only reported and never reaches the attribution.
 #[test]
-fn a_red_that_is_no_crate_s_test_is_not_probed() {
+fn a_red_build_develop_shows_too_ejects_nothing() {
     let w = world(
         "check-develop-build",
         &["crate_b/lib.rs", "crate_b/broken.rs"],
     );
-    let one = w.hand_in("crate_b/t1.rs");
-    assert!(stepped_as(&w, "build"));
-    assert_eq!(of(&w, "eject")[0]["change"], one.as_str());
-    assert_eq!(of(&w, "eject")[0]["why"], "red");
-    assert!(of(&w, "probe").is_empty());
+    w.hand_in("crate_b/t1.rs");
+    stepped_as(&w, "build");
+    assert!(of(&w, "eject").is_empty(), "{:?}", of(&w, "eject"));
+    assert_eq!(of(&w, "probe")[0]["code"], 2);
+    let repairs = crate::repairs::read(&w.common);
+    assert_eq!(repairs.len(), 1, "{repairs:?}");
+    assert_eq!(repairs[0]["why"], "develop");
+    assert_eq!(repairs[0]["units"], serde_json::json!(["crate_b build"]));
 }
 
 // A red `test` line over two crates: each probed on develop alone, in one tree brought once.
@@ -408,4 +411,112 @@ fn a_develop_red_a_kept_green_hides_is_found_by_the_fresh_probe() {
     assert!(of(&w, "eject").is_empty(), "{:?}", of(&w, "eject"));
     assert!(of(&w, "run").iter().all(|l| l["prefix"].is_null()));
     assert_eq!(crate::repairs::read(&w.common)[0]["why"], "develop");
+}
+
+// One step over a snapshot whose change edits `crate_b/src/x.rs`, a test of that file red in the snapshot: `said` gives each tree's
+// failing tests (none: green), each a name and its file, by whether the tree holds the change. The change.
+fn a_test_s_file(
+    tag: &str,
+    said: &dyn Fn(bool) -> Vec<(&'static str, &'static str)>,
+) -> (World, String) {
+    let w = world(tag, &["rust/crate_b/lib.rs"]);
+    let change = w.hand_in("rust/crate_b/src/x.rs");
+    let make = |tree: &Path, target: &str, attempt: &Path| {
+        let has = tree.join("rust/crate_b/src/x.rs").exists();
+        let reds = said(has);
+        if reds.is_empty() {
+            return 0;
+        }
+        if target == "rust-test" {
+            red_line(&w, ("test", &["rust/crate_b"]), tree);
+        }
+        let mut text = std::fs::read_to_string(attempt).unwrap_or_default();
+        for (test, file) in reds {
+            text.push_str(&format!("thread '{test}' panicked at crate_b/src/{file}:1:1:\nsee rust/crate_b/src/x.rs\n\n"));
+        }
+        std::fs::write(attempt, text).unwrap();
+        2
+    };
+    let checks = vec!["rust-test".to_owned()];
+    let t = |c: &str| brought(&w.common, c);
+    let tier = Tier {
+        common: &w.common,
+        now: &|| 100.0,
+        wait_s: 0.0,
+        checks: &checks,
+        tree: &t,
+        make: &make,
+        push: &no_push,
+        mirror: &no_mirror,
+        refresh: &refreshed,
+        env: &no_env,
+    };
+    step(&tier, &mut None).unwrap();
+    (w, change)
+}
+
+// The record charges a failing test's file in place of its crate: the change that edited the file is not ejected for a test `develop`
+// fails too, nor for the path the test's message names.
+#[test]
+fn a_test_s_file_develop_fails_too_ejects_no_change_that_edited_it() {
+    let (w, _) = a_test_s_file("check-develop-file", &|_| vec![("holds", "x.rs")]);
+    assert_eq!(of(&w, "attribute")[0]["how"], "record");
+    assert!(of(&w, "eject").is_empty(), "{:?}", of(&w, "eject"));
+    let repairs = crate::repairs::read(&w.common);
+    assert_eq!(repairs.len(), 1, "{repairs:?}");
+    assert_eq!(repairs[0]["why"], "develop");
+}
+
+// `develop` red in the crate, in another file's test alone: the failing test's file is the change's.
+#[test]
+fn a_test_s_file_develop_passes_is_charged_though_its_crate_is_red_there() {
+    let (w, change) = a_test_s_file("check-develop-file-else", &|has| {
+        let mut reds = vec![("other", "y.rs")];
+        reds.extend(has.then_some(("holds", "x.rs")));
+        reds
+    });
+    let ejected = of(&w, "eject");
+    assert_eq!(ejected.len(), 1, "{ejected:?}");
+    assert_eq!(ejected[0]["change"], change.as_str());
+    let repairs = crate::repairs::read(&w.common);
+    let red = repairs.iter().find(|r| r["why"] == "red").unwrap();
+    let units = red["units"].to_string();
+    assert!(units.contains("src/x.rs test"), "{units}");
+}
+
+// A `build` red in the snapshot, `develop`'s crate red in a test that ran: the crate builds there, and the change is ejected.
+#[test]
+fn a_red_build_of_a_crate_develop_builds_is_the_change_s() {
+    let w = world("check-develop-builds", &["rust/crate_b/lib.rs"]);
+    let change = w.hand_in("rust/crate_b/t1.rs");
+    let make = |tree: &Path, target: &str, attempt: &Path| {
+        let text = std::fs::read_to_string(attempt).unwrap_or_default();
+        if target == "rust-test" {
+            if !tree.join("rust/crate_b/t1.rs").exists() {
+                return 0;
+            }
+            red_line(&w, ("build", &["rust/crate_b"]), tree);
+        } else {
+            let said = format!("{text}thread 't' panicked at crate_b/lib.rs:1:1:\n");
+            std::fs::write(attempt, said).unwrap();
+        }
+        2
+    };
+    let checks = vec!["rust-test".to_owned()];
+    let t = |c: &str| brought(&w.common, c);
+    let tier = Tier {
+        common: &w.common,
+        now: &|| 100.0,
+        wait_s: 0.0,
+        checks: &checks,
+        tree: &t,
+        make: &make,
+        push: &no_push,
+        mirror: &no_mirror,
+        refresh: &refreshed,
+        env: &no_env,
+    };
+    step(&tier, &mut None).unwrap();
+    assert_eq!(of(&w, "probe")[0]["code"], 2);
+    assert_eq!(of(&w, "eject")[0]["change"], change.as_str());
 }

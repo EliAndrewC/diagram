@@ -1,7 +1,8 @@
 A guard file is edited only with its reason stated
 
 - `reason_stated`: an Edit or Write of a guard file with no reason is refused. The reason, two words and eight characters or more,
-  comes first by `make guard-edit FILE=<the file> WHY="<reason>"`, or stands in the edit's own text as `GUARD_EDIT_OK: <reason>`.
+  comes first by `make guard-edit FILE=<the file> WHY="<reason>"`, or stands in the edit's own text as `GUARD_EDIT_OK: <reason>`;
+  a marker the replaced text already held does not count.
 - `files_held`: the guard files, by name: any `Makefile`, `scripts/**/*-hooks.sh`, `.claude/settings.json`, `tests/rolls.py`,
   `docs/settings/switches.json`, `docs/settings/work-budget.json`, the sources and manifests of the crates under `rust/guard/`,
   `scripts/hooks/l7r-guard.sh`, `l7r-kept.sh` and `l7r-hook`. The guards' tests and suites are free.

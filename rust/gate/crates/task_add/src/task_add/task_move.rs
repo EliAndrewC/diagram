@@ -6,6 +6,8 @@
 // - ITS LINE, under the successor's next id, the old reference first, `(moved from 477 T241)`, and every bare reference qualified
 //   ([`rewrite`]);
 // - ITS PLAN SECTION, renumbered and put at the end of the successor's plan.md; the old one stays as history;
+// - or, where the task is A FILE OF ITS OWN, that file whole (`tasks/F477.T241.md`), under its new id and name with its header's waits
+//   renamed and `moved-from: F477.T241` ([`rewrite::own_file`]): it holds what the line and the section do;
 // - ITS REVIEW RECORD, under the new section's digest where it matched the old one, so that the plan gate finds a matching record and the
 //   move asks for no second review; its block reviews the same way;
 // - ITS QUEUE ENTRY, whole into one successor, its `waits=` qualified, a wait on a task already done dropped and said;
@@ -17,8 +19,9 @@
 // THE FILL ([`fill`]): the successors are filled in turn, and while tasks remain a further one is claimed by `make claim`, with a copy of
 // the first successor's request.md.
 //
-// THE OLD BOX, every copy of it, is ticked `Withdrawn <date>: moved to <new>`, the form `features::withdrawn_box` reads. Nothing is
-// staged or committed: the session files the move (`make file-staged`).
+// THE OLD BOX, every copy of it, is ticked `Withdrawn <date>: moved to <new>`, the form `features::withdrawn_box` reads; an old file is
+// closed with the same words. Nothing is committed: the session files the move (`make file-staged`). The tasks' files are staged, the
+// new ones and the closed, because that filing takes a new file under `specs/` only where it is staged.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -27,7 +30,8 @@ use std::path::{Path, PathBuf};
 use l7r_base::plan_text::{blocks, task_sections};
 use l7r_base::sha256;
 use l7r_records::features::archive::plan_parts;
-use l7r_records::features::archive::request;
+use l7r_records::features::archive::{request, stage_paths, tasks_parts};
+use l7r_records::features::task_view;
 use l7r_records::features::tasks::{done_text, id_key};
 use l7r_records::features::{moved, successors, TASK_CAP, TASK_FILL};
 use serde_json::{json, Value};
@@ -194,6 +198,15 @@ fn block_sha(body: &str) -> String {
     sha256::hex(kept.as_bytes())
 }
 
+// Whether `recorded` is the digest `sha` gives `text`, or gives it with one line end or two after it: the section of a task's own file
+// ends in one where it stands last in the plan and in two once another file's follows, its words the same.
+fn is_of(recorded: &str, text: &str, sha: fn(&str) -> String) -> bool {
+    let said = text.trim_end();
+    [text, &format!("{said}\n"), &format!("{said}\n\n")]
+        .iter()
+        .any(|t| sha(t) == recorded)
+}
+
 // The plan text `p` with `add` after it, a blank line between.
 fn appended(p: &str, add: &str) -> String {
     let sep = ["", "\n", "\n\n"][usize::from(!p.is_empty() && !p.ends_with("\n\n"))
@@ -250,9 +263,11 @@ struct Settled {
     shares: Vec<Vec<usize>>,
     taken: Vec<Vec<(String, String)>>,
     moved: Moved,
+    // the waits between two successors, by the key of the task that waits ([`rewrite::crossing`])
+    crossing: BTreeMap<String, Vec<String>>,
 }
 
-// The closing feature's plan as the move reads it: its task sections, its blocks and its review record.
+// The closing feature's plan as the move reads it, its tasks' own files with it: its task sections, its blocks and its review record.
 struct OldPlan {
     sections: BTreeMap<String, String>,
     blocks: BTreeMap<String, String>,
@@ -304,7 +319,9 @@ fn settle(d: &Path, to: &[PathBuf], s: &Settings) -> Result<Settled, String> {
         }
         taken.push(olds.into_iter().zip(news).collect());
     }
+    let crossing = rewrite::crossing(&found.open, &closing, &moved);
     Ok(Settled {
+        crossing,
         closing,
         found,
         queue,
@@ -347,6 +364,7 @@ pub fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result<String
     }
     let copied = records::copied(d, &m.dirs, &m.moved)?;
     ticked(d, &m.found, &m.moved, &s.date)?;
+    closed(d, &m.found, &m.moved, &s.date)?;
     unqueued(d, &m.moved)?;
     let mut repaired = 0;
     if let Some(common) = &s.common {
@@ -367,22 +385,44 @@ pub fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result<String
     }
     write_file(&map, text.as_bytes())?;
     let n = map_lines.len();
+    let staged = match m.found.open.iter().filter(|b| b.own).count() {
+        0 => "nothing staged".to_owned(),
+        n => format!("the {n} moved as files staged, old and new"),
+    };
     let _ = writeln!(
         out,
-        "task-move: {n} tasks moved, {copied} ruling and review lines copied, {repaired} open repairs renamed, {MAP} written - nothing staged or committed"
+        "task-move: {n} tasks moved, {copied} ruling and review lines copied, {repaired} open repairs renamed, {MAP} written - nothing committed, {staged}"
     );
     Ok(out)
 }
 
-// The `k`-th successor's share written into it - each task's box, section, review record and queue entry, its ids reserved - its
-// lines said on `out`.
+// The task `b`'s own file written into the successor `dir` as `new`, its number and the task's id there, waiting on `on` beside what its
+// header says, and staged.
+fn put_file(
+    dir: &Path,
+    b: &gather::Box,
+    new: (&str, &str),
+    m: &Settled,
+    on: &[String],
+) -> Result<(), String> {
+    let text = rewrite::own_file(&b.text, &b.id, new, &m.closing, &m.moved, on)
+        .map_err(|why| format!("{}: {}", b.file, why.join("; ")))?;
+    let tasks = dir.join(tasks_parts::DIR);
+    std::fs::create_dir_all(&tasks).map_err(|e| format!("{}: {e}", tasks.display()))?;
+    let name = format!("F{}.{}.md", new.0, new.1);
+    write_file(&tasks.join(&name), text.as_bytes())?;
+    stage_paths(dir, &[&format!("{}/{name}", tasks_parts::DIR)])
+}
+
+// The `k`-th successor's share written into it - each task's box and section or its own file, its review record and queue entry, its ids
+// reserved - its lines said on `out`.
 fn carry_into(m: &Settled, old: &OldPlan, k: usize, out: &mut String) -> Result<(), String> {
     let (dir, pairs) = (&m.dirs[k], &m.taken[k]);
     if pairs.is_empty() {
         return Ok(());
     }
     let (num, closing) = (number(dir), &m.closing);
-    let (mut boxes, mut new_plan) = (String::new(), String::new());
+    let (mut boxes, mut new_plan, mut froms) = (String::new(), String::new(), Vec::new());
     let feature = dir
         .file_name()
         .unwrap_or_default()
@@ -396,26 +436,32 @@ fn carry_into(m: &Settled, old: &OldPlan, k: usize, out: &mut String) -> Result<
             .iter()
             .find(|b| &b.id == o)
             .ok_or("task-move: a gathered box went missing")?;
-        boxes += &rewrite::box_line(&b.text, o, n, closing, &m.moved);
-        if let Some(sec) = old.sections.get(o) {
-            let from = rewrite::origin(&b.text, closing);
-            let new_sec = rewrite::section(sec, o, n, &from, closing, &m.moved);
-            reviewed(
-                &mut rec,
-                old,
-                (o, n),
-                (sec, &new_sec),
-                (&from, closing, &m.moved),
-            );
-            new_plan += &new_sec;
+        let new = (num.as_str(), n.as_str());
+        let from = rewrite::origin_of(b, closing);
+        let on = m.crossing.get(&id_key(o)).map_or(&[][..], Vec::as_slice);
+        if b.own {
+            put_file(dir, b, new, m, on)?;
+        } else {
+            boxes += &rewrite::box_line(&b.text, o, new, closing, &m.moved, on);
+            if let Some(sec) = old.sections.get(o) {
+                new_plan += &rewrite::section(sec, o, new, &from, closing, &m.moved);
+            }
         }
+        froms.push(from);
         let _ = writeln!(out, "task-move: {closing} {o} -> {num} {n}");
     }
     let tasks = std::fs::read_to_string(dir.join("tasks.md")).unwrap_or_default();
-    write_file(&dir.join("tasks.md"), with_boxes(&tasks, &boxes).as_bytes())?;
+    if !boxes.is_empty() {
+        write_file(&dir.join("tasks.md"), with_boxes(&tasks, &boxes).as_bytes())?;
+    }
     if !new_plan.is_empty() {
         let p = std::fs::read_to_string(dir.join("plan.md")).unwrap_or_default();
         write_file(&dir.join("plan.md"), appended(&p, &new_plan).as_bytes())?;
+    }
+    // the reviews after the sections: each is recorded under its section's digest as the successor's whole plan now reads
+    let now = task_sections(&plan_parts::full(dir));
+    for (pair, from) in pairs.iter().zip(&froms) {
+        reviewed(&mut rec, (old, &now), pair, (from, &num, closing), &m.moved);
     }
     write_file(
         &dir.join("plan-review.json"),
@@ -443,34 +489,44 @@ fn carry_into(m: &Settled, old: &OldPlan, k: usize, out: &mut String) -> Result<
     Ok(())
 }
 
-// Task `o`'s review record and block reviews carried into `rec` as `n`'s: `secs` is its old and new section, `how` the origin, the
-// closing feature and the moves its block headings are rewritten by.
+// Task `o`'s review record and block reviews carried into `rec` as `n`'s: `plans` are the closing feature's plan and the successor's
+// sections as they now read, `how` the origin its block headings are rewritten by, the successor's number and the closing feature's.
 fn reviewed(
     rec: &mut Value,
-    old: &OldPlan,
-    (o, n): (&str, &str),
-    secs: (&str, &str),
-    how: (&str, &str, &Moved),
+    plans: (&OldPlan, &BTreeMap<String, String>),
+    (o, n): &(String, String),
+    how: (&str, &str, &str),
+    moved: &Moved,
 ) {
-    let (from, closing, moved) = how;
+    let ((old, now), (from, to, closing)) = (plans, how);
+    let Some((was, now)) = old.sections.get(o).zip(now.get(n)) else {
+        return;
+    };
+    let hex = |text: &str| sha256::hex(text.as_bytes());
     let old_ref = format!("{closing} {o}");
     if let Some(entry) = old.review["tasks"].get(o) {
-        let (was, now) = (
-            sha256::hex(secs.0.as_bytes()),
-            sha256::hex(secs.1.as_bytes()),
-        );
-        rec["tasks"][n] = rewrite::record(entry, &old_ref, o, n, &was, &now);
+        let recorded = entry["section_sha256"].as_str().unwrap_or_default();
+        let was = if is_of(recorded, was, hex) {
+            recorded.to_owned()
+        } else {
+            hex(was)
+        };
+        rec["tasks"][n] = rewrite::record(entry, &old_ref, o, n, &was, &hex(now));
     }
     let new_blocks: BTreeMap<String, String> =
-        blocks(secs.1).into_iter().map(|(k, b, _)| (k, b)).collect();
+        blocks(now).into_iter().map(|(k, b, _)| (k, b)).collect();
     for (key, entry) in old.review["blocks"].as_object().into_iter().flatten() {
-        let new_key = rewrite::section(key, o, n, from, closing, moved);
+        let new_key = rewrite::section(key, o, (to, n), from, closing, moved);
         let Some(body) = new_blocks.get(&new_key).filter(|_| new_key != *key) else {
             continue;
         };
         let mut e = entry.clone();
         let was = entry["sha256"].as_str().unwrap_or_default();
-        if old.blocks.get(key).is_some_and(|b| block_sha(b) == was) {
+        if old
+            .blocks
+            .get(key)
+            .is_some_and(|b| is_of(was, b, block_sha))
+        {
             e["sha256"] = json!(block_sha(body));
         }
         e["moved_from"] = json!({"task": old_ref, "sha256": was});
@@ -484,6 +540,7 @@ fn ticked(d: &Path, found: &gather::Found, moved: &Moved, date: &str) -> Result<
         .copies
         .values()
         .flatten()
+        .filter(|b| !b.own)
         .map(|b| b.file.as_str())
         .collect();
     for file in files {
@@ -510,6 +567,20 @@ fn ticked(d: &Path, found: &gather::Found, moved: &Moved, date: &str) -> Result<
             })
             .collect();
         write_file(&path, new.as_bytes())?;
+    }
+    Ok(())
+}
+
+// Each moved task that is a file of its own closed in `d` as moved, as `make task-withdraw` closes one.
+fn closed(d: &Path, found: &gather::Found, moved: &Moved, date: &str) -> Result<(), String> {
+    let files = task_view::of_dir(d);
+    for file in files.iter().filter(|f| f.open) {
+        let id = task_view::own_id(file);
+        let own = found.open.iter().any(|b| b.own && b.id == id);
+        if let Some((f, n)) = moved.get(&id_key(id)).filter(|_| own) {
+            let said = format!("{date}: moved to {f} {n}");
+            task_view::close(d, file, &[(task_view::WITHDRAWN, &said)])?;
+        }
     }
     Ok(())
 }

@@ -831,6 +831,7 @@ mod mended;
 mod mends;
 mod on_top;
 mod pin;
+mod placed;
 mod promoted;
 mod reported;
 mod rest;
