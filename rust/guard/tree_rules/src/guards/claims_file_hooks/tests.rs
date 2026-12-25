@@ -156,3 +156,193 @@ fn a_quoted_script_is_a_touch_wherever_it_stands() {
     let after = format!("make task-add F=1 TITLE=\"x | awk\" MSG='cp to {F}'");
     assert_eq!(bash(&after), None);
 }
+
+// `cmd` with each word `S` written as the sheet's path.
+fn on_sheet(cmd: &str) -> String {
+    l7r_base::regex::build(r"\bS\b")
+        .expect("the pattern")
+        .replace_all(cmd, F)
+        .into_owned()
+}
+
+fn refused(cmd: &str) {
+    let cmd = on_sheet(cmd);
+    assert_eq!(bash(&cmd).as_deref(), Some("Bash"), "{cmd}");
+}
+
+fn passes(cmd: &str) {
+    let cmd = on_sheet(cmd);
+    assert_eq!(bash(&cmd), None, "{cmd}");
+}
+
+// The programs the guard's old list of readers and writers left out (523 T77), one no list would hold, and each redirect.
+// Asserts LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused.
+#[test]
+fn any_program_given_the_sheet_opens_it() {
+    for c in [
+        "cut -d'|' -f1 S",
+        "sort S",
+        "sort -o S x",
+        "tac S",
+        "dd if=x of=S",
+        "ln -sf x S",
+        "some-new-tool S",
+        "sudo -u x tac S",
+        "echo x >S",
+        "echo x &> \"S\"",
+        "ls >| S",
+        "(ls; ls x) > S",
+        "wc -l < S",
+        "git log > S",
+        "if true; then tac S; fi",
+        "python3 tool.py S",
+        "bash tool.sh S",
+    ] {
+        refused(c);
+    }
+}
+
+// A command in a command, and a name that holds the sheet, are read as the command they run.
+// Asserts LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused.
+#[test]
+fn the_sheet_is_followed_into_what_runs() {
+    for c in [
+        "bash -c \"bash -c 'tac S'\"",
+        "bash <<'EOF'\ntac S\nEOF",
+        "flock /tmp/l -c 'tac S'",
+        "find S -delete",
+        "find . -name RESEARCH-CLAIMS.md -exec tac {} \\;",
+        "find . -exec tac S \\;",
+        "echo S | xargs tac",
+        "X=S; tac $X",
+        "export X=S && cut -f1 \"${X}\"",
+        "X=S; echo y > $X",
+        "for f in a S; do tac \"$f\"; done",
+        "make task-add TITLE=\"x `tac S`\"",
+        "make task-add TITLE=\"x $(tac S)\"",
+    ] {
+        refused(c);
+    }
+    for c in [
+        "bash <<'EOF'\necho S\nEOF",
+        "find . -name RESEARCH-CLAIMS.md",
+        "find . -exec ls S \\;",
+        "find . -name x -delete",
+        "echo S | xargs ls",
+        "echo S | tac",
+        "X=S; echo $X; tac $XY",
+        "X=S; tac other.md",
+        "for f in a b; do echo S; done",
+    ] {
+        passes(c);
+    }
+    // an unclosed quote is no command bash runs: its words are read apart, the safe side
+    refused("tac \"never closed S");
+}
+
+// Asserts LARGE_FILE_EDITED_BY_TOOL.mention_passes.
+#[test]
+fn a_listing_with_a_redirect_elsewhere_is_a_mention() {
+    for c in [
+        "ls -la S 2>&1",
+        "ls -la S 2>&1 | head -20; ls /x 2>&1",
+        "ls S > /tmp/out.txt",
+        "ls S 2>/dev/null",
+        "stat S >/dev/null 2>&1",
+        "test -f S && echo yes",
+        "cat x <<< S",
+        "tac x # not S",
+        "make lines FILE=handoff.md KEY=S",
+        "make task-add TITLE=S >/tmp/o",
+        "cat > /tmp/note.md <<'EOF'\nnever cat S > x\nEOF",
+    ] {
+        passes(c);
+    }
+}
+
+// Asserts LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused.
+// Asserts LARGE_FILE_EDITED_BY_TOOL.mention_passes.
+#[test]
+fn a_searchs_pattern_is_told_from_its_files() {
+    for c in [
+        "grep -A 3 x S",
+        "grep -e x S",
+        "grep --regexp=x S",
+        "grep -f S docs",
+        "grep -rn x --include=RESEARCH-CLAIMS.md .",
+        "rg RESEARCH-CLAIMS.md S",
+    ] {
+        refused(c);
+    }
+    for c in [
+        "grep -A 3 S docs",
+        "grep -rn -e S docs",
+        "grep --regexp=S docs",
+        "grep -rn x --exclude=RESEARCH-CLAIMS.md .",
+    ] {
+        passes(c);
+    }
+}
+
+// Asserts LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused.
+// Asserts LARGE_FILE_EDITED_BY_TOOL.mention_passes.
+#[test]
+fn a_sed_or_awk_script_opens_only_what_it_reads_or_writes() {
+    for c in [
+        "sed -n 5p S",
+        "sed -e 's/a/b/' S",
+        "sed -n 'w S' x",
+        "sed 's/a/b/w S' x",
+        "sed '$r S' x",
+        "awk '{print $1}' S",
+        "awk -f S x",
+        "awk 'BEGIN{while((getline l < \"S\")>0) print l}'",
+        "awk -v f=S 'BEGIN{print > f}'",
+    ] {
+        refused(c);
+    }
+    for c in [
+        "sed -i 's#/x/RESEARCH-CLAIMS.md#/y/RESEARCH-CLAIMS.md#' tests/a.sh",
+        "sed -i -e 's|a|see S|' x",
+        "sed -i 's|a|or S|' x",
+        "awk '/RESEARCH-CLAIMS.md/' docs/a.md",
+        "awk '$1 > 2 {print \"S\"}' docs/a.md",
+    ] {
+        passes(c);
+    }
+}
+
+// Asserts LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused.
+#[test]
+fn a_script_that_opens_the_sheet_is_a_touch() {
+    for c in [
+        "python3 - <<'EOF'\nprint(open('S').read())\nEOF",
+        "python3 - <<'EOF'\nfrom pathlib import Path\np = Path('S')\np.write_text('x')\nEOF",
+        "python3 - <<'EOF'\np = 'S'\ns = open(p).read()\nEOF",
+        "python3 - <<'EOF'\nfor p in ['a', 'S']:\n    open(p, 'w')\nEOF",
+        "python3 -c \"import os; os.system('tac S')\"",
+        "python3 -c \"import shutil; shutil.copy('S', 'x')\"",
+        "perl -pi -e 's/a/b/' S",
+        "perl -e 'open(F, \">>S\"); print F 1'",
+        "perl -e 'open(F, \"tac S |\")'",
+        "node -e 'fs.readFileSync(\"S\")'",
+    ] {
+        refused(c);
+    }
+}
+
+// Asserts LARGE_FILE_EDITED_BY_TOOL.mention_passes.
+#[test]
+fn a_script_editing_another_file_only_names_the_sheet() {
+    for c in [
+        "python3 - <<'EOF'\np = 'a.rs'\ns = open(p).read()\ns = s.replace('RESEARCH-CLAIMS.md', 'S')\nopen(p, 'w').write(s)\nEOF",
+        "python3 - <<'EOF'\nold = 'S'\nnew = 'x'\ns = open('a.rs').read()\nassert old in s\nbold = 1\nopen('a.rs', 'w').write(s.replace(old, new))\nEOF",
+        "python3 - <<'EOF'\n# cat S > x\ns = open('a.sh').read()\ns += \"\"\"for c in \"cat S\"; do\n\"\"\"\nopen('a.sh', 'w').write(s)\nEOF",
+        "python3 -c \"print('S' in open('a.md').read())\"",
+        "python3 -c \"import os; os.system('ls S')\"",
+        "perl -0pi -e 's#/x/RESEARCH-CLAIMS\\.md#S#g' a.rs",
+        "perl -ne 'print if $_ eq \"S\"' a.rs",
+    ] {
+        passes(c);
+    }
+}

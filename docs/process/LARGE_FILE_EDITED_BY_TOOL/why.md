@@ -16,19 +16,19 @@ that reach. The Grep tool is not covered, so a search of the sheet by it passes:
 routes to refuse (Edit, Write, a shell write, `make append`, `cat`, Read, `make lines`), and no source says why Grep is not among them.
 It has no escape because no repair needs one: the tool reads
 every old line, only appends, holds a lock that ends with its process, and can release any claim, so a wrong line is put right by
-a later one. Instead of opening the sheet, ask with `make research-claims` and claim with `make research-claim`. The code does less
-than the rule: it knows readers and writers by a list of program names, so `cut`, `sort`, `tac`, `dd` and `ln` on the sheet pass.
-That is a fault of the code, filed.
+a later one. Instead of opening the sheet, ask with `make research-claims` and claim with `make research-claim`. The guard
+lists the few programs that open nothing (`echo`, `ls`, `stat`) and not those that do, so a program it has never met is refused. It
+does not read a name the command computes (`cat RESEARCH*`) nor what a script file holds.
 
 `mention_passes` is there because the sheet's name turns up in task titles, commit messages and searches of the docs, which open
 nothing. A quoted argument of several words is a mention; three quotes are still read, since each can open the file: a lone quoted
 path, a script handed to a program such as `awk`, `python3` or `bash -c`, and a double quote that runs a command inside it. Any word
 of the pipeline segment counts, so wrappers such as `xargs` need no list. Git is passed whole, for the sake of its commit
 messages, and however it is spelled: the shared reader says which program a command runs, so this guard reads a program as the
-guards beside it do. A search passes when the sheet is its pattern and is refused when the sheet is the file searched. The code
-refuses more than the rule here: a listing of the sheet with `2>&1` reads as a redirect into it, and a script that edits another
-file and has the sheet's name in its text reads as a touch. That too is a fault, filed; until it is mended, drop the redirect, or
-make the edit with the Edit tool.
+guards beside it do. A search passes when the sheet is its pattern and is refused when the sheet is the file searched. A
+redirect counts only where the sheet is its own target, so a listing with `2>&1` passes. A script that edits another file and has the
+sheet's name in its text passes too: it is refused where it opens the sheet, or uses the sheet's path in a way the guard cannot tell
+from opening it. If such a script is refused, make the edit with the Edit tool.
 
 `live_claims_printed` stops at the questions asked, so the answer stays a few lines however long the sheet grows. An old line that
 names a question by its former page and section is matched too, since the sheet still holds lines from before questions were

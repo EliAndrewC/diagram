@@ -19,7 +19,9 @@ echo "1. every hand route to the sheet is refused, naming the tool"
 # Asserts LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused.
 for c in "cat $SHEET" "grep -n 0060 $SHEET" "tail -5 $SHEET" "echo 'x | 376 | Q=0060' >> $SHEET" "sed -i 's/a/b/' $SHEET" \
          "make lines FILE=$SHEET KEY=homesteads" "make append FILE=$SHEET LINE='x | 376 | Q=0060'" \
-         "echo x | awk 'BEGIN{print \"x\" > \"$SHEET\"}'" "echo \"\$(cat $SHEET)\""; do
+         "echo x | awk 'BEGIN{print \"x\" > \"$SHEET\"}'" "echo \"\$(cat $SHEET)\"" \
+         "cut -d'|' -f1 $SHEET" "sort -o $SHEET x" "tac $SHEET" "dd if=x of=$SHEET" "ln -sf x $SHEET" "ls > $SHEET" \
+         "S=$SHEET; tac \$S" $'python3 - <<\'EOF\'\nopen("'"$SHEET"$'", "w")\nEOF'; do
   bash_cmd "$c"
   [ "$RC" -eq 2 ] && seen OUT -q 'make research-claims Q=' && ok "refused: ${c:0:40}" || no "passed: $c" "(rc=$RC)"
 done
@@ -41,7 +43,9 @@ echo "3. a MENTION is not an invocation; there is no escape; a refusal is record
 # Asserts LARGE_FILE_EDITED_BY_TOOL.mention_passes.
 # Asserts LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused.
 for c in 'grep -rn "RESEARCH-CLAIMS" docs/' 'grep -rn RESEARCH-CLAIMS.md docs/' "git -C /x commit -m 'the sheet RESEARCH-CLAIMS.md is tooled now'" "echo see RESEARCH-CLAIMS.md in the docs" \
-         "make task-add F=463 TITLE=\"a cp of $SHEET was refused\""; do
+         "make task-add F=463 TITLE=\"a cp of $SHEET was refused\"" "ls -la $SHEET 2>&1" "sed -i 's#/x/RESEARCH-CLAIMS.md#$SHEET#' tests/a.sh" \
+         "perl -0pi -e 's#/x/RESEARCH-CLAIMS.md#$SHEET#' a.rs" \
+         $'python3 - <<\'EOF\'\ns = open("a.rs").read()\nopen("a.rs", "w").write(s.replace("RESEARCH-CLAIMS.md", "'"$SHEET"$'"))\nEOF'; do
   bash_cmd "$c"
   [ "$RC" -eq 0 ] && ok "a mention passes: ${c:0:40}" || no "a mention was refused: $c" "(rc=$RC)"
 done

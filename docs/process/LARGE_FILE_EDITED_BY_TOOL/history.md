@@ -104,3 +104,14 @@
 - **Rejected**: keeping the narrower words and calling the wider reach a fault of the code: 523 T99, filed for it, was withdrawn on
   that ruling.
 - **Reopens**: a sweep releases a claim still in use on a feature whose review is pending, and another tree takes its questions.
+
+## 2026-12-24: the guard reads the place the sheet's name stands in (523 T77)
+
+- **Weighed**: the two faults 523 T05 found. Both came from one pattern: a list of the programs that open a file, with any `<` or `>`
+  near the sheet's name counted as a redirect into it.
+- **Taken**: `sheet_hand_refused` and `mention_passes` stand as decided and the code now holds both. The list is turned round, to the
+  programs that open nothing; a redirect counts by its own target, and a script by what it opens. Shell strings, heredocs, `xargs`,
+  `find -exec` and variables holding the path are followed.
+- **Rejected**: adding `cut`, `sort`, `tac`, `dd` and `ln` to the list: the next program would pass as they did. Refusing git's
+  reading forms, as a plan review asked: the card names a git command among the mentions, and that rule was not in question.
+- **Reopens**: the conditions of the entry "two faults of the guard found at its conversion" hold from this task's landing.

@@ -840,6 +840,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "round-arbiter"
+  },
+  "### T77 (the claims-file guard reads less and more than LARGE_FILE_EDITED_BY_TOOL decided)": {
+   "sha256": "869ef54dd23ad17ec058f0d71030d4e3baff59c387ebf241f4074b88acd36746",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T77 Approach (checklist part A)": {
+   "sha256": "9932a2bd66cac0e4994e5d291deeacb6766f54c4f0821e157de903247123c9ef",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2041,6 +2053,162 @@
    ],
    "tasks": [
     "T37"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T77 (the claims-file guard reads less and more than LARGE_FILE_EDITED_BY_TOOL decided)",
+    "### T77 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T77-D1",
+     "summary": "The program list is turned round: the sheet as an operand (or of=) is a touch for every program but those that open nothing; a redirect into the sheet is a touch for every program",
+     "class": "within",
+     "why": "The task line's first fault is the VERB list missing programs; this answers the cause. git's place among the exempt is judged apart, T77-D5."
+    },
+    {
+     "id": "T77-D2",
+     "summary": "Mentions pass: a redirect elsewhere, a quoted argument of several words, a search pattern, script text that does not open the sheet",
+     "class": "within",
+     "why": "The task line's second fault, against mention_passes. A use the reading cannot place counts as a touch, so the opening is not widened. The 475 T05 decision cited for the quoted argument is not in the bundle and was not checked."
+    },
+    {
+     "id": "T77-D3",
+     "summary": "The same reading reaches sh -c, eval, a heredoc fed to a shell, find -exec, xargs, and a variable or for name holding the sheet",
+     "class": "within",
+     "why": "Other sites of the same cause; a shell command opening the sheet is what the task line names."
+    },
+    {
+     "id": "T77-D4",
+     "summary": "Left as a limit: a name the command computes (a glob, a path joined in a script) and a script file's own content are not read",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged by case. A path joined in a script and a script file's content: the name is not in the command, and what a program will compute cannot be read in general from its text. A glob: could be matched, but the plan quotes the rule as naming the file 'with its .md', which leaves it outside the rule. That quotation is taken from the plan: the card is not in the bundle. If the card does not say it, the glob case is not legitimate."
+    },
+    {
+     "id": "T77-D5",
+     "summary": "git is counted among programs that open nothing and passed whole, but for a redirect into the sheet",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The premise is false: in a scratch repository, git diff --no-index /dev/null <file> and git grep --no-index printed a named untracked file, and git checkout -- <file> discarded a tracked file's edit. So a program opens or overwrites the sheet by hand and passes, the fault the task line files against sheet_hand_refused. The plan gives only 'Kept' as its reason, and keeping existing behavior is not one. Git forms that only record or list the file (add, commit, status, log) may pass; the whole program may not, unless the decision's own words exempt it, which the bundle does not show and the plan does not quote."
+    },
+    {
+     "id": "T77-D6",
+     "summary": "Kept: the refusal's words, the file tools' half, no escape; no rule or card changes; why.md and history.md say what the code now does",
+     "class": "within",
+     "why": "The task line asks for the code to meet the decision, not for the decision to change."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T77 (the claims-file guard reads less and more than LARGE_FILE_EDITED_BY_TOOL decided)",
+    "### T77 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T77-D1",
+     "summary": "The program list is turned round: the sheet as an operand (or of=<sheet>) is a touch for every program but those that open nothing, and a redirect whose target is the sheet is a touch for every program",
+     "class": "within",
+     "why": "The task asks that a program the VERB list does not name (cut, sort, tac, dd of=, ln -f) no longer pass; this covers all five and any other."
+    },
+    {
+     "id": "T77-D2",
+     "summary": "A redirect elsewhere, a quoted argument of several words, a search's pattern, and a script that only names the sheet as text are mentions and pass; a script use it cannot place counts as a touch",
+     "class": "within",
+     "why": "The task asks that the listing with 2>&1 and the sed, perl and heredoc scripts editing another file pass; the unplaceable case falls to the refusal, so sheet_hand_refused is not weakened."
+    },
+    {
+     "id": "T77-D3",
+     "summary": "The same reading reaches -c strings, eval, heredocs fed to a shell, find -exec, xargs and a variable or for name holding the sheet, each with a case",
+     "class": "within",
+     "why": "Other ways to the same fault the task names; nothing is taken from it."
+    },
+    {
+     "id": "T77-D4",
+     "summary": "Left as a limit: a name the command computes (a glob, a path joined in a script) and a script file's own content are not read",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task measures the guard against what LARGE_FILE_EDITED_BY_TOOL decided, and the block now quotes the decision's bound: the sheet's file name, with its .md, as an operand, a redirect's target or the make file. A computed name is outside that bound, and none of the task's named cases is left out. Ruled the same in round 1."
+    },
+    {
+     "id": "T77-D5",
+     "summary": "git is passed whole, however it is spelled, but for a shell redirect into the sheet",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Round 1 refused this as an exemption the plan gave no source for. The block now quotes one: mention_passes names a git command among what passes, and why.md says git is passed whole, however it is spelled. The task asks the guard to read neither less nor more than that decision, so refusing git here would read more than decided; the exemption is the yardstick's own, not the plan's. The redirect is the shell's write and stays refused. Rests on the quotations as the block gives them: the bundle does not carry the decision's text, and the review reads nothing in the repository."
+    },
+    {
+     "id": "T77-D6",
+     "summary": "The refusal's words, the file tools' half and the lack of an escape are kept; why.md's two filed-fault passages and history.md are updated and the card stands",
+     "class": "within",
+     "why": "The task changes what the guard reads, not the rule; the texts follow the fix."
+    },
+    {
+     "id": "T77-D7",
+     "summary": "Done means the five programs refused and the listing and three script mentions passed, through the hook, with cases in tests/hooks/test-claims-file-hooks.sh and unit cases",
+     "class": "within",
+     "why": "Covers every case the task line names and the test file it asks for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T77 (the claims-file guard reads less and more than LARGE_FILE_EDITED_BY_TOOL decided)",
+    "### T77 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T77-D1",
+     "summary": "The program list is turned round: the sheet as an operand (or of=<sheet>) is a touch for every program but those that open nothing, and a redirect whose target is the sheet is a touch for every program",
+     "class": "within",
+     "why": "The task asks that a program the VERB list does not name (cut, sort, tac, dd of=, ln -f) no longer pass; this covers all five and any other."
+    },
+    {
+     "id": "T77-D2",
+     "summary": "A redirect elsewhere, a quoted argument of several words, a search's pattern, and a script that only names the sheet as text are mentions and pass; a script use it cannot place counts as a touch",
+     "class": "within",
+     "why": "The task asks that the listing with 2>&1 and the sed, perl and heredoc scripts editing another file pass; the unplaceable case falls to the refusal, so sheet_hand_refused is not weakened."
+    },
+    {
+     "id": "T77-D3",
+     "summary": "The same reading reaches -c strings, eval, heredocs fed to a shell, find -exec, xargs and a variable or for name holding the sheet, each with a case",
+     "class": "within",
+     "why": "Other ways to the same fault the task names; nothing is taken from it."
+    },
+    {
+     "id": "T77-D4",
+     "summary": "Left as a limit: a name the command computes (a glob, a path joined in a script) and a script file's own content are not read",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task measures the guard against what LARGE_FILE_EDITED_BY_TOOL decided, and the block now quotes the decision's bound: the sheet's file name, with its .md, as an operand, a redirect's target or the make file. A computed name is outside that bound, and none of the task's named cases is left out. Ruled the same in round 1."
+    },
+    {
+     "id": "T77-D5",
+     "summary": "git is passed whole, however it is spelled, but for a shell redirect into the sheet",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Round 1 ruled this NOT LEGITIMATE (its reason is not in the bundle); the block judged then quoted no source for the exemption. It now quotes one: mention_passes names a git command among what passes, and why.md says git is passed whole, however it is spelled. The task asks the guard to read neither less nor more than that decision, so refusing git here would read more than decided; the exemption is the yardstick's own, not the plan's. The redirect is the shell's write and stays refused. Rests on the quotations as the block gives them: the bundle does not carry the decision's text, and the review reads nothing in the repository."
+    },
+    {
+     "id": "T77-D6",
+     "summary": "The refusal's words, the file tools' half and the lack of an escape are kept; why.md's two filed-fault passages and history.md are updated and the card stands",
+     "class": "within",
+     "why": "The task changes what the guard reads, not the rule; the texts follow the fix."
+    },
+    {
+     "id": "T77-D7",
+     "summary": "Done means the five programs refused and the listing and three script mentions passed, through the hook, with cases in tests/hooks/test-claims-file-hooks.sh and unit cases",
+     "class": "within",
+     "why": "Covers every case the task line names and the test file it asks for."
+    }
    ]
   }
  ]
