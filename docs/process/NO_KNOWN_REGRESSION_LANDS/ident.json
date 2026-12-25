@@ -1,13 +1,28 @@
 {
   "label": "RULED",
   "summary": "Work that broke something is not done and does not land until the break is mended, taken out or waived",
+  "values": [
+    {"name": "SEEDS", "value": 48, "date": "2026-10-17", "measurement": null, "at": "rust/gate/crates/cohort/src/cohort.rs:SEEDS#1"}
+  ],
   "triggers": [
+    {
+      "kind": "event",
+      "case": "the port switch thrown to integrated, or a roller that writes the landing cohort's record"
+    },
     {
       "kind": "event",
       "case": "a break found on main that the session landing it had seen"
     }
   ],
   "enforcement": [
+    {
+      "kind": "tool",
+      "what": "scripts/gates/cohort-gate.sh, run by scripts/sync-with-main.sh on a gated push, refuses engine work whose landing cohort is missing or holds a seed that got worse"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/cohort/src/cohort.rs decides it, and cohort/known.rs beside it reads each seed against its baseline"
+    },
     {
       "kind": "checklist",
       "what": "item 10 of part C of docs/process/approach-checklist.md"
@@ -18,5 +33,27 @@
       "kind": "tool",
       "what": "the arbiter's rows that speak of a regression, counted by the search in a run's commands.txt"
     }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/cohort/src/cohort/tests.rs::counter_only_needs_every_engine_file_a_modification_of_the_same_bytes", "why": "what makes two engines the same, or a file engine code, before any cohort is judged"},
+    {"tests": "rust/gate/crates/cohort/src/cohort/tests.rs::the_command_line_finds_no_counter_only_delta_with_none_past_main", "why": "what makes two engines the same, or a file engine code, before any cohort is judged"},
+    {"tests": "rust/gate/crates/cohort/src/cohort/tests.rs::the_key_is_kept_a_same_text_is_equal_and_no_origin_reads_main", "why": "what makes two engines the same, or a file engine code, before any cohort is judged"},
+    {"tests": "rust/gate/crates/cohort/src/cohort/tests.rs::two_pairs_in_one_run_each_read_their_own_versions", "why": "what makes two engines the same, or a file engine code, before any cohort is judged"},
+    {"tests": "rust/gate/crates/cohort/src/cohort/tests.rs::the_landing_engine_is_the_old_codeid_list", "why": "what makes two engines the same, or a file engine code, before any cohort is judged"},
+    {"tests": "rust/gate/crates/cohort/src/cohort/tests.rs::a_malformed_port_entry_closes_to_the_committed_state", "why": "how the port switch's file and the command line's other verbs are read"},
+    {"tests": "rust/gate/crates/cohort/src/cohort/tests.rs::the_command_line_answers_the_seed_and_key_verbs", "why": "how the port switch's file and the command line's other verbs are read"},
+    {"tests": "rust/gate/crates/cohort/src/cohort/tests.rs::the_command_line_answers_the_switch_and_gate_verbs", "why": "how the port switch's file and the command line's other verbs are read"},
+    {"tests": "rust/gate/crates/cohort/src/cohort/tests.rs::the_seeds_a_row_lists_are_read_from_its_words", "why": "what a run of make cohort prints beside its seeds: the found rows and the task checklist it owes, which hold no push"},
+    {"tests": "rust/gate/crates/cohort/src/cohort/tests.rs::a_failing_seed_an_open_row_lists_is_named_and_a_closed_row_is_not", "why": "what a run of make cohort prints beside its seeds: the found rows and the task checklist it owes, which hold no push"},
+    {"tests": "rust/gate/crates/cohort/src/cohort/tests.rs::a_seed_newly_failing_owes_part_b_and_a_baseless_one_is_no_news", "why": "what a run of make cohort prints beside its seeds: the found rows and the task checklist it owes, which hold no push"},
+    {"tests": "rust/gate/crates/cohort/src/cohort/tests.rs::a_cohort_with_a_newly_failing_seed_prints_what_is_owed_only_when_a_task_is_in_flight", "why": "what a run of make cohort prints beside its seeds: the found rows and the task checklist it owes, which hold no push"},
+    {"tests": "rust/gate/crates/cohort/src/cohort/tests.rs::a_repository_with_no_cohort_prints_nothing_owed", "why": "what a run of make cohort prints beside its seeds: the found rows and the task checklist it owes, which hold no push"},
+    {"tests": "rust/gate/crates/cohort/src/cohort/tests.rs::a_seed_is_newly_failing_only_against_a_baseline_on_main", "why": "what a run of make cohort prints beside its seeds: the found rows and the task checklist it owes, which hold no push"},
+    {"tests": "rust/gate/crates/cohort/src/cohort/tests.rs::a_cohort_with_a_newly_failing_seed_owes_part_b_and_a_fit_failure_the_room_table", "why": "what a run of make cohort prints beside its seeds: the found rows and the task checklist it owes, which hold no push"},
+    {"tests": "rust/gate/crates/cohort/src/cohort/tests.rs::the_room_table_renders_and_a_fit_failure_is_named", "why": "the room table and the report of make cohort-seeds, which hold no push"},
+    {"tests": "rust/gate/crates/cohort/src/cohort/tests.rs::the_seed_report_names_each_failure_the_span_and_the_rate", "why": "the room table and the report of make cohort-seeds, which hold no push"},
+    {"tests": "rust/gate/crates/cohort/src/cohort/tests.rs::a_roll_over_an_uncommitted_engine_diff_is_stamped", "why": "how a record is stamped and its values read"},
+    {"tests": "rust/gate/crates/cohort/src/cohort/tests.rs::a_record_s_values_read_as_python_read_them", "why": "how a record is stamped and its values read"},
+    {"tests": "rust/gate/crates/cohort/src/cohort/tests/e2e.rs", "why": "what makes two engines the same, or a file engine code, before any cohort is judged"}
   ]
 }

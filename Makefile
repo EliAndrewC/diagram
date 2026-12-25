@@ -285,6 +285,7 @@ cohort:         ## [maps] roll N cohort seeds through the Rust driver, one line 
 # with no rule - `make land` at `integrated` ran it, passed having rolled nothing, and landed. `make cohort` (the Rust driver) writes no
 # such record, so it cannot stand in. Feature 444 FR-023 brings the landing cohort back when the switch is thrown to `integrated`; until a
 # roller writes that record, the target refuses rather than pass. At rust-only nothing calls it: `make land` skips it, cohort-gate.sh notes it.
+# PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_required
 cohort-landing: ## [maps] the landing cohort a GATED landing owes at the port switch's `integrated` (feature 386, 444 FR-023): REFUSES - no roller writes its .git/l7r-records/cohort-log/ record since the Python driver was deleted (444 T39); at rust-only nothing owes it (449 T223)
 	@printf 'cohort-landing: REFUSED - no landing cohort can be rolled. The Python driver that rolled it and wrote its .git/l7r-records/cohort-log/ record is deleted (feature 444 T39), and `make cohort` (the Rust driver) writes no record `l7r-gate cohort check` reads.\nThe port switch stands at %s. At rust-only no landing owes the cohort (444 FR-023) and nothing runs this; at integrated a landing owes it, so a roller writing that record is owed before one can land (or the switch goes back to rust-only: make switches).\n' "$$("$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" cohort port)" >&2; exit 2
 

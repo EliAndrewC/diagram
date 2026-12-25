@@ -28,7 +28,8 @@ pub const USAGE_LOG_TOOL: &str = "cohort_gate";
 // message names what judges a Rust stage instead.
 const RUST_NOW: &str = "nothing writes a Rust stage gate record now; a Rust stage is held to its work budget (`make work-budget`) and to `make done`";
 const COMMAND: &str = "make cohort-landing";
-// The landing cohort's size, fixed and fresh alike.
+// The landing cohort's size, fixed and fresh alike: the number the GM approved (feature 386).
+// PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_required
 const SEEDS: usize = 48;
 const REFUSING: [&str; 3] = [" NEWLY FAILING", " WORSENED", " NO BASELINE"];
 
@@ -401,6 +402,7 @@ fn pick<'r>(repo: &Repo<'_>, recs: &'r [Value]) -> Option<&'r Value> {
         .find(|r| landing_shaped(r, false) && repo.on_engine(r))
 }
 
+// PROCESS: NO_KNOWN_REGRESSION_LANDS.fresh_rate_printed
 fn rate_line(rec: &Value) -> String {
     let block = fresh(rec);
     if block.is_empty() {
@@ -483,6 +485,7 @@ fn rust_landing(root: &Path) -> bool {
 }
 
 // The landing cohort's own answer: (refusals, notes).
+// PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_required
 fn cohort_check(repo: &Repo<'_>) -> (Vec<String>, Vec<String>) {
     let recs = records(repo.root);
     repo.prime_records(&recs);
@@ -528,6 +531,7 @@ fn is_rust_gate_refusal(line: &str) -> bool {
 // (refusals, notes). A landing that changes any file under `rust/`, or any landing at the port switch's `rust-only`, is judged by
 // the Rust stage gate alone, so the cohort's refusals become notes. At `rust-only` that gate's refusals become notes too, because
 // nothing writes its record any more.
+// PROCESS: NO_KNOWN_REGRESSION_LANDS.off_at_rust_only
 fn check(repo: &Repo<'_>) -> (Vec<String>, Vec<String>) {
     let (mut refusals, mut notes) = cohort_check(repo);
     refusals.extend(rust_refusal(repo));

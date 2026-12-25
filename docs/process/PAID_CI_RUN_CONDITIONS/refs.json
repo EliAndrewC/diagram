@@ -68,6 +68,8 @@
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
     "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
+    "docs/process/NO_KNOWN_REGRESSION_LANDS/history.md",
+    "docs/process/NO_KNOWN_REGRESSION_LANDS/refs.json",
     "docs/process/SPEC_VERDICT_READ_ONCE/CLAUDE.md",
     "docs/process/SPEC_VERDICT_READ_ONCE/ident.json",
     "docs/process/SPEC_VERDICT_READ_ONCE/refs.json",

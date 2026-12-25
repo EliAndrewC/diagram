@@ -64,6 +64,7 @@ fn rec(root: &Path, utc: &str, commit: &str, first: i64, bad: &[i64], fresh: i64
     r
 }
 
+// Asserts NO_KNOWN_REGRESSION_LANDS.cohort_required.
 #[test]
 fn which_records_count() {
     let (root, base, head) = work("count", Some("integrated"));
@@ -97,6 +98,7 @@ fn which_records_count() {
 }
 
 // With no landing record the landing is refused, and a record on main's engine ends the baseline owed.
+// Asserts NO_KNOWN_REGRESSION_LANDS.cohort_required.
 #[test]
 fn a_landing_with_no_record_is_refused_and_main_s_record_is_its_baseline() {
     let (root, base, _) = work("regress-none", Some("integrated"));
@@ -108,6 +110,9 @@ fn a_landing_with_no_record_is_refused_and_main_s_record_is_its_baseline() {
     assert!(!needs_baseline(&r));
 }
 
+// Asserts NO_KNOWN_REGRESSION_LANDS.cohort_required.
+// Asserts NO_KNOWN_REGRESSION_LANDS.fresh_rate_printed.
+// Asserts NO_KNOWN_REGRESSION_LANDS.older_failure_apart.
 #[test]
 fn the_check_refuses_a_regression_and_passes_a_pre_existing_failure() {
     let (root, base, head) = work("regress", Some("integrated"));
@@ -125,6 +130,7 @@ fn the_check_refuses_a_regression_and_passes_a_pre_existing_failure() {
     assert!(refusals.is_empty() && notes.iter().any(|n| n.contains("seed 5 PRE-EXISTING")));
 }
 
+// Asserts NO_KNOWN_REGRESSION_LANDS.cohort_required.
 #[test]
 fn a_failing_seed_with_no_baseline_is_refused_and_main_s_is_asked_for() {
     let (root, _, head) = work("nobase", Some("integrated"));
@@ -137,6 +143,7 @@ fn a_failing_seed_with_no_baseline_is_refused_and_main_s_is_asked_for() {
     assert!(needs_baseline(&r));
 }
 
+// Asserts NO_KNOWN_REGRESSION_LANDS.cohort_required.
 #[test]
 fn a_missing_cohort_names_the_pool_maps_the_gate_regenerated() {
     let (root, _, _) = work("maps", Some("integrated"));
@@ -163,6 +170,7 @@ fn counter_only_needs_every_engine_file_a_modification_of_the_same_bytes() {
     assert_eq!(cli(&["counter-only".to_owned()], &root).code, 1);
 }
 
+// Asserts NO_KNOWN_REGRESSION_LANDS.cohort_required.
 #[test]
 fn the_rust_stage_gate_holds_every_engine_landing_and_the_port_switch_reads_it_as_a_rate() {
     let (root, _, _) = work("rust", Some("integrated"));
@@ -186,6 +194,7 @@ fn the_rust_stage_gate_holds_every_engine_landing_and_the_port_switch_reads_it_a
 
 // A record of the engine's failing seeds refuses the landing. The cohort's own refusals are notes here, a rate, because the landing
 // changes a Rust stage.
+// Asserts NO_KNOWN_REGRESSION_LANDS.cohort_required.
 #[test]
 fn a_failing_rust_stage_record_refuses_the_landing_and_is_read_as_a_rate() {
     let (root, _, _) = work("rust-failing", Some("integrated"));
@@ -219,6 +228,7 @@ fn a_failing_rust_stage_record_refuses_the_landing_and_is_read_as_a_rate() {
 
 // The same failing record is a note and refuses nothing at the port switch's `rust-only`, and a passing record on the same engine
 // ends the refusal.
+// Asserts NO_KNOWN_REGRESSION_LANDS.off_at_rust_only.
 #[test]
 fn at_rust_only_a_failing_rust_stage_record_is_a_rate_and_a_passing_one_ends_the_refusal() {
     let (root, _, _) = work("rust-only", Some("integrated"));
@@ -282,6 +292,7 @@ fn say(root: &Path, words: &[&str]) -> crate::Reply {
 }
 
 // The check with no record here; the tests after this one ask the check with records and the other verbs.
+// Asserts NO_KNOWN_REGRESSION_LANDS.cohort_required.
 #[test]
 fn the_command_line_answers_every_verb() {
     let (root, _, _) = work("cli", Some("integrated"));
@@ -289,6 +300,7 @@ fn the_command_line_answers_every_verb() {
     assert!(say(&root, &[]).stdout.contains("REFUSED"));
 }
 
+// Asserts NO_KNOWN_REGRESSION_LANDS.cohort_required.
 #[test]
 fn the_command_line_check_passes_on_main_s_record_and_the_landing_s() {
     let (root, base, head) = work("cli-check", Some("integrated"));
@@ -389,6 +401,7 @@ fn s(n: i64, verdict: &str, counts: &Value, failures: &Value) -> Value {
     json!({"seed": n, "verdict": verdict, "counts": counts, "failures": failures})
 }
 
+// Asserts NO_KNOWN_REGRESSION_LANDS.cohort_required.
 #[test]
 fn each_failing_seed_is_read_against_its_baseline_on_mains_engine() {
     let one = json!({"lane_knots": 1});

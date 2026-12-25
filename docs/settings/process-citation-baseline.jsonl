@@ -27,7 +27,6 @@
 {"file":"rust/gate/crates/claims/src/claims/units.rs","name":"TOKENIZED","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
 {"file":"rust/gate/crates/claims/src/claims/units.rs","name":"SOURCE_READS","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
 {"file":"rust/gate/crates/claims/src/claims/units.rs","name":"ITEM_ASKED","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
-{"file":"rust/gate/crates/cohort/src/cohort.rs","name":"SEEDS","kind":"rust","init":"48"}
 {"file":"rust/gate/crates/cohort/src/cohort/seeds.rs","name":"PINNED","kind":"rust","init":"901..907"}
 {"file":"rust/gate/crates/cohort/src/cohort/seeds.rs","name":"FRESH_BASE","kind":"rust","init":"10_000"}
 {"file":"rust/gate/crates/cohort/src/push.rs","name":"OWN_LINE","kind":"rust","init":"240"}

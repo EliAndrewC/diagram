@@ -120,6 +120,7 @@
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
     "docs/process/NO_KNOWN_REGRESSION_LANDS/CLAUDE.md",
+    "docs/process/NO_KNOWN_REGRESSION_LANDS/history.md",
     "docs/process/NO_KNOWN_REGRESSION_LANDS/refs.json",
     "docs/process/REVIEW_ON_GREEN_GATE/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",

@@ -19,6 +19,7 @@ CO_HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # claims-gate is on a tree with no engine. Keyed on the TARGET, not on l7r/diagram: a fixture holding l7r/diagram wakes every
 # push check that imports the engine.
 grep -qs '^cohort-landing:' "$ROOT/Makefile" || exit 0
+# PROCESS: NO_KNOWN_REGRESSION_LANDS.off_at_rust_only
 # AT rust-only NO LANDING OWES THE COHORT (feature 444 FR-023), so the check is not run (feature 449 T223): `l7r-gate cohort check`
 # turns every refusal into a note there, at 17.7 s warm (measured 2026-11-19) on every GATED push for notes alone. The gate was silent
 # here before T223 only because the Makefile had lost its cohort-landing rule, which the line above keys on.
@@ -26,6 +27,7 @@ if [ "$("$CO_HERE/l7r-gate.sh" cohort port 2>/dev/null)" = rust-only ]; then
   printf '  cohort-gate: the port switch stands at rust-only - no landing cohort owed (feature 444 FR-023)\n'; exit 0
 fi
 
+# PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_escape
 if [ -n "${COHORT_OK:-}" ]; then
   if ! "$CO_HERE/l7r-gate.sh" escape reason-ok <<<"$COHORT_OK" >/dev/null; then
     guard_log cohort-gate blocked "$COHORT_OK" COHORT_OK-no-reason
@@ -44,6 +46,7 @@ fi
 # GUARD_EDIT_OK: feature 430 T04 (D4) - a delta holding no engine code, or a pass already stored for its exact content, is not
 # judged again (`l7r-gate push-gate`); a refusal is never stored
 if why="$("$CO_HERE/l7r-gate.sh" push-gate skip cohort 2>/dev/null)"; then printf '  %s\n' "$why"; exit 0; fi
+# PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_required
 OUT="$("$CO_HERE/l7r-gate.sh" cohort check 2>&1)"; rc=$?
 [ -n "$OUT" ] && printf '%s\n' "$OUT" | grep -v 'REFUSED' | sed 's/^/  /'
 [ "$rc" -eq 0 ] && { "$CO_HERE/l7r-gate.sh" push-gate pass cohort 2>/dev/null; exit 0; }

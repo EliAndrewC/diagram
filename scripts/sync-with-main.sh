@@ -597,6 +597,7 @@ push_cmd() {
   # measured 2026-10-26 (each timed alone, `F430/request.md`) - and the first refusal hid the rest
 # PROCESS: RESEARCH_CLAIMS_CHECKED.owed_refused
   local gates=(entry-gate claims-gate) gdir g failed=()
+# PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_required
   [ "$route" = GATED ] && gates+=(cohort-gate)
   gdir=$(mktemp -d); GATE_SCRATCH=$gdir   # removed by backup_on_exit too, on an interrupt or a die (feature 449 T101)
   for g in "${gates[@]}"; do ( "$ROOT/scripts/gates/$g.sh" > "$gdir/$g.log" 2>&1; echo $? > "$gdir/$g.rc" ) & done

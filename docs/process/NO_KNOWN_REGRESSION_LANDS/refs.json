@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "Makefile",
+      "citation": "# PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_required"
+    },
+    {
       "file": "docs/process/approach-checklist.md",
       "citation": "<!-- PROCESS: NO_KNOWN_REGRESSION_LANDS.regression_asked -->"
     },
@@ -20,18 +24,56 @@
     {
       "file": "docs/process/feature-work/part-2.md",
       "citation": "<!-- PROCESS: NO_KNOWN_REGRESSION_LANDS.three_exits -->"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/cohort.rs",
+      "citation": "// PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_required"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/cohort.rs",
+      "citation": "// PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_required"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/cohort.rs",
+      "citation": "// PROCESS: NO_KNOWN_REGRESSION_LANDS.fresh_rate_printed"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/cohort.rs",
+      "citation": "// PROCESS: NO_KNOWN_REGRESSION_LANDS.off_at_rust_only"
+    },
+    {
+      "file": "scripts/gates/cohort-gate.sh",
+      "citation": "# PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_escape"
+    },
+    {
+      "file": "scripts/gates/cohort-gate.sh",
+      "citation": "# PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_required"
+    },
+    {
+      "file": "scripts/gates/cohort-gate.sh",
+      "citation": "# PROCESS: NO_KNOWN_REGRESSION_LANDS.off_at_rust_only"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_required"
     }
   ],
   "named_by": [
+    "Makefile",
     "docs/process/DEFECTS_FIXED_WHERE_FOUND/refs.json",
     "docs/process/DEFECT_IS_WRONG_OUTCOME/refs.json",
     "docs/process/DEVELOP_KEEPS_TICKED_WORK/history.md",
     "docs/process/DEVELOP_KEEPS_TICKED_WORK/refs.json",
     "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/history.md",
     "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/refs.json",
+    "docs/process/PAID_CI_RUN_CONDITIONS/refs.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
     "docs/process/approach-checklist.md",
-    "docs/process/feature-work/part-2.md"
+    "docs/process/feature-work/part-2.md",
+    "rust/gate/crates/cohort/src/cohort.rs",
+    "rust/gate/crates/cohort/src/cohort/tests.rs",
+    "scripts/gates/cohort-gate.sh",
+    "scripts/sync-with-main.sh"
   ],
   "names": [
     {
@@ -39,19 +81,71 @@
       "name": "docs/process/approach-checklist.md"
     },
     {
+      "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/CLAUDE.md",
+      "name": "scripts/gates/cohort-gate.sh"
+    },
+    {
       "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/history.md",
       "name": "docs/process/feature-work/part-2.md"
+    },
+    {
+      "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/history.md",
+      "name": "scripts/gates/cohort-gate.sh"
+    },
+    {
+      "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/history.md",
+      "name": "specs/closed/features/386-landing-cohort/request.md"
+    },
+    {
+      "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/history.md",
+      "name": "S1381"
+    },
+    {
+      "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/history.md",
+      "name": "444 T39"
+    },
+    {
+      "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/history.md",
+      "name": "449 T223"
     },
     {
       "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/history.md",
       "name": "503 T43"
     },
     {
+      "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/history.md",
+      "name": "523 T14"
+    },
+    {
       "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/ident.json",
       "name": "docs/process/approach-checklist.md"
+    },
+    {
+      "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/ident.json",
+      "name": "rust/gate/crates/cohort/src/cohort.rs"
+    },
+    {
+      "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/ident.json",
+      "name": "rust/gate/crates/cohort/src/cohort/tests.rs"
+    },
+    {
+      "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/ident.json",
+      "name": "rust/gate/crates/cohort/src/cohort/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/ident.json",
+      "name": "scripts/gates/cohort-gate.sh"
+    },
+    {
+      "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/ident.json",
+      "name": "scripts/sync-with-main.sh"
     }
   ],
   "rules": [
+    {
+      "file": "Makefile",
+      "rule": "NO_KNOWN_REGRESSION_LANDS.cohort_required"
+    },
     {
       "file": "docs/process/approach-checklist.md",
       "rule": "NO_KNOWN_REGRESSION_LANDS.regression_asked"
@@ -71,6 +165,50 @@
     {
       "file": "docs/process/feature-work/part-2.md",
       "rule": "NO_KNOWN_REGRESSION_LANDS.three_exits"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/cohort.rs",
+      "rule": "NO_KNOWN_REGRESSION_LANDS.cohort_required"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/cohort.rs",
+      "rule": "NO_KNOWN_REGRESSION_LANDS.fresh_rate_printed"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/cohort.rs",
+      "rule": "NO_KNOWN_REGRESSION_LANDS.off_at_rust_only"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/cohort/tests.rs",
+      "rule": "NO_KNOWN_REGRESSION_LANDS.cohort_required"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/cohort/tests.rs",
+      "rule": "NO_KNOWN_REGRESSION_LANDS.fresh_rate_printed"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/cohort/tests.rs",
+      "rule": "NO_KNOWN_REGRESSION_LANDS.off_at_rust_only"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/cohort/tests.rs",
+      "rule": "NO_KNOWN_REGRESSION_LANDS.older_failure_apart"
+    },
+    {
+      "file": "scripts/gates/cohort-gate.sh",
+      "rule": "NO_KNOWN_REGRESSION_LANDS.cohort_escape"
+    },
+    {
+      "file": "scripts/gates/cohort-gate.sh",
+      "rule": "NO_KNOWN_REGRESSION_LANDS.cohort_required"
+    },
+    {
+      "file": "scripts/gates/cohort-gate.sh",
+      "rule": "NO_KNOWN_REGRESSION_LANDS.off_at_rust_only"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "NO_KNOWN_REGRESSION_LANDS.cohort_required"
     }
   ]
 }
