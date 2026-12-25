@@ -727,6 +727,7 @@ fn the_live_wait_s_seams_each_answer() {
         pick: &Vec::new,
         unheld: &Vec::new,
         waiting: &Vec::new,
+        builds: &|| false,
         heartbeat: None,
     };
     let asked = super::live(&common, &|_| None, &reads, &mut |w| {

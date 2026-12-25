@@ -11,8 +11,8 @@ use serde_json::{json, Value};
 
 use super::super::{line, said, stall, Finding};
 use super::{
-    answer, child, cli, Asked, HandIn, Open, DISPATCH, FAILS, HEARTBEAT, IDLE, KIND, LINE, OFFER,
-    PICK, STALLS, UNHELD, WAITING,
+    answer, child, cli, Asked, HandIn, Open, BUILDS, DISPATCH, FAILS, HEARTBEAT, IDLE, KIND, LINE,
+    OFFER, PICK, STALLS, UNHELD, WAITING,
 };
 
 // [`child`]'s answer where the program it starts ends with `code` (a wait status) and prints `out` and `err`; and the command it started.
@@ -77,6 +77,7 @@ fn an_answer_is_read_back_as_it_was_found() {
             repair_of: None,
             build_half: false
         }])),
+        BUILDS => Ok(json!([true])),
         HEARTBEAT => Ok(json!([{"why": "heartbeat"}])),
         _ => Ok(Value::Null),
     };
@@ -87,6 +88,8 @@ fn an_answer_is_read_back_as_it_was_found() {
     assert_eq!(a.dispatch(), Some(owed));
     assert_eq!(a.waiting()[0].commit, "aa");
     assert_eq!(a.heartbeat(), Some(json!({"why": "heartbeat"})));
+    assert!(a.builds());
+    assert!(!Asked::new(&|_| Err(String::new())).builds());
     let open = |id: &str, why: &str, since| Open {
         id: id.to_owned(),
         why: why.to_owned(),
@@ -151,7 +154,7 @@ fn each_read_is_answered_and_any_other_is_an_error() {
     crate::log::append(common, utc, "eject", &eject).unwrap();
     let none = |_: &str| None;
     for what in [
-        PICK, IDLE, STALLS, LINE, DISPATCH, OFFER, WAITING, HEARTBEAT,
+        BUILDS, PICK, IDLE, STALLS, LINE, DISPATCH, OFFER, WAITING, HEARTBEAT,
     ] {
         let got = answer(common, &none, &shown, what);
         assert!(got.as_ref().is_ok_and(Value::is_array), "{what}: {got:?}");

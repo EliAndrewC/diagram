@@ -521,6 +521,7 @@ fn watched(
         pick: &|| asked.offer(common),
         unheld: &|| asked.unheld(),
         waiting: &|| asked.waiting(),
+        builds: &|| asked.builds(),
         heartbeat: Some(&heartbeat),
     };
     crate::wake::live(common, env, &reads, &mut |wait| {

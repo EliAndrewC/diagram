@@ -12,7 +12,7 @@ use serde_json::{json, Value};
 
 use super::super::tests::{tick, HOLD_S};
 use super::super::{wait, Wait, FIXUP_STALL_S, SETTLE_S, STALL_S, STOPPED};
-use super::{alive, on, owes, wakes, Quiet};
+use super::{alive, builds, on, owes, wakes, Quiet};
 use crate::log;
 
 const RED: &str = "lane: batch lane-437 red again in what one pass fixes (rust/guard lint) - appended to its one fix-up (repair r483) while the runner's builder works on it";
@@ -264,14 +264,14 @@ fn the_lane_is_alive_while_a_run_list_builder_is_in_flight() {
     let common = t.path().join(".git");
     let proc = t.path().join("proc");
     std::fs::create_dir_all(&common).unwrap();
-    assert!(!alive(&common, &proc));
+    assert!(!alive(&common, &|| builds(&common, &proc)));
     let pid = proc.join("4242");
     std::fs::create_dir_all(&pid).unwrap();
     std::fs::write(pid.join("stat"), "4242 (claude) S 1").unwrap();
     std::fs::write(pid.join("environ"), "L7R_LANE_AGENT=run-477-T446\0").unwrap();
     let mv = json!({"move": "run-dispatch", "task": "477 T446", "pid": 4242, "agent_log": "/a/1.log", "marker": "run-477-T446"});
     log::append(&common, "2026-12-13T00:00:00Z", crate::moves::MOVE, &mv).unwrap();
-    assert!(alive(&common, &proc));
+    assert!(alive(&common, &|| builds(&common, &proc)));
 }
 
 // A repair's builder that the runner started, for a batch's fix-up or for the correctness tier's repair, is the lane at work
@@ -301,16 +301,16 @@ fn a_repair_builder_the_runner_started_is_the_lane_at_work_while_it_lives() {
         "owed",
         json!({"batch": "lane-9", "repair": "r7", "line": "brief it", "moved": true, "pid": 4242, "agent_log": "/a/9.log", "builder": "/pool/b1"}),
     );
-    assert!(!alive(&common, &proc));
+    assert!(!alive(&common, &|| builds(&common, &proc)));
     live(4242, "lane-9");
-    assert!(alive(&common, &proc));
+    assert!(alive(&common, &|| builds(&common, &proc)));
     std::fs::remove_dir_all(proc.join("4242")).unwrap();
     // the correctness tier's repair builder, by its own marker
     at(
         "owed",
         json!({"tier": "check", "id": "check-9", "repair": "r8", "line": "red", "moved": true, "pid": 4343, "agent": "check-9-r8", "builder": "/pool/b2"}),
     );
-    assert!(!alive(&common, &proc));
+    assert!(!alive(&common, &|| builds(&common, &proc)));
     live(4343, "check-9-r8");
-    assert!(alive(&common, &proc));
+    assert!(alive(&common, &|| builds(&common, &proc)));
 }

@@ -560,6 +560,7 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         pick: &offer::pick(common),
         unheld: &promotion::unheld_of(common),
         waiting: &|| waiting_on(common),
+        builds: &|| quiet::builds(common, &real::proc()),
         heartbeat: None,
     };
     match live(common, env, &reads, &mut |w| wait(w)) {
@@ -581,6 +582,8 @@ pub struct Reads<'a> {
     pub unheld: &'a dyn Fn() -> Vec<promotion::Open>,
     // The hand-ins waiting on the lane ([`waiting_on`]).
     pub waiting: &'a dyn Fn() -> Vec<HandIn>,
+    // Whether a builder the runner started lives ([`quiet::builds`]).
+    pub builds: &'a dyn Fn() -> bool,
     // [`Wait::heartbeat`].
     pub heartbeat: Option<&'a dyn Fn() -> Option<serde_json::Value>>,
 }
@@ -627,7 +630,7 @@ pub fn live<R>(
     let alive = || locks::held(common) || supervised::held(common, supervised::Which::Lane);
     let idle_lane = || drained::idle(common, reads.pick);
     let origin = l7r_lane::lane_wake::serves_hand_ins(&l7r_lane_facts::knobs::hand_in_base(common));
-    let working = || quiet::alive(common, &real::proc());
+    let working = || quiet::alive(common, reads.builds);
     let w = Wait {
         common,
         poll_s,

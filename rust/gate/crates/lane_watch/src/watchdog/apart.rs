@@ -22,11 +22,12 @@ use serde_json::{json, Value};
 use super::{find, idle, line, reply, stall, Finding};
 use crate::dispatch::run::refused;
 use crate::wake::promotion::{unheld_of, Open};
+use crate::wake::quiet;
 use crate::{locks, offer, real};
 
 // The reads, as the command line names them: the findings of a free tree with work offered, of promotion idle, of the lane's stalls and of
 // the status line's faults, and the dispatch owed; and what the wait asks, the pool's offer, the repairs no builder holds, the hand-ins
-// waiting and the heartbeat's line where one is due.
+// waiting, whether a builder lives and the heartbeat's line where one is due.
 pub const PICK: &str = "pick";
 pub const IDLE: &str = "idle";
 pub const STALLS: &str = "stalls";
@@ -35,6 +36,7 @@ pub const DISPATCH: &str = "dispatch";
 pub const OFFER: &str = "offer";
 pub const UNHELD: &str = "unheld";
 pub const WAITING: &str = "waiting";
+pub const BUILDS: &str = "builds";
 pub const HEARTBEAT: &str = "heartbeat";
 
 // The finding's kind where a read goes on failing.
@@ -121,6 +123,12 @@ impl<'a> Asked<'a> {
     pub fn waiting(&self) -> Vec<HandIn> {
         let one = |v: Value| serde_json::from_value(v).ok();
         self.list(WAITING).into_iter().filter_map(one).collect()
+    }
+
+    // Whether a builder the runner started lives ([`quiet::builds`]). A read that fails is none alive, so that a stall wakes.
+    #[must_use]
+    pub fn builds(&self) -> bool {
+        !self.list(BUILDS).is_empty()
     }
 
     // The fields of the heartbeat's `owed` line, where one is due.
@@ -225,6 +233,10 @@ pub fn answer(
             return Ok(open.iter().map(one).collect());
         }
         WAITING => return Ok(json!(crate::waiting::waiting_on(common))),
+        BUILDS => {
+            let lives = quiet::builds(common, &real::proc());
+            return Ok(lives.then_some(true).into_iter().map(Value::from).collect());
+        }
         HEARTBEAT => {
             let bound = locks::knob(env, heartbeat::KNOB, heartbeat::HEARTBEAT_S)?;
             let r = Reading::new(common.to_path_buf());
