@@ -6,7 +6,8 @@ A file holding an unresolved conflict's markers is never staged or committed, ju
   their order, each at column 0: seven `<`, a line of exactly seven `=`, seven `>`. Instead: resolve the file in one command,
   then add it in the next. An add of a file the same command resolves first passes, where nothing in the command commits.
 - `asked_of_git`: what the command would stage is git's own answer, its `cd`, `-C` and `VAR=` words followed, on every line, in
-  a subshell and in a string or heredoc a shell runs. `git stage` is an add. A commit, and a merge's `--continue` or its kin's, is judged by its staged copies too.
+  a subshell and in a string or heredoc a shell runs. `git stage` is an add. Each file is judged by the copy the command takes: a
+  commit's, and a merge's `--continue` or its kin's, is the staged one, and under `-a` or for a path it names the one on disk.
 
 **Checked again**, by the same detector:
 

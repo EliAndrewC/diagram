@@ -3,10 +3,11 @@
 // `conflict-marker-hooks`: a `git add` or `git commit` that would stage an unresolved merge conflict is refused. History here is
 // never rewritten, so a marker that lands stays.
 //
-// What a command would stage is asked of git (`add --dry-run`) and never worked out here. A commit is judged by its staged copies
-// ([`index_conflicted`]) as well as by its files on disk, since either can hold a conflict the other does not. A fenced block is
-// not exempt, because git writes its markers wherever the conflict falls. `CONFLICT_MARKERS_OK` with a reason is the escape: in
-// the command, or, for a file that must show a conflict, at the start of a line near its top ([`HEAD_LINES`]).
+// What a command would stage is asked of git (`add --dry-run`) and never worked out here. Each file is judged by the copy the
+// command takes, the staged one ([`index_conflicted`]) or the one on disk ([`disk_conflicted`]), since either can hold a conflict
+// the other does not. A fenced block is not exempt, because git writes its markers wherever the conflict falls.
+// `CONFLICT_MARKERS_OK` with a reason is the escape: in the command, or, for a file that must show a conflict, at the start of a
+// line near its top ([`HEAD_LINES`]).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -254,21 +255,22 @@ fn dry_add(args: &[String]) -> bool {
 }
 
 // A commit carries what is already staged, and `-a` adds tracked changes; one naming paths takes those alone, or beside what is
-// staged under `-i`. Returned as the files committed as they are staged, then those taken from the disk.
+// staged under `-i`. Returned as the files committed as they are staged, then those taken from the disk, each named from
+// the repository's top.
 fn committed(repo: &str, args: &[String]) -> (Vec<String>, Vec<String>) {
-    let (top, asked) = (top(repo), asked(args));
+    let asked = asked(args);
     let listed = |args: &[&str]| git_lines(repo, args).into_iter();
     let (mut staged, mut disk) = (Vec::new(), Vec::new());
     if asked.paths.is_empty() || asked.include {
-        staged.extend(listed(&["diff", "--cached", "--name-only"]).map(|p| joined(&top, &p)));
+        staged.extend(listed(&["diff", "--cached", "--name-only"]));
     }
     if asked.all {
-        disk.extend(listed(&["diff", "--name-only"]).map(|p| joined(&top, &p)));
+        disk.extend(listed(&["diff", "--name-only"]));
     }
     if !asked.paths.is_empty() {
         let mut query = vec!["status", "--porcelain", "--"];
         query.extend(asked.paths);
-        disk.extend(listed(&query).map(|l| joined(&top, l.get(3..).unwrap_or(""))));
+        disk.extend(listed(&query).map(|l| l.get(3..).unwrap_or("").to_owned()));
     }
     (staged, disk)
 }
@@ -288,9 +290,9 @@ pub(crate) fn copies_by(cmd: &str, base: &str) -> BTreeSet<(String, bool)> {
     each_git(cmd, base, |repo, sub, args| match sub {
         "add" => copies.extend(added(repo, args).into_iter().map(|p| (p, true))),
         "commit" => {
-            let (staged, disk) = committed(repo, args);
-            copies.extend(disk.into_iter().map(|p| (p, true)));
-            for p in staged {
+            let (top, (staged, disk)) = (top(repo), committed(repo, args));
+            copies.extend(disk.iter().map(|p| (joined(&top, p), true)));
+            for p in staged.iter().map(|p| joined(&top, p)) {
                 if !copies.contains(&(p.clone(), true)) {
                     copies.insert((p, false));
                 }
@@ -299,6 +301,15 @@ pub(crate) fn copies_by(cmd: &str, base: &str) -> BTreeSet<(String, bool)> {
         _ => {}
     });
     copies
+}
+
+// The files whose copy on disk this command would stage or commit and which carry a conflict there. A file committed as it is
+// staged is left to [`index_conflicted`], since what lies on disk is not what lands.
+// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.asked_of_git
+fn disk_conflicted(cmd: &str, base: &str) -> BTreeSet<String> {
+    let copies = copies_by(cmd, base).into_iter();
+    let disk = copies.filter(|(_, on_disk)| *on_disk).map(|(p, _)| p);
+    conflicted(&disk.collect()).into_iter().collect()
 }
 
 // The files that a `git commit` in this command would commit and whose staged copy carries a conflict. A commit takes the index,
@@ -316,18 +327,13 @@ pub fn index_conflicted(cmd: &str, base: &str) -> BTreeSet<String> {
         }
         // `--continue`, of a merge and its like, commits the index as a commit does
         let commits = sub == "commit" || args.iter().any(|a| a == "--continue");
-        let asked = asked(args);
-        // a commit naming paths takes their work-tree copies alone, which `committed` reads
-        if !commits || !asked.paths.is_empty() {
+        if !commits {
             return;
         }
-        let top = top(repo);
-        // under -a a tracked file changed in the work tree is staged again before the commit: its staged copy is not what lands
-        if asked.all {
-            let changed = git_lines(repo, &["diff", "--name-only"]);
-            restaged.extend(changed.iter().map(|p| joined(&top, p)));
-        }
-        let mut staged = git_lines(repo, &["diff", "--cached", "--name-only"]);
+        let (top, (mut staged, disk)) = (top(repo), committed(repo, args));
+        // a tracked file changed in the work tree under -a, and a path the commit names, is staged again before the commit: its
+        // staged copy is not what lands
+        restaged.extend(disk.iter().map(|p| joined(&top, p)));
         staged.retain(|p| !restaged.contains(&joined(&top, p)));
         for p in marked(&top, staged) {
             let copy = in_repo(&top, &["show", &format!(":{p}")]);
@@ -733,7 +739,7 @@ pub(crate) fn judge(event: &Event, session: &Session, base: &str) -> Vec<Answer>
     {
         return Vec::new();
     }
-    let mut bad: BTreeSet<String> = conflicted(&staged_by(cmd, base)).into_iter().collect();
+    let mut bad = disk_conflicted(cmd, base);
     if !bad.is_empty() {
         let resolved = resolved(cmd, base);
         bad.retain(|p| std::fs::canonicalize(p).map_or(true, |p| !resolved.contains(&p)));

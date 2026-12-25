@@ -25,10 +25,10 @@ base, about an hour's work. `git add -A` says nothing of what it swept up, so a 
   a gap, left to `tracked_scanned`.
   - The command is read as a shell reads it, because a conflict is staged all the same by `git stage`, on a later line, in a
     subshell, or by a string or a heredoc a shell runs. A subshell's `cd` ends with it.
-  - A commit takes the index, so its staged copies are read beside the files on disk: a file staged with its markers and then
-    mended on disk alone is refused, unless an earlier add in the command stages it again. Under `-a`, or with paths named, the
-    copy on disk is what lands, and that one is read.
-    `git commit -i <paths>` commits the other staged files too and is not read so: a gap, filed to be closed.
+  - Each file is judged by the copy the command takes. A plain commit takes the index, so a file staged with its markers and then
+    mended on disk alone is refused, unless an earlier add in the command stages it again, and one in conflict on disk alone
+    passes. Under `-a`, for a file the index holds, or with paths named, the copy on disk is what lands. `git commit -i <paths>` takes
+    its paths from the disk and the other staged files from the index, and is read so.
   - Git is asked on a private copy of the index, so another process holding the index lock hides no conflict.
   - A file that is not text, or is gone, is skipped rather than guessed at. A command git cannot answer
     passes too, its empty answer read as no files; no source gives a reason for passing it rather than refusing it.

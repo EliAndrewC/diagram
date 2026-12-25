@@ -135,3 +135,13 @@
 - **Rejected**: following a loop's or a `$(...)`'s value, and the order of an add inside a shell's string: each asks more of the
   shell than the guard reads, and is stated as a gap.
 - **Reopens**: a conflict staged through one of the two gaps.
+
+## The copy a commit takes, alone (2026-12-25, S127)
+
+- **Weighed**: a commit refused for a conflict in either copy of a file, staged or on disk, against each file judged by the copy the
+  command takes.
+- **Rejected**: either copy: a plain commit was refused for a file removed from the index and in conflict on disk alone (seen
+  2026-12-25, 491 T79), though nothing it commits holds a marker.
+- **Taken**: the copy taken, in `asked_of_git`. The staged files of `git commit -i` are read from the index with it: they had been read
+  on disk alone, so one staged with its markers and mended on disk passed.
+- **Reopens**: a conflict committed from a copy this passed.

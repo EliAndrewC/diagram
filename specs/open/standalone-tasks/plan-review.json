@@ -192,6 +192,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S127 (a plain commit refused for a conflict it does not take: seen 2026-12-25 by 491 T79)": {
+   "sha256": "0b4b72951912566ffae7f36d1a8838adc161b95c88616b76514a37b283344bd2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S127 Approach (checklist part A)": {
+   "sha256": "e1f92d373064af75af7f4008d9716e683d980199e443829e738f06a7b4979bbf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1493,6 +1505,87 @@
      "summary": "The plan review hold (planhold.rs) not covering a task's own file is left out, filed as S144 to land before S135",
      "class": "within",
      "why": "What was asked is the context cap band's refusal. The hold is another guard, does not stop a builder answering its review, and its gap exists without this change. It is a real defect, and it is filed with an order rather than dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S127 (a plain commit refused for a conflict it does not take: seen 2026-12-25 by 491 T79)",
+    "### S127 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "a",
+     "summary": "judge reads the disk only for paths copies_by says are taken from it, and the index for the rest",
+     "class": "within",
+     "why": "This is the filing's own instruction: a path taken from the index is judged by its staged copy alone, copies_by saying which."
+    },
+    {
+     "id": "b",
+     "summary": "index_conflicted takes its lists from committed, so commit -i <paths> has its other staged files read in the index",
+     "class": "within",
+     "why": "The same rule applied to the -i form; without it, dropping the disk read would let more conflicts through on that form. It widens the fix and narrows nothing."
+    },
+    {
+     "id": "c",
+     "summary": "the other users of copies_by and of the detector are left as they are",
+     "class": "within",
+     "why": "The filing names this guard's judge alone; the plan says those readers read the disk copy they then stage, or scan the checkout."
+    },
+    {
+     "id": "d",
+     "summary": "asked_of_git restated in CLAUDE.md, why.md and history.md",
+     "class": "within",
+     "why": "Keeps the written rule in step with the fix."
+    },
+    {
+     "id": "e",
+     "summary": "item 9 holds the work done when, with NO staged copy and a conflict on disk alone, git commit -am is refused",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Run on git 2.53.0 on 2026-12-25: after git rm --cached a.md with a conflict in a.md on disk, git commit -am commits the deletion and does not take the disk copy (no marker in HEAD). -a reads the disk only for paths still in the index. So this refuses a correct commit in the very state 491 T79 met, against the filing's rule (a path taken from the index is judged by its staged copy alone) and the plan's own goal (refused exactly where what it commits holds a conflict). With a clean staged copy -am does take the conflict and is rightly refused. Mend: under -a, do not read on disk a path with no index entry unless an add in the same command takes it, and move that case to item 9's passing list."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S127 (a plain commit refused for a conflict it does not take: seen 2026-12-25 by 491 T79)",
+    "### S127 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "a",
+     "summary": "judge reads the disk only for paths the command takes from the disk, and the index for the rest",
+     "class": "within",
+     "why": "The filing asks for exactly this: a path taken from the index is judged by its staged copy alone, copies_by saying which."
+    },
+    {
+     "id": "b",
+     "summary": "index_conflicted takes its lists from committed, so git commit -i <paths> has its other staged files judged by their staged copies",
+     "class": "within",
+     "why": "The filing's rule applied to the -i form; without it, dropping the disk read would leave those files unread. It widens what is judged and leaves nothing asked undone."
+    },
+    {
+     "id": "c",
+     "summary": "The other users of copies_by and of the detector (feature_approval_hooks, the hand-in's readers, the tracked scan) stay as they are",
+     "class": "within",
+     "why": "The filing names the conflict-marker guard's judge alone; the others are said to read the copy they go on to stage, or to scan the checkout."
+    },
+    {
+     "id": "d",
+     "summary": "The rule asked_of_git says it in CLAUDE.md, why.md and history.md",
+     "class": "within",
+     "why": "The guard's own rule text kept true to what it now does."
+    },
+    {
+     "id": "e",
+     "summary": "Items 4 and 9: a file removed from the index with a conflict on disk passes under git commit -m and -am, and is refused once added again",
+     "class": "within",
+     "why": "Round 1's blocked item, mended: git commit -am commits such a file's removal alone, so refusing it was the filed defect kept. The plan now has it pass."
     }
    ]
   }

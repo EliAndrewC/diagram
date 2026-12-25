@@ -661,3 +661,57 @@ fn every_file_in_conflict_is_named() {
     let got = run("git add -A", &at);
     assert!(refused(&got, "a.md") && refused(&got, "sub/ok.md"));
 }
+
+// A commit takes a staged file as it is staged, whatever its copy on disk holds: one in conflict there alone is refused only by a
+// command that takes that copy.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
+#[test]
+fn a_conflict_on_disk_alone_is_not_what_a_commit_takes() {
+    let r = repo("disk-alone");
+    let at = r.as_str();
+    std::fs::write(format!("{at}/a.md"), "resolved\n").unwrap();
+    git(at, &["add", "a.md"]);
+    std::fs::write(format!("{at}/a.md"), triple()).unwrap();
+    std::fs::write(format!("{at}/sub/ok.md"), "clean still\n").unwrap();
+    let passed = [
+        "git commit -m x",
+        "git merge --continue",
+        "git add sub/ok.md && git commit -m x",
+        "git commit -i sub/ok.md -m x",
+    ];
+    assert_eq!(misjudged(&passed, at, false), [""; 0]);
+    let refused = [
+        "git commit -am x",
+        "git commit -m x a.md",
+        "git commit -i a.md -m x",
+        "git add a.md && git commit -m x",
+        "git commit -m x; git add a.md",
+    ];
+    assert_eq!(misjudged(&refused, at, true), [""; 0]);
+    // removed from the index and left on disk
+    git(at, &["rm", "-q", "--cached", "-f", "a.md"]);
+    let passed = ["git commit -m x", "git commit -am x"];
+    assert_eq!(misjudged(&passed, at, false), [""; 0]);
+    let refused = ["git commit -m x a.md", "git add a.md && git commit -am x"];
+    assert_eq!(misjudged(&refused, at, true), [""; 0]);
+}
+
+// `-i` commits what is staged beside the paths it names, whose copies it takes from the disk.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
+// Catches a file staged with its markers and mended on disk alone, committed by `-i` with nothing reading its staged copy.
+#[test]
+fn a_commit_with_include_reads_the_staged_copies_beside_its_paths() {
+    let r = repo("include");
+    let at = r.as_str();
+    std::fs::write(format!("{at}/a.md"), triple()).unwrap();
+    git(at, &["add", "a.md"]);
+    std::fs::write(format!("{at}/a.md"), "mended in the tree only\n").unwrap();
+    std::fs::write(format!("{at}/sub/ok.md"), "clean still\n").unwrap();
+    let refused = [
+        "git commit -i sub/ok.md -m x",
+        "git commit --include sub/ok.md -m x",
+    ];
+    assert_eq!(misjudged(&refused, at, true), [""; 0]);
+    let passed = ["git commit -i a.md -m x", "git commit sub/ok.md -m x"];
+    assert_eq!(misjudged(&passed, at, false), [""; 0]);
+}

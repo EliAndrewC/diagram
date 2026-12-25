@@ -43,6 +43,10 @@
     },
     {
       "file": "rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs",
+      "citation": "// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.asked_of_git"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs",
       "citation": "// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.conflict_refused"
     },
     {
@@ -121,6 +125,10 @@
     },
     {
       "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/history.md",
+      "name": "S127"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/history.md",
       "name": "241 T01"
     },
     {
@@ -166,6 +174,10 @@
     {
       "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/history.md",
       "name": "490 T99"
+    },
+    {
+      "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/history.md",
+      "name": "491 T79"
     },
     {
       "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/history.md",
