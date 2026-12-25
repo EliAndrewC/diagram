@@ -276,6 +276,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T31 (T10's finding: a plan's history is listed and read at the path it stands at now)": {
+   "sha256": "dee570b32c3b33968a75119779c710fdd457fc1d3c675539a5bb75454b2b4b73",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T31 Approach (checklist part A)": {
+   "sha256": "27f7559dd52058a57c6a22e419c2f321324cf283d3192506ffc8082777db0176",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2852,6 +2864,58 @@
      "why": "It is the order the task's own line gives; no words of the GM's are against it."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T31 (T10's finding: a plan's history is listed and read at the path it stands at now)",
+    "### T31 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T31-1",
+     "summary": "History lists and reads a plan (plan.md, plan/, the tasks' files) at all three places its feature may stand, not by git's --follow",
+     "class": "within",
+     "why": "What T31's line asks, by the lookup FR-006 and FR-008 rest on; a moved feature keeps its reviews."
+    },
+    {
+     "id": "T31-2",
+     "summary": "A commit holding the plan at two places is read at the first in spec_dir's order",
+     "class": "within",
+     "why": "A tie rule for a state FR-008's one move never leaves (each feature stands once); it leaves no requested case out."
+    },
+    {
+     "id": "T31-3",
+     "summary": "The digest index and the thread's store are keyed by the flat path wherever the feature stands",
+     "class": "within",
+     "why": "Internal cache naming outside git; no reference by path in a living document, and it keeps a history whole across a move."
+    },
+    {
+     "id": "T31-4",
+     "summary": "A plan outside the three places (a test's) is read at its own path, as now",
+     "class": "within",
+     "why": "FR-008 puts every feature in one of the places, so no real feature is left out."
+    },
+    {
+     "id": "T31-5",
+     "summary": "last_tick in approach.rs is fixed the same way, though the task's line does not name it",
+     "class": "within",
+     "why": "The same cause with a wrong outcome (ticked tasks charged as in flight) after the move; fixing known defects as found is the GM's standing rule."
+    },
+    {
+     "id": "T31-6",
+     "summary": "arbiter bundle/sections.rs is left as it is",
+     "class": "within",
+     "why": "By the plan's stated reason the move is itself the newest commit at the new path, so no wrong outcome is left; nothing asked is dropped."
+    },
+    {
+     "id": "T31-7",
+     "summary": "Tests move a feature twice (flat, open, closed) with sections in plan.md, a part and a task's file, plus a tick found after a move, red on the old code first",
+     "class": "within",
+     "why": "Covers both moves the GM's layout makes and every form a section takes."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3462,6 +3526,56 @@
      "summary": "task-add FORM=file's whole-id heading, which section readers miss, is not mended here but filed as T34, landing before T33",
      "class": "within",
      "why": "It is a defect of the filing and the plan readers, not of the move; it is filed and ordered before the file form becomes the default, and the move handles either heading, so it is neither left nor carried into the step it would harm."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T31": {
+   "section_sha256": "36e7990926649b171f4dd87508a3bc150d45c11dbb1c36cc46cbb0e1faa74e45",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T31-1",
+     "summary": "History lists and reads a plan (plan.md, plan/, the tasks' files) at all three places its feature may stand, not by git's --follow",
+     "class": "within",
+     "why": "What T31's line asks, by the lookup FR-006 and FR-008 rest on; a moved feature keeps its reviews."
+    },
+    {
+     "id": "T31-2",
+     "summary": "A commit holding the plan at two places is read at the first in spec_dir's order",
+     "class": "within",
+     "why": "A tie rule for a state FR-008's one move never leaves (each feature stands once); it leaves no requested case out."
+    },
+    {
+     "id": "T31-3",
+     "summary": "The digest index and the thread's store are keyed by the flat path wherever the feature stands",
+     "class": "within",
+     "why": "Internal cache naming outside git; no reference by path in a living document, and it keeps a history whole across a move."
+    },
+    {
+     "id": "T31-4",
+     "summary": "A plan outside the three places (a test's) is read at its own path, as now",
+     "class": "within",
+     "why": "FR-008 puts every feature in one of the places, so no real feature is left out."
+    },
+    {
+     "id": "T31-5",
+     "summary": "last_tick in approach.rs is fixed the same way, though the task's line does not name it",
+     "class": "within",
+     "why": "The same cause with a wrong outcome (ticked tasks charged as in flight) after the move; fixing known defects as found is the GM's standing rule."
+    },
+    {
+     "id": "T31-6",
+     "summary": "arbiter bundle/sections.rs is left as it is",
+     "class": "within",
+     "why": "By the plan's stated reason the move is itself the newest commit at the new path, so no wrong outcome is left; nothing asked is dropped."
+    },
+    {
+     "id": "T31-7",
+     "summary": "Tests move a feature twice (flat, open, closed) with sections in plan.md, a part and a task's file, plus a tick found after a move, red on the old code first",
+     "class": "within",
+     "why": "Covers both moves the GM's layout makes and every form a section takes."
     }
    ],
    "verdict": "CLEAR"
