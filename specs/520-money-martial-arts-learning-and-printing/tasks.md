@@ -10,10 +10,10 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T06 [kind: docs/map] What of diagram#60 waited, after T02: each `WAITS ON:` line of queue B's handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
+- [x] T06 [kind: docs/map] What of diagram#60 waited, after T02: each `WAITS ON:` line of queue B's handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
       research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: no `WAITS ON:` line of the handoff is left open; `make record-owed` names no unit of the changed questions
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. what of diagram#60 waited is in: staging ef5f623fec - the six waiting sources and the four zh.wikisource texts on 0561 and 0562; checks in specs/518-money-pilgrimage-medicine-and-pleasure-quarters/briefs/f1-handoff.md
 - [ ] T10 [kind: docs/map] The close, once the three queues, T04, T06 and T08 have landed, with no archive search of this feature still owed or its reason said: `implementation-check.md` joined from the handoffs' lines, and make impl-check F=520 reports nothing missing (D1, D7; FR-005)
       research: rendering
       verify: `make impl-check F=520` reports nothing missing
