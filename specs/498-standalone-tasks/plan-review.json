@@ -378,6 +378,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T41 (two texts split so that the move does not stop)": {
+   "sha256": "5a836f1b3f3273d13306f61f0b5d9e664a8caaec3622fadcf047590080b5281a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T41 Approach (checklist part A)": {
+   "sha256": "191ca506870eb0e2ad875b197f7d181a5e9af16c220c5124d294f1e35279be34",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3658,6 +3670,52 @@
      "summary": "why.md's garbled sentence is fixed here; the guard that garbles a here-document's prose is filed as S5, to land before T14",
      "class": "within",
      "why": "The guard is outside this request and this documents-only task; the defect is filed with a task to land before, not left, and is filed as the standalone task the GM asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T41 (two texts split so that the move does not stop)",
+    "### T41 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T41-split",
+     "summary": "Split each text rather than cut it: what leaves goes whole and unchanged into a file beside it, with a pointer where it stood",
+     "class": "within",
+     "why": "The task line offers 'cut or split' and forbids losing a decision, figure or word of the GM's; splitting whole is the form that loses nothing."
+    },
+    {
+     "id": "T41-sizes",
+     "summary": "Stop at about 15,030 bytes for 444 T27's section as a file and 16,802 for 385's audit.md",
+     "class": "within",
+     "why": "Both are well under the 20,000 bar after the move, the 14 bytes the move adds to audit.md included, as the task line asks."
+    },
+    {
+     "id": "T41-last-round-stays",
+     "summary": "444 T27's part B round of 2026-11-07T18:14Z stays in the section, placed after its other sections; the five other rounds of that day move",
+     "class": "within",
+     "why": "It keeps make decide from asking again for a round already done; the text is kept and the size target is still met."
+    },
+    {
+     "id": "T41-pitfall-13-stays",
+     "summary": "Pitfall 13 and the addendum's heading stay in audit.md, with the pointer",
+     "class": "within",
+     "why": "Existing citations of audit.md go on leading to what they cite; nothing asked for is left out."
+    },
+    {
+     "id": "T41-baseline-row",
+     "summary": "Remove audit.md's row from the size baseline",
+     "class": "within",
+     "why": "The row allowed a file over the bar; the file is under it now, so removing it follows from the task and loosens nothing."
+    },
+    {
+     "id": "T41-order-and-done",
+     "summary": "One landing after T12 and before T13; done is judged by the sizes, and T13's dry run asks them again",
+     "class": "within",
+     "why": "The task line says it lands before T13 and sets the sizes as the measure."
     }
    ]
   }
