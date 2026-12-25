@@ -2735,7 +2735,9 @@ hotoke	hotoke
 hou ji	Hou Ji
 houlongshan	houlongshan
 hour of chen	hour of chen
+hour of the dragon	hour of the dragon
 hour of the sheep	hour of the sheep
+hour of the snake	hour of the snake
 hour of xu	hour of xu
 hour of yin	hour of yin
 hour of you	hour of you

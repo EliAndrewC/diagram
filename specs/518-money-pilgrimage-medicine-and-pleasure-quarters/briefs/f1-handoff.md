@@ -101,3 +101,15 @@ The brief allows one round and one more, and both were run. Seven units of this 
 - 0561's novel (`rulin-waishi`): its date, about the 1740s, stands in the hover of the sum and in the registry entry with no source; the sentence no longer gives it.
 - The last 40 sources of KEY=518a-2 (SEARCHES); `qingbai-leichao-091` (WAITS ON); 0539's comment and note 7 (FOR A CORRECTION TASK).
 - Came with develop and not this session's: translation-check on 0417, 0483, 0485, 0519, 0537 (three) and 0579.
+
+## Session landing
+
+2026-12-24, `pages10`: staging merged in, the follow-up's leavings settled, the whole filed.
+
+- FOR A CORRECTION TASK is done: 0250 (the 1780s, twice, and its note), 0274 (its opening, its amulet bullet, its note, now China alone), 0403 (its opening and a bullet on the northern barriers, three notes copied from 0531), 0539 (its comment and note 7). The 816 mon of 1850 and the 120 of 1781 were left out of 0403: no quotation on 0531 holds them.
+- 0550: quote-check and record-format ran on what the merge joined; clean but for two hours of the day (now glossary terms) and a quotation begun later in its sentence. Its "months' pay" were months of 30 paid days beside a year of 250; they are given in days now.
+- 0540 and 0543, past their round caps: read by this session against the page images, not by an agent. Every quotation from Okura's diary on 0540 stands on printed pp. 50 (first installment), 51 and 52 (second); the diary has him home on the evening of the 16th; `nenzi-2006-nukemairi` stands on its p. 87 and note 13. "The journey began on the 22nd" is 旅に出たのは on p. 50.
+- Page images kept under `.git/l7r-handoffs/kept/sources/`: `nightless-city-1899`, `nenban-toriatsukai-7-ndl-2572008` (31 and 62 are not among them), `kawato-2010-kanemi-kahei`, `hakkenden-1-ndl-2551588`, and more of `morisada-manko-21-ndl` and `oakura-1840-travel-diary`.
+- `qingbai-leichao-091`: no tree has an entry for it or ever read it (0 attempts). It is no longer a wait on another tree but the one thing left of T08: read it for 0530 (Shanghai's second grade, a night itemized; Beijing, Hankou, Canton), 0546 (Suzhou), or say it is silent.
+- T04 has nothing waiting: Okura and Tanaka's heads are in 0531, 0532 and 0540, both archive keys ran.
+- Drafts for the coordinating session: the reply on diagram#56 and a follow-up on diagram#60.

@@ -27653,5 +27653,17 @@
    "damask",
    "damasks"
   ]
+ },
+ "hour of the snake": {
+  "def": "One of the twelve two-hour divisions of the old Japanese day, about 9 to 11 in the morning.",
+  "variants": [
+   "hour of the snake"
+  ]
+ },
+ "hour of the dragon": {
+  "def": "One of the twelve two-hour divisions of the old Japanese day, about 7 to 9 in the morning.",
+  "variants": [
+   "hour of the dragon"
+  ]
  }
 }
