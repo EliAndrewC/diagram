@@ -132,11 +132,12 @@ entry says so.
   named exception in all three places: `make rule-history`, and reading and searching the cards and histories under `docs/process/`, in the
   tree the MANIFEST names. The rest of the repository stays closed, and the task's own file and `plan.md` are named as closed, since they hold
   the answers.
-- **A hand fix is judged after it has landed**, when the histories hold its own entry. So its MANIFEST names the commit before it,
-  `make rule-history` takes `AT=<commit>`, and the search is a `git grep` at that commit.
+- **A change judged when its own history entry is written already** (T03): a hand fix, which has landed, and the change of the next point. The
+  reviewer searches the histories as they stand now, with that one entry left out and nothing else, so that another attempt that landed
+  meanwhile is found. The bundle holds a copy of the cards and histories so cut. The MANIFEST names the copy in the tree's place, and
+  `make rule-history` is pointed at it.
 - A process change whose procedure or filing checklist stands in the place of the plan review still gets this one criterion judged, on its
-  block alone, before its hand-in. Its own history entry may be in the tree by then, so it is searched as a hand fix is, at the commit its
-  work started from.
+  block alone, before its hand-in. Its own history entry may be in the tree by then, so it is searched as a hand fix is.
 
 ### D7 The trial before anything is refused (T04; FR-016)
 
@@ -196,7 +197,8 @@ Proposed; the task that writes each one places it by `docs/process/placement-che
 |---|---|
 | `PROCESS_CHANGE_NAMES_ITS_RULE`, new | the rule named at the filing; confirmed at the start; earlier attempts read; the reason mended; cited and recorded; the reviewer searches first; hand fixes judged at their first look; the reviewer's strictness measured both ways |
 | `TASK_APPROACH_ANSWERED` | `one_checklist` changed to two with no default; S1103's `tooling_asked_less` folded into it |
-| `SETTING_CHANGED_WITHOUT_TASK` | each setting has its place; a sheet for each one tuned; one figure decides; figures before and after by a tool; a set never held |
+| `SETTING_CHANGED_WITHOUT_TASK` | each setting has its place; a sheet for each one tuned; judged by the tasks landed split by kind, a squeeze said as such; the kinds put first are named; figures before and after by a tool; a set never held |
+| `MEASURED_MAX_BUILDERS` | `count_recorded` reworded: a count is judged by the tasks landed split by kind, no longer by the total alone; a kill still sends none back |
 | `DECISION_REMEASURED_AT_TRIGGER` | three looks; a miss files a task and undoes nothing, its place by the harm; a look restarts no count; one agent a day. `trigger_says_when_owed` gains the fifth kind |
 
 **Is this a further attempt?** Yes, at four things:
@@ -239,29 +241,41 @@ asks for the right checklist is added to both checklists (FR-017). The audit ent
   changes its place to `general`. That was its first move; the second files the task for a sheet. This holds for the switches' and the
   step-back's own commands too. `builder-policy.txt` has no such command: whoever writes the GM's words into it takes the general sheet's
   figures by hand.
-- **The form of a sheet** (T09): a page a setting, `docs/settings/sheets/<setting>.md`, whose table a tool reads: a figure, whether it decides
-  or explains, its command with the span left open, and how large a difference counts. Under it, the span, the settings that must stand still,
-  and the past trials. `general.md` is the fallback.
-- **The first three** (T10): from the reasons and figures on record. A trial with no figures is entered as such, never filled in afterwards.
+- **The form of a sheet** (T09): a page a setting, `docs/settings/sheets/<setting>.md`, whose table a tool reads: a figure, whether the
+  setting is judged by it or it explains, its command with the span left open, and how large a difference counts. Under it, the span, the
+  settings that must stand still, and the past trials. `general.md` is the fallback.
+- **The first four** (T10): `builders`, `compiler-places`, `builders-light` and `research-trees`, from the reasons and figures on record. A
+  trial with no figures is entered as such, never filled in afterwards. `research-trees` has only one value on record, 9 since 2026-12-24, so
+  its sheet begins with that and no trial.
+- **What a value is judged by** (T10; FR-022). One new command prints, for a window, the tasks landed an hour in all and for each kind, and
+  the time compiled tasks take from their take to their hand-in, by the pool's log. The kind is read from the task's tag, as the light
+  builders' reader does: research is `docs/map`, documentation is the other work whose tree compiles nothing, and compiled is the rest.
+- **The line for a squeeze** (T10). T10 takes the scatter before it sets a line: how far each figure moves from one hour to the next over
+  hours in which no setting was moved. The line begins at twice that (a GUESS) and stands on the sheet, where it is changed like any figure of
+  it. T10 rewords `count_recorded` with its history entry, which gives his words of 1:25 PM ET.
 - **The commands of the compile sheet** (T10), for each thing the GM named. Memory, the processor and stalls: `make sampler-report`. Waits on
   the disk: `make sampler-report` too, its "io full avg60" and "io full avg300". How long builders are blocked on the compiler:
   `make sampler-report`'s slot-wait minutes a tree-hour, and `make measure-compare`'s blocking by category. How long tasks take:
-  `make task-time`. How long promotions take: `make tier-counts`, hand-in to `develop` and `develop` to `main`. Two gaps are T10's to close.
-  None prints the tasks landed an hour by kind of work, so T10 adds that. And T10 finds out whether the waits count a build that has started
-  and then waits for a compiler place; if no command prints that, T10 adds it.
+  `make task-time`. How long promotions take: `make tier-counts`, hand-in to `develop` and `develop` to `main`. One gap is left: T10 finds out
+  whether the waits count a build that has started and then waits for a compiler place; if no command prints that, T10 adds it.
 - **What limits the documentation places** (T10). His view is memory; the reason on record for the last set, 25 to 15, is that at 20 "the
   writers took a third of the processor, load 114". The sampler's samples of the hours at 9, 17, 25 and 15 places are compared first: memory
   in use, memory stall, processor stall, tasks landed. If they do not settle it, one trial is run with nothing else moved. The builder asks
   the session for that set, since only its tree can make it.
+- **What the light and the research places take from compiled work** (T10): the processor and the memory their sessions use at each count, on
+  both sheets. `make sampler-report` gives them for the whole container; where no command gives them for those trees apart, T10 adds it.
 - **The tool** (T11): `make tiers SET=` and `make builders-set` write the value first, then start the sheet's commands over the span before as
   a process of their own. The watchdog starts those of after when the span has passed. Both are kept beside the sheet and in one line of its
-  trials. A set that breaks a trial marks it cut short. With the general sheet the answer says "this setting has no sheet", and the second
-  such set files a task for one.
+  trials. A set that breaks a trial marks it cut short. `FIRST=` on either command names the kinds put first for now; left out, none is, and
+  the answer says so. The look judges by it (FR-022), prints the split each time, and tells the session once of a fall that counts or of a
+  squeeze nobody asked for. The trial's line keeps `FIRST=`, the values the other settings with sheets stood at, and each set made within the
+  span. With the general sheet the answer says "this setting has no sheet", and the second such set files a task for one.
 - CHOICE: a set is never refused, and the tool never sets a value back. CHOICE: sheets before the tool, since the session can use a sheet by
-  hand on the day it lands.
+  hand on the day it lands. The modes he describes are not built: each trial's line keeps what a set of values for one would be made from.
 - Its figures as a process change: it works - trials with both sets of figures, of the sets made (line: 9 in 10, a GUESS; before: none, as
   nothing took them); it broke nothing else - the time a set takes (line: 5 seconds, a GUESS); it was used - sets through a sheet (line: ten
-  by the third look). The first could look good while values still go back on a kill alone, so SC-012 is read beside it.
+  by the third look). The first could look good while values still go back on a kill alone, so SC-012 is read beside it, or while a squeeze is
+  entered as a gain, so SC-014 is too.
 
 ## Which task carries which requirement
 

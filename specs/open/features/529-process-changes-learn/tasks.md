@@ -62,14 +62,14 @@ make task-add F=529 KIND=docs/tooling TYPE="Measurement" SORT="one figure" PRIOR
 make task-add F=529 KIND=mechanism/tooling TYPE="Rule text, Check" PRIORITY=no TITLE="every setting is gone through once and given its place: a sheet of its own, the general sheet, or a line saying it is never moved in practice; the form of a sheet and the general one are written, make tiers prints the place, and a new setting without one is refused (529 plan D11; FR-019 to FR-021, FR-024)"
 ```
 
-**T10**, medium. Waits on T09. Little code.
+**T10**, large. Waits on T09. It lands code, so it is no `docs` task: a light tree compiles nothing.
 
 ```sh
-make task-add F=529 KIND=docs/tooling TYPE="Measurement, Rule text" SORT="two compared" PRIORITY=no WAITS="F529.T09" FIGURES="tasks landed an hour by kind of work, memory in use, memory and processor stall, at 9, 17, 25 and 15 documentation places" POPULATION="every hour the sampler holds at each of the four counts since 2026-12-23" BEFORE="the next change of the documentation places" TITLE="the first three sheets, for the builders, the compiler places and the documentation places, each with the figure that decides, the commands, the span and what its past trials found; whether memory or the processor limits the documentation places is measured (529 plan D11; FR-021, FR-022, FR-025)"
+make task-add F=529 KIND=mechanism/tooling TYPE="Measurement, Rule text" SORT="two compared" PRIORITY=no WAITS="F529.T09" TITLE="the first four sheets, for the builders, the compiler places, the documentation places and the research places, each with what it is judged by, the commands, the span and what its past trials found; one command prints the tasks landed an hour split into compiled, documentation and research, and the time a compiled task takes, and their scatter from hour to hour is known before a line is set; the last two sheets name the processor and memory they take from compiled work, and which of the two limits the documentation places; the rule that judges a builder count by the total alone is reworded (529 plan D11; FR-021, FR-022, FR-025)"
 ```
 
 **T11**, large. Waits on T10.
 
 ```sh
-make task-add F=529 KIND=mechanism/tooling TYPE="Measurement, Lane" SORT="a tool" PRIORITY=no WAITS="F529.T10" TITLE="setting a value runs its sheet's commands by itself, before and again once the span has passed, and keeps both with the past trials; a set is never held, a trial cut short is said to be so, a setting with no sheet is told so and owes one at its second move (529 plan D11; FR-023, FR-024)"
+make task-add F=529 KIND=mechanism/tooling TYPE="Measurement, Lane" SORT="a tool" PRIORITY=no WAITS="F529.T10" TITLE="setting a value runs its sheet's commands by itself, before and again once the span has passed, and keeps both with the past trials, with which kinds of task were put first and what else was set; the look judges by those kinds, always gives the split, and says so where compiled work was squeezed out and nobody asked for it; a set is never held, a trial cut short is said to be so, a setting with no sheet is told so and owes one at its second move (529 plan D11; FR-023, FR-024)"
 ```

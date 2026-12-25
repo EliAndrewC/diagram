@@ -10,10 +10,11 @@
 
 **Approved**: the GM, 2026-12-25, "yes, I do like your idea where we're naming the rule, an existing one, a changed one, a new one."
 
-**Input**: this feature's `request.md`, whole. His messages are cited by their order: "the first words" (11:46 AM ET), "the
-second words" (11:55), "the third words" (12:35 PM), "the period words" (12:40) and "the settings words" (12:35 to 12:45). The approval
-answers the session's six steps, which stand in the paragraph between the two; of the looks afterwards he said: "So, that probably needs to
-be part of this feature because it's part of every process change, right?" What is neither his words nor those steps is listed under Choices.
+**Input**: this feature's `request.md`, whole. His messages are cited by their order: "the first words" (11:46 AM ET), "the second words"
+(11:55), "the third words" (12:35 PM), "the period words" (12:40), "the settings words" (12:35 to 12:45) and "the split words" (about 1:25
+PM). The approval answers the session's six steps, which stand in the paragraph between the two; of the looks afterwards he said: "So, that
+probably needs to be part of this feature because it's part of every process change, right?" What is neither his words nor those steps is
+listed under Choices.
 
 ## Why
 
@@ -47,6 +48,9 @@ Out, and not repeated here:
 - Looks for decisions that stand and are not being changed: nothing is filled in backward.
 - His questions in the second words on documentation tasks and on moving tasks between features: they ask how things stand, not for this
   feature.
+- Named sets of values for the project's modes, such as clearing the backlog, documentation first or critical fixes first: "in the long run,
+  we probably want to kind of think about and develop what those profiles are" (the split words). They go to the reviewer notes, and FR-023
+  keeps what they would be made from.
 
 ## User Scenarios & Testing
 
@@ -134,10 +138,10 @@ In [`spec/02-settings.md`](spec/02-settings.md):
 - **FR-019**: a new value owes none of the block.
 - **FR-020**: every setting is given its place.
 - **FR-021**: what a setting's own sheet holds.
-- **FR-022**: one figure decides.
+- **FR-022**: tasks landed an hour judges a value, split by kind of task.
 - **FR-023**: a tool takes the figures before and after.
 - **FR-024**: the general sheet is the fallback.
-- **FR-025**: the first three sheets.
+- **FR-025**: the first four sheets.
 
 ### The example and the proof
 
@@ -188,10 +192,13 @@ In [`spec/02-settings.md`](spec/02-settings.md):
   recommendation.
 - **SC-010** (FR-019, FR-020): every setting has its place, and no set of a value files a task or starts an agent, but for FR-024's second
   move.
-- **SC-011** (FR-021, FR-023): of the first ten sets of the three settings with sheets, each has its figures of before, and each trial its
-  look or the word that it was cut short, with no command typed by a person or a session.
+- **SC-011** (FR-021, FR-023): of the first ten sets of the four settings with sheets, each has its figures of before, and each trial its look
+  or the word that it was cut short, with no command typed by a person or a session.
 - **SC-012** (FR-022): no value is sent back in those ten on a wait or a kill alone.
-- **SC-013** (FR-025): the sheet of the documentation places names what limits them, with the measurement.
+- **SC-013** (FR-025): the sheet of the documentation places names what limits them, and it and that of the research places name what they
+  take from compiled work, each with the measurement.
+- **SC-014** (FR-022, FR-023): each look of those ten gives the tasks landed an hour for compiled, documentation and research tasks apart,
+  with the time a compiled task takes and which kinds were put first; and no squeeze is entered as a gain.
 
 ## Choices
 
@@ -216,3 +223,5 @@ Of this spec, none of them the GM's words. The simpler route was taken in each.
   strictness, the lone period. The stories and the looks moved to parts.
 - 2026-12-25, amendment round 1: CHANGES REQUIRED, 1 item (two settings records left out), applied.
 - 2026-12-25, amendment round 2: FAITHFUL.
+- 2026-12-25, amended on his split words: a value is judged by the tasks landed split by kind, a squeeze is said as such, and the research
+  places get a sheet.
