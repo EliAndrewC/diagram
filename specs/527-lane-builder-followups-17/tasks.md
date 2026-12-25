@@ -31,3 +31,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T18 [bugfix] [kind: local/tooling] The first hand-in of a feature whose section carries a filing checklist is refused for a plan review nobody owes: rust/gate/crates/plan/src/plan/status.rs tick_held returns 'no plan-review.json' where the feature has no review record yet, before it reads the section's checklist (or its Wording only line), while make decide says none is owed and make plan-delta builds no bundle, so PLAN_REVIEW_OK is the only way on; seen at 527 T16's hand-in, 2026-12-24
       research: rendering
+- [ ] T19 [detection] [bugfix] [kind: local/tooling] a launcher's build of a tool is cut at 600 s of clock, its wait for a compile place counted, so with all eight places held a build is ended before it has started or halfway, and its asker starts again from nothing: five times in one-two and once in b4 on 2026-12-24; the limit counts from the moment the place is had, and is not raised
+      research: rendering
