@@ -76,3 +76,12 @@ The coordinating session ends an agent or a session it started whenever its judg
 **What stood on 2026-12-24**: no rule of the project forbade it. The session had kept a rule of its own, "never kill a claude process", after a day when it ended its own process by a parent pid it had looked up, and had carried it on as if it were a permission. A duplicate session it had started by mistake held 23 minutes of compile places meanwhile.
 **What stays**: a process is ended only once its tree and command line were read; the GM's own sessions, Host's and another project's are not the coordinating session's to end; committed work is kept as a bundle first.
 **The reviewer's look**: in the messages to the GM, each request for leave; the ones for what is the coordinating session's own work, with what waited meanwhile.
+
+<!-- item: RN-264 -->
+The GM's words: `F528/request.md`, "2026-12-25: project modes, each with its own set of pool sizes (RN-264)", from "More generally, it does seem like we can be in different project modes".
+
+The project is not always in one mode: clearing the backlog, putting documentation first, and unbreaking the process with critical fixes each may need its own set of builders, compiler places, documentation and research places, set together under one name and changed together.
+The usual mode is the backlog's, where little is a showstopper. In the critical one things are slower than they should be and the fixes must reach `develop` as fast as they can, so whatever takes processor or memory from their compiles gives way.
+A count is therefore judged for the mode it was set in. Tasks finished an hour comes first (RN-241), split by kind: a total that rises because documentation or research squeezes out compiled work is a gain only where the mode puts those first, and is always said.
+**What stood on 2026-12-25**: one set of counts for every mode (8 builders, 8 compiler places, 15 documentation places, 9 research trees), each moved by hand and alone; no trial recorded which kinds of work were meant to come first, and nobody knows what the sets should be. Feature 529's sheets are to keep that with each trial, which is what the sets can later be made from.
+**The reviewer's look**: whether enough trials now stand to propose the sets, with the measurements behind each; when the project was in the critical mode, how it was known, and what still took resources from the fixes; whether a mode, once entered, was left again; whether the checklist for changing a setting asks which mode it is for.
