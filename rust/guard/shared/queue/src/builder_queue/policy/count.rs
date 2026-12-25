@@ -13,8 +13,8 @@ use l7r_lane::pool_hold;
 // The kept count under the git common directory: `<seconds since the epoch> <count> <the run list's time, or ->`.
 pub const FILE: &str = "l7r-cache/queued-count";
 
-// How old a kept count the status line still shows, in seconds. A GUESS, a knob: the count feeds one number of the line and the
-// watchdog's word of a queue grown by a third in half an hour, and a refresh each ten seconds would else rank six times a minute.
+// How old a kept count the status line still shows, in seconds. A GUESS, a knob: the count feeds one number of the line, and
+// a refresh each ten seconds would else rank six times a minute.
 // PROCESS: GUESS
 pub const COUNT_KEPT_S: f64 = 300.0;
 

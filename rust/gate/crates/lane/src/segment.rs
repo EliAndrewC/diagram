@@ -201,7 +201,6 @@ fn shown_of(f: &Fields) -> crate::watchdog::line::Shown {
         waiting: f.list("waiting"),
         asking: [f.list("asking"), f.list("asked")].concat(),
         empty: f.list("empty"),
-        queued: f.number("queued"),
         promoting,
         validating: (f.number("validating") > 0).then(|| steps.join(" + ")),
     }

@@ -23,7 +23,7 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   runs but a watcher, and no open owed item it names would wake it. `UNDERWAY_OK: <why>` passes where something else will.
 - `watchdog_idle_wake`: `make watchdog`, started at session start and each Stop, checks each minute, and wakes the session on a finding
   once idle a minute (GUESS), on the lane's owed lines at once. Its findings: what the Stop rules hold a stop over, a tree held 10
-  minutes (GUESS) with no live builder, a read of its own failing, and five faults of the status line, which neither the pool's pause
+  minutes (GUESS) with no live builder, a read of its own failing, and four faults of the status line, which neither the pool's pause
   nor a `make lane-hold` silences. `make watchdog-stop REASON=` stops it; no escape.
 - `progress_judged`: the watchdog also says, then hourly, a promotion check or validation batch that has run 3 times (GUESS) the
   median of its tier's last ten (GUESS) green runs and at least 30 minutes (GUESS); `develop` or `main` unmoved an hour (GUESS) with

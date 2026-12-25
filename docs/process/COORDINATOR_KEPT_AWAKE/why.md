@@ -92,9 +92,9 @@ rule here is either one or a check that one runs. No one layer sees every case.
   the session's own.
   - The status line is judged because every other finding asks whether things run, none whether they match the settings and the GM's
     priorities. Said once each: more builders than the count, repairs apart, or a held tree empty, for 10 minutes; a stage shown at work for
-    10 (GUESS) with no process, or switched off; the queue up a third in 6 hours, by 5 or more (GUESS); a priority of the GM's, its line on
+    10 (GUESS) with no process, or switched off; a priority of the GM's, its line on
     `staging`, an hour unmoved with nothing in motion that explains it. The unmarked bounds are the building task's own, unmeasured. No hold
-    silences them. Do instead: brief none past the count, brief or free the tree, start or mend the stage, see what files the queue, move
+    silences them. Do instead: brief none past the count, brief or free the tree, start or mend the stage, move
     the priority or tell the GM why it waits.
   - A read of the watchdog's own that fails 3 times in a row (GUESS) is said, then hourly, since what it looks for goes unsaid. Do instead:
     run the read by hand, as the line gives it.

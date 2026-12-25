@@ -1,3 +1,15 @@
+## A longer queue said: by tasks ready, by tasks filed less closed, or not at all (2026-12-25, 527 T39)
+
+- **Weighed**: the queue-growth fault of `watchdog_idle_wake` on the count of tasks ready to start, against tasks filed less tasks closed.
+- **Rejected**: the ready count: it rises as finished work or a lifted hold frees what waited. At 2026-12-25T04:03Z it said 322 to 430
+  over a span in which 37 tasks were filed and 61 closed.
+- **Rejected**: filed less closed: over its nine notices' spans the net was -24 to 75 on some 1,100 to 1,240 open tasks, so
+  a third more would have been said at none.
+- **Taken**: neither; the fault is dropped. None of the nine (2026-12-24T05:13Z to 12-25T06:03Z; method: `watchdog.jsonl`, and the
+  session's turn after each) led to an act on the queue: four led to a count that found nothing wrong, one of them to this task, and
+  five to no look at all or a word that it was expected.
+- **Reopens**: a flood of filed tasks that delays a priority of the GM's, with `priority-unmoved` silent.
+
 ## Where the survey's behaviors belong (2026-12-25, 528 T50)
 
 - **Weighed**: this decision, `POOL_TREES_KEPT_BUSY`, `NO_POLLING`, `GM_ESCALATIONS_FILTERED` and `STALLED_SESSION_MARKED`, for the lines

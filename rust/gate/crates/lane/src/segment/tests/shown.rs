@@ -9,7 +9,6 @@ fn the_fields_are_read_as_the_line_holds_them() {
     assert_eq!(shown_of(&f), Shown::default());
     f.count("builders", 14);
     f.count("doc", 3);
-    f.count("queued", 142);
     f.set("waiting", vec!["b9".to_owned()]);
     f.set("empty", vec!["light4".to_owned(), "light6".to_owned()]);
     f.set("asking", vec!["light3".to_owned()]);
@@ -24,7 +23,6 @@ fn the_fields_are_read_as_the_line_holds_them() {
         waiting: vec!["b9".to_owned()],
         asking: vec!["light3".to_owned(), "b2".to_owned()],
         empty: vec!["light4".to_owned(), "light6".to_owned()],
-        queued: 142,
         promoting: Some("checking".to_owned()),
         validating: Some("gate + fix-up".to_owned()),
     };

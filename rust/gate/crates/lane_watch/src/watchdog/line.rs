@@ -13,13 +13,12 @@
 // - [`STAGE`]: a stage the line shows at work with no process of it alive for [`LINE_S`]; or validation shown at work that long while it
 //   is switched off, whatever is alive: the line and the setting disagree.
 // - `super::research`: a research place empty for [`LINE_S`] with work waiting for it.
-// - [`GROWN`]: the queued count a third above its lowest of the last [`WINDOW_S`]. Once said, it is measured again from there.
 // - [`PRIORITY`]: a task the GM named a priority neither landed nor moved for [`PRIORITY_S`], and nothing in motion explains the wait.
 //   Which tasks those are, what counts as a move and what explains one is `live.rs`'s.
 //
 // HOW LONG A FAULT HAS STOOD is kept in [`FILE`], because a watchdog ends at each wake and another starts. For [`OVER`], [`EMPTY`],
 // [`STAGE`] and the research places only the time watched counts: between two checks at most [`GAP_S`], so an hour with no watchdog is not an hour the fault
-// was seen to stand. [`PRIORITY`] and [`GROWN`] go by the clock.
+// was seen to stand. [`PRIORITY`] goes by the clock.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -40,12 +39,6 @@ pub const LINE_KNOB: &str = "LANE_WATCHDOG_LINE_S";
 pub const PRIORITY_S: f64 = 3600.0;
 // The knob's variable.
 pub const PRIORITY_KNOB: &str = "LANE_WATCHDOG_PRIORITY_S";
-// The span the queue's growth is measured over.
-// PROCESS: COORDINATOR_KEPT_AWAKE.watchdog_idle_wake
-pub const WINDOW_S: f64 = 6.0 * 3600.0;
-// GUESS: the fewest tasks a growth must add, so that three queued growing to four wakes nobody.
-// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
-pub const GROWN_MIN: usize = 5;
 // GUESS: the most time between two checks that counts as watched: a few checks and the turn that starts a watchdog again.
 // PROCESS: GUESS
 pub const GAP_S: f64 = 300.0;
@@ -57,7 +50,6 @@ pub const FILE: &str = "line-watch.json";
 pub const OVER: &str = "over-count";
 pub const EMPTY: &str = "tree-empty";
 pub const STAGE: &str = "stage-idle";
-pub const GROWN: &str = "queue-grown";
 pub const PRIORITY: &str = "priority-unmoved";
 
 // What the status line shows, as its fields hold it.
@@ -70,7 +62,6 @@ pub struct Shown {
     pub waiting: Vec<String>,
     pub asking: Vec<String>,
     pub empty: Vec<String>,
-    pub queued: usize,
     // The step promotion is shown at, where a snapshot's checks are under way; none where it is stuck, stopped or has none open.
     pub promoting: Option<String>,
     // The step or steps validation is shown at, where a batch is open.
@@ -141,11 +132,10 @@ struct Stood {
     watched: f64,
 }
 
-// The record ([`FILE`]): each fault standing, by name, and the queued counts seen, oldest first.
+// The record ([`FILE`]): each fault standing, by name.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Record {
     stood: BTreeMap<String, Stood>,
-    queued: Vec<(f64, usize)>,
 }
 
 impl Record {
@@ -156,7 +146,6 @@ impl Record {
         let text = std::fs::read_to_string(file).unwrap_or_default();
         let v: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
         let stood = v["stood"].as_object().into_iter().flatten();
-        let queued = v["queued"].as_array().into_iter().flatten();
         Self {
             stood: stood
                 .filter_map(|(k, s)| {
@@ -171,9 +160,6 @@ impl Record {
                         },
                     ))
                 })
-                .collect(),
-            queued: queued
-                .filter_map(|q| Some((q[0].as_f64()?, usize::try_from(q[1].as_u64()?).ok()?)))
                 .collect(),
         }
     }
@@ -190,7 +176,7 @@ impl Record {
                 (k, v)
             })
             .collect();
-        let text = json!({"stood": stood, "queued": self.queued}).to_string() + "\n";
+        let text = json!({"stood": stood}).to_string() + "\n";
         let scratch = dir.join(format!("{FILE}.{}.tmp", std::process::id()));
         let _ =
             std::fs::write(&scratch, text).and_then(|()| std::fs::rename(&scratch, dir.join(FILE)));
@@ -282,7 +268,6 @@ pub fn found(
     }
     let standing: BTreeSet<String> = seen.into_iter().collect();
     record.stood.retain(|k, _| standing.contains(k));
-    out.extend(grown(shown.queued, record, log, now));
     out.retain(|f| !said(log, f.kind, f.evidence["key"].as_str().unwrap_or_default()));
     out
 }
@@ -456,38 +441,6 @@ fn priorities(
         }
     }
     out
-}
-
-// [`GROWN`]: `queued` at `now` put on the record, and judged against the lowest count of the window since it was last said.
-fn grown(queued: usize, record: &mut Record, log: &[Value], now: f64) -> Option<Finding> {
-    record.queued.retain(|(t, _)| *t >= now - WINDOW_S);
-    record.queued.push((now, queued));
-    let last = log
-        .iter()
-        .filter(|l| l["event"] == "wake")
-        .filter(|l| {
-            l["found"]
-                .as_array()
-                .is_some_and(|f| f.iter().any(|f| f["kind"] == GROWN))
-        })
-        .filter_map(|l| l["t"].as_f64())
-        .fold(f64::MIN, f64::max);
-    let (at, low) = record
-        .queued
-        .iter()
-        .filter(|(t, _)| *t >= last)
-        .copied()
-        .min_by_key(|(_, n)| *n)?;
-    if queued * 3 < low * 4 || queued < low + GROWN_MIN {
-        return None;
-    }
-    let line = format!(
-        "the queue has grown from {low} to {queued} tasks in {:.0} minutes - see what files them (git log staging -- specs), and whether \
-         they go ahead of the GM's priorities",
-        minutes(now - at)
-    );
-    let more = json!({"from": low, "to": queued});
-    Some(finding(GROWN, "queued", at, line, more))
 }
 
 pub mod live;

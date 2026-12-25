@@ -895,6 +895,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T39 The watchdog's queue-growth notice, wrong in what it counts and never acted on, is dropped": {
+   "sha256": "31484cf0b17e9b59b509e382cd559bd9cf7ea58113e6b2955e437f9258b35f33",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T39 Approach (checklist part A)": {
+   "sha256": "1f1f59db43ab9ed99e0a41a88ecbd40c0f1d0162f5a460368c875b8fe7352323",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2455,6 +2467,46 @@
      "summary": "Order: after T22, T27 and T30, before T29; T29's fault 4 is fixed here and its other faults stay with that open task",
      "class": "within",
      "why": "Those faults are T29's own work, not this task's, and FR-001 has each task worked as its own line says; nothing of T26's four faults is put off."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T39 Approach (checklist part A)",
+    "### T39 The watchdog's queue-growth notice, wrong in what it counts and never acted on, is dropped"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T39-D1",
+     "summary": "Drop the queue-grown notice, with its settings, kept counts, field, test and words in help and pages",
+     "class": "within",
+     "why": "The task line says the notice goes where the log shows it led to no act, and FR-001 has each task worked as its line says. The plan reports all nine logged notices read, dated and with method, none leading to a change in the queue."
+    },
+    {
+     "id": "T39-D2",
+     "summary": "Do not build the filed-less-closed count in its place",
+     "class": "within",
+     "why": "The task line's second arm (it goes) replaces the first once its condition holds. The plan also counts the net at the nine spans and finds the third-up test would have spoken at none."
+    },
+    {
+     "id": "T39-D3",
+     "summary": "Read 'led to no act' as no change to what was filed, held or ordered in answer to queue growth; the filing of T39 itself, about the notice being wrong, is not counted as such an act",
+     "class": "within",
+     "why": "The task line's own premise is that the notice is false; a task filed to report that is not the notice doing its job."
+    },
+    {
+     "id": "T39-D4",
+     "summary": "The status line's own queued number stays, and the watchdog's other four faults are said as before, priority-unmoved among them",
+     "class": "within",
+     "why": "The task concerns only the growth notice. By the plan's account the GM's 2026-12-22 complaint was priorities waiting, which priority-unmoved still says; those words are 511's and are not in this bundle beyond the plan's quotation."
+    },
+    {
+     "id": "T39-D5",
+     "summary": "An old line-watch.json that still holds counts is read and the counts passed over; the measurement is recorded in the decision's history.md, no results file saved",
+     "class": "within",
+     "why": "Housekeeping of the removal; takes nothing from what was asked."
     }
    ]
   }

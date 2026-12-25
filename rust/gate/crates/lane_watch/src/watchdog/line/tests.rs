@@ -5,8 +5,8 @@ use l7r_gate_task_tree::told;
 use serde_json::{json, Value};
 
 use super::{
-    found, unexplained, Asked, Bounds, Record, Shown, Tree, Waiting, EMPTY, FILE, GAP_S, GROWN,
-    LINE_KNOB, LINE_S, OVER, PRIORITY, PRIORITY_S, STAGE, WINDOW_S,
+    found, unexplained, Asked, Bounds, Record, Shown, Tree, Waiting, EMPTY, FILE, GAP_S, LINE_KNOB,
+    LINE_S, OVER, PRIORITY, PRIORITY_S, STAGE,
 };
 use crate::watchdog::Finding;
 
@@ -67,7 +67,7 @@ fn waiting(name: &str, moved: Option<f64>) -> Waiting {
 }
 
 // Every fault in one evening: 14 builders on a count of nine, two trees empty, validation shown at its fix-up while switched off,
-// promotion shown checking with no process of it alive, the queue from 50 to 143, and a task the GM had called a high priority not
+// promotion shown checking with no process of it alive, and a task the GM had called a high priority not
 // started.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
@@ -77,13 +77,12 @@ fn the_evening_of_2026_12_22_is_said_fault_by_fault_and_once() {
         holder: "505 T80".to_owned(),
         since: "2026-12-23T03:00:00Z".to_owned(),
     };
-    let mut shown = Shown {
+    let shown = Shown {
         builders: 14,
         light: 3,
         waiting: vec!["b9".to_owned()],
         asking: Vec::new(),
         empty: vec!["light4".to_owned(), "light6".to_owned()],
-        queued: 50,
         promoting: Some("checking".to_owned()),
         validating: Some("fix-up".to_owned()),
     };
@@ -101,12 +100,8 @@ fn the_evening_of_2026_12_22_is_said_fault_by_fault_and_once() {
     };
     let (mut r, mut log) = (Record::default(), Vec::new());
     assert_eq!(checks((&shown, &asked), &mut r, &mut log, (0.0, 540.0)), []);
-    shown.queued = 143;
     let said = checks((&shown, &asked), &mut r, &mut log, (600.0, 7200.0));
-    assert_eq!(
-        kinds(&said),
-        [OVER, EMPTY, EMPTY, STAGE, STAGE, GROWN, PRIORITY]
-    );
+    assert_eq!(kinds(&said), [OVER, EMPTY, EMPTY, STAGE, STAGE, PRIORITY]);
     let has = |i: usize, words: &str| assert!(said[i].line.contains(words), "{}", said[i].line);
     has(
         0,
@@ -122,8 +117,7 @@ fn the_evening_of_2026_12_22_is_said_fault_by_fault_and_once() {
         4,
         "shows promotion at work (checking), and no process of it has been alive for 10 minutes",
     );
-    has(5, "grown from 50 to 143 tasks in 10 minutes");
-    has(6, "502 T44, a priority of the GM's (\"I thought that was a high priority\"), has neither landed nor moved for 60 minutes - make builder-next");
+    has(5, "502 T44, a priority of the GM's (\"I thought that was a high priority\"), has neither landed nor moved for 60 minutes - make builder-next");
 }
 
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
@@ -204,72 +198,6 @@ fn an_hour_unwatched_counts_as_one_gap() {
 
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
-fn the_queue_is_said_at_a_third_more_and_measured_again_from_there() {
-    let (mut shown, asked) = quiet();
-    let (mut r, mut log) = (Record::default(), Vec::new());
-    // three to four is a third, and no flood
-    shown.queued = 3;
-    assert_eq!(checks((&shown, &asked), &mut r, &mut log, (0.0, 0.0)), []);
-    shown.queued = 4;
-    assert_eq!(checks((&shown, &asked), &mut r, &mut log, (60.0, 60.0)), []);
-    let start = 60.0 + WINDOW_S;
-    shown.queued = 60;
-    let (mut r, mut log) = (Record::default(), Vec::new());
-    assert_eq!(
-        checks((&shown, &asked), &mut r, &mut log, (start, start)),
-        []
-    );
-    shown.queued = 79;
-    assert_eq!(
-        checks(
-            (&shown, &asked),
-            &mut r,
-            &mut log,
-            (start + 60.0, start + 60.0)
-        ),
-        []
-    );
-    shown.queued = 80;
-    let said = checks(
-        (&shown, &asked),
-        &mut r,
-        &mut log,
-        (start + 120.0, start + 600.0),
-    );
-    assert_eq!(kinds(&said), [GROWN]);
-    assert_eq!(said[0].evidence["from"], 60);
-    // from 80, not from 60
-    shown.queued = 106;
-    assert_eq!(
-        checks(
-            (&shown, &asked),
-            &mut r,
-            &mut log,
-            (start + 660.0, start + 660.0)
-        ),
-        []
-    );
-    shown.queued = 107;
-    assert_eq!(
-        kinds(&checks(
-            (&shown, &asked),
-            &mut r,
-            &mut log,
-            (start + 720.0, start + 720.0)
-        )),
-        [GROWN]
-    );
-    // as slowly as this over more than the window, it is no fault
-    let later = start + 720.0 + WINDOW_S + 60.0;
-    shown.queued = 145;
-    assert_eq!(
-        checks((&shown, &asked), &mut r, &mut log, (later, later)),
-        []
-    );
-}
-
-// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
-#[test]
 fn a_priority_s_clock_starts_at_its_last_move_and_a_held_one_names_its_hold() {
     let (shown, mut asked) = quiet();
     let (mut r, mut log) = (Record::default(), Vec::new());
@@ -306,11 +234,17 @@ fn the_record_goes_from_one_watchdog_to_the_next_and_a_bad_one_reads_as_none() {
     r.write(t.path());
     let mut next = Record::read(t.path());
     assert_eq!(next, r);
+    // one written while the queue's counts were kept in it reads the same
+    let text = std::fs::read_to_string(dir.join(FILE)).unwrap();
+    let mut old: Value = serde_json::from_str(&text).unwrap();
+    old["queued"] = json!([[0.0, 60]]);
+    std::fs::write(dir.join(FILE), old.to_string()).unwrap();
+    assert_eq!(Record::read(t.path()), r);
     assert_eq!(
         kinds(&found((&shown, &asked), &mut next, &[], 600.0, &B)),
         [OVER]
     );
-    let bad = json!({"stood": {"over:builders": {"since": 1.0}}, "queued": [[1.0], ["x", 2]]});
+    let bad = json!({"stood": {"over:builders": {"since": 1.0}}});
     std::fs::write(dir.join(FILE), bad.to_string()).unwrap();
     assert_eq!(Record::read(t.path()), Record::default());
 }
