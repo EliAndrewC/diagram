@@ -8,6 +8,8 @@ use l7r_gate_core::ci::fixtures::{git, put, scratch};
 
 use super::{idle_cli, next, take_cli, World};
 
+mod claims;
+
 struct Site {
     dir: l7r_base::tempdir::TempDir,
     main: PathBuf,
@@ -39,9 +41,24 @@ impl Site {
         self.main.join(".worktrees").join(name)
     }
 
-    // The tree taken for `briefs`, or the refusal; then what stderr says.
+    // The tree taken for `briefs` of no task, or the refusal; then what stderr says.
     fn take(&self, briefs: &[&str]) -> (Result<String, i32>, String) {
-        let briefs: Vec<String> = briefs.iter().map(|b| (*b).to_owned()).collect();
+        self.asks(&[&["--tasks", "none: a test of the trees"][..], briefs].concat())
+    }
+
+    // A session `sid` that ran in `name`: its transcript.
+    fn ran_in(&self, name: &str, sid: &str) {
+        let project = self.tree(name).to_string_lossy().replace(['/', '.'], "-");
+        put(
+            &self.dir,
+            &format!(".claude/projects/{project}/{sid}.jsonl"),
+            "",
+        );
+    }
+
+    // The answer to `args`.
+    fn asks(&self, args: &[&str]) -> (Result<String, i32>, String) {
+        let briefs: Vec<String> = args.iter().map(|b| (*b).to_owned()).collect();
         let r = take_cli(&self.world(), &briefs);
         let name = r.stdout.trim_end().rsplit('/').next().unwrap_or_default();
         let got = if r.code == 0 {
@@ -185,12 +202,7 @@ fn a_resumed_session_goes_back_to_the_tree_it_ran_in() {
     s.runs("pages", 1);
     let _ = s.take(&[]);
     s.ended(1);
-    let project = s.tree("pages2").to_string_lossy().replace(['/', '.'], "-");
-    put(
-        &s.dir,
-        &format!(".claude/projects/{project}/sid-9.jsonl"),
-        "",
-    );
+    s.ran_in("pages2", "sid-9");
     let brief = "resume:sid-9:/b.md";
     assert_eq!(s.take(&["a.md", brief]).0.as_deref(), Ok("pages2"));
     // a session no tree holds is a queue like any other
@@ -212,7 +224,8 @@ fn a_repository_with_no_staging_makes_its_tree_at_head_and_none_is_refused() {
         proc: &s.dir,
         home: &s.dir,
     };
-    assert_eq!(take_cli(&nowhere, &[]).code, 2);
+    let none = ["--tasks", "none: a test of the trees"].map(str::to_owned);
+    assert!(take_cli(&nowhere, &none).stderr.contains("no git tree"));
     assert_eq!(idle_cli(&nowhere).code, 2);
 }
 

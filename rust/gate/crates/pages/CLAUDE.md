@@ -13,3 +13,4 @@ Paths are under `src/`.
 | `research_claims.rs`, `research_claims/moving.rs` | `make research-claim`, `make research-claims`: the sign-up sheet, never opened by hand; the sheet moved |
 | `escape_log.rs` | an escape taken outside a hook, logged |
 | `trees.rs` | a research queue's own tree: `page-session --take` finds or makes one, `--idle` lists those with no queue |
+| `taken.rs` | the research tasks taken: what `TASKS=` may say, the claims written and checked as a tree is taken |

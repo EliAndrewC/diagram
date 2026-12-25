@@ -87,7 +87,7 @@ fn a_free_place_is_given_the_first_work_one_start_a_sweep_until_the_places_are_f
     assert_eq!(
         r.ran(),
         format!(
-            "make page-session BRIEF={} TREE=pages key=\n",
+            "make page-session BRIEF={} TREE=pages TASKS='none: the finished work in pages that staging lacks' key=\n",
             brief.display()
         )
     );
@@ -96,19 +96,14 @@ fn a_free_place_is_given_the_first_work_one_start_a_sweep_until_the_places_are_f
         "The general brief.\n\nYOUR WORK: item 1, the finished work in pages that staging lacks. Read first why its last filing stopped: the `filed` line of the newest log in /diagram/.git/page-sessions/ whose first line names pages.md; mend that\n"
     );
     r.site.session(1, "pages");
-    // the next place takes a task, in a tree not made yet, its claim written over what that tree's sessions before had claimed
-    r.site.takes("508 T09 pages3 x\n507 T02 pages2 x\n");
+    // the next place takes a task, in a tree not made yet, which the start is told to claim
     let made = r.sweep(LATER);
     assert_eq!(
         (moves(&made), &made[0]["work"]),
         (vec![STARTED], &json!("507 T05"))
     );
-    assert!(r.ran().ends_with("TREE=pages2 key=\n"));
+    assert!(r.ran().ends_with("TREE=pages2 TASKS='507 T05' key=\n"));
     let lane = l7r_base::names::lane_dir(&common);
-    assert_eq!(
-        std::fs::read_to_string(lane.join(super::TAKEN)).unwrap(),
-        format!("508 T09 pages3 x\n507 T05 pages2 {LATER}\n")
-    );
     assert!(std::fs::read_to_string(lane.join("research/pages2.md"))
         .unwrap()
         .ends_with("YOUR WORK: item 2, the task 507 T05, in pages2\n"));

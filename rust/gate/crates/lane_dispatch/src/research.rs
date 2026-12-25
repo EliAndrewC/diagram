@@ -21,8 +21,6 @@ use l7r_gate_pages::trees;
 use l7r_lane::pool_hold;
 use l7r_queue::builder_queue::{light::RESEARCH, policy, readings};
 
-// The record of the tasks taken, in the lane's directory: a line each, `<feature> <task> <pages tree> <UTC time>`.
-pub const TAKEN: &str = "research-taken.txt";
 // The brief of a research session, from the coordinator's tree's top.
 pub const BRIEF: &str = "scripts/container/research-any.md";
 // Where the open tasks are read: a filing lands there first.
@@ -80,26 +78,16 @@ pub fn name(tree: &Path) -> String {
     name.to_string_lossy().into_owned()
 }
 
-// The tasks taken by the record ([`TAKEN`]) whose tree is one of `at_work`: a session stands there, or its work is not on `staging`
+// The tasks taken by the record (`l7r_gate_pages::taken`) whose tree is one of `at_work`: a session stands there, or its work is not on `staging`
 // yet. One taken in a tree since emptied and filed is free again where its box is still open. One session may take several, so every line
-// of a tree stands until the runner gives the tree further work and drops them (`start::claim`).
+// of a tree stands until the tree is given further work.
 fn taken(common: &Path, at_work: &[String]) -> BTreeSet<String> {
-    let file = l7r_base::names::lane_dir(common).join(TAKEN);
-    let text = std::fs::read_to_string(file).unwrap_or_default();
-    text.lines()
-        .filter_map(claimed)
+    l7r_gate_pages::taken::read(common)
+        .lines()
+        .filter_map(l7r_gate_pages::taken::claimed)
         .filter(|(_, tree)| at_work.iter().any(|t| t == tree))
         .map(|(task, _)| task)
         .collect()
-}
-
-// The task and the tree of a line of the record; none for a line that is no claim.
-fn claimed(line: &str) -> Option<(String, &str)> {
-    let words: Vec<&str> = line.split_whitespace().collect();
-    let [feature, task, tree, ..] = words[..] else {
-        return None;
-    };
-    Some((format!("{feature} {task}"), tree))
 }
 
 // The open research tasks that can start and are not `taken`, by name, in the policy's order.

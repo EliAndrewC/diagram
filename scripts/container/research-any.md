@@ -12,7 +12,8 @@ of this file opens `YOUR WORK:`, that is your work. Otherwise choose it yourself
    it, it is no drawing or engine task (the GM holds those), and no line of `/diagram/.git/l7r-lane/research-taken.txt` names it with a tree
    where a session stands or work is unfiled. Take it before you start: `flock /diagram/.git/l7r-lane/research-taken.lock -c 'echo "<feature>
    <T> <your tree> $(date -u +%FT%TZ)" >> /diagram/.git/l7r-lane/research-taken.txt'`, then read the file again: where two lines name one
-   task, the first has it. A task `YOUR WORK` names is taken for you already.
+   task, the first has it. A task `YOUR WORK` names is taken for you already, and an
+   open one a line names with your own tree is your work, taken as you were started: do that first.
 3. NOTHING FREE: write `NOTHING LEFT` to your report, with a line for each open research task saying why it is not free. Do nothing else.
 
 Doing it:

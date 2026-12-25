@@ -186,3 +186,12 @@
   (the commit's figures).
 - **Taken**: `next_named`'s exception.
 - **Reopens**: a tree such a builder freed left empty since neither it nor the runner named its next task.
+
+## A research session started by hand: its tasks claimed, or not (2026-12-25, 527 T17)
+
+- **Weighed**: a claim left to the session, as the general brief asks, against one `make page-session` writes for every start.
+- **Rejected**: left to the session: one started on a brief of its own is never told, and on 2026-12-24 the runner gave 521 T03 and T04 to
+  pages2 and pages3 while pages8, started by hand, had both under way (527 T17's line). The same with `TASKS=` optional: a start that
+  forgot it would claim nothing, unsaid.
+- **Taken**: `research_claimed`, the runner's own starts by the same path, so that one place writes and checks the record.
+- **Reopens**: a research task under way in two trees at once.

@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use l7r_base::builder_pool::{write, Tree, COORDINATOR};
 use l7r_gate_core::ci::fixtures::{git, put, scratch};
 
-use super::{look, name, queue, waits, Look, Work, TAKEN};
+use super::{look, name, queue, waits, Look, Work};
 
 pub(super) struct Site {
     dir: l7r_base::tempdir::TempDir,
@@ -85,7 +85,7 @@ impl Site {
     }
 
     pub(super) fn takes(&self, lines: &str) {
-        let at = l7r_base::names::lane_dir(&self.common()).join(TAKEN);
+        let at = l7r_base::names::lane_dir(&self.common()).join(l7r_gate_pages::taken::TAKEN);
         std::fs::write(at, lines).unwrap();
     }
 

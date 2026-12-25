@@ -9,6 +9,7 @@ pub mod coord;
 pub mod escape_log;
 pub mod research_claims;
 pub mod runner;
+pub mod taken;
 pub mod trees;
 
 use std::path::{Path, PathBuf};

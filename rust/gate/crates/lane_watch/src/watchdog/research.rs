@@ -8,6 +8,7 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
+use crate::research::start::tasks;
 use crate::research::{name, Look, Work, BRIEF};
 
 // The finding's kind in the watchdog's log.
@@ -36,10 +37,11 @@ pub fn said(l: &Look, clone: &Path, minutes: f64) -> (String, Value) {
     };
     let line = format!(
         "{} of {} research places (make tiers, research-trees) are filled, and work has waited for the rest for {minutes:.0} minutes: \
-         {what}{more} - start it: make page-session BRIEF={}{tree}",
+         {what}{more} - start it: make page-session BRIEF={}{tree} TASKS='{}'",
         l.live,
         l.count,
-        clone.join(BRIEF).display()
+        clone.join(BRIEF).display(),
+        tasks(&l.work[0])
     );
     (
         line,

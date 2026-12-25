@@ -517,6 +517,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T17 (a research session started by hand left no claim, so the runner gave its tasks to two others)": {
+   "sha256": "f1643c2b4075ad66aa866e936256a0cd5ddf4732891bf46d633e1bc309c8ad4a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T17 Approach (checklist part A)": {
+   "sha256": "d6b56940651fe7ff01fef19287bd46ecf3d7cf9f90e9277d709ee92373d8066b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1366,6 +1378,65 @@
      "summary": "The class is limited to the readers of a spec's verdict; spec_owes is left alone as it already passes over a directory with no spec.md",
      "class": "within",
      "why": "The defect is asking a spec verdict of a home with no spec; the one reader that did so is fixed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T17 (a research session started by hand left no claim, so the runner gave its tasks to two others)",
+    "### T17 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T17-D1",
+     "summary": "The claim moves into the start every caller shares (page-session --take) and the runner's own writer is removed",
+     "class": "within",
+     "why": "The line asks that page-session write each claim as the runner does; the runner passes TASKS=, so its starts still claim."
+    },
+    {
+     "id": "T17-D2",
+     "summary": "TASKS= is required, or none: with a reason of two words and eight characters",
+     "class": "within",
+     "why": "The line's own TASKS= or TASKS=none with a reason; the length floor only makes the reason a real one."
+    },
+    {
+     "id": "T17-D3",
+     "summary": "A queue whose every brief is resume: may leave TASKS= out",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A resume continues a session already started, whose claims were written at its start and stay under its tree; they are still checked against the other trees, so both things the line asks for (a claim on record, a refusal when contested) hold. Requiring it literally could defeat the purpose: a retyped TASKS= on an idle filed tree is new work, which drops earlier claims, those the session appended itself included. Bounded to queues that are all resume:. Residual: a session started before this lands, with no claim on record, resumes unclaimed; transitional, and no worse than today."
+    },
+    {
+     "id": "T17-D4",
+     "summary": "A live tree is one at work or holding work staging lacks; a claim on an idle, filed tree counts for nothing",
+     "class": "within",
+     "why": "The line refuses a task another LIVE tree has claimed; this is the meaning the runner's reader already uses."
+    },
+    {
+     "id": "T17-D5",
+     "summary": "A tree given new work drops its earlier claims unless it holds unfiled work",
+     "class": "within",
+     "why": "As the runner's writer did, which the line names as the model; unfiled work keeps its claims."
+    },
+    {
+     "id": "T17-D6",
+     "summary": "Check and write under the record's lock; starts held apart by page-session.sh's own lock",
+     "class": "within",
+     "why": "Mechanism that makes the refusal hold between concurrent starts."
+    },
+    {
+     "id": "T17-D7",
+     "summary": "The runner's unfiled-work start passes none: the finished work in ...; the watchdog's command prints TASKS=; the general brief says a task claimed for its own tree is its work",
+     "class": "within",
+     "why": "Callers brought to the new form; the unfiled tree's earlier claims are kept by D5."
+    },
+    {
+     "id": "T17-D8",
+     "summary": "The record's form stays and sessions may still append to it",
+     "class": "within",
+     "why": "The line asks for claims at the start and changes nothing about later appends."
     }
    ]
   }

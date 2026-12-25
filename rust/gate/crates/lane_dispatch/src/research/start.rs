@@ -3,8 +3,8 @@
 // the runner gives a free research place what [`super::look`] names first: one start a sweep, so the next look sees the last one's tree.
 //
 // - The start is `make page-session` in the coordinator's tree, on the general brief ([`super::BRIEF`]) with a last line that names the
-//   work, `YOUR WORK: ...`. A task's claim is written before its session starts, so that no session choosing for itself takes it too; a
-//   start that fails leaves a claim on an idle tree, which counts for nothing.
+//   work, `YOUR WORK: ...`. The start claims the task it names (`l7r_gate_pages::taken`), as a start by hand does, so that no other session
+//   takes it too.
 // - It runs on the logged-in account alone: an API key in the runner's environment is taken off (the GM, 2026-12-22: "we should never run
 //   research tasks on API keys").
 // - None starts without room in memory (`dispatch::run::room`), as no builder does, nor under a wind-down. It takes no builder tree and
@@ -23,7 +23,7 @@ use l7r_gate_core::page_queue::occupied;
 use l7r_lane::lane_wake::INFO;
 use serde_json::{json, Value};
 
-use super::{look, name, Work, BRIEF, TAKEN};
+use super::{look, name, Work, BRIEF};
 use crate::dispatch::account::{HEADERS_VAR, KEY_VAR};
 use crate::dispatch::builder::SHELL;
 use crate::dispatch::run::room;
@@ -42,12 +42,6 @@ pub const TRIES: usize = 2;
 // The seconds no start is made after one was refused: what refuses one (no tree, a brief not found) seldom clears sooner.
 // PROCESS: GUESS
 pub const RETRY_S: f64 = 600.0;
-
-// The lock of the record of claims, which the general brief has a session take too.
-const LOCK: &str = "research-taken.lock";
-// The seconds it is waited for: it is held for one line's writing.
-// PROCESS: GUESS
-const LOCK_S: f64 = 10.0;
 
 type Env<'a> = &'a dyn Fn(&str) -> Option<String>;
 
@@ -189,7 +183,7 @@ fn started(
     let Some(tree) = tree else {
         return Vec::new();
     };
-    let ran = brief(common, now, work, &tree).and_then(|b| run(&layout, shell, &b, &tree));
+    let ran = brief(common, work, &tree).and_then(|b| run(&layout, shell, &b, (work, &tree)));
     let mv = match ran {
         Ok(()) => json!({"move": STARTED, "work": key, "tree": tree.to_string_lossy()}),
         Err(why) => json!({"move": REFUSED, "work": key, "why": why}),
@@ -197,8 +191,8 @@ fn started(
     write(common, now, moves::MOVE, &mv).into_iter().collect()
 }
 
-// The brief written for `work` in `tree`, a task's claim with it.
-fn brief(common: &Path, now: &str, work: &Work, tree: &Path) -> Result<PathBuf, String> {
+// The brief written for `work` in `tree`.
+fn brief(common: &Path, work: &Work, tree: &Path) -> Result<PathBuf, String> {
     let said = |e: std::io::Error| e.to_string();
     let lane = l7r_base::names::lane_dir(common);
     let general = Layout::from_common(common).coordinator().join(BRIEF);
@@ -208,7 +202,6 @@ fn brief(common: &Path, now: &str, work: &Work, tree: &Path) -> Result<PathBuf, 
     let own = match work {
         Work::Unfiled(_) => format!("item 1, the finished work in {at} that staging lacks. Read first why its last filing stopped: the `filed` line of the newest log in /diagram/.git/page-sessions/ whose first line names {at}.md; mend that"),
         Work::Task(t) => {
-            claim(&lane, t, &at, now).map_err(said)?;
             format!("item 2, the task {t}, in {at}")
         }
     };
@@ -219,26 +212,28 @@ fn brief(common: &Path, now: &str, work: &Work, tree: &Path) -> Result<PathBuf, 
     Ok(file)
 }
 
-// The claim of `task` for the tree named `tree`, written into the record in `lane` under the lock its other writers take. The tree is idle and
-// its work filed, so the claims of its sessions before are dropped: kept, they would hide a task left open for as long as the tree is used.
-fn claim(lane: &Path, task: &str, tree: &str, now: &str) -> std::io::Result<()> {
-    // a lock that cannot be had in time is passed: a claim of another's lost to it is a task offered twice, which its session sees
-    let _turn = l7r_base::tool::flock_within(&lane.join(LOCK), LOCK_S);
-    let file = lane.join(TAKEN);
-    let text = std::fs::read_to_string(&file).unwrap_or_default();
-    let claim = format!("{task} {tree} {now}");
-    let kept: Vec<&str> = text
-        .lines()
-        .filter(|l| super::claimed(l).is_none_or(|(_, t)| t != tree))
-        .chain([claim.as_str()])
-        .collect();
-    std::fs::write(file, kept.join("\n") + "\n")
+// What the start of `work` says it works on (`make page-session TASKS=`).
+#[must_use]
+pub fn tasks(work: &Work) -> String {
+    match work {
+        Work::Unfiled(tree) => format!(
+            "none: the finished work in {} that staging lacks",
+            name(tree)
+        ),
+        Work::Task(t) => t.clone(),
+    }
 }
 
 // `make page-session` of the brief `file` in `tree`; its last line where it started nothing.
-fn run(layout: &Layout, shell: &str, file: &Path, tree: &Path) -> Result<(), String> {
+fn run(
+    layout: &Layout,
+    shell: &str,
+    file: &Path,
+    (work, tree): (&Work, &Path),
+) -> Result<(), String> {
+    let tasks = tasks(work);
     let hand = format!(
-        "make page-session BRIEF={} TREE={}",
+        "make page-session BRIEF={} TREE={} TASKS='{tasks}'",
         file.display(),
         name(tree)
     );

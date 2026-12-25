@@ -93,7 +93,7 @@ line (the harness refuses a subagent's report file, so the reply is the report).
 report, file and tool result stays in the context for every later turn: on the measured slice the main
 session was 87% of the input and ended at 324,000 tokens a turn. So a research feature is worked a page
 at a time, each page in two FRESH sessions - one locates, reads and writes, the next checks and applies - started
-from written briefs (`make page-session BRIEF="<1> <2>"` runs them in order), and the briefs and the handoff
+from written briefs (`make page-session BRIEF="<1> <2>" TASKS="<feature> T<n>"` runs them in order), and the briefs and the handoff
 between them, not the context, carry the state. **A running queue shows on the status line** (the GM, 2026-11-24: a
 window waiting on a queue looked frozen, since a detached session is no subagent and the interface lists none): in a
 session standing in the queue's clone, `pages #<n> <brief> · active 20s ago`, `· QUIET 9m` once the running session and

@@ -34,6 +34,8 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
   repair's lock from before its brief to after its log line.
 - `runner_dispatches`: at `run-dispatch` = `runner` promotion's runner (validation's where hand-ins skip `staging`) briefs, while memory
   has room, promotion's red repairs, stopped tasks, then the run list, else the ranking, and starts a session in each free research place.
+- `research_claimed`: every `make page-session` names its tasks in `TASKS=`, claimed for its tree, or `none: <reason>`; one a tree at work
+  or with unfiled work has is refused. A `resume:` alone may name none and stands by its tree's claims.
 - `wake_elsewhere`: a free tree's pick wakes the session by the watchdog alone, `COORDINATOR_KEPT_AWAKE`'s.
 
 **Escape**: none - no turn is held. Instead: brief the pick, or record a decision of `decision_clears` or `pause_silences`;

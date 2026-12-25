@@ -78,6 +78,10 @@ ok "exit 0" '[ "$RC" = 0 ]'
 ok "the runner is handed the name and --model, --effort before the briefs" \
    'runner_is "$P" mysession "$HOME/.claude/projects/$(mangled "$P")" --model opus --effort high -- "$B"'
 
+echo "case 2b: the tasks it works on are handed to the take as one word, ahead of a tree named"
+setup; pages; role "$P"; run "$B" "" "" "" "" pages "521 T03 T04"
+ok "the take is asked to claim them" 'grep -F -- "--take --tasks 521 T03 T04 --tree pages $B pwd=" "$T/asked" >/dev/null'
+
 echo "case 3: started from the pages tree itself - the sessions run there"
 setup; pages; role "$P"; (cd "$P/sub" && PATH="$T/bin:$BASEPATH" bash "$P/scripts/pages/page-session.sh" "$B") >"$T/out" 2>&1; RC=$?
 ok "exit 0" '[ "$RC" = 0 ]'

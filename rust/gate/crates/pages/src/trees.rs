@@ -12,6 +12,8 @@
 // still holds work its last filing left. A resumed session's tree is the one it ran in, since its transcript stands under that tree's
 // name. A start that names its tree (`make page-session TREE=pages4`, `--tree pages4` ahead of the briefs) gets that one or none.
 //
+// The tasks a queue works on are claimed for its tree as it is taken ([`taken`]).
+//
 // A tree in which a session stands that no queue started is at work too (`page_queue::occupied`): never handed out, and counted.
 
 use std::path::{Path, PathBuf};
@@ -21,7 +23,7 @@ use l7r_base::layout::Layout;
 use l7r_gate_core::page_queue;
 use l7r_gate_core::Reply;
 
-use crate::reply;
+use crate::{reply, taken};
 
 // What a take reads of the machine: the processes, and the account's home, whose `.claude/projects` holds the transcripts.
 pub struct World<'a> {
@@ -193,10 +195,36 @@ pub fn next(layout: &Layout, count: usize, proc: &Path) -> Option<PathBuf> {
     free.cloned().or_else(unmade)
 }
 
-// `l7r-gate page-session --take <brief>...`: the tree on stdout, a note of it on stderr; exit 2 where none can be taken.
+// The trees whose claims stand: at work, or holding work `staging` lacks.
+fn live(layout: &Layout, proc: &Path) -> Vec<PathBuf> {
+    let mut trees = made(layout);
+    trees.retain(|t| at_work(t, proc).is_some() || !filed(t));
+    trees
+}
+
+// The tree for `args`, `[--tasks <what>] [--tree <name>] <brief>...`, its tasks claimed for it (`taken`).
+fn claimed(w: &World, args: &[String]) -> Result<(PathBuf, String), String> {
+    let (tasks, rest) = match args {
+        [flag, tasks, rest @ ..] if flag == "--tasks" => (tasks.as_str(), rest),
+        _ => ("", args),
+    };
+    let briefs = match rest {
+        [flag, _, briefs @ ..] if flag == "--tree" => briefs,
+        _ => rest,
+    };
+    let work = taken::work(tasks, briefs)?;
+    let layout = Layout::of(w.cwd).ok_or("no git tree holds the working directory")?;
+    let now = l7r_base::iso::utc(l7r_base::iso::now() as u64);
+    taken::claim(&layout, &work, &now, &|| live(&layout, w.proc), &|| {
+        take(w, rest)
+    })
+}
+
+// `l7r-gate page-session --take [--tasks <what>] [--tree <name>] <brief>...`: the tree on stdout, a note of it on stderr; exit 2 where none
+// can be taken, or a task is another live tree's.
 #[must_use]
-pub fn take_cli(w: &World, briefs: &[String]) -> Reply {
-    match take(w, briefs) {
+pub fn take_cli(w: &World, args: &[String]) -> Reply {
+    match claimed(w, args) {
         Ok((tree, note)) => {
             let note = if note.is_empty() {
                 note

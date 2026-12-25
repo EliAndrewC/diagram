@@ -110,6 +110,10 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.wake_elsewhere`"
     },
     {
+      "file": "rust/gate/crates/pages/src/taken.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.research_claimed`"
+    },
+    {
       "file": "rust/gate/crates/task_add/src/task_add/waits.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.unread_wait_refused`"
     },
@@ -388,6 +392,9 @@
     "rust/gate/crates/lane_runner/src/runner/parked_tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog.rs",
     "rust/gate/crates/lane_watch/src/watchdog/tests.rs",
+    "rust/gate/crates/pages/src/taken.rs",
+    "rust/gate/crates/pages/src/taken/tests.rs",
+    "rust/gate/crates/pages/src/trees/tests/claims.rs",
     "rust/gate/crates/task_add/src/task_add/tests/waits.rs",
     "rust/gate/crates/task_add/src/task_add/waits.rs",
     "rust/gate/crates/task_brief/src/builder_brief/waits.rs",
@@ -626,6 +633,14 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "519 T20"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "521 T03"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "527 T17"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -2320,6 +2335,18 @@
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/taken.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.research_claimed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/taken/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.research_claimed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/trees/tests/claims.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.research_claimed"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/waits.rs",
