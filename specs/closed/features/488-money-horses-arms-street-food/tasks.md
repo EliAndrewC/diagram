@@ -10,6 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] GM review (make gm-reviewed F=488) [lands-open]
+- [x] GM review (make gm-reviewed F=488) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
