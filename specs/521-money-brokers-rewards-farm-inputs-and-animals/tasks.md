@@ -10,10 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [x] T03 [kind: docs/map] P3+S4+S5+C3, queue C, first half: fertilizer, night soil, seed, the ox's price, keep and hire (diagram#64 Q1-Q4, diagram#65 Q1) (D1, D4, D6-D8; FR-001, FR-003 to FR-011, FR-014, FR-015) - briefs/p3-search.md, briefs/s4-write.md, briefs/s5-write.md, then briefs/c3-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
-      research: physical
-      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
-      verify: DONE. queue C's first half written in pages8, checked in two rounds and a last pass under the arbiter's ruling, and merged from 5f280b6fbc: 0577 and 0585 (fertilizer, Japan and China), 0578 (seed), 0581, 0583 and 0584 (night soil), 0582 (the ox bought, kept and hired); briefs/c3-checks.md holds the verdicts; make record, money-candidates and question-sizes pass, record-owed names no unit of the seven
 - [ ] T04 [kind: docs/map] P4+S6+C4, queue C, second half: hens and eggs, dogs, hawks (diagram#65 Q2-Q4) (D1, D5-D8; FR-001, FR-003 to FR-011, FR-015) - briefs/p4-search.md, briefs/s6-write.md, then briefs/c4-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited

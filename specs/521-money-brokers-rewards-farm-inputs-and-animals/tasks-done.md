@@ -8,6 +8,10 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. queue B written, checked in two rounds and filed onto staging as 86ff4a2b91: 0569 and 0573 (rewards, Japan and China), 0570 (thief-takers), 0574 (the watch), 0575 (ransoms); briefs/c2-checks.md holds the verdicts; make record, money-candidates and question-sizes pass, record-owed names no unit of the five
+- [x] T03 [kind: docs/map] P3+S4+S5+C3, queue C, first half: fertilizer, night soil, seed, the ox's price, keep and hire (diagram#64 Q1-Q4, diagram#65 Q1) (D1, D4, D6-D8; FR-001, FR-003 to FR-011, FR-014, FR-015) - briefs/p3-search.md, briefs/s4-write.md, briefs/s5-write.md, then briefs/c3-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. queue C's first half written in pages8, checked in two rounds and a last pass under the arbiter's ruling, and merged from 5f280b6fbc: 0577 and 0585 (fertilizer, Japan and China), 0578 (seed), 0581, 0583 and 0584 (night soil), 0582 (the ox bought, kept and hired); briefs/c3-checks.md holds the verdicts; make record, money-candidates and question-sizes pass, record-owed names no unit of the seven
 - [x] T05 [kind: docs/map] What of diagram#62 waited, after T01: each `WAITS ON:` line that bears on it in the qa handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D6, D8; FR-006, FR-009)
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited

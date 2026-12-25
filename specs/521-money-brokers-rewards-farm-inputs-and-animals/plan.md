@@ -40,28 +40,7 @@ N/A: no generator change.
 
 ## Task sections
 
-<!-- plan-archive: T01 to T01 moved to plan-done.md, 2026-12-24 (feature 375 FR-044) -->
-### T03 Approach (checklist part A)
-
-1. **The goal, in the world.** n/a
-2. **The constraints.** D1, D4, D6 to D8; FR-001, FR-003 to FR-011, FR-014, FR-015.
-3. **Where each comes from.** The FRs named, from `request.md`; the choices as D1 to D8 give them.
-4. **Do they describe the world here?** Yes.
-5. **The order.** `briefs/launch.md` filled in, then queue C, first half, in the next free page tree after B's, whatever the others do: P3 (the search), S4, S5, their continuations, C3.
-6. **The exits.** Green: landed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** SC-002, SC-003: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; every write session within FR-004's bounds; each question names its empty periods, places, grades and kinds; every sum has its day wage beside it, or the nearest named, acceptance scenario 2's one exception. Each outlay says crop, field and year; the ox has a price, a keep and a hire.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** n/a: not a fix; the task writes the figures the issues ask for.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T01 to T03 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
 ### T04 Approach (checklist part A)
 
 1. **The goal, in the world.** n/a
