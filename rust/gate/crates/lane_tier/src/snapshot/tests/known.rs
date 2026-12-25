@@ -73,7 +73,8 @@ fn a_tree_already_red_is_red_again_with_the_same_output() {
     w.hand_in("d.txt");
     let (_, out) = stepped(&w);
     assert_eq!(out, bad);
-    assert_eq!(asked(&w), [(2, None), (1, Some(m))]);
+    // the first change is charged once `develop` is run
+    assert_eq!(asked(&w), [(2, None), (1, Some(m)), (0, None)]);
     let runs = prefix_runs(&w, "check-1");
     let read = |i: usize| std::fs::read_to_string(runs[i]["attempt"].as_str().unwrap()).unwrap();
     assert_eq!(read(0), read(1));

@@ -90,6 +90,10 @@
 //    rests on a green `develop`. Only a crate's `test` unit is probed (a lint, a failing test's file or a hook suite is read as
 //    in step 1), and only a crate `develop` holds.
 //
+//    Any other red is asked of `develop` where the bisection would rest on it unrun: where the search ends on the first change, or on
+//    one after commits that took `develop`'s answer. The snapshot's red checks are run there, and a red found is owed as the same one
+//    repair, with nothing ejected (`red/bisect/base.rs`).
+//
 // 5. Before the builder of a repair whose red code stands on `staging` is started (a revert that could not be made, develop's own red, the
 //    hand-ins' red), its red tests are run afresh on `staging`'s tip, and the repair is answered moot where they pass (`red/tip.rs`).
 //
