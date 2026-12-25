@@ -23,6 +23,8 @@ use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
+use serde_json::{json, Value};
+
 use super::Outcome;
 
 mod detect;
@@ -245,14 +247,19 @@ fn refusal(bad: &[String], missing: &[Item], unnamed: &[String]) -> String {
     err
 }
 
-// The refusal's line for a mechanism no entry covers: its name and the file adding it.
-fn finding(item: &Item) -> String {
+// A mechanism's kind, name and the file adding it, said once where the name is the file.
+fn named(item: &Item) -> String {
     let at = if item.file.is_empty() || item.file == item.name {
         String::new()
     } else {
         format!(" ({})", item.file)
     };
-    format!("audit-register: REFUSED - this delta adds a {} `{}`{at} that no entry under {DIR}/ names in a `covers:` line", item.kind, item.name)
+    format!("{} `{}`{at}", item.kind, item.name)
+}
+
+// The refusal's line for a mechanism no entry covers.
+fn finding(item: &Item) -> String {
+    format!("audit-register: REFUSED - this delta adds a {} that no entry under {DIR}/ names in a `covers:` line", named(item))
 }
 
 // What a field holds, for the refusal's skeleton.
@@ -336,15 +343,34 @@ fn list(entries: &[Entry], today: &str, backfill: &[Item]) -> String {
     out
 }
 
+// A refusal: the text shown, and what it refused, one short line each, for the guard log.
+struct Refused {
+    text: String,
+    what: Vec<String>,
+}
+
+// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.adder_named_last
+// What a refusal refused, the thing before its file: the log cuts a detail at 200 characters, so a line opens with what tells it apart.
+fn refused(bad: &[String], missing: &[Item], unnamed: &[String]) -> Vec<String> {
+    let mut what: Vec<String> = missing.iter().map(named).collect();
+    what.extend(unnamed.iter().map(|u| format!("measurement {u}")));
+    what.extend(bad.iter().map(|b| format!("malformed {b}")));
+    what
+}
+
+// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.entry_whole
 // The judgment over a delta's items, the measurements no entry names (`measured::judge`'s) and a register.
-fn judge(items: Vec<Item>, entries: &[Entry], unnamed: &[String]) -> Result<usize, String> {
+fn judge(items: Vec<Item>, entries: &[Entry], unnamed: &[String]) -> Result<usize, Refused> {
     let bad: Vec<String> = entries.iter().flat_map(problems).collect();
     let count = items.len();
     let missing = uncovered(items, entries);
     if bad.is_empty() && missing.is_empty() && unnamed.is_empty() {
         Ok(count)
     } else {
-        Err(refusal(&bad, &missing, unnamed))
+        Err(Refused {
+            text: refusal(&bad, &missing, unnamed),
+            what: refused(&bad, &missing, unnamed),
+        })
     }
 }
 
@@ -367,27 +393,35 @@ fn delta(root: &Path, escape: Option<&str>, log: &Path) -> Outcome {
     let (saved, unnamed) = measured::judge(root, &base, &Head::Tree, true);
     match judge(detect::items(root, &base, &Head::Tree), &entries, &unnamed) {
         Ok(n) => Outcome::out(format!("audit-register: {} entries well formed; the delta's {n} mechanism(s) each named by one, its {saved} measurement(s) each named by an entry\n", entries.len())),
-        Err(why) => match escape {
+        Err(Refused { text: why, what }) => match escape {
             Some(reason) if l7r_base::escape::enough(reason) => {
-                record(log, "escaped", reason);
+                record(root, log, "escaped", reason, json!({ "refused": what }));
                 Outcome::out(format!("audit-register: ESCAPED ({ESCAPE}: {reason}) - it would have refused:\n{why}"))
             }
             // PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.adder_named_last
             // said first, so that the refusal still ends with a finding
             Some(reason) => {
-                record(log, "blocked", reason);
+                let context = json!({ "refused": what, "reason": reason });
+                record(root, log, "blocked", &detail(&what), context);
                 Outcome::refuse(format!("audit-register: {ESCAPE} needs a reason of two words and eight characters, not `{reason}`\n{why}"))
             }
             None => {
-                record(log, "blocked", "");
+                record(root, log, "blocked", &detail(&what), json!({ "refused": what }));
                 Outcome::refuse(why)
             }
         },
     }
 }
 
-// A firing, recorded in the guard log.
-fn record(log: &Path, event: &str, detail: &str) {
+// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.adder_named_last
+// A refusal's detail in the guard log: how many things it refused, then each, so a list the log cuts still says its length.
+fn detail(what: &[String]) -> String {
+    format!("{} refused: {}", what.len(), what.join("; "))
+}
+
+// A firing, recorded in the guard log. Its context holds everything refused, uncut, for an escape too: whether a refusal was false is
+// judged from what it named, and the tree judged tells a test's fixture from work.
+fn record(root: &Path, log: &Path, event: &str, detail: &str, context: Value) {
     let _ = l7r_base::log::write_at(
         log,
         &l7r_base::log::Entry {
@@ -395,8 +429,8 @@ fn record(log: &Path, event: &str, detail: &str) {
             event,
             detail,
             rule: "an-entry-per-mechanism",
-            context: None,
-            input: &serde_json::Value::Null,
+            context: Some(context),
+            input: &json!({ "cwd": root.to_string_lossy() }),
             session_name: "",
         },
         std::time::SystemTime::now(),
@@ -423,7 +457,7 @@ fn range(root: &Path, base: &str, head: &str, empty: bool) -> Outcome {
         Ok(_) => Outcome::out(out),
         Err(why) => Outcome {
             stdout: out,
-            stderr: why,
+            stderr: why.text,
             code: 1,
         },
     }

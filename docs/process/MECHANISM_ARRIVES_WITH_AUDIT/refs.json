@@ -35,7 +35,19 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/audit_register.rs",
+      "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.adder_named_last"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register.rs",
+      "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.adder_named_last"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register.rs",
       "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.delta_alone"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register.rs",
+      "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.entry_whole"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/audit_register.rs",
@@ -274,6 +286,10 @@
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/measurements/CLAUDE.md",
       "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/measurements/CLAUDE.md",
+      "name": "524 T67"
     },
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/measurements/results/2026-12-24T12-51-28Z/commands.txt",

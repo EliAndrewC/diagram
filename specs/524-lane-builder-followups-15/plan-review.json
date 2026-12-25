@@ -947,6 +947,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T67 (a refusal's guard-log row that names nothing cannot be judged false or true)": {
+   "sha256": "42304eae4a8c952561873ca7d125ed26a16f9befeb52f922e0f0724bdaa1bc13",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T67 Approach (checklist part A)": {
+   "sha256": "391deb674197d88a1d9924d5f47c03ee65a30f7a6472befa4465c54b481cc88c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1796,6 +1808,52 @@
      "summary": "route_by_delta stands as written; no card changes",
      "class": "within",
      "why": "The task line says the decision's text stands and the code is what is fixed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T67 (a refusal's guard-log row that names nothing cannot be judged false or true)",
+    "### T67 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T67-D1",
+     "summary": "A refusal's detail is its count, then each thing refused; the log cuts a detail at 200 characters, so the whole list is held in context.refused",
+     "class": "within",
+     "why": "The task asks for the items and the malformed entries as the detail. They are written there, and what the log's own cut drops from the detail is kept whole in the same row, so nothing asked for is lost."
+    },
+    {
+     "id": "T67-D2",
+     "summary": "An escaped row keeps its reason as the detail and lists the items in its context; a too-short reason's refusal names the items, with the reason in the context",
+     "class": "within",
+     "why": "The task's line speaks of refusals, and those carry the items in the detail. An escape's row names them too, in its context, so the falsifier can count both."
+    },
+    {
+     "id": "T67-D3",
+     "summary": "The row's cwd is the tree judged",
+     "class": "within",
+     "why": "Serves the task's purpose, telling a false refusal from a true one: a fixture's refusal is told from work's, and one tree's repeats from many trees'."
+    },
+    {
+     "id": "T67-D4",
+     "summary": "land_filing's tests get a guard log apart, so fixtures' refusals no longer reach the live log",
+     "class": "within",
+     "why": "Fixtures' refusals in the live log would spoil the count the task exists to make possible; GUARD_FIRINGS_LOGGED.suites_log_apart, as the block cites it, already asks for it."
+    },
+    {
+     "id": "T67-D5",
+     "summary": "The decision's measurements note says the log can be counted from now on, by thing and not by row, and that earlier rows cannot; no rule changes",
+     "class": "within",
+     "why": "The task asks for what is written from now on. Rows already written hold no detail, command, context or tree (confirmed on the live log), so they cannot be judged; the plan states that and does not claim the old count."
+    },
+    {
+     "id": "one-other-writer",
+     "summary": "measure_hooks.rs, the other writer of an empty detail, is left as it is because its row carries the command it judged",
+     "class": "within",
+     "why": "The task names the audit register's record() alone, and a row that carries its command can be judged."
     }
    ]
   }

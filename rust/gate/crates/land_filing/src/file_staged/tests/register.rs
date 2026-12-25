@@ -1,7 +1,10 @@
 // A filing is asked the audit register's delta check over what it would put on `staging`, as a hand-in is: a measurement or a mechanism no
 // entry names stops it, `staging` unmoved; one carrying its entry files; a spec-only one is not asked.
 
+use std::path::Path;
+
 use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_task_base::testkit::quiet_census;
 
 use super::super::super::branches::STAGING;
 use super::super::file;
@@ -10,6 +13,17 @@ use super::{with_task, World, STAGED, TASKS_MD};
 const FIGURES: &str = "docs/records/measurements/2026-12-18/trials/results.md";
 const ENTRY: &str = "docs/process/audits/trials.md";
 const FIELDS: &str = "kind: adopted\ntitle: t\nfor: f\nmeasured: 2026-12-18\nmeasurement: m\ncommand: c\nfalsifier: f\nthreshold: t\ncost: c\nlast-audited: never\ncadence-days: 7\n";
+
+// Whether the tests' own guard log holds the refusal of a filing from `root`: left in the live log, a fixture's refusal counts as a
+// real one there.
+fn logged_apart(root: &Path) -> bool {
+    let root = root.to_string_lossy();
+    std::fs::read_dir(quiet_census())
+        .unwrap()
+        .map_while(Result::ok)
+        .filter_map(|f| std::fs::read_to_string(f.path()).ok())
+        .any(|row| row.contains("audit-register") && row.contains(root.as_ref()))
+}
 
 // Figures filed with no entry would stop a whole lane batch at its first pass.
 // Asserts MECHANISM_ARRIVES_WITH_AUDIT.filing_asked.
@@ -30,6 +44,7 @@ fn a_filing_of_a_measurement_no_entry_names_is_refused_and_one_with_its_entry_fi
         assert!(said.stderr.contains(part), "{part}\n{}", said.stderr);
     }
     assert_eq!(w.rev(STAGING), tip);
+    assert!(logged_apart(&w.root));
     // the held tree's door, which a handout files the clone's commit by, refuses the same
     let said = super::file_from(&w.tool, &w.rev("HEAD"));
     assert_eq!(said.code, 1, "{}", said.stdout);
