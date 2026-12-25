@@ -22,12 +22,40 @@
   ],
   "names": [
     {
+      "file": "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/CLAUDE.md",
+      "name": ".claude/agents"
+    },
+    {
+      "file": "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/history.md",
+      "name": "docs/process/audits/builder-agent.md"
+    },
+    {
       "file": "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/history.md",
       "name": "specs/503-top-level-tidy/rulings-2026-12-04.md"
     },
     {
       "file": "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/history.md",
+      "name": "470 T101"
+    },
+    {
+      "file": "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/history.md",
       "name": "470 T103"
+    },
+    {
+      "file": "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/history.md",
+      "name": "470 T109"
+    },
+    {
+      "file": "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/history.md",
+      "name": "470 T112"
+    },
+    {
+      "file": "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/history.md",
+      "name": "470 T115"
+    },
+    {
+      "file": "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/history.md",
+      "name": "477 T112"
     },
     {
       "file": "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/history.md",
@@ -44,6 +72,10 @@
     {
       "file": "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/measurements/results/2026-12-23T17-31-51Z/commands.txt",
       "name": ".claude/agents"
+    },
+    {
+      "file": "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/why.md",
+      "name": "docs/process/audits/builder-agent.md"
     }
   ],
   "rules": [

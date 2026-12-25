@@ -58,13 +58,7 @@
   and at the close-out (drift run 1), the code brought to the text, against the text to the code. What the code does is under those
   rules in `why.md`.
 - **Taken**: the text stands under `reason_floor`, `escape_recorded`, `used_not_mentioned` and `prompt_excepted`, and the code is to
-  follow (523 T51 to T54): no ruling changed the decision, so a difference in the code or in the guards' guide is a fault there,
-  held by the tasks named below.
-- **Taken**: 523 T54 holds a mention supplying the reason of a later bare token, the command after a bare token read as its reason,
-  and a token read inside a longer one, which 522 T59 also holds.
-- **Taken**: 523 T52 and 516 T47 hold `ESCALATION_OK` in a prompt, and 523 T53 holds `PAIR_OK` in one. 523 T21 holds `PAIR_OK` too, with
-  the other escapes that `why.md` lists as short of the floor or the record.
-- **Taken**: 523 T51 holds the guide, which gives the exception for prompts to the paired review alone.
+  follow (523 T51 to T54): no ruling changed the decision, so a difference in the code or in the guards' guide is a fault there.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a guard's author is told that only pair may read a
   token in a prompt as prose; a bare or merely mentioned `ESCALATION_OK` lets a review's findings reach the GM unfiltered, and the
   audit cannot say why; a bare or merely mentioned `PAIR_OK` lets a review run with no green gate, and the audit cannot say why; a
@@ -86,7 +80,9 @@
 
 ## Where the code and the text disagreed at the close-out (522 T58, drift run 3)
 
-- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `used` in `escape.rs` (523 T63): beside the filed substring fault, a new one: `drop_search_segments` knows a search only by the segment's first word, so a grep after `do`, `if`, `then`.
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `used` in `escape.rs` (523
+  T63): beside the filed substring fault, a new one: `drop_search_segments` knows a search only by the segment's first word, so a grep
+  after `do`, `if`, `then`, `!` or `xargs` keeps its pattern, and the token searched for counts as used.
 - **Taken**: the text stands, decided before the conversion ("never where it is mentioned (a grep, a commit message, a heredoc)"), and the code is to follow, filed as 523 T63.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes: a token only searched for inside a loop, a condition or an xargs opens its guard, with shell text logged as the reason.
 - **Reopens**: sessions are found writing a real escape as an unquoted word among the arguments of a grep run under `do`, `if` or `xargs`, and dropping that grep's words refuses them (523 T63).
@@ -95,16 +91,29 @@
 
 - **Weighed**: the reason searched for in the whole command, against the reason read at the use itself. The first let a mention or the
   command after a bare token stand as the reason, and a longer token open a shorter one's guard.
-- **Taken**: `used_not_mentioned` and `reason_floor`, the code brought to the text: the reason is read at the use, a token is matched by
-  its whole name, and outside a comment only `=` or `:` opens a reason: after `=` the value alone, after `:` the words up to an unquoted shell operator.
+- **Taken**: the reason read at the use itself, under `used_not_mentioned` and `reason_floor`, the code brought to the text; `why.md`
+  has how it is read and the reasons.
+- **Taken**: of several uses in one command, the first with a sound reason, so that `GATE_OK=1 make x  # GATE_OK: <why>` passes (523
+  T54's plan section, D3). The section names no other option weighed.
 - **Rejected**: a blank opening a reason outside a comment too, ended at an operator: `make done GATE_OK -j 4 MODE=fast` would still
   escape on `-j 4 MODE=fast`.
 - **Reopens**: an escape typed as a token, a blank and a true reason outside a comment, and refused, once.
 
 ## Cards that asked less than the floor (2026-12-25, 528 T93)
 
-- **Weighed**: nine cards gave two words as the least of their own token's reason, three of them with the code asking no more. A floor of
-  each decision's own, against this one for all.
+- **Weighed**: a floor of each decision's own, against this one for all. Nine cards gave two words as the least of a token's reason:
+  `AGENT_WAVE_THROUGH_WORKFLOW`, `AGENT_SHARED_PROMPT_IN_FILE`, `CONFLICT_MARKERS_NEVER_STAGED`, `RESEARCH_WAITS_ON_SWITCH`,
+  `BUILDER_BRIEF_FROM_TOOLING`, `ROUND_ARBITER_RULES_AT_TRIPWIRE`, `FEATURE_RUN_UNATTENDED`, `COORDINATOR_KEPT_AWAKE` and
+  `COORDINATOR_ONLY_ORCHESTRATES`. The code of the first three asks no more (finding 25.14 of
+  `specs/528-undocumented-process-decisions/findings/STANDING_RULES_AT_ODDS.jsonl`, and commit 3acd52559b).
 - **Taken**: `reason_floor` for all, each of the nine cards pointing to it; the code that asks two words is to follow (527 T89).
 - **Rejected**: a lower floor for some: no source weighs one for any of these tokens.
 - **Reopens**: a token whose true reasons are found refused for want of eight characters, once.
+
+## The check of each token's record, lost in a port (2026-12-25, S63)
+
+- **Weighed**: the rule that a check holds each token's record at each place it is let through, kept or dropped. Its test was deleted
+  with the Python tests (449 T78) and not ported.
+- **Rejected**: dropping it: no ruling did, and 449's plan sections moved it only to a test in each guard as that guard was ported.
+- **Taken**: `escape_recorded` keeps it, and the code is to follow (S92).
+- **Reopens**: that check, once built, found to name no place that the guards' own tests miss.

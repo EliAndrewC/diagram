@@ -347,6 +347,7 @@
     "docs/process/GM_MESSAGE_ACKNOWLEDGED/refs.json",
     "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/ident.json",
     "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/HISTORY_NEVER_REWRITTEN/refs.json",
     "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/history.md",

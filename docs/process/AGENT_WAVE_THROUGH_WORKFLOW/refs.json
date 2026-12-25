@@ -135,6 +135,7 @@
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/why.md",

@@ -136,6 +136,10 @@
   "names": [
     {
       "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
+      "name": ".claude/agents/decision-quiz-reader.md"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
       "name": "483 T16"
     },
     {

@@ -24,6 +24,7 @@
   ],
   "named_by": [
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/SESSION_SET_DOWN_CHECKED/ident.json",

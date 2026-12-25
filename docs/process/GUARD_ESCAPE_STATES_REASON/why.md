@@ -21,9 +21,13 @@ that reading.
     shell ends it, at its closing quote or first unquoted blank. After `:` outside a comment it ends at an unquoted shell operator.
 - **`escape_recorded`: the reason is what is recorded, not only the command.** The later reader is judging reasons.
   - An escape a hook takes goes to the guard log. One a gate or a `make` recipe takes goes there too, and some go also to the bypass
-    records. `make audit` prints the newest with their reasons, and `make guard-log EVENT=escaped` lists every one.
+    records. `make audit` prints the newest 8 with their reasons (a GUESS: no source gives a reason for the number); a feature with
+    more reads the rest with `make guard-log EVENT=escaped`, which lists every one.
   - What else an entry holds is `docs/process/GUARD_FIRINGS_LOGGED/`'s.
-  - No check finds a branch that records nothing.
+  - The code has no such check now. The one there was, over every token at each place it is let through, went with the Python tests and
+    was not ported; `tests/hooks/test-guard-log.sh` holds a row for each guard, not for each token.
+  - That an entry names its rule, and that a guard's tests write to a log of their own, are `GUARD_FIRINGS_LOGGED`'s rules
+    (`rule_named`, `suites_log_apart`).
   - The code falls short here too. `PAIR_OK` and `ESCALATION_OK` in a prompt are logged without what the session said.
     `GATE_RED_OK`, `GLYPH_DUE_OK` and `REVIEW_PREREQ_OK` keep their reason in the bypass records but not in the guard log.
     `CHECK_ORDER_OK`'s reason goes into the bundle's manifest alone, and `EXPEDITE_OK`'s into the line the push prints.

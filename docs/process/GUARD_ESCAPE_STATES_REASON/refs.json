@@ -242,11 +242,27 @@
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "specs/528-undocumented-process-decisions/findings/STANDING_RULES_AT_ODDS.jsonl"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "S63"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "S92"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
       "name": "169 T02"
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
       "name": "170 T02"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "449 T78"
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
@@ -267,14 +283,6 @@
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
       "name": "522 T58"
-    },
-    {
-      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
-      "name": "522 T59"
-    },
-    {
-      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
-      "name": "523 T21"
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
@@ -351,6 +359,10 @@
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/why.md",
       "name": "docs/process/GUARD_FIRINGS_LOGGED"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/why.md",
+      "name": "tests/hooks/test-guard-log.sh"
     }
   ],
   "rules": [

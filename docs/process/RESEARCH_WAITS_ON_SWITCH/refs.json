@@ -79,6 +79,7 @@
     "docs/guidance/research/research-doctrine.md",
     "docs/guidance/research/research-doctrine/part-4.md",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/history.md",
     "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/refs.json",
@@ -111,6 +112,18 @@
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
       "name": "docs/process/audits/research-switch.md"
+    },
+    {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
+      "name": "docs/process/switches.md"
+    },
+    {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
+      "name": "S63"
+    },
+    {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
+      "name": "S91"
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
@@ -171,6 +184,10 @@
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/why.md",
       "name": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW"
+    },
+    {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/why.md",
+      "name": "docs/process/switches.md"
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/why.md",

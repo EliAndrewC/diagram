@@ -4,13 +4,12 @@
   (451 T244; his words in 451's `request.md`, "2026-11-25: the task time breakdown (451 T243)"). For the switch: which state a
   broken file reads as. For the exception by which a foundational or likely wrong decision is searched first: whether it stands
   while research is deferred.
-- **Taken**: a `research` entry beside the claims and port switches, with `starts_refused`, `open_is_silent`,
-  `thrown_with_reason` and `escape_with_reason`. The exception does not stand while research is deferred (why.md,
-  `escape_with_reason`). What a physical task's boxes answer and what a port stage's end does while research is deferred came in
-  the same task; no decision owns either yet (524 T73 is to place them). 451 T244 also drew the line that a session with a tree of
-  its own reads that tree's record; since 463 T003 (2026-12-01, below) that stands in the older layout alone.
-- **Rejected**: a broken file that reads `deferred`. Neither 451 T244's line nor the old decision records why a broken file reads
-  `open`.
+- **Taken**: a `research` entry beside the claims and port switches, with `starts_refused`, `open_is_silent`, `thrown_with_reason` and
+  `escape_with_reason`. The exception does not stand while research is deferred (why.md, `escape_with_reason`). What a physical task's
+  boxes answer and what a port stage's end does while research is deferred came in the same task; no decision owns either yet (524 T73
+  is to place them). The guard as first landed (b3c3b90400) also had a session with a tree of its own read that tree's record, which
+  451 T244's line does not mention; since 463 T003 (2026-12-01, below) that stands in the older layout alone.
+- **Rejected**: a broken file that reads `deferred`: it would put research off with nobody told (`docs/process/switches.md`).
 - **Reopens**: more than 1 in 5 of the decisions drawn `UNRESEARCHED` in the last deferral changing a map visibly once searched (a
   GUESS); or `RESEARCH_OK` used more than 2 times over the span of the last 100 tasks landed while research was deferred (2%, a
   GUESS; a bound from above, each use taken as a task of its own). 524 T77 set the second in place of 451 T244's 1 in 3 of the
@@ -26,7 +25,9 @@
 - **Taken**: `coordinator_record`, for the develop branch layout alone: every session there reads the coordinator's record. 463
   T003 made the registry's coordinator tree the answer for any session, ahead of its claim and its name; 463 T022 sent the fallback
   to the main checkout to the same tree. Any other layout reads the file it did.
-- **Rejected**: in that layout, the record of a session's own tree, and the main checkout's.
+- **Rejected**: in that layout, the main checkout's record: after the move to it, the common directory's parent is not the
+  coordinator's tree, so the reader would read the wrong file, against 463 FR-006 (463 T003's line).
+- **Rejected**: in that layout, the record of a session's own tree. No source records a reason.
 - **Reopens**: the switch thrown in another tree than the coordinator's.
 
 ## 2026-12-08: a record that is missing (477 T179)
@@ -34,5 +35,14 @@
 - **Weighed**: a missing file read as never set, so `open`, against refusing.
 - **Taken**: `missing_record_refused` (its reason in why.md), with the same escape. The reader itself still answers `open` and says
   the file is missing; 477 T179's line records no reason for that.
-- **Rejected**: silence on a missing record in a tree of this project; it stays for a scratch directory, which has none to lose.
+- **Rejected**: silence on a missing record in a tree of this project: research read `open` while the GM had deferred it (477 T179's
+  line).
 - **Reopens**: a move of `switches.json` that leaves working trees refused.
+
+## 2026-12-25: a throw in another tree (S63)
+
+- **Weighed**: a throw left to whichever tree it is run in, against one held to the coordinator's tree, whose record every session
+  reads.
+- **Taken**: `thrown_with_reason` says where to run the commands. Until the code refuses another tree (S91) nothing holds a session to
+  it.
+- **Reopens**: a session that has to throw the switch from a tree of its own.

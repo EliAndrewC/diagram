@@ -10,9 +10,11 @@ takes a quiz one step a run and names the next agent to dispatch.
   refused, and a stored one is given more.
 - `writer_saw_no_file`: a draft is taken in only once its writer's transcript shows no tool input naming the decision's directory and no
   file of it attached. No transcript found is a refusal. Instead: dispatch a fresh writer, or name the agent with `WRITER=<agent id>`.
-- `readers_see_files_alone`: a reader gets a copy of the directory without the quiz, and Read and Write as its only tools. A first run
-  adds a control without `history.md`; the pilot, `COORDINATOR_ONLY_ORCHESTRATES`, may add one with the full source.
-- `graded_on_key_alone`: a separate grader marks each answer right, cannot tell or confidently wrong. A run passes when none of the
+- `readers_see_files_alone`: a reader gets a copy of the directory without the quiz, and Read and Write as its only tools; its orders
+  alone keep it to that copy. A first run adds a control without `history.md`; the pilot, `COORDINATOR_ONLY_ORCHESTRATES`, may add one
+  with the full source.
+- `graded_on_key_alone`: a separate grader, given the questions, their key and the answers and told to read nothing else, the
+  decision's files and sources included, marks each answer right, cannot tell or confidently wrong. A run passes when none of the
   reader's is confidently wrong. Instead: mend the decision's files from their sources and quiz again.
 - `rerun_on_change`: a new run is refused until a file of the decision or its questions change. It reuses the questions and, unless
   `READERS=` says otherwise, the reader alone.

@@ -5,8 +5,8 @@ A guard's escape states its reason, and every use is recorded
   prints the form to use. This holds for every kind of token: in a command, `<TOKEN>="<why>" <command>` or
   `<command>  # <TOKEN>: <why>` (the colon may be a space); in the text of an edit; in an environment or `make` variable, whose value
   is the reason; and in an agent's prompt.
-- `escape_recorded`: the record of an escape holds its reason, whether a guard, a gate or a `make` recipe took it. That a guard's branch
-  writes an entry at all is `GUARD_FIRINGS_LOGGED.act_logged`'s.
+- `escape_recorded`: the record of an escape holds its reason, whether a guard, a gate or a `make` recipe took it. That a guard's
+  branch writes an entry at all is `GUARD_FIRINGS_LOGGED.act_logged`'s. A check holds every place a token is let through to its record.
 - `used_not_mentioned`: in a command, a token escapes only where it is used as an escape. One that is searched for, quoted (as in a
   commit message), written in a heredoc or listed in a `for` loop is a mention: it opens nothing, resets no counter and deletes no
   state file.

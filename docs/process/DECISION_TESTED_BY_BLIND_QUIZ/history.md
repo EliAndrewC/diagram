@@ -3,7 +3,8 @@
 - **Weighed**: how to test whether a terse `history.md` teaches a later session what it needs; where the key comes from; which controls to
   run, against the cost the GM asked about (483 request.md).
 - **Rejected**: a key written from `history.md`: it would measure the file against itself.
-- **Rejected**: choosing the writer's sources by the decision's name alone: its early tasks were decided before it had one.
+- **Rejected**: choosing the writer's sources by the decision's name alone: its early tasks were decided before it had one (483 T16's
+  plan section, from its plan review).
 - **Rejected**: the full-source control on every decision, for its cost.
 - **Taken**: `key_from_sources`, `readers_see_files_alone`, the three grades of `graded_on_key_alone` with no bar yet, and a rerun only when
   `history.md` changes.
@@ -15,6 +16,8 @@
 - **Rejected**: the history alone: the GM's aim is that neither the decision nor its rules be misunderstood.
 - **Rejected**: every answer right: the GM named either bar, and the lower is the simpler route.
 - **Rejected**: every control on each rerun, for the cost.
+- **Taken**: a floor of 2 in 5 scenarios, under which a set is refused: 483 T30's plan section reads D15's "about half" as a floor, a
+  GUESS. It does not say whether the instruction alone was weighed against a refusal.
 - **Taken**: `half_scenarios`, the bar of `graded_on_key_alone`, and `rerun_on_change` widened from `history.md` to every file of the decision
   and its questions.
 - **Reopens**: a rule misread by a session though its decision's last run passed.
@@ -22,17 +25,20 @@
 ## The agents typed (2026-12-12, 483 T18)
 
 - **Weighed**: general-purpose agents, or types of their own; one reader type or one for each reader.
-- **Rejected**: search tools for the readers: a blind reader could look up the key.
-- **Rejected**: a type for each reader: the bundle already says what its reader may read.
+- **Rejected**: search tools for the readers: a blind reader could look up the key (483 T18's plan section).
+- **Rejected**: a type for each reader: the bundle already says what its reader may read (`.claude/agents/decision-quiz-reader.md`,
+  written by 483 T18).
 - **Taken**: the two tools of `readers_see_files_alone`, one reader type for all three.
 - **Reopens**: a reader or grader that reports it lacked a tool.
 
 ## The writer's blindness checked, not trusted (2026-12-13, 483 T41, 483 T57, 483 T58)
 
 - **Weighed**: the writer's orders alone, or a look at what it read; a draft with no transcript passed or refused.
-- **Rejected**: the orders alone: both writers of the pilot's questions had seen its card, one by printing it, one by a read of `refs.json`
-  that attached it, so the runs graded on those questions were no evidence, and the questions were retired.
-- **Rejected**: passing a draft with no transcript: nothing vouches for it.
+- **Rejected**: the orders alone: both writers of the pilot's questions had seen its card, one by printing it, one by a read of
+  `refs.json` that attached it, so the runs graded on those questions were no evidence, and the questions were retired (commit
+  2c1ece643d, 483 T57).
+- **Rejected**: passing a draft with no transcript: nothing vouches for it, so its set is unchecked (483 T58's plan section, which
+  chose the refusal; the task line leaves it open).
 - **Taken**: `writer_saw_no_file`, and a copy of `refs.json` for the writer.
 - **Reopens**: a writer found to have seen the decision's files by a way the transcript check does not read.
 
@@ -51,8 +57,7 @@
 - **Rejected**: `CHECK_PROVEN_TO_FIRE`: it asks whether a check works; nothing in it would be weighed again if the quiz changed.
 - **Rejected**: `DECISION_RECORDED_WHERE_MADE`: it says that a decision is written down and where, not whether what is written is understood.
 - **Rejected**: `PLAN_REVIEWED_BEFORE_TICK`: it holds what a close-out must show before a tick, and a quiz is no longer among that.
-- **Taken**: this ident, each rule as the code and its sources have it; no behavior changed. The writer's reading list that passes over most
-  citing files is filed as a task of its own.
+- **Taken**: this ident, each rule as the code and its sources have it; no behavior changed.
 - **Measurements**: the first run of its self-assessment.
   - `measurements/results/2026-12-25T05-25-00Z/` - 23 runs over 10 decisions from 2026-12-12 to 2026-12-16: 17 passed, 5 failed, 1 was before
     the bar; the reader 244 right, 38 cannot tell, 15 confidently wrong; 32.1 million tokens in the 22 runs that recorded them.
