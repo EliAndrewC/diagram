@@ -3,6 +3,7 @@
 # WHY FIVE: the one crate's test harness compiled at 1.45 GB, and a commit to it compiled 32 crates on average
 # (docs/records/measurements/2026-12-18/494-t16-shared-guard-split/results.md). A dependent names the pieces it uses, with no crate
 # re-exporting them: one that did would be rebuilt by each of the five and rebuild every dependent in turn.
+# PROCESS: CRATE_SPLIT_BY_ITS_USERS.pieces_named
 [package]
 name = "l7r_lane"
 version = "0.1.0"

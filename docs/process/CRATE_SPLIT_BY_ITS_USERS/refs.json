@@ -1,0 +1,256 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/audits/declined-rust-compile-levers.md",
+      "citation": "<!-- PROCESS: CRATE_SPLIT_BY_ITS_USERS.saving_outweighs_cut -->"
+    },
+    {
+      "file": "docs/process/audits/declined-rust-compile-levers.md",
+      "citation": "<!-- PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines -->"
+    },
+    {
+      "file": "docs/process/audits/shared-crate-cuts.md",
+      "citation": "<!-- PROCESS: CRATE_SPLIT_BY_ITS_USERS.saving_outweighs_cut -->"
+    },
+    {
+      "file": "docs/process/audits/shared-crate-cuts.md",
+      "citation": "<!-- PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines -->"
+    },
+    {
+      "file": "rust/gate/CLAUDE.md",
+      "citation": "<!-- PROCESS: CRATE_SPLIT_BY_ITS_USERS.program_per_area -->"
+    },
+    {
+      "file": "rust/gate/crates/comments/Cargo.toml",
+      "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
+    },
+    {
+      "file": "rust/gate/src/lib.rs",
+      "citation": "// PROCESS: CRATE_SPLIT_BY_ITS_USERS.program_per_area"
+    },
+    {
+      "file": "rust/guard/shared/base/Cargo.toml",
+      "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/Cargo.toml",
+      "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
+      "file": "rust/guard/shared/lane/Cargo.toml",
+      "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/Cargo.toml",
+      "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
+      "file": "rust/guard/shared/paths/Cargo.toml",
+      "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
+      "file": "rust/guard/shared/queue/Cargo.toml",
+      "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
+      "file": "rust/guard/shared/records/Cargo.toml",
+      "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/Cargo.toml",
+      "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
+      "file": "scripts/gates/l7r-gate.sh",
+      "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.program_per_area"
+    }
+  ],
+  "named_by": [
+    "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/refs.json",
+    "docs/process/audits/declined-rust-compile-levers.md",
+    "docs/process/audits/shared-crate-cuts.md",
+    "rust/gate/CLAUDE.md",
+    "rust/gate/crates/comments/Cargo.toml",
+    "rust/gate/src/lib.rs",
+    "rust/gate/src/tests.rs",
+    "rust/guard/shared/base/Cargo.toml",
+    "rust/guard/shared/check_rounds/Cargo.toml",
+    "rust/guard/shared/lane/Cargo.toml",
+    "rust/guard/shared/lane_facts/Cargo.toml",
+    "rust/guard/shared/paths/Cargo.toml",
+    "rust/guard/shared/queue/Cargo.toml",
+    "rust/guard/shared/records/Cargo.toml",
+    "rust/guard/shared/tree_walk/Cargo.toml",
+    "scripts/gates/l7r-gate.sh",
+    "tests/hooks/test-l7r-gate.14.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/CLAUDE.md",
+      "name": "docs/process/audits/declined-rust-compile-levers.md"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/CLAUDE.md",
+      "name": "docs/process/audits/shared-crate-cuts.md"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/CLAUDE.md",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+      "name": "specs/499-lane-builder-followups-7/request.md"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+      "name": "specs/519-lane-builder-followups-12/request.md"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+      "name": "494 T16"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+      "name": "494 T40"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+      "name": "499 T31"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+      "name": "499 T37"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+      "name": "499 T38"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+      "name": "499 T91"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+      "name": "501 T90"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+      "name": "519 T23"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+      "name": "519 T34"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+      "name": "519 T35"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+      "name": "519 T36"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+      "name": "528 T15"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
+      "name": "docs/records/measurements/2026-12-24/519-t35-two-crate-cuts/cuts.py"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
+      "name": "rust/gate/src/tests.rs"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/results/2026-12-25T05-23-45Z/commands.txt",
+      "name": "docs/records/measurements/2026-12-24/519-t35-two-crate-cuts/cuts.py"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/audits/declined-rust-compile-levers.md",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.saving_outweighs_cut"
+    },
+    {
+      "file": "docs/process/audits/declined-rust-compile-levers.md",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
+    },
+    {
+      "file": "docs/process/audits/shared-crate-cuts.md",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.saving_outweighs_cut"
+    },
+    {
+      "file": "docs/process/audits/shared-crate-cuts.md",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
+    },
+    {
+      "file": "rust/gate/CLAUDE.md",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.program_per_area"
+    },
+    {
+      "file": "rust/gate/crates/comments/Cargo.toml",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
+    },
+    {
+      "file": "rust/gate/src/lib.rs",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.program_per_area"
+    },
+    {
+      "file": "rust/gate/src/tests.rs",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.program_per_area"
+    },
+    {
+      "file": "rust/guard/shared/base/Cargo.toml",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/Cargo.toml",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
+      "file": "rust/guard/shared/lane/Cargo.toml",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/Cargo.toml",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/Cargo.toml",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
+    },
+    {
+      "file": "rust/guard/shared/paths/Cargo.toml",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
+      "file": "rust/guard/shared/paths/Cargo.toml",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
+    },
+    {
+      "file": "rust/guard/shared/queue/Cargo.toml",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
+      "file": "rust/guard/shared/records/Cargo.toml",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/Cargo.toml",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
+      "file": "scripts/gates/l7r-gate.sh",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.program_per_area"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.14.sh",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.program_per_area"
+    }
+  ]
+}

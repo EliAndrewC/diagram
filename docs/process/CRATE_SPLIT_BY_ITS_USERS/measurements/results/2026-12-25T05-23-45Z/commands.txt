@@ -1,0 +1,2 @@
+# at 57fd04d501, 2026-12-25T05:23Z, from the tree's root; output in replay.txt
+python3 docs/records/measurements/2026-12-24/519-t35-two-crate-cuts/cuts.py . . 57fd04d501 "2026-12-20 00:00"

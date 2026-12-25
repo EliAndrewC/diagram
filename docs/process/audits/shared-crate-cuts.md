@@ -12,6 +12,8 @@ last-audited: 2026-12-24
 cadence-days: 30
 ---
 
+<!-- PROCESS: CRATE_SPLIT_BY_ITS_USERS.saving_outweighs_cut -->
+<!-- PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines -->
 What to move out of the three shared crates under nearly every other, measured by 519 T23
 (`docs/records/measurements/2026-12-23/519-t23-shared-crate-cuts/results.md`, 2026-12-23): the 541 commits to `rust/` since 2026-12-20
 replayed over candidate cuts, nothing compiled. Declined: a split of `shared/base`, `shared/lane` or `shared/queue` into modules. With

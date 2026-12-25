@@ -126,3 +126,44 @@
 
 **Decided by a measurement?** no
 
+<!-- plan-archive: archived 2026-12-25 -->
+### T15 (the survey's group CRATE_SPLIT_BY_ITS_USERS: how a Rust crate is split was decided and no card says so)
+
+- **Approach**: a new ident, `CRATE_SPLIT_BY_ITS_USERS`, holds the findings of its group file as the rules below, each read against its
+  sources and the code first. No tool's behavior changes: documents and comments alone.
+  - `users_not_lines` (09.26, 10.15): the GM's words of 2026-12-23 (RN-251) are later than the 20,000-line aim of 499 T91, so the aim
+    stands in `history.md` as a GUESS taken out, not on the card.
+  - `saving_outweighs_cut` (09.26, 10.15, 06.19, 08.17): the replay before a cut and after it. A cut for compile memory rests on its
+    measured peak, as 494 T16's did.
+  - `pieces_named` (06.19): no crate re-exports the pieces of a cut (494 T40).
+  - `program_per_area` (08.16): the gate's program for each area, the same rule with programs as the users, so no second ident.
+- **Weighed**: `GUARD_CRATE_NOT_DEPENDED_ON` bars one dependency by a check, whatever is cut elsewhere: the placement checklist's
+  questions are both a no.
+- **Cited**: `gate_program` in `scripts/gates/l7r-gate.sh`, `rust/gate/src/lib.rs` and its launcher test, shard 14 of the launcher's
+  suite, `rust/gate/CLAUDE.md`, the `Cargo.toml` of the shared crates and of `comments`, and the audits of declined cuts.
+- **Measured**: the declined cut of the idle handout would save 0.16% of the modeled seconds and add 275 crate builds over 949 commits, so
+  it stays declined (measured 2026-12-25 (519 T35's `cuts.py` at `57fd04d501`, nothing compiled)).
+- **Left**: `questions-2.md`, a site finding 09.26 names, is not cited: its question is about any guessed number, not about crates.
+
+### T15 Approach (checklist part A)
+
+1. **The goal, in the world.** Someone about to split a crate finds what was decided about it, and why, from the crate or the audit.
+2. **The constraints.** `docs/process/process-format.md`; comments and documents alone (FR-006).
+3. **Where each comes from.** G: RN-251 and the approval of the gate's split. O: the replays' records and the code.
+4. **Do they describe the world here?** Yes: each rule was read against `gate_program`, its test and the manifests on 2026-12-25.
+5. **The order.** Alone: no other group's file names this ident.
+6. **The exits.** Green: `make builder-checks`. Red: what failed recorded and the task set down, a claim that it cannot be done
+   ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The process-ident check green, each rule cited, each line of the group file with its outcome.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The finding: the choice stood in audit records and task lines alone.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+

@@ -58,6 +58,7 @@ is "measure: the measure program" "l7r-gate-measure measure" "$(run measure)"
 is "each built once" "l7r-gate-checks,l7r-gate-measure," "$(built)"
 is "fresh: none built again" "l7r-gate-checks check,l7r-gate-measure measure," "$(run check),$(run measure),$(built)"
 
+# Asserts CRATE_SPLIT_BY_ITS_USERS.program_per_area.
 # 2. THE CASE (499 T38): an edit of the checks crate rebuilds the checks program alone; the measure program runs as it was built
 sleep 0.05; echo edit >> "$A/rust/gate/crates/checks/src/lib.rs"
 is "the other area's program: not built" "l7r-gate-measure measure," "$(run measure),$(built)"

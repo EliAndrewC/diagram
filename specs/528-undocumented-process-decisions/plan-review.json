@@ -162,6 +162,63 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T15": {
+   "section_sha256": "a8cdd1da25100754148422d60175b0368e67a228a007526860ae1d6ef573a1d9",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "new-ident",
+     "summary": "A new ident CRATE_SPLIT_BY_ITS_USERS rather than a rule on GUARD_CRATE_NOT_DEPENDED_ON",
+     "class": "within",
+     "why": "The GM asked for either a new ident or a new rule, after a check whether the decision already exists on another card; FR-003 sends that choice to the placement checklist, whose questions the plan answers."
+    },
+    {
+     "id": "users_not_lines",
+     "summary": "The GM's later words (RN-251) go on the card; the earlier 20,000-line aim goes in history.md as a guess taken out",
+     "class": "within",
+     "why": "The request is to document the current state; the superseded aim is kept as history, not dropped."
+    },
+    {
+     "id": "saving_outweighs_cut",
+     "summary": "A rule that a cut is replayed before and after, and a cut for compile memory rests on its measured peak",
+     "class": "within",
+     "why": "Documents findings 09.26, 10.15, 06.19 and 08.17 as they stand; the memory case is a recorded cut's own basis (494 T16), not a new carve-out."
+    },
+    {
+     "id": "pieces_named",
+     "summary": "A rule that no crate re-exports the pieces of a cut",
+     "class": "within",
+     "why": "Documents finding 06.19 from a named source (494 T40)."
+    },
+    {
+     "id": "program_per_area",
+     "summary": "The gate's program per area is a rule of this ident, not a second ident",
+     "class": "within",
+     "why": "Finding 08.16 is documented and cited either way; the GM left ident or rule open and asked that duplicates be avoided."
+    },
+    {
+     "id": "comments-only",
+     "summary": "No tool's behavior changes; script, test and manifest edits are comments",
+     "class": "within",
+     "why": "FR-006, and the GM's own words: a documentation task with annotation in the code and documentation."
+    },
+    {
+     "id": "idle-handout-declined",
+     "summary": "The declined cut of the idle handout stays declined on a dated replay",
+     "class": "within",
+     "why": "It leaves a standing decision as it is; making the cut would be outside a documentation task."
+    },
+    {
+     "id": "questions-2-not-cited",
+     "summary": "questions-2.md, a site finding 09.26 names, is not cited",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-005 asks for a citation in the documents that carry the finding. The plan states this one's question is about any guessed number and not about crates, so it does not carry this decision and a citation there would point a reader at the wrong card. Implied by the requirement's own words; the finding itself is still documented and cited at its carriers. Ruled on the plan's statement of what the file says, the bundle not holding it."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {

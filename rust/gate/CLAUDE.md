@@ -1,5 +1,6 @@
 # `rust/gate/` - the tools behind `make`
 
+<!-- PROCESS: CRATE_SPLIT_BY_ITS_USERS.program_per_area -->
 One program, `l7r-gate`, answers every verb. The Makefile calls it through `scripts/gates/l7r-gate.sh`. The work is in
 `crates/<name>/`, package `l7r_gate_<name>`; `src/lib.rs` here only joins them.
 

@@ -3,6 +3,7 @@
 # WHY: a commit to the lane's log, wakes or holds recompiled nine crates that read none of them
 # (docs/records/measurements/2026-12-24/519-t36-lane-facts/results.md). Not `l7r_paths`: that one has far fewer crates above it, and an
 # edit of a path file would recompile this one's too. A dependent names the crate it uses, with no crate re-exporting another (494 T40).
+# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named
 [package]
 name = "l7r_lane_facts"
 version = "0.1.0"

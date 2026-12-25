@@ -3,6 +3,7 @@
 # WHY: `l7r_records` was 40.9k lines with 56 crates built on it, and a commit to it recompiled them all; the walk alone is 14.3k
 # (docs/records/measurements/2026-12-21/499-t97-records-split/results.md). A dependent names the crate it uses, with no crate re-exporting
 # another (494 T40).
+# PROCESS: CRATE_SPLIT_BY_ITS_USERS.pieces_named
 [package]
 name = "l7r_tree_walk"
 version = "0.1.0"
