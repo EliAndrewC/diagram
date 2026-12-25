@@ -1,5 +1,9 @@
 # 518-money-pilgrimage-medicine-and-pleasure-quarters - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)
 
+- [x] T01 [kind: docs/map] P1+S1+S2+C1, queue A, pilgrimage: a day on the road, a whole pilgrimage, the guides' charges at the shrine, pilgrimage clubs (diagram#56 Q1-Q4) (D1, D2, D5-D7; FR-001, FR-003 to FR-011, FR-012) - briefs/p1-search.md, briefs/s1-write.md, briefs/s2-write.md, then briefs/c1-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0531, 0532 and 0539 to 0543 on staging, two check rounds closed by ask:518a-c1-third-rounds (briefs/c1-checks.md); make record-owed names none of them, 2026-12-24; what waited is T04
 - [x] T02 [kind: docs/map] P2+S3+S4+C2, queue B, medicines: patent and household medicines, ginseng and imported drugs, moxa, acupuncture and massage, a course of a physician's medicine (diagram#57 Q1-Q4) (D1, D3, D5-D7; FR-001, FR-003 to FR-011, FR-013) - briefs/p2-search.md, briefs/s3-write.md, briefs/s4-write.md, then briefs/c2-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
