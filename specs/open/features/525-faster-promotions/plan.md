@@ -74,14 +74,14 @@ Historical grounding, the GM's setting, placed right and never repaired: N/A - n
 
 ### D4 The runner's order (T02; FR-007, FR-008)
 
-- **Order**: a new `lane_tier/src/snapshot/order.rs`. The median is taken from `checks[].minutes` of the last 20 `run` rows that hold the check, by
+- **Order**: a new `lane_tier/src/snapshot/order.rs`. The median is taken from `checks[].minutes` of the last 20 (GUESS) `run` rows that hold the check, by
   its first word. No row: first of its kind. `knobs` still adds `builder-steps`, and its place is no longer the last.
 - **What can compile**: `make -n <check>` in the snapshot's tree prints the commands without running them, as `make builder-steps` reads the
   builders' own (`checks/src/checks/builder_steps/ran.rs`, `expanded`). A check is slow where they call `l7r-gate.sh rust`, `mode-a` or `hamlet`,
   or `cargo`, or name a script of ours whose text does. One that `make -n` cannot read is slow too: a wrong guess then costs lateness and
   never a compile before the quick checks. The log of past compiles was turned down: it says nothing of a new check.
-- **`run`**: the three questions on ids, reverts and closed features move before the checks; then the quick checks all run; then the slow ones. A
-  failure of the three always ends the run, since each is counted against `develop` and `develop` cannot have it.
+- **`run`**: the questions on ids, reverts and closed features move before the checks; then the quick checks all run; then the slow ones. A
+  failure of these always ends the run, since each is counted against `develop` and `develop` cannot have it.
 - **`develop` asked at once**: the one tree goes to `develop`, runs the failed quick check and comes back. The files this touches are the
   batch's own changed ones, whose crates compile anyway, so it costs two checkouts and the check. The check's entry on the `run` row says
   whether the finding is the same. It is: the run goes on. It is not: the run ends, and `red` deals with it as today.
