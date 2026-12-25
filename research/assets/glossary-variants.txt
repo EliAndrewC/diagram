@@ -4118,6 +4118,7 @@ metropolitan examination	metropolitan examination
 metropolitan examinations	metropolitan examination
 metropolitan graduate	metropolitan graduate
 metropolitan graduates	metropolitan graduate
+mews	mews
 mexican	Mexican dollar
 mexican dollar	Mexican dollar
 mexican dollars	Mexican dollar
