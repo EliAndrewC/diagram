@@ -12,6 +12,7 @@ pub struct Secrets {
 
 // Where the secrets file is looked for, in order: the path the environment names, the tree's own, the main checkout's as the layout
 // resolver names it, since git ignores the file and a new worktree has no copy, then the host's.
+// PROCESS: SECRET_NEVER_COMMITTED.kept_in_ignored_file
 fn candidates(root: &Path, from_env: Option<PathBuf>) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = from_env
         .into_iter()

@@ -1,0 +1,2 @@
+# at d02eff062e, 2026-12-25T08-13-41Z, from the repository root
+bash docs/process/SECRET_NEVER_COMMITTED/measurements/scan.sh > scan.txt

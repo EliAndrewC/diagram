@@ -1,0 +1,142 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/container.md",
+      "citation": "<!-- PROCESS: SECRET_NEVER_COMMITTED.kept_in_ignored_file -->"
+    },
+    {
+      "file": "rust/gate/crates/archive/src/store.rs",
+      "citation": "// PROCESS: SECRET_NEVER_COMMITTED.token_through_environment"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/config.rs",
+      "citation": "// PROCESS: SECRET_NEVER_COMMITTED.kept_in_ignored_file"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/backup.rs",
+      "citation": "// PROCESS: SECRET_NEVER_COMMITTED.token_through_environment"
+    },
+    {
+      "file": "scripts/git-askpass-token.sh",
+      "citation": "# PROCESS: SECRET_NEVER_COMMITTED.token_through_environment"
+    },
+    {
+      "file": "scripts/state-sync.sh",
+      "citation": "# PROCESS: SECRET_NEVER_COMMITTED.token_through_environment"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: SECRET_NEVER_COMMITTED.token_through_environment"
+    }
+  ],
+  "named_by": [
+    "CLAUDE.md",
+    "docs/process/BUILDER_ACCOUNT_BY_KNOB/refs.json",
+    "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/refs.json",
+    "docs/process/UNLANDED_WORK_BACKED_UP/refs.json",
+    "docs/process/container.md",
+    "rust/gate/crates/archive/src/store.rs",
+    "rust/gate/crates/archive/src/store/tests.rs",
+    "rust/gate/crates/ci/src/ci/config.rs",
+    "rust/gate/crates/ci/src/ci/config/tests.rs",
+    "rust/gate/crates/land_base/src/backup.rs",
+    "rust/gate/crates/land_base/src/backup/tests.rs",
+    "scripts/git-askpass-token.sh",
+    "scripts/state-sync.sh",
+    "scripts/sync-with-main.sh",
+    "tests/hooks/test-state-sync.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/SECRET_NEVER_COMMITTED/CLAUDE.md",
+      "name": "scripts/git-askpass-token.sh"
+    },
+    {
+      "file": "docs/process/SECRET_NEVER_COMMITTED/history.md",
+      "name": "464 T136"
+    },
+    {
+      "file": "docs/process/SECRET_NEVER_COMMITTED/history.md",
+      "name": "528 T81"
+    },
+    {
+      "file": "docs/process/SECRET_NEVER_COMMITTED/ident.json",
+      "name": "rust/gate/crates/archive/src/store/tests.rs"
+    },
+    {
+      "file": "docs/process/SECRET_NEVER_COMMITTED/ident.json",
+      "name": "rust/gate/crates/archive/src/store/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/SECRET_NEVER_COMMITTED/ident.json",
+      "name": "rust/gate/crates/ci/src/ci/config/tests.rs"
+    },
+    {
+      "file": "docs/process/SECRET_NEVER_COMMITTED/ident.json",
+      "name": "rust/gate/crates/land_base/src/backup/tests.rs"
+    },
+    {
+      "file": "docs/process/SECRET_NEVER_COMMITTED/ident.json",
+      "name": "rust/gate/crates/land_base/src/backup/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/SECRET_NEVER_COMMITTED/ident.json",
+      "name": "scripts/git-askpass-token.sh"
+    },
+    {
+      "file": "docs/process/SECRET_NEVER_COMMITTED/ident.json",
+      "name": "scripts/state-sync.sh"
+    },
+    {
+      "file": "docs/process/SECRET_NEVER_COMMITTED/ident.json",
+      "name": "scripts/sync-with-main.sh"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/container.md",
+      "rule": "SECRET_NEVER_COMMITTED.kept_in_ignored_file"
+    },
+    {
+      "file": "rust/gate/crates/archive/src/store.rs",
+      "rule": "SECRET_NEVER_COMMITTED.token_through_environment"
+    },
+    {
+      "file": "rust/gate/crates/archive/src/store/tests.rs",
+      "rule": "SECRET_NEVER_COMMITTED.token_through_environment"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/config.rs",
+      "rule": "SECRET_NEVER_COMMITTED.kept_in_ignored_file"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/config/tests.rs",
+      "rule": "SECRET_NEVER_COMMITTED.kept_in_ignored_file"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/backup.rs",
+      "rule": "SECRET_NEVER_COMMITTED.token_through_environment"
+    },
+    {
+      "file": "rust/gate/crates/land_base/src/backup/tests.rs",
+      "rule": "SECRET_NEVER_COMMITTED.token_through_environment"
+    },
+    {
+      "file": "scripts/git-askpass-token.sh",
+      "rule": "SECRET_NEVER_COMMITTED.token_through_environment"
+    },
+    {
+      "file": "scripts/state-sync.sh",
+      "rule": "SECRET_NEVER_COMMITTED.token_through_environment"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "SECRET_NEVER_COMMITTED.token_through_environment"
+    },
+    {
+      "file": "tests/hooks/test-state-sync.sh",
+      "rule": "SECRET_NEVER_COMMITTED.token_through_environment"
+    }
+  ]
+}

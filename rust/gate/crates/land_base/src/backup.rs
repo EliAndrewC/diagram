@@ -290,6 +290,7 @@ fn credentials_file(root: &Path, common: &Path) -> Option<PathBuf> {
 
 // The push's environment. Never a terminal prompt, so a missing credential fails at once with its words rather than hanging on a tty;
 // with a `token`, git's askpass answers from it, as in `scripts/sync-with-main.sh`.
+// PROCESS: SECRET_NEVER_COMMITTED.token_through_environment
 #[must_use]
 pub fn push_env(root: &Path, token: &str) -> Vec<(String, String)> {
     let mut env = vec![("GIT_TERMINAL_PROMPT".to_owned(), "0".to_owned())];

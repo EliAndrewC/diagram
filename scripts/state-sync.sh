@@ -29,6 +29,7 @@
 # PROCESS: HISTORY_NEVER_REWRITTEN.force_push_refused
 # Never a force push: a branch another container moved is fetched, merged in as a restore is, and pushed on top.
 #
+# PROCESS: SECRET_NEVER_COMMITTED.token_through_environment
 # THE TOKEN is the project's (`l7r-gate github-token`), handed to git through GIT_ASKPASS (git-askpass-token.sh) as sync-with-main.sh
 # hands it: never printed, never on a command line, never in a config - so in the develop branch layout, whose trees share
 # /diagram's config, the credential stays per process and per worktree and /diagram's `origin` is never changed (463 T072, S4). Seams (tests/hooks/test-state-sync.sh): STATE_REMOTE (the

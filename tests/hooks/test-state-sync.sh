@@ -72,6 +72,7 @@ echo half > "$A/.git/record-checks/quote-check%3A0001.json.tmp"
 echo half > "$A/.git/l7r-events/451-x.jsonl.tmp"
 
 echo "1. a push commits the answers and the logs to the branch named for the coordinator's tree"
+# Asserts SECRET_NEVER_COMMITTED.token_through_environment.
 OUT=$(run "$A/$CO" push); RC=$?
 [ "$RC" = 0 ] && seen "$OUT" 'state-push: pushed' && ok "the push says pushed, exit 0" || no "the push says pushed" "rc=$RC $OUT"
 [ "$(rgit show 'coordinator:record-checks/quote-check%3A0001.json' 2>/dev/null)" = "$(cat "$A/.git/record-checks/quote-check%3A0001.json")" ] && ok "an answer is on the branch coordinator as written" || no "an answer is on the branch coordinator"
@@ -263,6 +264,7 @@ rgit merge-base --is-ancestor "$OLD" coordinator 2>/dev/null && seen "$(rgit sho
 [ "$(rgit rev-parse -q --verify diagram-backlog)" = "$OLD" ] && ok "the old branch is left as it stood, readable by restore diagram-backlog" || no "the old branch moved"
 
 echo "19. the askpass helper finds the credential file through the layout (463 T86)"
+# Asserts SECRET_NEVER_COMMITTED.token_through_environment.
 # THE ASKPASS HELPER FINDS THE CREDENTIAL FILE THROUGH THE LAYOUT (feature 463 T86): with no token in the environment, git's askpass
 # (scripts/git-askpass-token.sh, the helper this script and sync-with-main.sh hand git) answers from the github-credentials store of
 # the tree's own git directory, else of the common one `l7r-gate.sh layout common` names - /diagram/.git in the new layout, where a

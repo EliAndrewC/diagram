@@ -29,6 +29,7 @@ resvg does not synthesize oblique, so without the real italic faces every italic
 
 After that, from your worktree's root (`/diagram/.worktrees/coordinator`, or the pool tree a brief names; [`worktrees.md`](worktrees.md), "The layout"), `make quick` and then `make done` should pass (the Rust crates' static checks and tests, the guard suites; pytest left with the Python tests, feature 449 T213). In a FRESH tree run `make map` first: the pool's live renders are gitignored, so a fresh checkout has none, and `make map` regenerates the reference hamlet with its render (~30 s).
 
+<!-- PROCESS: SECRET_NEVER_COMMITTED.kept_in_ignored_file -->
 **The secrets file, by hand**: a push to GitHub needs a token, which the tools read from `development-secrets.ini`. Write it at the
 main checkout's root, `/diagram/development-secrets.ini`, where every tree under `/diagram/.worktrees/` finds it. Git ignores the file,
 so a fresh checkout has none; never commit it. Its whole contents, the token put after the `=`:

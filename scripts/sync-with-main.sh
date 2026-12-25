@@ -155,6 +155,7 @@ PULL_STUBS='L7R_GATE_STALE_OK=1 scripts/gates/l7r-gate.sh land --pull-stubs'
 # refs/remotes/origin/main, which the guards here and in clone-sync-hooks read - its remote's URL
 # is never touched.
 GITHUB_URL=${CLONE_GITHUB:-https://github.com/EliAndrewC/diagram}
+# PROCESS: SECRET_NEVER_COMMITTED.token_through_environment
 # THE TOKEN IS ASKED ONLY WHERE SOMETHING IS PUSHED (494 T93): a fetch of the public repository needs none, and the lookup is a gate
 # launch (120-170 ms) every run paid.
 export GIT_ASKPASS="$ROOT/scripts/git-askpass-token.sh" GIT_TERMINAL_PROMPT=0

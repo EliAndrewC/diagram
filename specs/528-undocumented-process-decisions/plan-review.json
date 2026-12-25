@@ -4548,6 +4548,57 @@
     ],
     "verdict": "BLOCKED"
    }
+  },
+  "T81": {
+   "section_sha256": "fc483a05ffab97b4653b12851306290e1c902f5a04299706b46ccfedbfd61c1c",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A new ident SECRET_NEVER_COMMITTED, after weighing BUILDER_ACCOUNT_BY_KNOB, BUILDER_SCRATCH_NOT_COMMITTED and UNLANDED_WORK_BACKED_UP; the builders' keys stay with BUILDER_ACCOUNT_BY_KNOB.keys_in_one_file",
+     "class": "within",
+     "why": "The GM asked for a new ident where a practice has none and, at 11:58 PM, for a check against existing decisions first; FR-003 names the placement checklist, which the block uses."
+    },
+    {
+     "id": "D2",
+     "summary": "One finding documented as two rules, kept_in_ignored_file and token_through_environment",
+     "class": "within",
+     "why": "The block says the finding's words carry both. Two rules record more of the current state, not less."
+    },
+    {
+     "id": "D3",
+     "summary": "Reasons taken from named sources; who ruled it and why no check reads a commit for a secret are stated as not recorded",
+     "class": "within",
+     "why": "This is what FR-004 asks."
+    },
+    {
+     "id": "D4",
+     "summary": "State what the finding left out: the archive's header in the environment, the github-credentials file in git's own directory, what .gitignore does not stop",
+     "class": "within",
+     "why": "The GM asked to document the current state; FR-003 the same."
+    },
+    {
+     "id": "D5",
+     "summary": ".gitignore gets no citation, because the citation scan does not read it; ident.json names it instead",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-005 has carriers cite in the form process-idents.md gives, and .gitignore carries the first rule, so this is an exception. A citation the scan reads cannot be had there without changing the scan, which FR-006 bars. The purpose, linking the rule to where it is carried, is kept by ident.json, and every other listed carrier is cited. Ruled on the block's own statement that the scan does not read the file; process-idents.md is not in the bundle."
+    },
+    {
+     "id": "D6",
+     "summary": "Comments and documents alone; no secret-scanning check is added, and its absence is stated on the card and not filed as a defect",
+     "class": "within",
+     "why": "FR-006 bars a behavior change, and the request is to document what exists. Nothing in the bundle asks for such a check."
+    },
+    {
+     "id": "D7",
+     "summary": "A first self-assessment run by measurements/scan.sh, dated 2026-12-25",
+     "class": "within",
+     "why": "A measurement for the card; it changes no tool's behavior. The figures carry date and method."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -4925,6 +4976,18 @@
   },
   "### T71 Approach": {
    "sha256": "9f47badce6d98d24c691103b4e2de45863ae53dac697382579a3d59026f854ec",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T81 (survey finding 22.6: the rule that no secret is committed, held by no process decision)": {
+   "sha256": "ad69c5e0fa2cc0bb9e3e5b2982a102956fe9eb70e3eda9e35d8cd8619254987f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T81 Approach (checklist part A)": {
+   "sha256": "7deac3e2c4673fef765af742f631ef27e98ac3350e10bfa5f3a56bd690b40f1b",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -9899,6 +9962,59 @@
    ],
    "tasks": [
     "T71"
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T81 (survey finding 22.6: the rule that no secret is committed, held by no process decision)",
+    "### T81 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A new ident SECRET_NEVER_COMMITTED, after weighing BUILDER_ACCOUNT_BY_KNOB, BUILDER_SCRATCH_NOT_COMMITTED and UNLANDED_WORK_BACKED_UP; the builders' keys stay with BUILDER_ACCOUNT_BY_KNOB.keys_in_one_file",
+     "class": "within",
+     "why": "The GM asked for a new ident where a practice has none and, at 11:58 PM, for a check against existing decisions first; FR-003 names the placement checklist, which the block uses."
+    },
+    {
+     "id": "D2",
+     "summary": "One finding documented as two rules, kept_in_ignored_file and token_through_environment",
+     "class": "within",
+     "why": "The block says the finding's words carry both. Two rules record more of the current state, not less."
+    },
+    {
+     "id": "D3",
+     "summary": "Reasons taken from named sources; who ruled it and why no check reads a commit for a secret are stated as not recorded",
+     "class": "within",
+     "why": "This is what FR-004 asks."
+    },
+    {
+     "id": "D4",
+     "summary": "State what the finding left out: the archive's header in the environment, the github-credentials file in git's own directory, what .gitignore does not stop",
+     "class": "within",
+     "why": "The GM asked to document the current state; FR-003 the same."
+    },
+    {
+     "id": "D5",
+     "summary": ".gitignore gets no citation, because the citation scan does not read it; ident.json names it instead",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-005 has carriers cite in the form process-idents.md gives, and .gitignore carries the first rule, so this is an exception. A citation the scan reads cannot be had there without changing the scan, which FR-006 bars. The purpose, linking the rule to where it is carried, is kept by ident.json, and every other listed carrier is cited. Ruled on the block's own statement that the scan does not read the file; process-idents.md is not in the bundle."
+    },
+    {
+     "id": "D6",
+     "summary": "Comments and documents alone; no secret-scanning check is added, and its absence is stated on the card and not filed as a defect",
+     "class": "within",
+     "why": "FR-006 bars a behavior change, and the request is to document what exists. Nothing in the bundle asks for such a check."
+    },
+    {
+     "id": "D7",
+     "summary": "A first self-assessment run by measurements/scan.sh, dated 2026-12-25",
+     "class": "within",
+     "why": "A measurement for the card; it changes no tool's behavior. The figures carry date and method."
+    }
    ]
   }
  ]

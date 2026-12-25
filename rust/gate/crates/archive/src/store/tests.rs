@@ -8,6 +8,7 @@ use l7r_gate_core::record::repo::mirror_of;
 
 #[test]
 fn the_pat_goes_as_a_header_and_the_token_is_the_gates() {
+    // Asserts SECRET_NEVER_COMMITTED.token_through_environment.
     let env = git_env("t0k");
     assert_eq!(env[0], ("GIT_CONFIG_COUNT".to_owned(), "1".to_owned()));
     assert_eq!(

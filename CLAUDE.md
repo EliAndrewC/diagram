@@ -120,7 +120,8 @@ The full spec and every failure mode: `docs/process/worktrees.md`.
   `main`. Nobody commits to `staging`, `develop` or `main` by hand.
 - Never rewrite history (no rebase, squash, amend or force push).
   `git -C <path>` for every git call, one tree per command, no bare `cd`.
-- Never commit a secret's value: secrets stand in `development-secrets.ini`, which git ignores; no check reads a commit for one.
+- Never commit a secret's value: secrets stand in `development-secrets.ini`, which git ignores; no check reads a commit for one
+  (`docs/process/SECRET_NEVER_COMMITTED/`).
 
 ## What is enforced
 
