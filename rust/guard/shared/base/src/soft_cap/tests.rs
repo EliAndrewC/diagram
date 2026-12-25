@@ -86,3 +86,27 @@ fn a_session_s_reading_is_its_account_and_figure_until_its_week_resets() {
 fn a_percentage_is_said_without_an_empty_decimal() {
     assert_eq!([pct(60.0), pct(61.5), pct(100.0)], ["60", "61.5", "100"]);
 }
+
+// An account whose cap is off, as `usage_cap.py cap off` writes it, has none in force, a number left beside it or not: no figure pauses
+// the pool, and a pause made before stands no more.
+#[test]
+fn an_account_whose_cap_is_off_has_none() {
+    let dir = std::env::temp_dir().join(format!("l7r-cap-off-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let caps =
+        r#"{"a": {"off": true}, "b": {"off": true, "cap": 60}, "c": {"off": false, "cap": 60}}"#;
+    std::fs::write(dir.join("caps.json"), caps).unwrap();
+    let got = ["a", "b", "c", "d"].map(|a| super::cap_in_force(&dir, a));
+    let made = |account: &str| super::SoftCap {
+        account: account.to_owned(),
+        usage: 95.0,
+        cap: 90.0,
+    };
+    let lifted = ["a", "c"].map(|a| super::raised(&made(a), &dir).map(super::pct));
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert_eq!(
+        got,
+        [f64::INFINITY, f64::INFINITY, 60.0, super::DEFAULT_CAP]
+    );
+    assert_eq!(lifted, [Some("off".to_owned()), None]);
+}
