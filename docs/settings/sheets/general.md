@@ -18,6 +18,13 @@ it owes a sheet of its own (`CLAUDE.md` beside this file; the second time is a G
 
 Two hours at least, and as long before the set as after it (a GUESS).
 
+## Raising and lowering
+
+<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly, FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended -->
+For a limit on how much runs at once: raise it by several at once where the machine has carried more before
+(`SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly`). Before lowering it, say whether a bug is behind the strain. If one is, the limit stays
+until the bug is mended, but for a rare exception such as urgent work held up, which the reason names (`FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended`).
+
 ## Other settings that do affect a trial of it
 
 None is known for a setting with no sheet. For each setting that moved in the same hours (`make tiers` gives the time of each one's last

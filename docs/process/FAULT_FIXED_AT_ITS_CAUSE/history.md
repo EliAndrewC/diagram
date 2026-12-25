@@ -46,3 +46,23 @@
 - **Reopens**: a rule on how a fix is made that neither this card nor those hold.
 - **Measurements**: the first run of its self-assessment.
   - `measurements/results/2026-12-25T06-33-33Z/` - of 1,131 plan sections archived since the rule, 357 speak of a cause, 134 of those of its other sites too
+
+## Load lowered so that a bug does not trigger (2026-12-25, 530 T10)
+
+- **Weighed**: whether the rule against lowering a count after a kill, which `MEASURED_MAX_BUILDERS.count_recorded` holds for the builders,
+  holds for every load; and which decision owns it then.
+- **Rejected**: the builders' decision as the owner: compiler places, documentation places and paused work are outside it.
+- **Rejected**: `SETTING_CHANGED_WITHOUT_TASK` as the owner: it says how a setting is moved, and paused work is no setting.
+- **Rejected**: a refusal by `make tiers`: no tool can tell load that exposes a bug from load that only slows the work.
+- **Taken**: `load_kept_until_mended`, here, since less load is a symptom mended in place of its cause.
+  Answers RN-255 with `load_kept_until_mended`. The GM's words are in `F524/request.md`, "2026-12-24: load that exposes a bug is kept on
+  until the bug is found (RN-255)".
+- **Reopens**: a count lowered after a crash with no urgent work named.
+
+## A raised limit asked about in planned work too (2026-12-25, 530 T10)
+
+- **Weighed**: `limit_not_raised` asked of hand fixes alone, or of planned changes to a check as well.
+- **Rejected**: a line in question 8 of the list for a check: that question is whether the limit was measured, and a limit can be measured well
+  and still hide a fault.
+- **Taken**: question 11 of `docs/process/question-lists/checks.md`.
+- **Reopens**: a limit raised in planned work on something other than a check, which hid a fault.

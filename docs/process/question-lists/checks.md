@@ -5,7 +5,7 @@ first lists (S1092) will tune it. `make task-add` writes its questions
 into each new task of the type, and `make decide` and the hand-in ask for the answers (S1090).
 
 A check is a test, the build that runs it, or any program that passes or fails the work ([types.md](types.md)). If an agent gives the
-answer it is a Review, and if it steps in by itself while someone is working it is a Hook. These ten questions are for a **new**
+answer it is a Review, and if it steps in by itself while someone is working it is a Hook. These eleven questions are for a **new**
 check, a **changed** one, a **standing** one that is being looked at again, and a **test** that is written or mended. They go in
 order: if the first answer is "not needed", the check is removed and the rest are not asked.
 
@@ -25,6 +25,7 @@ you saw, and go on. **DEEPER WHEN** says what sends you further, and how far. "Y
 | 8 | Is its limit measured, and would we notice it growing slower? | yes | if touched | yes | no |
 | 9 | Does the test need the real thing, and does it always answer the same? | no | no | no | yes |
 | 10 | If it breaks or is cut off, can its own fix still land? | yes | if touched | no | no |
+| 11 | If a limit is moved, why was it being passed, and does it still fit what it works with? | no | if touched | no | no |
 
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less -->
 **A small change to a check** answers questions 1 and 5 and those the change touches, and names them. That is a GUESS at the right
@@ -155,6 +156,22 @@ The real thing is a real copy of the project, a real program such as git, the cl
   build short broke the next build in 29 of 54 tries.
 - **It would have caught**: the fix that waited, for certain. The broken builds only by stopping several runs, as one try could have gone well.
 - **From**: RN-066, RN-127; reversed: builder-prewarm, unfinished-carry-over.
+
+<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.limit_not_raised -->
+
+## 11. If a limit is moved, why was it being passed, and does it still fit what it works with?
+
+A limit is a time, a size or a count at which something stops, waits or goes on. It is also moved when its number stays and its meaning changes.
+
+- **SETTLED BY**: what the thing should take, what it takes, and where the difference goes. Then each setting or limit the limit works with,
+  with its value, and one sentence on whether the two still make sense together.
+- **DEEPER WHEN**: nobody can say why it takes that long, or two values make no sense side by side. For the first, leave the limit where it is
+  and find the cause. For the second, say what each number is for today, and set both from that.
+- **What happened**: a check gave up at its 10 seconds 103 times in 13 hours. The first act was to raise the limit to 60, though the git
+  command it waits for took 0.012 seconds. And a hook waited 45 seconds for a build that took 68, then ran the old copy it could have run at
+  once: the 45 had been set for another purpose, and nobody looked at it again when that changed.
+- **It would have caught**: the first. The second only if whoever changed the purpose saw that this moved the limit too.
+- **From**: Answers RN-257. Answers RN-025.
 
 # Tried on five past cases
 

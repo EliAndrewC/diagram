@@ -13,7 +13,9 @@ On how exact a figure must be: not 100% exact, only a broad understanding of whe
 time, `F451/request.md`, "2026-11-25: the task time breakdown (451 T243)").
 
 On why no single figure rules: many metrics are collected so that none of them has supremacy (the same notes,
-`docs/process/reviewer-notes.md`).
+`docs/process/reviewer-notes.md`). A figure that becomes the goal stops measuring well. Tasks finished an hour would double if
+each task were cut in half, with no more work done and twice the overhead; lines of code as a goal would do worse. So a figure is
+evidence for a judgment, read beside the others and beside what no figure shows, such as whether the maps look good. Answers RN-005.
 
 And the project's own rule, from the root `CLAUDE.md`: "when stuck, the next step is a measurement" (and
 `docs/process/feature-work.md`: "when stuck, the next step is a MEASUREMENT, not another speculative edit").

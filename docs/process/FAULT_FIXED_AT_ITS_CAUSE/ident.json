@@ -15,6 +15,14 @@
     {
       "kind": "checklist",
       "what": "questions 2, 3 and 5 of docs/process/hand-edit-checklist.md"
+    },
+    {
+      "kind": "checklist",
+      "what": "question 11 of docs/process/question-lists/checks.md, of a planned change to a limit"
+    },
+    {
+      "kind": "checklist",
+      "what": "docs/settings/sheets/general.md, Raising and lowering"
     }
   ],
   "self_assessment": [

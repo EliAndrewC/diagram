@@ -18,6 +18,14 @@
       "citation": "<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.limit_not_raised -->"
     },
     {
+      "file": "docs/process/question-lists/checks.md",
+      "citation": "<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.limit_not_raised -->"
+    },
+    {
+      "file": "docs/settings/sheets/general.md",
+      "citation": "<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly, FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended -->"
+    },
+    {
       "file": "scripts/container/builder/fix.md",
       "citation": "<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.cause_and_sites_named -->"
     },
@@ -35,9 +43,13 @@
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/CLAUDE.md",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/history.md",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
+    "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
+    "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/hand-edit-checklist.md",
+    "docs/process/question-lists/checks.md",
     "docs/records/review-ledger/2026-12-147.md",
+    "docs/settings/sheets/general.md",
     "scripts/container/builder/fix.md"
   ],
   "names": [
@@ -47,11 +59,23 @@
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/CLAUDE.md",
+      "name": "docs/process/question-lists/checks.md"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/CLAUDE.md",
+      "name": "docs/settings/sheets/general.md"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/CLAUDE.md",
       "name": "scripts/container/builder/fix.md"
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
       "name": "docs/process/hand-edit-checklist.md"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
+      "name": "docs/process/question-lists/checks.md"
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
@@ -66,8 +90,20 @@
       "name": "528 T25"
     },
     {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
+      "name": "530 T10"
+    },
+    {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
       "name": "docs/process/hand-edit-checklist.md"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
+      "name": "docs/process/question-lists/checks.md"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
+      "name": "docs/settings/sheets/general.md"
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
@@ -75,6 +111,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
+      "rule": "FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended"
+    },
     {
       "file": "docs/process/hand-edit-checklist.md",
       "rule": "FAULT_FIXED_AT_ITS_CAUSE.cause_and_sites_named"
@@ -86,6 +126,14 @@
     {
       "file": "docs/process/hand-edit-checklist.md",
       "rule": "FAULT_FIXED_AT_ITS_CAUSE.limit_not_raised"
+    },
+    {
+      "file": "docs/process/question-lists/checks.md",
+      "rule": "FAULT_FIXED_AT_ITS_CAUSE.limit_not_raised"
+    },
+    {
+      "file": "docs/settings/sheets/general.md",
+      "rule": "FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended"
     },
     {
       "file": "scripts/container/builder/fix.md",

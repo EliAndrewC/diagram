@@ -8,7 +8,7 @@
   be retired (486 request.md, the session's answer of 2026-12-13).
 - **Taken**: `every_rule_site_cites`, as a step of the conversion of each decision, and a duplicate noted and cited to both decisions, the
   first half of `owner_cited_first`. A place that takes no comment is listed as uncited, with why (485 T23's plan section, which records no
-  other option).
+  other option). Answers RN-014 with `every_rule_site_cites`.
 - **Reopens**: a place found uncited after its decision's conversion closed.
 
 ## A rule that only points is cited too (2026-12-15, 485 T33, 485 T38)

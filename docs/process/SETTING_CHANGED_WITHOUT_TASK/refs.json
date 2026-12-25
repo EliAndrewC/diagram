@@ -10,6 +10,10 @@
       "citation": "<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant -->"
     },
     {
+      "file": "docs/settings/sheets/general.md",
+      "citation": "<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly, FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended -->"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/review/setting.rs",
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
@@ -54,6 +58,8 @@
     "Makefile",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
+    "docs/process/FAULT_FIXED_AT_ITS_CAUSE/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
     "docs/process/MISSING_SETTINGS_RECORD_SAID/refs.json",
@@ -63,6 +69,7 @@
     "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
     "docs/records/review-ledger/2026-12-148.md",
     "docs/settings/CLAUDE.md",
+    "docs/settings/sheets/general.md",
     "rust/gate/crates/lane/src/flow/tests/knob.rs",
     "rust/gate/crates/lane_dispatch/src/review/setting.rs",
     "rust/gate/crates/lane_dispatch/src/review/setting/tests.rs",
@@ -143,6 +150,10 @@
       "name": "529 T10"
     },
     {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "530 T10"
+    },
+    {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
       "name": "rust/gate/crates/lane_tier/src/tiers.rs"
     },
@@ -201,8 +212,16 @@
       "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
     {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/refs.json",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly"
+    },
+    {
       "file": "docs/settings/CLAUDE.md",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant"
+    },
+    {
+      "file": "docs/settings/sheets/general.md",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly"
     },
     {
       "file": "rust/gate/crates/lane/src/flow/tests/knob.rs",

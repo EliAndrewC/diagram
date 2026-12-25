@@ -10,6 +10,8 @@ each return costs a fix of its own.
 - **`limit_not_raised`: a raised limit hides the fault it was reporting.** A small command that takes far longer than it should is a sign that
   something is wrong around it, and a caller that goes on as if answered hides that as well. An error sends the slowness to somebody who can
   find its cause.
-  - Only the hand-edit checklist asks it: the raise that prompted the rule was a hand fix's, which no checklist's questions reached. A planned
-    fix that raises a limit is asked for its cause and no more; why it is not asked this too is not recorded.
+  - The hand-edit checklist asks it, since the raise that prompted the rule was a hand fix's, and the question list for a check asks it of
+    planned work. A planned change to a limit that belongs to no check is asked for its cause and no more.
   - Whether a limit may be raised once the cause is known, where the work rightly takes longer, no ruling settles.
+- **`load_kept_until_mended`: a bug that load brings out can be found only while the load is on.** Backing off leaves the bug in place and
+  takes away the means of finding it. A crash now and then is a fair price where what it costs is small and known.

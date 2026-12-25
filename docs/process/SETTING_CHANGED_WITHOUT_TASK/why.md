@@ -10,6 +10,7 @@ session can turn it when asked.
     boundary beyond that reach.
   - Where the code falls short: some counts it covers are still constants, among them the wide build slots, the most jobs of a brief, a
     builder's context cap and the load sampler's thresholds. Moving one of those takes code until it has its row.
+- `limit_raised_quickly`: an idle machine costs finished work as an overloaded one does, and a step too far is taken back by one command.
 - `read_from_the_record`: a variable reaches the one process it was given to, so two readers of one count can hold different values
   with neither knowing. A pool tree's own copy of the file is as old as the commit the tree stands on.
   - The builds read `compiler-places` from a file that the set writes beside the compiler tokens, since a build knows where its tokens are and

@@ -79,3 +79,16 @@
 - **Taken**: the sheet names the other settings that do affect a trial of it, each with the reason, and not settings that must stand still:
   another setting may move meanwhile, and the trial is judged on whether that matters (the GM, 2026-12-25).
 - **Reopens**: a setting marked `never moved` that is moved, or a setting whose sheet nobody reads when it is set.
+
+## Every limit raised quickly, not the builders' count alone (2026-12-25, 530 T10)
+
+- **Weighed**: `MEASURED_MAX_BUILDERS.raised_quickly`, which covers one count, left alone, or the same said of every limit on how much runs at
+  once.
+- **Rejected**: raising by one at a time, or slowly with a measurement at each step, as the GM had said on 2026-12-16 (RN-197) and 2026-12-23
+  (RN-241): his words of 2026-12-24 are later. What is given up is a clear reading of each count on the way.
+- **Rejected**: the rule copied into the decision of each limit: compiler places, documentation places and research trees would each hold
+  the same words.
+- **Rejected**: a size for the step: the GM gave none, and what the machine has carried before differs with each limit.
+- **Taken**: `limit_raised_quickly`, with a line in the general sheet. Answers RN-254 with `limit_raised_quickly`. The GM's words are in
+  `F524/request.md`, "2026-12-24: limits are raised quickly and backed off, a limit never hit being a fault too (RN-254)".
+- **Reopens**: a limit raised quickly that cost more finished work than the slow way would have.

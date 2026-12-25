@@ -143,6 +143,8 @@
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/CONCERN_NEEDS_OWN_IDENT/refs.json",
     "docs/process/CONCERN_NEEDS_OWN_IDENT/why.md",
+    "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
+    "docs/process/FAULT_FIXED_AT_ITS_CAUSE/refs.json",
     "docs/process/LANE_HOLD_RELEASED/history.md",
     "docs/process/LANE_HOLD_RELEASED/refs.json",
     "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/CLAUDE.md",
@@ -813,8 +815,16 @@
       "rule": "MEASURED_MAX_BUILDERS.raised_quickly"
     },
     {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
+      "rule": "MEASURED_MAX_BUILDERS.count_recorded"
+    },
+    {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/CLAUDE.md",
       "rule": "MEASURED_MAX_BUILDERS.light_counted_apart"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "rule": "MEASURED_MAX_BUILDERS.raised_quickly"
     },
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/why.md",
