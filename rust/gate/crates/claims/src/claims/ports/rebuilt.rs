@@ -125,7 +125,9 @@ fn tied(root: &Path, file: &str, by: &str, derivation: &str) -> Result<(), Fail>
         return Err(format!("{PORTS}: the rebuilt entry `{file}` is not on {by}'s `old-code:` line, literally or by a glob: a file is rebuilt only by the phase task whose old code it is - name that task under `by`, or add the file to its `old-code:` line"));
     }
     let line = words("derivation:");
-    if line.first().map(String::as_str) != Some(derivation) {
+    // the two may write one file two ways, by its path under `specs/` or from its feature's number (`F449/...`)
+    let same = |d: &String| d == derivation || resolve(root, d) == resolve(root, derivation);
+    if !line.first().is_some_and(same) {
         let read = line.first().map_or_else(
             || "has no `derivation:` line".to_owned(),
             |d| format!("reads {d}"),

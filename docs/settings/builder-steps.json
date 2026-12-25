@@ -440,6 +440,90 @@
       ]
     },
     {
+      "step": "builder-done: write",
+      "does": "writes into the tree, before its checks, what the work moves: the three parts below, whose time its own holds",
+      "catches": "a commit whose generated records and ledger rows are stale against its own work",
+      "seen": "of the 293 hand-in commits on staging on 2026-12-24 (git log by the hand-in's own trailer, by path), 206 carried a decision's refs.json, 178 ledger rows, 61 the claims index and 9 the make-targets page: each a record some hand-in or builder-checks had to write. How many this step alone wrote is not told apart",
+      "minutes_day": 180.0,
+      "gb_min_day": 27.1,
+      "waited": "blocking",
+      "measured": "Not new work: a hand-in has done it since before this list stood, in a stretch between settle and the first pass or the tick that no line of the log covered. That stretch took 431 min and 65.5 GB-min over 543 runs on 2026-12-24 (method: settle's end to the next line's start in the hand-ins' Phase lines, the trees' memory from the sampler). S166 gives it its line and makes it cheaper. Stated: the sum of its parts, 31, 144 and 5 min, a ceiling; the first logged day replaces it. A part's time is inside this one, never beside it",
+      "later": "LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in: a file left to a later writer is stale until that writer comes, and the check that compares it is red for every session meanwhile; the landing writes none. Its parts say theirs",
+      "approved": "the work itself stood before this list, unlisted and never weighed; the reader's verdict below is its first",
+      "logged": [
+        "builder-done:write"
+      ],
+      "judged": {
+        "verdict": "adopt",
+        "by": "a4b4ab570cdccf065",
+        "on": "2026-12-25",
+        "key": "a15d8cb18b8ad858"
+      }
+    },
+    {
+      "step": "builder-done: part own",
+      "does": "writes the feature's own files as the work leaves them: a late note unmarked, a conversion's close-out filed, a closed or filled stub dropped, plan.md, tasks.md, request.md and the crates' row indexes split past their size or sorted; and the make-targets page where the work changes the Makefile",
+      "catches": "a make-targets page stale against its Makefile, red in every session's make quick until one runs make docs; a file past the size a check refuses, red in every batch of the lane; a conversion whose close-out nobody holds",
+      "seen": "of the 293 hand-in commits on staging on 2026-12-24 (git log by the hand-in's own trailer, by path or trailer), 9 carried the page, 38 added a part of a plan, 4 an index of a crate and none a part of a request, and 72 commits said `Leaves open`. A path does not tell whether this step or the tick wrote it; late notes and stubs leave no trace to count",
+      "minutes_day": 31.0,
+      "gb_min_day": 4.7,
+      "waited": "blocking",
+      "measured": "Not new work: a hand-in has done it since before this list stood, in a stretch between settle and the first pass or the tick that no line of the log covered. That stretch took 431 min and 65.5 GB-min over 543 runs on 2026-12-24 (method: settle's end to the next line's start in the hand-ins' Phase lines, the trees' memory from the sampler). S166 gives it its line and makes it cheaper. Stated as a ceiling: 303 first writes at 1.9 s and 240 carries at 5.4 s, the median time before the lists' command in the 82 stretches of 2026-12-24 and 25 where the tree's own build wrote them, which holds the lists' own question and the tool's start too. The first logged day replaces it. A carry asks again since staging gained other tasks' sections and stubs, which can push the same file past its size",
+      "later": "LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in: a file left to a later writer is stale until that writer comes, and the check that compares it is red for every session meanwhile; the landing writes none. Each acts only where the work holds its case",
+      "approved": "the work itself stood before this list, unlisted and never weighed; the reader's verdict below is its first",
+      "logged": [
+        "builder-done:write:own"
+      ],
+      "judged": {
+        "verdict": "adopt",
+        "by": "a4b4ab570cdccf065",
+        "on": "2026-12-25",
+        "key": "22b170ad980be004"
+      }
+    },
+    {
+      "step": "builder-done: part lists",
+      "does": "writes the refs.json of each decision the work touches, where the builder's green has not left it right, and the claims index's rows of a unit the work moved",
+      "catches": "a decision's list or a claim's row that no longer says what the tree holds: check process-idents refuses the first, and the claims gate reads the second to say what a change owes",
+      "seen": "of the 293 hand-in commits on staging on 2026-12-24 (git log by the hand-in's own trailer, by path), 206 carried a refs.json and 61 the claims index. builder-checks writes the lists too, so the hand-in found some written: since this repair it leaves those as they are",
+      "minutes_day": 144.0,
+      "gb_min_day": 21.6,
+      "waited": "blocking",
+      "measured": "Not new work: a hand-in has done it since before this list stood, in a stretch between settle and the first pass or the tick that no line of the log covered. That stretch took 431 min and 65.5 GB-min over 543 runs on 2026-12-24 (method: settle's end to the next line's start in the hand-ins' Phase lines, the trees' memory from the sampler). S166 gives it its line and makes it cheaper. Stated as a ceiling, with nothing spared by the question below: the lists 80 min, 543 runs at the 3.2 to 3.7 s of a run by hand with the files out of memory (7.0 to 9.9 s before S166), doubled for what process-idents took inside a hand-in against by hand, and 37 that read the whole tree; the claims rows 64 min, 303 first writes at the 12.6 s that followed the lists' command in the logs, though a run by hand takes 0.5 s and only a work that can move a row asks it. The first logged day replaces it. Narrower: a first write asks, as a carry does, whether staging's move since the confirmed green reaches a decision the work touches, and writes no list where it does not",
+      "later": "LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in: a file left to a later writer is stale until that writer comes, and the check that compares it is red for every session meanwhile; the landing writes none. A stale list or row stops others' work, not its author's. The claims rows were not written from 2026-12-25 (c719257a49) on, the rekey refusing one path written two ways: mended in this same change",
+      "approved": "the work itself stood before this list, unlisted and never weighed; the reader's verdict below is its first",
+      "logged": [
+        "builder-done:write:lists"
+      ],
+      "judged": {
+        "verdict": "adopt",
+        "by": "a4b4ab570cdccf065",
+        "on": "2026-12-25",
+        "key": "9a5dd8ff5fff03f8"
+      }
+    },
+    {
+      "step": "builder-done: part rows",
+      "does": "writes the ledger's rows of the task's reviews, once a hand-in",
+      "catches": "a review with no row in the ledger, which the landing must then file in a commit of its own",
+      "seen": "of the 293 hand-in commits on staging on 2026-12-24 (git log by the hand-in's own trailer, by path), 178 carried ledger rows",
+      "minutes_day": 5.0,
+      "gb_min_day": 0.8,
+      "waited": "blocking",
+      "measured": "Not new work: a hand-in has done it since before this list stood, in a stretch between settle and the first pass or the tick that no line of the log covered. That stretch took 431 min and 65.5 GB-min over 543 runs on 2026-12-24 (method: settle's end to the next line's start in the hand-ins' Phase lines, the trees' memory from the sampler). S166 gives it its line and makes it cheaper. Stated: 303 runs (one a hand-in, none on a carry) at 1 s, a GUESS above the 0.37 s of three runs by hand on 2026-12-25 with no row owed, since a row owed is priced from its transcript",
+      "later": "the landing files the rows a hand-in did not write by a commit of its own onto staging, which is the dearer way: it moves staging under every other hand-in",
+      "approved": "the work itself stood before this list, unlisted and never weighed; the reader's verdict below is its first",
+      "logged": [
+        "builder-done:write:rows"
+      ],
+      "judged": {
+        "verdict": "adopt",
+        "by": "a4b4ab570cdccf065",
+        "on": "2026-12-25",
+        "key": "0a4f8e8a2c278044"
+      }
+    },
+    {
       "step": "builder-done: first-pass",
       "does": "asks the refusals below, each an ask",
       "catches": "what each of them names",

@@ -64,6 +64,7 @@
     "docs/process/RESEARCH_CLAIMS_CHECKED/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/records/review-ledger/2026-12-147.md",
+    "docs/settings/builder-steps.json",
     "rust/gate/crates/claims/src/claims/carry/staged.rs",
     "rust/gate/crates/claims/src/claims/carry/staged/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged/plan_rows.rs",
@@ -158,6 +159,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/settings/builder-steps.json",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in"
+    },
     {
       "file": "rust/gate/crates/claims/src/claims/carry/staged.rs",
       "rule": "LANDING_WRITES_NO_TRACKED_FILE.filed_claims_row_answers"

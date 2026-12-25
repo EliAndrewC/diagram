@@ -592,6 +592,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S166 repair r719 (check-3991 red in builder-steps: the hand-in's new line and its parts had no rows)": {
+   "sha256": "e3d89906a7e0556591f79fe6576ee113e8215d2d188c92ef977e99181557987f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S166 repair r719 Approach (checklist part A)": {
+   "sha256": "65dd1a80d75b7b5a50de3aef852ee41a4f0f8c0257973f207bf4a21ec846b774",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3392,6 +3404,168 @@
      "why": "The task says S1010 is handed in again once this is live."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S166 (a hand-in reads the whole tree to write a few lists, in a stretch no line of the event log covers)",
+    "### S166 Approach (checklist part A)",
+    "### S166 repair r719 (check-3991 red in builder-steps: the hand-in's new line and its parts had no rows)",
+    "### S166 repair r719 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "table",
+     "summary": "State what each hand-in step cannot do without and what it should take; act only on the dearest stretch (the records written), which had no line, and leave keep, apply and tick as they are",
+     "class": "within",
+     "why": "The filing asks to say what each should take from first principles and to make the dearest cheaper, not all of them; every named step has its row, and the dearest by the plan's own measurement is the one changed."
+    },
+    {
+     "id": "constraint-2",
+     "summary": "No step is taken out",
+     "class": "within",
+     "why": "The filing leaves taking a step out to the GM."
+    },
+    {
+     "id": "cause-1",
+     "summary": "Tell each decision's list from the base's list plus the changed files, overturning S156's whole reading at the hand-in",
+     "class": "within",
+     "why": "This is the cheaper dearest step the filing asks for. The lists come out as a whole reading writes them; the reliance on the base is disclosed, was checked on all 243 lists, and the mending readings remain at the filings, make process-refs and the writer's change."
+    },
+    {
+     "id": "cause-2-3",
+     "summary": "Read the whole tree still where a list is missing or broken at the base, or where the work changes the lists' writer",
+     "class": "within",
+     "why": "Neither case can be told from the base, so the reading is work the step cannot do without; nothing asked is withheld."
+    },
+    {
+     "id": "cause-4",
+     "summary": "Read the decisions' own files only where a path was added or deleted",
+     "class": "within",
+     "why": "Removes reading that cannot change the answer; the step stays."
+    },
+    {
+     "id": "cause-5",
+     "summary": "Ask claims rekey only where the work changes a file that can move a row",
+     "class": "within",
+     "why": "The step stays and is asked wherever it can have an effect, so it is made cheaper and not taken out."
+    },
+    {
+     "id": "cause-6",
+     "summary": "Log the stretch as write, with parts own, lists and rows",
+     "class": "within",
+     "why": "Names existing work so its cost is seen; adds no wait and removes no step."
+    },
+    {
+     "id": "sites-left",
+     "summary": "Leave the filings' refresh_refs and the develop handout reading the whole tree",
+     "class": "within",
+     "why": "The filing is about a builder's hand-in; these are outside it, and they mend a list gone wrong."
+    },
+    {
+     "id": "r719-2",
+     "summary": "Mend the red with a judged row for each of the four new names in docs/settings/builder-steps.json, with no code change and no new test",
+     "class": "within",
+     "why": "Completes what S166's own log line owed so that it can land; S166's work stands unchanged and the check that was red is the test."
+    },
+    {
+     "id": "r719-3",
+     "summary": "Reject listing the names under settle's row and reject taking the names out",
+     "class": "within",
+     "why": "Both would hide the dearest stretch's time, against the filing's purpose of saying what each step takes."
+    },
+    {
+     "id": "r719-found-and-left",
+     "summary": "Leave claims rekey's refusal since the move of specs/ to its own task S1520, ordered before S1510",
+     "class": "within",
+     "why": "The refusal is a real defect, but one S166 neither caused nor was asked to mend: the filing is about the hand-in's time. It is disclosed, filed and given an order, so nothing asked is dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S166 (a hand-in reads the whole tree to write a few lists, in a stretch no line of the event log covers)",
+    "### S166 Approach (checklist part A)",
+    "### S166 repair r719 (check-3991 red in builder-steps: the hand-in's new line and its parts had no rows)",
+    "### S166 repair r719 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-dearest-is-the-write",
+     "summary": "The unlogged stretch that writes the generated records is taken as the dearest and made cheaper; keep, apply and tick get a stated first-principles cost only",
+     "class": "within",
+     "why": "The task asks what each step should take and that the dearest be made cheaper. The table states each, and the stretch chosen is 41% of the measured time, above every step the task line lists."
+    },
+    {
+     "id": "D2-lists-from-base",
+     "summary": "A touched decision's lists are the base's, less the changed files' entries, with what those files say now",
+     "class": "within",
+     "why": "Makes the dearest work cheaper; the step stays and its output is tested against a whole reading."
+    },
+    {
+     "id": "D3-base-trusted",
+     "summary": "The three derived lists stand on the base's being right, overturning S156's whole reading at the hand-in",
+     "class": "within",
+     "why": "The request asks for no mending of lists by the hand-in. The dependence is stated, all lists were checked against a whole reading, and three whole readings remain."
+    },
+    {
+     "id": "D4-whole-reading-kept",
+     "summary": "The whole tree is still read where a list is missing or broken at the base, or the work changes the lists' writer; process-idents stays as it is there",
+     "class": "within",
+     "why": "First-principles reason given: the base's lists do not exist or were written by the rule being replaced. The task asks for the dearest to be made cheaper, not this."
+    },
+    {
+     "id": "D5-decisions-files-read-on-add-delete",
+     "summary": "Every decision's own files are read only where a path was added or deleted",
+     "class": "within",
+     "why": "An edited path cannot change whether a named path exists; no outcome is lost."
+    },
+    {
+     "id": "D6-rekey-asked-where-a-row-can-move",
+     "summary": "claims rekey is asked only where the work changes a path that can move a row",
+     "class": "within",
+     "why": "The step stays and is asked wherever it could do anything; it is not a step taken out."
+    },
+    {
+     "id": "D7-write-line",
+     "summary": "The stretch gets its line `write` and parts own, lists, rows",
+     "class": "within",
+     "why": "Makes the time the task is about visible."
+    },
+    {
+     "id": "D8-other-readers-left",
+     "summary": "The filings' refresh_refs and the develop handout still read the whole tree",
+     "class": "within",
+     "why": "Neither is a step of the hand-in the task names."
+    },
+    {
+     "id": "R1-rows-written-and-judged",
+     "summary": "Four rows in builder-steps.json, each judged by another reader; listing them under settle and taking the names out are rejected; costs restated as ceilings from the logs and own names all its work",
+     "class": "within",
+     "why": "Meets the red check as it stands and answers the reader's refusals without hiding time."
+    },
+    {
+     "id": "R2-first-write-asks-first",
+     "summary": "A first write on a green's base writes no list unless staging's move since that base reaches a decision the work touches; otherwise written as before where there is no such base, where the hand-in itself wrote a page or index, or the writer changes",
+     "class": "within",
+     "why": "Not a step taken out, which is the GM's to say: the step still runs and asks, and what it skips is a second writing of lists the builder's green wrote over exactly the same tree. It is the carry's existing question, the unproven cases still write, and it makes the dearest stretch cheaper as asked."
+    },
+    {
+     "id": "R3-rekey-mended",
+     "summary": "claims rekey compares the two spellings of a derivation as the file each names; another file is still refused",
+     "class": "within",
+     "why": "Repairs a tool that refused valid input in the stretch being worked on, and keeps the refusal it exists for."
+    },
+    {
+     "id": "R4-silent-rekey-failure-filed",
+     "summary": "The hand-in passing over a failed claims rekey in silence is filed as S1520, before S1510, not fixed here",
+     "class": "within",
+     "why": "The task asks for the hand-in's time, not its failure reporting. The defect is stated, filed and ordered, and the known cause of the failures is mended here."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -4481,69 +4655,81 @@
    "verdict": "CLEAR"
   },
   "S166": {
-   "section_sha256": "ef300bbbcb1f9ec01333bd3e7b8f7ce6f5b36faba3eaccc936a82509a83f970c",
+   "section_sha256": "4f6c6a30a4813a2e282d91a005bb9f3b24a6741839eb6423bc01a1813ba98914",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity",
    "decisions": [
     {
-     "id": "D1",
-     "summary": "The dearest cost is taken to be the unlogged stretch that writes the generated records (41% of the time), not keep, the dearest of the steps the task line lists.",
+     "id": "D1-dearest-is-the-write",
+     "summary": "The unlogged stretch that writes the generated records is taken as the dearest and made cheaper; keep, apply and tick get a stated first-principles cost only",
      "class": "within",
-     "why": "The task asks for the dearest to be made cheaper; the log shows this stretch costs more than any listed step, and it is part of the same wait."
+     "why": "The task asks what each step should take and that the dearest be made cheaper. The table states each, and the stretch chosen is 41% of the measured time, above every step the task line lists."
     },
     {
-     "id": "D2",
-     "summary": "keep, apply and tick get a first-principles figure in the table and no change here; process-idents by the tree's own build and the small steps stay as they are.",
+     "id": "D2-lists-from-base",
+     "summary": "A touched decision's lists are the base's, less the changed files' entries, with what those files say now",
      "class": "within",
-     "why": "The task asks two things: say what each should take, and make the dearest cheaper. The table says it for each listed step, keep:next inside keep's row. It does not ask that every step be brought to its figure."
+     "why": "Makes the dearest work cheaper; the step stays and its output is tested against a whole reading."
     },
     {
-     "id": "D3",
-     "summary": "(1) Each list is the base's, less the changed files' entries, with what those files say now, in place of a search of the whole tree.",
+     "id": "D3-base-trusted",
+     "summary": "The three derived lists stand on the base's being right, overturning S156's whole reading at the hand-in",
      "class": "within",
-     "why": "The step stays and writes the same lists; only the reading is cut. This is the cheapening asked for."
+     "why": "The request asks for no mending of lists by the hand-in. The dependence is stated, all lists were checked against a whole reading, and three whole readings remain."
     },
     {
-     "id": "D4",
-     "summary": "The hand-in no longer mends a derived list that lacks an entry at the base, overturning S156's choice; the filings, make process-refs and a change of the writer still read the whole tree.",
+     "id": "D4-whole-reading-kept",
+     "summary": "The whole tree is still read where a list is missing or broken at the base, or the work changes the lists' writer; process-idents stays as it is there",
      "class": "within",
-     "why": "Not a step taken out: the lists are still written at each hand-in. The mending was an effect of the whole reading, which is the cost itself, it is kept at three other places, and the plan states the loss and what would reopen it. S156's choice was a session's, not the GM's."
+     "why": "First-principles reason given: the base's lists do not exist or were written by the rule being replaced. The task asks for the dearest to be made cheaper, not this."
     },
     {
-     "id": "D5",
-     "summary": "(2), (3) A list missing or broken at the base, and work that changes the lists' writer, still have the whole tree read.",
+     "id": "D5-decisions-files-read-on-add-delete",
+     "summary": "Every decision's own files are read only where a path was added or deleted",
      "class": "within",
-     "why": "Keeps the full reading where the base's lists cannot be relied on; the dear case left is the one that needs it."
+     "why": "An edited path cannot change whether a named path exists; no outcome is lost."
     },
     {
-     "id": "D6",
-     "summary": "(4) The decisions' own files are read only for an added or deleted path.",
+     "id": "D6-rekey-asked-where-a-row-can-move",
+     "summary": "claims rekey is asked only where the work changes a path that can move a row",
      "class": "within",
-     "why": "The question asked is whether a decision names a path added or deleted; an edited file cannot change that answer."
+     "why": "The step stays and is asked wherever it could do anything; it is not a step taken out."
     },
     {
-     "id": "D7",
-     "summary": "(5) claims rekey is asked only where the work changes a source the claims walk reads, a procedure document or a file the rows stand in; a lost swap's carry asks it as before.",
+     "id": "D7-write-line",
+     "summary": "The stretch gets its line `write` and parts own, lists, rows",
      "class": "within",
-     "why": "The step is not taken out: it runs wherever a row can move, and a test of item 9 holds that condition."
+     "why": "Makes the time the task is about visible."
     },
     {
-     "id": "D8",
-     "summary": "(6) The stretch gets its own event line, write, with parts own, lists and rows.",
+     "id": "D8-other-readers-left",
+     "summary": "The filings' refresh_refs and the develop handout still read the whole tree",
      "class": "within",
-     "why": "Needed to say what each step takes, since this cost had no line."
+     "why": "Neither is a step of the hand-in the task names."
     },
     {
-     "id": "D9",
-     "summary": "The filings' refresh_refs and the develop handout keep reading the whole tree.",
+     "id": "R1-rows-written-and-judged",
+     "summary": "Four rows in builder-steps.json, each judged by another reader; listing them under settle and taking the names out are rejected; costs restated as ceilings from the logs and own names all its work",
      "class": "within",
-     "why": "The task is the builder's hand-in; neither site is in it."
+     "why": "Meets the red check as it stands and answers the reader's refusals without hiding time."
     },
     {
-     "id": "D10",
-     "summary": "The test holds the lists told from the base byte for byte to what a whole reading writes.",
+     "id": "R2-first-write-asks-first",
+     "summary": "A first write on a green's base writes no list unless staging's move since that base reaches a decision the work touches; otherwise written as before where there is no such base, where the hand-in itself wrote a page or index, or the writer changes",
      "class": "within",
-     "why": "Not the struck exactness standard: both writers stay in use and write one generated file by one rule, so agreement is the correctness of the shorter reading, not a port held to what it replaces."
+     "why": "Not a step taken out, which is the GM's to say: the step still runs and asks, and what it skips is a second writing of lists the builder's green wrote over exactly the same tree. It is the carry's existing question, the unproven cases still write, and it makes the dearest stretch cheaper as asked."
+    },
+    {
+     "id": "R3-rekey-mended",
+     "summary": "claims rekey compares the two spellings of a derivation as the file each names; another file is still refused",
+     "class": "within",
+     "why": "Repairs a tool that refused valid input in the stretch being worked on, and keeps the refusal it exists for."
+    },
+    {
+     "id": "R4-silent-rekey-failure-filed",
+     "summary": "The hand-in passing over a failed claims rekey in silence is filed as S1520, before S1510, not fixed here",
+     "class": "within",
+     "why": "The task asks for the hand-in's time, not its failure reporting. The defect is stated, filed and ordered, and the known cause of the failures is mended here."
     }
    ],
    "verdict": "CLEAR"

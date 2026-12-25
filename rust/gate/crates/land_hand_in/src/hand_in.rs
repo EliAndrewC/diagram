@@ -440,6 +440,8 @@ struct Hand<'a> {
     base: String,
     // The base this run last wrote the generated records on, "" until written (`generated.rs`).
     listed: String,
+    // The base the builder's confirmed green wrote the decisions' lists on, "" where none is known to have (`confirmed::listed_on`).
+    green: String,
     // What the write of the ledger rows said, once this run has written them (`rows.rs`).
     rows: Option<String>,
     // The knob's value this hand-in runs under.
@@ -654,6 +656,7 @@ fn handed(
         held: String::new(),
         base: String::new(),
         listed: String::new(),
+        green: String::new(),
         rows: None,
         knob: base,
         tries: 0,
@@ -679,6 +682,10 @@ fn handed(
     if let Some(why) = unready {
         since_base::unfold(&hand.tree, folded.as_deref())?;
         return Ok(said(why, 2));
+    }
+    // work brought alone was asked no green, and commits folded back were no part of what the green's lists were told from
+    if base == Base::Staged && !named.bring && folded.is_none() {
+        hand.green = confirmed::listed_on(&hand.tree)?;
     }
     let now = base_now(f, &hand.tree, base);
     if !matches!(now, Ok(Ok(_))) {

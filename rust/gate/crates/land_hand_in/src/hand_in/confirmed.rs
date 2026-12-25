@@ -134,6 +134,15 @@ pub(super) fn refused(tree: &Path, kept: Option<&str>) -> Result<Option<String>,
     Ok(Some(format!("hand-in: refused - nothing done: no green make builder-checks stands for exactly what this tree holds ({since}), and a hand-in checks nothing itself (516 T01) - run `make builder-checks` with no CRATE=, which compiles nothing, then this again\n")))
 }
 
+// The commit the lists of the decisions the work touches were written on by the green [`refused`] has just confirmed: `make
+// builder-checks` writes them before it records its green, so they stand as that check left them. "" where the tree keeps no greens.
+pub(super) fn listed_on(tree: &Path) -> Result<String, String> {
+    if !tree.join(WRITER).is_file() {
+        return Ok(String::new());
+    }
+    must(tree, &["rev-parse", "HEAD"])
+}
+
 // Why the repair in `tree` may not be handed in yet: the crates whose code it changes from HEAD, with no green over them as they stand. In a
 // merge of `main`, only the files that are neither side's own are the repair's.
 pub(super) fn repair_refused(tree: &Path, main: Option<&str>) -> Result<Option<String>, String> {

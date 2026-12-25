@@ -49,6 +49,21 @@ mod units;
 // rekey again only where one of them moved.
 pub const REKEYED: [&str; 3] = [index::INDEX, index::DEFERRED, ports::PORTS];
 
+// Whether a change to `path` can leave `claims rekey` a row to carry: a file it carries rows in and by ([`REKEYED`]), or one that holds
+// claimed units, a Rust source the walk reads or a procedure document with its parts. A row moves only with its unit, so a hand-in that
+// changes none of these asks no rekey.
+#[must_use]
+pub fn rekeys(path: &str) -> bool {
+    let source = path
+        .strip_prefix("rust/")
+        .is_some_and(|inner| inner.ends_with(".rs") && units::walked(inner));
+    let part = |doc: &str| {
+        path.strip_prefix(doc.trim_end_matches(".md"))
+            .is_some_and(|rest| rest == ".md" || rest.starts_with('/'))
+    };
+    source || REKEYED.contains(&path) || units::PROCEDURES.iter().any(|(doc, _)| part(doc))
+}
+
 // Each Rust item of `source` as the claims walk reads it - (qualname, kind, first line, last line, doc, item text), an `impl`
 // block's items inside it, a `mod` block and a function's body not entered. `check process-idents` reads the tooling crates with
 // it, which the claims walk itself leaves out.

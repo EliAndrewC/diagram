@@ -117,3 +117,17 @@
 - **Rejected**: the same narrower search for the hand-in, the filings and the landing: no check compares every list, so these read the whole
   tree, which mends a list that lacks a file.
 - **Reopens**: a fault named at the landing that a builder's narrower search passed over.
+
+## A hand-in's lists told from its base's (2026-12-25, S166)
+
+- **Weighed**: S156's refusal, the same day, of a narrower reading for the hand-in, since a whole one mends a list that lacks a file; against what
+  the whole reading costs the builder waiting on it.
+- **Taken**: `touched_lists_alone` as it stands, each list written from the base's own and the files the work changed. A whole reading took 295 MB
+  off the disk to write one list where this takes 35, and 7 to 10 s where this takes 3.2 to 3.7 (four runs of each in turn, the files evicted from
+  memory first). With the hand-in's other records it was 41% of the time of 652 hand-ins. It had nothing to mend: all 243 stored lists matched a
+  whole reading.
+- **Taken**: at a hand-in's first write, no list at all where `staging`'s move since the builder's confirmed green reaches no decision the work
+  touches, since that green wrote them (S166's repair r719, on the refusal of `builder-step-check`).
+- **Rejected**: the same for the filings, `make process-refs` and a hand-in that changes the lists' writer: these read the whole tree and mend a list
+  that lacks a file.
+- **Reopens**: a stored list found to differ from a whole reading, `make process-refs IDENT=` writing one that no change had touched.

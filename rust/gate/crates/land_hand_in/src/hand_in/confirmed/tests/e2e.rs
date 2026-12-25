@@ -147,3 +147,37 @@ fn an_edit_in_the_tick_the_index_was_written_in_is_read() {
     assert_ne!(kept, was);
     assert_eq!(run(&t01, &["tree"]), (true, kept));
 }
+
+// The lists the builder's green left are handed in as they stand, and written anew once another's work reached the same decision. The
+// green here wrote none, so a list in the commit is the hand-in's own writing. Would catch a hand-in that writes every list again after
+// the green did, and one that leaves a list without what `staging` gained.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in.
+#[test]
+fn a_hand_in_writes_a_list_only_where_staging_moved_it_since_the_green() {
+    on_git();
+    let (_dir, root, t01, t02) = world("confirmed-lists");
+    let list = "docs/process/FLOW_RULE/refs.json";
+    put(&root, "docs/process/FLOW_RULE/CLAUDE.md", "the summary\n");
+    put(&root, "docs/process/FLOW_RULE/why.md", "Why.\n");
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "the decision"]);
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    for (tree, file) in [(&t01, "docs/one.md"), (&t02, "docs/two.md")] {
+        git(tree, &["checkout", "-q", "--detach", "refs/heads/staging"]);
+        put(tree, file, "under FLOW_RULE\n");
+        green(tree, &[]);
+    }
+    let holds_list = || {
+        git(
+            &root,
+            &["ls-tree", "-r", "--name-only", "refs/heads/staging"],
+        )
+        .contains(list)
+    };
+    landed(&second(&t02));
+    assert!(!holds_list());
+    landed(&handed(&t01, "staged", &clear));
+    assert!(holds_list());
+    let text = git(&root, &["show", &format!("refs/heads/staging:{list}")]);
+    assert!(text.contains("docs/one.md"), "{text}");
+}

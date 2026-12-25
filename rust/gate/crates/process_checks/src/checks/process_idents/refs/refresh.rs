@@ -224,7 +224,42 @@ pub(in super::super) fn settle(
     };
     let cited = cite::read(root);
     let each: Vec<&str> = all.iter().map(String::as_str).collect();
-    let mut scan = Scan::read(root, &cited, &each, None);
+    settled(
+        root,
+        start,
+        (&all, &barred),
+        Scan::read(root, &cited, &each, None),
+    )
+}
+
+// [`refresh`] at a hand-in, `changed` every path the tree holds otherwise than `base` and `placed` those added or deleted: each list told
+// from the base's and the changed files (`kept.rs`), the tree read whole only where a list is missing at the base. The files written.
+pub(in super::super) fn since(
+    root: &Path,
+    base: &str,
+    changed: &[String],
+    placed: &[String],
+) -> Result<Vec<String>, String> {
+    let start = touched(root, changed, placed);
+    if start.is_empty() {
+        return Ok(Vec::new());
+    }
+    let all = idents(root);
+    let each: Vec<&str> = all.iter().map(String::as_str).collect();
+    let done = match super::kept::scan(root, base, &each, changed) {
+        Some(scan) => settled(root, start, (&all, &[]), scan),
+        None => settle(root, start, false),
+    };
+    Ok(done?.written)
+}
+
+// [`settle`]'s writing, from `scan`: `all` the tree's new-layout idents, `barred` those held.
+fn settled(
+    root: &Path,
+    start: Vec<String>,
+    (all, barred): (&[String], &[String]),
+    mut scan: Scan<'_>,
+) -> Result<Refreshed, String> {
     let mut owed: BTreeSet<String> = start.into_iter().collect();
     let (mut written, mut left) = (BTreeSet::new(), BTreeSet::new());
     while let Some(name) = owed.pop_first() {

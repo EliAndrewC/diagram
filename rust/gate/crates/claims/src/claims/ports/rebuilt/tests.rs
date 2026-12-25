@@ -170,6 +170,15 @@ fn a_derivation_other_than_its_tasks_is_refused() {
     );
     let why = refused(&root, &entry("9001 T01", &json!(NEW), DERIVATION));
     assert!(why.contains(&format!("names the derivation {DERIVATION}, but 9001 T01's block reads specs/9001-x/derivations/T00-old.md")), "{why}");
+    // the same file written from its feature's number is no other derivation
+    put(
+        &root,
+        "specs/9001-x/tasks.md",
+        &tasks(FILE, Some(DERIVATION)),
+    );
+    let short = DERIVATION.replace("specs/9001-x/", "F9001/");
+    put(&root, PORTS, &entry("9001 T01", &json!(NEW), &short));
+    assert_eq!(load(&root).unwrap().rebuilt[FILE].derivation, short);
     // the task's block has no `derivation:` line
     put(&root, "specs/9001-x/tasks.md", &tasks(FILE, None));
     let why = refused(&root, &entry("9001 T01", &json!(NEW), DERIVATION));
