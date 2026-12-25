@@ -37,8 +37,7 @@ fn owe(root: &Path, map: &Value) {
 }
 
 fn rows(root: &Path) -> Vec<Value> {
-    std::fs::read_to_string(root.join("specs/999-x/arbiter.jsonl"))
-        .unwrap_or_default()
+    l7r_records::features::rulings::text(&root.join("specs/999-x"))
         .lines()
         .map(|l| serde_json::from_str(l).unwrap())
         .collect()
@@ -88,7 +87,7 @@ fn a_ruling_is_recorded_once_and_lifts_its_trigger() {
         row,
         json!({"trigger": "ask:foo", "kind": "ask", "unit": "", "asked": "why asked", "ruling": "continue", "why": "w", "what": "", "utc": "2026-01-01T00:00:00Z"})
     );
-    assert_eq!(std::fs::read_to_string(root.join("specs/999-x/arbiter.jsonl")).unwrap(), "{\"trigger\": \"ask:foo\", \"kind\": \"ask\", \"unit\": \"\", \"asked\": \"why asked\", \"ruling\": \"continue\", \"why\": \"w\", \"what\": \"\", \"utc\": \"2026-01-01T00:00:00Z\"}\n");
+    assert_eq!(l7r_records::features::rulings::text(&root.join("specs/999-x")), "{\"trigger\": \"ask:foo\", \"kind\": \"ask\", \"unit\": \"\", \"asked\": \"why asked\", \"ruling\": \"continue\", \"why\": \"w\", \"what\": \"\", \"utc\": \"2026-01-01T00:00:00Z\"}\n");
     refused(
         record_ruling(&own(&root), "ask:foo", &w, "round-arbiter", when, false),
         "already ruled",

@@ -90,7 +90,7 @@ fn whole(
     Ok(filed)
 }
 
-// The repair a ruling asks for: each hold of a stopped batch whose ruling the clone's `specs/open/features/<spec>/arbiter.jsonl` now records is
+// The repair a ruling asks for: each hold of a stopped batch whose ruling the clone now records is
 // filed as one repair entry (`why` `arbiter`, its units the ruling, `attempt` the trigger), then an `eject` line for each held
 // change naming it (`of_batch`, `crate::tripwire`'s doc) and one `owed` line. True where one was filed. A kill between the entry
 // and its lines files it again under the same id (`repairs::file`). The clone is the coordinator's tree
@@ -339,7 +339,7 @@ fn stop_lines(output: &str) -> Vec<String> {
 // runner is stopped through [`stopped`], which writes the one `owed` line.
 //
 // A batch whose held changes are of several features asks and writes a `stop` line once for each, and the runner stops once: the
-// ruling is recorded in the held task's own feature's `arbiter.jsonl`, where the next step reads it and files the repair
+// ruling is recorded in the held task's own feature, where the next step reads it and files the repair
 // (`file_ruled`), so an ask under the attempt's filing feature would be answered where nothing looks.
 fn trip(
     l: &Lane,

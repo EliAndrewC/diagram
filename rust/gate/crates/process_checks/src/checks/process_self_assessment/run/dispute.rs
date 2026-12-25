@@ -6,7 +6,7 @@
 // assessor, one round. The two verdicts agreeing settles it. Past [`DISPUTE_CAP`] rounds still apart, the command with no `BY=`
 // asks the `round-arbiter` agent through `make arbiter-ask` - the item, both verdicts, each round, and the run's figures and
 // copies as its evidence - and records `{"kind": "asked", "item", "round", "trigger"}`; run again once the arbiter has ruled
-// (its row in a feature's `arbiter.jsonl`, read as the arbiter's own readers read it), it records `{"kind": "ruled", "item",
+// (its row in a feature, read as the arbiter's own readers read it), it records `{"kind": "ruled", "item",
 // "trigger", "ruling", "stands", "why", "what"}`: `continue` upholds the assessor's verdict, `accept` lets the author's stand,
 // `process-fault` leaves none standing. The ruling is binding; the dispute takes no answer after the ask, and the run goes on
 // from the ruling.
@@ -341,7 +341,7 @@ fn ask(make: &str, root: &Path, subject: &str, why: &str, files: &str) -> Result
     }
 }
 
-// The ruling on `trigger` recorded in any feature's `arbiter.jsonl`, where the arbiter's readers find it.
+// The ruling on `trigger` recorded in any feature, where the arbiter's readers find it.
 fn ruling(root: &Path, trigger: &str) -> Option<Value> {
     // every feature, whether its directory stands in `specs/` itself or in the `features/` of `specs/open/` or `specs/closed/`
     let dirs = l7r_records::features::feature_dirs(&root.join("specs"));

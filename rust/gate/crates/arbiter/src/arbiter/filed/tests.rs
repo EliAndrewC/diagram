@@ -241,6 +241,34 @@ fn a_ruling_whose_filing_is_refused_is_kept_past_the_next_checkout() {
 fn a_row_the_lock_s_holder_committed_is_no_refusal() {
     let d = world("swept", "staged");
     let head = out(&d, &["rev-parse", "HEAD"]);
-    super::committed_alone(&d, ROW, "x").unwrap();
+    super::committed_alone(&d, &[ROW.to_owned()], "x").unwrap();
     assert_eq!(out(&d, &["rev-parse", "HEAD"]), head);
+}
+
+// Would catch: a ruling in a task's own file, or in its subject's new one, left uncommitted; and a commit of it that takes a plan section
+// half written in the same file.
+#[test]
+fn a_ruling_in_a_task_s_file_is_filed_unless_the_file_is_being_edited() {
+    const TASK: &str = "specs/open/standalone-tasks/S5.md";
+    const SUBJECT: &str = "specs/open/standalone-tasks/rulings/red-gate.jsonl";
+    let d = world("task", "staged");
+    let home = d.join("specs/open/standalone-tasks");
+    let own = "---\nid: S5\ntitle: a\n---\n\nWhy.\n";
+    let ruled = "\n## Rulings\n\n```jsonl\n{\"trigger\": \"ask:S5\"}\n```\n";
+    write(&d, TASK, own);
+    git(&d, &["add", "-A"]);
+    git(&d, &["commit", "-q", "-m", "S5"]);
+    let gate = gate(&d.join("../.."), "file-staged: 1 commit(s) filed", 0);
+    let committed = || out(&d, &["show", "--format=", "--name-only", "HEAD"]);
+    write(&d, TASK, &format!("{own}{ruled}"));
+    let (got, code) = filed_by(&home, &d, "ask:S5", &gate);
+    assert!(code == 0 && got.contains("its row filed onto staging"));
+    assert_eq!(committed(), format!("{TASK}\n"));
+    write(&d, TASK, &format!("{own}\nHalf a plan.\n{ruled}"));
+    let none = (String::new(), 0);
+    assert_eq!(filed_by(&home, &d, "ask:S5", &gate), none);
+    write(&d, SUBJECT, "{\"trigger\": \"red-gate@1\"}\n");
+    assert_eq!(filed_by(&home, &d, "red-gate@1", &gate).1, 0);
+    assert_eq!(committed(), format!("{SUBJECT}\n"));
+    assert_eq!(out(&d, &["status", "--porcelain"]), format!(" M {TASK}\n"));
 }

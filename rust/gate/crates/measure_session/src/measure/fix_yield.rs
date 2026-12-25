@@ -20,13 +20,12 @@ use l7r_base::log::civil;
 use l7r_base::py_text::split;
 use l7r_gate_core::measure::tool_inventory::targets;
 use l7r_gate_core::record::args::{parse_with, Spec};
-use l7r_records::features::splitlines;
+use l7r_records::features::{rulings, splitlines};
 use serde_json::{json, Map, Value};
 
 use super::events::{git, or_s, py_str, re, truthy, Raised};
 use super::reply;
-use super::stepback_bundle::lines;
-use super::tool_yield::{collect_keeping, Inventory, Tally, Tools};
+use super::tool_yield::{collect_keeping, records::rows_in, Inventory, Tally, Tools};
 use super::turn_time::ts_of;
 use crate::Reply;
 
@@ -397,7 +396,7 @@ pub fn report(
     now: f64,
     guard_log: &Path,
 ) -> Result<String, Raised> {
-    let fx = fixes(&lines(&feature_dir.join("arbiter.jsonl"))?);
+    let fx = fixes(&rows_in(&rulings::text(feature_dir)));
     if fx.is_empty() {
         return Ok("(no tooling fix ruled)\n".to_owned());
     }

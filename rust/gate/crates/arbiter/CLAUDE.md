@@ -5,7 +5,7 @@ Paths are under `src/`.
 
 | file | look here when |
 |---|---|
-| `arbiter.rs` | the verbs' dispatch, a ruling recorded, what lifts a hold; the one writer of `arbiter.jsonl` |
+| `arbiter.rs` | the verbs' dispatch, a ruling recorded, what lifts a hold; the one writer of a ruling (`rulings` says where it stands) |
 | `arbiter/commands.rs` | the command lines: `ruled`, `ruled-batch`, `ask`, `fix`, `nit`, and what each refuses |
 | `arbiter/home.rs` | which feature and which tree a ruling is filed in |
 | `arbiter/fixes.rs` | a tooling fix a ruling asked for: open, pending on a hand-in, done (`make arbiter-fix-done`, `make builder-done ARBITER_FIX=`) |

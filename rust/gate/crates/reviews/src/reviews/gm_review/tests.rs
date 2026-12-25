@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 
 use super::super::tests::{dir, put};
 use super::py::Raised;
-use super::{add_row, cli, cli_in, ensure_box, feature, name, num, rows, Ctx, USAGE};
+use super::{cli, cli_in, ensure_box, feature, name, num, rows, Ctx, USAGE};
 use crate::reviews::closing::ImplCheck;
 use crate::Reply;
 
@@ -49,6 +49,15 @@ pub(super) fn jl(rows: &[Value]) -> String {
 
 fn read(root: &Path, rel: &str) -> String {
     std::fs::read_to_string(root.join(rel)).unwrap()
+}
+
+// A row of before put in the feature's file, and his box asked for it, as a task's move asks it.
+fn add_row(d: &Path, row: &Value) -> super::R<bool> {
+    let file = d.join("gm-review.jsonl");
+    let was = std::fs::read_to_string(&file).unwrap_or_default();
+    let line = l7r_base::pyjson::dumps(row, None, false);
+    std::fs::write(file, format!("{was}{line}\n")).unwrap();
+    ensure_box(d)
 }
 
 // The rows of a feature as written, parsed.
@@ -114,27 +123,26 @@ fn a_feature_by_number_or_name() {
     );
 }
 
+// An accepted finding asks the GM nothing: its row stands where a ruling does and opens no box.
 // Asserts GM_REVIEW_AFTER_LANDING.rows_by_tool.
 // Asserts GM_REVIEW_AFTER_LANDING.box_follows_rows.
 #[test]
-fn accept_adds_a_row_and_the_gms_box_once() {
+fn accept_adds_a_row_and_no_box() {
     let d = dir("gm-accept");
     put(&d, "specs/500-x/tasks.md", "- [ ] T01 open\n\n\n");
     let got = run(&d, &["accept", "500", "a finding", "one"]);
     assert_eq!(
         got.stderr,
-        "gm-review: refused - REASON needs two words or more - the GM reads it\n"
+        "gm-review: refused - REASON needs two words or more\n"
     );
     let got = run(&d, &["accept", "500", "a finding", "two words"]);
     assert_eq!(
         got.stdout,
-        "accept: recorded - a row the GM may read and overturn (make gm-review)\n"
+        "accept: recorded with its task, or by its words in rulings/ (it asks the GM nothing)\n"
     );
-    let box_text = "- [ ] T01 open\n- [ ] GM review (make gm-reviewed F=500) [lands-open]\n      research: rendering\n      verify: the GM reviewed every row (make gm-review lists them)\n";
-    assert_eq!(read(&d, "specs/500-x/tasks.md"), box_text);
-    let _ = run(&d, &["accept", "500", "again", "two words"]);
-    assert_eq!(read(&d, "specs/500-x/tasks.md"), box_text);
-    let rs = written(&d, "specs/500-x/gm-review.jsonl");
+    let _ = run(&d, &["accept", "500", "a finding", "three more words"]);
+    assert_eq!(read(&d, "specs/500-x/tasks.md"), "- [ ] T01 open\n\n\n");
+    let rs = written(&d, "specs/500-x/rulings/a-finding.jsonl");
     assert_eq!(rs.len(), 2);
     assert_eq!(rs[0]["kind"], json!("accepted"));
     assert_eq!(
@@ -160,18 +168,12 @@ fn accept_adds_a_row_and_the_gms_box_once() {
     );
     assert!(!ensure_box(&d.join("specs/501-y")).unwrap());
     assert!(!ensure_box(&d.join("specs/502-none")).unwrap());
-    // a link to a directory that is not there: the append fails
-    std::fs::create_dir_all(d.join("specs/503-z")).unwrap();
-    std::os::unix::fs::symlink(d.join("nowhere/x"), d.join("specs/503-z/gm-review.jsonl")).unwrap();
+    // a file where the rulings' folder goes: the append fails
+    put(&d, "specs/503-z/rulings", "");
     let got = run(&d, &["accept", "503", "f", "two words"]);
-    assert!(
-        got.code == 1
-            && got
-                .stderr
-                .starts_with("Traceback (most recent call last):\n  l7r-gate gm-review\nOSError"),
-        "{}",
-        got.stderr
-    );
+    let named =
+        got.stderr.starts_with("gm-review: refused - ") && got.stderr.contains("rulings/f.jsonl");
+    assert!(named, "{}", got.stderr);
     std::fs::create_dir_all(d.join("specs/504-w/tasks.md")).unwrap();
     assert!(!ensure_box(&d.join("specs/504-w")).unwrap());
 }

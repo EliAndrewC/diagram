@@ -179,13 +179,13 @@ fn measured(d: &Path) -> Result<Vec<String>, String> {
 #[must_use]
 pub fn open_fixes(d: &Path) -> Vec<(String, String)> {
     let done = landing::ticked_by_task(d);
-    open_fixes_in(&std::fs::read_to_string(d.join("arbiter.jsonl")).unwrap_or_default())
+    open_fixes_in(&l7r_records::features::rulings::text(d))
         .into_iter()
         .filter(|(t, _)| !done.contains(t))
         .collect()
 }
 
-// [`open_fixes`] of an `arbiter.jsonl` read elsewhere, as `make builder-brief` reads it at `staging`.
+// [`open_fixes`] of a feature's rulings read elsewhere, as `make builder-brief` reads it at `staging`.
 pub use l7r_check_rounds::checks::arbiter::open_fixes_in;
 
 // Why feature `d` may not move on while an arbiter tooling fix is open, or "".

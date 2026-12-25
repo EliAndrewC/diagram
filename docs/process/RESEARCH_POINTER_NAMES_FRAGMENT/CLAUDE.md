@@ -10,7 +10,7 @@ A pointer to the research names the file it is kept in, never a page built from 
 - `test_record_apart`: a test that builds a record of its own may name question files that are not here; its retired forms are
   refused.
 - `records_not_asked`: not asked are words kept as they were said or run, `research/source-attempts.jsonl` among them, READMEs, and what
-  a feature's sessions write as they work, `specs/open/features/*/briefs/` and `specs/open/features/*/arbiter.jsonl`. A feature's spec, plan and tasks are asked.
+  a feature's sessions write as they work, `specs/open/features/*/briefs/`, `specs/open/features/*/rulings/` and its `arbiter.jsonl`. A feature's spec, plan and tasks are asked.
 - `anchor_stable`: a question's heading id is its file's name. To change either, or its number, run `make fragment-move FROM=<file>
   TO=<file>`, which rewrites every pointer to it; never by hand.
 - `asked_before_main`: the check runs in the gate's preflight and at every push, its self-test first at both, and on what a filing

@@ -88,6 +88,13 @@ fn read_objects(
     }
 }
 
+// The objects of a JSONL text, a line that is none passed over.
+#[must_use]
+pub fn rows_in(text: &str) -> Vec<Row> {
+    let rows = splitlines(text).into_iter();
+    rows.filter_map(|l| serde_json::from_str(l).ok()).collect()
+}
+
 // A JSONL file's objects, none where it cannot be read. It keeps them all, so it is for the small logs (the arbiter's rulings) alone.
 #[must_use]
 pub fn jsonl(path: &Path) -> Vec<Row> {
@@ -341,14 +348,14 @@ pub fn tally_ledger(t: &mut Tools, rows: &[[String; 5]]) -> BTreeSet<String> {
     held
 }
 
-// The round arbiter's outcomes, from every feature's `arbiter.jsonl` (it keeps no ledger rows): a ruling that changed the route,
+// The round arbiter's outcomes, from every feature's rulings (it keeps no ledger rows): a ruling that changed the route,
 // found a process fault or named a tooling fix is its intervention. Returns whether any ruling was read.
 pub fn tally_arbiter(t: &mut Tools, root: &Path) -> bool {
     let tool = entry(t, "review", "round-arbiter");
     let mut read = false;
     // every feature, in either layout of `specs/`
     for d in l7r_records::features::feature_dirs(&root.join("specs")) {
-        for row in jsonl(&d.join("arbiter.jsonl")) {
+        for row in rows_in(&l7r_records::features::rulings::text(&d)) {
             if !row.get("ruling").is_some_and(truthy) {
                 continue;
             }

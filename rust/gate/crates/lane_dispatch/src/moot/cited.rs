@@ -9,7 +9,7 @@
 // WHAT IT ASKS is a test of words and not a reading, as `ruled.rs`'s is: a commit of `origin/main`, then of `staging`, newer than the
 // repair's filing (`git log --since`), whose message
 // 1. names the repair as a whole word (`r576`, never inside `r5760`; [`names_batch`]), and
-// 2. cites an `ask:<trigger>` whose row in a `specs/open/features/*/arbiter.jsonl` of the coordinator's tree, where the arbiter records, holds a
+// 2. cites an `ask:<trigger>` whose row in the coordinator's tree, where the arbiter records, holds a
 //    `continue` or `accept` ruling ([`CLOSES`]). A commit citing a process fault, a trigger no row records or one not yet ruled
 //    answers nothing.
 // The ruling cited need not be the one the repair was filed on, since a later ruling may route its work. The moot line is

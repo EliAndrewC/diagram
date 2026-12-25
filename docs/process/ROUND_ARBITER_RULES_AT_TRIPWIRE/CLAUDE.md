@@ -34,7 +34,9 @@ arbiter-ruled`.
 - `fix_held`: a ruling's `tooling_fix` holds the feature's `make tick` until it is handed in (`make builder-done
   ARBITER_FIX="<trigger>"`), `make arbiter-fix-done` or `make arbiter-fix-declined`. While its task is being worked it holds only that
   task's tick, the ruling's task's and the feature's closing.
-- `fix_state_in_tracked_row`: whether a fix is made is its row in the tracked `arbiter.jsonl` of the tree being judged.
+- `ruling_beside_its_task`: a ruling stands in its task's own file, under `## Rulings` at its end; one on no single task, or on a line
+  of a shared `tasks.md`, in `rulings/<subject>.jsonl` of its feature. The `arbiter.jsonl` of before is read, never written.
+- `fix_state_in_tracked_row`: whether a fix is made is its row, beside its ruling, in the tree being judged.
 - `work_a_fix_refuses_waits`: a task or lane repair whose hand-in an open fix would refuse is given no builder. The task that builds
   the fix is offered, past the builder count too.
 

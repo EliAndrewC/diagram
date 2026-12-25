@@ -7,7 +7,7 @@
 //   among the boxes the tip holds there. An edit made since in the archive is lost. It is taken out of the file that holds it ticked,
 //   among those the tick changed. An archive part left with no box is removed, and the archive's index and note are written again
 //   (`archive::take_out`).
-// - The rows that the tick added to an `arbiter.jsonl` for that task are taken out, so the fix reads as open until the repair's own
+// - The rows that the tick added to a file of rulings for that task are taken out, so the fix reads as open until the repair's own
 //   hand-in carries it ([`settled_for`]). A tick of several tasks keeps the rows of the tasks that stay ticked.
 // - The plan section that the tick archived goes back to the open plan ([`plan`]), where the repair's own tick will look for its
 //   Approach block.
@@ -24,7 +24,7 @@ mod plan;
 use std::path::Path;
 
 use l7r_gate_core::spec_dir;
-use l7r_records::features::{archive, lookup, shelf, tasks};
+use l7r_records::features::{archive, lookup, rulings, shelf, tasks};
 
 use super::super::branches::short;
 use super::super::unfinished::{git, lines};
@@ -273,7 +273,9 @@ fn file_reopened(tree: &Path, k: &str, dir: &str, name: &str) -> Result<bool, St
     if let Some(folder) = tree.join(&open).parent() {
         std::fs::create_dir_all(folder).map_err(|e| format!("{open}: {e}"))?;
     }
-    put(tree, &open, &text)?;
+    // with the rulings that the finished file holds now, one recorded since the tick among them; [`reopen`] takes out the tick's own
+    let now = std::fs::read_to_string(tree.join(&closed)).unwrap_or_default();
+    put(tree, &open, &rulings::carried(&text, &now))?;
     std::fs::remove_file(tree.join(&closed)).map_err(|e| format!("{closed}: {e}"))?;
     must(tree, &["add", "-A", "--", &open, &closed]).map(|_| true)
 }
@@ -302,7 +304,7 @@ fn settled_for(row: &str, mine: &[(String, String)]) -> bool {
         })
 }
 
-// Takes out of the tree's files the rows that the tick `k` added for the tasks `mine` to each `arbiter.jsonl` it changed. Returns the
+// Takes out of the tree's files the rows that the tick `k` added for the tasks `mine` to each file of rulings it changed. Returns the
 // fixes those rows had settled.
 fn reopen(
     tree: &Path,
@@ -310,26 +312,24 @@ fn reopen(
     paths: &[String],
     mine: &[(String, String)],
 ) -> Result<Vec<String>, String> {
+    // a task's own file moved by its tick is one path before it and another after, so the rows are asked of all of them together
+    let rows = |rev: &str| -> String {
+        let at = |p: &String| rulings::in_file(p, &show(tree, rev, p).unwrap_or_default());
+        paths.iter().map(at).collect()
+    };
+    let (before, after) = (rows(&format!("{k}^1")), rows(k));
+    let added: Vec<&str> = after
+        .lines()
+        .filter(|l| !before.lines().any(|b| b == *l) && settled_for(l, mine))
+        .collect();
     let mut fixes = Vec::new();
-    for p in paths
-        .iter()
-        .filter(|p| p.starts_with("specs/") && p.ends_with("/arbiter.jsonl"))
-    {
-        let before = show(tree, &format!("{k}^1"), p).unwrap_or_default();
-        let added: Vec<String> = show(tree, k, p)
-            .unwrap_or_default()
-            .lines()
-            .filter(|l| !before.lines().any(|b| b == *l) && settled_for(l, mine))
-            .map(str::to_owned)
-            .collect();
+    for p in paths.iter().filter(|p| rulings::is_place(p)) {
         let now = std::fs::read_to_string(tree.join(p)).unwrap_or_default();
-        let kept: String = now
-            .split_inclusive('\n')
-            .filter(|l| !added.iter().any(|a| a == l.trim_end_matches('\n')))
-            .collect();
+        let kept = rulings::without(p, &now, &|l| added.contains(&l));
         if kept != now {
             put(tree, p, &kept)?;
-            for a in &added {
+            let was = rulings::in_file(p, &now);
+            for a in added.iter().filter(|a| was.lines().any(|l| l == **a)) {
                 let v: serde_json::Value = serde_json::from_str(a).unwrap_or_default();
                 fixes.push(v["fix_of"].as_str().unwrap_or_default().to_owned());
             }

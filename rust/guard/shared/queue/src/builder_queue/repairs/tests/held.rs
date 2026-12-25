@@ -267,3 +267,30 @@ fn a_pass_kept_at_the_repair_s_state_sets_it_aside() {
         why[0].1
     );
 }
+
+// Would catch: a repair handed out while its feature's fix is open in its task's own file, where rulings are written now.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.work_a_fix_refuses_waits.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_beside_its_task.
+#[test]
+fn a_repair_waits_for_a_fix_ruled_in_a_task_s_own_file() {
+    let (_dir, common) = world("arbiter-own-file");
+    let checkout = common.parent().unwrap();
+    git(checkout, &["init", "-q", "-b", "main"]);
+    git(checkout, &["config", "user.email", "t@t"]);
+    git(checkout, &["config", "user.name", "t"]);
+    let own = checkout.join("specs/461-landing-lane/tasks/F461.T90.md");
+    let ruled = "---\nid: F461.T90\ntitle: a\n---\n\nWhy.\n\n## Rulings\n\n```jsonl\n{\"trigger\": \"ask:461-T90-stuck\", \"fix\": \"open\", \"tooling_fix\": \"mend it\"}\n";
+    put(&own, &format!("{ruled}```\n"));
+    git(checkout, &["add", "-A"]);
+    git(checkout, &["commit", "-qm", "ruled"]);
+    git(checkout, &["update-ref", "refs/heads/staging", "HEAD"]);
+    let coord = super::coordinator(&common).to_string_lossy().into_owned();
+    git(checkout, &["worktree", "add", "-q", "--detach", &coord]);
+    assert_eq!(ids(&offer(&common, &[]).ready), Vec::<&str>::new());
+    assert!(passed(&common)[0].1.contains("ask:461-T90-stuck"));
+    let done = "{\"fix_of\": \"ask:461-T90-stuck\", \"status\": \"done\"}\n";
+    put(&own, &format!("{ruled}{done}```\n"));
+    git(checkout, &["commit", "-qam", "settled"]);
+    git(checkout, &["update-ref", "refs/heads/staging", "HEAD"]);
+    assert_eq!(ids(&offer(&common, &[]).ready), ["r1", "r2", "r3"]);
+}

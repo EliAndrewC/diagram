@@ -1,5 +1,5 @@
 // A tick held by a fix that is pending elsewhere, found before the gate. A feature may have a round-arbiter tooling fix open in the
-// candidate that is made and pending on a task this batch does not carry: its `pending` row in the candidate's own `arbiter.jsonl`
+// candidate that is made and pending on a task this batch does not carry: its `pending` row in the candidate
 // names that task (`reviews::closing::landing::waiting`). The first pass would refuse the ticks of a change of that feature, and
 // the change would be held out only after a whole attempt. It is held out before the gate the same way ([`super::out::hold_out`]),
 // its row naming the task the fix is pending on, and stays on `staging` for the batch that carries that task.

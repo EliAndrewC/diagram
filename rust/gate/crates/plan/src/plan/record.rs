@@ -687,13 +687,13 @@ fn split_unwritten(tasks: Vec<String>, text: &str) -> (Vec<String>, Vec<String>)
 // that is the verdict the tick, the push, `plan decided` and the builder-stop guard read. A question that is the whole plan's
 // ([`accept_scope`]) clears every owed or BLOCKED block but those of unwritten sections, and one naming only archived sections
 // records nothing. Without the limit, an accept about one task's section would clear other tasks' changed blocks, which nobody
-// reviewed. Only a ruling that the feature's `arbiter.jsonl` records counts.
+// reviewed. Only a ruling that the feature records counts.
 pub(super) fn arbiter_accept(
     spec_dir: &Path,
     trigger: &str,
     when: Option<&str>,
 ) -> Result<Accepted, Stop> {
-    let lines = std::fs::read_to_string(spec_dir.join("arbiter.jsonl")).unwrap_or_default();
+    let lines = l7r_records::features::rulings::text(spec_dir);
     let rows: Vec<Value> = lines
         .lines()
         .filter(|l| !l.trim().is_empty())
@@ -713,7 +713,7 @@ pub(super) fn arbiter_accept(
         .filter(same)
         .any(|r| text_of(r, "ruling").is_some_and(|x| ACCEPTS.contains(&x)))
     {
-        return Err(Stop::Declined(format!("declined: {}'s arbiter.jsonl holds no accept on {trigger} - only the round arbiter's ruling stands as a verdict", feature_name(spec_dir))));
+        return Err(Stop::Declined(format!("declined: {} holds no accept on {trigger} - only the round arbiter's ruling stands as a verdict", feature_name(spec_dir))));
     }
     let plan = spec_dir.join("plan.md");
     let text = super::once::text(&plan);

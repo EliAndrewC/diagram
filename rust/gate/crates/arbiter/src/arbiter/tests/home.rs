@@ -136,7 +136,8 @@ fn a_ruling_is_filed_in_the_feature_its_trigger_names_or_was_owed_in() {
     );
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
-        r.stdout.contains("recorded in 449-y's arbiter.jsonl"),
+        r.stdout
+            .contains("recorded in specs/449-y/rulings/round-spec-fidelity-plan-449-y-T05.jsonl"),
         "{}",
         r.stdout
     );
@@ -281,7 +282,7 @@ fn an_ask_under_a_closed_active_feature_is_refused_and_a_filed_one_names_its_fea
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
         r.stdout
-            .contains("ask:477-tip-broken recorded under 477-open (its ruling goes to feature 477's arbiter.jsonl)"),
+            .contains("ask:477-tip-broken recorded under 477-open (its ruling goes to feature 477, in the file of the task it is about, else rulings/)"),
         "{}",
         r.stdout
     );
@@ -451,10 +452,10 @@ fn filed_under_the_landing(home: &str) {
         &["ruled", "red-gate@1", &file, "--as", "round-arbiter"],
     );
     assert_eq!(r.code, 0, "{}", r.stderr);
-    let here = "recorded in 461-x's arbiter.jsonl;";
+    let here = "461-x/rulings/red-gate.jsonl;";
     assert!(r.stdout.contains(here), "{}", r.stdout);
     assert!(rows(&root).is_empty());
-    let filed = std::fs::read_to_string(landing.join("arbiter.jsonl")).unwrap();
+    let filed = l7r_records::features::rulings::text(&landing);
     assert!(
         filed.contains("\"trigger\": \"red-gate@1\"")
             && filed.contains("\"tasks\": [\"T74\", \"T63\"]")
@@ -550,7 +551,7 @@ fn in_the_develop_branch_layout_a_ruling_clears_the_one_owed_file() {
     let w = json!({"ruling": "continue", "why": "w"});
     record_ruling(&own(&coord), "ask:a", &w, "round-arbiter", None, false).unwrap();
     assert_eq!(owed_at(&common), json!({}));
-    assert!(coord.join("specs/999-x/arbiter.jsonl").is_file());
+    assert!(coord.join("specs/999-x/rulings/a.jsonl").is_file());
 }
 
 // A tree outside any repository has no common directory to share, so its trigger is popped from its own owed file alone.
@@ -662,9 +663,9 @@ fn an_ask_naming_its_feature_is_ruled_there_in_the_coordinator_s_tree() {
         );
     }
     for tree in [&coord, &check] {
-        assert!(!tree.join("specs/474-docs/arbiter.jsonl").exists());
+        assert!(l7r_records::features::rulings::text(&tree.join("specs/474-docs")).is_empty());
     }
-    assert!(!check.join("specs/463-layout/arbiter.jsonl").exists());
+    assert!(l7r_records::features::rulings::text(&check.join("specs/463-layout")).is_empty());
     // a lane batch's own number is no feature: `lane-124-fixup` is the active feature's where the tree has no lane feature
     let r = run(
         &coord,
@@ -717,7 +718,7 @@ fn a_lane_batch_s_ask_is_ruled_in_the_lane_s_feature() {
         l7r_check_rounds::checks::arbiter::rulings_of(&coord.join("specs").join(&lane))
             .contains_key("ask:lane-254-closing")
     );
-    assert!(!coord.join("specs/474-docs/arbiter.jsonl").exists());
+    assert!(l7r_records::features::rulings::text(&coord.join("specs/474-docs")).is_empty());
     assert!(l7r_check_rounds::checks::arbiter::rulings_at(
         &check,
         &check.join("specs").join(&lane)
@@ -754,8 +755,8 @@ fn a_record_round_is_ruled_in_its_unit_s_home_feature_and_read_there_from_the_tr
         l7r_check_rounds::checks::arbiter::continues_of(&home, "round:record-format|q:0097@", 0),
         1
     );
-    assert!(!coord.join("specs/474-docs/arbiter.jsonl").exists());
-    assert!(!check.join("specs/451-home/arbiter.jsonl").exists());
+    assert!(l7r_records::features::rulings::text(&coord.join("specs/474-docs")).is_empty());
+    assert!(l7r_records::features::rulings::text(&check.join("specs/451-home")).is_empty());
     let from_check =
         l7r_check_rounds::checks::arbiter::rulings_at(&check, &check.join("specs/451-home"));
     assert_eq!(
@@ -843,7 +844,7 @@ fn a_plan_review_s_ruling_stays_in_the_tree_that_asked_it() {
         review["blocks"]["## Shared"]["declared"], "round-arbiter",
         "{review}"
     );
-    assert!(!coord.join("specs/463-layout/arbiter.jsonl").exists());
+    assert!(l7r_records::features::rulings::text(&coord.join("specs/463-layout")).is_empty());
     assert!(!coord.join("specs/463-layout/plan-review.json").exists());
     // the same tree's ask with no REVIEW=plan is still the coordinator's
     let r = run(

@@ -153,6 +153,8 @@ fn a_features_briefs_and_arbiter_rows_may_name_a_page_not_landed() {
         "specs/510-x/arbiter.jsonl",
         "specs/open/features/513-y/briefs/deeper/c3-checks.md",
         "specs/closed/features/510-y/arbiter.jsonl",
+        "specs/open/features/513-y/rulings/a.jsonl",
+        "specs/open/standalone-tasks/rulings/a.jsonl",
     ] {
         put(&dir, path, pending);
     }
@@ -165,6 +167,7 @@ fn a_features_briefs_and_arbiter_rows_may_name_a_page_not_landed() {
         "specs/513-x/spec.md",
         "specs/513-x/briefs.md",
         "specs/513-x/audit/arbiter.jsonl",
+        "specs/513-x/audit/rulings/a.jsonl",
         "specs/open/standalone-tasks/S9.md",
     ];
     for path in asked {

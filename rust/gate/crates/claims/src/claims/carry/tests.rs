@@ -135,7 +135,7 @@ fn a_carry_is_filed_only_where_the_switch_and_the_delta_allow() {
     assert!(!touches_engine(&root));
     assert!(carry(&root, &target, "405", "", &["k".into()], "ask:none")
         .unwrap_err()
-        .contains("RULING=ask:none is no trigger in 405-claims/arbiter.jsonl"));
+        .contains("RULING=ask:none is no trigger ruled on in 405-claims"));
     assert_eq!(
         carry(&root, &target, "405", "", &[], "ask:x").unwrap(),
         "claims-carry: no carried finding is unfiled"
@@ -333,7 +333,7 @@ fn a_drift_the_change_names_is_known_and_one_outside_it_a_carry() {
     let got = claims(&root, &["gate"]);
     assert_eq!(got.code, 0, "{}", got.stdout);
     assert!(got.stdout.contains("claims-gate: carry: DRIFTED        rust/phases/src/lib.rs::GAP#gap - a carry - a finding on code the change left unchanged: file it with `make claims-carry F=406`"), "{}", got.stdout);
-    assert!(got.stdout.contains("claims-gate: known: DRIFTED        rust/phases/src/lib.rs::reach#reach - departs; fix: code - a known drift (405 T01) to record for the GM"), "{}", got.stdout);
+    assert!(got.stdout.contains("claims-gate: known: DRIFTED        rust/phases/src/lib.rs::reach#reach - departs; fix: code - a known drift (405 T01) to record with its task"), "{}", got.stdout);
 }
 
 // Catches a drift whose text names a standalone task held as unknown, or its row written where no reader of the queue looks.
@@ -369,14 +369,14 @@ fn at_clean_a_known_drift_unrecorded_is_refused() {
     // Asserts RESEARCH_CLAIMS_CHECKED.known_drift_recorded.
     let root = at_clean("claims-carry-gate-clean");
     let got = claims(&root, &["gate"]);
-    assert!(got.stdout.contains("claims-gate: REFUSED known: DRIFTED        rust/phases/src/lib.rs::reach#reach - departs; fix: code - a known drift (405 T01) to record for the GM"), "{}", got.stdout);
+    assert!(got.stdout.contains("claims-gate: REFUSED known: DRIFTED        rust/phases/src/lib.rs::reach#reach - departs; fix: code - a known drift (405 T01) to record with its task"), "{}", got.stdout);
 }
 
 #[test]
-fn at_clean_the_known_drift_is_recorded_for_the_gm() {
+fn at_clean_the_known_drift_is_recorded_with_its_task() {
     // Asserts RESEARCH_CLAIMS_CHECKED.known_drift_recorded.
     let root = at_clean("claims-carry-gate-known");
-    // the row and the GM's box as the GM-review queue's one writer writes them
+    // T01 is a line of a shared tasks.md, so its row stands in a file named by it, and no box is opened for the GM
     let tasks =
         "# Tasks\n\n- [ ] T01 fix `reach` [lands-open]\n- [x] T02 done\n- [ ] T03 open one\n\n\n";
     put(&root, "specs/405-claims/tasks.md", tasks);
@@ -386,7 +386,7 @@ fn at_clean_the_known_drift_is_recorded_for_the_gm() {
         "claims-known: recorded 405-claims T01: rust/phases/src/lib.rs::reach#reach\n",
     );
     assert!(recorded_known(&root).unwrap().contains(REACH));
-    let written = std::fs::read_to_string(root.join("specs/405-claims/gm-review.jsonl")).unwrap();
+    let written = std::fs::read_to_string(root.join("specs/405-claims/rulings/T01.jsonl")).unwrap();
     let utc = written.rsplit("\"utc\": \"").next().unwrap();
     assert_eq!(
         written.replace(utc, "<utc>\"}\n"),
@@ -394,21 +394,19 @@ fn at_clean_the_known_drift_is_recorded_for_the_gm() {
     );
     assert_eq!(
         std::fs::read_to_string(root.join("specs/405-claims/tasks.md")).unwrap(),
-        KNOWN_TASKS
+        tasks
     );
 }
 
 #[test]
 fn an_unwritable_queue_fails_the_known() {
     let root = known_recorded("claims-carry-gate-queue");
-    // the queue unwritable (a link to a directory that is not there, which the reading of the recorded drifts passes over): the
-    // command fails
-    let q = root.join("specs/405-claims/gm-review.jsonl");
-    std::fs::remove_file(&q).unwrap();
-    std::os::unix::fs::symlink(root.join("no-such-dir/gm-review.jsonl"), &q).unwrap();
+    // a file stands where the rulings' folder goes: the command fails, naming the place
+    std::fs::remove_file(root.join("specs/405-claims/gm-review.jsonl")).unwrap();
+    put(&root, "specs/405-claims/rulings", "");
     let got = claims(&root, &["known"]);
     let said = format!("{}{}", got.stdout, got.stderr);
-    let failed = got.code != 0 && said.contains("gm-review: OSError");
+    let failed = got.code != 0 && said.contains("rulings/T01.jsonl");
     assert!(failed, "{said}");
 }
 

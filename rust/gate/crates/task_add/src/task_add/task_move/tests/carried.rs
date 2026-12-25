@@ -49,6 +49,13 @@ fn a_map_that_does_not_read_or_would_loop_refuses_the_move_before_any_write() {
     );
 }
 
+// The rulings of the feature directory `d`.
+fn told(d: &Path) -> Vec<Value> {
+    let text = l7r_records::features::rulings::text(d);
+    let rows = text.lines().map(|l| serde_json::from_str(l).unwrap());
+    rows.collect()
+}
+
 // In a whole move, the rulings and reviews that name a moved task are copied into each successor holding one, their bare references
 // qualified and a `moved_from` added, and the old lines kept; a line naming no moved task is left. The open repair entries that
 // name a moved task are renamed to its successor; an answered one, another feature's and one naming none are left.
@@ -122,21 +129,23 @@ fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
     };
     let further = root.join("specs/9003-y-3");
     // 9002 took T05 (T03) and T02 (T04); 9003 T03 (T01), T04 (T02) and T06 (T03)
-    let ours = rows(&to.join("arbiter.jsonl"));
+    let ours = told(&to);
     assert_eq!(ours.len(), 3, "{ours:?}");
-    assert_eq!(ours[0], json!({"own": 1}));
-    assert_eq!(ours[1]["unit"], "spec-fidelity|plan:9001-x#T02");
-    assert_eq!(ours[1]["why"], "9002 T04 waits on 9001 T01");
-    assert_eq!(ours[1]["tags"], json!(["9002 T04", 3]));
+    assert!(ours.contains(&json!({"own": 1})), "{ours:?}");
+    let of = |key: &str, said: &str| ours.iter().find(|r| r[key] == said).unwrap();
+    let moved = of("unit", "spec-fidelity|plan:9001-x#T02");
+    let stuck = of("trigger", "ask:tier-9001-T03-stuck");
+    assert_eq!(moved["why"], "9002 T04 waits on 9001 T01");
+    assert_eq!(moved["tags"], json!(["9002 T04", 3]));
     assert_eq!(
-        ours[1]["moved_from"],
+        moved["moved_from"],
         json!({"feature": "9001-x", "tasks": ["9001 T02"]})
     );
     assert_eq!(
-        ours[2]["moved_from"]["tasks"],
+        stuck["moved_from"]["tasks"],
         json!(["9001 T03", "9001 T05"])
     );
-    let theirs = rows(&further.join("arbiter.jsonl"));
+    let theirs = told(&further);
     assert_eq!(theirs.len(), 1);
     assert_eq!(theirs[0]["trigger"], "ask:tier-9001-T03-stuck");
     let reviews = rows(&further.join("gm-review.jsonl"));
@@ -199,7 +208,7 @@ fn a_fix_made_before_the_move_stands_made_in_the_successor() {
     assert!((s.claim)("x").is_err());
     std::fs::remove_dir_all(&d).unwrap();
     assert_eq!(open(&to), ["ask:open"], "{out}");
-    assert!(!read(&to.join("arbiter.jsonl")).contains("ask:left"));
+    assert!(!l7r_records::features::rulings::text(&to).contains("ask:left"));
 }
 
 // A wait two tasks' words say is written on the task that waits where they went to different successors, on a line and in a file's header:
@@ -326,7 +335,7 @@ fn a_task_that_is_a_file_moves_as_one() {
     let held = json!({"tasks": [{"name": "9002 T06"}], "run": {"tasks": ["9002 T03"]}});
     assert_eq!(hold, held);
     assert!(read(&root.join(super::super::MAP)).contains("9001 T07\t9002 T06\t2026-12-24\n"));
-    assert!(read(&to.join("arbiter.jsonl")).contains("9001 T08"));
+    assert!(l7r_records::features::rulings::text(&to).contains("9001 T08"));
     // the old files closed, none left open
     let old = task_view::of_dir(&d);
     assert!(old.len() == 2 && old.iter().all(|f| !f.open));

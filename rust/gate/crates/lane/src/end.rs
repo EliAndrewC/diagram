@@ -14,7 +14,7 @@
 // - without a batch or a reason of two words or more (exit 2);
 // - where the reason names no round arbiter's trigger (`ask:<...>`, exit 2): a batch is ended only on a ruling, never as a session's
 //   shortcut past a red;
-// - where no `specs/open/features/*/arbiter.jsonl` row holds that trigger with a ruling (exit 1), read in the tree the verb runs in and in the
+// - where no feature holds a ruling on that trigger (exit 1), read in the tree the verb runs in and in the
 //   coordinator's tree, where the arbiter records it uncommitted;
 // - where the ruling's row does not name the batch, so that the wrong trigger was named (exit 1);
 // - while a runner lives, which would resume the batch under the line (exit 1);
@@ -57,7 +57,7 @@ pub fn end(common: &Path, cwd: &Path, batch: Option<&str>, reason: Option<&str>)
         let read: Vec<String> = roots.iter().map(|r| r.display().to_string()).collect();
         return refuse(
             format!(
-                "lane: no ruling of the round arbiter holds the trigger {trigger} (read: every feature's arbiter.jsonl of {}) - make arbiter-ask asks one\n",
+                "lane: no ruling of the round arbiter holds the trigger {trigger} (read: every feature's rulings of {}) - make arbiter-ask asks one\n",
                 read.join(" and ")
             ),
             1,

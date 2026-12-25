@@ -10,7 +10,7 @@ use l7r_gate_core::spec_dir;
 use serde_json::{json, Map, Value};
 
 use super::{
-    accept_answers, append_jsonl, gm_question, py_repr, py_str, text, utc_now, Stop, HOUR_TRIGGER,
+    accept_answers, gm_question, py_repr, py_str, text, utc_now, written, Stop, HOUR_TRIGGER,
 };
 
 // These are in `reviews::closing` because the closing check reads them too and `reviews` cannot build on this crate.
@@ -30,7 +30,7 @@ pub(super) struct Landing {
 // `trigger` built in the pool tree `root` inside `task` of `feature`. `LANDING=` wants the fix committed first, and a builder makes
 // no commit by hand in a pool tree.
 //
-// The fix's done row, naming the task, is written into its home's `arbiter.jsonl` in the tree ([`pend_fix`]) before the hand-in's
+// The fix's done row, naming the task, is written beside its ruling in the tree ([`pend_fix`]) before the hand-in's
 // first pass, which would refuse the fix as open, and is committed with the work. So the fix is done where its hand-in is and open
 // where it is not; a tree released with no commit takes the row with it. A rerun after a refused pass finds its row standing and
 // writes none ([`done_here`]). `files` is the hand-in's own delta, and nothing is asked to be committed.
@@ -192,7 +192,7 @@ pub(super) fn settle_fix(
     }
     row.insert("utc".to_owned(), json!(when));
     let value = Value::Object(row);
-    append_jsonl(&d.join("arbiter.jsonl"), &value)?;
+    written(&d, &value)?;
     // PROCESS: GM_REVIEW_AFTER_LANDING.for_gm_asked
     if status == "declined" {
         gm_question(&d, &format!("Build this tooling fix the round arbiter asked for, which the session declined? The fix: {fix} Declined because: {note}"), trigger, &when)?;
@@ -306,10 +306,10 @@ fn settle_ticked_now(
         "task": task_named(&super::home::name_of(d), task),
         "utc": utc_now(),
     });
-    append_jsonl(&home.join("arbiter.jsonl"), &row)?;
+    written(home, &row)?;
     let ruled = super::home::name_of(home);
     let said = format!(
-        "{} {task} is ticked, its done row written to feature {}'s arbiter.jsonl",
+        "{} {task} is ticked, its done row written beside its ruling in feature {}",
         super::home::name_of(d),
         ruled.split('-').next().unwrap_or_default()
     );
@@ -373,7 +373,7 @@ fn pend_fix(
     );
     row.insert("utc".to_owned(), json!(utc_now()));
     let row = Value::Object(row);
-    append_jsonl(&home.join("arbiter.jsonl"), &row)?;
+    written(home, &row)?;
     Ok(row)
 }
 
@@ -389,7 +389,7 @@ fn task_named(feature: &str, task: &str) -> String {
 fn done_here(root: &Rooted, trigger: &str, (feature, task): (&str, &str)) -> bool {
     let named = task_named(feature, task);
     core::spec_dirs(root, "").into_iter().any(|h| {
-        let rows = std::fs::read_to_string(h.join("arbiter.jsonl")).unwrap_or_default();
+        let rows = l7r_records::features::rulings::text(&h);
         rows.lines()
             .filter_map(|l| serde_json::from_str::<Value>(l).ok())
             .any(|r| {

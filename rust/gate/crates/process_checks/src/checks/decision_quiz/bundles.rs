@@ -5,6 +5,7 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_records::features::rulings;
 use serde_json::Value;
 
 use super::form::{blind, scenarios, wanted, Question, GRADES};
@@ -46,7 +47,7 @@ fn sources(root: &Path, ident: &str) -> [Vec<String>; 4] {
             0
         } else if file.contains("/request") {
             1
-        } else if name == "arbiter.jsonl" {
+        } else if name == rulings::OLD || file.contains("/rulings/") {
             2
         } else {
             3

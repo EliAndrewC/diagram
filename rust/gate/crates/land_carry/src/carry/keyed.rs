@@ -8,11 +8,14 @@
 // stops, its key named, but a claims index's row, which has a rule of its own (`rust/gate/crates/claims/src/claims/process/merge.rs`).
 
 use std::collections::{BTreeMap, HashSet};
+use std::process::Command;
 
+use l7r_base::tempdir::TempDir;
 use l7r_gate_claims::claims::process::{merge, BLOCKS, INDEX};
 use l7r_gate_claims::claims::{map_of, RESEARCH, STORE};
 use l7r_gate_core::Reply;
 use l7r_records::features::moved::MAP;
+use l7r_records::features::rulings;
 
 // The form of a file merged by key.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -68,10 +71,15 @@ pub const BY_KEY: &str = "each record by its key";
 // The driver's usage, as `scripts/container/setup-dev-env.sh` sets it.
 pub const USAGE: &str = "usage: l7r-gate land --merge-keyed <base> <ours> <theirs> <path>   (git's keyed driver: merge.keyed.driver, set by make git-settings)";
 
-// `path` merged from its `[base, ours, theirs]` texts, or why its rule stops; `None` where it is no file merged by key.
+// `path` merged from its `[base, ours, theirs]` texts, or why its rule stops; `None` where it is no file merged by key. A task's own file with
+// a ruling in it is asked first: its rulings go by row and the text above them as text ([`rulings::merged`]). It is no [`is_keyed`] file, since
+// one with no ruling keeps the rule of any page of words.
 // PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key
 #[must_use]
 pub fn merged(path: &str, sides: [&str; 3]) -> Option<Result<String, String>> {
+    if let Some(text) = rulings::merged(path, sides, &by_text) {
+        return Some(text);
+    }
     let [base, ours, theirs] = sides;
     Some(match kind(path)? {
         Kind::Claims => merge::index(base, ours, theirs),
@@ -81,6 +89,23 @@ pub fn merged(path: &str, sides: [&str; 3]) -> Option<Result<String, String>> {
         Kind::Entries => entries(sides),
         Kind::Packages => packages(sides),
     })
+}
+
+// The three sides' text as git merges it, or that both changed one place of it.
+fn by_text(sides: [&str; 3]) -> Result<String, String> {
+    let dir = TempDir::new("l7r-merge-text");
+    let files = ["base", "ours", "theirs"].map(|name| dir.join(name));
+    for (file, text) in files.iter().zip(sides) {
+        std::fs::write(file, text).map_err(|e| e.to_string())?;
+    }
+    let [base, ours, theirs] = &files;
+    let mut git = Command::new("git");
+    git.args(["merge-file", "-p"]).args([ours, base, theirs]);
+    let ran = l7r_base::spawn::output(&mut git).map_err(|e| e.to_string())?;
+    if !ran.status.success() {
+        return Err("both sides changed the task's text in one place".to_owned());
+    }
+    Ok(String::from_utf8_lossy(&ran.stdout).into_owned())
 }
 
 // The records of three sides by key, each as [`merged`]'s head says; `say` names a key in a stop.

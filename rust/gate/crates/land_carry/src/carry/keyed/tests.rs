@@ -216,3 +216,43 @@ fn the_driver_writes_the_merge_and_leaves_ours_where_it_stops() {
     let missing = driver(&words(&[&at("none"), &at("a"), &at("b"), QUEUE]));
     assert_eq!(missing.code, 1);
 }
+
+// Would catch: a plan section written in one tree and a ruling recorded in another stopping the hand-in, or either of them lost; and two
+// edits of one line of the plan taken for one.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
+#[test]
+fn a_task_s_file_merges_its_plan_as_text_and_its_rulings_by_row() {
+    const TASK: &str = "specs/open/standalone-tasks/S5.md";
+    let file = |top: &str, middle: &str, end: &str| {
+        format!("---\nid: S5\ntitle: a\n---\n\n{top}\n\n{middle}\n\nc\n\nd\n\n{end}\n")
+    };
+    let ruled = |rows: &[&str]| format!("\n## Rulings\n\n```jsonl\n{}\n```\n", rows.join("\n"));
+    let base = file("Why.", "b", "e");
+    let (one, two) = ("{\"trigger\":\"ask:S5-a\"}", "{\"trigger\":\"ask:S5-b\"}");
+    // a plan edit, and a ruling
+    let ours = file("Why.", "b", "The plan.");
+    let theirs = base.clone() + &ruled(&[one]);
+    let both = ours.clone() + &ruled(&[one]);
+    assert_eq!(done(TASK, [&base, &ours, &theirs]), Ok(both.clone()));
+    assert_eq!(done(TASK, [&base, &theirs, &ours]), Ok(both));
+    // both texts edited, at places apart, and a ruling on each side
+    let top = file("Why it is.", "b", "e");
+    let merged_text = file("Why it is.", "b", "The plan.");
+    assert_eq!(
+        done(
+            TASK,
+            [
+                &base,
+                &(ours.clone() + &ruled(&[one])),
+                &(top + &ruled(&[two]))
+            ]
+        ),
+        Ok(merged_text + &ruled(&[one, two]))
+    );
+    // one line edited two ways
+    let other = file("Why.", "b", "Another plan.") + &ruled(&[one]);
+    let stop = "both sides changed the task's text in one place";
+    assert_eq!(done(TASK, [&base, &ours, &other]), Err(stop.to_owned()));
+    // with no ruling it keeps the rule of any page of words
+    assert!(merged(TASK, [&base, &ours, &base]).is_none());
+}

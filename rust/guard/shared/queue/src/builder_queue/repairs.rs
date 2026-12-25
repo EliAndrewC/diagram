@@ -58,7 +58,7 @@
 //
 // A missing file is no entry, read for nothing: the Stop guard asks this on every turn's end.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
@@ -101,9 +101,9 @@ fn done_of(l: &Value) -> Option<(&str, Vec<String>)> {
     Some((feature, tasks.split(',').map(str::to_owned).collect()))
 }
 
-// Sets on `r`, an arbiter's repair, what its builder reads: its ruling's row in the clone's `arbiter.jsonl` of the feature, and the
+// Sets on `r`, an arbiter's repair, what its builder reads: its ruling's row in the clone, and the
 // attempt files of the batch's `stop` line for that trigger (space-joined there). The row is the last one holding `trigger`, as
-// `checks::arbiter::rulings_of` reads it, named by its line - the file alone where none holds it.
+// `checks::arbiter::rulings_of` reads it, named by its file and line - the feature's directory where none holds it.
 fn ruled(r: &mut Repair, common: &Path, lane: &[Value], feature: &str) {
     // the coordinator's tree, where the ruling is recorded
     let clone = l7r_base::layout::Layout::from_common(common).coordinator();
@@ -113,19 +113,14 @@ fn ruled(r: &mut Repair, common: &Path, lane: &[Value], feature: &str) {
     let named = asked
         .iter()
         .filter_map(|d| d.file_name()?.to_str().map(str::to_owned));
-    let file = |f: &str| l7r_records::features::spec_dir::file_rel(&clone, f, "arbiter.jsonl");
-    let trigger = Some(r.attempt.as_str());
-    let row_in = |file: String| {
-        let text = std::fs::read_to_string(clone.join(&file)).unwrap_or_default();
-        let row = l7r_base::py_text::py_lines(&text).iter().rposition(|l| {
-            serde_json::from_str::<Value>(l).is_ok_and(|v| {
-                v.get("trigger").map(l7r_base::pyjson::py_text).as_deref() == trigger
-            })
-        });
-        row.map(|i| format!("{file} line {}", i + 1))
+    let dir = |f: &str| l7r_records::features::spec_dir::dir(&clone, f);
+    let row_in = |d: PathBuf| {
+        let (file, line) = l7r_records::features::rulings::found(&d, &r.attempt)?;
+        Some(format!("{file} line {line}"))
     };
-    let mut files = named.chain([feature.to_owned()]).map(|f| file(&f));
-    r.ruling = files.find_map(row_in).unwrap_or_else(|| file(feature));
+    let mut homes = named.chain([feature.to_owned()]).map(|f| dir(&f));
+    let none = || l7r_records::features::spec_dir::rel(&clone, feature);
+    r.ruling = homes.find_map(row_in).unwrap_or_else(none);
     r.clone = clone.display().to_string();
     r.attempts = lane
         .iter()

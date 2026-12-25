@@ -11,6 +11,7 @@ use serde_json::{json, Map, Value};
 
 use l7r_base::py_text::strip;
 use l7r_base::pyjson::py_str;
+use l7r_records::features::rulings;
 
 use super::super::work_budget_bundle::{loads, num};
 use super::{
@@ -109,29 +110,33 @@ fn grandparent(path: &Path) -> R<&Path> {
         .ok_or_else(|| "IndexError: the derivation has no feature above it".to_owned())
 }
 
-// Does the round arbiter's log of the derivation's feature (`specs/open/features/<feature>/arbiter.jsonl`, beside its `phases/`) hold an ACCEPT
+// Does the round arbiter's log of the derivation's feature (its rulings, beside its `phases/`) hold an ACCEPT
 // at `trigger` naming `phase` - in its trigger or its instruction? A greenfield derivation's rounds run under its own name
 // (`<stage>_greenfield`), so an accept naming that names the stage too.
 fn accepted_by(root: &Path, derivation: &str, phase: &str, trigger: &str) -> R<bool> {
-    let path = grandparent(&resolve(root, derivation))?.join("arbiter.jsonl");
-    ruled_by(&[path], derivation, phase, trigger, &["accept"])
+    let derived = resolve(root, derivation);
+    let path = grandparent(&derived)?;
+    ruled_by(
+        &[path.to_path_buf()],
+        derivation,
+        phase,
+        trigger,
+        &["accept"],
+    )
 }
 
-// Does any feature's round-arbiter log (`arbiter.jsonl` in its spec directory) hold a CONTINUE or ACCEPT at `trigger` naming `phase`, as
+// Does any feature's rulings hold a CONTINUE or ACCEPT at `trigger` naming `phase`, as
 // `accepted_by` names it? That ruling opens an accepted stage to a raise: its acceptance was taken on a tree without the work that
 // the raise prices.
 fn raise_opened_by(root: &Path, derivation: &str, phase: &str, trigger: &str) -> R<bool> {
-    let mut logs: Vec<PathBuf> = l7r_gate_core::spec_dir::all(root)
-        .into_iter()
-        .map(|d| d.join("arbiter.jsonl"))
-        .collect();
-    logs.sort();
-    ruled_by(&logs, derivation, phase, trigger, &["continue", "accept"])
+    let mut homes: Vec<PathBuf> = l7r_gate_core::spec_dir::all(root);
+    homes.sort();
+    ruled_by(&homes, derivation, phase, trigger, &["continue", "accept"])
 }
 
-// Does one of `logs` hold a ruling of `rulings` at `trigger` naming `phase` - in its trigger or its instruction?
+// Does one of the feature directories `homes` hold a ruling of `rulings` at `trigger` naming `phase` - in its trigger or its instruction?
 fn ruled_by(
-    logs: &[PathBuf],
+    homes: &[PathBuf],
     derivation: &str,
     phase: &str,
     trigger: &str,
@@ -153,8 +158,8 @@ fn ruled_by(
         "(?<![a-z_])(?:{})(?![a-z_])",
         alternatives.join("|")
     ));
-    for path in logs.iter().filter(|p| p.is_file()) {
-        for line in l7r_records::features::splitlines(&read(path)?) {
+    for home in homes {
+        for line in l7r_records::features::splitlines(&rulings::text(home)) {
             let Ok(r) = loads(line) else {
                 continue;
             };

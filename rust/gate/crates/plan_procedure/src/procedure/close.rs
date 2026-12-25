@@ -551,7 +551,7 @@ fn waiver(
 ) -> Result<Waiver, String> {
     let rulings = l7r_check_rounds::checks::arbiter::rulings_at(root, dir);
     let Some(row) = rulings.get(trigger) else {
-        return Err(format!("RULED={trigger} names no ruling in {}'s arbiter.jsonl - give the trigger of the round arbiter's accept of this close-out", dir.display()));
+        return Err(format!("RULED={trigger} names no ruling in {} - give the trigger of the round arbiter's accept of this close-out", dir.display()));
     };
     let text = |k: &str| row[k].as_str().unwrap_or_default().to_owned();
     let ruling = text("ruling");

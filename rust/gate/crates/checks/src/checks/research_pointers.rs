@@ -12,7 +12,8 @@ use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
 use l7r_base::layout::WORKTREES;
-use l7r_records::features::lookup::Unit;
+use l7r_records::features::lookup::{self, Unit};
+use l7r_records::features::rulings;
 use serde_json::Value;
 
 use super::{git_text, py_lines, Outcome};
@@ -500,10 +501,10 @@ fn exempt(path: &str) -> bool {
         || path == "research/moved-303.json"
         // the migration record that lists the retired forms, wherever its feature's directory stands
         // and, in every feature, the records its sessions write as they work: they truly name a page still in its checks, not yet landed
-        || l7r_records::features::lookup::read(path).is_some_and(|r| match r.unit {
+        || (rulings::is_place(path) && path.ends_with(".jsonl"))
+        || lookup::read(path).is_some_and(|r| match r.unit {
             Unit::Feature(name) => {
-                r.file == "arbiter.jsonl"
-                    || r.file.starts_with("briefs/")
+                r.file.starts_with("briefs/")
                     || (name == "303-research-organization" && r.file == "migration.md")
             }
             _ => false,

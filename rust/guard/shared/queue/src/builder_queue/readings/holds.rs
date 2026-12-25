@@ -1,5 +1,5 @@
 // A RULING THAT HOLDS NEW WORK: the round arbiter's binding answer to a set-down ask, `ask:set-down-<feature>-...` in the feature's
-// own `arbiter.jsonl`, ruled `continue` or `accept`, whose `what` says no new task starts ("451 starts no new task", "No other 449
+// own rulings, ruled `continue` or `accept`, whose `what` says no new task starts ("451 starts no new task", "No other 449
 // task starts"). While one holds, the idle check names no task of that feature, which would press the session against a binding
 // ruling.
 //
@@ -26,7 +26,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use super::{re, rows};
+use super::re;
 use l7r_base::state::field;
 
 // The words of a ruling that holds a feature's new work: no new, other or further task starts, or the feature set down.
@@ -51,16 +51,16 @@ static NAMED_HOLD: LazyLock<Regex> = LazyLock::new(|| {
 // The feature number a set-down trigger names (`ask:set-down-449-...` -> 449); none for `ask:set-down-T26`.
 static NAMED: LazyLock<Regex> = LazyLock::new(|| re(r"^ask:set-down-(\d{3})(?:-|$)"));
 
-// `feature`'s newest set-down ruling (its `arbiter.jsonl`) ruled `continue` or `accept`, or None. A log that cannot be
+// `feature`'s newest set-down ruling ruled `continue` or `accept`, or None. A log that cannot be
 // read holds nothing: a hold only silences a nudge, so failing open costs a nudge, never a refusal.
 pub(super) fn newest(root: &Path, feature: &str) -> Option<Value> {
     let number = feature.split('-').next().unwrap_or(feature);
-    let log = rows(&l7r_records::features::spec_dir::file(
-        root,
-        feature,
-        "arbiter.jsonl",
-    ))
-    .ok()?;
+    let home = l7r_records::features::spec_dir::dir(root, feature);
+    let text = l7r_records::features::rulings::text(&home);
+    let log: Vec<Value> = text
+        .lines()
+        .filter_map(|l| serde_json::from_str(l).ok())
+        .collect();
     let mut newest: Option<&Value> = None;
     for row in &log {
         let trigger = field(row, "trigger");

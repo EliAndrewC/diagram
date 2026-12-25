@@ -19,7 +19,7 @@ The code's research claims are checked against the research, and stay checked
   on none of the lines it changed, refuses as unfiled until filed (`make claims-carry F=<n>`) with the feature being landed,
   or with the claims feature, 405, where the landing changes no engine file. Filed, it still refuses as an open finding.
 - `known_drift_recorded`: at `clean`, a drift the change introduced, whose claim names the open task that fixes it, refuses
-  until `make claims-known` records it for the GM. One already at the base refuses as an open finding, recorded or not.
+  until `make claims-known` records it with that task. One already at the base refuses as an open finding, recorded or not.
 - `phase_task_clean`: a phase task of the Rust rewrite lands with no open finding in the code it changes, at either state.
 - `closes_checked`: a `research record` feature closes only when each question it changed is cited by a checked claim, or
   recorded as decided by no code. `make impl-check F=<n>` says what is missing.

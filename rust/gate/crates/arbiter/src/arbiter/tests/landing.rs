@@ -46,11 +46,9 @@ fn pending(root: &Path) -> Value {
     .unwrap_or(Value::Null)
 }
 
-// The rows of `feature`'s `arbiter.jsonl` under `root`, oldest first.
+// The rows of `feature`'s rulings under `root`, oldest first.
 fn rows(root: &Path, feature: &str) -> Vec<Value> {
-    let log = root.join("specs").join(feature).join("arbiter.jsonl");
-    std::fs::read_to_string(log)
-        .unwrap_or_default()
+    l7r_records::features::rulings::text(&root.join("specs").join(feature))
         .lines()
         .map(|l| serde_json::from_str(l).unwrap())
         .collect()
@@ -129,7 +127,7 @@ fn a_fix_committed_with_its_task_waits_for_that_landing() {
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert_eq!(
         r.stdout,
-        "arbiter-fix-done: 1 fix(es) pending - ask:e1: each a pending row naming 999 T01, in this tree's arbiter.jsonl for its filing onto staging; done where that task's hand-in is (486 T11)\n"
+        "arbiter-fix-done: 1 fix(es) pending - ask:e1: each a pending row naming 999 T01, beside its ruling in this tree for its filing onto staging; done where that task's hand-in is (486 T11)\n"
     );
     assert_eq!(open_fixes(&root.join("specs/999-x")).len(), 1);
     assert_eq!(
@@ -300,10 +298,10 @@ fn landing_on_a_ticked_task_settles_the_fix_now() {
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert_eq!(
         r.stdout,
-        "arbiter-fix-done: 1 fix(es) settled - ask:e1: 998-y T06 is ticked, its done row written to feature 999's arbiter.jsonl\n"
+        "arbiter-fix-done: 1 fix(es) settled - ask:e1: 998-y T06 is ticked, its done row written beside its ruling in feature 999\n"
     );
     assert!(open_fixes(&root.join("specs/999-x")).is_empty());
-    let log = std::fs::read_to_string(root.join("specs/999-x/arbiter.jsonl")).unwrap();
+    let log = l7r_records::features::rulings::text(&root.join("specs/999-x"));
     let row: Value = serde_json::from_str(log.lines().last().unwrap()).unwrap();
     assert_eq!(row["fix_of"], "ask:e1");
     assert_eq!(row["status"], "done");

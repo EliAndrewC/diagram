@@ -66,10 +66,10 @@ fn a_feature_staging_lacks_is_a_stop() {
     has(&err, "could not be filed onto staging (staging holds no specs/499-gone/tasks.md) - put back, not main");
 }
 
-// Catches a row for the GM refused because its feature, which staging holds, has no tasks.md yet.
+// Catches a drift's row refused because its feature, which staging holds, has no tasks.md yet.
 // Asserts LANDING_WRITES_NO_TRACKED_FILE.rest_filed_to_staging.
 #[test]
-fn a_gm_row_of_a_feature_with_no_tasks_is_filed_with_its_box() {
+fn a_drift_of_a_feature_with_no_tasks_is_filed() {
     let fx = fx("carry-filed-no-tasks");
     put(
         &fx.root,
@@ -79,17 +79,14 @@ fn a_gm_row_of_a_feature_with_no_tasks_is_filed_with_its_box() {
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "a filed feature"]);
     git(&fx.root, &["update-ref", STAGING, "HEAD"]);
-    let row = "{\"kind\": \"known-drift\", \"claim\": \"k\"}\n";
-    let rel = "specs/498-new/gm-review.jsonl";
+    let row = "{\"kind\": \"known-drift\", \"claim\": \"k\", \"task\": \"T1\"}\n";
+    let rel = "specs/498-new/rulings/T1.jsonl";
     put(&fx.root, rel, row);
     assert_eq!(fx.land.file_records(&[rel.to_owned()], "m"), Ok(()));
     assert_eq!(fx.said().1, "");
-    let at = format!("{STAGING}:specs/498-new/tasks.md");
-    has(
-        &git(&fx.root, &["show", &at]),
-        "- [ ] GM review (make gm-reviewed F=498) [lands-open]",
-    );
-    let gone = "specs/499-gone/gm-review.jsonl";
+    let at = format!("{STAGING}:{rel}");
+    assert_eq!(git(&fx.root, &["show", &at]).trim_end(), row.trim_end());
+    let gone = "specs/499-gone/rulings/T1.jsonl";
     put(&fx.root, gone, row);
     assert_eq!(fx.land.file_records(&[gone.to_owned()], "m"), Ok(()));
     has(&fx.said().1, "(staging holds no specs/499-gone)");
@@ -98,8 +95,8 @@ fn a_gm_row_of_a_feature_with_no_tasks_is_filed_with_its_box() {
 #[test]
 fn a_writer_s_refusal_is_a_stop() {
     let fx = fx("carry-filed-writer");
-    let rel = "specs/449-x/gm-review.jsonl";
-    // staging holds a directory where the GM-review writer appends: its write fails
+    let rel = "specs/449-x/rulings/T1.jsonl";
+    // staging holds a directory where the row's writer appends: its write fails
     put(&fx.root, &format!("{rel}/in-the-way"), "x\n");
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "in the way"]);
@@ -108,13 +105,13 @@ fn a_writer_s_refusal_is_a_stop() {
     put(
         &fx.root,
         rel,
-        "{\"kind\": \"known-drift\", \"claim\": \"k\"}\n",
+        "{\"kind\": \"known-drift\", \"claim\": \"k\", \"task\": \"T1\"}\n",
     );
     assert_eq!(fx.land.file_records(&[rel.to_owned()], "m"), Ok(()));
     let err = fx.said().1;
     has(
         &err,
-        "could not be filed onto staging (specs/449-x/gm-review.jsonl: ",
+        "could not be filed onto staging (specs/449-x/rulings/T1.jsonl: ",
     );
 }
 
@@ -176,7 +173,7 @@ fn a_row_of_the_standalone_tasks_is_filed() {
     put(
         &fx.root,
         rel,
-        "{\"kind\": \"known-drift\", \"claim\": \"k\"}\n",
+        "{\"kind\": \"known-drift\", \"claim\": \"k\", \"task\": \"T1\"}\n",
     );
     assert_eq!(fx.land.file_records(&[rel.to_owned()], "m"), Ok(()));
     let (_, err) = fx.said();

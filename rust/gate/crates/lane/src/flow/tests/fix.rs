@@ -19,7 +19,7 @@ fn ruled(w: &World) {
         serde_json::json!({"trigger": TRIGGER, "fix": "open", "tooling_fix": "the flow's fix"});
     put(
         &w.tree,
-        &format!("{SPEC}/arbiter.jsonl"),
+        &format!("{SPEC}/rulings/flow-fix.jsonl"),
         &format!("{open}\n"),
     );
     git(&w.tree, &["add", "-A"]);
@@ -78,15 +78,15 @@ fn a_fix_is_done_where_its_hand_in_is_and_ejecting_it_from_develop_reverts_it_wh
     assert_eq!(open[0].0, TRIGGER, "{reverted}");
 }
 
-// The feature's `arbiter.jsonl` as `rev` holds it.
+// The feature's rulings as `rev` holds them.
 fn rows_at(w: &World, rev: &str) -> String {
-    git(&w.root, &["show", &format!("{rev}:{SPEC}/arbiter.jsonl")])
+    l7r_records::features::rulings::text_at(&w.root, rev, "900")
 }
 
 // The hand-in's commit holds the work and the fix's done row, naming its task and its test.
 fn done_in_its_one_commit(w: &World, tip: &str) {
     let changed = w.changed(tip);
-    let log = format!("{SPEC}/arbiter.jsonl");
+    let log = format!("{SPEC}/rulings/flow-fix.jsonl");
     assert!(changed.contains(&WORK.to_owned()), "{changed:?}");
     assert!(changed.contains(&log), "{changed:?}");
     let rows = rows_at(w, tip);

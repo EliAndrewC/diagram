@@ -199,3 +199,10 @@
   module-level claim as for a unit's own, and no rewording can drop one again.
 - **Rejected**: the wording changed: the file would still be read back out of a sentence.
 - **Reopens**: a claims form problem is found that names no file of its own, so that carrying one file for each drops it.
+
+## 2026-12-25: a known drift is recorded with the task that fixes it (S1526)
+
+- **Weighed**: a row of the GM's queue, against a row in the task's own file.
+- **Taken**: the task's file, `known_drift_recorded`, where `ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_beside_its_task` puts a ruling: the drift
+  asks the GM nothing, and the queue's file is one all of a feature's tasks share.
+- **Reopens**: a recorded drift that its task's builder did not find.

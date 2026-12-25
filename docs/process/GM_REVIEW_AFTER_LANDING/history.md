@@ -159,3 +159,10 @@
   or the session's; observed 2026-12-25, each open row read against what he said and what was built.
 - **Reopens**: an open question older than a day that was not said to him on that day, which the self-assessment counts and wants none of;
   or his word that the list is said too often.
+
+## What asks him nothing: a row he may read, or none of his queue (2026-12-25, S1526)
+
+- **Weighed**: an accepted finding and a known drift kept in the GM's queue with its box, against standing where a ruling does.
+- **Rejected**: his queue: neither asks him anything, and the queue's file is one all of a feature's tasks share.
+- **Taken**: `rows_by_tool`, their tools writing them there, and `rulings_stay_logged` for the rest. A row of before is still listed to him.
+- **Reopens**: an accepted finding he would have overturned that he learned of late.

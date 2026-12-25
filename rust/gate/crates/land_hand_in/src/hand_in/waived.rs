@@ -5,7 +5,7 @@
 // builder-done` asks.
 //
 // The way through is the ruling named: `make builder-done ... RULED="<trigger>"` on the resume. The trigger's row in the feature's
-// `arbiter.jsonl` must rule `continue` or `accept`. It is read in the tree, as applied onto the base, and then in the coordinator's
+// rulings must rule `continue` or `accept`. It is read in the tree, as applied onto the base, and then in the coordinator's
 // tree, where a ruling is recorded before its filing. Each file of the work outside `specs/` that its `what` names, by its path or by a
 // tail of two components or more (`spec_lint/tests.rs`), is held as a file resolved by a rule is: a `<file> (dropped under the round
 // arbiter's <trigger>)` line in the end's `kept` list. The commit's message names the ruling ([`into_msg`]). Everything else the
@@ -64,10 +64,10 @@ pub fn named(
     Ok(held)
 }
 
-// The last row of `home`'s `arbiter.jsonl` whose trigger is `trigger`, if any.
+// The last ruling of feature directory `home` whose trigger is `trigger`, if any.
 fn row_of(home: &Path, trigger: &str) -> Option<serde_json::Value> {
-    let text = std::fs::read_to_string(home.join("arbiter.jsonl")).ok()?;
-    text.lines()
+    l7r_records::features::rulings::text(home)
+        .lines()
         .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
         .filter(|r| r.get("trigger").and_then(serde_json::Value::as_str) == Some(trigger))
         .next_back()

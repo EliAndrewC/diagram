@@ -2,7 +2,7 @@
 // the queue runs before its filing (`rust/gate/crates/pages/src/runner/work.rs`), `<epoch>` being its start. Without it those units would
 // stand unanswered, and the record gate would refuse the next batch on them though their rounds were accepted.
 //
-// Each ruling noted since then in the common directory's `arbiter-ruled.jsonl` is read from its feature's `arbiter.jsonl`, the tree's own
+// Each ruling noted since then in the common directory's `arbiter-ruled.jsonl` is read from its feature, the tree's own
 // and the coordinator's (`l7r_check_rounds::checks::arbiter::rulings_at`). Only an ACCEPT closes a unit, since a continue lets another round
 // run. A round's ruling closes its `<check>|q:<NNNN>` units; an ask's closes those of each `round:<check>|q:<NNNN>@<n>` its words name in
 // full.

@@ -400,3 +400,38 @@ fn an_eject_of_a_ticked_task_s_own_file_puts_it_back_among_the_open() {
     assert_eq!(w.at(&revert, CLOSED), None);
     assert_eq!(w.at(&revert, TASKS_MD).as_deref(), Some(OPEN));
 }
+
+// Would catch: a fix read as settled after its task's work was ejected, its done row standing in the task's own file, which the tick moved.
+// Asserts TASK_TICK_BRANCH.eject_unticks.
+#[test]
+fn an_eject_reopens_the_fix_whose_done_row_stands_in_the_task_s_own_file() {
+    const FILE: &str = "specs/451-x/tasks/F451.T7.md";
+    const CLOSED: &str = "specs/451-x/tasks/closed/F451.T7.md";
+    let ruling = RULING.replace("t2-fix", "451-T7-fix").replace("T2", "T7");
+    let settled = "{\"fix_of\":\"ask:451-T7-fix\",\"status\":\"done\",\"task\":\"451 T7\"}\n";
+    let file = |verify: &str, rows: &str| {
+        format!("---\nid: F451.T7\ntitle: g\n{verify}---\n\nWhy.\n\n## Rulings\n\n```jsonl\n{rows}```\n")
+    };
+    let open = file("", &ruling);
+    let w = World::new(
+        "eject-untick-ruled",
+        &[(TASKS_MD, OPEN), (FILE, open.as_str())],
+    );
+    let change = w.on_staging("451 T7: g", &[("rust/g.rs", "fn g() {}\n")]);
+    let done = |more: &str| file("verify: DONE. seen\n", &format!("{ruling}{settled}{more}"));
+    w.on_staging("451 T7 ticked", &[(FILE, ""), (CLOSED, &done(""))]);
+    // and a ruling recorded on the finished task since, which the eject keeps
+    let since = "{\"trigger\": \"ask:451-T7-red\", \"ruling\": \"continue\"}\n";
+    w.on_staging("arbiter: ask:451-T7-red", &[(CLOSED, &done(since))]);
+    let mut e = w.ejection(&change);
+    e.tasks = vec!["T7".to_owned()];
+    assert!(eject(&w.tree, NOW, &e).is_ok());
+    let revert = w.staging();
+    let kept = file("", &format!("{ruling}{since}"));
+    assert_eq!(w.at(&revert, FILE), Some(kept));
+    assert_eq!(w.at(&revert, CLOSED), None);
+    assert_eq!(
+        w.log()[1]["reopened"],
+        serde_json::json!(["ask:451-T7-fix"])
+    );
+}

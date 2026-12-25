@@ -60,7 +60,7 @@ fn each_cited_ruling_rides_whole_from_the_feature_s_log_or_another_s_or_is_named
         &["Under ask:999-order, as ask:405-cut has it, and ask:999-gone."],
     );
     assert!(text.starts_with(
-        "# The round arbiter's rulings the blocks cite, their ruling, why, what and tooling fix from `arbiter.jsonl`, verbatim\n\n## ask:999-order\n\nRecorded in `specs/999-x/arbiter.jsonl`:\n\n- **utc**: 2026-11-17T10:00:00Z\n- **ruling**: continue\n- **why**: The why, verbatim.\n- **what**: The what.\n- **tooling_fix**: Make the cap the standing rule.\n\n"
+        "# The round arbiter's rulings the blocks cite, their ruling, why, what and tooling fix as recorded, verbatim\n\n## ask:999-order\n\nRecorded in `specs/999-x/arbiter.jsonl`:\n\n- **utc**: 2026-11-17T10:00:00Z\n- **ruling**: continue\n- **why**: The why, verbatim.\n- **what**: The what.\n- **tooling_fix**: Make the cap the standing rule.\n\n"
     ), "{text}");
     // every record of the key, in the log's order, a field that is no string shown as its JSON; an empty field left out
     assert!(text.contains("- **why**: Asked again.\n- **what**: [\"Then this.\"]\n\n"));
@@ -73,7 +73,7 @@ fn each_cited_ruling_rides_whole_from_the_feature_s_log_or_another_s_or_is_named
             && !text.contains("- **fix**")
     );
     assert!(text.contains("## ask:405-cut\n\nRecorded in `specs/405-y/arbiter.jsonl`:\n\n- **ruling**: continue\n- **why**: Another feature's.\n\n"));
-    assert!(text.contains("## ask:999-gone\n\n(no record - no feature's `arbiter.jsonl` holds a ruling whose trigger is `ask:999-gone`)"));
+    assert!(text.contains("## ask:999-gone\n\n(no record - no feature holds a ruling whose trigger is `ask:999-gone`)"));
     let none = rulings(&own, &["no ruling named"]);
     assert!(none.ends_with("(none - the blocks cite no `ask:` ruling)\n"));
 }

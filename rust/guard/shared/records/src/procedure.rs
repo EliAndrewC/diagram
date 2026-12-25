@@ -208,19 +208,20 @@ pub fn check(root: &Path) -> Result<Vec<String>, Vec<String>> {
 // A conversion's own records in its feature's directory. Make targets write them, so they are in a conversion's scope by path alone;
 // besides these, only the directories of [`FEATURE_RECORD_DIRS`] are. `make task-add` writes the task's line and its plan section, the
 // archiving of finished tasks the two `-done` files, `make procedure-close` the `plan-review.json` row, and `make arbiter-ruled` the
-// `arbiter.jsonl` row that rules on the close-out's own asks.
+// row that rules on the close-out's own asks, beside its task or in `rulings/`.
 pub const FEATURE_RECORDS: [&str; 6] = [
     "tasks.md",
     "plan.md",
     "plan-review.json",
     crate::features::archive::PLAN_DONE,
     crate::features::archive::TASKS_DONE,
-    "arbiter.jsonl",
+    crate::features::rulings::OLD,
 ];
 
-// The directories in a feature's directory whose every file is a conversion's own record: the parts plan.md and tasks.md roll over into,
-// and the archive's. [`conversion_records`] lists each with a closing `/`.
-pub const FEATURE_RECORD_DIRS: [&str; 3] = [
+// The directories in a feature's directory whose every file is a conversion's own record: the rulings', the parts plan.md and tasks.md
+// roll over into, and the archive's. [`conversion_records`] lists each with a closing `/`.
+pub const FEATURE_RECORD_DIRS: [&str; 4] = [
+    crate::features::rulings::FOLDER,
     crate::features::archive::plan_parts::DIR,
     crate::features::archive::tasks_parts::DIR,
     crate::features::archive::DIR,

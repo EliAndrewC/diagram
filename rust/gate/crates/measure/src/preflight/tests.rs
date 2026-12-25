@@ -246,6 +246,11 @@ fn a_change_the_gate_does_not_see_does_not_move_the_tree() {
         Some(b"a"),
         Some(b"b")
     )));
+    // so is a file of its rulings; another feature's, and a task's own file, are seen
+    assert!(is(change("specs/405-x/rulings/a.jsonl", None, Some(b"r"))));
+    assert!(!is(change("specs/406-y/rulings/a.jsonl", None, Some(b"r"))));
+    let own = "specs/405-x/tasks/F405.T01.md";
+    assert!(!super::is_rulings(own));
     assert!(!is(change(A, Some(b"a"), None)));
     // an edit of a docstring alone is seen: the bytes are compared, not what they mean
     assert!(!is(change(

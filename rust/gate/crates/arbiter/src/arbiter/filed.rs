@@ -17,6 +17,7 @@ use l7r_base::builder_pool::Base;
 use l7r_base::layout::Layout;
 use l7r_gate_reviews::reviews::{clone_kept, clone_lock};
 use l7r_records::features::lookup::place_of;
+use l7r_records::features::rulings;
 
 // Whether `tree` is the coordinator's tree of its layout, filings going to `staging`.
 fn at_staged(tree: &Path) -> bool {
@@ -37,14 +38,14 @@ pub(super) fn row_filed(d: &Path, trigger: &str) -> (String, i32) {
 
 // [`row_filed`] with the gate's launcher `gate`.
 pub(super) fn filed_by(d: &Path, tree: &Path, trigger: &str, gate: &Path) -> (String, i32) {
-    let rel = format!("{}/arbiter.jsonl", place_of(d).1);
-    if !changed(tree, &rel) || !at_staged(tree) {
+    let rels: Vec<String> = changed_places(tree, &place_of(d).1);
+    if rels.is_empty() || !at_staged(tree) {
         return (String::new(), 0);
     }
     let msg = format!("arbiter: the ruling on {trigger} recorded (499 T82)");
     let at = tree.display();
-    if let Err(why) = committed_alone(tree, &rel, &msg) {
-        return (format!("arbiter-ruled: its row is written but NOT committed ({why}) - the ruling stands, never record it again; run in {at}: make file-staged MSG=\"{msg}\" FILES=\"{rel}\"\n"), 1);
+    if let Err(why) = committed_alone(tree, &rels, &msg) {
+        return (format!("arbiter-ruled: its row is written but NOT committed ({why}) - the ruling stands, never record it again; run in {at}: make file-staged MSG=\"{msg}\" FILES=\"{}\"\n", rels.join(" ")), 1);
     }
     let kept = clone_kept::keep(tree, "HEAD");
     let ran = Command::new(gate)
@@ -83,25 +84,41 @@ fn refused(alone: bool, why: &str, tree: &Path) -> (String, i32) {
     (format!("arbiter-ruled: its row is committed but NOT filed onto staging ({why}) - the ruling stands, never record it again; the next filing from {at} files it: make file-staged COMMITTED=1\n"), 1)
 }
 
-// Whether the file `rel` of `tree` differs from its HEAD.
-fn changed(tree: &Path, rel: &str) -> bool {
-    let args = ["status", "--porcelain", "--", rel];
-    !l7r_check_rounds::checks::git_stdout(tree, &args).is_empty()
+// The files under `specs/` of `tree` that differ from its HEAD by a ruling's row alone ([`rulings`]), in the feature directory `home` or, for
+// the standalone tasks' home, among the closed tasks. A task's file with another edit in it is the session's to file, its row with it.
+fn changed_places(tree: &Path, home: &str) -> Vec<String> {
+    let closed = home.replacen("/open/", "/closed/", 1);
+    let args = ["status", "--porcelain", "-uall", "--", home, &closed];
+    let said = l7r_check_rounds::checks::git_stdout(tree, &args);
+    let paths = said.lines().filter_map(|l| l.trim_start().split_once(' '));
+    let mut rels: Vec<String> = paths.map(|(_, p)| p.trim().to_owned()).collect();
+    rels.retain(|p| rulings::is_place(p) && row_alone(tree, p));
+    rels
+}
+
+// Whether the file `rel` of `tree` differs from HEAD's by rows of rulings alone.
+fn row_alone(tree: &Path, rel: &str) -> bool {
+    let was = l7r_check_rounds::checks::git_stdout(tree, &["show", &format!("HEAD:{rel}")]);
+    let now = std::fs::read_to_string(tree.join(rel)).unwrap_or_default();
+    let bare = |text: &str| rulings::without(rel, text, &|l| l.starts_with('{'));
+    bare(&now).trim_end() == bare(&was).trim_end()
 }
 
 // PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time
-// The file `rel` of `tree` committed on its HEAD as `msg`, every other change, staged or not, left as it stands. The tree's commit
+// The files `rels` of `tree` committed on its HEAD as `msg`, every other change, staged or not, left as it stands. The tree's commit
 // lock is held for it, so no filing has HEAD mid-move; the filing that follows takes the lock itself. Where the holder it waited on
-// committed the file with its own work, nothing is left to commit: HEAD holds the row.
-fn committed_alone(tree: &Path, rel: &str, msg: &str) -> Result<(), String> {
+// committed them with its own work, nothing is left to commit: HEAD holds the row.
+fn committed_alone(tree: &Path, rels: &[String], msg: &str) -> Result<(), String> {
     let _lock = clone_lock::held(tree, "make arbiter-ruled", clone_lock::WAIT)?;
-    if !changed(tree, rel) {
+    let mut status = vec!["status", "--porcelain", "--"];
+    status.extend(rels.iter().map(String::as_str));
+    if l7r_check_rounds::checks::git_stdout(tree, &status).is_empty() {
         return Ok(());
     }
-    let add = ["add", "--", rel];
-    let commit = ["commit", "-q", "-m", msg, "--only", "--", rel];
-    for args in [&add[..], &commit[..]] {
-        let ran = l7r_base::spawn::output(Command::new("git").arg("-C").arg(tree).args(args));
+    let commit = ["commit", "-q", "-m", msg, "--only", "--"];
+    for args in [&["add", "--"][..], &commit[..]] {
+        let mut git = Command::new("git");
+        let ran = l7r_base::spawn::output(git.arg("-C").arg(tree).args(args).args(rels));
         let ran = ran.map_err(|e| format!("git could not run: {e}"))?;
         if !ran.status.success() {
             return Err(String::from_utf8_lossy(&ran.stderr).trim().to_owned());

@@ -96,7 +96,7 @@ on the bath bullet's return (`F375/spec.md`, its table of loops measured and SC-
 - **`asked_first`: the arbiter before the GM.** A session about to stop and ask the GM how the process should go asks the arbiter
   first; a question of what he wants built is still his. On an ask, `continue` means go on as the question proposed, `accept` that
   what was asked about stands, waived, and `process-fault` that the process is wrong and its `tooling_fix` is owed. The ruling stays
-  in the feature's `arbiter.jsonl` and does not reach him: only a question it writes in `for_gm` does, once `escalation-check` keeps
+  in its task's file or its feature's `rulings/` and does not reach him: only a question it writes in `for_gm` does, once `escalation-check` keeps
   it. No escape: the ask is the route.
 - **`fix_held`: a recommended fix is made, not lost.** A recommendation in prose alone is not tracked by anything, so a ruling's
   `tooling_fix` is an open item, made with its test in the feature at hand or declined as an overhaul to the GM's review, and the

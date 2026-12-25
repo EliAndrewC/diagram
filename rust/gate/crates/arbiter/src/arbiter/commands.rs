@@ -27,7 +27,7 @@ pub(super) fn ruled_cli(root: &Rooted, trigger: &str, file: &str, who: &str) -> 
     } else {
         format!(" of {}", at.display())
     };
-    let mut out = format!("arbiter-ruled: {t} - {} (binding; recorded in {}'s arbiter.jsonl{tree}; a for_gm question goes to escalation-check: make gm-review)\n", text(&row, "ruling"), home::name_of(&d));
+    let mut out = format!("arbiter-ruled: {t} - {} (binding; recorded in {}{tree}; a for_gm question goes to escalation-check: make gm-review)\n", text(&row, "ruling"), stands_in(&d, t));
     // PROCESS: TASK_APPROACH_ANSWERED.trigger_owes
     let owed = crate::plan::approach_ruled_for(root, t, &d, &landing_tasks(&row));
     out.push_str(&plan_accept(&d, &row));
@@ -54,6 +54,12 @@ fn plan_accept(d: &Path, row: &Value) -> String {
         return String::new();
     }
     accepted_line(&crate::plan::arbiter_accept_listed(d, t))
+}
+
+// The file of feature directory `d` that the ruling on `trigger` stands in, from the root.
+fn stands_in(d: &Path, trigger: &str) -> String {
+    let at = l7r_records::features::rulings::found(d, trigger);
+    at.map_or_else(|| home::name_of(d), |(file, _)| file)
 }
 
 // What [`plan_accept`] says the accept recorded: its scope, each heading, the task verdict.
@@ -138,7 +144,7 @@ pub(super) fn ruled_batch_cli(root: &Rooted, file: &str, who: &str) -> Reply {
             &landing_tasks(row),
         )));
     }
-    let _ = writeln!(out, "arbiter-ruled: the batch's {} triggers recorded (binding; each in arbiter.jsonl; a for_gm question goes to escalation-check: make gm-review)", rows.len());
+    let _ = writeln!(out, "arbiter-ruled: the batch's {} triggers recorded (binding; each with its task or subject; a for_gm question goes to escalation-check: make gm-review)", rows.len());
     // each feature's rows are filed at once from the coordinator's tree, one filing a feature
     let mut homes: Vec<&PathBuf> = rows.iter().map(|(_, d)| d).collect();
     homes.sort();
@@ -213,7 +219,7 @@ pub(super) fn ask_cli(root: &Rooted, args: &[String]) -> Reply {
     // an ask filed under a closed active feature leaves its open fix there, which holds that feature's folder back from filing
     // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruled_in_named_feature
     if !by_words && l7r_records::features::closed_by_status(&d).unwrap_or(false) {
-        return fail(format!("arbiter-ask: refused - the active feature {} is closed (its spec's Status), so {trigger} would be filed in a closed feature's arbiter.jsonl: name the open feature it belongs to in SUBJECT, `ask:<NNN>-<slug>` (ask:<NNN>-{subject}), or by F=<NNN>, or point .tooling/feature.json at it\n", home::name_of(&d)), 2);
+        return fail(format!("arbiter-ask: refused - the active feature {} is closed (its spec's Status), so {trigger} would be filed in a closed feature: name the open feature it belongs to in SUBJECT, `ask:<NNN>-<slug>` (ask:<NNN>-{subject}), or by F=<NNN>, or point .tooling/feature.json at it\n", home::name_of(&d)), 2);
     }
     if home::ruled_in(&d).contains_key(&trigger) {
         return fail(format!("arbiter-ask: {trigger} is already ruled - one ruling per trigger, binding; ask a new SUBJECT for a new question\n"), 1);
@@ -246,7 +252,7 @@ pub(super) fn ask_cli(root: &Rooted, args: &[String]) -> Reply {
     }
     let name = home::name_of(&d);
     let number = name.split('-').next().unwrap_or_default();
-    let mut out = format!("arbiter-ask: {trigger} recorded under {name} (its ruling goes to feature {number}'s arbiter.jsonl) - the round arbiter rules on it, not the GM (its ruling reaches him only as a kept for_gm question, feature 432); dispatch `round-arbiter` with the MANIFEST below\n");
+    let mut out = format!("arbiter-ask: {trigger} recorded under {name} (its ruling goes to feature {number}, in the file of the task it is about, else rulings/) - the round arbiter rules on it, not the GM (its ruling reaches him only as a kept for_gm question, feature 432); dispatch `round-arbiter` with the MANIFEST below\n");
     if !stands.is_empty() {
         let _ = writeln!(out, "arbiter-ask: {stands}");
     } else if ASK_HINT.is_match(subject).unwrap_or(false)
@@ -336,7 +342,7 @@ pub(super) fn fix_cli(root: &Rooted, args: &[String]) -> Reply {
     }
     if landing.is_some() {
         return ok(format!(
-            "{label}: {} fix(es) pending - {}: each a pending row naming {}, in this tree's arbiter.jsonl for its filing onto staging; done where that task's hand-in is (486 T11)\n",
+            "{label}: {} fix(es) pending - {}: each a pending row naming {}, beside its ruling in this tree for its filing onto staging; done where that task's hand-in is (486 T11)\n",
             ids.len(),
             ids.join(", "),
             text(&last, "task")

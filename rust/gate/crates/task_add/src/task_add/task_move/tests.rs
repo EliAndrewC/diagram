@@ -214,6 +214,29 @@ fn a_review_record_moves_with_its_task() {
     assert_eq!(stale["decisions"][0]["id"], "T5-D1");
 }
 
+// Would catch: a ruling that stands in a moved task's own file copied beside it, and so read twice.
+#[test]
+fn a_ruling_in_a_moved_task_s_own_file_is_not_copied() {
+    let dir = unborn("task-move-own-ruling");
+    let d = dir.join("specs/open/features/9001-x");
+    let to = dir.join("specs/open/features/9002-y");
+    std::fs::create_dir_all(&to).unwrap();
+    let row = |t: &str| json!({"trigger": t}).to_string();
+    let file = |id: &str, row: &str| {
+        format!("---\nid: {id}\ntitle: a\n---\n\nWhy.\n\n## Rulings\n\n```jsonl\n{row}\n```\n")
+    };
+    let own = row("ask:9001-T02-own");
+    put(&d.join("tasks/F9001.T02.md"), &file("F9001.T02", &own));
+    let kept = row("ask:9001-T03-with-T02");
+    put(&d.join("tasks/F9001.T03.md"), &file("F9001.T03", &kept));
+    let m = moved(&[("T2", "9002", "T01")]);
+    let n = super::records::copied(&d, std::slice::from_ref(&to), &m).unwrap();
+    let copies = l7r_records::features::rulings::text(&to);
+    assert_eq!(n, 1, "{copies}");
+    assert!(copies.contains("T03-with-"), "{copies}");
+    assert!(!copies.contains("T02-own"), "{copies}");
+}
+
 // A queue entry's tasks are renumbered, its waits qualified (bare in the same successor), and a wait already done dropped and said.
 #[test]
 fn a_queue_entry_is_rewritten() {

@@ -127,7 +127,7 @@ fn commit(root: &Path) -> String {
 
 // A second red `make done` in a row owes the round arbiter a ruling before the next gate, unless the run is the landing lane's own
 // ([`lane_run`]). The row names the landing that was red: `home`, its feature, where the run was told one that has a directory under
-// `specs/`, and `tasks`, the tasks it was landing. So the ruling is filed in that feature's `arbiter.jsonl` and its fix is owed by those
+// `specs/`, and `tasks`, the tasks it was landing. So the ruling is filed in that feature and its fix is owed by those
 // tasks, not by whichever feature the clone's `.tooling/feature.json` names. The field is `home` and not `feature`, because `feature`
 // limits a row to that feature's gates (`mine` in `l7r_check_rounds::checks::arbiter`), and a red gate holds every gate.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held

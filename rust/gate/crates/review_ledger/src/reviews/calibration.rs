@@ -5,7 +5,7 @@
 // A reviewer is a `check` of the review ledger's measured table (`docs/records/review-ledger/`), or the one a round arbiter's ruling
 // names. Two things are measured:
 // - Too harsh: its findings are often overturned by the round arbiter, or fixed with no visible change. An overturn is read from the
-//   `reviewer` field (`upheld` or `overturned`) of a capped round's ruling (`specs/open/features/*/arbiter.jsonl`, `kind` `round`) and never from the
+//   `reviewer` field (`upheld` or `overturned`) of a capped round's ruling (`kind` `round`) and never from the
 //   ruling `accept` itself, which closes the unit both where the reviewer was right and where its standing finding is waived. An
 //   accept without the field is counted apart, as silent.
 // - Too lenient: it passes most of what it reads while problems surface later in what it passed, by a task line's
@@ -248,7 +248,7 @@ fn reviewer(v: &Value) -> Option<String> {
     (!name.is_empty()).then(|| name.to_owned())
 }
 
-// One `arbiter.jsonl`'s rulings read into `c`.
+// One feature's rulings read into `c`.
 // PROCESS: REVIEWER_CALIBRATION.too_harsh
 // PROCESS: REVIEWER_CALIBRATION.unread_said
 fn arbiter(text: &str, c: &mut Calibration) {
@@ -376,7 +376,7 @@ pub fn read(root: &Path) -> Result<Calibration, String> {
     let dirs = features(root);
     let read = |p: PathBuf| std::fs::read_to_string(p).unwrap_or_default();
     for d in &dirs {
-        arbiter(&read(d.join("arbiter.jsonl")), &mut c);
+        arbiter(&l7r_records::features::rulings::text(d), &mut c);
     }
     for d in &dirs {
         let feature = d

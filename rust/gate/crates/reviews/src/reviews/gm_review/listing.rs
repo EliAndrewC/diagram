@@ -688,14 +688,10 @@ fn explain_row(
     Ok(out)
 }
 
-// The arbiter's own record of each ruling (`arbiter.jsonl`: the next step, the question as fired), by trigger and time.
+// The arbiter's own record of each ruling (the next step, the question as fired), by trigger and time.
 fn detail_of(d: &Path) -> R<Vec<((Value, Value), Value)>> {
-    let f = d.join("arbiter.jsonl");
     let mut out: Vec<((Value, Value), Value)> = Vec::new();
-    if !f.is_file() {
-        return Ok(out);
-    }
-    for l in crate::record::py_lines(&read_text(&f)?) {
+    for l in crate::record::py_lines(&l7r_records::features::rulings::text(d)) {
         let Ok(a) = serde_json::from_str::<Value>(l) else {
             continue;
         };

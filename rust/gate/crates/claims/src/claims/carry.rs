@@ -10,7 +10,7 @@ use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
 use l7r_base::names::{key_for, STANDALONE};
-use l7r_records::features::{lookup, task_file, task_view, tasks};
+use l7r_records::features::{lookup, rulings, task_file, task_view, tasks};
 
 use super::index::{field, is, live_rows, owed, Cur, Index, INDEX};
 use super::report::{base_tree, classify, load_deferred, open_findings, Base};
@@ -162,11 +162,11 @@ fn keyed(rows: &[Value], live: &HashSet<String>) -> HashMap<String, String> {
     out
 }
 
-fn ruled(d: &Path, ruling: &str) -> Result<bool, Fail> {
-    Ok(read_or_empty(&d.join("arbiter.jsonl"))?
+fn ruled(d: &Path, ruling: &str) -> bool {
+    rulings::text(d)
         .lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .any(|r| is(&r, "trigger", ruling)))
+        .any(|r| is(&r, "trigger", ruling))
 }
 
 fn file_into(text: &str, task: &str, keys: &[String], by: &str) -> Result<String, String> {
@@ -301,9 +301,9 @@ pub fn carry(
         ));
     }
     let d = d.unwrap_or_default();
-    if !ruling.is_empty() && !ruled(&d, ruling)? {
+    if !ruling.is_empty() && !ruled(&d, ruling) {
         let name = d.file_name().unwrap_or_default().to_string_lossy();
-        return Err(format!("RULING={ruling} is no trigger in {name}/arbiter.jsonl - name the round arbiter's recorded ruling that carried these findings"));
+        return Err(format!("RULING={ruling} is no trigger ruled on in {name} - name the round arbiter's recorded ruling that carried these findings"));
     }
     if keys.is_empty() {
         return Ok("claims-carry: no carried finding is unfiled".to_owned());
@@ -507,6 +507,11 @@ pub fn recorded_known(root: &Path) -> Result<HashSet<String>, Fail> {
     for f in files {
         known_in(&read_text(&f)?, &mut out)?;
     }
+    // a drift is written with its task since S1526, beside the rulings
+    let homes = l7r_records::features::feature_dirs(&root.join("specs")).into_iter();
+    for home in homes.chain(spec_glob(root, STANDALONE, None)) {
+        known_in(&rulings::text(&home), &mut out)?;
+    }
     // ...and every row a landing filed onto `staging`, on its way to main
     for text in staged::gm_reviews(root) {
         known_in(&text, &mut out)?;
@@ -698,7 +703,7 @@ pub fn gate(root: &Path, at: &Reading) -> Result<(Vec<String>, Vec<String>), Fai
     );
     let mut flagged: Vec<String> = intro.iter().map(|x| format!("introduced: {x}")).collect();
     flagged.extend(carried.iter().filter(|(k, _)| !done.contains_key(k)).map(|(_, line)| format!("carry: {line} - a finding on code the change left unchanged: file it with {how} (make land files it itself)")));
-    flagged.extend(unrecorded.iter().map(|x| format!("known: {x} - a known drift ({}) to record for the GM: `make claims-known` (make land runs it)", known[&key_of(x)])));
+    flagged.extend(unrecorded.iter().map(|x| format!("known: {x} - a known drift ({}) to record with its task: `make claims-known` (make land runs it)", known[&key_of(x)])));
     let warn: Vec<String> = carried
         .iter()
         .filter(|(k, _)| done.contains_key(k))
@@ -733,8 +738,8 @@ pub fn gate(root: &Path, at: &Reading) -> Result<(Vec<String>, Vec<String>), Fai
     Ok((r, w))
 }
 
-// `make claims-known`: each known drift the gate would refuse unrecorded, written as a row of its task's feature's
-// `gm-review.jsonl` with the GM's box, by the one writer of the GM-review queue; the lines written.
+// `make claims-known`: each known drift the gate would refuse unrecorded, written as a row with its task ([`rulings`]); the lines
+// written.
 // PROCESS: GM_REVIEW_AFTER_LANDING.rows_by_tool
 // PROCESS: RESEARCH_CLAIMS_CHECKED.known_drift_recorded
 pub fn record_known(root: &Path, at: &Reading) -> Result<Vec<String>, Fail> {
@@ -748,8 +753,7 @@ pub fn record_known(root: &Path, at: &Reading) -> Result<Vec<String>, Fail> {
         let finding: String = l7r_base::py_text::strip(&m[1]).chars().take(400).collect();
         for spec in spec_glob(root, &feat, None).into_iter().take(1) {
             let row = json!({"kind": KNOWN_KIND, "claim": key, "task": task, "finding": finding, "utc": crate::record::repo::utc_now()});
-            crate::reviews::gm_review::add_row(&spec, &row)
-                .map_err(|why| format!("gm-review: {why}"))?;
+            rulings::append(&spec, &row, &l7r_base::pyjson::dumps(&row, None, false))?;
             let name = spec.file_name().unwrap_or_default().to_string_lossy();
             written.push(format!("{name} {task}: {key}"));
         }

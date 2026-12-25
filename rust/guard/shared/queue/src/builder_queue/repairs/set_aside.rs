@@ -5,12 +5,12 @@
 // - HELD by `make pool-hold TASKS=r<n>` (`l7r_lane::pool_hold`), until `make pool-hold CLEAR=1` or a tree taken for it; or
 // - SET ASIDE by a `SCHED_OK` that named it, kept with its line while the entry reads the same ([`Reader::state`]: its command, its
 //   ejected changes and its feature's open tooling fixes) in `crate::sched_pass`'s own record, never the hold; or
-// - WAITING ON A ROUND-ARBITER TOOLING FIX open on `staging` in its own feature's `arbiter.jsonl`
+// - WAITING ON A ROUND-ARBITER TOOLING FIX open on `staging` in its own feature
 //   (`checks::arbiter::open_fixes_in`), whether made and pending on another task's hand-in or not made yet, since its builder's
 //   hand-in would be refused at its tick the same way until that fix's done row is on `staging`.
 //
 // The task a fix is pending on is named by the fix's last `pending` row (`make arbiter-fix-done LANDING=`'s) in that
-// `arbiter.jsonl` on `staging`, else `develop`. These carry the fix themselves and are not held for it:
+// feature on `staging`, else `develop`. These carry the fix themselves and are not held for it:
 // - an entry of the task the fix is pending on;
 // - one whose task's line cites the fix's `ask:` trigger: its builder builds the fix;
 // - an arbiter's entry answering that very ruling - one answering ANOTHER ruling is held like any;
@@ -107,7 +107,7 @@ impl<'a> Reader<'a> {
     // hand-in would be refused at its tick for it. None where no fix is open, or each open one is the work's own - `ruled` (an
     // arbiter's entry's trigger) is it, a task's line cites it, it is made and pending on one of `tasks`, a done row names one of
     // them - or its task is being worked and none of `tasks` is the ruling's own ([`Self::spared`]). `staged` (a task's handout,
-    // applied onto `staging`'s tip, whose `arbiter.jsonl` its tick reads) asks only the fixes `staging` holds open too: one a
+    // applied onto `staging`'s tip, whose rulings its tick reads) asks only the fixes `staging` holds open too: one a
     // hand-in settled there refuses no tick.
     // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.work_a_fix_refuses_waits
     pub(in crate::builder_queue) fn waits(
@@ -239,7 +239,7 @@ impl<'a> Reader<'a> {
             .collect()
     }
 
-    // Each (trigger, task) a `pending` row of feature `key`'s `arbiter.jsonl` names (`make arbiter-fix-done LANDING=`'s, its task
+    // Each (trigger, task) a `pending` row of feature `key` names (`make arbiter-fix-done LANDING=`'s, its task
     // `<number> <task>`), the last row first, `staging`'s before `develop`'s - read in the coordinator's tree.
     fn pending(&mut self, key: &str) -> Vec<(String, String)> {
         let common = self.common;
@@ -269,7 +269,7 @@ impl<'a> Reader<'a> {
             .clone()
     }
 
-    // Feature `key`'s open tooling fixes as `staging` (`l7r_base::work_base::handed_in`) holds its `arbiter.jsonl`, read in the coordinator's tree; none where it
+    // Feature `key`'s open tooling fixes as `staging` (`l7r_base::work_base::handed_in`) holds them, read in the coordinator's tree; none where it
     // cannot be read. A hand-in's tick reads it there, and an ejection reopens a fix there that `develop` may still hold settled.
     fn open_fixes(&mut self, key: &str) -> Vec<(String, String)> {
         if let Some(read) = self.open.get(key) {
@@ -287,7 +287,7 @@ impl<'a> Reader<'a> {
         open
     }
 
-    // Each (trigger, task) a done row of feature `key`'s `arbiter.jsonl` on `develop` or `staging` names as its fix's carrier
+    // Each (trigger, task) a done row of feature `key` on `develop` or `staging` names as its fix's carrier
     // ([`carriers`]), read in the coordinator's tree.
     fn landed(&mut self, key: &str) -> Vec<(String, String)> {
         let common = self.common;
@@ -304,15 +304,14 @@ impl<'a> Reader<'a> {
     }
 }
 
-// Feature `key`'s directory and its `arbiter.jsonl` at `at`, read in the coordinator's tree; none where either cannot be read.
+// Feature `key`'s directory and its rulings at `at`, read in the coordinator's tree; none where it has none or either cannot be read.
 fn rows_at(common: &Path, key: &str, at: &str) -> Option<(String, String)> {
     let tree = l7r_base::layout::Layout::from_common(common).coordinator();
     let dir = l7r_records::features::spec_dir::name(
         l7r_records::features::spec_dir::matching(&tree, key).first()?,
     );
-    let read = l7r_records::features::spec_dir::blobs(&tree, at, &[format!("{dir}/arbiter.jsonl")]);
-    let rows = read.into_values().find_map(|t| t)?;
-    Some((dir, rows))
+    let rows = l7r_records::features::rulings::text_at(&tree, at, &dir);
+    (!rows.is_empty()).then_some((dir, rows))
 }
 
 // The (trigger, task) of each done row in `rows`, the task of feature `dir` its fix landed with: from its `task`, `<dir's number>

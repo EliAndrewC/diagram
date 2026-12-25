@@ -236,7 +236,7 @@ fn pended(land: &Land, fix: &Fix, asked: &Asked) -> Result<(), String> {
 }
 
 // The first pass of a hand-in that carries the round arbiter's tooling fix. The fix's done row, naming the hand-in's task, is
-// written into its feature's `arbiter.jsonl` in the tree before the pass is asked: the tick check holds while a fix is open, and
+// written beside its ruling in the tree before the pass is asked: the tick check holds while a fix is open, and
 // the hand-in's commit then carries the row with the work. A fix that cannot be written is the pass's one reason. A decision: a
 // bundle's fix is done on its first task, the hand-in's own key. The row stays in the tree where the pass then refuses, so the
 // rerun needs no `ARBITER_FIX=`, and one that gives it finds the row standing.

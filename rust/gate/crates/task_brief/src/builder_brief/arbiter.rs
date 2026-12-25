@@ -1,5 +1,5 @@
 // THE ROUND ARBITER'S TOOLING FIX A TASK BUILDS. A task line citing `ask:<trigger>` whose fix is open - in any feature's
-// `arbiter.jsonl`, no `done` or `declined` row of `make arbiter-fix-done` since (`reviews`' `open_fixes_in`) - is briefed to hand
+// rulings, no `done` or `declined` row of `make arbiter-fix-done` since (`reviews`' `open_fixes_in`) - is briefed to hand
 // it in with `make builder-done ... ARBITER_FIX=`. Without that on its hand-in line the builder records no fix, and the landing
 // refuses the feature's ticks over the open one and ejects the batch's work behind it. Any feature's record is read, not the
 // brief's own alone, since a ruling can stand in another feature's. It is read where the task lines are: `staging` at `staged`
@@ -8,6 +8,7 @@
 use std::path::Path;
 
 use l7r_gate_reviews::reviews::closing::{landing, open_fixes_in};
+use l7r_records::features::rulings;
 
 // The `ask:` triggers `line` cites: `ask:` and its run of letters, digits, `.`, `_`, `-`, a closing `.` or `-` not its own.
 fn cited(line: &str) -> Vec<String> {
@@ -23,22 +24,27 @@ fn cited(line: &str) -> Vec<String> {
         .collect()
 }
 
-// Every feature's `arbiter.jsonl` text: at `staging` when `staged` (one `git grep` for the files citing `trigger`, then each read),
+// Every feature's rulings: at `staging` when `staged` (one `git grep` for the files citing `trigger`, then each read),
 // else the clone's own files.
 fn records(clone: &Path, staged: Option<&str>, trigger: &str) -> Vec<String> {
     let Some(rev) = staged else {
         return l7r_records::features::feature_dirs(&clone.join("specs"))
             .into_iter()
-            .filter_map(|d| std::fs::read_to_string(d.join("arbiter.jsonl")).ok())
+            .map(|d| rulings::text(&d))
             .collect();
     };
-    let specs = l7r_records::features::lookup::pathspecs("arbiter.jsonl");
-    let mut args = vec!["grep", "-l", "-F", trigger, rev, "--"];
-    args.extend(specs.iter().map(String::as_str));
+    let args = ["grep", "-l", "-F", trigger, rev, "--", "specs"];
     let (_, listed) = crate::git(clone, &args);
-    String::from_utf8_lossy(&listed)
+    let listed = String::from_utf8_lossy(&listed);
+    let blobs = listed
         .lines()
-        .map(|blob| String::from_utf8_lossy(&crate::git(clone, &["show", blob]).1).into_owned())
+        .filter_map(|b| Some((b, b.split_once(':')?.1)));
+    blobs
+        .filter(|(_, path)| rulings::is_place(path))
+        .map(|(blob, path)| {
+            let (_, text) = crate::git(clone, &["show", blob]);
+            rulings::in_file(path, &String::from_utf8_lossy(&text))
+        })
         .collect()
 }
 

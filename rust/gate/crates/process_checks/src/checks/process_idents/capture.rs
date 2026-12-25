@@ -16,7 +16,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::names::STANDALONE;
-use l7r_records::features::task_view;
+use l7r_records::features::{rulings, task_view};
 
 use super::{format, review, DIR};
 
@@ -292,11 +292,11 @@ pub(super) fn decision(
         })
 }
 
-// The ruling recorded for `trigger` in a feature's `arbiter.jsonl`, with its file: its ruling, why and what.
+// The ruling recorded for `trigger` in a feature, with its file: its ruling, why and what.
 fn ruling(root: &Path, dirs: &[(String, String)], trigger: &str) -> Option<(String, String)> {
     for (_, dir) in dirs {
-        let file = format!("{dir}/arbiter.jsonl");
-        let text = std::fs::read_to_string(root.join(&file)).unwrap_or_default();
+        let home = root.join(dir);
+        let text = rulings::text(&home);
         for line in text.lines() {
             let Ok(row) = serde_json::from_str::<serde_json::Value>(line) else {
                 continue;
@@ -308,6 +308,7 @@ fn ruling(root: &Path, dirs: &[(String, String)], trigger: &str) -> Option<(Stri
                 .iter()
                 .filter_map(|k| row.get(*k).and_then(serde_json::Value::as_str))
                 .collect();
+            let (file, _) = rulings::found(&home, trigger)?;
             return Some((file, said.join(" - ")));
         }
     }

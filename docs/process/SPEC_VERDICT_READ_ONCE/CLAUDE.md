@@ -1,7 +1,7 @@
 Whether a feature's spec carries its review verdict has one answer, whichever gate asks
 
 - `one_reader`: every gate that refuses a push, a landing or a filing for want of a spec's verdict asks `spec_verdict` in
-  `rust/gate/crates/arbiter/src/arbiter.rs`, and reads neither `spec.md` nor `arbiter.jsonl` for it itself. In place of a reading of
+  `rust/gate/crates/arbiter/src/arbiter.rs`, and reads neither `spec.md` nor a ruling for it itself. In place of a reading of
   its own, a new gate calls that function, or from a shell `scripts/gates/l7r-gate.sh arbiter spec-verdict <the feature's
   directory>`, whose exit is 0 where there is a verdict.
 

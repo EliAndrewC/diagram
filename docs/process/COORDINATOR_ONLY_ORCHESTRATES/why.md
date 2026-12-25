@@ -35,7 +35,7 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
   (`l7r_paths::coordinator`) that the guard and `make file-staged` both read, so a filing commits only the session's own files and
   the paths `FILES` names, and an agent's half-written draft standing in the tree is left there, named, not swept into it. What
   the session's own make targets write in its tree is the session's too, so a filing also takes it: the plan sections `make
-  task-add` wrote, a feature's report and its `report/` parts, `arbiter.jsonl` done rows a landing appended, the tick's staged
+  task-add` wrote, a feature's report and its `report/` parts, the done rows of arbiter fixes a landing appended, the tick's staged
   archive writes and the `refs.json` the filing regenerates. A kept file newly opened under `docs/` (a part of the reviewer notes,
   a trial's paragraph) goes in too, since the page filed beside it links it; one under `specs/` waits for `FILES`, as it may be an
   agent's draft. A ruling's own filing commits its row alone. That `refs.json` is taken so that the copy on `staging` is current

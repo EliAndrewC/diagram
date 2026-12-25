@@ -217,7 +217,7 @@ fn the_first_pass_commits_no_record_of_its_own() {
         "known".to_owned(),
         (0, "claims-known: recorded 1\n".to_owned()),
     );
-    put(&fx.root, "specs/449-x/gm-review.jsonl", "{}\n");
+    put(&fx.root, "specs/449-x/rulings/T1.jsonl", "{}\n");
     let stops = fx
         .land
         .cheap_refusals(&d, &tasks(&["T1"]), NOTE, &crate::Pass::Landing, None)
@@ -248,7 +248,7 @@ fn the_first_pass_commits_no_record_of_its_own() {
     assert!(out.contains("land: claims-carry: 1 filed into 405-engine T7"));
     // no staging to file onto: the rows put back, the tree as HEAD holds it, and said
     has(&err, "its rows in specs/405-engine/claims-carried.jsonl could not be filed onto staging (no staging to file onto) - put back, not main");
-    has(&err, "known drifts recorded for the GM's review (make land, feature 430 T06) - its rows in specs/449-x/gm-review.jsonl could not be filed");
+    has(&err, "known drifts recorded with their tasks (make land, feature 430 T06) - its rows in specs/449-x/rulings/T1.jsonl could not be filed");
     assert_eq!(git(&fx.root, &["status", "--porcelain", "--", "specs"]), "");
 }
 
@@ -676,7 +676,7 @@ fn a_landing_s_carry_and_known_drift_go_onto_staging_not_its_head() {
     );
     put(
         &d,
-        "gm-review.jsonl",
+        "rulings/T1.jsonl",
         "{\"kind\": \"known-drift\", \"claim\": \"k#c\", \"task\": \"T1\"}\n",
     );
     fx.land.file_known().unwrap();
@@ -690,10 +690,10 @@ fn a_landing_s_carry_and_known_drift_go_onto_staging_not_its_head() {
     assert!(show("specs/405-engine/claims-carried.jsonl").contains("\"keys\": [\"a.rs::b#c\"]"));
     let own = show("specs/405-engine/tasks/F405.T08.md");
     assert!(own.contains("title: Carried by the claims gate"), "{own}");
-    assert!(show("specs/449-x/gm-review.jsonl").contains("k#c"));
+    assert!(show("specs/449-x/rulings/T1.jsonl").contains("k#c"));
     let said = fx.said().0;
     has(&said, "claims findings outside the change filed as a task (make land, 405 T36) - its rows in specs/405-engine/claims-carried.jsonl filed onto staging");
-    has(&said, "known drifts recorded for the GM's review");
+    has(&said, "known drifts recorded with their tasks");
 }
 
 // Catches a fix-up's first pass that keeps the landing's wording or its base: its refusals name `make builder-done`, and the

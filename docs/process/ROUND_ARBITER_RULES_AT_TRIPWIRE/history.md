@@ -1,3 +1,12 @@
+## A ruling's place: one file a feature, or its task's own (2026-12-25, S1526)
+
+- **Weighed**: one `arbiter.jsonl` for all of a feature's tasks, a second file beside each task, or the task's own file.
+- **Rejected**: the one file: two sessions ruling on two tasks change one file. A second file beside the task: the GM, 2026-12-25, "I guess I
+  don't understand why it's not in the task file itself".
+- **Taken**: `ruling_beside_its_task`. A task's text ends where its rulings begin, so a ruling owes no new plan review, and a merge takes
+  them by row. `fix_state_in_tracked_row` names the row, not the file.
+- **Reopens**: a ruling lost in a merge of a task's file, or one its task's reader did not find.
+
 ## A trigger whose task is closed: named, or dropped (2026-12-25, 527 T32)
 
 - **Weighed**: every unruled trigger named, against those of open tasks alone, after three of ticked tasks stood at each prompt.
@@ -132,13 +141,6 @@
 - **Taken**: `round_capped` for a stage, `ROUND_CAP` 2.
 - **Reopens**: a stage held at its cap whose next round changed its total by more than its slack.
 
-## A plan review's third round: the session's memory, or the guard (2026-10-18, 385 T16)
-
-- **Weighed**: a plan round past the cap held back by the session remembering the rule, against the round guard counting a
-  plan review's rounds per task and tripping at the cap, the arbiter's tooling fix on `hour:385-approach-checklist@9`.
-- **Taken**: `round_capped` for a plan review, `PLAN_ROUND_CAP` 2 a task.
-- **Reopens**: a plan round past the cap run unrefused.
-
 ## A round count's start: the task's, or its own (2026-12-10 to 2026-12-16, 477 T342, T581, T601)
 
 - **Weighed**: a plan round counted through the task's earlier settled rounds and a spec pass running on past its FAITHFUL,
@@ -194,14 +196,6 @@
     trigger's 5.
 - **Reopens**: a stop this card no longer covers (a green-gate, occasion, one-unit or glyph round) being sent to the arbiter
   as if it were one of its rules.
-
-## An accepted spec that changes: the count goes on, or begins again (2026-09-12, 503 T43)
-
-- **Weighed**: five rounds for the life of a spec, against five for each time it is brought to acceptance.
-- **Taken**: `round_capped`, begun again. The GM ruled it (`specs/503-top-level-tidy/rulings-2026-09-12.md`), for
-  the reason why.md gives.
-- **Reopens**: a spec accepted and changed again whose rounds, added up, pass ten, in more than 1 of the last 50 landed tasks (a
-  GUESS).
 
 ## Rules the code carried and the card did not state (2026-12-25, 528 T52)
 

@@ -1,8 +1,8 @@
 // The carried claims findings and the known drifts a landing records are filed onto `staging`, because a landing writes no
 // tracked file onto main. The first pass and the claims wait run `claims carry` and `claims known` in the landing's tree, which
-// write their rows there (`claims-carried.jsonl` with a new open task's own file, `gm-review.jsonl` with the GM's box). Each row
+// write their rows there (`claims-carried.jsonl` with a new open task's own file, a drift's with its task). Each row
 // HEAD lacks is then read off, those files are put back as HEAD holds them, and the rows are written again by the same writers
-// (`claims::carry_keys`, `gm_review::add_row`) in a scratch tree at `staging`'s tip, so a new task takes the next id of
+// (`claims::carry_keys`, `rulings::append`) in a scratch tree at `staging`'s tip, so a new task takes the next id of
 // `staging`'s tasks and not of the landing's. That commit goes onto `staging` by the filing's own steps
 // (`file_staged::file_rows`) and reaches main with the next batch.
 //
@@ -15,6 +15,7 @@
 use std::collections::{BTreeSet, HashSet};
 use std::path::Path;
 
+use l7r_records::features::{lookup, rulings};
 use serde_json::Value;
 
 use super::Land;
@@ -33,13 +34,17 @@ impl Land {
             return Ok(());
         }
         let mut rows: Vec<(String, Value)> = Vec::new();
-        for rel in paths.iter().filter(|p| {
-            std::path::Path::new(p)
-                .extension()
-                .is_some_and(|e| e == "jsonl")
-        }) {
+        let holds = |rel: &str, text: &str| {
+            if rel.ends_with(CARRIED) {
+                text.to_owned()
+            } else {
+                rulings::in_file(rel, text)
+            }
+        };
+        for rel in paths {
             let now = std::fs::read_to_string(self.root.join(rel)).unwrap_or_default();
-            let was = self.at_head(rel)?.unwrap_or_default();
+            let now = holds(rel, &now);
+            let was = holds(rel, &self.at_head(rel)?.unwrap_or_default());
             let before: HashSet<&str> = was.lines().collect();
             for line in now.lines() {
                 if line.trim().is_empty() || before.contains(line) {
@@ -113,29 +118,21 @@ impl Land {
             return Ok(Some(format!("no scratch tree: {}", out.trim())));
         }
         for (rel, row) in rows {
-            let d = scratch
-                .join(rel)
-                .parent()
-                .map(Path::to_path_buf)
-                .unwrap_or_default();
+            // the feature's directory, or the standalone tasks' home, whichever file of it the row stands in
+            let home = lookup::holder_of(rel).unwrap_or_default();
+            let d = scratch.join(&home);
             // the standalone tasks' home stands whether or not its folder does: git keeps no empty one
             if l7r_records::features::lookup::is_home_dir(&d) {
                 std::fs::create_dir_all(&d).map_err(|e| e.to_string())?;
             }
-            // a carried finding needs the tasks its box goes among; the GM's queue takes a row of a feature that has none yet
+            // a carried finding needs the tasks its box goes among; a drift's row stands in a feature that has none yet
             let (held, want) = if rel.ends_with(CARRIED) {
                 (
                     l7r_records::features::spec_dir::has_tasks(&d),
                     Path::new(rel).with_file_name("tasks.md"),
                 )
             } else {
-                (
-                    d.is_dir(),
-                    Path::new(rel)
-                        .parent()
-                        .unwrap_or(Path::new(""))
-                        .to_path_buf(),
-                )
+                (d.is_dir(), home.into())
             };
             if !held {
                 return Ok(Some(format!("staging holds no {}", want.display())));
@@ -158,9 +155,7 @@ impl Land {
                 }
                 l7r_gate_claims::claims::carry_keys(&d, "", &keys, ruling).map(drop)
             } else {
-                l7r_gate_reviews::reviews::gm_review::add_row(&d, row)
-                    .map(drop)
-                    .map_err(|e| e.to_string())
+                rulings::append(&d, row, &l7r_base::pyjson::dumps(row, None, false)).map(drop)
             };
             if let Err(why) = wrote {
                 return Ok(Some(format!("{rel}: {why}")));

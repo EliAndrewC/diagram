@@ -113,6 +113,30 @@ fn a_task_with_an_open_question_is_not_handed_in_until_it_is_answered() {
     assert_eq!(files(&w, &w.tip(STAGING)), [CLOSED]);
 }
 
+// Would catch: a ruling recorded on S2 while its builder writes its plan section stopping the hand-in, or either one lost.
+#[test]
+fn a_ruling_filed_on_a_task_being_worked_is_handed_in_with_its_plan() {
+    let w = World::new("flow-standalone-ruled");
+    filed(&w);
+    let filing = w.root.parent().unwrap().join("filing");
+    let row = serde_json::json!({"trigger": "ask:S2-stuck", "ruling": "continue"});
+    let home = filing.join("specs/open/standalone-tasks");
+    l7r_records::features::rulings::append(&home, &row, &row.to_string()).unwrap();
+    git(&filing, &["commit", "-qam", "arbiter: ask:S2-stuck"]);
+    let ruled = git(&filing, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, ruled.trim()]);
+    let plan = "### S2 (it)\n\n- **Approach**: the builder's own.\n";
+    put(&w.tree, WORK, "the standalone task's work\n");
+    put(&w.tree, OPEN, &format!("{OWN}\n{plan}"));
+    handed(&hand_in_as(&w, "S2: the flow's work\n\nDecisions: none"));
+    let tip = w.tip(STAGING);
+    assert_eq!(files(&w, &tip), [CLOSED]);
+    let closed = git(&w.root, &["show", &format!("{tip}:{CLOSED}")]);
+    assert!(closed.contains(plan), "{closed}");
+    let held = l7r_records::features::rulings::in_file(CLOSED, &closed);
+    assert_eq!(held, format!("{row}\n"), "{closed}");
+}
+
 // S2's hand-in from the pool tree with the message `msg`.
 fn hand_in_as(w: &World, msg: &str) -> Reply {
     let var = |name: &str| match name {
@@ -129,6 +153,14 @@ fn a_standalone_task_ejected_is_open_again() {
     let (_, tip) = handed_in(&w);
     let lane = w.lane();
     git(&lane, &["checkout", "-q", "--detach", STAGING]);
+    // a ruling recorded on the finished task stays with it
+    let row = serde_json::json!({"trigger": "ask:S2-red", "ruling": "continue"});
+    let home = lane.join("specs/open/standalone-tasks");
+    let at = l7r_records::features::rulings::append(&home, &row, &row.to_string()).unwrap();
+    assert_eq!(at, lane.join(CLOSED));
+    git(&lane, &["commit", "-qam", "arbiter: ask:S2-red"]);
+    let ruled = git(&lane, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, ruled.trim()]);
     let e = Ejection {
         branch: STAGING.to_owned(),
         change: tip.clone(),
@@ -143,7 +175,10 @@ fn a_standalone_task_ejected_is_open_again() {
     eject(&lane, "2026-12-24T11:11:46Z", &e).unwrap();
     assert_eq!(files(&w, &w.tip(STAGING)), [OPEN]);
     let again = git(&w.root, &["show", &format!("{STAGING}:{OPEN}")]);
-    assert_eq!(again.trim(), OWN.trim());
+    let own = l7r_records::features::rulings::above(&again);
+    assert_eq!(own.trim(), OWN.trim());
+    let held = l7r_records::features::rulings::in_file(OPEN, &again);
+    assert_eq!(held, format!("{row}\n"));
     let open = l7r_queue::builder_queue::repairs::open(&w.common);
     assert_eq!(open[0].tasks, ["S2"]);
 }

@@ -1,5 +1,5 @@
 // `l7r-gate arbiter`: the round arbiter's rulings and tripwires, for the shell and the make targets, and the verdict reads that the
-// review gate asks. New rulings and fix rows are written to `arbiter.jsonl` by this crate alone (a task's move copies rows, and an
+// review gate asks. New rulings and fix rows are written by this crate alone, where `rulings` puts them (a task's move copies rows, and an
 // ejection takes them out), and a ruling that lifts a hold takes it out of the owed file under the lock that `trip` takes, so that
 // the guards and this command never race.
 
@@ -14,6 +14,7 @@ use l7r_base::pyjson;
 use l7r_base::sha256;
 use l7r_check_rounds::checks::arbiter as core;
 use l7r_hooks::guards::house_style_hooks::americanize_json;
+use l7r_records::features::rulings;
 use serde_json::{json, Map, Value};
 
 use crate::Reply;
@@ -189,10 +190,7 @@ pub fn spec_ruled(d: &Path) -> String {
             .map_or_else(String::new, |n| n.to_string_lossy().into_owned())
     );
     let sha = spec_body_sha(d);
-    for line in std::fs::read_to_string(d.join("arbiter.jsonl"))
-        .unwrap_or_default()
-        .lines()
-    {
+    for line in rulings::text(d).lines() {
         let Ok(r) = serde_json::from_str::<Value>(line) else {
             continue;
         };
@@ -270,10 +268,7 @@ pub fn unit_ruled(d: &Path, unit: &str, content: &str) -> String {
     if content.is_empty() {
         return String::new();
     }
-    for line in std::fs::read_to_string(d.join("arbiter.jsonl"))
-        .unwrap_or_default()
-        .lines()
-    {
+    for line in rulings::text(d).lines() {
         let Ok(r) = serde_json::from_str::<Value>(line) else {
             continue;
         };
@@ -460,15 +455,12 @@ fn build_row(
     row
 }
 
-fn append_jsonl(path: &Path, row: &Value) -> Result<(), Stop> {
-    use std::io::Write as _;
-    let line = pyjson::dumps(row, None, false) + "\n";
-    std::fs::OpenOptions::new()
-        .append(true)
-        .create(true)
-        .open(path)
-        .and_then(|mut f| f.write_all(line.as_bytes()))
-        .map_err(|e| Stop::Refused(e.to_string()))
+// `row` written with the task or the subject it is about, in feature directory `d` ([`rulings::append`]).
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_beside_its_task
+fn written(d: &Path, row: &Value) -> Result<(), Stop> {
+    let line = pyjson::dumps(row, None, false);
+    let done = rulings::append(d, row, &line);
+    done.map(|_| ()).map_err(Stop::Refused)
 }
 
 // Record a ruling: binding, one for each trigger.
@@ -544,7 +536,7 @@ fn ruling_at(
     let _ = std::fs::create_dir_all(&d);
     let value = Value::Object(row);
     // PROCESS: GM_REVIEW_AFTER_LANDING.rulings_stay_logged
-    append_jsonl(&d.join("arbiter.jsonl"), &value)?;
+    written(&d, &value)?;
     if !for_gm.is_empty() {
         gm_question(&d, &for_gm, trigger, &when)?;
     }
@@ -760,7 +752,7 @@ fn py_repr(s: &str) -> String {
 fn load_ruling(path: &str) -> Result<Value, Stop> {
     let body = std::fs::read_to_string(path).map_err(|e| Stop::Refused(e.to_string()))?;
     let parsed: Value = serde_json::from_str(&body).map_err(|e| Stop::Refused(e.to_string()))?;
-    // every string is corrected, a word in quotes too: the delta check reads arbiter.jsonl as data, where quotes exempt nothing
+    // every string is corrected, a word in quotes too: the delta check reads a ruling as data, where quotes exempt nothing
     Ok(americanize_json(&parsed))
 }
 

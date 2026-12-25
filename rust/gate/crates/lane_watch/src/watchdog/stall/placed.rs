@@ -17,7 +17,7 @@ pub fn names(text: &str, id: &str) -> bool {
 }
 
 // The texts that can place a red in tree `tree`: each feature's open boxes (`- [ ] ` lines of its `tasks.md`, the parts it is
-// split into included) and the trigger of each ruling in its `arbiter.jsonl`. An ask with no ruling yet places nothing.
+// split into included) and the trigger of each of its rulings. An ask with no ruling yet places nothing.
 #[must_use]
 pub fn placings(tree: &Path) -> Vec<String> {
     let mut out = Vec::new();

@@ -64,7 +64,7 @@ fn a_fix_takes_its_settling_and_its_commits() {
     let r = crate::checks::scratch("fy-commits");
     let fix = history(&r);
     arbiter(&r, &fix);
-    let fx = fixes(&lines(&r.join("specs/009-x/arbiter.jsonl")).unwrap());
+    let fx = fixes(&rows_in(&rulings::text(&r.join("specs/009-x"))));
     assert_eq!(fx.len(), 8);
     assert_eq!(fx[2]["status"], "open");
     assert_eq!(fx[7]["settled"], "2026-01-03T00:00:00Z");

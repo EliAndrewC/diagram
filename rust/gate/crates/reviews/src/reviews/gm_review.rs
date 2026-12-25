@@ -6,10 +6,10 @@
 // Work lands on main without waiting for the GM, so a feature lands with his review still open. This lists what waits on him: his
 // questions, by level, and the rows he may read and overturn (`listing.rs`, `explain`).
 //
-// New rows of `specs/open/features/<f>/gm-review.jsonl`, and the GM's box in `tasks.md` with them (`ensure_box`), are written here; `make
-// claims-known` calls it in process (`add_row`). Two others write there: a task's move copies its rows to the successor feature, and `make
-// tick` ticks the box where no row waits. No question is a row of that file: each stands in the one list outside git
-// (`l7r_records::gm_questions`), and an old question row is passed over here.
+// NO NEW ROW OF `specs/open/features/<f>/gm-review.jsonl` IS WRITTEN: an accepted finding and a known drift stand where a ruling does
+// (`l7r_records::features::rulings`), and each question in the one list outside git (`l7r_records::gm_questions`), an old question row
+// passed over here. The rows that stand are still listed, copied to the successor by a task's move, and marked by his review; `make tick`
+// ticks the box where no row waits.
 //
 // A refusal is `gm-review: refused - <why>`, a feature with no directory `gm-review: no specs/open/features/<f>* directory`, and any other failure (a
 // row that is no JSON object, a write that failed) a `Traceback` line; each exits 1.
@@ -30,7 +30,7 @@ use l7r_base::names::{key_of, STANDALONE};
 use l7r_base::py_text::split;
 use l7r_base::pyjson::dumps;
 use l7r_gate_core::spec_dir;
-use l7r_records::features::{self, lookup};
+use l7r_records::features::{self, lookup, rulings};
 use l7r_records::gm_questions::is_question_row;
 use serde_json::{json, Map, Value};
 
@@ -117,16 +117,6 @@ fn line(row: &Value) -> String {
     dumps(row, None, false) + "\n"
 }
 
-fn append(d: &Path, row: &Value) -> R<()> {
-    let f = d.join(ROWS);
-    let done = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(&f)
-        .and_then(|mut fh| fh.write_all(line(row).as_bytes()));
-    wrote(&f, done)
-}
-
 fn write_rows(d: &Path, rs: &[Value]) -> R<()> {
     let f = d.join(ROWS);
     let done = std::fs::write(&f, rs.iter().map(line).collect::<String>());
@@ -148,18 +138,6 @@ fn any_open(rs: &[Value]) -> R<bool> {
     Ok(false)
 }
 
-// Appends `row` to the feature's `gm-review.jsonl` and adds the GM's review box with it; true when the box was added or reopened.
-//
-// # Errors
-//
-// The file cannot be written, its bytes or the feature's tasks are not UTF-8, a row is no JSON object, or the feature's name holds no
-// number.
-// PROCESS: GM_REVIEW_AFTER_LANDING.rows_by_tool
-pub fn add_row(d: &Path, row: &Value) -> R<bool> {
-    append(d, row)?;
-    ensure_box(d)
-}
-
 // Adds the GM's review box to `tasks.md` when the feature has an open row and no box yet, or opens a ticked one again, whatever stands
 // after its command; true when it did either. A feature with no `tasks.md` is given one that holds the box alone, which the state rule
 // counts as no task (`gm_box_alone`). The standalone tasks' home is no feature and never closes, so it has no box: `make gm-review` lists
@@ -167,7 +145,8 @@ pub fn add_row(d: &Path, row: &Value) -> R<bool> {
 //
 // # Errors
 //
-// As [`add_row`].
+// The file cannot be written, its bytes or the feature's tasks are not UTF-8, a row is no JSON object, or the feature's name holds no
+// number.
 // PROCESS: GM_REVIEW_AFTER_LANDING.box_follows_rows
 pub fn ensure_box(d: &Path) -> R<bool> {
     if lookup::is_home_dir(d) || !any_open(&rows(d)?)? {
@@ -233,13 +212,11 @@ fn merged(r: &Value, extra: &[(&str, Value)]) -> R<Value> {
 // PROCESS: GM_REVIEW_AFTER_LANDING.rows_by_tool
 fn accept(d: &Path, finding: &str, reason: &str) -> R<Value> {
     if split(reason).len() < 2 {
-        return Err(Raised::Refused(
-            "REASON needs two words or more - the GM reads it".to_owned(),
-        ));
+        return Err(Raised::Refused("REASON needs two words or more".to_owned()));
     }
     let row = json!({"kind": "accepted", "finding": finding, "why": reason, "utc": utc_now()});
-    append(d, &row)?;
-    ensure_box(d)?;
+    // it asks the GM nothing, so it stands with its task or by its words, and opens no box
+    rulings::append(d, &row, line(&row).trim_end()).map_err(Raised::Refused)?;
     Ok(row)
 }
 
@@ -529,7 +506,7 @@ fn run(args: &[String], ctx: &Ctx) -> R<Reply> {
         (Some("accept"), 4) => {
             accept(&feature(ctx.root, a[1])?, a[2], a[3])?;
             said(
-                "accept: recorded - a row the GM may read and overturn (make gm-review)\n"
+                "accept: recorded with its task, or by its words in rulings/ (it asks the GM nothing)\n"
                     .to_owned(),
             )
         }

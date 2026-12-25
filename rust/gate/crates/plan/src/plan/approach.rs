@@ -653,7 +653,7 @@ pub(super) fn ruled_for(
     Some(owe_all(root, &name, &own, trigger, "B", now))
 }
 
-// Whether the ruling of `trigger` still stands for `task` of feature `name`: a ruling row of `dir`'s arbiter.jsonl for the trigger names
+// Whether the ruling of `trigger` still stands for `task` of feature `name`: a ruling of `dir` on the trigger names
 // the task in its `tasks`, or the trigger is an hour ruling of that feature. A red gate's ruling naming no tasks cannot be told to stand
 // for any one task - whichever task was active was charged - so only the withdrawal's recorded reason vouches for it.
 // PROCESS: TASK_APPROACH_ANSWERED.misfiled_withdrawn
@@ -661,7 +661,7 @@ fn stands(dir: &Path, name: &str, task: &str, trigger: &str) -> bool {
     if trigger.starts_with(&format!("hour:{name}@")) {
         return true;
     }
-    let log = std::fs::read_to_string(dir.join("arbiter.jsonl")).unwrap_or_default();
+    let log = l7r_records::features::rulings::text(dir);
     log.lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .filter(|r| r["trigger"] == trigger)
@@ -687,7 +687,7 @@ pub(super) fn withdraw(
         return Err(format!("{trigger} is owed by no round arbiter's ruling - answer it with {task}'s section (feature 385 D9)"));
     }
     if stands(dir, &name, task, trigger) {
-        return Err(format!("the ruling of {trigger} still stands for {task} in {}/arbiter.jsonl - answer its part B (feature 385 D9)", l7r_records::features::lookup::place_of(dir).1));
+        return Err(format!("the ruling of {trigger} still stands for {task} in {} - answer its part B (feature 385 D9)", l7r_records::features::lookup::place_of(dir).1));
     }
     let mut rows = owed_entries(root);
     let same = |r: &Value| r["feature"] == *name && r["task"] == task && r["trigger"] == trigger;

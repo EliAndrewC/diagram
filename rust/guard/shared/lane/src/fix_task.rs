@@ -22,7 +22,7 @@ use crate::pool_hold::run;
 // A task: its feature's number and its id.
 pub type Named = (String, String);
 
-// A fix open in a feature: the tree whose files are read, the feature's number, its `arbiter.jsonl`'s rows and the ruling's trigger.
+// A fix open in a feature: the tree whose files are read, the feature's number, its rulings' rows and the ruling's trigger.
 #[derive(Clone, Copy)]
 pub struct Fix<'a> {
     pub root: &'a Path,

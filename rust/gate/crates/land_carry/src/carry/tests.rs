@@ -470,7 +470,7 @@ fn two_trees_filed_tasks_are_carried_with_both_boxes_and_both_stubs() {
     ));
     let plan = std::fs::read_to_string(root.join("specs/451-x/plan.md")).unwrap();
     let stub = |t: &str| {
-        l7r_gate_plan::plan::template::section_for("- [ ] T10 [kind: mechanism/tooling] x")
+        l7r_gate_plan::plan::template::section_for("- [ ] T10 [kind: mechanism/tooling] a find")
             .replace("{T}", t)
     };
     for t in ["T10", "T11"] {

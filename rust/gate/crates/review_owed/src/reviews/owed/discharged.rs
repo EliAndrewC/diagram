@@ -4,7 +4,7 @@
 // `l7r-gate reviews discharge --root DIR --ruling TRIGGER UNIT...` records, for each glyph unit owed now, the accept that discharges it
 // and its kind's marks on its map as they read now (`marks::digest`: its tags and text, and the `<defs>` entries they use), in
 // `<git dir>/review-verdicts/<unit>.discharge.json`: beside the verdicts, in the clone's common git dir, which every worktree of it
-// reads. The owed lookup passes over a glyph unit whose record's ruling reads `accept` in that feature's `arbiter.jsonl` and whose
+// reads. The owed lookup passes over a glyph unit whose record's ruling reads `accept` in that feature and whose
 // kind's marks hash as recorded, and owes it again once they change, since the arbiter ruled on the marks as they were.
 //
 // The tool refuses a ruling that is no accept, and a unit not owed, not a glyph check, or with no mark of its kind to bind it to (a
@@ -41,7 +41,7 @@ fn text<'a>(v: &'a Value, k: &str) -> &'a str {
     v.get(k).and_then(Value::as_str).unwrap_or_default()
 }
 
-// `trigger`'s ruling and the feature directory (from the root) whose `arbiter.jsonl` holds it: `only` that one where given, else the
+// `trigger`'s ruling and the feature directory (from the root) that holds it: `only` that one where given, else the
 // first of every feature's (an ask is filed under the feature the session was on, not always the one it names).
 fn ruling_of(root: &Path, trigger: &str, only: Option<&str>) -> Option<(String, String)> {
     let dirs: Vec<PathBuf> = only.map_or_else(
@@ -49,7 +49,7 @@ fn ruling_of(root: &Path, trigger: &str, only: Option<&str>) -> Option<(String, 
         |d| vec![root.join(d)],
     );
     for d in dirs {
-        let log = std::fs::read_to_string(d.join("arbiter.jsonl")).unwrap_or_default();
+        let log = l7r_records::features::rulings::text(&d);
         for row in log
             .lines()
             .filter_map(|l| serde_json::from_str::<Value>(l).ok())
@@ -151,7 +151,7 @@ pub fn cli(args: &[String]) -> Reply {
     };
     let Some((feature, ruling)) = ruling_of(root, trigger, None) else {
         return refuse(format!(
-            "no feature's arbiter.jsonl holds {trigger}: name the round arbiter's ruling by its trigger"
+            "no feature's rulings hold {trigger}: name the round arbiter's ruling by its trigger"
         ));
     };
     if ruling != "accept" {

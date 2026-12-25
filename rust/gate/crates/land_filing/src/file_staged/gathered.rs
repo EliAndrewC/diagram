@@ -51,7 +51,7 @@ pub(super) fn committed(
             || report_path(p)
             || named(p, files)
             || sections::task_add_s(tree, p)?
-            // a feature's arbiter.jsonl whose only change is done rows appended
+            // a file of rulings whose only change is done rows appended
             || done_rows::settled_s(tree, p)?
         {
             mine.push(p.to_owned());
@@ -62,10 +62,13 @@ pub(super) fn committed(
     // a report's new files - report.md the first time, its report/ parts - are untracked, so the list above never names them
     let new = l7r_base::untracked::files(tree).ok_or("git could not list the untracked files")?;
     // and so are a review ledger month file a write started and a kept file opened under docs/ (`new_kept`)
-    mine.extend(
-        new.into_iter()
-            .filter(|p| report_path(p) || l7r_records::ledger::folder::is_ledger(p) || new_kept(p)),
-    );
+    // and a file of rulings that a fix's done row opened (`done_rows`)
+    for p in new {
+        let kept = report_path(&p) || l7r_records::ledger::folder::is_ledger(&p) || new_kept(&p);
+        if kept || done_rows::settled_s(tree, &p)? {
+            mine.push(p);
+        }
+    }
     mine.sort();
     // a money backfill or a crate's row index past the md-size bar is rolled over into its parts, which go into the commit; plan.md
     // and tasks.md are rolled over later, on the commit `staging` takes ([`settled`])

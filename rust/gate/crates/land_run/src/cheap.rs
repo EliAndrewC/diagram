@@ -9,7 +9,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use l7r_base::py_text::strip;
 use l7r_gate_task_tick::tick::Section;
-use l7r_records::features::splitlines;
+use l7r_records::features::{rulings, splitlines};
 
 use super::{head, name_of, py_read, rel_of, Group, Land};
 use crate::Reply;
@@ -151,7 +151,7 @@ impl Land {
         Ok(())
     }
 
-    // Every known drift the claims gate would refuse as unrecorded, recorded for the GM in its task's feature and filed onto
+    // Every known drift the claims gate would refuse as unrecorded, recorded with its task and filed onto
     // `staging`. The claims gate admits a known drift once `make claims-known` has recorded it, so the landing runs that itself.
     // PROCESS: RESEARCH_CLAIMS_CHECKED.known_drift_recorded
     pub(super) fn file_known(&self) -> Result<(), String> {
@@ -159,15 +159,23 @@ impl Land {
         // ...not its "no known drift is unrecorded"
         if rc == 0 && out.contains("claims-known: recorded") {
             self.say(&format!("land: {}", strip(&out)));
-            let mut paths = self.each_spec("gm-review.jsonl");
-            paths.extend(self.each_spec("tasks.md"));
+            let paths = self.changed_rulings()?;
             // onto `staging`, never the landing's HEAD (`carry_filed.rs`); at a hand-in left for its commit
             self.file_records(
                 &paths,
-                "known drifts recorded for the GM's review (make land, feature 430 T06)",
+                "known drifts recorded with their tasks (make land, feature 430 T06)",
             )?;
         }
         Ok(())
+    }
+
+    // The files a ruling or a known drift stands in ([`rulings`]) that differ from HEAD, relative to the root.
+    fn changed_rulings(&self) -> Result<Vec<String>, String> {
+        let status = ["git", "status", "--porcelain", "-uall", "--", "specs"];
+        let (_, said) = self.run(&status, &[])?;
+        let paths = said.lines().filter_map(|l| l.trim_start().split_once(' '));
+        let paths = paths.map(|(_, path)| path.trim().to_owned());
+        Ok(paths.filter(|p| rulings::is_place(p)).collect())
     }
 
     // Every spec directory's `file` that exists, in either layout of `specs/`, relative to the root and sorted.

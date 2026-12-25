@@ -7,7 +7,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_records::features::lookup;
+use l7r_records::features::{lookup, rulings};
 
 const STAGING: &str = "refs/heads/staging";
 
@@ -27,21 +27,37 @@ pub(super) fn carried(d: &Path) -> (String, String) {
     (tasks, read(super::RECORD).unwrap_or_default())
 }
 
-// The text of each feature's `gm-review.jsonl` on `staging`, directly under `specs/` or under `specs/closed/features/`, in the
-// repository `root` stands in.
+// The text of each file that holds a known drift on `staging`, in the repository `root` stands in: its task's own or its subject's, and
+// each feature's `gm-review.jsonl` of before, in either layout.
 // PROCESS: LANDING_WRITES_NO_TRACKED_FILE.filed_claims_row_answers
 pub(super) fn gm_reviews(root: &Path) -> Vec<String> {
+    // a drift's row in its task's own file, or in its subject's
+    let named = format!("\"kind\": \"{}\"", super::KNOWN_KIND);
+    let holding = git(root, &["grep", "-l", "-F", &named, STAGING, "--", "specs"]);
+    let drifts: Vec<&str> = holding
+        .lines()
+        .filter_map(|l| Some(l.split_once(':')?.1))
+        .filter(|f| rulings::is_place(f))
+        .collect();
     git(
         root,
         &["ls-tree", "-r", "--name-only", STAGING, "--", "specs"],
     )
     .lines()
     .filter(|f| {
-        lookup::read(f).is_some_and(|r| r.file == "gm-review.jsonl")
+        drifts.contains(f)
+            || lookup::read(f).is_some_and(|r| r.file == "gm-review.jsonl")
             || f.strip_suffix("/gm-review.jsonl")
                 .is_some_and(|d| lookup::is_home_dir(Path::new(d)))
     })
-    .map(|f| git(root, &["show", &format!("{STAGING}:{f}")]))
+    .map(|f| {
+        let text = git(root, &["show", &format!("{STAGING}:{f}")]);
+        if rulings::is_place(f) {
+            rulings::in_file(f, &text)
+        } else {
+            text
+        }
+    })
     .collect()
 }
 

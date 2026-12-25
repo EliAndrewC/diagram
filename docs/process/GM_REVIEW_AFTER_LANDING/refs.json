@@ -115,10 +115,6 @@
     },
     {
       "file": "rust/gate/crates/reviews/src/reviews/gm_review.rs",
-      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.rows_by_tool"
-    },
-    {
-      "file": "rust/gate/crates/reviews/src/reviews/gm_review.rs",
       "citation": "// PROCESS: `GM_REVIEW_AFTER_LANDING`"
     },
     {
@@ -287,6 +283,10 @@
     {
       "file": "docs/process/GM_REVIEW_AFTER_LANDING/criteria.md",
       "name": ".claude/agents/escalation-check.md"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/history.md",
+      "name": "S1526"
     },
     {
       "file": "docs/process/GM_REVIEW_AFTER_LANDING/history.md",

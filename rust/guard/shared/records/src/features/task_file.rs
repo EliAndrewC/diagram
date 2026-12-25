@@ -26,6 +26,7 @@ use super::archive::tasks_parts;
 use super::lookup::{
     self, in_open_feature, is_feature_id, is_task_id, same_number, task_file, At, Feature, Folder,
 };
+use super::rulings;
 use super::task_view::{VERIFY, WITHDRAWN};
 use super::work_type;
 
@@ -172,7 +173,8 @@ pub fn read(name: &str, text: &str) -> Result<TaskFile, Vec<String>> {
         others: others
             .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
             .collect(),
-        text: rest.strip_prefix('\n').unwrap_or(rest).to_owned(),
+        // the rulings that close a task's file are no part of what it says of itself
+        text: rulings::above(rest.strip_prefix('\n').unwrap_or(rest)).to_owned(),
     })
 }
 

@@ -86,7 +86,7 @@ pub fn cited(line: &str) -> Vec<String> {
     out
 }
 
-// `(trigger, tooling_fix)` of every arbiter tooling fix open in an `arbiter.jsonl`'s `rows`: a row whose `fix` is `open` and that holds a
+// `(trigger, tooling_fix)` of every arbiter tooling fix open in a feature's rulings, `rows`: a row whose `fix` is `open` and that holds a
 // tooling fix, until a `done` or `declined` row names its trigger in `fix_of`. The gate and the builders' queue both read it here, so a
 // lane repair waits on the same open fixes the gate counts.
 #[must_use]
@@ -338,13 +338,11 @@ pub fn rulings_at(root: &Path, d: &Path) -> Map<String, Value> {
     out
 }
 
-// `{trigger: its ruling}` of the feature directory `d`'s own `arbiter.jsonl`.
+// `{trigger: its ruling}` of the feature directory `d`'s own rulings ([`l7r_records::features::rulings`]).
 #[must_use]
 pub fn rulings_of(d: &Path) -> Map<String, Value> {
     let mut out = Map::new();
-    for line in l7r_base::py_text::py_lines(
-        &std::fs::read_to_string(d.join("arbiter.jsonl")).unwrap_or_default(),
-    ) {
+    for line in l7r_base::py_text::py_lines(&l7r_records::features::rulings::text(d)) {
         if let Ok(row) = serde_json::from_str::<Value>(line) {
             if let Some(t) = row.get("trigger").map(py_text) {
                 out.insert(t, row);

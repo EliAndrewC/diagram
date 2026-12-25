@@ -104,9 +104,7 @@ fn a_discharge_is_refused_unless_an_accept_binds_an_owed_glyph_units_marks() {
         assert_eq!(got.code, 1, "{args:?}");
         got.stderr
     };
-    assert!(
-        why(&["--ruling", "ask:none", KILN]).contains("no feature's arbiter.jsonl holds ask:none")
-    );
+    assert!(why(&["--ruling", "ask:none", KILN]).contains("no feature's rulings hold ask:none"));
     assert!(why(&["--ruling", "ask:c", KILN])
         .contains("ask:c ruled continue: only an accept discharges"));
     let other = all_owed(&r)

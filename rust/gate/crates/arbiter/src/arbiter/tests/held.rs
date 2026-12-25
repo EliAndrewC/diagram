@@ -119,7 +119,7 @@ fn a_plan_round_is_ruled_in_the_builder_s_tree_that_holds_its_task() {
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
         r.stdout.contains(&format!(
-            "recorded in 489-next's arbiter.jsonl of {}",
+            "recorded in specs/489-next/rulings/round-spec-fidelity-plan-489-next-T78.jsonl of {}",
             b1.display()
         )),
         "{}",
@@ -131,7 +131,7 @@ fn a_plan_round_is_ruled_in_the_builder_s_tree_that_holds_its_task() {
         r.stdout
     );
     assert!(rulings_of(&b1.join("specs/489-next")).contains_key(ROUND));
-    assert!(!coord.join("specs/489-next/arbiter.jsonl").exists());
+    assert!(rulings_of(&coord.join("specs/489-next")).is_empty());
     assert_eq!(owed_at(&m.join(".git")), json!({}));
     // ruled there, so asked again from any tree it is already ruled, alone or in a batch
     let again = run(&coord, &["ruled", ROUND, &file, "--as", "round-arbiter"]);
@@ -166,8 +166,10 @@ fn a_plan_ask_naming_a_held_task_is_bundled_and_ruled_there() {
     let r = run(&coord, &["ruled", ask, &file, "--as", "round-arbiter"]);
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
-        r.stdout
-            .contains(&format!("arbiter.jsonl of {}", b1.display())),
+        r.stdout.contains(&format!(
+            "rulings/489-t78-third-round.jsonl of {}",
+            b1.display()
+        )),
         "{}",
         r.stdout
     );

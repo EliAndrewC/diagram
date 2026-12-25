@@ -135,7 +135,7 @@ fn an_owed_part_b_holds_the_set_down_until_the_arbiter_rules() {
     assert_eq!(down(&root, &[]).code, 2);
     std::fs::write(&arbiter, "{\"utc\": \"2026-10-21T19:40:00Z\"}\n").unwrap();
     assert_eq!(down(&root, &[]).code, 0);
-    std::fs::write(&arbiter, "{\"utc\": \"2026-10-21T19:40:00Z\"}\n[1]\n").unwrap();
+    std::fs::write(&arbiter, "[1]\n{\"utc\": \"2026-10-21T19:40:00Z\"}\n").unwrap();
     assert!(down(&root, &[])
         .stderr
         .contains("AttributeError: 'list' object"));

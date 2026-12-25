@@ -1,7 +1,8 @@
 // The records that still bind a moved task, carried with it:
 //
-// - THE RULINGS AND REVIEWS: each line of the closing feature's `arbiter.jsonl` and `gm-review.jsonl` that names a moved task is copied
-//   into the same file of each successor holding a task it names. A task is named bare (`T241`, read as the closing feature's), qualified
+// - THE RULINGS AND REVIEWS: each ruling of the closing feature and each line of its `gm-review.jsonl` that names a moved task is copied
+//   into each successor holding a task it names, a ruling where `rulings` puts it there. One that stands in a moved task's own file goes
+//   with that file. A task is named bare (`T241`, read as the closing feature's), qualified
 //   (`477 T241`, `477:T241`, or `477-T241` as an ask's trigger writes it) or as a plan unit's (`plan:477-lane-builder-followups#T241`).
 //   The copy's bare references are qualified, and a `moved_from` names the closing feature and the old references. The old line stays as
 //   history. A question to the GM is not copied: the project's one list has it (`l7r_records::gm_questions`). A RULING'S FIX ROWS GO WITH IT: the `fix_of` rows of a copied ruling, which need name no moved task, are copied beside it.
@@ -18,6 +19,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_reviews::reviews::closing::landing;
 use l7r_records::features::tasks::id_key;
+use l7r_records::features::{rulings, task_view};
 use l7r_records::gm_questions::is_question_row;
 use serde_json::{json, Value};
 
@@ -27,7 +29,7 @@ use crate::re;
 use crate::write_file;
 
 // The two record files of a feature's directory whose lines are copied.
-pub(crate) const FILES: [&str; 2] = ["arbiter.jsonl", "gm-review.jsonl"];
+pub(crate) const FILES: [&str; 2] = [rulings::OLD, "gm-review.jsonl"];
 
 // The moved tasks `text` names, each key (`T2`) to its id as written (`T02`): bare, qualified by the closing feature's number, or
 // after its directory name's `#`, or in its whole id (`F477.T2`).
@@ -78,12 +80,33 @@ fn qualified(v: &Value, closing: &str, moved: &Moved) -> Value {
     }
 }
 
+// The closing feature `d`'s rulings, but those that stand in a moved task's own file and go with it.
+fn unmoved(d: &Path, moved: &Moved) -> String {
+    let own: Vec<String> = task_view::of_dir(d)
+        .iter()
+        .filter(|f| moved.contains_key(&id_key(task_view::own_id(f))))
+        .map(|f| {
+            let text = std::fs::read_to_string(task_view::on_disk(d, f)).unwrap_or_default();
+            rulings::in_file(&f.path, &text)
+        })
+        .collect();
+    let all = rulings::text(d);
+    let kept = all
+        .lines()
+        .filter(|l| !own.iter().any(|o| o.lines().any(|r| r == *l)));
+    kept.flat_map(|l| [l, "\n"]).collect()
+}
+
 // The closing feature `d`'s record lines naming a moved task, copied into each successor of `dirs` holding one; how many copies.
 pub(crate) fn copied(d: &Path, dirs: &[PathBuf], moved: &Moved) -> Result<usize, String> {
     let (closing, slug) = (number(d), dir_name(d));
     let mut n = 0;
     for file in FILES {
-        let text = std::fs::read_to_string(d.join(file)).unwrap_or_default();
+        let text = if file == rulings::OLD {
+            unmoved(d, moved)
+        } else {
+            std::fs::read_to_string(d.join(file)).unwrap_or_default()
+        };
         let mut into: BTreeMap<String, String> = BTreeMap::new();
         // the fixes pending on a task ticked here: done, which the successor cannot read once this directory is gone
         let ticked = landing::ticked_by_task(d);
@@ -135,6 +158,13 @@ pub(crate) fn copied(d: &Path, dirs: &[PathBuf], moved: &Moved) -> Result<usize,
             let Some(add) = into.remove(&number(dir)) else {
                 continue;
             };
+            if file == rulings::OLD {
+                for line in add.lines() {
+                    let row = serde_json::from_str(line).unwrap_or_default();
+                    rulings::append(dir, &row, line)?;
+                }
+                continue;
+            }
             let mut was = std::fs::read_to_string(dir.join(file)).unwrap_or_default();
             if !was.is_empty() && !was.ends_with('\n') {
                 was.push('\n');

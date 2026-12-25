@@ -312,13 +312,10 @@ fn an_arbiter_s_repair_reads_its_ruling_s_row_and_the_stop_line_s_attempts() {
         r1.command(),
         "make builder-brief T=T13 F=461 KIND=fix REPAIR=r1"
     );
-    // a batch no stop line names reads no attempts; a file no row of which holds the trigger is named alone
+    // a batch no stop line names reads no attempts; where no row holds the trigger the feature is named alone
     assert!(r2.attempts.is_empty());
     put(&rulings, "{\"trigger\": \"ask:other\"}\n");
-    assert_eq!(
-        open(&common)[0].ruling,
-        "specs/461-landing-lane/arbiter.jsonl"
-    );
+    assert_eq!(open(&common)[0].ruling, "specs/461-landing-lane");
 }
 
 // A `make lane-eject` repair is filed under the ejected change's feature, but its lane ask's ruling is recorded under the lane's feature

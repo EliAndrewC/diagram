@@ -104,7 +104,7 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   `continue` or `process-fault`); the claims triage's reply; and the task's commits held to its opening check's scope, comment lines
   alone outside the ident's directory, since a code change there is a guard's or a check's behavior, outside the conversion kind. The
   records make targets write are in scope whatever they change: the feature's `tasks.md`, `plan.md`, `plan-review.json` and
-  `arbiter.jsonl` with their parts and archives, and the claims triages' indexes (`FEATURE_RECORDS`, `FEATURE_RECORD_DIRS` and
+  `arbiter.jsonl` with their parts and archives, the rulings of `rulings/`, and the claims triages' indexes (`FEATURE_RECORDS`, `FEATURE_RECORD_DIRS` and
   `PROCESS_RECORDS` in `rust/guard/shared/records/src/procedure.rs`). The check knows a target's write from a hand edit by the path
   alone, so a hand edit of one passes here; the hold on edits of a plan's text and the tick's checks of a task line stand behind it.
   The task's commits are those whose subject opens with its id (a `(fix round N)` among them), read from where its branch left the

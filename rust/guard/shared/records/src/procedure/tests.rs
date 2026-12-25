@@ -6,7 +6,7 @@ use super::{
     DIR, LISTED,
 };
 
-// A conversion's own records: the feature's in its directory, with the archive's `-done` files and the three directories the roll-over
+// A conversion's own records: the feature's in its directory, with the archive's `-done` files the rulings' directory and the three the roll-over
 // and the archive write, and the two claims triages'.
 // Asserts PROCEDURE_BY_TASK_KIND.one_decision_in_scope.
 #[test]
@@ -20,6 +20,7 @@ fn a_conversion_s_own_records_are_its_feature_s_and_the_two_triages() {
             "specs/9001-x/plan-done.md",
             "specs/9001-x/tasks-done.md",
             "specs/9001-x/arbiter.jsonl",
+            "specs/9001-x/rulings/",
             "specs/9001-x/plan/",
             "specs/9001-x/tasks/",
             "specs/9001-x/archive/",
@@ -35,7 +36,7 @@ fn a_conversion_s_own_records_are_its_feature_s_and_the_two_triages() {
     for dir in ["specs/open/features/9001-x", "specs/closed/features/9001-x"] {
         let listed = conversion_records(dir);
         assert_eq!(listed[0], format!("{dir}/tasks.md"));
-        assert_eq!(listed[8], format!("{dir}/archive/"));
+        assert_eq!(listed[9], format!("{dir}/archive/"));
         assert!(listed.iter().all(|r| is_conversion_record("9001-x", r)));
     }
 }

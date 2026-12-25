@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 use l7r_base::layout;
 use l7r_base::py_text::{fmt_g, split, strip};
 use l7r_base::pyjson::{dumps, py_str};
-use l7r_records::features::splitlines;
+use l7r_records::features::{rulings, splitlines};
 use serde_json::{json, Map, Value};
 
 use crate::{git, now_secs, raised, read_strict, reply, utc_text, Reply};
@@ -186,7 +186,10 @@ fn unruled(root: &Path, feature: &str) -> Result<Option<String>, String> {
         return Ok(None);
     };
     let since = utc_key(last.get("utc"));
-    for row in rows(&d.join("arbiter.jsonl"))? {
+    for raw in splitlines(&rulings::text(&d)) {
+        let Some(row) = row_of(raw)? else {
+            continue;
+        };
         if utc_key(row.get("utc")) >= since {
             return Ok(None);
         }
@@ -304,8 +307,8 @@ fn under_cap(root: &Path, feature: &str, env: Env) -> Result<Option<String>, Str
     }
     let since = since_start(root, feature)?;
     // read line by line, so that a row that is no object raises only where no ruling stands before it
-    for raw in lines_of(&dir_of(root, feature).join("arbiter.jsonl"))? {
-        let Some(row) = row_of(&raw)? else {
+    for raw in splitlines(&rulings::text(&dir_of(root, feature))) {
+        let Some(row) = row_of(raw)? else {
             continue;
         };
         let trigger = row.get("trigger").map_or_else(String::new, py_str);

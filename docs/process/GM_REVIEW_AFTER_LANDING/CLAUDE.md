@@ -1,8 +1,9 @@
 Work lands before the GM reviews it, and what waits for him reaches one queue through one door
 
-- `rows_by_tool`: a row of a feature's `gm-review.jsonl` is a finding accepted with a reason (`make accept F= FINDING= REASON=`) or a
-  known drift (`make claims-known`), written by those tools, never by hand. A question to the GM is no row of it.
-- `rulings_stay_logged`: every other ruling and fix of the round arbiter stays in `arbiter.jsonl`.
+- `rows_by_tool`: a finding accepted with a reason (`make accept F= FINDING= REASON=`) and a known drift (`make claims-known`) are written
+  by those tools, never by hand, and ask him nothing: each stands where a ruling does. A feature's `gm-review.jsonl` takes no new row.
+- `rulings_stay_logged`: every other ruling and fix of the round arbiter stays with its task
+  (`ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_beside_its_task`).
 - `for_gm_asked`: a ruling asks the GM in its `for_gm` field. One whose `why` or `what` hands him a decision without it is refused;
   put the question in `for_gm`. A fix the session declines becomes a question by itself.
 - `one_list_outside_git`: every question to him stands on one list for the whole project, in the git common directory, never in a

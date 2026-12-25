@@ -5,7 +5,7 @@
 // and tooling fix, verbatim - rides in it.
 
 use std::fmt::Write as _;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
@@ -64,10 +64,9 @@ pub(super) fn cited(bodies: &[&str]) -> Vec<String> {
     keys
 }
 
-// Every record of a ruling log, the lines that are not JSON objects left out.
-fn records(path: &Path) -> Vec<Map<String, Value>> {
-    std::fs::read_to_string(path)
-        .unwrap_or_default()
+// Every record of feature directory `d`'s rulings, the lines that are not JSON objects left out.
+fn records(d: &Path) -> Vec<Map<String, Value>> {
+    l7r_records::features::rulings::text(d)
         .lines()
         .filter_map(|l| serde_json::from_str::<Map<String, Value>>(l).ok())
         .collect()
@@ -86,22 +85,21 @@ fn shown(m: &Map<String, Value>, file: &str) -> String {
     format!("Recorded in `{file}`:\n\n{fields}")
 }
 
-// `rulings.md`: for each `ask:` key the blocks cite, every record of it - from the reviewed feature's own `arbiter.jsonl`, else from
-// whichever other feature's log holds it - or a line saying no log does, so the reviewer can tell "not recorded" from "not cited".
+// `rulings.md`: for each `ask:` key the blocks cite, every record of it - from the reviewed feature's own rulings, else from
+// whichever other feature holds it - or a line saying none does, so the reviewer can tell "not recorded" from "not cited".
 pub(super) fn rulings(spec_dir: &Path, bodies: &[&str]) -> String {
     let keys = cited(bodies);
-    let head = "# The round arbiter's rulings the blocks cite, their ruling, why, what and tooling fix from `arbiter.jsonl`, verbatim\n\n";
+    let head = "# The round arbiter's rulings the blocks cite, their ruling, why, what and tooling fix as recorded, verbatim\n\n";
     if keys.is_empty() {
         return format!("{head}(none - the blocks cite no `ask:` ruling)\n");
     }
     // The tree the feature stands in, in either specs layout.
     let root = l7r_records::features::lookup::place_of(spec_dir).0;
-    let name = |p: &Path| p.strip_prefix(&root).unwrap_or(p).display().to_string();
-    let own = spec_dir.join("arbiter.jsonl");
-    let mut logs: Vec<(String, Vec<Map<String, Value>>)> = vec![(name(&own), records(&own))];
-    let hits = |logs: &[(String, Vec<Map<String, Value>>)],
+    let own = spec_dir.to_path_buf();
+    let mut logs: Vec<(PathBuf, Vec<Map<String, Value>>)> = vec![(own.clone(), records(&own))];
+    let hits = |logs: &[(PathBuf, Vec<Map<String, Value>>)],
                 key: &str|
-     -> Option<(String, Vec<Map<String, Value>>)> {
+     -> Option<(PathBuf, Vec<Map<String, Value>>)> {
         logs.iter().find_map(|(n, rows)| {
             let got: Vec<Map<String, Value>> = rows
                 .iter()
@@ -113,19 +111,18 @@ pub(super) fn rulings(spec_dir: &Path, bodies: &[&str]) -> String {
     };
     // The other features' logs, large together, are read only when the feature's own holds no record of a cited key.
     if keys.iter().any(|k| hits(&logs, k).is_none()) {
-        let mut others: Vec<_> = l7r_records::features::feature_dirs(&root.join("specs"))
-            .into_iter()
-            .map(|d| d.join("arbiter.jsonl"))
-            .filter(|p| *p != own && p.is_file())
-            .collect();
+        let mut others = l7r_records::features::feature_dirs(&root.join("specs"));
+        others.retain(|d| *d != own);
         others.sort();
-        logs.extend(others.iter().map(|p| (name(p), records(p))));
+        logs.extend(others.into_iter().map(|d| (d.clone(), records(&d))));
     }
     let mut out = head.to_owned();
     for key in &keys {
         let _ = write!(out, "## {key}\n\n");
         match hits(&logs, key) {
-            Some((file, rows)) => {
+            Some((dir, rows)) => {
+                let at = l7r_records::features::rulings::found(&dir, key);
+                let file = at.map(|(file, _)| file).unwrap_or_default();
                 for row in &rows {
                     out.push_str(&shown(row, &file));
                     out.push('\n');
@@ -134,7 +131,7 @@ pub(super) fn rulings(spec_dir: &Path, bodies: &[&str]) -> String {
             None => {
                 let _ = write!(
                     out,
-                    "(no record - no feature's `arbiter.jsonl` holds a ruling whose trigger is `{key}`)\n\n"
+                    "(no record - no feature holds a ruling whose trigger is `{key}`)\n\n"
                 );
             }
         }

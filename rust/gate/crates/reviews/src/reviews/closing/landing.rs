@@ -1,6 +1,6 @@
 // The state of a round-arbiter tooling fix, read from its tracked rows in the tree judged.
 //
-// The state is a row of the `arbiter.jsonl` of the feature the ruling stands in, written by the commit that carries or pends the fix.
+// The state is a row beside the ruling, written by the commit that carries or pends the fix.
 // `make builder-done ... ARBITER_FIX=` commits the done row `{fix_of, status: done, note, test, task, utc}` with the work.
 // `make arbiter-fix-done ... LANDING=<task>` files a pending row of the same fields onto `staging`, its `task` the one whose hand-in
 // carries the fix (`<feature number> <task>`, as `486 T11`). Every reader takes the rows of the tree it judges, so a fix is done where
@@ -44,7 +44,7 @@ pub fn of(d: &Path, tasks: &[String]) -> Vec<Ticked> {
     tasks.iter().map(|t| (feature.clone(), t.clone())).collect()
 }
 
-// The last `pending` row of each fix in `rows` (an `arbiter.jsonl`'s text) still open there, in the order the fixes opened.
+// The last `pending` row of each fix in `rows` (a feature's rulings) still open there, in the order the fixes opened.
 #[must_use]
 pub fn pending_in(rows: &str) -> Vec<Value> {
     let parsed: Vec<Value> = rows
@@ -66,7 +66,7 @@ pub fn pending_in(rows: &str) -> Vec<Value> {
 // [`pending_in`] of the log of the feature directory `d`.
 #[must_use]
 pub fn pending(d: &Path) -> Vec<Value> {
-    pending_in(&std::fs::read_to_string(d.join("arbiter.jsonl")).unwrap_or_default())
+    pending_in(&l7r_records::features::rulings::text(d))
 }
 
 // The task a fix's row names (`<feature number> <task>`), as `root`'s tree holds it: the one directory of that number (or that whole
@@ -167,7 +167,7 @@ fn with_fix<T>(
     pending: &[Value],
     ask: impl Fn(Fix, Option<&Ticked>) -> T,
 ) -> T {
-    let rows = std::fs::read_to_string(d.join("arbiter.jsonl")).unwrap_or_default();
+    let rows = l7r_records::features::rulings::text(d);
     let home = name(d);
     let fix = Fix {
         root,

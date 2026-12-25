@@ -148,6 +148,11 @@ fn active_records(root: &Path) -> BTreeSet<String> {
 // One changed file: its path and the bytes before and after (none: absent).
 type Change = (String, Option<Vec<u8>>, Option<Vec<u8>>);
 
+// Whether `path` is a file of rulings and nothing else. A task's own file, which the spec lint reads, is none.
+fn is_rulings(path: &str) -> bool {
+    path.ends_with(".jsonl") && l7r_records::features::rulings::is_place(path)
+}
+
 // Is a change one the gate does not see, on its path and bytes alone?
 fn plainly_unseen(change: &Change, active: &BTreeSet<String>) -> bool {
     let (path, old, new) = change;
@@ -156,8 +161,8 @@ fn plainly_unseen(change: &Change, active: &BTreeSet<String>) -> bool {
         // the review ledger's month files
         || l7r_records::ledger::folder::is_ledger(path)
         || active.contains(path)
-        // a part the active feature's tasks.md was rolled over into, a record as tasks.md is
-        || (l7r_records::features::archive::tasks_parts::is_part(path)
+        // a part the active feature's tasks.md was rolled over into, a record as tasks.md is, or a file of its rulings
+        || ((l7r_records::features::archive::tasks_parts::is_part(path) || is_rulings(path))
             && path
                 .rsplitn(3, '/')
                 .nth(2)

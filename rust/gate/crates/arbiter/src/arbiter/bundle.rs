@@ -665,7 +665,7 @@ pub(super) fn unowed_red_gate(root: &Rooted, trigger: &str) -> Option<String> {
         return None;
     }
     if core::rulings_in(root, trigger, root.reader()).contains_key(trigger) {
-        return Some(format!("{trigger} is already ruled (its feature's arbiter.jsonl) - one ruling per trigger, and nothing is owed under it"));
+        return Some(format!("{trigger} is already ruled (make arbiter-ruled recorded it) - one ruling per trigger, and nothing is owed under it"));
     }
     let red: Vec<String> = owed
         .iter()

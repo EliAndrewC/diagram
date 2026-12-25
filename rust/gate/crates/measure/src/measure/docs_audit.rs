@@ -33,12 +33,13 @@ use crate::Reply;
 
 // The citers that are history: shell `case` patterns, `*` any run of characters, `/` included, so each reads both layouts of `specs/`. The
 // spec root is cut from each, since the move writes such a pattern for the new layout, with a `?` that these do not know.
-const HISTORY: [&str; 11] = [
+const HISTORY: [&str; 12] = [
     concat!("specs", "/*/archive/*"),
     concat!("specs", "/*/plan-done.md"),
     concat!("specs", "/*/tasks-done.md"),
     concat!("specs", "/*/plan-review.json"),
     concat!("specs", "/*/arbiter.jsonl"),
+    concat!("specs", "/*/rulings/*"),
     concat!("specs", "/*/noted.jsonl"),
     concat!("specs", "/*/found.jsonl"),
     concat!("specs", "/*/report/*"),
