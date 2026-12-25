@@ -18,6 +18,10 @@
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
     {
+      "file": "scripts/gates/callgrind.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
       "file": "scripts/gates/l7r-gate.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
@@ -80,10 +84,6 @@
     {
       "file": "scripts/land-tooling.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
-    },
-    {
-      "file": "scripts/measure/callgrind.sh",
-      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
     }
   ],
   "named_by": [
@@ -105,6 +105,7 @@
     "rust/gate/crates/lane_tier/src/snapshot/untested.rs",
     "rust/guard/shared/base/src/kept_tree.rs",
     "scripts/container/setup-dev-env.sh",
+    "scripts/gates/callgrind.sh",
     "scripts/gates/l7r-gate.sh",
     "scripts/hooks/l7r-guard.sh",
     "scripts/hooks/l7r-hook",
@@ -112,7 +113,6 @@
     "scripts/hooks/lib/tool-refresh.sh",
     "scripts/hooks/lib/tool-source.sh",
     "scripts/land-tooling.sh",
-    "scripts/measure/callgrind.sh",
     "tests/hooks/test-l7r-gate.19.sh",
     "tests/hooks/test-l7r-hook.sh",
     "tests/hooks/test-one-build.sh"
@@ -229,6 +229,10 @@
       "rule": "HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
     {
+      "file": "scripts/gates/callgrind.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
       "file": "scripts/gates/l7r-gate.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
@@ -278,10 +282,6 @@
     },
     {
       "file": "scripts/land-tooling.sh",
-      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
-    },
-    {
-      "file": "scripts/measure/callgrind.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {

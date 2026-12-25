@@ -8,7 +8,7 @@ How the project measures its own work is described in one document, and a check 
 **Refused** by `l7r-gate check measurement-doc`, with no escape; each refusal says the line to write:
 
 - `report_named`: a measurement make target the document does not name as `make <target>`. A target is one where its recipe runs the gate's
-  `measure` or a script of `scripts/measure/`, or where the check's own list, `NAMED`, finds it. Instead: give it a line in section 6.
+  `measure`, or where the check's own list, `NAMED`, finds it. Instead: give it a line in section 6.
 - `module_named`: a source file directly in `src/measure/` of `rust/gate/crates/measure`, or of a crate split off it (the check's
   list, `MODULES`: `measure_lane`, `_sampler`, `_session`, `_time`, `_usage`, `_where`), whose path the document does not hold. Instead: name it in the
   reference table or in its report's line.

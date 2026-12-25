@@ -133,10 +133,6 @@
       "kind": "check",
       "what": "scripts/gates/static-run.sh - make static's steps run side by side, every red named together (468 T17)"
     },
-    "one-gate": {
-      "kind": "check",
-      "what": "scripts/gates/one-gate.sh - refuses a second make done in the same tree"
-    },
     "planhold-restore": {
       "kind": "step",
       "what": "hm_checks (checks-hooks after) - a held plan section changed under a running review is written back"

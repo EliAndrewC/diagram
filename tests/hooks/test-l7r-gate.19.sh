@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # test-l7r-gate.19.sh - the nineteenth shard of l7r-gate.sh's suite: A MEASUREMENT OF AN OLDER TOOL COMPILES NOTHING (the GM, 2026-12-24;
-# scripts/hooks/lib/tool-source.sh's `kept-at`, scripts/measure/callgrind.sh). A scratch checkout whose commits change the gate, a comment,
+# scripts/hooks/lib/tool-source.sh's `kept-at`, scripts/gates/callgrind.sh). A scratch checkout whose commits change the gate, a comment,
 # a note and the gate again, two of them with a kept build; a trap stands for cargo, and a fake valgrind runs the program it is given.
 # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
 set -uo pipefail
@@ -10,8 +10,8 @@ FAILED=0
 is() { if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; else printf 'FAIL  %s\n      wanted [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAILED=1; fi; }
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 for v in $(compgen -e | grep '^L7R_'); do unset "$v"; done
-M="$TMP/main" TOOLS="$TMP/tools"; mkdir -p "$M"/rust/{gate,guard}/src "$M/scripts/hooks" "$M/scripts/measure" "$M/.cargo" "$TMP/bin"
-cp -r "$ROOT/scripts/hooks/lib" "$M/scripts/hooks/"; cp "$ROOT/scripts/measure/callgrind.sh" "$M/scripts/measure/"
+M="$TMP/main" TOOLS="$TMP/tools"; mkdir -p "$M"/rust/{gate,guard}/src "$M/scripts/hooks" "$M/scripts/gates" "$M/.cargo" "$TMP/bin"
+cp -r "$ROOT/scripts/hooks/lib" "$M/scripts/hooks/"; cp "$ROOT/scripts/gates/callgrind.sh" "$M/scripts/gates/"
 : > "$M/rust/Cargo.toml"; : > "$M/rust/Cargo.lock"; : > "$M/.cargo/config.toml"; echo 'fn g() {}' > "$M/rust/guard/src/lib.rs"
 git init -q -b main "$M"
 n=0
@@ -48,7 +48,7 @@ cat > "$TMP/bin/valgrind" <<'EOF'
 for a; do shift; case $a in --callgrind-out-file=*) printf 'summary: 42\n' > "${a#*=}" ;; --*) ;; *) exec "$a" "$@" ;; esac; done
 EOF
 printf '#!/usr/bin/env bash\necho annotated\n' > "$TMP/bin/callgrind_annotate"; chmod +x "$TMP/bin/"*
-grind() { (cd "$M" && env PATH="$TMP/bin:$PATH" CMD="measure x" SLUG=s "$@" bash scripts/measure/callgrind.sh 2>&1); }
+grind() { (cd "$M" && env PATH="$TMP/bin:$PATH" CMD="measure x" SLUG=s "$@" bash scripts/gates/callgrind.sh 2>&1); }
 day=$(date -u +%F)
 out=$(grind REF="$comment")
 is "REF=: the kept build of it is run" "ref: $comment|instructions (Ir): 42" "$(sed -n 1p <<< "${out#*callgrind$'\n'}")|$(grep '^instructions' <<< "$out")"

@@ -54,7 +54,7 @@ fn problems(rows: &[Value], root: &Path) -> Vec<String> {
     let runs: Vec<(&str, f64)> = rows.iter().filter_map(full_run).collect();
     let mut bad = Vec::new();
     if runs.len() <= RUNS_LEAST {
-        bad.push(format!("only {} green full gate runs in the run records' store - fill it with make records-move or make state-restore", runs.len()));
+        bad.push(format!("only {} green full gate runs in the run records' store - fill it with make state-restore", runs.len()));
     }
     let mut days: HashMap<&str, Vec<f64>> = HashMap::new();
     for (start, seconds) in &runs {

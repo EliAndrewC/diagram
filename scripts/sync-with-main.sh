@@ -205,7 +205,7 @@ mirror_follow() {
       out=$(git -C "$MAIN" --no-optional-locks status --porcelain --untracked-files=no 2>&1 | head -3)
       if [ -n "$out" ]; then MIRROR_HELD="its tracked files are changed: $(backup_last "$out")"
       elif [ -e "$(git -C "$MAIN" rev-parse --absolute-git-dir)/index.lock" ]; then MIRROR_HELD="a git command is at work in it (index.lock)"
-      elif out=$(git -C "$MAIN" checkout -q --detach "$TOOLS_WANT" 2>&1 8>&-); then "$(dirname "${BASH_SOURCE[0]}")/reviews/layout_carry.sh" "$MAIN" 8>&-
+      elif out=$(git -C "$MAIN" checkout -q --detach "$TOOLS_WANT" 2>&1 8>&-); then :
       else MIRROR_HELD="git refused the move: $(backup_last "$out")"; fi
     fi
     git -C "$MAIN" fetch -q . refs/remotes/origin/main:refs/heads/main 2>/dev/null 8>&- || :
@@ -233,9 +233,6 @@ mirror_refresh() { # [wait-seconds] [local]: with the first, returns 75 when the
   if [ -n "${1:-}" ]; then flock -E 75 -w "$1" "$LOCK" env M="$MAIN" U="$GITHUB_URL" sh -c "$refresh" || rc=$?
   else flock "$LOCK" env M="$MAIN" U="$GITHUB_URL" sh -c "$refresh" || rc=$?; fi
   [ "$rc" = 75 ] && [ -n "${1:-}" ] && return 75
-  # The mirror's own artifacts follow the project to the root after the fast-forward that moved it (feature 329,
-  # FR-008): render-sync's renders, the pool index, the built record site. Idempotent and quiet when nothing is left.
-  [ "$rc" = 0 ] && "$(dirname "${BASH_SOURCE[0]}")/reviews/layout_carry.sh" "$MAIN"
   [ "$rc" = 0 ] \
     || die "mirror $MAIN cannot fast-forward to GitHub main - someone committed there by hand (main is a MIRROR, nobody's workspace). Inspect 'git -C $MAIN log origin/main..HEAD' and move that work into a clone."
   # GUARD_EDIT_OK: feature 169 - `--ff-only` DOES NOT CATCH THE COMMON CASE, and the documentation
@@ -407,8 +404,6 @@ sync_in() { # [--hook]
   take_develop
   step pull-stubs
   ( cd "$ROOT" && built_only_env && eval "$PULL_STUBS" "$pre" ) || :
-  step layout-carry
-  "$(dirname "${BASH_SOURCE[0]}")/reviews/layout_carry.sh" "$ROOT"   # this clone's artifacts follow the move (FR-008)
   step pool-index
   clone_index_refresh
   # No render pull-in anymore (GM 2026-07-22): its old rationale was that a clone's stale renders

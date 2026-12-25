@@ -70,12 +70,16 @@
       "name": "rust/gate/crates/measure"
     },
     {
-      "file": "docs/process/MEASURING_DESCRIBED_ONCE/CLAUDE.md",
-      "name": "scripts/measure"
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
+      "name": "docs/process/audits/measurement-doc.md"
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
-      "name": "docs/process/audits/measurement-doc.md"
+      "name": "scripts/gates"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
+      "name": "scripts/measure"
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
@@ -104,6 +108,10 @@
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
       "name": "501 T56"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
+      "name": "503 T60"
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",

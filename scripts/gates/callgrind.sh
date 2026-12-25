@@ -26,7 +26,7 @@ die() { echo "make callgrind: $*" >&2; exit 2; }
 [ -z "${REF:-}" ] || [ -z "${BIN:-}" ] || die 'REF and BIN both - one program a run: the before by REF=, then the after by BIN='
 { command -v valgrind && command -v callgrind_annotate; } >/dev/null || die 'valgrind or callgrind_annotate is not installed: apt-get install valgrind'
 root=$(git rev-parse --show-toplevel) || die 'not inside a git tree'
-top=${TOP:-40}
+top=${TOP:-40}  # PROCESS: NONE - how many functions the two lists print
 case $top in ''|*[!0-9]*) die "TOP=$top is no number" ;; esac
 if [ -n "${BIN:-}" ]; then
   [ -f "$BIN" ] && [ -x "$BIN" ] || die "BIN=$BIN is no program"

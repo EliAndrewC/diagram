@@ -85,7 +85,7 @@ parted from what rewrites code. Each is a documentation task (`docs/tooling`), w
 
 | task | the deletion alone | what stays compiled, at low priority |
 |---|---|---|
-| none: draft `links/scripts-deleted.md` | five dead scripts, with their targets, suites, fixtures and rows | T60, which carries them, with `callgrind.sh` moved |
+| none: draft `links/scripts-deleted.md` | five dead scripts, with their targets, suites, fixtures and rows | T60, which carries them, with `callgrind.sh` moved; T109: the file `layout_carry.sh`, one landing later |
 | none yet: draft `links/agents-deleted.md` | `entry-drift` and `perf-audit`, with the rows and code that name them | T72: `settings.json` and the workflows corrected, and what the draft had to leave |
 | T103 | three finished switches, two finished lists | T70: a switch T103 or T104 had to leave; T71: the lists that move |
 | T104 | the other five finished switches | T70, the same |

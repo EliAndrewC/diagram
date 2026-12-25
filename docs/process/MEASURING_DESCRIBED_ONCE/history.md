@@ -52,3 +52,11 @@
   - `measurements/results/2026-12-25T07-48-43Z/` - of 341 make targets 61 are measurements, 278 are ruled out and 2 stood in no set; the document names all 61 and
     all 47 modules; 210 of the 278 ruled-out lines share one reason.
 - **Reopens**: a second account of how the work is measured, found standing beside the document.
+
+## The folder pattern dropped (2026-12-25, 503 T60)
+
+- **Weighed**: how `report_named` finds `make callgrind`, whose script moved to `scripts/gates/` when `scripts/measure/` was emptied.
+- **Rejected**: the pattern `scripts/measure/` kept: it would match no recipe, and `callgrind` would no longer be asked for.
+- **Rejected**: the pattern pointed at `scripts/gates/`: nearly every recipe runs a script there, and few of them measure.
+- **Taken**: `report_named` without that pattern, the script entered in `NAMED`.
+- **Reopens**: a second measuring script run by a recipe directly.

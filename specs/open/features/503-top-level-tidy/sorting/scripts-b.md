@@ -33,7 +33,7 @@ Rust paths below are under `rust/gate/crates/` unless they say otherwise.
 | `l7r-gate.sh` | most make targets, the hooks, the workflows, the other scripts | builds and starts the gate's Rust programs; wanted | needed |
 | `last-run.sh` | the last-run guard, through the file below; the hand-in's recipe (`Makefile`, `HELD_HAND_IN`); `rustc/src/rustc/own_writes.rs`; `lane_dispatch`'s `resume/last_check.rs` | a builder's slow check outlives its call and is not run twice (489 T86); wanted, changed on the day of this review | needed |
 | `last-run/make` | found by its folder, which the last-run guard puts first on a builder's `PATH`; no caller names the file | the same. Its name must be `make` | needed |
-| `one-gate.sh` | its suite alone | a second `make done` refused in one tree; now done elsewhere | **dead**, see below: T60 |
+| `one-gate.sh` | its suite alone | a second `make done` refused in one tree; now done elsewhere | **dead**, see below: T60. Carried out, 2026-12-25 |
 | `plan-gate.sh` | the push, the first pass, its suite | no feature lands with ticked tasks and an unreviewed plan (PLAN_REVIEWED_BEFORE_TICK); wanted | needed |
 | `review-gate.sh` | the push, the first pass, its suite | the spec's review and the map reviews held at the push (SPEC_REVIEWED_BEFORE_BUILD, REVIEW_OWED_ON_OCCASION); wanted | needed |
 | `review-tree.sh` | `make verify`, its suite | a map's gate and reviews judged on one commit (REVIEW_OWED_ON_OCCASION). Last run 2026-11-25; map work is on hold, not ended | needed |
@@ -46,11 +46,11 @@ Rust paths below are under `rust/gate/crates/` unless they say otherwise.
 
 | file | what calls it | what it serves, and is that wanted | verdict |
 |---|---|---|---|
-| `scripts/measure/callgrind.sh` | `make callgrind`, by hand: 15 runs from 2026-12-02 to 2026-12-06, none since | counts a gate tool's instructions at a commit (472 T21). The only way to do so: running the gate's program directly is refused. Four recorded measurements rest on it, and the decision on `make task-time`'s lane booking reopens on "a later profile" | **misplaced**: to `scripts/gates/`, see below: T60 |
-| `scripts/measure/inline-census.sh` | `make inline-census`, by hand: 4 runs, the last 2026-11-12 | counted the Python left in the hook scripts, for feature 449's port; finished | **dead**, see below: T60 |
+| `scripts/measure/callgrind.sh` | `make callgrind`, by hand: 15 runs from 2026-12-02 to 2026-12-06, none since | counts a gate tool's instructions at a commit (472 T21). The only way to do so: running the gate's program directly is refused. Four recorded measurements rest on it, and the decision on `make task-time`'s lane booking reopens on "a later profile" | **misplaced**: to `scripts/gates/`, see below: T60. Carried out, 2026-12-25 |
+| `scripts/measure/inline-census.sh` | `make inline-census`, by hand: 4 runs, the last 2026-11-12 | counted the Python left in the hook scripts, for feature 449's port; finished | **dead**, see below: T60. Carried out, 2026-12-25 |
 | `scripts/pages/page-session.sh` | `make page-session`, its suite | research pages worked in fresh sessions; wanted, a run log written on 2026-12-22 | needed |
-| `scripts/pages/pull-queue.sh` | its suite alone; nothing tells a session to run it | brought a finished research queue's commits back; now done by the queue's own end | **dead**, see below: T60 |
-| `scripts/reviews/layout_carry.sh` | `sync-with-main.sh` twice, `make static`'s self-test step | moved old untracked files after feature 329's move of the project; finished | **dead**, see below: T60 |
+| `scripts/pages/pull-queue.sh` | its suite alone; nothing tells a session to run it | brought a finished research queue's commits back; now done by the queue's own end | **dead**, see below: T60. Carried out, 2026-12-25 |
+| `scripts/reviews/layout_carry.sh` | `sync-with-main.sh` twice, `make static`'s self-test step | moved old untracked files after feature 329's move of the project; finished | **dead**, see below: T60. Its calls went 2026-12-25; the file goes by T109 |
 
 ## Why each is dead or moves, and what goes with it
 

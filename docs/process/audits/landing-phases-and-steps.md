@@ -37,7 +37,6 @@ covers: landing script scripts/gates/entry-gate.sh
 covers: landing script scripts/gates/plan-gate.sh
 covers: landing script scripts/gates/review-gate.sh
 covers: landing script scripts/hooks/lib/lld-path.sh
-covers: landing script scripts/reviews/layout_carry.sh
 covers: landing script scripts/take-tip.sh
 covers: landing script scripts/hooks/lib/tool-source.sh
 covers: landing script scripts/hooks/lib/tool-refresh.sh

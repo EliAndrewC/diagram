@@ -5,14 +5,14 @@ use crate::checks::tests::put;
 
 const MOD: &str = "rust/gate/crates/measure/src/measure";
 
-// A fixture Makefile: `measure-a` and `map` by rule 1's gate pattern, `script-b` by its script pattern, `review-census` by rule 2's
+// A fixture Makefile: `measure-a` and `map` by rule 1's gate pattern, `measure-b` by it too, `review-census` by rule 2's
 // `reviews census`, `hand-count` running no subcommand or script, `tidy` and `maps-moved` acting only, `x-var` with an `export` line.
 const MAKEFILE: &str = "\
 FOO := 1
 measure-a: ## [m] a figure
 \t@\"$$root/scripts/gates/l7r-gate.sh\" measure a
-script-b: ## [m] b
-\t@scripts/measure/b.sh
+measure-b: ## [m] b
+\t@\"$$root/scripts/gates/l7r-gate.sh\" measure b
 map: ## [m] the map, its time beside it
 \t@\"$$root/scripts/gates/l7r-gate.sh\" measure map-time
 review-census: ## [m] the census
@@ -39,7 +39,7 @@ const LIST: &str = "\
 ";
 
 const DOC: &str = "\
-`make measure-a`, `make script-b` and `make map` by rule 1; `make review-census` by rule 2; `make maps-moved` beside them.
+`make measure-a`, `make measure-b` and `make map` by rule 1; `make review-census` by rule 2; `make maps-moved` beside them.
 `rust/gate/crates/measure/src/measure/one.rs` and `rust/gate/crates/measure/src/measure/two.rs`.
 ";
 
@@ -78,7 +78,7 @@ fn naming_every_target_and_module_passes() {
 fn a_rule_one_target_missing_from_the_document_fails() {
     let dir = fixture("rule1");
     doc_without(&dir, "`make measure-a`");
-    assert_eq!(problems(&dir, &SIX), ["`make measure-a` (rule 1: its recipe runs the gate's measure subcommand or a script under scripts/measure/) is not named in docs/process/measurement.md or its parts under docs/process/measurement/ - add its line to section 6"]);
+    assert_eq!(problems(&dir, &SIX), ["`make measure-a` (rule 1: its recipe runs the gate's measure subcommand) is not named in docs/process/measurement.md or its parts under docs/process/measurement/ - add its line to section 6"]);
 }
 
 // Asserts MEASURING_DESCRIBED_ONCE.report_named.
@@ -151,7 +151,7 @@ fn a_target_or_module_named_in_a_part_of_the_document_is_named() {
 fn naming_only_a_longer_target_does_not_name_the_shorter() {
     let dir = fixture("longer");
     doc_without(&dir, "`make map`");
-    assert_eq!(problems(&dir, &SIX), ["`make map` (rule 1: its recipe runs the gate's measure subcommand or a script under scripts/measure/) is not named in docs/process/measurement.md or its parts under docs/process/measurement/ - add its line to section 6"]);
+    assert_eq!(problems(&dir, &SIX), ["`make map` (rule 1: its recipe runs the gate's measure subcommand) is not named in docs/process/measurement.md or its parts under docs/process/measurement/ - add its line to section 6"]);
     put(
         &dir,
         "docs/process/measurement.md",
@@ -264,7 +264,7 @@ fn a_bad_ruled_out_entry_fails() {
         "docs/records/measurement-ruled-out.jsonl:3: `x-var` has an empty reason - say why it reports no figure of the project's or the engine's work",
         "docs/records/measurement-ruled-out.jsonl:6: `tidy` is listed twice - drop this line",
         "docs/records/measurement-ruled-out.jsonl:7: `tidy` is listed twice - drop this line",
-        "docs/records/measurement-ruled-out.jsonl:8: `map` is a measurement target (rule 1: its recipe runs the gate's measure subcommand or a script under scripts/measure/), so it cannot be ruled out - drop this line",
+        "docs/records/measurement-ruled-out.jsonl:8: `map` is a measurement target (rule 1: its recipe runs the gate's measure subcommand), so it cannot be ruled out - drop this line",
         "docs/records/measurement-ruled-out.jsonl:9: `review-census` is a measurement target (rule 2: its recipe runs the gate subcommand `reviews census`), so it cannot be ruled out - drop this line",
         "docs/records/measurement-ruled-out.jsonl:10: `nowhere` names no Makefile target - drop this line",
         "docs/records/measurement-ruled-out.jsonl:12: not a JSON object with a string `target` and `reason` - write {\"target\": \"<name>\", \"reason\": \"<why>\"}",

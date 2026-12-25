@@ -71,6 +71,8 @@ PY
 }
 
 # (1) one setup at a time, and the last tree left alone while its gate runs or its units wait for their verdicts
+# (a second gate beside a first was once killed as a duplicate, which took the first one's invocation token, and every roll the first then
+# made was refused: a whole gate of errors, feature 328, 2026-10-09)
 exec 9>"$COMMON/review-tree.lock"
 flock -n 9 || die "another review tree is being set up ($COMMON/review-tree.lock) - run make verify again once it has started"
 if [ -f "$RECS/current" ]; then

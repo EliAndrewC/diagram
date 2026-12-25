@@ -6,7 +6,7 @@
 // document fails here, and any other target added fails until `docs/records/measurement-ruled-out.jsonl` records why it reports no figure.
 //
 // The sets: a Makefile target is a name a line `^[a-z][a-z0-9-]*:` defines, but a `:=` or a `: export` line. The measurement targets are
-// rule 1's, a target with a recipe line holding `l7r-gate.sh" measure ` or `scripts/measure/`, and rule 2's, the targets [`NAMED`]'s
+// rule 1's, a target with a recipe line holding `l7r-gate.sh" measure `, and rule 2's, the targets [`NAMED`]'s
 // entries find - a gate subcommand or a script (every target with a recipe line running it) or a target's name - each entry stale, and
 // refused, where it finds none. Every other target is on the ruled-out list, whose entries are refused with an empty reason, naming a
 // measurement target or naming no target. The modules are the `.rs` files directly under each of [`MODULES`], their submodules not asked.
@@ -53,31 +53,23 @@ const MODULES: [&str; 7] = [
 ];
 const HERE: &str = "rust/gate/crates/checks/src/checks/measurement_doc.rs";
 // PROCESS: MEASURING_DESCRIBED_ONCE.report_named
-// Rule 1's two recipe patterns.
-const RULE_ONE: [&str; 2] = ["l7r-gate.sh\" measure ", "scripts/measure/"];
-const RULE_ONE_WHY: &str =
-    "rule 1: its recipe runs the gate's measure subcommand or a script under scripts/measure/";
+// Rule 1's recipe pattern.
+const RULE_ONE: &str = "l7r-gate.sh\" measure ";
+const RULE_ONE_WHY: &str = "rule 1: its recipe runs the gate's measure subcommand";
 
 // An entry of rule 2's list, each kind finding its targets and going stale its own way.
-#[cfg_attr(
-    not(test),
-    expect(
-        dead_code,
-        reason = "NAMED holds no script or name entry yet; D29 keeps the kinds for a target added later"
-    )
-)]
 pub(super) enum Entry {
     // A gate subcommand: every target with a recipe line running `l7r-gate.sh" <it>`.
     Subcommand(&'static str),
-    // A script outside `scripts/measure/`: every target with a recipe line holding its path.
+    // A script: every target with a recipe line holding its path.
     Script(&'static str),
     // A target judged a measurement target whose recipe runs nothing to key on: the target of that name.
     Name(&'static str),
 }
 
 // PROCESS: MEASURING_DESCRIBED_ONCE.report_named, MEASURING_DESCRIBED_ONCE.lists_kept_true
-// Rule 2's entries: the reports that rule 1's two patterns miss.
-pub(super) const NAMED: [Entry; 9] = [
+// Rule 2's entries: the reports that rule 1's pattern misses.
+pub(super) const NAMED: [Entry; 10] = [
     Entry::Subcommand("record agent-census"),
     Entry::Subcommand("budget-change sheets"),
     Entry::Subcommand("reviews census"),
@@ -90,6 +82,8 @@ pub(super) const NAMED: [Entry; 9] = [
     Entry::Subcommand("lane watchdog report"),
     // the restart reviews by verdict, and how many the session overrode
     Entry::Subcommand("lane restart-reviews"),
+    // a gate tool's total instructions at a commit
+    Entry::Script("scripts/gates/callgrind.sh"),
 ];
 
 // What the check found: each problem a line with its fix, and the counts' line.
@@ -260,7 +254,7 @@ pub(super) fn judge(root: &Path, named: &[Entry]) -> Verdict {
     });
     let doc = with_parts(root, doc);
     let mut required: BTreeMap<String, String> = make
-        .running(|line| RULE_ONE.iter().any(|p| line.contains(p)))
+        .running(|line| line.contains(RULE_ONE))
         .into_iter()
         .map(|t| (t, RULE_ONE_WHY.to_owned()))
         .collect();

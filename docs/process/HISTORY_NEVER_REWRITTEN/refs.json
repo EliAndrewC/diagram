@@ -74,10 +74,6 @@
       "citation": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->"
     },
     {
-      "file": "scripts/pages/pull-queue.sh",
-      "citation": "# PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused"
-    },
-    {
       "file": "scripts/state-sync.sh",
       "citation": "# PROCESS: HISTORY_NEVER_REWRITTEN.force_push_refused"
     },
@@ -143,7 +139,6 @@
     "rust/guard/tree_rules/src/guards/repo_safety_hooks/tests.rs",
     "scripts/container/builder/common.md",
     "scripts/container/page-session-rules.md",
-    "scripts/pages/pull-queue.sh",
     "scripts/state-sync.sh",
     "scripts/sync-with-main.sh",
     "scripts/take-tip.sh"
@@ -337,10 +332,6 @@
     },
     {
       "file": "scripts/container/page-session-rules.md",
-      "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
-    },
-    {
-      "file": "scripts/pages/pull-queue.sh",
       "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
     },
     {

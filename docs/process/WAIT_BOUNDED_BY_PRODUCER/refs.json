@@ -152,7 +152,7 @@
     "scripts/hooks/lib/writer-alive.sh",
     "tests/hooks/test-finished-run-hooks.sh",
     "tests/hooks/test-no-poll-hooks.sh",
-    "tests/hooks/test-queue-and-wait-layout.sh"
+    "tests/hooks/test-verify-wait-layout.sh"
   ],
   "names": [
     {
@@ -642,7 +642,7 @@
       "rule": "WAIT_BOUNDED_BY_PRODUCER.wait_ceiling"
     },
     {
-      "file": "tests/hooks/test-queue-and-wait-layout.sh",
+      "file": "tests/hooks/test-verify-wait-layout.sh",
       "rule": "WAIT_BOUNDED_BY_PRODUCER.verify_wait_ends"
     }
   ]

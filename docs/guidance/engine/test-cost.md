@@ -4,7 +4,7 @@
 timing off this box, or a target got slower and you are about to say why.
 
 Split out of [`loop.md`](loop.md); the dated measurements behind each rule are in the specs named, and the gate's
-live costs are `make audit` and `scripts/measure/gatecost.py <target>`, never a figure typed here.
+live costs are asked of `make audit`, never a figure typed here.
 
 ## A test earns its time
 
