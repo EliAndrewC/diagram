@@ -1,5 +1,5 @@
 # Performance work - the checklist
-<!-- PROCESS: GUESS -->
+<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered -->
 
 Load this file when: you plan, build or review a change whose goal is speed - any performance task, at any tier.
 

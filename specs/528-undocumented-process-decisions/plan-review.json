@@ -4147,6 +4147,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T68": {
+   "section_sha256": "da56bd56f6a0a952ab43b8424cb6a3433f5f0a41e1b7fa0f72b1dabdadc03d12",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "Findings 12.29-12.31 go under the existing rule CHECK_PROVEN_TO_FIRE.subjects_counted; the card states the floor and each figure as the code holds it",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented, and for a check whether an existing decision already covers it; FR-003."
+    },
+    {
+     "id": "2",
+     "summary": "Three more scans of the same class (agent_models, feature_sets, outside_sets) put on the card and cited",
+     "class": "within",
+     "why": "Documents and annotates more carriers of the same rule; FR-005 asks for the code that carries a finding to cite it."
+    },
+    {
+     "id": "3",
+     "summary": "why.md calls the figures guesses and supplies no reason, none being recorded",
+     "class": "within",
+     "why": "FR-004: where no source records a reason, the files say so."
+    },
+    {
+     "id": "4",
+     "summary": "The three tests that hold a floor name the rule",
+     "class": "within",
+     "why": "Annotation in the code, as asked; comments alone, FR-005 and FR-006."
+    },
+    {
+     "id": "5",
+     "summary": "Finding 12.33: performance-checklist.md cites TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered",
+     "class": "within",
+     "why": "Annotation in the documentation under an existing rule, no duplicate made."
+    },
+    {
+     "id": "6",
+     "summary": "SHARE (0.02) in run_plausible/history.rs keeps its GUESS and is not put under subjects_counted",
+     "class": "within",
+     "why": "It is a bound on a run's time, not a count of subjects, so this rule does not cover it; the plan does not list it among the task's four findings."
+    },
+    {
+     "id": "7",
+     "summary": "Documents and comments alone; no constant or tool behavior changes",
+     "class": "within",
+     "why": "The GM called it a documentation task; FR-006 and SC-004."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -4476,6 +4526,18 @@
   },
   "### T66 Approach (checklist part A)": {
    "sha256": "e9efbc2871e643d93a63f3a3a24f70aa7ca3d66316a36b3fa80ecb6963297f2a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T68 (the floors of the repository scans, and the performance checklist's citation)": {
+   "sha256": "1661b8b0c4168aa5e98deb36022b047cc57fc8b76582ca9b85cd5600d45ee90b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T68 Approach (checklist part A)": {
+   "sha256": "a7880a02acc5179be6d02273a6178f39e492fd8f1c07a135f26907f2d1a7a3e1",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -8916,6 +8978,110 @@
      "summary": "Comments and documents alone; no tool's behavior changes; no constant moved",
      "class": "within",
      "why": "FR-006 and SC-004 as written; the GM called it a documentation task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T68 (the floors of the repository scans, and the performance checklist's citation)",
+    "### T68 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T68.1",
+     "summary": "Findings 12.29-12.31 are placed under the existing rule CHECK_PROVEN_TO_FIRE.subjects_counted, and the card is restated to say the scans fail under a floor, with each figure as the code holds it",
+     "class": "within",
+     "why": "FR-003 asks for the current state under the placed ident, and the GM asked that an existing decision be checked for before a new one is added"
+    },
+    {
+     "id": "T68.2",
+     "summary": "Three more scans holding a bare-number floor (agent_models, feature_sets, outside_sets) go on the card and are cited",
+     "class": "within",
+     "why": "Widens to the same undocumented rule elsewhere; the GM asked for all such things to be found and annotated"
+    },
+    {
+     "id": "T68.3",
+     "summary": "why.md calls the figures guesses and supplies no reason, the commits recording none",
+     "class": "within",
+     "why": "FR-004: where no source records a reason, the files say it is not recorded"
+    },
+    {
+     "id": "T68.4",
+     "summary": "The three tests that hold a floor name the rule",
+     "class": "within",
+     "why": "FR-005 citation where the rule is carried; the section limits code changes to comments, as FR-006 and SC-004 ask"
+    },
+    {
+     "id": "T68.5",
+     "summary": "Finding 12.33: performance-checklist.md cites TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered, whose card already names the file",
+     "class": "within",
+     "why": "Cites the existing rule rather than making a duplicate, as the GM's second message asks"
+    },
+    {
+     "id": "T68.6",
+     "summary": "SHARE (0.02) in run_plausible/history.rs keeps its GUESS and is not put under subjects_counted",
+     "class": "within",
+     "why": "As the plan describes it, it bounds a run's time and counts no subjects, so this rule does not cover it; the section names it openly and still gives all four findings an outcome"
+    },
+    {
+     "id": "T68.7",
+     "summary": "Documents and comments alone; no constant, tool behavior or other group's file changes",
+     "class": "within",
+     "why": "FR-006 and SC-004; the GM called it a documentation task"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T68 (the floors of the repository scans, and the performance checklist's citation)",
+    "### T68 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "Findings 12.29-12.31 go under the existing rule CHECK_PROVEN_TO_FIRE.subjects_counted; the card states the floor and each figure as the code holds it",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented, and for a check whether an existing decision already covers it; FR-003."
+    },
+    {
+     "id": "2",
+     "summary": "Three more scans of the same class (agent_models, feature_sets, outside_sets) put on the card and cited",
+     "class": "within",
+     "why": "Documents and annotates more carriers of the same rule; FR-005 asks for the code that carries a finding to cite it."
+    },
+    {
+     "id": "3",
+     "summary": "why.md calls the figures guesses and supplies no reason, none being recorded",
+     "class": "within",
+     "why": "FR-004: where no source records a reason, the files say so."
+    },
+    {
+     "id": "4",
+     "summary": "The three tests that hold a floor name the rule",
+     "class": "within",
+     "why": "Annotation in the code, as asked; comments alone, FR-005 and FR-006."
+    },
+    {
+     "id": "5",
+     "summary": "Finding 12.33: performance-checklist.md cites TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered",
+     "class": "within",
+     "why": "Annotation in the documentation under an existing rule, no duplicate made."
+    },
+    {
+     "id": "6",
+     "summary": "SHARE (0.02) in run_plausible/history.rs keeps its GUESS and is not put under subjects_counted",
+     "class": "within",
+     "why": "It is a bound on a run's time, not a count of subjects, so this rule does not cover it; the plan does not list it among the task's four findings."
+    },
+    {
+     "id": "7",
+     "summary": "Documents and comments alone; no constant or tool behavior changes",
+     "class": "within",
+     "why": "The GM called it a documentation task; FR-006 and SC-004."
     }
    ]
   }

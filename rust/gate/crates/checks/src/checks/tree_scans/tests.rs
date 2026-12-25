@@ -51,6 +51,7 @@ fn no_workspace() -> std::process::Output {
 // Would catch a scan that is green where it found nothing to read: over a repository with no file, each one that must find something says
 // so, and the rest, which refuse only what stands, are green. Asked on this thread, whose `git` is answered from memory as every
 // fixture's is, and whose `cargo` is answered here: it finds no workspace.
+// Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
 #[test]
 fn over_an_empty_repository_only_the_scans_with_nothing_to_find_are_green() {
     let dir = repo("tree-scans-empty");

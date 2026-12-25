@@ -10,9 +10,6 @@ Each task documents one group of the survey's findings, by `findings/how.md`.
 <!-- plan-archive: T14 to T64 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
 
 <!-- plan-archive: T67 to T67 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-### T68 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 ### T69 (<why: the finding or measurement that files it>)
 
@@ -69,22 +66,25 @@ Each task documents one group of the survey's findings, by `findings/how.md`.
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
-<!-- plan-archive: T92 to T92 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
+<!-- plan-archive: T92 to T68 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
+### T68 Approach (checklist part A)
 
-### T66 Approach (checklist part A)
-
-1. **The goal, in the world.** Someone changing the hand-in's question, the closing report or the ready-task Stop finds from the code which
-   decision it carries out, and why.
-2. **The constraints.** FR-002 to FR-006, `docs/process/process-format.md` and `findings/how.md`.
-3. **Where each comes from.** G: feature 528's `request.md`. The rules' reasons: the sources named above.
-4. **Do they describe the world here?** Yes: each site the findings name was opened, and its callers with it.
-5. **The order.** None: no other task writes these rules.
-6. **The exits.** Green: `make builder-checks` with no process-ident problem, and this section's review CLEAR. Red: what failed
-   recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
+1. **The goal, in the world.** Someone about to change a scan's floor finds on the card why there is one, and that its figure is a guess.
+2. **The constraints.** `findings/how.md`: no tool's behavior changes, no reason is supplied, no other group's file is touched. A light tree: documents and comments alone.
+3. **Where each comes from.** R: the task line and `findings/how.md`.
+4. **Do they describe the world here?** Yes: each site was opened, and the commits that brought in the floors read.
+5. **The order.** The card first, then the citations, then the outcomes.
+6. **The exits.** Green: `make builder-checks` clean and every line of the group file with its outcome. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: nothing is searched for by trial.
 8. **The budget.** One landing.
-9. **Done, measured.** Each rule named above is on its card and cited, and each finding of the group has its outcome.
-10. **Before moving a constant.** n/a.
+9. **Done, measured.** No `GUESS` left at the four sites the findings name.
+10. **Before moving a constant.** n/a: no constant changes.
 11. **Before fitting things into room.** n/a.
-12. **Before any fix.** n/a: no behavior is changed.
+12. **Before any fix.** No map changes.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
 

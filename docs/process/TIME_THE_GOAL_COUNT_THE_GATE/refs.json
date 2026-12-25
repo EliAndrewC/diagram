@@ -3,6 +3,10 @@
   "citations": [
     {
       "file": "docs/process/performance-checklist.md",
+      "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered -->"
+    },
+    {
+      "file": "docs/process/performance-checklist.md",
       "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.count_refuses -->"
     },
     {
@@ -55,6 +59,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/performance-checklist.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered"
+    },
     {
       "file": "docs/process/performance-checklist.md",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.count_refuses"

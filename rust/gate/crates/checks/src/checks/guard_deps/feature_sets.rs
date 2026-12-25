@@ -204,6 +204,7 @@ fn problems(crates: &BTreeMap<String, Crate>) -> Vec<String> {
 pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
     let crates = read_all(root);
     let mut bad = problems(&crates);
+    // PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted
     if crates.len() <= 30 {
         bad.push(format!(
             "only {} crates found under rust/ - the repository's root resolved wrong",

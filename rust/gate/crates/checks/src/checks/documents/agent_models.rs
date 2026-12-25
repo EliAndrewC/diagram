@@ -123,6 +123,7 @@ pub(super) fn pinned(agents: &Path) -> (Pinned, Vec<String>) {
 }
 
 fn found(pinned: &Pinned) -> Vec<String> {
+    // PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted
     if pinned.len() >= 11 {
         return Vec::new();
     }
@@ -297,6 +298,7 @@ mod tests {
     }
 
     // Asserts CHECK_AGENT_PINS_ITS_TIER.tier_pinned.
+    // Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
     // Asserts AGENT_OMITS_ROOT_CLAUDE_MD.claude_md_omitted.
     #[test]
     fn every_defect_of_the_roster_is_named_with_its_fix() {

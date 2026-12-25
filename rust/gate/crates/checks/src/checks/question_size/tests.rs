@@ -333,6 +333,7 @@ fn an_html_comment_counts_and_the_refusal_says_why() {
 }
 
 // Would catch a listing that lost the record's pages, which every other rule of this check would pass over in silence.
+// Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
 #[test]
 fn a_record_whose_pages_are_not_found_is_named() {
     let dir = repo("question-pages");

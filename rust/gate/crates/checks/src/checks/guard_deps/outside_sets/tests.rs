@@ -291,6 +291,7 @@ fn an_unlisted_edge_is_passed_over_and_an_optional_dependencys_own_feature_turne
 }
 
 // Would catch a scan that stayed green where the resolver no longer reached the outside crates, or judged a handful of crates for all.
+// Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
 #[test]
 fn a_graph_too_small_to_be_the_gate_s_is_named() {
     let said = judged(&json!({"packages": [], "resolve": {"nodes": []}}), "/top").join("\n");

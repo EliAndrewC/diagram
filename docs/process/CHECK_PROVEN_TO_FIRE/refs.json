@@ -4,6 +4,30 @@
     {
       "file": "docs/process/map-work-checklist.md",
       "citation": "nothing to judge? <!-- PROCESS: CHECK_PROVEN_TO_FIRE.new_check_questioned -->"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
+      "citation": "// PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/claude_md_quotes.rs",
+      "citation": "// PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs",
+      "citation": "// PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets.rs",
+      "citation": "// PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/question_size.rs",
+      "citation": "// PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/run_plausible/history.rs",
+      "citation": "// PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted"
     }
   ],
   "named_by": [
@@ -13,7 +37,16 @@
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
     "docs/process/TESTS_WRITTEN_WITH_CODE/history.md",
     "docs/process/TESTS_WRITTEN_WITH_CODE/refs.json",
-    "docs/process/map-work-checklist.md"
+    "docs/process/map-work-checklist.md",
+    "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
+    "rust/gate/crates/checks/src/checks/documents/claude_md_quotes.rs",
+    "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs",
+    "rust/gate/crates/checks/src/checks/guard_deps/outside_sets.rs",
+    "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs",
+    "rust/gate/crates/checks/src/checks/question_size.rs",
+    "rust/gate/crates/checks/src/checks/question_size/tests.rs",
+    "rust/gate/crates/checks/src/checks/run_plausible/history.rs",
+    "rust/gate/crates/checks/src/checks/tree_scans/tests.rs"
   ],
   "names": [
     {
@@ -21,8 +54,40 @@
       "name": "docs/process/map-work-checklist.md"
     },
     {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
+      "name": "528 T68"
+    },
+    {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
       "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/documents/agent_models.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/documents/claude_md_quotes.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/question_size/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/run_plausible/history.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/tree_scans/tests.rs"
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
@@ -41,6 +106,42 @@
     {
       "file": "docs/process/map-work-checklist.md",
       "rule": "CHECK_PROVEN_TO_FIRE.new_check_questioned"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
+      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/claude_md_quotes.rs",
+      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs",
+      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets.rs",
+      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs",
+      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/question_size.rs",
+      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/question_size/tests.rs",
+      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/run_plausible/history.rs",
+      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/tree_scans/tests.rs",
+      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
     }
   ]
 }

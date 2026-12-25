@@ -22,5 +22,14 @@
       "kind": "tool",
       "what": "the tests that plant a break in a finished map, and the bad sheets kept for the building maps' checks, counted by the searches in a run's commands.txt"
     }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/checks/src/checks/documents/agent_models.rs", "why": "what an agent file pins, its tier table and its cache: other decisions' rules, no count of subjects"},
+    {"tests": "rust/gate/crates/checks/src/checks/documents/claude_md_quotes.rs", "why": "the quoted phrase itself, looked for in the file it names; the floor is asserted by the test of every scan over an empty repository, in tree_scans/tests.rs"},
+    {"tests": "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs", "why": "the features a crate is built with, another decision's rule; the floor is asserted in tree_scans/tests.rs"},
+    {"tests": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs", "why": "how the scan follows cargo's own resolver, no count of subjects"},
+    {"tests": "rust/gate/crates/checks/src/checks/question_size/tests.rs", "why": "a page's size and its limit, another decision's rules"},
+    {"tests": "rust/gate/crates/checks/src/checks/run_plausible/history.rs", "why": "how the store's files are read, plumbing no card rule states"},
+    {"tests": "rust/gate/crates/checks/src/checks/tree_scans/tests.rs", "why": "how the scans are run and reported together, plumbing no card rule states"}
   ]
 }

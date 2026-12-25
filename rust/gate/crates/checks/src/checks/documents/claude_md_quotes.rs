@@ -67,7 +67,7 @@ fn unresolved(root: &Path) -> Vec<String> {
 }
 
 // How many quotes the tooling holds at least: fewer, and the extractor no longer finds them.
-// PROCESS: GUESS - no process decision owns this scan yet.
+// PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted
 const QUOTES_LEAST: usize = 9;
 
 // The scan: the tooling's quotes are found, and each phrase stands in the file it names.
