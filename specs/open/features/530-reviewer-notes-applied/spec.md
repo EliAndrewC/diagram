@@ -76,15 +76,15 @@ starts the process reviewer or a new kind of agent. What features 528 and 529 ho
   - **waits**, on one named thing: the reviewer itself, a talk with the GM, or the feature or open task that holds it;
   - **overtaken or declined**, by a later word of the GM's, quoted.
 - **FR-002** (US1): The marks are not checked in. One store under the git common directory, beside the builder pool's holds, takes them from
-  a command alone, one note at a time, safely from several builders at once. Each mark is added with its time, who set it, its evidence (the rule, list, tool or commit, which the
-  marker has opened) and what is left. None is changed or removed; a note's last one counts.
+  a command alone, one note at a time, safely from several builders at once. Each mark is added with its time, who set it, its evidence (the
+  rule, list, tool or commit, which the marker has opened) and what is left. None is changed or removed; a note's last one counts.
 - **FR-003** (US1): `coverage.jsonl` stays checked in only as the list of the notes: each one's id and where its words stand, since 84 of
   them stand outside the notes' own files. Its `status` and `returns` go. The landing's check still refuses a note with no id or row, and a
   row removed. `make coverage-bundle` reads the store, and `make coverage-checked` records its rulings there. Splitting a note into
   rows goes too: "partly addressed" serves. `REVIEWER_NOTE_NEVER_LOST` is changed to match.
 - **FR-004** (US1): A decision or list that answers a note names it by its id, as why the rule is there. The command prints the counts and
-  lists, and names each note marked as addressed, wholly or partly, by a decision or list that does not point back, and each pointer to a note with no such
-  mark.
+  lists, and names each note marked as addressed, wholly or partly, by a decision or list that does not point back, and each pointer to a
+  note with no such mark.
 - **FR-005** (US1): The sort does not wait for the command: until it stands, each batch writes one file in the shared folder, and the command
   takes those in.
 - **FR-006** (US3): About ten notes, of different kinds, are carried from the sort to the finished change and shown to the GM on one short
