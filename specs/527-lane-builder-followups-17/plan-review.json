@@ -455,6 +455,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T09 (524 T20 and T23, 2026-12-24: built whole as build halves, then left to the session)": {
+   "sha256": "d05adf63a8f9c21d3ccfb305325bf46c0fa5bd432e2df4c9b625aca77f1fb4b7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T09 Approach (checklist part A)": {
+   "sha256": "096d66135817551e0cf063ca05a9d0dbc9997afa10d0d048c698086b3cb6cf71",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1230,6 +1242,40 @@
      "summary": "The decision card stands word for word; why.md loses the sentence that the code falls short, history.md gains an entry",
      "class": "within",
      "why": "The task line says the decision's text stands and the fix is to the code; the dropped sentence is untrue once fixed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T09 (524 T20 and T23, 2026-12-24: built whole as build halves, then left to the session)",
+    "### T09 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T09-1",
+     "summary": "A line whose kind tag is docs names no mechanism, at every site that asks, so it is briefed KIND=fix and its section is written in the one session",
+     "class": "within",
+     "why": "The task line asks for exactly this: a documents-only task is briefed whole, its Approach block written in the one session. The plan review before the tick is stated unchanged."
+    },
+    {
+     "id": "T09-2",
+     "summary": "The ranking leaves out the refs of tasks whose last hand-in is a build half's, so the runner picks the closing half itself, for all three readers of uncarried",
+     "class": "within",
+     "why": "The task line's second half: where a build half is right the runner starts the closing half itself. Applied to the class, with no kind of build half excepted."
+    },
+    {
+     "id": "T09-3",
+     "summary": "The refusal of 'Completes:' for a build half stays; its words now say the ranking offers the closing half, and build-half.md says how a builder that built it all says so at its one hand-in",
+     "class": "within",
+     "why": "The line names the refusal as part of the incident and asks for the closing half to be started by the runner, not for the refusal to be lifted; the words follow the new behavior."
+    },
+    {
+     "id": "T09-4",
+     "summary": "Tests: the ranking with the ref standing, a docs line beside the same words of another kind, and a flow test of a real build-half hand-in with the runner's pick after it; done is measured as that pick being KIND=closing-half",
+     "class": "within",
+     "why": "Covers both things the line asks for and narrows neither."
     }
    ]
   }

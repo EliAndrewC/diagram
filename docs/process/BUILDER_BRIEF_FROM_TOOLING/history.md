@@ -231,3 +231,12 @@
 - **Rejected**: `DECISION_FILES_HELD_TO_FORMAT`, whose rules hold a decision's own files, and the notes are none of them;
   `BUILDER_SCHEDULING_POLICY`, since a task briefed by hand meets the refusal with no ranking asked.
 - **Reopens**: the notes read by something other than a brief, or the refusal moved out of the command.
+
+## 2026-12-25: a documents-only task is no mechanism (527 T09)
+
+- **Weighed**: `mechanism_split` reading 524 T20 and T23, two corrections of one page, as new mechanisms, since each names a command the
+  page got wrong; each was built whole as a build half, and nothing finished it. A line of kind `docs` passed, against leaving such lines
+  to `SIZING_OK`.
+- **Taken**: the kind tag: a line tagged `docs` names no mechanism, for the command, the queue's flag and the ranking's kind alike.
+- **Rejected**: `SIZING_OK`, which the lane's runner never gives.
+- **Reopens**: a task tagged `docs` that builds a command or a guard.
