@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T05:14:16+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588705/1/41",
+ "captured": "2026-12-25T11:31:06+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588705/R0000041/full/2400,/0/default.jpg",
  "first": "82/8251c53afc3a/20261224T051413Z",
  "gm_copies": [],
  "keys": [
   "shichu-torishimari-drugs-178-ndl-2588705"
  ],
- "notes": [],
+ "notes": [
+  "0534-what-did-ginseng-and-imported-drugs-cost-by-weight.notes.html"
+ ],
  "outcome": "archived",
- "path": "82/8251c53afc3a/20261224T051413Z",
+ "path": "82/8251c53afc3a/20261225T113106Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "07fa53f7eeb2fc73049fd55e8130f6df9d699fd6fe8ee0bd18306cfa499e1cd5",
  "url": "https://dl.ndl.go.jp/pid/2588705/1/41"
 }

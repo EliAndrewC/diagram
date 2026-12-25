@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T06:11:01+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/763194/1/129",
+ "captured": "2026-12-25T11:34:55+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/763194/R0000129/full/2400,/0/default.jpg",
  "first": "61/6182dbca095a/20261223T061057Z",
  "gm_copies": [],
  "keys": [
   "aomori-shi-enkakushi-2-ndl-763194"
  ],
- "notes": [],
+ "notes": [
+  "0449-what-the-fish-wholesalers-took-and-paid.notes.html",
+  "0450-how-much-fish-escaped-the-tax.notes.html"
+ ],
  "outcome": "archived",
- "path": "61/6182dbca095a/20261223T061057Z",
+ "path": "61/6182dbca095a/20261225T113455Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "a06df4be08e350b8814d30e22cd8d76cad20defbfafcd2f1d24dddd93d58b8f0",
  "url": "https://dl.ndl.go.jp/pid/763194/1/129"
 }

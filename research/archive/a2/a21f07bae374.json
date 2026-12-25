@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T17:48:28+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2572381/1/196",
+ "captured": "2026-12-25T11:18:52+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572381/R0000196/full/2400,/0/default.jpg",
  "first": "a2/a21f07bae374/20261223T174823Z",
  "gm_copies": [],
  "keys": [
   "shichu-torishimari-kakitome-146-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0496-what-did-a-haircut-and-a-public-bath-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "a2/a21f07bae374/20261223T174823Z",
+ "path": "a2/a21f07bae374/20261225T111851Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "84dd41d49dcda9208d15feea0698de25299f8fc70ee88aa0af8b6e4f8b4bf26d",
  "url": "https://dl.ndl.go.jp/pid/2572381/1/196"
 }

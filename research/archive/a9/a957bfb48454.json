@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T20:26:25+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1718656/1/331",
+ "captured": "2026-12-25T10:40:35+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1718656/R0000331/full/2400,/0/default.jpg",
  "first": "a9/a957bfb48454/20261223T202615Z",
  "gm_copies": [],
  "keys": [
   "imamura-ninjinshi-7-ndl-1718656"
  ],
- "notes": [],
+ "notes": [
+  "0534-what-did-ginseng-and-imported-drugs-cost-by-weight.notes.html"
+ ],
  "outcome": "archived",
- "path": "a9/a957bfb48454/20261223T202615Z",
+ "path": "a9/a957bfb48454/20261225T104034Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "14298d0ec7d9e69976baf28cf4bf795a8b03e01590bf7c138c77cfe8f4065f13",
  "url": "https://dl.ndl.go.jp/pid/1718656/1/331"
 }

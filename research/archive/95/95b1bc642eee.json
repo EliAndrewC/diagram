@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T17:48:10+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548718/1/53",
+ "captured": "2026-12-25T11:05:30+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548718/R0000053/full/2400,/0/default.jpg",
  "first": "95/95b1bc642eee/20261223T174808Z",
  "gm_copies": [],
  "keys": [
   "tonya-saiko-yuya-1808-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0496-what-did-a-haircut-and-a-public-bath-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "95/95b1bc642eee/20261223T174808Z",
+ "path": "95/95b1bc642eee/20261225T110529Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "fc015a78e81a3391b6496d750612bb66c8edfb013d1312232fb994844a9306da",
  "url": "https://dl.ndl.go.jp/pid/2548718/1/53"
 }

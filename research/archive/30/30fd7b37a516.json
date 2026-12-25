@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T06:53:53+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2572163/1/35",
+ "captured": "2026-12-25T11:18:38+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572163/R0000035/full/2400,/0/default.jpg",
  "first": "30/30fd7b37a516/20261224T065349Z",
  "gm_copies": [],
  "keys": [
   "shichu-torishimari-ruishu-137-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0552-what-did-a-broker-take-for-placing-a-servant.notes.html"
+ ],
  "outcome": "archived",
- "path": "30/30fd7b37a516/20261224T065349Z",
+ "path": "30/30fd7b37a516/20261225T111837Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "a080ccea017b0ba1958cebba9e03c6362f58318dc2289774bbe56c003c081e0c",
  "url": "https://dl.ndl.go.jp/pid/2572163/1/35"
 }

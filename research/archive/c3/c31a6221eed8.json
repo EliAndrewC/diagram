@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-22T20:55:42+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/980475/1/219",
+ "captured": "2026-12-25T11:52:01+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/980475/R0000219/full/2400,/0/default.jpg",
  "first": "c3/c31a6221eed8/20261222T205538Z",
  "gm_copies": [],
  "keys": [
   "osaka-shishi-1"
  ],
  "notes": [
-  "0397-who-could-run-boats-on-a-river-and-what-did-a-license-cost.notes.html"
+  "0397-who-could-run-boats-on-a-river-and-what-did-a-license-cost.notes.html",
+  "0402-what-did-a-shipwright-earn-and-how-was-a-boatyard-run.notes.html"
  ],
  "outcome": "archived",
- "path": "c3/c31a6221eed8/20261222T205538Z",
+ "path": "c3/c31a6221eed8/20261225T115200Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "f529fdcf5b05e1c0f1f5bbc6dbfe0bebeb2621dfe1dcb6c1a8dc4e103ec92dfe",
  "url": "https://dl.ndl.go.jp/pid/980475/1/219"
 }

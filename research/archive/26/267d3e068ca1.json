@@ -1,19 +1,20 @@
 {
- "captured": "2026-12-24T08:18:40+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1048683/1/95",
+ "captured": "2026-12-25T10:11:39+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1048683/R0000095/full/2400,/0/default.jpg",
  "first": "26/267d3e068ca1/20261224T081837Z",
  "gm_copies": [],
  "keys": [
   "yoshida-shoin-zenshu-10-ndl"
  ],
  "notes": [
+  "0496-what-did-a-haircut-and-a-public-bath-cost.notes.html",
   "0522-what-did-chests-and-umbrellas-cost.notes.html",
   "0523-what-did-sandals-and-clogs-cost-and-how-long-did-straw-sandals-last.notes.html"
  ],
  "outcome": "archived",
- "path": "26/267d3e068ca1/20261224T081837Z",
+ "path": "26/267d3e068ca1/20261225T101137Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "18d71241e31da6695502d8f8ff4e9a473a1f9b022d94f46a89e1dfb67c72e995",
  "url": "https://dl.ndl.go.jp/pid/1048683/1/95"
 }

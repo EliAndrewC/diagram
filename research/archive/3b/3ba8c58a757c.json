@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T18:04:13+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587572/1/46",
+ "captured": "2026-12-25T11:25:20+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587572/R0000046/full/2400,/0/default.jpg",
  "first": "3b/3ba8c58a757c/20261223T180411Z",
  "gm_copies": [],
  "keys": [
   "bukka-kakiage-2-1842-ndl-2587572"
  ],
- "notes": [],
+ "notes": [
+  "0523-what-did-sandals-and-clogs-cost-and-how-long-did-straw-sandals-last.notes.html"
+ ],
  "outcome": "archived",
- "path": "3b/3ba8c58a757c/20261223T180411Z",
+ "path": "3b/3ba8c58a757c/20261225T112520Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "2f615edda11c8f6aa4c0cc224cfdcc926d2700e04ca562994a0558f5218b2336",
  "url": "https://dl.ndl.go.jp/pid/2587572/1/46"
 }

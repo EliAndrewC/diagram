@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T19:48:19+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2572027/1/26",
+ "captured": "2026-12-25T11:18:01+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572027/R0000026/full/2400,/0/default.jpg",
  "first": "c3/c3d374260a59/20261223T194815Z",
  "gm_copies": [],
  "keys": [
   "shichu-torishimari-ndl-2572027"
  ],
- "notes": [],
+ "notes": [
+  "0535-what-did-a-cheap-set-meal-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "c3/c3d374260a59/20261223T194815Z",
+ "path": "c3/c3d374260a59/20261225T111800Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "749a0025b4d8c9f1a59ecd011b86dde30f1df4aa32b076f490eaa8f7454d1b30",
  "url": "https://dl.ndl.go.jp/pid/2572027/1/26"
 }

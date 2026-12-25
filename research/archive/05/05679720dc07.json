@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T16:06:43+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2592941/1/91",
+ "captured": "2026-12-25T11:33:54+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2592941/R0000091/full/2400,/0/default.jpg",
  "first": "05/05679720dc07/20261223T160638Z",
  "gm_copies": [],
  "keys": [
   "kinri-gosho-goyo-nikki-ndl-2592941"
  ],
- "notes": [],
+ "notes": [
+  "0501-how-long-did-lamp-oil-burn.notes.html"
+ ],
  "outcome": "archived",
- "path": "05/05679720dc07/20261223T160638Z",
+ "path": "05/05679720dc07/20261225T113354Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "6c46904e1273fbcd4807a082b59ef123837fa02c0d34595255346695a5750319",
  "url": "https://dl.ndl.go.jp/pid/2592941/1/91"
 }

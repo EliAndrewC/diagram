@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-25T01:38:29+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1213869/1/152",
+ "captured": "2026-12-25T10:28:14+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1213869/R0000152/full/2400,/0/default.jpg",
  "first": "3f/3f8f3f579027/20261225T013825Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0586-what-did-a-hen-and-eggs-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "3f/3f8f3f579027/20261225T013825Z",
+ "path": "3f/3f8f3f579027/20261225T102813Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "da7caad768b0aae747ff371f770c5c48663cd2e15924c113f4a34d63d7e11d29",
  "url": "https://dl.ndl.go.jp/pid/1213869/1/152"
 }

@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-22T16:54:59+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2592395/1/30",
+ "captured": "2026-12-25T11:32:26+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2592395/R0000030/full/2400,/0/default.jpg",
  "first": "c1/c12d721b1520/20261222T165453Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0377-what-did-street-food-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "c1/c12d721b1520/20261222T165453Z",
+ "path": "c1/c12d721b1520/20261225T113226Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "0beb1c9def308924530cddf756a2e15bb71e9b558180da68129f1607e16e09d0",
  "url": "https://dl.ndl.go.jp/pid/2592395/1/30"
 }

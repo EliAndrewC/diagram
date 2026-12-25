@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T00:05:42+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587557/1/23",
+ "captured": "2026-12-25T11:23:24+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587557/R0000023/full/2400,/0/default.jpg",
  "first": "45/45a8e9c379e9/20261223T000538Z",
  "gm_copies": [],
  "keys": [
   "machi-nyuyo-kakiage-2-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0431-what-did-a-town-house-owe-its-ward-each-year.notes.html"
+ ],
  "outcome": "archived",
- "path": "45/45a8e9c379e9/20261223T000538Z",
+ "path": "45/45a8e9c379e9/20261225T112324Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "72442da34820b62faab47ccbf15dec8976a0b1c5ad3616294c136ee6da90d9a2",
  "url": "https://dl.ndl.go.jp/pid/2587557/1/23"
 }

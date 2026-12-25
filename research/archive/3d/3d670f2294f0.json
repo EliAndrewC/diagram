@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T07:23:06+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1920647/1/208",
+ "captured": "2026-12-25T10:51:46+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1920647/R0000208/full/2400,/0/default.jpg",
  "first": "3d/3d670f2294f0/20261224T072259Z",
  "gm_copies": [],
  "keys": [
   "chikkyo-yohitsu-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0494-what-did-locks-keys-and-hinges-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "3d/3d670f2294f0/20261224T072259Z",
+ "path": "3d/3d670f2294f0/20261225T105144Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "bb8378a4d58b4ccb1624430b4bf93b79f54e4f87943268c576cd303680d6af26",
  "url": "https://dl.ndl.go.jp/pid/1920647/1/208"
 }

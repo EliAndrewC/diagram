@@ -1,18 +1,18 @@
 {
- "captured": "2026-12-23T02:53:58+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1210389/1/76",
+ "captured": "2026-12-25T10:27:32+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1210389/R0000076/full/2400,/0/default.jpg",
  "first": "95/95935e111365/20261223T025353Z",
  "gm_copies": [],
  "keys": [
   "kokuji-zassho-1-ndl"
  ],
  "notes": [
-  "0441-what-did-a-carpentry-repair-take-and-cost.notes.html"
+  "0460-what-was-a-carpenter-paid-by-the-day-from-the-1600s-to-1867.notes.html"
  ],
  "outcome": "archived",
- "path": "95/95935e111365/20261223T025353Z",
+ "path": "95/95935e111365/20261225T102730Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "7d123ea19a9ea6ea12bab1bd57c2bbf645f5b9cb9a6af7e5a73936fadfbbd2a7",
  "url": "https://dl.ndl.go.jp/pid/1210389/1/76"
 }

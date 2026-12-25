@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-22T19:16:32+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/805254/1/87",
+ "captured": "2026-12-25T11:38:22+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/805254/R0000087/full/2400,/0/default.jpg",
  "first": "f6/f6c5c60b681a/20261222T191536Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0385-what-did-it-cost-to-send-a-letter.notes.html"
  ],
  "outcome": "archived",
- "path": "f6/f6c5c60b681a/20261222T191631Z",
+ "path": "f6/f6c5c60b681a/20261225T113822Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "4743eb22b40d16b53dbf98fea44da2777a66dd20f1d7e036f38741055bc3efa1",
  "url": "https://dl.ndl.go.jp/pid/805254/1/87"
 }

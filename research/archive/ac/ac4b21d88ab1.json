@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-23T20:29:48+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2592408/1/29",
+ "captured": "2026-12-25T11:32:47+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2592408/R0000029/full/2400,/0/default.jpg",
  "first": "ac/ac4b21d88ab1/20261223T202946Z",
  "gm_copies": [],
  "keys": [
   "morisada-litters-ndl"
  ],
  "notes": [
-  "0530-what-did-an-evening-with-a-courtesan-cost-by-rank.notes.html"
+  "0530-what-did-an-evening-with-a-courtesan-cost-by-rank.notes.html",
+  "0537-what-did-a-party-with-entertainers-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "ac/ac4b21d88ab1/20261223T202946Z",
+ "path": "ac/ac4b21d88ab1/20261225T113246Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "05635817601197e769caf21d9825fad27d98c6f82a60bacbd2d5ec1b39c42027",
  "url": "https://dl.ndl.go.jp/pid/2592408/1/29"
 }

@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-24T07:25:19+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1207471/1/99",
+ "captured": "2026-12-25T10:22:45+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1207471/R0000099/full/2400,/0/default.jpg",
  "first": "61/6165fe22ddeb/20261224T072515Z",
  "gm_copies": [],
  "keys": [
   "tamonin-nikki-3"
  ],
  "notes": [
+  "0561-what-did-a-painting-or-a-calligraphy-from-a-known-artist-cost.notes.html",
   "0562-what-did-mounting-a-hanging-scroll-or-a-folding-screen-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "61/6165fe22ddeb/20261224T072515Z",
+ "path": "61/6165fe22ddeb/20261225T102244Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "72fa1fa1d4a3566999c92fa8613557b71d40405feb080a3b8b487ce5b505daba",
  "url": "https://dl.ndl.go.jp/pid/1207471/1/99"
 }

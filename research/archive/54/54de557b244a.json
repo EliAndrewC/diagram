@@ -1,18 +1,16 @@
 {
- "captured": "2026-12-23T14:15:03+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588495/1/89",
+ "captured": "2026-12-25T11:31:04+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588495/R0000089/full/2400,/0/default.jpg",
  "first": "54/54de557b244a/20261223T141458Z",
  "gm_copies": [],
- "keys": [
-  "sakai-nesage-1842-ndl"
- ],
+ "keys": [],
  "notes": [
   "0497-what-did-a-masseur-a-letter-writer-washing-sewing-and-mending-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "54/54de557b244a/20261223T141458Z",
+ "path": "54/54de557b244a/20261225T113103Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "02910efab1a094ca944638a49fb1978c6a043072468ebda83955a1c24c736c7d",
  "url": "https://dl.ndl.go.jp/pid/2588495/1/89"
 }

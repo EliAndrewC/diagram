@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T07:45:00+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1061123/1/43",
+ "captured": "2026-12-25T10:13:20+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1061123/R0000043/full/2400,/0/default.jpg",
  "first": "85/8581dcfbb553/20261224T074456Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0500-when-did-japans-rulers-cancel-debts.notes.html"
  ],
  "outcome": "archived",
- "path": "85/8581dcfbb553/20261224T074456Z",
+ "path": "85/8581dcfbb553/20261225T101313Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "c0a8844b791808bc298de50b0f33e79ec620f47421d584367de32d43b75aebc7",
  "url": "https://dl.ndl.go.jp/pid/1061123/1/43"
 }

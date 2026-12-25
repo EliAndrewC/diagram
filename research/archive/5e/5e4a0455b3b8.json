@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T17:50:40+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588283/1/66",
+ "captured": "2026-12-25T11:27:46+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588283/R0000066/full/2400,/0/default.jpg",
  "first": "5e/5e4a0455b3b8/20261223T175034Z",
  "gm_copies": [],
  "keys": [
   "junritsumono-20-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0495-what-did-a-doctor-his-medicine-and-a-midwife-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "5e/5e4a0455b3b8/20261223T175034Z",
+ "path": "5e/5e4a0455b3b8/20261225T112745Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "389273e92cdffd7f69f43f64091abaeaaaa497362eb1243ced5f998c4ca9728d",
  "url": "https://dl.ndl.go.jp/pid/2588283/1/66"
 }

@@ -1,14 +1,18 @@
 {
- "captured": "2026-12-23T19:20:43+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/754978/1/64",
+ "captured": "2026-12-25T11:34:50+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/754978/R0000064/full/2400,/0/default.jpg",
  "first": "20/2055bd2926a8/20261223T192042Z",
  "gm_copies": [],
- "keys": [],
- "notes": [],
+ "keys": [
+  "shoji-kashoku-yodo-ndl-754978"
+ ],
+ "notes": [
+  "0520-what-did-a-brazier-cost-and-the-means-of-making-fire.notes.html"
+ ],
  "outcome": "archived",
- "path": "20/2055bd2926a8/20261223T192042Z",
+ "path": "20/2055bd2926a8/20261225T113449Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "d0464218f811ce5463e107584ea5788965f5cad3845175582b5704350ad29bf3",
  "url": "https://dl.ndl.go.jp/pid/754978/1/64"
 }

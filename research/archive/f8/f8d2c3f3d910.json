@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T20:57:38+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548341/1/77",
+ "captured": "2026-12-25T10:57:14+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548341/R0000077/full/2400,/0/default.jpg",
  "first": "f8/f8d2c3f3d910/20261222T205735Z",
  "gm_copies": [],
  "keys": [
   "kujirabune-1743-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0400-what-did-a-river-boat-or-ferry-cost-and-what-did-it-carry.notes.html"
+ ],
  "outcome": "archived",
- "path": "f8/f8d2c3f3d910/20261222T205735Z",
+ "path": "f8/f8d2c3f3d910/20261225T105713Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "1c6d437ac58b93e552a21fd757c5f154c641c2a4d20944db9e528c1ccd0a4b38",
  "url": "https://dl.ndl.go.jp/pid/2548341/1/77"
 }

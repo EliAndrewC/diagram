@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-22T19:49:16+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587518/1/38",
+ "captured": "2026-12-25T11:23:20+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587518/R0000038/full/2400,/0/default.jpg",
  "first": "f0/f07ad2663419/20261222T194914Z",
  "gm_copies": [],
  "keys": [
   "hamura-tenmabune-1863-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0400-what-did-a-river-boat-or-ferry-cost-and-what-did-it-carry.notes.html",
+  "0402-what-did-a-shipwright-earn-and-how-was-a-boatyard-run.notes.html"
+ ],
  "outcome": "archived",
- "path": "f0/f07ad2663419/20261222T194914Z",
+ "path": "f0/f07ad2663419/20261225T112319Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "14178720519ac9f8e701e605e7d60af0224037b4e0605092be1ae1bc0c54085c",
  "url": "https://dl.ndl.go.jp/pid/2587518/1/38"
 }

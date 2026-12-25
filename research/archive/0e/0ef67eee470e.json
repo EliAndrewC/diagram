@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T21:14:31+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/987826/1/83",
+ "captured": "2026-12-25T11:52:54+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/987826/R0000083/full/2400,/0/default.jpg",
  "first": "0e/0ef67eee470e/20261223T211425Z",
  "gm_copies": [],
  "keys": [
   "edo-kagai-enkakushi-987826"
  ],
- "notes": [],
+ "notes": [
+  "0530-what-did-an-evening-with-a-courtesan-cost-by-rank.notes.html"
+ ],
  "outcome": "archived",
- "path": "0e/0ef67eee470e/20261223T211425Z",
+ "path": "0e/0ef67eee470e/20261225T115253Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "56ee5f5724d5d9a889b869c7a3e987d5bfc119bd0fa7a76e3f1acb192842efa9",
  "url": "https://dl.ndl.go.jp/pid/987826/1/83"
 }

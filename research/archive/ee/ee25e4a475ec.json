@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-22T21:04:12+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1038203/1/95",
+ "captured": "2026-12-25T10:10:25+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1038203/R0000095/full/2400,/0/default.jpg",
  "first": "ee/ee25e4a475ec/20261222T210410Z",
  "gm_copies": [],
  "keys": [
   "gyoson-ijiho-ndl-1038203"
  ],
  "notes": [
-  "0411-what-did-a-great-net-fishery-cost-to-run-and-what-did-it-return.notes.html"
+  "0411-what-did-a-great-net-fishery-cost-to-run-and-what-did-it-return.notes.html",
+  "0413-what-did-dried-salted-and-fertilizer-fish-cost-and-how-far-did-it-go.notes.html"
  ],
  "outcome": "archived",
- "path": "ee/ee25e4a475ec/20261222T210410Z",
+ "path": "ee/ee25e4a475ec/20261225T101024Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "7cbeca09cdfa1df33a424ce01823759aa93b69542a11aa1be5bb34c495b3110e",
  "url": "https://dl.ndl.go.jp/pid/1038203/1/95"
 }

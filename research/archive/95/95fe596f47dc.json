@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-22T16:56:29+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2592395/1/31",
+ "captured": "2026-12-25T11:32:26+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2592395/R0000031/full/2400,/0/default.jpg",
  "first": "95/95fe596f47dc/20261222T165625Z",
  "gm_copies": [],
  "keys": [
   "morisada-manko-6-ndl"
  ],
  "notes": [
-  "0377-what-did-street-food-cost.notes.html"
+  "0377-what-did-street-food-cost.notes.html",
+  "0586-what-did-a-hen-and-eggs-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "95/95fe596f47dc/20261222T165625Z",
+ "path": "95/95fe596f47dc/20261225T113226Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "35e8ed77059e7a827faae183b417982bd1822ca81d28b8a4b0d1f76ac9752ad2",
  "url": "https://dl.ndl.go.jp/pid/2592395/1/31"
 }

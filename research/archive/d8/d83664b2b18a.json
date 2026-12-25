@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T11:09:38+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587898/1/56",
+ "captured": "2026-12-25T11:27:15+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587898/R0000056/full/2400,/0/default.jpg",
  "first": "d8/d83664b2b18a/20261224T110936Z",
  "gm_copies": [],
  "keys": [
   "zatsukenroku-tesaki-1867-ndl-2587898"
  ],
- "notes": [],
+ "notes": [
+  "0570-how-were-thief-takers-and-informers-paid.notes.html"
+ ],
  "outcome": "archived",
- "path": "d8/d83664b2b18a/20261224T110936Z",
+ "path": "d8/d83664b2b18a/20261225T112715Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "054ec697c1dec6ad0cc0fa114c5eb7f660382f3531c4d51bf825683a63998c6c",
  "url": "https://dl.ndl.go.jp/pid/2587898/1/56"
 }

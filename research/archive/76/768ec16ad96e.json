@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-23T15:20:51+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1189322/1/141",
+ "captured": "2026-12-25T10:21:49+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1189322/R0000141/full/2400,/0/default.jpg",
  "first": "76/768ec16ad96e/20261223T152044Z",
  "gm_copies": [],
  "keys": [
   "muramatsu-1930-tojin-okichi-ndl"
  ],
  "notes": [
+  "0476-what-did-it-cost-to-have-a-garment-sewn-from-your-own-cloth.notes.html",
   "0497-what-did-a-masseur-a-letter-writer-washing-sewing-and-mending-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "76/768ec16ad96e/20261223T152044Z",
+ "path": "76/768ec16ad96e/20261225T102148Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "53590e423375831f0f6c78010da9696e3fc0c2640ec9bc6f2020cd9ffb4ec24b",
  "url": "https://dl.ndl.go.jp/pid/1189322/1/141"
 }

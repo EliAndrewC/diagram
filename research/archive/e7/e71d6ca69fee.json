@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T13:52:45+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1240670/1/279",
+ "captured": "2026-12-25T10:32:33+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1240670/R0000279/full/2400,/0/default.jpg",
  "first": "e7/e71d6ca69fee/20261223T135241Z",
  "gm_copies": [],
  "keys": [
   "mitamura-1930-edo-seikatsu-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0495-what-did-a-doctor-his-medicine-and-a-midwife-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "e7/e71d6ca69fee/20261223T135241Z",
+ "path": "e7/e71d6ca69fee/20261225T103230Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "c487353a5e109c829cffda350e262c3848c1b32947f7dca184bf91a6add4c111",
  "url": "https://dl.ndl.go.jp/pid/1240670/1/279"
 }

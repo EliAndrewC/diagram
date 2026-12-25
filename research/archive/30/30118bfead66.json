@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T06:48:09+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2554439/1/12",
+ "captured": "2026-12-25T11:11:32+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2554439/R0000012/full/2400,/0/default.jpg",
  "first": "30/30118bfead66/20261224T064801Z",
  "gm_copies": [],
  "keys": [
   "saikaku-oridome-5-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0552-what-did-a-broker-take-for-placing-a-servant.notes.html"
+ ],
  "outcome": "archived",
- "path": "30/30118bfead66/20261224T064801Z",
+ "path": "30/30118bfead66/20261225T111132Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "94be76b8ee8245df141f21f2de4d7c5306838162ddd35898aabd5d4e2401e10c",
  "url": "https://dl.ndl.go.jp/pid/2554439/1/12"
 }

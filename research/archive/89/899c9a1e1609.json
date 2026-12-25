@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T20:29:16+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2550863/1/98",
+ "captured": "2026-12-25T11:10:40+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2550863/R0000098/full/2400,/0/default.jpg",
  "first": "89/899c9a1e1609/20261222T202911Z",
  "gm_copies": [],
  "keys": [
   "hakone-nanayu-shiori-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0384-what-did-a-palanquin-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "89/899c9a1e1609/20261222T202911Z",
+ "path": "89/899c9a1e1609/20261225T111039Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "014a8ee61a6632cec9afe2be9cf22eb9b6ee64e0459271522895403a0a4012b1",
  "url": "https://dl.ndl.go.jp/pid/2550863/1/98"
 }

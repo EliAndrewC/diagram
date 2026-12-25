@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T17:47:18+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2562534/1/18",
+ "captured": "2026-12-25T11:16:36+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2562534/R0000018/full/2400,/0/default.jpg",
  "first": "fa/fa916467584a/20261223T174705Z",
  "gm_copies": [],
  "keys": [
   "edo-rakusho-ruiju-19-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0496-what-did-a-haircut-and-a-public-bath-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "fa/fa916467584a/20261223T174705Z",
+ "path": "fa/fa916467584a/20261225T111636Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "985f42d4db6a3c095763c58c76664330405ddb5c9e39a866100a0642a6cf669b",
  "url": "https://dl.ndl.go.jp/pid/2562534/1/18"
 }

@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T04:05:15+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2593573/1/78",
+ "captured": "2026-12-25T11:33:55+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2593573/R0000078/full/2400,/0/default.jpg",
  "first": "af/aff66f6f9c8b/20261224T040511Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0544-what-did-moxa-needles-and-massage-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "af/aff66f6f9c8b/20261224T040511Z",
+ "path": "af/aff66f6f9c8b/20261225T113355Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "8d1e0396babbdc110489e7c9c04089ae26789baf090562801a9f77f5c4b8778b",
  "url": "https://dl.ndl.go.jp/pid/2593573/1/78"
 }

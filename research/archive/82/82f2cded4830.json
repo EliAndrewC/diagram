@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-23T12:47:29+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588440/1/15",
+ "captured": "2026-12-25T11:29:53+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588440/R0000015/full/2400,/0/default.jpg",
  "first": "82/82f2cded4830/20261223T124719Z",
  "gm_copies": [],
  "keys": [
   "shichu-torishimari-248-ndl"
  ],
  "notes": [
+  "0261-what-did-cloth-and-clothing-cost.notes.html",
   "0486-what-did-used-clothes-cost-in-japan-and-who-bought-them.notes.html"
  ],
  "outcome": "archived",
- "path": "82/82f2cded4830/20261223T124719Z",
+ "path": "82/82f2cded4830/20261225T112952Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "1a818c1f1ff74d9b3485d54ac7e0a37082ff0aa1bfddbcd7fbe9525865d9fd97",
  "url": "https://dl.ndl.go.jp/pid/2588440/1/15"
 }

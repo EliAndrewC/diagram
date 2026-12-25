@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T14:13:28+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588495/1/82",
+ "captured": "2026-12-25T11:30:59+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588495/R0000082/full/2400,/0/default.jpg",
  "first": "7c/7ce85b008118/20261222T195322Z",
  "gm_copies": [],
  "keys": [
@@ -8,13 +8,16 @@
  ],
  "notes": [
   "0402-what-did-a-shipwright-earn-and-how-was-a-boatyard-run.notes.html",
+  "0458-what-did-stone-cost-at-the-quarry-and-what-did-masons-earn.notes.html",
   "0496-what-did-a-haircut-and-a-public-bath-cost.notes.html",
-  "0497-what-did-a-masseur-a-letter-writer-washing-sewing-and-mending-cost.notes.html"
+  "0497-what-did-a-masseur-a-letter-writer-washing-sewing-and-mending-cost.notes.html",
+  "0514-what-did-a-cooking-pot-or-kettle-cost.notes.html",
+  "0522-what-did-chests-and-umbrellas-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "7c/7ce85b008118/20261223T141321Z",
+ "path": "7c/7ce85b008118/20261225T113058Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "0057009edd5d7de595e0797b34b67da81f3539a99fb839d18b50aebf776424cb",
  "url": "https://dl.ndl.go.jp/pid/2588495/1/82"
 }

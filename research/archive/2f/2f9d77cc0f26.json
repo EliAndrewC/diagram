@@ -1,5 +1,5 @@
 {
- "captured": "2026-12-23T02:22:38+00:00",
+ "captured": "2026-12-25T10:27:20+00:00",
  "final_url": "https://dl.ndl.go.jp/pid/1210389",
  "first": "2f/2f9d77cc0f26/20261223T022234Z",
  "gm_copies": [],
@@ -7,9 +7,9 @@
   "kokuji-zassho-1-ndl"
  ],
  "notes": [],
- "outcome": "archived",
- "path": "2f/2f9d77cc0f26/20261223T022234Z",
- "reason": "",
+ "outcome": "partial",
+ "path": "2f/2f9d77cc0f26/20261225T102710Z",
+ "reason": "a viewer, not the page it shows: its address names no one page",
  "revision": "",
  "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
  "url": "https://dl.ndl.go.jp/pid/1210389"

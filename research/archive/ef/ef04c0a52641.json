@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T19:09:55+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1171185/1/31",
+ "captured": "2026-12-25T10:18:46+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1171185/R0000031/full/2400,/0/default.jpg",
  "first": "ef/ef04c0a52641/20261223T190824Z",
  "gm_copies": [],
  "keys": [
   "kinsei-chiho-keizai-shiryo-3-ndl-1171185"
  ],
- "notes": [],
+ "notes": [
+  "0523-what-did-sandals-and-clogs-cost-and-how-long-did-straw-sandals-last.notes.html"
+ ],
  "outcome": "archived",
- "path": "ef/ef04c0a52641/20261223T190951Z",
+ "path": "ef/ef04c0a52641/20261225T101845Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "28df350a12d052a2c5abb5cadee6f21df865a0de2a10a76b800c2c8aeb6111d5",
  "url": "https://dl.ndl.go.jp/pid/1171185/1/31"
 }

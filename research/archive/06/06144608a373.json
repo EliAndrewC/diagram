@@ -1,14 +1,18 @@
 {
- "captured": "2026-12-23T08:11:34+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/925954/1/560",
+ "captured": "2026-12-25T11:43:33+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/925954/R0000560/full/2400,/0/default.jpg",
  "first": "06/06144608a373/20261223T081131Z",
  "gm_copies": [],
- "keys": [],
- "notes": [],
+ "keys": [
+  "ritsuryo-yoryaku-ndl-925954"
+ ],
+ "notes": [
+  "0434-who-had-the-right-to-fish-and-what-did-leave-to-fish-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "06/06144608a373/20261223T081131Z",
+ "path": "06/06144608a373/20261225T114331Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "78f343f7afc363c61839ba65cffdae44beac619817c9ec391e2074a1827e7082",
  "url": "https://dl.ndl.go.jp/pid/925954/1/560"
 }

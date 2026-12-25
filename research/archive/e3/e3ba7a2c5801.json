@@ -1,18 +1,21 @@
 {
- "captured": "2026-12-22T22:55:19+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548856/1/161",
+ "captured": "2026-12-25T11:07:20+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548856/R0000161/full/2400,/0/default.jpg",
  "first": "e3/e3ba7a2c5801/20261222T225515Z",
  "gm_copies": [],
  "keys": [
   "shoshiki-shirabe-16-ndl-2548856"
  ],
  "notes": [
-  "0413-what-did-dried-salted-and-fertilizer-fish-cost-and-how-far-did-it-go.notes.html"
+  "0413-what-did-dried-salted-and-fertilizer-fish-cost-and-how-far-did-it-go.notes.html",
+  "0490-what-did-lamp-oil-cost.notes.html",
+  "0491-what-did-candles-cost-who-burned-them-and-how-did-they-compare-with-oil.notes.html",
+  "0520-what-did-a-brazier-cost-and-the-means-of-making-fire.notes.html"
  ],
  "outcome": "archived",
- "path": "e3/e3ba7a2c5801/20261222T225515Z",
+ "path": "e3/e3ba7a2c5801/20261225T110719Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "0acca004d9ddc58e689ee3c6b00d3e330ea860988992c0b0cccbe5ebb07e9fb4",
  "url": "https://dl.ndl.go.jp/pid/2548856/1/161"
 }

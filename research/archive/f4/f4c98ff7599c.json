@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T17:27:36+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1225091/1/461",
+ "captured": "2026-12-25T10:29:32+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1225091/R0000461/full/2400,/0/default.jpg",
  "first": "f4/f4c98ff7599c/20261223T172735Z",
  "gm_copies": [],
  "keys": [
   "kaya-choshi-ndl-1225091"
  ],
- "notes": [],
+ "notes": [
+  "0525-what-did-a-standing-lamp-or-a-stone-lantern-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "f4/f4c98ff7599c/20261223T172735Z",
+ "path": "f4/f4c98ff7599c/20261225T102932Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "c4d3dadf320bac552758d2c11dc4460b6724bf435756ba49f2058875d039100a",
  "url": "https://dl.ndl.go.jp/pid/1225091/1/461"
 }

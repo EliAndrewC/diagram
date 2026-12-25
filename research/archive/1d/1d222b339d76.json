@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T18:29:11+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/763199/1/199",
+ "captured": "2026-12-25T11:35:06+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/763199/R0000199/full/2400,/0/default.jpg",
  "first": "1d/1d222b339d76/20261223T182907Z",
  "gm_copies": [],
  "keys": [
   "akita-enkakushi-3-ndl-763199"
  ],
- "notes": [],
+ "notes": [
+  "0518-what-did-a-futon-cost-and-re-papering-a-shoji-screen.notes.html"
+ ],
  "outcome": "archived",
- "path": "1d/1d222b339d76/20261223T182907Z",
+ "path": "1d/1d222b339d76/20261225T113506Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "185d540bbb390061ea68e12f59dae24580b308b4fcbf5b66e5af234454768855",
  "url": "https://dl.ndl.go.jp/pid/763199/1/199"
 }

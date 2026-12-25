@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T20:31:51+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/897595/1/25",
+ "captured": "2026-12-25T11:39:34+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/897595/R0000025/full/2400,/0/default.jpg",
  "first": "e0/e0b5c151892a/20261222T185615Z",
  "gm_copies": [],
  "keys": [
   "koji-ruien-carriers-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0386-what-did-a-ferry-or-river-crossing-cost-and-what-did-boatmen-earn.notes.html"
+ ],
  "outcome": "archived",
- "path": "e0/e0b5c151892a/20261222T203141Z",
+ "path": "e0/e0b5c151892a/20261225T113933Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "ffbd7744eb094eea1e1a8708918a82d0ea28f845431148942703d0e5f269855c",
  "url": "https://dl.ndl.go.jp/pid/897595/1/25"
 }

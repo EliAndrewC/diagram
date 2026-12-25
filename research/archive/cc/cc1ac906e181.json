@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T05:10:35+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1147840/1/152",
+ "captured": "2026-12-25T10:18:02+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1147840/R0000152/full/2400,/0/default.jpg",
  "first": "cc/cc1ac906e181/20261224T051033Z",
  "gm_copies": [],
  "keys": [
   "hizakurige-rinko-1147840"
  ],
- "notes": [],
+ "notes": [
+  "0541-what-did-a-pilgrim-pay-at-the-shrine.notes.html"
+ ],
  "outcome": "archived",
- "path": "cc/cc1ac906e181/20261224T051033Z",
+ "path": "cc/cc1ac906e181/20261225T101801Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "f84c7d37f015428ec0a90617c291bf28f7a52722db291306c5e388b18ec3ea60",
  "url": "https://dl.ndl.go.jp/pid/1147840/1/152"
 }

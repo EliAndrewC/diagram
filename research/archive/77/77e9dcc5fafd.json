@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T20:20:58+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1884975/1/34",
+ "captured": "2026-12-25T10:43:19+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1884975/R0000034/full/2400,/0/default.jpg",
  "first": "77/77e9dcc5fafd/20261223T202040Z",
  "gm_copies": [],
  "keys": [
   "uchiura-gyomin-shiryo-1884975"
  ],
- "notes": [],
+ "notes": [
+  "0535-what-did-a-cheap-set-meal-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "77/77e9dcc5fafd/20261223T202040Z",
+ "path": "77/77e9dcc5fafd/20261225T104316Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "62bf1064ed9824643bbae0c923a303e4754e726997be27e4f5aed17938f08374",
  "url": "https://dl.ndl.go.jp/pid/1884975/1/34"
 }

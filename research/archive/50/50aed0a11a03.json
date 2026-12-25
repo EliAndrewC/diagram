@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T06:39:11+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/965324/1/17",
+ "captured": "2026-12-25T11:49:07+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/965324/R0000017/full/2400,/0/default.jpg",
  "first": "50/50aed0a11a03/20261224T063908Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0554-what-did-a-martial-arts-license-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "50/50aed0a11a03/20261224T063908Z",
+ "path": "50/50aed0a11a03/20261225T114905Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "7e21ee8bcfe8d7661d33d13d725c4b76757bb06b6fb05769655673b93e59a235",
  "url": "https://dl.ndl.go.jp/pid/965324/1/17"
 }

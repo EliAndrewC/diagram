@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T14:17:03+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548654/1/134",
+ "captured": "2026-12-25T11:02:51+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548654/R0000134/full/2400,/0/default.jpg",
  "first": "ce/cebb77b1c582/20261223T141332Z",
  "gm_copies": [],
  "keys": [
   "fudasashi-machi-bugyosho-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0500-when-did-japans-rulers-cancel-debts.notes.html"
+ ],
  "outcome": "archived",
- "path": "ce/cebb77b1c582/20261223T141700Z",
+ "path": "ce/cebb77b1c582/20261225T110250Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "487285514804afeb3ea425587293057407af332b24cb7cfe49ae6424b6775918",
  "url": "https://dl.ndl.go.jp/pid/2548654/1/134"
 }

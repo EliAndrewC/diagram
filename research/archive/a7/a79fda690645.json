@@ -1,16 +1,16 @@
 {
- "captured": "2026-12-25T03:08:05+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1223134/1/124",
+ "captured": "2026-12-25T10:29:27+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1223134/R0000124/full/2400,/0/default.jpg",
  "first": "a7/a79fda690645/20261225T030803Z",
  "gm_copies": [],
- "keys": [
-  "yahata-shishi-ndl-1223134"
+ "keys": [],
+ "notes": [
+  "0586-what-did-a-hen-and-eggs-cost.notes.html"
  ],
- "notes": [],
  "outcome": "archived",
- "path": "a7/a79fda690645/20261225T030803Z",
+ "path": "a7/a79fda690645/20261225T102926Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "a7cda84fb9e77e4c7fa69169fcf9c5c51eef3f6b9ec264eb0ccd262c476af581",
  "url": "https://dl.ndl.go.jp/pid/1223134/1/124"
 }

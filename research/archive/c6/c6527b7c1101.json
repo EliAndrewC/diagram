@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-24T07:27:55+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1442231/1/337",
+ "captured": "2026-12-25T10:37:23+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1442231/R0000337/full/2400,/0/default.jpg",
  "first": "c6/c6527b7c1101/20261224T072751Z",
  "gm_copies": [],
  "keys": [
   "engishiki-1931-ndl-1442231"
  ],
- "notes": [],
+ "notes": [
+  "0564-what-did-polishing-and-remounting-a-sword-cost.notes.html",
+  "0565-what-did-repairing-armor-cost-and-how-often-was-it-done.notes.html"
+ ],
  "outcome": "archived",
- "path": "c6/c6527b7c1101/20261224T072751Z",
+ "path": "c6/c6527b7c1101/20261225T103722Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "5ac54afdf25b2ce1ff9862b0e43484cc9fdc05065eb9149fe6ecebb5bf4af3e2",
  "url": "https://dl.ndl.go.jp/pid/1442231/1/337"
 }

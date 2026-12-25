@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T11:30:52+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548856/1/184",
+ "captured": "2026-12-25T11:07:30+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548856/R0000184/full/2400,/0/default.jpg",
  "first": "7c/7c8738cf9991/20261223T113049Z",
  "gm_copies": [],
  "keys": [
   "shoshiki-shirabe-16-ndl-2548856"
  ],
- "notes": [],
+ "notes": [
+  "0275-what-did-a-skilled-craftsman-earn-against-a-laborer.notes.html",
+  "0476-what-did-it-cost-to-have-a-garment-sewn-from-your-own-cloth.notes.html"
+ ],
  "outcome": "archived",
- "path": "7c/7c8738cf9991/20261223T113049Z",
+ "path": "7c/7c8738cf9991/20261225T110729Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "20b5ca39d54178be3c2d4db54ffa159f50ca130aed2193cfe115cf6d6c9d9711",
  "url": "https://dl.ndl.go.jp/pid/2548856/1/184"
 }

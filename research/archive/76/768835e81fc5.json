@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T15:13:37+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1909013/1/191",
+ "captured": "2026-12-25T10:44:58+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1909013/R0000191/full/2400,/0/default.jpg",
  "first": "76/768835e81fc5/20261223T151322Z",
  "gm_copies": [],
  "keys": [
   "dai-nihon-komonjo-14-ndl-1909013"
  ],
- "notes": [],
+ "notes": [
+  "0494-what-did-locks-keys-and-hinges-cost.notes.html",
+  "0555-what-did-ink-sticks-brushes-and-inkstones-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "76/768835e81fc5/20261223T151322Z",
+ "path": "76/768835e81fc5/20261225T104457Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "7676798847cdb11604af9ad97b227facf713d2dbd74dcebdeb2046ea2c856f74",
  "url": "https://dl.ndl.go.jp/pid/1909013/1/191"
 }

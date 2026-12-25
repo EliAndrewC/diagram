@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T22:08:21+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1884791/1/213",
+ "captured": "2026-12-25T10:43:06+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1884791/R0000213/full/2400,/0/default.jpg",
  "first": "0b/0b872a1e3d6a/20261222T220818Z",
  "gm_copies": [],
  "keys": [
   "shina-keizai-zensho-1-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0419-what-did-a-hired-porter-cost-in-china.notes.html"
+ ],
  "outcome": "archived",
- "path": "0b/0b872a1e3d6a/20261222T220818Z",
+ "path": "0b/0b872a1e3d6a/20261225T104303Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "066f0c2e234e1b01226a989079ccb3a3a1da24bcb08a4f065e7df40771a36747",
  "url": "https://dl.ndl.go.jp/pid/1884791/1/213"
 }

@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T15:20:03+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2560709/1/2",
+ "captured": "2026-12-25T11:11:38+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2560709/R0000002/full/2400,/0/default.jpg",
  "first": "7a/7a01812c39c3/20261223T152001Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0495-what-did-a-doctor-his-medicine-and-a-midwife-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "7a/7a01812c39c3/20261223T152001Z",
+ "path": "7a/7a01812c39c3/20261225T111137Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "e070336b20d153aa9f1c1562e0108c516e90141424d1e7ee1f30f786fc055a51",
  "url": "https://dl.ndl.go.jp/pid/2560709/1/2"
 }

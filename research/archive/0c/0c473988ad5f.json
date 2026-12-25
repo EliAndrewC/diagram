@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T11:07:49+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1877134/1/95",
+ "captured": "2026-12-25T10:42:23+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1877134/R0000095/full/2400,/0/default.jpg",
  "first": "0c/0c473988ad5f/20261224T110530Z",
  "gm_copies": [],
  "keys": [
   "tokugawa-kinreiko-koshu-1-ndl-1877134"
  ],
- "notes": [],
+ "notes": [
+  "0569-what-reward-was-paid-for-catching-or-informing-on-a-criminal.notes.html"
+ ],
  "outcome": "archived",
- "path": "0c/0c473988ad5f/20261224T110740Z",
+ "path": "0c/0c473988ad5f/20261225T104222Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "0a0a7f39777961255012901ed4423c6410cddfc35368ee90acb8a2809a998ab8",
  "url": "https://dl.ndl.go.jp/pid/1877134/1/95"
 }

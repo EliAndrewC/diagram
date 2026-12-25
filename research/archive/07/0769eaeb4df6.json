@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T18:58:16+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2542019/1/59",
+ "captured": "2026-12-25T10:54:06+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2542019/R0000059/full/2400,/0/default.jpg",
  "first": "07/0769eaeb4df6/20261222T185813Z",
  "gm_copies": [],
  "keys": [
   "oumayagashi-watashi-1865-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0386-what-did-a-ferry-or-river-crossing-cost-and-what-did-boatmen-earn.notes.html"
+ ],
  "outcome": "archived",
- "path": "07/0769eaeb4df6/20261222T185813Z",
+ "path": "07/0769eaeb4df6/20261225T105406Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "aa1eaee366d167a377e73c7e9625ca1a7b5a093d94d94e2807e7547834cc9754",
  "url": "https://dl.ndl.go.jp/pid/2542019/1/59"
 }

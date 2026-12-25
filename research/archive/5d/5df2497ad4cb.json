@@ -1,16 +1,20 @@
 {
- "captured": "2026-12-24T07:23:45+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1920647/1/209",
+ "captured": "2026-12-25T10:51:50+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1920647/R0000209/full/2400,/0/default.jpg",
  "first": "5d/5df2497ad4cb/20261224T072334Z",
  "gm_copies": [],
  "keys": [
   "chikkyo-yohitsu-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0493-how-many-iron-nails-went-into-a-building.notes.html",
+  "0507-what-did-iron-nails-cost-in-other-places-and-earlier-years.notes.html",
+  "0514-what-did-a-cooking-pot-or-kettle-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "5d/5df2497ad4cb/20261224T072334Z",
+ "path": "5d/5df2497ad4cb/20261225T105148Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "780e94978517e2814b2980636b88c6c054dab3f7180ee810507a2f255a907c4e",
  "url": "https://dl.ndl.go.jp/pid/1920647/1/209"
 }

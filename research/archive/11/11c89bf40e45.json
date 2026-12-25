@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-25T01:28:24+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548137/1/77",
+ "captured": "2026-12-25T10:56:25+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548137/R0000077/full/2400,/0/default.jpg",
  "first": "11/11c89bf40e45/20261225T012817Z",
  "gm_copies": [],
  "keys": [
   "ikokusen-torai-ndl-2548137"
  ],
- "notes": [],
+ "notes": [
+  "0586-what-did-a-hen-and-eggs-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "11/11c89bf40e45/20261225T012817Z",
+ "path": "11/11c89bf40e45/20261225T105625Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "a13fe79da21dd4fc43b70a6003d0b79f573e3257b2ec12bae943ec8133f97d6c",
  "url": "https://dl.ndl.go.jp/pid/2548137/1/77"
 }

@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T13:09:48+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1182003/1/121",
+ "captured": "2026-12-25T10:20:33+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1182003/R0000121/full/2400,/0/default.jpg",
  "first": "6f/6f30c54103ff/20261223T130943Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0480-what-happened-in-japan-when-a-debtor-could-not-pay.notes.html"
  ],
  "outcome": "archived",
- "path": "6f/6f30c54103ff/20261223T130943Z",
+ "path": "6f/6f30c54103ff/20261225T102031Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "4667e70a5d47196450feaf39d79e88d6e4e69d0d8ded4a6bbfb7939b113b45f5",
  "url": "https://dl.ndl.go.jp/pid/1182003/1/121"
 }

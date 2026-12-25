@@ -1056,6 +1056,75 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T41": {
+   "section_sha256": "6c9b2959f68878379f539305b7b5162c2d5ce61b13b3f38e88190fc7a31a7cd4",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A viewer address naming one frame is archived as that frame's picture, whole frame at 2400 wide from the library's IIIF address, with the viewer's text kept beside it",
+     "class": "within",
+     "why": "The task line asks for the frame's own picture from the IIIF address the research runs fetch; keeping the text for archive-find takes nothing away."
+    },
+    {
+     "id": "D2",
+     "summary": "A viewer with no picture (a whole work, an archive.org /details/ page, a refused picture) is partial with its reason, or archived-gm-copy with the GM's download",
+     "class": "within",
+     "why": "The line asks that a viewer without a picture be refused as a copy, naming archive.org's /details/ pages; partial with a reason is that refusal."
+    },
+    {
+     "id": "D3",
+     "summary": "The rule sits in the one function all captures pass through, so every command that archives follows it",
+     "class": "within",
+     "why": "Carries the rule to every route of capture; no route is excepted."
+    },
+    {
+     "id": "D4",
+     "summary": "The 44 adeac.jp rows are not treated as viewers, and a frame address with another middle number is refused rather than guessed at",
+     "class": "within",
+     "why": "The line names the National Diet Library and archive.org viewers; the plan says the adeac rows are text pages. No archived row has another middle number, and refusing one never calls a viewer a copy."
+    },
+    {
+     "id": "D5",
+     "summary": "archive-sources owes a new copy to any cited URL whose row calls a viewer archived without its picture; one lane, a second or more between requests, resumable",
+     "class": "within",
+     "why": "This is the line's 'the 2,048 are taken again, slowly'; it reaches cited archive.org viewers too."
+    },
+    {
+     "id": "D6",
+     "summary": "Kept downloads are used for the 1,057 whole frames only; the 137 kept crops are not used and those frames come from the library",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says to use the kept copies where there is one. A crop is not a copy of the page, and archiving it as the page would defeat the line's own purpose, the page's image in the archive. Every such frame is still taken, from the library, so no page is dropped."
+    },
+    {
+     "id": "D7",
+     "summary": "About 50 cited whole-work addresses get no picture and become partial",
+     "class": "within",
+     "why": "The address names no page, and the line itself refuses a viewer without a picture as a copy; the false 'archived' is corrected."
+    },
+    {
+     "id": "D8",
+     "summary": "Rows no entry cites are not taken again",
+     "class": "within",
+     "why": "The line's subject is a cited page and its backfill is the 2,048 cited URLs. Under D5 such a row becomes owed as soon as an entry cites it, so no cited page is left behind."
+    },
+    {
+     "id": "D9",
+     "summary": "A picture the library refuses in the backfill ends partial with its reason and is listed in the report; other failures are recorded and a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "Follows the line's refusal rule and is reported, not hidden."
+    },
+    {
+     "id": "D10",
+     "summary": "Bot-wall pages recorded as archived are not fixed here but filed as S90",
+     "class": "within",
+     "why": "A different cause from a viewer without its picture, outside the line's subject, and filed as a task rather than dropped."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1439,6 +1508,18 @@
   },
   "### T99 Approach (checklist part A)": {
    "sha256": "54cd28e1fe3aabf2f369e51b08f3f373777d1deb5502f55461a1f6569d38a86b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T41 (a cited page of a library's viewer is archived as its picture, not as the viewer that showed it)": {
+   "sha256": "cc51df89c8947eab7df8c7addc0673ad710328c167a4ed095bd51e64c4a67862",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T41 Approach (checklist part A)": {
+   "sha256": "1672d3aae4ba234af43627bf911765b941773d4b394dd2d14c88936f34410f01",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -4228,6 +4309,77 @@
      "summary": "The card's told_once, history.md and why.md say that a run detached inside a foreground call counts",
      "class": "within",
      "why": "Records the rule as built."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T41 (a cited page of a library's viewer is archived as its picture, not as the viewer that showed it)",
+    "### T41 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "A viewer address naming one frame is archived as that frame's picture, whole frame at 2400 wide from the library's IIIF address, with the viewer's text kept beside it",
+     "class": "within",
+     "why": "The task line asks for the frame's own picture from the IIIF address the research runs fetch; keeping the text for archive-find takes nothing away."
+    },
+    {
+     "id": "D2",
+     "summary": "A viewer with no picture (a whole work, an archive.org /details/ page, a refused picture) is partial with its reason, or archived-gm-copy with the GM's download",
+     "class": "within",
+     "why": "The line asks that a viewer without a picture be refused as a copy, naming archive.org's /details/ pages; partial with a reason is that refusal."
+    },
+    {
+     "id": "D3",
+     "summary": "The rule sits in the one function all captures pass through, so every command that archives follows it",
+     "class": "within",
+     "why": "Carries the rule to every route of capture; no route is excepted."
+    },
+    {
+     "id": "D4",
+     "summary": "The 44 adeac.jp rows are not treated as viewers, and a frame address with another middle number is refused rather than guessed at",
+     "class": "within",
+     "why": "The line names the National Diet Library and archive.org viewers; the plan says the adeac rows are text pages. No archived row has another middle number, and refusing one never calls a viewer a copy."
+    },
+    {
+     "id": "D5",
+     "summary": "archive-sources owes a new copy to any cited URL whose row calls a viewer archived without its picture; one lane, a second or more between requests, resumable",
+     "class": "within",
+     "why": "This is the line's 'the 2,048 are taken again, slowly'; it reaches cited archive.org viewers too."
+    },
+    {
+     "id": "D6",
+     "summary": "Kept downloads are used for the 1,057 whole frames only; the 137 kept crops are not used and those frames come from the library",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says to use the kept copies where there is one. A crop is not a copy of the page, and archiving it as the page would defeat the line's own purpose, the page's image in the archive. Every such frame is still taken, from the library, so no page is dropped."
+    },
+    {
+     "id": "D7",
+     "summary": "About 50 cited whole-work addresses get no picture and become partial",
+     "class": "within",
+     "why": "The address names no page, and the line itself refuses a viewer without a picture as a copy; the false 'archived' is corrected."
+    },
+    {
+     "id": "D8",
+     "summary": "Rows no entry cites are not taken again",
+     "class": "within",
+     "why": "The line's subject is a cited page and its backfill is the 2,048 cited URLs. Under D5 such a row becomes owed as soon as an entry cites it, so no cited page is left behind."
+    },
+    {
+     "id": "D9",
+     "summary": "A picture the library refuses in the backfill ends partial with its reason and is listed in the report; other failures are recorded and a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "Follows the line's refusal rule and is reported, not hidden."
+    },
+    {
+     "id": "D10",
+     "summary": "Bot-wall pages recorded as archived are not fixed here but filed as S90",
+     "class": "within",
+     "why": "A different cause from a viewer without its picture, outside the line's subject, and filed as a task rather than dropped."
     }
    ]
   }

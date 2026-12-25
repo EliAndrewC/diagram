@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T16:48:07+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587562/1/46",
+ "captured": "2026-12-25T11:24:45+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587562/R0000046/full/2400,/0/default.jpg",
  "first": "b6/b6da3f215238/20261223T164805Z",
  "gm_copies": [],
  "keys": [
@@ -11,9 +11,9 @@
   "0491-what-did-candles-cost-who-burned-them-and-how-did-they-compare-with-oil.notes.html"
  ],
  "outcome": "archived",
- "path": "b6/b6da3f215238/20261223T164805Z",
+ "path": "b6/b6da3f215238/20261225T112444Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "b4c2ca9630506dc359d4653c85bfefeb27e5bde9132ac2934e991e23178a2f77",
  "url": "https://dl.ndl.go.jp/pid/2587562/1/46"
 }

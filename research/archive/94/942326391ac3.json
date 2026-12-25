@@ -1,16 +1,18 @@
 {
- "captured": "2026-10-19T16:12:12+00:00",
+ "captured": "2026-12-25T11:05:19+00:00",
  "final_url": "https://dl.ndl.go.jp/pid/2548713",
  "first": "94/942326391ac3/20261019T161210Z",
  "gm_copies": [],
  "keys": [
   "shomonya-saiko-1851-tools"
  ],
- "notes": [],
- "outcome": "archived",
- "path": "94/942326391ac3/20261019T161210Z",
- "reason": "",
+ "notes": [
+  "0276-what-did-a-kitchen-knife-cost.notes.html"
+ ],
+ "outcome": "partial",
+ "path": "94/942326391ac3/20261225T110518Z",
+ "reason": "a viewer, not the page it shows: its address names no one page",
  "revision": "",
- "sha256": "9464957293e820db57d597624e2797b50402f0c3434d62d6de9d656f7a187b4f",
+ "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
  "url": "https://dl.ndl.go.jp/pid/2548713"
 }

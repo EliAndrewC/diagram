@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-22T19:10:04+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1211117/1/76",
+ "captured": "2026-12-25T10:27:41+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1211117/R0000076/full/2400,/0/default.jpg",
  "first": "4f/4f6ea63338c4/20261222T191004Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0386-what-did-a-ferry-or-river-crossing-cost-and-what-did-boatmen-earn.notes.html"
  ],
  "outcome": "archived",
- "path": "4f/4f6ea63338c4/20261222T191004Z",
+ "path": "4f/4f6ea63338c4/20261225T102741Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "d64e0adf3603b170706f1af14e9dcada2a9559671e14edfa30616a990c0796b8",
  "url": "https://dl.ndl.go.jp/pid/1211117/1/76"
 }

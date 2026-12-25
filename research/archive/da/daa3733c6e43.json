@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T20:28:07+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2592408/1/13",
+ "captured": "2026-12-25T11:32:41+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2592408/R0000013/full/2400,/0/default.jpg",
  "first": "da/daa3733c6e43/20261222T202804Z",
  "gm_copies": [],
  "keys": [
   "morisada-litters-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0384-what-did-a-palanquin-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "da/daa3733c6e43/20261222T202804Z",
+ "path": "da/daa3733c6e43/20261225T113240Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "228b7c522f404d2b28d303080f9b9c733642c3a055deee024063854ed21da0aa",
  "url": "https://dl.ndl.go.jp/pid/2592408/1/13"
 }

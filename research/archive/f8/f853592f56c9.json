@@ -1,18 +1,20 @@
 {
- "captured": "2026-12-23T06:50:58+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2572055/1/60",
+ "captured": "2026-12-25T11:18:32+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572055/R0000060/full/2400,/0/default.jpg",
  "first": "f8/f853592f56c9/20261223T065051Z",
  "gm_copies": [],
  "keys": [
   "shichu-torishimari-29-ndl"
  ],
  "notes": [
-  "0441-what-did-a-carpentry-repair-take-and-cost.notes.html"
+  "0443-what-did-replastering-walls-and-painting-woodwork-cost.notes.html",
+  "0460-what-was-a-carpenter-paid-by-the-day-from-the-1600s-to-1867.notes.html",
+  "0496-what-did-a-haircut-and-a-public-bath-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "f8/f853592f56c9/20261223T065051Z",
+ "path": "f8/f853592f56c9/20261225T111831Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "627aba97c0255b1b54623b855be1149738efad49fe8d41f27927fd711c14a7fd",
  "url": "https://dl.ndl.go.jp/pid/2572055/1/60"
 }

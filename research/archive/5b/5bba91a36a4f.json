@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T18:07:21+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587571/1/48",
+ "captured": "2026-12-25T11:25:02+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587571/R0000048/full/2400,/0/default.jpg",
  "first": "5b/5bba91a36a4f/20261223T180718Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0523-what-did-sandals-and-clogs-cost-and-how-long-did-straw-sandals-last.notes.html"
  ],
  "outcome": "archived",
- "path": "5b/5bba91a36a4f/20261223T180718Z",
+ "path": "5b/5bba91a36a4f/20261225T112502Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "ffdd33945e5442599e093c0917fb53ccef792be10f7c6c70e8c8726a887c4f0c",
  "url": "https://dl.ndl.go.jp/pid/2587571/1/48"
 }

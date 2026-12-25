@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T23:26:40+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2596113/1/49",
+ "captured": "2026-12-25T11:33:56+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2596113/R0000049/full/2400,/0/default.jpg",
  "first": "d9/d96f04391b2c/20261222T232639Z",
  "gm_copies": [],
  "keys": [
   "kanto-shuzo-zassan-56-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0415-what-did-a-place-in-a-closed-trade-cost-to-buy.notes.html"
+ ],
  "outcome": "archived",
- "path": "d9/d96f04391b2c/20261222T232639Z",
+ "path": "d9/d96f04391b2c/20261225T113355Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "0d65978f23eb1c38acd0b32444a0d7a3eeaf35ec7ebe32e15b8dc33ac49876c0",
  "url": "https://dl.ndl.go.jp/pid/2596113/1/49"
 }

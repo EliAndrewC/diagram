@@ -1,18 +1,16 @@
 {
- "captured": "2026-12-24T10:32:01+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2549324/1/27",
+ "captured": "2026-12-25T11:09:12+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2549324/R0000027/full/2400,/0/default.jpg",
  "first": "51/51a31d5cc53d/20261224T103154Z",
  "gm_copies": [],
- "keys": [
-  "tegen-shareisho-2549324"
- ],
+ "keys": [],
  "notes": [
   "0529-what-was-staked-at-dice-and-what-did-the-house-take.notes.html"
  ],
  "outcome": "archived",
- "path": "51/51a31d5cc53d/20261224T103154Z",
+ "path": "51/51a31d5cc53d/20261225T110912Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "df7537daecd160c36733b169068a436e81617afd3da7761e2956eb3e5c4aca68",
  "url": "https://dl.ndl.go.jp/pid/2549324/1/27"
 }

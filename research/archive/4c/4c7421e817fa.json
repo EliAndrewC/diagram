@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T04:13:46+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588438/1/64",
+ "captured": "2026-12-25T11:29:51+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588438/R0000064/full/2400,/0/default.jpg",
  "first": "4c/4c7421e817fa/20261224T041325Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0545-what-did-a-week-of-a-doctors-medicine-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "4c/4c7421e817fa/20261224T041325Z",
+ "path": "4c/4c7421e817fa/20261225T112950Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "108d97fba88ba5d226bc44a01ecb22f8c9b9de6dddd8c805b81e9bfc7d2506a6",
  "url": "https://dl.ndl.go.jp/pid/2588438/1/64"
 }

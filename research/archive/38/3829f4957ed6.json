@@ -1,19 +1,19 @@
 {
- "captured": "2026-12-22T20:05:39+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/767100/1/114",
+ "captured": "2026-12-25T11:35:29+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/767100/R0000114/full/2400,/0/default.jpg",
  "first": "38/3829f4957ed6/20261222T200537Z",
  "gm_copies": [],
  "keys": [
   "choko-benran-1909-ndl"
  ],
  "notes": [
-  "0383-what-did-a-porter-hired-privately-cost-and-earn.notes.html",
-  "0384-what-did-a-palanquin-cost.notes.html"
+  "0409-what-did-a-sedan-chair-cost-in-china.notes.html",
+  "0419-what-did-a-hired-porter-cost-in-china.notes.html"
  ],
  "outcome": "archived",
- "path": "38/3829f4957ed6/20261222T200537Z",
+ "path": "38/3829f4957ed6/20261225T113529Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "a3aba7aa8841d6e56b0f1c4e201baf52ae61d880bb63f6869242d7cc5a4dbddc",
  "url": "https://dl.ndl.go.jp/pid/767100/1/114"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T06:07:59+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1020332/1/229",
+ "captured": "2026-12-25T10:09:45+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1020332/R0000229/full/2400,/0/default.jpg",
  "first": "8a/8ae7e61fad43/20261223T060756Z",
  "gm_copies": [],
  "keys": [
   "aomori-kenshi-4-ndl-1020332"
  ],
- "notes": [],
+ "notes": [
+  "0447-how-a-fishing-village-was-taxed.notes.html"
+ ],
  "outcome": "archived",
- "path": "8a/8ae7e61fad43/20261223T060756Z",
+ "path": "8a/8ae7e61fad43/20261225T100945Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "423267246f2b0993d3b62749fcccf2bf9cc39744b33b11e7bd643fb018d7b8b9",
  "url": "https://dl.ndl.go.jp/pid/1020332/1/229"
 }

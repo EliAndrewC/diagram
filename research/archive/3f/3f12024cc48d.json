@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T21:12:05+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/786945/1/65",
+ "captured": "2026-12-25T11:36:36+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/786945/R0000065/full/2400,/0/default.jpg",
  "first": "3f/3f12024cc48d/20261222T211204Z",
  "gm_copies": [],
  "keys": [
   "zenkoku-minji-kanrei-ruishu"
  ],
- "notes": [],
+ "notes": [
+  "0392-what-did-a-bride-bring-and-what-did-it-take-of-a-households-means.notes.html"
+ ],
  "outcome": "archived",
- "path": "3f/3f12024cc48d/20261222T211204Z",
+ "path": "3f/3f12024cc48d/20261225T113635Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "c835da562b6bcc959ce1ae9c18bd43466675b13cce06ecb1e5a9715ad75fe6ab",
  "url": "https://dl.ndl.go.jp/pid/786945/1/65"
 }

@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T15:10:53+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587430/1/35",
+ "captured": "2026-12-25T11:22:51+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587430/R0000035/full/2400,/0/default.jpg",
  "first": "32/32354b5a8548/20261223T151040Z",
  "gm_copies": [],
  "keys": [
   "josui-dome-1863-ndl-2587430"
  ],
- "notes": [],
+ "notes": [
+  "0492-what-did-iron-nails-cost.notes.html",
+  "0494-what-did-locks-keys-and-hinges-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "32/32354b5a8548/20261223T151040Z",
+ "path": "32/32354b5a8548/20261225T112250Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "5bb99d6a8a538761ed5dbca3aef8ec6095c64ad7b805766863b6d15e0ca0065b",
  "url": "https://dl.ndl.go.jp/pid/2587430/1/35"
 }

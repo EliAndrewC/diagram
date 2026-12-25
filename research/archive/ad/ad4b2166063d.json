@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-22T19:18:14+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/897886/1/65",
+ "captured": "2026-12-25T11:41:10+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/897886/R0000065/full/2400,/0/default.jpg",
  "first": "ad/ad4b2166063d/20261222T191459Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0384-what-did-a-palanquin-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "ad/ad4b2166063d/20261222T191813Z",
+ "path": "ad/ad4b2166063d/20261225T114109Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "2a6895e428c845726c25ad544108609e1daba6a670feb0ac8e64a540fb0ec98c",
  "url": "https://dl.ndl.go.jp/pid/897886/1/65"
 }

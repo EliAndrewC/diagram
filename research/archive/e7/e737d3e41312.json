@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-23T16:32:03+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1912986/1/76",
+ "captured": "2026-12-25T10:45:14+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1912986/R0000076/full/2400,/0/default.jpg",
  "first": "e7/e737d3e41312/20261223T163202Z",
  "gm_copies": [],
  "keys": [
   "kibi-gunsho-2-sakushuki"
  ],
  "notes": [
-  "0513-what-did-needles-scissors-and-small-iron-cost.notes.html"
+  "0513-what-did-needles-scissors-and-small-iron-cost.notes.html",
+  "0564-what-did-polishing-and-remounting-a-sword-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "e7/e737d3e41312/20261223T163202Z",
+ "path": "e7/e737d3e41312/20261225T104514Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "e57d82cd6729f6c5cb2e73567c636c3adf6689220c0f752ecb0256359918b5cb",
  "url": "https://dl.ndl.go.jp/pid/1912986/1/76"
 }

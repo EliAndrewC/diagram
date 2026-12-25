@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T11:11:38+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/9640904/1/100",
+ "captured": "2026-12-25T11:48:36+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/9640904/R0000100/full/2400,/0/default.jpg",
  "first": "50/50226e7021da/20261224T110654Z",
  "gm_copies": [],
  "keys": [
   "tokyo-shishiko-42-ndl-9640904"
  ],
- "notes": [],
+ "notes": [
+  "0570-how-were-thief-takers-and-informers-paid.notes.html"
+ ],
  "outcome": "archived",
- "path": "50/50226e7021da/20261224T111134Z",
+ "path": "50/50226e7021da/20261225T114834Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "8ec0cf007d56e3fab55fed3984e0ba2fa7768130fd571b014c91757202126e28",
  "url": "https://dl.ndl.go.jp/pid/9640904/1/100"
 }

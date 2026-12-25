@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T04:58:40+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1242755/1/136",
+ "captured": "2026-12-25T10:33:08+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1242755/R0000136/full/2400,/0/default.jpg",
  "first": "04/04250211d24d/20261223T045641Z",
  "gm_copies": [],
  "keys": [
   "higashiazai-ndl-1242755"
  ],
- "notes": [],
+ "notes": [
+  "0434-who-had-the-right-to-fish-and-what-did-leave-to-fish-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "04/04250211d24d/20261223T045835Z",
+ "path": "04/04250211d24d/20261225T103307Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "3bcc9f3b22ab876acd62553efe661eaac3b29e6fa75592b3f1775069005e3799",
  "url": "https://dl.ndl.go.jp/pid/1242755/1/136"
 }

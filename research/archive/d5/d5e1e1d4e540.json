@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T13:57:34+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2549809/1/42",
+ "captured": "2026-12-25T11:09:26+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2549809/R0000042/full/2400,/0/default.jpg",
  "first": "d5/d5e1e1d4e540/20261223T135724Z",
  "gm_copies": [],
  "keys": [
   "anei-senyo-ruiju-7-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0498-what-did-borrowing-money-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "d5/d5e1e1d4e540/20261223T135724Z",
+ "path": "d5/d5e1e1d4e540/20261225T110925Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "7dacfffc587adeda4ec446ccb8fce2d6ae19b9b3973ebada10052e3dfe4d772b",
  "url": "https://dl.ndl.go.jp/pid/2549809/1/42"
 }

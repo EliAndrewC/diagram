@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T16:08:11+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/960772/1/67",
+ "captured": "2026-12-25T11:48:27+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/960772/R0000067/full/2400,/0/default.jpg",
  "first": "5a/5aeb1327d6c4/20261223T160804Z",
  "gm_copies": [],
  "keys": [
   "takanokaze-ndl-960772"
  ],
- "notes": [],
+ "notes": [
+  "0513-what-did-needles-scissors-and-small-iron-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "5a/5aeb1327d6c4/20261223T160804Z",
+ "path": "5a/5aeb1327d6c4/20261225T114826Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "3a27c46ce99f9f563284ca93f9f3c47b5b6dd2e3a2f24015415a63dbb87a241f",
  "url": "https://dl.ndl.go.jp/pid/960772/1/67"
 }

@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T12:45:10+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588495/1/28",
+ "captured": "2026-12-25T11:30:20+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588495/R0000028/full/2400,/0/default.jpg",
  "first": "2e/2ee7e13d6934/20261223T124506Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0486-what-did-used-clothes-cost-in-japan-and-who-bought-them.notes.html"
  ],
  "outcome": "archived",
- "path": "2e/2ee7e13d6934/20261223T124506Z",
+ "path": "2e/2ee7e13d6934/20261225T113020Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "68a331b9635e85b6e796d04615e1ce1d7ef3e7b8c44dca1ca52e4c2575252edc",
  "url": "https://dl.ndl.go.jp/pid/2588495/1/28"
 }

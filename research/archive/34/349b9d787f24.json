@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T06:00:03+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/965539/1/10",
+ "captured": "2026-12-25T11:49:08+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/965539/R0000010/full/2400,/0/default.jpg",
  "first": "34/349b9d787f24/20261224T055957Z",
  "gm_copies": [],
  "keys": [
   "ashide-monogatari-ndl-965539"
  ],
- "notes": [],
+ "notes": [
+  "0555-what-did-ink-sticks-brushes-and-inkstones-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "34/349b9d787f24/20261224T055957Z",
+ "path": "34/349b9d787f24/20261225T114907Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "255927ee8ee7f65f5cffbd89d75430516740f55e6298cedc5713717a1a709677",
  "url": "https://dl.ndl.go.jp/pid/965539/1/10"
 }

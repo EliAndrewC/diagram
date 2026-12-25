@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T16:01:58+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1186523/1/503",
+ "captured": "2026-12-25T10:21:14+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1186523/R0000503/full/2400,/0/default.jpg",
  "first": "bf/bf056948f203/20261224T160154Z",
  "gm_copies": [],
  "keys": [
   "kanzaki-gun-shiko-1-ndl-1186523"
  ],
- "notes": [],
+ "notes": [
+  "0577-what-did-fertilizer-for-a-tan-of-rice-or-cotton-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "bf/bf056948f203/20261224T160154Z",
+ "path": "bf/bf056948f203/20261225T102112Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "8ae2b06d79521d213cac89ea6e957e74b1bf233eaa1d734b8a9078f25e7ac447",
  "url": "https://dl.ndl.go.jp/pid/1186523/1/503"
 }

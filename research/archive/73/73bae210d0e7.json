@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T20:15:35+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2572687/1/51",
+ "captured": "2026-12-25T11:19:54+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572687/R0000051/full/2400,/0/default.jpg",
  "first": "73/73bae210d0e7/20261223T201526Z",
  "gm_copies": [],
  "keys": [
   "taisha-shirabegaki-2572687"
  ],
- "notes": [],
+ "notes": [
+  "0529-what-was-staked-at-dice-and-what-did-the-house-take.notes.html"
+ ],
  "outcome": "archived",
- "path": "73/73bae210d0e7/20261223T201526Z",
+ "path": "73/73bae210d0e7/20261225T111953Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "bf93785380bc9d1fb1c16f877e15fbf059d0ea48dd059365de0ae80b28b3962e",
  "url": "https://dl.ndl.go.jp/pid/2572687/1/51"
 }

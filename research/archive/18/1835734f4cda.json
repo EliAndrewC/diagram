@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T20:30:41+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/8369321/1/70",
+ "captured": "2026-12-25T11:38:55+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/8369321/R0000070/full/2400,/0/default.jpg",
  "first": "18/1835734f4cda/20261223T203039Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0533-what-did-a-packet-of-medicine-cost-and-what-did-a-household-spend.notes.html"
  ],
  "outcome": "archived",
- "path": "18/1835734f4cda/20261223T203039Z",
+ "path": "18/1835734f4cda/20261225T113854Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "6a6de93400f2df660368daaec2665e6ef48791123ecc59a7b72636cc182a6f6d",
  "url": "https://dl.ndl.go.jp/pid/8369321/1/70"
 }

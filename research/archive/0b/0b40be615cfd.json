@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T19:14:39+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588419/1/58",
+ "captured": "2026-12-25T11:28:57+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588419/R0000058/full/2400,/0/default.jpg",
  "first": "0b/0b40be615cfd/20261222T191432Z",
  "gm_copies": [],
  "keys": [
   "shichu-torishimari-ruishu-hitoyado-3-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0384-what-did-a-palanquin-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "0b/0b40be615cfd/20261222T191432Z",
+ "path": "0b/0b40be615cfd/20261225T112856Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "c9bfc85864098bd6f505fc2173a27ac54c8afdb6347071d58f504b2d0606b331",
  "url": "https://dl.ndl.go.jp/pid/2588419/1/58"
 }

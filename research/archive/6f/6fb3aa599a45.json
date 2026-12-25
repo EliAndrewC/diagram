@@ -1,16 +1,20 @@
 {
- "captured": "2026-12-24T16:03:32+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1171170/1/215",
+ "captured": "2026-12-25T10:18:27+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1171170/R0000215/full/2400,/0/default.jpg",
  "first": "6f/6fb3aa599a45/20261224T160331Z",
  "gm_copies": [],
  "keys": [
   "jikata-kikigaki-ndl-1171170"
  ],
- "notes": [],
+ "notes": [
+  "0577-what-did-fertilizer-for-a-tan-of-rice-or-cotton-cost.notes.html",
+  "0578-what-did-seed-for-a-tan-of-rice-or-cotton-cost.notes.html",
+  "0582-what-did-an-ox-cost-to-buy-keep-or-hire.notes.html"
+ ],
  "outcome": "archived",
- "path": "6f/6fb3aa599a45/20261224T160331Z",
+ "path": "6f/6fb3aa599a45/20261225T101827Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "95fb956bb5c4463e8b105fc392d9d4d0adfc7940a817ab20723b0e1b35238525",
  "url": "https://dl.ndl.go.jp/pid/1171170/1/215"
 }

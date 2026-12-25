@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T21:04:09+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1187205/1/50",
+ "captured": "2026-12-25T10:21:28+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1187205/R0000050/full/2400,/0/default.jpg",
  "first": "a8/a8ba1b287359/20261223T210407Z",
  "gm_copies": [],
  "keys": [
   "edo-jidai-samazama-ndl-1187205"
  ],
- "notes": [],
+ "notes": [
+  "0537-what-did-a-party-with-entertainers-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "a8/a8ba1b287359/20261223T210407Z",
+ "path": "a8/a8ba1b287359/20261225T102125Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "3425ef291de941e9c97cffd2539649f76331eb54b13fa26bba5da1901f9743fd",
  "url": "https://dl.ndl.go.jp/pid/1187205/1/50"
 }

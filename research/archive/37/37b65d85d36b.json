@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T20:21:28+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1884975/1/35",
+ "captured": "2026-12-25T10:43:22+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1884975/R0000035/full/2400,/0/default.jpg",
  "first": "37/37b65d85d36b/20261223T202124Z",
  "gm_copies": [],
  "keys": [
   "uchiura-gyomin-shiryo-1884975"
  ],
- "notes": [],
+ "notes": [
+  "0527-what-did-a-meal-at-an-ordinary-restaurant-cost.notes.html",
+  "0535-what-did-a-cheap-set-meal-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "37/37b65d85d36b/20261223T202124Z",
+ "path": "37/37b65d85d36b/20261225T104319Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "fc2803e79e19024f6d26717510f0c8bc0bbe1fa93989fd85890fe3d384682e6d",
  "url": "https://dl.ndl.go.jp/pid/1884975/1/35"
 }

@@ -1,18 +1,17 @@
 {
- "captured": "2026-12-23T13:52:12+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588495/1/71",
+ "captured": "2026-12-25T11:30:54+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588495/R0000071/full/2400,/0/default.jpg",
  "first": "a6/a648a82b9984/20261223T135207Z",
  "gm_copies": [],
- "keys": [
-  "sakai-nesage-1842-ndl"
- ],
+ "keys": [],
  "notes": [
-  "0490-what-did-lamp-oil-cost-and-how-long-did-it-burn.notes.html"
+  "0490-what-did-lamp-oil-cost.notes.html",
+  "0506-how-did-lamp-oils-compare-in-price.notes.html"
  ],
  "outcome": "archived",
- "path": "a6/a648a82b9984/20261223T135207Z",
+ "path": "a6/a648a82b9984/20261225T113054Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "bab09ed47179b30341bb4af47cff334e1ae64962fb4d3d5203849f148904177c",
  "url": "https://dl.ndl.go.jp/pid/2588495/1/71"
 }

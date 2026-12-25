@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T16:14:36+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/804202/1/265",
+ "captured": "2026-12-25T11:37:53+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/804202/R0000265/full/2400,/0/default.jpg",
  "first": "b2/b2cb6ca93be4/20261223T161427Z",
  "gm_copies": [],
  "keys": [
   "shina-nihon-tsushoshi-ndl-804202"
  ],
- "notes": [],
+ "notes": [
+  "0514-what-did-a-cooking-pot-or-kettle-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "b2/b2cb6ca93be4/20261223T161427Z",
+ "path": "b2/b2cb6ca93be4/20261225T113753Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "2af21b41f2dbc5cd0223de1591be2ed02b73aecceed6feaffd37d2fba37c7dfc",
  "url": "https://dl.ndl.go.jp/pid/804202/1/265"
 }

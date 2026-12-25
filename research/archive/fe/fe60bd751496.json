@@ -1,5 +1,5 @@
 {
- "captured": "2026-10-03T03:29:50+00:00",
+ "captured": "2026-12-25T10:15:57+00:00",
  "final_url": "https://archive.org/details/materialsforstu00japagoog",
  "first": "fe/fe60bd751496/20261003T032948Z",
  "gm_copies": [],
@@ -7,10 +7,10 @@
   "wigmore-1892-servitudes"
  ],
  "notes": [],
- "outcome": "archived",
- "path": "fe/fe60bd751496/20261003T032948Z",
- "reason": "",
+ "outcome": "partial",
+ "path": "fe/fe60bd751496/20261225T101550Z",
+ "reason": "a viewer, not the page it shows: its address names no one page",
  "revision": "",
- "sha256": "3cfb21c8eabfe82734b8cc346d6569a430a004a474a8186f70b994d0c4a41b9e",
+ "sha256": "0fbefa969b5988d25611ac2c7f56ba7f10d259b09985aedb87901808caba9c7c",
  "url": "https://archive.org/details/materialsforstu00japagoog"
 }

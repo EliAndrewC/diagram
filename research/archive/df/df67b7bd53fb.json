@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-23T11:09:17+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/910091/1/98",
+ "captured": "2026-12-25T11:42:39+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/910091/R0000098/full/2400,/0/default.jpg",
  "first": "df/df67b7bd53fb/20261223T110915Z",
  "gm_copies": [],
  "keys": [
   "waga-ie-waga-han-ndl"
  ],
  "notes": [
-  "0476-what-did-it-cost-to-have-a-garment-sewn-from-your-own-cloth.notes.html"
+  "0476-what-did-it-cost-to-have-a-garment-sewn-from-your-own-cloth.notes.html",
+  "0491-what-did-candles-cost-who-burned-them-and-how-did-they-compare-with-oil.notes.html"
  ],
  "outcome": "archived",
- "path": "df/df67b7bd53fb/20261223T110915Z",
+ "path": "df/df67b7bd53fb/20261225T114234Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "8727b31ed748b0b54918bcc6a162d9f4b8d7bc02b36c45895602d0483cedad78",
  "url": "https://dl.ndl.go.jp/pid/910091/1/98"
 }

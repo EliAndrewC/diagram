@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T21:02:24+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2592408/1/45",
+ "captured": "2026-12-25T11:32:56+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2592408/R0000045/full/2400,/0/default.jpg",
  "first": "3d/3dc9c79cd955/20261223T210222Z",
  "gm_copies": [],
  "keys": [
   "morisada-litters-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0537-what-did-a-party-with-entertainers-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "3d/3dc9c79cd955/20261223T210222Z",
+ "path": "3d/3dc9c79cd955/20261225T113255Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "4314f26d8d2ebbc22e521f7227e65ce7ca4c9ae37fe2d36ece8f34e81bd2f478",
  "url": "https://dl.ndl.go.jp/pid/2592408/1/45"
 }

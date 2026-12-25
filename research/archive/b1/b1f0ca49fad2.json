@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T16:11:08+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2560812/1/184",
+ "captured": "2026-12-25T11:12:16+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2560812/R0000184/full/2400,/0/default.jpg",
  "first": "b1/b1f0ca49fad2/20261223T161105Z",
  "gm_copies": [],
  "keys": [
   "suo-fudoki-ndl-2560812"
  ],
- "notes": [],
+ "notes": [
+  "0515-what-did-a-tinker-charge-to-mend-a-pot.notes.html"
+ ],
  "outcome": "archived",
- "path": "b1/b1f0ca49fad2/20261223T161105Z",
+ "path": "b1/b1f0ca49fad2/20261225T111215Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "2f0d0bd7bc30b8fadbf771ed5f6f47fcfe5cc8309b2ce6961d3292c64ca2e90e",
  "url": "https://dl.ndl.go.jp/pid/2560812/1/184"
 }

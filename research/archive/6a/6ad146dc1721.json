@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T03:58:29+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/965735/1/170",
+ "captured": "2026-12-25T11:49:47+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/965735/R0000170/full/2400,/0/default.jpg",
  "first": "6a/6ad146dc1721/20261223T035827Z",
  "gm_copies": [],
  "keys": [
   "omi-gamo-gunshi-6-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0451-what-did-reroofing-or-mending-a-roof-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "6a/6ad146dc1721/20261223T035827Z",
+ "path": "6a/6ad146dc1721/20261225T114946Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "ea6c7e2847c5ae6e04ecb4c06d541c329c0342c0051944d9e067a7fb3e26e70d",
  "url": "https://dl.ndl.go.jp/pid/965735/1/170"
 }

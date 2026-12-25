@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-22T20:14:06+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/897690/1/77",
+ "captured": "2026-12-25T11:39:54+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/897690/R0000077/full/2400,/0/default.jpg",
  "first": "8b/8bd2970d0b6d/20261222T201406Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0405-what-did-a-license-or-a-guild-share-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "8b/8bd2970d0b6d/20261222T201406Z",
+ "path": "8b/8bd2970d0b6d/20261225T113954Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "2e75acb13a02d16a3825d4c24adc95d9ea602457d09464be3b0a9d69613b060e",
  "url": "https://dl.ndl.go.jp/pid/897690/1/77"
 }

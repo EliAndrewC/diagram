@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T21:05:02+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587194/1/95",
+ "captured": "2026-12-25T11:22:46+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587194/R0000095/full/2400,/0/default.jpg",
  "first": "06/069f2e4bf58d/20261222T210501Z",
  "gm_copies": [],
  "keys": [
   "machikaisho-ikken-kakitome-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0415-what-did-a-place-in-a-closed-trade-cost-to-buy.notes.html"
+ ],
  "outcome": "archived",
- "path": "06/069f2e4bf58d/20261222T210501Z",
+ "path": "06/069f2e4bf58d/20261225T112246Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "7869e8b17ef29cb2b163ebaed0a85501730899e4deb42eb0f2fd532aa010e89c",
  "url": "https://dl.ndl.go.jp/pid/2587194/1/95"
 }

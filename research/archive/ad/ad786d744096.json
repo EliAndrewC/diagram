@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-23T17:35:41+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548392/1/90",
+ "captured": "2026-12-25T11:00:22+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548392/R0000090/full/2400,/0/default.jpg",
  "first": "ad/ad786d744096/20261223T173539Z",
  "gm_copies": [],
  "keys": [
   "edo-gaol-accounts-ndl"
  ],
  "notes": [
+  "0514-what-did-a-cooking-pot-or-kettle-cost.notes.html",
   "0515-what-did-a-tinker-charge-to-mend-a-pot.notes.html"
  ],
  "outcome": "archived",
- "path": "ad/ad786d744096/20261223T173539Z",
+ "path": "ad/ad786d744096/20261225T110021Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "79dc252cdd8e0e48074aeb2cd090005690634cf5c37885b149106a1d9d937e53",
  "url": "https://dl.ndl.go.jp/pid/2548392/1/90"
 }

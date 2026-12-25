@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T14:57:34+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/888906/1/12",
+ "captured": "2026-12-25T11:39:16+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/888906/R0000012/full/2400,/0/default.jpg",
  "first": "8b/8bb85bbc6dce/20261223T145733Z",
  "gm_copies": [],
  "keys": [
   "kiryo-manroku-ndl-888906"
  ],
- "notes": [],
+ "notes": [
+  "0491-what-did-candles-cost-who-burned-them-and-how-did-they-compare-with-oil.notes.html"
+ ],
  "outcome": "archived",
- "path": "8b/8bb85bbc6dce/20261223T145733Z",
+ "path": "8b/8bb85bbc6dce/20261225T113916Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "87378cd03ac148e16aee05507a3117066e1234966599b750553e9f667501b7af",
  "url": "https://dl.ndl.go.jp/pid/888906/1/12"
 }

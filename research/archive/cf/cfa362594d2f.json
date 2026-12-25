@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T07:24:55+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1243517/1/123",
+ "captured": "2026-12-25T10:33:45+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1243517/R0000123/full/2400,/0/default.jpg",
  "first": "cf/cfa362594d2f/20261224T072451Z",
  "gm_copies": [],
  "keys": [
   "mimibukuro-3-ndl-1243517"
  ],
- "notes": [],
+ "notes": [
+  "0564-what-did-polishing-and-remounting-a-sword-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "cf/cfa362594d2f/20261224T072451Z",
+ "path": "cf/cfa362594d2f/20261225T103344Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "050041fa59ab120b065037cfac934b8d7535f36017213b605d24fe2b3a664ae3",
  "url": "https://dl.ndl.go.jp/pid/1243517/1/123"
 }

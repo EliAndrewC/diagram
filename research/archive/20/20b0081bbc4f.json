@@ -1,16 +1,20 @@
 {
- "captured": "2026-12-23T20:21:56+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/992928/1/144",
+ "captured": "2026-12-25T11:56:27+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/992928/R0000144/full/2400,/0/default.jpg",
  "first": "20/20b0081bbc4f/20261223T201209Z",
  "gm_copies": [],
  "keys": [
   "narushima-ryukyo-shinshi-ndl-992928"
  ],
- "notes": [],
+ "notes": [
+  "0527-what-did-a-meal-at-an-ordinary-restaurant-cost.notes.html",
+  "0536-what-did-a-meal-at-a-fine-restaurant-cost.notes.html",
+  "0537-what-did-a-party-with-entertainers-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "20/20b0081bbc4f/20261223T202155Z",
+ "path": "20/20b0081bbc4f/20261225T115626Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "f2028e4d56c59fc22df43ee169be65dddeb2f8d0fc475ee46a4d7fc657395335",
  "url": "https://dl.ndl.go.jp/pid/992928/1/144"
 }

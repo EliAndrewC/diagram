@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T15:12:08+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2551001/1/84",
+ "captured": "2026-12-25T11:10:44+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2551001/R0000084/full/2400,/0/default.jpg",
  "first": "f1/f13c63d3c06b/20261223T151203Z",
  "gm_copies": [],
  "keys": [
   "toji-shuri-1356-ndl-2551001"
  ],
- "notes": [],
+ "notes": [
+  "0494-what-did-locks-keys-and-hinges-cost.notes.html",
+  "0507-what-did-iron-nails-cost-in-other-places-and-earlier-years.notes.html"
+ ],
  "outcome": "archived",
- "path": "f1/f13c63d3c06b/20261223T151203Z",
+ "path": "f1/f13c63d3c06b/20261225T111043Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "2027b2a8bc705c412a3e7f82c39845a3ede23d56b623bc21f5cdfecbb4254957",
  "url": "https://dl.ndl.go.jp/pid/2551001/1/84"
 }

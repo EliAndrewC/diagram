@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T17:47:36+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2554356/1/36",
+ "captured": "2026-12-25T11:11:30+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2554356/R0000036/full/2400,/0/default.jpg",
  "first": "90/901b3f9a8587/20261223T174728Z",
  "gm_copies": [],
  "keys": [
   "nippon-eitaigura-6-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0495-what-did-a-doctor-his-medicine-and-a-midwife-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "90/901b3f9a8587/20261223T174728Z",
+ "path": "90/901b3f9a8587/20261225T111129Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "aea0c508c7d3995b99fcd13e257e413a2404077e775b7ac1fe3c34d7d19bd032",
  "url": "https://dl.ndl.go.jp/pid/2554356/1/36"
 }

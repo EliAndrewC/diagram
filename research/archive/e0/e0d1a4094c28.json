@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T21:06:09+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/993820/1/225",
+ "captured": "2026-12-25T11:56:47+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/993820/R0000225/full/2400,/0/default.jpg",
  "first": "e0/e0d1a4094c28/20261222T210607Z",
  "gm_copies": [],
  "keys": [
   "hokkaido-gyogyo-shiko-1897-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0414-what-did-fish-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "e0/e0d1a4094c28/20261222T210607Z",
+ "path": "e0/e0d1a4094c28/20261225T115646Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "19ade7f52bb1209365643feea5cd9a6f788cb77385aa98ae4b9f152a7cf041de",
  "url": "https://dl.ndl.go.jp/pid/993820/1/225"
 }

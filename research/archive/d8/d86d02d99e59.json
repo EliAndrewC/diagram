@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T14:00:33+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548391/1/22",
+ "captured": "2026-12-25T10:59:51+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548391/R0000022/full/2400,/0/default.jpg",
  "first": "d8/d86d02d99e59/20261223T140032Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0494-what-did-locks-keys-and-hinges-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "d8/d86d02d99e59/20261223T140032Z",
+ "path": "d8/d86d02d99e59/20261225T105950Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "72901fbddcc74cfe3fdb502dd6eb7102cfd82c85c6b0539b8465f5007e265e7d",
  "url": "https://dl.ndl.go.jp/pid/2548391/1/22"
 }

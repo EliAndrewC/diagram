@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T04:40:27+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1880294/1/54",
+ "captured": "2026-12-25T10:42:27+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1880294/R0000054/full/2400,/0/default.jpg",
  "first": "55/55f154f2fa8e/20261224T044024Z",
  "gm_copies": [],
  "keys": [
   "kiyokawa-hachiro-isho-ndl-1880294"
  ],
- "notes": [],
+ "notes": [
+  "0553-what-did-entering-a-sword-school-and-a-months-training-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "55/55f154f2fa8e/20261224T044024Z",
+ "path": "55/55f154f2fa8e/20261225T104225Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "6348988a6f596e069bf5a7b10afdf891907bc9ff924cd13e43564401d48d0217",
  "url": "https://dl.ndl.go.jp/pid/1880294/1/54"
 }

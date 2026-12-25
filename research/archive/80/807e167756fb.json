@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T18:10:36+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1882153/1/84",
+ "captured": "2026-12-25T10:42:34+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1882153/R0000084/full/2400,/0/default.jpg",
  "first": "80/807e167756fb/20261224T181033Z",
  "gm_copies": [],
  "keys": [
   "shina-keizai-zensho-8-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0582-what-did-an-ox-cost-to-buy-keep-or-hire.notes.html"
+ ],
  "outcome": "archived",
- "path": "80/807e167756fb/20261224T181033Z",
+ "path": "80/807e167756fb/20261225T104233Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "14a013984d687efd538f34a17cada730df1373cc9cf4dc461212d162e8270255",
  "url": "https://dl.ndl.go.jp/pid/1882153/1/84"
 }

@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T12:00:53+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1272256/1/405",
+ "captured": "2026-12-25T10:35:56+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1272256/R0000405/full/2400,/0/default.jpg",
  "first": "f7/f725c61871b9/20261223T120047Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0482-how-long-did-a-person-serve-against-a-debt-in-japan.notes.html"
  ],
  "outcome": "archived",
- "path": "f7/f725c61871b9/20261223T120047Z",
+ "path": "f7/f725c61871b9/20261225T103555Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "8f1690470400ea42b3e8c1bd44b25132862703b5710c605a9615c87c33b95628",
  "url": "https://dl.ndl.go.jp/pid/1272256/1/405"
 }

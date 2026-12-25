@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-22T21:04:56+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587194/1/88",
+ "captured": "2026-12-25T11:22:46+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587194/R0000088/full/2400,/0/default.jpg",
  "first": "fa/fa7880638279/20261222T210454Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0415-what-did-a-place-in-a-closed-trade-cost-to-buy.notes.html"
  ],
  "outcome": "archived",
- "path": "fa/fa7880638279/20261222T210454Z",
+ "path": "fa/fa7880638279/20261225T112245Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "0449fa979b22f5c1de8287f3ee509b13f3f274b27685f5993b7bf1ce1364f2fa",
  "url": "https://dl.ndl.go.jp/pid/2587194/1/88"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T16:32:13+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1123832/1/63",
+ "captured": "2026-12-25T10:17:30+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1123832/R0000063/full/2400,/0/default.jpg",
  "first": "c9/c9bce59d612b/20261223T163211Z",
  "gm_copies": [],
  "keys": [
   "kaga-han-shiryo-7-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0504-who-was-in-debt-in-japan-and-how-deep.notes.html"
+ ],
  "outcome": "archived",
- "path": "c9/c9bce59d612b/20261223T163211Z",
+ "path": "c9/c9bce59d612b/20261225T101730Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "aedb2f92f7c6273a8b4d9d149fecf09fe82db6df173d330b619aafd9f01ea710",
  "url": "https://dl.ndl.go.jp/pid/1123832/1/63"
 }

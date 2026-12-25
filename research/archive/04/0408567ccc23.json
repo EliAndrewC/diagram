@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T00:07:46+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1218100/1/341",
+ "captured": "2026-12-25T10:28:48+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1218100/R0000341/full/2400,/0/default.jpg",
  "first": "04/0408567ccc23/20261223T000742Z",
  "gm_copies": [],
  "keys": [
   "osaka-shi-shi-1-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0431-what-did-a-town-house-owe-its-ward-each-year.notes.html"
+ ],
  "outcome": "archived",
- "path": "04/0408567ccc23/20261223T000742Z",
+ "path": "04/0408567ccc23/20261225T102847Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "726e7633a7d97e2aeeef9deef83f2e16a29d3ca376622c690bfccc925bb766c7",
  "url": "https://dl.ndl.go.jp/pid/1218100/1/341"
 }

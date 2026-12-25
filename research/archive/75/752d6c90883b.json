@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T13:32:37+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/951553/1/273",
+ "captured": "2026-12-25T11:46:56+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/951553/R0000273/full/2400,/0/default.jpg",
  "first": "75/752d6c90883b/20261223T133230Z",
  "gm_copies": [],
  "keys": [
   "nihonbashi-ku-shi-3-ndl-951553"
  ],
- "notes": [],
+ "notes": [
+  "0486-what-did-used-clothes-cost-in-japan-and-who-bought-them.notes.html"
+ ],
  "outcome": "archived",
- "path": "75/752d6c90883b/20261223T133230Z",
+ "path": "75/752d6c90883b/20261225T114654Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "ab9aa6e24802b6d952ac7c96e5532f5a4d7b4da4e0251d49c87fb39a18587f49",
  "url": "https://dl.ndl.go.jp/pid/951553/1/273"
 }

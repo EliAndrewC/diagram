@@ -1,5 +1,5 @@
 {
- "captured": "2026-12-23T20:39:17+00:00",
+ "captured": "2026-12-25T10:17:21+00:00",
  "final_url": "https://archive.org/details/walksincitycant00graygoog",
  "first": "f2/f2eb54b29758/20261223T203911Z",
  "gm_copies": [],
@@ -7,10 +7,10 @@
   "gray-1875-walks-canton"
  ],
  "notes": [],
- "outcome": "archived",
- "path": "f2/f2eb54b29758/20261223T203911Z",
- "reason": "",
+ "outcome": "partial",
+ "path": "f2/f2eb54b29758/20261225T101717Z",
+ "reason": "a viewer, not the page it shows: its address names no one page",
  "revision": "",
- "sha256": "cd26580fe1254a039709fd8522e95064fe37f2abfb47d6891d130d92b3815302",
+ "sha256": "bdc44f2d31defa96fd1d0c244c3cad69a3bc34f0d3c6628af120a4a17b52fa0f",
  "url": "https://archive.org/details/walksincitycant00graygoog"
 }

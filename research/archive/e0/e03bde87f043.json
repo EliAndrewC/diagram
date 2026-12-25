@@ -1,16 +1,20 @@
 {
- "captured": "2026-12-23T16:12:49+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1171252/1/177",
+ "captured": "2026-12-25T10:18:51+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1171252/R0000177/full/2400,/0/default.jpg",
  "first": "e0/e03bde87f043/20261223T161244Z",
  "gm_copies": [],
  "keys": [
   "kinsei-chiho-keizai-9-ndl-1171252"
  ],
- "notes": [],
+ "notes": [
+  "0514-what-did-a-cooking-pot-or-kettle-cost.notes.html",
+  "0520-what-did-a-brazier-cost-and-the-means-of-making-fire.notes.html",
+  "0525-what-did-a-standing-lamp-or-a-stone-lantern-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "e0/e03bde87f043/20261223T161244Z",
+ "path": "e0/e03bde87f043/20261225T101849Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "e5cbc45666e0ea40764617d362b297854665180fa10dbdd7f3d0c7afbc32defb",
  "url": "https://dl.ndl.go.jp/pid/1171252/1/177"
 }

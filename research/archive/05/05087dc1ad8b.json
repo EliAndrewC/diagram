@@ -1,18 +1,16 @@
 {
- "captured": "2026-12-23T17:51:35+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/980476/1/364",
+ "captured": "2026-12-25T11:52:26+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/980476/R0000364/full/2400,/0/default.jpg",
  "first": "05/05087dc1ad8b/20261223T175102Z",
  "gm_copies": [],
- "keys": [
-  "osaka-shi-shi-2-ndl"
- ],
+ "keys": [],
  "notes": [
   "0517-what-did-a-tatami-mat-cost-new-and-re-covered.notes.html"
  ],
  "outcome": "archived",
- "path": "05/05087dc1ad8b/20261223T175132Z",
+ "path": "05/05087dc1ad8b/20261225T115225Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "4ec65b22d0a070dc102479f31e95b2d6213e83976f1e643931cac8332e5cec9d",
  "url": "https://dl.ndl.go.jp/pid/980476/1/364"
 }

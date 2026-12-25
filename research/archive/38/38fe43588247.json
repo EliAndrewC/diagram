@@ -1,14 +1,21 @@
 {
- "captured": "2026-12-23T18:33:56+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2550421/1/13",
+ "captured": "2026-12-25T11:10:09+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2550421/R0000013/full/2400,/0/default.jpg",
  "first": "38/38fe43588247/20261223T183352Z",
  "gm_copies": [],
- "keys": [],
- "notes": [],
+ "keys": [
+  "nansen-yoruishu-1812-ndl-2550421"
+ ],
+ "notes": [
+  "0264-what-did-paper-and-ink-cost.notes.html",
+  "0490-what-did-lamp-oil-cost.notes.html",
+  "0519-what-did-a-lantern-cost.notes.html",
+  "0555-what-did-ink-sticks-brushes-and-inkstones-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "38/38fe43588247/20261223T183352Z",
+ "path": "38/38fe43588247/20261225T111009Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "8be90db3d0a60b037b718e053fb05ad50e691a3bf3482afdb6eb75a160ed6b18",
  "url": "https://dl.ndl.go.jp/pid/2550421/1/13"
 }

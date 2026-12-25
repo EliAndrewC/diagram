@@ -1,18 +1,16 @@
 {
- "captured": "2026-12-24T10:35:13+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2550541/1/18",
+ "captured": "2026-12-25T11:10:21+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2550541/R0000018/full/2400,/0/default.jpg",
  "first": "1f/1f67c0adb2a8/20261224T103458Z",
  "gm_copies": [],
- "keys": [
-  "nansen-yoruishu-2550541"
- ],
+ "keys": [],
  "notes": [
   "0529-what-was-staked-at-dice-and-what-did-the-house-take.notes.html"
  ],
  "outcome": "archived",
- "path": "1f/1f67c0adb2a8/20261224T103458Z",
+ "path": "1f/1f67c0adb2a8/20261225T111021Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "65fb4175807a0abf38fca027e038126be6317e7679b5638d24650c2ad0c60683",
  "url": "https://dl.ndl.go.jp/pid/2550541/1/18"
 }

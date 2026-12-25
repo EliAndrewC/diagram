@@ -1,18 +1,18 @@
 {
- "captured": "2026-12-22T20:03:59+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/994021/1/348",
+ "captured": "2026-12-25T11:56:48+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/994021/R0000348/full/2400,/0/default.jpg",
  "first": "c7/c7273ee85750/20261222T200357Z",
  "gm_copies": [],
  "keys": [
   "shinkoku-tsusho-soran-1-ndl"
  ],
  "notes": [
-  "0386-what-did-a-ferry-or-river-crossing-cost-and-what-did-boatmen-earn.notes.html"
+  "0410-what-did-a-ferry-or-a-hired-boat-cost-in-china.notes.html"
  ],
  "outcome": "archived",
- "path": "c7/c7273ee85750/20261222T200357Z",
+ "path": "c7/c7273ee85750/20261225T115647Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "ec1e31976eb30b09e9c2131f3fa08d7f1dc9a8dbc8ebca3f64117c693488cb42",
  "url": "https://dl.ndl.go.jp/pid/994021/1/348"
 }

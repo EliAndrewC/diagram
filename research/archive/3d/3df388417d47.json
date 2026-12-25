@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T20:32:40+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2572790/1/67",
+ "captured": "2026-12-25T11:20:05+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572790/R0000067/full/2400,/0/default.jpg",
  "first": "3d/3df388417d47/20261223T203238Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0534-what-did-ginseng-and-imported-drugs-cost-by-weight.notes.html"
  ],
  "outcome": "archived",
- "path": "3d/3df388417d47/20261223T203238Z",
+ "path": "3d/3df388417d47/20261225T112004Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "cb18fa5308aa29aa85b85d5e8c1f469a8f33cbde9b0fdbdf7e5d0f3094bf5fa4",
  "url": "https://dl.ndl.go.jp/pid/2572790/1/67"
 }

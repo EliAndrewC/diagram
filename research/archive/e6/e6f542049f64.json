@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T06:15:21+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/763194/1/130",
+ "captured": "2026-12-25T11:34:58+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/763194/R0000130/full/2400,/0/default.jpg",
  "first": "e6/e6f542049f64/20261223T061518Z",
  "gm_copies": [],
  "keys": [
@@ -11,9 +11,9 @@
   "0450-how-much-fish-escaped-the-tax.notes.html"
  ],
  "outcome": "archived",
- "path": "e6/e6f542049f64/20261223T061518Z",
+ "path": "e6/e6f542049f64/20261225T113457Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "c96a20f258199b655ba733342a0151e47637d5843b035c6d745b0771818a1cdf",
  "url": "https://dl.ndl.go.jp/pid/763194/1/130"
 }

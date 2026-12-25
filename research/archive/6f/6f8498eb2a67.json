@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-22T20:12:08+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1902200/1/86",
+ "captured": "2026-12-25T10:44:07+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1902200/R0000086/full/2400,/0/default.jpg",
  "first": "6f/6f8498eb2a67/20261222T201207Z",
  "gm_copies": [],
  "keys": [
   "nihon-zaisei-keizai-shiryo-1-ndl"
  ],
  "notes": [
+  "0374-what-did-the-work-in-a-sword-cost.notes.html",
   "0405-what-did-a-license-or-a-guild-share-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "6f/6f8498eb2a67/20261222T201207Z",
+ "path": "6f/6f8498eb2a67/20261225T104405Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "b53df02f38b222b4a27e79243129a859d0075691ea57ba6d85cf0177a8924831",
  "url": "https://dl.ndl.go.jp/pid/1902200/1/86"
 }

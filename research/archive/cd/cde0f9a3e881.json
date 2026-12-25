@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T03:59:17+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2560846/1/143",
+ "captured": "2026-12-25T11:13:10+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2560846/R0000143/full/2400,/0/default.jpg",
  "first": "cd/cde0f9a3e881/20261223T035907Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0437-what-did-a-fishing-household-make-in-a-year-and-how-did-that-compare-with-a-farm.notes.html"
  ],
  "outcome": "archived",
- "path": "cd/cde0f9a3e881/20261223T035907Z",
+ "path": "cd/cde0f9a3e881/20261225T111308Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "4ded2091b95bd9ab64259cce757189e9a2e85f30c466eff51065cb1b2dc58aee",
  "url": "https://dl.ndl.go.jp/pid/2560846/1/143"
 }

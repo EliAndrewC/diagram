@@ -1,18 +1,18 @@
 {
- "captured": "2026-12-23T02:38:52+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587637/1/17",
+ "captured": "2026-12-25T11:26:16+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587637/R0000017/full/2400,/0/default.jpg",
  "first": "ff/ffad05795c4e/20261223T023846Z",
  "gm_copies": [],
  "keys": [
   "ryodame-fushin-3-ndl"
  ],
  "notes": [
-  "0443-what-did-replastering-a-wall-reroofing-and-painting-cost.notes.html"
+  "0443-what-did-replastering-walls-and-painting-woodwork-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "ff/ffad05795c4e/20261223T023846Z",
+ "path": "ff/ffad05795c4e/20261225T112616Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "a8769788d86f4a1658bf1df78f3fb41ee770cdeee90e187198e8278636a2e7fd",
  "url": "https://dl.ndl.go.jp/pid/2587637/1/17"
 }

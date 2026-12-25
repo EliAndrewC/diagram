@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T11:53:34+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/897692/1/55",
+ "captured": "2026-12-25T11:40:23+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/897692/R0000055/full/2400,/0/default.jpg",
  "first": "02/02e9a79c0b87/20261223T115327Z",
  "gm_copies": [],
  "keys": [
   "koji-ruien-897692-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0500-when-did-japans-rulers-cancel-debts.notes.html"
+ ],
  "outcome": "archived",
- "path": "02/02e9a79c0b87/20261223T115327Z",
+ "path": "02/02e9a79c0b87/20261225T114022Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "cb0eb69458064e6db73a5cae83d372ddc4b848d4317ca90f405076d46c3ff840",
  "url": "https://dl.ndl.go.jp/pid/897692/1/55"
 }

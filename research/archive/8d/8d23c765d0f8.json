@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T01:50:11+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/900989/1/14",
+ "captured": "2026-12-25T11:41:37+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/900989/R0000014/full/2400,/0/default.jpg",
  "first": "8d/8d23c765d0f8/20261223T015007Z",
  "gm_copies": [],
  "keys": [
   "gyogyo-saikyorei-ndl-900989"
  ],
- "notes": [],
+ "notes": [
+  "0434-who-had-the-right-to-fish-and-what-did-leave-to-fish-cost.notes.html",
+  "0436-how-did-villages-fight-over-fishing-grounds-and-what-did-it-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "8d/8d23c765d0f8/20261223T015007Z",
+ "path": "8d/8d23c765d0f8/20261225T114136Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "5a1fe5f4192cda1b57b28b2321fac2ade601e9339c0fe43dfd202a18f695f71c",
  "url": "https://dl.ndl.go.jp/pid/900989/1/14"
 }

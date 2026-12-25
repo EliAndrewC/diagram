@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-24T04:00:55+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/809560/1/98",
+ "captured": "2026-12-25T11:38:46+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/809560/R0000098/full/2400,/0/default.jpg",
  "first": "27/27c53e620d4b/20261224T040050Z",
  "gm_copies": [],
  "keys": [
   "kyoikushi-shiryo-7-ndl-809560"
  ],
- "notes": [],
+ "notes": [
+  "0544-what-did-moxa-needles-and-massage-cost.notes.html",
+  "0545-what-did-a-week-of-a-doctors-medicine-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "27/27c53e620d4b/20261224T040050Z",
+ "path": "27/27c53e620d4b/20261225T113846Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "3f19e39f24b1d9b697852ec76a5f1c38016f74dff12b9909979270909fbb0e17",
  "url": "https://dl.ndl.go.jp/pid/809560/1/98"
 }

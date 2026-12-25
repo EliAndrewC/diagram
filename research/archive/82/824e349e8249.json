@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T19:49:37+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/897864/1/98",
+ "captured": "2026-12-25T11:40:32+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/897864/R0000098/full/2400,/0/default.jpg",
  "first": "82/824e349e8249/20261223T194934Z",
  "gm_copies": [],
  "keys": [
   "koji-ruien-inshoku-2-ndl-897864"
  ],
- "notes": [],
+ "notes": [
+  "0527-what-did-a-meal-at-an-ordinary-restaurant-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "82/824e349e8249/20261223T194934Z",
+ "path": "82/824e349e8249/20261225T114031Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "da764d53cf164d62c3327953b58b68ecfb5f93f4f710b7602ab6b535346aed31",
  "url": "https://dl.ndl.go.jp/pid/897864/1/98"
 }

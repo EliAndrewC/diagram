@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T06:09:28+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1021680/1/19",
+ "captured": "2026-12-25T10:10:16+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1021680/R0000019/full/2400,/0/default.jpg",
  "first": "a1/a1cc6ef248d4/20261223T060923Z",
  "gm_copies": [],
  "keys": [
   "nihon-nominshi-goi-ndl-1021680"
  ],
- "notes": [],
+ "notes": [
+  "0449-what-the-fish-wholesalers-took-and-paid.notes.html"
+ ],
  "outcome": "archived",
- "path": "a1/a1cc6ef248d4/20261223T060923Z",
+ "path": "a1/a1cc6ef248d4/20261225T101014Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "7bc80cc27450b85814915f30d97e6922af04584b8faf9cb052f5d1c206b618cb",
  "url": "https://dl.ndl.go.jp/pid/1021680/1/19"
 }

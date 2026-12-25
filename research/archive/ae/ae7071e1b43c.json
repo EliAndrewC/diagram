@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T19:26:54+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548165/1/10",
+ "captured": "2026-12-25T10:56:33+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548165/R0000010/full/2400,/0/default.jpg",
  "first": "ae/ae7071e1b43c/20261223T192651Z",
  "gm_copies": [],
  "keys": [
   "shimoda-torihakarai-8-ndl-2548165"
  ],
- "notes": [],
+ "notes": [
+  "0522-what-did-chests-and-umbrellas-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "ae/ae7071e1b43c/20261223T192651Z",
+ "path": "ae/ae7071e1b43c/20261225T105632Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "f0bde2f78f774db01bf0239a678a5fe46af30e198743979cc7e00652c8b17b64",
  "url": "https://dl.ndl.go.jp/pid/2548165/1/10"
 }

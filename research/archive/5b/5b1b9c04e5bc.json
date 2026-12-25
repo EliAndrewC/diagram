@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T03:17:28+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/796387/1/2",
+ "captured": "2026-12-25T11:36:53+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/796387/R0000002/full/2400,/0/default.jpg",
  "first": "5b/5b1b9c04e5bc/20261223T031725Z",
  "gm_copies": [],
  "keys": [
   "naiwan-gyosei-ndl-796387"
  ],
- "notes": [],
+ "notes": [
+  "0434-who-had-the-right-to-fish-and-what-did-leave-to-fish-cost.notes.html",
+  "0435-was-overfishing-known-and-what-was-done-about-it.notes.html"
+ ],
  "outcome": "archived",
- "path": "5b/5b1b9c04e5bc/20261223T031725Z",
+ "path": "5b/5b1b9c04e5bc/20261225T113652Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "7bb7d3b3d67429a408970c334105e038d1c0867cba86240a52445bfd466bcbfc",
  "url": "https://dl.ndl.go.jp/pid/796387/1/2"
 }

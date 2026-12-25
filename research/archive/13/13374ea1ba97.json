@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T21:02:10+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/842802/1/24",
+ "captured": "2026-12-25T11:39:11+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/842802/R0000024/full/2400,/0/default.jpg",
  "first": "13/13374ea1ba97/20261222T210207Z",
  "gm_copies": [],
  "keys": [
   "yamaguchi-gyogyo-chosa-1908"
  ],
- "notes": [],
+ "notes": [
+  "0402-what-did-a-shipwright-earn-and-how-was-a-boatyard-run.notes.html"
+ ],
  "outcome": "archived",
- "path": "13/13374ea1ba97/20261222T210207Z",
+ "path": "13/13374ea1ba97/20261225T113910Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "7fa537b06c94adb29d94ba230909cd4f3c223a0a3801e874df482aa88c4e75bb",
  "url": "https://dl.ndl.go.jp/pid/842802/1/24"
 }

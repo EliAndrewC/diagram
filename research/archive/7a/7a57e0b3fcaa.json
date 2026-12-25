@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T17:46:40+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/8942930/1/4",
+ "captured": "2026-12-25T11:39:23+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/8942930/R0000004/full/2400,/0/default.jpg",
  "first": "7a/7a57e0b3fcaa/20261223T174638Z",
  "gm_copies": [],
  "keys": [
   "machi-no-uwasa-1835-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0496-what-did-a-haircut-and-a-public-bath-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "7a/7a57e0b3fcaa/20261223T174638Z",
+ "path": "7a/7a57e0b3fcaa/20261225T113923Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "b3172efdbe95192b0894a20b4564e9a568f4a4046fc3860c53552af256dfe2e2",
  "url": "https://dl.ndl.go.jp/pid/8942930/1/4"
 }

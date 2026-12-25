@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T18:59:07+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2571309/1/76",
+ "captured": "2026-12-25T11:16:51+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2571309/R0000076/full/2400,/0/default.jpg",
  "first": "76/76ce80dcf594/20261222T185415Z",
  "gm_copies": [],
  "keys": [
   "shoho-jiroku-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0383-what-did-a-porter-hired-privately-cost-and-earn.notes.html"
+ ],
  "outcome": "archived",
- "path": "76/76ce80dcf594/20261222T185904Z",
+ "path": "76/76ce80dcf594/20261225T111651Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "37b619b2df6a9dca3ce5858119a23ac31086f38073d4f99e78bfa48be6acf26e",
  "url": "https://dl.ndl.go.jp/pid/2571309/1/76"
 }

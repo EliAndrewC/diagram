@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T11:52:54+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1242883/1/56",
+ "captured": "2026-12-25T10:33:15+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1242883/R0000056/full/2400,/0/default.jpg",
  "first": "4c/4c6283676399/20261223T115251Z",
  "gm_copies": [],
  "keys": [
   "rinseishi-19-ndl-1242883"
  ],
- "notes": [],
+ "notes": [
+  "0472-what-did-building-timber-cost-and-what-did-floating-it-add.notes.html"
+ ],
  "outcome": "archived",
- "path": "4c/4c6283676399/20261223T115251Z",
+ "path": "4c/4c6283676399/20261225T103314Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "2cb6c11c7dc20fe7f3f426c679edebe1796f39b6702aeaf342957f6d0c624aa9",
  "url": "https://dl.ndl.go.jp/pid/1242883/1/56"
 }

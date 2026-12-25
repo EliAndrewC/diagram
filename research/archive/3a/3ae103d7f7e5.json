@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T04:02:43+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2550544/1/29",
+ "captured": "2026-12-25T11:10:35+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2550544/R0000029/full/2400,/0/default.jpg",
  "first": "3a/3ae103d7f7e5/20261223T040241Z",
  "gm_copies": [],
  "keys": [
   "nansenyo-ruishu-135-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0444-what-did-a-house-cost-to-keep-up-in-a-year.notes.html"
+ ],
  "outcome": "archived",
- "path": "3a/3ae103d7f7e5/20261223T040241Z",
+ "path": "3a/3ae103d7f7e5/20261225T111035Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "10bf1710a88e76517f69cd022d6f7db8f52db14886c9e78fd188f1ade86d34ce",
  "url": "https://dl.ndl.go.jp/pid/2550544/1/29"
 }

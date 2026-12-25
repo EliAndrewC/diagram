@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-22T19:09:36+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1211117/1/71",
+ "captured": "2026-12-25T10:27:39+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1211117/R0000071/full/2400,/0/default.jpg",
  "first": "03/03a5b41e2eaf/20261222T190935Z",
  "gm_copies": [],
  "keys": [
@@ -8,9 +8,9 @@
  ],
  "notes": [],
  "outcome": "archived",
- "path": "03/03a5b41e2eaf/20261222T190935Z",
+ "path": "03/03a5b41e2eaf/20261225T102739Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "6f201bcf62537e278af263b3ff862c2bd735eaa297465736a02bb2d4ed64dd07",
  "url": "https://dl.ndl.go.jp/pid/1211117/1/71"
 }

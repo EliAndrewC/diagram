@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T06:52:09+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1218175/1/691",
+ "captured": "2026-12-25T10:29:01+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1218175/R0000691/full/2400,/0/default.jpg",
  "first": "8d/8dbc2613db2d/20261224T065205Z",
  "gm_copies": [],
  "keys": [
   "osaka-shi-shi-3-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0552-what-did-a-broker-take-for-placing-a-servant.notes.html"
+ ],
  "outcome": "archived",
- "path": "8d/8dbc2613db2d/20261224T065205Z",
+ "path": "8d/8dbc2613db2d/20261225T102900Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "52cb6476df8eff2cdf05a9378a1d6e574a0083ad13287a92a16ce28bd01f1146",
  "url": "https://dl.ndl.go.jp/pid/1218175/1/691"
 }

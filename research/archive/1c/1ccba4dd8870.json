@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T04:30:23+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2592746/1/106",
+ "captured": "2026-12-25T11:33:45+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2592746/R0000106/full/2400,/0/default.jpg",
  "first": "1c/1ccba4dd8870/20261224T043018Z",
  "gm_copies": [],
  "keys": [
   "kinri-goyo-nikki-2592746"
  ],
- "notes": [],
+ "notes": [
+  "0548-what-did-lessons-in-the-arts-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "1c/1ccba4dd8870/20261224T043018Z",
+ "path": "1c/1ccba4dd8870/20261225T113345Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "39cfc3585741d959cc3f90d96db58ef8bc22cd93ec7707d2bea4f6e483f7745b",
  "url": "https://dl.ndl.go.jp/pid/2592746/1/106"
 }

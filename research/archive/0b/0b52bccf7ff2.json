@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T05:13:00+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1181389/1/332",
+ "captured": "2026-12-25T10:20:28+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1181389/R0000332/full/2400,/0/default.jpg",
  "first": "0b/0b52bccf7ff2/20261224T051258Z",
  "gm_copies": [],
  "keys": [
   "zoku-hizakurige-9-ndl-1181389"
  ],
- "notes": [],
+ "notes": [
+  "0544-what-did-moxa-needles-and-massage-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "0b/0b52bccf7ff2/20261224T051258Z",
+ "path": "0b/0b52bccf7ff2/20261225T102027Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "856de65bbdd40468815ae714126d45f9cc9af54f0ceb856e5969bac5b99ff3e9",
  "url": "https://dl.ndl.go.jp/pid/1181389/1/332"
 }

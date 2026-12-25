@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T19:45:01+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/11038507/1/28",
+ "captured": "2026-12-25T10:16:32+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/11038507/R0000028/full/2400,/0/default.jpg",
  "first": "6d/6df2a72c925b/20261222T194457Z",
  "gm_copies": [],
  "keys": [
   "kahaku-kokoroeshu-1813-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0399-what-did-a-small-boat-or-fishing-boat-cost-and-how-long-did-it-last.notes.html"
+ ],
  "outcome": "archived",
- "path": "6d/6df2a72c925b/20261222T194457Z",
+ "path": "6d/6df2a72c925b/20261225T101630Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "6fcbb3230657b5807cf74c009d26b884ca016ecd6b4a5678605f32c47710db3e",
  "url": "https://dl.ndl.go.jp/pid/11038507/1/28"
 }

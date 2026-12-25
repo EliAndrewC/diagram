@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T07:21:54+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1050489/1/246",
+ "captured": "2026-12-25T10:12:51+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1050489/R0000246/full/2400,/0/default.jpg",
  "first": "01/019659e1710e/20261224T072152Z",
  "gm_copies": [],
- "keys": [],
+ "keys": [
+  "tokugawa-kinreiko-koju-1050489"
+ ],
  "notes": [
   "0547-what-was-a-family-paid-for-a-daughters-term-in-a-brothel.notes.html"
  ],
  "outcome": "archived",
- "path": "01/019659e1710e/20261224T072152Z",
+ "path": "01/019659e1710e/20261225T101249Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "0ca7e8f7401bbc236543c8b9717e2ae65af6992ea6d391d92366f6248f393f6b",
  "url": "https://dl.ndl.go.jp/pid/1050489/1/246"
 }

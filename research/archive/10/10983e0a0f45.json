@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-22T19:40:49+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1461544/1/89",
+ "captured": "2026-12-25T10:39:47+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1461544/R0000089/full/2400,/0/default.jpg",
  "first": "10/10983e0a0f45/20261222T194047Z",
  "gm_copies": [],
  "keys": [
   "izu-gyomin-ndl-1461544"
  ],
- "notes": [],
+ "notes": [
+  "0399-what-did-a-small-boat-or-fishing-boat-cost-and-how-long-did-it-last.notes.html",
+  "0401-what-did-sails-nets-oars-and-rope-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "10/10983e0a0f45/20261222T194047Z",
+ "path": "10/10983e0a0f45/20261225T103946Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "0d0a66ae2639575b881cf35176cb2ef9695eda0bcea02945c80d6e7f249dfe91",
  "url": "https://dl.ndl.go.jp/pid/1461544/1/89"
 }

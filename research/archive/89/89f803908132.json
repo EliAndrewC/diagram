@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T18:56:46+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/951551/1/295",
+ "captured": "2026-12-25T11:46:41+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/951551/R0000295/full/2400,/0/default.jpg",
  "first": "89/89f803908132/20261222T185642Z",
  "gm_copies": [],
  "keys": [
   "nihonbashi-kushi-1916"
  ],
- "notes": [],
+ "notes": [
+  "0385-what-did-it-cost-to-send-a-letter.notes.html"
+ ],
  "outcome": "archived",
- "path": "89/89f803908132/20261222T185642Z",
+ "path": "89/89f803908132/20261225T114640Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "237cb43f5ccb573bc556a23f2620696f1f31f1a6a91f34865dbdb711da288881",
  "url": "https://dl.ndl.go.jp/pid/951551/1/295"
 }

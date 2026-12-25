@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T20:59:15+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548341/1/79",
+ "captured": "2026-12-25T10:57:15+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548341/R0000079/full/2400,/0/default.jpg",
  "first": "63/63b0c1cf7a6d/20261222T205910Z",
  "gm_copies": [],
  "keys": [
   "kujirabune-1743-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0401-what-did-sails-nets-oars-and-rope-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "63/63b0c1cf7a6d/20261222T205910Z",
+ "path": "63/63b0c1cf7a6d/20261225T105714Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "a33b158993df1e4c7e527d6a59c97e5201269b5e916495576a68533c8af66cbb",
  "url": "https://dl.ndl.go.jp/pid/2548341/1/79"
 }

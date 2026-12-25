@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T07:10:01+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2572794/1/52",
+ "captured": "2026-12-25T11:20:15+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572794/R0000052/full/2400,/0/default.jpg",
  "first": "a3/a3f9a5854a70/20261224T070956Z",
  "gm_copies": [],
  "keys": [
   "kyoho-senyo-ruishu-39-ndl-2572794"
  ],
- "notes": [],
+ "notes": [
+  "0559-what-did-a-woodblock-edition-cost-to-carve-print-and-bind.notes.html"
+ ],
  "outcome": "archived",
- "path": "a3/a3f9a5854a70/20261224T070956Z",
+ "path": "a3/a3f9a5854a70/20261225T112015Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "29c44508939dc9d90590f4df9227ba3c5144ac70b808b3fcbdb67947e462af6f",
  "url": "https://dl.ndl.go.jp/pid/2572794/1/52"
 }

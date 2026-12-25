@@ -1,5 +1,5 @@
 {
- "captured": "2026-12-24T04:40:52+00:00",
+ "captured": "2026-12-25T11:55:30+00:00",
  "final_url": "https://dl.ndl.go.jp/pid/991467/1/108",
  "first": "e6/e625cd964c49/20261224T044041Z",
  "gm_copies": [
@@ -17,9 +17,9 @@
   "0548-what-did-lessons-in-the-arts-cost.notes.html",
   "0549-what-did-a-license-from-a-head-school-of-the-arts-cost.notes.html"
  ],
- "outcome": "archived",
- "path": "e6/e625cd964c49/20261224T044041Z",
- "reason": "",
+ "outcome": "archived-gm-copy",
+ "path": "e6/e625cd964c49/20261225T115529Z",
+ "reason": "a viewer, not the page it shows: its picture could not be had, HTTP 404",
  "revision": "",
  "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
  "url": "https://dl.ndl.go.jp/pid/991467/1/108"

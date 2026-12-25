@@ -1,16 +1,18 @@
 {
- "captured": "2026-10-19T21:33:03+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/899934/1/371",
+ "captured": "2026-12-25T11:41:18+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/899934/R0000371/full/2400,/0/default.jpg",
  "first": "83/83774725a34d/20261019T213302Z",
  "gm_copies": [],
  "keys": [
   "takaoka-shiryo-jo"
  ],
- "notes": [],
+ "notes": [
+  "0270-what-did-a-shrines-metal-furnishings-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "83/83774725a34d/20261019T213302Z",
+ "path": "83/83774725a34d/20261225T114117Z",
  "reason": "",
  "revision": "",
- "sha256": "9464957293e820db57d597624e2797b50402f0c3434d62d6de9d656f7a187b4f",
+ "sha256": "234ad1f6390fe395d03cb86f6c8a401d39192c9de4829436d7a872f22b6ad4da",
  "url": "https://dl.ndl.go.jp/pid/899934/1/371"
 }

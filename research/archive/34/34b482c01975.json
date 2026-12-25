@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T04:02:14+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/897840/1/39",
+ "captured": "2026-12-25T11:40:31+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/897840/R0000039/full/2400,/0/default.jpg",
  "first": "34/34b482c01975/20261224T040211Z",
  "gm_copies": [],
  "keys": [
   "koji-ruien-yujo-897840"
  ],
- "notes": [],
+ "notes": [
+  "0546-what-did-it-cost-to-buy-out-a-courtesans-contract.notes.html"
+ ],
  "outcome": "archived",
- "path": "34/34b482c01975/20261224T040211Z",
+ "path": "34/34b482c01975/20261225T114030Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "bb509064a050b48309b7cb029393cd94d76c7ecacad60ef718657dfb77d393c7",
  "url": "https://dl.ndl.go.jp/pid/897840/1/39"
 }

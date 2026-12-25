@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T11:06:10+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588168/1/41",
+ "captured": "2026-12-25T11:27:21+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588168/R0000041/full/2400,/0/default.jpg",
  "first": "a7/a74f01d9a100/20261223T110607Z",
  "gm_copies": [],
  "keys": [
   "kyobashi-1824-ndl-2588168"
  ],
- "notes": [],
+ "notes": [
+  "0472-what-did-building-timber-cost-and-what-did-floating-it-add.notes.html"
+ ],
  "outcome": "archived",
- "path": "a7/a74f01d9a100/20261223T110607Z",
+ "path": "a7/a74f01d9a100/20261225T112721Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "ec3a21290e859c0590a863edae8c4b9069a845f85b9c7f4aac96fab863cb1842",
  "url": "https://dl.ndl.go.jp/pid/2588168/1/41"
 }

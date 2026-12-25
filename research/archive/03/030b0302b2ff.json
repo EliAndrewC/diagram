@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T04:32:14+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/949473/1/150",
+ "captured": "2026-12-25T11:45:22+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/949473/R0000150/full/2400,/0/default.jpg",
  "first": "03/030b0302b2ff/20261223T043211Z",
  "gm_copies": [],
  "keys": [
   "awa-minsei-ndl-949473"
  ],
- "notes": [],
+ "notes": [
+  "0450-how-much-fish-escaped-the-tax.notes.html"
+ ],
  "outcome": "archived",
- "path": "03/030b0302b2ff/20261223T043211Z",
+ "path": "03/030b0302b2ff/20261225T114522Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "c268bd36002917c4dfec399890896fc89e4fc15b1bd923ebabdce23576cfef26",
  "url": "https://dl.ndl.go.jp/pid/949473/1/150"
 }

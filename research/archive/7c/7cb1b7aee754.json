@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-22T19:16:43+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1143513/1/38",
+ "captured": "2026-12-25T10:17:58+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1143513/R0000038/full/2400,/0/default.jpg",
  "first": "7c/7cb1b7aee754/20261222T191636Z",
  "gm_copies": [],
  "keys": [
   "aichi-1937-wakamono-bunken"
  ],
- "notes": [],
+ "notes": [
+  "0391-what-did-a-wedding-cost.notes.html",
+  "0392-what-did-a-bride-bring-and-what-did-it-take-of-a-households-means.notes.html"
+ ],
  "outcome": "archived",
- "path": "7c/7cb1b7aee754/20261222T191636Z",
+ "path": "7c/7cb1b7aee754/20261225T101756Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "86f87e6ccab62c1c4edfd293a2fbe67f6f9b1228221e87db816c7215055b44ea",
  "url": "https://dl.ndl.go.jp/pid/1143513/1/38"
 }

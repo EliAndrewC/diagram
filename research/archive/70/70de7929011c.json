@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-24T06:48:40+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/809557/1/74",
+ "captured": "2026-12-25T11:38:46+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/809557/R0000074/full/2400,/0/default.jpg",
  "first": "70/70de7929011c/20261224T064835Z",
  "gm_copies": [],
  "keys": [
   "kyoikushi-shiryo-4-ndl-809557"
  ],
  "notes": [
+  "0553-what-did-entering-a-sword-school-and-a-months-training-cost.notes.html",
   "0554-what-did-a-martial-arts-license-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "70/70de7929011c/20261224T064835Z",
+ "path": "70/70de7929011c/20261225T113846Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "a36554bc660d5c382d335a3b114b49b99b60b6f390d75225affd71069f1a77db",
  "url": "https://dl.ndl.go.jp/pid/809557/1/74"
 }

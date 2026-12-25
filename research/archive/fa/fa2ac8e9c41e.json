@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T15:11:17+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587436/1/93",
+ "captured": "2026-12-25T11:22:52+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587436/R0000093/full/2400,/0/default.jpg",
  "first": "fa/fa2ac8e9c41e/20261223T151111Z",
  "gm_copies": [],
  "keys": [
   "josui-dome-1864-ndl-2587436"
  ],
- "notes": [],
+ "notes": [
+  "0494-what-did-locks-keys-and-hinges-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "fa/fa2ac8e9c41e/20261223T151111Z",
+ "path": "fa/fa2ac8e9c41e/20261225T112251Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "853de609fb7e9f5911ccb7ea51431aba3cf80e699d3a821df2e8c5e2cbb8f92d",
  "url": "https://dl.ndl.go.jp/pid/2587436/1/93"
 }

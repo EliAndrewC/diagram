@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T10:02:33+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548859/1/23",
+ "captured": "2026-12-25T11:07:36+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548859/R0000023/full/2400,/0/default.jpg",
  "first": "0c/0c5d59ae851e/20261223T100224Z",
  "gm_copies": [],
  "keys": [
   "shoshiki-shirabe-19-ndl-2548859"
  ],
- "notes": [],
+ "notes": [
+  "0471-what-did-lime-plaster-and-wall-clay-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "0c/0c5d59ae851e/20261223T100224Z",
+ "path": "0c/0c5d59ae851e/20261225T110736Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "0138950a9631f10063724a8943a6e5d5ee11e3bc1677d921854d504a6fc3ea15",
  "url": "https://dl.ndl.go.jp/pid/2548859/1/23"
 }

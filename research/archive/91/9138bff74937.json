@@ -1,18 +1,18 @@
 {
- "captured": "2026-12-23T06:49:52+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2547236/1/152",
+ "captured": "2026-12-25T10:54:24+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2547236/R0000152/full/2400,/0/default.jpg",
  "first": "91/9138bff74937/20261223T064949Z",
  "gm_copies": [],
  "keys": [
   "machi-nyuyo-kaikaku-ndl"
  ],
  "notes": [
-  "0441-what-did-a-carpentry-repair-take-and-cost.notes.html"
+  "0460-what-was-a-carpenter-paid-by-the-day-from-the-1600s-to-1867.notes.html"
  ],
  "outcome": "archived",
- "path": "91/9138bff74937/20261223T064949Z",
+ "path": "91/9138bff74937/20261225T105423Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "1f9aa52ad06b62f50611851526dbe1550f4c44b1d9b7031bc036ad988ebe9980",
  "url": "https://dl.ndl.go.jp/pid/2547236/1/152"
 }

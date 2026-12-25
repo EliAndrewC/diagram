@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-22T19:51:32+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/769767/1/75",
+ "captured": "2026-12-25T11:35:47+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/769767/R0000075/full/2400,/0/default.jpg",
  "first": "4e/4e1976bebb17/20261222T195132Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0397-who-could-run-boats-on-a-river-and-what-did-a-license-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "4e/4e1976bebb17/20261222T195132Z",
+ "path": "4e/4e1976bebb17/20261225T113547Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "1b01bad38c760403546d83c49caad83e629343557e1152fc4853b4e4ece627ae",
  "url": "https://dl.ndl.go.jp/pid/769767/1/75"
 }

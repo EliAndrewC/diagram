@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-24T09:09:42+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/10301697/1/90",
+ "captured": "2026-12-25T10:10:19+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/10301697/R0000090/full/2400,/0/default.jpg",
  "first": "58/58423d6129a2/20261224T090935Z",
  "gm_copies": [],
  "keys": [
   "oshuku-zakki-ndl-10301697"
  ],
  "notes": [
-  "0560-what-did-a-copyist-charge-and-how-fast-did-one-write.notes.html"
+  "0305-what-did-a-book-cost-to-buy-to-borrow-and-to-have-copied.notes.html",
+  "0571-what-did-a-copyist-charge-in-japan-and-how-fast-did-one-write.notes.html"
  ],
  "outcome": "archived",
- "path": "58/58423d6129a2/20261224T090935Z",
+ "path": "58/58423d6129a2/20261225T101017Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "0098c7b113b16e0af6ab2d62b30c3e6fb676e196db4a1ff228725be0e14f9b90",
  "url": "https://dl.ndl.go.jp/pid/10301697/1/90"
 }

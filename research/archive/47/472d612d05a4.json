@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T15:07:19+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1213801/1/110",
+ "captured": "2026-12-25T10:28:01+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1213801/R0000110/full/2400,/0/default.jpg",
  "first": "47/472d612d05a4/20261224T150712Z",
  "gm_copies": [],
  "keys": [
   "fuse-choshi-ndl-1213801"
  ],
- "notes": [],
+ "notes": [
+  "0574-what-did-a-town-pay-its-night-watchman-and-its-watch-house.notes.html"
+ ],
  "outcome": "archived",
- "path": "47/472d612d05a4/20261224T150712Z",
+ "path": "47/472d612d05a4/20261225T102800Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "29d44d219d175e5adfc4cde2bc5d780fc1abc126da41dc0f3832cd9d9864019b",
  "url": "https://dl.ndl.go.jp/pid/1213801/1/110"
 }

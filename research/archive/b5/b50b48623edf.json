@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T06:00:56+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548482/1/6",
+ "captured": "2026-12-25T11:00:28+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548482/R0000006/full/2400,/0/default.jpg",
  "first": "b5/b50b48623edf/20261224T060052Z",
  "gm_copies": [],
  "keys": [
   "shussui-ikken-1793-ndl-2548482"
  ],
- "notes": [],
+ "notes": [
+  "0555-what-did-ink-sticks-brushes-and-inkstones-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "b5/b50b48623edf/20261224T060052Z",
+ "path": "b5/b50b48623edf/20261225T110027Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "55ff760211f01287de659f4ca63dbfc667edb5911ae7a99931e73134892cf342",
  "url": "https://dl.ndl.go.jp/pid/2548482/1/6"
 }

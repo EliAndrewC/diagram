@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T16:58:58+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2560804/1/5",
+ "captured": "2026-12-25T11:12:12+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2560804/R0000005/full/2400,/0/default.jpg",
  "first": "2b/2b4d11281bd6/20261224T165855Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0577-what-did-fertilizer-for-a-tan-of-rice-or-cotton-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "2b/2b4d11281bd6/20261224T165855Z",
+ "path": "2b/2b4d11281bd6/20261225T111212Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "64439cf988092767b11533427a1ac549d346547913b67c89c0d34eb918858efa",
  "url": "https://dl.ndl.go.jp/pid/2560804/1/5"
 }

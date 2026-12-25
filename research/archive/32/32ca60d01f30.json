@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T03:59:13+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2560846/1/142",
+ "captured": "2026-12-25T11:13:05+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2560846/R0000142/full/2400,/0/default.jpg",
  "first": "32/32ca60d01f30/20261223T035904Z",
  "gm_copies": [],
  "keys": [
@@ -11,9 +11,9 @@
   "0440-what-did-the-women-of-fishing-villages-earn.notes.html"
  ],
  "outcome": "archived",
- "path": "32/32ca60d01f30/20261223T035904Z",
+ "path": "32/32ca60d01f30/20261225T111303Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "e204f15c98bbcf0186de115662e95e6cc5fa5bfe9ee24fd4d854d8ddff83b1af",
  "url": "https://dl.ndl.go.jp/pid/2560846/1/142"
 }

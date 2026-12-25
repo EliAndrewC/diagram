@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T19:44:31+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/11038507/1/21",
+ "captured": "2026-12-25T10:16:23+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/11038507/R0000021/full/2400,/0/default.jpg",
  "first": "77/77bc8bf05003/20261222T194429Z",
  "gm_copies": [],
  "keys": [
   "kahaku-kokoroeshu-1813-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0401-what-did-sails-nets-oars-and-rope-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "77/77bc8bf05003/20261222T194429Z",
+ "path": "77/77bc8bf05003/20261225T101621Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "8897aceff4c538f31ce33c5a29dc7685e88b025e57e0a16ca9b5ab5354425abc",
  "url": "https://dl.ndl.go.jp/pid/11038507/1/21"
 }

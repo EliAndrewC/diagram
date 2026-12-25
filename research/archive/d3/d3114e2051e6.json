@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-24T08:04:19+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2560879/1/64",
+ "captured": "2026-12-25T11:15:22+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2560879/R0000064/full/2400,/0/default.jpg",
  "first": "d3/d3114e2051e6/20261224T080415Z",
  "gm_copies": [],
  "keys": [
   "suo-fudoki-ndl-2560879"
  ],
- "notes": [],
+ "notes": [
+  "0517-what-did-a-tatami-mat-cost-new-and-re-covered.notes.html",
+  "0520-what-did-a-brazier-cost-and-the-means-of-making-fire.notes.html"
+ ],
  "outcome": "archived",
- "path": "d3/d3114e2051e6/20261224T080415Z",
+ "path": "d3/d3114e2051e6/20261225T111522Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "34bfb0ac2e886c26ed49b30c8b3f58b654c80980921d184b0ebc6e960f0baf87",
  "url": "https://dl.ndl.go.jp/pid/2560879/1/64"
 }

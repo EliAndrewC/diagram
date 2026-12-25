@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T07:01:08+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/949195/1/423",
+ "captured": "2026-12-25T11:45:06+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/949195/R0000423/full/2400,/0/default.jpg",
  "first": "f3/f3f9d050b962/20261224T070105Z",
  "gm_copies": [],
  "keys": [
   "baien-zenshu-2-ndl-949195"
  ],
- "notes": [],
+ "notes": [
+  "0559-what-did-a-woodblock-edition-cost-to-carve-print-and-bind.notes.html"
+ ],
  "outcome": "archived",
- "path": "f3/f3f9d050b962/20261224T070105Z",
+ "path": "f3/f3f9d050b962/20261225T114505Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "28b813cda11abb1a87776412a1609248766a11d08cb05ac30be03d41b94ae726",
  "url": "https://dl.ndl.go.jp/pid/949195/1/423"
 }

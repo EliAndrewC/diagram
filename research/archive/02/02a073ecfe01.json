@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T17:39:49+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2560804/1/117",
+ "captured": "2026-12-25T11:11:58+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2560804/R0000117/full/2400,/0/default.jpg",
  "first": "02/02a073ecfe01/20261224T173943Z",
  "gm_copies": [],
  "keys": [
   "suo-fudoki-ndl-2560804"
  ],
- "notes": [],
+ "notes": [
+  "0582-what-did-an-ox-cost-to-buy-keep-or-hire.notes.html"
+ ],
  "outcome": "archived",
- "path": "02/02a073ecfe01/20261224T173943Z",
+ "path": "02/02a073ecfe01/20261225T111158Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "a9cfec41486dd90d9563c3d820ca2e68cdd4dea2cd4974f9579de39791cba72f",
  "url": "https://dl.ndl.go.jp/pid/2560804/1/117"
 }

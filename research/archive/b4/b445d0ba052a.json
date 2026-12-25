@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T06:52:43+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1020207/1/113",
+ "captured": "2026-12-25T10:09:41+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1020207/R0000113/full/2400,/0/default.jpg",
  "first": "b4/b445d0ba052a/20261223T065239Z",
  "gm_copies": [],
  "keys": [
   "fukagawa-kushi-1-ndl-1020207"
  ],
- "notes": [],
+ "notes": [
+  "0447-how-a-fishing-village-was-taxed.notes.html"
+ ],
  "outcome": "archived",
- "path": "b4/b445d0ba052a/20261223T065239Z",
+ "path": "b4/b445d0ba052a/20261225T100939Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "bf2b6b3d62ee8685561d87c61c84b571e9ab3f291a8d71f5d144a18aa5e2bf8c",
  "url": "https://dl.ndl.go.jp/pid/1020207/1/113"
 }

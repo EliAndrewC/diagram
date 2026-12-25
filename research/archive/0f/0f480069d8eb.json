@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T09:10:41+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1127343/1/427",
+ "captured": "2026-12-25T10:17:38+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1127343/R0000427/full/2400,/0/default.jpg",
  "first": "0f/0f480069d8eb/20261224T091021Z",
  "gm_copies": [],
  "keys": [
   "nihon-bungaku-daijiten-1-ndl-1127343"
  ],
- "notes": [],
+ "notes": [
+  "0561-what-did-a-painting-or-a-calligraphy-from-a-known-artist-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "0f/0f480069d8eb/20261224T091021Z",
+ "path": "0f/0f480069d8eb/20261225T101736Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "21a81bbc0548a85ca468538cd8f4af8190a9a4a403ecd589a44a3e38acff8584",
  "url": "https://dl.ndl.go.jp/pid/1127343/1/427"
 }

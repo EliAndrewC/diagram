@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T20:28:56+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2549290/1/21",
+ "captured": "2026-12-25T11:09:09+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2549290/R0000021/full/2400,/0/default.jpg",
  "first": "2e/2e56a9259986/20261223T202856Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0529-what-was-staked-at-dice-and-what-did-the-house-take.notes.html"
  ],
  "outcome": "archived",
- "path": "2e/2e56a9259986/20261223T202856Z",
+ "path": "2e/2e56a9259986/20261225T110909Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "a64705e818f9a5d51616eb203336af4f30385a7064432e20064786ea101907a0",
  "url": "https://dl.ndl.go.jp/pid/2549290/1/21"
 }

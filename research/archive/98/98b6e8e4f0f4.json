@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T07:23:42+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/932805/1/183",
+ "captured": "2026-12-25T11:44:14+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/932805/R0000183/full/2400,/0/default.jpg",
  "first": "98/98b6e8e4f0f4/20261224T072334Z",
  "gm_copies": [],
- "keys": [],
+ "keys": [
+  "nihon-jidaishi-kamakura-932805"
+ ],
  "notes": [
   "0547-what-was-a-family-paid-for-a-daughters-term-in-a-brothel.notes.html"
  ],
  "outcome": "archived",
- "path": "98/98b6e8e4f0f4/20261224T072334Z",
+ "path": "98/98b6e8e4f0f4/20261225T114412Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "728834202955e984b93c4875c2b3f3fe943fb808f227d36089db5221c41b7b99",
  "url": "https://dl.ndl.go.jp/pid/932805/1/183"
 }

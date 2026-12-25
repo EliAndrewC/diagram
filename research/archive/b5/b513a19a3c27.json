@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T08:15:55+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1920647/1/270",
+ "captured": "2026-12-25T10:51:56+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1920647/R0000270/full/2400,/0/default.jpg",
  "first": "b5/b513a19a3c27/20261224T081549Z",
  "gm_copies": [],
  "keys": [
   "chikkyo-yohitsu-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0522-what-did-chests-and-umbrellas-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "b5/b513a19a3c27/20261224T081549Z",
+ "path": "b5/b513a19a3c27/20261225T105155Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "60511f8eb64db977730658b56557a422da954153e3c0852dbb6d58a153d5eff8",
  "url": "https://dl.ndl.go.jp/pid/1920647/1/270"
 }

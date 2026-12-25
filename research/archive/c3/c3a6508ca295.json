@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T20:28:19+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1050433/1/180",
+ "captured": "2026-12-25T10:12:34+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1050433/R0000180/full/2400,/0/default.jpg",
  "first": "c3/c3a6508ca295/20261223T202817Z",
  "gm_copies": [],
  "keys": [
   "toyama-baiyaku-shiryo-2-ndl-1050433"
  ],
- "notes": [],
+ "notes": [
+  "0533-what-did-a-packet-of-medicine-cost-and-what-did-a-household-spend.notes.html"
+ ],
  "outcome": "archived",
- "path": "c3/c3a6508ca295/20261223T202817Z",
+ "path": "c3/c3a6508ca295/20261225T101233Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "502f9160edfa51f397c1dbde18d61ccef5c52b3c35c77ab03671d73397a82249",
  "url": "https://dl.ndl.go.jp/pid/1050433/1/180"
 }

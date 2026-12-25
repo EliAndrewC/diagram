@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T19:16:11+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/805254/1/82",
+ "captured": "2026-12-25T11:38:12+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/805254/R0000082/full/2400,/0/default.jpg",
  "first": "39/395fb8d8cc9a/20261222T191603Z",
  "gm_copies": [],
  "keys": [
   "dainihon-teikoku-ekitei-shiko-1882"
  ],
- "notes": [],
+ "notes": [
+  "0385-what-did-it-cost-to-send-a-letter.notes.html"
+ ],
  "outcome": "archived",
- "path": "39/395fb8d8cc9a/20261222T191603Z",
+ "path": "39/395fb8d8cc9a/20261225T113810Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "9dde87dec5840886028b2521c8fb30db19337f7b0d9836179778078b051eea02",
  "url": "https://dl.ndl.go.jp/pid/805254/1/82"
 }

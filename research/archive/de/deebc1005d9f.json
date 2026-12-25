@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T03:59:47+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2560846/1/22",
+ "captured": "2026-12-25T11:13:18+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2560846/R0000022/full/2400,/0/default.jpg",
  "first": "de/deebc1005d9f/20261223T035945Z",
  "gm_copies": [],
  "keys": [
@@ -11,9 +11,9 @@
   "0438-how-seasonal-was-fishing-and-what-did-fishermen-do-the-rest-of-the-year.notes.html"
  ],
  "outcome": "archived",
- "path": "de/deebc1005d9f/20261223T035945Z",
+ "path": "de/deebc1005d9f/20261225T111317Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "14229a5d9df562d1aeb6c0d22e1050564e28b85e2c3e19fdd08acb91c926ca06",
  "url": "https://dl.ndl.go.jp/pid/2560846/1/22"
 }

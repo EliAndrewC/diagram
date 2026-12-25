@@ -1,16 +1,21 @@
 {
- "captured": "2026-10-19T16:12:34+00:00",
+ "captured": "2026-12-25T10:45:13+00:00",
  "final_url": "https://dl.ndl.go.jp/pid/1912986",
  "first": "78/78124611e8fa/20261019T161231Z",
  "gm_copies": [],
  "keys": [
   "kibi-gunsho-2-sakushuki"
  ],
- "notes": [],
- "outcome": "archived",
- "path": "78/78124611e8fa/20261019T161231Z",
- "reason": "",
+ "notes": [
+  "0276-what-did-a-kitchen-knife-cost.notes.html",
+  "0373-what-did-a-sword-cost.notes.html",
+  "0374-what-did-the-work-in-a-sword-cost.notes.html",
+  "0522-what-did-chests-and-umbrellas-cost.notes.html"
+ ],
+ "outcome": "partial",
+ "path": "78/78124611e8fa/20261225T104512Z",
+ "reason": "a viewer, not the page it shows: its address names no one page",
  "revision": "",
- "sha256": "9464957293e820db57d597624e2797b50402f0c3434d62d6de9d656f7a187b4f",
+ "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
  "url": "https://dl.ndl.go.jp/pid/1912986"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T21:24:21+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/965722/1/146",
+ "captured": "2026-12-25T11:49:24+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/965722/R0000146/full/2400,/0/default.jpg",
  "first": "ea/eab0d0da97ad/20261222T212129Z",
  "gm_copies": [],
  "keys": [
   "kobe-shishi-shiryo-2-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0383-what-did-a-porter-hired-privately-cost-and-earn.notes.html"
+ ],
  "outcome": "archived",
- "path": "ea/eab0d0da97ad/20261222T212413Z",
+ "path": "ea/eab0d0da97ad/20261225T114922Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "df03a86660fa30c1898f312ec9386b6761413e9ca0ba8f12bf6c035162494b9f",
  "url": "https://dl.ndl.go.jp/pid/965722/1/146"
 }

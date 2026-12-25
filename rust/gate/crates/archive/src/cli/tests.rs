@@ -132,6 +132,11 @@ fn backfill_report_and_the_gms_copies_and_each_refusal() {
             "l7r-gate record archive: error: argument --workers: invalid int value: 'x'\n"
         )
     );
+    let table = w.dir.path().join("kept.tsv");
+    let kept = ["backfill", "--kept", table.to_str().unwrap()];
+    assert_eq!(run(&w, &kept, &browser, "").0.code, 1);
+    std::fs::write(&table, "").unwrap();
+    assert_eq!(run(&w, &kept, &browser, "").0.code, 0);
     let (r, _, _) = run(&w, &["backfill", "--nope"], &browser, "");
     assert_eq!(r.code, 2);
     let (r, _, _) = run(&w, &["gm-copies"], &browser, "");

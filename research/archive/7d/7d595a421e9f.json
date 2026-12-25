@@ -1,16 +1,20 @@
 {
- "captured": "2026-12-24T07:04:23+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1914212/1/203",
+ "captured": "2026-12-25T10:45:42+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1914212/R0000203/full/2400,/0/default.jpg",
  "first": "7d/7d595a421e9f/20261224T070420Z",
  "gm_copies": [],
  "keys": [
   "hashimoto-keigaku-zenshu-1-ndl-1914212"
  ],
- "notes": [],
+ "notes": [
+  "0305-what-did-a-book-cost-to-buy-to-borrow-and-to-have-copied.notes.html",
+  "0560-what-did-a-copyist-charge-in-china-and-how-fast-did-one-write.notes.html",
+  "0571-what-did-a-copyist-charge-in-japan-and-how-fast-did-one-write.notes.html"
+ ],
  "outcome": "archived",
- "path": "7d/7d595a421e9f/20261224T070420Z",
+ "path": "7d/7d595a421e9f/20261225T104534Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "7b0a5874ff776906cbfe7ba77a9f7252a9da6d8b60caedb93daaea2702531909",
  "url": "https://dl.ndl.go.jp/pid/1914212/1/203"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T21:05:28+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/842714/1/37",
+ "captured": "2026-12-25T11:39:06+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/842714/R0000037/full/2400,/0/default.jpg",
  "first": "2a/2a3180d16d5e/20261222T210527Z",
  "gm_copies": [],
  "keys": [
   "tsuro-hogei-shi-1902-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0412-what-did-a-whaling-group-cost-and-what-was-a-whale-worth.notes.html"
+ ],
  "outcome": "archived",
- "path": "2a/2a3180d16d5e/20261222T210527Z",
+ "path": "2a/2a3180d16d5e/20261225T113905Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "602951864fddc053aff8602186080d56faa63c9619908bc697592e62bf71bdf5",
  "url": "https://dl.ndl.go.jp/pid/842714/1/37"
 }

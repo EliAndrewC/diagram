@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-22T20:59:49+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1216587/1/22",
+ "captured": "2026-12-25T10:28:18+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1216587/R0000022/full/2400,/0/default.jpg",
  "first": "f7/f7788639a451/20261222T205945Z",
  "gm_copies": [],
  "keys": [
   "kujukuri-amimoto-chronicle-ndl-1216587"
  ],
- "notes": [],
+ "notes": [
+  "0411-what-did-a-great-net-fishery-cost-to-run-and-what-did-it-return.notes.html",
+  "0413-what-did-dried-salted-and-fertilizer-fish-cost-and-how-far-did-it-go.notes.html"
+ ],
  "outcome": "archived",
- "path": "f7/f7788639a451/20261222T205945Z",
+ "path": "f7/f7788639a451/20261225T102817Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "6635c46dc0c7129bb514a54670312cebdc616975d88876d604833ec0f43b7441",
  "url": "https://dl.ndl.go.jp/pid/1216587/1/22"
 }

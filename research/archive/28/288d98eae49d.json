@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T15:54:31+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1020244/1/133",
+ "captured": "2026-12-25T10:09:44+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1020244/R0000133/full/2400,/0/default.jpg",
  "first": "28/288d98eae49d/20261223T155428Z",
  "gm_copies": [],
  "keys": [
   "okazaki-shishi-2-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0504-who-was-in-debt-in-japan-and-how-deep.notes.html"
+ ],
  "outcome": "archived",
- "path": "28/288d98eae49d/20261223T155428Z",
+ "path": "28/288d98eae49d/20261225T100943Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "c85c37f97a2c545bcd916cde62277ffbe5e9990035d794f4a22d845b6f17f88d",
  "url": "https://dl.ndl.go.jp/pid/1020244/1/133"
 }

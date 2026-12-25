@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T02:30:10+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548348/1/71",
+ "captured": "2026-12-25T10:57:58+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548348/R0000071/full/2400,/0/default.jpg",
  "first": "a2/a2e795ac4d9a/20261223T023006Z",
  "gm_copies": [],
  "keys": [
   "kujirabune-shirabe-8-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0443-what-did-replastering-walls-and-painting-woodwork-cost.notes.html",
+  "0471-what-did-lime-plaster-and-wall-clay-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "a2/a2e795ac4d9a/20261223T023006Z",
+ "path": "a2/a2e795ac4d9a/20261225T105758Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "ff21997bab588e9efc73a69276c778745af71bbcbc5f79d9407a6ceaf38d78cd",
  "url": "https://dl.ndl.go.jp/pid/2548348/1/71"
 }

@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T14:22:15+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2592411/1/33",
+ "captured": "2026-12-25T11:33:19+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2592411/R0000033/full/2400,/0/default.jpg",
  "first": "8a/8a6099ccec35/20261223T142212Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0496-what-did-a-haircut-and-a-public-bath-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "8a/8a6099ccec35/20261223T142212Z",
+ "path": "8a/8a6099ccec35/20261225T113318Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "f313dcf037821d03fb4bbbf13d09407583e7b7386cc112b244b188099610fa46",
  "url": "https://dl.ndl.go.jp/pid/2592411/1/33"
 }

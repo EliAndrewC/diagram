@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T11:17:00+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1912986/1/80",
+ "captured": "2026-12-25T10:45:15+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1912986/R0000080/full/2400,/0/default.jpg",
  "first": "b8/b83176e3d74f/20261223T111655Z",
  "gm_copies": [],
  "keys": [
@@ -9,14 +9,16 @@
  "notes": [
   "0476-what-did-it-cost-to-have-a-garment-sewn-from-your-own-cloth.notes.html",
   "0477-what-did-mending-clothes-cost-and-who-did-it.notes.html",
+  "0507-what-did-iron-nails-cost-in-other-places-and-earlier-years.notes.html",
   "0513-what-did-needles-scissors-and-small-iron-cost.notes.html",
   "0514-what-did-a-cooking-pot-or-kettle-cost.notes.html",
-  "0517-what-did-a-tatami-mat-cost-new-and-re-covered.notes.html"
+  "0517-what-did-a-tatami-mat-cost-new-and-re-covered.notes.html",
+  "0564-what-did-polishing-and-remounting-a-sword-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "b8/b83176e3d74f/20261223T111655Z",
+ "path": "b8/b83176e3d74f/20261225T104515Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "dd37bd8704fde5cdc89353c1b468fd0eef278e0ee6160f73def458b858cfeb4d",
  "url": "https://dl.ndl.go.jp/pid/1912986/1/80"
 }

@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T16:30:51+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/980789/1/106",
+ "captured": "2026-12-25T11:52:34+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/980789/R0000106/full/2400,/0/default.jpg",
  "first": "34/346ce75e1705/20261223T163049Z",
  "gm_copies": [],
  "keys": [
   "watanabe-onomatsu-ndl-980789"
  ],
- "notes": [],
+ "notes": [
+  "0520-what-did-a-brazier-cost-and-the-means-of-making-fire.notes.html",
+  "0525-what-did-a-standing-lamp-or-a-stone-lantern-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "34/346ce75e1705/20261223T163049Z",
+ "path": "34/346ce75e1705/20261225T115233Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "9d2fd6686a7de6d663e4b3f4e233a716c7cd0d362eb2cf89f46f2b4d97418325",
  "url": "https://dl.ndl.go.jp/pid/980789/1/106"
 }

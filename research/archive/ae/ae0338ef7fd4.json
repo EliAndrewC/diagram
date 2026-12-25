@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T20:25:59+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2553775/1/101",
+ "captured": "2026-12-25T11:11:23+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2553775/R0000101/full/2400,/0/default.jpg",
  "first": "ae/ae0338ef7fd4/20261223T202557Z",
  "gm_copies": [],
  "keys": [
   "kenkyo-ruiten-ninjin-ndl-2553775"
  ],
- "notes": [],
+ "notes": [
+  "0534-what-did-ginseng-and-imported-drugs-cost-by-weight.notes.html"
+ ],
  "outcome": "archived",
- "path": "ae/ae0338ef7fd4/20261223T202557Z",
+ "path": "ae/ae0338ef7fd4/20261225T111123Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "f546ffc7973632faedbfa852891a355eb54613a813fde9ce090d10f1bc981f4f",
  "url": "https://dl.ndl.go.jp/pid/2553775/1/101"
 }

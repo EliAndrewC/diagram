@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-22T20:06:40+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1915641/1/411",
+ "captured": "2026-12-25T10:46:21+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1915641/R0000411/full/2400,/0/default.jpg",
  "first": "1c/1cd183ec4889/20261222T200637Z",
  "gm_copies": [],
  "keys": [
   "tokyo-shishiko-kowan-2"
  ],
- "notes": [],
+ "notes": [
+  "0357-how-big-was-a-coastal-trading-ship-in-japan-who-crewed-it-and-what-did-it-cost.notes.html",
+  "0401-what-did-sails-nets-oars-and-rope-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "1c/1cd183ec4889/20261222T200637Z",
+ "path": "1c/1cd183ec4889/20261225T104619Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "8c0bb7e275329ca1fc39499e8c5be7441ee5a0b912f721623827d8880f8a78da",
  "url": "https://dl.ndl.go.jp/pid/1915641/1/411"
 }

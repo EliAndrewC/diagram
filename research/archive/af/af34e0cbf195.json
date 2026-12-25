@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T20:55:02+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/980476/1/460",
+ "captured": "2026-12-25T11:52:27+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/980476/R0000460/full/2400,/0/default.jpg",
  "first": "af/af34e0cbf195/20261222T205458Z",
  "gm_copies": [],
  "keys": [
   "osaka-shi-shi-2-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0405-what-did-a-license-or-a-guild-share-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "af/af34e0cbf195/20261222T205458Z",
+ "path": "af/af34e0cbf195/20261225T115227Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "bef329336fee381ac25f43bea624c0b4cef2fc145f8836870153be4dc6e05e28",
  "url": "https://dl.ndl.go.jp/pid/980476/1/460"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T21:07:04+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/993820/1/233",
+ "captured": "2026-12-25T11:56:47+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/993820/R0000233/full/2400,/0/default.jpg",
  "first": "45/4597f3574627/20261222T210702Z",
  "gm_copies": [],
  "keys": [
   "hokkaido-gyogyo-shiko-1897-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0413-what-did-dried-salted-and-fertilizer-fish-cost-and-how-far-did-it-go.notes.html"
+ ],
  "outcome": "archived",
- "path": "45/4597f3574627/20261222T210702Z",
+ "path": "45/4597f3574627/20261225T115647Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "d3365ea2130e6387abeb951dd92ec621966a265c7a5ff5086b48ebad043b6417",
  "url": "https://dl.ndl.go.jp/pid/993820/1/233"
 }

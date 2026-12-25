@@ -1,18 +1,18 @@
 {
- "captured": "2026-12-23T17:48:05+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/888927/1/182",
+ "captured": "2026-12-25T11:39:18+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/888927/R0000182/full/2400,/0/default.jpg",
  "first": "52/5216ac33e154/20261223T174803Z",
  "gm_copies": [],
  "keys": [
   "bakin-nikki-sho-1911-ndl-888927"
  ],
  "notes": [
-  "0519-what-did-a-lantern-cost.notes.html"
+  "0525-what-did-a-standing-lamp-or-a-stone-lantern-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "52/5216ac33e154/20261223T174803Z",
+ "path": "52/5216ac33e154/20261225T113918Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "865c2fa118736cf97497e7daacf2f6cc0a07ed1fb43f1f2e0b4f95039549962b",
  "url": "https://dl.ndl.go.jp/pid/888927/1/182"
 }

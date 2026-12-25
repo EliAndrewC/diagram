@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T22:22:21+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2550330/1/41",
+ "captured": "2026-12-25T11:09:52+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2550330/R0000041/full/2400,/0/default.jpg",
  "first": "7f/7f15d3fa67e6/20261222T222218Z",
  "gm_copies": [],
  "keys": [
   "oshioki-reiruishu-eizan"
  ],
- "notes": [],
+ "notes": [
+  "0428-what-did-a-talisman-or-driving-out-a-spirit-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "7f/7f15d3fa67e6/20261222T222218Z",
+ "path": "7f/7f15d3fa67e6/20261225T110952Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "0f43dd4c2dd33e8d94b5af5a451ca5b8c2a71046dba7eca138fee65cc004e096",
  "url": "https://dl.ndl.go.jp/pid/2550330/1/41"
 }

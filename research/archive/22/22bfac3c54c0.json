@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T18:54:58+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2589017/1/57",
+ "captured": "2026-12-25T11:31:10+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2589017/R0000057/full/2400,/0/default.jpg",
  "first": "22/22bfac3c54c0/20261222T185454Z",
  "gm_copies": [],
  "keys": [
   "tenpo-senyo-ruishu-69-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0384-what-did-a-palanquin-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "22/22bfac3c54c0/20261222T185454Z",
+ "path": "22/22bfac3c54c0/20261225T113110Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "518ef46ce5607eb8a4cfcef7577aa23bc3834430926329363df2c1e3c7cd640c",
  "url": "https://dl.ndl.go.jp/pid/2589017/1/57"
 }

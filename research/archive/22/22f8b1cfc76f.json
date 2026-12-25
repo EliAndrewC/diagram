@@ -1,5 +1,5 @@
 {
- "captured": "2026-12-22T19:41:48+00:00",
+ "captured": "2026-12-25T11:35:43+00:00",
  "final_url": "https://dl.ndl.go.jp/pid/769767",
  "first": "22/22f8b1cfc76f/20261222T194147Z",
  "gm_copies": [],
@@ -7,9 +7,9 @@
   "kyoto-oyakusho-oboegaki-ndl"
  ],
  "notes": [],
- "outcome": "archived",
- "path": "22/22f8b1cfc76f/20261222T194147Z",
- "reason": "",
+ "outcome": "partial",
+ "path": "22/22f8b1cfc76f/20261225T113543Z",
+ "reason": "a viewer, not the page it shows: its address names no one page",
  "revision": "",
  "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
  "url": "https://dl.ndl.go.jp/pid/769767"

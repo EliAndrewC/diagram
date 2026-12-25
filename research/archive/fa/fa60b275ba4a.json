@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T17:33:10+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588495/1/25",
+ "captured": "2026-12-25T11:30:19+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588495/R0000025/full/2400,/0/default.jpg",
  "first": "fa/fa60b275ba4a/20261223T173257Z",
  "gm_copies": [],
  "keys": [
   "sakai-nesage-1842-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0518-what-did-a-futon-cost-and-re-papering-a-shoji-screen.notes.html"
+ ],
  "outcome": "archived",
- "path": "fa/fa60b275ba4a/20261223T173257Z",
+ "path": "fa/fa60b275ba4a/20261225T113019Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "e1e8bb3d6959af6a2120b20ad2136e791db4684ddd269c213b6a08bea2af00b6",
  "url": "https://dl.ndl.go.jp/pid/2588495/1/25"
 }

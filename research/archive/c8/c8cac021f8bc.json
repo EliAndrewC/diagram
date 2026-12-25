@@ -1,18 +1,20 @@
 {
- "captured": "2026-12-23T02:10:41+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/900989/1/56",
+ "captured": "2026-12-25T11:41:53+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/900989/R0000056/full/2400,/0/default.jpg",
  "first": "c8/c8cac021f8bc/20261223T021039Z",
  "gm_copies": [],
  "keys": [
   "gyogyo-saikyorei-ndl-900989"
  ],
  "notes": [
+  "0433-how-big-was-a-fishing-village-and-how-many-stood-along-a-coast.notes.html",
+  "0435-was-overfishing-known-and-what-was-done-about-it.notes.html",
   "0436-how-did-villages-fight-over-fishing-grounds-and-what-did-it-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "c8/c8cac021f8bc/20261223T021039Z",
+ "path": "c8/c8cac021f8bc/20261225T114153Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "0fd367c0c0af436c490bf54635f9635a386a6b19d163fa4d5594426a007851ef",
  "url": "https://dl.ndl.go.jp/pid/900989/1/56"
 }

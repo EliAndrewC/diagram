@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T16:07:32+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/953488/1/95",
+ "captured": "2026-12-25T11:47:09+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/953488/R0000095/full/2400,/0/default.jpg",
  "first": "b1/b1d49d3845de/20261224T160730Z",
  "gm_copies": [],
  "keys": [
   "denpata-choho-ki-ndl-953488"
  ],
- "notes": [],
+ "notes": [
+  "0577-what-did-fertilizer-for-a-tan-of-rice-or-cotton-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "b1/b1d49d3845de/20261224T160730Z",
+ "path": "b1/b1d49d3845de/20261225T114709Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "03d52b42b8bf79281b012d1663dea85dcb0a8377cb67cf008a79105c5cfaab74",
  "url": "https://dl.ndl.go.jp/pid/953488/1/95"
 }

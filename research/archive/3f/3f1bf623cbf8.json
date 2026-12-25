@@ -1,19 +1,22 @@
 {
- "captured": "2026-12-23T14:11:45+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588495/1/48",
+ "captured": "2026-12-25T11:30:36+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588495/R0000048/full/2400,/0/default.jpg",
  "first": "3f/3f1bf623cbf8/20261223T111204Z",
  "gm_copies": [],
  "keys": [
   "sakai-nesage-1842-ndl"
  ],
  "notes": [
+  "0427-what-did-a-woman-earn-at-piecework.notes.html",
   "0477-what-did-mending-clothes-cost-and-who-did-it.notes.html",
+  "0485-what-did-washing-and-re-dyeing-a-garment-cost.notes.html",
+  "0486-what-did-used-clothes-cost-in-japan-and-who-bought-them.notes.html",
   "0497-what-did-a-masseur-a-letter-writer-washing-sewing-and-mending-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "3f/3f1bf623cbf8/20261223T141141Z",
+ "path": "3f/3f1bf623cbf8/20261225T113035Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "ee1fb7fc6a26404e008b994d51807a8fb2866c30cd913fe95161885b528d875e",
  "url": "https://dl.ndl.go.jp/pid/2588495/1/48"
 }

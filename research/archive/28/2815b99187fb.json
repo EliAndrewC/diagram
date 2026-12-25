@@ -1,14 +1,16 @@
 {
- "captured": "2026-12-24T21:01:55+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2560847/1/176",
+ "captured": "2026-12-25T11:14:17+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2560847/R0000176/full/2400,/0/default.jpg",
  "first": "28/2815b99187fb/20261224T210147Z",
  "gm_copies": [],
- "keys": [],
+ "keys": [
+  "suo-fudoki-ndl-2560847"
+ ],
  "notes": [],
  "outcome": "archived",
- "path": "28/2815b99187fb/20261224T210147Z",
+ "path": "28/2815b99187fb/20261225T111416Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "0ca16c49cc37e091d454b32ebdf16a778dc08f80838a5ba19dff119fade42faa",
  "url": "https://dl.ndl.go.jp/pid/2560847/1/176"
 }

@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-22T19:51:36+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/980475/1/192",
+ "captured": "2026-12-25T11:51:41+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/980475/R0000192/full/2400,/0/default.jpg",
  "first": "76/765c68aa412b/20261222T195136Z",
  "gm_copies": [],
  "keys": [
   "osaka-shishi-1"
  ],
  "notes": [
+  "0396-what-did-passage-on-a-river-boat-cost.notes.html",
   "0397-who-could-run-boats-on-a-river-and-what-did-a-license-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "76/765c68aa412b/20261222T195136Z",
+ "path": "76/765c68aa412b/20261225T115139Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "e15a4a72b6c74bec8a1ce1a75be5b157d13204c7f948965638a2381c68afc005",
  "url": "https://dl.ndl.go.jp/pid/980475/1/192"
 }

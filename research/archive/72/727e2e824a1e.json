@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T00:40:58+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1194341/1/80",
+ "captured": "2026-12-25T10:21:53+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1194341/R0000080/full/2400,/0/default.jpg",
  "first": "72/727e2e824a1e/20261223T004056Z",
  "gm_copies": [],
  "keys": [
   "choyokan-manpitsu-2-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0432-what-did-a-province-levy-or-a-lords-service-money-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "72/727e2e824a1e/20261223T004056Z",
+ "path": "72/727e2e824a1e/20261225T102152Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "d2f3096bfa0c512dd282613ffa2228f2ee1ee6840ea6b34b0445a8fdef5b2251",
  "url": "https://dl.ndl.go.jp/pid/1194341/1/80"
 }

@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T01:52:30+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2560847/1/130",
+ "captured": "2026-12-25T11:13:35+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2560847/R0000130/full/2400,/0/default.jpg",
  "first": "5b/5bb20ff98267/20261223T015225Z",
  "gm_copies": [],
- "keys": [],
+ "keys": [
+  "suo-fudoki-ndl-2560847"
+ ],
  "notes": [
-  "0437-what-did-a-fishing-household-make-in-a-year-and-how-did-that-compare-with-a-farm.notes.html"
+  "0437-what-did-a-fishing-household-make-in-a-year-and-how-did-that-compare-with-a-farm.notes.html",
+  "0438-how-seasonal-was-fishing-and-what-did-fishermen-do-the-rest-of-the-year.notes.html"
  ],
  "outcome": "archived",
- "path": "5b/5bb20ff98267/20261223T015225Z",
+ "path": "5b/5bb20ff98267/20261225T111335Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "bf5007b43a5d3bb939aaf00f54ca9ca2fc91f265491c5606c4d778767a5dc29f",
  "url": "https://dl.ndl.go.jp/pid/2560847/1/130"
 }

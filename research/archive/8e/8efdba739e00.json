@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T07:12:09+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/950662/1/231",
+ "captured": "2026-12-25T11:45:40+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/950662/R0000231/full/2400,/0/default.jpg",
  "first": "8e/8efdba739e00/20261224T071206Z",
  "gm_copies": [],
  "keys": [
   "watanabe-kazan-letter-ndl-950662"
  ],
- "notes": [],
+ "notes": [
+  "0561-what-did-a-painting-or-a-calligraphy-from-a-known-artist-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "8e/8efdba739e00/20261224T071206Z",
+ "path": "8e/8efdba739e00/20261225T114539Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "f6b405e1ecfa62fa537029e9336925af0e9a05895769aa9a82b7946c958bf413",
  "url": "https://dl.ndl.go.jp/pid/950662/1/231"
 }

@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T04:45:45+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588419/1/70",
+ "captured": "2026-12-25T11:28:58+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588419/R0000070/full/2400,/0/default.jpg",
  "first": "ee/ee16f76d688b/20261224T044541Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0552-what-did-a-broker-take-for-placing-a-servant.notes.html"
  ],
  "outcome": "archived",
- "path": "ee/ee16f76d688b/20261224T044541Z",
+ "path": "ee/ee16f76d688b/20261225T112857Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "d775043b983df5e4edb3d5d75f8f1f15e4c8c35c52fe4b9c1a8036f86ab0ee6f",
  "url": "https://dl.ndl.go.jp/pid/2588419/1/70"
 }

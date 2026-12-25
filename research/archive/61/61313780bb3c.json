@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T00:06:45+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1176947/1/107",
+ "captured": "2026-12-25T10:19:23+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1176947/R0000107/full/2400,/0/default.jpg",
  "first": "61/61313780bb3c/20261223T000639Z",
  "gm_copies": [],
  "keys": [
   "shizuoka-shishi-shiryo-4-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0431-what-did-a-town-house-owe-its-ward-each-year.notes.html"
+ ],
  "outcome": "archived",
- "path": "61/61313780bb3c/20261223T000639Z",
+ "path": "61/61313780bb3c/20261225T101922Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "e0bc9c044f7761551019e38aee88f1f39639110b4eeb6d97acfae8106189afa6",
  "url": "https://dl.ndl.go.jp/pid/1176947/1/107"
 }

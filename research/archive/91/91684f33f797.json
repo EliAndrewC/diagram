@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T13:29:41+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588427/1/37",
+ "captured": "2026-12-25T11:29:07+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588427/R0000037/full/2400,/0/default.jpg",
  "first": "91/91684f33f797/20261223T132920Z",
  "gm_copies": [],
  "keys": [
   "shichu-torishimari-ndl-2588427"
  ],
- "notes": [],
+ "notes": [
+  "0491-what-did-candles-cost-who-burned-them-and-how-did-they-compare-with-oil.notes.html",
+  "0501-how-long-did-lamp-oil-burn.notes.html"
+ ],
  "outcome": "archived",
- "path": "91/91684f33f797/20261223T132920Z",
+ "path": "91/91684f33f797/20261225T112906Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "60bd245bba41cd9958c04d182b4e0454b92d01a95aef993d956f6443a528761d",
  "url": "https://dl.ndl.go.jp/pid/2588427/1/37"
 }

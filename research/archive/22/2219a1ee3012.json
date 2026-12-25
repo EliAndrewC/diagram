@@ -1,20 +1,20 @@
 {
- "captured": "2026-12-23T02:53:19+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1210389/1/75",
+ "captured": "2026-12-25T10:27:29+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1210389/R0000075/full/2400,/0/default.jpg",
  "first": "22/2219a1ee3012/20261223T025314Z",
  "gm_copies": [],
  "keys": [
   "kokuji-zassho-1-ndl"
  ],
  "notes": [
-  "0441-what-did-a-carpentry-repair-take-and-cost.notes.html",
-  "0443-what-did-replastering-a-wall-reroofing-and-painting-cost.notes.html",
-  "0444-what-did-a-house-cost-to-keep-up-in-a-year.notes.html"
+  "0443-what-did-replastering-walls-and-painting-woodwork-cost.notes.html",
+  "0444-what-did-a-house-cost-to-keep-up-in-a-year.notes.html",
+  "0460-what-was-a-carpenter-paid-by-the-day-from-the-1600s-to-1867.notes.html"
  ],
  "outcome": "archived",
- "path": "22/2219a1ee3012/20261223T025314Z",
+ "path": "22/2219a1ee3012/20261225T102727Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "4e564a01a666245e079756df533d428f230b16c7cae510b084440f5bda778ddd",
  "url": "https://dl.ndl.go.jp/pid/1210389/1/75"
 }

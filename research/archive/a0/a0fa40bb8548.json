@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T07:26:16+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/3450782/1/176",
+ "captured": "2026-12-25T11:34:37+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/3450782/R0000176/full/2400,/0/default.jpg",
  "first": "a0/a0fa40bb8548/20261224T072610Z",
  "gm_copies": [],
  "keys": [
   "tokyo-shishiko-shigai-3-ndl-3450782"
  ],
- "notes": [],
+ "notes": [
+  "0564-what-did-polishing-and-remounting-a-sword-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "a0/a0fa40bb8548/20261224T072610Z",
+ "path": "a0/a0fa40bb8548/20261225T113436Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "2180f80e3cb5c2034eb69eb95350400f5de162800dda52e11934704b234a3081",
  "url": "https://dl.ndl.go.jp/pid/3450782/1/176"
 }

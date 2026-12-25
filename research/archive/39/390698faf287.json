@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T17:23:38+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1071391/1/14",
+ "captured": "2026-12-25T10:15:11+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1071391/R0000014/full/2400,/0/default.jpg",
  "first": "39/390698faf287/20261223T172336Z",
  "gm_copies": [],
  "keys": [
   "huangqing-zouyi-ndl-1071391"
  ],
- "notes": [],
+ "notes": [
+  "0514-what-did-a-cooking-pot-or-kettle-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "39/390698faf287/20261223T172336Z",
+ "path": "39/390698faf287/20261225T101510Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "2bd3b6cdff3017b56c970c5d3a439f5665d60cdb1af97f7a60b5ab7b056eed1d",
  "url": "https://dl.ndl.go.jp/pid/1071391/1/14"
 }

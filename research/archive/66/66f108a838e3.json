@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T21:24:45+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1281286/1/77",
+ "captured": "2026-12-25T10:37:00+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1281286/R0000077/full/2400,/0/default.jpg",
  "first": "66/66f108a838e3/20261222T212441Z",
  "gm_copies": [],
  "keys": [
   "kobayakawa-1942-minji-saiban-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0404-what-did-going-to-law-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "66/66f108a838e3/20261222T212441Z",
+ "path": "66/66f108a838e3/20261225T103658Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "6e294c299ceed81f4a63c87ab97e68dc121bd572d7a5c8ff5ba79c43f0b202ae",
  "url": "https://dl.ndl.go.jp/pid/1281286/1/77"
 }

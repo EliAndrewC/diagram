@@ -1,18 +1,18 @@
 {
- "captured": "2026-12-23T11:55:15+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1262064/1/213",
+ "captured": "2026-12-25T10:35:05+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1262064/R0000213/full/2400,/0/default.jpg",
  "first": "95/952ea47e94f9/20261223T115512Z",
  "gm_copies": [],
  "keys": [
   "ishinshi-1-ndl"
  ],
  "notes": [
-  "0480-what-happened-in-japan-when-a-debtor-could-not-pay.notes.html"
+  "0500-when-did-japans-rulers-cancel-debts.notes.html"
  ],
  "outcome": "archived",
- "path": "95/952ea47e94f9/20261223T115512Z",
+ "path": "95/952ea47e94f9/20261225T103505Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "7aa34b27706cf5cb6dcfbd93bb1babd824395bedf32809d32345073eaca97b04",
  "url": "https://dl.ndl.go.jp/pid/1262064/1/213"
 }

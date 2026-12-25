@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T20:23:04+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1123104/1/219",
+ "captured": "2026-12-25T10:17:26+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1123104/R0000219/full/2400,/0/default.jpg",
  "first": "3d/3dc8b5e8ce80/20261223T201903Z",
  "gm_copies": [],
  "keys": [
   "kiyu-shoran-2-ndl-1123104"
  ],
- "notes": [],
+ "notes": [
+  "0535-what-did-a-cheap-set-meal-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "3d/3dc8b5e8ce80/20261223T202303Z",
+ "path": "3d/3dc8b5e8ce80/20261225T101725Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "5861ee497211f4c9b568d54be492e7ebab842cae5ec382a8ae03c4cbba6872ba",
  "url": "https://dl.ndl.go.jp/pid/1123104/1/219"
 }

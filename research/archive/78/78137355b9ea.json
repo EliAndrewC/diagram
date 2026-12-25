@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T06:07:24+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1902331/1/57",
+ "captured": "2026-12-25T10:44:43+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1902331/R0000057/full/2400,/0/default.jpg",
  "first": "78/78137355b9ea/20261223T060718Z",
  "gm_copies": [],
  "keys": [
   "jikata-kappo-ndl-1902331"
  ],
- "notes": [],
+ "notes": [
+  "0447-how-a-fishing-village-was-taxed.notes.html"
+ ],
  "outcome": "archived",
- "path": "78/78137355b9ea/20261223T060718Z",
+ "path": "78/78137355b9ea/20261225T104439Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "8bb5e1a86cce044498f03dff2aaa87329396b6ae3bd2572e35ac9e835f78ff3c",
  "url": "https://dl.ndl.go.jp/pid/1902331/1/57"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T21:26:15+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2572560/1/117",
+ "captured": "2026-12-25T11:19:44+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572560/R0000117/full/2400,/0/default.jpg",
  "first": "35/358340b38d9a/20261222T212126Z",
  "gm_copies": [],
  "keys": [
   "taisha-shirabegaki-87-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0385-what-did-it-cost-to-send-a-letter.notes.html"
+ ],
  "outcome": "archived",
- "path": "35/358340b38d9a/20261222T212611Z",
+ "path": "35/358340b38d9a/20261225T111943Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "3a4d00eb2a86cfe392ff7e14957260bef7734aa376c49b838e4add507b24105f",
  "url": "https://dl.ndl.go.jp/pid/2572560/1/117"
 }

@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T04:14:56+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/991280/1/262",
+ "captured": "2026-12-25T11:53:15+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/991280/R0000262/full/2400,/0/default.jpg",
  "first": "ac/ac8dc7db19f8/20261224T041452Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0546-what-did-it-cost-to-buy-out-a-courtesans-contract.notes.html"
  ],
  "outcome": "archived",
- "path": "ac/ac8dc7db19f8/20261224T041452Z",
+ "path": "ac/ac8dc7db19f8/20261225T115315Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "f0aed44ad90d5fef015b3d6f266f190713a236169c9ec9ba9fea136cfe960fcc",
  "url": "https://dl.ndl.go.jp/pid/991280/1/262"
 }

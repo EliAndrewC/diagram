@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T18:28:28+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2571674/1/58",
+ "captured": "2026-12-25T11:17:18+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2571674/R0000058/full/2400,/0/default.jpg",
  "first": "cc/cccaf08fcd4a/20261223T182826Z",
  "gm_copies": [],
  "keys": [
   "ruiju-senyo-27-ndl-2571674"
  ],
- "notes": [],
+ "notes": [
+  "0517-what-did-a-tatami-mat-cost-new-and-re-covered.notes.html"
+ ],
  "outcome": "archived",
- "path": "cc/cccaf08fcd4a/20261223T182826Z",
+ "path": "cc/cccaf08fcd4a/20261225T111718Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "7e70b39fa8bd29db1b1373fcceb5bebe65eccf1d372dad4d948aeab57c25f0e7",
  "url": "https://dl.ndl.go.jp/pid/2571674/1/58"
 }

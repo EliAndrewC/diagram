@@ -1,18 +1,18 @@
 {
- "captured": "2026-12-22T21:05:18+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/3450825/1/36",
+ "captured": "2026-12-25T11:34:40+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/3450825/R0000036/full/2400,/0/default.jpg",
  "first": "df/dfca1866f1d5/20261222T210517Z",
  "gm_copies": [],
  "keys": [
   "tokyo-shi-shiko-shigai-34-ndl"
  ],
  "notes": [
-  "0405-what-did-a-license-or-a-guild-share-cost.notes.html"
+  "0421-what-did-edos-guilds-and-riverbank-users-pay-the-city.notes.html"
  ],
  "outcome": "archived",
- "path": "df/dfca1866f1d5/20261222T210517Z",
+ "path": "df/dfca1866f1d5/20261225T113439Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "0cfe35abcbd8db113235b3d9b95ca6794212212f07720435d50b4434637a101c",
  "url": "https://dl.ndl.go.jp/pid/3450825/1/36"
 }

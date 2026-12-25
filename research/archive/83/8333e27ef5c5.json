@@ -1,18 +1,16 @@
 {
- "captured": "2026-12-24T07:19:48+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548878/1/98",
+ "captured": "2026-12-25T11:09:02+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548878/R0000098/full/2400,/0/default.jpg",
  "first": "83/8333e27ef5c5/20261224T071930Z",
  "gm_copies": [],
- "keys": [
-  "shoshiki-shirabe-ruishu-ndl-2548878"
- ],
+ "keys": [],
  "notes": [
   "0534-what-did-ginseng-and-imported-drugs-cost-by-weight.notes.html"
  ],
  "outcome": "archived",
- "path": "83/8333e27ef5c5/20261224T071930Z",
+ "path": "83/8333e27ef5c5/20261225T110902Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "7eaf4381df9a2adea44a52f1f3c5edec3e3d034c6c81ce3fc4f008380c6e0c76",
  "url": "https://dl.ndl.go.jp/pid/2548878/1/98"
 }

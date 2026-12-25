@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T13:28:13+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548849/1/235",
+ "captured": "2026-12-25T11:06:13+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548849/R0000235/full/2400,/0/default.jpg",
  "first": "77/775d07343de3/20261223T132807Z",
  "gm_copies": [],
  "keys": [
   "shoshiki-shirabe-ndl-2548849"
  ],
- "notes": [],
+ "notes": [
+  "0490-what-did-lamp-oil-cost.notes.html",
+  "0506-how-did-lamp-oils-compare-in-price.notes.html"
+ ],
  "outcome": "archived",
- "path": "77/775d07343de3/20261223T132807Z",
+ "path": "77/775d07343de3/20261225T110612Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "cc4f4650aa32d722de674d59353c54985cf04419ce64c19451ae133a68775c1d",
  "url": "https://dl.ndl.go.jp/pid/2548849/1/235"
 }

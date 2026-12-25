@@ -1,5 +1,5 @@
 {
- "captured": "2026-11-24T15:22:30+00:00",
+ "captured": "2026-12-25T10:55:59+00:00",
  "final_url": "https://dl.ndl.go.jp/pid/2547702",
  "first": "27/277de911c957/20261124T152228Z",
  "gm_copies": [],
@@ -7,10 +7,10 @@
   "edo-honmaru-enjo-ikken-1859"
  ],
  "notes": [],
- "outcome": "archived",
- "path": "27/277de911c957/20261124T152228Z",
- "reason": "",
+ "outcome": "partial",
+ "path": "27/277de911c957/20261225T105558Z",
+ "reason": "a viewer, not the page it shows: its address names no one page",
  "revision": "",
- "sha256": "646b443c76cafa3e142c632eb0c12477f3b1814e2763086035e7bc758dbb95df",
+ "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
  "url": "https://dl.ndl.go.jp/pid/2547702"
 }

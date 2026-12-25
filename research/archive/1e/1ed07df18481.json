@@ -1,14 +1,19 @@
 {
- "captured": "2026-12-23T16:00:48+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587637/1/82",
+ "captured": "2026-12-25T11:26:26+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587637/R0000082/full/2400,/0/default.jpg",
  "first": "1e/1ed07df18481/20261223T160045Z",
  "gm_copies": [],
- "keys": [],
- "notes": [],
+ "keys": [
+  "ryodame-fushin-3-ndl"
+ ],
+ "notes": [
+  "0470-what-did-bricks-and-roof-tiles-cost.notes.html",
+  "0471-what-did-lime-plaster-and-wall-clay-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "1e/1ed07df18481/20261223T160045Z",
+ "path": "1e/1ed07df18481/20261225T112626Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "e224032812daf289f2417979850c2d5f935eda2aa922ccc6e4089d0d905f516b",
  "url": "https://dl.ndl.go.jp/pid/2587637/1/82"
 }

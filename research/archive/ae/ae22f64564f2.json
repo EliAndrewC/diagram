@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T21:02:53+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2547384/1/29",
+ "captured": "2026-12-25T10:54:55+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2547384/R0000029/full/2400,/0/default.jpg",
  "first": "ae/ae22f64564f2/20261222T210248Z",
  "gm_copies": [],
  "keys": [
   "shoji-tome-1836-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0386-what-did-a-ferry-or-river-crossing-cost-and-what-did-boatmen-earn.notes.html"
+ ],
  "outcome": "archived",
- "path": "ae/ae22f64564f2/20261222T210248Z",
+ "path": "ae/ae22f64564f2/20261225T105455Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "4ad6d57268d62d6355fe7d02211bb6c197e891973d13e81115b32b56c24f11d8",
  "url": "https://dl.ndl.go.jp/pid/2547384/1/29"
 }

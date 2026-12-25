@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T20:57:37+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2592390/1/26",
+ "captured": "2026-12-25T11:32:06+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2592390/R0000026/full/2400,/0/default.jpg",
  "first": "73/73b8904d363c/20261223T205723Z",
  "gm_copies": [],
  "keys": [
   "morisada-draft-ndl-2592390"
  ],
- "notes": [],
+ "notes": [
+  "0537-what-did-a-party-with-entertainers-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "73/73b8904d363c/20261223T205723Z",
+ "path": "73/73b8904d363c/20261225T113205Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "2826da7632e5c7fc41f9a9bcabb27cf72bac10fbfca4dbfdc823f279d36f9b77",
  "url": "https://dl.ndl.go.jp/pid/2592390/1/26"
 }

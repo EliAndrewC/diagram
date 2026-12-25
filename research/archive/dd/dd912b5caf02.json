@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T04:01:46+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2572785/1/65",
+ "captured": "2026-12-25T11:20:02+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572785/R0000065/full/2400,/0/default.jpg",
  "first": "dd/dd912b5caf02/20261223T040144Z",
  "gm_copies": [],
  "keys": [
   "kyoho-senyo-ruishu-30-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0460-what-was-a-carpenter-paid-by-the-day-from-the-1600s-to-1867.notes.html",
+  "0559-what-did-a-woodblock-edition-cost-to-carve-print-and-bind.notes.html"
+ ],
  "outcome": "archived",
- "path": "dd/dd912b5caf02/20261223T040144Z",
+ "path": "dd/dd912b5caf02/20261225T112002Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "be25cc3d658835179c5ce70b8d146679e9a5d180d079ca3def5d9fa64aadc708",
  "url": "https://dl.ndl.go.jp/pid/2572785/1/65"
 }

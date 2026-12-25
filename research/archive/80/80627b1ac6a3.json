@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T22:30:25+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1240670/1/140",
+ "captured": "2026-12-25T10:32:28+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1240670/R0000140/full/2400,/0/default.jpg",
  "first": "80/80627b1ac6a3/20261224T223021Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0526-what-did-a-bowl-of-noodles-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "80/80627b1ac6a3/20261224T223021Z",
+ "path": "80/80627b1ac6a3/20261225T103226Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "7a6e7fca35cc754fbe9c04762b5070b1301dee9a6bb729cbe5039afb3142b8cf",
  "url": "https://dl.ndl.go.jp/pid/1240670/1/140"
 }

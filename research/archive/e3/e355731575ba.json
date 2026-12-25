@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T17:42:04+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1917615/1/180",
+ "captured": "2026-12-25T10:47:31+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1917615/R0000180/full/2400,/0/default.jpg",
  "first": "e3/e355731575ba/20261223T174204Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0520-what-did-a-brazier-cost-and-the-means-of-making-fire.notes.html"
  ],
  "outcome": "archived",
- "path": "e3/e355731575ba/20261223T174204Z",
+ "path": "e3/e355731575ba/20261225T104729Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "353dc8b98fa89d5947cbe06648d0985b764703fb578ae980f7944316ae482451",
  "url": "https://dl.ndl.go.jp/pid/1917615/1/180"
 }

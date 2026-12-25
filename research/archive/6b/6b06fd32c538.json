@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T22:03:37+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/901167/1/21",
+ "captured": "2026-12-25T11:42:16+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/901167/R0000021/full/2400,/0/default.jpg",
  "first": "6b/6b06fd32c538/20261222T220335Z",
  "gm_copies": [],
  "keys": [
   "hokkai-kelp-ndl-901167"
  ],
- "notes": [],
+ "notes": [
+  "0413-what-did-dried-salted-and-fertilizer-fish-cost-and-how-far-did-it-go.notes.html"
+ ],
  "outcome": "archived",
- "path": "6b/6b06fd32c538/20261222T220335Z",
+ "path": "6b/6b06fd32c538/20261225T114213Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "c912028398af559d898c5ef9178e75c464e55435c0552db6cef883e972442d6b",
  "url": "https://dl.ndl.go.jp/pid/901167/1/21"
 }

@@ -1,18 +1,16 @@
 {
- "captured": "2026-12-23T15:59:07+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1261676/1/117",
+ "captured": "2026-12-25T10:34:27+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1261676/R0000117/full/2400,/0/default.jpg",
  "first": "8d/8dbadac60a05/20261223T155904Z",
  "gm_copies": [],
- "keys": [
-  "kagoshima-kenshi-2-ndl"
- ],
+ "keys": [],
  "notes": [
   "0504-who-was-in-debt-in-japan-and-how-deep.notes.html"
  ],
  "outcome": "archived",
- "path": "8d/8dbadac60a05/20261223T155904Z",
+ "path": "8d/8dbadac60a05/20261225T103426Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "3a03f5bdec159d92883a71a8528003af91d55abcef87bc495309c46cc10bbcbe",
  "url": "https://dl.ndl.go.jp/pid/1261676/1/117"
 }

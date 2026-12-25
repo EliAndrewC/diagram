@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T15:40:36+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548850/1/283",
+ "captured": "2026-12-25T11:06:19+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548850/R0000283/full/2400,/0/default.jpg",
  "first": "c0/c02d0743815b/20261223T154034Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0490-what-did-lamp-oil-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "c0/c02d0743815b/20261223T154034Z",
+ "path": "c0/c02d0743815b/20261225T110619Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "5a66f25ce7dd0bb26bc55cb872475a6ef82255cde6a400f4fde50d3968d0635d",
  "url": "https://dl.ndl.go.jp/pid/2548850/1/283"
 }

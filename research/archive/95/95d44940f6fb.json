@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T06:49:25+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/781051/1/6",
+ "captured": "2026-12-25T11:35:53+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/781051/R0000006/full/2400,/0/default.jpg",
  "first": "95/95d44940f6fb/20261224T064916Z",
  "gm_copies": [],
  "keys": [
   "inoue-enryo-den-ndl-781051"
  ],
- "notes": [],
+ "notes": [
+  "0553-what-did-entering-a-sword-school-and-a-months-training-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "95/95d44940f6fb/20261224T064916Z",
+ "path": "95/95d44940f6fb/20261225T113552Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "bc70bdef0eeb3e5c89b27c0ccc5d3953d40c4be7a1caf868e1dc3e7b31927520",
  "url": "https://dl.ndl.go.jp/pid/781051/1/6"
 }

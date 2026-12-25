@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T08:05:12+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2560879/1/65",
+ "captured": "2026-12-25T11:15:25+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2560879/R0000065/full/2400,/0/default.jpg",
  "first": "80/802e071b795e/20261224T080452Z",
  "gm_copies": [],
  "keys": [
   "suo-fudoki-ndl-2560879"
  ],
- "notes": [],
+ "notes": [
+  "0517-what-did-a-tatami-mat-cost-new-and-re-covered.notes.html"
+ ],
  "outcome": "archived",
- "path": "80/802e071b795e/20261224T080452Z",
+ "path": "80/802e071b795e/20261225T111524Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "0d3f71a57a87fe16d7d81eec8e2c3388a25f7b0a5de3fb80770ebe5b8475c5fa",
  "url": "https://dl.ndl.go.jp/pid/2560879/1/65"
 }

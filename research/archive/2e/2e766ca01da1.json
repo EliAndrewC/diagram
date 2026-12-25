@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T21:42:08+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2560804/1/47",
+ "captured": "2026-12-25T11:12:09+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2560804/R0000047/full/2400,/0/default.jpg",
  "first": "2e/2e766ca01da1/20261224T214202Z",
  "gm_copies": [],
  "keys": [],
@@ -8,9 +8,9 @@
   "0582-what-did-an-ox-cost-to-buy-keep-or-hire.notes.html"
  ],
  "outcome": "archived",
- "path": "2e/2e766ca01da1/20261224T214202Z",
+ "path": "2e/2e766ca01da1/20261225T111208Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "30714e1ddb09bbc3101bc653b743fce26099862d0c8366d4dcaf2b340b1e1045",
  "url": "https://dl.ndl.go.jp/pid/2560804/1/47"
 }

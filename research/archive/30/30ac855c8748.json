@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T18:28:04+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548432/1/81",
+ "captured": "2026-12-25T11:00:26+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548432/R0000081/full/2400,/0/default.jpg",
  "first": "30/30ac855c8748/20261223T182802Z",
  "gm_copies": [],
  "keys": [
   "koishikawa-hospital-1838-ndl-2548432"
  ],
- "notes": [],
+ "notes": [
+  "0517-what-did-a-tatami-mat-cost-new-and-re-covered.notes.html"
+ ],
  "outcome": "archived",
- "path": "30/30ac855c8748/20261223T182802Z",
+ "path": "30/30ac855c8748/20261225T110026Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "69a52919bc936fbeeabac5108566b842e7c87e396bcf320d53fcf84639fc94d7",
  "url": "https://dl.ndl.go.jp/pid/2548432/1/81"
 }

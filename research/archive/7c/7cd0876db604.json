@@ -1,5 +1,5 @@
 {
- "captured": "2026-10-02T12:26:35+00:00",
+ "captured": "2026-12-25T10:09:45+00:00",
  "final_url": "https://archive.org/details/chinesefarmecono0000john",
  "first": "7c/7cd0876db604/20261002T122635Z",
  "gm_copies": [],
@@ -7,10 +7,10 @@
   "buck-1930-farm-economy"
  ],
  "notes": [],
- "outcome": "archived",
- "path": "7c/7cd0876db604/20261002T122635Z",
- "reason": "",
+ "outcome": "partial",
+ "path": "7c/7cd0876db604/20261225T100944Z",
+ "reason": "a viewer, not the page it shows: its address names no one page",
  "revision": "",
- "sha256": "df8a48c6b113e36435df21a70cca0a1b59d28ceb6d758230c20c1274321244de",
+ "sha256": "c51a2e5a193948c5abd27eb37dfc55c7bfa8495567af2da7d3097c1e28274439",
  "url": "https://archive.org/details/chinesefarmecono0000john"
 }

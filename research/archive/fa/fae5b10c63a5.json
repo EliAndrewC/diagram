@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T13:44:59+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548429/1/86",
+ "captured": "2026-12-25T11:00:24+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548429/R0000086/full/2400,/0/default.jpg",
  "first": "fa/fae5b10c63a5/20261223T134447Z",
  "gm_copies": [],
  "keys": [
   "koishikawa-hospital-1831-ndl-2548429"
  ],
- "notes": [],
+ "notes": [
+  "0492-what-did-iron-nails-cost.notes.html",
+  "0493-how-many-iron-nails-went-into-a-building.notes.html"
+ ],
  "outcome": "archived",
- "path": "fa/fae5b10c63a5/20261223T134447Z",
+ "path": "fa/fae5b10c63a5/20261225T110024Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "413fddb84dd9b4e596dc558aedbe229faad8da375749b20ce9ee8cd890c2f6af",
  "url": "https://dl.ndl.go.jp/pid/2548429/1/86"
 }

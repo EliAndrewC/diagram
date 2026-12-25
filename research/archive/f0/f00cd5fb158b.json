@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-22T16:37:56+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2592395/1/40",
+ "captured": "2026-12-25T11:32:28+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2592395/R0000040/full/2400,/0/default.jpg",
  "first": "f0/f00cd5fb158b/20261222T163741Z",
  "gm_copies": [],
  "keys": [
   "morisada-manko-6-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0377-what-did-street-food-cost.notes.html",
+  "0526-what-did-a-bowl-of-noodles-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "f0/f00cd5fb158b/20261222T163741Z",
+ "path": "f0/f00cd5fb158b/20261225T113227Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "a9906819208e2fc1c9e00a25d709a1803fa94d5114eadefcd49906f9dc06ad2d",
  "url": "https://dl.ndl.go.jp/pid/2592395/1/40"
 }

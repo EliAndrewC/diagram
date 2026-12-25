@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T13:53:51+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2547239/1/26",
+ "captured": "2026-12-25T10:54:27+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2547239/R0000026/full/2400,/0/default.jpg",
  "first": "fe/fe578de9e420/20261223T135347Z",
  "gm_copies": [],
  "keys": [
   "maruyama-fire-relief-1846-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0495-what-did-a-doctor-his-medicine-and-a-midwife-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "fe/fe578de9e420/20261223T135347Z",
+ "path": "fe/fe578de9e420/20261225T105427Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "ec7c87300c5ebe280e5689208eec7b3d6a5c56a6d8a3b40b75cf9144751eeb2b",
  "url": "https://dl.ndl.go.jp/pid/2547239/1/26"
 }

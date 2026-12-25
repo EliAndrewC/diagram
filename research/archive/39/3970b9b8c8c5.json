@@ -1,21 +1,21 @@
 {
- "captured": "2026-12-23T15:49:11+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1912986/1/75",
+ "captured": "2026-12-25T10:45:14+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1912986/R0000075/full/2400,/0/default.jpg",
  "first": "39/3970b9b8c8c5/20261223T154909Z",
  "gm_copies": [],
- "keys": [
-  "kibi-gunsho-2-sakushuki"
- ],
+ "keys": [],
  "notes": [
   "0476-what-did-it-cost-to-have-a-garment-sewn-from-your-own-cloth.notes.html",
   "0477-what-did-mending-clothes-cost-and-who-did-it.notes.html",
   "0492-what-did-iron-nails-cost.notes.html",
+  "0494-what-did-locks-keys-and-hinges-cost.notes.html",
+  "0507-what-did-iron-nails-cost-in-other-places-and-earlier-years.notes.html",
   "0513-what-did-needles-scissors-and-small-iron-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "39/3970b9b8c8c5/20261223T154909Z",
+ "path": "39/3970b9b8c8c5/20261225T104513Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "8bd7ba78ed11ca7d9f74ee2568d548a9aa5a4afd5e297225ba8fb7767a85de5b",
  "url": "https://dl.ndl.go.jp/pid/1912986/1/75"
 }

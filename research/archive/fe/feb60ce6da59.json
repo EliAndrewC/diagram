@@ -1,16 +1,21 @@
 {
- "captured": "2026-12-23T03:27:44+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587637/1/9",
+ "captured": "2026-12-25T11:26:34+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587637/R0000009/full/2400,/0/default.jpg",
  "first": "fe/feb60ce6da59/20261223T032737Z",
  "gm_copies": [],
  "keys": [
   "ryodame-fushin-3-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0441-what-did-a-carpentry-repair-take-and-cost.notes.html",
+  "0470-what-did-bricks-and-roof-tiles-cost.notes.html",
+  "0471-what-did-lime-plaster-and-wall-clay-cost.notes.html",
+  "0472-what-did-building-timber-cost-and-what-did-floating-it-add.notes.html"
+ ],
  "outcome": "archived",
- "path": "fe/feb60ce6da59/20261223T032737Z",
+ "path": "fe/feb60ce6da59/20261225T112634Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "f3b6126e1819c9bd5261a131ff1eecb0499b80351188cb8fe5d958d6dcc7b9ed",
  "url": "https://dl.ndl.go.jp/pid/2587637/1/9"
 }

@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-23T06:53:57+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587638/1/24",
+ "captured": "2026-12-25T11:26:50+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587638/R0000024/full/2400,/0/default.jpg",
  "first": "58/587e3060f374/20261223T065354Z",
  "gm_copies": [],
  "keys": [
   "ryodame-fushin-4-ndl"
  ],
  "notes": [
-  "0441-what-did-a-carpentry-repair-take-and-cost.notes.html"
+  "0443-what-did-replastering-walls-and-painting-woodwork-cost.notes.html",
+  "0460-what-was-a-carpenter-paid-by-the-day-from-the-1600s-to-1867.notes.html"
  ],
  "outcome": "archived",
- "path": "58/587e3060f374/20261223T065354Z",
+ "path": "58/587e3060f374/20261225T112649Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "2fefa793780f5ac584709f0ba3817c2cd241abc69aaf957586fe0b72a0f8e0aa",
  "url": "https://dl.ndl.go.jp/pid/2587638/1/24"
 }

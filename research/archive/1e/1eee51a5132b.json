@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T06:46:24+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/9893112/1/8",
+ "captured": "2026-12-25T11:53:00+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/9893112/R0000008/full/2400,/0/default.jpg",
  "first": "1e/1eee51a5132b/20261224T064621Z",
  "gm_copies": [],
  "keys": [
   "bakin-1797-ichidai-hakke-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0550-what-did-a-diviner-or-a-geomancer-charge.notes.html"
+ ],
  "outcome": "archived",
- "path": "1e/1eee51a5132b/20261224T064621Z",
+ "path": "1e/1eee51a5132b/20261225T115259Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "17c3d0c04aa58ef4be1d3cb36c66e3d85b731c2dbe9bdf9d6c0a826f89af9728",
  "url": "https://dl.ndl.go.jp/pid/9893112/1/8"
 }

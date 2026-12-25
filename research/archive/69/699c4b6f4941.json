@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T20:25:37+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2551588/1/11",
+ "captured": "2026-12-25T11:10:49+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2551588/R0000011/full/2400,/0/default.jpg",
  "first": "69/699c4b6f4941/20261223T202533Z",
  "gm_copies": [],
  "keys": [
   "hakkenden-1-ndl-2551588"
  ],
- "notes": [],
+ "notes": [
+  "0533-what-did-a-packet-of-medicine-cost-and-what-did-a-household-spend.notes.html",
+  "0544-what-did-moxa-needles-and-massage-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "69/699c4b6f4941/20261223T202533Z",
+ "path": "69/699c4b6f4941/20261225T111048Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "f4f00de746915cd8bb55139213738c179bdee8f2978df4d60c75ae44615cd020",
  "url": "https://dl.ndl.go.jp/pid/2551588/1/11"
 }

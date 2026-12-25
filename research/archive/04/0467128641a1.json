@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T15:53:54+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1939660/1/464",
+ "captured": "2026-12-25T10:52:04+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1939660/R0000464/full/2400,/0/default.jpg",
  "first": "04/0467128641a1/20261223T155346Z",
  "gm_copies": [],
  "keys": [
   "osaka-shishi-5-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0502-what-interest-was-charged-in-japan-and-how-did-it-change.notes.html",
+  "0504-who-was-in-debt-in-japan-and-how-deep.notes.html"
+ ],
  "outcome": "archived",
- "path": "04/0467128641a1/20261223T155346Z",
+ "path": "04/0467128641a1/20261225T105203Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "5a637b28fab6d5d9d7fe3f47ea73690da80086aacb499d4838e0decca8543736",
  "url": "https://dl.ndl.go.jp/pid/1939660/1/464"
 }

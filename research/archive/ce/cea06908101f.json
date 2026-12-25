@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T17:25:39+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/978747/1/138",
+ "captured": "2026-12-25T11:50:16+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/978747/R0000138/full/2400,/0/default.jpg",
  "first": "ce/cea06908101f/20261223T172536Z",
  "gm_copies": [],
  "keys": [
   "chita-gunshi-2-ndl-978747"
  ],
- "notes": [],
+ "notes": [
+  "0520-what-did-a-brazier-cost-and-the-means-of-making-fire.notes.html",
+  "0525-what-did-a-standing-lamp-or-a-stone-lantern-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "ce/cea06908101f/20261223T172536Z",
+ "path": "ce/cea06908101f/20261225T115015Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "5adbd200974c1a9792e62a5974563606f6302701d675e4a1431488161afe1903",
  "url": "https://dl.ndl.go.jp/pid/978747/1/138"
 }

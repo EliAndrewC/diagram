@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T03:20:53+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1218211/1/476",
+ "captured": "2026-12-25T10:29:06+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1218211/R0000476/full/2400,/0/default.jpg",
  "first": "10/109c9e0aa209/20261223T032014Z",
  "gm_copies": [],
  "keys": [
   "shiga-kenshi-ndl-1218211"
  ],
- "notes": [],
+ "notes": [
+  "0433-how-big-was-a-fishing-village-and-how-many-stood-along-a-coast.notes.html"
+ ],
  "outcome": "archived",
- "path": "10/109c9e0aa209/20261223T032050Z",
+ "path": "10/109c9e0aa209/20261225T102905Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "9e74f1858e3fecab9af2006ff6434c852db1657112728263984ebd7c4850f7da",
  "url": "https://dl.ndl.go.jp/pid/1218211/1/476"
 }

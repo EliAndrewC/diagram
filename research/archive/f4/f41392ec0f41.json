@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T18:37:17+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2592407/1/9",
+ "captured": "2026-12-25T11:32:40+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2592407/R0000009/full/2400,/0/default.jpg",
  "first": "f4/f41392ec0f41/20261224T183711Z",
  "gm_copies": [],
  "keys": [
@@ -11,9 +11,9 @@
   "0537-what-did-a-party-with-entertainers-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "f4/f41392ec0f41/20261224T183711Z",
+ "path": "f4/f41392ec0f41/20261225T113239Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "e9633ccabeb90bd71a166a9401fe46fe3dc1f23c0357949117896a204754dc3f",
  "url": "https://dl.ndl.go.jp/pid/2592407/1/9"
 }

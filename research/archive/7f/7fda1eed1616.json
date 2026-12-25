@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T07:25:28+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2536930/1/65",
+ "captured": "2026-12-25T10:53:05+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2536930/R0000065/full/2400,/0/default.jpg",
  "first": "7f/7fda1eed1616/20261224T072525Z",
  "gm_copies": [],
  "keys": [
   "banpo-hijiki-1705-ndl-2536930"
  ],
- "notes": [],
+ "notes": [
+  "0564-what-did-polishing-and-remounting-a-sword-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "7f/7fda1eed1616/20261224T072525Z",
+ "path": "7f/7fda1eed1616/20261225T105305Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "74191c59c4c9c30a596213654d15193bbd90abc2adc2e696be54e3b7f0c57067",
  "url": "https://dl.ndl.go.jp/pid/2536930/1/65"
 }

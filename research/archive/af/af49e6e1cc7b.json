@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T11:15:06+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1213869/1/135",
+ "captured": "2026-12-25T10:28:08+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1213869/R0000135/full/2400,/0/default.jpg",
  "first": "af/af49e6e1cc7b/20261224T110822Z",
  "gm_copies": [],
  "keys": [
   "hakata-tsu-yoroku-ndl-1213869"
  ],
- "notes": [],
+ "notes": [
+  "0570-how-were-thief-takers-and-informers-paid.notes.html"
+ ],
  "outcome": "archived",
- "path": "af/af49e6e1cc7b/20261224T111504Z",
+ "path": "af/af49e6e1cc7b/20261225T102807Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "57b2459bd59ff43a51ded2bbad83bfae187c0ba02a99ed54a9bc0d0e01519d93",
  "url": "https://dl.ndl.go.jp/pid/1213869/1/135"
 }

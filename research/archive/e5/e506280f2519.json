@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T00:15:54+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588492/1/64",
+ "captured": "2026-12-25T11:30:13+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588492/R0000064/full/2400,/0/default.jpg",
  "first": "e5/e506280f2519/20261223T001553Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0431-what-did-a-town-house-owe-its-ward-each-year.notes.html"
  ],
  "outcome": "archived",
- "path": "e5/e506280f2519/20261223T001553Z",
+ "path": "e5/e506280f2519/20261225T113012Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "7a3cad19782bc04e057c7758f132b05c3e3a645672812e49f62927b4fb42f6dc",
  "url": "https://dl.ndl.go.jp/pid/2588492/1/64"
 }

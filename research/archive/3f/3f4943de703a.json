@@ -1,18 +1,16 @@
 {
- "captured": "2026-12-24T07:28:46+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/3450660/1/95",
+ "captured": "2026-12-25T11:34:31+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/3450660/R0000095/full/2400,/0/default.jpg",
  "first": "3f/3f4943de703a/20261224T072840Z",
  "gm_copies": [],
- "keys": [
-  "fuji-sengen-dosha-cho-1612"
- ],
+ "keys": [],
  "notes": [
   "0543-what-did-a-pilgrim-pay-at-a-holy-mountain-or-temple.notes.html"
  ],
  "outcome": "archived",
- "path": "3f/3f4943de703a/20261224T072840Z",
+ "path": "3f/3f4943de703a/20261225T113431Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "ce4132bfb6521adde8ccdf210263704aa88396b66ccf274d552fbf646bf3ba8e",
  "url": "https://dl.ndl.go.jp/pid/3450660/1/95"
 }

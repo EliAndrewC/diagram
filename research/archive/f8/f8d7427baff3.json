@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T07:27:09+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548181/1/80",
+ "captured": "2026-12-25T10:56:37+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548181/R0000080/full/2400,/0/default.jpg",
  "first": "f8/f8d7427baff3/20261224T072656Z",
  "gm_copies": [],
  "keys": [
   "gaikokujin-kaimono-1860-ndl-2548181"
  ],
- "notes": [],
+ "notes": [
+  "0564-what-did-polishing-and-remounting-a-sword-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "f8/f8d7427baff3/20261224T072656Z",
+ "path": "f8/f8d7427baff3/20261225T105637Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "b8eda5307698b6021b8bd53f3cad4676dedcf627e03bc6fe18b952eda27b2b57",
  "url": "https://dl.ndl.go.jp/pid/2548181/1/80"
 }

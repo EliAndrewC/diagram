@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T11:15:10+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587162/1/142",
+ "captured": "2026-12-25T11:22:32+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587162/R0000142/full/2400,/0/default.jpg",
  "first": "55/555ccb94a227/20261223T111508Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0472-what-did-building-timber-cost-and-what-did-floating-it-add.notes.html"
  ],
  "outcome": "archived",
- "path": "55/555ccb94a227/20261223T111508Z",
+ "path": "55/555ccb94a227/20261225T112231Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "26063ea481218e887e1c8e136e7d85ab6b4e34f997466b7b0897f2bd3ec03884",
  "url": "https://dl.ndl.go.jp/pid/2587162/1/142"
 }

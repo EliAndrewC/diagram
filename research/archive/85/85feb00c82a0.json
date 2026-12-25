@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T13:58:24+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1230204/1/305",
+ "captured": "2026-12-25T10:31:07+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1230204/R0000305/full/2400,/0/default.jpg",
  "first": "85/85feb00c82a0/20261223T135824Z",
  "gm_copies": [],
- "keys": [],
+ "keys": [
+  "inari-jinja-shiryo-7-ndl"
+ ],
  "notes": [
   "0494-what-did-locks-keys-and-hinges-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "85/85feb00c82a0/20261223T135824Z",
+ "path": "85/85feb00c82a0/20261225T103106Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "0cbe969efe6ee7a37417c7e4cf9e6954d9fe8898ede1bffda82e9feda35c8cc5",
  "url": "https://dl.ndl.go.jp/pid/1230204/1/305"
 }

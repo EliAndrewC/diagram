@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T09:17:11+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1917722/1/169",
+ "captured": "2026-12-25T10:48:14+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1917722/R0000169/full/2400,/0/default.jpg",
  "first": "3d/3d3826ddb653/20261224T091708Z",
  "gm_copies": [],
  "keys": [
   "akitake-taio-kiroku-ndl-1917740"
  ],
- "notes": [],
+ "notes": [
+  "0562-what-did-mounting-a-hanging-scroll-or-a-folding-screen-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "3d/3d3826ddb653/20261224T091708Z",
+ "path": "3d/3d3826ddb653/20261225T104813Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "7a0709dcc556098ea8d8b47e83637a6e178df22ba0174b45e69e0ef6d5d05ccb",
  "url": "https://dl.ndl.go.jp/pid/1917722/1/169"
 }

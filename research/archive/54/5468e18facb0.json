@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T07:17:37+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/993465/1/91",
+ "captured": "2026-12-25T11:56:45+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/993465/R0000091/full/2400,/0/default.jpg",
  "first": "54/5468e18facb0/20261224T071730Z",
  "gm_copies": [],
  "keys": [
   "bakin-nikki-1828-ndl-993465"
  ],
- "notes": [],
+ "notes": [
+  "0562-what-did-mounting-a-hanging-scroll-or-a-folding-screen-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "54/5468e18facb0/20261224T071730Z",
+ "path": "54/5468e18facb0/20261225T115645Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "58b808fe732f914ab9d73ce4a252b6802bb5f4edf7bbf4a9280b5107ed11ba46",
  "url": "https://dl.ndl.go.jp/pid/993465/1/91"
 }

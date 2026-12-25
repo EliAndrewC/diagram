@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T17:52:10+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1061123/1/167",
+ "captured": "2026-12-25T10:12:55+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1061123/R0000167/full/2400,/0/default.jpg",
  "first": "8c/8cc9a37abfb3/20261223T175207Z",
  "gm_copies": [],
  "keys": [
   "koda-1928-nihon-keizaishi-kenkyu"
  ],
- "notes": [],
+ "notes": [
+  "0496-what-did-a-haircut-and-a-public-bath-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "8c/8cc9a37abfb3/20261223T175207Z",
+ "path": "8c/8cc9a37abfb3/20261225T101255Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "56bf5e99a79aafc11960b003e16a1e9951d35172a66397dce9ad97cad3b6f579",
  "url": "https://dl.ndl.go.jp/pid/1061123/1/167"
 }

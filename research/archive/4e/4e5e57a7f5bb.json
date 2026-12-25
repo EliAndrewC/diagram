@@ -1,18 +1,18 @@
 {
- "captured": "2026-12-23T13:43:44+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1042111/1/21",
+ "captured": "2026-12-25T10:10:55+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1042111/R0000021/full/2400,/0/default.jpg",
  "first": "4e/4e5e57a7f5bb/20261223T134341Z",
  "gm_copies": [],
  "keys": [
   "mitamura-1943-edo-banashi"
  ],
  "notes": [
-  "0490-what-did-lamp-oil-cost-and-how-long-did-it-burn.notes.html"
+  "0501-how-long-did-lamp-oil-burn.notes.html"
  ],
  "outcome": "archived",
- "path": "4e/4e5e57a7f5bb/20261223T134341Z",
+ "path": "4e/4e5e57a7f5bb/20261225T101052Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "973f8f6da5c01246a1901bec40ac0aa7cd61093ca0096a126ae0312327351e21",
  "url": "https://dl.ndl.go.jp/pid/1042111/1/21"
 }

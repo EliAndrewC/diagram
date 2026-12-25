@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T14:58:02+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2592407/1/47",
+ "captured": "2026-12-25T11:32:35+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2592407/R0000047/full/2400,/0/default.jpg",
  "first": "f5/f53774cceff3/20261223T145800Z",
  "gm_copies": [],
  "keys": [
   "morisada-manko-21-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0491-what-did-candles-cost-who-burned-them-and-how-did-they-compare-with-oil.notes.html"
+ ],
  "outcome": "archived",
- "path": "f5/f53774cceff3/20261223T145800Z",
+ "path": "f5/f53774cceff3/20261225T113234Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "453cca92c3ce42f729efb5a7ccc2d5b1dbe275d2dd87fc766e806e30046aa2db",
  "url": "https://dl.ndl.go.jp/pid/2592407/1/47"
 }

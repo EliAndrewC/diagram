@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T20:58:39+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1088306/1/59",
+ "captured": "2026-12-25T10:16:21+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1088306/R0000059/full/2400,/0/default.jpg",
  "first": "19/19ee038941f6/20261223T205836Z",
  "gm_copies": [],
  "keys": [
   "samidare-zoshi-ndl-1088306"
  ],
- "notes": [],
+ "notes": [
+  "0536-what-did-a-meal-at-a-fine-restaurant-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "19/19ee038941f6/20261223T205836Z",
+ "path": "19/19ee038941f6/20261225T101617Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "f998998eecb26b4b926d4feb2f935fd742cf7135f8c173a1c0729f5e796345ba",
  "url": "https://dl.ndl.go.jp/pid/1088306/1/59"
 }

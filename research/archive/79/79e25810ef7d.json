@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-23T17:59:46+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/3432458/1/119",
+ "captured": "2026-12-25T11:34:09+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/3432458/R0000119/full/2400,/0/default.jpg",
  "first": "79/79e25810ef7d/20261223T175402Z",
  "gm_copies": [],
  "keys": [
   "shimoda-consul-supplies-ndl-3432458"
  ],
  "notes": [
-  "0518-what-did-a-futon-cost-and-re-papering-a-shoji-screen.notes.html"
+  "0518-what-did-a-futon-cost-and-re-papering-a-shoji-screen.notes.html",
+  "0586-what-did-a-hen-and-eggs-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "79/79e25810ef7d/20261223T175935Z",
+ "path": "79/79e25810ef7d/20261225T113409Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "0e155de4a060015e8e371f53e43bf8c6644d1977059961bbdcccfce8016f280e",
  "url": "https://dl.ndl.go.jp/pid/3432458/1/119"
 }

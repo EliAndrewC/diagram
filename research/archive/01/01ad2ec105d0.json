@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T07:13:48+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1920546/1/252",
+ "captured": "2026-12-25T10:51:09+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1920546/R0000252/full/2400,/0/default.jpg",
  "first": "01/01ad2ec105d0/20261224T071343Z",
  "gm_copies": [],
  "keys": [
   "neifu-kiji-1849-ndl-1920546"
  ],
- "notes": [],
+ "notes": [
+  "0561-what-did-a-painting-or-a-calligraphy-from-a-known-artist-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "01/01ad2ec105d0/20261224T071343Z",
+ "path": "01/01ad2ec105d0/20261225T105108Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "5d9dfe324fdacde19fdeb67d3426e4fdd184522db0c00245db219cbb98cc5541",
  "url": "https://dl.ndl.go.jp/pid/1920546/1/252"
 }

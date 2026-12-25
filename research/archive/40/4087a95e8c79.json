@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T05:09:17+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1266036/1/125",
+ "captured": "2026-12-25T10:35:34+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1266036/R0000125/full/2400,/0/default.jpg",
  "first": "40/4087a95e8c79/20261224T050910Z",
  "gm_copies": [],
  "keys": [
   "uji-yamada-shishi-1929"
  ],
- "notes": [],
+ "notes": [
+  "0541-what-did-a-pilgrim-pay-at-the-shrine.notes.html"
+ ],
  "outcome": "archived",
- "path": "40/4087a95e8c79/20261224T050910Z",
+ "path": "40/4087a95e8c79/20261225T103534Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "3cb97683d018c97ce4e805f48f581c09ced84eecf75ff11b9b49a6afd1880531",
  "url": "https://dl.ndl.go.jp/pid/1266036/1/125"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T00:05:49+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588492/1/67",
+ "captured": "2026-12-25T11:30:14+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588492/R0000067/full/2400,/0/default.jpg",
  "first": "38/38cf3a9958aa/20261223T000546Z",
  "gm_copies": [],
  "keys": [
   "shichu-torishimari-ruishu-300-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0431-what-did-a-town-house-owe-its-ward-each-year.notes.html"
+ ],
  "outcome": "archived",
- "path": "38/38cf3a9958aa/20261223T000546Z",
+ "path": "38/38cf3a9958aa/20261225T113013Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "650a35f2eb84a8079dac4e648ce4788e95e522cf88fa8ff965a2789ae7083cdb",
  "url": "https://dl.ndl.go.jp/pid/2588492/1/67"
 }

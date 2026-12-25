@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T20:30:12+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2592408/1/42",
+ "captured": "2026-12-25T11:32:53+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2592408/R0000042/full/2400,/0/default.jpg",
  "first": "4c/4cc3be7d1dcf/20261223T202956Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0530-what-did-an-evening-with-a-courtesan-cost-by-rank.notes.html"
  ],
  "outcome": "archived",
- "path": "4c/4cc3be7d1dcf/20261223T203006Z",
+ "path": "4c/4cc3be7d1dcf/20261225T113252Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "054c0d16ee40a9a4692e18b4b0726fda4ec1bc894928afcb21d728a55263c88c",
  "url": "https://dl.ndl.go.jp/pid/2592408/1/42"
 }

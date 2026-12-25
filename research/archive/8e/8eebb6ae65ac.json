@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T08:07:09+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588427/1/68",
+ "captured": "2026-12-25T11:29:19+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588427/R0000068/full/2400,/0/default.jpg",
  "first": "8e/8eebb6ae65ac/20261224T080703Z",
  "gm_copies": [],
  "keys": [
   "shichu-torishimari-ndl-2588427"
  ],
- "notes": [],
+ "notes": [
+  "0517-what-did-a-tatami-mat-cost-new-and-re-covered.notes.html"
+ ],
  "outcome": "archived",
- "path": "8e/8eebb6ae65ac/20261224T080703Z",
+ "path": "8e/8eebb6ae65ac/20261225T112918Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "6bd3e5bac3dca5473595abc2c7be342ddde0d60cec344d53f08013938f546877",
  "url": "https://dl.ndl.go.jp/pid/2588427/1/68"
 }

@@ -1,18 +1,18 @@
 {
- "captured": "2026-12-23T02:33:07+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548348/1/84",
+ "captured": "2026-12-25T10:59:11+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548348/R0000084/full/2400,/0/default.jpg",
  "first": "7b/7bb47b0287f7/20261223T023304Z",
  "gm_copies": [],
  "keys": [
   "kujirabune-shirabe-8-ndl"
  ],
  "notes": [
-  "0443-what-did-replastering-a-wall-reroofing-and-painting-cost.notes.html"
+  "0451-what-did-reroofing-or-mending-a-roof-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "7b/7bb47b0287f7/20261223T023304Z",
+ "path": "7b/7bb47b0287f7/20261225T105910Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "4da23fc4913567778f30013b19443bbe9c74550de571663e75fe20eb5e43d0c5",
  "url": "https://dl.ndl.go.jp/pid/2548348/1/84"
 }

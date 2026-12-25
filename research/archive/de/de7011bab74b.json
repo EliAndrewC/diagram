@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T10:06:35+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1207801/1/218",
+ "captured": "2026-12-25T10:23:17+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1207801/R0000218/full/2400,/0/default.jpg",
  "first": "de/de7011bab74b/20261224T100630Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0565-what-did-repairing-armor-cost-and-how-often-was-it-done.notes.html"
  ],
  "outcome": "archived",
- "path": "de/de7011bab74b/20261224T100630Z",
+ "path": "de/de7011bab74b/20261225T102315Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "82b3139ca55a61a302a73f991368004076ce726e61a8463053d70a254861efae",
  "url": "https://dl.ndl.go.jp/pid/1207801/1/218"
 }

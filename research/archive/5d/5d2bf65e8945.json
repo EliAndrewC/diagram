@@ -1,18 +1,21 @@
 {
- "captured": "2026-12-23T17:46:16+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2571811/1/131",
+ "captured": "2026-12-25T11:17:30+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2571811/R0000131/full/2400,/0/default.jpg",
  "first": "5d/5d2bf65e8945/20261223T174615Z",
  "gm_copies": [],
  "keys": [
   "choho-kaisei-1868-ndl-2571811"
  ],
  "notes": [
-  "0520-what-did-a-brazier-cost-and-the-means-of-making-fire.notes.html"
+  "0518-what-did-a-futon-cost-and-re-papering-a-shoji-screen.notes.html",
+  "0519-what-did-a-lantern-cost.notes.html",
+  "0520-what-did-a-brazier-cost-and-the-means-of-making-fire.notes.html",
+  "0525-what-did-a-standing-lamp-or-a-stone-lantern-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "5d/5d2bf65e8945/20261223T174615Z",
+ "path": "5d/5d2bf65e8945/20261225T111730Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "1f48b7fad56d93773a760c17e065d5a06d627a011235aa35d5f972f5a4c3bce1",
  "url": "https://dl.ndl.go.jp/pid/2571811/1/131"
 }

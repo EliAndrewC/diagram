@@ -1,18 +1,18 @@
 {
- "captured": "2026-12-23T15:02:22+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1175195/1/38",
+ "captured": "2026-12-25T10:19:16+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1175195/R0000038/full/2400,/0/default.jpg",
  "first": "fe/fe656737569c/20261223T150220Z",
  "gm_copies": [],
  "keys": [
   "sendai-kyodo-shiryo-1-ndl-1175195"
  ],
  "notes": [
-  "0490-what-did-lamp-oil-cost.notes.html"
+  "0506-how-did-lamp-oils-compare-in-price.notes.html"
  ],
  "outcome": "archived",
- "path": "fe/fe656737569c/20261223T150220Z",
+ "path": "fe/fe656737569c/20261225T101915Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "3724cab814668a085389b690a161c4f599b08f99b0c3997f01ae8de208219e75",
  "url": "https://dl.ndl.go.jp/pid/1175195/1/38"
 }

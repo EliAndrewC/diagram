@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T03:19:54+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/796387/1/13",
+ "captured": "2026-12-25T11:36:43+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/796387/R0000013/full/2400,/0/default.jpg",
  "first": "9c/9c392f935343/20261223T031947Z",
  "gm_copies": [],
  "keys": [
   "naiwan-gyosei-ndl-796387"
  ],
- "notes": [],
+ "notes": [
+  "0435-was-overfishing-known-and-what-was-done-about-it.notes.html"
+ ],
  "outcome": "archived",
- "path": "9c/9c392f935343/20261223T031947Z",
+ "path": "9c/9c392f935343/20261225T113643Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "7edb99af458a65df29df44b32e29b220562afbbbcf58ca8739eda5090fa6e81c",
  "url": "https://dl.ndl.go.jp/pid/796387/1/13"
 }

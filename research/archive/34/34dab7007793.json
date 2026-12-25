@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T05:11:29+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1266036/1/202",
+ "captured": "2026-12-25T10:35:37+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1266036/R0000202/full/2400,/0/default.jpg",
  "first": "34/34dab7007793/20261224T051120Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0541-what-did-a-pilgrim-pay-at-the-shrine.notes.html"
  ],
  "outcome": "archived",
- "path": "34/34dab7007793/20261224T051120Z",
+ "path": "34/34dab7007793/20261225T103536Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "8a426cba3fc00fe992880e489985e5b97616fb980697af280834c8397bbce44a",
  "url": "https://dl.ndl.go.jp/pid/1266036/1/202"
 }

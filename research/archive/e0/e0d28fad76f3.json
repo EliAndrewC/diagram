@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T20:23:48+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587574/1/59",
+ "captured": "2026-12-25T11:25:25+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587574/R0000059/full/2400,/0/default.jpg",
  "first": "e0/e0d28fad76f3/20261223T202346Z",
  "gm_copies": [],
  "keys": [
   "bukka-kakiage-2-1842-ndl-2587574"
  ],
- "notes": [],
+ "notes": [
+  "0342-what-did-imported-sugar-spices-and-medicines-cost-at-nagasaki-against-kyoto-and-osaka.notes.html",
+  "0534-what-did-ginseng-and-imported-drugs-cost-by-weight.notes.html"
+ ],
  "outcome": "archived",
- "path": "e0/e0d28fad76f3/20261223T202346Z",
+ "path": "e0/e0d28fad76f3/20261225T112525Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "a97b256a6fe89c6af9decba13f3f1de2a147631a320860a50b0ca0637af2e454",
  "url": "https://dl.ndl.go.jp/pid/2587574/1/59"
 }

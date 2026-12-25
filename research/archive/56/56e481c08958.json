@@ -1,16 +1,21 @@
 {
- "captured": "2026-12-22T19:41:21+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548344/1/31",
+ "captured": "2026-12-25T10:57:18+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548344/R0000031/full/2400,/0/default.jpg",
  "first": "56/56e481c08958/20261222T194116Z",
  "gm_copies": [],
  "keys": [
   "kujirabune-1805-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0399-what-did-a-small-boat-or-fishing-boat-cost-and-how-long-did-it-last.notes.html",
+  "0400-what-did-a-river-boat-or-ferry-cost-and-what-did-it-carry.notes.html",
+  "0401-what-did-sails-nets-oars-and-rope-cost.notes.html",
+  "0402-what-did-a-shipwright-earn-and-how-was-a-boatyard-run.notes.html"
+ ],
  "outcome": "archived",
- "path": "56/56e481c08958/20261222T194116Z",
+ "path": "56/56e481c08958/20261225T105717Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "29df1c1bd171803d863b9cc03e33fe2e95ede5a493052e733802aa4c177afc6a",
  "url": "https://dl.ndl.go.jp/pid/2548344/1/31"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T10:07:32+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2572395/1/21",
+ "captured": "2026-12-25T11:19:12+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572395/R0000021/full/2400,/0/default.jpg",
  "first": "ff/fffb6466704b/20261223T100727Z",
  "gm_copies": [],
  "keys": [
   "kawara-nedan-1860-ndl-2572395"
  ],
- "notes": [],
+ "notes": [
+  "0470-what-did-bricks-and-roof-tiles-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "ff/fffb6466704b/20261223T100727Z",
+ "path": "ff/fffb6466704b/20261225T111911Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "210dcd7a3c7fe565df89bf0d627042d1dede1e8c9e838b8efd96ebb37b8f5095",
  "url": "https://dl.ndl.go.jp/pid/2572395/1/21"
 }

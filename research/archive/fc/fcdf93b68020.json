@@ -1,6 +1,6 @@
 {
- "captured": "2026-11-24T16:13:04+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587455/1/2",
+ "captured": "2026-12-25T11:22:59+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587455/R0000002/full/2400,/0/default.jpg",
  "first": "fc/fcdf93b68020/20261124T161303Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0336-what-did-baling-charcoal-cost-after-the-edo-period.notes.html"
  ],
  "outcome": "archived",
- "path": "fc/fcdf93b68020/20261124T161303Z",
+ "path": "fc/fcdf93b68020/20261225T112259Z",
  "reason": "",
  "revision": "",
- "sha256": "646b443c76cafa3e142c632eb0c12477f3b1814e2763086035e7bc758dbb95df",
+ "sha256": "83eb35927a6a8e86ae0ccaff4edd3d54f35ce1387a5111d3d753addc9d94b711",
  "url": "https://dl.ndl.go.jp/pid/2587455/1/2"
 }

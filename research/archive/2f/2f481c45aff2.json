@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T13:59:32+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1230204/1/330",
+ "captured": "2026-12-25T10:31:25+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1230204/R0000330/full/2400,/0/default.jpg",
  "first": "2f/2f481c45aff2/20261223T135932Z",
  "gm_copies": [],
- "keys": [],
+ "keys": [
+  "inari-jinja-shiryo-7-ndl"
+ ],
  "notes": [
   "0492-what-did-iron-nails-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "2f/2f481c45aff2/20261223T135932Z",
+ "path": "2f/2f481c45aff2/20261225T103123Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "84ba13cd4e56637cc1b0cf902b25ae9afc3d2bed34681c952856a8571c4920d1",
  "url": "https://dl.ndl.go.jp/pid/1230204/1/330"
 }

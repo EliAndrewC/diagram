@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T04:51:00+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587392/1/29",
+ "captured": "2026-12-25T11:22:49+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587392/R0000029/full/2400,/0/default.jpg",
  "first": "cc/cc2c658fa388/20261224T045057Z",
  "gm_copies": [],
  "keys": [
   "tamagawa-josui-dome-57-ndl-2587392"
  ],
- "notes": [],
+ "notes": [
+  "0555-what-did-ink-sticks-brushes-and-inkstones-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "cc/cc2c658fa388/20261224T045057Z",
+ "path": "cc/cc2c658fa388/20261225T112249Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "c1bddef27fef8b9e3b38c2e12104b2bdae08abcfedbdfee92270550ad5e417f4",
  "url": "https://dl.ndl.go.jp/pid/2587392/1/29"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T09:58:32+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/897645/1/112",
+ "captured": "2026-12-25T11:39:51+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/897645/R0000112/full/2400,/0/default.jpg",
  "first": "f0/f089a33d4084/20261224T095827Z",
  "gm_copies": [],
  "keys": [
   "koji-ruien-897645-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0565-what-did-repairing-armor-cost-and-how-often-was-it-done.notes.html"
+ ],
  "outcome": "archived",
- "path": "f0/f089a33d4084/20261224T095827Z",
+ "path": "f0/f089a33d4084/20261225T113950Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "8a5e62dd7f60a06a28005947d127f985d93cb140b714e2e31af9a58f61cf76d6",
  "url": "https://dl.ndl.go.jp/pid/897645/1/112"
 }

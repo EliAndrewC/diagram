@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T13:33:08+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1174035/1/26",
+ "captured": "2026-12-25T10:19:07+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1174035/R0000026/full/2400,/0/default.jpg",
  "first": "75/75f275b04864/20261223T133305Z",
  "gm_copies": [],
  "keys": [
   "tsugaru-kenbunki-ndl-1174035"
  ],
- "notes": [],
+ "notes": [
+  "0491-what-did-candles-cost-who-burned-them-and-how-did-they-compare-with-oil.notes.html"
+ ],
  "outcome": "archived",
- "path": "75/75f275b04864/20261223T133305Z",
+ "path": "75/75f275b04864/20261225T101906Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "7b068337d77007f83a3693e98aa74ba1d5a3eba2ac61d687eaa7d773f37c9b30",
  "url": "https://dl.ndl.go.jp/pid/1174035/1/26"
 }

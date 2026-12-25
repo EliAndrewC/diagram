@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-22T16:53:30+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2592395/1/23",
+ "captured": "2026-12-25T11:32:25+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2592395/R0000023/full/2400,/0/default.jpg",
  "first": "55/55b7cb10ff9b/20261222T165325Z",
  "gm_copies": [],
  "keys": [
@@ -11,9 +11,9 @@
   "0378-what-did-a-food-stall-keeper-earn.notes.html"
  ],
  "outcome": "archived",
- "path": "55/55b7cb10ff9b/20261222T165325Z",
+ "path": "55/55b7cb10ff9b/20261225T113225Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "42e7ab9b6201d0985998e61ed939bc7f70635a9fcb32e6cf9a6391e31c0d46a8",
  "url": "https://dl.ndl.go.jp/pid/2592395/1/23"
 }

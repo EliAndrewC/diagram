@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-22T21:20:19+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588429/1/17",
+ "captured": "2026-12-25T11:29:42+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588429/R0000017/full/2400,/0/default.jpg",
  "first": "42/42cfe66c7355/20261222T212016Z",
  "gm_copies": [],
  "keys": [
   "shichu-gosankei-237-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0260-what-did-hiring-a-horse-or-a-porter-cost.notes.html",
+  "0383-what-did-a-porter-hired-privately-cost-and-earn.notes.html"
+ ],
  "outcome": "archived",
- "path": "42/42cfe66c7355/20261222T212016Z",
+ "path": "42/42cfe66c7355/20261225T112941Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "74b16c9b33c1572f1c490235f38f267f0873e88e4a097850c3d7eaaebf55a22b",
  "url": "https://dl.ndl.go.jp/pid/2588429/1/17"
 }

@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T04:00:47+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/897582/1/29",
+ "captured": "2026-12-25T11:39:30+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/897582/R0000029/full/2400,/0/default.jpg",
  "first": "bb/bb86082d8689/20261223T040044Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0439-how-bad-was-a-bad-year-for-fishermen-and-what-did-the-sea-take.notes.html"
  ],
  "outcome": "archived",
- "path": "bb/bb86082d8689/20261223T040044Z",
+ "path": "bb/bb86082d8689/20261225T113930Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "13da07d28a39f22cdd75fc24a38d1a5e7fccb4ef0d6e40bed74fe843e59bb433",
  "url": "https://dl.ndl.go.jp/pid/897582/1/29"
 }

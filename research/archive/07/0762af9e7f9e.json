@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T11:06:12+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1466438/1/149",
+ "captured": "2026-12-25T10:40:04+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1466438/R0000149/full/2400,/0/default.jpg",
  "first": "07/0762af9e7f9e/20261223T110609Z",
  "gm_copies": [],
  "keys": [
   "oshioki-reiruishu-1466438"
  ],
- "notes": [],
+ "notes": [
+  "0479-how-did-a-creditor-collect-a-debt-in-japan.notes.html"
+ ],
  "outcome": "archived",
- "path": "07/0762af9e7f9e/20261223T110609Z",
+ "path": "07/0762af9e7f9e/20261225T104003Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "c097e6de3aca94b352002b4f083f94684aae3ceef7b5dc60743995f3fa7900e5",
  "url": "https://dl.ndl.go.jp/pid/1466438/1/149"
 }

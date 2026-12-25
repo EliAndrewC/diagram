@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T02:08:36+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/802164/1/56",
+ "captured": "2026-12-25T11:37:51+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/802164/R0000056/full/2400,/0/default.jpg",
  "first": "da/dade5dbe8794/20261223T020834Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0435-was-overfishing-known-and-what-was-done-about-it.notes.html"
  ],
  "outcome": "archived",
- "path": "da/dade5dbe8794/20261223T020834Z",
+ "path": "da/dade5dbe8794/20261225T113751Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "53e04eaf5e0d1f83c02cdd67570f334a9a721e72347deb6b1d35ebd28525d522",
  "url": "https://dl.ndl.go.jp/pid/802164/1/56"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T01:50:28+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2560847/1/85",
+ "captured": "2026-12-25T11:14:49+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2560847/R0000085/full/2400,/0/default.jpg",
  "first": "f6/f651d652dd0c/20261223T015024Z",
  "gm_copies": [],
- "keys": [],
+ "keys": [
+  "suo-fudoki-ndl-2560847"
+ ],
  "notes": [
   "0437-what-did-a-fishing-household-make-in-a-year-and-how-did-that-compare-with-a-farm.notes.html"
  ],
  "outcome": "archived",
- "path": "f6/f651d652dd0c/20261223T015024Z",
+ "path": "f6/f651d652dd0c/20261225T111449Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "0251fdb25da1a4077b9885ac2f478b0e6c3638a8b55fb16e859ef3a00aecb663",
  "url": "https://dl.ndl.go.jp/pid/2560847/1/85"
 }

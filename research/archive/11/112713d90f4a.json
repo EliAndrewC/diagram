@@ -1,14 +1,18 @@
 {
- "captured": "2026-12-24T08:59:21+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1048683/1/84",
+ "captured": "2026-12-25T10:11:34+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1048683/R0000084/full/2400,/0/default.jpg",
  "first": "11/112713d90f4a/20261224T085917Z",
  "gm_copies": [],
- "keys": [],
- "notes": [],
+ "keys": [
+  "yoshida-shoin-zenshu-10-ndl"
+ ],
+ "notes": [
+  "0496-what-did-a-haircut-and-a-public-bath-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "11/112713d90f4a/20261224T085917Z",
+ "path": "11/112713d90f4a/20261225T101132Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "227db135e2407a0e39823d33f343c7dd736c173c5e8af0761aab055e8b346d37",
  "url": "https://dl.ndl.go.jp/pid/1048683/1/84"
 }

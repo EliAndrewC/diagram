@@ -1,5 +1,5 @@
 {
- "captured": "2026-10-02T12:26:58+00:00",
+ "captured": "2026-12-25T10:15:37+00:00",
  "final_url": "https://archive.org/details/landutilizationi0000buck",
  "first": "f5/f5b593508b61/20261002T122658Z",
  "gm_copies": [],
@@ -7,10 +7,10 @@
   "buck-survey"
  ],
  "notes": [],
- "outcome": "archived",
- "path": "f5/f5b593508b61/20261002T122658Z",
- "reason": "",
+ "outcome": "partial",
+ "path": "f5/f5b593508b61/20261225T101534Z",
+ "reason": "a viewer, not the page it shows: its address names no one page",
  "revision": "",
- "sha256": "a0b5843db64b0997ed6a3f8d3ab6bf0b5d69892e946a75b3077053a52259a4d8",
+ "sha256": "a29b2b56d64ff5bd5b16190730c84a9fc53863842c15b92998431a649f24d23a",
  "url": "https://archive.org/details/landutilizationi0000buck"
 }

@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T02:26:00+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548348/1/11",
+ "captured": "2026-12-25T10:57:49+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548348/R0000011/full/2400,/0/default.jpg",
  "first": "3c/3c228a56c2dc/20261223T022557Z",
  "gm_copies": [],
  "keys": [
   "kujirabune-shirabe-8-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0441-what-did-a-carpentry-repair-take-and-cost.notes.html",
+  "0443-what-did-replastering-walls-and-painting-woodwork-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "3c/3c228a56c2dc/20261223T022557Z",
+ "path": "3c/3c228a56c2dc/20261225T105749Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "b7ef6f2220b44cf25dbcda8dfce7f276b22181b2a15c0c909db98f53d2a05ccf",
  "url": "https://dl.ndl.go.jp/pid/2548348/1/11"
 }

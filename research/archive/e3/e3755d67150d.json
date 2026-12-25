@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T16:07:59+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1171185/1/271",
+ "captured": "2026-12-25T10:18:45+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1171185/R0000271/full/2400,/0/default.jpg",
  "first": "e3/e3755d67150d/20261224T160755Z",
  "gm_copies": [],
  "keys": [
   "kinsei-chiho-keizai-shiryo-3-ndl-1171185"
  ],
- "notes": [],
+ "notes": [
+  "0578-what-did-seed-for-a-tan-of-rice-or-cotton-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "e3/e3755d67150d/20261224T160755Z",
+ "path": "e3/e3755d67150d/20261225T101844Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "4b282b1a977b3ec9ae67316f982e9b486626eade661e0870f0703559accd7d65",
  "url": "https://dl.ndl.go.jp/pid/1171185/1/271"
 }

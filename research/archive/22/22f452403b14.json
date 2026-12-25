@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T07:31:53+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1920602/1/168",
+ "captured": "2026-12-25T10:51:18+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1920602/R0000168/full/2400,/0/default.jpg",
  "first": "22/22f452403b14/20261224T073149Z",
  "gm_copies": [],
  "keys": [
   "enkinkyo-1912-ndl-1920602"
  ],
- "notes": [],
+ "notes": [
+  "0565-what-did-repairing-armor-cost-and-how-often-was-it-done.notes.html"
+ ],
  "outcome": "archived",
- "path": "22/22f452403b14/20261224T073149Z",
+ "path": "22/22f452403b14/20261225T105116Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "3ead5dee06505c6543bf5f4fcebdff71cbede622125e8257c5408ed75d044992",
  "url": "https://dl.ndl.go.jp/pid/1920602/1/168"
 }

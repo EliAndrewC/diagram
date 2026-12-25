@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T19:20:24+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1919209/1/55",
+ "captured": "2026-12-25T10:50:51+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1919209/R0000055/full/2400,/0/default.jpg",
  "first": "0d/0de01e15d1e2/20261222T191636Z",
  "gm_copies": [],
  "keys": [
   "tokitsugu-kyoki"
  ],
- "notes": [],
+ "notes": [
+  "0393-what-did-birth-coming-of-age-and-the-other-rites-of-a-life-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "0d/0de01e15d1e2/20261222T192021Z",
+ "path": "0d/0de01e15d1e2/20261225T105048Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "6907397878a979eb665114d81360b4ae27d8f788b005bc70b1ea1be34598527b",
  "url": "https://dl.ndl.go.jp/pid/1919209/1/55"
 }

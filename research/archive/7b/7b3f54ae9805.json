@@ -1,16 +1,21 @@
 {
- "captured": "2026-12-23T01:49:22+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2560847/1/54",
+ "captured": "2026-12-25T11:14:39+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2560847/R0000054/full/2400,/0/default.jpg",
  "first": "7b/7b3f54ae9805/20261223T014916Z",
  "gm_copies": [],
- "keys": [],
+ "keys": [
+  "suo-fudoki-ndl-2560847"
+ ],
  "notes": [
-  "0437-what-did-a-fishing-household-make-in-a-year-and-how-did-that-compare-with-a-farm.notes.html"
+  "0437-what-did-a-fishing-household-make-in-a-year-and-how-did-that-compare-with-a-farm.notes.html",
+  "0439-how-bad-was-a-bad-year-for-fishermen-and-what-did-the-sea-take.notes.html",
+  "0513-what-did-needles-scissors-and-small-iron-cost.notes.html",
+  "0515-what-did-a-tinker-charge-to-mend-a-pot.notes.html"
  ],
  "outcome": "archived",
- "path": "7b/7b3f54ae9805/20261223T014916Z",
+ "path": "7b/7b3f54ae9805/20261225T111437Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "1e2c38fbb41c045ed865686ec8a1e5d5149d797bacb1ec0cdf86b70608a9d812",
  "url": "https://dl.ndl.go.jp/pid/2560847/1/54"
 }

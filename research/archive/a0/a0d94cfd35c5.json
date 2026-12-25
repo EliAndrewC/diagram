@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T19:09:15+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1207471/1/65",
+ "captured": "2026-12-25T10:22:40+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1207471/R0000065/full/2400,/0/default.jpg",
  "first": "a0/a0d94cfd35c5/20261223T190913Z",
  "gm_copies": [],
  "keys": [
   "tamonin-nikki-3"
  ],
- "notes": [],
+ "notes": [
+  "0522-what-did-chests-and-umbrellas-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "a0/a0d94cfd35c5/20261223T190913Z",
+ "path": "a0/a0d94cfd35c5/20261225T102239Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "0e61850375abc7cc212ec00d69697171c7170b6bab884b987232d8efd725bdf3",
  "url": "https://dl.ndl.go.jp/pid/1207471/1/65"
 }

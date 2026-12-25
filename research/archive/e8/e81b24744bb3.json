@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T04:45:19+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/786945/1/76",
+ "captured": "2026-12-25T11:36:38+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/786945/R0000076/full/2400,/0/default.jpg",
  "first": "e8/e81b24744bb3/20261224T044517Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0551-what-did-a-marriage-go-between-get.notes.html"
  ],
  "outcome": "archived",
- "path": "e8/e81b24744bb3/20261224T044517Z",
+ "path": "e8/e81b24744bb3/20261225T113637Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "4973ce145ef320d1fc55310204f4ea3402cb09d56def578831609c05f1e9a304",
  "url": "https://dl.ndl.go.jp/pid/786945/1/76"
 }

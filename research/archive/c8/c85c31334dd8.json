@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T13:57:42+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1230204/1/275",
+ "captured": "2026-12-25T10:30:48+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1230204/R0000275/full/2400,/0/default.jpg",
  "first": "c8/c85c31334dd8/20261223T135726Z",
  "gm_copies": [],
- "keys": [],
+ "keys": [
+  "inari-jinja-shiryo-7-ndl"
+ ],
  "notes": [
+  "0270-what-did-a-shrines-metal-furnishings-cost.notes.html",
   "0494-what-did-locks-keys-and-hinges-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "c8/c85c31334dd8/20261223T135726Z",
+ "path": "c8/c85c31334dd8/20261225T103044Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "3cb883de2d23ba28df25ede8de20027b33178e5fb17ed179ddefdd175e856da7",
  "url": "https://dl.ndl.go.jp/pid/1230204/1/275"
 }

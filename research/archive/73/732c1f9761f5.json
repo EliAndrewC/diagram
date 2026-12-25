@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T14:34:15+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587563/1/86",
+ "captured": "2026-12-25T11:24:47+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587563/R0000086/full/2400,/0/default.jpg",
  "first": "73/732c1f9761f5/20261224T143415Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0574-what-did-a-town-pay-its-night-watchman-and-its-watch-house.notes.html"
  ],
  "outcome": "archived",
- "path": "73/732c1f9761f5/20261224T143415Z",
+ "path": "73/732c1f9761f5/20261225T112447Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "8c7d6babb18e7339fe8035f18d90415503f5eda46dec938107ec692800afe6e3",
  "url": "https://dl.ndl.go.jp/pid/2587563/1/86"
 }

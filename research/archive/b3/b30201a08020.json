@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T03:59:07+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/11223190/1/34",
+ "captured": "2026-12-25T10:17:06+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/11223190/R0000034/full/2400,/0/default.jpg",
  "first": "b3/b30201a08020/20261223T035856Z",
  "gm_copies": [],
  "keys": [
   "washu-shi-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0460-what-was-a-carpenter-paid-by-the-day-from-the-1600s-to-1867.notes.html"
+ ],
  "outcome": "archived",
- "path": "b3/b30201a08020/20261223T035856Z",
+ "path": "b3/b30201a08020/20261225T101704Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "678908440b8a8a98b701c7da80bc533b18e559e7cd682c3100293eee5c776140",
  "url": "https://dl.ndl.go.jp/pid/11223190/1/34"
 }

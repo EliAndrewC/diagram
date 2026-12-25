@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T22:04:56+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2578229/1/35",
+ "captured": "2026-12-25T11:21:20+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2578229/R0000035/full/2400,/0/default.jpg",
  "first": "97/9739c5c60cc1/20261222T220452Z",
  "gm_copies": [],
  "keys": [
   "edo-bukka-1864-ndl-2578229"
  ],
- "notes": [],
+ "notes": [
+  "0420-what-did-fish-cost-in-edo-and-kyoto.notes.html"
+ ],
  "outcome": "archived",
- "path": "97/9739c5c60cc1/20261222T220452Z",
+ "path": "97/9739c5c60cc1/20261225T112120Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "29815a81781e80846f22aa57e7e0783874b4f4abbd053bbe95c2b07ca44015d3",
  "url": "https://dl.ndl.go.jp/pid/2578229/1/35"
 }

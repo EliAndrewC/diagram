@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T16:47:32+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2560800/1/189",
+ "captured": "2026-12-25T11:11:50+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2560800/R0000189/full/2400,/0/default.jpg",
  "first": "2d/2d5f48173906/20261224T164719Z",
  "gm_copies": [],
  "keys": [
   "suo-fudoki-ndl-2560800"
  ],
- "notes": [],
+ "notes": [
+  "0577-what-did-fertilizer-for-a-tan-of-rice-or-cotton-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "2d/2d5f48173906/20261224T164719Z",
+ "path": "2d/2d5f48173906/20261225T111149Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "59be3a790f09a5591087630de05e78f4c5ad52a233d91ca6dad84d360ef58270",
  "url": "https://dl.ndl.go.jp/pid/2560800/1/189"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T20:01:33+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/897690/1/82",
+ "captured": "2026-12-25T11:39:55+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/897690/R0000082/full/2400,/0/default.jpg",
  "first": "b0/b097e41b0927/20261222T200128Z",
  "gm_copies": [],
  "keys": [
   "koji-ruien-zatsuzei-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0405-what-did-a-license-or-a-guild-share-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "b0/b097e41b0927/20261222T200128Z",
+ "path": "b0/b097e41b0927/20261225T113955Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "06293c29a6ebad0b8b3da9dd5f07a46b9dde0bdd825f6b03f36338a81eae7b0c",
  "url": "https://dl.ndl.go.jp/pid/897690/1/82"
 }

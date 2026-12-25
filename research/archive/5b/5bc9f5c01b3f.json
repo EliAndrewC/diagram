@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T14:04:23+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1240670/1/53",
+ "captured": "2026-12-25T10:32:43+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1240670/R0000053/full/2400,/0/default.jpg",
  "first": "5b/5bc9f5c01b3f/20261223T140419Z",
  "gm_copies": [],
  "keys": [
   "mitamura-1930-edo-seikatsu-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0498-what-did-borrowing-money-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "5b/5bc9f5c01b3f/20261223T140419Z",
+ "path": "5b/5bc9f5c01b3f/20261225T103241Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "0b4de1ec9e9ca2edbaf808f4e7ebe87f303b080cc0ae8652d7db9d63154c57e1",
  "url": "https://dl.ndl.go.jp/pid/1240670/1/53"
 }

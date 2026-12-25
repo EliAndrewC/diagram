@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T17:23:12+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/942662/1/159",
+ "captured": "2026-12-25T11:44:20+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/942662/R0000159/full/2400,/0/default.jpg",
  "first": "f1/f1f5c6b65083/20261223T172309Z",
  "gm_copies": [],
  "keys": [
   "liaodong-zhi-ndl-942662"
  ],
- "notes": [],
+ "notes": [
+  "0514-what-did-a-cooking-pot-or-kettle-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "f1/f1f5c6b65083/20261223T172309Z",
+ "path": "f1/f1f5c6b65083/20261225T114420Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "afa2a92c1e010af8b85dbcf0e64634653537b12582feea577bedbaad123673d3",
  "url": "https://dl.ndl.go.jp/pid/942662/1/159"
 }

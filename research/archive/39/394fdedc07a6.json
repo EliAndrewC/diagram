@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T16:07:17+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2552103/1/31",
+ "captured": "2026-12-25T11:11:08+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2552103/R0000031/full/2400,/0/default.jpg",
  "first": "39/394fdedc07a6/20261223T160715Z",
  "gm_copies": [],
  "keys": [
   "todaiji-bukka-shokko-ndl-2552103"
  ],
- "notes": [],
+ "notes": [
+  "0490-what-did-lamp-oil-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "39/394fdedc07a6/20261223T160715Z",
+ "path": "39/394fdedc07a6/20261225T111108Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "567afff8cd5509ca4ccc58422a471fa9696d73e1ca36bd8c4e4dbe9efc087d85",
  "url": "https://dl.ndl.go.jp/pid/2552103/1/31"
 }

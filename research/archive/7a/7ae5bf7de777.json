@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T06:54:21+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/3450622/1/49",
+ "captured": "2026-12-25T11:34:29+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/3450622/R0000049/full/2400,/0/default.jpg",
  "first": "7a/7ae5bf7de777/20261223T065416Z",
  "gm_copies": [],
  "keys": [
   "dai-nihon-shiryo-9-12-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0449-what-the-fish-wholesalers-took-and-paid.notes.html"
+ ],
  "outcome": "archived",
- "path": "7a/7ae5bf7de777/20261223T065416Z",
+ "path": "7a/7ae5bf7de777/20261225T113428Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "86874448d9b5fe57f3cc400b669a05a2d7e9c3befd07ed0d3413861efe2ee26d",
  "url": "https://dl.ndl.go.jp/pid/3450622/1/49"
 }

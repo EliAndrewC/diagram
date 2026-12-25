@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-23T02:31:14+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548348/1/72",
+ "captured": "2026-12-25T10:58:00+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548348/R0000072/full/2400,/0/default.jpg",
  "first": "1b/1bd7fb38c02f/20261223T023110Z",
  "gm_copies": [],
  "keys": [
   "kujirabune-shirabe-8-ndl"
  ],
  "notes": [
-  "0441-what-did-a-carpentry-repair-take-and-cost.notes.html"
+  "0441-what-did-a-carpentry-repair-take-and-cost.notes.html",
+  "0471-what-did-lime-plaster-and-wall-clay-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "1b/1bd7fb38c02f/20261223T023110Z",
+ "path": "1b/1bd7fb38c02f/20261225T105800Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "c1ffd75005167337bd1c77fde34dde7d373abe797ba5662cc5bcf7a6dea0f9af",
  "url": "https://dl.ndl.go.jp/pid/2548348/1/72"
 }

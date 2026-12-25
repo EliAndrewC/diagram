@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-24T10:30:09+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1909094/1/42",
+ "captured": "2026-12-25T10:45:03+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1909094/R0000042/full/2400,/0/default.jpg",
  "first": "6d/6db9a60ea2fb/20261224T103006Z",
  "gm_copies": [],
  "keys": [
   "dai-nihon-komonjo-18-ndl-1909094"
  ],
- "notes": [],
+ "notes": [
+  "0560-what-did-a-copyist-charge-in-china-and-how-fast-did-one-write.notes.html",
+  "0571-what-did-a-copyist-charge-in-japan-and-how-fast-did-one-write.notes.html"
+ ],
  "outcome": "archived",
- "path": "6d/6db9a60ea2fb/20261224T103006Z",
+ "path": "6d/6db9a60ea2fb/20261225T104503Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "1ff6cabf036c4c04f238e7457af8b0a8018d506f6f748d4c9010b23fd9fbf2a2",
  "url": "https://dl.ndl.go.jp/pid/1909094/1/42"
 }

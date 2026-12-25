@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T04:46:06+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1749770/1/27",
+ "captured": "2026-12-25T10:40:40+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1749770/R0000027/full/2400,/0/default.jpg",
  "first": "1e/1ec14fb92c0c/20261224T044603Z",
  "gm_copies": [],
  "keys": [
   "kyoikushi-shiryo-1-ndl-1749770"
  ],
- "notes": [],
+ "notes": [
+  "0553-what-did-entering-a-sword-school-and-a-months-training-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "1e/1ec14fb92c0c/20261224T044603Z",
+ "path": "1e/1ec14fb92c0c/20261225T104039Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "178f902b8d8c1d0410f966a491b282ca16ef009684aed3fe880fa587820dc368",
  "url": "https://dl.ndl.go.jp/pid/1749770/1/27"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T05:02:59+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1230204/1/265",
+ "captured": "2026-12-25T10:30:42+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1230204/R0000265/full/2400,/0/default.jpg",
  "first": "eb/eba9928991c6/20261224T050254Z",
  "gm_copies": [],
  "keys": [
   "inari-jinja-shiryo-7-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0555-what-did-ink-sticks-brushes-and-inkstones-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "eb/eba9928991c6/20261224T050254Z",
+ "path": "eb/eba9928991c6/20261225T103042Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "d0164260edb3ab7c027fee1914c5bbec6295fc43638446850b0ebd227737015e",
  "url": "https://dl.ndl.go.jp/pid/1230204/1/265"
 }

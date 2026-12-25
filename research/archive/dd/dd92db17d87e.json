@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T22:18:24+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2560882/1/71",
+ "captured": "2026-12-25T11:15:29+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2560882/R0000071/full/2400,/0/default.jpg",
  "first": "dd/dd92db17d87e/20261222T221820Z",
  "gm_copies": [],
  "keys": [
   "suo-oshima-fudoki-ndl-2560882"
  ],
- "notes": [],
+ "notes": [
+  "0413-what-did-dried-salted-and-fertilizer-fish-cost-and-how-far-did-it-go.notes.html"
+ ],
  "outcome": "archived",
- "path": "dd/dd92db17d87e/20261222T221820Z",
+ "path": "dd/dd92db17d87e/20261225T111529Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "3ed48b61eb44342b8bb5e42a634f34042c2351d28f72fef2c724ee6c450f74fa",
  "url": "https://dl.ndl.go.jp/pid/2560882/1/71"
 }

@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T02:36:28+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587637/1/10",
+ "captured": "2026-12-25T11:26:11+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587637/R0000010/full/2400,/0/default.jpg",
  "first": "c1/c1e96a790c1d/20261223T023621Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0441-what-did-a-carpentry-repair-take-and-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "c1/c1e96a790c1d/20261223T023621Z",
+ "path": "c1/c1e96a790c1d/20261225T112610Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "212d14eaf8966f4cf532a78857aedca6e64e9d0ab85ee27ab8646fb64216cb25",
  "url": "https://dl.ndl.go.jp/pid/2587637/1/10"
 }

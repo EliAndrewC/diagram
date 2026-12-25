@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T21:12:19+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/944924/1/68",
+ "captured": "2026-12-25T11:44:28+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/944924/R0000068/full/2400,/0/default.jpg",
  "first": "b4/b41ef29b322e/20261222T211216Z",
  "gm_copies": [],
  "keys": [
   "kaminoyama-choshi-1915"
  ],
- "notes": [],
+ "notes": [
+  "0391-what-did-a-wedding-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "b4/b41ef29b322e/20261222T211216Z",
+ "path": "b4/b41ef29b322e/20261225T114425Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "909addc6e37aa8fab1a8b309e239ce1777381a5b4f909177f7e3337a3ed3994c",
  "url": "https://dl.ndl.go.jp/pid/944924/1/68"
 }

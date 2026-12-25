@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T20:28:47+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1466438/1/59",
+ "captured": "2026-12-25T10:40:21+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1466438/R0000059/full/2400,/0/default.jpg",
  "first": "bc/bc61684bb531/20261223T202825Z",
  "gm_copies": [],
- "keys": [],
+ "keys": [
+  "oshioki-reiruishu-1466438"
+ ],
  "notes": [
   "0529-what-was-staked-at-dice-and-what-did-the-house-take.notes.html"
  ],
  "outcome": "archived",
- "path": "bc/bc61684bb531/20261223T202844Z",
+ "path": "bc/bc61684bb531/20261225T104020Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "c9def9c1cf816df61836c8e668e54690edf01cd78a3644c47e2ebde48b818c8e",
  "url": "https://dl.ndl.go.jp/pid/1466438/1/59"
 }

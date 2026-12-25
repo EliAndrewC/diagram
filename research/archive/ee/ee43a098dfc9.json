@@ -1,14 +1,18 @@
 {
- "captured": "2026-12-23T16:01:19+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587637/1/83",
+ "captured": "2026-12-25T11:26:29+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587637/R0000083/full/2400,/0/default.jpg",
  "first": "ee/ee43a098dfc9/20261223T160117Z",
  "gm_copies": [],
- "keys": [],
- "notes": [],
+ "keys": [
+  "ryodame-fushin-3-ndl"
+ ],
+ "notes": [
+  "0471-what-did-lime-plaster-and-wall-clay-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "ee/ee43a098dfc9/20261223T160117Z",
+ "path": "ee/ee43a098dfc9/20261225T112628Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "ec2e66c153747357261f334b7d125cfe4e471ab3a1ee7d3b6154d639be99db0a",
  "url": "https://dl.ndl.go.jp/pid/2587637/1/83"
 }

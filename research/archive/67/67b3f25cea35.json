@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T16:06:59+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1235783/1/236",
+ "captured": "2026-12-25T10:32:24+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1235783/R0000236/full/2400,/0/default.jpg",
  "first": "67/67b3f25cea35/20261223T160658Z",
  "gm_copies": [],
  "keys": [
   "yotsuya-kushi-1934-ndl-1235783"
  ],
- "notes": [],
+ "notes": [
+  "0501-how-long-did-lamp-oil-burn.notes.html"
+ ],
  "outcome": "archived",
- "path": "67/67b3f25cea35/20261223T160658Z",
+ "path": "67/67b3f25cea35/20261225T103223Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "3f90ad3f43c5161e753e47b15f65cc94633a15aef44cdd7704dcb977a7602b57",
  "url": "https://dl.ndl.go.jp/pid/1235783/1/236"
 }

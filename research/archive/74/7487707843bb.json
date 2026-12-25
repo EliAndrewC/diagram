@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T16:06:07+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587562/1/43",
+ "captured": "2026-12-25T11:24:44+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587562/R0000043/full/2400,/0/default.jpg",
  "first": "74/7487707843bb/20261223T160544Z",
  "gm_copies": [],
  "keys": [
   "machi-nyuyo-kakiage-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0490-what-did-lamp-oil-cost.notes.html",
+  "0491-what-did-candles-cost-who-burned-them-and-how-did-they-compare-with-oil.notes.html"
+ ],
  "outcome": "archived",
- "path": "74/7487707843bb/20261223T160544Z",
+ "path": "74/7487707843bb/20261225T112444Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "1d9d842826349e4989e565b4af0dca7ce0c44d52b93d009512b44bbc1ebefca4",
  "url": "https://dl.ndl.go.jp/pid/2587562/1/43"
 }

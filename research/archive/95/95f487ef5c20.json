@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-23T14:07:48+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2550354/1/36",
+ "captured": "2026-12-25T11:09:55+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2550354/R0000036/full/2400,/0/default.jpg",
  "first": "95/95f487ef5c20/20261223T140744Z",
  "gm_copies": [],
  "keys": [
   "oshioki-reiruishu-otsu-31-ndl"
  ],
  "notes": [
+  "0476-what-did-it-cost-to-have-a-garment-sewn-from-your-own-cloth.notes.html",
   "0497-what-did-a-masseur-a-letter-writer-washing-sewing-and-mending-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "95/95f487ef5c20/20261223T140744Z",
+ "path": "95/95f487ef5c20/20261225T110955Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "29009b03e0e48f271438d077a71512095c75d305e77423328129baae618cae13",
  "url": "https://dl.ndl.go.jp/pid/2550354/1/36"
 }

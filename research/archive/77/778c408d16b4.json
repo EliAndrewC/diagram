@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T20:21:58+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/991229/1/209",
+ "captured": "2026-12-25T11:53:13+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/991229/R0000209/full/2400,/0/default.jpg",
  "first": "77/778c408d16b4/20261223T202155Z",
  "gm_copies": [],
  "keys": [
   "tani-kanjo-iko-1-ndl-991229"
  ],
- "notes": [],
+ "notes": [
+  "0526-what-did-a-bowl-of-noodles-cost.notes.html",
+  "0535-what-did-a-cheap-set-meal-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "77/778c408d16b4/20261223T202155Z",
+ "path": "77/778c408d16b4/20261225T115312Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "f38886b6e482499cfffd91a178a86efada60ac4c8c394b4fd45cfbf8b5ff19b5",
  "url": "https://dl.ndl.go.jp/pid/991229/1/209"
 }

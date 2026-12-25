@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T23:15:47+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587574/1/60",
+ "captured": "2026-12-25T11:25:28+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587574/R0000060/full/2400,/0/default.jpg",
  "first": "81/813fc74faa4f/20261224T231544Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0342-what-did-imported-sugar-spices-and-medicines-cost-at-nagasaki-against-kyoto-and-osaka.notes.html"
  ],
  "outcome": "archived",
- "path": "81/813fc74faa4f/20261224T231544Z",
+ "path": "81/813fc74faa4f/20261225T112527Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "05d5d015e288d390669ccb28e3fd957b5058dc6655d92dc82f6733f4bdb721b8",
  "url": "https://dl.ndl.go.jp/pid/2587574/1/60"
 }

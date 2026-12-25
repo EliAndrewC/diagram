@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T17:43:54+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1917615/1/211",
+ "captured": "2026-12-25T10:48:01+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1917615/R0000211/full/2400,/0/default.jpg",
  "first": "1b/1b60ac454b03/20261223T174307Z",
  "gm_copies": [],
  "keys": [
@@ -8,12 +8,14 @@
  ],
  "notes": [
   "0519-what-did-a-lantern-cost.notes.html",
-  "0520-what-did-a-brazier-cost-and-the-means-of-making-fire.notes.html"
+  "0520-what-did-a-brazier-cost-and-the-means-of-making-fire.notes.html",
+  "0522-what-did-chests-and-umbrellas-cost.notes.html",
+  "0525-what-did-a-standing-lamp-or-a-stone-lantern-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "1b/1b60ac454b03/20261223T174347Z",
+ "path": "1b/1b60ac454b03/20261225T104759Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "bc03b91be2ffff2e96e00ac465e79bcb9f20dcb7cf8165df22e0c663b6b8fe24",
  "url": "https://dl.ndl.go.jp/pid/1917615/1/211"
 }

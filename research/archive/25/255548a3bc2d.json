@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T04:53:36+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/978627/1/398",
+ "captured": "2026-12-25T11:50:11+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/978627/R0000398/full/2400,/0/default.jpg",
  "first": "25/255548a3bc2d/20261224T045333Z",
  "gm_copies": [],
  "keys": [
   "hidaka-gunshi-ndl-978627"
  ],
- "notes": [],
+ "notes": [
+  "0555-what-did-ink-sticks-brushes-and-inkstones-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "25/255548a3bc2d/20261224T045333Z",
+ "path": "25/255548a3bc2d/20261225T115010Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "8d69126e0a342cfd5685ba7085ca784583c5b738b3fa21f63b0681135bd89b4f",
  "url": "https://dl.ndl.go.jp/pid/978627/1/398"
 }

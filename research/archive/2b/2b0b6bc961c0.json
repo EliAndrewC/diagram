@@ -1,5 +1,5 @@
 {
- "captured": "2026-12-22T06:14:56+00:00",
+ "captured": "2026-12-25T11:38:41+00:00",
  "final_url": "https://dl.ndl.go.jp/pid/809439",
  "first": "2b/2b0b6bc961c0/20261222T061437Z",
  "gm_copies": [],
@@ -9,9 +9,9 @@
  "notes": [
   "0367-what-did-a-writing-school-teacher-or-a-household-tutor-earn.notes.html"
  ],
- "outcome": "archived",
- "path": "2b/2b0b6bc961c0/20261222T061447Z",
- "reason": "",
+ "outcome": "partial",
+ "path": "2b/2b0b6bc961c0/20261225T113841Z",
+ "reason": "a viewer, not the page it shows: its address names no one page",
  "revision": "",
  "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
  "url": "https://dl.ndl.go.jp/pid/809439"

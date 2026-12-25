@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-22T19:10:29+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1915647/1/84",
+ "captured": "2026-12-25T10:46:29+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1915647/R0000084/full/2400,/0/default.jpg",
  "first": "b6/b67788a2a4d3/20261222T191028Z",
  "gm_copies": [],
  "keys": [
@@ -8,12 +8,13 @@
  ],
  "notes": [
   "0383-what-did-a-porter-hired-privately-cost-and-earn.notes.html",
+  "0384-what-did-a-palanquin-cost.notes.html",
   "0386-what-did-a-ferry-or-river-crossing-cost-and-what-did-boatmen-earn.notes.html"
  ],
  "outcome": "archived",
- "path": "b6/b67788a2a4d3/20261222T191028Z",
+ "path": "b6/b67788a2a4d3/20261225T104628Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "c341672a4a902d1b924622d5f9650bb060d847205d81abbb7fddf412c455fd53",
  "url": "https://dl.ndl.go.jp/pid/1915647/1/84"
 }

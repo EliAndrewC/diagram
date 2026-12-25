@@ -1,18 +1,16 @@
 {
- "captured": "2026-12-23T16:33:43+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1042246/1/15",
+ "captured": "2026-12-25T10:11:24+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1042246/R0000015/full/2400,/0/default.jpg",
  "first": "56/564a13fc09f4/20261223T163338Z",
  "gm_copies": [],
- "keys": [
-  "usuki-seishin-1944-ndl"
- ],
+ "keys": [],
  "notes": [
   "0504-who-was-in-debt-in-japan-and-how-deep.notes.html"
  ],
  "outcome": "archived",
- "path": "56/564a13fc09f4/20261223T163338Z",
+ "path": "56/564a13fc09f4/20261225T101121Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "38aebfdd007a6f5a98bf98b3c767e2e40c14b14ab5d2887fddcf10b1c28a8222",
  "url": "https://dl.ndl.go.jp/pid/1042246/1/15"
 }

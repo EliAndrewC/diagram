@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T03:20:14+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/796387/1/14",
+ "captured": "2026-12-25T11:36:46+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/796387/R0000014/full/2400,/0/default.jpg",
  "first": "01/017284eb68f6/20261223T032012Z",
  "gm_copies": [],
  "keys": [
   "naiwan-gyosei-ndl-796387"
  ],
- "notes": [],
+ "notes": [
+  "0436-how-did-villages-fight-over-fishing-grounds-and-what-did-it-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "01/017284eb68f6/20261223T032012Z",
+ "path": "01/017284eb68f6/20261225T113645Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "56675bfe96b0827644ad2c304425503b1742d9d1e9d698a0f062e7300b838c84",
  "url": "https://dl.ndl.go.jp/pid/796387/1/14"
 }

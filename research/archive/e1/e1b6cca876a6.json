@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T21:02:33+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548704/1/67",
+ "captured": "2026-12-25T11:04:02+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548704/R0000067/full/2400,/0/default.jpg",
  "first": "e1/e1b6cca876a6/20261222T210231Z",
  "gm_copies": [],
  "keys": [
   "shodonya-saiko-shirabe-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0415-what-did-a-place-in-a-closed-trade-cost-to-buy.notes.html"
+ ],
  "outcome": "archived",
- "path": "e1/e1b6cca876a6/20261222T210231Z",
+ "path": "e1/e1b6cca876a6/20261225T110401Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "f3877325b460cd3029d1a838bba526e4439c62d9d1078816f2849d9db70d3657",
  "url": "https://dl.ndl.go.jp/pid/2548704/1/67"
 }

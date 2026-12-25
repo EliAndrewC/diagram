@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T13:18:57+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/965798/1/311",
+ "captured": "2026-12-25T11:49:51+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/965798/R0000311/full/2400,/0/default.jpg",
  "first": "c5/c558c20572f7/20261224T131856Z",
  "gm_copies": [],
  "keys": [
   "osaka-fu-zenshi-1-ndl-965798"
  ],
- "notes": [],
+ "notes": [
+  "0570-how-were-thief-takers-and-informers-paid.notes.html"
+ ],
  "outcome": "archived",
- "path": "c5/c558c20572f7/20261224T131856Z",
+ "path": "c5/c558c20572f7/20261225T114949Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "774d3d0d4ef4f01950a8185c2048ee3cb03f1321edc5d75cef142bc942e71792",
  "url": "https://dl.ndl.go.jp/pid/965798/1/311"
 }

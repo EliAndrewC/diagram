@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-22T22:08:58+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/767100/1/94",
+ "captured": "2026-12-25T11:35:31+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/767100/R0000094/full/2400,/0/default.jpg",
  "first": "d5/d54cdf55c53a/20261222T220851Z",
  "gm_copies": [],
  "keys": [
@@ -11,9 +11,9 @@
   "0419-what-did-a-hired-porter-cost-in-china.notes.html"
  ],
  "outcome": "archived",
- "path": "d5/d54cdf55c53a/20261222T220851Z",
+ "path": "d5/d54cdf55c53a/20261225T113531Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "1d6a02abf897b81b81c4e1234de162c1eb14351e075412be81b85beb317d8d6d",
  "url": "https://dl.ndl.go.jp/pid/767100/1/94"
 }

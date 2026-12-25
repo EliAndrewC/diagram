@@ -1,5 +1,5 @@
 {
- "captured": "2026-12-23T04:00:16+00:00",
+ "captured": "2026-12-25T11:34:25+00:00",
  "final_url": "https://dl.ndl.go.jp/pid/3450592",
  "first": "e6/e6adceacb57d/20261223T040012Z",
  "gm_copies": [],
@@ -7,9 +7,9 @@
   "jinson-ki-1478-ndl"
  ],
  "notes": [],
- "outcome": "archived",
- "path": "e6/e6adceacb57d/20261223T040012Z",
- "reason": "",
+ "outcome": "partial",
+ "path": "e6/e6adceacb57d/20261225T113424Z",
+ "reason": "a viewer, not the page it shows: its address names no one page",
  "revision": "",
  "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
  "url": "https://dl.ndl.go.jp/pid/3450592"

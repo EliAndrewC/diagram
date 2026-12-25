@@ -2,7 +2,8 @@
 //
 // - `url <u> [--key K] [--file F]`: archives one URL now (`make archive URL=`), from the file a session downloaded where the site does not
 //   serve it. `make reserve` calls [`archive_one`] itself.
-// - `backfill [--workers N]`: archives every cited URL still owed a copy, and can be stopped and run again (`make archive-sources`).
+// - `backfill [--workers N] [--kept TABLE]`: archives every cited URL still owed a copy, and can be stopped and run again (`make
+//   archive-sources`); the table names page pictures downloaded already (`viewer.rs`, `kept_pictures`).
 // - `report`: the coverage table; fetches nothing (`make archive-sources REPORT=1`).
 // - `gm-copies`: copies the GM's matched files in and names them in their rows (`make archive-sources GM=1`).
 //
@@ -219,7 +220,7 @@ pub fn cli_with(args: &[String], cwd: &Path, reach: &Reach<'_>) -> Reply {
             }
         }
         Some("backfill") => {
-            let p = match parse_with(rest, &[Spec::value("--workers")], 0) {
+            let p = match parse_with(rest, &[Spec::value("--workers"), Spec::value("--kept")], 0) {
                 Ok(p) => p,
                 Err(e) => return usage(&e),
             };
@@ -230,7 +231,20 @@ pub fn cli_with(args: &[String], cwd: &Path, reach: &Reach<'_>) -> Reply {
             let mut err = String::new();
             let lanes = usize::try_from(workers.max(1)).unwrap_or(1);
             let store = (reach.store)(&root);
-            match backfill(&root, lanes, start, reach.say, &mut err, &store) {
+            let kept = match p.text("--kept", "") {
+                "" => crate::viewer::Pictures::default(),
+                table => match crate::viewer::kept_pictures(Path::new(table)) {
+                    Ok(pictures) => pictures,
+                    Err(e) => return raised(String::new(), &e),
+                },
+            };
+            let start = |root: &Path| -> Result<Box<dyn Client>> {
+                Ok(Box::new(crate::viewer::Kept {
+                    inner: start(root)?,
+                    pictures: std::sync::Arc::clone(&kept),
+                }))
+            };
+            match backfill(&root, lanes, &start, reach.say, &mut err, &store) {
                 Ok(code) => reply(String::new(), err, code),
                 Err(e) => raised(String::new(), &e),
             }

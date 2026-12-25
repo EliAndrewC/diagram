@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T02:50:59+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1230204/1/401",
+ "captured": "2026-12-25T10:31:40+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1230204/R0000401/full/2400,/0/default.jpg",
  "first": "ba/ba79673c60a9/20261223T025056Z",
  "gm_copies": [],
  "keys": [
@@ -8,13 +8,13 @@
  ],
  "notes": [
   "0441-what-did-a-carpentry-repair-take-and-cost.notes.html",
-  "0443-what-did-replastering-a-wall-reroofing-and-painting-cost.notes.html",
-  "0444-what-did-a-house-cost-to-keep-up-in-a-year.notes.html"
+  "0444-what-did-a-house-cost-to-keep-up-in-a-year.notes.html",
+  "0451-what-did-reroofing-or-mending-a-roof-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "ba/ba79673c60a9/20261223T025056Z",
+ "path": "ba/ba79673c60a9/20261225T103139Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "85979d6aedfec6ccdcceda847f32de0ba6675f5c2b2cd109788868f86c35934e",
  "url": "https://dl.ndl.go.jp/pid/1230204/1/401"
 }

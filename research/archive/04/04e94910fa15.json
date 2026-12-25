@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T13:58:11+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2572264/1/11",
+ "captured": "2026-12-25T11:18:46+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572264/R0000011/full/2400,/0/default.jpg",
  "first": "04/04e94910fa15/20261223T135807Z",
  "gm_copies": [],
  "keys": [
   "shichu-torishimari-kakitome-29-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0498-what-did-borrowing-money-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "04/04e94910fa15/20261223T135807Z",
+ "path": "04/04e94910fa15/20261225T111845Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "926aed1d85d5138358088ac3e1563887ce5c4d8d27ac42693f3cfe29ad177256",
  "url": "https://dl.ndl.go.jp/pid/2572264/1/11"
 }

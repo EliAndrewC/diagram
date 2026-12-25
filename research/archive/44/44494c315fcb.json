@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T16:04:56+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1020922/1/373",
+ "captured": "2026-12-25T10:09:48+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1020922/R0000373/full/2400,/0/default.jpg",
  "first": "44/44494c315fcb/20261224T160454Z",
  "gm_copies": [],
  "keys": [
   "minamimuro-gunshi-1-ndl-1020922"
  ],
- "notes": [],
+ "notes": [
+  "0578-what-did-seed-for-a-tan-of-rice-or-cotton-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "44/44494c315fcb/20261224T160454Z",
+ "path": "44/44494c315fcb/20261225T100947Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "1728a1801103a3dd5dc4e3ede3ae96c96355ac1e5166f6d1eb14b3873fd0be97",
  "url": "https://dl.ndl.go.jp/pid/1020922/1/373"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T03:58:11+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2572602/1/56",
+ "captured": "2026-12-25T11:19:51+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572602/R0000056/full/2400,/0/default.jpg",
  "first": "36/361ce613050f/20261224T035808Z",
  "gm_copies": [],
  "keys": [
   "taisha-shirabegaki-2572602"
  ],
- "notes": [],
+ "notes": [
+  "0546-what-did-it-cost-to-buy-out-a-courtesans-contract.notes.html"
+ ],
  "outcome": "archived",
- "path": "36/361ce613050f/20261224T035808Z",
+ "path": "36/361ce613050f/20261225T111950Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "b500e75f6fe785e5654e908944f8adc769fd21635be19a1113b3a5cb1b87acc1",
  "url": "https://dl.ndl.go.jp/pid/2572602/1/56"
 }

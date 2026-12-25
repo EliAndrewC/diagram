@@ -1,18 +1,18 @@
 {
- "captured": "2026-12-24T07:19:56+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1914212/1/68",
+ "captured": "2026-12-25T10:45:54+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1914212/R0000068/full/2400,/0/default.jpg",
  "first": "56/56d52649be3e/20261224T071949Z",
  "gm_copies": [],
  "keys": [
   "hashimoto-keigaku-zenshu-1-ndl-1914212"
  ],
  "notes": [
-  "0560-what-did-a-copyist-charge-and-how-fast-did-one-write.notes.html"
+  "0571-what-did-a-copyist-charge-in-japan-and-how-fast-did-one-write.notes.html"
  ],
  "outcome": "archived",
- "path": "56/56d52649be3e/20261224T071949Z",
+ "path": "56/56d52649be3e/20261225T104553Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "25d7a5a5baab47596a11d4851db215b0a59a913fa1f5c4e7f9cd6a09b05683c9",
  "url": "https://dl.ndl.go.jp/pid/1914212/1/68"
 }

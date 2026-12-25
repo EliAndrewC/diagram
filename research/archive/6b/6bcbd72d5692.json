@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-22T19:46:23+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548630/1/213",
+ "captured": "2026-12-25T11:01:49+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548630/R0000213/full/2400,/0/default.jpg",
  "first": "6b/6bcbd72d5692/20261222T194620Z",
  "gm_copies": [],
  "keys": [
   "fujobune-shichijussatsu-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0399-what-did-a-small-boat-or-fishing-boat-cost-and-how-long-did-it-last.notes.html",
+  "0401-what-did-sails-nets-oars-and-rope-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "6b/6bcbd72d5692/20261222T194620Z",
+ "path": "6b/6bcbd72d5692/20261225T110148Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "bb49aba0911e883c6ade7c9b7fa773112ddafeb990b5ad35aaf8dfc56fb92cff",
  "url": "https://dl.ndl.go.jp/pid/2548630/1/213"
 }

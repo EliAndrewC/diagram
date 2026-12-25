@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-22T21:04:24+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1038203/1/97",
+ "captured": "2026-12-25T10:10:36+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1038203/R0000097/full/2400,/0/default.jpg",
  "first": "40/40d8465f7662/20261222T210422Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0411-what-did-a-great-net-fishery-cost-to-run-and-what-did-it-return.notes.html"
  ],
  "outcome": "archived",
- "path": "40/40d8465f7662/20261222T210422Z",
+ "path": "40/40d8465f7662/20261225T101032Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "a56c60adf82d69c2d446c34e20a1338d3c47ef8c90126f3b17849e63b90c4a1e",
  "url": "https://dl.ndl.go.jp/pid/1038203/1/97"
 }

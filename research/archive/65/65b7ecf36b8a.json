@@ -1,18 +1,18 @@
 {
- "captured": "2026-12-23T02:35:39+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2547249/1/65",
+ "captured": "2026-12-25T10:54:41+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2547249/R0000065/full/2400,/0/default.jpg",
  "first": "65/65b7ecf36b8a/20261223T023534Z",
  "gm_copies": [],
  "keys": [
   "sujikaibashi-ikken-3-ndl"
  ],
  "notes": [
-  "0443-what-did-replastering-a-wall-reroofing-and-painting-cost.notes.html"
+  "0443-what-did-replastering-walls-and-painting-woodwork-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "65/65b7ecf36b8a/20261223T023534Z",
+ "path": "65/65b7ecf36b8a/20261225T105440Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "99e48d300383e1978c8c14edc7aaf10a0fbfe6e61c824c735c9d150d9a21438b",
  "url": "https://dl.ndl.go.jp/pid/2547249/1/65"
 }

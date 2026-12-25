@@ -1,18 +1,18 @@
 {
- "captured": "2026-12-22T20:11:09+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1049492/1/479",
+ "captured": "2026-12-25T10:12:03+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1049492/R0000479/full/2400,/0/default.jpg",
  "first": "38/38f14a35e5ef/20261222T201105Z",
  "gm_copies": [],
  "keys": [
   "sakai-shishi-1929-6-ndl"
  ],
  "notes": [
-  "0406-what-did-fines-commuted-service-and-ward-levies-come-to.notes.html"
+  "0431-what-did-a-town-house-owe-its-ward-each-year.notes.html"
  ],
  "outcome": "archived",
- "path": "38/38f14a35e5ef/20261222T201105Z",
+ "path": "38/38f14a35e5ef/20261225T101201Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "8ca068391f5e4fd4888831e4b96d985326837aabd386355114031cb0ebeeec7a",
  "url": "https://dl.ndl.go.jp/pid/1049492/1/479"
 }

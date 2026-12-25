@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T13:48:18+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587413/1/27",
+ "captured": "2026-12-25T11:22:50+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587413/R0000027/full/2400,/0/default.jpg",
  "first": "87/8743f2bfdaad/20261223T134807Z",
  "gm_copies": [],
  "keys": [
@@ -8,12 +8,13 @@
  ],
  "notes": [
   "0492-what-did-iron-nails-cost.notes.html",
-  "0493-how-many-iron-nails-went-into-a-building.notes.html"
+  "0493-how-many-iron-nails-went-into-a-building.notes.html",
+  "0494-what-did-locks-keys-and-hinges-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "87/8743f2bfdaad/20261223T134807Z",
+ "path": "87/8743f2bfdaad/20261225T112250Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "804f4f28ec066c1bc84249238ba968aefe43189242ccb181511b14e3829db285",
  "url": "https://dl.ndl.go.jp/pid/2587413/1/27"
 }

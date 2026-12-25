@@ -1,16 +1,18 @@
 {
- "captured": "2026-10-25T04:39:54+00:00",
+ "captured": "2026-12-25T10:10:54+00:00",
  "final_url": "https://archive.org/details/chinesereposito10unkngoog",
  "first": "5e/5e74ecc137b1/20261025T043953Z",
  "gm_copies": [],
  "keys": [
   "chinese-repository-vol1-1832"
  ],
- "notes": [],
- "outcome": "archived",
- "path": "5e/5e74ecc137b1/20261025T043953Z",
- "reason": "",
+ "notes": [
+  "0289-what-was-a-tael-a-string-of-cash-and-a-chinese-dollar-worth-in-silver.notes.html"
+ ],
+ "outcome": "partial",
+ "path": "5e/5e74ecc137b1/20261225T101052Z",
+ "reason": "a viewer, not the page it shows: its address names no one page",
  "revision": "",
- "sha256": "f6051d55559eb6c2acc209e4bd0b79d3102f673a6ef387bd813ce60949f3390a",
+ "sha256": "7b0a22f08767a1c368296bf8e4a156525c5f592b387ee2b7fa9821b2a810b3f3",
  "url": "https://archive.org/details/chinesereposito10unkngoog"
 }

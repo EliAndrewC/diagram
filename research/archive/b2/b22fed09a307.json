@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T15:18:57+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2560709/1/26",
+ "captured": "2026-12-25T11:11:41+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2560709/R0000026/full/2400,/0/default.jpg",
  "first": "b2/b22fed09a307/20261223T151852Z",
  "gm_copies": [],
  "keys": [
   "horimono-saiku-hikae-1862-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0495-what-did-a-doctor-his-medicine-and-a-midwife-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "b2/b22fed09a307/20261223T151852Z",
+ "path": "b2/b22fed09a307/20261225T111140Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "f3ee47bf136752617e94da707a9f8b9a345d9f6ed57b02d9070563e3b4dc9cf1",
  "url": "https://dl.ndl.go.jp/pid/2560709/1/26"
 }

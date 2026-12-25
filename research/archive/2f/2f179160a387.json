@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T11:15:29+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1213869/1/144",
+ "captured": "2026-12-25T10:28:11+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1213869/R0000144/full/2400,/0/default.jpg",
  "first": "2f/2f179160a387/20261224T111526Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0570-how-were-thief-takers-and-informers-paid.notes.html"
  ],
  "outcome": "archived",
- "path": "2f/2f179160a387/20261224T111526Z",
+ "path": "2f/2f179160a387/20261225T102810Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "cd139faad11867c39a24ac4c0096aeae6ee1c3de7748da9500ad53e389d0c3fb",
  "url": "https://dl.ndl.go.jp/pid/1213869/1/144"
 }

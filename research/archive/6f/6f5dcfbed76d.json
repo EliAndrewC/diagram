@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T21:13:33+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/786945/1/56",
+ "captured": "2026-12-25T11:36:32+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/786945/R0000056/full/2400,/0/default.jpg",
  "first": "6f/6f5dcfbed76d/20261222T211331Z",
  "gm_copies": [],
  "keys": [
   "zenkoku-minji-kanrei-ruishu"
  ],
- "notes": [],
+ "notes": [
+  "0391-what-did-a-wedding-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "6f/6f5dcfbed76d/20261222T211331Z",
+ "path": "6f/6f5dcfbed76d/20261225T113631Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "5e355cf84358fd447e2f7f388d3dcba99b1b073442b37e9acd72b0af6c993e50",
  "url": "https://dl.ndl.go.jp/pid/786945/1/56"
 }

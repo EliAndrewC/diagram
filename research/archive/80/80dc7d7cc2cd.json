@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T00:05:45+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2536565/1/7",
+ "captured": "2026-12-25T10:53:03+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2536565/R0000007/full/2400,/0/default.jpg",
  "first": "80/80dc7d7cc2cd/20261223T000538Z",
  "gm_copies": [],
  "keys": [
   "chukan-manroku-24-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0406-what-did-fines-commuted-service-and-ward-levies-come-to.notes.html"
+ ],
  "outcome": "archived",
- "path": "80/80dc7d7cc2cd/20261223T000538Z",
+ "path": "80/80dc7d7cc2cd/20261225T105302Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "9629a1dd43addb87bb4bbef28d64cbb3d32d95c07e9bfc29088777879de34e93",
  "url": "https://dl.ndl.go.jp/pid/2536565/1/7"
 }

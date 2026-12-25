@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T06:01:39+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1171214/1/47",
+ "captured": "2026-12-25T10:18:49+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1171214/R0000047/full/2400,/0/default.jpg",
  "first": "23/233ffbefd5ec/20261224T060136Z",
  "gm_copies": [],
  "keys": [
   "kinsei-chiho-keizai-shiryo-6-ndl-1171214"
  ],
- "notes": [],
+ "notes": [
+  "0555-what-did-ink-sticks-brushes-and-inkstones-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "23/233ffbefd5ec/20261224T060136Z",
+ "path": "23/233ffbefd5ec/20261225T101848Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "61e85121b24b7cfe0b0ae3c5e0baee67ceeab24e3106026f2b7ef33e838d7d4a",
  "url": "https://dl.ndl.go.jp/pid/1171214/1/47"
 }

@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-22T19:50:49+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1210372/1/254",
+ "captured": "2026-12-25T10:26:51+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1210372/R0000254/full/2400,/0/default.jpg",
  "first": "70/7009c732be3b/20261222T195049Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0398-what-did-boats-pay-the-lord-or-the-state.notes.html"
  ],
  "outcome": "archived",
- "path": "70/7009c732be3b/20261222T195049Z",
+ "path": "70/7009c732be3b/20261225T102649Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "841f19d2956df7014d0ed0f1c49dadd7c502fce56b2c457e3d1594ea07783b39",
  "url": "https://dl.ndl.go.jp/pid/1210372/1/254"
 }

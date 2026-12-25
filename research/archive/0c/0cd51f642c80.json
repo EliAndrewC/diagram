@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T20:24:05+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1047130/1/36",
+ "captured": "2026-12-25T10:11:27+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1047130/R0000036/full/2400,/0/default.jpg",
  "first": "0c/0cd51f642c80/20261223T202401Z",
  "gm_copies": [],
  "keys": [
   "satsuma-gumi-1938-ndl-1047130"
  ],
- "notes": [],
+ "notes": [
+  "0533-what-did-a-packet-of-medicine-cost-and-what-did-a-household-spend.notes.html"
+ ],
  "outcome": "archived",
- "path": "0c/0cd51f642c80/20261223T202401Z",
+ "path": "0c/0cd51f642c80/20261225T101125Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "1b9b6c3e7b81116194521ecbe2ccd7e4bad3e131995fcaec54b5befa2058ea48",
  "url": "https://dl.ndl.go.jp/pid/1047130/1/36"
 }

@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T14:55:30+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/888927/1/173",
+ "captured": "2026-12-25T11:39:17+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/888927/R0000173/full/2400,/0/default.jpg",
  "first": "b6/b6f1377725b1/20261223T145526Z",
  "gm_copies": [],
  "keys": [
   "bakin-nikki-sho-1911-ndl-888927"
  ],
- "notes": [],
+ "notes": [
+  "0490-what-did-lamp-oil-cost.notes.html",
+  "0506-how-did-lamp-oils-compare-in-price.notes.html"
+ ],
  "outcome": "archived",
- "path": "b6/b6f1377725b1/20261223T145526Z",
+ "path": "b6/b6f1377725b1/20261225T113916Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "9f036c43face07c198e1d1ffc294ab301f17ac66f8b874d5566d8fdc9b6e9d7b",
  "url": "https://dl.ndl.go.jp/pid/888927/1/173"
 }

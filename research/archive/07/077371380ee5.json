@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T15:59:02+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/897691/1/31",
+ "captured": "2026-12-25T11:40:02+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/897691/R0000031/full/2400,/0/default.jpg",
  "first": "07/077371380ee5/20261223T155900Z",
  "gm_copies": [],
  "keys": [],
@@ -8,9 +8,9 @@
   "0479-how-did-a-creditor-collect-a-debt-in-japan.notes.html"
  ],
  "outcome": "archived",
- "path": "07/077371380ee5/20261223T155900Z",
+ "path": "07/077371380ee5/20261225T114001Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "3338f727eed87e06d76b748460d684130162f784013375c7ab05f87b78034d08",
  "url": "https://dl.ndl.go.jp/pid/897691/1/31"
 }

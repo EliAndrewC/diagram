@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-22T16:36:48+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2592394/1/30",
+ "captured": "2026-12-25T11:32:10+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2592394/R0000030/full/2400,/0/default.jpg",
  "first": "47/4718bb76ff40/20261222T163603Z",
  "gm_copies": [],
  "keys": [
   "morisada-manko-5-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0378-what-did-a-food-stall-keeper-earn.notes.html",
+  "0424-what-did-a-peddler-and-a-small-shopkeeper-earn.notes.html"
+ ],
  "outcome": "archived",
- "path": "47/4718bb76ff40/20261222T163603Z",
+ "path": "47/4718bb76ff40/20261225T113209Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "ae438df8607057c927305762a6f59adeb786578df3fe26da3fa1a79645e45054",
  "url": "https://dl.ndl.go.jp/pid/2592394/1/30"
 }

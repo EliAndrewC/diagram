@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T04:01:26+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2547688/1/48",
+ "captured": "2026-12-25T10:55:53+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2547688/R0000048/full/2400,/0/default.jpg",
  "first": "8f/8fba5ca2688e/20261223T040123Z",
  "gm_copies": [],
  "keys": [
   "goniyo-basho-tomecho-1-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0451-what-did-reroofing-or-mending-a-roof-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "8f/8fba5ca2688e/20261223T040123Z",
+ "path": "8f/8fba5ca2688e/20261225T105550Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "97e67fbc47419e403b53a2412b4c7e0e65bb8eba6e2b90d61490675dca0725f5",
  "url": "https://dl.ndl.go.jp/pid/2547688/1/48"
 }

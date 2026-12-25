@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T13:21:45+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588468/1/60",
+ "captured": "2026-12-25T11:29:59+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588468/R0000060/full/2400,/0/default.jpg",
  "first": "17/17e71230c475/20261224T132140Z",
  "gm_copies": [],
  "keys": [
   "shichu-torishimari-ruishu-276-ndl-2588468"
  ],
- "notes": [],
+ "notes": [
+  "0570-how-were-thief-takers-and-informers-paid.notes.html"
+ ],
  "outcome": "archived",
- "path": "17/17e71230c475/20261224T132140Z",
+ "path": "17/17e71230c475/20261225T112958Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "7e2295806b19921de14de49ec3ef482422d0fc3f105b3af28340f77b3fd1075f",
  "url": "https://dl.ndl.go.jp/pid/2588468/1/60"
 }

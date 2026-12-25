@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T22:52:05+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2545197/1/7",
+ "captured": "2026-12-25T10:54:10+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2545197/R0000007/full/2400,/0/default.jpg",
  "first": "12/1241d10c9484/20261222T225158Z",
  "gm_copies": [],
  "keys": [
   "kumo-no-itomaki-ndl-2545197"
  ],
- "notes": [],
+ "notes": [
+  "0420-what-did-fish-cost-in-edo-and-kyoto.notes.html"
+ ],
  "outcome": "archived",
- "path": "12/1241d10c9484/20261222T225158Z",
+ "path": "12/1241d10c9484/20261225T105409Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "34049cc30014662b3a2421ced648b945c5cab7be3f8fccc0a2d636100646a32d",
  "url": "https://dl.ndl.go.jp/pid/2545197/1/7"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T00:57:43+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2561883/1/91",
+ "captured": "2026-12-25T11:15:35+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2561883/R0000091/full/2400,/0/default.jpg",
  "first": "1b/1b818f9d3c8e/20261223T005738Z",
  "gm_copies": [],
  "keys": [
   "nenroku-203-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0432-what-did-a-province-levy-or-a-lords-service-money-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "1b/1b818f9d3c8e/20261223T005738Z",
+ "path": "1b/1b818f9d3c8e/20261225T111535Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "9a519a2040f205046ac99e3be0fda81eb00369a33436fed67b6e9d759c3d7df6",
  "url": "https://dl.ndl.go.jp/pid/2561883/1/91"
 }

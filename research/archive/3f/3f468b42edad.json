@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T17:05:07+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2592915/1/67",
+ "captured": "2026-12-25T11:33:47+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2592915/R0000067/full/2400,/0/default.jpg",
  "first": "3f/3f468b42edad/20261223T170504Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0485-what-did-washing-and-re-dyeing-a-garment-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "3f/3f468b42edad/20261223T170504Z",
+ "path": "3f/3f468b42edad/20261225T113347Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "c845ca304b9c4703ac153d897db1259dbf796664988d807158c131787ca3ddde",
  "url": "https://dl.ndl.go.jp/pid/2592915/1/67"
 }

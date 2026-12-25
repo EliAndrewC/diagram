@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T11:05:44+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1281220/1/106",
+ "captured": "2026-12-25T10:36:33+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1281220/R0000106/full/2400,/0/default.jpg",
  "first": "7e/7ef5731d305c/20261223T110540Z",
  "gm_copies": [],
  "keys": [
   "kaneda-1948-kinsei-saikenho"
  ],
- "notes": [],
+ "notes": [
+  "0479-how-did-a-creditor-collect-a-debt-in-japan.notes.html",
+  "0566-how-did-the-courts-treat-a-money-suit-in-japan.notes.html"
+ ],
  "outcome": "archived",
- "path": "7e/7ef5731d305c/20261223T110540Z",
+ "path": "7e/7ef5731d305c/20261225T103632Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "62949235d311f1efd9bc0f78848e28564e20ea0f57ee7594a9f28436256ace26",
  "url": "https://dl.ndl.go.jp/pid/1281220/1/106"
 }

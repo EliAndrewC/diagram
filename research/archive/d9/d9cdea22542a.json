@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T10:03:55+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/925932/1/73",
+ "captured": "2026-12-25T11:43:26+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/925932/R0000073/full/2400,/0/default.jpg",
  "first": "d9/d9cdea22542a/20261224T100340Z",
  "gm_copies": [],
  "keys": [
   "kumano-gunshi-1923-ndl-925932"
  ],
- "notes": [],
+ "notes": [
+  "0564-what-did-polishing-and-remounting-a-sword-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "d9/d9cdea22542a/20261224T100340Z",
+ "path": "d9/d9cdea22542a/20261225T114324Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "1b00192028068055f1597ebd0bfb05d697658169b7acfe3b5f3664bf76a6d5b0",
  "url": "https://dl.ndl.go.jp/pid/925932/1/73"
 }

@@ -1,6 +1,6 @@
 {
- "captured": "2026-10-19T21:36:50+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/899934/1/370",
+ "captured": "2026-12-25T11:41:15+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/899934/R0000370/full/2400,/0/default.jpg",
  "first": "5c/5c577c54bf0a/20261019T213649Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0270-what-did-a-shrines-metal-furnishings-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "5c/5c577c54bf0a/20261019T213649Z",
+ "path": "5c/5c577c54bf0a/20261225T114114Z",
  "reason": "",
  "revision": "",
- "sha256": "9464957293e820db57d597624e2797b50402f0c3434d62d6de9d656f7a187b4f",
+ "sha256": "cf5f5bcdccbf02cb918386c5fa9563d0d0311e8f8b396714b5208c084f9afbc3",
  "url": "https://dl.ndl.go.jp/pid/899934/1/370"
 }

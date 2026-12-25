@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T08:03:00+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/969719/1/44",
+ "captured": "2026-12-25T11:50:03+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/969719/R0000044/full/2400,/0/default.jpg",
  "first": "b7/b735df6c8106/20261224T080259Z",
  "gm_copies": [],
- "keys": [],
+ "keys": [
+  "yamagata-keizai-shiryo-ndl-969719"
+ ],
  "notes": [
   "0564-what-did-polishing-and-remounting-a-sword-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "b7/b735df6c8106/20261224T080259Z",
+ "path": "b7/b735df6c8106/20261225T115002Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "68b917ab4646508b2a33aa18d78d5aa5e4685ca592378cdea04b19f6c916d1ea",
  "url": "https://dl.ndl.go.jp/pid/969719/1/44"
 }

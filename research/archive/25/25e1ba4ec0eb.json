@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T00:57:59+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2576974/1/83",
+ "captured": "2026-12-25T11:20:40+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2576974/R0000083/full/2400,/0/default.jpg",
  "first": "25/25e1ba4ec0eb/20261223T005758Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0432-what-did-a-province-levy-or-a-lords-service-money-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "25/25e1ba4ec0eb/20261223T005758Z",
+ "path": "25/25e1ba4ec0eb/20261225T112039Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "979a9f777270aba1fdd65c23e03c10e83e5925bb1884527bfa480f5beb5be13d",
  "url": "https://dl.ndl.go.jp/pid/2576974/1/83"
 }

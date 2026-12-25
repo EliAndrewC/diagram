@@ -1,18 +1,18 @@
 {
- "captured": "2026-12-23T20:04:27+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/980475/1/447",
+ "captured": "2026-12-25T11:52:13+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/980475/R0000447/full/2400,/0/default.jpg",
  "first": "33/3328561e9d44/20261223T200427Z",
  "gm_copies": [],
  "keys": [
   "osaka-shishi-1"
  ],
  "notes": [
-  "0526-what-did-a-bowl-of-noodles-and-a-cheap-set-meal-cost.notes.html"
+  "0535-what-did-a-cheap-set-meal-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "33/3328561e9d44/20261223T200427Z",
+ "path": "33/3328561e9d44/20261225T115212Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "5984ccf0449f9a21d8ecdb87468bed948e209526aca1af6633d468cbddb14c74",
  "url": "https://dl.ndl.go.jp/pid/980475/1/447"
 }

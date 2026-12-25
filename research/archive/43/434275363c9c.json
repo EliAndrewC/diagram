@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T06:59:47+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1752432/1/270",
+ "captured": "2026-12-25T10:41:22+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1752432/R0000270/full/2400,/0/default.jpg",
  "first": "43/434275363c9c/20261224T065943Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0553-what-did-entering-a-sword-school-and-a-months-training-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "43/434275363c9c/20261224T065943Z",
+ "path": "43/434275363c9c/20261225T104119Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "71be1f337001cd62e87268d9b53244a13a2bea7ab9dc1be63ce52b7ebf0782c8",
  "url": "https://dl.ndl.go.jp/pid/1752432/1/270"
 }

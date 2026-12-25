@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T21:20:55+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/995204/1/95",
+ "captured": "2026-12-25T11:57:13+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/995204/R0000095/full/2400,/0/default.jpg",
  "first": "e1/e1ed39a14372/20261222T212052Z",
  "gm_copies": [],
  "keys": [
   "niigata-shokogyoshi-1910-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0383-what-did-a-porter-hired-privately-cost-and-earn.notes.html"
+ ],
  "outcome": "archived",
- "path": "e1/e1ed39a14372/20261222T212052Z",
+ "path": "e1/e1ed39a14372/20261225T115712Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "bd1bcdc809f65a800f7793fdc159df223438917f0dfe7e16c81d31b139ef9bfa",
  "url": "https://dl.ndl.go.jp/pid/995204/1/95"
 }

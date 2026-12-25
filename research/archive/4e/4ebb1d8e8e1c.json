@@ -1,16 +1,20 @@
 {
- "captured": "2026-12-22T19:41:07+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/946016/1/149",
+ "captured": "2026-12-25T11:44:36+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/946016/R0000149/full/2400,/0/default.jpg",
  "first": "4e/4ebb1d8e8e1c/20261222T194105Z",
  "gm_copies": [],
  "keys": [
   "awa-gun-suisan-1914"
  ],
- "notes": [],
+ "notes": [
+  "0399-what-did-a-small-boat-or-fishing-boat-cost-and-how-long-did-it-last.notes.html",
+  "0401-what-did-sails-nets-oars-and-rope-cost.notes.html",
+  "0402-what-did-a-shipwright-earn-and-how-was-a-boatyard-run.notes.html"
+ ],
  "outcome": "archived",
- "path": "4e/4ebb1d8e8e1c/20261222T194105Z",
+ "path": "4e/4ebb1d8e8e1c/20261225T114434Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "7d6d1a11ac26d5fdc5eedc0075ebc2582c26f2eaa16f4fb9b2fbd657350a2f90",
  "url": "https://dl.ndl.go.jp/pid/946016/1/149"
 }

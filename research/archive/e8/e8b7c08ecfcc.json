@@ -1,18 +1,18 @@
 {
- "captured": "2026-11-24T15:32:44+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1178389/1/9",
+ "captured": "2026-12-25T10:20:03+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1178389/R0000009/full/2400,/0/default.jpg",
  "first": "e8/e8b7c08ecfcc/20261124T153242Z",
  "gm_copies": [],
  "keys": [
   "norinsho-1931-mokutan-seisan-ido"
  ],
  "notes": [
-  "0335-what-did-an-empty-charcoal-bale-cost-and-who-wove-it.notes.html"
+  "0336-what-did-baling-charcoal-cost-after-the-edo-period.notes.html"
  ],
  "outcome": "archived",
- "path": "e8/e8b7c08ecfcc/20261124T153242Z",
+ "path": "e8/e8b7c08ecfcc/20261225T102000Z",
  "reason": "",
  "revision": "",
- "sha256": "646b443c76cafa3e142c632eb0c12477f3b1814e2763086035e7bc758dbb95df",
+ "sha256": "c00440475e93776da889d6afedfc39e8fdbe5d0bc012194bc26843b99c6dad39",
  "url": "https://dl.ndl.go.jp/pid/1178389/1/9"
 }

@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-22T21:02:29+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1216587/1/29",
+ "captured": "2026-12-25T10:28:36+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1216587/R0000029/full/2400,/0/default.jpg",
  "first": "e9/e95e4e8a30f0/20261222T210223Z",
  "gm_copies": [],
  "keys": [
   "kujukuri-amimoto-chronicle-ndl-1216587"
  ],
- "notes": [],
+ "notes": [
+  "0411-what-did-a-great-net-fishery-cost-to-run-and-what-did-it-return.notes.html",
+  "0420-what-did-fish-cost-in-edo-and-kyoto.notes.html"
+ ],
  "outcome": "archived",
- "path": "e9/e95e4e8a30f0/20261222T210223Z",
+ "path": "e9/e95e4e8a30f0/20261225T102835Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "95e05a3c554be3a0d06e5e7e848612f969f7ae67f8121df81cd4ed076edc90d0",
  "url": "https://dl.ndl.go.jp/pid/1216587/1/29"
 }

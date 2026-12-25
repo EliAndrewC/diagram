@@ -1,18 +1,16 @@
 {
- "captured": "2026-12-25T03:51:54+00:00",
+ "captured": "2026-12-25T10:09:22+00:00",
  "final_url": "https://archive.org/details/aresidenceatnag01hookgoog/page/n159/mode/1up",
  "first": "06/06c52d19f3d9/20261225T035151Z",
  "gm_copies": [],
- "keys": [
-  "hodgson-1861-nagasaki"
- ],
+ "keys": [],
  "notes": [
   "0587-what-did-a-dog-cost.notes.html"
  ],
- "outcome": "archived",
- "path": "06/06c52d19f3d9/20261225T035151Z",
- "reason": "",
+ "outcome": "partial",
+ "path": "06/06c52d19f3d9/20261225T100920Z",
+ "reason": "a viewer, not the page it shows: its address names no one page",
  "revision": "",
- "sha256": "3cb5d0d51352296532b55e950d6c758360eb0662dd0be0d04486532644e6482e",
+ "sha256": "a19b5453adfc521625ea4def56d8523c6a844e56b7c7ad8c2c474a19fcd4888f",
  "url": "https://archive.org/details/aresidenceatnag01hookgoog/page/n159/mode/1up"
 }

@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T15:51:13+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2540756/1/66",
+ "captured": "2026-12-25T10:53:51+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2540756/R0000066/full/2400,/0/default.jpg",
  "first": "f6/f6e0085ba5dd/20261223T155110Z",
  "gm_copies": [],
  "keys": [
   "furugi-donya-kyuki-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0477-what-did-mending-clothes-cost-and-who-did-it.notes.html",
+  "0486-what-did-used-clothes-cost-in-japan-and-who-bought-them.notes.html"
+ ],
  "outcome": "archived",
- "path": "f6/f6e0085ba5dd/20261223T155110Z",
+ "path": "f6/f6e0085ba5dd/20261225T105351Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "649c9eb3a77ab935840e1d9fc0678fb30d07fdc274a0c712d29561b04544f05a",
  "url": "https://dl.ndl.go.jp/pid/2540756/1/66"
 }

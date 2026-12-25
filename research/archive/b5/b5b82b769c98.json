@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T14:22:55+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587071/1/22",
+ "captured": "2026-12-25T11:21:47+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587071/R0000022/full/2400,/0/default.jpg",
  "first": "b5/b5b82b769c98/20261224T142243Z",
  "gm_copies": [],
  "keys": [
   "machikaisho-ikken-kakitome-ndl-2587071"
  ],
- "notes": [],
+ "notes": [
+  "0574-what-did-a-town-pay-its-night-watchman-and-its-watch-house.notes.html"
+ ],
  "outcome": "archived",
- "path": "b5/b5b82b769c98/20261224T142243Z",
+ "path": "b5/b5b82b769c98/20261225T112146Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "d3888b6272d8a25ae3c906f8fe836576562abf4bee5b4dfbcb2cab24ab043a12",
  "url": "https://dl.ndl.go.jp/pid/2587071/1/22"
 }

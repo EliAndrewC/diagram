@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T04:31:38+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2560846/1/35",
+ "captured": "2026-12-25T11:13:19+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2560846/R0000035/full/2400,/0/default.jpg",
  "first": "e6/e66a5f6368a9/20261223T043134Z",
  "gm_copies": [],
  "keys": [
   "suo-fudoki-ndl-2560846"
  ],
- "notes": [],
+ "notes": [
+  "0438-how-seasonal-was-fishing-and-what-did-fishermen-do-the-rest-of-the-year.notes.html"
+ ],
  "outcome": "archived",
- "path": "e6/e66a5f6368a9/20261223T043134Z",
+ "path": "e6/e66a5f6368a9/20261225T111318Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "8040398b5b2c0126f505bb0415a044a4fa9664cdf071316950bb5cbaf4543820",
  "url": "https://dl.ndl.go.jp/pid/2560846/1/35"
 }

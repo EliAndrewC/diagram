@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T11:08:09+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/949623/1/97",
+ "captured": "2026-12-25T11:45:30+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/949623/R0000097/full/2400,/0/default.jpg",
  "first": "7f/7f8fe4ce88f4/20261223T110806Z",
  "gm_copies": [],
  "keys": [
   "chonin-koken-roku-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0480-what-happened-in-japan-when-a-debtor-could-not-pay.notes.html"
+ ],
  "outcome": "archived",
- "path": "7f/7f8fe4ce88f4/20261223T110806Z",
+ "path": "7f/7f8fe4ce88f4/20261225T114530Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "1bbf974b63f9dda2062184711cce9e8525ca502038ccd6d5f5c3c2d762fb9e51",
  "url": "https://dl.ndl.go.jp/pid/949623/1/97"
 }

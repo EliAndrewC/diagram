@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T21:12:23+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/897706/1/22",
+ "captured": "2026-12-25T11:40:30+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/897706/R0000022/full/2400,/0/default.jpg",
  "first": "aa/aaa68aaa4517/20261223T211220Z",
  "gm_copies": [],
  "keys": [
   "koji-ruien-bakueki-897706"
  ],
- "notes": [],
+ "notes": [
+  "0529-what-was-staked-at-dice-and-what-did-the-house-take.notes.html"
+ ],
  "outcome": "archived",
- "path": "aa/aaa68aaa4517/20261223T211220Z",
+ "path": "aa/aaa68aaa4517/20261225T114029Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "d882b18b7b420f9905e4d6dab80401d916e8c616ed83bc31fe0e6f524296ea5c",
  "url": "https://dl.ndl.go.jp/pid/897706/1/22"
 }

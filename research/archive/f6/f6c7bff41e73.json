@@ -1,18 +1,16 @@
 {
- "captured": "2026-12-23T15:57:33+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1230041/1/228",
+ "captured": "2026-12-25T10:29:38+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1230041/R0000228/full/2400,/0/default.jpg",
  "first": "f6/f6c7bff41e73/20261223T155731Z",
  "gm_copies": [],
- "keys": [
-  "aichi-kenshi-2-ndl"
- ],
+ "keys": [],
  "notes": [
   "0504-who-was-in-debt-in-japan-and-how-deep.notes.html"
  ],
  "outcome": "archived",
- "path": "f6/f6c7bff41e73/20261223T155731Z",
+ "path": "f6/f6c7bff41e73/20261225T102937Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "10639d6f33176b5b55f91677d23f2603b37b86122bbc68ced0d426815d6d5b21",
  "url": "https://dl.ndl.go.jp/pid/1230041/1/228"
 }

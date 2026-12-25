@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T22:02:21+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/950887/1/98",
+ "captured": "2026-12-25T11:46:06+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/950887/R0000098/full/2400,/0/default.jpg",
  "first": "2a/2a1b31049ca5/20261222T220217Z",
  "gm_copies": [],
  "keys": [
   "wagaie-wagahan-ndl-950887"
  ],
- "notes": [],
+ "notes": [
+  "0414-what-did-fish-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "2a/2a1b31049ca5/20261222T220217Z",
+ "path": "2a/2a1b31049ca5/20261225T114604Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "2c4341d0fb83c440235bd1085eec70f3ac5792e7d4c6ecf63befff439ed30580",
  "url": "https://dl.ndl.go.jp/pid/950887/1/98"
 }

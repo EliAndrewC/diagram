@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T05:25:19+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2550421/1/19",
+ "captured": "2026-12-25T11:10:10+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2550421/R0000019/full/2400,/0/default.jpg",
  "first": "c9/c9b90cebe11c/20261224T052514Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0555-what-did-ink-sticks-brushes-and-inkstones-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "c9/c9b90cebe11c/20261224T052514Z",
+ "path": "c9/c9b90cebe11c/20261225T111010Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "6b07b8419eda7a26704bdfa15e763d951fadb5af0a2ccbdcf1854483cbc666cb",
  "url": "https://dl.ndl.go.jp/pid/2550421/1/19"
 }

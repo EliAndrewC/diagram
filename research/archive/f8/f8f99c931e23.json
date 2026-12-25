@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T04:51:39+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1915649/1/454",
+ "captured": "2026-12-25T10:46:31+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1915649/R0000454/full/2400,/0/default.jpg",
  "first": "f8/f8f99c931e23/20261224T045137Z",
  "gm_copies": [],
  "keys": [
   "tokyo-shishiko-hensai-3-ndl-1915649"
  ],
- "notes": [],
+ "notes": [
+  "0555-what-did-ink-sticks-brushes-and-inkstones-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "f8/f8f99c931e23/20261224T045137Z",
+ "path": "f8/f8f99c931e23/20261225T104630Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "879e3c8e6d39ffffdfb758fdf32ec3c93922c025f6f93091d698c3fa768a58ba",
  "url": "https://dl.ndl.go.jp/pid/1915649/1/454"
 }

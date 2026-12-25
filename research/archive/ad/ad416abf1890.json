@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T18:01:24+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/948828/1/129",
+ "captured": "2026-12-25T11:45:04+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/948828/R0000129/full/2400,/0/default.jpg",
  "first": "ad/ad416abf1890/20261223T180120Z",
  "gm_copies": [],
  "keys": [
   "ukiyo-no-arisama-ndl-948828"
  ],
- "notes": [],
+ "notes": [
+  "0523-what-did-sandals-and-clogs-cost-and-how-long-did-straw-sandals-last.notes.html"
+ ],
  "outcome": "archived",
- "path": "ad/ad416abf1890/20261223T180120Z",
+ "path": "ad/ad416abf1890/20261225T114504Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "0cc331bb607f18b40062088c30af634516e7f536c4defef5135c334dd3c6d70a",
  "url": "https://dl.ndl.go.jp/pid/948828/1/129"
 }

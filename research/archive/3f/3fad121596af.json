@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-24T07:08:45+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2572794/1/27",
+ "captured": "2026-12-25T11:20:11+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572794/R0000027/full/2400,/0/default.jpg",
  "first": "3f/3fad121596af/20261224T070841Z",
  "gm_copies": [],
  "keys": [
   "kyoho-senyo-ruishu-39-ndl-2572794"
  ],
- "notes": [],
+ "notes": [
+  "0305-what-did-a-book-cost-to-buy-to-borrow-and-to-have-copied.notes.html",
+  "0559-what-did-a-woodblock-edition-cost-to-carve-print-and-bind.notes.html"
+ ],
  "outcome": "archived",
- "path": "3f/3fad121596af/20261224T070841Z",
+ "path": "3f/3fad121596af/20261225T112010Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "bfbf926b73f12529e500d94f22270d9163fbcc5fbb34978ba3d87ca1976b5c6f",
  "url": "https://dl.ndl.go.jp/pid/2572794/1/27"
 }

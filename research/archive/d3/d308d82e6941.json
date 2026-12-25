@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T04:05:14+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588319/1/44",
+ "captured": "2026-12-25T11:28:40+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588319/R0000044/full/2400,/0/default.jpg",
  "first": "d3/d308d82e6941/20261223T040511Z",
  "gm_copies": [],
  "keys": [
   "nenban-toriatsukai-1-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0444-what-did-a-house-cost-to-keep-up-in-a-year.notes.html"
+ ],
  "outcome": "archived",
- "path": "d3/d308d82e6941/20261223T040511Z",
+ "path": "d3/d308d82e6941/20261225T112840Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "a43879125603bd32ce13a6c20efb78be4b2f6ac71bf9169fe7c9d409ccfc5a73",
  "url": "https://dl.ndl.go.jp/pid/2588319/1/44"
 }

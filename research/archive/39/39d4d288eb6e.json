@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T17:37:24+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548336/1/50",
+ "captured": "2026-12-25T10:56:54+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548336/R0000050/full/2400,/0/default.jpg",
  "first": "39/39d4d288eb6e/20261223T173721Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0517-what-did-a-tatami-mat-cost-new-and-re-covered.notes.html"
  ],
  "outcome": "archived",
- "path": "39/39d4d288eb6e/20261223T173721Z",
+ "path": "39/39d4d288eb6e/20261225T105654Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "e8070f63f7694a464dfa41db1807b7f39de362f8d4af74abf922008672696ef5",
  "url": "https://dl.ndl.go.jp/pid/2548336/1/50"
 }

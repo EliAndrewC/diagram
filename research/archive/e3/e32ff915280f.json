@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T13:55:55+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1230204/1/165",
+ "captured": "2026-12-25T10:30:14+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1230204/R0000165/full/2400,/0/default.jpg",
  "first": "e3/e32ff915280f/20261223T135544Z",
  "gm_copies": [],
- "keys": [],
+ "keys": [
+  "inari-jinja-shiryo-7-ndl"
+ ],
  "notes": [
   "0493-how-many-iron-nails-went-into-a-building.notes.html"
  ],
  "outcome": "archived",
- "path": "e3/e32ff915280f/20261223T135544Z",
+ "path": "e3/e32ff915280f/20261225T103013Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "86d2471bbf16dbc9a4a5b5a413e4bc7b79022cdd1aa4f01e4daab36c3696489f",
  "url": "https://dl.ndl.go.jp/pid/1230204/1/165"
 }

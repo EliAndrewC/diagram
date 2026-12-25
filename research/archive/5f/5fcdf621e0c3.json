@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T03:59:45+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2589614/1/16",
+ "captured": "2026-12-25T11:32:02+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2589614/R0000016/full/2400,/0/default.jpg",
  "first": "5f/5fcdf621e0c3/20261224T035940Z",
  "gm_copies": [],
  "keys": [
   "yoshiwara-kosho-2589614"
  ],
- "notes": [],
+ "notes": [
+  "0546-what-did-it-cost-to-buy-out-a-courtesans-contract.notes.html"
+ ],
  "outcome": "archived",
- "path": "5f/5fcdf621e0c3/20261224T035940Z",
+ "path": "5f/5fcdf621e0c3/20261225T113201Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "d45de41f38f49726a75f6ea25284df873c4c0f3ea6ddbd12c21fbdc4e67cefcb",
  "url": "https://dl.ndl.go.jp/pid/2589614/1/16"
 }

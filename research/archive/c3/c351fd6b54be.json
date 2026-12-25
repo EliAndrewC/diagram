@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T20:29:49+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/950911/1/447",
+ "captured": "2026-12-25T11:46:36+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/950911/R0000447/full/2400,/0/default.jpg",
  "first": "c3/c351fd6b54be/20261222T202945Z",
  "gm_copies": [],
  "keys": [
   "akita-kenshi-2-1917-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0384-what-did-a-palanquin-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "c3/c351fd6b54be/20261222T202945Z",
+ "path": "c3/c351fd6b54be/20261225T114634Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "db538d13a0d064d0e0975b15e8699fb355620fc600922187e67192d14c74aabc",
  "url": "https://dl.ndl.go.jp/pid/950911/1/447"
 }

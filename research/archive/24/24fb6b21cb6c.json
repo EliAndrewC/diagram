@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T02:28:57+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548857/1/302",
+ "captured": "2026-12-25T11:07:35+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548857/R0000302/full/2400,/0/default.jpg",
  "first": "24/24fb6b21cb6c/20261223T022849Z",
  "gm_copies": [],
  "keys": [
   "shoshiki-shirabe-32-ndl-2548857"
  ],
- "notes": [],
+ "notes": [
+  "0413-what-did-dried-salted-and-fertilizer-fish-cost-and-how-far-did-it-go.notes.html"
+ ],
  "outcome": "archived",
- "path": "24/24fb6b21cb6c/20261223T022849Z",
+ "path": "24/24fb6b21cb6c/20261225T110734Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "5e7d7c6c470f6d5ce07039459775878c117fba7f14a5b2903dfd442d696f3b39",
  "url": "https://dl.ndl.go.jp/pid/2548857/1/302"
 }

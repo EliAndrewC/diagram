@@ -1,14 +1,18 @@
 {
- "captured": "2026-12-23T01:53:54+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2560847/1/133",
+ "captured": "2026-12-25T11:13:46+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2560847/R0000133/full/2400,/0/default.jpg",
  "first": "1f/1fe52f332ea5/20261223T015346Z",
  "gm_copies": [],
- "keys": [],
- "notes": [],
+ "keys": [
+  "suo-fudoki-ndl-2560847"
+ ],
+ "notes": [
+  "0440-what-did-the-women-of-fishing-villages-earn.notes.html"
+ ],
  "outcome": "archived",
- "path": "1f/1fe52f332ea5/20261223T015346Z",
+ "path": "1f/1fe52f332ea5/20261225T111345Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "e4f77a2ddb02e87654d14baed590582ee0e211b626c174df27fa23395970f7e9",
  "url": "https://dl.ndl.go.jp/pid/2560847/1/133"
 }

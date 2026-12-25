@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-23T11:17:29+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/949623/1/104",
+ "captured": "2026-12-25T11:45:28+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/949623/R0000104/full/2400,/0/default.jpg",
  "first": "7a/7ab20e443f46/20261223T111725Z",
  "gm_copies": [],
  "keys": [
   "chonin-koken-roku-ndl"
  ],
  "notes": [
-  "0480-what-happened-in-japan-when-a-debtor-could-not-pay.notes.html"
+  "0480-what-happened-in-japan-when-a-debtor-could-not-pay.notes.html",
+  "0502-what-interest-was-charged-in-japan-and-how-did-it-change.notes.html"
  ],
  "outcome": "archived",
- "path": "7a/7ab20e443f46/20261223T111725Z",
+ "path": "7a/7ab20e443f46/20261225T114527Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "24b8b20787a329ac892eb07aa13d169ca075a8762c2cd32f1ffda6c6a9f50380",
  "url": "https://dl.ndl.go.jp/pid/949623/1/104"
 }

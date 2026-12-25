@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T08:02:25+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2571959/1/189",
+ "captured": "2026-12-25T11:17:38+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2571959/R0000189/full/2400,/0/default.jpg",
  "first": "d1/d1796af4d133/20261224T080221Z",
  "gm_copies": [],
  "keys": [
   "yojosho-ikken-3-ndl-2571959"
  ],
- "notes": [],
+ "notes": [
+  "0517-what-did-a-tatami-mat-cost-new-and-re-covered.notes.html"
+ ],
  "outcome": "archived",
- "path": "d1/d1796af4d133/20261224T080221Z",
+ "path": "d1/d1796af4d133/20261225T111737Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "5f0a95a0023cf8002eaa131c6c42ca50aaf829067d85d50068dbcfc835764ceb",
  "url": "https://dl.ndl.go.jp/pid/2571959/1/189"
 }

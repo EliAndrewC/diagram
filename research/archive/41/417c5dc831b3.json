@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T21:12:47+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2549299/1/12",
+ "captured": "2026-12-25T11:09:11+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2549299/R0000012/full/2400,/0/default.jpg",
  "first": "41/417c5dc831b3/20261223T211238Z",
  "gm_copies": [],
  "keys": [
   "sankado-reisho-2549299"
  ],
- "notes": [],
+ "notes": [
+  "0529-what-was-staked-at-dice-and-what-did-the-house-take.notes.html"
+ ],
  "outcome": "archived",
- "path": "41/417c5dc831b3/20261223T211238Z",
+ "path": "41/417c5dc831b3/20261225T110911Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "0c0661a82cea9c6e441ca59571cb878ef33dc3008da41506d24921692ad996c3",
  "url": "https://dl.ndl.go.jp/pid/2549299/1/12"
 }

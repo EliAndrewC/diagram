@@ -1,18 +1,18 @@
 {
- "captured": "2026-12-23T16:54:45+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1261656/1/24",
+ "captured": "2026-12-25T10:34:19+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1261656/R0000024/full/2400,/0/default.jpg",
  "first": "2b/2b5ba193693f/20261223T165430Z",
  "gm_copies": [],
  "keys": [
   "kano-hyoryutan-ndl"
  ],
  "notes": [
-  "0496-what-did-a-haircut-and-a-public-bath-cost.notes.html"
+  "0521-what-did-a-haircut-and-a-public-bath-cost-in-china.notes.html"
  ],
  "outcome": "archived",
- "path": "2b/2b5ba193693f/20261223T165430Z",
+ "path": "2b/2b5ba193693f/20261225T103417Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "afeb432f9247b542672d79bdc2dbb87700bd7ab35da4cc48780b69ed6ebf8cbc",
  "url": "https://dl.ndl.go.jp/pid/1261656/1/24"
 }

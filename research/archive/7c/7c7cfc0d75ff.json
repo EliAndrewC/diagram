@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T11:13:28+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1902248/1/133",
+ "captured": "2026-12-25T10:44:18+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1902248/R0000133/full/2400,/0/default.jpg",
  "first": "7c/7c7cfc0d75ff/20261224T111326Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0569-what-reward-was-paid-for-catching-or-informing-on-a-criminal.notes.html"
  ],
  "outcome": "archived",
- "path": "7c/7c7cfc0d75ff/20261224T111326Z",
+ "path": "7c/7c7cfc0d75ff/20261225T104416Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "aafd02c346b223cd14c0920e282fed1ba68973ca6464a0785b29b0d2a8a22dfe",
  "url": "https://dl.ndl.go.jp/pid/1902248/1/133"
 }

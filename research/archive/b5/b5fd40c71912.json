@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T02:51:42+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1230204/1/402",
+ "captured": "2026-12-25T10:31:43+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1230204/R0000402/full/2400,/0/default.jpg",
  "first": "b5/b5fd40c71912/20261223T025135Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0444-what-did-a-house-cost-to-keep-up-in-a-year.notes.html"
  ],
  "outcome": "archived",
- "path": "b5/b5fd40c71912/20261223T025135Z",
+ "path": "b5/b5fd40c71912/20261225T103142Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "cae57ac88cb6f814bd2f3865fb4a3f37cd1bd65b40ec3e01ded0f8a9a6bbc02b",
  "url": "https://dl.ndl.go.jp/pid/1230204/1/402"
 }

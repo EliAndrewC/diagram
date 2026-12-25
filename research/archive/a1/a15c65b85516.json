@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T16:13:46+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1111344/1/59",
+ "captured": "2026-12-25T10:16:44+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1111344/R0000059/full/2400,/0/default.jpg",
  "first": "a1/a15c65b85516/20261223T161340Z",
  "gm_copies": [],
  "keys": [
   "jinkoki-ndl-1111344"
  ],
- "notes": [],
+ "notes": [
+  "0514-what-did-a-cooking-pot-or-kettle-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "a1/a15c65b85516/20261223T161340Z",
+ "path": "a1/a15c65b85516/20261225T101643Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "f2dd07eff70127427563334f3938c3783b010cf7f7c72a8b76147abe85c8f3af",
  "url": "https://dl.ndl.go.jp/pid/1111344/1/59"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T18:10:03+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/3432458/1/120",
+ "captured": "2026-12-25T11:34:09+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/3432458/R0000120/full/2400,/0/default.jpg",
  "first": "36/36b4889a4858/20261223T180952Z",
  "gm_copies": [],
  "keys": [
   "shimoda-consul-supplies-ndl-3432458"
  ],
- "notes": [],
+ "notes": [
+  "0518-what-did-a-futon-cost-and-re-papering-a-shoji-screen.notes.html"
+ ],
  "outcome": "archived",
- "path": "36/36b4889a4858/20261223T180952Z",
+ "path": "36/36b4889a4858/20261225T113409Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "a1bb0a031b9801d7a27702f05ecdb39abc31a2b39413e173f8648a3b85e60e86",
  "url": "https://dl.ndl.go.jp/pid/3432458/1/120"
 }

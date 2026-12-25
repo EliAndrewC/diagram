@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-23T16:30:33+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/960772/1/68",
+ "captured": "2026-12-25T11:48:29+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/960772/R0000068/full/2400,/0/default.jpg",
  "first": "62/62dac953cf5b/20261223T163031Z",
  "gm_copies": [],
  "keys": [
   "takanokaze-ndl-960772"
  ],
  "notes": [
+  "0513-what-did-needles-scissors-and-small-iron-cost.notes.html",
   "0514-what-did-a-cooking-pot-or-kettle-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "62/62dac953cf5b/20261223T163031Z",
+ "path": "62/62dac953cf5b/20261225T114828Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "807dd8906c7482de31254336b73e43697452be944250b6ce598945deeb08ef76",
  "url": "https://dl.ndl.go.jp/pid/960772/1/68"
 }

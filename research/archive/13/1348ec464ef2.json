@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T11:05:10+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587162/1/154",
+ "captured": "2026-12-25T11:22:40+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587162/R0000154/full/2400,/0/default.jpg",
  "first": "13/1348ec464ef2/20261223T110504Z",
  "gm_copies": [],
  "keys": [
   "machikaisho-98-ndl-2587162"
  ],
- "notes": [],
+ "notes": [
+  "0471-what-did-lime-plaster-and-wall-clay-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "13/1348ec464ef2/20261223T110504Z",
+ "path": "13/1348ec464ef2/20261225T112240Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "07dc2bc357f3eec92a943a25476e21a56a0de60ed6819c1ed9d359b21552e1d0",
  "url": "https://dl.ndl.go.jp/pid/2587162/1/154"
 }

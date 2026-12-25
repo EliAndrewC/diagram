@@ -1,16 +1,16 @@
 {
- "captured": "2026-12-23T11:57:54+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1242708/1/367",
+ "captured": "2026-12-25T10:33:00+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1242708/R0000367/full/2400,/0/default.jpg",
  "first": "e6/e6e9e180f7f0/20261223T115753Z",
  "gm_copies": [],
  "keys": [],
  "notes": [
-  "0472-what-did-building-timber-cost-and-what-did-floating-it-add.notes.html"
+  "0512-what-did-timber-cost-near-the-forest-in-japan.notes.html"
  ],
  "outcome": "archived",
- "path": "e6/e6e9e180f7f0/20261223T115753Z",
+ "path": "e6/e6e9e180f7f0/20261225T103259Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "4d86a51b671993e5afc655f0c5a4807e922efb0d741d9bc5efcc6620c66f75e1",
  "url": "https://dl.ndl.go.jp/pid/1242708/1/367"
 }

@@ -1,18 +1,16 @@
 {
- "captured": "2026-12-23T15:49:25+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2550236/1/65",
+ "captured": "2026-12-25T11:09:51+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2550236/R0000065/full/2400,/0/default.jpg",
  "first": "40/407ccd44a788/20261223T154923Z",
  "gm_copies": [],
- "keys": [
-  "oshioki-reiruishu-2550236"
- ],
+ "keys": [],
  "notes": [
   "0486-what-did-used-clothes-cost-in-japan-and-who-bought-them.notes.html"
  ],
  "outcome": "archived",
- "path": "40/407ccd44a788/20261223T154923Z",
+ "path": "40/407ccd44a788/20261225T110950Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "e24257c4afa89fcb2ec20555d3342871cf28275628566126fde11b21e9f7912c",
  "url": "https://dl.ndl.go.jp/pid/2550236/1/65"
 }

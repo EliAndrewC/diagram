@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T14:54:22+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587413/1/26",
+ "captured": "2026-12-25T11:22:50+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587413/R0000026/full/2400,/0/default.jpg",
  "first": "9a/9a11f6d5a52c/20261223T145417Z",
  "gm_copies": [],
  "keys": [
@@ -11,9 +11,9 @@
   "0493-how-many-iron-nails-went-into-a-building.notes.html"
  ],
  "outcome": "archived",
- "path": "9a/9a11f6d5a52c/20261223T145417Z",
+ "path": "9a/9a11f6d5a52c/20261225T112250Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "688ef303092912c68a9bc174d6d04a550ee8a131ca919688805410846d3f9e39",
  "url": "https://dl.ndl.go.jp/pid/2587413/1/26"
 }

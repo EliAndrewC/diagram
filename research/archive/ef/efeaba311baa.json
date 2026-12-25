@@ -1,18 +1,16 @@
 {
- "captured": "2026-12-23T11:21:01+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/786945/1/256",
+ "captured": "2026-12-25T11:36:19+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/786945/R0000256/full/2400,/0/default.jpg",
  "first": "ef/efeaba311baa/20261223T112057Z",
  "gm_copies": [],
- "keys": [
-  "zenkoku-minji-kanrei-ruishu"
- ],
+ "keys": [],
  "notes": [
   "0480-what-happened-in-japan-when-a-debtor-could-not-pay.notes.html"
  ],
  "outcome": "archived",
- "path": "ef/efeaba311baa/20261223T112057Z",
+ "path": "ef/efeaba311baa/20261225T113618Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "1472e6ba38f612f0cbb3b6eaacbbe159aad0a024ce94d7a18f73904e34e14cd1",
  "url": "https://dl.ndl.go.jp/pid/786945/1/256"
 }

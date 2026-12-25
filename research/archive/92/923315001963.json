@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T14:25:39+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1920226/1/177",
+ "captured": "2026-12-25T10:51:08+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1920226/R0000177/full/2400,/0/default.jpg",
  "first": "92/923315001963/20261224T142537Z",
  "gm_copies": [],
  "keys": [
   "myohoji-ki-ndl-1920226"
  ],
- "notes": [],
+ "notes": [
+  "0575-what-ransom-was-paid-for-a-kidnapped-person.notes.html"
+ ],
  "outcome": "archived",
- "path": "92/923315001963/20261224T142537Z",
+ "path": "92/923315001963/20261225T105106Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "5b59117e1a67e339181d4b67cc22c6fefeeb9d4dc924f25b0eee138f22951d1e",
  "url": "https://dl.ndl.go.jp/pid/1920226/1/177"
 }

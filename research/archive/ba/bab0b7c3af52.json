@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T10:11:38+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548859/1/41",
+ "captured": "2026-12-25T11:07:49+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548859/R0000041/full/2400,/0/default.jpg",
  "first": "ba/bab0b7c3af52/20261223T101134Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0471-what-did-lime-plaster-and-wall-clay-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "ba/bab0b7c3af52/20261223T101134Z",
+ "path": "ba/bab0b7c3af52/20261225T110748Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "4e68f2e8b1d7a5d3ad0badb4bbc155a9faaf57d64b08a7de9f8035920467e7ab",
  "url": "https://dl.ndl.go.jp/pid/2548859/1/41"
 }

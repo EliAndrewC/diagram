@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-23T15:04:45+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2547665/1/14",
+ "captured": "2026-12-25T10:55:24+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2547665/R0000014/full/2400,/0/default.jpg",
  "first": "df/df6dacf5bbec/20261223T150442Z",
  "gm_copies": [],
  "keys": [
   "suiyu-ikken-ndl"
  ],
  "notes": [
-  "0490-what-did-lamp-oil-cost.notes.html"
+  "0490-what-did-lamp-oil-cost.notes.html",
+  "0506-how-did-lamp-oils-compare-in-price.notes.html"
  ],
  "outcome": "archived",
- "path": "df/df6dacf5bbec/20261223T150442Z",
+ "path": "df/df6dacf5bbec/20261225T105524Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "e044db9fac019681ab20f0280d952dd25832e05a8cf934d2826db93bf09cd3c2",
  "url": "https://dl.ndl.go.jp/pid/2547665/1/14"
 }

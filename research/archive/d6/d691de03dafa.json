@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-23T02:04:30+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2560847/1/89",
+ "captured": "2026-12-25T11:14:57+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2560847/R0000089/full/2400,/0/default.jpg",
  "first": "d6/d691de03dafa/20261223T020425Z",
  "gm_copies": [],
  "keys": [
   "suo-fudoki-ndl-2560847"
  ],
  "notes": [
+  "0437-what-did-a-fishing-household-make-in-a-year-and-how-did-that-compare-with-a-farm.notes.html",
   "0440-what-did-the-women-of-fishing-villages-earn.notes.html"
  ],
  "outcome": "archived",
- "path": "d6/d691de03dafa/20261223T020425Z",
+ "path": "d6/d691de03dafa/20261225T111457Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "4f46816b9ba05508218967da91010e501a943618ca1a8c85b5b962fa8ad76a52",
  "url": "https://dl.ndl.go.jp/pid/2560847/1/89"
 }

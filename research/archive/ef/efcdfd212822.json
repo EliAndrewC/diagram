@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T04:15:47+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2532637/1/236",
+ "captured": "2026-12-25T10:52:36+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2532637/R0000236/full/2400,/0/default.jpg",
  "first": "ef/efcdfd212822/20261224T041542Z",
  "gm_copies": [],
  "keys": [
   "edo-relief-hut-1836-ndl-2532637"
  ],
- "notes": [],
+ "notes": [
+  "0545-what-did-a-week-of-a-doctors-medicine-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "ef/efcdfd212822/20261224T041542Z",
+ "path": "ef/efcdfd212822/20261225T105235Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "bcc792272b2a54b17d0b8f2c211eb0f3d1af86ece333bf45e3200f3286326a91",
  "url": "https://dl.ndl.go.jp/pid/2532637/1/236"
 }

@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-24T07:07:01+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2572794/1/24",
+ "captured": "2026-12-25T11:20:09+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572794/R0000024/full/2400,/0/default.jpg",
  "first": "e7/e722f8c43db6/20261224T070657Z",
  "gm_copies": [],
  "keys": [
   "kyoho-senyo-ruishu-39-ndl-2572794"
  ],
- "notes": [],
+ "notes": [
+  "0559-what-did-a-woodblock-edition-cost-to-carve-print-and-bind.notes.html",
+  "0571-what-did-a-copyist-charge-in-japan-and-how-fast-did-one-write.notes.html"
+ ],
  "outcome": "archived",
- "path": "e7/e722f8c43db6/20261224T070657Z",
+ "path": "e7/e722f8c43db6/20261225T112009Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "81c2a6892ece45a0c1e07332ff4e88142d8253428081b75aeff625c535b3c46d",
  "url": "https://dl.ndl.go.jp/pid/2572794/1/24"
 }

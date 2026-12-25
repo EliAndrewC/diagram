@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T19:47:31+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2578180/1/9",
+ "captured": "2026-12-25T11:21:20+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2578180/R0000009/full/2400,/0/default.jpg",
  "first": "ae/ae77a013c68d/20261223T194729Z",
  "gm_copies": [],
  "keys": [
   "toto-roku-6-ndl-2578180"
  ],
- "notes": [],
+ "notes": [
+  "0526-what-did-a-bowl-of-noodles-cost.notes.html",
+  "0527-what-did-a-meal-at-an-ordinary-restaurant-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "ae/ae77a013c68d/20261223T194729Z",
+ "path": "ae/ae77a013c68d/20261225T112120Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "bb0afc09559bc1289f84a9794e97479cbc29493662186f1b04dc0588c18fd896",
  "url": "https://dl.ndl.go.jp/pid/2578180/1/9"
 }

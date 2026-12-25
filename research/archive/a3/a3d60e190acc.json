@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T04:27:58+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1755654/1/202",
+ "captured": "2026-12-25T10:41:42+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1755654/R0000202/full/2400,/0/default.jpg",
  "first": "a3/a3d60e190acc/20261223T042756Z",
  "gm_copies": [],
  "keys": [
   "nihonbashi-uoichiba-ndl-1755654"
  ],
- "notes": [],
+ "notes": [
+  "0449-what-the-fish-wholesalers-took-and-paid.notes.html"
+ ],
  "outcome": "archived",
- "path": "a3/a3d60e190acc/20261223T042756Z",
+ "path": "a3/a3d60e190acc/20261225T104140Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "2d3ba7640084826dfab1330b8b2bd43f5873b727ce9ac08ef863fae1ad04b1ed",
  "url": "https://dl.ndl.go.jp/pid/1755654/1/202"
 }

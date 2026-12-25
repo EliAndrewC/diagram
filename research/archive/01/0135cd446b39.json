@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T08:00:10+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1920647/1/271",
+ "captured": "2026-12-25T10:51:59+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1920647/R0000271/full/2400,/0/default.jpg",
  "first": "01/0135cd446b39/20261224T080003Z",
  "gm_copies": [],
- "keys": [],
+ "keys": [
+  "chikkyo-yohitsu-ndl"
+ ],
  "notes": [
   "0565-what-did-repairing-armor-cost-and-how-often-was-it-done.notes.html"
  ],
  "outcome": "archived",
- "path": "01/0135cd446b39/20261224T080003Z",
+ "path": "01/0135cd446b39/20261225T105159Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "ff19fe4d5584d2b2dbc26562d339a00dbd2d60c68f045a8eec19e79ba0582c77",
  "url": "https://dl.ndl.go.jp/pid/1920647/1/271"
 }

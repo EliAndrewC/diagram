@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T20:01:47+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1123957/1/219",
+ "captured": "2026-12-25T10:17:31+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1123957/R0000219/full/2400,/0/default.jpg",
  "first": "11/1197bcb03215/20261223T200147Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0527-what-did-a-meal-at-an-ordinary-restaurant-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "11/1197bcb03215/20261223T200147Z",
+ "path": "11/1197bcb03215/20261225T101730Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "a24e310c06757de62870397cd227774161fdf2b1909056a9308923350444d6db",
  "url": "https://dl.ndl.go.jp/pid/1123957/1/219"
 }

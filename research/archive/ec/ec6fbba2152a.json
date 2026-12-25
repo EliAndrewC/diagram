@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T10:04:20+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1242669/1/262",
+ "captured": "2026-12-25T10:32:51+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1242669/R0000262/full/2400,/0/default.jpg",
  "first": "ec/ec6fbba2152a/20261223T100417Z",
  "gm_copies": [],
  "keys": [
   "rinseishi-7-ndl-1242669"
  ],
- "notes": [],
+ "notes": [
+  "0512-what-did-timber-cost-near-the-forest-in-japan.notes.html"
+ ],
  "outcome": "archived",
- "path": "ec/ec6fbba2152a/20261223T100417Z",
+ "path": "ec/ec6fbba2152a/20261225T103250Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "4974e0791cca428b989836a5dbe6640631367905b8e354be59bcda37fcf371ee",
  "url": "https://dl.ndl.go.jp/pid/1242669/1/262"
 }

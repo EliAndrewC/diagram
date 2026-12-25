@@ -1,14 +1,19 @@
 {
- "captured": "2026-12-23T01:47:56+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2560847/1/37",
+ "captured": "2026-12-25T11:14:25+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2560847/R0000037/full/2400,/0/default.jpg",
  "first": "0e/0e931b1c6df7/20261223T014748Z",
  "gm_copies": [],
- "keys": [],
- "notes": [],
+ "keys": [
+  "suo-fudoki-ndl-2560847"
+ ],
+ "notes": [
+  "0438-how-seasonal-was-fishing-and-what-did-fishermen-do-the-rest-of-the-year.notes.html",
+  "0440-what-did-the-women-of-fishing-villages-earn.notes.html"
+ ],
  "outcome": "archived",
- "path": "0e/0e931b1c6df7/20261223T014748Z",
+ "path": "0e/0e931b1c6df7/20261225T111424Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "5f7762dc19e38ce2b285eead919ba5bbe063ebaa96ef7837a66bb834c892deaa",
  "url": "https://dl.ndl.go.jp/pid/2560847/1/37"
 }

@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T07:24:31+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1847094/1/237",
+ "captured": "2026-12-25T10:42:13+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1847094/R0000237/full/2400,/0/default.jpg",
  "first": "b6/b60b18c9b47d/20261224T072427Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0561-what-did-a-painting-or-a-calligraphy-from-a-known-artist-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "b6/b60b18c9b47d/20261224T072427Z",
+ "path": "b6/b60b18c9b47d/20261225T104212Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "f67371fcbadcc1144c2d6f49bd2e274964ac78662621d66093fb1b37e19d1a3e",
  "url": "https://dl.ndl.go.jp/pid/1847094/1/237"
 }

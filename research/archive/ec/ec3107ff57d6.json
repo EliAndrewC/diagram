@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T20:58:58+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2572237/1/61",
+ "captured": "2026-12-25T11:18:39+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572237/R0000061/full/2400,/0/default.jpg",
  "first": "ec/ec3107ff57d6/20261223T205856Z",
  "gm_copies": [],
  "keys": [
   "shichu-torishimari-ndl-2572237"
  ],
- "notes": [],
+ "notes": [
+  "0536-what-did-a-meal-at-a-fine-restaurant-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "ec/ec3107ff57d6/20261223T205856Z",
+ "path": "ec/ec3107ff57d6/20261225T111838Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "68a4234f72a9f04303889a5b1dfa67c4734942fd9757f3572d9669da5a3c536d",
  "url": "https://dl.ndl.go.jp/pid/2572237/1/61"
 }

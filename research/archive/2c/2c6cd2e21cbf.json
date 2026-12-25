@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T21:20:39+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/926034/1/45",
+ "captured": "2026-12-25T11:43:37+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/926034/R0000045/full/2400,/0/default.jpg",
  "first": "2c/2c6cd2e21cbf/20261223T212023Z",
  "gm_copies": [],
  "keys": [
   "santo-kyoden-1916-ndl-926034"
  ],
- "notes": [],
+ "notes": [
+  "0533-what-did-a-packet-of-medicine-cost-and-what-did-a-household-spend.notes.html"
+ ],
  "outcome": "archived",
- "path": "2c/2c6cd2e21cbf/20261223T212023Z",
+ "path": "2c/2c6cd2e21cbf/20261225T114334Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "357d9c7103806379142c9ea7bc8d43a1cca56c55ea7143887844c1480214534b",
  "url": "https://dl.ndl.go.jp/pid/926034/1/45"
 }

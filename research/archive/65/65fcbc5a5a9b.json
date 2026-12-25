@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T03:52:17+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1230149/1/402",
+ "captured": "2026-12-25T10:29:43+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1230149/R0000402/full/2400,/0/default.jpg",
  "first": "65/65fcbc5a5a9b/20261224T035214Z",
  "gm_copies": [],
  "keys": [
   "yamaguchi-sugian-1800-ise"
  ],
- "notes": [],
+ "notes": [
+  "0541-what-did-a-pilgrim-pay-at-the-shrine.notes.html"
+ ],
  "outcome": "archived",
- "path": "65/65fcbc5a5a9b/20261224T035214Z",
+ "path": "65/65fcbc5a5a9b/20261225T102943Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "930cdb9d972e3ea7ef754ea53dc9de8b24d96560e7239c4b146b64ff27c3b175",
  "url": "https://dl.ndl.go.jp/pid/1230149/1/402"
 }

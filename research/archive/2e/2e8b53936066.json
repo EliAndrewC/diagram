@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T13:59:00+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1021029/1/185",
+ "captured": "2026-12-25T10:10:07+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1021029/R0000185/full/2400,/0/default.jpg",
  "first": "2e/2e8b53936066/20261223T135854Z",
  "gm_copies": [],
  "keys": [
   "mitamura-1925-engyo-zuihitsu-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0498-what-did-borrowing-money-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "2e/2e8b53936066/20261223T135854Z",
+ "path": "2e/2e8b53936066/20261225T101003Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "ea31c3aa51ae4edde7ffcbe87986ae6c2ff24e4a39271d2ba39518291a89f6a6",
  "url": "https://dl.ndl.go.jp/pid/1021029/1/185"
 }

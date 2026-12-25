@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T19:09:43+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/926866/1/43",
+ "captured": "2026-12-25T11:43:43+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/926866/R0000043/full/2400,/0/default.jpg",
  "first": "bd/bd8c8b539a63/20261223T190941Z",
  "gm_copies": [],
  "keys": [
   "ina-shiryo-sosho-3-ndl-926866"
  ],
- "notes": [],
+ "notes": [
+  "0523-what-did-sandals-and-clogs-cost-and-how-long-did-straw-sandals-last.notes.html"
+ ],
  "outcome": "archived",
- "path": "bd/bd8c8b539a63/20261223T190941Z",
+ "path": "bd/bd8c8b539a63/20261225T114341Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "9a3c85bfab30d6769bb510347cb7dc96dbbafdf1f1362c78b9285ee3e8e131a1",
  "url": "https://dl.ndl.go.jp/pid/926866/1/43"
 }

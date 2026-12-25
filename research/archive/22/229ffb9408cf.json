@@ -1,18 +1,16 @@
 {
- "captured": "2026-12-23T13:50:38+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588495/1/29",
+ "captured": "2026-12-25T11:30:23+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588495/R0000029/full/2400,/0/default.jpg",
  "first": "22/229ffb9408cf/20261223T135031Z",
  "gm_copies": [],
- "keys": [
-  "sakai-nesage-1842-ndl"
- ],
+ "keys": [],
  "notes": [
   "0491-what-did-candles-cost-who-burned-them-and-how-did-they-compare-with-oil.notes.html"
  ],
  "outcome": "archived",
- "path": "22/229ffb9408cf/20261223T135031Z",
+ "path": "22/229ffb9408cf/20261225T113023Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "79a6ebaadef7b8b895177891d3aef441624dadf7404c185cc9c415ae4b623541",
  "url": "https://dl.ndl.go.jp/pid/2588495/1/29"
 }

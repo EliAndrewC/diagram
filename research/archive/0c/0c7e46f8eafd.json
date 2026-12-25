@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T16:09:32+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1189301/1/36",
+ "captured": "2026-12-25T10:21:37+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1189301/R0000036/full/2400,/0/default.jpg",
  "first": "0c/0c7e46f8eafd/20261223T160927Z",
  "gm_copies": [],
  "keys": [
   "shibata-nenpu-ndl-1189301"
  ],
- "notes": [],
+ "notes": [
+  "0514-what-did-a-cooking-pot-or-kettle-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "0c/0c7e46f8eafd/20261223T160927Z",
+ "path": "0c/0c7e46f8eafd/20261225T102136Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "f8c6650496c5ec2c8cc2532e39dc6134be187ab6704c4c87fc0f525ce9986a69",
  "url": "https://dl.ndl.go.jp/pid/1189301/1/36"
 }

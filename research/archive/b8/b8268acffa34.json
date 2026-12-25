@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-22T22:09:48+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/3432450/1/56",
+ "captured": "2026-12-25T11:34:08+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/3432450/R0000056/full/2400,/0/default.jpg",
  "first": "b8/b8268acffa34/20261222T220943Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0402-what-did-a-shipwright-earn-and-how-was-a-boatyard-run.notes.html"
  ],
  "outcome": "archived",
- "path": "b8/b8268acffa34/20261222T220943Z",
+ "path": "b8/b8268acffa34/20261225T113407Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "f4b2cb15c10a18f9b2869a20bcc0ffcf7567094a51b548dccbf0dc68b1d98316",
  "url": "https://dl.ndl.go.jp/pid/3432450/1/56"
 }

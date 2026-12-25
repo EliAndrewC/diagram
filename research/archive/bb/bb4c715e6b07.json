@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T08:17:31+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588438/1/50",
+ "captured": "2026-12-25T11:29:47+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588438/R0000050/full/2400,/0/default.jpg",
  "first": "bb/bb4c715e6b07/20261224T081726Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0522-what-did-chests-and-umbrellas-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "bb/bb4c715e6b07/20261224T081726Z",
+ "path": "bb/bb4c715e6b07/20261225T112946Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "e8323890f5b94be31306c0ef07e37ef2a779662f7a7f51a36699c8b0d0c7f8e5",
  "url": "https://dl.ndl.go.jp/pid/2588438/1/50"
 }

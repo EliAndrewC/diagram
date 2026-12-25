@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T03:20:34+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/796387/1/16",
+ "captured": "2026-12-25T11:36:50+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/796387/R0000016/full/2400,/0/default.jpg",
  "first": "f9/f937dc7b7684/20261223T032027Z",
  "gm_copies": [],
  "keys": [
   "naiwan-gyosei-ndl-796387"
  ],
- "notes": [],
+ "notes": [
+  "0433-how-big-was-a-fishing-village-and-how-many-stood-along-a-coast.notes.html",
+  "0434-who-had-the-right-to-fish-and-what-did-leave-to-fish-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "f9/f937dc7b7684/20261223T032027Z",
+ "path": "f9/f937dc7b7684/20261225T113649Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "1ce2e32e6a8d6852a354eede2f8c0de92d732765415bd9c17f54dac30b4f8cfc",
  "url": "https://dl.ndl.go.jp/pid/796387/1/16"
 }

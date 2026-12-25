@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T21:00:57+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/992928/1/147",
+ "captured": "2026-12-25T11:56:32+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/992928/R0000147/full/2400,/0/default.jpg",
  "first": "fa/faa3135e5a70/20261223T210056Z",
  "gm_copies": [],
  "keys": [
   "narushima-ryukyo-shinshi-ndl-992928"
  ],
- "notes": [],
+ "notes": [
+  "0537-what-did-a-party-with-entertainers-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "fa/faa3135e5a70/20261223T210056Z",
+ "path": "fa/faa3135e5a70/20261225T115631Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "76ae20774abdf769dd12bf668b142961819630cd3929a993a862c1861f1ad483",
  "url": "https://dl.ndl.go.jp/pid/992928/1/147"
 }

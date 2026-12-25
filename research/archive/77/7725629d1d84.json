@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T06:00:32+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1194331/1/88",
+ "captured": "2026-12-25T10:21:52+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1194331/R0000088/full/2400,/0/default.jpg",
  "first": "77/7725629d1d84/20261224T060029Z",
  "gm_copies": [],
  "keys": [
   "choyokan-manpitsu-1811-ndl-1194331"
  ],
- "notes": [],
+ "notes": [
+  "0555-what-did-ink-sticks-brushes-and-inkstones-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "77/7725629d1d84/20261224T060029Z",
+ "path": "77/7725629d1d84/20261225T102152Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "67880c92cc1fbe33cf101810ef1f7b253b38674c33198b677fdb4b4b9b0cde62",
  "url": "https://dl.ndl.go.jp/pid/1194331/1/88"
 }

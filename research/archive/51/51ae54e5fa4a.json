@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T20:49:49+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1884975/1/99",
+ "captured": "2026-12-25T10:43:30+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1884975/R0000099/full/2400,/0/default.jpg",
  "first": "51/51ae54e5fa4a/20261222T204946Z",
  "gm_copies": [],
  "keys": [
   "uchiura-gyomin-shiryo-1884975"
  ],
- "notes": [],
+ "notes": [
+  "0411-what-did-a-great-net-fishery-cost-to-run-and-what-did-it-return.notes.html"
+ ],
  "outcome": "archived",
- "path": "51/51ae54e5fa4a/20261222T204946Z",
+ "path": "51/51ae54e5fa4a/20261225T104329Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "97a7a1a8eeafab135b3778af5802ca498673a3843c57db579e5971dddf076b8f",
  "url": "https://dl.ndl.go.jp/pid/1884975/1/99"
 }

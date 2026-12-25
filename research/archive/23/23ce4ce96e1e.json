@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T20:58:00+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/991270/1/66",
+ "captured": "2026-12-25T11:53:15+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/991270/R0000066/full/2400,/0/default.jpg",
  "first": "23/23ce4ce96e1e/20261223T205756Z",
  "gm_copies": [],
  "keys": [
   "kanten-kenbunki-ndl-991270"
  ],
- "notes": [],
+ "notes": [
+  "0536-what-did-a-meal-at-a-fine-restaurant-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "23/23ce4ce96e1e/20261223T205756Z",
+ "path": "23/23ce4ce96e1e/20261225T115314Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "7dc60fed4780d4d078785fe04a46130779735f5f06a5d6a2b4f86fbbd348f4ef",
  "url": "https://dl.ndl.go.jp/pid/991270/1/66"
 }

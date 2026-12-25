@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-23T20:02:51+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2592394/1/41",
+ "captured": "2026-12-25T11:32:17+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2592394/R0000041/full/2400,/0/default.jpg",
  "first": "25/254d62d8ac0e/20261223T200245Z",
  "gm_copies": [],
  "keys": [
   "morisada-manko-5-ndl"
  ],
  "notes": [
-  "0527-what-did-a-meal-at-an-ordinary-restaurant-cost.notes.html"
+  "0527-what-did-a-meal-at-an-ordinary-restaurant-cost.notes.html",
+  "0536-what-did-a-meal-at-a-fine-restaurant-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "25/254d62d8ac0e/20261223T200248Z",
+ "path": "25/254d62d8ac0e/20261225T113216Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "610eabe04820a30a86a5f2f3e4294dc6aa896a4d153a98ec9c23a501b93344db",
  "url": "https://dl.ndl.go.jp/pid/2592394/1/41"
 }

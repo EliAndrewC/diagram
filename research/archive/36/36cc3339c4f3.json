@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T04:52:23+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/930917/1/104",
+ "captured": "2026-12-25T11:44:11+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/930917/R0000104/full/2400,/0/default.jpg",
  "first": "36/36cc3339c4f3/20261224T045220Z",
  "gm_copies": [],
  "keys": [
   "nihon-keizaishi-8-ndl-930917"
  ],
- "notes": [],
+ "notes": [
+  "0555-what-did-ink-sticks-brushes-and-inkstones-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "36/36cc3339c4f3/20261224T045220Z",
+ "path": "36/36cc3339c4f3/20261225T114409Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "8404f9f7456a01a0d281b2d91a8fead0eef7c11d59642daf78615058d4bb525c",
  "url": "https://dl.ndl.go.jp/pid/930917/1/104"
 }

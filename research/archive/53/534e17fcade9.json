@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-23T13:38:33+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548852/1/255",
+ "captured": "2026-12-25T11:06:40+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548852/R0000255/full/2400,/0/default.jpg",
  "first": "53/534e17fcade9/20261223T133825Z",
  "gm_copies": [],
  "keys": [
   "shoshiki-shirabe-ndl-2548852"
  ],
  "notes": [
-  "0490-what-did-lamp-oil-cost-and-how-long-did-it-burn.notes.html"
+  "0490-what-did-lamp-oil-cost.notes.html",
+  "0506-how-did-lamp-oils-compare-in-price.notes.html"
  ],
  "outcome": "archived",
- "path": "53/534e17fcade9/20261223T133825Z",
+ "path": "53/534e17fcade9/20261225T110639Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "707b839a6b63ec9ee735256b68c759bf93cac22a8146d4732316e7dafc4f0eee",
  "url": "https://dl.ndl.go.jp/pid/2548852/1/255"
 }

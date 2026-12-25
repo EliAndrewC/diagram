@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T19:50:04+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1123957/1/220",
+ "captured": "2026-12-25T10:17:33+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1123957/R0000220/full/2400,/0/default.jpg",
  "first": "eb/eb967fad1c38/20261223T194959Z",
  "gm_copies": [],
  "keys": [
   "kaga-han-shiryo-11-ndl-1123957"
  ],
- "notes": [],
+ "notes": [
+  "0527-what-did-a-meal-at-an-ordinary-restaurant-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "eb/eb967fad1c38/20261223T194959Z",
+ "path": "eb/eb967fad1c38/20261225T101732Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "1f3f196cd80b12e45e079b700eddfde64934838324a5233c4ecefb3c252cfcec",
  "url": "https://dl.ndl.go.jp/pid/1123957/1/220"
 }

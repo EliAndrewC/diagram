@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T15:16:36+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/897883/1/47",
+ "captured": "2026-12-25T11:40:43+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/897883/R0000047/full/2400,/0/default.jpg",
  "first": "aa/aaee0dfea4d8/20261223T151635Z",
  "gm_copies": [],
  "keys": [
   "koji-ruien-kasa-897883-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0497-what-did-a-masseur-a-letter-writer-washing-sewing-and-mending-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "aa/aaee0dfea4d8/20261223T151635Z",
+ "path": "aa/aaee0dfea4d8/20261225T114042Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "93fe6bd2bb5d8bc529b93f8f003f02dd11c78117cb941a0ff24f819dfc2b0c2d",
  "url": "https://dl.ndl.go.jp/pid/897883/1/47"
 }

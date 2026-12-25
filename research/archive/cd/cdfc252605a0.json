@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T18:28:47+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587561/1/49",
+ "captured": "2026-12-25T11:24:41+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587561/R0000049/full/2400,/0/default.jpg",
  "first": "cd/cdfc252605a0/20261223T182846Z",
  "gm_copies": [],
  "keys": [
   "machi-nyuyo-kakiage-6-ndl-2587561"
  ],
- "notes": [],
+ "notes": [
+  "0517-what-did-a-tatami-mat-cost-new-and-re-covered.notes.html"
+ ],
  "outcome": "archived",
- "path": "cd/cdfc252605a0/20261223T182846Z",
+ "path": "cd/cdfc252605a0/20261225T112441Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "bc0deeaf97e70b151d0d4fdff316ac5f997e35b590aa04e32f69a86b621618e1",
  "url": "https://dl.ndl.go.jp/pid/2587561/1/49"
 }

@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-23T16:32:58+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2592395/1/12",
+ "captured": "2026-12-25T11:32:22+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2592395/R0000012/full/2400,/0/default.jpg",
  "first": "bf/bfe06162d6da/20261223T163256Z",
  "gm_copies": [],
  "keys": [
   "morisada-manko-6-ndl"
  ],
  "notes": [
-  "0513-what-did-needles-scissors-and-small-iron-cost.notes.html"
+  "0513-what-did-needles-scissors-and-small-iron-cost.notes.html",
+  "0515-what-did-a-tinker-charge-to-mend-a-pot.notes.html"
  ],
  "outcome": "archived",
- "path": "bf/bfe06162d6da/20261223T163256Z",
+ "path": "bf/bfe06162d6da/20261225T113222Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "9df74681dd80c27aafa1e1c334323c4067eb4349b758c37d16e9847b68626376",
  "url": "https://dl.ndl.go.jp/pid/2592395/1/12"
 }

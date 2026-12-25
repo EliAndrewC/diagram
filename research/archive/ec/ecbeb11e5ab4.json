@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T13:23:26+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2532915/1/24",
+ "captured": "2026-12-25T10:52:55+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2532915/R0000024/full/2400,/0/default.jpg",
  "first": "ec/ecbeb11e5ab4/20261224T132313Z",
  "gm_copies": [],
  "keys": [
   "yoriki-doshin-ndl-2532915"
  ],
- "notes": [],
+ "notes": [
+  "0569-what-reward-was-paid-for-catching-or-informing-on-a-criminal.notes.html"
+ ],
  "outcome": "archived",
- "path": "ec/ecbeb11e5ab4/20261224T132313Z",
+ "path": "ec/ecbeb11e5ab4/20261225T105254Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "5358d78e879deec1740bb5ef49b99faa7291c51457046c67a759b06ac5213520",
  "url": "https://dl.ndl.go.jp/pid/2532915/1/24"
 }

@@ -1,18 +1,19 @@
 {
- "captured": "2026-11-24T15:30:50+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587102/1/54",
+ "captured": "2026-12-25T11:22:05+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587102/R0000054/full/2400,/0/default.jpg",
  "first": "dc/dc6ab5be54c8/20261124T153048Z",
  "gm_copies": [],
  "keys": [
   "edo-machikaisho-kakitome-38-1806"
  ],
  "notes": [
-  "0335-what-did-an-empty-charcoal-bale-cost-and-who-wove-it.notes.html"
+  "0335-what-did-an-empty-charcoal-bale-cost-and-who-wove-it.notes.html",
+  "0337-what-did-straw-mats-rope-and-straw-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "dc/dc6ab5be54c8/20261124T153048Z",
+ "path": "dc/dc6ab5be54c8/20261225T112203Z",
  "reason": "",
  "revision": "",
- "sha256": "646b443c76cafa3e142c632eb0c12477f3b1814e2763086035e7bc758dbb95df",
+ "sha256": "9a72818f31303cbea0e8c0a2e978d0306a7c78ce355398c7324d22b413312274",
  "url": "https://dl.ndl.go.jp/pid/2587102/1/54"
 }

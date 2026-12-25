@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T10:15:17+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587584/1/38",
+ "captured": "2026-12-25T11:25:32+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587584/R0000038/full/2400,/0/default.jpg",
  "first": "d2/d25c96216c98/20261223T101516Z",
  "gm_copies": [],
  "keys": [
   "genji-bukka-9-ndl-2587584"
  ],
- "notes": [],
+ "notes": [
+  "0512-what-did-timber-cost-near-the-forest-in-japan.notes.html"
+ ],
  "outcome": "archived",
- "path": "d2/d25c96216c98/20261223T101516Z",
+ "path": "d2/d25c96216c98/20261225T112531Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "3f2cbb870d5f7bd1aa38af87f0b4e0075eea1c164ccd12ead99219fe7d08b41a",
  "url": "https://dl.ndl.go.jp/pid/2587584/1/38"
 }

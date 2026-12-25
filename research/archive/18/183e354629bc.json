@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-23T10:14:30+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548871/1/105",
+ "captured": "2026-12-25T11:08:52+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548871/R0000105/full/2400,/0/default.jpg",
  "first": "18/183e354629bc/20261223T101428Z",
  "gm_copies": [],
  "keys": [
   "shoshiki-shirabe-28-ndl-2548871"
  ],
  "notes": [
-  "0472-what-did-building-timber-cost-and-what-did-floating-it-add.notes.html"
+  "0472-what-did-building-timber-cost-and-what-did-floating-it-add.notes.html",
+  "0512-what-did-timber-cost-near-the-forest-in-japan.notes.html"
  ],
  "outcome": "archived",
- "path": "18/183e354629bc/20261223T101428Z",
+ "path": "18/183e354629bc/20261225T110851Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "94ffde41f57c30af03f85d420e43ed0d15abfb57d15636b55c1310a04a63c6af",
  "url": "https://dl.ndl.go.jp/pid/2548871/1/105"
 }

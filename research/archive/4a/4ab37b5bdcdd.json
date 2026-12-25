@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T06:53:06+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1182003/1/84",
+ "captured": "2026-12-25T10:21:09+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1182003/R0000084/full/2400,/0/default.jpg",
  "first": "4a/4ab37b5bdcdd/20261224T065303Z",
  "gm_copies": [],
  "keys": [
   "nakada-1925-bungaku-shiho"
  ],
- "notes": [],
+ "notes": [
+  "0551-what-did-a-marriage-go-between-get.notes.html"
+ ],
  "outcome": "archived",
- "path": "4a/4ab37b5bdcdd/20261224T065303Z",
+ "path": "4a/4ab37b5bdcdd/20261225T102107Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "b5039c0b0ceb862b57abf1841691c7552b3d2211120561392b50c02df7a971ca",
  "url": "https://dl.ndl.go.jp/pid/1182003/1/84"
 }

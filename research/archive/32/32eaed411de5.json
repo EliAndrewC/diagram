@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T21:17:34+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/969719/1/46",
+ "captured": "2026-12-25T11:50:06+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/969719/R0000046/full/2400,/0/default.jpg",
  "first": "32/32eaed411de5/20261222T211732Z",
  "gm_copies": [],
  "keys": [
   "yamagata-keizai-shiryo-ndl-969719"
  ],
- "notes": [],
+ "notes": [
+  "0414-what-did-fish-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "32/32eaed411de5/20261222T211732Z",
+ "path": "32/32eaed411de5/20261225T115005Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "5a12d76d9ef6bd03615bf49508697c142d3577988163e8773954a3e547e8531e",
  "url": "https://dl.ndl.go.jp/pid/969719/1/46"
 }

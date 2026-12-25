@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T16:31:27+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/804202/1/263",
+ "captured": "2026-12-25T11:37:53+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/804202/R0000263/full/2400,/0/default.jpg",
  "first": "a8/a82df3a72f35/20261223T163121Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0514-what-did-a-cooking-pot-or-kettle-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "a8/a82df3a72f35/20261223T163121Z",
+ "path": "a8/a82df3a72f35/20261225T113752Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "829ac64949ecf6a4faaccde9c73efe17fa14a31474197485d67e29abfcc7031a",
  "url": "https://dl.ndl.go.jp/pid/804202/1/263"
 }

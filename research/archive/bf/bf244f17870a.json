@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T11:46:30+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1272256/1/438",
+ "captured": "2026-12-25T10:36:13+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1272256/R0000438/full/2400,/0/default.jpg",
  "first": "bf/bf244f17870a/20261223T114627Z",
  "gm_copies": [],
  "keys": [
   "kobayakawa-1933-tanpoho"
  ],
- "notes": [],
+ "notes": [
+  "0479-how-did-a-creditor-collect-a-debt-in-japan.notes.html"
+ ],
  "outcome": "archived",
- "path": "bf/bf244f17870a/20261223T114627Z",
+ "path": "bf/bf244f17870a/20261225T103613Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "66dbb715cde98c36dade1f004659e022aefbf71a0b5a49f3e8f29dcc49bc98f1",
  "url": "https://dl.ndl.go.jp/pid/1272256/1/438"
 }

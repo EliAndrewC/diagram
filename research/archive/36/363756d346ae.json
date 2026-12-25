@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T14:02:20+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548845/1/108",
+ "captured": "2026-12-25T11:05:40+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548845/R0000108/full/2400,/0/default.jpg",
  "first": "36/363756d346ae/20261223T140216Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0492-what-did-iron-nails-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "36/363756d346ae/20261223T140216Z",
+ "path": "36/363756d346ae/20261225T110538Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "3c7d82eeb24fa3bef44db0b6984c969060d69e8f65bb9ea9aa37bf22ec1760ce",
  "url": "https://dl.ndl.go.jp/pid/2548845/1/108"
 }

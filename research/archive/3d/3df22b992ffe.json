@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T00:40:11+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1240697/1/205",
+ "captured": "2026-12-25T10:32:46+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1240697/R0000205/full/2400,/0/default.jpg",
  "first": "3d/3df22b992ffe/20261223T004009Z",
  "gm_copies": [],
  "keys": [
   "okazaki-shishi-5-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0432-what-did-a-province-levy-or-a-lords-service-money-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "3d/3df22b992ffe/20261223T004009Z",
+ "path": "3d/3df22b992ffe/20261225T103245Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "2d810bbba2ab087cea0182f2ea8267f75b3e8a0a41a58c0e89aeb80a9376d05d",
  "url": "https://dl.ndl.go.jp/pid/1240697/1/205"
 }

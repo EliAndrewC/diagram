@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T10:07:03+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2572395/1/20",
+ "captured": "2026-12-25T11:19:08+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572395/R0000020/full/2400,/0/default.jpg",
  "first": "e7/e745e3aa0d26/20261223T100700Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0470-what-did-bricks-and-roof-tiles-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "e7/e745e3aa0d26/20261223T100700Z",
+ "path": "e7/e745e3aa0d26/20261225T111905Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "c563e2285ff170b9781fbedba0ef2bde5c1f677b09348038a1f358cb0615b1bf",
  "url": "https://dl.ndl.go.jp/pid/2572395/1/20"
 }

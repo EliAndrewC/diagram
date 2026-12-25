@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T16:23:24+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548713/1/57",
+ "captured": "2026-12-25T11:05:20+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548713/R0000057/full/2400,/0/default.jpg",
  "first": "95/95b4d6ad98a4/20261223T162320Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0513-what-did-needles-scissors-and-small-iron-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "95/95b4d6ad98a4/20261223T162320Z",
+ "path": "95/95b4d6ad98a4/20261225T110520Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "43dc25101d319b6f524b7536fe0977c0f4a4ea0e288a7027af11d25bd7535fed",
  "url": "https://dl.ndl.go.jp/pid/2548713/1/57"
 }

@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-23T13:11:15+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1272256/1/409",
+ "captured": "2026-12-25T10:36:08+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1272256/R0000409/full/2400,/0/default.jpg",
  "first": "08/085536d04470/20261223T131110Z",
  "gm_copies": [],
  "keys": [
   "kobayakawa-1933-tanpoho"
  ],
  "notes": [
-  "0482-how-long-did-a-person-serve-against-a-debt-in-japan.notes.html"
+  "0482-how-long-did-a-person-serve-against-a-debt-in-japan.notes.html",
+  "0567-what-did-a-loan-cost-in-japan-before-1700.notes.html"
  ],
  "outcome": "archived",
- "path": "08/085536d04470/20261223T131110Z",
+ "path": "08/085536d04470/20261225T103603Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "f5795dc40d928c84d4437183d04dc15dcc07db1461f95ae265b97290aed69de7",
  "url": "https://dl.ndl.go.jp/pid/1272256/1/409"
 }

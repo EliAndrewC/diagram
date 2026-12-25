@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T19:49:34+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587518/1/43",
+ "captured": "2026-12-25T11:23:21+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587518/R0000043/full/2400,/0/default.jpg",
  "first": "70/706de62e2071/20261222T194932Z",
  "gm_copies": [],
  "keys": [
   "hamura-tenmabune-1863-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0400-what-did-a-river-boat-or-ferry-cost-and-what-did-it-carry.notes.html"
+ ],
  "outcome": "archived",
- "path": "70/706de62e2071/20261222T194932Z",
+ "path": "70/706de62e2071/20261225T112321Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "555947b873463e33e6f83c8cb8c673c4e2ff699b46eac48a4e1b8e0ab55cab68",
  "url": "https://dl.ndl.go.jp/pid/2587518/1/43"
 }

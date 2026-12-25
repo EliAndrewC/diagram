@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T15:17:31+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1884180/1/245",
+ "captured": "2026-12-25T10:42:58+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1884180/R0000245/full/2400,/0/default.jpg",
  "first": "7b/7bcb02f7407a/20261223T151726Z",
  "gm_copies": [],
  "keys": [
   "koshoku-fumi-denju-1699-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0497-what-did-a-masseur-a-letter-writer-washing-sewing-and-mending-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "7b/7bcb02f7407a/20261223T151726Z",
+ "path": "7b/7bcb02f7407a/20261225T104256Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "00b8a78ae5041bf4da7959cf45f05fb9802587b93be18fceeeb060f429b2c063",
  "url": "https://dl.ndl.go.jp/pid/1884180/1/245"
 }

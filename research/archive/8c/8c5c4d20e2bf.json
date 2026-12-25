@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T11:09:37+00:00",
+ "captured": "2026-12-25T10:12:57+00:00",
  "final_url": "https://archive.org/details/dli.ernet.503979",
  "first": "8c/8c5c4d20e2bf/20261223T110934Z",
  "gm_copies": [],
  "keys": [
   "morse-chronicles-vol2"
  ],
- "notes": [],
- "outcome": "archived",
- "path": "8c/8c5c4d20e2bf/20261223T110934Z",
- "reason": "",
+ "notes": [
+  "0478-how-did-a-creditor-collect-a-debt-in-china.notes.html",
+  "0481-what-happened-in-china-when-a-debtor-could-not-pay.notes.html"
+ ],
+ "outcome": "partial",
+ "path": "8c/8c5c4d20e2bf/20261225T101256Z",
+ "reason": "a viewer, not the page it shows: its address names no one page",
  "revision": "",
- "sha256": "8cc995831633029e80eba8ad22ba397fcd5db445fc8efdff2bd49878ff81a2b0",
+ "sha256": "3546b284d3ae01807b313a1d96a84468f2e4d3c2bc0e9f04cd58469c6c169a75",
  "url": "https://archive.org/details/dli.ernet.503979"
 }

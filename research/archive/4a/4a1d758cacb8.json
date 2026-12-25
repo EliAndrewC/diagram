@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T19:48:02+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548630/1/270",
+ "captured": "2026-12-25T11:01:57+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548630/R0000270/full/2400,/0/default.jpg",
  "first": "4a/4a1d758cacb8/20261222T194759Z",
  "gm_copies": [],
  "keys": [
   "fujobune-shichijussatsu-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0399-what-did-a-small-boat-or-fishing-boat-cost-and-how-long-did-it-last.notes.html"
+ ],
  "outcome": "archived",
- "path": "4a/4a1d758cacb8/20261222T194759Z",
+ "path": "4a/4a1d758cacb8/20261225T110155Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "58d1910cbe295a1615620c21833ab4a20930a1f323de12c8a9164e0acfadc613",
  "url": "https://dl.ndl.go.jp/pid/2548630/1/270"
 }

@@ -1,16 +1,22 @@
 {
- "captured": "2026-12-22T19:52:46+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588495/1/3",
+ "captured": "2026-12-25T11:30:24+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588495/R0000003/full/2400,/0/default.jpg",
  "first": "4f/4f4540407dc2/20261222T195242Z",
  "gm_copies": [],
  "keys": [
   "sakai-nesage-1842-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0458-what-did-stone-cost-at-the-quarry-and-what-did-masons-earn.notes.html",
+  "0495-what-did-a-doctor-his-medicine-and-a-midwife-cost.notes.html",
+  "0496-what-did-a-haircut-and-a-public-bath-cost.notes.html",
+  "0497-what-did-a-masseur-a-letter-writer-washing-sewing-and-mending-cost.notes.html",
+  "0498-what-did-borrowing-money-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "4f/4f4540407dc2/20261222T195242Z",
+ "path": "4f/4f4540407dc2/20261225T113023Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "bca60888abf996cda1b77cbd842f2275c5513759ff9d57c08e3ab8ed838348ee",
  "url": "https://dl.ndl.go.jp/pid/2588495/1/3"
 }

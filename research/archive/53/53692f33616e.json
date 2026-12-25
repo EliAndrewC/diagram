@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T16:34:51+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/763194/1/35",
+ "captured": "2026-12-25T11:35:01+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/763194/R0000035/full/2400,/0/default.jpg",
  "first": "53/53692f33616e/20261223T163432Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0515-what-did-a-tinker-charge-to-mend-a-pot.notes.html"
  ],
  "outcome": "archived",
- "path": "53/53692f33616e/20261223T163432Z",
+ "path": "53/53692f33616e/20261225T113500Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "779aab5007c65c7e8d5c8c11303eab2a1c512dc1a356b4a2197318d448ba37eb",
  "url": "https://dl.ndl.go.jp/pid/763194/1/35"
 }

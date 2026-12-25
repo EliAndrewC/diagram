@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-24T07:32:36+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/783370/1/60",
+ "captured": "2026-12-25T11:36:01+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/783370/R0000060/full/2400,/0/default.jpg",
  "first": "6e/6e95441991fa/20261224T073233Z",
  "gm_copies": [],
  "keys": [
   "ogyu-seidan-1894-ndl-783370"
  ],
- "notes": [],
+ "notes": [
+  "0564-what-did-polishing-and-remounting-a-sword-cost.notes.html",
+  "0565-what-did-repairing-armor-cost-and-how-often-was-it-done.notes.html"
+ ],
  "outcome": "archived",
- "path": "6e/6e95441991fa/20261224T073233Z",
+ "path": "6e/6e95441991fa/20261225T113601Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "a7029d825ad393e6bfd2d4ba04609b70b771db140e1ba7b6929c8d4fb583c915",
  "url": "https://dl.ndl.go.jp/pid/783370/1/60"
 }

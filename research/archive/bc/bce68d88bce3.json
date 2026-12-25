@@ -1,18 +1,18 @@
 {
- "captured": "2026-12-23T02:52:18+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1230204/1/403",
+ "captured": "2026-12-25T10:31:46+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1230204/R0000403/full/2400,/0/default.jpg",
  "first": "bc/bce68d88bce3/20261223T025211Z",
  "gm_copies": [],
  "keys": [
   "inari-jinja-shiryo-7-ndl"
  ],
  "notes": [
-  "0443-what-did-replastering-a-wall-reroofing-and-painting-cost.notes.html"
+  "0451-what-did-reroofing-or-mending-a-roof-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "bc/bce68d88bce3/20261223T025211Z",
+ "path": "bc/bce68d88bce3/20261225T103144Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "7e9e7fb19e5021c6798cb62b35f41f8d235ce1b77f14fe2c0a5b2b0ef4541cf8",
  "url": "https://dl.ndl.go.jp/pid/1230204/1/403"
 }

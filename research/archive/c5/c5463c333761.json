@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T17:28:13+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587573/1/28",
+ "captured": "2026-12-25T11:25:23+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587573/R0000028/full/2400,/0/default.jpg",
  "first": "c5/c5463c333761/20261223T172808Z",
  "gm_copies": [],
  "keys": [
   "bukka-kakiage-ndl-2587573"
  ],
- "notes": [],
+ "notes": [
+  "0519-what-did-a-lantern-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "c5/c5463c333761/20261223T172808Z",
+ "path": "c5/c5463c333761/20261225T112523Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "0aed261d583bd7e95c724932cfa82eea76427dbd1e1d21701b08865a83c58b4c",
  "url": "https://dl.ndl.go.jp/pid/2587573/1/28"
 }

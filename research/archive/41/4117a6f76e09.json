@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T20:29:09+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587574/1/70",
+ "captured": "2026-12-25T11:25:31+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587574/R0000070/full/2400,/0/default.jpg",
  "first": "41/4117a6f76e09/20261223T202906Z",
  "gm_copies": [],
  "keys": [
   "bukka-kakiage-2-1842-ndl-2587574"
  ],
- "notes": [],
+ "notes": [
+  "0534-what-did-ginseng-and-imported-drugs-cost-by-weight.notes.html"
+ ],
  "outcome": "archived",
- "path": "41/4117a6f76e09/20261223T202906Z",
+ "path": "41/4117a6f76e09/20261225T112531Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "81b98242c2ccb287d03fe4f9bc2f69a004f25d84baf87d5ecdec13ae57beeb04",
  "url": "https://dl.ndl.go.jp/pid/2587574/1/70"
 }

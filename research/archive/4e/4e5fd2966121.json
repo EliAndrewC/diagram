@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-23T02:55:12+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1210389/1/146",
+ "captured": "2026-12-25T10:27:26+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1210389/R0000146/full/2400,/0/default.jpg",
  "first": "4e/4e5fd2966121/20261223T025510Z",
  "gm_copies": [],
  "keys": [
   "kokuji-zassho-1-ndl"
  ],
  "notes": [
-  "0443-what-did-replastering-a-wall-reroofing-and-painting-cost.notes.html"
+  "0443-what-did-replastering-walls-and-painting-woodwork-cost.notes.html",
+  "0460-what-was-a-carpenter-paid-by-the-day-from-the-1600s-to-1867.notes.html"
  ],
  "outcome": "archived",
- "path": "4e/4e5fd2966121/20261223T025510Z",
+ "path": "4e/4e5fd2966121/20261225T102724Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "ce3011b7bbbd0b9bdcb69ba5e7765d59dc6bf73b083768971c468f34b04471fe",
  "url": "https://dl.ndl.go.jp/pid/1210389/1/146"
 }

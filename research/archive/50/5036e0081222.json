@@ -1,18 +1,18 @@
 {
- "captured": "2026-12-23T06:57:18+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/764118/1/147",
+ "captured": "2026-12-25T11:35:18+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/764118/R0000147/full/2400,/0/default.jpg",
  "first": "50/5036e0081222/20261223T065715Z",
  "gm_copies": [],
  "keys": [
   "tokyo-shishiko-kojo-2-ndl"
  ],
  "notes": [
-  "0441-what-did-a-carpentry-repair-take-and-cost.notes.html"
+  "0460-what-was-a-carpenter-paid-by-the-day-from-the-1600s-to-1867.notes.html"
  ],
  "outcome": "archived",
- "path": "50/5036e0081222/20261223T065715Z",
+ "path": "50/5036e0081222/20261225T113517Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "8e477471b0dfbe03ec4f04b0be264ca043362306fc27e5ec8bd9a5c7ee3815b4",
  "url": "https://dl.ndl.go.jp/pid/764118/1/147"
 }

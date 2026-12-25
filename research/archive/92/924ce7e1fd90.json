@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T08:22:42+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2390683/1/40",
+ "captured": "2026-12-25T10:52:11+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2390683/R0000040/full/2400,/0/default.jpg",
  "first": "92/924ce7e1fd90/20261223T152109Z",
  "gm_copies": [],
  "keys": [
@@ -11,9 +11,9 @@
   "0497-what-did-a-masseur-a-letter-writer-washing-sewing-and-mending-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "92/924ce7e1fd90/20261224T082237Z",
+ "path": "92/924ce7e1fd90/20261225T105210Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "b274383ff5a073b2b99ef9dc2a5afcc31ad702feded7b12d17f1b6150a2495f7",
  "url": "https://dl.ndl.go.jp/pid/2390683/1/40"
 }

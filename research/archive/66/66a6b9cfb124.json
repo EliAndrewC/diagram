@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T11:30:35+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/910091/1/138",
+ "captured": "2026-12-25T11:42:23+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/910091/R0000138/full/2400,/0/default.jpg",
  "first": "66/66a6b9cfb124/20261223T113033Z",
  "gm_copies": [],
  "keys": [
   "waga-ie-waga-han-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0476-what-did-it-cost-to-have-a-garment-sewn-from-your-own-cloth.notes.html"
+ ],
  "outcome": "archived",
- "path": "66/66a6b9cfb124/20261223T113033Z",
+ "path": "66/66a6b9cfb124/20261225T114221Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "f17e8001add58eff81c24db46f353211e8c7115a04aef7bdb28ce1de33df0f1c",
  "url": "https://dl.ndl.go.jp/pid/910091/1/138"
 }

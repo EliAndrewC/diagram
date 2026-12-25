@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-22T22:55:02+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548856/1/160",
+ "captured": "2026-12-25T11:07:18+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548856/R0000160/full/2400,/0/default.jpg",
  "first": "ea/ea65dde80b5b/20261222T225456Z",
  "gm_copies": [],
  "keys": [
   "shoshiki-shirabe-16-ndl-2548856"
  ],
  "notes": [
+  "0275-what-did-a-skilled-craftsman-earn-against-a-laborer.notes.html",
   "0413-what-did-dried-salted-and-fertilizer-fish-cost-and-how-far-did-it-go.notes.html"
  ],
  "outcome": "archived",
- "path": "ea/ea65dde80b5b/20261222T225456Z",
+ "path": "ea/ea65dde80b5b/20261225T110718Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "0582fe3db8cfee324c8e3df736c72c47b497583c84c951dde141fd55b05f7582",
  "url": "https://dl.ndl.go.jp/pid/2548856/1/160"
 }

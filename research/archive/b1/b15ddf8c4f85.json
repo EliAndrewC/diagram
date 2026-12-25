@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T21:20:03+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/11223498/1/61",
+ "captured": "2026-12-25T10:17:18+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/11223498/R0000061/full/2400,/0/default.jpg",
  "first": "b1/b15ddf8c4f85/20261222T211954Z",
  "gm_copies": [],
  "keys": [
   "seitokuko-edo-kiroku-4-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0383-what-did-a-porter-hired-privately-cost-and-earn.notes.html"
+ ],
  "outcome": "archived",
- "path": "b1/b15ddf8c4f85/20261222T211954Z",
+ "path": "b1/b15ddf8c4f85/20261225T101716Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "1ce895383278d167c08861fc06139b151840ecebe1c5587e69bea1c5dcad878d",
  "url": "https://dl.ndl.go.jp/pid/11223498/1/61"
 }

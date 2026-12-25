@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T04:37:09+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2572340/1/59",
+ "captured": "2026-12-25T11:18:48+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572340/R0000059/full/2400,/0/default.jpg",
  "first": "6b/6b5536d8c2d7/20261224T043706Z",
  "gm_copies": [],
  "keys": [
   "shichu-torishimari-kakitome-105-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0550-what-did-a-diviner-or-a-geomancer-charge.notes.html"
+ ],
  "outcome": "archived",
- "path": "6b/6b5536d8c2d7/20261224T043706Z",
+ "path": "6b/6b5536d8c2d7/20261225T111848Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "6b2d07f1e4054e8b38d24a8756563bd7423670a0c49161b40ad533851524b2ad",
  "url": "https://dl.ndl.go.jp/pid/2572340/1/59"
 }

@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-24T11:07:32+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/947261/1/75",
+ "captured": "2026-12-25T11:44:54+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/947261/R0000075/full/2400,/0/default.jpg",
  "first": "7f/7fca1ef0b57a/20261224T110729Z",
  "gm_copies": [],
  "keys": [
   "wakayama-nikko-shonin-ndl-947261"
  ],
- "notes": [],
+ "notes": [
+  "0559-what-did-a-woodblock-edition-cost-to-carve-print-and-bind.notes.html",
+  "0571-what-did-a-copyist-charge-in-japan-and-how-fast-did-one-write.notes.html"
+ ],
  "outcome": "archived",
- "path": "7f/7fca1ef0b57a/20261224T110729Z",
+ "path": "7f/7fca1ef0b57a/20261225T114450Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "a656745a202348f16176f1f3648d0db88e554f65f09df2402f66039f048de1f0",
  "url": "https://dl.ndl.go.jp/pid/947261/1/75"
 }

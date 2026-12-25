@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-25T02:44:30+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/897897/1/55",
+ "captured": "2026-12-25T11:41:11+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/897897/R0000055/full/2400,/0/default.jpg",
  "first": "61/61d92bb62874/20261225T024428Z",
  "gm_copies": [],
  "keys": [
   "koji-ruien-animals-ndl-897897"
  ],
- "notes": [],
+ "notes": [
+  "0586-what-did-a-hen-and-eggs-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "61/61d92bb62874/20261225T024428Z",
+ "path": "61/61d92bb62874/20261225T114110Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "b2e92ed2aa3be1b3551f5f7e7c89d079d1c671ecf8010628f5e97a88401a7f46",
  "url": "https://dl.ndl.go.jp/pid/897897/1/55"
 }

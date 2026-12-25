@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-22T20:00:59+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1061123/1/47",
+ "captured": "2026-12-25T10:13:42+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1061123/R0000047/full/2400,/0/default.jpg",
  "first": "bd/bd88b0da0ff6/20261222T200001Z",
  "gm_copies": [],
  "keys": [
   "koda-1928-nihon-keizaishi-kenkyu"
  ],
- "notes": [],
+ "notes": [
+  "0405-what-did-a-license-or-a-guild-share-cost.notes.html",
+  "0415-what-did-a-place-in-a-closed-trade-cost-to-buy.notes.html"
+ ],
  "outcome": "archived",
- "path": "bd/bd88b0da0ff6/20261222T200050Z",
+ "path": "bd/bd88b0da0ff6/20261225T101336Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "b97d9f918e0109ab3a9438aefe38001f21d91c5a2cb9729813788a61df2fa0e4",
  "url": "https://dl.ndl.go.jp/pid/1061123/1/47"
 }

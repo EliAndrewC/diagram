@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T02:29:24+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587569/1/5",
+ "captured": "2026-12-25T11:24:58+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587569/R0000005/full/2400,/0/default.jpg",
  "first": "dd/ddce53bc88a8/20261223T022921Z",
  "gm_copies": [],
  "keys": [
   "sakana-osamenin-shirabe-ndl-2587569"
  ],
- "notes": [],
+ "notes": [
+  "0420-what-did-fish-cost-in-edo-and-kyoto.notes.html"
+ ],
  "outcome": "archived",
- "path": "dd/ddce53bc88a8/20261223T022921Z",
+ "path": "dd/ddce53bc88a8/20261225T112457Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "a03284ecd875025769efa9cbcc58a61ebb08c1b95a5ce761d95d776912aad01f",
  "url": "https://dl.ndl.go.jp/pid/2587569/1/5"
 }

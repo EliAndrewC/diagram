@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T22:52:42+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/763223/1/23",
+ "captured": "2026-12-25T11:35:06+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/763223/R0000023/full/2400,/0/default.jpg",
  "first": "d7/d7155562e54f/20261222T225235Z",
  "gm_copies": [],
  "keys": [
   "aburakawa-enkakushi-ndl-763223"
  ],
- "notes": [],
+ "notes": [
+  "0414-what-did-fish-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "d7/d7155562e54f/20261222T225235Z",
+ "path": "d7/d7155562e54f/20261225T113506Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "ecd7526b7caa76c4d5f05d3d21a7dbd9457727b35c2ef93a74f0d42af4c22855",
  "url": "https://dl.ndl.go.jp/pid/763223/1/23"
 }

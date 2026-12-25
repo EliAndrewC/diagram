@@ -1,18 +1,16 @@
 {
- "captured": "2026-12-23T14:12:20+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588495/1/66",
+ "captured": "2026-12-25T11:30:51+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588495/R0000066/full/2400,/0/default.jpg",
  "first": "d8/d8e98c7a63fd/20261223T141213Z",
  "gm_copies": [],
- "keys": [
-  "sakai-nesage-1842-ndl"
- ],
+ "keys": [],
  "notes": [
   "0495-what-did-a-doctor-his-medicine-and-a-midwife-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "d8/d8e98c7a63fd/20261223T141213Z",
+ "path": "d8/d8e98c7a63fd/20261225T113050Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "d90bd9d33b34b41f18632a99819c0737c3954ba6759952dabadeec5494cbe8e1",
  "url": "https://dl.ndl.go.jp/pid/2588495/1/66"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-10-19T20:24:48+00:00",
+ "captured": "2026-12-25T11:54:32+00:00",
  "final_url": "https://dl.ndl.go.jp/pid/991466/1/80",
  "first": "75/759ebd6da570/20261019T202447Z",
  "gm_copies": [],
  "keys": [
   "ruiju-kinsei-fuzokushi-jo"
  ],
- "notes": [],
- "outcome": "archived",
- "path": "75/759ebd6da570/20261019T202447Z",
- "reason": "",
+ "notes": [
+  "0259-what-did-a-night-at-an-inn-cost.notes.html"
+ ],
+ "outcome": "partial",
+ "path": "75/759ebd6da570/20261225T115431Z",
+ "reason": "a viewer, not the page it shows: its picture could not be had, HTTP 404",
  "revision": "",
- "sha256": "9464957293e820db57d597624e2797b50402f0c3434d62d6de9d656f7a187b4f",
+ "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
  "url": "https://dl.ndl.go.jp/pid/991466/1/80"
 }

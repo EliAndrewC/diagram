@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T02:26:59+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548348/1/20",
+ "captured": "2026-12-25T10:57:52+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548348/R0000020/full/2400,/0/default.jpg",
  "first": "10/1046191cc0b1/20261223T022656Z",
  "gm_copies": [],
  "keys": [
   "kujirabune-shirabe-8-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0441-what-did-a-carpentry-repair-take-and-cost.notes.html",
+  "0451-what-did-reroofing-or-mending-a-roof-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "10/1046191cc0b1/20261223T022656Z",
+ "path": "10/1046191cc0b1/20261225T105752Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "f3ab8ea806ed2a2b9192239a6f179380da3320f538239df4e3a35b51ec019e70",
  "url": "https://dl.ndl.go.jp/pid/2548348/1/20"
 }

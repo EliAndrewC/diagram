@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T10:03:04+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548586/1/156",
+ "captured": "2026-12-25T11:01:23+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548586/R0000156/full/2400,/0/default.jpg",
  "first": "e3/e38e97c2e0ca/20261224T100300Z",
  "gm_copies": [],
  "keys": [
   "nanajussatsu-ruishu-ndl-2548586"
  ],
- "notes": [],
+ "notes": [
+  "0564-what-did-polishing-and-remounting-a-sword-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "e3/e38e97c2e0ca/20261224T100300Z",
+ "path": "e3/e38e97c2e0ca/20261225T110123Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "487229975152a27f6e74acf2d1f118dd44f9bf6c1479c3732ef29d839c440b3e",
  "url": "https://dl.ndl.go.jp/pid/2548586/1/156"
 }

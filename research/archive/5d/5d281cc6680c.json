@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T23:53:04+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1181378/1/278",
+ "captured": "2026-12-25T10:20:25+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1181378/R0000278/full/2400,/0/default.jpg",
  "first": "5d/5d281cc6680c/20261222T235259Z",
  "gm_copies": [],
  "keys": [
   "toyu-zakki-ndl-1181378"
  ],
- "notes": [],
+ "notes": [
+  "0414-what-did-fish-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "5d/5d281cc6680c/20261222T235259Z",
+ "path": "5d/5d281cc6680c/20261225T102024Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "741642b814a7de48f9ebd1975d66ec117aa40e793ff0686f805b9037a000882d",
  "url": "https://dl.ndl.go.jp/pid/1181378/1/278"
 }

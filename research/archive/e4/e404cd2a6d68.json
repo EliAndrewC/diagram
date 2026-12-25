@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T18:57:39+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1068279/1/120",
+ "captured": "2026-12-25T10:14:52+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1068279/R0000120/full/2400,/0/default.jpg",
  "first": "e4/e404cd2a6d68/20261222T185737Z",
  "gm_copies": [],
  "keys": [
   "eki-suijo-kotsu-ndl-1068279"
  ],
- "notes": [],
+ "notes": [
+  "0386-what-did-a-ferry-or-river-crossing-cost-and-what-did-boatmen-earn.notes.html"
+ ],
  "outcome": "archived",
- "path": "e4/e404cd2a6d68/20261222T185737Z",
+ "path": "e4/e404cd2a6d68/20261225T101447Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "196f952cf1a89f984bcc979d237aa8630e757846269b395a9614fafd6a296afd",
  "url": "https://dl.ndl.go.jp/pid/1068279/1/120"
 }

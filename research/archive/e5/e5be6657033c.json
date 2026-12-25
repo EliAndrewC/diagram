@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-24T09:06:58+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1177912/1/42",
+ "captured": "2026-12-25T10:19:29+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1177912/R0000042/full/2400,/0/default.jpg",
  "first": "e5/e5be6657033c/20261224T090654Z",
  "gm_copies": [],
  "keys": [
   "bakin-shokanshu-ndl-1177912"
  ],
- "notes": [],
+ "notes": [
+  "0264-what-did-paper-and-ink-cost.notes.html",
+  "0571-what-did-a-copyist-charge-in-japan-and-how-fast-did-one-write.notes.html"
+ ],
  "outcome": "archived",
- "path": "e5/e5be6657033c/20261224T090654Z",
+ "path": "e5/e5be6657033c/20261225T101927Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "e0617e5c4fdb53b75117d608ed4819e691e097281d419ad401f2505bcbe9008f",
  "url": "https://dl.ndl.go.jp/pid/1177912/1/42"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T19:37:53+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/763194/1/37",
+ "captured": "2026-12-25T11:35:02+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/763194/R0000037/full/2400,/0/default.jpg",
  "first": "c1/c170962edecf/20261223T193752Z",
  "gm_copies": [],
- "keys": [],
+ "keys": [
+  "aomori-shi-enkakushi-2-ndl-763194"
+ ],
  "notes": [
   "0515-what-did-a-tinker-charge-to-mend-a-pot.notes.html"
  ],
  "outcome": "archived",
- "path": "c1/c170962edecf/20261223T193752Z",
+ "path": "c1/c170962edecf/20261225T113502Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "61e57ac48e5425bf8770dc97212a91c9518b5eaa9196346fa25096a7a54739e3",
  "url": "https://dl.ndl.go.jp/pid/763194/1/37"
 }

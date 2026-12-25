@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T17:45:31+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2550421/1/24",
+ "captured": "2026-12-25T11:10:20+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2550421/R0000024/full/2400,/0/default.jpg",
  "first": "91/91bb2639d716/20261223T174530Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0519-what-did-a-lantern-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "91/91bb2639d716/20261223T174530Z",
+ "path": "91/91bb2639d716/20261225T111019Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "056a3042d85b9f2bd905e9881e6727ca7ee33e87dda0cf9c762d1eb911dadc40",
  "url": "https://dl.ndl.go.jp/pid/2550421/1/24"
 }

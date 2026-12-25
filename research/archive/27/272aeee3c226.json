@@ -1,19 +1,20 @@
 {
- "captured": "2026-12-23T14:19:15+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2592411/1/13",
+ "captured": "2026-12-25T11:33:01+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2592411/R0000013/full/2400,/0/default.jpg",
  "first": "27/272aeee3c226/20261222T205646Z",
  "gm_copies": [],
  "keys": [
   "morisada-manko-25-ndl"
  ],
  "notes": [
+  "0315-what-did-a-city-household-buy-that-a-farm-household-made.notes.html",
   "0415-what-did-a-place-in-a-closed-trade-cost-to-buy.notes.html",
   "0496-what-did-a-haircut-and-a-public-bath-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "27/272aeee3c226/20261223T141908Z",
+ "path": "27/272aeee3c226/20261225T113301Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "3993917026a98d24291624a378e9bb23704330d811bfbfdeb1c7ac90c2e53a77",
  "url": "https://dl.ndl.go.jp/pid/2592411/1/13"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T19:50:56+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2605164/1/30",
+ "captured": "2026-12-25T11:34:04+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2605164/R0000030/full/2400,/0/default.jpg",
  "first": "04/0448de516e03/20261223T195053Z",
  "gm_copies": [],
  "keys": [
   "buko-nenpyo-2-ndl-2605164"
  ],
- "notes": [],
+ "notes": [
+  "0526-what-did-a-bowl-of-noodles-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "04/0448de516e03/20261223T195053Z",
+ "path": "04/0448de516e03/20261225T113403Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "db11ec9fa4a188f4206617c6a6a48aa3ac8e15904ce273d028fb968a378933d1",
  "url": "https://dl.ndl.go.jp/pid/2605164/1/30"
 }

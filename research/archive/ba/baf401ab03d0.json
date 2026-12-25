@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T16:46:50+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1901069/1/31",
+ "captured": "2026-12-25T10:43:34+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1901069/R0000031/full/2400,/0/default.jpg",
  "first": "ba/baf401ab03d0/20261224T164647Z",
  "gm_copies": [],
  "keys": [
   "chikuzen-densei-koso-ndl-1901069"
  ],
- "notes": [],
+ "notes": [
+  "0578-what-did-seed-for-a-tan-of-rice-or-cotton-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "ba/baf401ab03d0/20261224T164647Z",
+ "path": "ba/baf401ab03d0/20261225T104333Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "3f4554a2a1f64a71f04c7ef0de055b2810423dd22a0b883ef3162635848619a1",
  "url": "https://dl.ndl.go.jp/pid/1901069/1/31"
 }

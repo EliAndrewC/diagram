@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-22T20:04:25+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/980475/1/195",
+ "captured": "2026-12-25T11:51:55+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/980475/R0000195/full/2400,/0/default.jpg",
  "first": "e4/e4141dbd6a31/20261222T200424Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0396-what-did-passage-on-a-river-boat-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "e4/e4141dbd6a31/20261222T200424Z",
+ "path": "e4/e4141dbd6a31/20261225T115153Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "a316562456d7dbf9e80cce8fbf6e1b4b6ccec08f86cf115682140e3ddeafd8e6",
  "url": "https://dl.ndl.go.jp/pid/980475/1/195"
 }

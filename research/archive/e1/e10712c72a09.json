@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-22T22:28:36+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1173494/1/278",
+ "captured": "2026-12-25T10:18:58+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1173494/R0000278/full/2400,/0/default.jpg",
  "first": "e1/e10712c72a09/20261222T222830Z",
  "gm_copies": [],
  "keys": [
@@ -11,9 +11,9 @@
   "0394-what-did-a-prayer-an-amulet-an-exorcism-or-a-diviners-reading-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "e1/e10712c72a09/20261222T222830Z",
+ "path": "e1/e10712c72a09/20261225T101856Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "f94025f20bead93206ae0d9613aa9b15b540866b1ccc72d8877b538c50db9d7b",
  "url": "https://dl.ndl.go.jp/pid/1173494/1/278"
 }

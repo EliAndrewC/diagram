@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T06:55:52+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587566/1/17",
+ "captured": "2026-12-25T11:24:57+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587566/R0000017/full/2400,/0/default.jpg",
  "first": "01/01f214d913a1/20261223T065548Z",
  "gm_copies": [],
  "keys": [
   "sakana-osamenin-shirabe-ndl-2587566"
  ],
- "notes": [],
+ "notes": [
+  "0449-what-the-fish-wholesalers-took-and-paid.notes.html"
+ ],
  "outcome": "archived",
- "path": "01/01f214d913a1/20261223T065548Z",
+ "path": "01/01f214d913a1/20261225T112456Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "9256170100c817f73ee30066d0c36666ddb68133c45063839329ac97fa6a4608",
  "url": "https://dl.ndl.go.jp/pid/2587566/1/17"
 }

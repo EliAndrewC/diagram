@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T15:07:53+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/980475/1/225",
+ "captured": "2026-12-25T11:52:04+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/980475/R0000225/full/2400,/0/default.jpg",
  "first": "dc/dc3af7b8e6c8/20261223T150748Z",
  "gm_copies": [],
  "keys": [
   "osaka-shishi-1"
  ],
- "notes": [],
+ "notes": [
+  "0568-who-lent-money-in-osaka-and-on-what-paper.notes.html"
+ ],
  "outcome": "archived",
- "path": "dc/dc3af7b8e6c8/20261223T150748Z",
+ "path": "dc/dc3af7b8e6c8/20261225T115202Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "1b50af22e492bddd84704b4369258f096f6ed9ee2cd90fe785f71a3ac451a4cd",
  "url": "https://dl.ndl.go.jp/pid/980475/1/225"
 }

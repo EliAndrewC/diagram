@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T07:30:07+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1214671/1/83",
+ "captured": "2026-12-25T10:28:17+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1214671/R0000083/full/2400,/0/default.jpg",
  "first": "44/44660b2f8d83/20261224T073003Z",
  "gm_copies": [],
  "keys": [
   "mogami-gunshi-1929-ndl-1214671"
  ],
- "notes": [],
+ "notes": [
+  "0565-what-did-repairing-armor-cost-and-how-often-was-it-done.notes.html"
+ ],
  "outcome": "archived",
- "path": "44/44660b2f8d83/20261224T073003Z",
+ "path": "44/44660b2f8d83/20261225T102816Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "7b87bb75cba640ab0feb4ba40017629a3c033a7849ec87a81d66cb2921006c7e",
  "url": "https://dl.ndl.go.jp/pid/1214671/1/83"
 }

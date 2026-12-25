@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T19:53:54+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/3432450/1/54",
+ "captured": "2026-12-25T11:34:05+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/3432450/R0000054/full/2400,/0/default.jpg",
  "first": "ef/efd67f617503/20261222T195352Z",
  "gm_copies": [],
  "keys": [
   "hakodate-wages-1858-ishin-shiryo"
  ],
- "notes": [],
+ "notes": [
+  "0402-what-did-a-shipwright-earn-and-how-was-a-boatyard-run.notes.html"
+ ],
  "outcome": "archived",
- "path": "ef/efd67f617503/20261222T195352Z",
+ "path": "ef/efd67f617503/20261225T113404Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "5cbf6f491f60b8d53fb01806971ea6dfea8adbfd04ff30b9365a375bdbbdc2cf",
  "url": "https://dl.ndl.go.jp/pid/3432450/1/54"
 }

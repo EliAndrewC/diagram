@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T05:24:52+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1242755/1/135",
+ "captured": "2026-12-25T10:33:05+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1242755/R0000135/full/2400,/0/default.jpg",
  "first": "76/76598346beef/20261223T052447Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0434-who-had-the-right-to-fish-and-what-did-leave-to-fish-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "76/76598346beef/20261223T052447Z",
+ "path": "76/76598346beef/20261225T103303Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "5cd0a0ef9edbfc5c0f950f7ac72a3679de344672f6ce73b3896c0c407109fbe0",
  "url": "https://dl.ndl.go.jp/pid/1242755/1/135"
 }

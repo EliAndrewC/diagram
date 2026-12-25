@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T21:40:37+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2571992/1/54",
+ "captured": "2026-12-25T11:17:52+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2571992/R0000054/full/2400,/0/default.jpg",
  "first": "ca/ca591ee042d5/20261222T214034Z",
  "gm_copies": [],
  "keys": [
   "shomuki-kakeai-1-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0385-what-did-it-cost-to-send-a-letter.notes.html"
+ ],
  "outcome": "archived",
- "path": "ca/ca591ee042d5/20261222T214034Z",
+ "path": "ca/ca591ee042d5/20261225T111752Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "4f22829326bd475fcbbf5af46417f439c6757cd7a7c140963c4cdd494924a73f",
  "url": "https://dl.ndl.go.jp/pid/2571992/1/54"
 }

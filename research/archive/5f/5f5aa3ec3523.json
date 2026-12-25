@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T19:17:27+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2572240/1/60",
+ "captured": "2026-12-25T11:18:42+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572240/R0000060/full/2400,/0/default.jpg",
  "first": "5f/5f5aa3ec3523/20261222T191724Z",
  "gm_copies": [],
  "keys": [
   "shichu-torishimari-5-tenpo"
  ],
- "notes": [],
+ "notes": [
+  "0394-what-did-a-prayer-an-amulet-an-exorcism-or-a-diviners-reading-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "5f/5f5aa3ec3523/20261222T191724Z",
+ "path": "5f/5f5aa3ec3523/20261225T111842Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "ac7d0f393d37d3e8014224ee508314e6342c952e77a964b46a8c8dc243a2ea4b",
  "url": "https://dl.ndl.go.jp/pid/2572240/1/60"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T14:06:28+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2539997/1/27",
+ "captured": "2026-12-25T10:53:31+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2539997/R0000027/full/2400,/0/default.jpg",
  "first": "d7/d7a543ad1d77/20261223T140624Z",
  "gm_copies": [],
  "keys": [
   "sento-tebikigusa-1851-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0496-what-did-a-haircut-and-a-public-bath-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "d7/d7a543ad1d77/20261223T140624Z",
+ "path": "d7/d7a543ad1d77/20261225T105330Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "9053d6b3a2678171aa474a47c794d3d7983343b3d416cb9c141bf9a7f4ce1943",
  "url": "https://dl.ndl.go.jp/pid/2539997/1/27"
 }

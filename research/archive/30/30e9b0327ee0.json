@@ -1,16 +1,19 @@
 {
- "captured": "2026-10-25T04:40:07+00:00",
+ "captured": "2026-12-25T10:16:19+00:00",
  "final_url": "https://archive.org/details/thechineserepository18351836v4.112",
  "first": "30/30e9b0327ee0/20261025T044006Z",
  "gm_copies": [],
  "keys": [
   "chinese-repository-vol4-1835"
  ],
- "notes": [],
- "outcome": "archived",
- "path": "30/30e9b0327ee0/20261025T044006Z",
- "reason": "",
+ "notes": [
+  "0289-what-was-a-tael-a-string-of-cash-and-a-chinese-dollar-worth-in-silver.notes.html",
+  "0575-what-ransom-was-paid-for-a-kidnapped-person.notes.html"
+ ],
+ "outcome": "partial",
+ "path": "30/30e9b0327ee0/20261225T101617Z",
+ "reason": "a viewer, not the page it shows: its address names no one page",
  "revision": "",
- "sha256": "072020fb3025153b766f8936fcc77ca385983c76b3ef2d8380956c4a1f78c068",
+ "sha256": "d472e7b5b6b63d0016a574ffa7b9c01aa37440c184d15d78cab71809cc2588e3",
  "url": "https://archive.org/details/thechineserepository18351836v4.112"
 }

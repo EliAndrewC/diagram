@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-24T05:26:18+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2550421/1/21",
+ "captured": "2026-12-25T11:10:12+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2550421/R0000021/full/2400,/0/default.jpg",
  "first": "6d/6d9a6b6c4109/20261224T052615Z",
  "gm_copies": [],
  "keys": [
   "nansen-yoruishu-1812-ndl-2550421"
  ],
  "notes": [
+  "0264-what-did-paper-and-ink-cost.notes.html",
   "0555-what-did-ink-sticks-brushes-and-inkstones-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "6d/6d9a6b6c4109/20261224T052615Z",
+ "path": "6d/6d9a6b6c4109/20261225T111011Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "bc1513c84142168e432286263cffb95b40df7ad68feb6141c1ae80f745019982",
  "url": "https://dl.ndl.go.jp/pid/2550421/1/21"
 }

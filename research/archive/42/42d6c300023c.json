@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T04:27:42+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2572027/1/20",
+ "captured": "2026-12-25T11:18:00+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572027/R0000020/full/2400,/0/default.jpg",
  "first": "42/42d6c300023c/20261224T042736Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0535-what-did-a-cheap-set-meal-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "42/42d6c300023c/20261224T042736Z",
+ "path": "42/42d6c300023c/20261225T111800Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "1c149d5aa0a2eec5d6458a9a81859c723ca5ab9bee141d90df110f1f2c6fca00",
  "url": "https://dl.ndl.go.jp/pid/2572027/1/20"
 }

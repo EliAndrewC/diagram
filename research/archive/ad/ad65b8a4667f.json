@@ -1,18 +1,16 @@
 {
- "captured": "2026-12-23T01:45:37+00:00",
+ "captured": "2026-12-25T10:09:37+00:00",
  "final_url": "https://archive.org/details/b22289379",
  "first": "ad/ad65b8a4667f/20261223T014530Z",
  "gm_copies": [],
  "keys": [
   "customs-fisheries-catalogue-1883"
  ],
- "notes": [
-  "0437-what-did-a-fishing-household-make-in-a-year-and-how-did-that-compare-with-a-farm.notes.html"
- ],
- "outcome": "archived",
- "path": "ad/ad65b8a4667f/20261223T014530Z",
- "reason": "",
+ "notes": [],
+ "outcome": "partial",
+ "path": "ad/ad65b8a4667f/20261225T100934Z",
+ "reason": "a viewer, not the page it shows: its address names no one page",
  "revision": "",
- "sha256": "eb603147e9d2ede78f9294707dc1c2cce29648dfd7de6e8d1926dec604217fc4",
+ "sha256": "ba1390ab482680bc4fa99f3af9bc545f37af19e1656d23a47becc36c237e1e12",
  "url": "https://archive.org/details/b22289379"
 }

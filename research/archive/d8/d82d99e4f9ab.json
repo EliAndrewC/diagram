@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-22T19:51:31+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/767100/1/110",
+ "captured": "2026-12-25T11:35:28+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/767100/R0000110/full/2400,/0/default.jpg",
  "first": "d8/d82d99e4f9ab/20261222T195130Z",
  "gm_copies": [],
  "keys": [
   "choko-benran-1909-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0409-what-did-a-sedan-chair-cost-in-china.notes.html",
+  "0419-what-did-a-hired-porter-cost-in-china.notes.html"
+ ],
  "outcome": "archived",
- "path": "d8/d82d99e4f9ab/20261222T195130Z",
+ "path": "d8/d82d99e4f9ab/20261225T113527Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "d5a23ca0d3d3fa2493a447dde5585b4ccf1df734af57404d5a9454fabd2ca0c5",
  "url": "https://dl.ndl.go.jp/pid/767100/1/110"
 }

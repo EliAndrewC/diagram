@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T01:47:37+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1913045/1/117",
+ "captured": "2026-12-25T10:45:16+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1913045/R0000117/full/2400,/0/default.jpg",
  "first": "3e/3e8504f556e3/20261223T014732Z",
  "gm_copies": [],
  "keys": [
   "kibi-onko-hiroku-ndl-1913045"
  ],
- "notes": [],
+ "notes": [
+  "0433-how-big-was-a-fishing-village-and-how-many-stood-along-a-coast.notes.html"
+ ],
  "outcome": "archived",
- "path": "3e/3e8504f556e3/20261223T014732Z",
+ "path": "3e/3e8504f556e3/20261225T104515Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "c85134da073e2fc9271107c519e9a7ba4545274423cf79bf7700a70bb93454f0",
  "url": "https://dl.ndl.go.jp/pid/1913045/1/117"
 }

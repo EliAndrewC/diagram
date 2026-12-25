@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T22:01:28+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2540601/1/13",
+ "captured": "2026-12-25T10:53:45+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2540601/R0000013/full/2400,/0/default.jpg",
  "first": "6c/6cb8de5cbbd0/20261222T220125Z",
  "gm_copies": [],
  "keys": [
   "kamo-sha-kiroku-85-ndl-2540601"
  ],
- "notes": [],
+ "notes": [
+  "0420-what-did-fish-cost-in-edo-and-kyoto.notes.html"
+ ],
  "outcome": "archived",
- "path": "6c/6cb8de5cbbd0/20261222T220125Z",
+ "path": "6c/6cb8de5cbbd0/20261225T105345Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "d1419f901b40965e66df08fda3621ac1a5525e55246bf75aac154612cc836e5f",
  "url": "https://dl.ndl.go.jp/pid/2540601/1/13"
 }

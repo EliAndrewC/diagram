@@ -23,8 +23,9 @@ Doing it:
   what you changed, by this repository's agents, at most three at once. A round past its cap is not run again and goes to no arbiter: mend
   its open findings against the source and name the page.
 - Tick the task as its feature's done ones are, and commit. The end of your session files this tree onto staging; do not push.
-- A page image you rely on is kept: copy the downloaded file to `/diagram/.git/l7r-handoffs/kept/sources/<registry key>/`, since the
-  archive holds only the library's viewer for dl.ndl.go.jp pages.
+- A page image you rely on is cited by its one frame, `https://dl.ndl.go.jp/pid/<work>/1/<frame>`: `make archive URL=` then archives the
+  frame's picture. A picture the archive cannot take (its row says `partial`: a whole work, an archive.org page, a crop read closer) is
+  copied to `/diagram/.git/l7r-handoffs/kept/sources/<registry key>/`.
 - A reply to an issue is drafted to `/diagram/.git/l7r-handoffs/replies/<issue>.md`, each figure read off the page: an opening paragraph
   (what is answered, the coins, what the verdicts mean), then a heading for each question, `Page: <full path>` under it, and a bullet for each
   figure with its verdict, place and date. Post nothing to GitHub: the coordinating session does.

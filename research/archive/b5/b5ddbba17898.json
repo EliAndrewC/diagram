@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T06:53:24+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/918739/1/34",
+ "captured": "2026-12-25T11:42:44+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/918739/R0000034/full/2400,/0/default.jpg",
  "first": "b5/b5ddbba17898/20261223T065317Z",
  "gm_copies": [],
  "keys": [
   "shishikui-sonshi-ndl-918739"
  ],
- "notes": [],
+ "notes": [
+  "0447-how-a-fishing-village-was-taxed.notes.html",
+  "0450-how-much-fish-escaped-the-tax.notes.html"
+ ],
  "outcome": "archived",
- "path": "b5/b5ddbba17898/20261223T065317Z",
+ "path": "b5/b5ddbba17898/20261225T114241Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "44426dcb0ddce6f8e6c21cda2374b5615f7a9b3b2b0876431f5d294c19d75dc1",
  "url": "https://dl.ndl.go.jp/pid/918739/1/34"
 }

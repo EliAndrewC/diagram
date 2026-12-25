@@ -1,16 +1,22 @@
 {
- "captured": "2026-12-23T04:02:06+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2572785/1/66",
+ "captured": "2026-12-25T11:20:03+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572785/R0000066/full/2400,/0/default.jpg",
  "first": "79/799065f49e2c/20261223T040203Z",
  "gm_copies": [],
  "keys": [
   "kyoho-senyo-ruishu-30-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0443-what-did-replastering-walls-and-painting-woodwork-cost.notes.html",
+  "0444-what-did-a-house-cost-to-keep-up-in-a-year.notes.html",
+  "0460-what-was-a-carpenter-paid-by-the-day-from-the-1600s-to-1867.notes.html",
+  "0559-what-did-a-woodblock-edition-cost-to-carve-print-and-bind.notes.html",
+  "0571-what-did-a-copyist-charge-in-japan-and-how-fast-did-one-write.notes.html"
+ ],
  "outcome": "archived",
- "path": "79/799065f49e2c/20261223T040203Z",
+ "path": "79/799065f49e2c/20261225T112002Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "d24f8f1e246e569505190a112ad614783d88f787c38ca30aa812c1b1b4191810",
  "url": "https://dl.ndl.go.jp/pid/2572785/1/66"
 }

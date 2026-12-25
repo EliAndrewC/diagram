@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T20:59:54+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/993465/1/61",
+ "captured": "2026-12-25T11:56:40+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/993465/R0000061/full/2400,/0/default.jpg",
  "first": "ad/adf98622e2f5/20261224T205948Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0564-what-did-polishing-and-remounting-a-sword-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "ad/adf98622e2f5/20261224T205948Z",
+ "path": "ad/adf98622e2f5/20261225T115638Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "222533633febcd7b25985213c193e7e0b01c7124587a9bcf12c128bd9c69586c",
  "url": "https://dl.ndl.go.jp/pid/993465/1/61"
 }

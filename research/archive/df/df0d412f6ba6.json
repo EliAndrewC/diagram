@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T11:03:50+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1131319/1/113",
+ "captured": "2026-12-25T10:17:38+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1131319/R0000113/full/2400,/0/default.jpg",
  "first": "df/df0d412f6ba6/20261224T110348Z",
  "gm_copies": [],
  "keys": [
   "hirata-atsutane-bunshu-ndl-1131319"
  ],
- "notes": [],
+ "notes": [
+  "0559-what-did-a-woodblock-edition-cost-to-carve-print-and-bind.notes.html"
+ ],
  "outcome": "archived",
- "path": "df/df0d412f6ba6/20261224T110348Z",
+ "path": "df/df0d412f6ba6/20261225T101738Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "d273de9a91189262a86175a7c7afea1b95cd3dc74b651208523d6b3cf203226f",
  "url": "https://dl.ndl.go.jp/pid/1131319/1/113"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T07:24:33+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1210372/1/151",
+ "captured": "2026-12-25T10:23:59+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1210372/R0000151/full/2400,/0/default.jpg",
  "first": "f8/f8eac38e4bf5/20261224T072429Z",
  "gm_copies": [],
- "keys": [],
+ "keys": [
+  "fushimi-choshi-1929-ndl"
+ ],
  "notes": [
   "0546-what-did-it-cost-to-buy-out-a-courtesans-contract.notes.html"
  ],
  "outcome": "archived",
- "path": "f8/f8eac38e4bf5/20261224T072429Z",
+ "path": "f8/f8eac38e4bf5/20261225T102359Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "fc817ca9224daa01881164e8e73caf08507ea5d03ec103e2068771a00c5a64d1",
  "url": "https://dl.ndl.go.jp/pid/1210372/1/151"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-10-19T16:12:49+00:00",
+ "captured": "2026-12-25T10:37:28+00:00",
  "final_url": "https://dl.ndl.go.jp/pid/1448699",
  "first": "32/32687d9140cb/20261019T161246Z",
  "gm_copies": [],
  "keys": [
   "takekoshi-1935-keizaishi-9"
  ],
- "notes": [],
- "outcome": "archived",
- "path": "32/32687d9140cb/20261019T161246Z",
- "reason": "",
+ "notes": [
+  "0276-what-did-a-kitchen-knife-cost.notes.html"
+ ],
+ "outcome": "partial",
+ "path": "32/32687d9140cb/20261225T103728Z",
+ "reason": "a viewer, not the page it shows: its address names no one page",
  "revision": "",
- "sha256": "9464957293e820db57d597624e2797b50402f0c3434d62d6de9d656f7a187b4f",
+ "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
  "url": "https://dl.ndl.go.jp/pid/1448699"
 }

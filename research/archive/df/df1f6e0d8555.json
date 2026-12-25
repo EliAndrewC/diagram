@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T18:13:34+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/969719/1/35",
+ "captured": "2026-12-25T11:49:57+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/969719/R0000035/full/2400,/0/default.jpg",
  "first": "df/df1f6e0d8555/20261223T181332Z",
  "gm_copies": [],
  "keys": [
@@ -8,12 +8,13 @@
  ],
  "notes": [
   "0522-what-did-chests-and-umbrellas-cost.notes.html",
-  "0523-what-did-sandals-and-clogs-cost-and-how-long-did-straw-sandals-last.notes.html"
+  "0523-what-did-sandals-and-clogs-cost-and-how-long-did-straw-sandals-last.notes.html",
+  "0564-what-did-polishing-and-remounting-a-sword-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "df/df1f6e0d8555/20261223T181332Z",
+ "path": "df/df1f6e0d8555/20261225T114955Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "367e80c506471245de910f13b8aaa5cb252bf793911d5198ace728dac9bf1ab0",
  "url": "https://dl.ndl.go.jp/pid/969719/1/35"
 }

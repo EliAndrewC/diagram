@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T11:15:20+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1259420/1/133",
+ "captured": "2026-12-25T10:33:50+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1259420/R0000133/full/2400,/0/default.jpg",
  "first": "25/2542c4c7e3ee/20261223T111518Z",
  "gm_copies": [],
  "keys": [
   "ono-1927-noson-shakaishi"
  ],
- "notes": [],
+ "notes": [
+  "0482-how-long-did-a-person-serve-against-a-debt-in-japan.notes.html"
+ ],
  "outcome": "archived",
- "path": "25/2542c4c7e3ee/20261223T111518Z",
+ "path": "25/2542c4c7e3ee/20261225T103350Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "124b468bf5145026f8b0c7e215b0b720617e611a86dc778bf6213efcbf2ebef1",
  "url": "https://dl.ndl.go.jp/pid/1259420/1/133"
 }

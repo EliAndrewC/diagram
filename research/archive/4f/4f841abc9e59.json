@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T20:48:33+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1038203/1/96",
+ "captured": "2026-12-25T10:10:30+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1038203/R0000096/full/2400,/0/default.jpg",
  "first": "4f/4f841abc9e59/20261222T204824Z",
  "gm_copies": [],
  "keys": [
   "gyoson-ijiho-ndl-1038203"
  ],
- "notes": [],
+ "notes": [
+  "0411-what-did-a-great-net-fishery-cost-to-run-and-what-did-it-return.notes.html"
+ ],
  "outcome": "archived",
- "path": "4f/4f841abc9e59/20261222T204824Z",
+ "path": "4f/4f841abc9e59/20261225T101027Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "498516c625543c7b997ac664001a5c28febe50372f46cc9feb175573c08321ce",
  "url": "https://dl.ndl.go.jp/pid/1038203/1/96"
 }

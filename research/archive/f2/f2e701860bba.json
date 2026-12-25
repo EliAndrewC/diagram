@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T01:52:03+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/781090/1/147",
+ "captured": "2026-12-25T11:35:59+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/781090/R0000147/full/2400,/0/default.jpg",
  "first": "f2/f2e701860bba/20261223T015200Z",
  "gm_copies": [],
  "keys": [
   "yozan-seiki-ndl-781090"
  ],
- "notes": [],
+ "notes": [
+  "0435-was-overfishing-known-and-what-was-done-about-it.notes.html"
+ ],
  "outcome": "archived",
- "path": "f2/f2e701860bba/20261223T015200Z",
+ "path": "f2/f2e701860bba/20261225T113559Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "5e5ed69b5e58ceea06a1c428ff349b88289a2b84d5157828dc3180a03f15ac7d",
  "url": "https://dl.ndl.go.jp/pid/781090/1/147"
 }

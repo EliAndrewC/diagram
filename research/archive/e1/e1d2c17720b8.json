@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T15:00:58+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1465941/1/42",
+ "captured": "2026-12-25T10:39:53+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1465941/R0000042/full/2400,/0/default.jpg",
  "first": "e1/e1d2c17720b8/20261223T150055Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0498-what-did-borrowing-money-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "e1/e1d2c17720b8/20261223T150055Z",
+ "path": "e1/e1d2c17720b8/20261225T103952Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "eb12aec390cbf8e2602846be331606eaea07c9aa08fa50198a12cfdc6e3bd550",
  "url": "https://dl.ndl.go.jp/pid/1465941/1/42"
 }

@@ -1,16 +1,20 @@
 {
- "captured": "2026-12-23T01:51:50+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2560847/1/108",
+ "captured": "2026-12-25T11:13:28+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2560847/R0000108/full/2400,/0/default.jpg",
  "first": "65/6530f1cfd8ef/20261223T015140Z",
  "gm_copies": [],
- "keys": [],
+ "keys": [
+  "suo-fudoki-ndl-2560847"
+ ],
  "notes": [
-  "0437-what-did-a-fishing-household-make-in-a-year-and-how-did-that-compare-with-a-farm.notes.html"
+  "0433-how-big-was-a-fishing-village-and-how-many-stood-along-a-coast.notes.html",
+  "0437-what-did-a-fishing-household-make-in-a-year-and-how-did-that-compare-with-a-farm.notes.html",
+  "0438-how-seasonal-was-fishing-and-what-did-fishermen-do-the-rest-of-the-year.notes.html"
  ],
  "outcome": "archived",
- "path": "65/6530f1cfd8ef/20261223T015140Z",
+ "path": "65/6530f1cfd8ef/20261225T111327Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "d18c073076bb4cbc116e8c9ecd4d8a22f45e776924ef274b0c63de999949bf75",
  "url": "https://dl.ndl.go.jp/pid/2560847/1/108"
 }

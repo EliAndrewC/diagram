@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T05:21:40+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/875539/1/82",
+ "captured": "2026-12-25T11:39:13+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/875539/R0000082/full/2400,/0/default.jpg",
  "first": "f3/f3b433711398/20261224T052139Z",
  "gm_copies": [],
  "keys": [
   "haikai-meika-retsuden-1893-ndl-875539"
  ],
- "notes": [],
+ "notes": [
+  "0548-what-did-lessons-in-the-arts-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "f3/f3b433711398/20261224T052139Z",
+ "path": "f3/f3b433711398/20261225T113912Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "bee165fac99443527fbae3d3ecc495b84e76a16d97eb4cd85186162ae30b710e",
  "url": "https://dl.ndl.go.jp/pid/875539/1/82"
 }

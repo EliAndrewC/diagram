@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T17:45:31+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/969719/1/34",
+ "captured": "2026-12-25T11:49:55+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/969719/R0000034/full/2400,/0/default.jpg",
  "first": "76/7608d1ed34d4/20261223T174527Z",
  "gm_copies": [],
  "keys": [
@@ -8,13 +8,15 @@
  ],
  "notes": [
   "0517-what-did-a-tatami-mat-cost-new-and-re-covered.notes.html",
+  "0518-what-did-a-futon-cost-and-re-papering-a-shoji-screen.notes.html",
   "0522-what-did-chests-and-umbrellas-cost.notes.html",
-  "0523-what-did-sandals-and-clogs-cost-and-how-long-did-straw-sandals-last.notes.html"
+  "0523-what-did-sandals-and-clogs-cost-and-how-long-did-straw-sandals-last.notes.html",
+  "0564-what-did-polishing-and-remounting-a-sword-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "76/7608d1ed34d4/20261223T174527Z",
+ "path": "76/7608d1ed34d4/20261225T114953Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "1c716931f053f456749f5d45b58bc921b0c3135da9b3561761588a24e0d7ba12",
  "url": "https://dl.ndl.go.jp/pid/969719/1/34"
 }

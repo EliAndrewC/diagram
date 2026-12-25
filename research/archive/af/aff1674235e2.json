@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-24T07:15:20+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2572443/1/105",
+ "captured": "2026-12-25T11:19:33+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572443/R0000105/full/2400,/0/default.jpg",
  "first": "af/aff1674235e2/20261224T071512Z",
  "gm_copies": [],
  "keys": [
   "shichu-torishimari-kakitome-208-ndl-2572443"
  ],
  "notes": [
+  "0305-what-did-a-book-cost-to-buy-to-borrow-and-to-have-copied.notes.html",
   "0559-what-did-a-woodblock-edition-cost-to-carve-print-and-bind.notes.html"
  ],
  "outcome": "archived",
- "path": "af/aff1674235e2/20261224T071512Z",
+ "path": "af/aff1674235e2/20261225T111932Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "21693d19215512bc4c9487839cad890b4cd59837041ff75f6bf24eb06bdea56a",
  "url": "https://dl.ndl.go.jp/pid/2572443/1/105"
 }

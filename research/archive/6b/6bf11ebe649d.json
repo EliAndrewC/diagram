@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T05:12:37+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588263/1/27",
+ "captured": "2026-12-25T11:27:29+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588263/R0000027/full/2400,/0/default.jpg",
  "first": "6b/6bf11ebe649d/20261224T051235Z",
  "gm_copies": [],
  "keys": [
   "ryodame-kakitome-asakusa-1867-ndl-2588263"
  ],
- "notes": [],
+ "notes": [
+  "0545-what-did-a-week-of-a-doctors-medicine-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "6b/6bf11ebe649d/20261224T051235Z",
+ "path": "6b/6bf11ebe649d/20261225T112728Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "f880ebf6ac6fc42a6e896b23875a1fb4bb4fa18d5afb6e7a8261028f0a09bd35",
  "url": "https://dl.ndl.go.jp/pid/2588263/1/27"
 }

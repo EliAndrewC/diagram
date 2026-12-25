@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-22T22:30:53+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1173494/1/279",
+ "captured": "2026-12-25T10:19:01+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1173494/R0000279/full/2400,/0/default.jpg",
  "first": "e1/e15b681573b8/20261222T223049Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0393-what-did-birth-coming-of-age-and-the-other-rites-of-a-life-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "e1/e15b681573b8/20261222T223049Z",
+ "path": "e1/e15b681573b8/20261225T101900Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "a5ea37cb9ab92c303d5b913cacdbd4bac4d734615df5b1d3d24204c8f43df87c",
  "url": "https://dl.ndl.go.jp/pid/1173494/1/279"
 }

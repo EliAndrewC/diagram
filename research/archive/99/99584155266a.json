@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T11:52:51+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/897692/1/51",
+ "captured": "2026-12-25T11:40:18+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/897692/R0000051/full/2400,/0/default.jpg",
  "first": "99/99584155266a/20261223T115249Z",
  "gm_copies": [],
  "keys": [
   "koji-ruien-897692-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0480-what-happened-in-japan-when-a-debtor-could-not-pay.notes.html",
+  "0500-when-did-japans-rulers-cancel-debts.notes.html"
+ ],
  "outcome": "archived",
- "path": "99/99584155266a/20261223T115249Z",
+ "path": "99/99584155266a/20261225T114018Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "9204b538b7c29506722ef5b2089bae36ca7704108f84a4676dcd4002d6b63330",
  "url": "https://dl.ndl.go.jp/pid/897692/1/51"
 }

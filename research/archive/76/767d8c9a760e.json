@@ -1,19 +1,16 @@
 {
- "captured": "2026-12-23T04:50:44+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/949473/1/379",
+ "captured": "2026-12-25T11:45:24+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/949473/R0000379/full/2400,/0/default.jpg",
  "first": "76/767d8c9a760e/20261223T045040Z",
  "gm_copies": [],
  "keys": [
   "awa-minsei-ndl-949473"
  ],
- "notes": [
-  "0447-how-a-fishing-village-was-taxed.notes.html",
-  "0450-how-much-fish-escaped-the-tax.notes.html"
- ],
+ "notes": [],
  "outcome": "archived",
- "path": "76/767d8c9a760e/20261223T045040Z",
+ "path": "76/767d8c9a760e/20261225T114523Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "f709d2b00c1c768826040a68c729287ae51bf7f17bcd765268de0e48ef0ddf6f",
  "url": "https://dl.ndl.go.jp/pid/949473/1/379"
 }

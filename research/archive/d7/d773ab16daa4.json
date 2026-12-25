@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T20:02:14+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/786837/1/50",
+ "captured": "2026-12-25T11:36:14+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/786837/R0000050/full/2400,/0/default.jpg",
  "first": "d7/d773ab16daa4/20261222T200212Z",
  "gm_copies": [],
  "keys": [
   "osadamegaki-hyakkajo-1905-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0406-what-did-fines-commuted-service-and-ward-levies-come-to.notes.html"
+ ],
  "outcome": "archived",
- "path": "d7/d773ab16daa4/20261222T200212Z",
+ "path": "d7/d773ab16daa4/20261225T113613Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "53074f39ebabb35a476722ebbc93f50925d0a62b0ca651040f0d49847efeca51",
  "url": "https://dl.ndl.go.jp/pid/786837/1/50"
 }

@@ -1,5 +1,5 @@
 {
- "captured": "2026-12-23T06:42:50+00:00",
+ "captured": "2026-12-25T11:28:01+00:00",
  "final_url": "https://dl.ndl.go.jp/pid/2588299",
  "first": "e9/e9b6fc28ebbe/20261223T064245Z",
  "gm_copies": [],
@@ -7,9 +7,9 @@
   "sanjusangendo-8-ndl"
  ],
  "notes": [],
- "outcome": "archived",
- "path": "e9/e9b6fc28ebbe/20261223T064245Z",
- "reason": "",
+ "outcome": "partial",
+ "path": "e9/e9b6fc28ebbe/20261225T112800Z",
+ "reason": "a viewer, not the page it shows: its address names no one page",
  "revision": "",
  "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
  "url": "https://dl.ndl.go.jp/pid/2588299"

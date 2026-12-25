@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T13:31:50+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1078158/1/73",
+ "captured": "2026-12-25T10:16:09+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1078158/R0000073/full/2400,/0/default.jpg",
  "first": "fe/feb6ef65fc18/20261223T133145Z",
  "gm_copies": [],
  "keys": [
   "hizakurige-7-ndl-1078158"
  ],
- "notes": [],
+ "notes": [
+  "0486-what-did-used-clothes-cost-in-japan-and-who-bought-them.notes.html"
+ ],
  "outcome": "archived",
- "path": "fe/feb6ef65fc18/20261223T133145Z",
+ "path": "fe/feb6ef65fc18/20261225T101607Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "12adbe0a89746f7b7215eee5eabc39553a6d76756b86f33a0c6b0d4fb31abdfa",
  "url": "https://dl.ndl.go.jp/pid/1078158/1/73"
 }

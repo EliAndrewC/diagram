@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T12:33:53+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2560839/1/124",
+ "captured": "2026-12-25T11:12:19+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2560839/R0000124/full/2400,/0/default.jpg",
  "first": "81/8195135fe9d6/20261223T123349Z",
  "gm_copies": [],
  "keys": [
   "suo-fudoki-ndl-2560839"
  ],
- "notes": [],
+ "notes": [
+  "0485-what-did-washing-and-re-dyeing-a-garment-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "81/8195135fe9d6/20261223T123349Z",
+ "path": "81/8195135fe9d6/20261225T111218Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "de1e3c957fc09930627e1b3f7b029d577862c631b4dd1486d8d901be848418a4",
  "url": "https://dl.ndl.go.jp/pid/2560839/1/124"
 }

@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T02:00:49+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2560847/1/86",
+ "captured": "2026-12-25T11:14:52+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2560847/R0000086/full/2400,/0/default.jpg",
  "first": "b8/b86111e68930/20261223T020045Z",
  "gm_copies": [],
- "keys": [],
+ "keys": [
+  "suo-fudoki-ndl-2560847"
+ ],
  "notes": [
-  "0437-what-did-a-fishing-household-make-in-a-year-and-how-did-that-compare-with-a-farm.notes.html"
+  "0437-what-did-a-fishing-household-make-in-a-year-and-how-did-that-compare-with-a-farm.notes.html",
+  "0439-how-bad-was-a-bad-year-for-fishermen-and-what-did-the-sea-take.notes.html"
  ],
  "outcome": "archived",
- "path": "b8/b86111e68930/20261223T020045Z",
+ "path": "b8/b86111e68930/20261225T111452Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "d5ef9d6dc11eacd5c6cb31368e4f5d7bdc7778a55dcaa7b235fc678d1c9698a8",
  "url": "https://dl.ndl.go.jp/pid/2560847/1/86"
 }

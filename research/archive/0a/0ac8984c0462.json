@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-24T16:05:36+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1265820/1/151",
+ "captured": "2026-12-25T10:35:10+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1265820/R0000151/full/2400,/0/default.jpg",
  "first": "0a/0ac8984c0462/20261224T160534Z",
  "gm_copies": [],
  "keys": [
   "okura-menpo-yomu-ndl-1265820"
  ],
- "notes": [],
+ "notes": [
+  "0577-what-did-fertilizer-for-a-tan-of-rice-or-cotton-cost.notes.html",
+  "0578-what-did-seed-for-a-tan-of-rice-or-cotton-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "0a/0ac8984c0462/20261224T160534Z",
+ "path": "0a/0ac8984c0462/20261225T103510Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "15ed2337c442412f84d07948083ef782256885bb53a481d8fd0508fe3b2e01a2",
  "url": "https://dl.ndl.go.jp/pid/1265820/1/151"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T13:33:44+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/777445/1/48",
+ "captured": "2026-12-25T11:35:50+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/777445/R0000048/full/2400,/0/default.jpg",
  "first": "4b/4bb82be87284/20261223T133341Z",
  "gm_copies": [],
  "keys": [
   "akimoto-itsushuroku-ndl-777445"
  ],
- "notes": [],
+ "notes": [
+  "0491-what-did-candles-cost-who-burned-them-and-how-did-they-compare-with-oil.notes.html"
+ ],
  "outcome": "archived",
- "path": "4b/4bb82be87284/20261223T133341Z",
+ "path": "4b/4bb82be87284/20261225T113550Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "6e8e9f9eefc6b172eaf3bc9e482c3523971cdc6b68aff2a73a980689cf121c32",
  "url": "https://dl.ndl.go.jp/pid/777445/1/48"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T13:17:14+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2547452/1/27",
+ "captured": "2026-12-25T10:54:56+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2547452/R0000027/full/2400,/0/default.jpg",
  "first": "ee/ee8aff815f9f/20261224T131712Z",
  "gm_copies": [],
  "keys": [
   "kasoku-yoteki-4-ndl-2547452"
  ],
- "notes": [],
+ "notes": [
+  "0569-what-reward-was-paid-for-catching-or-informing-on-a-criminal.notes.html"
+ ],
  "outcome": "archived",
- "path": "ee/ee8aff815f9f/20261224T131712Z",
+ "path": "ee/ee8aff815f9f/20261225T105456Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "af030d50489824fad91256bdcee62900f2c304ab0021b546ccdfeef5047859d6",
  "url": "https://dl.ndl.go.jp/pid/2547452/1/27"
 }

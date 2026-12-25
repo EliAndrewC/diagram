@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-22T22:53:22+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548856/1/163",
+ "captured": "2026-12-25T11:07:22+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548856/R0000163/full/2400,/0/default.jpg",
  "first": "c7/c76e64b78237/20261222T225316Z",
  "gm_copies": [],
  "keys": [
   "shoshiki-shirabe-16-ndl-2548856"
  ],
  "notes": [
-  "0413-what-did-dried-salted-and-fertilizer-fish-cost-and-how-far-did-it-go.notes.html"
+  "0413-what-did-dried-salted-and-fertilizer-fish-cost-and-how-far-did-it-go.notes.html",
+  "0520-what-did-a-brazier-cost-and-the-means-of-making-fire.notes.html"
  ],
  "outcome": "archived",
- "path": "c7/c76e64b78237/20261222T225316Z",
+ "path": "c7/c76e64b78237/20261225T110722Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "91d189276c553cca563bfc2cc7704e09c51c0cf5e414008b27e8e828dc012d87",
  "url": "https://dl.ndl.go.jp/pid/2548856/1/163"
 }

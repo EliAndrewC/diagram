@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T22:01:08+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/960755/1/22",
+ "captured": "2026-12-25T11:48:26+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/960755/R0000022/full/2400,/0/default.jpg",
  "first": "5c/5cb86d5ada37/20261222T220105Z",
  "gm_copies": [],
  "keys": [
   "shichiura-sonshi-ndl-960755"
  ],
- "notes": [],
+ "notes": [
+  "0414-what-did-fish-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "5c/5cb86d5ada37/20261222T220105Z",
+ "path": "5c/5cb86d5ada37/20261225T114824Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "14e1c1587951140c56373e3e9c22a281567cda3a845a11104e443ba01240a37b",
  "url": "https://dl.ndl.go.jp/pid/960755/1/22"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T19:09:03+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1207483/1/112",
+ "captured": "2026-12-25T10:22:47+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1207483/R0000112/full/2400,/0/default.jpg",
  "first": "46/461c94e79e61/20261223T190723Z",
  "gm_copies": [],
  "keys": [
   "tamonin-nikki-4"
  ],
- "notes": [],
+ "notes": [
+  "0523-what-did-sandals-and-clogs-cost-and-how-long-did-straw-sandals-last.notes.html"
+ ],
  "outcome": "archived",
- "path": "46/461c94e79e61/20261223T190901Z",
+ "path": "46/461c94e79e61/20261225T102245Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "62b4e792e04e4b8dd81e2ba7fd8c3ba7b9b16bd9d22297bb9c21020a97dadbff",
  "url": "https://dl.ndl.go.jp/pid/1207483/1/112"
 }

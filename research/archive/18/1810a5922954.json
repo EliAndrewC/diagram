@@ -1,14 +1,18 @@
 {
- "captured": "2026-12-24T21:01:12+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2560847/1/175",
+ "captured": "2026-12-25T11:14:14+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2560847/R0000175/full/2400,/0/default.jpg",
  "first": "18/1810a5922954/20261224T210105Z",
  "gm_copies": [],
- "keys": [],
- "notes": [],
+ "keys": [
+  "suo-fudoki-ndl-2560847"
+ ],
+ "notes": [
+  "0433-how-big-was-a-fishing-village-and-how-many-stood-along-a-coast.notes.html"
+ ],
  "outcome": "archived",
- "path": "18/1810a5922954/20261224T210105Z",
+ "path": "18/1810a5922954/20261225T111414Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "37f84694775f3f211428fc31f3dd45ce1dc375a7b62035ca05d9209c31137e02",
  "url": "https://dl.ndl.go.jp/pid/2560847/1/175"
 }

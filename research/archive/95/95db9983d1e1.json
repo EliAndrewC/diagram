@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T18:00:57+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2565317/1/23",
+ "captured": "2026-12-25T11:16:41+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2565317/R0000023/full/2400,/0/default.jpg",
  "first": "95/95db9983d1e1/20261223T180055Z",
  "gm_copies": [],
  "keys": [
   "haru-no-momiji-ndl-2565317"
  ],
- "notes": [],
+ "notes": [
+  "0523-what-did-sandals-and-clogs-cost-and-how-long-did-straw-sandals-last.notes.html"
+ ],
  "outcome": "archived",
- "path": "95/95db9983d1e1/20261223T180055Z",
+ "path": "95/95db9983d1e1/20261225T111641Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "fa88dfc559396cb2f346e5c09d0d5b5d47622305904b1cbba256d5f690cdcb97",
  "url": "https://dl.ndl.go.jp/pid/2565317/1/23"
 }

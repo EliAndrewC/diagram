@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T02:06:56+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1067597/1/121",
+ "captured": "2026-12-25T10:14:43+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1067597/R0000121/full/2400,/0/default.jpg",
  "first": "22/22567120cbe5/20261223T020655Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0436-how-did-villages-fight-over-fishing-grounds-and-what-did-it-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "22/22567120cbe5/20261223T020655Z",
+ "path": "22/22567120cbe5/20261225T101438Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "08ecef44bdeb0ef6dfea79c235db1971cbf30f9512ae8b718777ab649be31ddb",
  "url": "https://dl.ndl.go.jp/pid/1067597/1/121"
 }

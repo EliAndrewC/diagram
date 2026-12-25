@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T16:08:06+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2547659/1/38",
+ "captured": "2026-12-25T10:55:06+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2547659/R0000038/full/2400,/0/default.jpg",
  "first": "2e/2e1c2a52df3b/20261224T160804Z",
  "gm_copies": [],
  "keys": [
   "suiyu-ikken-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0578-what-did-seed-for-a-tan-of-rice-or-cotton-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "2e/2e1c2a52df3b/20261224T160804Z",
+ "path": "2e/2e1c2a52df3b/20261225T105506Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "e7dc829e977689be0a5278856e88f9baa4dcd0ead9665884c17a7154901f0690",
  "url": "https://dl.ndl.go.jp/pid/2547659/1/38"
 }

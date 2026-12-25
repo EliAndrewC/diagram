@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T20:19:57+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2560847/1/74",
+ "captured": "2026-12-25T11:14:47+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2560847/R0000074/full/2400,/0/default.jpg",
  "first": "15/156ee36c88e1/20261224T201953Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0433-how-big-was-a-fishing-village-and-how-many-stood-along-a-coast.notes.html"
  ],
  "outcome": "archived",
- "path": "15/156ee36c88e1/20261224T201953Z",
+ "path": "15/156ee36c88e1/20261225T111446Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "aa447240e794185ca0149538992b74523d1a347242194dd659e8c2b0c8f54c53",
  "url": "https://dl.ndl.go.jp/pid/2560847/1/74"
 }

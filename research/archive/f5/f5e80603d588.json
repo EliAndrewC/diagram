@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T05:13:26+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/876247/1/111",
+ "captured": "2026-12-25T11:39:14+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/876247/R0000111/full/2400,/0/default.jpg",
  "first": "f5/f5e80603d588/20261224T051324Z",
  "gm_copies": [],
  "keys": [
   "yanagidaru-10-ndl-876247"
  ],
- "notes": [],
+ "notes": [
+  "0544-what-did-moxa-needles-and-massage-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "f5/f5e80603d588/20261224T051324Z",
+ "path": "f5/f5e80603d588/20261225T113913Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "840eb2a52581a441e89301075e8ef39921bce00e4e4d9cf898e912cc5def0db4",
  "url": "https://dl.ndl.go.jp/pid/876247/1/111"
 }

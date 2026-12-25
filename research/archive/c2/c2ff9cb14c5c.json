@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T15:19:46+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1179511/1/56",
+ "captured": "2026-12-25T10:20:20+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1179511/R0000056/full/2400,/0/default.jpg",
  "first": "c2/c2ff9cb14c5c/20261223T151939Z",
  "gm_copies": [],
  "keys": [
   "yamagata-keizai-shiryo-5-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0496-what-did-a-haircut-and-a-public-bath-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "c2/c2ff9cb14c5c/20261223T151939Z",
+ "path": "c2/c2ff9cb14c5c/20261225T102018Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "52b58422ce7eabc1c04340bd515731e2e7b61ec1e327abb4f689591225296422",
  "url": "https://dl.ndl.go.jp/pid/1179511/1/56"
 }

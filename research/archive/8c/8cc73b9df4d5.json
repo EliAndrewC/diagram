@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T23:17:23+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/897596/1/19",
+ "captured": "2026-12-25T11:39:44+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/897596/R0000019/full/2400,/0/default.jpg",
  "first": "8c/8cc73b9df4d5/20261222T231717Z",
  "gm_copies": [],
  "keys": [
   "koji-ruien-seki-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0403-what-did-a-travel-pass-a-barrier-or-a-bridge-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "8c/8cc73b9df4d5/20261222T231717Z",
+ "path": "8c/8cc73b9df4d5/20261225T113944Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "05ab9758834f8e112349aa2bfe4491fc5a72c23c2a6965c26a9be3e56dbc077e",
  "url": "https://dl.ndl.go.jp/pid/897596/1/19"
 }

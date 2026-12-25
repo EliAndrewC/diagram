@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T09:59:19+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/945316/1/176",
+ "captured": "2026-12-25T11:44:31+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/945316/R0000176/full/2400,/0/default.jpg",
  "first": "c4/c4b8864f4a13/20261224T095914Z",
  "gm_copies": [],
  "keys": [
   "shochokushu-1916-ndl-945316"
  ],
- "notes": [],
+ "notes": [
+  "0565-what-did-repairing-armor-cost-and-how-often-was-it-done.notes.html"
+ ],
  "outcome": "archived",
- "path": "c4/c4b8864f4a13/20261224T095914Z",
+ "path": "c4/c4b8864f4a13/20261225T114429Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "de775ad15dc924953abb1a687354aa3447131e491a4a75a4a2f48172381d4820",
  "url": "https://dl.ndl.go.jp/pid/945316/1/176"
 }

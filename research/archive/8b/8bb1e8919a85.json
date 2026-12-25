@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T15:08:09+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548389/1/108",
+ "captured": "2026-12-25T10:59:23+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548389/R0000108/full/2400,/0/default.jpg",
  "first": "8b/8bb1e8919a85/20261224T150805Z",
  "gm_copies": [],
  "keys": [
   "edo-gaol-accounts-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0519-what-did-a-lantern-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "8b/8bb1e8919a85/20261224T150805Z",
+ "path": "8b/8bb1e8919a85/20261225T105923Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "4581559cb167ec111b1b6f7eb97c59ff3c5792d2ebcdd1fb458abb8bd2879d6c",
  "url": "https://dl.ndl.go.jp/pid/2548389/1/108"
 }

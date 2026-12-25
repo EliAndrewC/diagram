@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T06:48:42+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/990734/1/83",
+ "captured": "2026-12-25T11:53:11+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/990734/R0000083/full/2400,/0/default.jpg",
  "first": "d1/d197d678d377/20261224T064839Z",
  "gm_copies": [],
  "keys": [
   "taiwan-shiho-furoku-2-3-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0551-what-did-a-marriage-go-between-get.notes.html"
+ ],
  "outcome": "archived",
- "path": "d1/d197d678d377/20261224T064839Z",
+ "path": "d1/d197d678d377/20261225T115303Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "cff1fd85cdd667326b6f7ac6aa479400ce24af8033208d80cb29cc13aff2b528",
  "url": "https://dl.ndl.go.jp/pid/990734/1/83"
 }

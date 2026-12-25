@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T21:21:27+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2569851/1/182",
+ "captured": "2026-12-25T11:16:47+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2569851/R0000182/full/2400,/0/default.jpg",
  "first": "12/121667b6b75f/20261223T212123Z",
  "gm_copies": [],
  "keys": [
   "soke-kiroku-ninjin-1718-ndl-2569851"
  ],
- "notes": [],
+ "notes": [
+  "0534-what-did-ginseng-and-imported-drugs-cost-by-weight.notes.html"
+ ],
  "outcome": "archived",
- "path": "12/121667b6b75f/20261223T212123Z",
+ "path": "12/121667b6b75f/20261225T111647Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "074d5c41bc357e7b9c6762db895cb44ba909b8305f03567026a73c8c938b72c1",
  "url": "https://dl.ndl.go.jp/pid/2569851/1/182"
 }

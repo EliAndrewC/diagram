@@ -1,18 +1,18 @@
 {
- "captured": "2026-12-24T08:01:11+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2567980/1/4",
+ "captured": "2026-12-25T11:16:44+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2567980/R0000004/full/2400,/0/default.jpg",
  "first": "33/336178cabce2/20261224T080109Z",
  "gm_copies": [],
  "keys": [
   "guangdong-haifang-huilan-ndl-2567980"
  ],
  "notes": [
-  "0565-what-did-repairing-armor-cost-and-how-often-was-it-done.notes.html"
+  "0564-what-did-polishing-and-remounting-a-sword-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "33/336178cabce2/20261224T080109Z",
+ "path": "33/336178cabce2/20261225T111643Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "6df2088ea15e8d62ad620728fc702239be81f5cf892ea2e39d61d87ebc33fb58",
  "url": "https://dl.ndl.go.jp/pid/2567980/1/4"
 }

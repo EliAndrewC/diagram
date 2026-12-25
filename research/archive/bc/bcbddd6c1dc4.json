@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T14:02:19+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1073181/1/16",
+ "captured": "2026-12-25T10:15:12+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1073181/R0000016/full/2400,/0/default.jpg",
  "first": "bc/bcbddd6c1dc4/20261223T140212Z",
  "gm_copies": [],
  "keys": [
   "komine-1939-medical-fees-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0495-what-did-a-doctor-his-medicine-and-a-midwife-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "bc/bcbddd6c1dc4/20261223T140212Z",
+ "path": "bc/bcbddd6c1dc4/20261225T101511Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "4eb9030cc8d1cae740a50cbedc7a06e1bbf3fcfa421e7594538437cab090a90d",
  "url": "https://dl.ndl.go.jp/pid/1073181/1/16"
 }

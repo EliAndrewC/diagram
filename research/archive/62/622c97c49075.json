@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-25T03:27:01+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1213801/1/52",
+ "captured": "2026-12-25T10:28:04+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1213801/R0000052/full/2400,/0/default.jpg",
  "first": "62/622c97c49075/20261225T032657Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0578-what-did-seed-for-a-tan-of-rice-or-cotton-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "62/622c97c49075/20261225T032657Z",
+ "path": "62/622c97c49075/20261225T102803Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "320562f8137a7a02947382bb61ff42c92f2c85036815d05f166f25f4ce5af27a",
  "url": "https://dl.ndl.go.jp/pid/1213801/1/52"
 }

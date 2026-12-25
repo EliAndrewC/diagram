@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T22:17:51+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1235421/1/63",
+ "captured": "2026-12-25T10:32:17+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1235421/R0000063/full/2400,/0/default.jpg",
  "first": "a0/a058ca7f2c66/20261222T221747Z",
  "gm_copies": [],
  "keys": [
   "kinsei-kikin-shi-ndl-1235421"
  ],
- "notes": [],
+ "notes": [
+  "0414-what-did-fish-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "a0/a058ca7f2c66/20261222T221747Z",
+ "path": "a0/a058ca7f2c66/20261225T103215Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "bf19284a291306a13e56bc014e483f92dfaec48f2f7fa77f486194d6d7db7ff4",
  "url": "https://dl.ndl.go.jp/pid/1235421/1/63"
 }

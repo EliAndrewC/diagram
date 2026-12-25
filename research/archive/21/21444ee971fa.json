@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-23T13:34:37+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588256/1/153",
+ "captured": "2026-12-25T11:27:25+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588256/R0000153/full/2400,/0/default.jpg",
  "first": "21/21444ee971fa/20261223T133431Z",
  "gm_copies": [],
  "keys": [
   "ryotame-kakitome-9-ndl-2588256"
  ],
  "notes": [
+  "0261-what-did-cloth-and-clothing-cost.notes.html",
   "0486-what-did-used-clothes-cost-in-japan-and-who-bought-them.notes.html"
  ],
  "outcome": "archived",
- "path": "21/21444ee971fa/20261223T133431Z",
+ "path": "21/21444ee971fa/20261225T112724Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "d3568829ea46b55ce953d9a068c44715104bf6b5aa9196b0686a72e04794743b",
  "url": "https://dl.ndl.go.jp/pid/2588256/1/153"
 }

@@ -1,16 +1,19 @@
 {
- "captured": "2026-10-25T04:40:00+00:00",
+ "captured": "2026-12-25T10:10:03+00:00",
  "final_url": "https://archive.org/details/chinesereposito01willgoog",
  "first": "af/af71798f763e/20261025T043959Z",
  "gm_copies": [],
  "keys": [
   "chinese-repository-vol2-1834"
  ],
- "notes": [],
- "outcome": "archived",
- "path": "af/af71798f763e/20261025T043959Z",
- "reason": "",
+ "notes": [
+  "0289-what-was-a-tael-a-string-of-cash-and-a-chinese-dollar-worth-in-silver.notes.html",
+  "0367-what-did-a-writing-school-teacher-or-a-household-tutor-earn.notes.html"
+ ],
+ "outcome": "partial",
+ "path": "af/af71798f763e/20261225T100952Z",
+ "reason": "a viewer, not the page it shows: its address names no one page",
  "revision": "",
- "sha256": "25ad056566f05a4f12ca7ee892a9b9fa3a4946909a95fadb4320b7d1c2ec5e0c",
+ "sha256": "e676ee7ed607446b513287e875fd7111c114ba51e0c52b4b0b50959f0365ee80",
  "url": "https://archive.org/details/chinesereposito01willgoog"
 }

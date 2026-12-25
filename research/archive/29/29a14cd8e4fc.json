@@ -1,19 +1,17 @@
 {
- "captured": "2026-12-23T06:58:58+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1155035/1/292",
+ "captured": "2026-12-25T10:18:05+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1155035/R0000292/full/2400,/0/default.jpg",
  "first": "29/29a14cd8e4fc/20261223T065855Z",
  "gm_copies": [],
- "keys": [
-  "sakai-shishi-1930-3"
- ],
+ "keys": [],
  "notes": [
   "0447-how-a-fishing-village-was-taxed.notes.html",
   "0449-what-the-fish-wholesalers-took-and-paid.notes.html"
  ],
  "outcome": "archived",
- "path": "29/29a14cd8e4fc/20261223T065855Z",
+ "path": "29/29a14cd8e4fc/20261225T101804Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "0c87e2e8523dd49ce517a1c47f3d709066b1ab7e49d543588cf519b0f7e4be2a",
  "url": "https://dl.ndl.go.jp/pid/1155035/1/292"
 }

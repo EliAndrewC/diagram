@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-22T16:51:32+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2592395/1/17",
+ "captured": "2026-12-25T11:32:25+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2592395/R0000017/full/2400,/0/default.jpg",
  "first": "69/697679f792a3/20261222T165106Z",
  "gm_copies": [],
  "keys": [
   "morisada-manko-6-ndl"
  ],
  "notes": [
-  "0377-what-did-street-food-cost.notes.html"
+  "0377-what-did-street-food-cost.notes.html",
+  "0491-what-did-candles-cost-who-burned-them-and-how-did-they-compare-with-oil.notes.html"
  ],
  "outcome": "archived",
- "path": "69/697679f792a3/20261222T165106Z",
+ "path": "69/697679f792a3/20261225T113225Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "99708c93a929bd4d476e94202200d683cceacc471735ca64907f6e810b71dd03",
  "url": "https://dl.ndl.go.jp/pid/2592395/1/17"
 }

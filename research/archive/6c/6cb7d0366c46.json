@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T06:59:14+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1918650/1/302",
+ "captured": "2026-12-25T10:48:51+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1918650/R0000302/full/2400,/0/default.jpg",
  "first": "6c/6cb7d0366c46/20261223T065911Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0443-what-did-replastering-walls-and-painting-woodwork-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "6c/6cb7d0366c46/20261223T065911Z",
+ "path": "6c/6cb7d0366c46/20261225T104849Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "8528b76e992048c35b4329dd3bbf7d1ffc8527d14c920c345e16fb79eae074aa",
  "url": "https://dl.ndl.go.jp/pid/1918650/1/302"
 }

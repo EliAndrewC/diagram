@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T14:26:18+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587558/1/70",
+ "captured": "2026-12-25T11:24:34+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587558/R0000070/full/2400,/0/default.jpg",
  "first": "4b/4b6ca80bfbdf/20261224T142605Z",
  "gm_copies": [],
  "keys": [
   "machi-nyuyo-kakiage-3-5-8-ndl-2587558"
  ],
- "notes": [],
+ "notes": [
+  "0574-what-did-a-town-pay-its-night-watchman-and-its-watch-house.notes.html"
+ ],
  "outcome": "archived",
- "path": "4b/4b6ca80bfbdf/20261224T142605Z",
+ "path": "4b/4b6ca80bfbdf/20261225T112434Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "99ca70e015fbeea3cd4b9dfd71c4597673b689c3e17db0851d060250eb9de351",
  "url": "https://dl.ndl.go.jp/pid/2587558/1/70"
 }

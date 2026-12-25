@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T00:42:46+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1718234/1/138",
+ "captured": "2026-12-25T10:40:25+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1718234/R0000138/full/2400,/0/default.jpg",
  "first": "31/31720b898df5/20261223T004242Z",
  "gm_copies": [],
  "keys": [
   "ono-1941-nihon-sangyo-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0405-what-did-a-license-or-a-guild-share-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "31/31720b898df5/20261223T004242Z",
+ "path": "31/31720b898df5/20261225T104024Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "d266c3d2c0403ec37d8524d1692a1642a6850a4749b2aeff9175ddb0694eaea4",
  "url": "https://dl.ndl.go.jp/pid/1718234/1/138"
 }

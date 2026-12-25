@@ -1,18 +1,16 @@
 {
- "captured": "2026-12-23T17:47:34+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588427/1/80",
+ "captured": "2026-12-25T11:29:31+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588427/R0000080/full/2400,/0/default.jpg",
  "first": "de/de471215fe17/20261223T174729Z",
  "gm_copies": [],
  "keys": [
   "shichu-torishimari-ndl-2588427"
  ],
- "notes": [
-  "0519-what-did-a-lantern-cost.notes.html"
- ],
+ "notes": [],
  "outcome": "archived",
- "path": "de/de471215fe17/20261223T174729Z",
+ "path": "de/de471215fe17/20261225T112930Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "002ef2a0bc6435ccb1e388f16f9459ac7ed40f544e5cf79e2355158ea6f109c7",
  "url": "https://dl.ndl.go.jp/pid/2588427/1/80"
 }

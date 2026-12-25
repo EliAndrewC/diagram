@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T10:01:13+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1178732/1/58",
+ "captured": "2026-12-25T10:20:12+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1178732/R0000058/full/2400,/0/default.jpg",
  "first": "e4/e475403871a4/20261224T100109Z",
  "gm_copies": [],
  "keys": [
   "murakami-kyodoshi-1931-ndl-1178732"
  ],
- "notes": [],
+ "notes": [
+  "0565-what-did-repairing-armor-cost-and-how-often-was-it-done.notes.html"
+ ],
  "outcome": "archived",
- "path": "e4/e475403871a4/20261224T100109Z",
+ "path": "e4/e475403871a4/20261225T102004Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "f57dfadb26bbd3bb932b613ea4eaa81b15afee3ae068bd84f5c7d593d56f7140",
  "url": "https://dl.ndl.go.jp/pid/1178732/1/58"
 }

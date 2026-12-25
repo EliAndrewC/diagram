@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T12:34:42+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2560854/1/139",
+ "captured": "2026-12-25T11:15:05+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2560854/R0000139/full/2400,/0/default.jpg",
  "first": "6b/6b3a05b752d6/20261223T123439Z",
  "gm_copies": [],
  "keys": [
   "suo-fudoki-ndl-2560854"
  ],
- "notes": [],
+ "notes": [
+  "0486-what-did-used-clothes-cost-in-japan-and-who-bought-them.notes.html"
+ ],
  "outcome": "archived",
- "path": "6b/6b3a05b752d6/20261223T123439Z",
+ "path": "6b/6b3a05b752d6/20261225T111504Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "ad6511c7bbcf782d6a4898637300709c2539b1f3f8134108f2e03b7c2043e0d3",
  "url": "https://dl.ndl.go.jp/pid/2560854/1/139"
 }

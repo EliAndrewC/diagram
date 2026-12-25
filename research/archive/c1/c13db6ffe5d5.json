@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-24T07:15:23+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2540541/1/120",
+ "captured": "2026-12-25T10:53:35+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2540541/R0000120/full/2400,/0/default.jpg",
  "first": "c1/c13db6ffe5d5/20261224T071513Z",
  "gm_copies": [],
  "keys": [
   "kamosha-kiroku-18-ndl-2540541"
  ],
- "notes": [],
+ "notes": [
+  "0561-what-did-a-painting-or-a-calligraphy-from-a-known-artist-cost.notes.html",
+  "0562-what-did-mounting-a-hanging-scroll-or-a-folding-screen-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "c1/c13db6ffe5d5/20261224T071513Z",
+ "path": "c1/c13db6ffe5d5/20261225T105334Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "95c211e2c40d7f1130a4c76d241db262c31f757ee9d39973836a11a67da0c49d",
  "url": "https://dl.ndl.go.jp/pid/2540541/1/120"
 }

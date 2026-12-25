@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T20:31:04+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548878/1/101",
+ "captured": "2026-12-25T11:08:56+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548878/R0000101/full/2400,/0/default.jpg",
  "first": "93/93daab57e3ff/20261223T203101Z",
  "gm_copies": [],
  "keys": [
   "shoshiki-shirabe-ruishu-ndl-2548878"
  ],
- "notes": [],
+ "notes": [
+  "0342-what-did-imported-sugar-spices-and-medicines-cost-at-nagasaki-against-kyoto-and-osaka.notes.html",
+  "0534-what-did-ginseng-and-imported-drugs-cost-by-weight.notes.html"
+ ],
  "outcome": "archived",
- "path": "93/93daab57e3ff/20261223T203101Z",
+ "path": "93/93daab57e3ff/20261225T110856Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "bf0632314674686c0e2da579181ee1b53dec60468689764d3cdcd6d33d93b696",
  "url": "https://dl.ndl.go.jp/pid/2548878/1/101"
 }

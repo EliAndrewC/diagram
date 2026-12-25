@@ -1,15 +1,18 @@
 {
- "captured": "2026-12-22T16:23:40+00:00",
+ "captured": "2026-12-25T10:18:17+00:00",
  "final_url": "https://dl.ndl.go.jp/pid/1158645",
  "first": "d9/d98aca105955/20261222T162329Z",
  "gm_copies": [],
  "keys": [
   "katsu-musui-dokugen-kaishu-zenshu-9"
  ],
- "notes": [],
- "outcome": "archived",
- "path": "d9/d98aca105955/20261222T162329Z",
- "reason": "",
+ "notes": [
+  "0373-what-did-a-sword-cost.notes.html",
+  "0376-what-did-a-second-hand-or-pawned-sword-or-armor-fetch.notes.html"
+ ],
+ "outcome": "partial",
+ "path": "d9/d98aca105955/20261225T101816Z",
+ "reason": "a viewer, not the page it shows: its address names no one page",
  "revision": "",
  "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
  "url": "https://dl.ndl.go.jp/pid/1158645"

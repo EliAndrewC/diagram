@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T20:59:35+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2586692/1/35",
+ "captured": "2026-12-25T11:21:21+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2586692/R0000035/full/2400,/0/default.jpg",
  "first": "88/8847e90eda24/20261223T205934Z",
  "gm_copies": [],
  "keys": [
   "harimazecho-ndl-2586692"
  ],
- "notes": [],
+ "notes": [
+  "0537-what-did-a-party-with-entertainers-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "88/8847e90eda24/20261223T205934Z",
+ "path": "88/8847e90eda24/20261225T112121Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "4dde852d4d667391a0334182875c89bf6bda8f0a31c8f6aca0e8470cf47ef661",
  "url": "https://dl.ndl.go.jp/pid/2586692/1/35"
 }

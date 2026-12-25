@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T11:02:33+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2553186/1/20",
+ "captured": "2026-12-25T11:11:14+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2553186/R0000020/full/2400,/0/default.jpg",
  "first": "0c/0cb67efabcc2/20261224T110230Z",
  "gm_copies": [],
  "keys": [
   "keigendo-shoki-1-ndl-2553186"
  ],
- "notes": [],
+ "notes": [
+  "0559-what-did-a-woodblock-edition-cost-to-carve-print-and-bind.notes.html"
+ ],
  "outcome": "archived",
- "path": "0c/0cb67efabcc2/20261224T110230Z",
+ "path": "0c/0cb67efabcc2/20261225T111113Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "ffc65e5b156f28098b24150ee98f6ff0df44d86e91a5e58b5e000415337a9f2a",
  "url": "https://dl.ndl.go.jp/pid/2553186/1/20"
 }

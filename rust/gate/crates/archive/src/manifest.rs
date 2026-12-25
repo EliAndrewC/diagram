@@ -13,9 +13,10 @@ use l7r_base::pyjson::{dumps, py_str, sorted, truthy};
 use l7r_gate_research::record::archive::{self as rec, Cited};
 use serde_json::{json, Map, Value};
 
-use crate::capture::{capture, split_large, Held, PART};
+use crate::capture::{split_large, Held, PART};
 use crate::fetch::{pdf_text, Client, Fetched};
 use crate::store::Archive;
+use crate::viewer;
 use crate::{Error, Result};
 
 // The greatest age, in days, at which the page cache's text may stand in for a page that could not be had: a hundred years, which means
@@ -370,7 +371,8 @@ pub fn archive_from(
     mine.sort();
     mine.dedup();
     let cache = l7r_gate_research::pages::cached(&store.home, &url, CACHE_ANY_AGE_DAYS, false)?;
-    let mut got = capture(
+    let old = read_row(root, &url).unwrap_or_default();
+    let mut got = viewer::capture(
         client,
         &url,
         &Held {
@@ -378,6 +380,7 @@ pub fn archive_from(
             cache_text: cache.as_ref().map_or("", |c| c.text.as_str()),
             file,
         },
+        &viewer::earlier_text(&url, &old, &store.dir),
         &record_dir,
     )?;
     let (files, parts) = split_large(std::mem::take(&mut got.files), PART);
@@ -413,10 +416,12 @@ pub fn archive_from(
             String::new()
         }
     };
-    let old = read_row(root, &url).unwrap_or_default();
     let had = |k: &str| old.get(k).map_or_else(String::new, py_str);
-    // an earlier copy stands when the page cannot be had again
-    let stands = got.outcome == "unreachable"
+    // an earlier copy stands when the page cannot be had again, but a viewer that passed for one is none
+    let lost =
+        got.outcome == "unreachable" || (viewer::is_viewer(&url) && got.outcome == "partial");
+    let stands = lost
+        && !viewer::passed_for_copy(&url, &Value::Object(old.clone()))
         && rec::ARCHIVED.contains(&had("outcome").as_str())
         && !had("path").is_empty();
     if stands {
@@ -504,7 +509,7 @@ pub fn sync_gm_copies(root: &Path, store: &Archive) -> Result<usize> {
     Ok(changed)
 }
 
-// Every cited URL that has no row, or whose row still waits for its upload.
+// Every cited URL that has no row, whose row still waits for its upload, or whose row calls a viewer a copy ([`viewer::passed_for_copy`]).
 //
 // # Errors
 // The record's or the manifest's refusal.
@@ -513,12 +518,13 @@ pub fn owed(root: &Path) -> Result<Vec<(String, Cited)>> {
     let rows = rec::load(&dir)?;
     Ok(rec::cited(&dir)?
         .into_iter()
-        .filter(
-            |(u, _)| match rows.get(&rec::url_id(u)).and_then(|r| r.get("outcome")) {
+        .filter(|(u, _)| match rows.get(&rec::url_id(u)) {
+            None => true,
+            Some(r) => match r.get("outcome") {
                 None | Some(Value::Null) => true,
-                Some(o) => o.as_str() == Some("pending-upload"),
+                Some(o) => o == "pending-upload" || viewer::passed_for_copy(u, r),
             },
-        )
+        })
         .collect())
 }
 

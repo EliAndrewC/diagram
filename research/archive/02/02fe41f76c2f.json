@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T16:24:29+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/950887/1/132",
+ "captured": "2026-12-25T11:45:53+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/950887/R0000132/full/2400,/0/default.jpg",
  "first": "02/02fe41f76c2f/20261223T162419Z",
  "gm_copies": [],
  "keys": [
@@ -10,12 +10,13 @@
   "0513-what-did-needles-scissors-and-small-iron-cost.notes.html",
   "0515-what-did-a-tinker-charge-to-mend-a-pot.notes.html",
   "0520-what-did-a-brazier-cost-and-the-means-of-making-fire.notes.html",
-  "0526-what-did-a-bowl-of-noodles-cost.notes.html"
+  "0526-what-did-a-bowl-of-noodles-cost.notes.html",
+  "0535-what-did-a-cheap-set-meal-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "02/02fe41f76c2f/20261223T162419Z",
+ "path": "02/02fe41f76c2f/20261225T114553Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "f013e5700c7d279a6ba3c0ca9e7956d2cc1d914f467c957e4a7a1e1618388c38",
  "url": "https://dl.ndl.go.jp/pid/950887/1/132"
 }

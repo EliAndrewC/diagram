@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T17:36:33+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548334/1/32",
+ "captured": "2026-12-25T10:56:51+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548334/R0000032/full/2400,/0/default.jpg",
  "first": "5c/5c0f44d81121/20261223T173630Z",
  "gm_copies": [],
  "keys": [
   "honjo-bell-tower-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0517-what-did-a-tatami-mat-cost-new-and-re-covered.notes.html"
+ ],
  "outcome": "archived",
- "path": "5c/5c0f44d81121/20261223T173630Z",
+ "path": "5c/5c0f44d81121/20261225T105651Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "a12267bbdc89c39dd379633a5424eadf7ba38644728d542d3d8cc9f405f8d15d",
  "url": "https://dl.ndl.go.jp/pid/2548334/1/32"
 }

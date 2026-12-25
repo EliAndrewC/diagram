@@ -1,16 +1,18 @@
 {
- "captured": "2026-10-19T18:36:15+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548694/1/38",
+ "captured": "2026-12-25T11:03:58+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548694/R0000038/full/2400,/0/default.jpg",
  "first": "77/7774cc0d404b/20261019T183614Z",
  "gm_copies": [],
  "keys": [
   "shomonya-saiko-10-2-salt"
  ],
- "notes": [],
+ "notes": [
+  "0273-what-did-salt-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "77/7774cc0d404b/20261019T183614Z",
+ "path": "77/7774cc0d404b/20261225T110357Z",
  "reason": "",
  "revision": "",
- "sha256": "9464957293e820db57d597624e2797b50402f0c3434d62d6de9d656f7a187b4f",
+ "sha256": "96d60f59435927c94d1c8c2586188598544becbccb04915ea67e0528ed9a9cf0",
  "url": "https://dl.ndl.go.jp/pid/2548694/1/38"
 }

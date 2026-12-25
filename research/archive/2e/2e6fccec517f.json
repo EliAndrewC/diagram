@@ -1,14 +1,18 @@
 {
- "captured": "2026-12-23T19:20:50+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1042111/1/29",
+ "captured": "2026-12-25T10:11:04+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1042111/R0000029/full/2400,/0/default.jpg",
  "first": "2e/2e6fccec517f/20261223T192049Z",
  "gm_copies": [],
- "keys": [],
- "notes": [],
+ "keys": [
+  "mitamura-1943-edo-banashi"
+ ],
+ "notes": [
+  "0519-what-did-a-lantern-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "2e/2e6fccec517f/20261223T192049Z",
+ "path": "2e/2e6fccec517f/20261225T101103Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "7dbfb5e740067b6add74cea458447d32071ba49d4f4905c31466da9681ae9477",
  "url": "https://dl.ndl.go.jp/pid/1042111/1/29"
 }

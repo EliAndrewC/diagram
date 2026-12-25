@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T16:07:48+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/927080/1/17",
+ "captured": "2026-12-25T11:43:56+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/927080/R0000017/full/2400,/0/default.jpg",
  "first": "81/81e6f7d89544/20261224T160746Z",
  "gm_copies": [],
  "keys": [
   "higashimurayama-gunshi-3-ndl-927080"
  ],
- "notes": [],
+ "notes": [
+  "0578-what-did-seed-for-a-tan-of-rice-or-cotton-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "81/81e6f7d89544/20261224T160746Z",
+ "path": "81/81e6f7d89544/20261225T114354Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "c687f7fc54ee88e24399441a00569bf213936bf79adb73cba971ff1313db1ea1",
  "url": "https://dl.ndl.go.jp/pid/927080/1/17"
 }

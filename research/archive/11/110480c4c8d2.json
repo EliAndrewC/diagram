@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T21:12:49+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1207457/1/162",
+ "captured": "2026-12-25T10:22:01+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1207457/R0000162/full/2400,/0/default.jpg",
  "first": "11/110480c4c8d2/20261222T211247Z",
  "gm_copies": [],
  "keys": [
   "tamonin-nikki-2"
  ],
- "notes": [],
+ "notes": [
+  "0394-what-did-a-prayer-an-amulet-an-exorcism-or-a-diviners-reading-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "11/110480c4c8d2/20261222T211247Z",
+ "path": "11/110480c4c8d2/20261225T102158Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "2c585f9a586ae395666d145f4ebf897a61c0d7a991a294b9a3f32efb7244e547",
  "url": "https://dl.ndl.go.jp/pid/1207457/1/162"
 }

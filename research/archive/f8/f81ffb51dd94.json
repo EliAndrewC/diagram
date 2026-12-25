@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T17:25:19+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2571811/1/133",
+ "captured": "2026-12-25T11:17:31+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2571811/R0000133/full/2400,/0/default.jpg",
  "first": "f8/f81ffb51dd94/20261223T172517Z",
  "gm_copies": [],
  "keys": [
   "choho-kaisei-1868-ndl-2571811"
  ],
- "notes": [],
+ "notes": [
+  "0519-what-did-a-lantern-cost.notes.html",
+  "0525-what-did-a-standing-lamp-or-a-stone-lantern-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "f8/f81ffb51dd94/20261223T172517Z",
+ "path": "f8/f81ffb51dd94/20261225T111731Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "bc4c051df082b57292765799dada26f31352d10fb000cdbbe101a0bea0705138",
  "url": "https://dl.ndl.go.jp/pid/2571811/1/133"
 }

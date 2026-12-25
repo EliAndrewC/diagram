@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-22T21:01:52+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2549871/1/32",
+ "captured": "2026-12-25T11:09:33+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2549871/R0000032/full/2400,/0/default.jpg",
  "first": "c8/c86be9933295/20261222T210150Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0399-what-did-a-small-boat-or-fishing-boat-cost-and-how-long-did-it-last.notes.html"
  ],
  "outcome": "archived",
- "path": "c8/c86be9933295/20261222T210150Z",
+ "path": "c8/c86be9933295/20261225T110932Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "e491d0379d26d69f86fecc0261766a19c8fbc7ee2fc13097e4ed3a561a90db4f",
  "url": "https://dl.ndl.go.jp/pid/2549871/1/32"
 }

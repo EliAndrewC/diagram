@@ -1,5 +1,5 @@
 {
- "captured": "2026-12-22T17:48:08+00:00",
+ "captured": "2026-12-25T11:56:08+00:00",
  "final_url": "https://dl.ndl.go.jp/pid/991467/1/232",
  "first": "15/1537f5f0dc7e/20261222T174803Z",
  "gm_copies": [
@@ -17,9 +17,9 @@
   "0377-what-did-street-food-cost.notes.html",
   "0378-what-did-a-food-stall-keeper-earn.notes.html"
  ],
- "outcome": "archived",
- "path": "15/1537f5f0dc7e/20261222T174803Z",
- "reason": "",
+ "outcome": "archived-gm-copy",
+ "path": "15/1537f5f0dc7e/20261225T115608Z",
+ "reason": "a viewer, not the page it shows: its picture could not be had, HTTP 404",
  "revision": "",
  "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
  "url": "https://dl.ndl.go.jp/pid/991467/1/232"

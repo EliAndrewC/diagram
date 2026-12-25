@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T19:42:06+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588495/1/88",
+ "captured": "2026-12-25T11:31:01+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588495/R0000088/full/2400,/0/default.jpg",
  "first": "12/12af644d5c7e/20261222T194204Z",
  "gm_copies": [],
  "keys": [
   "sakai-nesage-1842-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0402-what-did-a-shipwright-earn-and-how-was-a-boatyard-run.notes.html"
+ ],
  "outcome": "archived",
- "path": "12/12af644d5c7e/20261222T194204Z",
+ "path": "12/12af644d5c7e/20261225T113101Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "aea96bcf29f408209861c05bb9989d83c7305952f72b2635f12d2cc1eb03a81e",
  "url": "https://dl.ndl.go.jp/pid/2588495/1/88"
 }

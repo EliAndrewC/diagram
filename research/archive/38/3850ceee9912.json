@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T16:21:56+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1920226/1/176",
+ "captured": "2026-12-25T10:51:04+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1920226/R0000176/full/2400,/0/default.jpg",
  "first": "38/3850ceee9912/20261224T162151Z",
  "gm_copies": [],
  "keys": [],
@@ -8,9 +8,9 @@
   "0575-what-ransom-was-paid-for-a-kidnapped-person.notes.html"
  ],
  "outcome": "archived",
- "path": "38/3850ceee9912/20261224T162151Z",
+ "path": "38/3850ceee9912/20261225T105103Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "38773c5b683b9a5d617a5a05e62cf776eb5e5eab919d40ddacd8e1509092c615",
  "url": "https://dl.ndl.go.jp/pid/1920226/1/176"
 }

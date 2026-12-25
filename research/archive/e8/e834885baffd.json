@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T06:21:03+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1234176/1/18",
+ "captured": "2026-12-25T10:32:12+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1234176/R0000018/full/2400,/0/default.jpg",
  "first": "e8/e834885baffd/20261223T062059Z",
  "gm_copies": [],
  "keys": [
   "suisan-chosa-shiryo-3-ndl-1234176"
  ],
- "notes": [],
+ "notes": [
+  "0435-was-overfishing-known-and-what-was-done-about-it.notes.html"
+ ],
  "outcome": "archived",
- "path": "e8/e834885baffd/20261223T062059Z",
+ "path": "e8/e834885baffd/20261225T103207Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "33b9701ba657089ebce37de853b38e2d20b2a32df9a0884a066a434d4b06f1a3",
  "url": "https://dl.ndl.go.jp/pid/1234176/1/18"
 }

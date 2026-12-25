@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T06:15:43+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/763194/1/128",
+ "captured": "2026-12-25T11:34:54+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/763194/R0000128/full/2400,/0/default.jpg",
  "first": "c4/c4e368def484/20261223T061540Z",
  "gm_copies": [],
  "keys": [
   "aomori-shi-enkakushi-2-ndl-763194"
  ],
- "notes": [],
+ "notes": [
+  "0450-how-much-fish-escaped-the-tax.notes.html"
+ ],
  "outcome": "archived",
- "path": "c4/c4e368def484/20261223T061540Z",
+ "path": "c4/c4e368def484/20261225T113454Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "8fa527fad3e2cb16cf1356dff518ec8e74f93a0a8541c50eecc531d78ec7f63f",
  "url": "https://dl.ndl.go.jp/pid/763194/1/128"
 }

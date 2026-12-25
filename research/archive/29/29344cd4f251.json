@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T21:27:44+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2549364/1/17",
+ "captured": "2026-12-25T11:09:18+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2549364/R0000017/full/2400,/0/default.jpg",
  "first": "29/29344cd4f251/20261222T212736Z",
  "gm_copies": [],
  "keys": [
   "osharei-20-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0406-what-did-fines-commuted-service-and-ward-levies-come-to.notes.html"
+ ],
  "outcome": "archived",
- "path": "29/29344cd4f251/20261222T212736Z",
+ "path": "29/29344cd4f251/20261225T110917Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "14bb7229616fdc4d6d8f085950d1ca5c6923695f573d2928d8959ce1b219c36b",
  "url": "https://dl.ndl.go.jp/pid/2549364/1/17"
 }

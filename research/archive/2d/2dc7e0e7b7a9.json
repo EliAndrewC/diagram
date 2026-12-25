@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T07:15:54+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/949195/1/422",
+ "captured": "2026-12-25T11:45:05+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/949195/R0000422/full/2400,/0/default.jpg",
  "first": "2d/2dc7e0e7b7a9/20261224T071547Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0559-what-did-a-woodblock-edition-cost-to-carve-print-and-bind.notes.html"
  ],
  "outcome": "archived",
- "path": "2d/2dc7e0e7b7a9/20261224T071547Z",
+ "path": "2d/2dc7e0e7b7a9/20261225T114505Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "ce8de54689a82d1c640ce45875e480601b41db0af1d914e83a95e90f3a65cc57",
  "url": "https://dl.ndl.go.jp/pid/949195/1/422"
 }

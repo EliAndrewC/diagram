@@ -1,5 +1,5 @@
 {
- "captured": "2026-12-07T02:43:13+00:00",
+ "captured": "2026-12-25T10:11:52+00:00",
  "final_url": "https://archive.org/details/chinesereposito10unkngoog/page/n73",
  "first": "1c/1c841206a689/20261207T024310Z",
  "gm_copies": [],
@@ -7,12 +7,12 @@
   "chinese-repository-vol1-1832"
  ],
  "notes": [
-  "0353-what-did-a-voyage-return-to-a-shipowner-who-bought-cargo-at-one-port-and-sold-it-at-another.notes.html"
+  "0354-what-did-a-chinese-junk-voyage-return-to-its-owner-and-crew.notes.html"
  ],
- "outcome": "archived",
- "path": "1c/1c841206a689/20261207T024310Z",
- "reason": "",
+ "outcome": "partial",
+ "path": "1c/1c841206a689/20261225T101152Z",
+ "reason": "a viewer, not the page it shows: its address names no one page",
  "revision": "",
- "sha256": "6ab5f44dc5eaf8f6a3f8583c22a151da0da2a84ae36beb4d8a7974cce969e695",
+ "sha256": "5882a9e7b00366e8f054d5dc6d87d586efed100eb6a94861cae75e7a0b5c548f",
  "url": "https://archive.org/details/chinesereposito10unkngoog/page/n73"
 }

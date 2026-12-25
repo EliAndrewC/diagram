@@ -1,16 +1,16 @@
 {
- "captured": "2026-12-23T15:15:19+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1061123/1/231",
+ "captured": "2026-12-25T10:13:13+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1061123/R0000231/full/2400,/0/default.jpg",
  "first": "55/55f13e35099f/20261223T151517Z",
  "gm_copies": [],
- "keys": [
-  "koda-1928-nihon-keizaishi-kenkyu"
+ "keys": [],
+ "notes": [
+  "0504-who-was-in-debt-in-japan-and-how-deep.notes.html"
  ],
- "notes": [],
  "outcome": "archived",
- "path": "55/55f13e35099f/20261223T151517Z",
+ "path": "55/55f13e35099f/20261225T101311Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "01c9f243d1ecdcea9e1502f58711cb7855c083d95bd0b0f625285b6db1da8700",
  "url": "https://dl.ndl.go.jp/pid/1061123/1/231"
 }

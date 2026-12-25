@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-22T19:51:26+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548344/1/33",
+ "captured": "2026-12-25T10:57:25+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548344/R0000033/full/2400,/0/default.jpg",
  "first": "8d/8d444e9c4bbf/20261222T195125Z",
  "gm_copies": [],
  "keys": [
   "kujirabune-1805-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0400-what-did-a-river-boat-or-ferry-cost-and-what-did-it-carry.notes.html",
+  "0402-what-did-a-shipwright-earn-and-how-was-a-boatyard-run.notes.html"
+ ],
  "outcome": "archived",
- "path": "8d/8d444e9c4bbf/20261222T195125Z",
+ "path": "8d/8d444e9c4bbf/20261225T105721Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "7490f3365dab9219e7d8c1cf7d1fe2eb3134daeeae04a500dc8d6fa2bd801be1",
  "url": "https://dl.ndl.go.jp/pid/2548344/1/33"
 }

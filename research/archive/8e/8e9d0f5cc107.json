@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T10:03:10+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587584/1/40",
+ "captured": "2026-12-25T11:25:32+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587584/R0000040/full/2400,/0/default.jpg",
  "first": "8e/8e9d0f5cc107/20261223T100307Z",
  "gm_copies": [],
  "keys": [
   "genji-bukka-9-ndl-2587584"
  ],
- "notes": [],
+ "notes": [
+  "0472-what-did-building-timber-cost-and-what-did-floating-it-add.notes.html"
+ ],
  "outcome": "archived",
- "path": "8e/8e9d0f5cc107/20261223T100307Z",
+ "path": "8e/8e9d0f5cc107/20261225T112532Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "1b170c7021f725d67c2b5af0f8f8c8891629b7793d7b3ae3bae47903d8cbc28a",
  "url": "https://dl.ndl.go.jp/pid/2587584/1/40"
 }

@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-22T20:12:24+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2571984/1/198",
+ "captured": "2026-12-25T11:17:41+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2571984/R0000198/full/2400,/0/default.jpg",
  "first": "c0/c0027b15ff9e/20261222T201223Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0406-what-did-fines-commuted-service-and-ward-levies-come-to.notes.html"
  ],
  "outcome": "archived",
- "path": "c0/c0027b15ff9e/20261222T201223Z",
+ "path": "c0/c0027b15ff9e/20261225T111741Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "4d0e22777587f626604ed39a3abdb80e83f66f39824f25b37ed4c2727c06c999",
  "url": "https://dl.ndl.go.jp/pid/2571984/1/198"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T19:41:35+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1050487/1/136",
+ "captured": "2026-12-25T10:12:47+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1050487/R0000136/full/2400,/0/default.jpg",
  "first": "40/406b5fb550f9/20261222T194133Z",
  "gm_copies": [],
  "keys": [
   "tokugawa-kinreiko-koshu-18"
  ],
- "notes": [],
+ "notes": [
+  "0400-what-did-a-river-boat-or-ferry-cost-and-what-did-it-carry.notes.html"
+ ],
  "outcome": "archived",
- "path": "40/406b5fb550f9/20261222T194133Z",
+ "path": "40/406b5fb550f9/20261225T101246Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "49995562564ce36c4aa975fe850ff37dd502498d56d7fe89d306cfa39bd0f969",
  "url": "https://dl.ndl.go.jp/pid/1050487/1/136"
 }

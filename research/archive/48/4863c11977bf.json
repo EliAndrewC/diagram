@@ -1,18 +1,18 @@
 {
- "captured": "2026-12-23T11:10:37+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1281220/1/97",
+ "captured": "2026-12-25T10:36:54+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1281220/R0000097/full/2400,/0/default.jpg",
  "first": "48/4863c11977bf/20261223T111034Z",
  "gm_copies": [],
  "keys": [
   "kaneda-1948-kinsei-saikenho"
  ],
  "notes": [
-  "0479-how-did-a-creditor-collect-a-debt-in-japan.notes.html"
+  "0482-how-long-did-a-person-serve-against-a-debt-in-japan.notes.html"
  ],
  "outcome": "archived",
- "path": "48/4863c11977bf/20261223T111034Z",
+ "path": "48/4863c11977bf/20261225T103653Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "204c3484d3e7285320b9493ce4ab0757bbe39137941df7f34a29b9ad43f13677",
  "url": "https://dl.ndl.go.jp/pid/1281220/1/97"
 }

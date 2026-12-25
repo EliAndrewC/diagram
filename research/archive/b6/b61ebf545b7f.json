@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T07:00:45+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2572443/1/102",
+ "captured": "2026-12-25T11:19:22+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572443/R0000102/full/2400,/0/default.jpg",
  "first": "b6/b61ebf545b7f/20261224T070037Z",
  "gm_copies": [],
  "keys": [
   "shichu-torishimari-kakitome-208-ndl-2572443"
  ],
- "notes": [],
+ "notes": [
+  "0559-what-did-a-woodblock-edition-cost-to-carve-print-and-bind.notes.html"
+ ],
  "outcome": "archived",
- "path": "b6/b61ebf545b7f/20261224T070037Z",
+ "path": "b6/b61ebf545b7f/20261225T111922Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "f04a75f4285cae3914e6c2e5c1aa0424bd0c60c9f5ca1826dfee76813f26e203",
  "url": "https://dl.ndl.go.jp/pid/2572443/1/102"
 }

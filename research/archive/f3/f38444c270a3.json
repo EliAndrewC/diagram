@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T06:14:28+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1902331/1/58",
+ "captured": "2026-12-25T10:44:46+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1902331/R0000058/full/2400,/0/default.jpg",
  "first": "f3/f38444c270a3/20261223T061423Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0447-how-a-fishing-village-was-taxed.notes.html"
  ],
  "outcome": "archived",
- "path": "f3/f38444c270a3/20261223T061423Z",
+ "path": "f3/f38444c270a3/20261225T104445Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "9b9cb16a79ceb16ce5b8fc05dff2028b6bd86c1fd2858992b4bdb593bdbf3a1b",
  "url": "https://dl.ndl.go.jp/pid/1902331/1/58"
 }

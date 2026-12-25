@@ -1,5 +1,5 @@
 {
- "captured": "2026-10-02T12:26:53+00:00",
+ "captured": "2026-12-25T10:15:15+00:00",
  "final_url": "https://archive.org/details/journeythroughch02huceiala",
  "first": "b0/b0b69c057bfb/20261002T122652Z",
  "gm_copies": [],
@@ -9,10 +9,10 @@
  "notes": [
   "0185-travelers-inns-and-cheap-lodging-houses-hatago-dian-kichin-yado.notes.html"
  ],
- "outcome": "archived",
- "path": "b0/b0b69c057bfb/20261002T122652Z",
- "reason": "",
+ "outcome": "partial",
+ "path": "b0/b0b69c057bfb/20261225T101514Z",
+ "reason": "a viewer, not the page it shows: its address names no one page",
  "revision": "",
- "sha256": "72fbb1e7c8aaa85be1f12e3cd14a903b740275e15647e93869fd153ef1f8f470",
+ "sha256": "6ec0dc392668ab224d40519fd1e53dc082728c267751ad3df4e6ac077906e0b8",
  "url": "https://archive.org/details/journeythroughch02huceiala"
 }

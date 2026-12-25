@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T11:10:52+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/9640909/1/326",
+ "captured": "2026-12-25T11:48:54+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/9640909/R0000326/full/2400,/0/default.jpg",
  "first": "4a/4acd996fbafe/20261224T110622Z",
  "gm_copies": [],
  "keys": [
   "tokyo-shishiko-47-ndl-9640909"
  ],
- "notes": [],
+ "notes": [
+  "0569-what-reward-was-paid-for-catching-or-informing-on-a-criminal.notes.html"
+ ],
  "outcome": "archived",
- "path": "4a/4acd996fbafe/20261224T111048Z",
+ "path": "4a/4acd996fbafe/20261225T114851Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "32df236de0aada3091be5764069c8f3c3b7f96534de177bf44cf2396984936c4",
  "url": "https://dl.ndl.go.jp/pid/9640909/1/326"
 }

@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T04:00:29+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/11223190/1/37",
+ "captured": "2026-12-25T10:17:13+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/11223190/R0000037/full/2400,/0/default.jpg",
  "first": "0e/0ea5d1073f40/20261223T040026Z",
  "gm_copies": [],
  "keys": [
   "washu-shi-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0443-what-did-replastering-walls-and-painting-woodwork-cost.notes.html",
+  "0460-what-was-a-carpenter-paid-by-the-day-from-the-1600s-to-1867.notes.html"
+ ],
  "outcome": "archived",
- "path": "0e/0ea5d1073f40/20261223T040026Z",
+ "path": "0e/0ea5d1073f40/20261225T101712Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "d5ec76c0db7298e407e824bbf880ac6a051a779cced4091d3ea841f4c64e6bef",
  "url": "https://dl.ndl.go.jp/pid/11223190/1/37"
 }

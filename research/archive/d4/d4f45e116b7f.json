@@ -1,18 +1,20 @@
 {
- "captured": "2026-12-23T11:08:03+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1048683/1/86",
+ "captured": "2026-12-25T10:11:35+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1048683/R0000086/full/2400,/0/default.jpg",
  "first": "d4/d4f45e116b7f/20261223T110757Z",
  "gm_copies": [],
  "keys": [
   "yoshida-shoin-zenshu-10-ndl"
  ],
  "notes": [
-  "0476-what-did-it-cost-to-have-a-garment-sewn-from-your-own-cloth.notes.html"
+  "0476-what-did-it-cost-to-have-a-garment-sewn-from-your-own-cloth.notes.html",
+  "0485-what-did-washing-and-re-dyeing-a-garment-cost.notes.html",
+  "0496-what-did-a-haircut-and-a-public-bath-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "d4/d4f45e116b7f/20261223T110757Z",
+ "path": "d4/d4f45e116b7f/20261225T101134Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "94747bc1cb2cfddffd4e7924151db5224b01a5e75f320a1abb55b2bd5b6824d9",
  "url": "https://dl.ndl.go.jp/pid/1048683/1/86"
 }

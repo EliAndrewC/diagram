@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T17:29:29+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2588495/1/24",
+ "captured": "2026-12-25T11:30:17+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588495/R0000024/full/2400,/0/default.jpg",
  "first": "82/82fedd3311cd/20261223T172906Z",
  "gm_copies": [],
  "keys": [
   "sakai-nesage-1842-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0490-what-did-lamp-oil-cost.notes.html",
+  "0517-what-did-a-tatami-mat-cost-new-and-re-covered.notes.html"
+ ],
  "outcome": "archived",
- "path": "82/82fedd3311cd/20261223T172906Z",
+ "path": "82/82fedd3311cd/20261225T113016Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "10d45f29eab363cde63652b55da003f03440ddbbaf8d98a12cfadccbe4ac477d",
  "url": "https://dl.ndl.go.jp/pid/2588495/1/24"
 }

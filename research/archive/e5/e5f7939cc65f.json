@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T18:27:23+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548110/1/32",
+ "captured": "2026-12-25T10:56:23+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548110/R0000032/full/2400,/0/default.jpg",
  "first": "e5/e5f7939cc65f/20261223T182719Z",
  "gm_copies": [],
  "keys": [
   "edo-temple-hall-1855-ndl-2548110"
  ],
- "notes": [],
+ "notes": [
+  "0517-what-did-a-tatami-mat-cost-new-and-re-covered.notes.html"
+ ],
  "outcome": "archived",
- "path": "e5/e5f7939cc65f/20261223T182719Z",
+ "path": "e5/e5f7939cc65f/20261225T105623Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "09fdcad3def1fe62f4395c0eb9d16b07caafba2f8b79192e3b20298de1bc1ad2",
  "url": "https://dl.ndl.go.jp/pid/2548110/1/32"
 }

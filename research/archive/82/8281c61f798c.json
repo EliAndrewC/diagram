@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T15:16:00+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/764672/1/41",
+ "captured": "2026-12-25T11:35:27+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/764672/R0000041/full/2400,/0/default.jpg",
  "first": "82/8281c61f798c/20261223T151558Z",
  "gm_copies": [],
  "keys": [
   "takaoka-enkakushi-1895-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0498-what-did-borrowing-money-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "82/8281c61f798c/20261223T151558Z",
+ "path": "82/8281c61f798c/20261225T113527Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "2bfe022ecc760f2a87e1316a03cb35d17b250e95dbe5af25b65f53f896db96f3",
  "url": "https://dl.ndl.go.jp/pid/764672/1/41"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T04:53:01+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1767733/1/221",
+ "captured": "2026-12-25T10:42:08+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1767733/R0000221/full/2400,/0/default.jpg",
  "first": "20/2042b3a15896/20261224T045258Z",
  "gm_copies": [],
  "keys": [
   "sohaku-jisshu-2-ndl-1767733"
  ],
- "notes": [],
+ "notes": [
+  "0555-what-did-ink-sticks-brushes-and-inkstones-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "20/2042b3a15896/20261224T045258Z",
+ "path": "20/2042b3a15896/20261225T104206Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "6eef6a275d7d926a1ac1522ab5b3d2d23d15d55ec3a3bce2a5aa7fb10f452ae6",
  "url": "https://dl.ndl.go.jp/pid/1767733/1/221"
 }

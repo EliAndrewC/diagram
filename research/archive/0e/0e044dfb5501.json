@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T15:06:39+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1175195/1/41",
+ "captured": "2026-12-25T10:19:20+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1175195/R0000041/full/2400,/0/default.jpg",
  "first": "0e/0e044dfb5501/20261223T150633Z",
  "gm_copies": [],
  "keys": [
@@ -11,9 +11,9 @@
   "0506-how-did-lamp-oils-compare-in-price.notes.html"
  ],
  "outcome": "archived",
- "path": "0e/0e044dfb5501/20261223T150633Z",
+ "path": "0e/0e044dfb5501/20261225T101918Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "575ee27225db330161c5c539e437b8cc5bbd8b718ebb2d073a5536f859dfe963",
  "url": "https://dl.ndl.go.jp/pid/1175195/1/41"
 }

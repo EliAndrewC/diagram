@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T15:10:50+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1261676/1/140",
+ "captured": "2026-12-25T10:34:42+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1261676/R0000140/full/2400,/0/default.jpg",
  "first": "be/bef83f010e7e/20261223T151032Z",
  "gm_copies": [],
  "keys": [
   "kagoshima-kenshi-2-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0502-what-interest-was-charged-in-japan-and-how-did-it-change.notes.html",
+  "0504-who-was-in-debt-in-japan-and-how-deep.notes.html"
+ ],
  "outcome": "archived",
- "path": "be/bef83f010e7e/20261223T151034Z",
+ "path": "be/bef83f010e7e/20261225T103441Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "fc0c0984399534fe4d8571abb2fc80f4e026f50c63767688ebc1dabc5f7c1b27",
  "url": "https://dl.ndl.go.jp/pid/1261676/1/140"
 }

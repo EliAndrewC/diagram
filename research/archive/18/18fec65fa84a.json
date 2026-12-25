@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T07:26:44+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1207471/1/170",
+ "captured": "2026-12-25T10:22:20+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1207471/R0000170/full/2400,/0/default.jpg",
  "first": "18/18fec65fa84a/20261224T072639Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0562-what-did-mounting-a-hanging-scroll-or-a-folding-screen-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "18/18fec65fa84a/20261224T072639Z",
+ "path": "18/18fec65fa84a/20261225T102218Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "b00f2f9cba388a7d2cc6178b151a5c6a3299d71881636154fc50f40da39db0b0",
  "url": "https://dl.ndl.go.jp/pid/1207471/1/170"
 }

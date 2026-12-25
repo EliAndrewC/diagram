@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T19:36:27+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/994202/1/46",
+ "captured": "2026-12-25T11:57:02+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/994202/R0000046/full/2400,/0/default.jpg",
  "first": "8f/8fff6eb8d70f/20261223T193617Z",
  "gm_copies": [],
  "keys": [
@@ -11,9 +11,9 @@
   "0525-what-did-a-standing-lamp-or-a-stone-lantern-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "8f/8fff6eb8d70f/20261223T193617Z",
+ "path": "8f/8fff6eb8d70f/20261225T115701Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "587dedfe1377cc79dc0a8fde2615ac218774d1c64dccdefa521b3881462a5e72",
  "url": "https://dl.ndl.go.jp/pid/994202/1/46"
 }

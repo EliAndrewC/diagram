@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T15:09:15+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/950911/1/339",
+ "captured": "2026-12-25T11:46:31+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/950911/R0000339/full/2400,/0/default.jpg",
  "first": "1c/1c86f5531611/20261223T150912Z",
  "gm_copies": [],
  "keys": [
   "akita-kenshi-2-1917-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0502-what-interest-was-charged-in-japan-and-how-did-it-change.notes.html"
+ ],
  "outcome": "archived",
- "path": "1c/1c86f5531611/20261223T150912Z",
+ "path": "1c/1c86f5531611/20261225T114629Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "02199902edc351d00e1e360a4fa283cce15818b7b04375aa8002f27262e31185",
  "url": "https://dl.ndl.go.jp/pid/950911/1/339"
 }

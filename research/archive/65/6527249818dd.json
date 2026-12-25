@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T02:48:21+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1230204/1/350",
+ "captured": "2026-12-25T10:31:30+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1230204/R0000350/full/2400,/0/default.jpg",
  "first": "65/6527249818dd/20261223T024817Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0442-what-did-a-garden-and-its-pond-cost-to-make-and-to-keep.notes.html"
  ],
  "outcome": "archived",
- "path": "65/6527249818dd/20261223T024817Z",
+ "path": "65/6527249818dd/20261225T103130Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "9f6f55ef3b3ddc4d3532cfe7d46d543bcad669a021ed8967cd0f227a3135c8b1",
  "url": "https://dl.ndl.go.jp/pid/1230204/1/350"
 }

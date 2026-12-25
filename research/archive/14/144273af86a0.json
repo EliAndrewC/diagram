@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T13:43:03+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548683/1/21",
+ "captured": "2026-12-25T11:03:51+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548683/R0000021/full/2400,/0/default.jpg",
  "first": "14/144273af86a0/20261223T134254Z",
  "gm_copies": [],
  "keys": [
   "edo-nail-wholesalers-1784-ndl-2548683"
  ],
- "notes": [],
+ "notes": [
+  "0492-what-did-iron-nails-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "14/144273af86a0/20261223T134254Z",
+ "path": "14/144273af86a0/20261225T110350Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "ef9ea8d2e25fde98e61a862fa70b67ddde829303441341852b322bfd7b8a19ff",
  "url": "https://dl.ndl.go.jp/pid/2548683/1/21"
 }

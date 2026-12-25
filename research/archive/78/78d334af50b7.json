@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T11:11:14+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1048683/1/80",
+ "captured": "2026-12-25T10:11:31+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1048683/R0000080/full/2400,/0/default.jpg",
  "first": "78/78d334af50b7/20261223T111109Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0476-what-did-it-cost-to-have-a-garment-sewn-from-your-own-cloth.notes.html"
  ],
  "outcome": "archived",
- "path": "78/78d334af50b7/20261223T111109Z",
+ "path": "78/78d334af50b7/20261225T101129Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "4228d8880caed7cb98390ce6baec7fcc9bd8d3467babf289a8f2eb66d54864ed",
  "url": "https://dl.ndl.go.jp/pid/1048683/1/80"
 }

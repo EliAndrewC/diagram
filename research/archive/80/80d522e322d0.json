@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T13:56:43+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/786844/1/136",
+ "captured": "2026-12-25T11:36:14+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/786844/R0000136/full/2400,/0/default.jpg",
  "first": "80/80d522e322d0/20261223T135640Z",
  "gm_copies": [],
  "keys": [
   "konakamura-1900-kansei-enkaku-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0498-what-did-borrowing-money-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "80/80d522e322d0/20261223T135640Z",
+ "path": "80/80d522e322d0/20261225T113614Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "1f9bb6cfef31de93fc8b348acce55a9d3a0bc3ebcb70e6d08621fda2152f4a9f",
  "url": "https://dl.ndl.go.jp/pid/786844/1/136"
 }

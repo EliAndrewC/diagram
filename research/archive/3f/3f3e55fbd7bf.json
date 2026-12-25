@@ -1,5 +1,5 @@
 {
- "captured": "2026-12-23T04:01:19+00:00",
+ "captured": "2026-12-25T10:17:03+00:00",
  "final_url": "https://dl.ndl.go.jp/pid/11223190",
  "first": "3f/3f3e55fbd7bf/20261223T040117Z",
  "gm_copies": [],
@@ -7,9 +7,9 @@
   "washu-shi-ndl"
  ],
  "notes": [],
- "outcome": "archived",
- "path": "3f/3f3e55fbd7bf/20261223T040117Z",
- "reason": "",
+ "outcome": "partial",
+ "path": "3f/3f3e55fbd7bf/20261225T101701Z",
+ "reason": "a viewer, not the page it shows: its address names no one page",
  "revision": "",
  "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
  "url": "https://dl.ndl.go.jp/pid/11223190"

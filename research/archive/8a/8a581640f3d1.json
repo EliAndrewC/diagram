@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T13:28:29+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587610/1/47",
+ "captured": "2026-12-25T11:25:45+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587610/R0000047/full/2400,/0/default.jpg",
  "first": "8a/8a581640f3d1/20261223T132825Z",
  "gm_copies": [],
  "keys": [
   "shichi-furugi-sansho-2587610"
  ],
- "notes": [],
+ "notes": [
+  "0486-what-did-used-clothes-cost-in-japan-and-who-bought-them.notes.html"
+ ],
  "outcome": "archived",
- "path": "8a/8a581640f3d1/20261223T132825Z",
+ "path": "8a/8a581640f3d1/20261225T112544Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "ba90a95fb9823fd97d12a9ae69659700bcc731bb485085bab983ecea90f0b93f",
  "url": "https://dl.ndl.go.jp/pid/2587610/1/47"
 }

@@ -1,5 +1,5 @@
 {
- "captured": "2026-12-23T06:44:30+00:00",
+ "captured": "2026-12-25T11:18:29+00:00",
  "final_url": "https://dl.ndl.go.jp/pid/2572055",
  "first": "9a/9a4828ad9b3e/20261223T064426Z",
  "gm_copies": [],
@@ -7,9 +7,9 @@
   "shichu-torishimari-29-ndl"
  ],
  "notes": [],
- "outcome": "archived",
- "path": "9a/9a4828ad9b3e/20261223T064426Z",
- "reason": "",
+ "outcome": "partial",
+ "path": "9a/9a4828ad9b3e/20261225T111828Z",
+ "reason": "a viewer, not the page it shows: its address names no one page",
  "revision": "",
  "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
  "url": "https://dl.ndl.go.jp/pid/2572055"

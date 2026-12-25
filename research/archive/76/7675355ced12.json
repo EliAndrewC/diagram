@@ -1,14 +1,18 @@
 {
- "captured": "2026-12-23T16:02:18+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587637/1/80",
+ "captured": "2026-12-25T11:26:24+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587637/R0000080/full/2400,/0/default.jpg",
  "first": "76/7675355ced12/20261223T160214Z",
  "gm_copies": [],
- "keys": [],
- "notes": [],
+ "keys": [
+  "ryodame-fushin-3-ndl"
+ ],
+ "notes": [
+  "0470-what-did-bricks-and-roof-tiles-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "76/7675355ced12/20261223T160214Z",
+ "path": "76/7675355ced12/20261225T112623Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "c7d32b8af9bf8dc759fe1d2f4835f7bc0cbf6ce53498a67224808db6215591e2",
  "url": "https://dl.ndl.go.jp/pid/2587637/1/80"
 }

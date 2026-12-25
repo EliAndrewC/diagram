@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-22T20:30:31+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1073181/1/19",
+ "captured": "2026-12-25T10:15:16+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1073181/R0000019/full/2400,/0/default.jpg",
  "first": "0a/0a84ef5bcd7a/20261222T203025Z",
  "gm_copies": [],
  "keys": [
   "komine-1939-medical-fees-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0384-what-did-a-palanquin-cost.notes.html",
+  "0495-what-did-a-doctor-his-medicine-and-a-midwife-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "0a/0a84ef5bcd7a/20261222T203025Z",
+ "path": "0a/0a84ef5bcd7a/20261225T101515Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "a2881713a77e76786f1dbbb3f44afb2a9dc40d1eedcb198b2daf89800a94c982",
  "url": "https://dl.ndl.go.jp/pid/1073181/1/19"
 }

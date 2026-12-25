@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T13:43:57+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548845/1/103",
+ "captured": "2026-12-25T11:05:31+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548845/R0000103/full/2400,/0/default.jpg",
  "first": "63/63ba4fc1551b/20261223T134351Z",
  "gm_copies": [],
  "keys": [
   "shoshiki-shirabe-9-1-ndl-2548845"
  ],
- "notes": [],
+ "notes": [
+  "0492-what-did-iron-nails-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "63/63ba4fc1551b/20261223T134351Z",
+ "path": "63/63ba4fc1551b/20261225T110530Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "c3e3fc8065aa12f589ad39a0a0d5eee399f520b13d93a5cd567cd17da9d0ed08",
  "url": "https://dl.ndl.go.jp/pid/2548845/1/103"
 }

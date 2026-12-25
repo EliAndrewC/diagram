@@ -1,16 +1,18 @@
 {
- "captured": "2026-10-25T04:40:22+00:00",
+ "captured": "2026-12-25T10:12:32+00:00",
  "final_url": "https://archive.org/details/chineserepositor6118unse",
  "first": "7e/7e6c746036eb/20261025T044020Z",
  "gm_copies": [],
  "keys": [
   "chinese-repository-vol6-1837"
  ],
- "notes": [],
- "outcome": "archived",
- "path": "7e/7e6c746036eb/20261025T044020Z",
- "reason": "",
+ "notes": [
+  "0289-what-was-a-tael-a-string-of-cash-and-a-chinese-dollar-worth-in-silver.notes.html"
+ ],
+ "outcome": "partial",
+ "path": "7e/7e6c746036eb/20261225T101230Z",
+ "reason": "a viewer, not the page it shows: its address names no one page",
  "revision": "",
- "sha256": "88ede573a2697d1c49c43eb05f5528697fae94214541f8670f6597d5f8f6c38e",
+ "sha256": "0add59926b0ea76b92c67cc5ba22e43b9c6d7e327fece90d4ef202c693c48aa8",
  "url": "https://archive.org/details/chineserepositor6118unse"
 }

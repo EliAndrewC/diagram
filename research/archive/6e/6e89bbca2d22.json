@@ -1,5 +1,5 @@
 {
- "captured": "2026-12-23T06:45:39+00:00",
+ "captured": "2026-12-25T11:09:45+00:00",
  "final_url": "https://dl.ndl.go.jp/pid/2549908",
  "first": "6e/6e89bbca2d22/20261223T064536Z",
  "gm_copies": [],
@@ -7,9 +7,9 @@
   "ofuregaki-shusei-ndl"
  ],
  "notes": [],
- "outcome": "archived",
- "path": "6e/6e89bbca2d22/20261223T064536Z",
- "reason": "",
+ "outcome": "partial",
+ "path": "6e/6e89bbca2d22/20261225T110945Z",
+ "reason": "a viewer, not the page it shows: its address names no one page",
  "revision": "",
  "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
  "url": "https://dl.ndl.go.jp/pid/2549908"

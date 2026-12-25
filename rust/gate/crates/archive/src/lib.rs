@@ -7,7 +7,7 @@
 // A capture is one directory, `<id[:2]>/<id>/<UTC time>/`, where the id is made from the URL. The first two hex digits of the id are a
 // level of their own so that no directory grows past a few hundred entries: GitHub lists only the first 1,000 of one. It holds:
 //
-// - `served.<ext>`: the bytes the site served, unaltered.
+// - `served.<ext>`: the bytes the site served, unaltered; for a page cited in a library's viewer, the picture of that page ([`viewer`]).
 // - `page.mhtml`: a web page as Chromium rendered it, whole in one file that any Chromium browser opens offline.
 // - `text.txt`: the readable text.
 // - `page-cache-text.txt`: the text the page cache held, where nothing better could be had.
@@ -19,8 +19,9 @@
 // The browser (`rust/browser/`) is run as a program ([`client`]) and is no dependency of this crate, so that building the gate never
 // compiles it.
 //
-// The modules: [`fetch`] is one fetch, [`capture`] one capture, [`store`] the working copy, [`manifest`] the rows and the archiving of
-// one URL, [`backfill`] many URLs in lanes, [`ops`] the housekeeping and the lookups, [`cli`] `l7r-gate record archive ...`.
+// The modules: [`fetch`] is one fetch, [`capture`] one capture, [`viewer`] that of a page a viewer shows, [`store`] the working
+// copy, [`manifest`] the rows and the archiving of one URL, [`backfill`] many URLs in lanes, [`ops`] the housekeeping and the lookups,
+// [`cli`] `l7r-gate record archive ...`.
 
 use std::fmt;
 
@@ -32,6 +33,7 @@ pub mod fetch;
 pub mod manifest;
 pub mod ops;
 pub mod store;
+pub mod viewer;
 
 #[cfg(test)]
 pub(crate) mod testkit;

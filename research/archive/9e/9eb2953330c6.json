@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T12:39:02+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2592915/1/56",
+ "captured": "2026-12-25T11:33:46+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2592915/R0000056/full/2400,/0/default.jpg",
  "first": "9e/9eb2953330c6/20261223T123858Z",
  "gm_copies": [],
- "keys": [],
+ "keys": [
+  "kinri-goyo-nikki-2592915"
+ ],
  "notes": [
   "0485-what-did-washing-and-re-dyeing-a-garment-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "9e/9eb2953330c6/20261223T123858Z",
+ "path": "9e/9eb2953330c6/20261225T113346Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "1347d9af6d52289ccec9cf5eeb241344e63cb641f474882fe78beb19a7cb67c0",
  "url": "https://dl.ndl.go.jp/pid/2592915/1/56"
 }

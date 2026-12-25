@@ -1,16 +1,20 @@
 {
- "captured": "2026-12-22T21:13:03+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1207471/1/22",
+ "captured": "2026-12-25T10:22:39+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1207471/R0000022/full/2400,/0/default.jpg",
  "first": "36/36f306d5f018/20261222T211301Z",
  "gm_copies": [],
  "keys": [
   "tamonin-nikki-3"
  ],
- "notes": [],
+ "notes": [
+  "0394-what-did-a-prayer-an-amulet-an-exorcism-or-a-diviners-reading-cost.notes.html",
+  "0561-what-did-a-painting-or-a-calligraphy-from-a-known-artist-cost.notes.html",
+  "0562-what-did-mounting-a-hanging-scroll-or-a-folding-screen-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "36/36f306d5f018/20261222T211301Z",
+ "path": "36/36f306d5f018/20261225T102237Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "d49f0f00adddd028a2994777b4fa42914ead7f7677508e30f4d88bd6e43eb6d6",
  "url": "https://dl.ndl.go.jp/pid/1207471/1/22"
 }

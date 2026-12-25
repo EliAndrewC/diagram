@@ -1,18 +1,19 @@
 {
- "captured": "2026-12-24T08:13:04+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1920647/1/200",
+ "captured": "2026-12-25T10:51:27+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1920647/R0000200/full/2400,/0/default.jpg",
  "first": "e1/e1a68f35f98a/20261224T081300Z",
  "gm_copies": [],
  "keys": [
   "chikkyo-yohitsu-ndl"
  ],
  "notes": [
+  "0520-what-did-a-brazier-cost-and-the-means-of-making-fire.notes.html",
   "0522-what-did-chests-and-umbrellas-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "e1/e1a68f35f98a/20261224T081300Z",
+ "path": "e1/e1a68f35f98a/20261225T105126Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "15dea8c652b0dffb4316c43ea347ee30711e9dacc9fcbc8919b7d23237b77f4b",
  "url": "https://dl.ndl.go.jp/pid/1920647/1/200"
 }

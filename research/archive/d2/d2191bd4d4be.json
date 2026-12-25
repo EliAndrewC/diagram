@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T09:07:49+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2537911/1/35",
+ "captured": "2026-12-25T10:53:09+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2537911/R0000035/full/2400,/0/default.jpg",
  "first": "d2/d2191bd4d4be/20261224T090726Z",
  "gm_copies": [],
  "keys": [
   "suito-taiki-goyodome-ndl-2537911"
  ],
- "notes": [],
+ "notes": [
+  "0571-what-did-a-copyist-charge-in-japan-and-how-fast-did-one-write.notes.html"
+ ],
  "outcome": "archived",
- "path": "d2/d2191bd4d4be/20261224T090726Z",
+ "path": "d2/d2191bd4d4be/20261225T105309Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "5536b8f160c2fdc4fe9dc7f6a18d6d4203a2b238c5d7797ff13adae2c0056f1e",
  "url": "https://dl.ndl.go.jp/pid/2537911/1/35"
 }

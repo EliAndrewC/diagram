@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T14:36:43+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1052963/1/12",
+ "captured": "2026-12-25T10:12:53+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1052963/R0000012/full/2400,/0/default.jpg",
  "first": "7e/7ebe91a05a68/20261223T143638Z",
  "gm_copies": [],
  "keys": [
   "iwanami-kokugo-shido-1935-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0476-what-did-it-cost-to-have-a-garment-sewn-from-your-own-cloth.notes.html"
+ ],
  "outcome": "archived",
- "path": "7e/7ebe91a05a68/20261223T143638Z",
+ "path": "7e/7ebe91a05a68/20261225T101252Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "7f10429094780ba0d08a71694ec82f2720c1fd12c3af9864dca8bab5bf14c052",
  "url": "https://dl.ndl.go.jp/pid/1052963/1/12"
 }

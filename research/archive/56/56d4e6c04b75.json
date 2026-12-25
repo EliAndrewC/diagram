@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-22T23:27:53+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/897596/1/20",
+ "captured": "2026-12-25T11:39:47+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/897596/R0000020/full/2400,/0/default.jpg",
  "first": "56/56d4e6c04b75/20261222T232752Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0403-what-did-a-travel-pass-a-barrier-or-a-bridge-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "56/56d4e6c04b75/20261222T232752Z",
+ "path": "56/56d4e6c04b75/20261225T113946Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "fc6898c6b56328190e3aecc1e35ff4ee5cb79cc27e9c7269f13d0b38fb3c0912",
  "url": "https://dl.ndl.go.jp/pid/897596/1/20"
 }

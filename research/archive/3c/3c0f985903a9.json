@@ -1,16 +1,20 @@
 {
- "captured": "2026-12-23T04:02:24+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2572785/1/68",
+ "captured": "2026-12-25T11:20:04+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572785/R0000068/full/2400,/0/default.jpg",
  "first": "3c/3c0f985903a9/20261223T040220Z",
  "gm_copies": [],
  "keys": [
   "kyoho-senyo-ruishu-30-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0443-what-did-replastering-walls-and-painting-woodwork-cost.notes.html",
+  "0444-what-did-a-house-cost-to-keep-up-in-a-year.notes.html",
+  "0460-what-was-a-carpenter-paid-by-the-day-from-the-1600s-to-1867.notes.html"
+ ],
  "outcome": "archived",
- "path": "3c/3c0f985903a9/20261223T040220Z",
+ "path": "3c/3c0f985903a9/20261225T112003Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "27cc60fda121919305c600d2fc81cbd0283b34ab9f8e39f47e07521bec720132",
  "url": "https://dl.ndl.go.jp/pid/2572785/1/68"
 }

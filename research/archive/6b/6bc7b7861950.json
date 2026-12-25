@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T04:29:08+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1755654/1/216",
+ "captured": "2026-12-25T10:41:51+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1755654/R0000216/full/2400,/0/default.jpg",
  "first": "6b/6bc7b7861950/20261223T042904Z",
  "gm_copies": [],
  "keys": [
   "nihonbashi-uoichiba-ndl-1755654"
  ],
- "notes": [],
+ "notes": [
+  "0449-what-the-fish-wholesalers-took-and-paid.notes.html",
+  "0450-how-much-fish-escaped-the-tax.notes.html"
+ ],
  "outcome": "archived",
- "path": "6b/6bc7b7861950/20261223T042904Z",
+ "path": "6b/6bc7b7861950/20261225T104149Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "8a25356a40b0212f09b60fae6c7f0452389287933c99ff98ae48fb92c511b875",
  "url": "https://dl.ndl.go.jp/pid/1755654/1/216"
 }

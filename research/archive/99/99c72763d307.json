@@ -1,18 +1,18 @@
 {
- "captured": "2026-12-22T21:33:58+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2572945/1/44",
+ "captured": "2026-12-25T11:20:36+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572945/R0000044/full/2400,/0/default.jpg",
  "first": "99/99c72763d307/20261222T213357Z",
  "gm_copies": [],
  "keys": [
   "kaei-senyo-ruishu-56-ndl"
  ],
  "notes": [
-  "0406-what-did-fines-commuted-service-and-ward-levies-come-to.notes.html"
+  "0431-what-did-a-town-house-owe-its-ward-each-year.notes.html"
  ],
  "outcome": "archived",
- "path": "99/99c72763d307/20261222T213357Z",
+ "path": "99/99c72763d307/20261225T112034Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "d5fcd482a1e0578218a89bb41a12280803ca114f916ec7c6f83c17c5ba4fe88b",
  "url": "https://dl.ndl.go.jp/pid/2572945/1/44"
 }

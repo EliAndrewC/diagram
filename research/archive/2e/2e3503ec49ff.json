@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T08:22:12+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2577711/1/102",
+ "captured": "2026-12-25T11:21:16+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2577711/R0000102/full/2400,/0/default.jpg",
  "first": "2e/2e3503ec49ff/20261224T082209Z",
  "gm_copies": [],
  "keys": [
   "moromori-ki-7-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0550-what-did-a-diviner-or-a-geomancer-charge.notes.html"
+ ],
  "outcome": "archived",
- "path": "2e/2e3503ec49ff/20261224T082209Z",
+ "path": "2e/2e3503ec49ff/20261225T112115Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "1ff7b2cea715666a99a3f6119a11667735ec5326eeb651993ab7bfe15491aa00",
  "url": "https://dl.ndl.go.jp/pid/2577711/1/102"
 }

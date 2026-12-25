@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-24T07:18:56+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1367086/1/276",
+ "captured": "2026-12-25T10:37:20+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1367086/R0000276/full/2400,/0/default.jpg",
  "first": "d2/d21c24774b97/20261224T071850Z",
  "gm_copies": [],
  "keys": [
   "bonshun-nikki-1610-ndl-1367086"
  ],
- "notes": [],
+ "notes": [
+  "0561-what-did-a-painting-or-a-calligraphy-from-a-known-artist-cost.notes.html",
+  "0562-what-did-mounting-a-hanging-scroll-or-a-folding-screen-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "d2/d21c24774b97/20261224T071850Z",
+ "path": "d2/d21c24774b97/20261225T103719Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "95fb8633089712b118c18416eb9590389f60ed1329b918b242fdeda20674aaa4",
  "url": "https://dl.ndl.go.jp/pid/1367086/1/276"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-25T01:34:31+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/3432458/1/89",
+ "captured": "2026-12-25T11:34:12+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/3432458/R0000089/full/2400,/0/default.jpg",
  "first": "9d/9d316611da57/20261225T013428Z",
  "gm_copies": [],
  "keys": [
   "shimoda-consul-supplies-ndl-3432458"
  ],
- "notes": [],
+ "notes": [
+  "0586-what-did-a-hen-and-eggs-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "9d/9d316611da57/20261225T013428Z",
+ "path": "9d/9d316611da57/20261225T113412Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "e1a86a24bc0d0a1dfbf1edd2f1d6474694e59c2d44b4615f42755008a1c2c0e4",
  "url": "https://dl.ndl.go.jp/pid/3432458/1/89"
 }

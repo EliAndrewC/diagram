@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-24T04:20:28+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1460486/1/91",
+ "captured": "2026-12-25T10:39:43+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1460486/R0000091/full/2400,/0/default.jpg",
  "first": "4b/4bae211ae6d3/20261224T042017Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0547-what-was-a-family-paid-for-a-daughters-term-in-a-brothel.notes.html"
  ],
  "outcome": "archived",
- "path": "4b/4bae211ae6d3/20261224T042017Z",
+ "path": "4b/4bae211ae6d3/20261225T103942Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "2430a77b18af5bf4ba6cf79f2066bcf6dbcd2cc24efaf4b058db3e1ad6cddcf8",
  "url": "https://dl.ndl.go.jp/pid/1460486/1/91"
 }

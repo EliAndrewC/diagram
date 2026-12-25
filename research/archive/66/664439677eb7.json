@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T17:38:34+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2545554/1/34",
+ "captured": "2026-12-25T10:54:13+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2545554/R0000034/full/2400,/0/default.jpg",
  "first": "66/664439677eb7/20261224T173831Z",
  "gm_copies": [],
  "keys": [
   "daming-huidian-ndl-2545554"
  ],
- "notes": [],
+ "notes": [
+  "0582-what-did-an-ox-cost-to-buy-keep-or-hire.notes.html"
+ ],
  "outcome": "archived",
- "path": "66/664439677eb7/20261224T173831Z",
+ "path": "66/664439677eb7/20261225T105412Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "7f58ba479049962d66057765c2b7912fb2772bc4bcf37270aefe07627520c3c5",
  "url": "https://dl.ndl.go.jp/pid/2545554/1/34"
 }

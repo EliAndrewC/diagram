@@ -1,18 +1,18 @@
 {
- "captured": "2026-12-23T11:14:21+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/897691/1/46",
+ "captured": "2026-12-25T11:40:08+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/897691/R0000046/full/2400,/0/default.jpg",
  "first": "fb/fb2e18a004bc/20261223T111415Z",
  "gm_copies": [],
  "keys": [
   "koji-ruien-897691-ndl"
  ],
  "notes": [
-  "0479-how-did-a-creditor-collect-a-debt-in-japan.notes.html"
+  "0566-how-did-the-courts-treat-a-money-suit-in-japan.notes.html"
  ],
  "outcome": "archived",
- "path": "fb/fb2e18a004bc/20261223T111415Z",
+ "path": "fb/fb2e18a004bc/20261225T114008Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "467f5c718ab6fa7c1ed8f5f462a4c52b3756713863951f6606e884282f8302b2",
  "url": "https://dl.ndl.go.jp/pid/897691/1/46"
 }

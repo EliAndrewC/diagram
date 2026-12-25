@@ -1,5 +1,5 @@
 {
- "captured": "2026-12-07T15:00:50+00:00",
+ "captured": "2026-12-25T10:12:07+00:00",
  "final_url": "https://archive.org/details/chinesereposito10unkngoog/page/n97",
  "first": "23/230ca0ffd352/20261207T150048Z",
  "gm_copies": [],
@@ -9,10 +9,10 @@
  "notes": [
   "0354-what-did-a-chinese-junk-voyage-return-to-its-owner-and-crew.notes.html"
  ],
- "outcome": "archived",
- "path": "23/230ca0ffd352/20261207T150048Z",
- "reason": "",
+ "outcome": "partial",
+ "path": "23/230ca0ffd352/20261225T101205Z",
+ "reason": "a viewer, not the page it shows: its address names no one page",
  "revision": "",
- "sha256": "62f9a9652629c45ce60d8166c3eb4447c3b282c427581b5f0dd08611224c2254",
+ "sha256": "c96b88a9c9a5302957a90d273f8132041205e7cfae57d914a967c1b822df404c",
  "url": "https://archive.org/details/chinesereposito10unkngoog/page/n97"
 }

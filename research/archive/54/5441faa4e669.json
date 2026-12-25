@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T21:03:03+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2592915/1/81",
+ "captured": "2026-12-25T11:33:50+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2592915/R0000081/full/2400,/0/default.jpg",
  "first": "54/5441faa4e669/20261223T210301Z",
  "gm_copies": [],
  "keys": [
   "kinri-goyo-nikki-2592915"
  ],
- "notes": [],
+ "notes": [
+  "0537-what-did-a-party-with-entertainers-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "54/5441faa4e669/20261223T210301Z",
+ "path": "54/5441faa4e669/20261225T113349Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "65890d4c32dd61c88a177b79df725da8a62c228c9ea278c64b2f7f692d0eabdb",
  "url": "https://dl.ndl.go.jp/pid/2592915/1/81"
 }

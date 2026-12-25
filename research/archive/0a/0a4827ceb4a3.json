@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T11:04:35+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1912885/1/128",
+ "captured": "2026-12-25T10:45:05+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1912885/R0000128/full/2400,/0/default.jpg",
  "first": "0a/0a4827ceb4a3/20261224T110432Z",
  "gm_copies": [],
  "keys": [
   "nihon-geirin-sosho-9-ndl-1912885"
  ],
- "notes": [],
+ "notes": [
+  "0559-what-did-a-woodblock-edition-cost-to-carve-print-and-bind.notes.html"
+ ],
  "outcome": "archived",
- "path": "0a/0a4827ceb4a3/20261224T110432Z",
+ "path": "0a/0a4827ceb4a3/20261225T104504Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "e7a2d78430ed0c6da1eb81a9b155d71e347f1198880e71f355d63952dbac92d6",
  "url": "https://dl.ndl.go.jp/pid/1912885/1/128"
 }

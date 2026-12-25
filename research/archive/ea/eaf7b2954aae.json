@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T15:07:30+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/980475/1/390",
+ "captured": "2026-12-25T11:52:10+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/980475/R0000390/full/2400,/0/default.jpg",
  "first": "ea/eaf7b2954aae/20261223T150727Z",
  "gm_copies": [],
  "keys": [
   "osaka-shishi-1"
  ],
- "notes": [],
+ "notes": [
+  "0502-what-interest-was-charged-in-japan-and-how-did-it-change.notes.html",
+  "0567-what-did-a-loan-cost-in-japan-before-1700.notes.html"
+ ],
  "outcome": "archived",
- "path": "ea/eaf7b2954aae/20261223T150727Z",
+ "path": "ea/eaf7b2954aae/20261225T115209Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "6549269b86627b8a75f66f1359c3d9ec51a20ce5e986a773a11a461dd179690c",
  "url": "https://dl.ndl.go.jp/pid/980475/1/390"
 }

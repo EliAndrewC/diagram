@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T01:50:19+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2560847/1/73",
+ "captured": "2026-12-25T11:14:44+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2560847/R0000073/full/2400,/0/default.jpg",
  "first": "30/30cbf56f5e3d/20261223T015014Z",
  "gm_copies": [],
- "keys": [],
+ "keys": [
+  "suo-fudoki-ndl-2560847"
+ ],
  "notes": [
+  "0433-how-big-was-a-fishing-village-and-how-many-stood-along-a-coast.notes.html",
   "0437-what-did-a-fishing-household-make-in-a-year-and-how-did-that-compare-with-a-farm.notes.html"
  ],
  "outcome": "archived",
- "path": "30/30cbf56f5e3d/20261223T015014Z",
+ "path": "30/30cbf56f5e3d/20261225T111444Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "b6e9aec49e1ea858f582f9460ab3196475a2bfef6ce30bf126f024efdd79711b",
  "url": "https://dl.ndl.go.jp/pid/2560847/1/73"
 }

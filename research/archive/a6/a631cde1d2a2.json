@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T04:39:31+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2534240/1/60",
+ "captured": "2026-12-25T10:53:01+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2534240/R0000060/full/2400,/0/default.jpg",
  "first": "a6/a631cde1d2a2/20261224T043928Z",
  "gm_copies": [],
  "keys": [
   "seken-munesanyo-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0552-what-did-a-broker-take-for-placing-a-servant.notes.html"
+ ],
  "outcome": "archived",
- "path": "a6/a631cde1d2a2/20261224T043928Z",
+ "path": "a6/a631cde1d2a2/20261225T105301Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "004dcb63fd80dfb36df9c3845d68e5087239ae59b470f01858db42e9de683d1f",
  "url": "https://dl.ndl.go.jp/pid/2534240/1/60"
 }

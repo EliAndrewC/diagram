@@ -1,6 +1,6 @@
 {
- "captured": "2026-11-24T15:30:17+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548494/1/72",
+ "captured": "2026-12-25T11:01:05+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548494/R0000072/full/2400,/0/default.jpg",
  "first": "29/29530705129f/20261124T153014Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0335-what-did-an-empty-charcoal-bale-cost-and-who-wove-it.notes.html"
  ],
  "outcome": "archived",
- "path": "29/29530705129f/20261124T153014Z",
+ "path": "29/29530705129f/20261225T110059Z",
  "reason": "",
  "revision": "",
- "sha256": "646b443c76cafa3e142c632eb0c12477f3b1814e2763086035e7bc758dbb95df",
+ "sha256": "ddd2c55a75d236026c0332a601ba3ac11de849b31190b3bf44eb5a607f323c27",
  "url": "https://dl.ndl.go.jp/pid/2548494/1/72"
 }

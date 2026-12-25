@@ -1,16 +1,20 @@
 {
- "captured": "2026-12-22T21:04:49+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1038203/1/100",
+ "captured": "2026-12-25T10:10:24+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1038203/R0000100/full/2400,/0/default.jpg",
  "first": "67/67b1963948a7/20261222T210447Z",
  "gm_copies": [],
  "keys": [
   "gyoson-ijiho-ndl-1038203"
  ],
- "notes": [],
+ "notes": [
+  "0412-what-did-a-whaling-group-cost-and-what-was-a-whale-worth.notes.html",
+  "0413-what-did-dried-salted-and-fertilizer-fish-cost-and-how-far-did-it-go.notes.html",
+  "0436-how-did-villages-fight-over-fishing-grounds-and-what-did-it-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "67/67b1963948a7/20261222T210447Z",
+ "path": "67/67b1963948a7/20261225T101022Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "5e63ae89824c68701f500f4a7701279ba19756bba616db88e7e6f4ca4d5f0ac0",
  "url": "https://dl.ndl.go.jp/pid/1038203/1/100"
 }

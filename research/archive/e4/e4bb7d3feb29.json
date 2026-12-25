@@ -1,18 +1,20 @@
 {
- "captured": "2026-12-23T11:14:03+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587162/1/121",
+ "captured": "2026-12-25T11:22:17+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587162/R0000121/full/2400,/0/default.jpg",
  "first": "e4/e4bb7d3feb29/20261223T111402Z",
  "gm_copies": [],
  "keys": [
   "machikaisho-98-ndl-2587162"
  ],
  "notes": [
-  "0471-what-did-lime-plaster-and-wall-clay-cost.notes.html"
+  "0470-what-did-bricks-and-roof-tiles-cost.notes.html",
+  "0471-what-did-lime-plaster-and-wall-clay-cost.notes.html",
+  "0472-what-did-building-timber-cost-and-what-did-floating-it-add.notes.html"
  ],
  "outcome": "archived",
- "path": "e4/e4bb7d3feb29/20261223T111402Z",
+ "path": "e4/e4bb7d3feb29/20261225T112216Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "5b3a14e6bd25375dbc5d7079c94af60774114e49448b8d48d40ded51dafe6c4e",
  "url": "https://dl.ndl.go.jp/pid/2587162/1/121"
 }

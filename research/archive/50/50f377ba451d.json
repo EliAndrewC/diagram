@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T11:12:48+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1902248/1/131",
+ "captured": "2026-12-25T10:44:12+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1902248/R0000131/full/2400,/0/default.jpg",
  "first": "50/50f377ba451d/20261224T111240Z",
  "gm_copies": [],
  "keys": [
   "zaisei-keizai-shiryo-2-ndl-1902248"
  ],
- "notes": [],
+ "notes": [
+  "0569-what-reward-was-paid-for-catching-or-informing-on-a-criminal.notes.html"
+ ],
  "outcome": "archived",
- "path": "50/50f377ba451d/20261224T111240Z",
+ "path": "50/50f377ba451d/20261225T104409Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "dba4491e26d8efd0257bf1d2242986e6be384813509b5dc74ec240f9de11ea76",
  "url": "https://dl.ndl.go.jp/pid/1902248/1/131"
 }

@@ -1,14 +1,18 @@
 {
- "captured": "2026-12-23T19:20:31+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2540722/1/49",
+ "captured": "2026-12-25T10:53:48+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2540722/R0000049/full/2400,/0/default.jpg",
  "first": "6b/6b9f3edded0c/20261223T192029Z",
  "gm_copies": [],
- "keys": [],
- "notes": [],
+ "keys": [
+  "hosho-kanjin-noh-1848-ndl-2540722"
+ ],
+ "notes": [
+  "0520-what-did-a-brazier-cost-and-the-means-of-making-fire.notes.html"
+ ],
  "outcome": "archived",
- "path": "6b/6b9f3edded0c/20261223T192029Z",
+ "path": "6b/6b9f3edded0c/20261225T105348Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "10e9212cd4603da4c8f2335de1ce3b57bfd0987a182fd80a14cf6e86d6d35349",
  "url": "https://dl.ndl.go.jp/pid/2540722/1/49"
 }

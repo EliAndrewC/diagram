@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T12:33:11+00:00",
+ "captured": "2026-12-25T10:14:09+00:00",
  "final_url": "https://archive.org/details/in.ernet.dli.2015.73362",
  "first": "6b/6b5b3cabf58f/20261223T123308Z",
  "gm_copies": [],
  "keys": [
   "morse-chronicles-vol3"
  ],
- "notes": [],
- "outcome": "archived",
- "path": "6b/6b5b3cabf58f/20261223T123308Z",
- "reason": "",
+ "notes": [
+  "0481-what-happened-in-china-when-a-debtor-could-not-pay.notes.html"
+ ],
+ "outcome": "partial",
+ "path": "6b/6b5b3cabf58f/20261225T101405Z",
+ "reason": "a viewer, not the page it shows: its address names no one page",
  "revision": "",
- "sha256": "bf23fbcc93d4b41f67140a129256aeff3e87e774b4bd232c3193b698af0c2c01",
+ "sha256": "9d251dfaf80d7481c68f22a559a823534873a3ab87b0089fca7812aaf854a4a0",
  "url": "https://archive.org/details/in.ernet.dli.2015.73362"
 }

@@ -1,16 +1,20 @@
 {
- "captured": "2026-12-22T21:14:45+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1207471/1/199",
+ "captured": "2026-12-25T10:22:30+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1207471/R0000199/full/2400,/0/default.jpg",
  "first": "59/590e4551a9b8/20261222T211443Z",
  "gm_copies": [],
  "keys": [
   "tamonin-nikki-3"
  ],
- "notes": [],
+ "notes": [
+  "0394-what-did-a-prayer-an-amulet-an-exorcism-or-a-diviners-reading-cost.notes.html",
+  "0522-what-did-chests-and-umbrellas-cost.notes.html",
+  "0523-what-did-sandals-and-clogs-cost-and-how-long-did-straw-sandals-last.notes.html"
+ ],
  "outcome": "archived",
- "path": "59/590e4551a9b8/20261222T211443Z",
+ "path": "59/590e4551a9b8/20261225T102229Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "f59d3b24a68cce4005fd356140b3c9346f3e06a020a3e1690cec75f882adcd9a",
  "url": "https://dl.ndl.go.jp/pid/1207471/1/199"
 }

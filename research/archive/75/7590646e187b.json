@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T08:18:18+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1847094/1/232",
+ "captured": "2026-12-25T10:42:11+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1847094/R0000232/full/2400,/0/default.jpg",
  "first": "75/7590646e187b/20261224T081815Z",
  "gm_copies": [],
  "keys": [
   "hiroshige-kofu-diary-ndl-1847094"
  ],
- "notes": [],
+ "notes": [
+  "0561-what-did-a-painting-or-a-calligraphy-from-a-known-artist-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "75/7590646e187b/20261224T081815Z",
+ "path": "75/7590646e187b/20261225T104210Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "e589caebcb3c3adcd3c6d34a41034d6355955e8b2c904fbf88a03757cf6c5b4d",
  "url": "https://dl.ndl.go.jp/pid/1847094/1/232"
 }

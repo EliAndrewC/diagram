@@ -1,6 +1,6 @@
 {
- "captured": "2026-12-23T17:55:28+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2587573/1/17",
+ "captured": "2026-12-25T11:25:22+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587573/R0000017/full/2400,/0/default.jpg",
  "first": "a6/a6621711f489/20261223T173002Z",
  "gm_copies": [],
  "keys": [
@@ -10,9 +10,9 @@
   "0518-what-did-a-futon-cost-and-re-papering-a-shoji-screen.notes.html"
  ],
  "outcome": "archived",
- "path": "a6/a6621711f489/20261223T175526Z",
+ "path": "a6/a6621711f489/20261225T112522Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "85388341aa643148f0d2a0dd9eb74eab7bfd7da44a29b9b00e105a0ca8789eba",
  "url": "https://dl.ndl.go.jp/pid/2587573/1/17"
 }

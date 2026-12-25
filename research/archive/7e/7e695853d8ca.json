@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T07:20:07+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1448701/1/283",
+ "captured": "2026-12-25T10:38:39+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1448701/R0000283/full/2400,/0/default.jpg",
  "first": "7e/7e695853d8ca/20261224T072004Z",
  "gm_copies": [],
  "keys": [
   "takekoshi-keizaishi-6-ndl-1448701"
  ],
- "notes": [],
+ "notes": [
+  "0562-what-did-mounting-a-hanging-scroll-or-a-folding-screen-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "7e/7e695853d8ca/20261224T072004Z",
+ "path": "7e/7e695853d8ca/20261225T103836Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "d6fbfaa9d820b45a2ecf7824f26f75c017dadefb38c8583f6c131d593624dabe",
  "url": "https://dl.ndl.go.jp/pid/1448701/1/283"
 }

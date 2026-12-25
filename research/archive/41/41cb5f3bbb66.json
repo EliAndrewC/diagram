@@ -1,16 +1,19 @@
 {
- "captured": "2026-12-23T17:27:17+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2572008/1/62",
+ "captured": "2026-12-25T11:17:57+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572008/R0000062/full/2400,/0/default.jpg",
  "first": "41/41cb5f3bbb66/20261223T172715Z",
  "gm_copies": [],
  "keys": [
   "nenban-toriatsukai-7-ndl-2572008"
  ],
- "notes": [],
+ "notes": [
+  "0520-what-did-a-brazier-cost-and-the-means-of-making-fire.notes.html",
+  "0562-what-did-mounting-a-hanging-scroll-or-a-folding-screen-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "41/41cb5f3bbb66/20261223T172715Z",
+ "path": "41/41cb5f3bbb66/20261225T111757Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "836e5f03929a79fb00880eb233bdf4d2d62b928830425cf6998d6ad770141ce8",
  "url": "https://dl.ndl.go.jp/pid/2572008/1/62"
 }

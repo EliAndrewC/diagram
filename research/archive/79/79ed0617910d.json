@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T20:51:25+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/2548899/1/8",
+ "captured": "2026-12-25T11:09:04+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548899/R0000008/full/2400,/0/default.jpg",
  "first": "79/79ed0617910d/20261222T205122Z",
  "gm_copies": [],
  "keys": [
   "kiji-jorei-21-ndl"
  ],
- "notes": [],
+ "notes": [
+  "0415-what-did-a-place-in-a-closed-trade-cost-to-buy.notes.html"
+ ],
  "outcome": "archived",
- "path": "79/79ed0617910d/20261222T205122Z",
+ "path": "79/79ed0617910d/20261225T110904Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "158ae9b5e6362d4410c0ca983704164897c4cd1754ed93fc1444532367da7cf5",
  "url": "https://dl.ndl.go.jp/pid/2548899/1/8"
 }

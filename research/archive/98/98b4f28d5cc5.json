@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T04:24:19+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/1243025/1/177",
+ "captured": "2026-12-25T10:33:40+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1243025/R0000177/full/2400,/0/default.jpg",
  "first": "98/98b4f28d5cc5/20261223T042415Z",
  "gm_copies": [],
  "keys": [
   "tosa-rinseishi-ndl-1243025"
  ],
- "notes": [],
+ "notes": [
+  "0447-how-a-fishing-village-was-taxed.notes.html"
+ ],
  "outcome": "archived",
- "path": "98/98b4f28d5cc5/20261223T042415Z",
+ "path": "98/98b4f28d5cc5/20261225T103339Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "0e2cdf6290c5f1f284d9f1382b6ee2c60711be6f20f3681cb545bb154c842b8b",
  "url": "https://dl.ndl.go.jp/pid/1243025/1/177"
 }

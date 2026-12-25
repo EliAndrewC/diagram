@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T07:29:26+00:00",
- "final_url": "https://dl.ndl.go.jp/pid/926542/1/112",
+ "captured": "2026-12-25T11:43:41+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/926542/R0000112/full/2400,/0/default.jpg",
  "first": "33/339aad8ebefd/20261224T072922Z",
  "gm_copies": [],
  "keys": [
   "heishu-zenshu-1921-ndl-926542"
  ],
- "notes": [],
+ "notes": [
+  "0565-what-did-repairing-armor-cost-and-how-often-was-it-done.notes.html"
+ ],
  "outcome": "archived",
- "path": "33/339aad8ebefd/20261224T072922Z",
+ "path": "33/339aad8ebefd/20261225T114339Z",
  "reason": "",
  "revision": "",
- "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "sha256": "efb1a3cf667f825b431db76dca55e2f94b2a20f5459acbbfce5b67dd1b44141a",
  "url": "https://dl.ndl.go.jp/pid/926542/1/112"
 }
