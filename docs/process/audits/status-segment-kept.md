@@ -11,6 +11,8 @@ cost: one refresh a redraw at most (make lane's hand-in reading, about 0.6 s of 
 last-audited: never
 cadence-days: 30
 Three bounds of 2026-12-24, each a GUESS whose reason and what reopens it stand in COORDINATOR_KEPT_AWAKE's history (Notices that led to no act): a builder's question 15 minutes old is named, light trees none has taken for an hour are said, the GM's own hold is said once a day.
+SLOW_S (30 min, a GUESS, 2026-12-24): a promotion's run is said to be slow past it. Of the runs of 54 hours under validation's hold it says 8 (31 to 119 minutes) and leaves out 40, mostly green in 8 to 20. Reopened by a stall it hid, or by lines that led to no act.
+covers: SLOW_S
 covers: ASKING_S
 covers: LIGHT_S
 covers: SAID_AGAIN_S
