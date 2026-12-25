@@ -10,6 +10,7 @@ use super::{ask, left, put, CHECK, HAND};
 use crate::guards::builder_confine_hooks::tests::{real_world, World};
 use l7r_base::poll;
 use l7r_base::signal::{send, Target, SIGKILL, SIGTERM};
+use l7r_base::testkit::write_executable;
 use l7r_event_log::guards::event_log_hooks::own_git_dir;
 
 // A pool tree holding the real stand-in and a Makefile whose `goals` count their run, do `first`, say `one`, wait for the gate and do
@@ -20,8 +21,10 @@ fn gated(tag: &str, goals: &str, first: &str, then: &str) -> World {
     for f in ["last-run.sh", "last-run/make"] {
         let to = w.tree.join("scripts/gates").join(f);
         std::fs::create_dir_all(to.parent().unwrap()).unwrap();
-        // a copy keeps its mode, and starts nothing
-        std::fs::copy(here.join(f), to).unwrap();
+        // written by a child, never this process: the call starts `make` itself, and a parallel test's fork can hold a file this
+        // process wrote open, its start then "Text file busy" and the call ended with nothing said (check-3953)
+        let text = std::fs::read_to_string(here.join(f)).unwrap();
+        write_executable(&to, &text);
     }
     let (base, stands) = (w.base.display(), poll::stands(&w.base));
     let recipe = format!(
@@ -53,18 +56,24 @@ fn begun(w: &World, cmd: &str) -> Child {
     let mut child = call(w, cmd).spawn().unwrap();
     let mut lines = BufReader::new(child.stdout.as_mut().unwrap()).lines();
     // a make asked with -C says first which directory it enters
-    assert!(lines.any(|l| l.unwrap() == "one"));
+    let stands = lines.any(|l| l.unwrap() == "one");
+    assert!(stands, "{}", said(&mut child));
     child
 }
 
-// `call`'s group sent `sig`, and the call gone: what it said on stderr.
-fn cut(mut call: Child, sig: i32) -> String {
-    assert!(send(Target::Group(call.id()), sig));
+// What `call`, ended, said on stderr.
+fn said(call: &mut Child) -> String {
     call.wait().unwrap();
     let mut said = String::new();
     let mut err = call.stderr.take().unwrap();
     err.read_to_string(&mut said).unwrap();
     said
+}
+
+// `call`'s group sent `sig`, and the call gone: what it said on stderr.
+fn cut(mut call: Child, sig: i32) -> String {
+    assert!(send(Target::Group(call.id()), sig));
+    said(&mut call)
 }
 
 fn text(out: &[u8]) -> String {

@@ -907,6 +907,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T09 repair r715 (check-3953 red in rust-changed and builder-steps)": {
+   "sha256": "06b2ca8de50ab4bf347a54a27d7e8a1cd6e81a2d2646f77c5cee034bdf09a558",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T09 repair r715 Approach (checklist part A)": {
+   "sha256": "9d34a075cb36b3a15a7d3f1252451e855c83f3420a71449271d9aca8e5caec47",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2507,6 +2519,46 @@
      "summary": "An old line-watch.json that still holds counts is read and the counts passed over; the measurement is recorded in the decision's history.md, no results file saved",
      "class": "within",
      "why": "Housekeeping of the removal; takes nothing from what was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T09 repair r715 (check-3953 red in rust-changed and builder-steps)",
+    "### T09 repair r715 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "R715-1",
+     "summary": "The builder-steps red is mended by removing `make builder-next` from build-half.md, not by adding it to that file's row of builder-steps.json",
+     "class": "within",
+     "why": "Nothing in the request or FR-001 to FR-003 asks a builder to run that command; the brief and its list agree again and the check is untouched."
+    },
+    {
+     "id": "R715-2",
+     "summary": "The rust-changed red is mended in the fixture: `gated` writes both scripts through write_executable, on a cause the plan says is inferred, not read in the log",
+     "class": "within",
+     "why": "Repairs T09's landing without weakening a check or a test's assertion, and keeps the tests on real processes as 491 D4 has them. The inference is stated as one."
+    },
+    {
+     "id": "R715-3",
+     "summary": "`begun` fails with the call's stderr, so another cause names itself",
+     "class": "within",
+     "why": "Adds to what a failure says and takes nothing away; it covers the inference in R715-2."
+    },
+    {
+     "id": "R715-4",
+     "summary": "No new test: e2e.rs's tests keep their assertions and the helper is tested in l7r_base",
+     "class": "within",
+     "why": "Neither the request nor the cited spec text asks for a further test, and none is dropped or loosened."
+    },
+    {
+     "id": "R715-5",
+     "summary": "21 other sites that write a script in-process and then run it are not fixed here, but filed as standalone task S119",
+     "class": "within",
+     "why": "Neither the request nor FR-001 puts those sites in T09, whose repair is its own reds. They are in other crates, none is red, and the plan names and files them rather than dropping them."
     }
    ]
   }

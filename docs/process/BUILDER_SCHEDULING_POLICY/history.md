@@ -222,3 +222,11 @@
 - **Weighed**: a closing half queued on its own line, against offered from the pool's log, whose `done` line says the build half is in.
 - **Taken**: the log (`rank_order`); an old line that names one still ranks.
 - **Reopens**: a feature's rank lost with the git common directory, its words in `request.md` not restoring it.
+
+## A closing half offered while its build half's branch stands (2026-12-25, 527 T09)
+
+- **Weighed**: the ranking passing over every task a hand-in ref names, against excepting a build half's. Its ref stands until the closing
+  half hands in, so the closing half was offered only where the ref had been lost.
+- **Taken**: the exception (`one_ranking`): the runner takes the closing half as it takes any pick.
+- **Rejected**: the runner starting the closing half itself as the build half ends, a second order beside the ranking.
+- **Reopens**: a closing half briefed while another builder still works its build half.

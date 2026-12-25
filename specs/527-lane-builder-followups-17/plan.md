@@ -135,3 +135,42 @@
 
 **Decided by a measurement?** no
 
+
+### T09 repair r715 (check-3953 red in rust-changed and builder-steps)
+
+- **Approach**: two reds, two causes, neither in what T09 built.
+  (1) `builder-steps`: `build-half.md` named `make builder-next`, a command that file's row of `docs/settings/builder-steps.json` does not
+  list. No builder need run it, so the words went, not the row's list; the second commit under repair (6f5dafac1c) did this, and it is
+  handed in here.
+  (2) `rust-changed`: `last_run_hooks::tests::e2e::a_cut_call_s_check_goes_on_is_followed_to_its_end_and_answers_the_next_ask` read the
+  end of its call's output with no `one` in it. Cause: `gated` copies `scripts/gates/last-run/make` into its tree by `std::fs::copy`, so
+  this process opens it for writing; a parallel test that forks in that moment holds the descriptor until its child execs, and the call's
+  start of the script then fails "Text file busy", exit 126, with nothing on stdout. The log kept no stderr, so this is inferred, not
+  read there: a write descriptor held on that file by hand gives the same end, and 221 runs of the test, to load 93, gave no red measured 2026-12-25 (the built test program looped, 6 to 14 at once).
+  Fix: `gated` writes both scripts through `l7r_base::testkit::write_executable`, whose child holds the only such descriptor. Every test
+  of the file that builds its tree by `gated` takes it. `begun` now fails with what the call said on stderr, so another cause would name
+  itself.
+- **Tests**: those of `e2e.rs`, unchanged in what they assert. No new test: the fault is a fixture's, its helper tested in `l7r_base`.
+
+### T09 repair r715 Approach (checklist part A)
+
+1. **The goal, in the world.** T09's work reaches `develop`, and this test is red only where the thing it tests is broken.
+2. **The constraints.** 491 plan D4, which keeps these tests on real processes; CHECK_OUTLIVES_ITS_CALL, unchanged.
+3. **Where each comes from.** O: `attempts/check-3953.log`; O: the start refused under a held descriptor, run on this host.
+4. **Do they describe the world here?** Yes: the refusal was seen on this host with the real script.
+5. **The order.** T09's commit and its follow-up, then this on top, handed in together.
+6. **The exits.** Green: `make builder-checks`. Red: the test's own stderr, now printed, names the cause.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `make builder-steps` and the crate's tests are green.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A fixture's fault ejected a sound change and cost a repair.
+
+**Found and left?** Other tests write a script in their own process and then run it, 21 sites (observed 2026-12-25, method: `git grep` of the
+mode set, each read). Not fixed here: they
+stand in other crates than this repair, and none is red. Filed as S119, a standalone task no open task waits on.
+
+**Performance work?** no
+
+**Decided by a measurement?** no
