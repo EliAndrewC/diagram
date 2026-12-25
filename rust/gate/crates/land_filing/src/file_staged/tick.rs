@@ -15,6 +15,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_base::builder_pool::{self, Base};
+use l7r_base::names::QUEUE_FILE;
 use l7r_gate_core::Reply;
 use l7r_gate_reviews::reviews::clone_kept;
 use l7r_gate_task_tick::tick::{self, Env};
@@ -30,7 +31,7 @@ const PLAIN: [&str; 3] = ["--landing", "--land-check", "--resolve"];
 const ARCHIVE: &str = "--archive";
 
 // The files of a feature directory the tick writes, beside the archive's ([`archive::WRITTEN`]).
-const TICKED: [&str; 4] = ["tasks.md", "tasks", "plan.md", "plan"];
+const TICKED: [&str; 5] = ["tasks.md", "tasks", "plan.md", "plan", QUEUE_FILE];
 
 // `l7r-gate land --tick <feature> <task> [<note>] [--note-from-env] [--boxes]` from `cwd`, the process's environment read.
 #[must_use]

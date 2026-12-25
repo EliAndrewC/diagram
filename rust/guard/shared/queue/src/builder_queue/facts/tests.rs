@@ -259,6 +259,14 @@ fn a_task_that_is_a_file_is_read_with_its_feature_s_lists() {
         assert_eq!(reads.spec(&a, "tasks.md"), tasks, "{staged}");
         assert_eq!(reads.spec(&a, "plan.md"), plan, "{staged}");
         assert_eq!(reads.spec(&b, "tasks.md"), both[1], "{staged}");
+        // the closed file is read as ticked, the lists read before it or with it (S1612)
+        let done = "- [x] T3 [touches: none] own\n";
+        assert_eq!(reads.done(&a), done, "{staged}");
+        assert_eq!(reads.done(&b), "", "{staged}");
+        let late = super::Reads::of(&clone, &clone.join(".git"));
+        let _ = (late.spec(&a, "tasks.md"), late.spec(&a, "plan.md"));
+        late.preload(std::slice::from_ref(&a));
+        assert_eq!(late.done(&a), done, "{staged}");
     }
     let met = super::promoted(&clone, &a, &std::collections::BTreeSet::new(), true);
     assert_eq!(met.into_iter().collect::<Vec<_>>(), ["T3"]);

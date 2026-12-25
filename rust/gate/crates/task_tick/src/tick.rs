@@ -361,10 +361,12 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     }
     let written = crate::open_tasks::write(dir, crate::open_tasks::lists(&new))
         .and_then(|()| late.write(dir))
-        .and_then(|()| file_closed(dir, task, note, host.as_ref()));
-    if let Err(why) = written {
-        return raised("tick", out, &err, &why);
-    }
+        .and_then(|()| file_closed(dir, task, note, host.as_ref()))
+        .and_then(|()| l7r_lane::queue_line::take_out(dir, &[task]));
+    let unqueued = match written {
+        Ok(unqueued) => unqueued,
+        Err(why) => return raised("tick", out, &err, &why),
+    };
     let Ok(rel) = path.strip_prefix(root) else {
         return raised(
             "tick",
@@ -383,6 +385,9 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
         "ticked {shown}\n{remaining} task(s) still open in {}",
         rel.display()
     );
+    if unqueued {
+        let _ = writeln!(out, "{task}'s line taken out of its queue.txt");
+    }
     for said in &late.said {
         let _ = writeln!(out, "{said}");
     }

@@ -420,6 +420,10 @@ fn withdraw(
         }
     }
     let mut changed = holders.iter().map(|h| rel(h)).collect::<Vec<_>>().join(" ");
+    let closed: Vec<&str> = tasks.iter().map(|(t, _)| t.as_str()).collect();
+    if l7r_lane::queue_line::take_out(&d, &closed)? {
+        let _ = write!(changed, " {}", rel(&d.join(l7r_base::names::QUEUE_FILE)));
+    }
     for (path, plan, _) in plans.iter().filter(|p| p.2) {
         write_file(path, plan.as_bytes())?;
         let _ = write!(changed, " {}", rel(path));

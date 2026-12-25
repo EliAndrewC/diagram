@@ -4,6 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_lane_facts::builder_brief::TICKED;
 use l7r_records::features::tasks;
 
 use super::{feature_dir, task_line, DEVELOP, STAGING};
@@ -19,7 +20,7 @@ pub(super) fn ticked(key: &str, lines: &[(&String, String)]) -> Option<String> {
         })
         .map(|(t, _)| t.as_str())
         .collect();
-    (!done.is_empty()).then(|| format!("builder-brief: refused - {} is ticked: its work has landed, and a builder's tree for it would build beside that landing (470 T26). A lane repair is briefed for its entry: make builder-next prints its command whole, with REPAIR=<r<n>>. New work on a landed task is filed first: make task-add F={key} TITLE=\"...\", then brief that task\n", done.join(", ")))
+    (!done.is_empty()).then(|| format!("builder-brief: refused - {} {TICKED}, and a builder's tree for it would build beside that landing (470 T26). A lane repair is briefed for its entry: make builder-next prints its command whole, with REPAIR=<r<n>>. New work on a landed task is filed first: make task-add F={key} TITLE=\"...\", then brief that task\n", done.join(", ")))
 }
 
 // PROCESS: BUILDER_SCHEDULING_POLICY.wait_never_passed

@@ -281,6 +281,12 @@ impl Reads {
             .filter_map(|(_, r)| r.split('/').next())
             .collect();
         features.dedup();
+        // a feature whose lists were read before is asked for its archive alone
+        for (_, f) in &archived {
+            if !features.contains(&f.as_str()) {
+                features.push(f);
+            }
+        }
         let files = task_view::of_names(clone, STAGING, &features);
         let files: BTreeMap<&str, _> = features.into_iter().zip(files).collect();
         let mut texts = self.texts.borrow_mut();
@@ -290,11 +296,17 @@ impl Reads {
             let own = files.get(feature).map_or(&[][..], Vec::as_slice);
             texts.insert(at.clone(), task_view::added(name, text, own));
         }
-        for (at, f) in archived {
+        for (at, f) in &archived {
             let both = |rel: &str| {
-                first(&f, rel).or_else(|| more.get(&format!("{f}/{rel}")).cloned().flatten())
+                first(f, rel).or_else(|| more.get(&format!("{f}/{rel}")).cloned().flatten())
             };
-            texts.insert(at, l7r_records::features::archive::text(&both, done));
+            // with its finished tasks that are files of their own, as [`done_text`] has them: without them a closed task reads as open
+            let own = files.get(f.as_str()).map_or(&[][..], Vec::as_slice);
+            let text = l7r_records::features::tasks::joined(
+                &l7r_records::features::archive::text(&both, done),
+                &task_view::lines(own, false),
+            );
+            texts.insert(at.clone(), text);
         }
         drop((texts, read, more));
         self.preload_parts(clone, dirs);

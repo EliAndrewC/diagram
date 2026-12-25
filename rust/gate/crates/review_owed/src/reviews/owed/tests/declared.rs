@@ -338,6 +338,32 @@ fn only_a_line_naming_the_started_task_answers_the_delta() {
     assert_eq!(check_declared(&r), None);
 }
 
+// A started task closed at the base as a file of its own, answers nothing either (S1612). Catches a change
+// that names a finished task as its own.
+// Asserts REVIEW_OWED_ON_OCCASION.undeclared_refused.
+#[test]
+fn a_task_s_own_file_closed_at_the_base_answers_nothing() {
+    let r = repo("s1612-closed");
+    let code = "rust/phases/src/waterward.rs";
+    put(&r, code, "pub fn strip(w: f64) -> f64 {\n    w\n}\n");
+    feature(
+        &r,
+        "449-r",
+        "- [ ] T236 the reed strip\n\n## Occasions\n\n- none: T234 - the sluice's frame\n",
+    );
+    put(
+        &r,
+        "specs/449-r/tasks/closed/F449.T234.md",
+        "---\nid: F449.T234\ntitle: the sluice\n---\n",
+    );
+    commit(&r, "base");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
+    swap(&r, code, "    w\n", "    w - 1.0\n");
+    started(&r, "449-r", "T234");
+    let refusal = check_declared(&r).unwrap();
+    assert!(refusal.contains("the started task, 449 T234, was ticked on main already"));
+}
+
 // A started task ticked at the base in the archive's parts (a feature split, with no `tasks-done.md`) answers nothing either.
 // Asserts REVIEW_OWED_ON_OCCASION.undeclared_refused.
 #[test]

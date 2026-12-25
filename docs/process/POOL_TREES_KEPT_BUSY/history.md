@@ -1,52 +1,3 @@
-## The session's walk at the builder count: quiet, or naming what passes it (2026-12-21, 495 T15)
-
-- **Weighed**: the session's walk quiet at the builder count, against naming the owed lane repair or open tooling fix's task
-  `make builder-tree` serves past it; a Stop held over that pick, against the watchdog's wake alone.
-- **Rejected**: quiet: `make builder-next` named the repair and the tree was served, while no wake reached an idle session (shown
-  by 495 T15's test on the old code; no such wait was looked for in the logs).
-- **Rejected**: a held Stop: 477 T633 retired it for every pick, and the watchdog's wake asks the same walk.
-- **Taken**: `no_handout_passes`, the walk's `past_count` in `builder_queue/idle.rs`.
-- **Reopens**: a watchdog wake at the count naming a pick `make builder-tree` then refuses, in the span of any of the last 50
-  landed tasks, a bound from above; the window a GUESS.
-
-## A tree whose hand-dispatched builder ended: a builder's place, or none (2026-12-21, 501 T09)
-
-- **Weighed**: a tree counted until the session frees it, against passed over once its builder's stop is recorded; its work moved
-  to a kept ref and the tree freed.
-- **Rejected**: counted: b7 stood held for 501 T01 from 12:24Z to 14:04Z on 2026-12-21, its work finished, one builder fewer run (the pool's
-  log, read in 501 T09's plan section; the task line's times are rounder).
-- **Rejected**: a kept ref: a second way back for the work, and 501 T01's parked commits had already ended on no branch.
-- **Taken**: `idle_pick`, the end written by the builder-stop guard (`handout/idle/hand.rs`), as 477 T698 reads the runner's.
-- **Reopens**: a builder at work read as ended (one more builder at work than the count), or a hold of an ended builder counted.
-
-## A prioritized task left out of the offers: said, and a blocking one not held by a guess (2026-12-21, 501 T62)
-
-- **Weighed**: a task no queue line names held back wherever a path read from its line's words overlaps a held tree, against a
-  `[blocking]` or `[detection]` one offered all the same, as a lane repair is.
-- **Rejected**: held whatever its class: 501 T49, `[blocking]`, a one-line fix, stood unoffered from 491 T24's take at 22:22Z on
-  2026-12-21 while 501 T44, T45, T46 and T51 were built; both lines cite a test of a crate T49 does not edit.
-- **Weighed**: a line's bare Rust names read as no path, against read as before.
-- **Rejected**: read as no path: 501 T62's plan section says 470 T27's regressions came from lines naming their crate only so. 470 T27's
-  own line does not say it, and no reading of those lines is recorded.
-- **Weighed**: the reasons printed only where no pick stands, against each task of the priority left out named beside the pick.
-- **Weighed**: a prioritized task of a feature the policy does not put forward dropped, against offered as a run list's is: 498 T06,
-  place 1, stood unoffered on 2026-12-22 for its feature's missing policy line.
-- **Taken**: `ready_entry` and `next_named` (501 T62).
-- **Reopens**: a hand-in conflict between a blocking task so offered and the tree it overlapped, or a prioritized task found left
-  out with no reason said.
-
-## A builder that stopped short, its tree held: the session's to brief again, or the tooling's (2026-12-22, 501 T68)
-
-- **Weighed**: the brief again left to the session, against `make builder-next` and the runner naming it before any new pick.
-- **Rejected**: the session: 491 T35, T36, T44 and T58 stopped at their context cap from 03:18Z to 03:52Z on 2026-12-22 and stood
-  with no builder until 03:58Z; lane-648's fix-up r692 stood 17 minutes with main waiting on it.
-- **Weighed**: a headless builder's end read from its process alone, against recorded at its session's own Stop as a subagent's is.
-- **Rejected**: the process alone: a builder just briefed has none yet, so every tree would wait out the grace. It is kept for a
-  builder that died without a stop, five minutes on (`GRACE_S`, a GUESS).
-- **Taken**: `next_named` and `runner_dispatches`, the restarts bounded as the run list's are (`RESUMES`, one limit for both).
-- **Reopens**: a second builder started in a tree one still works in, or a stopped builder's tree empty past ten minutes with the
-  runner or the session taking picks, on more than 5 of the last 50 landed tasks (each figure a GUESS).
-
 ## The builders started beside validation, or beside promotion (2026-12-23, 511 T23)
 
 - **Weighed**: the dispatch on validation's runner, against on promotion's; a run list needed for any start, against the ranking worked with
@@ -218,3 +169,12 @@
 - **Taken**: `unfiled_commits_hold_no_tree`; `runner_dispatches`, at most `LANE_RUN_STARTS` (4, a GUESS), room asked for all under way.
 - **Reopens**: over the next 50 landed tasks, a median past 45 s (a GUESS) between two launches of a sweep, or a builder started past the
   count.
+
+## A closed task's queue line, and what its refusal stops (2026-12-25, S1612)
+
+- **Weighed**: a closed task's line left in `queue.txt`, the ranking passing it over, against taken out by the tick and the withdrawal.
+- **Rejected**: left: a reader that misses the closing offers it again, as S864 was, briefed and refused 10 times in two hours (S1612's plan section).
+- **Weighed**: every refused brief ending the runner's pass, against only one that the next brief would meet too.
+- **Rejected**: every one: S864's refusal was the only move of 7 of those 10 passes (the same section, from the lane's log).
+- **Taken**: `queue_file` and `runner_dispatches`, as they now stand.
+- **Reopens**: a pass that spends its places on refusals of single tasks while a tree stands free.

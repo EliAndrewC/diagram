@@ -222,3 +222,36 @@ fn a_close_is_kept_until_its_feature_moves_on_staging() {
     let (no_staging, _) = read();
     assert!(no_staging.is_empty(), "{no_staging:?}");
 }
+
+// A closed task's line left in the queue is no pick (S1612): at `staged` its file stands closed on `staging`, the line is there still, and
+// the open task behind it is picked. It is the state a close cut short leaves, and the coordinator's older copy of the queue. Catches the
+// bulk read that lost the closed files, so that S864 was offered and refused ten times.
+#[test]
+fn a_closed_task_s_line_left_behind_is_no_pick() {
+    let (_dir, clone) = world("closed-line", "");
+    let home = clone.join("specs/open/standalone-tasks");
+    let own = |id: &str| format!("---\nid: {id}\ntitle: own\n---\n\nWhy.\n");
+    put(&home.join("queue.txt"), "S1 fix files=-\nS2 fix files=-\n");
+    put(
+        &clone.join("specs/closed/standalone-tasks/S1.md"),
+        &own("S1"),
+    );
+    put(&home.join("S2.md"), &own("S2"));
+    put(
+        &clone.join("docs/settings/switches.json"),
+        r#"{"hand-in-base": {"state": "staged"}}"#,
+    );
+    for args in [
+        &["init", "-q"][..],
+        &["add", "-A"],
+        &["commit", "-q", "-m", "one"],
+        &["branch", "staging"],
+    ] {
+        crate::testkit::git(&clone, args);
+    }
+    let own = |r: &Ranking| -> Vec<String> {
+        let all = names(&r.work).into_iter();
+        all.filter(|n| n.starts_with("standalone")).collect()
+    };
+    assert_eq!(own(&ranked(&clone, "")), ["standalone S2"]);
+}

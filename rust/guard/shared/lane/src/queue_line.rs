@@ -314,5 +314,49 @@ fn lane_words(e: &Entry) -> impl Iterator<Item = String> + '_ {
     e.lane.iter().map(|id| format!("lane:{id}"))
 }
 
+// The queue's `text` with the closed `tasks` taken out: an entry of theirs alone goes, and one of several tasks keeps the others. `None`
+// where no entry names one. A comment stays, and so does a line that is no entry (a queue of another form).
+#[must_use]
+pub fn without(text: &str, tasks: &[&str]) -> Option<String> {
+    let kept: String = text
+        .split_inclusive('\n')
+        .filter_map(|raw| {
+            let line = raw.trim();
+            let named = |e: &Entry| e.tasks.iter().any(|t| tasks.contains(&t.as_str()));
+            let Some(e) = entry(1, line).ok().filter(named) else {
+                return Some(raw.to_owned());
+            };
+            let left: Vec<&str> = e
+                .tasks
+                .iter()
+                .map(String::as_str)
+                .filter(|t| !tasks.contains(t))
+                .collect();
+            let rest = line.split_once(char::is_whitespace).map_or("", |(_, r)| r);
+            (!left.is_empty()).then(|| format!("{} {rest}\n", left.join(",")))
+        })
+        .collect();
+    (kept != text).then_some(kept)
+}
+
+// THE CLOSED TASKS' LINES TAKEN OUT of the queue of the feature directory `d` ([`without`]), by the tick and by the withdrawal, in the change that
+// closes the task: a line left behind is offered, briefed and refused each time a branch moves. Returns whether the file was changed.
+//
+// # Errors
+// The file unreadable, though there, or not written.
+pub fn take_out(d: &std::path::Path, tasks: &[&str]) -> Result<bool, String> {
+    let path = d.join(QUEUE_FILE);
+    let said = |e: std::io::Error| format!("{}: {e}", path.display());
+    let text = match std::fs::read_to_string(&path) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(false),
+        read => read.map_err(said)?,
+    };
+    let Some(kept) = without(&text, tasks) else {
+        return Ok(false);
+    };
+    std::fs::write(&path, kept).map_err(said)?;
+    Ok(true)
+}
+
 #[cfg(test)]
 mod tests;

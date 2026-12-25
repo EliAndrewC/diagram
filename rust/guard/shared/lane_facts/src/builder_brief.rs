@@ -104,6 +104,16 @@ pub fn stands(said: &str) -> bool {
     STANDING.iter().any(|w| said.contains(w))
 }
 
+// What the brief says of a task already closed.
+pub const TICKED: &str = "is ticked: its work has landed";
+
+// Whether the brief's refusal `said` is of its task alone, so that another task may be briefed at once: one no time clears, or a task
+// already closed. Every other refusal may be of the pool (no tree, no room, handouts paused), which the next brief would meet too.
+#[must_use]
+pub fn of_its_task(said: &str) -> bool {
+    stands(said) || said.contains(TICKED)
+}
+
 // A brief's marker: the feature (its number) and task it is for, its kind, its jobs and the pool tree it works in.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Marker {

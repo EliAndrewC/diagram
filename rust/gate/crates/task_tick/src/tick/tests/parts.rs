@@ -181,8 +181,16 @@ fn a_standalone_task_s_tick_moves_its_file_and_closes_nothing() {
     let text = "---\nid: S7\ntitle: seven\n---\n\nWhy.\n";
     put(&root, "specs/open/standalone-tasks/S7.md", text);
     let d = root.join("specs/open/standalone-tasks");
+    let queue = "S7 fix files=-\nS8 fix files=- waits=S7\n";
+    put(&root, "specs/open/standalone-tasks/queue.txt", queue);
     let said = tick(&ask(&root, &d, "S7", "seen to work"), false, false);
     assert_eq!(said.code, 0, "{}", said.stderr);
+    // its queue line goes with it, and another's wait on it stays
+    let queue = std::fs::read_to_string(d.join("queue.txt")).unwrap();
+    assert_eq!(queue, "S8 fix files=- waits=S7\n");
+    assert!(said
+        .stdout
+        .contains("S7's line taken out of its queue.txt\n"));
     assert!(!d.join("S7.md").exists() && !d.join("tasks.md").exists());
     let closed = std::fs::read_to_string(root.join("specs/closed/standalone-tasks/S7.md")).unwrap();
     assert_eq!(

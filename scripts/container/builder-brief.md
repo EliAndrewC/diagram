@@ -124,7 +124,7 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   flight, waiting, READY); `make builder-next`, and `make builder-done`'s first step, print the next READY entry (the scheduling policy's pick, `docs/settings/builder-policy.txt`, 461 T82, FR-011: `make builder-brief` refuses a departure from it; an open task no line names that the policy ranks first is named before it, with its `make queue-add`) whose crates and
   files overlap no task holding a tree, with its exact `make builder-brief` command and each entry passed over. Paste that command whole: its `ENTRY=<k>` is
   logged beside the take, so the `make builder-done` line names the entry it ends (a successor on the same tree inherits it). An entry is ONE
-  dispatch: a mechanism is one line, its build half's, its closing half offered from the pool's log once that is in, a line stays until its task is landed, and a task that
+  dispatch: a mechanism is one line, its build half's, its closing half offered from the pool's log once that is in, the tick or the withdrawal takes a closed task's line out, and a task that
   needs another builder gets another line. No Stop is held over a free pool tree and a READY entry (477 T633 retired that
   demand): the lane's runner briefs the run list as trees free, and the watchdog wakes an idle session naming a free tree's pick
   (`make watchdog`); where the pick should wait, RECORD why - its queue line's `waits=` (`make queue-add ... WAITS=`) or `make

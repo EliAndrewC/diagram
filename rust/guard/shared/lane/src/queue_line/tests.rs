@@ -165,3 +165,23 @@ fn a_lane_wait_names_a_batch_or_a_repair() {
         assert!(why.contains("is no field of an entry"), "{bad}: {why}");
     }
 }
+
+// Catches a closed task's entry left in the queue, an open task's lost with it, and a queue of another form rewritten.
+// Asserts POOL_TREES_KEPT_BUSY.queue_file.
+#[test]
+fn a_closed_task_s_entries_are_taken_out_and_every_other_line_stays() {
+    let dir = l7r_base::tempdir::TempDir::new("queue-line-out");
+    let d = dir.path();
+    assert_eq!(take_out(d, &["S1"]), Ok(false));
+    let at = d.join(QUEUE_FILE);
+    let text = "# S1 fix files=-\nS1 build-half files=a\nS1 closing-half files=a\nS2,S1 fix files=b note=S1 with it\nS10 fix files=- waits=S1\nS1 no entry\nS3 fix files=-";
+    std::fs::write(&at, text).unwrap();
+    assert_eq!(take_out(d, &["S1", "S3"]), Ok(true));
+    let kept =
+        "# S1 fix files=-\nS2 fix files=b note=S1 with it\nS10 fix files=- waits=S1\nS1 no entry\n";
+    assert_eq!(std::fs::read_to_string(&at).unwrap(), kept);
+    assert_eq!(take_out(d, &["S1", "S3"]), Ok(false));
+    std::fs::remove_file(&at).unwrap();
+    std::fs::create_dir(&at).unwrap();
+    assert!(take_out(d, &["S1"]).is_err());
+}

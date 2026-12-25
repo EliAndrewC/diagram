@@ -42,8 +42,14 @@ fn a_filed_task_is_ticked_withdrawn_and_its_stub_removed() {
         stub("T11", true)
     );
     put(&root, "specs/9001-x/plan.md", &with);
+    let queue = "T10 fix files=-\nT01 fix files=-\nT11,T12 fix files=-\n";
+    put(&root, "specs/9001-x/queue.txt", queue);
     let said = cli_with(&words(&["9001", "T10,T11 T12"]), &root, WHY, &env);
     assert_eq!(said.code, 0, "{}", said.stderr);
+    // each one's queue line goes with it, the file named among the changed ones
+    let queue = std::fs::read_to_string(root.join("specs/9001-x/queue.txt")).unwrap();
+    assert_eq!(queue, "T01 fix files=-\n");
+    assert!(said.stdout.contains(" specs/9001-x/queue.txt"));
     let date = utc_text(now_secs())[..10].to_owned();
     let now = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
     let want = format!("{tasks}- [x] T10 a duplicate Withdrawn {date}: {WHY}\n      research: rendering\n- [x] T11 no defect Withdrawn {date}: {WHY}\n- [x] T12 no section Withdrawn {date}: {WHY}\n");
@@ -70,7 +76,7 @@ fn a_filed_task_is_ticked_withdrawn_and_its_stub_removed() {
         "task-withdraw: 9001-x T12 ticked `Withdrawn {date}: {WHY}` in specs/9001-x/tasks.md\n"
     );
     assert!(said.stdout.contains(&third), "{}", said.stdout);
-    let last = "task-withdraw: changed specs/9001-x/tasks.md specs/9001-x/plan.md - nothing staged or committed; recorded in ";
+    let last = "task-withdraw: changed specs/9001-x/tasks.md specs/9001-x/queue.txt specs/9001-x/plan.md - nothing staged or committed; recorded in ";
     assert!(said.stdout.contains(last), "{}", said.stdout);
     let log = std::fs::read_to_string(events.join("9001-x.jsonl")).unwrap();
     let rows: Vec<serde_json::Value> = log
@@ -82,11 +88,11 @@ fn a_filed_task_is_ticked_withdrawn_and_its_stub_removed() {
     assert_eq!(rows[1]["task"], "T11");
     assert_eq!(rows[1]["why"], WHY);
     assert_eq!(rows[1]["tree"].as_str(), root.to_str());
-    // nothing staged or committed
+    // nothing staged or committed (the queue is this test's own, never added)
     let status = crate::git(&root, &["status", "--porcelain"]).1;
     assert_eq!(
         String::from_utf8_lossy(&status),
-        " M specs/9001-x/plan.md\n M specs/9001-x/tasks.md\n"
+        " M specs/9001-x/plan.md\n M specs/9001-x/tasks.md\n?? specs/9001-x/queue.txt\n"
     );
     // withdrawn again: already ticked, as an archived task is
     let again = cli_with(&words(&["9001", "T10"]), &root, WHY, &env);

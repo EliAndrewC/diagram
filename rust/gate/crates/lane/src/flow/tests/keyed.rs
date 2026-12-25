@@ -38,10 +38,12 @@ fn a_hand_in_and_a_filing_that_add_records_at_one_place_of_a_file_keep_both() {
     filed(&w, &[(messages, &other.0), (&queue, &other.1)]);
     handed(&w.hand_in());
     assert!(w.promote());
-    let both = files(
+    let mut both = files(
         "b1\tPASS\nb2\tPASS\n",
         "T09 fix crates=- files=-\nT08 fix crates=- files=-\n",
     );
+    // the task handed in, its own entry goes with its tick (S1612)
+    both.1 = both.1.replace("T01 fix crates=- files=-\n", "");
     for tip in [w.tip(STAGING), w.tip(DEVELOP)] {
         for (path, text) in write(&both) {
             let held = git(&w.root, &["show", &format!("{tip}:{path}")]);

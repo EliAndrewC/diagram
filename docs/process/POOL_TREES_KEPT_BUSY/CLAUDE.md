@@ -1,7 +1,8 @@
 A free pool tree is not left idle while a task is ready: the lane's runner or the watchdog's wake fills it
 
 - `queue_file`: the queue is `specs/open/features/<feature>/queue.txt`, an entry a line, its state computed, its place ranking nothing. The
-  coordinator's file is read with the waits `staging` holds and it lacks, written there by `make builder-done WAITS=`.
+  coordinator's file is read with the waits `staging` holds and it lacks, written there by `make builder-done WAITS=`. The tick and
+  the withdrawal take their task's line out, and a closed task's line left behind is no pick.
 - `ready_entry`: an entry is READY where it waits on nothing and overlaps no task holding a tree; an unlisted
   `[blocking]` or `[detection]` task's overlap, read from its line's words, holds nothing.
 - `overlap_by_crate`: two tasks overlap where both name one Rust crate, even in different files; any other path overlaps as written.
@@ -36,7 +37,8 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
 - `repair_one_dispatcher`: one lane repair is briefed by one path, the one that filed it or the runner's sweep, each holding the
   repair's lock from before its brief to after its log line.
 - `runner_dispatches`: at `run-dispatch` = `runner` promotion's runner (validation's where hand-ins skip `staging`) briefs, while memory
-  has room and several at once, promotion's red repairs, stopped tasks, then the run list, else the ranking, and starts a session in each free research place.
+  has room and several at once, promotion's red repairs, stopped tasks, then the run list, else the ranking, and starts a session in each free research place. A
+  brief refused for its task alone (closed, or refused whatever the time) stops no other start; any other refusal ends the pass.
 - `research_claimed`: every `make page-session` names its tasks in `TASKS=`, claimed for its tree, or `none: <reason>`; one a tree at work
   or with unfiled work has is refused. A `resume:` alone may name none and stands by its tree's claims.
 - `wake_elsewhere`: a free tree's pick wakes the session by the watchdog alone, `COORDINATOR_KEPT_AWAKE`'s.

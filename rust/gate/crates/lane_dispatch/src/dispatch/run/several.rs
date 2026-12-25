@@ -49,7 +49,12 @@ impl Under {
     fn settle(&mut self, (name, got): End) {
         self.names.retain(|n| *n != name);
         let got = got.unwrap_or_else(|p| std::panic::resume_unwind(p));
-        self.refused |= got.last().is_none_or(|l| l["move"] != DISPATCHED);
+        self.refused |= got.last().is_none_or(|l| {
+            let own = l["said"]
+                .as_str()
+                .is_some_and(l7r_lane_facts::builder_brief::of_its_task);
+            l["move"] != DISPATCHED && !own
+        });
         self.made.extend(got);
     }
 
@@ -73,7 +78,8 @@ fn holds(common: &Path, name: &str) -> bool {
 
 // Briefs every free tree: [`next`] of `pick`'s pick (given the tasks [`held_back`] at `now` with `retry_s`, and those under way) while
 // it dispatches and there is room in memory for it beside those under way, at most `most` times (the pool's trees). A refusal, or no
-// pick, begins no more until the next sweep; those under way are waited for.
+// pick, begins no more until the next sweep; those under way are waited for. A refusal of the task alone
+// (`l7r_lane_facts::builder_brief::of_its_task`) takes one of the `most` and ends nothing: the next pick may start.
 #[must_use]
 pub fn dispatch_all(
     common: &Path,

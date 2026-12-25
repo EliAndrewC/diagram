@@ -166,6 +166,28 @@ fn no_more_starts_are_under_way_than_the_knob_allows() {
     assert_eq!(most.load(SeqCst), 1);
 }
 
+// Catches a refusal of one task alone that uses up the pass, so that the tasks behind it wait for the next one (S1612: a withdrawn task's
+// refusal was the only move of seven passes).
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_refusal_of_the_task_alone_lets_the_next_pick_start() {
+    for (tag, said) in [
+        ("closed", "477 T1 is ticked: its work has landed"),
+        ("standing", "a measurement brief measures at most 3"),
+    ] {
+        let p = Pool::new(&format!("s1612-{tag}"));
+        let briefs = [
+            format!("echo 'builder-brief: refused - {said}'; exit 2"),
+            format!("{}{}", p.takes(2), p.block(2)),
+        ];
+        let pick = |back: &[String]| p.pick(&briefs, back);
+        // the task behind it, whatever its kind, starts in the same pass
+        assert!(tasks(&dispatch_all(&p.common, &Pool::env, NOW, &pick, 2)).contains(&"477 T2"));
+        assert_eq!(moves_named(&p.common, REFUSED)[0]["task"], "477 T1");
+        assert_eq!(moves_named(&p.common, DISPATCHED)[0]["task"], "477 T2");
+    }
+}
+
 // Catches a refusal that drops the start still under way beside it, or that lets another begin.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]

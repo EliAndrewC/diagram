@@ -13,8 +13,9 @@
 //    the entry's ordinal among its first task's lines, which `make builder-next` prints as `ENTRY=k` and `make builder-brief` logs
 //    beside the take): so two runs for one entry end it once, and one run that names a later half ends the halves before it. Done
 //    lines naming none (a tree briefed without `ENTRY=`) are counted for each task, and end that many of its first entries, or as
-//    many as the named lines end where that is more ([`through`]). So a line STAYS IN THE FILE UNTIL ITS TASK IS LANDED - removing a
-//    line renames the entries after it - and a task that needs another builder gets another line;
+//    many as the named lines end where that is more ([`through`]). So a line STAYS IN THE FILE UNTIL ITS TASK IS CLOSED - removing one
+//    of an open task's lines renames the entries after it; the tick and the withdrawal take a closed task's out
+//    ([`l7r_lane::queue_line::take_out`]) - and a task that needs another builder gets another line;
 // 3. `waiting` on an earlier entry of one of its tasks that is not yet built (a closing half behind its build half);
 // 4. `in flight` - a pool tree is held for one of its tasks;
 // 5. `waiting` on what its `waits=`, or its tasks' own lines ([`lined`]), name:

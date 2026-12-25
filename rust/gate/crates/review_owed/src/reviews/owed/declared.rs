@@ -15,6 +15,7 @@ use crate::reviews::git;
 use l7r_gate_core::difflib::ratio;
 use l7r_gate_core::spec_dir;
 use l7r_records::features::stood::Stood;
+use l7r_records::features::task_view;
 
 // a line with nothing after its colon is read too, so `- placement-changed:` is refused with its form, never passed over
 static OCCASION: LazyLock<Regex> =
@@ -74,7 +75,7 @@ fn boxes_at(shown: &mut Shown, spec: &str) -> String {
     let cell = std::cell::RefCell::new(shown);
     let at = |rel: &str| cell.borrow_mut().get(&format!("{spec}/{rel}"));
     // and its tasks that are files of their own (498 T07)
-    l7r_records::features::task_view::open_tasks_at(&at, root, base, &home)
+    task_view::open_tasks_at(&at, root, base, &home)
 }
 
 // The bundle `make verify` judges: its feature's directory from the root and the task it starts. It is carried in by
@@ -637,6 +638,11 @@ fn started_answers(
             let at = |rel: &str| cell.borrow_mut().get(&format!("{f}/{rel}"));
             l7r_records::features::archive::text(&at, l7r_records::features::archive::TASKS_DONE)
         };
+        // and the closed ones that are files of their own (S1612)
+        let home = shown.stood.dir(f).trim_end_matches('/').to_owned();
+        let home = home.strip_prefix("specs/").unwrap_or(&home);
+        let own = task_view::of_revision(root, shown.base, &[home]).concat();
+        let done = l7r_records::features::tasks::joined(&done, &task_view::lines(&own, false));
         if found(&ticked, &boxes_at(shown, f)) || found(&ticked, &done) {
             return (
                 false,
