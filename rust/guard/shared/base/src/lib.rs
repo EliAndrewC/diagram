@@ -48,6 +48,7 @@ pub mod testkit;
 pub mod tool;
 pub mod tooling_home;
 pub mod transcript;
+pub mod typed_cost;
 pub mod untracked;
 pub mod url_host;
 pub mod usage;

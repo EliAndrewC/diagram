@@ -21,10 +21,8 @@ pub const GUARD: Guard = Guard {
 // What the session is told of a combined command.
 // PROCESS: GATE_RUNS_WHOLE_SUITE.quick_folded
 const COMBINED: &str =
-    "`make quick` was dropped from this command and `make done` runs alone: done is a superset \
-(the same lint, format and typecheck, and a strict superset of the tests), so nothing you \
-asked has gone unasked. Combined rather than refused because a refusal would have cost a \
-model round trip to save one warm quick (4.1 s measured).";
+    "`make quick` was dropped from this command; `make done` runs alone and covers it (same lint, format and \
+typecheck, a strict superset of the tests).";
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     if event.tool() != "Bash" {

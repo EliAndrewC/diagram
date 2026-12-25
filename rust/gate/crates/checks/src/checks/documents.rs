@@ -17,6 +17,7 @@ pub(super) mod regex_scans;
 pub(super) mod research_boxes;
 pub(super) mod settlement_review_contract;
 pub(super) mod source_tags_file;
+pub(super) mod typed_costs;
 
 use std::path::{Path, PathBuf};
 

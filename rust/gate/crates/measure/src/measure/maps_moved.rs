@@ -152,7 +152,7 @@ fn whole_tree(clone: &Path, main: &Path) -> Option<String> {
     if line(clone, &["rev-parse", "HEAD:rust"]).as_deref() != Some(theirs.as_str()) {
         return Some(format!(
             "HEAD's engine sources (rust/) are not the mirror's (at {}), so no drawing of HEAD is kept - sync with main if it is ahead; \
-             else comparing means drawing HEAD's engines in a worktree (a cold render-sync - the engines built, every live map drawn, the index and the site - took 171 s, T222)",
+             else comparing means drawing HEAD's engines in a worktree (a cold render-sync: the engines built, every live map drawn, the index and the site)",
             line(main, &["rev-parse", "--short", "HEAD"]).unwrap_or_default()
         ));
     }
@@ -232,7 +232,7 @@ fn one(clone: &mut Side, main: &mut Side, rel: &str) -> Answer {
         if a.is_none() || a != b {
             return NotCompared(format!(
                 "HEAD's {path} is not the mirror's, so the mirror's drawing is not HEAD's - comparing means drawing HEAD's engines in a \
-                 worktree (a cold render-sync - the engines built, every live map drawn, the index and the site - took 171 s, T222)"
+                 worktree (a cold render-sync: the engines built, every live map drawn, the index and the site)"
             ));
         }
     }

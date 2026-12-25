@@ -96,8 +96,8 @@ fn the_correct_form_is_quiet() {
 // Asserts SPEC_LINTED_BEFORE_REVIEW.figure_pointed.
 #[test]
 fn check_1_a_figure_with_no_pointer_a_count_and_the_narrating_sections() {
-    let line = "It took 91 min, measured in `research.md` R1.";
-    assert!(found(&GOOD.replace(line, "It took 91 min."), None)[0].contains("no pointer"));
+    let line = "It ran for 91 min, measured in `research.md` R1.";
+    assert!(found(&GOOD.replace(line, "It ran for 91 min."), None)[0].contains("no pointer"));
     assert_eq!(
         found(
             &GOOD.replace(line, "Twenty rounds of review, and 8 of them mechanical."),
@@ -355,7 +355,7 @@ fn check_10_an_open_line_s_waits_clause_no_tool_can_read() {
 // Asserts SPEC_LINTED_BEFORE_REVIEW.requirements_matched.
 #[test]
 fn a_freshly_claimed_spec_and_an_empty_directory_pass() {
-    let (root, dir) = feature("# Feature 999\n\n## Summary\n\nIt took 91 min.\n\n## Functional requirements\n\n**FR-001** A thing.\n", None, None);
+    let (root, dir) = feature("# Feature 999\n\n## Summary\n\nIt ran for 91 min.\n\n## Functional requirements\n\n**FR-001** A thing.\n", None, None);
     assert_eq!(checks_one_to_four(&dir), Vec::<String>::new());
     let empty = root.join("specs/241-just-claimed");
     std::fs::create_dir_all(&empty).unwrap();

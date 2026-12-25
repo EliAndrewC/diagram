@@ -4,7 +4,8 @@
 // the SHA-256 of guard, kind and that text - must have a verdict in `docs/records/guard-messages.tsv`: `PASS` from the `message-check`
 // agent (`.claude/agents/message-check.md`), or `BASELINE`, a wording left unreviewed on purpose. A new or changed wording is owed
 // that review; past its budget it passes only where the review rules every word needed. A message that grows with a list is held at its
-// worst case too, many items, rendered by [`worst`] beside the suites' renderings.
+// worst case too, many items, rendered by [`worst`] beside the suites' renderings. A message that types a run time is refused whatever
+// its verdict ([`typed::typed`]).
 //
 // ```text
 // l7r-guard messages check <corpus dir> <record>            exit 1 naming each message unreviewed or over its budget, with the fix
@@ -384,7 +385,7 @@ fn check(corpus: &BTreeMap<String, Message>, rows: &BTreeMap<String, Row>, stale
     }
     let failed: Vec<String> = corpus
         .iter()
-        .filter_map(|(k, m)| owes(k, m, rows.get(k)))
+        .filter_map(|(k, m)| typed::typed(k, m).or_else(|| owes(k, m, rows.get(k))))
         .collect();
     if failed.is_empty() {
         return reply(
@@ -718,6 +719,7 @@ fn written(path: &Path, rows: &BTreeMap<String, Row>, said: &str) -> Reply {
 }
 
 pub mod store;
+mod typed;
 pub mod worst;
 
 #[cfg(test)]

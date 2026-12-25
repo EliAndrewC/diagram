@@ -6,6 +6,10 @@
       "citation": "<!-- PROCESS: GUARD_FIRINGS_LOGGED.no_typed_duration -->"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/documents/typed_costs.rs",
+      "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.no_typed_duration"
+    },
+    {
       "file": "rust/gate/crates/core/src/logs/guard.rs",
       "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.act_logged"
     },
@@ -62,6 +66,10 @@
       "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.suites_log_apart"
     },
     {
+      "file": "rust/guard/src/suite_tools/messages/typed.rs",
+      "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.no_typed_duration"
+    },
+    {
       "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
       "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.runner_exempt"
     },
@@ -100,6 +108,7 @@
     "docs/records/measurements/2026-12-22/citation-trials/EXPENSIVE_RUN_NOT_REPEATED.md",
     "docs/records/measurements/2026-12-24/citation-trials/GUARD_FIRINGS_LOGGED.md",
     "docs/records/review-ledger/2026-12-108.md",
+    "rust/gate/crates/checks/src/checks/documents/typed_costs.rs",
     "rust/gate/crates/core/src/logs/guard.rs",
     "rust/gate/crates/core/src/logs/guard/tests.rs",
     "rust/gate/crates/measure/src/measure/audit.rs",
@@ -111,6 +120,8 @@
     "rust/gate/crates/measure_session/src/measure/guard_log/tests.rs",
     "rust/guard/shared/base/src/log.rs",
     "rust/guard/shared/base/src/log/tests.rs",
+    "rust/guard/shared/base/src/typed_cost.rs",
+    "rust/guard/src/suite_tools/messages/typed.rs",
     "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
     "scripts/hooks/lib/failed-open-log.sh",
     "scripts/hooks/lib/guardlog.sh",
@@ -156,6 +167,10 @@
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
+      "name": "523 T38"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
       "name": "523 T46"
     },
     {
@@ -197,6 +212,14 @@
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
       "name": "rust/guard/shared/base/src/log/tests.rs"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
+      "name": "rust/guard/shared/base/src/typed_cost.rs"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
+      "name": "rust/guard/src/suite_tools/messages/typed.rs"
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
@@ -262,6 +285,10 @@
     },
     {
       "file": "docs/process/efficiency-tooling/part-1.md",
+      "rule": "GUARD_FIRINGS_LOGGED.no_typed_duration"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/typed_costs.rs",
       "rule": "GUARD_FIRINGS_LOGGED.no_typed_duration"
     },
     {
@@ -359,6 +386,14 @@
     {
       "file": "rust/guard/shared/base/src/log/tests.rs",
       "rule": "GUARD_FIRINGS_LOGGED.suites_log_apart"
+    },
+    {
+      "file": "rust/guard/shared/base/src/typed_cost.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.no_typed_duration"
+    },
+    {
+      "file": "rust/guard/src/suite_tools/messages/typed.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.no_typed_duration"
     },
     {
       "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",

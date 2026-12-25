@@ -46,12 +46,12 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-const ADD: &str = "BLOCKED (builder-pool): don't make a worktree by hand under the main checkout's .worktrees/ or the clones directory. A cold tree's first closing checks take 14-30 minutes, not about 1.
+const ADD: &str = "BLOCKED (builder-pool): don't make a worktree by hand under the main checkout's .worktrees/ or the clones directory. A hand-made tree is cold: its first closing checks compile everything.
 
 Run: make builder-tree T=<task> [F=<feature>] (prints the path).
 A scratch worktree for a measurement goes outside both, under /tmp. Otherwise append `# BUILDER_TREE_OK: <reason, two words or more>`.";
 
-const REMOVE: &str = "BLOCKED (builder-pool): don't remove or move a pool tree or its build cache by hand; they keep the next builder's first closing checks warm (cold: 14-30 min, not about 1).
+const REMOVE: &str = "BLOCKED (builder-pool): don't remove or move a pool tree or its build cache by hand; they keep the next builder's first closing checks warm.
 
 To free a tree: make builder-tree-release T=<task> (keeps the cache; make land does it for a landed task).
 To remove one for real: make builder-tree-drop TREE=<path> REASON=\"<two words or more>\".

@@ -71,7 +71,13 @@ fn over_an_empty_repository_only_the_scans_with_nothing_to_find_are_green() {
     l7r_base::spawn::answering(git);
     assert_eq!(
         green,
-        ["item-labels", "md-links", "regex-scans", "stale-dirs"]
+        [
+            "item-labels",
+            "md-links",
+            "regex-scans",
+            "stale-dirs",
+            "typed-costs"
+        ]
     );
 }
 

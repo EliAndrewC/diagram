@@ -144,7 +144,7 @@ pub(super) fn make_cold(
         );
         return reply(format!("{tree_text}\n"), notes, 0);
     }
-    let _ = writeln!(notes, "builder-tree: {tree_text} is NEW and held by {}: COLD - its build cache is empty, so its first closing checks compile everything (14-30 minutes measured 2026-11-26); no pool tree was free ({} of {} now)", trees[trees.len() - 1].holder(), builders(&trees), env.cap);
+    let _ = writeln!(notes, "builder-tree: {tree_text} is NEW and held by {}: COLD - its build cache is empty, so its first closing checks compile everything, many times a warm tree's wait; no pool tree was free ({} of {} now)", trees[trees.len() - 1].holder(), builders(&trees), env.cap);
     reply(format!("{tree_text}\n"), notes, 0)
 }
 

@@ -52,6 +52,8 @@ escape rate is what the guards are tuned on: a refusal escaped more often than o
   gate whose median was then 111 s. `l7r-gate measure gatecost <target>` gives the median of the last 25 green runs (no source
   gives a reason for the 25), and nothing where the log cannot answer; a message with no figure to ask for leaves it out. It
   covers the Makefile's prompts too, which are read the same way. It stops at text a session is shown: a comment that records
-  what a run once cost is outside, because such records are what the project asks sessions to write down. Whether it covers the
-  messages of `l7r-gate`'s commands, or a figure in a doc, no source says. A fault of the code: no check refuses such a message
-  now.
+  what a run once cost is outside, because such records are what the project asks sessions to write down. The
+  messages of `l7r-gate`'s commands are covered, because a session reads them as it reads a guard's; whether a figure in a doc is, no
+  source says. Many correct messages hold a duration (a run's logged seconds, a limit), and the text does not show which was typed,
+  so the check takes a figure only where it is said as a run's cost: after a verb such as "takes", beside "cold", "warm" or
+  "measured", or directly after a `make` target. A figure said another way, or in words, passes it.

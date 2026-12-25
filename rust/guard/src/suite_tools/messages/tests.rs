@@ -8,7 +8,7 @@ use serde_json::json;
 use super::{cli, corpus, record, NOTICE_BUDGET, REFUSE_BUDGET};
 use l7r_base::tempdir::TempDir;
 
-fn put(dir: &Path, name: &str, lines: &[(&str, &str, String)]) {
+pub(super) fn put(dir: &Path, name: &str, lines: &[(&str, &str, String)]) {
     std::fs::create_dir_all(dir).unwrap();
     let text: String = lines
         .iter()
@@ -19,7 +19,7 @@ fn put(dir: &Path, name: &str, lines: &[(&str, &str, String)]) {
     std::fs::write(dir.join(name), text).unwrap();
 }
 
-fn run(args: &[&str]) -> l7r_hooks::protocol::Reply {
+pub(super) fn run(args: &[&str]) -> l7r_hooks::protocol::Reply {
     cli(&args.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>())
 }
 

@@ -748,8 +748,8 @@ fn touched(root: &Path) -> Vec<String> {
     bad
 }
 
-const GOOD: &str = "# x\n\n## Summary\n\nIt took 91 min, measured in `research.md` R1.\n\n## Functional requirements\n\n**FR-001** A thing.\n\n**FR-001a** Another.\n\n## Success criteria\n\n**SC-001** (FR-001, FR-001a) Both hold.\n**SC-002** (spec-wide) The gate is green.\n\n## Decisions recorded\n\n**D1** We kept the 22 ft figure out of the rule (`research.md` R2).\n\n## Review history\n\nRound 1 said 6.7 m and we withdrew it.\n";
-const FIGURE_LINE: &str = "It took 91 min, measured in `research.md` R1.";
+const GOOD: &str = "# x\n\n## Summary\n\nIt ran for 91 min, measured in `research.md` R1.\n\n## Functional requirements\n\n**FR-001** A thing.\n\n**FR-001a** Another.\n\n## Success criteria\n\n**SC-001** (FR-001, FR-001a) Both hold.\n**SC-002** (spec-wide) The gate is green.\n\n## Decisions recorded\n\n**D1** We kept the 22 ft figure out of the rule (`research.md` R2).\n\n## Review history\n\nRound 1 said 6.7 m and we withdrew it.\n";
+const FIGURE_LINE: &str = "It ran for 91 min, measured in `research.md` R1.";
 const SC1: &str = "**SC-001** (FR-001, FR-001a) Both hold.";
 const SC2: &str = "**SC-002** (spec-wide) The gate is green.";
 const TITLED: &str = "**FR-001 A thing.** With a title in the bold span.";
@@ -781,7 +781,7 @@ const SELFTEST: [Row; 13] = [
         TASK,
         "",
     ),
-    (FIGURE_LINE, "It took 91 min.", "", TASK, "no pointer"),
+    (FIGURE_LINE, "It ran for 91 min.", "", TASK, "no pointer"),
     (FIGURE_LINE, "It took 20 rounds.", "", TASK, ""),
     (
         SC1,
@@ -807,7 +807,7 @@ const SELFTEST: [Row; 13] = [
         "withdrawn text still standing",
     ),
     ("", "", "WITHDRAWN: 22 ft\n", TASK, "twelve characters"),
-    (FIGURE_LINE, "It took 91 min.", "", "", ""),
+    (FIGURE_LINE, "It ran for 91 min.", "", "", ""),
 ];
 
 fn checks_one_to_four(dir: &Path) -> Vec<String> {

@@ -89,3 +89,13 @@
 - **Taken**: `rule_named` stands as decided before the conversion, for its reason in `why.md`; the code is to follow, filed as 523 T48.
 - **Rejected**: the text brought to the code: it would accept what the faults do: the census cannot say which rule of such a guard carries the cost, and nothing tells the guard's author that the rule is missing.
 - **Reopens**: a tuning of a guard whose entries carry only the event's name finds the rule that acted from those entries alone, because each of its events has a single rule behind it (523 T48).
+
+## The check that refuses a typed run time: the old one ported, or a new pattern (2026-12-24, 523 T38)
+
+- **Weighed**: the deleted Python test's rule, any duration on a line that names a command, against a pattern of the ways a run's
+  cost is said; and the guards' rendered messages with the Makefile alone, against the scripts' and the Rust tools' own too.
+- **Rejected**: the old rule: on the messages the suites render it refused correct ones, as a finished run's logged seconds. The
+  narrower reach: the tools' own messages held typed figures as well.
+- **Taken**: `no_typed_duration` enforced again, by `l7r-guard messages check` and by the scan `typed-costs` of `l7r-gate check
+  tree-scans`, and stated for the tools' messages too. The figures then standing were cut.
+- **Reopens**: a message found with a typed run time that both checks pass, or a correct message that either refuses.

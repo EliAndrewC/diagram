@@ -94,7 +94,7 @@ fn order_problems(makefile: &str) -> Vec<String> {
         .filter(|l| !l.contains(&engine))
         .map(|l| {
             let what = l.rsplit(GATE_CALL).next().unwrap_or(l);
-            format!("make quick runs the cheap `{what}` after an engine build (`mode-a`, 342 s cold) - move the `mode-a` line below it, last in `_quick:` in the Makefile")
+            format!("make quick runs the cheap `{what}` after an engine build (`mode-a`, the longest step from a cold cache) - move the `mode-a` line below it, last in `_quick:` in the Makefile")
         })
         .collect()
 }

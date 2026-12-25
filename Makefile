@@ -1889,7 +1889,7 @@ bypass-audit:    ## [project] every escape token taken, with the reason its user
 	fi; \
 	if [ -z "$$why" ]; then \
 	  printf '\n\033[1mAbout to run the FULL test set.\033[0m\n\n'; \
-	  printf 'The reference settlement rebuilds in ~60 s. The full set additionally rolls every\n'; \
+	  printf 'The default rebuilds the reference settlement alone. The full set also rolls every\n'; \
 	  printf 'live pool map and re-gates each - minutes, not seconds.\n\n'; \
 	  printf '\033[1mMost of the time the right answer here is to back out.\033[0m Press Enter to CANCEL\n'; \
 	  printf 'and run the reference-scope gate instead - that is the default and it is usually right.\n\n'; \

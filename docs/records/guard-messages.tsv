@@ -127,6 +127,7 @@ key	verdict	chars	guard	kind	by	over	head
 3c518d125bb41c89	PASS	165	static-runs-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: FOREGROUND_OK with no reason given. Give one where the token is,
 3c5c0ca843bd070c	BASELINE	209	new-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a new registry file takes a RESERVED prefix, so parallel queues
 3c93c707187e6777	PASS	578	coordinator-hooks	refuse	a572e6506b6b06e14		BLOCKED: <path> - a shell write, so not the session's small doc
+3cbdbf05b532e9bc	PASS	147	gate-hooks	notice	message-check a11e6417614ff4e4d (a second review failing on BREVITY alone - the text stands, the round arbiter's standing rule, ask:guard-wordings-sleep-and-slot; the first: message-check a58bfeb95ac1c22d9, key 717ae27b71b6d9c6)		`make quick` was dropped from this command; `make done` runs alone and
 3cdd5bf61494687a	PASS	163	main-tree-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: MAIN_TREE_OK with no reason given. Give one where the token is,
 3d599f978e83f136	PASS	867	agent-model-hooks	refuse	ac1df8d661090ad85		BLOCKED: this `general-purpose` agent names no model and carries no `SESSION_MODEL:` line,
 3d85ce7d9a37ce20	PASS	355	escalation-hooks	refuse	ad64bc79567c89f59		PROMISED FOR LATER, NOT OWED: this turn puts N one-off(s) off and
@@ -165,7 +166,6 @@ key	verdict	chars	guard	kind	by	over	head
 49da6353080dd65f	PASS	158	wake-calls-hooks	notice	abc6ee4c23dd5b37f		GM MESSAGE (N:NZ, mid-turn): "leaving for work". If no line of yours
 49fba09c8de746b1	PASS	1041	shell-check-hooks	refuse	af2a3c05966af4e2f		BLOCKED: a -m message assembled from several quoted pieces ("N: the pond's
 4a136bed6eed6cef	PASS	886	feature-approval-hooks	refuse	ae8117787125e7c4f		BLOCKED: this would add a feature with open work the GM has
-4b1b7f2cb23ee16e	PASS	435	builder-pool-hooks	refuse	message-check a03efa643feb992b5		BLOCKED (builder-pool): don't remove or move a pool tree or its build
 4bb2d354cffbb049	PASS	968	context-cap-hooks	refuse	a684634a2d2af270f		BLOCKED: this builder's context is N tokens, past the cap of N:
 4c1474e8a0b0167a	BASELINE	743	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this search over <path> prints lines of <path> - the old
 4c368da51eb64fb4	PASS	1140	shell-check-hooks	refuse	af2a3c05966af4e2f		BLOCKED: the command does not parse: bash: -c: line N: syntax error
@@ -253,6 +253,7 @@ key	verdict	chars	guard	kind	by	over	head
 6ee8778d4e2ec232	PASS	419	guard-file-hooks	refuse	ad09236f2dad77e71		BLOCKED: this edit puts a COMMAND SUBSTITUTION inside a recipe comment of
 6f40a213b0e96359	PASS	829	feature-approval-hooks	refuse	ae8117787125e7c4f		BLOCKED: this would add a feature with open work the GM has
 6f4bc1a9c4ee5bf9	PASS	594	builder-confine-hooks	refuse	a0afbcb1887179f28		BLOCKED (builder-confine): N TN's builder writes only in its tree, <path>, its
+6fea0f54f92c55bd	PASS	388	builder-pool-hooks	refuse	message-check a11e6417614ff4e4d		BLOCKED (builder-pool): don't make a worktree by hand under the main checkout's
 70c24e98568c0cc3	PASS	226	pool-idle-hooks	refuse	a2fedc4007456c5c2		pool-idle: the watchdog of this clone runs and steps the lane's wait
 70eba961e2d5f09f	PASS	348	check-bundle-hooks	refuse	message-check a967a58e2393fca2d		BLOCKED: impl-drift on <path>: decide first - N-x TN: its plan section
 70fc99374c7f8a84	BASELINE	317	escalation-hooks	refuse	unreviewed - stood before 451 T170		QUESTION KEPT, NOT NAMED: escalation-check kept these for the GM this turn,
@@ -342,7 +343,6 @@ key	verdict	chars	guard	kind	by	over	head
 9a3a5628c966093e	FAIL	905	shell-check-hooks	refuse	a04b1ee97c197148c		BLOCKED: a newline inside a -m message. Use the heredoc form, whose
 9b88f0df15ae7ca1	BASELINE	577	no-poll-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (no-poll): a periodic report kept as a backgrounded watcher loses its
 9c6a42d4b1fe8377	BASELINE	260	make-only-hooks	notice	unreviewed - stood before 451 T170		`pythonN -m lNr.diagram.switches` was rewritten to `make switches`, the target that wraps
-9c78a84cd7f285cd	BASELINE	326	gate-hooks	notice	unreviewed - stood before 451 T170		`make quick` was dropped from this command and `make done` runs alone:
 9cb7882c87260b02	PASS	631	research-switch-hooks	refuse	aa34e3a9bf5da9b14		BLOCKED: a research-pass dispatch - the research switch's record is MISSING, so
 9d61332005309f35	PASS	899	agent-model-hooks	refuse	ac1df8d661090ad85		BLOCKED: this `general-purpose` agent names `fable`, which would not follow the session's
 9e2e372849b9273e	PASS	629	context-cap-hooks	refuse	message-check aa08dbd20e04e5641		BLOCKED: this builder's context is N tokens, past the cap of N.
@@ -416,6 +416,7 @@ b9a6c5cb65aa084e	BASELINE	748	no-poll-hooks	refuse	unreviewed - stood before 451
 ba4003e5af51e83d	BASELINE	208	new-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a new registry file takes a RESERVED prefix, so parallel queues
 ba57ec8c56dbda5c	BASELINE	1013	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a write declaring `homesteads` in <path> - a parked hamlet stage
 bab208a705eb23c9	BASELINE	120	finished-run-hooks	notice	unreviewed - stood before 451 T170		finished-run: `make done` finished N h ago and it is failed (Ns)
+bac0532225b2a38f	PASS	404	builder-pool-hooks	refuse	message-check a11e6417614ff4e4d		BLOCKED (builder-pool): don't remove or move a pool tree or its build
 bbc570729c6330b7	PASS	366	builder-brief-hooks	refuse	a582c045033d2a95f		BLOCKED (builder-brief): this SendMessage sends N TN's brief to a builder that
 bc4511fd04df34e5	PASS	234	make-only-hooks	refuse	aaa09ab515e482ad6		BLOCKED: a shell write of the root Makefile, which no GUARD_EDIT_OK comment
 bc61df0d998b33bb	PASS	302	spec-commit-hooks	refuse	afbeec54b4f66fac8		BLOCKED: this git add would stage another agent's uncommitted edits, and your
@@ -554,7 +555,6 @@ faa322bcca2c4524	BASELINE	750	phase-source-hooks	refuse	unreviewed - stood befor
 fada0dc3dcebbd0a	PASS	462	check-bundle-hooks	refuse	message-check aeb5890c3b0eeed94		BLOCKED: this `intro-check` dispatch points the agent at files IN the repository.
 fade7c085b458528	PASS	660	download-copy-hooks	refuse	message-check a8494465dde333109		BLOCKED: writing the GM's copy of the download list. <path> is the
 fc75c40164ee7489	PASS	1081	context-cap-hooks	refuse	a684634a2d2af270f		BLOCKED: this builder's context is N tokens, past the cap of N:
-fd216302d0fcf7fe	PASS	385	builder-pool-hooks	refuse	a7720401dee194cd2		BLOCKED (builder-pool): don't make a worktree by hand under the main checkout's
 fd479bd9fc0acc2f	PASS	169	builder-pool-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: BUILDER_TREE_OK with no reason given. Give one where the token is,
 fd6f4400a52f2c2a	PASS	602	discard-hooks	refuse	ace1afc5bc6430da1		BLOCKED (discard): this command would throw away UNCOMMITTED work in: <path> <path>
 fd8d98c5e44bcebd	PASS	265	workflow-hooks	refuse	aa46845e7e1fd58bd		BLOCKED: an agent() call of type `builder` names the model `opus`: agent('BUILDER-BRIEF

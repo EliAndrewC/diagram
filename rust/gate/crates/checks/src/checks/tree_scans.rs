@@ -17,7 +17,7 @@ pub(super) const USAGE_LOG_TOOL: &str = "check-tree-scans";
 // A scan: its name, and what it asks of the tree at a root.
 type Scan = (&'static str, fn(&Path) -> Vec<String>);
 
-pub(super) const SCANS: [Scan; 24] = [
+pub(super) const SCANS: [Scan; 25] = [
     ("agent-models", documents::agent_models::scan),
     ("agent-waves", documents::agent_waves::scan),
     ("citation-inventory", documents::citation_inventory::scan),
@@ -45,6 +45,7 @@ pub(super) const SCANS: [Scan; 24] = [
     ("rust-readers", super::rust_tooling::scan),
     ("source-tags", documents::source_tags_file::scan),
     ("stale-dirs", super::stale_dirs::over),
+    ("typed-costs", documents::typed_costs::scan),
 ];
 
 // The problems of a scan that asks another tool: its words where it refused (its code and what it said), or could not run at all.

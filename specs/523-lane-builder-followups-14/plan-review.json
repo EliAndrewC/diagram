@@ -570,6 +570,19 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T38": {
+   "section_sha256": "d71c03857f479d42e574e86849cdb3997b45d26489463db438f117144ab99652",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:523-lane-builder-followups-14#T38@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T38's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -716,6 +729,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T38 (no check refuses a guard message or Makefile prompt that types how long a command takes: 522 T60's conversion)": {
+   "sha256": "5781d0a3118a49beda146d612a0642576a8306d29b1fd65b385b6c519128c036",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter"
+  },
+  "### T38 Approach (checklist part A)": {
+   "sha256": "af0854cf296bd6cc0ab3f6bfc7cf3dcba01796e8f3a65c5d84dca6ab940355f7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -1383,6 +1408,195 @@
      "class": "within",
      "why": "Filing cannot stand in for a guard's row: D2 is red for any guard without one outside the two named exceptions. It can reach only a further unlogged rule of a guard that has its row, which the task does not ask this work to fix."
     }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T38 (no check refuses a guard message or Makefile prompt that types how long a command takes: 522 T60's conversion)",
+    "### T38 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T38-1",
+     "summary": "One shared pattern (typed_cost.rs) finds a digit duration tied to a run: after a cost verb, beside cold/warm/measured, or directly after a named make target",
+     "class": "within",
+     "why": "The means of restoring the check 162 FR-005 asks for; what it misses is ruled on under T38-6 and T38-7."
+    },
+    {
+     "id": "T38-2",
+     "summary": "messages check refuses any rendered guard message holding one, whatever verdict its row has; the fix offered is cut the figure or ask the run log",
+     "class": "within",
+     "why": "162 FR-005: derived from dev/run-log or not stated at all."
+    },
+    {
+     "id": "T38-3",
+     "summary": "The typed-costs scan reads the Makefile's echo and printf text and its ## help lines; comments and no-op notes are not read",
+     "class": "within",
+     "why": "162 FR-005 names Makefile prompts; comments and notes are not shown as prompts, and help lines go no further than what the Makefile prints."
+    },
+    {
+     "id": "T38-4",
+     "summary": "The four standing figures are cut, not derived",
+     "class": "within",
+     "why": "162 FR-005 allows 'or it is not stated at all' and asks for remaining figures to be corrected in the same pass."
+    },
+    {
+     "id": "T38-5",
+     "summary": "A median asked of the run log and a finished run's own logged time pass; the old one-line test is not ported; no escape, a wrong refusal is reworded",
+     "class": "within",
+     "why": "Both passing forms are derived from the log at firing time, which 162 FR-005 asks for; a differing test is not a narrowing where it catches what the rule is for."
+    },
+    {
+     "id": "T38-6",
+     "summary": "Bound: a figure said some other way, or in words, is not caught",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A rendering cannot show whether a figure was typed or derived, so a check wide enough for every phrasing refuses correct messages. No message is exempted: the rule still asks the same of these, and 162 FR-005's stated defect is a number written into a message. The bound is declared."
+    },
+    {
+     "id": "T38-7",
+     "summary": "Bound: a guard message no suite renders is not read",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A derived figure exists only once the message is rendered, so the rendering is the text that can be judged, and where there is none this reader has nothing to read. The set is derived from the suites, not hand-listed, and a message is read as soon as a suite renders it."
+    },
+    {
+     "id": "T38-8",
+     "summary": "scripts/*.sh was read by the one-off scan but is read by neither built check (step 3 names the Makefile only), and the plan does not say so",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "191 FR-005, which the plan names as a source of the rule, covers 'Python guard messages as well as scripts/' and says stating the search space is the point. That scripts/*.sh holds no figure today is no reason not to check it: the rule exists for figures typed later. It is not impossible, since the plan's own scan read their echo and printf calls. The omission is in neither the bound nor the left-out list."
+    },
+    {
+     "id": "T38-9",
+     "summary": "Left out: the messages of l7r-gate's own commands",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The reason given is that no source covers them, but 191 FR-005 as cited extends the check past the hooks to messages the project's own programs print, with the set derived from the tree. The plan's goal is that no message a session is shown gives an out-of-date cost, and these are shown to sessions. The plan does not say they were scanned, or that reading them is impossible. The decision text it leans on is not in the bundle, so that claim is unverified here."
+    },
+    {
+     "id": "T38-10",
+     "summary": "Left out: figures in docs",
+     "class": "within",
+     "why": "162 FR-005 and 191 FR-005 speak of messages and prompts that are printed; neither reaches documents."
+    },
+    {
+     "id": "T38-11",
+     "summary": "GUARD_FIRINGS_LOGGED.no_typed_duration keeps what it asks; its card, why and history name what enforces it",
+     "class": "within",
+     "why": "Records the restored check and changes nothing the rule asks."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T38 (no check refuses a guard message or Makefile prompt that types how long a command takes: 522 T60's conversion)",
+    "### T38 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T38-1",
+     "summary": "One shared pattern: digits tied to a run by a cost verb, by cold/warm/measured, or directly after a make target",
+     "class": "within",
+     "why": "It is how 162 FR-005 is detected; the rule itself is unchanged. What the pattern misses is T38-6."
+    },
+    {
+     "id": "T38-2",
+     "summary": "messages check refuses a rendered guard message holding one, whatever its row's verdict; the fix is to cut the figure or ask measure gatecost",
+     "class": "within",
+     "why": "162 FR-005: a duration is derived at firing time or not stated at all."
+    },
+    {
+     "id": "T38-3",
+     "summary": "The Makefile's printed text is read: echo, printf, error, warning, info, joined lines and the help lines",
+     "class": "within",
+     "why": "162 FR-005 names Makefile prompts; this reads more of what is printed than round 1's text did."
+    },
+    {
+     "id": "T38-4",
+     "summary": "All eight typed figures are cut, the four in l7r-gate's command messages with them",
+     "class": "within",
+     "why": "162 FR-005 corrects any remaining hardcoded duration in the same pass. Approach step 5 still says 'the four messages cut', a leftover; step 4 of the approach governs."
+    },
+    {
+     "id": "T38-5",
+     "summary": "A median asked of the run log and a run's own logged time pass, each pinned by a test",
+     "class": "within",
+     "why": "These are the derived figures 162 FR-005 asks for."
+    },
+    {
+     "id": "T38-6",
+     "summary": "Bound: a figure said some other way, or in words, is not caught",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "As ruled in round 1: the rule still forbids such a figure, only its detection is bounded. The broad test fires on correct messages (a logged run time, the foreground cap), which would defeat the rule's own allowance for derived figures. The bound is stated."
+    },
+    {
+     "id": "T38-8",
+     "summary": "Every .sh under scripts/ is read, here-documents included",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE on T38-8: the scripts 191 FR-005 names are now read by a built check."
+    },
+    {
+     "id": "T38-9",
+     "summary": "Every .rs under rust/ is read: the messages of l7r-gate's commands, the engines and the guards, rendered or not",
+     "class": "within",
+     "why": "Answers round 1's NOT LEGITIMATE on T38-9, and removes the T38-7 bound on unrendered guard messages. The set is found by walking the tree, as 191 FR-005 asks."
+    },
+    {
+     "id": "T38-10",
+     "summary": "Comments, ': \"...\"' notes and tests are not read",
+     "class": "within",
+     "why": "162 FR-005 governs messages and prompts; none of these is shown to a session as one."
+    },
+    {
+     "id": "T38-11",
+     "summary": "Figures in docs are left out",
+     "class": "within",
+     "why": "Neither FR-005 covers docs."
+    },
+    {
+     "id": "T38-12",
+     "summary": "No escape: a wording refused wrongly is reworded",
+     "class": "within",
+     "why": "It lets nothing out of the rule."
+    },
+    {
+     "id": "T38-13",
+     "summary": "The decision's text now names the messages of l7r-gate's commands",
+     "class": "within",
+     "why": "It brings the decision up to what 191 FR-005 covers; it widens and drops nothing."
+    },
+    {
+     "id": "T38-14",
+     "summary": "spec_lint.rs is exempt whole, by name, because its self-check seeds a typed figure",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The reason covers one thing, the seeded string, which is a fixture like the test strings step 3 already leaves unread. The exemption covers another: every message that file prints to a session, which is a message of an l7r-gate command, the class this block now says the rule reads. No reason is given for leaving those unread, a typed cost there would pass both checks, and reading the file apart from its seed is not impossible. Exempt the seeded string or the self-check alone, or build the seed so that the scan does not match it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T38 (no check refuses a guard message or Makefile prompt that types how long a command takes: 522 T60's conversion)",
+    "### T38 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:523-lane-builder-followups-14#T38@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T38's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T38"
    ]
   }
  ]

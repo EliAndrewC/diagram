@@ -18,7 +18,7 @@ tests before the gate therefore passes while the gate goes red, and the gate has
   made them, so a main session's, a subagent's and a builder's are treated alike; `unsure_left_alone` and `reasoned_escape` have
   the same reach. Why the line is drawn at the Bash tool, and why no caller is left out, is unexplained: no source gives a reason.
   The code falls short here too: `make done` does not run seven of the text and ident checks `make quick` runs, so the notice that
-  nothing asked has gone unasked is wrong for those. Until that is mended, run `make quick` in a command of its own where its own
+  `make done` covers a quick is wrong for those. Until that is mended, run `make quick` in a command of its own where its own
   answer is wanted.
 - **`unsure_left_alone`: a wrong rewrite costs the session its command, and letting it through costs one warm `quick`.** So the
   guard rewrites only what it can take apart and check: it leaves a command with a heredoc, one that puts a run in the background

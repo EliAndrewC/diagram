@@ -24,6 +24,10 @@
     {
       "kind": "tool",
       "what": "rust/gate/crates/measure/src/measure/audit.rs prints the census with the escape rates, and measure_session's guard_log.rs the listing"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/src/suite_tools/messages/typed.rs and the checks crate's documents/typed_costs.rs refuse a message that types a run time, by rust/guard/shared/base/src/typed_cost.rs"
     }
   ],
   "self_assessment": [
