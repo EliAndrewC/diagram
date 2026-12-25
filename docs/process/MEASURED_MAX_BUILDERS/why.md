@@ -2,10 +2,8 @@ One builder more means more tasks landed only while the machine and whoever hand
 out, builds wait on each other and each task takes longer. No one figure is right for long, so the decision is that the count is
 measured and recorded, and the figure itself is a setting.
 
-- **`count_recorded`: one record, because separate copies disagreed.** The count once stood in two environment variables, and a
-  running session cannot change its hooks' environment, so a count kept there cannot be moved for every reader at once. A variable
-  also reaches every program its shell starts, so it can stand over the recorded count unseen. So nothing but the record is read, from any
-  tree of the repository, and a change holds at once with no restart.
+- **`count_recorded`: one record, read by every reader from any tree of the repository**, so that a change holds at
+  once with no restart.
   The setting takes a whole number, 1 or more; `make builders-set` with no `N=` is refused, naming the form.
   Where no count is recorded, or the record does not read, the default of 4 stands: a GUESS from resources alone, memory having
   peaked at 59% of 10 GiB at four trees against 31% at three. Nothing yet shows that four finishes work faster than three or five.
@@ -27,16 +25,24 @@ measured and recorded, and the figure itself is a setting.
 - **`stepped_by_sampler`: the load changes by the minute, the recorded count when someone looks.** Another container's compile, a
   lowered memory limit or a filled process table asks for fewer builders now and for all of them again soon after, so the
   builders give way and come back with no one stepping the count by hand. It goes down one at a time, since a reading shows what
-  one builder fewer did only some minutes later. It comes back all the way at once, since one builder a gap left places empty for
-  most of an hour after the cause had gone. Each step is owed to the reading that took it and given back on that reading's own
-  calm, because all readings are calm at once too seldom. At the full memory limit no step is taken on memory: a builder held adds
-  about 0.1 GiB on the mean, and the compiles that fill the memory are bounded by the build slots.
-  A reading is let step the count only for what it tells of the builders: the host's io was mostly this container's own gate, no
-  builder was slower while it was high and no step lowered it, so a step on it gave up a builder for nothing. The floor of 2 is a GUESS.
+  one builder fewer did only some minutes later. It comes back all the way at once, since nothing asks for fewer builders once the
+  cause is gone. A step answers one reading, so that reading's own calm gives it back. A reading steps the count only where it tells
+  of the builders' speed. The floor of 2 is a GUESS. What each reading is compared with, every figure a GUESS:
+  - Another container is busy while it uses over 2 cores, and calm after 10 minutes under that: a build uses many cores, a session at rest
+    a fraction of one.
+  - The host's io (the share of time all work waits on it, over 5 minutes) is past its line after 10 minutes over 5%, and calm after 20
+    under 3%.
+  - The build-slot waits are past their line after 10 minutes over 6 minutes of waiting a tree-hour, a tenth of a builder's time,
+    and calm after 10 not over it. At two trees held the median was 3.9, so a line of 3 was too low.
+  - The process slots are past their line in any one sample over 0.7 of the container's limit, 1,433 of 2,048, and calm after 10 minutes
+    under it. This GUESS is sized from a measurement: the largest burst seen, 548, still fits above the line.
+  - The memory limit is lowered while it is under the 10 GiB every count was measured at. The first step answers the lowering alone and
+    stands until the limit has been whole for 10 minutes. Each further one, at most every 10 minutes, asks that the memory in use be over the
+    lowered limit less 3 GiB, 5 GiB under a limit of 8, and is given back after 10 minutes within that. At the full limit no step is
+    taken on memory: a builder held adds about 0.1 GiB on the mean, and the compiles that fill the memory are bounded by the build slots.
 - **`refused_at_count`: a builder at work is a tree held.** Every reading that lowers the count is of a load that builders at work add
-  to, and one that has its tree compiles when it will, so the handout is the one place to say no without stopping work. The pool's
-  cap cannot do it: it reads the recorded count and refuses only a tree not yet made, so a free warm one would go out whatever the
-  step. What passes is what other work waits on, and the runner's builders, whose start is light and whose compiles wait for a
+  to, and one that has its tree compiles when it will, so the handout is the one place to say no without stopping work.
+  What passes is what other work waits on, and the runner's builders, whose start is light and whose compiles wait for a
   build slot. It has no escape because each way past it is an act: a hand-in, a step back up, or a new recorded count.
 - **`idle_hold_uncounted`: the count is of builders at work, and a tree can be held with none.** Finished work may wait in its tree on
   another task. Counted, such a tree fills the count with fewer builders at work, and the last place can be refused to the very task

@@ -1,10 +1,14 @@
 ## The letters go (2026-12-22, 503 FR-017; carried out by 503 T15 to T18)
 
 - **Weighed**: the letters kept, or words in their place; and what the words are for the maps of buildings and compounds.
-- **Rejected**: the letters. The GM's words are in 503's request, under 2026-12-22, about 10:37.
-- **Rejected**: "building plans" for Mode A: the GM found it not quite right either, for the reason `why.md` gives.
-- **Taken**: `no_mode_letters` and `quotation_keeps_letters`: comments and documents first, the crate, its program and the printed
-  strings as a rename of their own (503 T62), the research pages as another (503 T64).
+- **Rejected**: the letters: whoever meets one has to remember which kind it stands for (the GM, 503's request, under 2026-12-22,
+  about 10:37).
+- **Rejected**: "building plans" for Mode A: "plan" suggests another sort of drawing, and a sheet is of a compound as well as of a
+  building (the same words of the GM's).
+- **Taken**: `no_mode_letters`, for the reason `why.md` gives, and `quotation_keeps_letters`. The phrase "building and compound maps" is
+  the session's, made from the GM's words. Comments and documents went first, since a documentation tree can change them without
+  compiling (503 FR-001, FR-004); the crate, its program and the printed strings are a rename of their own (503 T62), the research
+  pages another (503 T64). No task names the letters left in `docs/guidance/`, a folder 503 T74 empties.
 - **Reopens**: a third kind of map, which neither phrase covers.
 
 ## An ident of its own (2026-12-25, 528 T27)

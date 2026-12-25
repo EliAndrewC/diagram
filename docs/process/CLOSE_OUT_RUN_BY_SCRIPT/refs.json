@@ -139,6 +139,7 @@
     "docs/process/procedures/process-decision-conversion.md",
     "docs/process/procedures/verdict-apply.md",
     "docs/process/process-format.md",
+    "docs/records/review-ledger/2026-12-148.md",
     "rust/gate/crates/claims/src/claims/process.rs",
     "rust/gate/crates/claims/src/claims/process/tests/converted.rs",
     "rust/gate/crates/claims/src/claims/process/tests/ident.rs",

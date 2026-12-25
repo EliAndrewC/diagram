@@ -199,10 +199,6 @@
   ],
   "names": [
     {
-      "file": "docs/process/MEASURED_MAX_BUILDERS/CLAUDE.md",
-      "name": "docs/process/audits/builder-count-auto.md"
-    },
-    {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "name": "docs/process/POOL_TREES_KEPT_BUSY/history.md"
     },
@@ -244,6 +240,10 @@
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "468 T219"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "name": "470 T61"
     },
     {
@@ -268,7 +268,19 @@
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "477 T643"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "name": "477 T698"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "485 T66"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "485 T129"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
@@ -289,6 +301,14 @@
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "name": "497 T21"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "499 T09"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "499 T11"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",

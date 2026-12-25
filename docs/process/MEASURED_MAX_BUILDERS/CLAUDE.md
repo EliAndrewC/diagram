@@ -2,19 +2,20 @@ The number of builders at once is a recorded setting, moved on what the machine 
 
 - `count_recorded`: the builder count is the setting `builders`, 4 where none is recorded (a GUESS). Every reader takes it from the
   record; no environment variable stands over it. To change it: `make builders-set N=<count> REASON="<why>"`.
-  A count the measurements support is set without asking the GM. A new count is judged on the tasks landed an hour alone. Every other
-  reading is reported and sends no count back, a kill by the memory guard too: what grew is found and mended with the count kept up.
-- `raised_quickly`: a count the machine has carried before is gone back to in one change, not a builder at a time, and then watched.
-  A count never reached while tasks wait is a fault, as one that holds work up is.
-- `filled_to_count`: free builder trees are filled up to the count and none past it. The count kept filled is the recorded one,
-  lowered while the sampler steps it down, never raised past it.
-- `stepped_by_sampler`: the sampler steps the count kept filled down by one while another container is busy, while the host's io,
-  the build-slot waits or the process slots are past their lines, or while the memory limit is lowered; and back up, as far as no
-  step is still owed, once what lowered it has cleared. Never under 2 (a GUESS) nor past the recorded count. The lines, each a
-  GUESS: `docs/process/audits/builder-count-auto.md`. A reading measured to tell nothing of how fast the builders work is only
-  reported, and the steps it is owed are given back: the knobs `host-io-report-only` and `slot-wait-report-only` do this for theirs.
+  A count the measurements support is set without asking the GM. A new count is judged on the tasks landed an hour alone; no other
+  reading sends one back, a kill by the memory guard included: what grew is found and mended, the count kept up.
+- `raised_quickly`: a count the machine has carried before is gone back to in one change, then watched. A count never reached while
+  tasks wait is a fault.
+- `filled_to_count`: free builder trees are filled up to the count kept filled, the recorded one less the sampler's steps, and none
+  past it.
+- `stepped_by_sampler`: the sampler steps the count kept filled down by one, at most every ten minutes (a GUESS), while another
+  container is busy or the host's io, the build-slot waits or the process slots are past their lines. A lowered memory limit takes
+  one step at once, and a further one while the memory in use is past the lowered limit's margin. It steps back up the whole way, or
+  by the knob `step-up-builders` where that is not 0, less the steps whose cause still stands. Never under 2 (a GUESS) nor past the
+  recorded count. The lines: `why.md`. The knobs `host-io-report-only` and `slot-wait-report-only` make a reading only
+  reported, its owed steps given back.
 - `refused_at_count`: `make builder-tree` refuses a new tree, a free warm one too, while the builders' trees held are at or past the
-  count kept filled. A tree the tasks already hold is handed back, so a step down stops no builder. An owed lane repair, a task that
+  count kept filled. A tree the tasks already hold is handed back. An owed lane repair, a task that
   builds its feature's open tooling fix, a close-out's fix round and the lane's runner's own brief pass it.
 - `idle_hold_uncounted`: a held tree whose builder has ended counts toward neither count until its task is briefed again. One whose
   restart is under review keeps its place unless the verdict is STOP or SPLIT.

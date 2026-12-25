@@ -1,16 +1,20 @@
 ## Nothing compiles in a light tree (2026-12-19, 497 T07, 497 T09)
 
 - **Weighed**: the GM's proposal of builders set aside that cannot compile (497 T07; `specs/497-lane-builder-followups-6/request.md`), and
-  what holds such a builder to it: the guard on its commands alone, or the compiling steps and the tool wrappers refusing too.
+  what holds such a builder to it: the guard on its commands alone, or the compiling steps and the tool wrappers refusing too; and an
+  escape from the guard, or none.
 - **Taken**: `nothing_compiles_there`, in all three layers, the light count kept at none until they stood.
-- **Rejected**: an escape from the guard, since the other layers would refuse the command all the same.
+- **Rejected**: the guard alone: a command it misreads would compile (the opening comment of `builder_confine_hooks/light.rs`).
+- **Rejected**: an escape from the guard: the other layers would refuse the command all the same (497 T09's plan section, decision 6).
+  That holds of a command that goes through `l7r-gate rust` or the wrapper; of a bare `cargo` the source says nothing.
 - **Reopens**: a build found run in a light tree.
 
 ## Code goes back to a Rust builder with its work (2026-12-19, 497 T09)
 
 - **Weighed**: what becomes of a light task that turns out to need code, and how its work is kept.
 - **Taken**: `code_turned_back`, the work at a ref of its own and a line of the pool's log making the task a Rust builder's.
-- **Rejected**: the work kept as a done commit: the queue reads one as built and would not offer the task again.
+- **Rejected**: the work kept as a done commit: the queue reads one as built and would not offer the task again
+  (497 T09's plan section, decision 2).
 - **Reopens**: over 5 of the last 50 tasks handed a light tree turned back (a GUESS).
 
 ## A conversion files the code work it exposes (2026-12-19, 497 T09)
@@ -19,14 +23,16 @@
   (497 T09; `specs/497-lane-builder-followups-6/request.md`).
 - **Taken**: filed, the answer the session gave him, as the conversion procedure's opening check already had it:
   `conversion_not_turned_back`.
-- **Rejected**: the conversion turned back as any other task is: the fault is a task of its own.
-- **Reopens**: the GM's word.
+- **Rejected**: the conversion turned back whole, as any other task is. No source names a cost of it beside the reason `why.md` gives.
+- **Reopens**: of the last 20 conversions handed in from a light tree, over 5 were refused for a code change (a GUESS), read in their
+  reports, since no log holds that refusal.
 
 ## A stopped hand-in's work is read from HEAD (2026-12-20, 497 T85)
 
 - **Weighed**: the work read from the tree's recorded start always, or from HEAD while a hand-in stands stopped.
 - **Taken**: HEAD, in `code_turned_back`, one reading for the hand-in and `make builder-checks`.
-- **Rejected**: the recorded start: a stopped hand-in has moved the tree onto `staging`, whose own code then read as the builder's.
+- **Rejected**: the recorded start: a stopped hand-in has moved the tree onto `staging`, whose own code then read as the builder's. The
+  task's line asks for its merge base with HEAD; the task's plan section found that to be the old start itself, and the fault (D1).
 - **Reopens**: a light tree refused for code it did not change.
 
 ## A guard's suite runs on the kept guard (2026-12-21, 500 T09, 500 T18)
@@ -37,12 +43,16 @@
   which only noticed the case.
 - **Reopens**: a light tree's suite judges a guard whose code the tree changed.
 
-## A document is told by its place, not its name (2026-12-23, 497 T73, 500 T35)
+## A document is told by its place, not its name (2026-12-23, 497 T73, 500 T35; the baseline's rows 2026-12-19, 490 T95)
 
-- **Weighed**: a list of the data files that count as documents, against every data file under `docs/` or `specs/`.
-- **Taken**: the place, in `code_turned_back`.
+- **Weighed**: a list of the data files that count as documents, against every data file under `docs/` or `specs/`; and whether
+  `docs/settings/` is among them, the citation baseline's pruned rows with it.
+- **Taken**: the place, in `code_turned_back`, `docs/settings/` left out (500 T35) but for the pruned rows (490 T95), for the reasons
+  `why.md` gives.
+- **Rejected**: the pruned rows read as code: one conversion's two saved scripts and one pruned row had five crates' checks run past 10
+  minutes for a change of comments (490 T95).
 - **Rejected**: the list. A light task of documents alone was turned back on four records its own closing steps had written (497 T73), and
-  each new record was code until a builder met it (500 T35).
+  each new record was code until a builder met it (500 T35's plan section).
 - **Reopens**: a crate compiles in a file of `docs/` or `specs/`.
 
 ## An ident of its own (2026-12-25, 528 T49)

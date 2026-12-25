@@ -58,7 +58,8 @@
 - **Weighed**: a step up only once every reading is calm, against one also where the reading that took the step has cleared.
 - **Taken**: both, in `stepped_by_sampler`, for the reason `why.md` gives.
 - **Rejected**: the all-calm step up alone: the readings are seldom calm together, and a step could stand for good.
-- **Reopens**: a step owed is still held an hour after its own reading cleared, no other reading holding the count down.
+- **Reopens**: of the last 50 landed tasks (a GUESS), any was built while a step was still owed to a reading that had cleared, no other
+  reading holding the count down.
 
 ## 2026-12-04: a new count is judged on the tasks landed alone (470 T106)
 
@@ -99,8 +100,9 @@
 
 - **Weighed**: the coordinating session's Stop, held while fewer trees than the count were in use, against leaving a free tree to the
   lane's runner and the watchdog.
-- **Taken**: `filled_to_count` keeps the count as target and limit; no Stop is held for it. What fills a tree is
-  `POOL_TREES_KEPT_BUSY`'s `idle_pick` and `wake_elsewhere`.
+- **Taken**: `filled_to_count` keeps the count as target and limit; no Stop is held for it, on the GM's ruling of 2026-12-16 (feature
+  477's `request.md`, "the per-turn scheduler demand"). The Stop's exemptions and its escape `POOL_IDLE_OK` went with it. What fills a
+  tree is `POOL_TREES_KEPT_BUSY`'s `idle_pick` and `wake_elsewhere`.
 - **Rejected**: the held Stop, for the figures in `docs/process/POOL_TREES_KEPT_BUSY/history.md`'s entry on 477 T633.
 - **Reopens**: as that entry says.
 
@@ -111,6 +113,30 @@
 - **Taken**: `light_counted_apart`, at none until nothing could build in such a tree (497 T07), then at two (497 T09).
 - **Rejected**: one count of 6 for every kind of task, where a full set of Rust builders holds a documents task back.
 - **Reopens**: Rust builds wait longer for a build slot with the light builders at work than before them.
+
+## 2026-12-19: what passes a full count (468 T219, 485 T129, 477 T643, 497 T07)
+
+- **Weighed**: which handouts beside an owed repair (470 T66) take a tree at a full count: the lane's runner's own brief (468 T219, the
+  GM, 2026-12-05), a close-out's fix round (485 T129), the task that builds its feature's open tooling fix (477 T643); and which of
+  them pass the light builders' count (497 T07).
+- **Taken**: all three pass the builder count, in `refused_at_count`. An owed repair, the tooling fix's task and the close-out's round pass
+  the light count too, in `light_counted_apart`; the runner's own brief does not. `why.md` has the reasons.
+- **Rejected**: each held to the count. A fix's own task got no tree while the trees were held by builders whose hand-ins waited on that
+  fix, and one repair was briefed three times to no end (477 T643); each of 485 T66's three fix rounds cost the main session a resume (485 T129).
+- **Rejected**: the runner's own brief let past the light count: nothing else bounds the light set.
+- **Reopens**: of the last 50 landed tasks (a GUESS), over 5 waited for a build slot longer than they built, with trees held past the
+  count by one of these.
+
+## 2026-12-20: the process slots' line goes from half the limit to 0.7 (499 T09, built by 499 T11)
+
+- **Weighed**: a step down at half the container's process limit, 1,024 of 2,048, against one at 0.7.
+- **Taken**: 0.7, in `stepped_by_sampler`: over 44,408 samples the peak was 1,261 and the largest rise between two samples 548, which still
+  fits above the line.
+- **Rejected**: half: the three steps it took on 2026-12-20 each answered a burst gone within a minute, and each cost a builder for ten.
+- **Reopens**: a fork fails on the limit (`pids.events`' `max` rises), a sample passes the line and the count holds there, or a rise between
+  two samples passes 614.
+- **Measurements**:
+  - `measurements/2026-12-20/499-t09-pids-line/`: processes by trees held, 2026-12-15 to 2026-12-20.
 
 ## 2026-12-21: the pool's cap is the count plus spare trees (499 T89)
 
@@ -138,10 +164,11 @@
 
 ## 2026-12-23: a step up goes the whole way (501 T67)
 
-- **Weighed**: one builder a gap, up as down, against the whole way once the cause has cleared. On 2026-12-22 the count took 51 minutes
-  from 3 to 8 after its memory limit was whole again.
+- **Weighed**: one builder a gap, up as down, against the whole way once the cause has cleared. In the night of
+  2026-12-21 (Eastern) the count took 51 minutes from 3 to 8, 03:08Z to 03:59Z on 2026-12-22, with every reading calm (501 T67's plan
+  section, from the lane's log).
 - **Taken**: the whole way, in `stepped_by_sampler`; the knob `step-up-builders` bounds one climb where it is not 0.
-- **Rejected**: one builder a gap, which held places empty until the count was overridden by hand.
+- **Rejected**: one builder a gap, which held places empty through that climb, though the recorded count was raised by hand on the way.
 - **Reopens**: a climb of two or more is undone by a step down on the same reading within twenty minutes, twice over the last 50
   landed tasks (a GUESS).
 

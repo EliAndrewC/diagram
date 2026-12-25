@@ -15,6 +15,14 @@
   ],
   "names": [
     {
+      "file": "docs/process/MAP_KINDS_NAMED_IN_WORDS/CLAUDE.md",
+      "name": "docs/records"
+    },
+    {
+      "file": "docs/process/MAP_KINDS_NAMED_IN_WORDS/history.md",
+      "name": "docs/guidance"
+    },
+    {
       "file": "docs/process/MAP_KINDS_NAMED_IN_WORDS/history.md",
       "name": "503 T15"
     },
@@ -25,6 +33,10 @@
     {
       "file": "docs/process/MAP_KINDS_NAMED_IN_WORDS/history.md",
       "name": "503 T64"
+    },
+    {
+      "file": "docs/process/MAP_KINDS_NAMED_IN_WORDS/history.md",
+      "name": "503 T74"
     },
     {
       "file": "docs/process/MAP_KINDS_NAMED_IN_WORDS/history.md",
