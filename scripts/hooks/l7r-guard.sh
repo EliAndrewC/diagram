@@ -468,7 +468,10 @@ elif stale || failed_builder; then
       [ -n "$kept" ] || cheap
     fi
     if [ -n "$kept" ]; then
-      [ -n "$HOOK" ] || echo "l7r-guard: a kept build, $(cut -c1-10 "$kept/commit"), without what this tree or its base changes in the guard (its crates' own tests try the change); L7R_GUARD_OWN_BUILD=1 builds and runs the tree's own" >&2
+      # the suites' runner's own verbs render no guard: said only where their code differs (S24, `suite_guard_said`)
+      said=$HOOK
+      case $EVENT in messages|deps|trace) tools_own l7r-guard "$EVENT"; ! tools_unedited "$TREE" "$(cat "$kept/commit")" "${TOOLS_OWN_IN[@]}" || said=1 ;; esac
+      [ -n "$said" ] || echo "l7r-guard: a kept build, $(cut -c1-10 "$kept/commit"), without what this tree or its base changes in the guard (its crates' own tests try the change); L7R_GUARD_OWN_BUILD=1 builds and runs the tree's own" >&2
     elif stale; then mkdir -p "$TARGET" && build; fi
   fi
 fi

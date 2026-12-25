@@ -286,6 +286,9 @@ case ${1:-} in
   esac
   W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
   export L7R_SUITE_BUILD=${L7R_SUITE_BUILD:-kept} L7R_SUITE_OTHER="$W/other-build"  # the programs from a kept build (516, lib/suite-build.sh)
+  # which guard that is, said before a compile can outlast the call and after the run (S24); a fixture's copy holds no library
+  guard_said() { [ ! -r "$ROOT/scripts/hooks/lib/suite-build.sh" ] || (. "$ROOT/scripts/hooks/lib/suite-build.sh"; suite_guard_said "$ROOT" "${B%.sh}" "$say" "$1"); }
+  guard_said before
   # the guard built first, outside any hook's 45 s, as the full run builds it (451 T449)
   gfresh=$(L7R_GUARD_RUN=$$ L7R_GUARD_BUILD_SECS=600 L7R_GUARD_PRINT_FRESH=1 "$G" --only "${B%.sh}" 2> "$W/guard-fresh" < /dev/null) || { printf '%s: the guard does not build - %s\n' "$say" "$(head -1 "$W/guard-fresh")" >&2; exit 1; }
   export L7R_GUARD_FRESH=$gfresh
@@ -301,6 +304,7 @@ case ${1:-} in
     printf 'HOOK TESTS FAILED: %s%s\n' "$id" "$(f=$(cat "$W/$id.kept" 2>/dev/null) && printf ' (whole log kept: %s/%s)' "$GITDIR" "$f")"; sed 's/^/  /' "$W/$id.log"
   done
   [ -z "$red" ] || { printf '%s: %s is red%s - fix the suite first\n' "$say" "$T" "$(case $say in guard-messages) printf ', so none of its wordings is judged' ;; esac)"; exit 1; }
+  guard_said after
   printf '%s: %s green (%s s)\n' "$say" "$T" "$(awk '{ s += $1 } END { printf "%.1f", s }' "$W"/*.s)"
   exit 0 ;;
 --stored)

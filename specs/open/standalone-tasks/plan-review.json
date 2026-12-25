@@ -156,6 +156,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S24 (a suite's run did not say which guard it judged)": {
+   "sha256": "174cb7f856a6642efb46a55c4bc54aa32df1a52cf42d7a87b11cf06d35d9208c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S24 Approach (checklist part A)": {
+   "sha256": "853da9ec74921aa1565918be78cd628700ccd1fdb2d374f88d8ee8a3904ab1f8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1278,6 +1290,67 @@
      "summary": "No run of the new test on the old code; the fault was seen in the log",
      "class": "within",
      "why": "How the fix is shown, which the request does not speak to; done is still measured by the side/src and staging/src cases."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S24 (a suite's run did not say which guard it judged)",
+    "### S24 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "S24-1",
+     "summary": "The title's reading of 524 T88's run is corrected: that run was cut while waiting to compile the tree's own guard, and suite_kept already answers the own build for an edit of the named guard's own files.",
+     "class": "within",
+     "why": "A correction of the session's filing about its cause. For a guard's own files the asked outcome, the tree's own messages rendered, already holds and is kept."
+    },
+    {
+     "id": "S24-2",
+     "summary": "suite_guard_said says before a build that the suite runs this tree's guard, and that a call cut short is run again at once.",
+     "class": "within",
+     "why": "It removes the misreading the task was filed on and takes nothing from what was asked."
+    },
+    {
+     "id": "S24-3a",
+     "summary": "An edit of rust/guard/shared does not build the tree's guard in a plain suite run: the run says the wording is not judged and gives the own-build command.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The title asks that any delta of guard code render its own messages, but the title is a session's filing. The GM's words of 2026-12-23, as the plan quotes them, rule this case directly: a changed shared library does not rebuild the tools in the builder, because promotion catches the bugs. The purpose is kept: the builder is told the wording was not judged and how to judge it. The quotation was read in the plan only; its source is outside this bundle and was not checked."
+    },
+    {
+     "id": "S24-3b",
+     "summary": "The same for an edit of the guards' dispatch.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from rust/guard/shared, since it is not named a library. It is code every guard runs through, not one guard's own, so the GM's quoted rule and its stated reason (promotion catches it) reach it, and building on it would rebuild every guard's suite in the builder, which that rule refuses. The run says so and gives the command. Rests on the same quotation, not checked at its source."
+    },
+    {
+     "id": "S24-3c",
+     "summary": "The same for an edit of another guard's files while this guard's suite runs.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The filing's purpose is that a changed wording is not judged on the old guard. The edited guard's own suite builds the tree's guard and judges that wording; the unedited guard's suite run still says that the tree's change is not in what it ran."
+    },
+    {
+     "id": "S24-4",
+     "summary": "The launcher writes its kept-build line for messages, deps and trace only where those verbs' own code differs from the kept build's.",
+     "class": "within",
+     "why": "Those verbs render no guard, and that line is what was misread; the suite's own line now carries the fact about the guard."
+    },
+    {
+     "id": "S24-5",
+     "summary": "BUNDLE=1 gets no line of its own: it runs no suite and reads the store the run before it filled.",
+     "class": "within",
+     "why": "The filing is about the plain run that renders and judges, and that run says which guard it was."
+    },
+    {
+     "id": "S24-6",
+     "summary": "No rule changes; done is measured by cases in test-l7r-gate.17.sh for each kind of tree and setting.",
+     "class": "within",
+     "why": "The cases cover both the own-guard and kept-guard runs; nothing asked is left out by them."
     }
    ]
   }

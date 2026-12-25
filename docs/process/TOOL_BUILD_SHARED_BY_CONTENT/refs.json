@@ -34,6 +34,10 @@
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.suite_waits_no_compile"
     },
     {
+      "file": "scripts/hooks/lib/suite-build.sh",
+      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.suite_waits_no_compile"
+    },
+    {
       "file": "scripts/hooks/lib/tool-refresh.sh",
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.rebuilt_on_program_change"
     },

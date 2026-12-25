@@ -53,3 +53,23 @@ suite_kept() {
   fi
   [ -x "$bin" ] && SUITE_BIN=$bin
 }
+
+# suite_guard_said <tree> <guard> <target> before|after: which guard <guard>'s suite runs in a builder's tree, for the lines of `<target>`
+# (hookrun.sh --suite). `before` says that the tree's own is built, ahead of a compile that can outlast the call; `after` that the
+# wordings were the kept guard's while the tree edits guard code outside the guard's own files, which no run here builds for unasked
+# (the GM, 2026-12-23: an edit of a shared library rebuilds no tool in a builder's tree). WHY (S24): 524 T88's run was cut at 170 s
+# with one line written, that of `messages store`, a kept build's, and read as its changed wordings judged on the old guard.
+# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.suite_waits_no_compile
+suite_guard_said() {
+  local tree=$1 guard=$2 target=$3 own=
+  [ "${L7R_SUITE_BUILD:-}" != own ] || return 0
+  declare -F tools_own > /dev/null || . "${BASH_SOURCE[0]%/*}/tool-source.sh"
+  tools_builder_tree "$tree" || return 0
+  tools_own l7r-guard --only "$guard"
+  ! tools_own_work "$tree" "${TOOLS_OWN_IN[@]}" || own=1
+  case $4$own in
+    before1) printf "%s: this tree changes the code of %s itself, so its suite runs the guard built from this tree, compiled first where it is not yet; cut short, run the same command again at once and that build goes on\n" "$target" "$guard" ;;
+    after) ! tools_own_work "$tree" rust/guard ':(exclude)*tests*' ':(exclude)*.md' \
+      || printf "%s: the suite of %s ran the kept guard, so a wording this tree changes outside that guard's own files is not judged here\n  to judge it: L7R_SUITE_BUILD=own make %s SUITE=%s\n" "$target" "$guard" "$target" "$guard" ;;
+  esac
+}

@@ -46,6 +46,12 @@ rm -r "$B/rust/guard/shared"; mkdir -p "$B/rust/guard/questions/src/guards"; ech
 printf 'T=${BASH_SOURCE[0]%%/tests/hooks/*}\nfor g in $GUARDS; do "$T/scripts/hooks/l7r-guard.sh" --only "$g" PostToolUse < /dev/null; done; "$T/scripts/hooks/l7r-guard.sh" messages store\n' > "$B/tests/hooks/test-fake.sh"
 is "a suite over another guard's edit: the kept guard, its store of messages too" "kept l7r-guard --only b-hooks PostToolUse,kept l7r-guard messages store||other" "$(suite "$B" GUARDS=b-hooks)"
 is "a suite over that guard's edit: the guard built" "kept l7r-guard messages store|l7r_guard|other" "$(suite "$B" GUARDS=a-hooks)"
+# WHICH GUARD A SUITE'S RUN JUDGED IS SAID (S24): the tree's own before its build, the kept one after a run that left out an edit of guard code
+told() { (. "$B/scripts/hooks/lib/suite-build.sh"; suite_guard_said "$1" "$2" guard-messages "$3") | sed "s/^guard-messages: //" | cut -c1-45 | paste -sd'|' -; }
+is "a run over that guard's edit: its own build said beforehand, nothing after" "this tree changes the code of a-hooks itself,|" "$(told "$B" a-hooks before)|$(told "$B" a-hooks after)"
+is "a run over another guard's edit: the kept guard said after, with the command that judges the tree's" \
+  "|the suite of b-hooks ran the kept guard, so a|  to judge it: L7R_SUITE_BUILD=own make guard" "$(told "$B" b-hooks before)|$(told "$B" b-hooks after)"
+is "asked for the tree's own, or in a tree no builder works in: nothing" "|" "$(L7R_SUITE_BUILD=own told "$B" b-hooks after)|$(told "$K" b-hooks after)"
 # OUTSIDE A SUITE NO CALL OF A BUILDER'S TREE BUILDS THE GUARD, whatever it edited (the GM, 2026-12-23), but a print-fresh call after an edit
 # of its own code: that build is the cheap one, of a name nothing stores or shares, and its failure holds no other call back
 guard() { "$B/scripts/hooks/l7r-guard.sh" "$@" 2> "$TMP/err" < /dev/null; }
@@ -75,7 +81,14 @@ printf '#!/usr/bin/env bash\necho "cheap $*"\n' > "$R/l7r-guard.cheap"; chmod +x
 is "its real tree's own guard, built later: that one" "cheap --only a-hooks Stop" "$(fx)"
 rm -r "$B/rust/guard/questions"; git -C "$B" checkout -q -- .
 git -C "$B" checkout -q --detach develop; is "a kept build of the tree's own code: the engine alone is other code" "$ran||other" "$(suite "$B")"
+mkdir -p "$B/rust/guard/questions/src/guards"; echo 'fn g() {}' > "$B/rust/guard/questions/src/guards/a_hooks.rs"; rm -rf "$TMP/target"
+is "over an edit of a guard, the runner's own verb: the kept guard, nothing said of a guard it does not render" "kept l7r-guard messages store,0" "$(guard messages store),$(grep -c 'a kept build, ' "$TMP/err")"
+echo 'fn m() {}' >> "$B/rust/guard/src/lib.rs"
+is "...said over an edit of that verb's own code" "kept l7r-guard messages store,1" "$(guard messages store),$(grep -c 'a kept build, ' "$TMP/err")"
+git -C "$B" checkout -q -- rust/guard/src/lib.rs
+rm -r "$B/rust/guard/questions"
 git -C "$B" checkout -q --detach staging; rm -rf "$TMP/target" "$TMP/built"
+is "a tree that changes no guard code: nothing said" "|" "$(told "$B" b-hooks before)|$(told "$B" b-hooks after)"
 is "L7R_GATE_STALE_OK with no binary, under no suite: a kept build" "kept l7r-gate x," "$(L7R_GATE_STALE_OK=1 "$B/scripts/gates/l7r-gate.sh" x 2>&1),$(cat "$TMP/built" 2>/dev/null)"
 [ "$FAILED" -eq 0 ] && echo "$(basename "$0"): all passed"
 exit "$FAILED"
