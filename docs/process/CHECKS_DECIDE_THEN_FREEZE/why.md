@@ -74,8 +74,8 @@ where a round is wasted: at the dispatch, and at the edit.
 - The shell reading of `plan_text_held` cannot place what a program will write, so a change can slip by it. It runs after a command that
   failed as after one that passed. Each place the held text stands is put back by itself, and one that cannot be found, or that is new, is
   named with the `git diff` that shows it, never reported as restored.
-- The code falls short where one call changes two held texts: it puts back and names the first alone, and the other stays changed. A
-  fault, filed.
+- Every held text the call changed is put back and named, not the first alone: two plan reviews can run in one tree, and one command can
+  change both sections.
 - It stops at the call's one end event. A command moved to the background, or one that detaches its writer, writes after that event, and
   the write is put back only at a later call's end. Accepted: `make plan-verdict` still refuses the verdict.
 - No escape: it undoes only a change to text under review. Make the change once the review has returned.
