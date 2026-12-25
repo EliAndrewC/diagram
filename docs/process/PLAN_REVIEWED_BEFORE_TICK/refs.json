@@ -259,6 +259,10 @@
     },
     {
       "file": "rust/gate/crates/plan_procedure/src/procedure/close/scope.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
+    },
+    {
+      "file": "rust/gate/crates/plan_procedure/src/procedure/close/scope.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
     },
     {
@@ -2007,6 +2011,10 @@
     },
     {
       "file": "rust/gate/crates/plan_procedure/src/procedure/close.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
+    },
+    {
+      "file": "rust/gate/crates/plan_procedure/src/procedure/close/scope.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
     },
     {

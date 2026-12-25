@@ -2,7 +2,8 @@
 // touched file that is neither in scope by its path nor a comment-only change of a file the task may touch. The task's commits are
 // those of every hand-in ref (`l7r_lane::task_refs`) standing for `<number>-<task>`, from where it left the integration branches
 // ([`own_commits`]), and, because a carry settles the ref away, every commit but a merge, on any ref, whose subject opens `<number>
-// <task>` ([`carries`]) - under each id the task had before a move too (`moved::ids`). Each is read against its first parent.
+// <task>` ([`carries`]) - under each id the task had before a move too (`moved::ids`). Each is read against its first parent, and
+// held to the records of the home it was made under ([`home_of`]): a moved task's older commits wrote the records of its feature then.
 //
 // In scope by path alone are the ident's directory, `docs/process/<IDENT>/`, and what make targets write for the conversion: its
 // queue entry, and the records `l7r_records::procedure` lists for the opening check and this one alike - its task lines and plan
@@ -48,7 +49,8 @@ use l7r_gate_comments::comment_form::only::same_code;
 use l7r_gate_comments::ident_scope::{self, asserts, cites};
 use l7r_gate_comments::test_files;
 use l7r_lane::queue_line;
-use l7r_records::features::moved;
+use l7r_lane_facts::ref_names;
+use l7r_records::features::{lookup, moved};
 use l7r_records::ledger::{self, folder};
 
 use l7r_gate_plan::plan::HAND_IN_MARK;
@@ -408,15 +410,29 @@ pub(in super::super) fn commits_of(
     task: &str,
 ) -> Result<Vec<String>, String> {
     let read = read_commits(root, number, task)?;
-    Ok(read.into_iter().map(|(c, _)| c).collect())
+    Ok(read.into_iter().map(|c| c.sha).collect())
 }
 
-// [`commits_of`], each with whether it is a session's: read by its subject, no hand-in ref standing for it and no [`HAND_IN_MARK`]
-// among its message's trailers.
-fn read_commits(root: &Path, number: &str, task: &str) -> Result<Vec<(String, bool)>, String> {
+// One commit carrying a task: its sha; whether it is a session's, read by its subject, no hand-in ref standing for it and no
+// [`HAND_IN_MARK`] among its message's trailers; and the feature (a number, or [`l7r_base::names::STANDALONE`]) it names the task under.
+#[derive(Debug, PartialEq, Eq)]
+struct Carrying {
+    sha: String,
+    session: bool,
+    under: String,
+}
+
+// [`commits_of`], each as [`Carrying`]. The feature is that of the id its subject opens with, since a branch may hold commits made
+// before a move and after it; where the subject carries none, that of the hand-in ref's name.
+fn read_commits(root: &Path, number: &str, task: &str) -> Result<Vec<Carrying>, String> {
     let moves = moved::read(root).unwrap_or_default();
     let ids = moved::ids(&moves, number, task);
-    let named = |name: &str| ids.iter().any(|(n, t)| name == format!("{n}-{t}"));
+    // by the ref's name as it was written, not as `task_refs` resolves it: the resolved one loses the home the work was made under
+    let named = |refname: &str| {
+        let names = ref_names::names(refname);
+        ids.iter()
+            .find(|(n, t)| names.contains(&format!("{n}-{t}")))
+    };
     // both reads are `git for-each-ref` in `root`, so one fails where the other does: their refusals share one give-back
     let (tips, refs) = git(
         root,
@@ -435,11 +451,18 @@ fn read_commits(root: &Path, number: &str, task: &str) -> Result<Vec<(String, bo
     .and_then(|tips| l7r_lane::task_refs::read(root).map(|refs| (tips, refs)))
     .map_err(|e| format!("the task's diff could not be read: {e}"))?;
     let tips: Vec<&str> = tips.lines().collect();
-    let mut commits: Vec<(String, bool)> = Vec::new();
-    for r in refs.into_iter().filter(|r| named(&r.name)) {
-        for c in own_commits(root, &r.commit, &tips)? {
-            if !commits.iter().any(|(k, _)| *k == c) {
-                commits.push((c, false));
+    let mut commits: Vec<Carrying> = Vec::new();
+    for r in refs {
+        let Some((under, _)) = named(&r.refname) else {
+            continue;
+        };
+        for sha in own_commits(root, &r.commit, &tips)? {
+            if !commits.iter().any(|k| k.sha == sha) {
+                commits.push(Carrying {
+                    sha,
+                    session: false,
+                    under: under.clone(),
+                });
             }
         }
     }
@@ -468,11 +491,32 @@ fn read_commits(root: &Path, number: &str, task: &str) -> Result<Vec<(String, bo
         let mut parts = l.splitn(3, '\t');
         let mut part = || parts.next().unwrap_or_default();
         let (c, mark, subject) = (part(), part(), part());
-        if ids.iter().any(|(n, t)| carries(subject, n, t)) && !commits.iter().any(|(k, _)| k == c) {
-            commits.push((c.to_owned(), !mark.contains(HAND_IN_MARK)));
+        let Some((under, _)) = ids.iter().find(|(n, t)| carries(subject, n, t)) else {
+            continue;
+        };
+        if let Some(read) = commits.iter_mut().find(|k| k.sha == c) {
+            read.under.clone_from(under);
+        } else {
+            commits.push(Carrying {
+                sha: c.to_owned(),
+                session: !mark.contains(HAND_IN_MARK),
+                under: under.clone(),
+            });
         }
     }
     Ok(commits)
+}
+
+// The directory name of the home a commit was made under, `under` the feature it names its task by: `feature`, the task's present
+// home, where that is its number; else the directory `under` has in the tree `root`, open or closed. Where the tree holds none, the
+// present home's, so its records are refused and never passed unread.
+fn home_of(root: &Path, under: &str, (number, feature): (&str, &str)) -> String {
+    let stood = (under != number)
+        .then(|| lookup::feature(lookup::At::Tree(root), under).ok())
+        .flatten();
+    stood
+        .and_then(|f| f.path.rsplit('/').next().map(str::to_owned))
+        .unwrap_or_else(|| feature.to_owned())
 }
 
 // The paths `task`'s queue entries in feature directory `dir` declare (`files=`).
@@ -641,6 +685,7 @@ pub(super) fn refusals(root: &Path, dir: &Path, task: &str, ident: &str) -> Vec<
 
 // [`refusals`], the files `waived` names (a round arbiter's accept, `RULED=`) left out: (the refusals, the paths waived, sorted,
 // each once).
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
 pub(super) fn waived_refusals(
     root: &Path,
     dir: &Path,
@@ -664,12 +709,18 @@ pub(super) fn waived_refusals(
     let declared = listed(dir, task);
     let mut why = Vec::new();
     let mut gone: Vec<String> = Vec::new();
-    for (c, session) in commits {
+    for Carrying {
+        sha: c,
+        session,
+        under,
+    } in commits
+    {
         let was = format!("{c}^");
+        let home = home_of(root, &under, (number, &feature));
         let work = Work {
             revs: (&was, &c),
             ident,
-            feature: &feature,
+            feature: &home,
             listed: &declared,
         };
         let Some(out) = work.refused(root, Some(&c), session) else {

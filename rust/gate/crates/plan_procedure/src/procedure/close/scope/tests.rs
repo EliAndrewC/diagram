@@ -242,6 +242,65 @@ fn a_moved_task_s_commits_are_read_under_its_old_id_too() {
     assert!(read.contains(&by_ref), "{read:?}");
 }
 
+// Catches a moved task's older commit held to the records of its present home: `495 T97`'s conversion, handed in before the task
+// became standalone S1010, was refused for feature 495's own plan.md and tasks.md. Each commit has the records of the home its own
+// subject names, the ref's where it names none, so another feature's are refused still, and a new commit's of the old home.
+#[test]
+fn a_moved_task_s_commit_is_held_to_the_records_of_the_home_it_was_made_under() {
+    let root = repo();
+    let old = feature_at(&root, None, "495-old");
+    feature_at(&root, None, "496-other");
+    let home = root.join("specs/open/standalone-tasks");
+    std::fs::create_dir_all(&home).unwrap();
+    let map = "495 T97\tS10\t2026-12-25\n495 T98\tS11\t2026-12-25\n495 T99\tS12\t2026-12-25\n494 T5\tS13\t2026-12-25\n";
+    std::fs::write(root.join(moved::MAP), map).unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "base"]);
+    // a hand-in's commit, its mark among its trailers, so that no spec is passed over as a session's paperwork
+    let made = |subject: &str, path: &str| {
+        std::fs::write(root.join(path), format!("{subject}\n")).unwrap();
+        git(&root, &["add", "-A"]);
+        let mark = l7r_gate_plan::plan::HAND_IN_MARK;
+        git(&root, &["commit", "-qm", subject, "-m", mark]);
+    };
+    let refused = |task: &str| refusals(&root, &home, task, "X_Y");
+    let names = |got: &[String], path: &str| got.len() == 1 && got[0].starts_with(path);
+
+    made("495 T97: converted", "specs/495-old/plan.md");
+    made("S10: its close-out", "specs/open/standalone-tasks/S10.md");
+    assert_eq!(refused("S10"), Vec::<String>::new());
+    // the old home once closed is found where it stands, its records as the commit wrote them
+    std::fs::create_dir_all(root.join("specs/closed/features")).unwrap();
+    std::fs::rename(&old, root.join("specs/closed/features/495-old")).unwrap();
+    assert_eq!(refused("S10"), Vec::<String>::new());
+    std::fs::rename(root.join("specs/closed/features/495-old"), &old).unwrap();
+
+    made("495 T97 (fix round 1): more", "specs/496-other/plan.md");
+    let got = refused("S10");
+    assert!(names(&got, "specs/496-other/plan.md is outside"), "{got:?}");
+
+    // made after the move: the old home's records are no longer its own
+    made("S11: converted", "specs/495-old/tasks.md");
+    let got = refused("S11");
+    assert!(names(&got, "specs/495-old/tasks.md is outside"), "{got:?}");
+
+    // read from the ref of its old id: the ref's home, and the present one for a commit on it whose subject names the new id
+    made("a subject naming no task", "specs/495-old/plan.md");
+    git(&root, &["update-ref", "refs/l7r/done/495-T99", "HEAD"]);
+    assert_eq!(refused("S12"), Vec::<String>::new());
+    made("S12: a fix round", "specs/495-old/tasks.md");
+    git(&root, &["update-ref", "refs/l7r/done/495-T99", "HEAD"]);
+    let got = refused("S12");
+    assert!(names(&got, "specs/495-old/tasks.md is outside"), "{got:?}");
+
+    // an old home the tree holds no more: refused, never passed unread
+    std::fs::create_dir_all(root.join("specs/494-gone")).unwrap();
+    made("494 T5: converted", "specs/494-gone/plan.md");
+    std::fs::remove_dir_all(root.join("specs/494-gone")).unwrap();
+    let got = refused("S13");
+    assert!(names(&got, "specs/494-gone/plan.md is outside"), "{got:?}");
+}
+
 // A carry settles the hand-in's ref away, so the close-out reads the commits that carry the task, each whose subject opens
 // `<number> <task>`; its queue entry's line (`make queue-add`'s write) is in scope by path. Another task's commit (`375 T060`) is
 // not read.
