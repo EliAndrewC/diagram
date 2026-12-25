@@ -4,7 +4,7 @@ Part 10 of [process-decisions.md](../process-decisions.md), which lists every pa
 
 ## The host's io is reported, not deciding; its owed steps given back (470 T119, from 470 T118's measurement, 2026-12-05)
 
-**DECIDED** (on the GM's ask, 2026-12-05, with the count held at 2 by "host io full avg300 over 5% for 10 min (13.6% now)", `docs/gm-rulings.md`, "The host's io is reported, not deciding; its owed steps given back (2026-12-05)"). 470 T118 measured that it is neither (`docs/records/measurements/2026-12-04/470-t118-host-io-line/`, the
+**DECIDED** (on the GM's ask, 2026-12-05, with the count held at 2 by "host io full avg300 over 5% for 10 min (13.6% now)", `specs/503-top-level-tidy/rulings-2026-12-05/part-2.md`, "The host's io is reported, not deciding; its owed steps given back (2026-12-05)"). 470 T118 measured that it is neither (`docs/records/measurements/2026-12-04/470-t118-host-io-line/`, the
 sampler's 43.5 h, 2026-12-03T03:43Z to 2026-12-05T02:40Z): the host's io full avg300 is this container's own (0.93 of it where
 over 5%; the other containers' avg60 max 3.4%), driven by the lane's gate and the tier, not builders (builder checks alone 0.25%
 avg10 mean; 1.71 to 1.75 with 1 to 3 trees at work). It was over 5% in 4.0% of samples, and over it builder check spans ran 0.98

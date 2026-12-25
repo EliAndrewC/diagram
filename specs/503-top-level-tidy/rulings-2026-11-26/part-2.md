@@ -90,3 +90,9 @@ The GM, 2026-11-26 (moved here by 484 T06 from `docs/process/feature-work/part-3
 Copied from `docs/gm-rulings/part-3.md`.
 
 The GM, 2026-11-26, recorded until 484 T06 only in `docs/process/process-decisions/part-1.md`, "The builders' report has a fixed format": *"The first two already have my pre-approval if the metrics we gather demonstrate their effectiveness"* Applied: `docs/process/process-decisions/part-1.md`, "The builders' report has a fixed format".
+
+## The parallel builders the measurements support are pre-approved (2026-11-26)
+
+Copied from `docs/gm-rulings/part-2.md`.
+
+The GM, 2026-11-26 (moved here by 484 T06 from `docs/process/process-decisions/part-2.md`, "The amendment as the session recorded it (reversed, kept for its figures): the builder's closing step also runs coverage on the crates it changed", which applies it): *"I thought I already pre-approved whatever number and arrangement of parallel builders our measurements support"*
