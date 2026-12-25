@@ -10,17 +10,16 @@ landing; the second refusal cost about 10 minutes.
     (`unqueued.rs`) takes the last verdict of the `## Review history`, not any verdict, because an amendment under review is to hand
     out no work until it is faithful again. So the queue can hold back a feature whose spec the gates pass.
   - Nothing refuses a gate that reads the verdict itself; a test runs the same specs through the shared reading at the merge's check.
-- **`line_names_review`: the word alone let through a spec its reviewer had rejected**, since NOT FAITHFUL holds it, and a spec whose
-  prose only discussed it.
-  - The four words are those the project's specs already used where they reported a review, so no spec then in the tree changed its
-    answer.
+- **`line_names_review`: the line must report a review**, because the verdict is the review's and not the word's.
+  - The four words are those the project's specs already used where they reported a review.
   - It is coarse on purpose: it proves that a review was recorded, never that the review was good. A sentence that has the word and one
     of the four, even inside a longer word such as "background", passes.
   - One such line anywhere in the file is enough, so that a spec rejected and then passed counts as passed. The order is not read:
     a later round that asks for changes takes nothing from an earlier FAITHFUL. Having an amended spec reviewed again is the
     review rounds' work, not this reading's; no source says why the line, unlike a ruling, is not tied to the text it judged.
-- **`ruling_stands`: past the round cap the arbiter rules in the reviewer's place**, and a ruling the gates did not take would leave the
-  feature unable to land.
+  - The code falls short of the card in one case: a line whose NOT is bolded on its own, `**NOT** FAITHFUL`, is not seen as negated
+    and counts as a verdict; the fault is filed.
+- **`ruling_stands`: past the round cap the arbiter rules in the reviewer's place**, so its ruling is the review's verdict.
   - An asked question counts as a capped round does because the arbiter was asked about the same review; the ask must say so with
     `REVIEW=spec`, or its ruling is no verdict.
   - `continue` is left out because it orders another round.

@@ -90,6 +90,7 @@
     "docs/process/PLAN_READ_BY_SECTION/refs.json",
     "docs/process/PLAN_READ_BY_SECTION/why.md",
     "docs/process/RESEARCH_QUESTION_SIZE_CAPPED/refs.json",
+    "docs/process/claims-blocks.json",
     "rust/gate/crates/checks/src/checks/md_size.rs",
     "rust/gate/crates/checks/src/checks/md_size/tests.rs",
     "rust/gate/crates/core/src/split_doc.rs",
