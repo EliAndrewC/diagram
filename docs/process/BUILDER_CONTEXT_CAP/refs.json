@@ -124,6 +124,8 @@
     "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
     "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/CLAUDE.md",
     "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/refs.json",
+    "docs/process/PLAN_READ_BY_SECTION/history.md",
+    "docs/process/PLAN_READ_BY_SECTION/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/audits/builder-read-bar.md",
     "docs/process/audits/builders-context-cap.md",

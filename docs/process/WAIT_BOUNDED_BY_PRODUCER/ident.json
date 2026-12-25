@@ -17,6 +17,13 @@
       "at": "scripts/hooks/lib/writer-alive.sh:STALE"
     },
     {
+      "name": "VERIFY_WAIT_S",
+      "value": 5400,
+      "date": "2026-10-17",
+      "measurement": null,
+      "at": "scripts/gates/verify_wait.sh:VERIFY_WAIT_S"
+    },
+    {
       "name": "SCRIPT_BYTES",
       "value": 256,
       "date": "2026-11-21",
@@ -27,6 +34,7 @@
   "triggers": [{"kind": "event", "case": "a live run read gone (outside why.md's stated limit), or a reader or a name read as a writer, in the span of more than 5% of the last 50 landed tasks (a bound from above: each such wait taken as a task of its own; a GUESS), a waiter on a dead producer unreported or a live one reported, or a refused pattern that could not have found its own shell"}],
   "enforcement": [
     {"kind": "tool", "what": "rust/guard/command_rules/src/guards/no_poll_hooks.rs adds the proof of life and the ceiling to a permitted wait and refuses a pattern that matches its own command (rust/guard/shared/base/src/wait.rs)"},
+    {"kind": "tool", "what": "scripts/gates/verify_wait.sh waits on the verify gate's log until its writer is gone or the ceiling is reached"},
     {"kind": "tool", "what": "scripts/hooks/lib/writer-alive.sh answers whether a file's writer is alive"},
     {"kind": "tool", "what": "rust/guard/run_state/src/guards/finished_run_hooks.rs reports a waiter on a dead producer at the Stop, once (runs.rs)"}
   ],

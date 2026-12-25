@@ -114,6 +114,8 @@
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_PRE_REVIEW/refs.json",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
+    "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
+    "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/history.md",
     "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/refs.json",

@@ -1,3 +1,5 @@
+// PROCESS: NEW_TASKS_COUNTED_BY_KIND.regression_tagged
+//
 // THE REGRESSION TAG: `make task-add REGRESSES=<commit or task>` writes `[regresses: <ref>]` on the filed line, after its leading
 // tags, and `make task-time` and `make feature-report` count a regression by it (the measure crate's `regressions`).
 //
@@ -131,6 +133,7 @@ mod tests {
         Target::Task(f.map(str::to_owned), id.to_owned())
     }
 
+    // Asserts NEW_TASKS_COUNTED_BY_KIND.regression_tagged.
     #[test]
     fn the_forms_parse_and_others_are_refused() {
         assert_eq!(parse("T63"), Ok(task(None, "T63")));
@@ -145,6 +148,7 @@ mod tests {
         }
     }
 
+    // Asserts NEW_TASKS_COUNTED_BY_KIND.regression_tagged.
     #[test]
     fn a_line_is_read_and_written() {
         assert_eq!(of("[bugfix] a slip"), None);
@@ -167,6 +171,7 @@ mod tests {
         assert_eq!(tagged("[x]y z", &t), "[regresses: abc1234] [x]y z");
     }
 
+    // Asserts NEW_TASKS_COUNTED_BY_KIND.regression_tagged.
     #[test]
     fn each_target_is_written_in_its_form() {
         assert_eq!(Target::Commit("abc1234".to_owned()).written(), "abc1234");
@@ -178,6 +183,7 @@ mod tests {
         );
     }
 
+    // Asserts NEW_TASKS_COUNTED_BY_KIND.regression_tagged.
     #[test]
     fn a_sha_is_a_hex_word_with_a_digit_and_a_letter() {
         assert_eq!(

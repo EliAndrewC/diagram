@@ -11,6 +11,7 @@
     }
   ],
   "enforcement": [
+    {"kind": "tool", "what": "rust/guard/builders/src/guards/builder_confine_hooks/background.rs rewrites a builder's background long make to the foreground"},
     {
       "kind": "tool",
       "what": "scripts/gates/last-run.sh runs the check or hand-in apart from its call, follows it and ends it"
@@ -31,6 +32,8 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs", "why": "the same guard's other operations (the tree's confinement, the read bar, the light tree, the plan reads), which no rule of this card holds; long_make_foreground's are asserted beside them"},
+    {"tests": "tests/hooks/test-builder-confine-hooks.sh", "why": "the same guard's other operations (the tree's confinement, the read bar, the light tree, the plan reads), which no rule of this card holds; long_make_foreground's are asserted beside them"},
     {"tests": "rust/guard/builders/src/guards/last_run_hooks/tests.rs::an_answer_from_a_kept_output_is_told_once", "why": "what a finished check's kept output answers for, the rule of EXPENSIVE_RUN_NOT_REPEATED"},
     {"tests": "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs::a_run_is_kept_for_the_code_it_left_unless_it_was_cut_or_its_tree_moved", "why": "what a finished check's kept output answers for, the rule of EXPENSIVE_RUN_NOT_REPEATED"},
     {"tests": "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs::a_kept_output_answers_with_its_exit_and_leaves_the_guard_a_line", "why": "what a finished check's kept output answers for, the rule of EXPENSIVE_RUN_NOT_REPEATED"},

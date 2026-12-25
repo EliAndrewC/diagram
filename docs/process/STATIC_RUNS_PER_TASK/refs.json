@@ -93,6 +93,8 @@
   "named_by": [
     "Makefile",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
+    "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
+    "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/CLAUDE.md",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",

@@ -1,3 +1,5 @@
+// PROCESS: WHO_MAY_WRITE_WHERE.agent_edits_not_swept
+//
 // `swept`: the main session's broad add takes no spec agent's uncommitted edit. A `spec-cycle` amends a spec in the coordinator's
 // tree while the session works there too, and a `git add specs/` of the session's would commit that amendment under another
 // feature's subject, so that the cycle could not judge the commit as its own.

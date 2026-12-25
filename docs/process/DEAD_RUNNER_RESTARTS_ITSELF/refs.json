@@ -62,6 +62,14 @@
       "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.restarts_capped"
     },
     {
+      "file": "rust/gate/crates/memory/src/memuse.rs",
+      "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted"
+    },
+    {
+      "file": "rust/gate/crates/memory/src/memuse.rs",
+      "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted"
+    },
+    {
       "file": "rust/guard/shared/lane/src/tiers.rs",
       "citation": "// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.restarted_with_work_waiting"
     },
@@ -93,6 +101,7 @@
     "rust/gate/crates/lane_runner/src/runner/check/revive/tests.rs",
     "rust/gate/crates/lane_runner/src/runner/supervise.rs",
     "rust/gate/crates/lane_runner/src/runner/supervise/tests.rs",
+    "rust/gate/crates/memory/src/memuse.rs",
     "rust/guard/shared/lane/src/tiers.rs"
   ],
   "names": [
@@ -224,6 +233,10 @@
     },
     {
       "file": "rust/gate/crates/lane_runner/src/runner/supervise/tests.rs",
+      "rule": "DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted"
+    },
+    {
+      "file": "rust/gate/crates/memory/src/memuse.rs",
       "rule": "DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted"
     },
     {

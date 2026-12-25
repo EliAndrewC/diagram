@@ -102,6 +102,10 @@
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.spec_commits_own_feature"
     },
     {
+      "file": "rust/guard/tree_rules/src/guards/spec_commit_hooks/swept.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.agent_edits_not_swept"
+    },
+    {
       "file": "scripts/container/builder-brief.md",
       "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.pool_trees -->"
     },
@@ -122,6 +126,7 @@
     "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/refs.json",
     "docs/process/BUILDER_TREES_FROM_POOL/history.md",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
+    "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/why.md",
@@ -146,8 +151,11 @@
     "docs/process/LANE_STOPPED_BY_COMMAND/refs.json",
     "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
     "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/refs.json",
+    "docs/process/NO_POLLING/refs.json",
     "docs/process/ONE_AGENT_PER_JOB/history.md",
     "docs/process/ONE_AGENT_PER_JOB/refs.json",
+    "docs/process/PLAN_READ_BY_SECTION/history.md",
+    "docs/process/PLAN_READ_BY_SECTION/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
     "docs/process/claims-blocks.json",
@@ -186,6 +194,8 @@
     "rust/guard/shared/tree_walk/src/tree/git.rs",
     "rust/guard/shared/tree_walk/src/tree/unsure.rs",
     "rust/guard/tree_rules/src/guards/spec_commit_hooks.rs",
+    "rust/guard/tree_rules/src/guards/spec_commit_hooks/swept.rs",
+    "rust/guard/tree_rules/src/guards/spec_commit_hooks/swept/tests.rs",
     "rust/guard/tree_rules/src/guards/spec_commit_hooks/tests.rs",
     "scripts/container/builder-brief.md",
     "scripts/sync-with-main.sh",
@@ -208,6 +218,10 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "name": "S89"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
       "name": "464 T89"
     },
     {
@@ -225,6 +239,10 @@
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
       "name": "470 T06"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "name": "477 T33"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
@@ -369,6 +387,10 @@
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
       "name": "rust/guard/tree_rules/src/guards/spec_commit_hooks.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/guard/tree_rules/src/guards/spec_commit_hooks/swept.rs"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
@@ -563,6 +585,14 @@
     {
       "file": "rust/guard/tree_rules/src/guards/spec_commit_hooks.rs",
       "rule": "WHO_MAY_WRITE_WHERE.spec_commits_own_feature"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/spec_commit_hooks/swept.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.agent_edits_not_swept"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/spec_commit_hooks/swept/tests.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.agent_edits_not_swept"
     },
     {
       "file": "rust/guard/tree_rules/src/guards/spec_commit_hooks/tests.rs",

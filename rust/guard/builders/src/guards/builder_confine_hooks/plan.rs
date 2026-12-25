@@ -1,3 +1,5 @@
+// PROCESS: PLAN_READ_BY_SECTION.direct_read_refused
+//
 // A BUILDER READS ITS PLAN BY `make plan-section`: that prints its task's sections alone, where a direct read brings in much of a long
 // file it does not need. Refused, naming the command for its own task, are its Read of a plan file, its Grep tool's content search of one,
 // and a shell reader (grep, rg, sed, awk, cat, head, tail) given one as a file operand. A plan file is `plan.md`, `plan-done.md`, a file

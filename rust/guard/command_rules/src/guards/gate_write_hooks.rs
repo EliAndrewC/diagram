@@ -1,3 +1,5 @@
+// PROCESS: GATE_PREFLIGHT_FIRST.write_held_while_gated
+//
 // `gate-write-hooks`: no write to a working tree while that tree's own `make done` runs. A gate ends by checking that
 // its tree did not move while it ran, so a write during the run voids it and costs a full rerun.
 //

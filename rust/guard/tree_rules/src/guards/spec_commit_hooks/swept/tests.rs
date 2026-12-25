@@ -62,6 +62,7 @@ fn refused(got: &[Answer], words: &str) -> bool {
     matches!(got, [Answer::Refuse(t)] if t.contains(words))
 }
 
+// Asserts WHO_MAY_WRITE_WHERE.agent_edits_not_swept.
 #[test]
 fn the_session_s_broad_add_is_refused_while_a_spec_cycle_s_edit_stands_uncommitted() {
     let r = repo("add");
@@ -103,6 +104,7 @@ fn the_session_s_broad_add_is_refused_while_a_spec_cycle_s_edit_stands_uncommitt
     assert!(main_runs(&format!("git -C {at} add specs/"), at).is_empty());
 }
 
+// Asserts WHO_MAY_WRITE_WHERE.agent_edits_not_swept.
 #[test]
 fn a_later_commit_of_the_file_by_anyone_spends_the_record_and_other_agents_record_nothing() {
     let r = repo("spent");
@@ -122,6 +124,7 @@ fn a_later_commit_of_the_file_by_anyone_spends_the_record_and_other_agents_recor
     assert!(main_runs(&format!("git -C {at} add -A"), at).is_empty());
 }
 
+// Asserts WHO_MAY_WRITE_WHERE.agent_edits_not_swept.
 #[test]
 fn a_shell_write_and_a_notebook_edit_are_recorded_and_a_new_file_held_until_committed() {
     let r = repo("shell");
@@ -138,6 +141,7 @@ fn a_shell_write_and_a_notebook_edit_are_recorded_and_a_new_file_held_until_comm
     assert!(main_runs("git -C /nonexistent-477-t33 add -A", at).is_empty());
 }
 
+// Asserts WHO_MAY_WRITE_WHERE.agent_edits_not_swept.
 #[test]
 fn the_parts_read_as_git_reads_them() {
     let s = |a: &[&str]| add_specs(&a.iter().map(|x| (*x).to_owned()).collect::<Vec<_>>());
@@ -177,6 +181,7 @@ fn the_parts_read_as_git_reads_them() {
     assert!(text.contains("commit -m '<subject>' -- b"), "{text}");
 }
 
+// Asserts WHO_MAY_WRITE_WHERE.agent_edits_not_swept.
 #[test]
 fn a_write_outside_any_repository_or_into_its_git_directory_records_nothing() {
     let r = repo("outside");
@@ -203,6 +208,7 @@ fn a_write_outside_any_repository_or_into_its_git_directory_records_nothing() {
     assert!(got.is_empty());
 }
 
+// Asserts WHO_MAY_WRITE_WHERE.agent_edits_not_swept.
 #[test]
 fn an_edit_thrown_away_uncommitted_spends_its_record_at_the_session_s_next_call() {
     // a spec-cycle's tasks.md edit discarded by `git checkout`, then the session's own filing changes the same file
@@ -231,6 +237,7 @@ fn an_edit_thrown_away_uncommitted_spends_its_record_at_the_session_s_next_call(
     assert!(ok, "{all}");
 }
 
+// Asserts WHO_MAY_WRITE_WHERE.agent_edits_not_swept.
 #[test]
 fn a_linked_tree_is_located_by_its_git_file_and_a_damaged_one_nowhere() {
     let r = repo("linked");
@@ -251,6 +258,7 @@ fn a_linked_tree_is_located_by_its_git_file_and_a_damaged_one_nowhere() {
     assert!(common.ends_with("modules/x"), "{common:?}");
 }
 
+// Asserts WHO_MAY_WRITE_WHERE.agent_edits_not_swept.
 #[test]
 fn a_record_whose_write_has_not_landed_outlives_the_session_s_calls_until_its_grace_ends() {
     // a spec agent's Bash command is recorded before it runs; the main session's calls while it runs spend nothing
@@ -287,6 +295,7 @@ fn a_record_whose_write_has_not_landed_outlives_the_session_s_calls_until_its_gr
     assert!(main_runs(&format!("git -C {at} add -A"), at).is_empty());
 }
 
+// Asserts WHO_MAY_WRITE_WHERE.agent_edits_not_swept.
 #[test]
 fn a_record_whose_write_never_lands_is_spent_once_its_grace_is_past() {
     // a path the command was read to write but did not, its file matching HEAD all along
@@ -311,6 +320,7 @@ fn a_record_whose_write_never_lands_is_spent_once_its_grace_is_past() {
     assert!(!text.contains("tasks.md"), "{text}");
 }
 
+// Asserts WHO_MAY_WRITE_WHERE.agent_edits_not_swept.
 #[test]
 fn a_record_whose_call_ends_unseen_lands_once_its_grace_is_past_and_its_file_differs() {
     // a waiting record past GRACE whose file now differs from HEAD is marked landed, kept
@@ -334,6 +344,7 @@ fn a_record_whose_call_ends_unseen_lands_once_its_grace_is_past_and_its_file_dif
     assert_eq!(left[&file]["landed"], json!(true), "{left}");
 }
 
+// Asserts WHO_MAY_WRITE_WHERE.agent_edits_not_swept.
 #[test]
 fn spend_at_drops_a_spent_record_and_starts_no_git_where_none_is_stored() {
     // outside any repository nothing is read
@@ -374,6 +385,7 @@ fn agent_bash(at: &str, rel: &str, id: &str, writes: bool, ev: &str, response: V
     assert!((GUARD.decide)(&e, &Session::from_input(&e.input)).is_empty());
 }
 
+// Asserts WHO_MAY_WRITE_WHERE.agent_edits_not_swept.
 #[test]
 fn a_bash_record_is_settled_when_its_own_call_ends() {
     // the command names a path it never writes; it ends, and the session's own edit of the file is then its own
@@ -451,6 +463,7 @@ fn a_bash_record_is_settled_when_its_own_call_ends() {
 
 // The close-out workflow's runner edits in the coordinator's tree as the spec agents do (a procedure's records,
 // `plan-review.json` by `make procedure-close`), so the main session's broad add takes none of its uncommitted edits.
+// Asserts WHO_MAY_WRITE_WHERE.agent_edits_not_swept.
 #[test]
 fn the_close_out_runners_uncommitted_edit_is_held_from_the_sessions_broad_add() {
     let r = repo("close-out");
@@ -466,6 +479,7 @@ fn the_close_out_runners_uncommitted_edit_is_held_from_the_sessions_broad_add() 
 
 // The verdict-apply step edits an ident's directory in the coordinator's tree before its own commit, so the main session's broad
 // add takes none of its uncommitted edits either.
+// Asserts WHO_MAY_WRITE_WHERE.agent_edits_not_swept.
 #[test]
 fn the_verdict_apply_steps_uncommitted_edit_is_held_from_the_sessions_broad_add() {
     let r = repo("verdict-apply");

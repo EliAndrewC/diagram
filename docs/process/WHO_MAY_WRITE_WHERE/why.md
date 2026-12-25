@@ -62,6 +62,11 @@ directory, which the shell refuses; a directory a file tool names (`rm -r`, a `c
   `make ledger-owed WRITE="<...>" AGENT="<ids>" COMMIT="<feature> <task>: its ledger rows"`, which its refusal alone names;
   rows already written without `COMMIT=`, where `git status --short` shows only the cycle's own, are committed whole under
   `SPEC_COMMIT_OK`, as the refusal prints.
+- **`agent_edits_not_swept`: a broad add would commit an agent's work under the session's subject.** The agent could then not judge the
+  commit as its own. Each edit is recorded at its call, with the file's blob at `HEAD`, and the record is spent once a commit takes the
+  file or the edit is thrown away. The session's open agent calls would not do instead: a background dispatch returns at once, and
+  neither it nor its end names the files. A shell command's record is kept 10 minutes (`GRACE`, a GUESS set at the longest a foreground call may run) though its file does not differ
+  yet, since its write may still come.
 - **`paperwork_own_tree`: in the coordinator's tree, a document agent and the session stop each other.** They collide on git's lock
   and can lose commits when the tree moves, or the session holds back its own filings, the GM's words and the reviewer notes till
   the agent is done. The tree is one dispatch's, so what stands in it is that dispatch's work. It has no build cache, so it is

@@ -229,3 +229,11 @@
 - **Rejected**: `CHECK_RUN_AT_LATEST_STAGE`: it says which stage runs a check, not the order within one.
 - **Rejected**: `BUILDER_STEP_WEIGHED`: it says whether a builder runs a step at all. D4 does not name this one, and no other source does.
 - **Reopens**: a builder's checks ordered by something other than their cost.
+
+## The gate-write guard's refusal placed here (2026-12-25, S89)
+
+- **Weighed**: `write_held_while_gated` here, as a part of `tree_still`, or in an ident of its own, as the entry on 405 T41 above left it.
+- **Taken**: a rule of its own here: it holds off the very move that `tree_still` fails the gate for. No behavior changed.
+- **Rejected**: a part of `tree_still`: that has no escape and this has one.
+- **Rejected**: an ident of its own: it would repeat `tree_still`'s reason and `unseen_changes`' list.
+- **Reopens**: the guard refusing a write that the gate's tree check would pass.

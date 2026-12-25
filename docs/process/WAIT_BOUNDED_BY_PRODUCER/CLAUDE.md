@@ -18,5 +18,7 @@ Every wait the no-poll guard lets through ends: with its writer gone, at its cei
   to read, then stop: at a Stop with no make run of the session's tree going, each loop run in that tree, said once for each
   loop as added context; at the idle check,
   each among the shells writing into its `tasks/<id>.output`, whatever tree it runs in.
+- `verify_wait_ends`: `make verify-wait` ends when no process holds the gate's log open: exit 0 green, 1 not green, 5 where the log holds
+  no verdict. At 90 minutes (`VERIFY_WAIT_S`, 5,400 s, a GUESS) it prints `WAIT TIMED OUT` and exits 4.
 
 **Escapes**: none. Which waits stand and how they are corrected are `NO_POLLING`'s (`docs/process/NO_POLLING/`).

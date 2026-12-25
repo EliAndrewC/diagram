@@ -186,3 +186,11 @@
 - **Taken**: a body counts only where a shell runs it (`rust/guard/shared/base/src/shape/bodies.rs`). A script saved and run later in
   the same command gets none.
 - **Reopens**: a wait with no ceiling, saved by a here-document and run in the same call, that never ended.
+
+## The ceilings of `make wait-for` and `make verify-wait`, left open by 485 T35 (2026-12-25, S89)
+
+- **Weighed**: this decision, `COORDINATOR_KEPT_AWAKE` or `LIVE_RUN_NOT_ABANDONED` for each.
+- **Taken**: `make verify-wait`'s here, `verify_wait_ends`: it ends with its writer gone or at its ceiling, as the guard's waits do. `make
+  wait-for`'s is `COORDINATOR_KEPT_AWAKE.wait_for_conditions`, which states it already. No behavior changed.
+- **Rejected**: `LIVE_RUN_NOT_ABANDONED` for `make verify-wait`'s: it says that a session waits on a run, not when that wait ends.
+- **Reopens**: a gate still running when the 90 minutes end the wait on it.

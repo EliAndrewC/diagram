@@ -12,6 +12,8 @@ checks crate's `derived_quick.rs`.
 - `quick_engine_last`: `make quick` runs its text, size and ident checks first and the engine build (`mode-a`) last.
 - `tree_still`: after the preflight the gate snapshots HEAD and each tracked file of its own tree differing from it; a change
   before green fails the gate (`GATE NOT GREEN: the tree moved`), naming each file, or `HEAD`. No escape: leave the tree still, run `make done` again.
+- `write_held_while_gated`: a write, `git add`, commit or record-writing make landing in a tree whose own `make done` runs is refused.
+  Instead: `make verify-wait` in the background, then the change. A change of `unseen_changes` passes. Escape: `GATE_WRITE_OK="<reason>"`.
 - `unseen_changes`: a change the gate does not read moves nothing: the same bytes, `preflight.rs`'s lists, the review
   ledger's month files.
 

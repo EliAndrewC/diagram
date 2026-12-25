@@ -48,3 +48,8 @@ written; the length is held by a check that reads the text the guard suites rend
   list after the census is held only once it is added here. A worst case's kept list is written under the common git
   directory, as a session's is; the worst cases are checked in the tree that holds the record, and a check of one guard's
   suite holds that guard's worst cases alone, the full check every one (history.md's entry on a check of one guard's suite).
+- **`repeat_shortened`: a standing block would cost its whole text at every Stop.** The full text returns where the session may no longer
+  hold it: a compaction, a clear or a resume may drop it, and after a Stop that passed the first may be hours back. The short form
+  saves words and must never cost a refusal, so a session with no id, or a record that cannot be read, hears every block in full.
+  The 8 words (`WORDS`, a GUESS) only name the block. A guard that would rather be silent on a repeat asks the same record and says
+  so in its own decision, as `SESSION_SET_DOWN_CHECKED.said_once` does.

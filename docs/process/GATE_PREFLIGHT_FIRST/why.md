@@ -48,6 +48,9 @@ something only of the tree it ran on.
   commit of bytes the gate already had moves nothing; a HEAD move that cannot be read is named as `HEAD`. A tracked map file
   rewritten mid-gate is a move whatever wrote it: the gate's own roll is gone, and the engine's driver writes only ignored
   renders, so nothing is left to excuse.
+- **`write_held_while_gated`: the gate finds a moved tree only at its end, when the whole run is already lost.** So the write is stopped
+  before it lands. It is held by the tree it lands in, wherever the session stands, since only that tree's gate reads it. The guard asks
+  the gate's own tree check what counts, so the two cannot differ; a make that writes records is held without being asked about.
 - **`unseen_changes`: the claims round writes records while a gate runs, and none is read by a phase of it.** Failing the gate on them
   would void it for a change it never vouched for. `known-seeds.txt` is the one tracked file the gate writes itself, measured on a gate
   run. Any other path is a move. A feature's `plan.md` is seen, since the gate's spec lint reads it. The set was drawn as the claims

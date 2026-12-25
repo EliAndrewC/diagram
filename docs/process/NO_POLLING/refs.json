@@ -200,6 +200,8 @@
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/questions.md",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/refs.json",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/why.md",
+    "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+    "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
     "docs/process/conversion-sites.md",
@@ -497,6 +499,10 @@
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/why.md",
       "rule": "NO_POLLING.file_waits"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "rule": "NO_POLLING.review_waited_by_reply"
     },
     {
       "file": "docs/process/claims-blocks.json",

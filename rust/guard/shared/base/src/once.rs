@@ -1,3 +1,5 @@
+// PROCESS: GUARD_MESSAGE_TERSE.repeat_shortened
+//
 // A Stop guard's block is said in full once and then in one line, so that a standing block does not cost its whole text at every
 // Stop. The first time, the refusal is said in full, with its fix command and its escape. While its text is unchanged, a repeat is
 // `still: <its first 8 words> - unchanged since HH:MM` (UTC, the time it was said in full), and it is still a refusal. A changed
@@ -13,7 +15,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-// How many of a block's words its one-line form repeats.
+// How many of a block's words its one-line form repeats. GUESS: enough to name the block.
 const WORDS: usize = 8;
 
 // The session's file, `<git dir>/l7r-said/<session id>.json`, its directory made; None for a payload with no session id.
@@ -106,6 +108,7 @@ mod tests {
 
     const BLOCK: &str = "BLOCKED: a builder slot is free - 2 of 3 builders running (449 T341) - start the next: make task-start F=451 T=T90";
 
+    // Asserts GUARD_MESSAGE_TERSE.repeat_shortened.
     #[test]
     fn a_block_is_said_once_then_summarized_until_it_changes_or_a_stop_passes_without_it() {
         let d = crate::tempdir::TempDir::new("guard-once");
@@ -133,6 +136,7 @@ mod tests {
         assert!(say(Some(&f), "finished-run", "A RUN", at).starts_with("still: "));
     }
 
+    // Asserts GUARD_MESSAGE_TERSE.repeat_shortened.
     #[test]
     fn repeat_gives_the_time_an_unchanged_text_was_said_and_records_a_changed_one() {
         let d = crate::tempdir::TempDir::new("guard-once-repeat");
@@ -145,6 +149,7 @@ mod tests {
         assert_eq!(hhmm(3_660), "01:01");
     }
 
+    // Asserts GUARD_MESSAGE_TERSE.repeat_shortened.
     #[test]
     fn a_compaction_clear_or_resume_forgets_the_record_and_a_startup_keeps_it() {
         let d = crate::tempdir::TempDir::new("guard-once-forget");
@@ -163,6 +168,7 @@ mod tests {
         assert_eq!(say(Some(&f), "set-down", BLOCK, 0), BLOCK);
     }
 
+    // Asserts GUARD_MESSAGE_TERSE.repeat_shortened.
     #[test]
     fn no_session_or_an_unreadable_record_says_the_block_in_full() {
         let d = crate::tempdir::TempDir::new("guard-once-none");

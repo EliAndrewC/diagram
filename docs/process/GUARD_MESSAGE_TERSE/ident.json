@@ -42,6 +42,7 @@
     }
   ],
   "enforcement": [
+    {"kind": "tool", "what": "rust/guard/shared/base/src/once.rs keeps each guard's last full block and gives a repeat as one line"},
     {
       "kind": "tool",
       "what": "rust/guard/src/suite_tools/messages.rs cites it: make guard-messages and make hooks-test refuse a new or changed wording until message-check's verdict is recorded, and one past its kind's budget without a review ruling it needed"

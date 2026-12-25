@@ -106,6 +106,9 @@
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
+    "docs/process/GUARD_MESSAGE_TERSE/history.md",
+    "docs/process/GUARD_MESSAGE_TERSE/refs.json",
+    "docs/process/GUARD_MESSAGE_TERSE/why.md",
     "docs/process/LIVE_RUN_NOT_ABANDONED/ident.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/why.md",
@@ -286,6 +289,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/why.md",
+      "rule": "SESSION_SET_DOWN_CHECKED.said_once"
+    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "SESSION_SET_DOWN_CHECKED.active_silent"

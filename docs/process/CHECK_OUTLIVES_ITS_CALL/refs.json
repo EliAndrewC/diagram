@@ -14,6 +14,10 @@
       "citation": "// PROCESS: CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone"
     },
     {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/background.rs",
+      "citation": "// PROCESS: CHECK_OUTLIVES_ITS_CALL.long_make_foreground"
+    },
+    {
       "file": "rust/guard/builders/src/guards/last_run_hooks.rs",
       "citation": "// PROCESS: CHECK_OUTLIVES_ITS_CALL.hand_in_followed"
     },
@@ -68,6 +72,7 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
@@ -80,8 +85,11 @@
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/history.md",
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/STATIC_RUNS_PER_TASK/refs.json",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/history.md",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
+    "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+    "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/audits/build-slot.md",
     "docs/process/audits/last-run-output.md",
     "docs/records/review-ledger/2026-12-147.md",
@@ -93,12 +101,15 @@
     "rust/gate/crates/rustc/src/rustc/own_writes.rs",
     "rust/gate/crates/rustc/src/rustc/tests/own_writes.rs",
     "rust/gate/crates/rustc/src/rustc/tests/own_writes/e2e.rs",
+    "rust/guard/builders/src/guards/builder_confine_hooks/background.rs",
+    "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs",
     "rust/guard/builders/src/guards/last_run_hooks.rs",
     "rust/guard/builders/src/guards/last_run_hooks/tests.rs",
     "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs",
     "rust/guard/builders/src/guards/last_run_hooks/tests/e2e.rs",
     "scripts/container/builder/common.md",
-    "scripts/gates/last-run.sh"
+    "scripts/gates/last-run.sh",
+    "tests/hooks/test-builder-confine-hooks.sh"
   ],
   "names": [
     {
@@ -108,6 +119,14 @@
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/CLAUDE.md",
       "name": "scripts/gates/last-run.sh"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
+      "name": "S89"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
+      "name": "468 T263"
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
@@ -191,6 +210,14 @@
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/background.rs"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
       "name": "rust/guard/builders/src/guards/last_run_hooks.rs"
     },
     {
@@ -204,6 +231,10 @@
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
       "name": "scripts/gates/last-run.sh"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
+      "name": "tests/hooks/test-builder-confine-hooks.sh"
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
@@ -240,6 +271,10 @@
       "rule": "CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted"
     },
     {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "rule": "CHECK_OUTLIVES_ITS_CALL.long_make_foreground"
+    },
+    {
       "file": "rust/gate/crates/lane/src/flow/tests/cut_call.rs",
       "rule": "CHECK_OUTLIVES_ITS_CALL.hand_in_followed"
     },
@@ -272,6 +307,14 @@
       "rule": "CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone"
     },
     {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/background.rs",
+      "rule": "CHECK_OUTLIVES_ITS_CALL.long_make_foreground"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs",
+      "rule": "CHECK_OUTLIVES_ITS_CALL.long_make_foreground"
+    },
+    {
       "file": "rust/guard/builders/src/guards/last_run_hooks.rs",
       "rule": "CHECK_OUTLIVES_ITS_CALL.hand_in_followed"
     },
@@ -354,6 +397,10 @@
     {
       "file": "scripts/gates/last-run.sh",
       "rule": "CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run"
+    },
+    {
+      "file": "tests/hooks/test-builder-confine-hooks.sh",
+      "rule": "CHECK_OUTLIVES_ITS_CALL.long_make_foreground"
     }
   ]
 }

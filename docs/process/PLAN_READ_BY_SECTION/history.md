@@ -69,3 +69,12 @@
 - **Taken**: the text stands, decided before the conversion ("cut, whole task by whole task, into parts of a bounded size"), and the code is to follow, filed as 524 T41.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a reader or tool wanting one such task opens several parts instead of one, though the index names them all and no text is lost.
 - **Reopens**: a bundle member's sections, gathered into one part, are found read back in another order than the record wrote them (524 T41).
+
+## The refusal of a builder's direct plan read placed here (2026-12-25, S89)
+
+- **Weighed**: this ident, `BUILDER_CONTEXT_CAP` or `WHO_MAY_WRITE_WHERE` for `builder_confine_hooks/plan.rs`'s refusal (472 T23), which no
+  card stated.
+- **Taken**: this ident, `direct_read_refused`: it holds a builder to the route `part_by_index` names. No behavior changed.
+- **Rejected**: `BUILDER_CONTEXT_CAP`: its bar is on the bytes of a call's reads, whatever the file.
+- **Rejected**: `WHO_MAY_WRITE_WHERE`: it shares the guard and says where a builder writes, not what it reads.
+- **Reopens**: a builder refused a plan read that `make plan-section` could not answer.

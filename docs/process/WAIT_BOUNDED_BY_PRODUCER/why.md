@@ -36,8 +36,11 @@ wait that can only find itself, and a waiter already spinning is named.
   gives its size. The elapsed time is counted in POSIX shell from the first test, so the clause runs under `sh` as under bash; a
   `for` loop's header holds no test, so its ceiling is its body's first statement. A
   `POLL_OK` wait is given one too: the escape says the wait is wanted, not that it may last for ever. The
-  rule covers only the clause the guard adds: `make wait-for`'s own ceiling cites this decision under no rule, and `make
-  verify-wait`'s ceiling and writer-gone exit 5 are cited nowhere, their owner unsettled (history.md).
+  rule covers only the clause the guard adds: `make wait-for`'s own ceiling is `COORDINATOR_KEPT_AWAKE.wait_for_conditions`'s, and
+  `make verify-wait`'s is `verify_wait_ends`'s.
+- **`verify_wait_ends`: a gate that is killed writes no verdict, and a wait for one would never end.** So the wait watches the log's
+  writer, not its lines; the gate's preflight prints a verdict of its own long before the gate's, too. A gate that died has an exit
+  apart from a red one's, since its log's end must be read for the cause. The 90 minutes are a GUESS: no source gives their size.
 - **`clause_escaped`: the guard's rewrite must not break the command it bounds.** Both clauses hold a `"`, which would close the
   string the loop stands in, and the ceiling's `$` would be read by the outer shell, before the loop runs. Inside single quotes
   nothing is escaped, since no clause holds a single quote. Its limit: one level is escaped, so in a string itself

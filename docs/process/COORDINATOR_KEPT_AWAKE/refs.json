@@ -587,6 +587,9 @@
     "docs/process/STALLED_SESSION_MARKED/why.md",
     "docs/process/VALIDATION_STOPS_APART/history.md",
     "docs/process/VALIDATION_STOPS_APART/refs.json",
+    "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
+    "docs/process/WAIT_BOUNDED_BY_PRODUCER/refs.json",
+    "docs/process/WAIT_BOUNDED_BY_PRODUCER/why.md",
     "docs/process/audits/citation-trials.md",
     "docs/process/audits/lane-promotion-heartbeat.md",
     "docs/process/audits/run-dispatch.md",
@@ -1523,6 +1526,14 @@
     {
       "file": "docs/process/STALLED_SESSION_MARKED/history.md",
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/why.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
     },
     {
       "file": "docs/process/audits/lane-promotion-heartbeat.md",

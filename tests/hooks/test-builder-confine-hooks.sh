@@ -64,6 +64,7 @@ expect_allow "" Write "$(w "$C/rust/x.rs")"
 expect_allow a9 Write "$(w "$C/rust/x.rs")"
 
 # --- 472 T23: a builder reads its plan by make plan-section, never by Read, grep or sed of a plan file
+# Asserts PLAN_READ_BY_SECTION.direct_read_refused.
 r() { jq -nc --arg f "$1" '{file_path:$f,offset:10,limit:40}'; }
 P="$T/specs/470-x/plan.md"
 mkdir -p "$T/specs/470-x/archive/plan-done" "$T/specs/451-x"
@@ -91,6 +92,7 @@ expect_allow a9 Read "$(r "$P")"
 
 # --- 468 T263: a builder's long make in the background runs in the foreground (the harness kills a headless background call at
 # 10 min); another target, the main session and a foreground call pass untouched
+# Asserts CHECK_OUTLIVES_ITS_CALL.long_make_foreground.
 bg() { jq -nc --arg c "$1" '{command:$c,run_in_background:true}'; }
 # a check the last-run stand-in keeps is waited on by itself, any other by its pid (494 T95)
 for c in 'crate-checks:timeout 170 make crate-checks <the same arguments>' 'lint-fix:tail --pid=<pid>'; do

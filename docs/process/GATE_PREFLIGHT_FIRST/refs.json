@@ -79,6 +79,10 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/gate_write_hooks.rs",
+      "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.write_held_while_gated"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/gate_write_hooks.rs",
       "citation": "// PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes`"
     },
     {
@@ -142,6 +146,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "specs/485-task-procedures-by-kind/arbiter.jsonl"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "S89"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
@@ -258,6 +266,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "rust/gate/crates/measure/src/preflight/tests.rs"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "rust/guard/command_rules/src/guards/gate_write_hooks.rs"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
@@ -630,16 +642,20 @@
       "rule": "GATE_PREFLIGHT_FIRST.unseen_changes"
     },
     {
-      "file": "rust/guard/command_rules/src/guards/gate_write_hooks/tests.rs",
-      "rule": "GATE_PREFLIGHT_FIRST.tree_still"
+      "file": "rust/guard/command_rules/src/guards/gate_write_hooks.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.write_held_while_gated"
     },
     {
       "file": "rust/guard/command_rules/src/guards/gate_write_hooks/tests.rs",
       "rule": "GATE_PREFLIGHT_FIRST.unseen_changes"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/gate_write_hooks/tests.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.write_held_while_gated"
+    },
+    {
       "file": "rust/guard/command_rules/src/guards/gate_write_hooks/tests/shell.rs",
-      "rule": "GATE_PREFLIGHT_FIRST.tree_still"
+      "rule": "GATE_PREFLIGHT_FIRST.write_held_while_gated"
     },
     {
       "file": "scripts/container/builder/common.md",
@@ -647,11 +663,11 @@
     },
     {
       "file": "tests/hooks/test-gate-write-hooks.sh",
-      "rule": "GATE_PREFLIGHT_FIRST.tree_still"
+      "rule": "GATE_PREFLIGHT_FIRST.unseen_changes"
     },
     {
       "file": "tests/hooks/test-gate-write-hooks.sh",
-      "rule": "GATE_PREFLIGHT_FIRST.unseen_changes"
+      "rule": "GATE_PREFLIGHT_FIRST.write_held_while_gated"
     },
     {
       "file": "tests/hooks/test-makefile-layout.sh",

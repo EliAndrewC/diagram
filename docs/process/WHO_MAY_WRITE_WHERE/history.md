@@ -141,3 +141,11 @@
 - **Rejected**: `COORDINATOR_ONLY_ORCHESTRATES`: it says what the session itself may write and file, not where an agent stands.
 - **Taken**: this ident: the rule holds a writer to its own place, for the reason the others do.
 - **Reopens**: a narrower ident made for the trees the tools make.
+
+## The session's broad add over an agent's edit placed here (2026-12-25, S89)
+
+- **Weighed**: this ident or `COORDINATOR_ONLY_ORCHESTRATES` for `swept.rs`'s refusal (477 T33), which no card stated.
+- **Taken**: this ident, `agent_edits_not_swept`: it is `spec_commits_own_feature` seen from the other side, in the same guard. No behavior
+  changed.
+- **Rejected**: `COORDINATOR_ONLY_ORCHESTRATES`: it says what the session may do at all, not whose edit a commit takes.
+- **Reopens**: an agent's uncommitted edit committed by the session, the guard silent.

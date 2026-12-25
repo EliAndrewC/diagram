@@ -12,7 +12,9 @@ reset shell needs:
 **Refused** by `rust/guard/tree_rules/src/guards/spec_commit_hooks.rs`, naming the commit limited to the agent's own paths and the unstage:
 
 - `spec_commits_own_feature`: a `spec-amend` or `spec-cycle` `git commit` carrying a path outside its own `specs/<feature>-*/`;
-- `ledger_by_tool`: such a commit of the review ledger, naming to `spec-cycle` `make ledger-owed ... COMMIT=`.
+- `ledger_by_tool`: such a commit of the review ledger, naming to `spec-cycle` `make ledger-owed ... COMMIT=`;
+- `agent_edits_not_swept`: the main session's `git add` or `git commit` whose paths take a file that a `spec-cycle`, `spec-amend`,
+  `tier-cycle`, `close-out-runner` or `verdict-apply` has edited and nobody has committed. Instead: the session's own paths, named.
 
 **Given a tree of its own**, by `make paperwork-tree FOR=<dispatch>`:
 
@@ -25,7 +27,7 @@ reset shell needs:
 (`make guard-log GUARD=builder-confine` or `GUARD=spec-commit`):
 `BUILDER_CONFINE_OK="<reason>"` in the command, or the brief's line `BUILDER_CONFINE_OK: <reason>` for the Edit and Write
 tools and the job's shell writes, for `builder_confined` and `git_writes_placed`; `SPEC_COMMIT_OK="<reason>"` for
-`spec_commits_own_feature` and `ledger_by_tool`.
+`spec_commits_own_feature` and `ledger_by_tool`; `SWEEP_OK="<reason>"` for `agent_edits_not_swept`.
 
 **Held by the narrower idents:**
 

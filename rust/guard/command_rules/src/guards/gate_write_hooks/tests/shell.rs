@@ -12,7 +12,7 @@ use l7r_base::testkit::git;
 // A shell write into the tree is refused while its gate runs, as an Edit and a commit are, asked of the same tree
 // check: a `git apply` or a `cp` would put unfinished code under the gate. A write outside the tree, into `.git` or to
 // a path git ignores, and every read, pass.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
 fn a_running_gate_refuses_a_shell_write_into_the_tree() {
     let w = world("shell");
@@ -111,7 +111,7 @@ fn a_running_gate_refuses_a_shell_write_into_the_tree() {
 // Shapes that write outside the tree and hold a word that would name a file in it: a mode read as a file, the text
 // between two string literals, an f-string's placeholder, a URL, an anchor, and a literal joined onto a base the guard
 // cannot resolve (`sys.argv[1]`, a temporary directory, a constant imported).
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
 fn a_running_gate_lets_through_what_writes_outside_the_tree() {
     let w = world("outside");
@@ -202,7 +202,7 @@ fn a_running_gate_lets_through_what_writes_outside_the_tree() {
 // given (`def edit(p): open(p, 'w')`) or joined onto a module-level root (`R = pathlib.Path(..)`, `p = R / path`).
 // Every other literal of such a call stays blanked: one only read, one that is text the function writes, one whose
 // parameter the function rebinds onto a base outside the tree.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
 fn a_running_gate_refuses_a_write_through_the_programs_own_function() {
     let w = world("t49");
@@ -237,7 +237,7 @@ fn a_running_gate_refuses_a_write_through_the_programs_own_function() {
 // A running gate lets through a program that reads through a join, runs a hook's argv list bound to a name, tests a
 // dotted word or names a directory, and still refuses one that writes through a join, writes a new file it names by its
 // extension, or writes each literal a `for` iterates.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
 fn a_running_gate_lets_through_a_read_a_run_a_test_and_a_directory() {
     let w = world("t118");
@@ -286,7 +286,7 @@ fn a_running_gate_lets_through_a_read_a_run_a_test_and_a_directory() {
 
 // The file test takes a file - one there, or a name with an extension it would make - and a directory only beside a
 // write the program computes; never a word with no extension that is not there.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 // Asserts HOOK_EVENTS_LOGGED.computed_write_counted.
 #[test]
 fn the_file_test_takes_a_file_not_a_directory() {
@@ -315,7 +315,7 @@ fn the_file_test_takes_a_file_not_a_directory() {
 // `own_args` blanks the strings of a call to a function the program defines, to its closing parenthesis past nested
 // calls, comments, escapes and triple quotes, and leaves every other literal - a method of the same name, a string
 // outside the call - as it was; with no `def` the program is untouched.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
 fn a_literal_handed_to_the_programs_own_function_is_blanked() {
     let body = "def f(a, b='w'):\n    pass\nf(g('ab'), # it's\n  '''x\"y''', \"c\\\"d\", '\u{3010}')\nx.f('k')\nopen('z')";
@@ -333,7 +333,7 @@ fn a_literal_handed_to_the_programs_own_function_is_blanked() {
 }
 
 // A head's command is read past its wrappers and their options, by its name however spelled.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
 fn a_head_is_read_past_its_wrappers_and_their_options() {
     use super::super::head_of;
@@ -352,7 +352,7 @@ fn a_head_is_read_past_its_wrappers_and_their_options() {
 // command's own heredoc that writes that path before the run, else the file there at the call. So a running gate
 // refuses a script that rewrites a tracked file, and lets through one that reads, writes elsewhere, reads through a
 // join, or whose path is computed or absent, which fails open.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
 fn a_running_gate_reads_a_script_file_as_it_reads_stdin() {
     let w = world("t02-script");
@@ -412,7 +412,7 @@ fn a_running_gate_reads_a_script_file_as_it_reads_stdin() {
 
 // A running gate reads a Python program's code, not its strings or comments: a tracked file's path quoted inside
 // another string, or in a comment, is no write of it; the same path written stays refused.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
 fn a_running_gate_reads_a_programs_code_not_a_path_it_quotes() {
     let w = world("t36-quoted");
@@ -445,7 +445,7 @@ fn a_running_gate_reads_a_programs_code_not_a_path_it_quotes() {
 // (`prefix="run."`) and an argument of a local wrapper of subprocess (`git = lambda *a: subprocess.run(["git", *a])`,
 // `git(.., "add", ".gitignore")`). It still refuses the directory's f-string written, a copy's literal destination, a
 // literal opened by that name, and a lambda that writes its argument.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
 fn a_running_gate_lets_through_t79s_three_names() {
     let w = world("t17");
@@ -502,7 +502,7 @@ fn a_running_gate_lets_through_t79s_three_names() {
 // temporary directory, a read through a join, a word tested in a path, an argv list run, a dotted word tested, a
 // directory listed or read through an f-string, a tempfile's affix and a lambda wrapping git. Each is let through, and
 // four that write are refused, as from stdin.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
 fn a_running_gate_reads_t17s_and_t118s_shapes_from_a_script_file() {
     let w = world("t45-script");

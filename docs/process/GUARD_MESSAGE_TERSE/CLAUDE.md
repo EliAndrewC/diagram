@@ -13,3 +13,6 @@ A guard message keeps its kind's length budget and is reviewed once a wording; a
   or it is its fix command's argument. A guard caps by calling `l7r_base::listed`; no check finds an uncapped list, only a
   budget. A command run by hand prints every item. No escape.
 - `worst_case_held`: each message of `worst.rs`'s set is rendered at `MANY` items (40, a GUESS) and held to `budget_by_kind`.
+- `repeat_shortened`: a Stop block said through `once.rs` is said in full once; while its text is unchanged a repeat is one line,
+  `still: <its first 8 words> - unchanged since HH:MM`, and still a refusal. It is said in full again once it changes, after a Stop
+  that passed without it, after a compaction, clear or resume, and always where no record can be kept.

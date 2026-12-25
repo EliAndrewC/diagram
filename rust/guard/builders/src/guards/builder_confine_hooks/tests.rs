@@ -387,6 +387,7 @@ fn a_file_in_the_clone_s_git_directory_is_pointed_at_the_scratchpad_not_the_tree
 }
 
 // A builder's Read, Grep or shell read of a plan file is refused naming `make plan-section` for its task.
+// Asserts PLAN_READ_BY_SECTION.direct_read_refused.
 #[test]
 fn a_builder_s_read_of_a_plan_file_is_refused_naming_make_plan_section() {
     let w = world("plan", &["T06"], "");
@@ -418,6 +419,7 @@ fn a_builder_s_read_of_a_plan_file_is_refused_naming_make_plan_section() {
     assert!(w.ask("a3", "Read", &read, &w.tree).is_empty());
 }
 
+// Asserts PLAN_READ_BY_SECTION.direct_read_refused.
 #[test]
 fn a_plan_read_escapes_with_a_reason_in_the_command_or_the_brief() {
     let w = world("plan-escape", &["T06"], "");
@@ -448,6 +450,7 @@ fn a_plan_read_escapes_with_a_reason_in_the_command_or_the_brief() {
 }
 
 // plan-section cannot print a `### Step <n>` section of a plan with no task heading, nor another feature's plan: neither read is refused.
+// Asserts PLAN_READ_BY_SECTION.direct_read_refused.
 #[test]
 fn a_plan_read_plan_section_cannot_serve_passes() {
     let w = world("plan-unserved", &["T06"], "");
@@ -474,6 +477,7 @@ fn a_plan_read_plan_section_cannot_serve_passes() {
     }
 }
 
+// Asserts PLAN_READ_BY_SECTION.direct_read_refused.
 #[test]
 fn at_review_tier_builder_a_read_with_a_limit_passes_before_its_section_s_edit() {
     let w = world("plan-tier", &["T06"], "");
@@ -505,6 +509,7 @@ fn a_plan_read_beside_a_write_outside_its_tree_is_still_confined() {
 }
 
 // A builder resolving its hand-in's conflict reads the conflicted lines of its plan file: plan-section prints no conflict.
+// Asserts PLAN_READ_BY_SECTION.direct_read_refused.
 #[test]
 fn a_plan_file_in_conflict_is_read_freely() {
     let w = world("plan-conflict", &["T06"], "");
@@ -582,11 +587,13 @@ fn rewritten(a: &[Answer]) -> (Value, String) {
 }
 
 // The helper's own miss, tested so that the line it returns there is covered.
+// Asserts PLAN_READ_BY_SECTION.direct_read_refused.
 #[test]
 fn rewritten_reads_no_pair_as_none() {
     assert_eq!(rewritten(&[]), (Value::Null, String::new()));
 }
 
+// Asserts CHECK_OUTLIVES_ITS_CALL.long_make_foreground.
 #[test]
 fn a_builder_s_long_make_in_the_background_is_run_in_the_foreground() {
     let w = world("background", &["T06"], "");
@@ -621,6 +628,7 @@ fn a_builder_s_long_make_in_the_background_is_run_in_the_foreground() {
     }
 }
 
+// Asserts CHECK_OUTLIVES_ITS_CALL.long_make_foreground.
 #[test]
 fn a_background_call_the_rule_does_not_name_passes() {
     let w = world("bg-pass", &["T06"], "");

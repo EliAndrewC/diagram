@@ -1,3 +1,5 @@
+// PROCESS: CHECK_OUTLIVES_ITS_CALL.long_make_foreground
+//
 // A BUILDER'S LONG MAKE RUNS IN THE FOREGROUND: a builder's Bash call with `run_in_background` that runs one of [`LONG`] is REWRITTEN to
 // the same call in the foreground, with the longest `timeout` Claude Code allows, and a notice tells the builder how to wait for it.
 //

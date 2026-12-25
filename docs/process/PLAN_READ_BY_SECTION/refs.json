@@ -18,6 +18,10 @@
       "citation": "// PROCESS: PLAN_READ_BY_SECTION.cut_when"
     },
     {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/plan.rs",
+      "citation": "// PROCESS: PLAN_READ_BY_SECTION.direct_read_refused"
+    },
+    {
       "file": "rust/guard/shared/records/src/features/archive.rs",
       "citation": "// PROCESS: PLAN_READ_BY_SECTION.cut_when"
     },
@@ -55,6 +59,7 @@
     }
   ],
   "named_by": [
+    "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/FEATURE_TASK_CAP/history.md",
@@ -65,6 +70,8 @@
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
     "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
     "docs/process/SPEC_WORKING_FILES_WHOLE/refs.json",
+    "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+    "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/audits/citation-trials/523-T78.md",
     "docs/process/claims-index.json",
     "docs/process/process-decisions/part-7.md",
@@ -81,11 +88,15 @@
     "rust/gate/crates/plan/src/plan/tests/show.rs",
     "rust/gate/crates/task_tick/src/tick.rs",
     "rust/gate/crates/task_tick/src/tick/tests.rs",
+    "rust/guard/builders/src/guards/builder_confine_hooks/plan.rs",
+    "rust/guard/builders/src/guards/builder_confine_hooks/plan/tests.rs",
+    "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs",
     "rust/guard/shared/records/src/features/archive.rs",
     "rust/guard/shared/records/src/features/archive/merge.rs",
     "rust/guard/shared/records/src/features/archive/merge/tests.rs",
     "rust/guard/shared/records/src/features/archive/report.rs",
-    "rust/guard/shared/records/src/features/archive/tests.rs"
+    "rust/guard/shared/records/src/features/archive/tests.rs",
+    "tests/hooks/test-builder-confine-hooks.sh"
   ],
   "names": [
     {
@@ -106,6 +117,10 @@
     },
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/history.md",
+      "name": "S89"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/history.md",
       "name": "451 T501"
     },
     {
@@ -119,6 +134,10 @@
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/history.md",
       "name": "464 T133"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/history.md",
+      "name": "472 T23"
     },
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/history.md",
@@ -174,6 +193,14 @@
     },
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/ident.json",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/plan.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/ident.json",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/ident.json",
       "name": "rust/guard/shared/records/src/features/archive.rs"
     },
     {
@@ -191,6 +218,10 @@
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/ident.json",
       "name": "rust/guard/shared/records/src/features/archive/tests.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/ident.json",
+      "name": "tests/hooks/test-builder-confine-hooks.sh"
     },
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/plan-reads/plan-reads.py",
@@ -671,6 +702,10 @@
   ],
   "rules": [
     {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "rule": "PLAN_READ_BY_SECTION.direct_read_refused"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "PLAN_READ_BY_SECTION.cut_when"
     },
@@ -731,6 +766,18 @@
       "rule": "PLAN_READ_BY_SECTION.cut_when"
     },
     {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/plan.rs",
+      "rule": "PLAN_READ_BY_SECTION.direct_read_refused"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/plan/tests.rs",
+      "rule": "PLAN_READ_BY_SECTION.direct_read_refused"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs",
+      "rule": "PLAN_READ_BY_SECTION.direct_read_refused"
+    },
+    {
       "file": "rust/guard/shared/records/src/features/archive.rs",
       "rule": "PLAN_READ_BY_SECTION.cut_when"
     },
@@ -785,6 +832,10 @@
     {
       "file": "rust/guard/shared/records/src/features/archive/tests.rs",
       "rule": "PLAN_READ_BY_SECTION.records_cut"
+    },
+    {
+      "file": "tests/hooks/test-builder-confine-hooks.sh",
+      "rule": "PLAN_READ_BY_SECTION.direct_read_refused"
     }
   ]
 }

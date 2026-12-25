@@ -120,6 +120,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S89 (528 left six older documentation tasks with a rule no card stated or a citation missing, listed 2026-12-25)": {
+   "sha256": "aae4074e8794b731caed9f3c972a9554e4cf4922e3be782508189aee298eed30",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S89 Approach (checklist part A)": {
+   "sha256": "e51f185dde0237df99b9c23957e87d4d0230f70380654841459e7a34522bc61e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -995,6 +1007,70 @@
      "summary": "The ejection code's develop branch that only tests reach is left, filed as S95",
      "class": "within",
      "why": "A code clean-up outside this documents task; by the plan's account no caller reaches it and no outcome is wrong, so it is not a defect left."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S89 (528 left six older documentation tasks with a rule no card stated or a citation missing, listed 2026-12-25)",
+    "### S89 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "S89-scope",
+     "summary": "Documents, comments and the tests' rule names alone; no code, message or setting changes",
+     "class": "within",
+     "why": "The request asks for an owner or a citation for each item, which is documentation; no behavior change was asked."
+    },
+    {
+     "id": "S89-1",
+     "summary": "The gate-write refusal and GATE_WRITE_OK get their own rule, write_held_while_gated, apart from tree_still, and their tests name it",
+     "class": "within",
+     "why": "Gives the item an owner; the split is by behavior, since tree_still has no escape."
+    },
+    {
+     "id": "S89-2",
+     "summary": "verify_wait.sh's ceiling and exits get verify_wait_ends; why.md's outdated sentence is corrected to name wait_for_conditions",
+     "class": "within",
+     "why": "Gives the item an owner; the corrected sentence is on the same card and subject."
+    },
+    {
+     "id": "S89-3",
+     "summary": "REFUSE_FRAC and RESERVE_BYTES cite the existing unsupervised_promotion_restarted rule instead of getting a new one",
+     "class": "within",
+     "why": "The request accepts a citation as an alternative to an owner."
+    },
+    {
+     "id": "S89-4",
+     "summary": "once.rs gets GUARD_MESSAGE_TERSE.repeat_shortened",
+     "class": "within",
+     "why": "Gives the item an owner."
+    },
+    {
+     "id": "S89-5",
+     "summary": "plan.rs, background.rs and swept.rs each get a rule; the untested_by_design reasons name the rule that holds them",
+     "class": "within",
+     "why": "Gives each part of the item an owner or a citation; the reasons are pointed at a rule, and no test is dropped by the text."
+    },
+    {
+     "id": "S89-6",
+     "summary": "regresses.rs cites NEW_TASKS_COUNTED_BY_KIND.regression_tagged",
+     "class": "within",
+     "why": "A citation is one of the two things asked for."
+    },
+    {
+     "id": "S89-guess",
+     "summary": "VERIFY_WAIT_S (5,400 s) enters ident.json as it stands, labeled a GUESS",
+     "class": "within",
+     "why": "Records the existing setting honestly and moves no constant."
+    },
+    {
+     "id": "S89-exit4",
+     "summary": "The missing test of make verify-wait's ceiling exit (4) is left to S101",
+     "class": "within",
+     "why": "The request asks for an owner or a citation, not for new tests; the plan states the exit behaves as the card says, so no defect is left."
     }
    ]
   }

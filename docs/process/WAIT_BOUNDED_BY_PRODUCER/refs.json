@@ -86,6 +86,10 @@
       "citation": "// PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`"
     },
     {
+      "file": "scripts/gates/verify_wait.sh",
+      "citation": "# PROCESS: WAIT_BOUNDED_BY_PRODUCER.verify_wait_ends"
+    },
+    {
       "file": "scripts/hooks/finished-run-hooks.sh",
       "citation": "# PROCESS: WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
     },
@@ -97,6 +101,7 @@
   "named_by": [
     "docs/process/AGENT_STALL_REPORTED/history.md",
     "docs/process/AGENT_STALL_REPORTED/refs.json",
+    "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/FILING_STRAIGHT_TO_DEVELOP/refs.json",
     "docs/process/FINISHED_RUN_REPORTED/CLAUDE.md",
     "docs/process/FINISHED_RUN_REPORTED/history.md",
@@ -142,10 +147,12 @@
     "rust/guard/shared/base/src/wait.rs",
     "rust/guard/shared/base/src/wait/tests.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",
+    "scripts/gates/verify_wait.sh",
     "scripts/hooks/finished-run-hooks.sh",
     "scripts/hooks/lib/writer-alive.sh",
     "tests/hooks/test-finished-run-hooks.sh",
-    "tests/hooks/test-no-poll-hooks.sh"
+    "tests/hooks/test-no-poll-hooks.sh",
+    "tests/hooks/test-queue-and-wait-layout.sh"
   ],
   "names": [
     {
@@ -215,6 +222,10 @@
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
       "name": "S5"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
+      "name": "S89"
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
@@ -339,6 +350,10 @@
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
       "name": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/idle.rs"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
+      "name": "scripts/gates/verify_wait.sh"
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
@@ -699,6 +714,10 @@
       "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
     },
     {
+      "file": "scripts/gates/verify_wait.sh",
+      "rule": "WAIT_BOUNDED_BY_PRODUCER.verify_wait_ends"
+    },
+    {
       "file": "scripts/hooks/finished-run-hooks.sh",
       "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
     },
@@ -725,6 +744,10 @@
     {
       "file": "tests/hooks/test-no-poll-hooks.sh",
       "rule": "WAIT_BOUNDED_BY_PRODUCER.wait_ceiling"
+    },
+    {
+      "file": "tests/hooks/test-queue-and-wait-layout.sh",
+      "rule": "WAIT_BOUNDED_BY_PRODUCER.verify_wait_ends"
     }
   ]
 }

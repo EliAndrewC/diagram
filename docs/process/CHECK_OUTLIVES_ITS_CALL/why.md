@@ -38,6 +38,9 @@ with its call and paid the queue again, so the check no longer runs inside the c
   - It is known by its own words, not by a key: its apply can lay another version of the script in the tree, whose key is built otherwise.
     A cut one is never told how to stop it, since half way it leaves a tree to resume.
   - Its recipe puts itself under the script, so a hand-in run from a script file is held too.
+- **`long_make_foreground`**: a background call gives the builder its turn back at once, and in a headless run is stopped at 10 minutes. In
+  the foreground the turn is held while it waits. The call is rewritten and not refused, since the right one differs in two fields and a
+  refusal would cost a turn. `lint-fix` writes, so it runs inside its call and is still lost with it.
 - **`resumed_builder_told`**: a resumed builder does not know which check the last one left green, and would run it whole again.
   - `builder-checks` and `crate-checks` answer for the whole first tier. `rust-test` is a part of it, and `decide`, `plan-delta` and
     `process-refs` test no code, so after a green of theirs the check the hand-in asks is still to run.

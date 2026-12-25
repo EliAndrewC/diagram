@@ -50,6 +50,7 @@ o=$(cd "$C" && "$PULL" 5 2>&1); rc=$?
 check "a queue with uncommitted work: exit 2" 2 "$rc"
 check "...naming it still running" yes "$(grep -qF "$D/.worktrees/queue-5 has uncommitted work" <<<"$o" && echo yes || echo no)"
 
+# Asserts WAIT_BOUNDED_BY_PRODUCER.verify_wait_ends.
 echo "2. verify_wait.sh: the link in the common directory, read from the coordinator's worktree"
 echo "gate green" > "$D/.git/verify-gate-1.log" && ln -sfn "$D/.git/verify-gate-1.log" "$D/.git/verify-gate.log"
 o=$(cd "$C" && "$WAIT" 2>&1); rc=$?

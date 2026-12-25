@@ -140,3 +140,13 @@
 - **Reopens**: a message reaching sessions unheld: more than 0 of the last 50 commits on `develop` changing
   `docs/records/guard-messages.tsv` (a GUESS) recording a wording first rendered by a suite case added after its guard's
   message changed.
+
+## The one-line repeat of a standing block placed here (2026-12-25, S89)
+
+- **Weighed**: this ident, `SESSION_SET_DOWN_CHECKED` or `LIVE_RUN_NOT_ABANDONED` for the general form in
+  `rust/guard/shared/base/src/once.rs` (451 T171), which no card stated.
+- **Taken**: this ident, `repeat_shortened`: it bounds what a message costs the session that reads it, whichever guard sends it. No
+  behavior changed.
+- **Rejected**: `SESSION_SET_DOWN_CHECKED`: its `said_once` is silent on a repeat since 451 T183, one guard's own choice.
+- **Rejected**: `LIVE_RUN_NOT_ABANDONED`: it uses the form and does not decide it.
+- **Reopens**: a session that acted wrongly on a one-line repeat because it no longer held the full text.

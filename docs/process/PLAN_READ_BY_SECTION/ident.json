@@ -14,6 +14,7 @@
     {"kind": "event", "case": "the Read tool's cap for one call changes, the md-size bar changes, or a tool that needs one task is found reading every part"}
   ],
   "enforcement": [
+    {"kind": "tool", "what": "rust/guard/builders/src/guards/builder_confine_hooks/plan.rs refuses a builder's direct read of its plan file"},
     {"kind": "tool", "what": "rust/guard/shared/records/src/features/archive.rs cuts the two records, writes the index and the note, and reads one task's parts"},
     {"kind": "tool", "what": "rust/gate/crates/plan/src/plan/split.rs cuts the plan review's closed entries"},
     {"kind": "tool", "what": "rust/guard/shared/records/src/features/archive/merge.rs merges two branches' archives"}
@@ -22,6 +23,8 @@
     {"kind": "tool", "what": "the parts and the flat records that stand past their bounds, and the largest note, counted by the commands in a run's commands.txt"}
   ],
   "untested_by_design": [
+    {"tests": "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs", "why": "the same guard's other operations (the tree's confinement, the read bar, the light tree, the long make in the foreground), which no rule of this card holds; direct_read_refused's are asserted beside them"},
+    {"tests": "tests/hooks/test-builder-confine-hooks.sh", "why": "the same guard's other operations (the tree's confinement, the read bar, the light tree, the long make in the foreground), which no rule of this card holds; direct_read_refused's are asserted beside them"},
     {"tests": "rust/gate/crates/plan/src/plan/split/tests.rs", "why": "an open feature's plan.md, a heading's own ids and the split of a request.md"},
     {"tests": "rust/gate/crates/plan/src/plan/tests.rs", "why": "the plan gate's verbs and its refusals; the archive verb's test asserts which sections move, not the cut"},
     {"tests": "rust/gate/crates/plan/src/plan/tests/", "why": "the plan review, its checklist and bundles, the open plan's parts, and how a section is printed"},

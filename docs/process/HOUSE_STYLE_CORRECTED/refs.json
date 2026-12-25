@@ -187,6 +187,7 @@
     "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/refs.json",
     "docs/process/MAP_KINDS_NAMED_IN_WORDS/history.md",
     "docs/process/MAP_KINDS_NAMED_IN_WORDS/refs.json",
+    "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
@@ -407,6 +408,10 @@
     {
       "file": "Makefile",
       "rule": "HOUSE_STYLE_CORRECTED.exemption_replayed"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "rule": "HOUSE_STYLE_CORRECTED.spec_commit_read"
     },
     {
       "file": "docs/records/measurements/2026-12-24/citation-trials/GM_SOURCE_BLOCKS_UNEDITABLE.md",

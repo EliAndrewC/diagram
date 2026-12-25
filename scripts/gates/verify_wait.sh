@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # TOOL_RECORD: it reads and prints the gate's own run log - that log, and make verify's run in the event log, are where its runs are seen (feature 406 T03, D162)
+# PROCESS: WAIT_BOUNDED_BY_PRODUCER.verify_wait_ends
 # verify_wait.sh - wait for the gate `make verify` started to end, reading ITS OWN log, and print its verdict.
 #
 # `make verify` starts its gate detached, so the harness tracks no run and nothing wakes the session when it ends. Its log
@@ -22,6 +23,7 @@ fi
 # THE RUN ENDS WHEN ITS WRITER DOES, not at the first verdict-shaped line: the gate's preflight prints its own `make quick`
 # verdict ("verification-state: green-local (quick)") long before the gate's, and a wait on that line ended mid-gate
 # (feature 385, the first run of this script). So wait until nothing holds the log open, then read the whole log.
+# GUESS: 90 minutes, no source gives the size.
 deadline=$(( $(date +%s) + ${VERIFY_WAIT_S:-5400} ))
 while [ -n "$(fuser "$log" 2>/dev/null)" ]; do
   if [ "$(date +%s)" -ge "$deadline" ]; then

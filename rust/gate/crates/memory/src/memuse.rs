@@ -26,6 +26,7 @@ use serde_json::Value;
 // and 5.19 GiB with both runners idle. In the samples it was set from, the peak of the 15 minutes after any reading up to 7.0 GiB,
 // with one more tree's 0.30 GiB, stayed at or under 8.61 GiB, and memguard kills a process at 9.3 GiB. Too few samples reached
 // above 7.0 GiB to judge a higher share, and 0.6 refused work at 4.76 GiB in use.
+// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted
 pub const REFUSE_FRAC: f64 = 0.7;
 // How old the samples file may be, in seconds, for its newest row to be the reading. GUESS: six of the sampler's ten-second
 // samples, so that one slow `host-diag` call does not drop the shared figure, while a stopped sampler's last reading is not taken
@@ -42,6 +43,7 @@ pub const GIB: f64 = 1_073_741_824.0;
 // readings stood past it on about 1 to 2% of the samples at 2 or 3 trees held, against 26 to 31% with 1.6e9 reserved
 // (`docs/process/process-decisions.md`, "The memory line reserves less than the runners' whole peaks; the count is not the peak's
 // lever").
+// PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted
 pub const RESERVE_BYTES: u64 = 970_000_000;
 // The clone's samples file, under the git common directory.
 pub const SAMPLES: &str = "l7r-events/samples/mem-samples.jsonl";
@@ -256,6 +258,7 @@ mod tests {
             .as_secs()
     }
 
+    // Asserts DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted.
     #[test]
     fn own_use_is_anon_and_kernel_against_a_numbered_cap_and_its_lines_are_read() {
         let t = TempDir::new("memuse-own");
@@ -296,6 +299,7 @@ mod tests {
         assert_eq!(gib(3 << 29), "1.50");
     }
 
+    // Asserts DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted.
     #[test]
     fn a_fresh_samples_row_gives_the_shared_use_and_a_stale_or_unread_one_the_own() {
         let t = TempDir::new("memuse-row");
@@ -335,6 +339,7 @@ mod tests {
         );
     }
 
+    // Asserts DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted.
     #[test]
     fn each_runner_s_peak_is_reserved_less_what_its_session_holds() {
         // would catch: a line that leaves no room for what an idle runner will take once it works

@@ -102,3 +102,13 @@
     the same words joined the same run 1,097 times, read an end 356 times and found another run 104 times; whether the code had moved in
     those 104 was not read.
 - **Reopens**: a rule of the stand-in found in the code that neither this card nor `EXPENSIVE_RUN_NOT_REPEATED`'s holds.
+
+## A builder's long make put in the foreground, placed here (2026-12-25, S89)
+
+- **Weighed**: this ident, `BUILDER_STOPS_READY_TO_LAND` or `STATIC_RUNS_PER_TASK` for `background.rs`'s rewrite (468 T263), which no card
+  stated.
+- **Taken**: this ident, `long_make_foreground`: it too says how a long run and the call that asked for it are kept together. No behavior
+  changed.
+- **Rejected**: `BUILDER_STOPS_READY_TO_LAND`: its `background_held` holds the end of a turn, not the call.
+- **Rejected**: `STATIC_RUNS_PER_TASK`: its `foreground_closing_refused` is about the closing checks, and points the other way.
+- **Reopens**: the harness no longer stopping a background call at 10 minutes.

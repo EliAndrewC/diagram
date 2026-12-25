@@ -10,6 +10,7 @@ fn bash(cmd: &str) -> Vec<String> {
     read("Bash", &json!({ "command": cmd }))
 }
 
+// Asserts PLAN_READ_BY_SECTION.direct_read_refused.
 #[test]
 fn a_plan_file_is_plan_md_plan_done_md_or_one_under_archive_plan_done() {
     assert!(is_plan("specs/472-x/plan.md"));
@@ -20,6 +21,7 @@ fn a_plan_file_is_plan_md_plan_done_md_or_one_under_archive_plan_done() {
     assert!(!is_plan("specs/472-x/myplan.md.bak"));
 }
 
+// Asserts PLAN_READ_BY_SECTION.direct_read_refused.
 #[test]
 fn the_read_tool_reads_a_plan_file_whole_or_in_part() {
     let p = "/nowhere/specs/472-x/plan.md";
@@ -36,6 +38,7 @@ fn the_read_tool_reads_a_plan_file_whole_or_in_part() {
     .is_empty());
 }
 
+// Asserts PLAN_READ_BY_SECTION.direct_read_refused.
 #[test]
 fn the_grep_tool_reads_a_plan_file_only_for_its_content() {
     let p = "specs/472-x/plan.md";
@@ -49,6 +52,7 @@ fn the_grep_tool_reads_a_plan_file_only_for_its_content() {
     assert!(read("Glob", &json!({"pattern": "**/plan.md"})).is_empty());
 }
 
+// Asserts PLAN_READ_BY_SECTION.direct_read_refused.
 #[test]
 fn a_shell_reader_s_file_operand_is_a_read() {
     let p = "specs/472-x/plan.md";
@@ -77,6 +81,7 @@ fn a_shell_reader_s_file_operand_is_a_read() {
     }
 }
 
+// Asserts PLAN_READ_BY_SECTION.direct_read_refused.
 #[test]
 fn naming_a_plan_file_without_reading_it_is_no_read() {
     for cmd in [
@@ -116,6 +121,7 @@ fn naming_a_plan_file_without_reading_it_is_no_read() {
     }
 }
 
+// Asserts PLAN_READ_BY_SECTION.direct_read_refused.
 #[test]
 fn plan_section_serves_its_own_feature_s_plan_where_a_heading_opens_with_its_task() {
     let dir = TempDir::new("guard-plan-served");
@@ -160,6 +166,7 @@ fn plan_section_serves_its_own_feature_s_plan_where_a_heading_opens_with_its_tas
 
 // Catches a grep taken for headings alone because its pattern opens `^#`, though a branch of its alternation matches any line: each
 // top-level branch must open `^#`, a group's `|` inside one branch.
+// Asserts PLAN_READ_BY_SECTION.direct_read_refused.
 #[test]
 fn a_heading_grep_s_every_alternative_must_open_at_a_heading() {
     let p = "specs/481-x/plan.md";
@@ -182,6 +189,7 @@ fn a_heading_grep_s_every_alternative_must_open_at_a_heading() {
 
 // A glob reads plan.md's matching lines without naming it, and a recursive search of the feature's directory, or of `specs/`, reads them as
 // well: each is a read of the plan file it reaches.
+// Asserts PLAN_READ_BY_SECTION.direct_read_refused.
 #[test]
 fn a_glob_or_a_recursive_search_of_a_spec_directory_reads_its_plan() {
     for (cmd, file) in [
@@ -237,6 +245,7 @@ fn a_glob_or_a_recursive_search_of_a_spec_directory_reads_its_plan() {
     }
 }
 
+// Asserts PLAN_READ_BY_SECTION.direct_read_refused.
 #[test]
 fn the_grep_tool_s_search_of_a_spec_directory_reads_its_plan() {
     let grep = |path: &str, glob: &str| {
@@ -279,6 +288,7 @@ fn the_grep_tool_s_search_of_a_spec_directory_reads_its_plan() {
     );
 }
 
+// Asserts PLAN_READ_BY_SECTION.direct_read_refused.
 #[test]
 fn plan_section_serves_a_glob_that_reaches_its_own_feature_s_plan() {
     let dir = TempDir::new("guard-plan-served-glob");
@@ -303,6 +313,7 @@ fn plan_section_serves_a_glob_that_reaches_its_own_feature_s_plan() {
 
 // A plan rolled over into `plan/` parts: a part is a plan file, a search of the parts' directory reaches it, and plan-section serves a task
 // whose heading stands in a listed part.
+// Asserts PLAN_READ_BY_SECTION.direct_read_refused.
 #[test]
 fn a_rolled_over_plan_s_part_is_a_plan_file_served_where_its_task_s_heading_stands() {
     assert!(is_plan("specs/477-x/plan/01-t01-to-t31.md"));
@@ -335,6 +346,7 @@ fn a_rolled_over_plan_s_part_is_a_plan_file_served_where_its_task_s_heading_stan
 
 // A plan file holding no task's section - plan.md where it is only the parts' map, a design part - is read freely, as plan-section prints
 // nothing of it; a section, a stub among them, and a search reaching one stay refused.
+// Asserts PLAN_READ_BY_SECTION.direct_read_refused.
 #[test]
 fn a_plan_file_with_no_task_section_is_read_freely_and_a_section_is_not() {
     let dir = TempDir::new("guard-plan-map");

@@ -114,7 +114,7 @@ fn refused(got: &[Answer], words: &str) -> bool {
     matches!(got, [Answer::Refuse(t)] if t.contains(words))
 }
 
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
 fn nothing_is_refused_with_no_gate_running_here() {
     let w = world("idle");
@@ -131,7 +131,7 @@ fn nothing_is_refused_with_no_gate_running_here() {
 }
 
 // The refusal says the escape and its bar, and nothing its reader does not need.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
 fn the_refusal_names_the_escape_and_its_bar_and_nothing_spare() {
     let w = world("wording");
@@ -144,7 +144,7 @@ fn the_refusal_names_the_escape_and_its_bar_and_nothing_spare() {
     assert!(!refused(&refusal, "its exit is the notification") && !refused(&refusal, "plan D13"));
 }
 
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
 fn a_running_gate_refuses_a_change_it_would_see() {
     let w = world("gate");
@@ -208,7 +208,7 @@ fn a_running_gate_refuses_a_change_it_would_see() {
 // A commit in another tree moves that tree's HEAD and index, which this gate never compares. A git commit or add, and a
 // make that writes a tracked record, are held only where the walk places them in the gated tree, or cannot place them;
 // and a file under the tree's `.git`, such as a builder's handoff, is no file of the tree.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
 fn a_commit_in_another_tree_is_not_held() {
     let w = world("other-tree");
@@ -262,7 +262,7 @@ fn a_commit_in_another_tree_is_not_held() {
 // A commit, an add or a record-writing make is held in any tree where a gate runs that the walk places it in, so that
 // `git -C <the gated tree> commit` sent from another tree is; a command the walk cannot place is held only in the tree
 // it stands in.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
 fn a_commit_sent_into_a_gated_tree_from_another_is_held() {
     let w = world("into-gated");
@@ -307,7 +307,7 @@ fn a_commit_sent_into_a_gated_tree_from_another_is_held() {
 
 // An Edit, a Write or a shell write sent into a gated tree from a session standing in another is judged by the tree its
 // target lands in: the file's for an Edit or a Write, the walk's place for a shell write.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
 fn a_write_sent_into_a_gated_tree_from_another_is_held() {
     let w = world("write-into-gated");
@@ -373,7 +373,7 @@ fn a_write_sent_into_a_gated_tree_from_another_is_held() {
 // `make --no-print-directory done NO_CUTOFF=1` standing in it. A commit, an Edit and a `make task-add` in the first are
 // let through while the lane's gate runs; the same aimed into the lane's tree are held, the task-add too, since it
 // writes the feature's `plan.md`, which the gate's tree check sees.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
 fn the_clone_writes_while_the_lane_trees_gate_runs() {
     let w = world("lane");
@@ -435,7 +435,7 @@ fn the_clone_writes_while_the_lane_trees_gate_runs() {
     }
 }
 
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
 fn what_the_gate_does_not_see_passes() {
     let w = world("unseen");
@@ -473,7 +473,7 @@ fn what_the_gate_does_not_see_passes() {
 
 // The tree check is asked of the launcher by `bash`, not by its `#!/usr/bin/env bash`, which costs 2.5 ms a call; so a
 // launcher with no shebang and no exec bit still answers.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
 fn the_tree_check_is_asked_of_the_launcher_by_bash_not_its_shebang() {
     let w = world("unseen-bash");
@@ -505,7 +505,7 @@ fn a_gate_not_built_skips_the_tree_check() {
     ));
 }
 
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
 fn the_escape_needs_a_reason() {
     let g = world("escape-gate");
@@ -535,7 +535,7 @@ fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
 // A `git commit` or a `make tick` after many `git` or `make` words. A pattern that tried every trigger to its segment's
 // end would take time in the square of their count (24 s on 100 KB); the git pattern is tried once a segment, from its
 // start.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
 fn a_write_after_many_triggers_is_seen_in_linear_time() {
     let git = format!("{}; git commit -m x", "git x ".repeat(20_000));
@@ -555,7 +555,7 @@ fn a_write_after_many_triggers_is_seen_in_linear_time() {
 // `&`, `|` and apostrophes. At the hook the append has not run, so the tree check calls the commit unseen; the
 // command's own append must still be judged, since the gate sees it. The stand-in answers as the real check does: the
 // tree as it stands unmoved, a write of the file seen.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
 fn a_commit_after_its_own_write_in_one_command_is_held() {
     let w = world("heredoc-line");
@@ -584,7 +584,7 @@ fn a_commit_after_its_own_write_in_one_command_is_held() {
 // A `git commit` in a heredoc's body, or with git spelled in quotes, is held (the tree moved, the stand-in's default).
 // A body may be run by a shell reading it, a pipe, a substitution or a script it writes, so the guard fails closed; and
 // `shell_write`, which leaves git's `commit` and `add` to the commit check, does not let a quoted git through.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
 fn a_commit_in_a_heredoc_body_or_spelled_in_quotes_is_held() {
     let w = world("heredoc-body");
@@ -606,7 +606,7 @@ fn a_commit_in_a_heredoc_body_or_spelled_in_quotes_is_held() {
 // A `git commit` only in the text of a heredoc `cat` writes to a file no part of the command runs, or of a commit's `-F
 // -` message, is no commit (the tree moved, the stand-in's default). Every form whose body runs, or whose shape the
 // reader cannot tell, stays held.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
 fn a_commit_only_in_a_heredocs_text_passes() {
     let w = world("heredoc-text");
@@ -648,7 +648,7 @@ fn a_commit_only_in_a_heredocs_text_passes() {
 }
 
 // `inert`'s method form by form: each body it blanks, and each shape it leaves the command whole for.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
 fn the_inert_method_blanks_only_what_it_can_read() {
     let read = super::inert::text_read;
@@ -702,7 +702,7 @@ fn the_inert_method_blanks_only_what_it_can_read() {
 // before `inert` judges the heredoc's reader. A variable the shell may not hold at its use (assigned twice, in a
 // subshell, a pipeline or after `&&`, not a literal, used before it is set, or a name a program reads, as `PATH`) is
 // not read, and the command stays held.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
 fn a_variable_assigned_a_literal_earlier_is_read_as_that_literal() {
     let read = super::inert::text_read;
@@ -764,7 +764,7 @@ mod shell;
 // tree's: a file of the coordinator's tree is no file of the main checkout's gate, which never sees inside a tree
 // nested in it. Told by the path's prefix alone, the coordinator's own edits would be refused while a `make done` ran
 // in the main checkout. A gate in the lane's nested tree still holds what lands there, wherever it is sent from.
-// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
 fn in_the_develop_branch_layout_a_write_is_its_nearest_tree_s() {
     let w = world("layout");
