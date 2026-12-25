@@ -40,6 +40,8 @@ he found it saying a thing twice, or counting work that was not at that stage or
   - 300 parts the days: by this count 2026-12-18 to 12-22 took 233, 280, 286, 246 and 255 turns, and the two days before he spoke 529 and
     654. The busiest ordinary day is 14 under it, so an ordinary day may pass it now and then.
   - It wakes nobody, because each wake would be one more turn.
+  - The line no longer shows it. The GM reads the line for the work under way, and wants the count kept for the tools and for
+    another day's template.
   - A turn is whatever starts the model: a message, the end of a command or an agent, a hook's notice, a Stop held and sent back,
     another session's message, or the session's own scheduled check. A notice taken in while a turn runs starts none.
   - A day is the machine's local day. With no watchdog running the count stands still, and catches up when one starts.
