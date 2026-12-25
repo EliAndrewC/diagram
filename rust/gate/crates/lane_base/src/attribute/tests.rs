@@ -671,20 +671,41 @@ fn an_audit_register_row_naming_its_file_routes_to_the_change_adding_it() {
     );
 }
 
-// Only a crate's red `test` line names crates the correctness tier probes on `develop` alone; a crate's red line of any other
-// step names none.
+// A crate's red `test` or `build` line names the crates the correctness tier probes on `develop`; its red line of any other step names
+// none, and `tested_crates` a `test` line's alone.
 #[test]
-fn only_a_crate_s_red_test_line_names_crates_to_probe() {
+fn only_a_crate_s_red_test_or_build_line_names_crates_to_probe() {
     let (a, b) = ("2026-11-28T03:01:00.000Z", "2026-11-28T03:02:00.000Z");
     let events = [
         phase("test", 101, a, b, "/lane", &["rust/guard"]),
         phase("format", 1, a, b, "/lane", &["rust/gate"]),
+        phase("build", 1, a, b, "/lane", &["rust/hooks"]),
     ];
     let found = reds(&events, SPAN, &at("/lane"), "");
+    let build = found.iter().find(|r| r.unit.ends_with(" build")).unwrap();
+    assert_eq!(build.probed_crates(), ["rust/hooks"]);
+    assert!(build.tested_crates().is_empty(), "{found:?}");
     let test = found.iter().find(|r| r.unit.ends_with(" test")).unwrap();
     assert_eq!(test.tested_crates(), ["rust/guard"]);
+    assert_eq!(test.probed_crates(), ["rust/guard"]);
     let format = found.iter().find(|r| r.unit.ends_with(" format")).unwrap();
     assert!(format.tested_crates().is_empty(), "{found:?}");
+    assert!(format.probed_crates().is_empty(), "{found:?}");
+}
+
+// A failing test's file, and a path its message names, say the test's file; a path a shell check's finding names, and a crate's red, none.
+#[test]
+fn a_failing_test_s_units_name_its_file_and_a_check_s_finding_none() {
+    let out = "thread 't' panicked at guard/src/x.rs:1:1:\nsee docs/a.md\n\npipe-race: scripts/b.sh:6: x\nhooks-test FAILED: pipe-race\n";
+    let found = reds(&[], SPAN, &at("/lane"), out);
+    let file = |unit: &str| {
+        let red = found.iter().find(|r| r.unit.starts_with(unit)).unwrap();
+        red.test_file().map(str::to_owned)
+    };
+    let test = Some("rust/guard/src/x.rs".to_owned());
+    assert_eq!(file("rust/guard/src/x.rs test"), test);
+    assert_eq!(file("docs/a.md named by"), test);
+    assert_eq!(file("scripts/b.sh named by"), None);
 }
 
 // A `push-checks` first-pass row red in spec-lint alone is one a fix-up's one pass fixes, read by its refusing rows though its

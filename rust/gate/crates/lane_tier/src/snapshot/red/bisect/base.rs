@@ -38,21 +38,31 @@ pub(super) fn under(t: &Tier, snap: &Snap, with: &With, found: usize) -> Result<
         .filter(|l| l["event"] == "run" && l["id"] == snap.id)
         .collect();
     let rests = found == 0 || runs.iter().any(|r| r["k"] == found && r["same"] == snap.d);
-    // the runs of `develop` that ask this: not the hook suites' alone (`before`), and none with a repair applied
-    let passed = |r: &&Value| {
-        let asks = r["k"] == 0 && r["before"] == false && r["repaired"] == Value::Array(Vec::new());
-        asks && (r["code"] == 0 || r["another"] == true)
-    };
-    if !rests || runs.iter().any(passed) {
+    if !rests || asked_already(t, snap) {
         return Ok(None);
     }
     own(t, snap, with)
 }
 
+// Whether a run of `develop` for this snapshot was not red in its red already. The hook suites' own (`before`) and one with a repair
+// applied do not ask it.
+pub(super) fn asked_already(t: &Tier, snap: &Snap) -> bool {
+    log::read(t.common).iter().any(|r| {
+        let develops = r["event"] == "run" && r["id"] == snap.id && r["k"] == 0;
+        let asks = r["before"] == false && r["repaired"] == Value::Array(Vec::new());
+        develops && asks && (r["code"] == 0 || r["another"] == true)
+    })
+}
+
+// The checks the snapshot is red in.
+pub(super) fn red_checks(t: &Tier, snap: &Snap) -> Vec<String> {
+    let red = t.checks.iter().filter(|c| snap.red.contains(c));
+    red.cloned().collect()
+}
+
 // `develop` run in the snapshot's red checks: its own red, or none where it is not red in the snapshot's red.
 fn own(t: &Tier, snap: &Snap, with: &With) -> Result<Option<Own>, End> {
-    let red_checks = t.checks.iter().filter(|c| snap.red.contains(c));
-    let checks: Vec<String> = red_checks.cloned().collect();
+    let checks = red_checks(t, snap);
     // no repair, which mends a change `develop` lacks; and run, not answered by the search's store, which begins with it green
     let with = With {
         repairs: &[],
@@ -89,7 +99,7 @@ fn own(t: &Tier, snap: &Snap, with: &With) -> Result<Option<Own>, End> {
 }
 
 // How many cures the last run of the snapshot's bisection had applied, by its `run` line.
-fn applied(t: &Tier, snap: &Snap) -> usize {
+pub(super) fn applied(t: &Tier, snap: &Snap) -> usize {
     let lane = log::read(t.common);
     let last = lane
         .iter()
