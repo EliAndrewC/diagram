@@ -118,3 +118,9 @@ The move (T13) was held until he had reviewed the types of work (495 T43); he ha
 > Oh, yeah. Also what does it mean filings promoting since 11:57 in my status line? Like, it says testing. Does that mean that when we file new tasks, that that kicks off the compiler to run tests as part of the promotion? Surely that shouldn't be a thing that we do. We should add that to the promotion cleanup feature as a really high priority thing to fix, like maybe the first thing that we fix.
 
 (the GM, 2026-12-25, at about 12:00 PM ET; copied from feature 525's request, whose first item this is; built as standalone task S1524)
+
+## 2026-12-25: closed features may stay in the old format
+
+12:57 PM ET, on the old task lists still standing in features:
+
+> I actually don't care that much about the the old closed features or anything like that. The closed ones if those stay in the old format, I don't care. I mean, whatever, whatever's easier is fine, 'cause legacy stuff doesn't... honestly probably shouldn't be updated every time we make a change, 'cause that's a little crazy. And if that means that we can't use all of our tools for all time to look at all features, that's okay, 'cause we can look at old features by hand in the cases where we absolutely need to. And whatever. I don't think that that'll be a big deal either way.
