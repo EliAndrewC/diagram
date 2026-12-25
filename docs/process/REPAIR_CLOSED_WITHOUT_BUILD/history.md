@@ -71,3 +71,11 @@
   - `measurements/results/2026-12-25T07-20-38Z/` - 198 of 714 repairs closed without a build from 2026-11-30 to 2026-12-24, 117 of them
     fix-ups whose batch had ended and 60 on their change standing; none of those 60 changes was ejected again afterwards.
 - **Reopens**: a way to close a repair found in the code that this card does not hold.
+
+## An ended batch's fix-up tree (2026-12-17, 477 T636; placed by S88)
+
+- **Weighed**: the tree left to the session to release, or freed by the command that ends the batch.
+- **Rejected**: the session: lane-551's stood held about 40 minutes with no builder in it while repairs waited (477 T636).
+- **Taken**: `ended_fixup_tree_freed`, here and not in `BUILDER_TREES_FROM_POOL`, which says where trees come from and which are dropped: the
+  tree goes because its repair is closed, so it is weighed with `fixup_ends_with_batch`.
+- **Reopens**: work lost with a tree freed so, or a tree still held after its batch ended with no reason said.

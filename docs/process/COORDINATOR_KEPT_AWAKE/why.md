@@ -81,12 +81,11 @@ rule here is either one or a check that one runs. No one layer sees every case.
   lane's runner hands the work out, only once the runner has not filled the tree in 10 minutes, a GUESS, and has no brief under way, the
   wake naming what refused it; a light tree only where fewer than their count work and none was taken for an hour, a GUESS), a dispatch the
   lane owes, open owed items with nothing running - and a builder tree held 10 minutes (GUESS, past the seconds from a brief to its
-  builder's launch) with no live builder, which no Stop rule asks. It steps the lane-wait's own wait too, so the lane's lines need no second
-  process. It wakes on a finding only once the session has written nothing for 60 s (GUESS, within the 30 s to two minutes the GM ruled),
-  since a turn re-reads the whole context and a session at work has begun what it would be woken for; the lane's owed lines wake it at once,
+  builder's launch) with no live builder, which no Stop rule asks. It does the lane-wait's work too. It wakes on a
+  finding only once the session has written nothing for 60 s (GUESS, within the 30 s to two minutes the GM ruled),
+  since a session at work has begun what it would be woken for; the lane's owed lines wake it at once,
   as the wait did, since a held line could be lost to a busy session's next prompt. A held tree whose builder ended with its report written
-  and nothing left is freed by the watch itself, which goes on; only what no automation can do wakes the session. The coordinator's
-  session's start and each Stop start it (`coordinator_alone`), its lock allowing one, so it stands again after each wake or death. Each
+  and nothing left is freed by the watch itself, which goes on; only what no automation can do wakes the session. Its lock allows one. Each
   wake is judged correct where within 10 minutes (GUESS) the session closed an owed item, briefed a builder, filed a task or made the
   dispatch named; `make watchdog-report` prints the share. No token passes it: a session woken wrongly does nothing. A start that fails says
   nothing, so a loop outside every session asks too: `STALLED_SESSION_MARKED.lane_watchdog_watched`. Do instead: end the turn, which starts
@@ -105,6 +104,8 @@ rule here is either one or a check that one runs. No one layer sees every case.
   promotion's usual checks or more. Builds that count more places than others starve them. The line says what the run spent its time on. A
   hold silences its own tier's lines, never the compiler places'. Do instead: the command it gives. Its limit: with fewer than 3 (GUESS)
   green runs there is no median and no line.
+- **`lane_stall_said`: a quiet wait holds the heartbeat back while the runners live.** The 20 minutes are meant to outlast an ordinary red's
+  search and eject. A red someone deals with needs no one woken. Do instead: file the red's repair, or ask the arbiter.
 - **`still_command_said`: a hung command keeps its agent waiting with nothing to say so.** Passed over are the `make` targets that wait by
   design, `WAITERS` in `watchdog/still.rs`: `lane-wait`, `watchdog`, `wait-for`, `owe`, `wait-reply`. Why no other command is there is
   unexplained. The 20 minutes are meant to outlast a compile's wait for its turn, unmeasured. Do instead: run the kill the line gives, or
@@ -118,7 +119,7 @@ rule here is either one or a check that one runs. No one layer sees every case.
   and a hold is the reason only where no runner lives and the tier has not run since it was placed. Such a hold, or a repair in work, is
   named once as held on purpose. The 3 minutes are past the ordinary: of 392 gaps between batches the median was 28 s and the 95th
   percentile 130 s. Do instead: act on what the line names, the lock's holder, the dead runner or the repair nobody works. Its limit: a red
-  whose search has stopped with no line reads as in test, and is `watchdog_idle_wake`'s.
+  whose search has stopped with no line reads as in test, and is `lane_stall_said`'s.
 - **`research_idle`: an empty research place showed nowhere, so the GM saw it first.** This line says where the runner's hand-out
   (`POOL_TREES_KEPT_BUSY.runner_dispatches`) fails. Do instead: the command it prints. Its limits: a wait in words it does not know reads as
   none, and an idle session counts as at work.

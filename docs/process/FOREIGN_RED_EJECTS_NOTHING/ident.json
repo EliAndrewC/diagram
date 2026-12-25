@@ -21,6 +21,9 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/lane_batch/src/run/attempt/tests.rs", "why": "how an attempt's end is read, routed and logged: its red, its refusals, a hold and a wind-down; the rule is stated where it is asserted"},
+    {"tests": "rust/gate/crates/lane_batch/src/run/gate_lock/tests.rs::a_git_that_cannot_name_the_tree_s_git_dir_is_asked_again_never_read_as_an_empty_path", "why": "git asked again for the path of the lock, before any gate is refused by it"},
+    {"tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/review/gate/tests.rs", "why": "a gate beside a tier review read as red or green, and its units joined to the review's; the rule is stated where it is asserted"},
     {
       "tests": "rust/gate/crates/lane_base/src/attribute/tests.rs",
       "why": "how a red's units are read and placed on the changes; the card rules only a row that names none"

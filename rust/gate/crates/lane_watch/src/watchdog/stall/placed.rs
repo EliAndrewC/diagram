@@ -39,6 +39,7 @@ pub fn placings(tree: &Path) -> Vec<String> {
 }
 
 // The first of `placings` that names snapshot `id`; none for an id the tier's line did not give (`?`).
+// PROCESS: COORDINATOR_KEPT_AWAKE.lane_stall_said
 #[must_use]
 pub fn by<'a>(placings: &'a [String], id: &str) -> Option<&'a str> {
     if id == "?" {

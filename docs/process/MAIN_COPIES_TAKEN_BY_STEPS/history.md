@@ -42,3 +42,13 @@
   - `measurements/results/2026-12-25T07-30-00Z/` - 13 takings of main logged since the steps landed: none held a copy, 7 were taken and 6
     stopped on commits main alone held.
 - **Reopens**: a rule of the steps found in the code that this card does not hold.
+
+## One conflict with main, two repairs (2026-12-03 and 2026-12-07, 468 T136, 477 T136; placed by S88)
+
+- **Weighed**: a batch held only for a taking of main's current tip, or for one of any tip.
+- **Rejected**: the current tip alone: main moved while an earlier taking stood open, the lane filed r339 beside promotion's r340, and a builder
+  spent 13 minutes on what r340's merge had answered (477 T136).
+- **Taken**: `one_conflict_one_repair`, here since it is weighed again with `own_commits_merged`, which files the repair.
+- **Rejected**: `REPAIR_CLOSED_WITHOUT_BUILD`: its `same_red_kept_once` closes a second repair already filed.
+- **Rejected**: `LANE_CARRIED_PAST_A_STICK`: its `stalled_main_owned` begins where this wait goes on too long.
+- **Reopens**: a second repair filed for a conflict that a taking had open, or a batch held by a taking that brought nothing.

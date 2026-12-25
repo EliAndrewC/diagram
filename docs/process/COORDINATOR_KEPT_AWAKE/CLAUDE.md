@@ -28,6 +28,9 @@ The coordinating session never ends a turn with work owed and nothing set to wak
 - `progress_judged`: the watchdog also says, then hourly, a promotion check or validation batch that has run 3 times (GUESS) the
   median of its tier's last ten (GUESS) green runs and at least 30 minutes (GUESS); `develop` or `main` unmoved an hour (GUESS) with
   work queued for it; and live builds that read different counts of compiler places. No escape.
+- `lane_stall_said`: the watchdog also says, then hourly, a promotion check red for 20 minutes with nothing ejected and no repair filed; a
+  hand-in an hour short of `develop`; and hand-ins queued with no batch open and the lane's work unmoved for 30 minutes (each a GUESS).
+  A red that a later snapshot has replaced, or that an open task or a recorded ruling of the arbiter's names, is not said.
 - `still_command_said`: the watchdog also says, then hourly, a command of any session's or agent's Bash tool whose whole process
   tree has for 20 minutes (GUESS) spent no CPU, written nothing and started or ended no process, with the kill to run. It kills
   nothing. No hold silences it; no escape.

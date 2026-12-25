@@ -11,5 +11,8 @@ A batch that puts a change out lands the rest on `main` as new commits, copies o
 - `one_commit_at_end`: the steps end in one merge commit of the two tips. Where main holds no copy, one merge is made and no steps.
 - `every_taking_asks`: `staging`'s taking of main, a batch's fix-up merged into `staging` and the lane's candidate all go by this. The
   candidate alone falls back to git's one merge where the steps stop.
+- `one_conflict_one_repair`: while a taking of main is under way, validation forms no batch on a `develop` that conflicts with main. It is
+  under way while `staging` holds a main that `develop` lacks, or the repair of a stopped taking of any tip of main is open. While
+  such a repair is open, no builder is offered the repair of a snapshot that did not merge with main.
 
 Nothing is refused, so there is no escape.

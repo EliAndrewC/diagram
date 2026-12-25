@@ -56,6 +56,7 @@ pub fn before_ticks(l: &Lane, id: &str, n: usize, line: &str, at: &str) -> Resul
 // refusal that waiting cannot cure. Both are the session's to answer and no change's red. So the runner stops with batch `id` open
 // at attempt `n` (its file `at`), and says its `line` (what is owed) and the session's commands. Read as a red, it would have the
 // batch bisected and a sound change blamed.
+// PROCESS: FOREIGN_RED_EJECTS_NOTHING.stop_after_green_is_no_red
 pub fn claims_stopped(
     l: &Lane,
     id: &str,
@@ -74,6 +75,7 @@ pub fn claims_stopped(
 // The green-gate stamp still refusing after green gates (`attribute::STAMP`). Its stale `areas` are what the gates it ran left
 // unstamped, which is the lane's own red and no change's. So the runner stops with batch `id` open at attempt `n` (its file `at`).
 // Read as a red that the record cannot place, it would have the batch halved and a sound change ejected.
+// PROCESS: FOREIGN_RED_EJECTS_NOTHING.stop_after_green_is_no_red
 pub fn stamp_refused(
     l: &Lane,
     id: &str,

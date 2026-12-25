@@ -65,3 +65,13 @@
   - `measurements/results/2026-12-25T06-38-00Z/` - over 79 commits of the ledger 184 rows became 263, none was removed and no status changed, so every item
     is still `UNCOVERED`.
 - **Reopens**: a rule of how the notes are kept found in the code that this card does not hold.
+
+## Measurement units are named in a bundle (2026-12-08, 484 T18; placed by S88)
+
+- **Weighed**: an ident's measurement units given whole, cut at a number of bytes, or named alone; and, once named, whether the agent may
+  open one (484 T18, commit e55b60ee7c; the fix-up of lane-310, commit ead2144280).
+- **Taken**: named alone and not opened, `measurement_units_named`. 484 T18 let the agent read a unit that an item turned on; the fix-up
+  took that out, so that the bundle and the agent's own file say the same.
+- **Rejected**: whole: two units of `BUILDER_CONTEXT_CAP` were 274,776 bytes of one bundle (commit e55b60ee7c).
+- **Rejected**: a cap in bytes, which would cut a unit in the middle of its figures.
+- **Reopens**: a ruling found wrong because a unit's figures, absent from the decision and `measurements.jsonl`, would have changed it.

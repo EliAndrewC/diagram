@@ -38,3 +38,9 @@ test reaches, a lint or a format, goes to the batch's one fix-up: one builder's 
   - A line naming no file, or a red that names a test or crate, cannot be read so. There, and where `develop` still stands at the
     snapshot, the lane's handling of any other red takes over.
 - `shared_growth_no_builders`: the growth is the changes' together, and what clears it is the file's roll-over, which is the session's.
+- `unrun_gate_is_no_red`: the refusal says nothing of the changes. Read as a red it is placed on none of them, so the batch is halved until a
+  change no gate judged is put out. Freed space or a holder's end answers it, and only the session can free more than the unused trees.
+  - The landing, a part of a search and the gate alone read it so. The gate beside a review is only a head start, so it is not waited for:
+    the landing gates again.
+- `stop_after_green_is_no_red`: the green has judged the changes, so a search of them can only blame a sound one. What is left is the
+  session's: run the claims round, or stamp the tree, then `make lane-start` resumes the batch.

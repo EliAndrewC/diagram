@@ -158,6 +158,7 @@ fn an_attempt_writes_its_run_line_and_a_push_line_where_its_gate_was_green() {
 }
 
 // A killed `make` and a gate the disk floor refused: the runner stopped, the batch open, nothing ejected, one `run` line.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.unrun_gate_is_no_red.
 #[test]
 fn a_make_killed_or_refused_by_the_floor_stops_the_runner_and_ejects_nothing() {
     for (code, output, said) in [
@@ -278,6 +279,7 @@ fn a_ledger_refusal_after_a_green_gate_runs_again_once_then_stops_the_runner() {
     assert!(b.entries().is_empty());
 }
 
+// Asserts FOREIGN_RED_EJECTS_NOTHING.stop_after_green_is_no_red.
 #[test]
 fn a_refusal_after_green_gates_the_lane_cannot_answer_stops_the_runner_never_ejecting() {
     let old = WRITER.replace(

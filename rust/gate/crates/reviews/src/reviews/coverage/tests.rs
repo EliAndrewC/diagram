@@ -219,7 +219,7 @@ fn the_covered_items_are_chosen_and_a_named_one_must_be_covered() {
         .contains("is split"));
 }
 
-// Asserts REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked.
+// Asserts REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked, REVIEWER_NOTE_NEVER_LOST.measurement_units_named.
 #[test]
 fn two_covered_items_and_a_stand_in_ident_bundle_together() {
     let d = world("cov-bundle");

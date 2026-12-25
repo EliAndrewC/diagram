@@ -132,6 +132,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S88 (528 SC-001: two classes of commit its survey dropped as a machine's hold decisions no card states)": {
+   "sha256": "a2c4ffa65b8942785fc038e973e857a4c076ed840eff87f8da62fd4c7bfcad47",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S88 Approach (checklist part A)": {
+   "sha256": "2a28f85d8e9c265109d883031e166d34738652abadf30aa83923dc4cb5672d19",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1071,6 +1083,143 @@
      "summary": "The missing test of make verify-wait's ceiling exit (4) is left to S101",
      "class": "within",
      "why": "The request asks for an owner or a citation, not for new tests; the plan states the exit behaves as the card says, so no defect is left."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S88 (528 SC-001: two classes of commit its survey dropped as a machine's hold decisions no card states)",
+    "### S88 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "S88-other-subjects",
+     "summary": "Only the 'lane' and 'chore: tiers' classes are read; the other subjects the filter dropped are left",
+     "class": "within",
+     "why": "The request names exactly these two classes."
+    },
+    {
+     "id": "S88-documents-only",
+     "summary": "Documents and comments alone, no tool's behavior changed",
+     "class": "within",
+     "why": "The request asks for reading commits and writing decisions on idents, nothing of a tool."
+    },
+    {
+     "id": "S88-standing-idents",
+     "summary": "Items 1-4: each rule found is placed on a standing ident by the placement checklist and cited at its code and tests",
+     "class": "within",
+     "why": "This is 'written on its ident'."
+    },
+    {
+     "id": "S88-settings-history",
+     "summary": "Item 5: three settings get history entries; validation, check-tier-checks and run-dispatch are left because their cards already state the values",
+     "class": "within",
+     "why": "The request asks only for decisions no card holds yet."
+    },
+    {
+     "id": "S88-findings-file",
+     "summary": "One line a decision with its outcome in LANE_AND_SETTINGS_GAP.jsonl, a commit that decides nothing ruled out with its reason, how.md updated, one stale pointer corrected",
+     "class": "within",
+     "why": "Serves SC-001's 'no finding lacks an outcome'; the pointer is to a rule in the same family and drops nothing asked."
+    },
+    {
+     "id": "S88-fixup-diffs-unread",
+     "summary": "Left: the diffs of the batch fix-ups whose message names no change of behavior were not read",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The request says the 99 lane commits are read and each decision no card holds is written. The plan gives no reason for leaving these, and nothing makes reading them impossible. It repeats the cause the task repairs: the survey dropped commits on what their subject said, and this drops them on what their message does not say, so a decision made in a diff and not named in the message stays on no card. Read those diffs and give each an outcome."
+    },
+    {
+     "id": "S88-settings-messages-unread",
+     "summary": "Of the 63 setting changes the plan says only subjects and file lists were read, plus the code of those that change what a tool does; messages were read for the lane commits alone",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The request says the 63 setting changes are read, on the same terms as the lane commits. A subject and a file list are not the commit: the value set is in the diff and any reason in the message body, and the plan's own goal is each decision with its reason. The Left line does not name this. Read the messages and changed values of the 63, or, if that was done or the bodies are empty, have the plan say so."
+    },
+    {
+     "id": "S88-promotion-rule-T96",
+     "summary": "The rule for hook suites missing from promotion is left to 528 T96",
+     "class": "within",
+     "why": "On the plan's word the decision is still written, by a named task of the same feature, so nothing asked is dropped. T96's text is not in the bundle and was not checked."
+    },
+    {
+     "id": "S88-A11-why-cuts",
+     "summary": "Phrases of COORDINATOR_KEPT_AWAKE/why.md that its card or the text beside them already says are cut to fit the byte bar",
+     "class": "within",
+     "why": "Only repeated wording goes, on the plan's word; no decision or reason is lost."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S88 (528 SC-001: two classes of commit its survey dropped as a machine's hold decisions no card states)",
+    "### S88 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "S88-fixup-diffs-read",
+     "summary": "The non-test code and settings lines of the batch fix-ups' diffs are read; their test lines are not",
+     "class": "within",
+     "why": "Round 1's finding is met: the fix-up diffs are no longer left unread. The depth the block quotes from the job file the task names is the diff where a tool's behavior changes, and a test line changes no tool's behavior."
+    },
+    {
+     "id": "S88-settings-read",
+     "summary": "Every subject, file list and message of both classes is read, and the value each settings commit changed; no settings commit has a message past its subject",
+     "class": "within",
+     "why": "Round 1's finding is met: the settings commits' messages are covered as the lane commits' are, and the request asks that the 63 be read."
+    },
+    {
+     "id": "S88-two-classes-only",
+     "summary": "The other subjects of the 3,124 the filter dropped are named as sites of the cause and not read here",
+     "class": "within",
+     "why": "The request names the 99 lane commits and the 63 setting changes, and no other class."
+    },
+    {
+     "id": "S88-documents-only",
+     "summary": "Documents and comments alone, no tool's behavior changed",
+     "class": "within",
+     "why": "The request asks that decisions be written on their idents, not that any tool change."
+    },
+    {
+     "id": "S88-rules-on-standing-idents",
+     "summary": "Items 1 to 4: the lane decisions are written as rules on standing idents",
+     "class": "within",
+     "why": "This is the request's 'written on its ident'."
+    },
+    {
+     "id": "S88-settings-outcomes",
+     "summary": "Item 5: history entries for the builder counts, the compiler places and session-restart; three settings' values are left as their cards already state them",
+     "class": "within",
+     "why": "The request reaches only a decision no card holds yet."
+    },
+    {
+     "id": "S88-measurement-units",
+     "summary": "Item 6: the measurement-units rule found in lane-310's fix-up is written on REVIEWER_NOTE_NEVER_LOST; the two allowed lints stand on a card already",
+     "class": "within",
+     "why": "A decision found by the fuller read is written on its ident, and one a card holds is not written again."
+    },
+    {
+     "id": "S88-findings-ledger",
+     "summary": "One line a decision in LANE_AND_SETTINGS_GAP.jsonl, a commit that decides nothing ruled out with its reason, how.md updated, and one pointer to a withdrawn rule corrected",
+     "class": "within",
+     "why": "SC-001 asks that no finding lack an outcome; the pointer is a correction on a card and takes nothing from the ask."
+    },
+    {
+     "id": "S88-hook-suites-to-T96",
+     "summary": "The rule for hook suites missing from promotion is left to 528 T96",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The request's purpose is that each decision ends on its card. By the block's word this one is already another task's of the same feature, so it is still written, and writing it here too would state one rule twice. It holds only while T96 owns that rule."
+    },
+    {
+     "id": "S88-why-trimmed",
+     "summary": "Phrases of COORDINATOR_KEPT_AWAKE/why.md that its card or the text beside them already says are cut to stay under the file bar",
+     "class": "within",
+     "why": "Only repeated wording goes, so no decision or reason is lost."
     }
    ]
   }

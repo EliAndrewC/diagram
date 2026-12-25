@@ -83,6 +83,8 @@
     }
   ],
   "named_by": [
+    "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
+    "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
     "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
     "docs/process/RESEARCH_CLAIMS_CHECKED/refs.json",
     "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",

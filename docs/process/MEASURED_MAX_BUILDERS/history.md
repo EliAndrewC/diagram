@@ -229,3 +229,11 @@
   would have made a seventh (497 T21).
 - **Rejected**: `POOL_TREES_KEPT_BUSY`: it says when a free tree is offered a task, and reads the count as this decision gives it.
 - **Reopens**: a builder at work is read as ended, so that one more than the count is at work.
+
+## The counts set by hand (2026-12-16 to 2026-12-24, no task: the `chore: tiers builders=` commits; placed by S88)
+
+- **Weighed**: 2 to 9 builders. Six held over 5.8 hours stood at 7.26 GiB of 10 at the 95th percentile (8873d78772); eight slowed
+  promotion's checks to 64-88 minutes from a median of 27, for 8% more hand-ins (f38be201e9); nine was too many for the memory (c760f2882f).
+- **Rejected**: one more place for each tree held with no builder in it (583fb2308c, bdb9bd81d2): `idle_hold_uncounted` took its place.
+- **Taken**: eight, by `raised_quickly`. The cuts after a kill are what `count_recorded` has since ruled out.
+- **Reopens**: as the two entries of 2026-12-24 on a kill and on a quick raise say.

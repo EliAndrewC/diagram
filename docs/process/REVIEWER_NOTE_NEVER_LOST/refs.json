@@ -64,11 +64,16 @@
     {
       "file": "rust/gate/crates/reviews/src/reviews/coverage.rs",
       "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/coverage.rs",
+      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.measurement_units_named"
     }
   ],
   "named_by": [
     ".claude/agents/coverage-check.md",
     "Makefile",
+    "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
     "docs/process/CONCERN_NEEDS_OWN_IDENT/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
@@ -103,6 +108,10 @@
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+      "name": "S88"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
       "name": "477 T415"
     },
     {
@@ -124,6 +133,10 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
       "name": "479 T04"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+      "name": "484 T18"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
@@ -248,8 +261,16 @@
       "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
     },
     {
+      "file": "rust/gate/crates/reviews/src/reviews/coverage.rs",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.measurement_units_named"
+    },
+    {
       "file": "rust/gate/crates/reviews/src/reviews/coverage/tests.rs",
       "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/coverage/tests.rs",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.measurement_units_named"
     }
   ]
 }

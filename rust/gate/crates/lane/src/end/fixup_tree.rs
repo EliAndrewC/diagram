@@ -26,6 +26,7 @@ use crate::log;
 
 // The words the `owed` line adds for the trees batch `id`'s fix-up holds, its `lines` the batch's: each freed, its work kept, or why
 // it is left held; "" where no fix-up was asked or no tree holds it. `release` frees one tree as the pool's hand release does.
+// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.ended_fixup_tree_freed
 pub(crate) fn freed(
     common: &Path,
     lines: &[Value],

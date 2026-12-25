@@ -28,6 +28,9 @@ session's word alone, a change still missing would be ticked as landed.
     work. A `process-fault` ruling, or a trigger with no ruling yet, answers nothing.
 - `fixup_ends_with_batch`: the lane owes an ended batch's fix-up nothing more, while a running batch still waits on its hand-in. The
   commits are kept so that they can be carried by hand.
+- `ended_fixup_tree_freed`: no builder comes back to that tree, yet it counts as one in use until someone frees it by hand. The pool frees by
+  task, so with another builder's tree on some of the same tasks, freeing this one would free both. A ref that already holds a kept
+  commit is never moved, so that neither work is lost.
 - `lane_closes_plain_cases`: such a close is no decision, and until someone ran the command promotion waited on the repair. Left to a
   person: a change on `staging` alone, since it has not landed; a fix-up commit no branch carries, since it may be lost work; and a
   repair a builder holds, since closing it would refuse that builder's hand-in.

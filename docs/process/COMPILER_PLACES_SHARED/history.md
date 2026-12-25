@@ -129,8 +129,9 @@
   (`docs/process/audits/build-slot/part-8.md`). 501 T18 also found less memory room in the hours with more places
   (`docs/records/measurements/2026-12-23/501-t18-third-slot/results.md`). No record says when the count went back.
 - **Rejected**: ten: set that evening, and put back within four hours, when the memory guard killed promotion's runner (commit 65de7902f4).
-- **Taken**: eight, `one_pool`. It was lowered to six and to five for some hours after further kills and raised again on the GM's word
-  (`docs/settings/switches.json`, 2026-12-24).
+- **Taken**: eight, `one_pool`. It was lowered for some hours at a time, after further kills or while the disk stalled, to six, five and four,
+  and once to two, where the build of a hand-in's own fix waited for a place, critical or not (commits f88e1d975e, 1691311f02). It was
+  raised again on the GM's word (`docs/settings/switches.json`, 2026-12-24).
 - **Reopens**: a memory limit over 10 GiB that stays.
 
 ## A run's builds joined (2026-12-20 and 2026-12-23, 497 T67, 497 T76, 497 T98)

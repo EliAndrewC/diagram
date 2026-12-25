@@ -33,3 +33,5 @@ So each item is counted until something answers it, and the count can be audited
     exist until the first ruling, and none has been recorded.
   - Where the code falls short: the last item of a part of the notes is bundled with the opening of the next part as if it were its
     own words. The fault is filed.
+- `measurement_units_named`: a unit's raw files can run to hundreds of kilobytes, and the decision and its `measurements.jsonl` already say
+  what each unit shows, which is what an item is ruled against. The units are named so that the agent knows they exist.

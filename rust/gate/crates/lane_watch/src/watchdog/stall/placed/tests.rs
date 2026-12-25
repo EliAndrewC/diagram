@@ -18,6 +18,7 @@ fn tree(t: &TempDir) -> std::path::PathBuf {
     t.path().to_path_buf()
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.lane_stall_said.
 #[test]
 fn a_snapshot_is_named_whole_never_inside_a_longer_id() {
     assert!(names("ask:check-3479-frozen", "check-3479"));
@@ -28,6 +29,7 @@ fn a_snapshot_is_named_whole_never_inside_a_longer_id() {
     assert!(!names("nothing here", "check-3479"));
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.lane_stall_said.
 #[test]
 fn the_open_tasks_and_the_recorded_rulings_place_a_red_and_nothing_else_does() {
     let t = TempDir::new("lane-watchdog-placed");

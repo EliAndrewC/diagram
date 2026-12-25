@@ -548,6 +548,7 @@ fn ancestry_answers_each_commit_as_is_ancestor_does_gathered_or_not() {
 
 // The lane's `unmerged` entry is passed over while any taking of main is open, and offered once none is: the correctness tier's own
 // taking answers it, so a builder on it meanwhile would be refused at the hand-in.
+// Asserts MAIN_COPIES_TAKEN_BY_STEPS.one_conflict_one_repair.
 #[test]
 fn an_unmerged_snapshot_waits_while_a_taking_of_main_is_open() {
     let (_dir, common, base, main) = clone("unmerged-behind-taking");

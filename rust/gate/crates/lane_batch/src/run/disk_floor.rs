@@ -26,6 +26,7 @@ pub const WHY: &str = "floor";
 pub const FLOOR_REFUSED: &str = "free on the build cache's disk, below the";
 
 // The refusal's line in a gate's `output`, where the disk floor refused it.
+// PROCESS: FOREIGN_RED_EJECTS_NOTHING.unrun_gate_is_no_red
 pub fn refusal(output: &str) -> Option<&str> {
     output
         .lines()

@@ -154,6 +154,7 @@ fn a_first_pass_s_refusal_beside_a_one_pass_red_is_read_at_that_attempt() {
     assert_eq!(read.refused, attribute::Refusal::Named(on));
 }
 
+// Asserts FOREIGN_RED_EJECTS_NOTHING.unrun_gate_is_no_red.
 #[test]
 fn a_gate_the_lock_or_the_disk_floor_refused_is_no_red() {
     let lock = "GATE REFUSED: a `make done` is already running in this clone (pid 1)";

@@ -6,6 +6,7 @@ use super::*;
 
 const LINE: &str = "REFUSED: 2.7 GB free on the build cache's disk, below the 15.0 GB floor (L7R_DISK_FLOOR_GB, a GUESS knob; 451 T158).";
 
+// Asserts FOREIGN_RED_EJECTS_NOTHING.unrun_gate_is_no_red.
 #[test]
 fn a_floor_refusal_runs_again_where_trees_were_dropped_and_else_stops_the_runner() {
     let b = bare("lane-floor");

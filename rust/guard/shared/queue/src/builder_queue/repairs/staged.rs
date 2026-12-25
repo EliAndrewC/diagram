@@ -335,6 +335,7 @@ pub(super) fn waits_ask(r: &Repair) -> Option<(&'static str, String)> {
 // - a snapshot that did not merge (`r.snapshot` set) while a taking of main is open among `open` (`main` set, no `snapshot`). The
 //   correctness tier owns the taking, and its hand-in brings main onto `staging`, which closes the snapshot's entry or meets the
 //   conflict again; a builder on the snapshot meanwhile would do work that merge already answers, and be refused at its hand-in.
+// PROCESS: MAIN_COPIES_TAKEN_BY_STEPS.one_conflict_one_repair
 pub(super) fn waits(known: &Ancestry, r: &Repair, open: &[Repair]) -> Option<String> {
     let taking = open
         .iter()

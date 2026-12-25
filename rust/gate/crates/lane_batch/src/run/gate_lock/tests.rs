@@ -6,6 +6,7 @@ use super::*;
 const LINE: &str =
     "GATE REFUSED: a `make done` is already running in this clone (pid 1, started 01:24:48)";
 
+// Asserts FOREIGN_RED_EJECTS_NOTHING.unrun_gate_is_no_red.
 #[test]
 fn a_live_holder_is_waited_out_on_one_again_line() {
     let b = bare("lane-gate-lock-held");
@@ -24,6 +25,7 @@ fn a_live_holder_is_waited_out_on_one_again_line() {
     assert_eq!(b.lines().len(), 1);
 }
 
+// Asserts FOREIGN_RED_EJECTS_NOTHING.unrun_gate_is_no_red.
 #[test]
 fn no_live_holder_stops_the_runner_with_the_batch_open() {
     let b = bare("lane-gate-lock-none");
@@ -67,6 +69,7 @@ fn a_git_that_cannot_name_the_tree_s_git_dir_is_asked_again_never_read_as_an_emp
     );
 }
 
+// Asserts FOREIGN_RED_EJECTS_NOTHING.unrun_gate_is_no_red.
 #[test]
 fn a_refused_gate_whose_tree_git_cannot_name_stops_the_runner_saying_so_never_no_live_gate() {
     let b = bare("lane-gate-lock-no-git");

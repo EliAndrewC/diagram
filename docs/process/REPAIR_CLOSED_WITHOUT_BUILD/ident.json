@@ -23,6 +23,7 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/lane/src/end/fixup_tree/tests.rs", "why": "a batch with no fix-up asked, a stand-in's own case and the words of a git that did not start; the rule is stated where it is asserted"},
     {"tests": "rust/gate/crates/lane_dispatch/src/moves/tests.rs", "why": "a fix-up already spent, the runner's step carried on after its moves, and the ending of an agent whose work is done; no repair is closed there"},
     {"tests": "rust/gate/crates/lane_dispatch/src/moot/tests.rs", "why": "the usage, an entry not found or already closed, the reply's words and a log that cannot be written; what closes a repair is asserted by this file's other tests, and the close by change, C=, is DEPENDENT_WAITS_FOR_REPAIR's"},
     {"tests": "rust/gate/crates/lane_dispatch/src/moot/carried/tests.rs", "why": "the usage, an entry not found or already closed, the reply's words and a log that cannot be written; what closes a repair is asserted by this file's other tests"},

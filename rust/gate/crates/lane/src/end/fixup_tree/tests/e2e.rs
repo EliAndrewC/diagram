@@ -7,6 +7,7 @@ use l7r_gate_core::ci::fixtures::{commit, git, repo};
 use super::{answer, fixup, held, never, tree};
 use crate::end::fixup_tree::freed;
 
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.ended_fixup_tree_freed.
 #[test]
 fn a_kept_ref_already_standing_leaves_the_tree_held_and_a_refused_release_is_named() {
     let dir = repo("fixup-tree-kept");

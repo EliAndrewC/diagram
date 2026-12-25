@@ -18,6 +18,8 @@ beside it. An item's status is `UNCOVERED`, `COVERED` by named idents, or `DECLI
   someone asks, by `make coverage-bundle`, 8 items a bundle (`BUNDLE_ITEMS`, a GUESS); no landing waits for it. It rules `CAPTURED`,
   `PARTIAL` or `MISSED`, and `make coverage-checked` records the ruling, which changes no status by itself. A `PARTIAL` that quotes
   distinct concerns is ground to split the item on them.
+- `measurement_units_named`: a bundle gives each cited ident's files whole, but only names the units under its `measurements/`. The agent
+  rules on the decision and its `measurements.jsonl`, and opens no unit.
 
 `l7r-gate check process-coverage` refuses a breach of any of the first three rules, in `make quick` and at the push. No refusal here has
 an escape: each names the line and its fix.

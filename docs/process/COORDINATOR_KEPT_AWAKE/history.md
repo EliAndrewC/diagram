@@ -192,3 +192,16 @@
 - **Rejected**: the folds: a second copy of the ranking or the status line could disagree with the first.
 - **Taken**: `l7r-gate lane watchdog ask <what>`. A read that fails 3 times in a row (GUESS) is a finding, hourly.
 - **Reopens**: the watchdog over 60 MB in `mem-samples`, or a `read-failed` wake over a child that would have answered.
+
+## A promotion's red already dealt with (2026-12-16 and 2026-12-21, 477 T617, 501 T07; placed by S88)
+
+- **Weighed**: a red said until something is ejected or a repair filed, or not said once a task or a ruling names it or a later snapshot runs.
+- **Rejected**: the first alone: check-3479's went on waking the session after its repair and its ruling were on record (501 T07).
+- **Taken**: `lane_stall_said`, with that limit; its other two clocks are 477 T617's.
+- **Reopens**: a red nobody dealt with, unsaid because a task or ruling only mentioned its snapshot.
+
+## The restart switched on (2026-12-20, no task: commits 85c7f86a31, 4c68c4e620 and 806f0d6de1)
+
+- **Weighed**: `session-restart` on, then off since a restart closed the GM's terminal tab, then on again, all within 8 minutes.
+- **Taken**: on, by the GM, who knew of the closed terminal and wished the process tried; an attached terminal has held it since 499 T25.
+- **Reopens**: as the entry on 499 T25 says.

@@ -25,20 +25,20 @@ use super::Finding;
 // GUESS knob (`LANE_WATCHDOG_TIER_RED_S`): how long the correctness tier may stand red with nothing ejected and no repair filed.
 // Twenty minutes is meant to outlast the bisection and the eject of an ordinary red snapshot; in the one case looked at, its
 // repair was filed 6 minutes after the red.
-// PROCESS: GUESS
+// PROCESS: COORDINATOR_KEPT_AWAKE.lane_stall_said
 pub const TIER_RED_S: f64 = 20.0 * 60.0;
 pub const TIER_RED_KNOB: &str = "LANE_WATCHDOG_TIER_RED_S";
 // GUESS knob (`LANE_WATCHDOG_HAND_IN_S`): how long a hand-in may wait on the lane.
-// PROCESS: GUESS
+// PROCESS: COORDINATOR_KEPT_AWAKE.lane_stall_said
 pub const HAND_IN_S: f64 = 60.0 * 60.0;
 pub const HAND_IN_KNOB: &str = "LANE_WATCHDOG_HAND_IN_S";
 // GUESS knob (`LANE_WATCHDOG_QUEUED_S`): how long the lane's work may wait to reach `develop` with hand-ins queued and no batch
 // open. It is half the heartbeat's hour.
-// PROCESS: GUESS
+// PROCESS: COORDINATOR_KEPT_AWAKE.lane_stall_said
 pub const QUEUED_S: f64 = 30.0 * 60.0;
 pub const QUEUED_KNOB: &str = "LANE_WATCHDOG_QUEUED_S";
 // GUESS knob (`LANE_WATCHDOG_AGAIN_S`): the period at which a standing stall is said again.
-// PROCESS: GUESS
+// PROCESS: COORDINATOR_KEPT_AWAKE.lane_stall_said
 pub const AGAIN_S: f64 = 60.0 * 60.0;
 pub const AGAIN_KNOB: &str = "LANE_WATCHDOG_AGAIN_S";
 // GUESS: how recent a handout's refusal for memory (`memory-refused` in the pool's log) must be to be named as what the queue
@@ -180,7 +180,7 @@ fn minutes(since: f64, now: f64) -> f64 {
 // Each stall of `lane` that stands at `now` past its bound and that `log`, the watchdog's log, has not said this period, in the
 // order of the module's comment.
 #[must_use]
-// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
+// PROCESS: COORDINATOR_KEPT_AWAKE.watchdog_idle_wake, COORDINATOR_KEPT_AWAKE.lane_stall_said
 pub fn stalls(lane: &Lane, log: &[Value], now: f64, b: &Bounds) -> Vec<Finding> {
     let mut out = Vec::new();
     let mut fresh = |kind: &'static str, since: f64, bound: f64, line: String, more: Value| {

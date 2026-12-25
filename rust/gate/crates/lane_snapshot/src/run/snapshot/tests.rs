@@ -181,6 +181,7 @@ fn the_held_changes_are_folded_first_and_those_built_on_them_after() {
 
 // No batch forms where develop neither holds main nor merges clean with it and `staging` holds it or a taking is open; nothing past
 // the reading that settles it is asked.
+// Asserts MAIN_COPIES_TAKEN_BY_STEPS.one_conflict_one_repair.
 #[test]
 fn a_taking_is_in_flight_only_where_develop_conflicts_with_a_main_taken_or_being_taken() {
     let asks = std::cell::Cell::new(0);
@@ -219,6 +220,7 @@ fn over_main(common: &Path, main: &str, batch: &str) -> String {
 
 // A red base's repair open holds the step while main stands there, one it answered no more. A taking's of the same key does not
 // hold it as a red base, but is a taking in flight whichever tip of main it took.
+// Asserts MAIN_COPIES_TAKEN_BY_STEPS.one_conflict_one_repair.
 #[test]
 fn a_red_base_s_open_repair_holds_the_step_and_a_taking_s_is_a_taking() {
     let dir = TempDir::new("lane-main-waits");

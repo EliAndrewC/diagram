@@ -80,6 +80,7 @@ fn no_fix_up_asked_or_no_entry_frees_nothing() {
     assert_eq!(freed(&common, &stray, "lane-7", &never), "");
 }
 
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.ended_fixup_tree_freed.
 #[test]
 fn a_tree_gone_from_disk_is_freed_but_not_while_another_holds_part_of_the_batch() {
     let probe = repo("fixup-tree-gone-probe");
@@ -103,6 +104,7 @@ fn a_tree_gone_from_disk_is_freed_but_not_while_another_holds_part_of_the_batch(
     assert_eq!(said, left);
 }
 
+// Asserts REPAIR_CLOSED_WITHOUT_BUILD.ended_fixup_tree_freed.
 #[test]
 fn a_tree_whose_head_cannot_be_read_says_why_its_work_was_not_kept() {
     let dir = world("fixup-tree-nohead", &[]);

@@ -282,6 +282,7 @@ fn main_waits(common: &Path, d: &str, main: &str) -> Option<String> {
 //
 // It is read from the tips and the open repairs, not from the log's `take-main` lines: where a taking could not be made, `staging`
 // is without main, no batch is held for it, and the merge files its own repair.
+// PROCESS: MAIN_COPIES_TAKEN_BY_STEPS.one_conflict_one_repair
 fn main_in_flight(common: &Path, coordinator: &Path, d: &str) -> Option<String> {
     let main = git(
         coordinator,

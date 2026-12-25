@@ -12,3 +12,5 @@ someone merged by hand what the branch already held.
   branch holds its files, since the branch may have changed those lines since.
 - `every_taking_asks`: each of these merges main onto a branch that may hold copies. Why the candidate alone falls back is unexplained, no
   source giving a reason. A builder's tree is not among them: it starts at `develop`'s tip and takes nothing from main.
+- `one_conflict_one_repair`: the taking's hand-in settles the conflict, so a second repair of it is work its own hand-in then refuses. An earlier
+  tip's taking counts too, since promotion takes the newer tip next. A `develop` that merges clean is not held, having no conflict to meet.

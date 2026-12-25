@@ -77,5 +77,5 @@ code, while its task can already be ticked, so a landing puts the tick on main w
   `develop` and the promotion's merge with the filings `develop` took meanwhile. A few other record files have a rule there (the
   archive's index and parts, a `refs.json`, words or lines one side only added); code has none, and no source weighs one for it. An id that
   a side already held twice is not this merge's doing and is left standing. What follows a merge not made is `FILING_STRAIGHT_TO_DEVELOP`'s:
-  `conflict_laid_as_addition` for a filing, `green_promoted_over_filings` for a promotion. There is no escape, and nothing needs
+  `waits_where_it_would_break` for a filing, `green_promoted_over_filings` for a promotion. There is no escape, and nothing needs
   doing: the refusal names the path, and the work is taken up again without anyone's step.

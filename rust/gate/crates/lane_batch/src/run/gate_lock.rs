@@ -19,6 +19,7 @@ use serde_json::json;
 use super::{git, stopped, Lane};
 
 // The gate lock's refusal, as `rust/gate/crates/tree/src/lock.rs` words it, at the start of its line.
+// PROCESS: FOREIGN_RED_EJECTS_NOTHING.unrun_gate_is_no_red
 pub const GATE_REFUSED: &str = "GATE REFUSED: a `make done` is already running";
 
 // The seconds between two readings of the lock while its holder lives. A guess: a gate runs for minutes, and one reading of the

@@ -20,5 +20,10 @@ taken there first.
   way where `develop` is past the snapshot.
 - `shared_growth_no_builders`: a file over its size limit (20,000 bytes, or its own row's, `MARKDOWN_SIZE_CAPPED`) that several changes of
   the batch hold counts as a row naming no change. One that a single change holds goes to that change.
+- `unrun_gate_is_no_red`: a gate refused before it ran anything, by another live gate's lock on its tree or by the build cache's disk
+  floor, is no red: nothing is halved, searched or ejected. The runner waits the lock out, or drops free trees for room, and runs the
+  gate again; where neither can help, it stops with the batch open. A gate beside a tier review is dropped, read neither way.
+- `stop_after_green_is_no_red`: where the gates ran green and the landing stopped after them, on the claims round or on a green-gate stamp
+  still refusing, the runner stops with the batch open, its line naming what is owed. Nothing is halved, searched or ejected.
 
 There is no escape. A batch that should not wait is ended by `make lane-end BATCH=<id> REASON="<why>"`, on the round arbiter's ruling.

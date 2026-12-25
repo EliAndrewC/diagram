@@ -119,6 +119,7 @@ fn a_stall_is_said_at_its_bound_then_once_an_hour() {
 
 // The tier, red since 11:31:27Z, is said at 11:51:27Z and not at 11:50Z, is quiet once said, and is said again at 12:51:27Z.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts COORDINATOR_KEPT_AWAKE.lane_stall_said.
 #[test]
 fn the_tier_red_past_twenty_minutes_wakes_once_then_hourly() {
     let lane = Lane {
@@ -149,6 +150,7 @@ fn the_tier_red_past_twenty_minutes_wakes_once_then_hourly() {
 }
 
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts COORDINATOR_KEPT_AWAKE.lane_stall_said.
 #[test]
 fn a_hand_in_waiting_an_hour_wakes_naming_the_oldest() {
     let lane = Lane {
@@ -178,6 +180,7 @@ fn a_hand_in_waiting_an_hour_wakes_naming_the_oldest() {
 // Hand-ins queued with no batch open, and the work kept from `develop` past its bound, wake the session with the heartbeat's line
 // and what the queue waits on.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts COORDINATOR_KEPT_AWAKE.lane_stall_said.
 #[test]
 fn validation_queued_with_no_batch_and_main_unmoved_wakes_with_what_it_waits_on() {
     let now = at("2026-12-16T13:10:00Z");
@@ -383,6 +386,7 @@ fn validation_off_reads_a_parked_batch_as_none_open_and_names_the_switch() {
 // A snapshot of another id supersedes a red, which then no longer stands. A snapshot of the red's own id, as its bisection takes,
 // does not settle it.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts COORDINATOR_KEPT_AWAKE.lane_stall_said.
 #[test]
 fn a_red_a_later_snapshot_superseded_no_longer_stands() {
     let snapshot =
@@ -409,6 +413,7 @@ fn a_red_a_later_snapshot_superseded_no_longer_stands() {
 // The red of check-3479, named by an open repair task and by the arbiter's ruling `ask:check-3479-frozen`, is placed and said no
 // more; the queue's line still names it.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+// Asserts COORDINATOR_KEPT_AWAKE.lane_stall_said.
 #[test]
 fn a_red_an_open_task_or_a_ruling_names_is_placed_and_not_said() {
     let lane = |placed: &[&str]| Lane {

@@ -36,13 +36,23 @@
     {
       "file": "rust/gate/crates/lane_batch/src/run/snapshot_base/onto.rs",
       "citation": "// PROCESS: MAIN_COPIES_TAKEN_BY_STEPS.every_taking_asks"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot.rs",
+      "citation": "// PROCESS: MAIN_COPIES_TAKEN_BY_STEPS.one_conflict_one_repair"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/repairs/staged.rs",
+      "citation": "// PROCESS: MAIN_COPIES_TAKEN_BY_STEPS.one_conflict_one_repair"
     }
   ],
   "named_by": [
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
     "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
+    "docs/process/LANE_CARRIED_PAST_A_STICK/refs.json",
     "docs/process/NO_POLLING/refs.json",
+    "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/VALIDATION_STOPS_APART/refs.json",
     "docs/process/audits/main-copies-by-steps.md",
@@ -51,12 +61,28 @@
     "rust/gate/crates/land_carry/src/take_main/copies.rs",
     "rust/gate/crates/land_carry/src/take_main/tests/copies.rs",
     "rust/gate/crates/lane_batch/src/run/snapshot_base/onto.rs",
-    "rust/gate/crates/lane_batch/src/run/snapshot_base/onto/tests.rs"
+    "rust/gate/crates/lane_batch/src/run/snapshot_base/onto/tests.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/tests.rs",
+    "rust/guard/shared/queue/src/builder_queue/repairs/staged.rs",
+    "rust/guard/shared/queue/src/builder_queue/repairs/tests/staged.rs"
   ],
   "names": [
     {
       "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/history.md",
       "name": "specs/528-undocumented-process-decisions/findings/VALIDATION_STOPS_APART.jsonl"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/history.md",
+      "name": "S88"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/history.md",
+      "name": "468 T136"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/history.md",
+      "name": "477 T136"
     },
     {
       "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/history.md",
@@ -97,6 +123,18 @@
     {
       "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/ident.json",
       "name": "rust/gate/crates/lane_batch/src/run/snapshot_base/onto/tests.rs"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/ident.json",
+      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/tests.rs"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/ident.json",
+      "name": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot.rs"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/repairs/tests/staged.rs"
     },
     {
       "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/classify.py",
@@ -331,6 +369,22 @@
     {
       "file": "rust/gate/crates/lane_batch/src/run/snapshot_base/onto/tests.rs",
       "rule": "MAIN_COPIES_TAKEN_BY_STEPS.every_taking_asks"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot.rs",
+      "rule": "MAIN_COPIES_TAKEN_BY_STEPS.one_conflict_one_repair"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/tests.rs",
+      "rule": "MAIN_COPIES_TAKEN_BY_STEPS.one_conflict_one_repair"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/repairs/staged.rs",
+      "rule": "MAIN_COPIES_TAKEN_BY_STEPS.one_conflict_one_repair"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/repairs/tests/staged.rs",
+      "rule": "MAIN_COPIES_TAKEN_BY_STEPS.one_conflict_one_repair"
     }
   ]
 }

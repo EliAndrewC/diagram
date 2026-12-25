@@ -26,4 +26,7 @@ reader's claim, read quickly: the code and the source are the fact.
 The survey ran from 52f3a7c222 to 3379d5f11d, `develop`'s tip when its slices were cut on 2026-12-24. Counted 2026-12-25 by commit: 14,756 in
 the span, 4,180 of them merges, never listed. Of the other 10,576 a reader was given 3,773. Left out were 3,674 that touch only specs,
 records or research, 5 with no file, and 3,124 whose subject looked like a machine's. That last filter was too wide: 99 commits opening
-"lane" change other files and 63 `chore: tiers` commits change settings. Standalone S88 reads both.
+"lane" change other files and 63 `chore: tiers` commits change settings. Standalone S88 took up
+both on 2026-12-25: every subject and file list, the messages and code of those that change what a tool does, the non-test lines of the
+fix-ups' diffs, and each setting's message and the value it changed. Its findings are
+`LANE_AND_SETTINGS_GAP.jsonl`, which is no ident's name.

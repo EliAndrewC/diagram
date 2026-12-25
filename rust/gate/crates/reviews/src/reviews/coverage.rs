@@ -168,6 +168,7 @@ pub fn words_of(root: &Path, notes: &str, row: &Row) -> Words {
     words::of_source(root, row)
 }
 
+// PROCESS: REVIEWER_NOTE_NEVER_LOST.measurement_units_named
 // An ident directory's measurement units, `<ident>/measurements/<date>/<unit>/`. A bundle names them and does not hold them: they can
 // run to hundreds of kilobytes, and the decision and its `measurements.jsonl` already say what each unit shows, which is what an item
 // is ruled against.

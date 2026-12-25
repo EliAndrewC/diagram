@@ -93,3 +93,15 @@
     waited so (15%); of all 1,709 since 2026-11-28, 219.
 - **Reopens**: a change ejected for a row that names none, or more than 50 of the last 200 landed changes having stood in a batch ended or
   held by these rules (25%, a GUESS).
+
+## A gate that never ran, and a stop after a green one (2026-11-29 to 2026-12-17, 464 T88, 468 T218, 477 T239, T664's repair r604 and T755; placed by S88)
+
+- **Weighed**: such a refusal read as any red of the landing's, or told apart by its own words.
+- **Rejected**: as any red: lane-348 was searched after a claims round ran out behind green gates, and a sound change named "a flaky red?"
+  (477 T239); lane-569 halved 24 changes on four refusals of the disk floor and ejected one (477 T755).
+- **Taken**: `unrun_gate_is_no_red` and `stop_after_green_is_no_red`.
+- **Weighed**: which decision states them: this one, `RED_CHARGED_TO_ITS_CAUSE`, or `CLAIMS_REFUSAL_ROUTED_EARLY` for the claims round's.
+- **Rejected**: `RED_CHARGED_TO_ITS_CAUSE`: it says whose a red is, and here there is none. `CLAIMS_REFUSAL_ROUTED_EARLY`: it says when the
+  round stops a landing, not what becomes of the batch.
+- **Taken**: this ident: the same rule, a stop that is no change's fault ejecting none, at another place.
+- **Reopens**: a change ejected after a gate refused before it ran, or after a green one.

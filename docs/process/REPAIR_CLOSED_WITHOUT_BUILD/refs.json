@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "rust/gate/crates/lane/src/end/fixup_tree.rs",
+      "citation": "// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.ended_fixup_tree_freed"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/moot.rs",
       "citation": "// PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.change_stands"
     },
@@ -63,12 +67,18 @@
     }
   ],
   "named_by": [
+    "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/DEPENDENT_WAITS_FOR_REPAIR/refs.json",
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
+    "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/history.md",
+    "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/refs.json",
     "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
     "docs/process/REPAIR_TREE_AT_ITS_REF/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/records/review-ledger/2026-12-146.md",
+    "rust/gate/crates/lane/src/end/fixup_tree.rs",
+    "rust/gate/crates/lane/src/end/fixup_tree/tests.rs",
+    "rust/gate/crates/lane/src/end/fixup_tree/tests/e2e.rs",
     "rust/gate/crates/lane_dispatch/src/moot.rs",
     "rust/gate/crates/lane_dispatch/src/moot/carried.rs",
     "rust/gate/crates/lane_dispatch/src/moot/carried/tests.rs",
@@ -85,6 +95,10 @@
     "rust/guard/shared/queue/src/builder_queue/repairs/staged.rs"
   ],
   "names": [
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
+      "name": "S88"
+    },
     {
       "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
       "name": "462 T624"
@@ -143,6 +157,10 @@
     },
     {
       "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
+      "name": "477 T636"
+    },
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
       "name": "477 T653"
     },
     {
@@ -152,6 +170,10 @@
     {
       "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
       "name": "528 T39"
+    },
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/ident.json",
+      "name": "rust/gate/crates/lane/src/end/fixup_tree/tests.rs"
     },
     {
       "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/ident.json",
@@ -191,6 +213,18 @@
     }
   ],
   "rules": [
+    {
+      "file": "rust/gate/crates/lane/src/end/fixup_tree.rs",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.ended_fixup_tree_freed"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/end/fixup_tree/tests.rs",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.ended_fixup_tree_freed"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/end/fixup_tree/tests/e2e.rs",
+      "rule": "REPAIR_CLOSED_WITHOUT_BUILD.ended_fixup_tree_freed"
+    },
     {
       "file": "rust/gate/crates/lane_dispatch/src/moot.rs",
       "rule": "REPAIR_CLOSED_WITHOUT_BUILD.change_stands"
