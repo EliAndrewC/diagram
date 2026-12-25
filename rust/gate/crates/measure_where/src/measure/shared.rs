@@ -56,11 +56,11 @@ pub fn iso_of(t: f64) -> String {
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{sec:02}Z")
 }
 
-// A task listed as `<number>:T<n>`, split into (number, `T<n>`); none for a plain id.
+// A task listed as `<number>:T<n>`, or `standalone:S<n>`, split into (key, id); none for a plain id.
 #[must_use]
 pub fn split_own(task: &str) -> Option<(&str, &str)> {
     let (number, id) = task.split_once(':')?;
-    (!number.is_empty() && number.bytes().all(|b| b.is_ascii_digit())).then_some((number, id))
+    l7r_base::names::is_key(number).then_some((number, id))
 }
 
 // The trees whose logs are read. That is `root` alone: every tree of the repository shares one git common directory, so its log holds the

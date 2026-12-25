@@ -62,8 +62,9 @@ use l7r_base::shape::strip_heredocs;
 pub(super) const STALE_START_S: f64 = 72.0 * 3600.0;
 
 pattern!(FEATURE_ARG, r#"(?:^|\s)F=["']?([A-Za-z0-9][\w.-]*)"#);
-// a brief's feature: the number before its task (`451 T26: ...`, `spec-fidelity on 451 T03's section`) ...
-pattern!(FEATURE_BEFORE_TASK, r"\b(\d+)\s+[ST]\d+[a-z]?\b");
+// a brief's feature: the number before its task (`451 T26: ...`, `spec-fidelity on 451 T03's section`), or the word before a
+// standalone task's (`standalone S2`) ...
+pattern!(FEATURE_BEFORE_TASK, r"\b(\d+|standalone)\s+[ST]\d+[a-z]?\b");
 // ... else a number standing alone - never one inside a hyphenated word (`FR-008`, `qingshigao-122`, `375-a1`)
 pattern!(BARE_NUMBER, r"(?<![\w-])(\d+)(?![\w-])");
 // a coordinator's correction: `T101, not T100`. A GUESS knob, fitted to one real case. A correction worded otherwise is missed
@@ -115,8 +116,13 @@ struct Specs<'a> {
 }
 
 impl Specs<'_> {
-    // The one feature directory `word` names: `<word>` itself, else the single `<word>-*`; None for none or several.
+    // The one feature directory `word` names: `<word>` itself, else the single `<word>-*`; None for none or several. The standalone
+    // tasks' home by its directory's name, whichever of its names `word` is, so that their lines stand in one log.
     fn named(&self, word: &str) -> Option<String> {
+        if l7r_records::features::lookup::is_home(word) {
+            let home = l7r_records::features::spec_dir::dir(self.root, word);
+            return Some(l7r_records::features::spec_dir::name(&home));
+        }
         if l7r_records::features::spec_dir::dir(self.root, word).is_dir() {
             return Some(word.to_owned());
         }
@@ -576,6 +582,14 @@ mod moved_tests {
             root: d.path(),
             names: std::cell::OnceCell::new(),
         };
+        // the standalone tasks' home is one log by either of its names, and a brief names it by its word
+        let home = Some("standalone-tasks");
+        for word in ["standalone", "standalone-tasks"] {
+            assert_eq!(specs.named(word).as_deref(), home, "{word}");
+        }
+        let brief = "BUILDER-BRIEF standalone S2 KIND=fix";
+        let named = super::brief_feature(brief, &|n| specs.named(n), &|_| false);
+        assert_eq!(named.as_deref(), home);
         for (word, name) in [
             ("451", Some("451-a")),
             ("12", Some("12-d")),

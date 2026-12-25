@@ -1,6 +1,6 @@
 // A hand-in carried with the changes it is built on. A batch carries each change by its own diff (`make carry COMMIT=`, a pick that
 // commits nothing). So a hand-in whose base held a change of the lane that has not landed cannot be carried without that change.
-// Its `done` line's `built_on` names what its base held: the first-parent commits that `origin/main` lacks. For each hand-in that
+// What its base held is read from its `done` line (`l7r_lane::lane_log::built`), as `built_on`. For each hand-in that
 // [`super::form`] took, in order, each such change is read by its state:
 //
 // - Landed, already in the batch, or no hand-in of the lane at all (a filing, a merge, a change made off the lane): nothing is

@@ -94,8 +94,8 @@
 
 ## The hook tests skipped (2026-12-05, 468 T208, 468 T210)
 
-- **Weighed**: the GM's ruling of that day (`docs/gm-rulings.md`, "Validation skips the hook tests when no hook changed") against 461
-  FR-008, by which nothing the gate checks was dropped.
+- **Weighed**: the GM's ruling of that day ("Validation skips the hook tests when no hook changed", in
+  `specs/503-top-level-tidy/rulings-2026-12-05/part-2.md`) against 461 FR-008, by which nothing the gate checks was dropped.
 - **Taken**: `hooks_test_skipped`. 468 T208 left the gate's Rust out of the hook paths; 468 T210 put it back the same day with all of
   `scripts/`.
 - **Rejected**: a mark at the last green commit, which 468 T208's line had asked for. `make land` runs the suites itself wherever the

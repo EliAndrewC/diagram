@@ -112,3 +112,81 @@
 
 **Decided by a measurement?** no
 
+<!-- plan-archive: archived 2026-12-25 -->
+### T04 Approach (checklist part A)
+
+1. **The goal, in the world.** n/a
+2. **The constraints.** D5, D7; FR-006, FR-009.
+3. **Where each comes from.** The FRs named, from `request.md`; the choices as D1 to D7 give them.
+4. **Do they describe the world here?** Yes.
+5. **The order.** Once queue A has landed, whatever B and C do, and once each file that a `WAITS ON:` line of its handoff names has landed; a file that will not land holds nothing: its part is searched and answered here (FR-009). Nothing waiting is said and ticked.
+6. **The exits.** Green: the waiting parts landed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** Every `WAITS ON:` line that bears on #56 is written in by file, or searched and answered here because the other question is silent on it or will not land; `make record-owed` names no unit of the changed questions.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** n/a: not a fix; the task joins the answers of several features.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+<!-- plan-archive: archived 2026-12-25 -->
+### T05 Approach (checklist part A)
+
+1. **The goal, in the world.** n/a
+2. **The constraints.** D1, D2, D5, D7; FR-001, FR-002, FR-006 to FR-011, FR-012.
+3. **Where each comes from.** The FRs named, from `request.md`; the choices as D1 to D7 give them.
+4. **Do they describe the world here?** Yes.
+5. **The order.** After queue A and T04, whatever queues B and C do.
+6. **The exits.** Green: the reply posted on #56. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** SC-001 for #56: every part and figure with a fragment file, a verdict and what is still open; a verdict for each thing the issue names, the days a trip took, how it was paid for and how a club chose among them; the periods, places, grades, ranks and kinds found and empty.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** n/a: not a fix; the task answers the issue.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+<!-- plan-archive: T06 to T06 moved to plan-done.md, 2026-12-24 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-12-25 -->
+### T11 (four pages said a figure was missing that another page holds)
+
+- **Approach**: the seven corrections of briefs/f1-handoff.md, made in b018565d70 by the session that landed the follow-up; this task compared them with the pages they point to and with the owed list, 2026-12-24.
+
+### T11 Approach (checklist part A)
+
+1. **The goal, in the world.** n/a
+2. **The constraints.** D1; a page states no sum that no quotation holds.
+3. **Where each comes from.** R: 0275, 0531 and 0541, each quoting its source.
+4. **Do they describe the world here?** Yes.
+5. **The order.** After pages10 reached staging.
+6. **The exits.** Green: no unit of the four pages owed. Red: the page's finding mended against its source.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `make record-owed` leaves no unit of 0250, 0274, 0403 or 0539 unanswered.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** A reader of the four pages was told that a price or a wage was not found which another page gives.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+
+### T11 Filing checklist (in place of the plan review)
+
+1. **Every figure the line names.** the wording of pages 0250, 0274, 0403 and 0539
+2. **The population and the share sampled.** the seven corrections listed
+3. **What it must run before.** four shared pages say a figure is missing that another page holds
+4. **What is left and where filed.** Nothing left.
+

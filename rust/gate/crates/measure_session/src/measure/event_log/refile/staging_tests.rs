@@ -78,3 +78,29 @@ fn a_task_staging_holds_is_its_feature_s_though_the_tree_lacks_it() {
         r.stdout
     );
 }
+
+// Catches a standalone task's lines left in the log of the feature that was active, or its own lines moved out of its home's log.
+#[test]
+fn a_standalone_task_s_lines_go_to_its_home_s_log() {
+    let d = crate::checks::scratch("measure-refile-standalone");
+    l7r_gate_core::ci::fixtures::held(&d, &["-b", "main"]);
+    put(&d.join("specs/471-a/tasks.md"), "- [ ] T21 x\n");
+    let own = "---\nid: S2\ntitle: two\n---\n\nWhy.\n";
+    put(&d.join("specs/open/standalone-tasks/S2.md"), own);
+    let mut facts = super::Facts::new(&d, &d.join("projects"));
+    let home = "standalone-tasks";
+    assert_eq!(facts.named("standalone").as_deref(), Some(home));
+    assert!(facts.has(home, "S2") && !facts.has(home, "S3") && !facts.has("471-a", "S2"));
+    let brief = "BUILDER-BRIEF standalone S2 KIND=fix";
+    let to = super::briefed(&mut facts, brief, "471-a", "S2");
+    assert_eq!(to.as_deref(), Some(home));
+    for (text, id) in [
+        (brief, Some("S2")),
+        ("work task S2", Some("S2")),
+        ("rubric S6, 471 T21", Some("T21")),
+        ("rubric S6", None),
+    ] {
+        let got = super::first(&facts.task_named, text);
+        assert_eq!(got.as_deref(), id, "{text}");
+    }
+}

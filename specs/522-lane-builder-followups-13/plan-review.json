@@ -506,6 +506,89 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T45": {
+   "section_sha256": "b161fc2a36f5cce10c0bebfcc7838428a5e3a24705862cb3a14f03345c49df9d",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T45-1",
+     "summary": "Every changed hold is written back and its message kept; messages joined one a line, each worded as before",
+     "class": "within",
+     "why": "It is the fix the task line names (code follows the standing text): each held text the call changed is written back and the call is told of each."
+    },
+    {
+     "id": "T45-2",
+     "summary": "A hold answered once in a call is not answered again where a text kept under the call's id and its tree's both name it",
+     "class": "within",
+     "why": "Removes only a duplicate answer about the same hold; the hold is still restored and named."
+    },
+    {
+     "id": "T45-3",
+     "summary": "The kept text of every answered hold is retaken after the last write-back, not after its own",
+     "class": "within",
+     "why": "Bookkeeping needed once several holds are written back in one call; it covers answered holds only, so an unrestored hold's kept text is not overwritten."
+    },
+    {
+     "id": "T45-4",
+     "summary": "A write-back that could not read or write the plan (None) is passed over as before; its kept text stays for a later call's end",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The rule's write-back is physically impossible while the plan cannot be read or written; nothing was written back to tell of, the kept text is retained so the restore is retried at a later call's end, and the other holds are still handled. It does not touch the task's case, two writable held sections."
+    },
+    {
+     "id": "T45-5",
+     "summary": "The refusal path still answers at the first held text, and no other return site is changed",
+     "class": "within",
+     "why": "A refusal stops the whole call, so no second held text is changed; the task names restore's loop alone."
+    },
+    {
+     "id": "T45-6",
+     "summary": "The rule's text is unchanged; why.md loses its falls-short bullet and history.md gains an entry",
+     "class": "within",
+     "why": "The task line says the decision's text stands and the fix is code."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T46": {
+   "section_sha256": "5f19889743449fd38b8d630774d6c71981dc61aba05827707acad1b84e853e4f",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Every make apply-edits call of a command is judged in command order, through the shared make-call reading (values), and the first refusal answers for the whole command; the single-capture APPLY pattern is deleted",
+     "class": "within",
+     "why": "It is the fix both items of the task line ask for: a second reply is held to the freeze and to the round's own blocks. Answering with the first refusal still stops the whole command."
+    },
+    {
+     "id": "D2",
+     "summary": "A FROM= ending in ; or ), before the goal or in front of make is now judged too",
+     "class": "within",
+     "why": "Same cause (a private pattern beside the shared reading) and same effect as the task line names; it narrows nothing."
+    },
+    {
+     "id": "D3",
+     "summary": "FREEZE_OK and the refusals' wording stay as they are, and a mention of the command is not a call",
+     "class": "within",
+     "why": "The task line says the decision's text stands and asks for no change to the last resort; no new exemption is made."
+    },
+    {
+     "id": "D4",
+     "summary": "No other site is changed; fields.rs T_ARGS is left as the event log's",
+     "class": "within",
+     "why": "The task line names apply_refusal only, and the plan says the site left refuses nothing."
+    },
+    {
+     "id": "D5",
+     "summary": "A reply named through a shell variable or a loop (FROM=$R) still passes unjudged; not fixed here, filed as 527 T13",
+     "class": "within",
+     "why": "The task line asks for the second call of a command to be judged, from the single capture; FR-001 has each task worked as its own line says. A single FROM=$R passes unjudged as well, so it is another cause, neither made nor widened here, and the plan files it as a task rather than excusing it. It is a real gap, so it is within only as filed work, not as an accepted exception to the rule."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -555,6 +638,30 @@
    "sha256": "183887e8d7cc0129b3dda4895823d760b041d10329fd0fb05935b42f34a4bc36",
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T45 (process-drift in 519 T86's close-out: `restore` puts back one changed held text of two)": {
+   "sha256": "01a61fef260a012356ba4afebd0fbbf14f0de5a07296fb5be4a08935a87c8950",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T45 Approach (checklist part A)": {
+   "sha256": "6ec7f30a581fd7db5408819edeac1b918276eb043eabddd9ed79dacd9e2be54f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T46 (the freeze judges every `make apply-edits` of a command: process-drift in 519 T86's close-out)": {
+   "sha256": "3a7b2a031ffc4b0dbbcb78846c795472bc162d4e0ff75f16b931ede2d244af5a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T46 Approach (checklist part A)": {
+   "sha256": "258193479879eaed88f8dcb715a303f26aa677685d7eec3822bbd1b1a560e2b6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
   }
  },
@@ -810,6 +917,93 @@
      "summary": "Built on staging's tip after 491 T86, one pattern with no lookaround; 522 T34 and T88 keep their own rules",
      "class": "within",
      "why": "Order and form of the work; the other tasks are filed separately and nothing of T33 is moved to them."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T45 (process-drift in 519 T86's close-out: `restore` puts back one changed held text of two)",
+    "### T45 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T45-1",
+     "summary": "Every changed hold is written back and its message kept; messages joined one a line, each worded as before",
+     "class": "within",
+     "why": "It is the fix the task line names (code follows the standing text): each held text the call changed is written back and the call is told of each."
+    },
+    {
+     "id": "T45-2",
+     "summary": "A hold answered once in a call is not answered again where a text kept under the call's id and its tree's both name it",
+     "class": "within",
+     "why": "Removes only a duplicate answer about the same hold; the hold is still restored and named."
+    },
+    {
+     "id": "T45-3",
+     "summary": "The kept text of every answered hold is retaken after the last write-back, not after its own",
+     "class": "within",
+     "why": "Bookkeeping needed once several holds are written back in one call; it covers answered holds only, so an unrestored hold's kept text is not overwritten."
+    },
+    {
+     "id": "T45-4",
+     "summary": "A write-back that could not read or write the plan (None) is passed over as before; its kept text stays for a later call's end",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The rule's write-back is physically impossible while the plan cannot be read or written; nothing was written back to tell of, the kept text is retained so the restore is retried at a later call's end, and the other holds are still handled. It does not touch the task's case, two writable held sections."
+    },
+    {
+     "id": "T45-5",
+     "summary": "The refusal path still answers at the first held text, and no other return site is changed",
+     "class": "within",
+     "why": "A refusal stops the whole call, so no second held text is changed; the task names restore's loop alone."
+    },
+    {
+     "id": "T45-6",
+     "summary": "The rule's text is unchanged; why.md loses its falls-short bullet and history.md gains an entry",
+     "class": "within",
+     "why": "The task line says the decision's text stands and the fix is code."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T46 (the freeze judges every `make apply-edits` of a command: process-drift in 519 T86's close-out)",
+    "### T46 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Every make apply-edits call of a command is judged in command order, through the shared make-call reading (values), and the first refusal answers for the whole command; the single-capture APPLY pattern is deleted",
+     "class": "within",
+     "why": "It is the fix both items of the task line ask for: a second reply is held to the freeze and to the round's own blocks. Answering with the first refusal still stops the whole command."
+    },
+    {
+     "id": "D2",
+     "summary": "A FROM= ending in ; or ), before the goal or in front of make is now judged too",
+     "class": "within",
+     "why": "Same cause (a private pattern beside the shared reading) and same effect as the task line names; it narrows nothing."
+    },
+    {
+     "id": "D3",
+     "summary": "FREEZE_OK and the refusals' wording stay as they are, and a mention of the command is not a call",
+     "class": "within",
+     "why": "The task line says the decision's text stands and asks for no change to the last resort; no new exemption is made."
+    },
+    {
+     "id": "D4",
+     "summary": "No other site is changed; fields.rs T_ARGS is left as the event log's",
+     "class": "within",
+     "why": "The task line names apply_refusal only, and the plan says the site left refuses nothing."
+    },
+    {
+     "id": "D5",
+     "summary": "A reply named through a shell variable or a loop (FROM=$R) still passes unjudged; not fixed here, filed as 527 T13",
+     "class": "within",
+     "why": "The task line asks for the second call of a command to be judged, from the single capture; FR-001 has each task worked as its own line says. A single FROM=$R passes unjudged as well, so it is another cause, neither made nor widened here, and the plan files it as a task rather than excusing it. It is a real gap, so it is within only as filed work, not as an accepted exception to the rule."
     }
    ]
   }

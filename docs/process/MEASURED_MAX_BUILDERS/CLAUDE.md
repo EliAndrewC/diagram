@@ -2,12 +2,15 @@ The number of builders at once is a recorded setting, moved on what the machine 
 
 - `count_recorded`: the builder count is the setting `builders`, 4 where none is recorded (a GUESS). Every reader takes it from the
   record; no environment variable stands over it. To change it: `make builders-set N=<count> REASON="<why>"`.
+  A count the measurements support is set without asking the GM. A new count is judged on the tasks landed an hour alone. Every other
+  reading is reported and sends no count back, a kill by the memory guard too: what grew is found and mended with the count kept up.
 - `filled_to_count`: free builder trees are filled up to the count and none past it. The count kept filled is the recorded one,
   lowered while the sampler steps it down, never raised past it.
 - `stepped_by_sampler`: the sampler steps the count kept filled down by one while another container is busy, while the host's io,
   the build-slot waits or the process slots are past their lines, or while the memory limit is lowered; and back up, as far as no
   step is still owed, once what lowered it has cleared. Never under 2 (a GUESS) nor past the recorded count. The lines, each a
-  GUESS: `docs/process/audits/builder-count-auto.md`; the knobs `host-io-report-only` and `slot-wait-report-only` make theirs report only.
+  GUESS: `docs/process/audits/builder-count-auto.md`. A reading measured to tell nothing of how fast the builders work is only
+  reported, and the steps it is owed are given back: the knobs `host-io-report-only` and `slot-wait-report-only` do this for theirs.
 - `refused_at_count`: `make builder-tree` refuses a new tree, a free warm one too, while the builders' trees held are at or past the
   count kept filled. A tree the tasks already hold is handed back, so a step down stops no builder. An owed lane repair, a task that
   builds its feature's open tooling fix, a close-out's fix round and the lane's runner's own brief pass it.

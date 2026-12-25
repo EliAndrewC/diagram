@@ -7,6 +7,8 @@
 // log, each commit's text once. It is written before the `done` line, so a reader that sees a hand-in finds its list; where it cannot be
 // written, the list stays in the `done` line. An older `done` line carries its own, which is read first.
 //
+// A `done` line may name the commit its base stood at in place of any list ([`bases`]): what the base held is then asked of git.
+//
 // The readers of both forms landed before this writer. WHY: a runner takes a new build only before its next batch while builders take it at
 // once, and a runner that knows the older form alone reads a line of this one as built on nothing, and could promote a dependent of an
 // ejected change.
@@ -19,6 +21,9 @@ use serde_json::{json, Value};
 
 use super::tail::{self, Rows};
 use l7r_base::names::POOL_BUILT;
+
+pub mod bases;
+use bases::Bases;
 
 // The field of a hand-in's list.
 const FIELD: &str = "built_on";
@@ -49,26 +54,31 @@ pub fn rows(common: &Path) -> Arc<Rows> {
 }
 
 // The commits that the hand-in `change` names its base held: its `done` line's own list in the pool's log `pool`, else the one set apart in
-// `apart` ([`rows`]); none where neither names any.
+// `apart` ([`rows`]), else those of the commits asked about that the base its line names holds (`bases`); none where it names none of them.
 #[must_use]
-pub fn built_on<'a>(pool: &'a Rows, apart: &'a Rows, change: &str) -> Vec<&'a str> {
-    let hand_in = |l: &Value| {
+pub fn built_on<'a>(
+    pool: &'a Rows,
+    apart: &'a Rows,
+    bases: &Bases<'a>,
+    change: &str,
+) -> Vec<&'a str> {
+    let of = |rows: &'a Rows| row_of(rows, change).map(|i| rows.built_on(i));
+    [of(pool), of(apart)]
+        .into_iter()
+        .flatten()
+        .find(|list| !list.is_empty())
+        .unwrap_or_else(|| bases.of(pool, change))
+}
+
+// The row of `rows` that is the hand-in `change`'s.
+fn row_of(rows: &Rows, change: &str) -> Option<usize> {
+    rows.iter().position(|l| {
         l["event"] == "done"
             && l["handed_in"] == true
             && l["commit"]
                 .as_str()
                 .is_some_and(|c| super::names(change, c))
-    };
-    let of = |rows: &'a Rows| {
-        let row = rows.iter().position(hand_in);
-        row.map(|i| rows.built_on(i)).unwrap_or_default()
-    };
-    let own = of(pool);
-    if own.is_empty() {
-        of(apart)
-    } else {
-        own
-    }
+    })
 }
 
 #[cfg(test)]

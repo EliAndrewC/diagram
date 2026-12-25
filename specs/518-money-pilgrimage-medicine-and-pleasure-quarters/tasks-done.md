@@ -12,6 +12,13 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. 0529, 0530, 0546 and 0547 on staging, their checks closed by ask:518c-c3-r3-own-edits (briefs/c3-checks.md); make record-owed names none of them, 2026-12-24; what waited is T08
+- [x] T04 [kind: docs/map] What of diagram#56 waited, after T01: each `WAITS ON:` line of queue A's handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. what of diagram#56 waited is in: staging ef5f623fec - Okura's diary of 1840 and Tanaka's money by heads on 0531, 0532 and 0540, archive keys 518a-1 and 518a-2 run; checks and past-cap answers in briefs/f1-handoff.md
+- [x] T05 [kind: docs/map] The reply on diagram#56, after T01 and T04: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades, ranks and kinds found and empty, the days a trip took and how it was paid for, how a club chose, and what is still open, the canon beside (D1, D2, D5, D7; FR-001, FR-002, FR-006 to FR-011, FR-012)
+      research: rendering
+      verify: DONE. the reply is on diagram#56: posted 2026-12-24 and graded by gm-assistant (E0415-E0418, its money/research.md); what T04 changed since is drafted as a follow-up for the coordinating session to post, l7r-handoffs/replies/56.md
 - [x] T06 [kind: docs/map] What of diagram#57 waited, after T02: each `WAITS ON:` line of queue B's handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
@@ -19,3 +26,6 @@
 - [x] T07 [kind: docs/map] The reply on diagram#57, after T02 and T06: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, grades, ranks and kinds found and empty, a household's year, a course without the visit, and what is still open, the canon beside (D1, D3, D5, D7; FR-001, FR-002, FR-006 to FR-011, FR-013)
       research: rendering
       verify: DONE. the reply is on diagram#57: issuecomment-8029492818, 2026-12-24; taken in by gm-assistant (issuecomment-8029548819)
+- [x] T11 [kind: docs/map] Four standing pages corrected in the words the follow-up session wrote, under 'FOR A CORRECTION TASK' in briefs/f1-handoff.md (after pages10 is on staging): 0250 on day wages of the 1780s, 0274 on what one amulet cost, 0403's opening and its barrier fees, 0539's comment and note 7; each changed page checked once
+      research: rendering
+      verify: DONE. all seven corrections stand on staging in b018565d70 (0250, 0274, 0403, 0539), read against 0541, 0275 and 0531; `make record-owed` leaves no unit of the four pages unanswered. Two depart from the handoff's words: 0274 gives a talisman alone at 24 mon in 1865 (the 50 to 150 were sets), and 0403 leaves out the sums 816 and 120, which no quotation holds

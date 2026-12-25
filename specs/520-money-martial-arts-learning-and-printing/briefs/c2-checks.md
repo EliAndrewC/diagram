@@ -28,3 +28,11 @@ The nine files of this queue (its two handoffs, these checks, its passes and the
 - Checks on these changes, one round each: quote-check on 0367's changed paragraph, one finding (colleges' salaries), its edit applied; source-applicability on the three entries, all APPLICABLE-WITH-LIMITS, each with a limit added. NOT RUN: record-format on 0367, past its cap.
 - FOR A CORRECTION TASK, 0561 (another tree was editing it): the same Jiju was given an order for an Amida triad at 4 koku of rice in the 10th month of 1581, 「阿弥陀三尊代四石ニテ侍從申付」 (`tamonin-nikki-3`, frame 99, p. 180, read on the page image), some 80 carpenter's days at the 5 sho a day of 1584. It belongs beside his Amida of 15 sho; the entry does not say that the triad was painted.
 - Why this folder was held back twice: `passes/b-arts-3-commissions.md` line 14 had the word "buildings" straight before 760, a price in monme, which the filing check reads as a question's old page and number. Reworded; no figure moved.
+
+## The triad of 1581, written in (tree pages4, 2026-12-25)
+
+- The correction asked above for 0561 is in: the triad's row, note `tamonin-nikki-3-3` and 80 carpenter's days. The page says that a picture is this project's reading.
+- pages4 wrote T06 a second time while pages10's T06 was landing, and dropped its own text for staging's. Only the triad was kept.
+- Checks: source-reader READ the passage on the page image; quote-check's round 4 found it VERBATIM, PARTIAL (nothing says a picture), and its edit is applied. NOT RUN, past their caps on 0561: quote-check, record-format and translation-check on the row as it now stands.
+- source-applicability on `tamonin-nikki-3`, a round after that: APPLICABLE-WITH-LIMITS, one limit missing (the triad was ordered for the Toichi, not for the cloister), its three edits applied; 十市御上 read on the page image of frame 99 first.
+- FOR A CORRECTION TASK, 0561, leads in machine reading only, neither read on a page image: frame 64 (1580), the same Jiju paid 1 koku more for an Amida, 2 koku in all, a price between his two; frame 100, a mounting for "the triad" ordered at 2 koku, which, if it is the triad of 1581, makes it a hanging picture.

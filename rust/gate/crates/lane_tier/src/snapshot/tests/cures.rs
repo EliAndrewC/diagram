@@ -23,16 +23,16 @@ fn runs_at(w: &World, p: &str) -> Vec<(bool, i64)> {
         .collect()
 }
 
-// The cure's list stands in its `done` line, or in the lists' own file.
+// The cure's list stands in its `done` line, or in the lists' own file, or its line names its base's commit alone.
 #[test]
 fn a_cure_red_for_a_change_the_prefix_lacks_is_not_charged_and_the_red_change_is() {
-    for apart in [false, true] {
-        absent(apart);
+    for form in ["in-line", "apart", "base-at"] {
+        absent(form);
     }
 }
 
-fn absent(apart: bool) {
-    let w = world(&format!("cures-absent-{apart}"));
+fn absent(form: &str) {
+    let w = world(&format!("cures-absent-{form}"));
     let start = w.tip(DEVELOP);
     let a = hand(&w, "T02", &[("one.txt", "1\n")], &[]);
     // the search's first prefix ends here, before what the cure was built on
@@ -40,8 +40,17 @@ fn absent(apart: bool) {
     let d = hand(&w, "T03", &[("mod.txt", "m\n")], &[]);
     let x = hand(&w, "T04", &[("bad.txt", "b\n")], &[]);
     let b = cure(&w, &[], &[&a, &y, &d]);
-    if apart {
+    if form != "in-line" {
         lists_apart(&w, &[&b]);
+    }
+    if form == "base-at" {
+        std::fs::remove_file(w.common.join(l7r_base::names::POOL_BUILT)).unwrap();
+        let log = w.common.join(l7r_base::names::POOL_LOG);
+        let text = std::fs::read_to_string(&log).unwrap();
+        let own = format!("\"commit\":\"{b}\"");
+        assert!(text.contains(&own), "{text}");
+        let named = text.replace(&own, &format!("{own},\"base_at\":\"{d}\""));
+        std::fs::write(&log, named).unwrap();
     }
     step_once(&w);
     assert_eq!(ejected(&w).first(), Some(&x), "never the cure {b}");

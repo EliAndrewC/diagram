@@ -28,6 +28,7 @@ fn a_task_of_another_feature_and_a_tree_are_named_by_their_parts() {
     assert_eq!(split_own("464:T48"), Some(("464", "T48")));
     assert_eq!(split_own("T48"), None);
     assert_eq!(split_own("a:T48"), None);
+    assert_eq!(split_own("standalone:S2"), Some(("standalone", "S2")));
     assert_eq!(dir_name("/diagram/.worktrees/b1/"), "b1");
     assert!(repos(Path::new("/nowhere/at/all")).is_empty());
 }
@@ -206,7 +207,7 @@ fn a_run_is_booked_by_the_targets_it_ran() {
     assert_eq!(unread.0, cats::UNREAD);
 }
 
-// A task that is a file of its own ticks as its file moves to `closed/`.
+// A task that is a file of its own ticks as its file moves to `closed/`, and a standalone task as its file moves to the closed folder.
 #[test]
 fn a_task_s_own_file_ticks_as_it_moves_to_closed() {
     let d = crate::checks::scratch("shared-ticks-file");
@@ -217,12 +218,21 @@ fn a_task_s_own_file_ticks_as_it_moves_to_closed() {
     };
     git_at(&d, "2026-11-25T10:00:00Z", &["init", "-q", "-b", "main"]);
     put(&d, "specs/451-x/tasks/F451.T4.md", text);
+    let alone = ["open", "closed"].map(|f| format!("specs/{f}/standalone-tasks/S2.md"));
+    let two = "---\nid: S2\ntitle: two\n---\n\nWhy.\n";
+    put(&d, &alone[0], two);
     commit("2026-11-25T10:00:00Z");
     std::fs::remove_file(d.join("specs/451-x/tasks/F451.T4.md")).unwrap();
     put(&d, "specs/451-x/tasks/closed/F451.T4.md", text);
+    std::fs::remove_file(d.join(&alone[0])).unwrap();
+    put(&d, &alone[1], two);
     commit("2026-11-25T10:05:00Z");
     let at = |t: &str| ts(t).unwrap();
     let window = (at("2026-11-25T10:00:00Z"), at("2026-11-25T11:00:00Z"));
-    let one = (at("2026-11-25T10:05:00Z"), key("451-x", "T4"));
-    assert_eq!(ticked::ticks(&d, window, "").unwrap(), [one]);
+    let tick = |f: &str, t: &str| (at("2026-11-25T10:05:00Z"), key(f, t));
+    let (one, own) = (tick("451-x", "T4"), tick("standalone-tasks", "S2"));
+    let all = ticked::ticks(&d, window, "").unwrap();
+    let both = all.contains(&one) && all.contains(&own);
+    assert!(both && all.len() == 2, "{all:?}");
+    assert_eq!(ticked::ticks(&d, window, "standalone").unwrap(), [own]);
 }

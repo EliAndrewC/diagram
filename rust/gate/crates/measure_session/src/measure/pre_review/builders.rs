@@ -17,7 +17,7 @@ use super::super::model_trial::{fold_usage, text_of};
 use super::super::reads::every_transcript;
 
 static BRIEF: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?m)^BUILDER-BRIEF (\S+) (T[0-9][^ ]*) KIND=(\S+)"));
+    LazyLock::new(|| re(r"(?m)^BUILDER-BRIEF (\S+) ([ST][0-9][^ ]*) KIND=(\S+)"));
 
 // One builder transcript, read.
 pub struct Builder {

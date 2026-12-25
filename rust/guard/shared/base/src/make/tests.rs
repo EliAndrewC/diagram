@@ -1,4 +1,4 @@
-use super::{combine, invoked, targets};
+use super::{combine, invoked, targets, values};
 
 fn set(items: &[&str]) -> std::collections::BTreeSet<String> {
     items.iter().map(|s| (*s).to_owned()).collect()
@@ -231,4 +231,71 @@ fn a_call_that_ends_at_a_separator_leaves_it_to_the_next() {
         assert_eq!(invoked(wrapped), ["a"], "{wrapped}");
     }
     assert!(invoked("/usr/bin/builtin make a").is_empty() && invoked("x/ls make a").is_empty());
+}
+
+// Each call of a goal gives its own value: one reading that stopped at the first call, or took a separator into the value, would let a
+// guard judge one reply and pass the next (522 T46).
+#[test]
+fn every_call_of_a_goal_gives_its_value() {
+    for (cmd, given) in [
+        (
+            "make apply-edits FROM=a && make apply-edits FROM=b",
+            vec!["a", "b"],
+        ),
+        (
+            "make apply-edits FROM=a;make apply-edits FROM=b&&ls",
+            vec!["a", "b"],
+        ),
+        (
+            "make apply-edits FROM=a\n(make -s apply-edits FROM=b)",
+            vec!["a", "b"],
+        ),
+        (
+            "make apply-edits FROM=\"a b\" SKIP=2; make apply-edits FROM='c;d'",
+            vec!["a b", "c;d"],
+        ),
+        ("make apply-edits FROM=\"$D\"/r.md", vec!["$D/r.md"]),
+        ("make apply-edits \\\n  FROM=a", vec!["a"]),
+        ("make FROM=a apply-edits", vec!["a"]),
+        ("ls;FROM=a make apply-edits", vec!["a"]),
+        ("FROM=a make apply-edits FROM=b FROM=c", vec!["c"]),
+        ("bash -c 'make apply-edits FROM=a'", vec!["a"]),
+        (
+            "scripts/gates/l7r-gate.sh rust test; make apply-edits FROM=a",
+            vec!["a"],
+        ),
+    ] {
+        assert_eq!(values(cmd, "apply-edits", "FROM"), given, "{cmd}");
+    }
+}
+
+// A call with no value and another goal's give none, nor does a mention in a string or a heredoc, whose last line may end in a
+// backslash.
+#[test]
+fn a_mention_or_another_goal_gives_no_value() {
+    for cmd in [
+        "make quick FROM=a",
+        "make apply-edits",
+        "make apply-edits XFROM=a",
+        "make quick FROM=a; echo apply-edits",
+        "echo make apply-edits FROM=a",
+        "make task-add TITLE='run make apply-edits FROM=a'",
+        "make task-add TITLE=\"run; make apply-edits FROM='a'\"",
+        "cat > n <<'EOF'\nmake apply-edits FROM=a \\\nEOF",
+    ] {
+        assert!(values(cmd, "apply-edits", "FROM").is_empty(), "{cmd}");
+    }
+}
+
+// A value after many `make` words is read in steps that grow with the text: the pattern `values` builds has nothing the library
+// backtracks over, as `CALL` has none, and a call's words are read once, up to its own end. A pattern that tried each `make` to its
+// segment's end took the square of their count.
+#[test]
+fn a_value_after_many_makes_is_read_without_trying_each() {
+    let cmd = format!("{}; make apply-edits MANY=r.md", "make x ".repeat(1_000));
+    assert_eq!(values(&cmd, "apply-edits", "MANY"), ["r.md"]);
+    let built = crate::regex::BUILT.lock().unwrap().clone();
+    let own: Vec<_> = built.iter().filter(|p| p.contains("MANY=")).collect();
+    assert!(!own.is_empty() && own.iter().all(|p| crate::regex::whole(p)));
+    assert!(crate::regex::whole(super::CALL.as_str()));
 }

@@ -15,7 +15,7 @@ that are REUSED so their build caches are warm. The reuse is now the tooling's (
 and the number recorded then is the largest that still shortens total time. Both halves of the
 pre-approval's condition are measured: total time (below) and peak memory under a margin (the memory paragraph below). Three or four
 at once only for batches that compile nothing (comment and doc edits, page work) is the arrangement beside it. The session
-first recorded that second rule as outside the pre-approval; the GM, 2026-11-26, `docs/gm-rulings.md`, "The parallel builders the measurements support are pre-approved (2026-11-26)". So the
+first recorded that second rule as outside the pre-approval; the GM, 2026-11-26, `specs/503-top-level-tidy/rulings-2026-11-26/part-2.md`, "The parallel builders the measurements support are pre-approved (2026-11-26)". So the
 arrangement is covered too, as far as the measurements support it - and for three or four they support it only weakly: on
 2026-11-26 the comment batches ran three and four at once for 52 wall minutes with nothing failing and 2.44 tasks landed per
 wall hour (three and four together, against 2.02 at two), on work not comparable to code tasks, with memory unsampled. It

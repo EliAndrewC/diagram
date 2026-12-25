@@ -17,8 +17,10 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_base::names::key_for;
 use l7r_gate_core::regresses::{self, Target};
 use l7r_lane::class_tags::bugfix;
+use l7r_records::features::lookup::{dir_named, is_home};
 use l7r_records::features::task_diff;
 
 use super::events::{git, Raised};
@@ -83,7 +85,8 @@ pub fn classify(
         let at = match regresses::of(&f.title) {
             Some(Ok(Target::Commit(sha))) => commit(&sha),
             Some(Ok(Target::Task(feature, id))) => {
-                task(feature.as_deref().unwrap_or(number(&f.feature)), &id)
+                let key = feature.as_deref().unwrap_or(number(&f.feature));
+                task(key_for(key, &id), &id)
             }
             Some(Err(_)) => Where::Nowhere,
             None if bugfix(&f.title) => {
@@ -202,8 +205,11 @@ pub fn commit_at(all: &[(String, f64)], sha: &str, (lo, hi): (f64, f64)) -> Wher
     }
 }
 
-// The directory of the feature numbered `n`, wherever under `specs/` it stands.
+// The directory of the feature numbered `n`, wherever under `specs/` it stands, or the standalone tasks' home by their word.
 fn feature_dir(root: &Path, n: &str) -> Option<PathBuf> {
+    if is_home(n) {
+        return dir_named(root, n);
+    }
     let head = format!("{n}-");
     l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
@@ -241,8 +247,7 @@ fn boxed(body: &str, done: bool) -> Option<(&str, &str)> {
         .strip_prefix("- [ ] ")
         .or_else(|| body.strip_prefix("- [x] ").filter(|_| done))?;
     let (id, title) = rest.split_once(' ').unwrap_or((rest, ""));
-    (id.len() > 1 && id.starts_with('T') && id[1..].chars().all(|c| c.is_ascii_digit()))
-        .then_some((id, title))
+    l7r_base::py_text::is_task(id).then_some((id, title))
 }
 
 // Adds to `out` the task lines that one commit's diff filed. An open box that the same commit also took out was amended or moved, not
@@ -253,9 +258,9 @@ fn added(lines: &[&str], out: &mut Vec<Filed>) {
     for line in lines {
         if let Some(paths) = line.strip_prefix("diff --git ") {
             let path = paths.rsplit(" b/").next().unwrap_or_default();
-            feature = l7r_records::features::lookup::read(path)
-                .filter(|r| r.file == "tasks.md")
-                .map(|r| r.unit.name().to_owned())
+            feature = task_diff::list_of(path)
+                .filter(|(_, list)| list == "tasks.md")
+                .map(|(name, _)| name)
                 .unwrap_or_default();
         } else if let Some((id, title)) = line.strip_prefix('+').and_then(|b| boxed(b, false)) {
             adds.push(Filed {
@@ -306,6 +311,7 @@ pub fn filed_in(root: &Path, (lo, hi): (f64, f64), only: &str) -> Result<Vec<Fil
         ]
         .into_iter()
         .chain(specs.iter().flatten().map(String::as_str))
+        .chain(task_diff::STANDALONE_FILES)
         .collect::<Vec<_>>(),
     )?;
     let log = task_diff::as_lines(&log);

@@ -11,11 +11,14 @@ any before-and-after wall time, read with the host's load beside it. The Tools t
 
 ## The sensibility (the GM, 2026-10-27; feature 435)
 
+<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.time_is_the_goal -->
 - **Time is the goal of every performance change, and never a gate.** Nothing refuses on a timing - not a push, not a task's
   close. A timing depends on the host's load and on which core runs it (not every core here runs at one speed), and waiting
   for a quiet host to measure costs the time the work is meant to save.
-- **Call counts are the deterministic measure.** They do not move with load, so they find where work multiplies (`make
-  work-budget`), and the push's ratchet (`make work-budget-review`) catches work creeping back.
+<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.count_refuses -->
+- **Counted work is the deterministic measure.** It does not move with load, so it finds where work multiplies (`make
+  work-budget`), and `make work-budget-review`, which refuses a push past a stage's accepted count, catches work creeping back.
+<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.timing_two_sided -->
 - **Time is evidence, read with judgment.** Compare under similar conditions where it is convenient - before and after
   alternated, best of a few, the spread shown - and read the totality of what was done. Time falling with
   calls confirms the work. Calls falling while time does not, across several comparisons, is a finding: it changes what you

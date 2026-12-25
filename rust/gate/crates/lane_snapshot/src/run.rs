@@ -12,7 +12,7 @@ use l7r_gate_lane_batch::run::sets::run_batch;
     )
 )]
 use l7r_gate_lane_batch::run::*;
-use l7r_lane::lane_log::built;
+use l7r_lane::lane_log::built::{self, bases::Bases};
 use l7r_lane::lane_log::tail::Rows;
 
 use crate::ask::{in_tree, ATTEMPTS};
@@ -140,25 +140,28 @@ fn again(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
     }
     let pool = log::pool(l.common);
     let apart = built::rows(l.common);
-    let changes = kept(&b.id, remaining, &all_hand_ins(l.common), (&pool, &apart))?;
+    let asked: Vec<&str> = remaining.iter().map(String::as_str).collect();
+    let bases = Bases::read(l.common, &pool, remaining, &asked)?;
+    let all = all_hand_ins(l.common);
+    let changes = kept(&b.id, remaining, &all, (&pool, &apart, &bases))?;
     run_batch(l, &b.id, &changes)
 }
 
 // What a resume of batch `id` runs of its `remaining` changes, found among `all`, every hand-in of the pool's log. A change that a
 // later hand-in of its task superseded is left out, unless a later change of the batch is built on it, as the pool's lines `pool`
-// and the lists set apart from them (`apart`) say: that one cannot be carried without it ([`batch::chained`]).
+// the lists set apart from them (`apart`) and the bases they name (`bases`) say: that one cannot be carried without it ([`batch::chained`]).
 fn kept(
     id: &str,
     remaining: &[String],
     all: &[HandIn],
-    (pool, apart): (&Rows, &Rows),
+    (pool, apart, bases): (&Rows, &Rows, &Bases),
 ) -> Result<Vec<HandIn>, String> {
     let find = |c: &String| {
         let h = all.iter().find(|h| log::names(&h.commit, c)).cloned();
         h.ok_or_else(|| format!("lane: batch {id}'s change {c} is no hand-in of the pool's log"))
     };
     let changes = remaining.iter().map(find).collect::<Result<Vec<_>, _>>()?;
-    let ahead = batch::carried_ahead(&changes, &|c| built::built_on(pool, apart, c));
+    let ahead = batch::carried_ahead(&changes, &|c| built::built_on(pool, apart, bases, c));
     let stays = |h: &HandIn| !log::superseded(h, all) || ahead.contains(&h.commit);
     Ok(changes.into_iter().filter(stays).collect())
 }

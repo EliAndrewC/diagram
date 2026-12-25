@@ -1,12 +1,17 @@
 use serde_json::{json, Value};
 
-use super::{built_on, rows, set_apart};
+use super::{bases::Bases, rows, set_apart, Rows};
 use l7r_base::names::{POOL_BUILT, POOL_LOG};
 use l7r_base::tempdir::TempDir;
 
 const A: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const B: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 const C: &str = "cccccccccccccccccccccccccccccccccccccccc";
+
+// The list of `c`, no line naming a base's commit.
+fn built_on<'a>(pool: &'a Rows, apart: &'a Rows, c: &str) -> Vec<&'a str> {
+    super::built_on(pool, apart, &Bases::default(), c)
+}
 
 fn done(commit: &str, on: &[&str]) -> Value {
     json!({"event": "done", "detail": "77 T1", "commit": commit, "handed_in": true, "built_on": on})

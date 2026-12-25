@@ -80,6 +80,18 @@ fn a_pointer_that_resolves_backs_it_and_one_that_does_not_is_named() {
         .contains("(specs/001-a/request/02-the-pilot.md does not exist)"));
     put(&root, "specs/001-a/request/02-the-pilot.md", "his words");
     assert_eq!(run(&root, &[]).code, 0);
+    // a feature in the open or closed folder is pointed at as a flat one is
+    let moved = "specs/closed/features/004-d/request.md";
+    put(
+        &root,
+        PAGE,
+        &format!("<!-- the GM's ruling ({moved}) -->\n"),
+    );
+    assert!(run(&root, &[])
+        .stderr
+        .contains(&format!("({moved} does not exist)")));
+    put(&root, moved, "his words");
+    assert_eq!(run(&root, &[]).code, 0);
     // by the feature's number, a file that stands and one that does not
     for (file, code) in [
         ("request.md", 0),

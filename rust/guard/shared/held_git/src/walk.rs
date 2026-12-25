@@ -41,6 +41,16 @@ impl Repo {
     }
 
     pub fn merge_base(&self, w: &Words) -> Said {
+        if w.has("--octopus") {
+            let every: Option<Vec<&Commit>> = w.free.iter().map(|r| self.commit_of(r)).collect();
+            let Some(every) = every else {
+                return refused(128, "fatal: Not a valid commit name");
+            };
+            let all = every[1..]
+                .iter()
+                .try_fold(every[0], |a, b| self.shared(a, b));
+            return all.map_or_else(|| fails(1), |c| said(&c.id));
+        }
         let Some((a, b)) = self.commit_of(w.free[0]).zip(self.commit_of(w.free[1])) else {
             return refused(128, "fatal: Not a valid commit name");
         };

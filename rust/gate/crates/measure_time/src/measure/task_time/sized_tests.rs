@@ -46,6 +46,10 @@ fn a_subject_names_its_tasks_in_the_builders_and_the_repairs_forms() {
     );
     assert_eq!(named("451 T397 part (c): x"), one("451", &["T397"]));
     assert_eq!(named("451 T1, T2: x"), one("451", &["T1", "T2"]));
+    // a standalone task's id names it with the word or without
+    for subject in ["S12: x", "standalone S12: x", "S12 the rest"] {
+        assert_eq!(named(subject), one("standalone", &["S12"]), "{subject}");
+    }
     for none in [
         "451-time-retro-and-efficiency: T507 T508 ticked (make land)",
         "451: the plan review's verdict on T490's removed stub block",

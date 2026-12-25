@@ -746,8 +746,25 @@ fn resident_mb() -> usize {
 }
 
 // What a poll freed is given back before the wait sleeps, or the watchdog would hold it from one poll to the next.
+// It is measured in a process of its own: in this one the other tests' memory counts too, and grew by tens of MB meanwhile (check-3907).
 #[test]
 fn a_sleep_gives_back_what_the_poll_freed() {
+    const ALONE: &str = "L7R_TEST_SLEEP_ALONE";
+    if std::env::var_os(ALONE).is_none() {
+        let name = "wake::tests::a_sleep_gives_back_what_the_poll_freed";
+        let out = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([name, "--exact", "--nocapture"])
+            .env(ALONE, "1")
+            .output()
+            .unwrap();
+        let said = String::from_utf8_lossy(&out.stdout);
+        assert!(
+            out.status.success() && said.contains("1 passed"),
+            "{said}{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        return;
+    }
     let held: Vec<Vec<u8>> = (0..100_000).map(|_| vec![1; 1000]).collect();
     // a block above them, so that the freed run is no arena top, which a free gives back itself
     let pin = std::hint::black_box(vec![1_u8; 1000]);

@@ -37,7 +37,7 @@ use crate::Reply;
 // after a line that counted.
 const LONE: usize = 20;
 
-static BRIEF: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^BUILDER-BRIEF (\S+) (T\d+)"));
+static BRIEF: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^BUILDER-BRIEF (\S+) ([ST]\d+)"));
 // A Read's `cat -n` prefix (`   12\t` or `12→`) or a `grep -n` one (`path:12:`, `12-`).
 static PREFIX: LazyLock<Regex> =
     LazyLock::new(|| re("^(\\s*\\d+[\\t\u{2192}]|[^\\s:]*:?\\d+[:-])"));

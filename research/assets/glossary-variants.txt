@@ -20,6 +20,7 @@
 80-mon coin	80-mon silver
 80-mon silver	80-mon silver
 8vo	8vo
+96 to the hundred	96 to the hundred
 abatis	abatis
 ablution well	ablution well
 ablution wells	ablution well
@@ -82,6 +83,8 @@ ako	Ako
 ako salt	Ako
 akusui	akusui
 akusuiro	akusui
+album leaf	album leaf
+album leaves	album leaf
 alexandrian laurel	Alexandrian laurel
 alley cropping	alley cropping
 alluvial	alluvial
@@ -249,6 +252,8 @@ bag net	bag net
 bag nets	bag net
 baidie	bodie
 baidu baike	Baidu Baike
+bailer	bailer
+bailers	bailer
 bailey	bailey
 baileys	bailey
 bailiff	bailiff
@@ -1203,8 +1208,10 @@ dajokan	Daijokan
 dake	dake
 dakyu	dakyu
 dali	Dali
+damask	damask
 damask rose	damask rose
 damask roses	damask rose
+damasks	damask
 damson	damson
 damson cheese	damson cheese
 damsons	damson
@@ -2572,6 +2579,8 @@ hikawa	Hikawa
 hiki	hiki
 hikioi	hikioi
 hikiri-ichi	hikiri-ichi
+hikite-jaya	hikite-jaya
+hikitejaya	hikite-jaya
 hikone	Hikone
 hill spacing	hill spacing
 hill-and-plain castle	hill-and-plain castle
@@ -2736,7 +2745,9 @@ hotoke	hotoke
 hou ji	Hou Ji
 houlongshan	houlongshan
 hour of chen	hour of chen
+hour of the dragon	hour of the dragon
 hour of the sheep	hour of the sheep
+hour of the snake	hour of the snake
 hour of xu	hour of xu
 hour of yin	hour of yin
 hour of you	hour of you
@@ -3931,6 +3942,7 @@ machiwari	machiwari
 machiya	machiya
 madake	madake
 made ground	made ground
+maegashira	maegashira
 maff	MAFF
 magariya	magariya
 magistracies	magistracy
@@ -5351,6 +5363,7 @@ ruiju sandai kyaku	Ruiju Sandai Kyaku
 runners	yayi
 running head	running head
 running heads	running head
+running script	running script
 rupee	rupee
 rupees	rupee
 rural town	zaigomachi
@@ -6653,6 +6666,7 @@ thsian	copper cash
 tian'geng	bund
 tiangeng	bund
 tiangong kaiwu	Tiangong kaiwu
+tianhua tea garden	Tianhua tea garden
 tianshun	Tianshun
 tiao	tiao
 tiaos	tiao

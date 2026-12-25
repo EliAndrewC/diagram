@@ -32,7 +32,7 @@ pub(in crate::snapshot::red) fn stands(
     let with = With {
         lane,
         spans: &spans(snap.chain, lane),
-        cures: &cures::of(t.common, snap, lane, hand_ins),
+        cures: &cures::of(t.common, snap, lane, hand_ins)?,
         repairs: &[],
         units,
         checks: t.checks,

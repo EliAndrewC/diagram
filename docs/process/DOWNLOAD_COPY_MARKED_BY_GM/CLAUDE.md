@@ -4,6 +4,9 @@ The GM's copy of the download list is written only by its sync, and a session ad
   downloads-sync` alone writes it. The hook `download-copy-hooks` refuses an Edit, a Write or a shell command that writes it; a
   read passes. Instead: a new source goes to the canonical list (`list_appended`). The escape, for a repair of the copy the GM
   asks for: `DOWNLOAD_COPY_OK="<the GM's words>"` in the shell command.
+- `blocked_page_asked_for`: a page that refuses the container's fetch is not thereby unreadable. When a source matters and only a
+  person can open it, the session asks the GM for it (`list_appended`) and reads the copy they save, before it says the source
+  cannot be read. Held by this text alone: nothing refuses a session that does not ask.
 - `list_appended`: a session adds a source only the GM can fetch to the canonical list, `research/to-download/` (its `part-NNN.md`
   files), with `make download-add FILE=<draft.md>`, which numbers the entry and appends it at the end. The push refuses a list
   that, against `origin/main`'s, lost, moved or inserted an entry, used a number twice, has an entry without its mark lines, or gave

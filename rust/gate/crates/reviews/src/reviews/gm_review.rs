@@ -24,6 +24,7 @@ use std::path::{Component, Path, PathBuf};
 use std::process::Command;
 
 use fancy_regex::Regex;
+use l7r_base::names::STANDALONE;
 use l7r_base::py_text::split;
 use l7r_base::pyjson::dumps;
 use l7r_gate_core::spec_dir;
@@ -65,9 +66,14 @@ fn re(p: &str) -> Regex {
     l7r_base::regex::build(p).unwrap_or_else(|_| unreachable!("a pattern of the code's own"))
 }
 
-// A feature's number, from its directory's name.
-fn num(d: &Path) -> R<i128> {
-    py_int(name(d).split('-').next().unwrap_or_default())
+// A feature's number, from its directory's name; the standalone tasks' home by their word.
+fn num(d: &Path) -> R<String> {
+    let name = name(d);
+    let key = name.split('-').next().unwrap_or_default();
+    if key == STANDALONE {
+        return Ok(key.to_owned());
+    }
+    Ok(py_int(key)?.to_string())
 }
 
 // The last part of the path `d`, a `..` counted as a name; "" where it has none.

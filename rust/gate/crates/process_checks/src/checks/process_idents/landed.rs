@@ -2,7 +2,8 @@
 // - its open box (`- [ ] T<n> `) left its feature's `tasks.md`, or a part of it, in a commit that added no open box of that id back; and
 // - a ticked box of that id (`- [x] T<n> `, not marked `Withdrawn`) was added under the same feature by any commit read, whether the
 //   box was ticked in place or moved to an archive part.
-// A task that is a file of its own ticks by its file's move to `tasks/closed/`, which is read as its line's (`task_diff::as_lines`).
+// A task that is a file of its own ticks by its file's move to `tasks/closed/`, and a standalone task by its file's to
+// `specs/closed/standalone-tasks/`, which is read as its line's (`task_diff::as_lines`).
 // A later commit that adds the open box back, as when a landing is taken out again, takes the landing out of the count. Each
 // `(feature, task)` counts once.
 //
@@ -16,6 +17,8 @@
 // `measure_where`'s `shared/ticked.rs` reads the same boxes on the first parents of `develop` and HEAD, for the task time report.
 
 use std::collections::BTreeSet;
+
+use l7r_records::features::task_diff::{as_lines, list_of, STANDALONE_FILES};
 
 // A task's key: its feature's directory name and its id.
 type Key = (String, String);
@@ -59,26 +62,21 @@ pub fn args(range: &str, since: Option<&str>) -> Vec<String> {
     }
     out.push("--".to_owned());
     out.extend(PATHS.map(str::to_owned));
+    out.extend(STANDALONE_FILES.map(str::to_owned));
     out
 }
 
-// The id of a box line `line` opening with `boxed` (`- [ ] ` or `- [x] `): `T<n>`, followed by a space or the line's end.
+// The id of a box line `line` opening with `boxed` (`- [ ] ` or `- [x] `): `T<n>` or `S<n>`, followed by a space or the line's end.
 fn id_of<'a>(line: &'a str, boxed: &str) -> Option<&'a str> {
     let id = line.strip_prefix(boxed)?.split(' ').next()?;
-    (id.len() > 1 && id.starts_with('T') && id[1..].chars().all(|c| c.is_ascii_digit()))
-        .then_some(id)
+    l7r_base::py_text::is_task(id).then_some(id)
 }
 
-// The feature directory of a path inside a feature, in either layout, and whether it is its `tasks.md` or a part of it.
+// The feature directory of a path inside a feature, in either layout, or the standalone tasks' home of their list, and whether it is its `tasks.md` or a part of it.
 fn feature_of(path: &str) -> Option<(String, bool)> {
-    let read = l7r_records::features::lookup::read(path)?;
-    match read.unit {
-        l7r_records::features::lookup::Unit::Feature(f) if !read.file.is_empty() => Some((
-            f.to_owned(),
-            read.file == "tasks.md" || l7r_records::features::archive::tasks_parts::is_part(path),
-        )),
-        _ => None,
-    }
+    let (feature, file) = list_of(path)?;
+    let tasks = file == "tasks.md" || l7r_records::features::archive::tasks_parts::is_part(path);
+    Some((feature, tasks))
 }
 
 // One commit's boxes: its day, the open boxes that left a tasks file and were not added back, the open boxes it added that did not
@@ -124,7 +122,7 @@ fn commits(log: &str) -> Vec<Commit> {
     let mut out = Vec::new();
     let mut now: Option<Commit> = None;
     let mut file: Option<(String, bool)> = None;
-    for line in l7r_records::features::task_diff::as_lines(log).lines() {
+    for line in as_lines(log).lines() {
         if let Some(day) = line.strip_prefix(MARK) {
             out.extend(now.take().map(Commit::settle));
             now = Some(Commit {

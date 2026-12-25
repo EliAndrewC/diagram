@@ -166,7 +166,9 @@ fn met(
     }))
 }
 
-// The paths that both the work since `from`, uncommitted edits and new files with it, and `staging`'s `tip` changed.
+// The paths that both the work since `from`, uncommitted edits and new files with it, and `staging`'s `tip` changed, but for a file of
+// git's union merge that both edited: its rule keeps both sides' lines and never stops a hand-in (`carry/ledger.rs`). Reading and
+// merging one of many megabytes, `research/source-attempts.jsonl`, took an ask past its limit.
 fn both_changed(top: &Path, from: &str, tip: &str) -> Result<Vec<String>, String> {
     let changed = |format: &str, revs: &[&str]| {
         let args = ["diff", "--no-renames", "-z", format];
@@ -183,8 +185,14 @@ fn both_changed(top: &Path, from: &str, tip: &str) -> Result<Vec<String>, String
     let theirs: Vec<&str> = theirs.split_terminator('\0').collect();
     // git's diff of a tree names no new file, so one that `staging` added is looked for on disk
     let met = |row: &&[&str]| mine.contains(row[1]) || (row[0] == "A" && stands(top, row[1]));
-    let both = theirs.chunks_exact(2).filter(met);
-    Ok(both.map(|row| row[1].to_owned()).collect())
+    let both: Vec<&[&str]> = theirs.chunks_exact(2).filter(met).collect();
+    let edited = both
+        .iter()
+        .filter(|row| row[0] == "M" && stands(top, row[1]));
+    let edited: Vec<String> = edited.map(|row| row[1].to_owned()).collect();
+    let union = foresee::unions(top, &edited.iter().collect::<Vec<_>>())?;
+    let both = both.iter().map(|row| row[1].to_owned());
+    Ok(both.filter(|p| !union.contains(p)).collect())
 }
 
 fn stands(top: &Path, path: &str) -> bool {

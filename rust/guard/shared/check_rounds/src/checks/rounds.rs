@@ -86,11 +86,6 @@ static OWED_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^owed: (.+)$"));
 static UNIT_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^unit: "));
 static SENTENCE: LazyLock<Regex> = LazyLock::new(|| re(r"(?<=[.!?])\s+"));
 static WORD: LazyLock<Regex> = LazyLock::new(|| re(r"[a-z0-9]+"));
-static APPLY: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r#"(?:\A|(?<=[;&|]))(?>[^;&|]*?\bmake\b)(?>[^;&|]*?\bapply-edits\b)[^;&|]*\bFROM=("[^"]+"|'[^']+'|\S+)"#,
-    )
-});
 static GEN: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"\.(svg|json|jsonl|png|webp)$|^specs/|^dev/(run-log|perf-log|bypass-log|idle-log)/|^pool/.*\.notes\.md$",

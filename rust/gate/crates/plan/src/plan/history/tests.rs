@@ -520,3 +520,59 @@ fn a_task_s_own_file_has_its_earlier_texts() {
         }
     }
 }
+
+// A feature's directory moves between the spec root's folders with its state: its versions from before the move are read where each
+// commit has it, a plan's part and a task's own file with it, whatever place it stands at now, and the index kept before it answers after.
+#[test]
+fn a_moved_feature_keeps_its_versions_from_before_the_move() {
+    use l7r_records::features::archive::plan_parts::{END, MARK};
+    let root = repo();
+    let places = [
+        "specs/1-x",
+        "specs/open/features/1-x",
+        "specs/closed/features/1-x",
+    ];
+    let section = |id: &str, words: &str| format!("## {id} a\n\n{words}\n");
+    let own = |words: &str| {
+        let text = section("T03", words);
+        format!("---\nid: F1.T03\ntitle: a\n---\n\n{text}")
+    };
+    let mut before: Option<&str> = None;
+    for at in places {
+        let dir = root.join(at);
+        if let Some(old) = before.replace(at) {
+            std::fs::create_dir_all(dir.parent().unwrap()).unwrap();
+            std::fs::rename(root.join(old), &dir).unwrap();
+            git(&root, &["add", "-A"]);
+            git(&root, &["commit", "-qm", "moved"]);
+        }
+        std::fs::create_dir_all(dir.join("plan")).unwrap();
+        std::fs::create_dir_all(dir.join("tasks")).unwrap();
+        let plan = format!(
+            "# Plan\n\n{MARK}\n- `plan/01.md`\n{END}\n\n{}## T09 z\n\nkept\n",
+            section("T01", at)
+        );
+        let part = format!("<!-- Part 1 of the plan -->\n\n{}", section("T02", at));
+        std::fs::write(dir.join("plan/01.md"), part).unwrap();
+        std::fs::write(dir.join("tasks/F1.T03.md"), own(at)).unwrap();
+        committed(&root, &format!("{at}/plan.md"), &[plan]);
+        let history = History::new(&dir.join("plan.md"), "HEAD");
+        // an answer found nowhere walks every version, so that the index covers them all
+        assert_eq!(history.section("T01", "none"), None);
+        for was in places.iter().take_while(|p| **p != at).chain([&at]) {
+            for id in ["T01", "T02", "T03"] {
+                let text = section(id, was);
+                let found = history.section(id, &digest(text.as_bytes()));
+                assert_eq!(found.as_deref(), Some(text.as_str()), "{id}: {was} at {at}");
+            }
+        }
+    }
+    // another process reads the versions of every place from the one index
+    let plan = root.join(places[2]).join("plan.md");
+    let read = on_another(move || {
+        let history = History::new(&plan, "HEAD");
+        assert_eq!(history.section("T01", "none"), None);
+        counted().0
+    });
+    assert_eq!(read, 1);
+}

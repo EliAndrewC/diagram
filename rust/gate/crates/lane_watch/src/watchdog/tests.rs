@@ -301,10 +301,10 @@ fn the_report_judges_each_wake_by_what_the_session_did_in_its_window() {
     std::fs::write(common.join(l7r_base::names::POOL_LOG), format!("{brief}\n")).unwrap();
     let launch = json!({"t": "2026-12-12T02:01:00.000Z", "ev": "PostToolUse", "tool": "Agent", "bundle": "/c/.git/l7r-lane/reviews/9.md"});
     std::fs::write(events.join("477.jsonl"), format!("{launch}\n")).unwrap();
-    // a filing 2 min after the 4th hour's wake, as a file of its own; a tick 2 min after the 5th's
-    let own = "---\nid: F477.T9\ntitle: a find\n---\n";
+    // a filing 2 min after the 4th hour's wake, as a standalone task's file; a tick 2 min after the 5th's
+    let own = "---\nid: S9\ntitle: a find\n---\n";
     let at = |hour: f64| base + hour * 3600.0 + 120.0;
-    tasks_commit(repo, at(4.0), "tasks/F477.T9.md", own);
+    tasks_commit(repo, at(4.0), "../open/standalone-tasks/S9.md", own);
     tasks_commit(repo, at(5.0), "tasks.md", "- [X] T9 a find\n");
     let said = super::judge::report(common, &events, 600.0, base + 10.0 * 3600.0);
     assert_eq!(

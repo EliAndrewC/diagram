@@ -15,6 +15,12 @@ fn staging_s_rows_are_read_and_none_where_it_is_absent() {
     assert!(gm_reviews(&root).is_empty());
     put(&d, "claims-carried.jsonl", "{\"task\": \"T01\"}\n");
     put(&d, "gm-review.jsonl", "{}\n");
+    // the standalone tasks' home holds rows too
+    put(
+        &root,
+        "specs/open/standalone-tasks/gm-review.jsonl",
+        "{\"own\": 1}\n",
+    );
     // a deeper gm-review.jsonl is no feature's
     put(&d, "archive/gm-review.jsonl", "{\"deeper\": 1}\n");
     git(&root, &["add", "-A"]);
@@ -27,5 +33,6 @@ fn staging_s_rows_are_read_and_none_where_it_is_absent() {
             "{\"task\": \"T01\"}\n".to_owned()
         )
     );
-    assert_eq!(gm_reviews(&root), vec!["{}\n".to_owned()]);
+    let rows = ["{}\n", "{\"own\": 1}\n"].map(str::to_owned);
+    assert_eq!(gm_reviews(&root), rows);
 }
