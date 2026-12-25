@@ -114,7 +114,7 @@ const HEAD_LEAD: [f64; 3] = [80.0, 105.0, 130.0];
 // The ground a homestead takes (ft square), sizing the settlement's band.
 //
 // Research:
-//     band area - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P7, 2026-10-25); households times this squared
+//     band area - CONVENTION: a square of 104 ft a side for each household (some 305 tsubo), the room the maps need to seat their houses and not the size of a lot, as research/questions/0285-how-big-was-a-farmhouses-lot-in-a-clustered-village.drawing.html records it; it stands above the typical lot of about 90-180 tsubo (research/questions/0285-how-big-was-a-farmhouses-lot-in-a-clustered-village.html); households times this squared
 const HOMESTEAD_GROUND_FT: f64 = 104.0;
 // The seat's standoff off the field (ft), one part of the room the canvas keeps on every side (`seat_room`).
 //
