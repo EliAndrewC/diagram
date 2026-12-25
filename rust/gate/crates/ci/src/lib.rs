@@ -4,4 +4,4 @@ pub mod ci;
 
 use l7r_gate_arbiter::arbiter;
 use l7r_gate_core::{codeid, Reply};
-use l7r_gate_tree::{delta, state};
+use l7r_gate_tree::{delta, stamp, state};

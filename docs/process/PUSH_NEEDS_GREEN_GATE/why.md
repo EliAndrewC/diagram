@@ -12,6 +12,11 @@ That no work lands on a red gate was already the rule, but the push never knew w
 - A suite may be kept across a fix-up: green in the lane's red attempt, not run again on the fixed code. The full `make hooks-test` then
   stamps the guards' area for its own attempt of the lane alone. That attempt's landing may push what it just gated. Every other run
   finds no stamp, so the next gate runs `make hooks-test`, and the kept suite with it. `make hooks-changed` writes no stamp in that case.
+- `make done` does the same where its run was told to keep crate checks: its stamps and its record of a green gate
+  (`verification-state.json`, which the next `make done` and a gated push read) name that attempt. The kept crates hold no green of
+  the fixed code, so the next gate runs them and finds the rest green. A gate that finds such a green verified renews it as it stands.
+- It asks what the run was told, not what was in the end kept. Where nothing was, the cost is one more gate, its crates all standing on
+  their kept greens; a count that got lost would cost a crate's tests never run.
 - The code falls short for the page: `make page-check` runs no test since the page's Python tests were deleted, and stamps all the
   same. Its stamp says that somebody ran the command. A task is filed for it.
 - `make hooks-test` runs for minutes, so it hashes the hook paths before it picks a suite and stamps them only where they hash the same at

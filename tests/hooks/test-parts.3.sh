@@ -96,6 +96,22 @@ check "the next gate runs the kept suite and stamps for every reader" '[ "$(runs
 printf '# another fix-up\n' >> "$C/tests/hooks/test-state-sync.sh"
 out=$(mk "$C" hooks-test L7R_KEPT_ACROSS="abc1234 lane-1-1 hooks")
 check "with no attempt named nothing is stamped, and the run says so" 'case $out in *"no hooks stamp written: 1 kept across a fix-up"*) true ;; *) echo "$out"; false ;; esac && [ -z "$(stamps)" ]'
+
+# standalone S9: SO DOES `make done`, whose stamps and green record vouch for the crate checks a fix-up kept unrun. The real recipe runs
+# with every sub-make a no-op and the launcher above, which answers `state verified-done` and `state kept-for` as `verified` says.
+printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "%s/stamp-calls"\ncase "$1 $2" in "state verified-done") [ -e "%s/verified" ] ;; "state kept-for") cat "%s/verified" ;; esac\n' "$D" "$D" "$D" > "$C/scripts/gates/l7r-gate.sh"
+greens() { grep -E '^(stamp --write|state write)' "$D/stamp-calls" | tr '\n' ';'; : > "$D/stamp-calls"; }
+gate() { : > "$D/stamp-calls"; mk "$C" done MAKE=true IDLE_CTX=0 "$@"; }
+out=$(gate L7R_LANE_ATTEMPT=lane-1-1); got=$(greens)
+check "a make done told to keep nothing is green for every reader" '[ "$got" = "stamp --write diagram;stamp --write page;stamp --write browser;state write green-local done;" ] || { echo "$got $out"; false; }'
+out=$(gate L7R_LANE_ATTEMPT=lane-1-2 L7R_KEPT_ACROSS="abc1234 lane-1-1 test"); got=$(greens)
+check "a make done told to keep crate checks across a fix-up is green for its own attempt alone" '[ "$got" = "stamp --write diagram --this-attempt;stamp --write page --this-attempt;stamp --write browser --this-attempt;state write green-local done --this-attempt;" ] || { echo "$got $out"; false; }'
+echo --this-attempt > "$D/verified"
+out=$(gate L7R_LANE_ATTEMPT=lane-1-2); got=$(greens)
+check "a make done standing on an attempt's green renews it for that attempt alone" '[ "$got" = "stamp --write diagram --this-attempt;state write green-local done reused;" ] || { echo "$got $out"; false; }'
+: > "$D/verified"
+out=$(gate L7R_LANE_ATTEMPT=lane-1-2 L7R_KEPT_ACROSS="abc1234 lane-1-1 test"); got=$(greens)
+check "... and one standing on a whole green renews it for every reader" '[ "$got" = "stamp --write diagram;state write green-local done reused;" ] || { echo "$got $out"; false; }'
 git -C "$A" worktree remove --force "$C"
 
 # EFFECT (a): B changes a wording and its run names it; A, the old wording, runs; B's wording is still owed

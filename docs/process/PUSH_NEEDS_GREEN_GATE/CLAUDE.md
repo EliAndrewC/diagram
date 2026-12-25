@@ -1,7 +1,8 @@
 A push to main carries only code that a green gate has seen
 
 - `stamped_on_green`: a gate that goes green keeps a stamp of what it ran over, an area at a time. A red one keeps none,
-  nor does a `make hooks-test` whose hook paths changed while it ran: run it again.
+  nor does a `make hooks-test` whose hook paths changed while it ran: run it again. A `make done` told to keep checks across a
+  fix-up is green for its own attempt of the lane alone: any other run gates again.
 - `too_fast_refused`: `make done` records no green, and stamps nothing it did not find verified, where it is a dry run (`make -n`) or
   ended too soon to have done its work: under 5 s, or, for a run that reuses no result, under 10% of its pinned baseline. No escape:
   run the gate for real.

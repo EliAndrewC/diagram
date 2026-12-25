@@ -152,3 +152,12 @@
   whether it ran. `GATE_PREFLIGHT_FIRST`, on the order of the checks and a tree that moved. `EXPENSIVE_RUN_NOT_REPEATED`, on when a gate
   may be skipped. An ident of its own, since this one fits.
 - **Reopens**: a true green gate under 5 s, or a run that reused nothing between 1% and 9% of its day's median.
+
+## So is a gate's green beside kept crate checks (2026-12-25, S9)
+
+- **Weighed**: `make done` stamped its areas and recorded its green for every reader, though crate checks kept across a fix-up had not
+  run on the fixed code. The next gate over the same code was then skipped as already verified, and the kept checks never ran on it.
+- **Taken**: `stamped_on_green`: a run told to keep checks writes both for its own attempt of the lane, and a gated push reads the
+  record by the same rule.
+- **Rejected**: a mark left by each kept crate for the gate to count, a second record that can be lost or left over.
+- **Reopens**: the gate after a fix-up's landing takes long though no crate was kept.

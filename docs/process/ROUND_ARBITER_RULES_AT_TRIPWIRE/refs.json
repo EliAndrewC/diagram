@@ -296,6 +296,7 @@
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/history.md",
     "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/refs.json",
+    "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
     "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/CLAUDE.md",
     "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/refs.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
@@ -707,6 +708,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
       "name": "rust/gate/crates/tree/src/state/tests.rs"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "rust/gate/crates/tree/src/state/tests/attempt.rs"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",

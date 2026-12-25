@@ -72,6 +72,10 @@
       "why": "how the store's files are read"
     },
     {
+      "tests": "rust/gate/crates/tree/src/state/tests.rs",
+      "why": "the gate's state record: where it stands, its fields, its second reds and whose run it was; which runs may read a green that kept checks unrun is asserted in state/tests/attempt.rs"
+    },
+    {
       "tests": "rust/gate/crates/cohort/src/push/tests.rs",
       "why": "how the push runs its table of checks, keeps its passes and words a refusal; the stamp's two rows only call the command tested in the tree crate"
     },

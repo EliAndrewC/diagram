@@ -149,14 +149,49 @@ fn outside_make_the_route_refuses_and_names_the_target_and_under_it_answers() {
 // Asserts EXPEDITE_BYPASSES_FULL_GATE.gate_excused.
 #[test]
 fn an_expedite_with_a_reason_excuses_the_two_green_conditions_and_says_so() {
-    let refused = excused(green_since_edit(None, "h"), Some("the staging chain"));
+    let refused = excused(green_since_edit(None, "h", None), Some("the staging chain"));
     assert!(refused.passed);
     assert_eq!(
         refused.why,
         "EXPEDITED - the staging chain; the full `make done` is owed on main afterwards (unexcused: no local check recorded - run \
          `make done` first)"
     );
-    assert!(excused(merged_engine_green(None, "k"), Some("the staging chain")).passed);
-    assert!(!excused(green_since_edit(None, "h"), Some("hurry")).passed);
-    assert!(!excused(green_since_edit(None, "h"), None).passed);
+    assert!(
+        excused(
+            merged_engine_green(None, "k", None),
+            Some("the staging chain")
+        )
+        .passed
+    );
+    assert!(!excused(green_since_edit(None, "h", None), Some("hurry")).passed);
+    assert!(!excused(green_since_edit(None, "h", None), None).passed);
+}
+
+// A green that kept crate checks unrun across a fix-up lets its own attempt's push by, and stops every other push until a gate has run
+// them. Were either condition to read it as whole, code would reach main with those checks never run on it.
+// Asserts PAID_CI_RUN_CONDITIONS.green_since_edit.
+// Asserts PAID_CI_RUN_CONDITIONS.merged_engine_green.
+#[test]
+fn an_attempts_green_lets_no_other_push_by() {
+    let st = state::State {
+        event: "green-local".to_owned(),
+        target: "done".to_owned(),
+        utc: "2026-12-25T00:00:00Z".to_owned(),
+        hash: "h".to_owned(),
+        commit: "c".to_owned(),
+        engine_key: "k".to_owned(),
+        attempt: "lane-1-2".to_owned(),
+    };
+    for (attempt, passes) in [
+        (Some("lane-1-2"), true),
+        (Some("lane-1-3"), false),
+        (None, false),
+    ] {
+        assert_eq!(merged_engine_green(Some(&st), "k", attempt).passed, passes);
+        assert_eq!(green_since_edit(Some(&st), "h", attempt).passed, passes);
+    }
+    let why = green_since_edit(Some(&st), "h", None).why;
+    assert!(
+        why.contains("for lane attempt lane-1-2 alone") && why.contains("run `make done` again")
+    );
 }

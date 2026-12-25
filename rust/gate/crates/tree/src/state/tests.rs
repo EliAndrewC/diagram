@@ -122,7 +122,7 @@ fn a_second_red_gate_in_a_row_owes_the_arbiter_and_a_first_does_not() {
 #[test]
 fn only_a_green_gate_on_exactly_this_content_is_reused() {
     let (_dir, dir) = repo("reuse");
-    let why = |d: &Path| already_verified(d).unwrap();
+    let why = |d: &Path| already_verified(d, None).unwrap();
     assert_eq!(
         why(&dir),
         (false, "no local check recorded in this tree".to_owned())
@@ -467,3 +467,5 @@ fn with_no_repository_a_second_red_gate_is_owed_in_the_tree_s_own_git_directory(
     std::fs::write(dir.join(".git"), "no gitdir here\n").unwrap();
     assert_eq!(super::owed_dir(&dir), dir.join(".git"));
 }
+
+mod attempt;

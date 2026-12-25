@@ -10,6 +10,7 @@ use std::process::Command;
 use super::features::{self, FeatureStatus};
 use super::via_make;
 use crate::delta;
+use crate::stamp;
 use crate::state::{self, State};
 
 struct Condition {
@@ -19,11 +20,12 @@ struct Condition {
 }
 
 // PROCESS: PAID_CI_RUN_CONDITIONS.green_since_edit
-fn green_since_edit(st: Option<&State>, now: &str) -> Condition {
+fn green_since_edit(st: Option<&State>, now: &str, attempt: Option<&str>) -> Condition {
     let (passed, why) = match st {
         None => (false, "no local check recorded - run `make done` first".to_owned()),
         Some(s) if s.event != "green-local" => (false, format!("the last gate FAILED (`make {}` at {}) - run `make done` green before pushing", s.target, s.utc)),
         Some(s) if s.hash != now => (false, format!("`make {}` was green at {}, but the code changed since - that run vouched for different code; run `make done` again", s.target, s.utc)),
+        Some(s) if !s.stands_for(attempt) => (false, format!("{} - run `make done` again, which runs them", s.kept_unrun())),
         Some(s) => (true, format!("`make {}` green at {} against exactly this code", s.target, s.utc)),
     };
     Condition {
@@ -34,13 +36,15 @@ fn green_since_edit(st: Option<&State>, now: &str) -> Condition {
 }
 
 // PROCESS: PAID_CI_RUN_CONDITIONS.merged_engine_green
-// A green local `make done` vouches for the engine content it tested, so it counts where the merge with main lands the same content.
-fn merged_engine_green(st: Option<&State>, key: &str) -> Condition {
+// A green local `make done` vouches for the engine content it tested, so it counts where the merge with main lands the same content. One
+// that kept checks unrun across a fix-up vouches for the lane attempt it was part of alone.
+fn merged_engine_green(st: Option<&State>, key: &str, attempt: Option<&str>) -> Condition {
     let vouched = st.is_some_and(|s| {
         s.event == "green-local"
             && s.target == "done"
             && !s.engine_key.is_empty()
             && s.engine_key == key
+            && s.stands_for(attempt)
     });
     Condition {
         name: "merged-engine-green",
@@ -114,6 +118,8 @@ fn verdict_of(conditions: &[Condition]) -> String {
 fn picture(root: &Path, specify: Option<&str>) -> Result<(String, String), String> {
     let delta_now = delta::compute_delta(root, "origin/main")?;
     let st = state::read(root)?;
+    let lane = stamp::lane_attempt();
+    let attempt = lane.as_deref();
     let now = state::current_hash(root)?;
     let active = features::active_feature(root, specify);
     let feature = features::feature_status(root, active.as_deref());
@@ -138,8 +144,14 @@ fn picture(root: &Path, specify: Option<&str>) -> Result<(String, String), Strin
     let expedite = std::env::var("EXPEDITE_OK").ok();
     let conditions = [
         feature_complete(&feature),
-        excused(green_since_edit(st.as_ref(), &now), expedite.as_deref()),
-        excused(merged_engine_green(st.as_ref(), &key), expedite.as_deref()),
+        excused(
+            green_since_edit(st.as_ref(), &now, attempt),
+            expedite.as_deref(),
+        ),
+        excused(
+            merged_engine_green(st.as_ref(), &key, attempt),
+            expedite.as_deref(),
+        ),
     ];
     for c in &conditions {
         let _ = writeln!(

@@ -1,6 +1,9 @@
 // The verification state: the most recent verification event of each tree, in `verification-state.json` of the tree's own git directory,
 // so that a merge a day after the local check can still lean on it. A source edit needs no event of its own: the record holds the
 // content hash of the diagram area at the time of the run, and a later reader computes it again.
+//
+// A gate told to keep crate checks across a fix-up (`rustc/src/rustc/across.rs`) did not run them on the fixed code, so its green names
+// the lane attempt it was part of, and only a run told of that attempt may read it ([`State::stands_for`]). Every other run gates again.
 
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -25,11 +28,25 @@ pub struct State {
     pub hash: String,
     pub commit: String,
     pub engine_key: String,
+    // the lane attempt alone that may read a green which kept checks unrun; empty where every reader may
+    pub attempt: String,
 }
 
 impl State {
     fn json(&self) -> Value {
-        json!({"event": self.event, "target": self.target, "utc": self.utc, "hash": self.hash, "commit": self.commit, "engine_key": self.engine_key})
+        json!({"event": self.event, "target": self.target, "utc": self.utc, "hash": self.hash, "commit": self.commit, "engine_key": self.engine_key, "attempt": self.attempt})
+    }
+
+    // Whether a run of `attempt` (none outside the lane) may read this record as its own content's.
+    #[must_use]
+    pub fn stands_for(&self, attempt: Option<&str>) -> bool {
+        self.attempt.is_empty() || attempt == Some(self.attempt.as_str())
+    }
+
+    // Why a run that [`State::stands_for`] turns away may not read it.
+    #[must_use]
+    pub fn kept_unrun(&self) -> String {
+        format!("`make {}` was green at {} for lane attempt {} alone, which kept checks across a fix-up and did not run them on this code", self.target, self.utc, self.attempt)
     }
 }
 
@@ -75,6 +92,7 @@ pub fn read(root: &Path) -> Result<Option<State>, String> {
         hash: text(&data, "hash"),
         commit: text(&data, "commit"),
         engine_key: text(&data, "engine_key"),
+        attempt: text(&data, "attempt"),
     }))
 }
 
@@ -146,6 +164,20 @@ pub fn current_hash(root: &Path) -> Result<String, String> {
 //
 // Where what it reads, writes or runs fails: the error says which and why.
 pub fn write(root: &Path, event: &str, target: &str) -> Result<State, String> {
+    write_for(root, event, target, Only::Every)
+}
+
+// Whom a green is recorded for.
+#[derive(Clone, Default)]
+enum Only {
+    // every reader
+    #[default]
+    Every,
+    // the lane attempt named, none where the run was told of none
+    Attempt(Option<String>),
+}
+
+fn write_for(root: &Path, event: &str, target: &str, only: Only) -> Result<State, String> {
     let var = |k: &str| std::env::var(k).unwrap_or_default();
     let run = Run {
         batch: var("L7R_LANE_BATCH"),
@@ -156,6 +188,7 @@ pub fn write(root: &Path, event: &str, target: &str) -> Result<State, String> {
             .find(|f| !f.trim().is_empty())
             .unwrap_or_default(),
         tasks: var(GATE_TASKS),
+        only,
     };
     record(root, event, target, &run)
 }
@@ -173,6 +206,7 @@ struct Run {
     me: u32,
     feature: String,
     tasks: String,
+    only: Only,
 }
 
 // Whether this run is the lane's own. The lane has its own rule for a second red, which counts by task, so [`second_red_gate`] is not
@@ -270,12 +304,23 @@ fn record(root: &Path, event: &str, target: &str, run: &Run) -> Result<State, St
         }
         stated(std::fs::write(&last, format!("{event}\n")), "last-gate")?;
     }
+    let attempt = match &run.only {
+        Only::Every => String::new(),
+        Only::Attempt(Some(a)) => a.clone(),
+        Only::Attempt(None) => {
+            return Err(format!(
+                "no green recorded - {} names no attempt to keep it for",
+                stamp::ATTEMPT
+            ))
+        }
+    };
     let hash = current_hash(root)?;
     let engine_key = delta::engine_key_worktree(root)?;
-    // the record is one slot, so a green run of less than the gate never replaces a green gate on the same content
+    // the record is one slot, so a green run of less than the gate never replaces a green gate on the same content,
+    // nor does an attempt's green a whole one
     if let Some(standing) = prior.as_ref().filter(|p| {
         event == GREEN
-            && target != "done"
+            && (target != "done" || (p.attempt.is_empty() && !attempt.is_empty()))
             && p.event == GREEN
             && p.target == "done"
             && p.hash == hash
@@ -290,13 +335,21 @@ fn record(root: &Path, event: &str, target: &str, run: &Run) -> Result<State, St
         hash,
         commit: commit(root),
         engine_key,
+        attempt,
     };
     store(root, &st)?;
     Ok(st)
 }
 
-// Whether a green `make done` already stands on exactly this content, and why.
-fn already_verified(root: &Path) -> Result<(bool, String), String> {
+// The green a gate that found its content verified renews: as wide as the record it stands on, never wider.
+fn renewed(root: &Path) -> Result<Only, String> {
+    let kept = read(root)?.map(|s| s.attempt).filter(|a| !a.is_empty());
+    Ok(kept.map_or(Only::Every, |a| Only::Attempt(Some(a))))
+}
+
+// Whether a green `make done` that a run of `attempt` may read already stands on exactly this content, and why.
+// PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green
+fn already_verified(root: &Path, attempt: Option<&str>) -> Result<(bool, String), String> {
     let Some(st) = read(root)? else {
         return Ok((false, "no local check recorded in this tree".to_owned()));
     };
@@ -316,38 +369,50 @@ fn already_verified(root: &Path) -> Result<(bool, String), String> {
     if st.engine_key.is_empty() || st.engine_key != delta::engine_key_worktree(root)? {
         return Ok((false, format!("`make done` was green at {at} ({sha}), but it recorded no engine key, or the engine content changed since - that run vouched for different content")));
     }
+    if !st.stands_for(attempt) {
+        return Ok((false, format!("{} - this gate runs them", st.kept_unrun())));
+    }
     Ok((true, format!("already verified: `make done` was green at {at} ({sha}) against exactly this engine content - nothing it exercises has changed (docs, the Makefile, config and scripts/ do not count)")))
 }
 
-// `l7r-gate state write EVENT TARGET [reused] | read | dir | verified-done`.
+// `l7r-gate state write EVENT TARGET [reused | --this-attempt] | read | dir | verified-done | kept-for`. `--this-attempt` records a green
+// for the lane attempt the run is part of alone, and is refused where none is named; `kept-for` prints that word where the green that
+// stands is an attempt's, for the stamp that a gate which found it verified writes.
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
+    answer(args, root, stamp::lane_attempt())
+}
+
+fn answer(args: &[String], root: &Path, attempt: Option<String>) -> crate::Reply {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     let verified = |(ok, why): (bool, String)| (format!("make done: {why}\n"), i32::from(!ok));
-    let answer: Result<(String, i32), String> = match words.as_slice() {
-        ["write", event, target] => write(root, event, target).map(|s| {
-            (
-                format!("verification-state: {} ({}) recorded\n", s.event, s.target),
-                0,
-            )
-        }),
-        ["write", event, target, "reused"] => write(root, event, target).map(|s| {
-            (
-                format!("verification-state: {} ({}) recorded\n", s.event, s.target),
-                0,
-            )
+    let recorded = |s: State| {
+        let line = format!("verification-state: {} ({}) recorded\n", s.event, s.target);
+        (line, 0)
+    };
+    let said: Result<(String, i32), String> = match words.as_slice() {
+        ["write", event, target] => write(root, event, target).map(recorded),
+        ["write", event, target, "reused"] => renewed(root)
+            .and_then(|only| write_for(root, event, target, only))
+            .map(recorded),
+        ["write", event, target, "--this-attempt"] => {
+            write_for(root, event, target, Only::Attempt(attempt)).map(recorded)
+        }
+        ["kept-for"] => renewed(root).map(|only| match only {
+            Only::Every => (String::new(), 0),
+            Only::Attempt(_) => ("--this-attempt\n".to_owned(), 0),
         }),
         ["read"] => read(root).map(|s| (format!("{}\n", s.map_or(Value::Null, |st| st.json())), 0)),
         ["dir"] => Ok((format!("{}\n", dir_of(root).display()), 0)),
-        ["verified-done"] => already_verified(root).map(verified),
+        ["verified-done"] => already_verified(root, attempt.as_deref()).map(verified),
         _ => return crate::Reply {
             stdout: String::new(),
             stderr:
-                "usage: l7r-gate state write EVENT TARGET [reused] | read | dir | verified-done\n"
+                "usage: l7r-gate state write EVENT TARGET [reused | --this-attempt] | read | dir | verified-done | kept-for\n"
                     .to_owned(),
             code: 2,
         },
     };
-    match answer {
+    match said {
         Ok((stdout, code)) => crate::Reply {
             stdout,
             stderr: String::new(),

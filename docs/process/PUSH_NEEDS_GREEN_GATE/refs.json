@@ -98,6 +98,10 @@
       "citation": "// PROCESS: PUSH_NEEDS_GREEN_GATE.unstamped_refused"
     },
     {
+      "file": "rust/gate/crates/tree/src/state.rs",
+      "citation": "// PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green"
+    },
+    {
       "file": "scripts/sync-with-main.sh",
       "citation": "# PROCESS: PUSH_NEEDS_GREEN_GATE.stamp_escape"
     }
@@ -118,6 +122,8 @@
     "docs/process/NO_KNOWN_REGRESSION_LANDS/CLAUDE.md",
     "docs/process/NO_KNOWN_REGRESSION_LANDS/refs.json",
     "docs/process/REVIEW_ON_GREEN_GATE/refs.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/audits/citation-trials/523-T83.md",
     "docs/process/audits/gate-floor-history.md",
@@ -143,6 +149,8 @@
     "rust/gate/crates/lane_batch/src/run/attempt/tests.rs",
     "rust/gate/crates/tree/src/stamp.rs",
     "rust/gate/crates/tree/src/stamp/tests.rs",
+    "rust/gate/crates/tree/src/state.rs",
+    "rust/gate/crates/tree/src/state/tests/attempt.rs",
     "scripts/sync-with-main.sh",
     "tests/hooks/test-parts.3.sh"
   ],
@@ -154,6 +162,10 @@
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
       "name": "specs/503-top-level-tidy/rulings-2026-12-05/part-2.md"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+      "name": "S9"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
@@ -270,6 +282,10 @@
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
       "name": "rust/gate/crates/tree/src/stamp/tests.rs"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
+      "name": "rust/gate/crates/tree/src/state/tests.rs"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
@@ -492,6 +508,14 @@
     {
       "file": "rust/gate/crates/tree/src/stamp/tests.rs",
       "rule": "PUSH_NEEDS_GREEN_GATE.unstamped_refused"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/state.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.stamped_on_green"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/state/tests/attempt.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.stamped_on_green"
     },
     {
       "file": "scripts/sync-with-main.sh",

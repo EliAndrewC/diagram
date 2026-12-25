@@ -352,7 +352,13 @@ fn kept_keys(root: &Path, area: &Area) -> Option<Vec<String>> {
 }
 
 // The variable naming the attempt a run is part of, `<batch>-<n>` (the lane's; `lane_base/src/ask.rs`).
-const ATTEMPT: &str = "L7R_LANE_ATTEMPT";
+pub(crate) const ATTEMPT: &str = "L7R_LANE_ATTEMPT";
+
+// The lane attempt this run is part of; none outside the lane.
+#[must_use]
+pub fn lane_attempt() -> Option<String> {
+    std::env::var(ATTEMPT).ok().filter(|a| !a.trim().is_empty())
+}
 
 // The key as `attempt` alone may read it. A gate that kept suites across a fix-up did not run them on this content, so its green
 // stands for the landing it is part of and for no gate after it, which runs them.
@@ -554,7 +560,7 @@ pub fn raw_matches(root: &Path, paths: &mut dyn Read) -> Result<String, String> 
 // paths on stdin). Each run of the first four leaves its outcome in the usage log; the other three only answer a question.
 // `--this-attempt` keeps the green for the lane attempt [`ATTEMPT`] names alone, and is refused where none is named.
 pub fn cli(args: &[String], top: Option<&Path>, stdin: &mut dyn Read) -> crate::Reply {
-    let attempt = std::env::var(ATTEMPT).ok().filter(|a| !a.trim().is_empty());
+    let attempt = lane_attempt();
     let reply = answer(args, top, stdin, attempt.as_deref());
     if let (Some(root), Some("--write" | "--fresh" | "--check" | "--selftest")) =
         (top, args.first().map(String::as_str))

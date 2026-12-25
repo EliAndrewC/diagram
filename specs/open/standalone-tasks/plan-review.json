@@ -24,6 +24,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S9 (a gate that kept crate checks across a fix-up is recorded green for every reader)": {
+   "sha256": "1dea825a1244ef15607a2d51a53dffe722a24f6cb0e00f146f7cb57a34b46d4f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S9 Approach (checklist part A)": {
+   "sha256": "3bcfd5c3d28b71bea9c71b908f67adcb211c4063f1aee92b463ab2a86990abb5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -275,6 +287,89 @@
      "summary": "Done means no setting of the check is marked GUESS or stands in the citation baseline, with make builder-checks clean",
      "class": "within",
      "why": "It covers the setting named and the floor beside it, and is no less than the task's words."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S9 (a gate that kept crate checks across a fix-up is recorded green for every reader)",
+    "### S9 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "S9-approach",
+     "summary": "In a run told to keep checks across a fix-up, make done records its stamp and green-local for the named lane attempt alone; that attempt's landing and push read it, every other run gates again",
+     "class": "within",
+     "why": "It is the task's own instruction: keep both for the lane's own attempt, as stamp --write hooks --this-attempt does."
+    },
+    {
+     "id": "S9-page-browser",
+     "summary": "The page and browser stamps take --this-attempt beside the diagram stamp",
+     "class": "within",
+     "why": "The task names the diagram stamp; these vouch by the same tests, so the same false green is closed. Nothing asked is left out."
+    },
+    {
+     "id": "S9-reused-path",
+     "summary": "The already-verified path renews the standing green with its attempt and never widens it (state kept-for, reused keeps the attempt)",
+     "class": "within",
+     "why": "Without it a reuse would turn an attempt's green into everyone's, the fault the task names."
+    },
+    {
+     "id": "S9-readers",
+     "summary": "state verified-done, green-local-since-edit and merged-engine-green take an attempt's green only in that attempt's run",
+     "class": "within",
+     "why": "The task asks for the push's green-local reader in gated.rs to be included and for the next make done not to skip; all three are covered."
+    },
+    {
+     "id": "S9-left-quick-page-check",
+     "summary": "make quick and make page-check are left as they are",
+     "class": "within",
+     "why": "The task is about make done's records beside kept crate checks; by the plan neither command runs a crate check or test, so neither can keep one."
+    },
+    {
+     "id": "S9-left-gate-green-fallback",
+     "summary": "pair_hooks/state.rs gate_green's fallback on the green-local record is left reading it without the attempt",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task says every reader, and this is one left out. The plan's ground is impossibility, not convenience: the fallback serves only a tree with no gate launcher, where no gate that keeps crate checks can run, so no attempt's green can stand there to be misread. Ruled on the plan's statement of the code, which the bundle does not carry."
+    },
+    {
+     "id": "S9-told-not-counted",
+     "summary": "The green is an attempt's wherever the run was told to keep checks, even if no crate was kept",
+     "class": "within",
+     "why": "It errs toward one more gate, never toward a false green, so the task's purpose is met in full."
+    },
+    {
+     "id": "S9-one-slot",
+     "summary": "A whole green of the same content is not replaced by an attempt's; a whole green replaces an attempt's",
+     "class": "within",
+     "why": "A whole green means every check ran on that content, so keeping it vouches for nothing unrun."
+    },
+    {
+     "id": "S9-old-records",
+     "summary": "A record written before the attempt field reads as whole",
+     "class": "within",
+     "why": "The task is about what make done records and how it is read from here on; an older record cannot say which kind it was and lasts only until its tree's content changes."
+    },
+    {
+     "id": "S9-no-attempt",
+     "summary": "With the keep exported by hand and no attempt named, no stamp and no green is written, each says so, and last-gate and the exit are unchanged",
+     "class": "within",
+     "why": "There is no attempt to keep the green for, so writing none is what the task's rule gives; the gate's own result is still told truly."
+    },
+    {
+     "id": "S9-tests-rule",
+     "summary": "Unit tests, the real done recipe on both paths with the case shown failing on the old Makefile first, and the stamped_on_green decision updated",
+     "class": "within",
+     "why": "Proof and record of the asked fix; it drops nothing."
+    },
+    {
+     "id": "S9-checklist",
+     "summary": "Goal, constraints, order after 526 T03, exits and one-landing budget",
+     "class": "within",
+     "why": "It restates the task's aim (kept tests run on the fixed code by the next gate, the lane's own attempt landing with no rerun) and defers nothing."
     }
    ]
   }
