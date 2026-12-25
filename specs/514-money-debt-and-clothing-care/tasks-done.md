@@ -23,3 +23,6 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. every WAITS ON line of queue C answered in briefs/qd-handoff.md, on staging 3af6a75739
+- [x] T07 [kind: docs/map] The reply on diagram#51, after T03 and T06: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, garments, jobs, conditions and grades found and empty, and what is still open, the canon beside (D4, D5, D7; FR-001, FR-002, FR-006 to FR-011)
+      research: rendering
+      verify: DONE. the reply and its follow-up are on diagram#51 (follow-up issuecomment-8045333347, 2026-12-24)
