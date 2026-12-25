@@ -274,6 +274,7 @@ fn filing(
         ("TASK_FILES", krate.clone()),
         // the test's name may speak of time or memory, of which a filing is asked whether it is a speed-up
         ("TASK_SPEEDUP", "no: a failed test's own filing".to_owned()),
+        ("TASK_RESEARCH", "rendering".to_owned()), // a test decides nothing drawn, and searches nothing
     ]);
     let section = section.display().to_string();
     let args = ["task-add", "--form", "file", "--section", &section];
