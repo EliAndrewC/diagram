@@ -34,7 +34,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "the memory guard kills a process at the recorded count, or over the last 50 landed tasks a higher count landed no more an hour than the one before it (a GUESS)"
+      "case": "over the last 50 landed tasks a higher count landed no more an hour than the one before it (a GUESS)"
     }
   ],
   "enforcement": [

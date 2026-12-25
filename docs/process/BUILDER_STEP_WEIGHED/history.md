@@ -50,8 +50,8 @@
 - **Taken**: `make rust-test` and `make crate-checks` refuse as `make builder-checks` does, with the same escape; the
   entry above had rejected that. A tree that is resolving a conflict is told of the next one in one line and compiles, so that the
   resolution can be tested; `make builder-checks` refuses there as well. Only the paths both sides changed are read.
-- **Taken**: the same day, an ask not answered within its limit goes on, and its one line says what the time went to. The limit is not
-  raised.
+- **Taken**: the same day, an ask not answered within its limit refuses too, saying what the time went to, for the coordinating session
+  to mend. The limit is not raised.
 - **Rejected**: the one line in place of the refusal: 784 of the day's 785 runs of `make rust-test` cut their output or sent it to a file.
 - **Reopens**: what reopens the entry above.
 - **Measurements**: of 118 asks replayed against `staging`, 49 conflicted in code when they were asked; of the 69 that did not, 15 did within 10
@@ -59,3 +59,5 @@
   22 cores, where 2 of 19 passed the limit: a refusal there would have stopped sound work. With each thing read once
   (the same evening), 24 whole asks over 8 held trees at a load of 45 to 71: median 1.3 s, longest 5.4 s, from an unoptimized build; the 24
   asked in turn of the build before it: 1.6 s and 5.3 s.
+  Later 1 of 40 passed the limit at a load of 47: work that edited `research/source-attempts.jsonl`, 19 MB, whose union merge stops nothing.
+  With such a file left unread, 40 asks over 9 held trees at a load of 50 to 56: median 1.3 s, longest 3.4 s.

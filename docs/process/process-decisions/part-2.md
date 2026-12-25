@@ -79,7 +79,7 @@ follows over the same crates (`make crate-checks`; `make builder-checks` at `BUI
 was green on, on this code, leaves its whole run to that step, which runs every test of it (`rust/gate/crates/rustc/src/rustc/kept/part.rs`). Falsifier: a test red at a landing that its builder's checks passed over.
 
 **The amendment as the session recorded it (reversed, kept for its figures): the builder's closing step also runs coverage on the crates it changed** (recorded 2026-11-26 by the
-session, under the GM's standing pre-approval of what the measurements support - his pre-approval of whatever number and arrangement of parallel builders the measurements support (`docs/gm-rulings.md`, "The parallel builders the measurements support are pre-approved (2026-11-26)") covers the arrangement; this is the session's reading,
+session, under the GM's standing pre-approval of what the measurements support - his pre-approval of whatever number and arrangement of parallel builders the measurements support (`specs/503-top-level-tidy/rulings-2026-11-26/part-2.md`, "The parallel builders the measurements support are pre-approved (2026-11-26)") covers the arrangement; this is the session's reading,
 his to overturn). Under the first tier as first built, 4 of the first 9 batch gates failed on lines no test reached (an
 assertion's message on a line of its own, a closure no fixture drove), each costing a fixer or a hand repair and a second gate,
 5 to 15 minutes. From 21:40 UTC each builder's brief added `make crate-checks CRATE="<its crates>"` after its first tier was

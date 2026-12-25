@@ -43,6 +43,14 @@
 - **Rejected**: pinning a fresh median once more, one of the three ways put to the GM.
 - **Reopens**: a fuller sample of cold runs that moves 549 s materially.
 
+## 2026-09-07: short enough for several sessions at once (joined by 516 T84)
+
+- **Weighed**: whether holding `make done` at its baseline is enough, when several sessions rely on it at once. The GM asked for a run
+  short enough for that: `specs/503-top-level-tidy/rulings-2026-09-07.md`, "Several sessions at once rely on make done finishing fast".
+- **Taken**: `short_for_many`. The other half of his words, no overload of the machine, is `MEMORY_BOUGHT_WITH_TIME`'s. That a change
+  is argued with measurements is the session's wording, from `docs/process/efficiency-tooling.md`, not his.
+- **Reopens**: the GM naming a time for it, or the sessions moved to machines of their own.
+
 ## 2026-09-07: incremental runs left out (feature 207)
 
 - **Weighed**: what the ceiling means once the gate runs only the tests a change reaches (207's spec, FR-012).

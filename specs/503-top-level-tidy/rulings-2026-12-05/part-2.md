@@ -56,3 +56,9 @@ The GM, 2026-12-05 (moved here by 484 T06 from `docs/process/process-decisions/p
 Copied from `docs/gm-rulings/part-12.md`.
 
 The GM, 2026-12-05 (moved here by 484 T06 from `docs/process/process-decisions/part-9.md`, "The tooling run before the process reviewer and the Rust port, under stop rules", which applies it): *"we can delete the old clone and old trees as soon as the new layout is confirmed to work and we know they have no unsaved work we want to keep. We don't need to wait a day."*
+
+## The host's io is reported, not deciding; its owed steps given back (2026-12-05)
+
+Copied from `docs/gm-rulings/part-2.md`.
+
+The GM, 2026-12-05 (moved here by 484 T06 from `docs/process/process-decisions/part-10.md`, "The host's io is reported, not deciding; its owed steps given back", which applies it): *"see if there's a way to raise builders back up by making sure your disk threshold is a real and important number and not something misleading or mistaken"*

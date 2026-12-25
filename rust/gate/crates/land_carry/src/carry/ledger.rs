@@ -33,7 +33,7 @@ pub(super) const BY_ROW: &str = "each row kept once";
 pub(super) const UNION: &str = "git's union";
 
 // Those of `paths` that `.gitattributes` gives git's union merge.
-pub(super) fn unions(root: &Path, paths: &[&String]) -> Result<HashSet<String>, String> {
+pub fn unions(root: &Path, paths: &[&String]) -> Result<HashSet<String>, String> {
     if paths.is_empty() {
         return Ok(HashSet::new());
     }
