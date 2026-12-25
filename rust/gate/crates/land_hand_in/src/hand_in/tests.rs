@@ -21,7 +21,6 @@ use gated::{at_hand_in, handed_in, refused_by_the_first_pass, REFS_DONE};
 mod already_built;
 mod also;
 mod branch;
-mod closes;
 mod closing;
 mod copied;
 mod direct;

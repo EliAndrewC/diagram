@@ -30,10 +30,6 @@
       "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.push_escape"
     },
     {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/closes.rs",
-      "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks"
-    },
-    {
       "file": "rust/gate/crates/land_run/src/cheap.rs",
       "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.push_escape"
     },
@@ -92,8 +88,6 @@
     "docs/process/PLAN_READ_BY_SECTION/CLAUDE.md",
     "docs/process/PLAN_READ_BY_SECTION/ident.json",
     "docs/process/PLAN_READ_BY_SECTION/refs.json",
-    "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-    "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
     "docs/process/RESEARCH_CLAIMS_CHECKED/refs.json",
     "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
@@ -118,8 +112,6 @@
     "rust/gate/crates/cohort/src/close_check/tests.rs",
     "rust/gate/crates/cohort/src/push.rs",
     "rust/gate/crates/cohort/src/push/tests.rs",
-    "rust/gate/crates/land_hand_in/src/hand_in/closes.rs",
-    "rust/gate/crates/land_hand_in/src/hand_in/tests/closes.rs",
     "rust/gate/crates/land_run/src/cheap.rs",
     "rust/gate/crates/land_run/src/cheap/tests.rs",
     "rust/gate/crates/reviews/src/reviews/closing.rs",
@@ -174,15 +166,7 @@
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
-      "name": "477 T34"
-    },
-    {
-      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
       "name": "477 T245"
-    },
-    {
-      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
-      "name": "502 T20"
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
@@ -199,10 +183,6 @@
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
       "name": "rust/gate/crates/cohort/src/push/tests.rs"
-    },
-    {
-      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/closes.rs"
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
@@ -283,10 +263,6 @@
       "rule": "FEATURE_CLOSES_WITH_REPORT.large_report_cut"
     },
     {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "rule": "FEATURE_CLOSES_WITH_REPORT.every_route_asks"
-    },
-    {
       "file": "docs/process/claims-index.json",
       "rule": "FEATURE_CLOSES_WITH_REPORT.carried_key_held"
     },
@@ -356,14 +332,6 @@
     },
     {
       "file": "rust/gate/crates/cohort/src/push/tests.rs",
-      "rule": "FEATURE_CLOSES_WITH_REPORT.every_route_asks"
-    },
-    {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/closes.rs",
-      "rule": "FEATURE_CLOSES_WITH_REPORT.every_route_asks"
-    },
-    {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/closes.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.every_route_asks"
     },
     {

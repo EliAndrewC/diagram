@@ -48,13 +48,3 @@
 - **Taken**: such a feature reads closed only where the check passes, and in progress, saying what it owes, where it does not; a
   bound on what the push asks under `every_route_asks`.
 - **Reopens**: a push refused for a feature whose one open box is the GM's review.
-
-## The hand-in asks the closing check (522 T36)
-
-- **Weighed**: the hand-in at `staged` asking the check itself, against leaving it to the promotion of develop to main. That hand-in
-  asks none of the push's rows, so 456, 457 and 458, closed by a status line in 502 T20's hand-in (2cf1bd312f), reached develop with
-  no report.
-- **Taken**: the check asked there of every touched feature that reads closed, `every_route_asks`, with the push's own judgment and
-  no escape. The reports of 456, 457, 458 and 466 were written with it. 466 closed on 2026-12-01 by a filing, which asked
-  no closing check before 477 T34, and a push to main by hand.
-- **Reopens**: a feature closed after this with no report.
