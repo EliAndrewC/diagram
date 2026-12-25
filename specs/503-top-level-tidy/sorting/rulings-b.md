@@ -43,7 +43,7 @@ moved them (the last column); T64 does the research pages, and the source stays 
 | WHAT GOES TO THE GM, AND WHAT DOES NOT (2026-09-12) | work | `rulings-2026-09-12.md` | `GM_ESCALATIONS_FILTERED`, converted since; its rule `review_filtered` | moved by 516 T72: same; applied |
 | Built the same day, off the shelf (T28) (2026-08-26) | work | `rulings-2026-08-26.md` | NEW `CHECKS_RERUN_ONLY_WHAT_CHANGED`; the tool then adopted, `pytest-testmon`, went with the Python engine | moved: same; applied |
 | The quick tests in their own folder (2026-08-26) | work | `rulings-2026-08-26.md` | `docs/process/iteration-loop/part-1.md`; a question answered by measurement, and the Python tests it was about are gone: no rule | moved: same; the document names the file |
-| A task clock is read, never estimated - second incident (2026-08-27) | work | `rulings-2026-08-27.md` | `GATE_TIME_ATTRIBUTED`, waits | held, no words moved: 516 T76 |
+| A task clock is read, never estimated - second incident (2026-08-27) | work | `rulings-2026-08-27.md` | `GATE_TIME_ATTRIBUTED`, converted; its rule `clock_read` | moved by 516 T76: same; applied |
 | An inner function that is hard to test gets lifted out (2026-08-28) | work | `rulings-2026-08-28.md` | `COVERAGE_FLOOR_FULL`, converted; its rule `nothing_marked_out` | moved: same; applied |
 | The status line segment that disappears for a few seconds (2026-12-06) | work | `rulings-2026-12-06.md` | NEW `STATUS_SEGMENT_KEPT`; `docs/process/audits/status-segment-kept.md` is its audit | moved: same; applied |
 | The builder agent exists to control what each subagent loads (2026-12-04) | work | `rulings-2026-12-04.md` | NEW `AGENT_OMITS_ROOT_CLAUDE_MD`; `docs/process/audits/builder-agent.md` is its audit | moved: same; applied |
