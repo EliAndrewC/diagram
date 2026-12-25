@@ -34,6 +34,7 @@ use crate::attribute::{self, Red};
 use crate::dispatch::builder::tier;
 use crate::dispatch::run::one_path;
 use crate::place::Place;
+use crate::snapshot::untested;
 
 // The `owed` line `fields` of the repair of `units`, whose code stands on `staging`: written as owing nothing where the repair's red
 // tests pass on `staging`'s tip (the module's doc), else its builder started ([`tier::owe`]).
@@ -145,10 +146,12 @@ fn passes(
         repair.unwrap_or(&short(&tip))
     ));
     let began = (t.now)();
-    let mut code = 0;
+    let (mut code, mut left) = (0, false);
     let mut ran = Vec::new();
     for target in &targets {
         let (c, said) = crate::snapshot::timed(t, &tree, target, &attempt);
+        // tests left in promotion are no pass: the repair stays open
+        left |= !said[untested::UNTESTED].is_null();
         ran.push(said);
         code = c;
         if code != 0 {
@@ -161,7 +164,7 @@ fn passes(
         &json!({"id": snap.id, "snapshot": snap.s, "repair": repair, "staging": tip, "checks": ran, "code": code,
                 "minutes": crate::snapshot::minutes_since(t, began), "attempt": attempt.to_string_lossy()}),
     )?;
-    if code != 0 {
+    if code != 0 || left {
         return Ok(None);
     }
     let green = format!(

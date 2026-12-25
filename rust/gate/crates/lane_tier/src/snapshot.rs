@@ -47,6 +47,9 @@
 // 4a. A green that does not merge with the filings `develop` took meanwhile is kept (`kept.rs`): what conflicts is owed on one
 //     line, and the promotion is tried again on the same run once `develop` moves.
 //
+// 4b. A move over a run whose Rust tests were left, `develop`'s kept tool not knowing the command, writes one `owed` line, and the next
+//     batch tests from the commit before that move (`untested.rs`).
+//
 // 5. A move over a `[blocking]` task's hand-in puts it on main at once (`direct.rs`), with one `direct` line, which says why
 //    where main was not moved.
 //
@@ -83,6 +86,7 @@ mod rest;
 mod reverts;
 mod review;
 mod unreverted;
+mod untested;
 mod waits;
 
 pub use rest::{polled, Rest};
@@ -333,8 +337,10 @@ fn run(t: &Tier, nth: usize, s: &str, d: &str, first: Option<&str>) -> Result<bo
     // the minutes before the first check (the tree brought, the chain read, a review owed), told apart from each check's own
     let setup = minutes_since(t, began);
     let mut ran = Vec::new();
+    let since = untested::since(&lines(t.common));
     for target in t.checks {
-        let (exit, said) = timed(t, &tree, target, &attempt);
+        let words = untested::words(target, since.as_deref());
+        let (exit, said) = timed(t, &tree, &words, &attempt);
         ran.push(said);
         if exit != 0 && REPORTED.contains(&target.as_str()) {
             reported.push(target.clone());
@@ -440,6 +446,7 @@ fn run(t: &Tier, nth: usize, s: &str, d: &str, first: Option<&str>) -> Result<bo
             span: (&t0, &t1),
             red: &red,
             chain: &changes,
+            since: since.as_deref(),
         };
         return red::red(t, &snap);
     }
@@ -497,6 +504,7 @@ fn moved_to(
                 said[review::WHY] = Value::from(id);
             }
             line(t.common, "moved", &said)?;
+            untested::owe(t, id, &to)?;
             (t.refresh)(t.common);
             direct::after(t, tree, id, d, &to)?;
             // PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing
@@ -513,28 +521,23 @@ fn moved_to(
     }
 }
 
-// What a tool's launcher says in the tier's tree of a command that `develop`'s kept copy does not know (`tools_left`,
-// `scripts/hooks/lib/tool-source.sh`): no tool is compiled there, so the command is not run and is no red.
-const LEFT: &str = ": not run in promotion: ";
-
-// How many lines of `attempt` name a command left to validation.
-fn left_in(attempt: &Path) -> usize {
-    let text = std::fs::read(attempt).unwrap_or_default();
-    let said = String::from_utf8_lossy(&text);
-    said.lines().filter(|l| l.contains(LEFT)).count()
-}
-
 // One check run and timed: `target` run by the tier's `make` in `tree` into `attempt`. It gives the exit and the entry a `run`
 // line's `checks` names the check by: the target, its exit, its minutes to the hundredth and, where there are any, how many of its
-// commands were `left` to validation. Every check is timed, a green one too, so that a rise in the promotion's time can be placed on
+// commands were `left` to validation, with the `rust test` command among them (`untested.rs`). Every check is timed, a green one too, so that a rise in the promotion's time can be placed on
 // a check.
 pub(crate) fn timed(t: &Tier, tree: &Path, target: &str, attempt: &Path) -> (i32, Value) {
-    let (began, before) = ((t.now)(), left_in(attempt));
+    let began = (t.now)();
+    let before = std::fs::metadata(attempt).map_or(0, |m| m.len());
     let exit = waited(t, tree, target, attempt);
     let mut said = json!({"target": target, "code": exit, "minutes": minutes_since(t, began)});
-    let left = left_in(attempt).saturating_sub(before);
+    let output = untested::output(attempt, usize::try_from(before).unwrap_or(0));
+    let left = output.lines().filter(|l| l.contains(untested::LEFT));
+    let left = left.count();
     if left > 0 {
         said["left"] = json!(left);
+    }
+    if let Some(command) = untested::command(&output) {
+        said[untested::UNTESTED] = json!(command);
     }
     (exit, said)
 }

@@ -87,6 +87,7 @@ fn settled(w: &World, sha: &str) -> (String, String) {
         span: (&d, &revert),
         red: &units,
         chain: &chain,
+        since: None,
     };
     let moved = super::super::red::one(&tier, &snap, &[], sha, &units, &d).unwrap();
     assert!(!moved);

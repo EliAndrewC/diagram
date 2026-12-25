@@ -27,6 +27,10 @@
     {
       "kind": "tool",
       "what": "rust/gate/crates/lane_dispatch/src/dispatch/run/tools_red.rs opens, joins and closes the one repair of a failed build"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_tier/src/snapshot/untested.rs owes the line of a batch whose Rust tests were left, and has the next batch run them"
     }
   ],
   "self_assessment": [

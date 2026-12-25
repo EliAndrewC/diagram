@@ -72,3 +72,12 @@
 - **Rejected**: the build: it is a second place that compiles.
 - **Rejected**: a red: no source gives a reason.
 - **Reopens**: a fault validation finds in a command that promotion left out.
+
+## The Rust tests are the command left (2026-12-25, 527 T06)
+
+- **Weighed**: with `guard_from_develop` alone, a batch whose `rust test` the kept copy does not know reaches `develop` untested, and the
+  next batch, which tests what changed since `develop`, never tests it. Found by reading the code; no batch is known to have met it.
+- **Taken**: `left_tests_run_next`: the session told, the batch not held, the next batch testing from before it (527 T06).
+- **Rejected**: holding the batch, or compiling the tool there: 527 T06 rules out both, as the entry above does the build.
+- **Rejected**: the same for a lint or a hook suite left: promotion's setting, `rust-changed`, runs neither.
+- **Reopens**: promotion's setting names another check that tests only what changed since `develop`.

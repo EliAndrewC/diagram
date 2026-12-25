@@ -159,6 +159,7 @@ pub(super) fn poll(t: &Tier) -> Result<Poll, String> {
             let chain = strings(&snapshot["changes"]);
             let tree = (t.tree)("")?;
             let attempt = run["attempt"].as_str().unwrap_or_default();
+            let since = super::untested::since(&super::lines(t.common));
             let snap = Snap {
                 id,
                 s,
@@ -168,6 +169,7 @@ pub(super) fn poll(t: &Tier) -> Result<Poll, String> {
                 span: ("", ""),
                 red: &[],
                 chain: &chain,
+                since: since.as_deref(),
             };
             red(t, &snap, &reviewed, &open).map(|()| Poll::Ended)
         }

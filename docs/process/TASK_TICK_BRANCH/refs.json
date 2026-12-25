@@ -145,6 +145,7 @@
     "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/FILING_REPLAYED_NEVER_MERGED/refs.json",
+    "docs/process/HOOK_AND_GUARD_BRANCH/refs.json",
     "docs/process/LANDING_ONLY_IN_LANE/CLAUDE.md",
     "docs/process/LANDING_ONLY_IN_LANE/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
@@ -622,6 +623,10 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/untested.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/waits.rs"
     },
     {
@@ -895,6 +900,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "526 T94"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "527 T06"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/2026-12-15T22-34-43Z/answers-no-history.md",

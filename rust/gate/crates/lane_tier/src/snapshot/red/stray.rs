@@ -21,7 +21,7 @@ use serde_json::json;
 
 use super::{line, short, Snap, Tier};
 use crate::attribute::{cases, Case};
-use crate::snapshot::{review, REVERTS};
+use crate::snapshot::{review, untested::words, REVERTS};
 use crate::tier::{CLOSES, TAKEN};
 
 // The `why` of a snapshot held after a stray prefix, its `owed` line's.
@@ -76,7 +76,7 @@ fn run_again(t: &Tier, snap: &Snap, tree: &Path, attempt: &Path) -> Result<Vec<R
     let mut out = Vec::new();
     for target in snap.red {
         let before = read().len();
-        let code = crate::snapshot::waited(t, tree, target, attempt);
+        let code = crate::snapshot::waited(t, tree, &words(target, snap.since), attempt);
         let text = read();
         out.push(Ran {
             target: target.clone(),

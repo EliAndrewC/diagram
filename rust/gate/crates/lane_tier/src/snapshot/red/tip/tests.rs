@@ -42,6 +42,7 @@ impl World {
             span: ("", ""),
             red,
             chain: &[],
+            since: None,
         }
     }
 
@@ -200,4 +201,32 @@ fn a_taken_turn_or_a_tree_that_cannot_be_read_runs_nothing() {
     };
     assert_eq!(answered(&t, &w.snap(&units), &units, &r), Ok(None));
     drop(turn);
+}
+
+// Catches a repair closed as mended by tests that promotion left unrun.
+#[test]
+fn a_repair_whose_tests_were_left_on_the_tip_is_not_closed() {
+    let w = world("tip-left", PANIC);
+    let units = words(&[TEST]);
+    let r = w.filed(&units);
+    let common = w.common();
+    let make = |_: &Path, _: &str, attempt: &Path| {
+        let said = "l7r-gate.sh: not run in promotion: 'rust test --crate rust/crate_b' - no \"--crate\"\n";
+        std::fs::write(attempt, said).unwrap();
+        0
+    };
+    let t = Tier {
+        common: &common,
+        now: &|| 100.0,
+        wait_s: 0.0,
+        checks: &[],
+        tree: &|_: &str| Ok(w.dir.path().to_path_buf()),
+        make: &make,
+        push: &|_: &Path, _: &str| Ok(()),
+        mirror: &|_: &Path| Ok(()),
+        refresh: &|_: &Path| {},
+        env: &|_: &str| None,
+    };
+    assert_eq!(answered(&t, &w.snap(&units), &units, &r), Ok(None));
+    assert!(log::pool(&common).iter().all(|l| l["event"] != "moot"));
 }

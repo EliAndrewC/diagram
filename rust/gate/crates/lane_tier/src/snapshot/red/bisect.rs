@@ -35,7 +35,7 @@ use super::{
 use crate::attribute::{self, cases};
 use crate::log;
 use crate::place::Place;
-use crate::snapshot::closes;
+use crate::snapshot::{closes, untested};
 use crate::tier::line;
 
 // Why a search stopped short of its first red change: the red mended on `staging`, or an error.
@@ -317,6 +317,7 @@ fn take(
         // filings no check ran, which the filings batch reads
         &json!({"id": snap.id, "snapshot": snap.s, "to": to, "from": d, "prefix": k, "ran": at}),
     )?;
+    untested::owe(t, snap.id, &to)?;
     (t.refresh)(t.common);
     crate::snapshot::direct::after(t, tree, snap.id, &d, &to)?;
     crate::snapshot::promoted::said(t, tree, snap.id, (&d, &to))?;
@@ -567,8 +568,8 @@ fn checked(
             return Err(End::Fixed(f));
         }
         let before = read().len();
-        let (c, said) =
-            crate::snapshot::timed(t, tree, &named::target(target, with.units), attempt);
+        let words = untested::words(&named::target(target, with.units), snap.since);
+        let (c, said) = crate::snapshot::timed(t, tree, &words, attempt);
         ran.push(said);
         // a reported check's red turns no prefix red: the bisection would charge it to the first change that runs the check
         if c != 0 && !REPORTED.contains(&target.as_str()) {

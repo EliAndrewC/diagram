@@ -51,6 +51,7 @@ fn held(output: &str, ran: &[Ran]) -> Option<String> {
         span: ("", ""),
         red: &red,
         chain: &chain,
+        since: None,
     };
     holds(&snap, &units(), ran)
 }

@@ -620,3 +620,30 @@ fn a_hand_in_that_closes_another_feature_with_no_report_is_held_at_the_promotion
     assert!(w.promote());
     assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
 }
+
+// THE TESTS LEFT UNRUN: `develop`'s kept tool does not know `rust test`'s words, and promotion compiles none. The hand-in is promoted all the
+// same, the session is owed one line, and the next promotion tests from where `develop` stood before it.
+#[test]
+fn a_hand_in_promoted_with_its_tests_left_is_tested_by_the_next_promotion() {
+    let w = World::new("flow-promotion-untested");
+    let before = w.tip(DEVELOP);
+    handed(&w.hand_in());
+    let left = "l7r-gate.sh: not run in promotion: 'rust test --own develop' - develop's kept l7r-rust has no \"--own\"\n";
+    w.promote_check("rust-changed", &|_, _| (0, left.to_owned()));
+    let first = w.tip(DEVELOP);
+    assert_ne!(first, before);
+    let owed = crate::log::read(&w.common);
+    let owed: Vec<_> = owed.iter().filter(|l| l["why"] == "untested").collect();
+    assert_eq!(owed.len(), 1, "{owed:?}");
+    onto_staging(&w, &["notes/next.txt"], "the next change");
+    let asked = std::cell::RefCell::new(Vec::new());
+    w.promote_check("rust-changed", &|_, target| {
+        asked.borrow_mut().push(target.to_owned());
+        (0, String::new())
+    });
+    assert_eq!(
+        asked.into_inner(),
+        [format!("rust-changed RUST_OWN={before}")]
+    );
+    assert_ne!(w.tip(DEVELOP), first);
+}

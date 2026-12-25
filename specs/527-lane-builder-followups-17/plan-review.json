@@ -375,6 +375,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T06 (a promotion can pass with its Rust tests not run)": {
+   "sha256": "381e162115c3633cccf46bf8dc04ceadb327a8d239105c5b5feb5238871ccb51",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Approach (checklist part A)": {
+   "sha256": "c6df73e54eece7ac055555a3c9ad9bebaf790ab914596f83c4b86528521c4924",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -964,6 +976,76 @@
      "summary": "Red exit: what failed is recorded and the task set down, a claim that it cannot be done ruled by the round arbiter",
      "class": "within",
      "why": "It leaves the task open and drops nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T06 (a promotion can pass with its Rust tests not run)",
+    "### T06 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T06-1",
+     "summary": "A check whose output says rust test was left carries that command on its run-line entry (untested), beside the count",
+     "class": "within",
+     "why": "The record the task line's owed line needs; adds to what is kept and removes nothing."
+    },
+    {
+     "id": "T06-2",
+     "summary": "When develop moves over such a run (whole snapshot, kept green, bisected prefix) one owed line names the batch, the command and the commit, and wakes the session; the batch moves and no tool is compiled",
+     "class": "within",
+     "why": "The task line word for word: an owed line naming batch and command, no tool compiled and no batch held. All three ways develop moves are covered."
+    },
+    {
+     "id": "T06-3",
+     "summary": "The next batch runs rust-changed from the commit develop stood at before the first untested move, standing until develop moves over a run that did test",
+     "class": "within",
+     "why": "The task line's 'the next batch tests those changes too', carried through further untested batches, red batches and restarts, so none is dropped."
+    },
+    {
+     "id": "T06-4",
+     "summary": "A snapshot keeps its one commit through its prefixes, red re-runs and develop alone",
+     "class": "within",
+     "why": "How the same tests stay owed through a bisection; it leaves no change untested."
+    },
+    {
+     "id": "T06-5",
+     "summary": "On staging's tip a left test counts as no answer and no longer closes the repair as mended",
+     "class": "within",
+     "why": "Same defect, an unrun test read as a pass, at another site reading the same exit; it holds no batch."
+    },
+    {
+     "id": "T06-6",
+     "summary": "One-crate probes and make develop-fix are left unchanged",
+     "class": "within",
+     "why": "By the plan's account the defect cannot arise there: the probes run only after rust test ran in the same promotion, and develop-fix does not use the check tree. No untested path is left."
+    },
+    {
+     "id": "T06-7",
+     "summary": "A red found later in the untested batch's code is handled as develop's own red: no ejection, one repair, develop waiting",
+     "class": "within",
+     "why": "The present rule applied unchanged. The task line's 'no batch held' is about holding for the left command, not about a test that ran and failed."
+    },
+    {
+     "id": "T06-8",
+     "summary": "Other left commands (a lint, a hook suite) keep the count alone",
+     "class": "within",
+     "why": "The task line's remedy is for the case where make rust-changed is the command left and its title is Rust tests; promotion's setting runs neither of the others today, so none is left there."
+    },
+    {
+     "id": "T06-9",
+     "summary": "The rule is written in the card and history of HOOK_AND_GUARD_BRANCH.guard_from_develop",
+     "class": "within",
+     "why": "Records the behavior where a left command is defined; changes nothing asked."
+    },
+    {
+     "id": "T06-10",
+     "summary": "Done is measured by scratch-repository tests of each case and one flow-test case, the defect shown on the old code first",
+     "class": "within",
+     "why": "The tests cover the owed line, the next batch's base, repeated, red and bisected batches and staging's tip, which is the whole of the task line."
     }
    ]
   }

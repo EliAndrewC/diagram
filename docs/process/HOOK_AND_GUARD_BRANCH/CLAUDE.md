@@ -4,6 +4,8 @@ The guards and gate tools every call runs, and the scripts that start them, are 
   moved, the search program and the browser program (`l7r-embed`, `l7r-browser`); every tree, hook, runner and target runs
   that kept copy. A builder's tree builds its own only to try its change of the tool's own code. Promotion's check tree builds none: a
   command the kept copy does not know is not run there, is no red, and is counted on the check's `left` as left to validation.
+- `left_tests_run_next`: where the command left so is `rust test` itself, `develop` still moves, one owed line tells the session the batch
+  and the command, and each later promotion tests from the commit before that move until `develop` moves over a run that did test.
 - `shell_from_develop`: the scripts a hook runs, and the files its guard reads, are the copy kept with that build once it has parsed
   and passed a call of every event. Where the copy is missing or breaks, `main`'s answers, then the tree's own. The launcher alone,
   `scripts/hooks/l7r-hook`, is the session's own tree's.

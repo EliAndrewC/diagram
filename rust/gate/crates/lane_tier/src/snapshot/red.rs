@@ -132,6 +132,8 @@ pub(super) struct Snap<'a> {
     pub span: (&'a str, &'a str),
     pub red: &'a [String],
     pub chain: &'a [String],
+    // the commit its Rust tests are taken from in place of `develop` (`untested.rs`)
+    pub since: Option<&'a str>,
 }
 
 // A span of the chain: the indexes of an ejected commit and of its revert.
