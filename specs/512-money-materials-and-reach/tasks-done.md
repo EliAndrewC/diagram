@@ -4,6 +4,10 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. 0458, 0459 and 0464 on staging, their checks in briefs/c1-checks.md; what they left for a correction at c60489e572 (briefs/f1-handoff.md); make record passes, 2026-12-24. 512a-2's meaning search is owed, so 0459's silences stay provisional
+- [x] T02 [kind: docs/map] S2+C2, queue B: bricks and roof tiles, lime with plaster and clay, timber (diagram#46 Q2-Q4) (D1, D3, D5-D7; FR-001 to FR-011) - briefs/s2-write.md, then briefs/c2-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0470, 0471, 0472, 0484, 0512 and 0576 on staging, their checks in briefs/c2-checks.md and briefs/m1-checks.md; what they left for a correction at c60489e572 (briefs/f1-handoff.md), 2026-12-24. 512b-3's meaning search is owed
 - [x] T03 [kind: docs/map] S3+S4+C3, queue C: goods that spoil, goods light for their value, a rule of reach, and the comparative question on von Thunen and value-to-weight (diagram#47 Q1, Q3, Q4) (D1, D4, D5-D7; FR-001 to FR-011) - briefs/s3-write.md, briefs/s4-write.md, then briefs/c3-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
