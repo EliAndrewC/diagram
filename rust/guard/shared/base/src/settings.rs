@@ -27,12 +27,13 @@ pub fn missing(root: &Path, rel: &str) -> Option<String> {
         return None;
     }
     let build = std::env::current_exe().unwrap_or_default();
+    let tree = root.display();
     Some(format!(
-        "{} is missing, though every tree of this project tracks it: the tree's layout moved it past this build's ({}), or it was \
-         deleted (git -C {} checkout HEAD -- {rel})",
+        "{} is missing: deleted (git -C {tree} checkout HEAD -- {rel}), or moved by the tree's layout, this build ({}) being older than \
+         the move (build develop's tools again: bash {tree}/scripts/hooks/lib/tool-source.sh wait \
+         \"$(dirname \"$(git -C {tree} rev-parse --path-format=absolute --git-common-dir)\")\")",
         root.join(rel).display(),
-        build.display(),
-        root.display()
+        build.display()
     ))
 }
 

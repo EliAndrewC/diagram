@@ -12,6 +12,8 @@ remember them. So the order is written down, every handout reads it, and a depar
   is open, waits or overlaps a held tree is `POOL_TREES_KEPT_BUSY.ready_entry`'s.
 - **`one_ranking`: two orders cannot disagree where there is one.** It covers the handout paths named; which pick a path
   serves where the handout refuses the first (the builder count, the memory line) is the handout's own, not the ranking's.
+- **`category_held`: a hold a task holds only the tasks there are.** Map work was held by some 60 of them, and a map task filed the next
+  day by none. So the category is judged as a task is picked, and nothing is written for a task.
 - **`rank_order`: what blocks everything outranks what waits on it.** An owed repair or fix-up is its batch's critical path: a fix-up the
   lane owed was refused as departing from a performance pick and passed only by an escape, so it ranks above every class, `[blocking]`
   too, keeping its own class beside. `[detection]` - a task closing a gap the session found by hand - ranks first after an owed repair,

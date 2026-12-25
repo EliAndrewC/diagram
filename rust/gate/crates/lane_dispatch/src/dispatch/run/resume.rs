@@ -208,11 +208,21 @@ pub(super) fn hold_names(name: &str) -> Vec<String> {
 
 // The session's hold of the task of dispatch `d`: its words, and how it is lifted; none where none stands.
 fn hold(common: &Path, d: &Value) -> Option<String> {
-    let held = l7r_lane::pool_hold::read(common);
+    let held = l7r_lane::pool_hold::read_at_work(common);
     let names = hold_names(d["task"].as_str().unwrap_or_default());
     let h = names
         .iter()
         .find_map(|n| l7r_lane::pool_hold::holding(&held, n))?;
+    if let Some(c) = &h.covers {
+        // a brief by hand lifts no category
+        return Some(format!(
+            "the category {} is on hold ({}); to go on, lift it ({}) or brief it by hand: {}",
+            h.name,
+            h.reason,
+            c.lifts,
+            d["cmd"].as_str().unwrap_or_default()
+        ));
+    }
     Some(format!(
         "{} is held (make pool-hold: {}); to go on, brief it by hand, which lifts the hold: {}",
         h.name,

@@ -24,6 +24,7 @@ fn filed(title: &str, env: &[(&str, &str)]) -> (crate::Reply, String) {
     landed(&root);
     let others = [
         ("TASK_PRIORITY", "no"),
+        ("TASK_RESEARCH", "rendering"),
         ("TASK_BLOCKING", "0"),
         ("TASK_FIGURES", "none asked"),
         ("TASK_POPULATION", "one page read"),

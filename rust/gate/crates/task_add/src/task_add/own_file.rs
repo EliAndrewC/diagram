@@ -29,6 +29,7 @@ use l7r_base::py_text::strip;
 use l7r_gate_plan::plan::questions::{FIELD, SPEED};
 use l7r_records::features::archive::tasks_parts;
 use l7r_records::features::lookup::{self, At, Kind};
+use l7r_records::features::open_work::RESEARCH;
 use l7r_records::features::task_turned::{known, tags};
 use l7r_records::features::{task_file, tasks, waits, work_type};
 
@@ -209,7 +210,8 @@ struct Said<'a> {
     work: String,
     // the warnings of its tags likely misspelled
     warned: String,
-    physical: bool,
+    // its `research` field
+    research: String,
     text: String,
     section: &'a str,
 }
@@ -241,13 +243,8 @@ fn composed(said: &Said, (own, id): (&str, &str), env: Env) -> Result<(String, S
         ("touches", strip(&given[1])),
     ];
     fields.extend(said.tags.iter().map(|(k, v)| (k.as_str(), v.as_str())));
-    let research = if said.physical {
-        "physical"
-    } else {
-        "rendering"
-    };
-    if !drafted.iter().any(|(k, _)| *k == "research") {
-        fields.push(("research", research));
+    if !drafted.iter().any(|(k, _)| *k == RESEARCH) {
+        fields.push((RESEARCH, &said.research));
     }
     fields.extend(&drafted);
     let mut warned = said.warned.clone();
@@ -256,7 +253,8 @@ fn composed(said: &Said, (own, id): (&str, &str), env: Env) -> Result<(String, S
             let _ = writeln!(warned, "task-add: no tool reads the field `{key}` of SECTION={}: `{like}` misspelled? Filed as written, and ignored", said.section);
         }
     }
-    let boxes = if said.physical { PHYSICAL } else { "" };
+    let physical = said.research.starts_with(super::research::PHYSICAL);
+    let boxes = if physical { PHYSICAL } else { "" };
     let whole = task_file::written(
         &fields,
         &format!("{boxes}{}", under.trim_start_matches('\n')),
@@ -379,6 +377,10 @@ pub(super) fn cli(
     let (work, types) = typed(&home, (&shows, &text), (env, need_kind))?;
     let speed =
         speed_up::asked((&line, &title), &types, env, need_kind).map_err(|why| refusal(&why))?;
+    // a header that does not read is refused where the file is composed
+    let header = task_file::split(&text).map_or(Vec::new(), |(fields, _)| fields);
+    let own = header.iter().any(|(k, _)| *k == RESEARCH);
+    let research = super::research::asked((env, need_kind), (own, physical))?;
     let asked = super::questions::asked(&root, (&types, &text), (env, performance), need_kind);
     let asked = asked.map_err(|why| refusal(&why))?;
     text += &asked.blocks;
@@ -398,7 +400,7 @@ pub(super) fn cli(
         touches,
         work,
         warned,
-        physical,
+        research,
         text,
         section: &section,
     };

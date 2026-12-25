@@ -33,3 +33,12 @@
   - `measurements/results/2026-12-25T07-53-19Z/` - 6 source files ask whether the record is missing; of the 9 that name one and do not ask, 3 read it; the
     records were moved once, on 2026-12-08, and never deleted.
 - **Reopens**: a reader found to need a third answer to a missing record.
+
+## The moved record's fix command is named (2026-12-25, S1565)
+
+- **Weighed**: a message check of a refusal carrying the sentence of `never_read_as_unset`: it gave a command for a deleted record alone, and
+  did not say that the build is the older side where the layout moved it.
+- **Taken**: both causes with a command each; for a moved record, the refresh of develop's shared tools (`tool-source.sh wait`), since every
+  hook and most calls run those.
+- **Rejected**: `L7R_GATE_OWN_BUILD=1` or `L7R_GUARD_OWN_BUILD=1` as the command: no hook's call takes the tree's own build.
+- **Reopens**: a reader whose program is not among develop's shared tools.

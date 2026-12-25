@@ -16,6 +16,10 @@ The next builder task is the scheduling policy's pick, and a brief or a start th
   refusal names the pick's command and `make prioritize`, the one way to put a task first.
 - `wait_never_passed`: `make builder-brief` refuses, before a tree is taken, a task whose line's `(waits: ...)` names a task of its
   feature still open and outside the brief, or a time still ahead; no escape passes it, `SCHED_OK` neither. A lane repair is not asked.
+- `category_held`: every open task of a category on hold is passed over, one filed later too: the map's while `map-work` is off,
+  research's (`RESEARCH_WAITS_ON_SWITCH.tasks_passed_over`), and each `make pool-hold CATEGORY="type:<type> /<domain> F<n>" REASON=` names,
+  lifted by `CLEAR=1 CATEGORY=`. A builder at work on one hands in and is not started again where it stops short, unless
+  `RUNNING=goes-on`. A brief by hand takes one, the category standing.
 - `pass_kept`: nothing records a pass now; one already kept passes its pick over to its end.
 - `first_at_every_wait`: the first 8 names (a GUESS) of `make prioritize`'s list wait for no promotion of their filing, and their long
   builds take the next compiler place, behind critical and short ones (`COMPILER_PLACES_SHARED`). A ninth keeps its place in the ranking

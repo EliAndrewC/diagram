@@ -57,11 +57,12 @@ pub const HELD_SECS: u64 = 60;
 
 // The common directory's files the ranking reads. A fix's pending row is in none of them: it is read at staging and develop,
 // which the print's refs hold.
-pub const COMMON: [&str; 15] = [
+pub const COMMON: [&str; 16] = [
     "builder-pool.json",
     "builder-pool.log",
     "pool-clone-refused.json",
     "pool-hold.json",
+    l7r_lane::pool_hold::category::FILE,
     super::forms::FILE,
     "pool-priority.json", // a priority set or ended ranks afresh
     "sched-pass.json",

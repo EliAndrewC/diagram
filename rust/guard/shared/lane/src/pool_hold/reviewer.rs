@@ -98,6 +98,7 @@ pub fn held(text: &str, file: &str) -> Vec<Held> {
                         utc: String::new(),
                         until: None,
                         on: Vec::new(),
+                        covers: None,
                     });
                 }
             }

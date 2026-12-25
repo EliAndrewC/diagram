@@ -48,7 +48,7 @@ use parents::parents;
 pub use parents::{cli_wrote_by, PARENTS};
 
 // The usage line, said where `F=` is not one word or the title is empty.
-const USAGE: &str = "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] [RESEARCH=physical] [PERF=1] [BUGFIX=1] [BLOCKING=1] [DETECTION=1] [REGRESSES=<commit or task>] [KIND=<kind>/<domain>] [FIGURES= POPULATION= BEFORE=, asked of a measurement or docs task] [LANDS_CODE=<what needs a compiler, or none> DOCS_MINUTES=<n>, asked of any other] [FILES=\"<paths>\"] [TYPE=<type>] [SPEEDUP=no:<why>, asked where its words speak of time or memory] [WAITS=\"S118 F123.T118\"] [FOLD_INTO=T<n>, or S<n> with no F=]\n  the task is a file of its own (498 T33), its SECTION= a text or a draft with a header; a standalone task: FORM=file and no F=; a line of the feature's tasks.md: FORM=line\n";
+const USAGE: &str = "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] RESEARCH=sources|physical|rendering [PERF=1] [BUGFIX=1] [BLOCKING=1] [DETECTION=1] [REGRESSES=<commit or task>] [KIND=<kind>/<domain>] [FIGURES= POPULATION= BEFORE=, asked of a measurement or docs task] [LANDS_CODE=<what needs a compiler, or none> DOCS_MINUTES=<n>, asked of any other] [FILES=\"<paths>\"] [TYPE=<type>] [SPEEDUP=no:<why>, asked where its words speak of time or memory] [WAITS=\"S118 F123.T118\"] [FOLD_INTO=T<n>, or S<n> with no F=]\n  the task is a file of its own (498 T33), its SECTION= a text or a draft with a header; a standalone task: FORM=file and no F=; a line of the feature's tasks.md: FORM=line\n";
 
 static CLOSE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^## T[0-9]+ - the close\b"));
 
@@ -467,6 +467,10 @@ fn cli_into(
         Ok(place) => place,
         Err(refused) => return refused,
     };
+    let research = match research::asked((env, need_kind), (false, physical)) {
+        Ok(words) => words,
+        Err(refused) => return refused,
+    };
     let (feature, place_of) = if alone {
         (
             "standalone",
@@ -531,7 +535,7 @@ fn cli_into(
             title,
             &section,
             &section_path,
-            physical,
+            &research,
             &format!("{speed}{list}"),
         ) {
             Ok(filed) => {
@@ -689,7 +693,8 @@ struct Filing<'a> {
     d: &'a Path,
     tid: String,
     title: &'a str,
-    physical: bool,
+    // its `research:` field
+    research: &'a str,
     section: String,
 }
 
@@ -713,7 +718,19 @@ impl Filing<'_> {
         let _tree = in_flight::hold(self.root)?;
         let (tasks_path, plan_path) = (self.d.join("tasks.md"), self.d.join("plan.md"));
         let tasks = read_strict(&tasks_path)?;
-        let boxed = add_box(&tasks, &self.tid, self.title, self.physical);
+        let physical = self.research.starts_with(research::PHYSICAL);
+        let mut boxed = add_box(&tasks, &self.tid, self.title, physical);
+        let line = |words: &str| format!("\n      research: {words}\n");
+        let of = |physical| {
+            if physical {
+                research::PHYSICAL
+            } else {
+                research::RENDERING
+            }
+        };
+        boxed.text = boxed
+            .text
+            .replacen(&line(of(physical)), &line(self.research), 1);
         let core = |t: &str| t.trim_start_matches('\n').to_owned();
         let plan_now = std::fs::read_to_string(&plan_path).unwrap_or_default();
         let marked = add_section(&plan_now, &self.tid, &self.section);
@@ -843,7 +860,7 @@ fn file<'a>(
     title: &'a str,
     section: &str,
     section_path: &Path,
-    physical: bool,
+    research: &'a str,
     extra: &str,
 ) -> Result<(String, String, Filing<'a>, Placed), (String, String)> {
     let mut err = String::new();
@@ -861,7 +878,7 @@ fn file<'a>(
         d,
         tid: next_id(d).map_err(fail)?,
         title,
-        physical,
+        research,
         section: text,
     };
     reserve(d, &filing.tid).map_err(fail)?;
@@ -918,6 +935,7 @@ mod questions;
 mod quick;
 mod rank;
 mod released;
+mod research;
 mod speed_up;
 pub mod task_move;
 pub mod trivial;

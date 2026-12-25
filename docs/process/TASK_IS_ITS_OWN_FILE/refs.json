@@ -82,6 +82,8 @@
     "docs/process/PROCEDURE_BY_TASK_KIND/refs.json",
     "docs/process/PROCEDURE_BY_TASK_KIND/why.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
+    "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
+    "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
     "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/lane_dispatch/src/review/carry.rs",
     "rust/gate/crates/lane_dispatch/src/review/carry/tests.rs",

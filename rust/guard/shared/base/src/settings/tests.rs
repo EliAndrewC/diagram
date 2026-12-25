@@ -14,14 +14,15 @@ fn a_record_missing_from_a_tree_of_this_project_is_said_with_its_path_and_the_bu
     std::fs::create_dir_all(root.join("rust")).unwrap();
     std::fs::write(root.join(PROJECT_MARK), "").unwrap();
     let build = std::env::current_exe().unwrap();
+    let tree = root.display();
     assert_eq!(
         missing(root, rel).unwrap(),
         format!(
-            "{} is missing, though every tree of this project tracks it: the tree's layout moved it past this build's ({}), or \
-             it was deleted (git -C {} checkout HEAD -- {rel})",
+            "{} is missing: deleted (git -C {tree} checkout HEAD -- {rel}), or moved by the tree's layout, this build ({}) being \
+             older than the move (build develop's tools again: bash {tree}/scripts/hooks/lib/tool-source.sh wait \
+             \"$(dirname \"$(git -C {tree} rev-parse --path-format=absolute --git-common-dir)\")\")",
             root.join(rel).display(),
-            build.display(),
-            root.display()
+            build.display()
         )
     );
     // the record there: nothing to say

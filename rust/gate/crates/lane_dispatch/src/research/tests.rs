@@ -177,6 +177,17 @@ fn a_task_taken_held_or_closed_is_not_offered_and_a_claim_lapses_with_its_tree()
     )
     .unwrap();
     assert_eq!(s.tasks(), ["508 T01"]);
+    // and a whole feature held as a category
+    let own = l7r_lane::pool_hold::category::Category {
+        name: "F508".to_owned(),
+        reason: "the GM holds it".to_owned(),
+        utc: "2026-12-24T20:00:00Z".to_owned(),
+        goes_on: false,
+    };
+    l7r_lane::pool_hold::category::set(&s.common(), &[own]).unwrap();
+    assert_eq!(s.tasks(), Vec::<String>::new());
+    l7r_lane::pool_hold::category::clear(&s.common(), &["F508".to_owned()]).unwrap();
+    assert_eq!(s.tasks(), ["508 T01"]);
     put(
         &s.tree(COORDINATOR),
         "specs/508-boats/spec.md",
@@ -187,10 +198,12 @@ fn a_task_taken_held_or_closed_is_not_offered_and_a_claim_lapses_with_its_tree()
 
 // Asserts COORDINATOR_KEPT_AWAKE.research_idle.
 #[test]
-fn nothing_is_looked_for_while_research_is_put_off_or_the_pool_is_paused_or_nothing_waits() {
-    let s = Site::new("research-off", &[("507-dues", DUES)]);
+fn a_search_waits_while_research_is_put_off_and_nothing_is_looked_for_under_a_pause() {
+    let lines = DUES.replace("The reply\n", "The reply\n      research: sources\n");
+    let s = Site::new("research-off", &[("507-dues", &lines)]);
+    assert_eq!(s.tasks(), ["507 T05", "507 T02"]);
     s.set(r#"{"research": {"state": "deferred", "why": "w", "who": "E", "utc": "u"}}"#);
-    assert_eq!(s.look(), None);
+    assert_eq!(s.tasks(), ["507 T05"]);
     s.set("{}");
     assert!(s.look().is_some());
     l7r_lane::pool_hold::pause(&s.common(), "the GM's stop", "2026-12-24T20:00:00Z").unwrap();

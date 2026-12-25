@@ -342,7 +342,7 @@ impl Live<'_> {
             return gone;
         }
         let (lines, pool) = (self.ends(), self.pool());
-        let on_hold = l7r_lane::pool_hold::read(self.common);
+        let on_hold = l7r_lane::pool_hold::read_at_work(self.common);
         let written = |p: &str| crate::dispatch::reap::written(p);
         gone.into_iter()
             .filter(|t| !super::orphan::on_hold(&on_hold, &pool, t))

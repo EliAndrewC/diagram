@@ -105,6 +105,7 @@ fn a_damaged_file_holds_nothing() {
             utc: String::new(),
             until: None,
             on: Vec::new(),
+            covers: None,
         }]
     );
     // a write that fails lifts nothing

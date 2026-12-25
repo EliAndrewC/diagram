@@ -210,3 +210,35 @@ fn a_held_task_s_end_reads_the_hold_and_the_tree_again_under_the_lock() {
         assert!(said.is_none_or(|s| w[0].contains(s)), "{tag}: {w:?}");
     }
 }
+
+// Would catch a run-list builder of a category put off started again where it stopped short, or its hold said to be lifted by a brief.
+// Asserts RESEARCH_WAITS_ON_SWITCH.work_ends_at_its_page.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_task_of_a_held_category_is_not_started_again_unless_its_hold_goes_on() {
+    use pool_hold::category::{set, Category};
+    for goes_on in [false, true] {
+        let h = held_as("s1565-category", STATE, "477 T16", "");
+        let root = h.common.parent().unwrap();
+        l7r_gate_core::ci::fixtures::put(
+            root,
+            "specs/477-x/tasks.md",
+            "- [ ] T16 [kind: local/tooling] the work\n",
+        );
+        let own = Category {
+            name: "/tooling".to_owned(),
+            reason: "maps first".to_owned(),
+            utc: "2026-12-14T08:30:00Z".to_owned(),
+            goes_on,
+        };
+        set(&h.common, &[own]).unwrap();
+        let _ = swept(&h);
+        let briefed = moves_named(&h.common, DISPATCHED).len();
+        assert_eq!(briefed, if goes_on { 2 } else { 1 });
+        if !goes_on {
+            let w = woke(&h.common);
+            let said = "the category /tooling is on hold (maps first); to go on, lift it (make pool-hold CLEAR=1 CATEGORY=/tooling) or brief it by hand: ";
+            assert!(w[0].contains(said), "{w:?}");
+        }
+    }
+}

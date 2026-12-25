@@ -813,3 +813,70 @@ fn the_queue_is_marked_running_from_its_start_to_its_end() {
     assert!(work(&run, vec![json!({"then": "/no/such/step"})], &at).is_err());
     assert!(!mark.exists());
 }
+
+// Catches a queue that starts its next page after research was put off, one that leaves its page half done, and one begun under the
+// deferral that is stopped by it.
+// Asserts RESEARCH_WAITS_ON_SWITCH.work_ends_at_its_page.
+#[test]
+fn a_queue_ends_its_page_and_starts_no_other_once_research_is_put_off() {
+    for (tag, later, documents) in [
+        ("work-put-off", true, false),
+        ("work-let-through", false, false),
+        ("work-documentation", true, true),
+    ] {
+        let w = world(tag);
+        let esc = escape_log::Env {
+            var: &unset_var,
+            cwd: PathBuf::from(&w.root),
+            command: String::new(),
+        };
+        let c = ctx(&w.root, &esc);
+        let (a, b) = (format!("{}/a.md", w.root), format!("{}/b.md", w.root));
+        for brief in [&a, &b] {
+            put(Path::new(brief), "<!-- page-load: kind=check -->");
+        }
+        put(&w.stub.join("continue"), "<!-- page-load: kind=check -->");
+        let queue = queue_of(&c, &[a, b]);
+        let record = l7r_base::layout::Layout::from_common(&w.common)
+            .switch_home()
+            .join("docs/settings/switches.json");
+        let utc = if later {
+            "2999-01-01T00:00:00Z"
+        } else {
+            "2026-12-25T19:17:29Z"
+        };
+        let thrown =
+            serde_json::json!({"research": {"state": "deferred", "why": "tokens", "utc": utc}});
+        // thrown while the first session runs, or before the queue's start
+        let throw = || put(&record, &thrown.to_string());
+        if !later {
+            throw();
+        }
+        let mut own = environ(&w, &stub_path(&w));
+        if documents {
+            own.push(("L7R_PAGE_WORK".to_owned(), "documentation".to_owned()));
+        }
+        let stops = later && !documents;
+        let session = |cmd: &mut Command| {
+            throw();
+            to_its_end(cmd)
+        };
+        let run = Run {
+            ctx: &c,
+            environ: own,
+            home: w.home.clone(),
+            proc: w.stub.join("proc"),
+            times: quick(),
+            gate: w.stub.join("bin/l7r-gate"),
+            session: &session,
+        };
+        let log = Path::new(&w.root).join("run.log");
+        work(&run, queue, &log.to_string_lossy()).unwrap();
+        let text = log_of(&log);
+        assert!(text.contains("started <1> continue.md"), "{text}");
+        assert_eq!(text.contains(" b.md\n"), !stops, "{text}");
+        let stop = "STOPPED research put off since 2999-01-01T00:00:00Z (tokens): the page at hand is ended";
+        assert_eq!(text.contains(stop), stops, "{text}");
+        assert!(text.contains("filed rc=0"), "{text}");
+    }
+}

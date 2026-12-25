@@ -15,6 +15,7 @@ use std::path::Path;
 use l7r_base::layout::Layout;
 use l7r_gate_core::Reply;
 use l7r_lane::compiler_places::{self, Laid};
+use l7r_lane::pool_hold::category;
 use l7r_lane::tiers::{self, By};
 use l7r_lane_facts::knobs;
 use serde_json::json;
@@ -71,7 +72,12 @@ pub fn set(common: &Path, cwd: &Path, pair: &str, why: &str, now: &str) -> Reply
         Ok(done) => done,
         Err(why) => return refused(why),
     };
-    let said = format!("{}{}\n", changed(&done), tiers::describe(&clone));
+    let held = if knob == tiers::MAP_WORK {
+        category::lines(common, &category::held(common))
+    } else {
+        String::new()
+    };
+    let said = format!("{}{}\n{held}", changed(&done), tiers::describe(&clone));
     match logged(common, now, &done, by) {
         Ok(()) => reply(said, String::new(), 0),
         Err(e) => reply(said, e, 1),

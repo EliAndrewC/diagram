@@ -9,7 +9,7 @@ of this file opens `YOUR WORK:`, that is your work. Otherwise choose it yourself
    of a GitHub issue, draft the reply (below).
 2. AN OPEN RESEARCH TASK: `git grep -hE "^- \[ \] .*docs/map" refs/heads/staging -- specs`. The first that is free, in this order: a reply or
    follow-up whose queues are done, a correction, a queue, a feature's close. FREE is: its waits are met, no hold of `make pool-hold` names
-   it, it is no drawing or engine task (the GM holds those), and no line of `/diagram/.git/l7r-lane/research-taken.txt` names it with a tree
+   it or its category, it is no drawing or engine task (the GM holds those), and no line of `/diagram/.git/l7r-lane/research-taken.txt` names it with a tree
    where a session stands or work is unfiled. Take it before you start: `flock /diagram/.git/l7r-lane/research-taken.lock -c 'echo "<feature>
    <T> <your tree> $(date -u +%FT%TZ)" >> /diagram/.git/l7r-lane/research-taken.txt'`, then read the file again: where two lines name one
    task, the first has it. A task `YOUR WORK` names is taken for you already, and an
@@ -31,6 +31,8 @@ Doing it:
   figure with its verdict, place and date. Post nothing to GitHub: the coordinating session does.
   What the issue holds already is in `/diagram/.git/l7r-handoffs/replies/posted/<issue>.txt`: read it first, draft only what it lacks or has
   wrong, and where that is nothing, draft nothing and give no `GITHUB:` line.
+- While research is put off (`make switches`), search the internet for no new source: take no task whose `research:` names `sources`; where
+  it is put off as you do one, end the page you are on and hand it in. Work on the record, its archive and the sources cited there goes on.
 - Memory is short: one archive search at a time, none by meaning, no l7r-embed started by you. No polling loops. Never stop a process you did
   not start; no pkill. No history rewritten, no git stash. No personal or project details in a request to an outside site. Research never
   runs on an API key.

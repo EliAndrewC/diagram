@@ -56,12 +56,12 @@ bar split before the conversion rollout). Every builder reads both.
   stub (451 T393, T398, T366, T395, T410), or T<n> stays the pool-idle Stop's pick (470 T115); left to the session, 496 T25 stood
   open for 5 h 26 min on 2026-12-19.
 - WHERE A FIND IS FILED (498 T15): one that serves your feature's goal goes to it, `F=<feature>`; any other improvement is a standalone
-  task, `make task-add FORM=file KIND= TITLE=` with no `F=`, its id `S118`. Either is one new file, never a line you write. Name a task by its id,
+  task, `make task-add FORM=file KIND= RESEARCH= TITLE=` with no `F=`, its id `S118`. Either is one new file, never a line you write. Name a task by its id,
   `S118` or `F123.T118`, never by its path (`docs/process/feature-work/part-1.md`, "A standalone task or a feature").
 <!-- PROCESS: BUILDER_PRE_REVIEW.kind_tagged -->
 <!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.deferral_formed -->
-- A builder FILES what it finds and leaves, from its own tree (451 T289): `make task-add F=<feature> KIND=<kind>/<domain> PRIORITY=no TITLE="<title,
-  its paths and figures>"` prints its id (a `local`, `speed` or BUGFIX=1 one also says its rank: `BLOCKING=0`, or 1 where it stops all work, 501 T23) (`PRIORITY=no`: the GM's words do not call it a priority; where they do, `first`, 511 T22) (a gap a tool missed and you found by hand - a stall, a deadlock - adds `DETECTION=1`:
+- A builder FILES what it finds and leaves, from its own tree (451 T289): `make task-add F=<feature> KIND=<kind>/<domain> PRIORITY=no RESEARCH=rendering TITLE="<title,
+  its paths and figures>"` prints its id (a `local`, `speed` or BUGFIX=1 one also says its rank: `BLOCKING=0`, or 1 where it stops all work, 501 T23) (`PRIORITY=no`: the GM's words do not call it a priority; where they do, `first`, 511 T22) (`RESEARCH=`: `sources` where the follow-up searches the internet for new sources, `physical` where it decides something drawn, else `rendering`, S1565) (a gap a tool missed and you found by hand - a stall, a deadlock - adds `DETECTION=1`:
   tagged `[detection]`, held by no filing hold and ranked first after owed repairs, 477 T626) (KIND, asked of every box, 477 T343: structural, mechanism, local, speed or docs, and
   tooling or map - the kind of change the FOLLOW-UP makes; it is counted under yours as its parent; a measurement or `docs` one adds `FIGURES=`, `POPULATION=`, `BEFORE=`, 489 T89; any other answers `LANDS_CODE="<what needs a compiler>"` with `DOCS_MINUTES=<n>`, or `LANDS_CODE=none`, S1539); list it in the report's CANDIDATES as `filed: <its id>`, and at review-tier `builder` write `Not fixed
   here: <why>. Filed as T<n>; lands before T<m>.` in the plan section's item. WHY: on 2026-11-26 unfiled finds cost eight plan

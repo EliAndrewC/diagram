@@ -38,6 +38,9 @@ fn cli_with(cwd: &Path, var: &dyn Fn(&str) -> String) -> Reply {
     let clear = !var("CLEAR").is_empty();
     let (tasks, reason) = (var("TASKS"), var("REASON"));
     let utc = l7r_gate_core::record::repo::utc_now();
+    if !var("CATEGORY").trim().is_empty() || !var("RUNNING").trim().is_empty() {
+        return category::cli(cwd, var, (clear, &utc));
+    }
     let (word, on) = (var("UNTIL"), var("ON"));
     if !on.trim().is_empty() {
         if clear || tasks.trim().is_empty() || !word.trim().is_empty() {
@@ -191,7 +194,7 @@ fn list(common: &Path) -> Reply {
             f.utc, f.reason
         );
     }
-    for h in &held {
+    for h in held.iter().filter(|h| h.covers.is_none()) {
         // a hold is `make pool-hold`'s alone: a pick that a SCHED_OK passed over is none, and is listed below
         let until = h
             .until
@@ -207,6 +210,7 @@ fn list(common: &Path) -> Reply {
             h.name, h.utc, h.reason
         );
     }
+    out.push_str(&pool_hold::category::lines(common, &held));
     // the picks a SCHED_OK passed over, kept apart from the hold and said as no hold
     for s in l7r_queue::sched_pass::read(common) {
         let _ = writeln!(
@@ -523,6 +527,8 @@ fn back(common: &Path, word: &str) -> Vec<String> {
         .collect()
 }
 
+// a whole category held, and the open tasks counted with what waits by category
+pub mod category;
 // the holds past their end, said by make builder-next
 pub(crate) mod ended;
 // the tree a task just held still holds, and how its builder is stopped

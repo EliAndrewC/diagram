@@ -31,6 +31,9 @@
 // offered to no builder. One past its end holds nothing at once and is taken out of the file by the ranking ([`ended`]), which
 // `make builder-next` says.
 //
+// A WHOLE CATEGORY, every task of research or of the map, of a type, a domain or a feature, is held by one line ([`category`]): a task
+// filed later is held too, with nothing written for it.
+//
 // A file that does not parse holds nothing ([`read`]): a hold only silences a nudge, so failing open costs one more naming of the
 // pick, never work kept back unseen - the opposite of the lane's hold, whose damaged file holds (a runner started under a hand
 // landing).
@@ -59,6 +62,8 @@ pub struct Held {
     pub until: Option<u64>,
     // What ends it, each an [`on`] word; it stands while any is unmet. Empty for a hold a command or the clock ends.
     pub on: Vec<String>,
+    // The tasks it covers, where it is a whole category's ([`category`]); none for a hold of what it names.
+    pub covers: Option<category::Covers>,
 }
 
 impl Held {
@@ -67,6 +72,12 @@ impl Held {
     #[must_use]
     pub fn said(&self, go: &str, named: &str) -> String {
         let why = &self.reason;
+        if let Some(c) = &self.covers {
+            return format!(
+                "the category {} is on hold ({why}; {} lifts it)",
+                self.name, c.lifts
+            );
+        }
         if !self.on.is_empty() {
             let on = self.on.join(", ");
             let end = if self.on.iter().any(|w| w == on::SESSION) {
@@ -93,7 +104,8 @@ pub fn path(common: &Path) -> PathBuf {
 }
 
 // The tasks held under `common`; none where no file stands or it does not parse. An entry carrying a `"state"` is an old `SCHED_OK`
-// pass, no hold; one whose time has come, or that was held on a run list, a pause or the hold on filing now over, holds nothing.
+// pass, no hold; one whose time has come, or that was held on a run list, a pause or the hold on filing now over, holds nothing. After
+// them each category on hold ([`category::held`]).
 #[must_use]
 pub fn read(common: &Path) -> Vec<Held> {
     let now = l7r_base::iso::now();
@@ -104,6 +116,16 @@ pub fn read(common: &Path) -> Vec<Held> {
         let over = |w: &String| on::read(w).and_then(|c| filing.holds(&c)) == Some(false);
         h.until.is_none_or(|t| now < t as f64) && (h.on.is_empty() || !h.on.iter().all(over))
     });
+    held.extend(category::held(common));
+    held
+}
+
+// [`read`] as it stands over a tree already held: a category whose hold says that its work goes on holds nothing there.
+// PROCESS: BUILDER_SCHEDULING_POLICY.category_held
+#[must_use]
+pub fn read_at_work(common: &Path) -> Vec<Held> {
+    let mut held = read(common);
+    held.retain(|h| !h.covers.as_ref().is_some_and(|c| c.goes_on));
     held
 }
 
@@ -127,6 +149,7 @@ pub fn recorded(common: &Path) -> Vec<Held> {
                             .as_str()
                             .and_then(l7r_records::features::waits::time),
                         on: words_of(&t["on"]),
+                        covers: None,
                     })
                 })
                 .collect()
@@ -143,13 +166,17 @@ fn words_of(v: &Value) -> Vec<String> {
         .collect()
 }
 
-// The hold over the task named `name` (`468 T108`), if any: its own, else its whole feature's (`468`).
+// The hold over the task named `name` (`468 T108`), if any: its own, else its whole feature's (`468`), else its category's.
 #[must_use]
 pub fn holding<'a>(held: &'a [Held], name: &str) -> Option<&'a Held> {
     let whole = name.split_once(' ').map(|(f, _)| f);
     held.iter()
         .find(|h| h.name == name)
         .or_else(|| held.iter().find(|h| Some(h.name.as_str()) == whole))
+        .or_else(|| {
+            let takes = |h: &&Held| h.covers.as_ref().is_some_and(|c| c.tasks.contains(name));
+            held.iter().find(takes)
+        })
 }
 
 // `TASKS="468 T108 T109 451 T3"` as names, `468 T108`: a feature's number (or its directory's name) and the tasks after it,
@@ -353,6 +380,7 @@ pub fn set_as(
         utc: utc.to_owned(),
         until,
         on: on.to_vec(),
+        covers: None,
     }));
     write(common, &held)
 }
@@ -657,6 +685,7 @@ pub fn hold_filed_as(
     )))
 }
 
+pub mod category;
 pub mod reviewer;
 
 pub mod detection;

@@ -325,6 +325,14 @@ fn head(
     );
     let queued = asks.queued(logs.common(), logs);
     slots(f, &active, builder_queue::builders(Some(cwd)), queued);
+    f.set("on_hold", on_hold(logs.common()));
+}
+
+// PROCESS: BUILDER_SCHEDULING_POLICY.category_held
+// Each category of tasks on hold with how many wait: `97 research`.
+fn on_hold(common: &Path) -> Vec<String> {
+    let all = l7r_lane::pool_hold::category::waiting(common);
+    all.into_iter().map(|(c, n)| format!("{n} {c}")).collect()
 }
 
 // Which run of promotion the snapshot `from[0]` is, `from` being the tier's lines from it back, newest first: the first, plus one

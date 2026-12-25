@@ -365,3 +365,16 @@ fn the_compiler_places_are_laid_where_builds_read_them_and_only_as_they_are_reco
     let want = "compiler-places: the record says 9 and builds read 8 - echo 9 > ";
     assert!(shown.contains(want), "{shown}");
 }
+
+// Asserts BUILDER_SCHEDULING_POLICY.category_held.
+#[test]
+fn the_map_work_knob_says_what_it_puts_on_hold() {
+    let dir = repo("lane-tiers-map");
+    let common = dir.path().join(".git");
+    let coordinator = l7r_gate_core::ci::layout_world::coordinator_tree(dir.path());
+    let set = |pair: &str| super::set(&common, &coordinator, pair, "tooling first", NOW).stdout;
+    let line = format!("\non hold: map since {NOW}, 0 open tasks wait");
+    let off = set("map-work=off");
+    assert!(off.contains(&line), "{off}");
+    assert!(!set("map-work=on").contains("on hold"));
+}

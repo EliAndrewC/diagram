@@ -1,17 +1,26 @@
-While the GM has put research off, no search pass or research page session starts unasked, and work lands without one
+While the GM has put research off, no internet search for new sources starts unasked, and other work lands without one
 
 The switch is the `research` entry of `docs/settings/switches.json`, `open` or `deferred`; `make switches` shows it.
 
 - `starts_refused`: while it is `deferred`, an Agent dispatch of `research-pass` (a `check-wave` unit too) and a Bash call that runs
-  `make page-session` are refused, the refusal naming the switch, its reason and `make research-open`. Instead of a search
-  pass, draw the decision as a best guess labeled `UNRESEARCHED`, which `make research-backlog` lists for later; a page session
-  waits until the GM turns to research and `make research-open` reopens it.
+  `make page-session` without `WORK=documentation` are refused, the refusal naming the switch, its reason and `make research-open`.
+  Instead of a search pass, draw the decision as a best guess labeled `UNRESEARCHED`, which `make research-backlog` lists for later. A
+  page session on the record, its archive or the sources cited there says `WORK=documentation`; one that searches the internet waits.
 - `boxes_answered`: while it is `deferred`, a research box of a `research: physical` task whose search did not run stays unticked and is
   answered `deferred: UNRESEARCHED` on its own line; `make tick` takes that, `BOXES=1` or not. While it is `open`, `make tick`
   refuses the answer, with no escape: run the search and tick the box, or, where the GM defers research, throw the switch first. A
   task ticked on the answer stays good once research reopens.
 - `stage_end_lists`: while it is `deferred`, the end of a port stage lists the `UNRESEARCHED` items the stage touched (`make
   research-backlog STAGE=<stage>`) and searches none of them; while it is `open`, it searches them. No tool holds a session to it.
+- `tasks_passed_over`: while it is `deferred`, every open task whose `research:` field names `sources`, its own work an internet search
+  for new sources, is passed over by the ranking, the runner and the research hand-out, one filed later too, with nothing written for it;
+  `make open-tasks`, `make switches` and the status line say how many wait. Reading, checking, citing or rewording what the record or its
+  archive holds is documentation and goes on, as do fixes of the research tools. A brief by hand takes one.
+- `asked_at_filing`: `make task-add` refuses a filing by hand that does not say `RESEARCH=sources`, `physical` or `rendering`. No escape:
+  answer it. A tool's own filing is asked nothing and is written `rendering`.
+- `work_ends_at_its_page`: a throw stops nothing at work and names it. A builder hands in, and is not started again where it stops
+  short; a page queue ends the page it is on, its continuation too, starts no other and files its tree. A queue of documentation, or one
+  begun under the deferral by `RESEARCH_OK`, runs whole.
 - `open_is_silent`: while it is `open` nothing is refused. A record with no `research` entry, or a malformed one, reads `open`.
 - `missing_record_refused`: where the tree whose record is read (`coordinator_record`) is a tree of this project and holds no
   `switches.json` at all, the same two starts are refused; the file missing from any other tree refuses nothing. Instead, restore

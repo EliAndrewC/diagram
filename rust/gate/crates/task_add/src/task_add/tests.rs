@@ -37,6 +37,7 @@ fn answered<'a>(title: &'a str, env: crate::tick::Env<'a>) -> impl Fn(&str) -> O
     move |k| {
         let left = match k {
             "TASK_PRIORITY" => "no",
+            "TASK_RESEARCH" => "rendering",
             "TASK_LANDS_CODE" if !light => "the gate's code",
             "TASK_DOCS_MINUTES" => "0",
             _ => return env(k),
@@ -600,6 +601,7 @@ mod questions;
 mod rank;
 mod regresses;
 mod released;
+mod research;
 mod speed_up;
 mod waits;
 mod wrote;

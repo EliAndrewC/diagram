@@ -10,7 +10,8 @@
 //   carries `[kind: docs/map]`, that no hold names, whose waits are met ([`waits`], and the queue's own `readings::waits_on`), and that
 //   nobody has taken ([`taken`]). Work on the drawings or the engine carries another kind, so it is never offered here.
 //
-// Nothing is looked for while the research switch reads `deferred`, under a pause of the pool, or with every place filled.
+// While the research switch reads `deferred`, a task that searches the internet for new sources is passed over as any held one is
+// (`pool_hold::category`); work on the record goes on. Nothing is looked for under a pause of the pool or with every place filled.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -44,12 +45,10 @@ pub struct Look {
 }
 
 // What the free places of the clone of `common` would take now, by the processes under `proc` (`/proc`); none where no place is free, no
-// work waits, or research is put off.
+// work waits, or the pool is paused.
 #[must_use]
 pub fn look(common: &Path, proc: &Path) -> Option<Look> {
-    let clone = l7r_lane_facts::knobs::clone_of(common);
-    if l7r_lane_facts::switches::research(&clone).deferred() || pool_hold::paused(common).is_some()
-    {
+    if pool_hold::paused(common).is_some() {
         return None;
     }
     let count = l7r_lane::tiers::research_trees(common);

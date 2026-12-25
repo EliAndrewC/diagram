@@ -119,7 +119,7 @@ pub(super) fn count(
         false
     });
     let briefs = briefs(common);
-    let on_hold = l7r_lane::pool_hold::read(common);
+    let on_hold = l7r_lane::pool_hold::read_at_work(common);
     let idle =
         empty(&briefs, now, &ended, &held).filter(|t| !t.tasks.iter().any(|x| readied.contains(x)));
     let (waiting, empty): (Vec<&Tree>, Vec<&Tree>) =

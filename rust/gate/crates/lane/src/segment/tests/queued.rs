@@ -149,3 +149,18 @@ fn no_batch_open_reads_make_lanes_waiting_as_queued_held_or_not() {
         format!("promotion queue empty · {}, 14 queued\n", super::held_off())
     );
 }
+
+// Catches a category put off that the line leaves out, with nobody told what waits.
+// Asserts BUILDER_SCHEDULING_POLICY.category_held.
+#[test]
+fn a_category_on_hold_is_named_with_how_many_wait() {
+    let dir = crate::asks::tests::repo("segment-on-hold");
+    let root = dir.path();
+    let common = root.join(".git");
+    assert!(super::super::on_hold(&common).is_empty());
+    let record = r#"{"research": {"state": "deferred", "why": "w", "utc": "t"}}"#;
+    put(root, "docs/settings/switches.json", record);
+    let task = "---\nid: S1\ntitle: t\nresearch: sources\n---\n";
+    put(root, "specs/open/standalone-tasks/S1.md", task);
+    assert_eq!(super::super::on_hold(&common), ["1 research"]);
+}

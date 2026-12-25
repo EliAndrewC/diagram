@@ -80,6 +80,8 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+    "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/CLAUDE.md",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",

@@ -41,6 +41,8 @@ pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
         "set-down" => set_down::cli(args, cwd),
         // the picks held for the GM's go, which the scheduling policy passes over
         "pool-hold" => pool_hold::cli(cwd),
+        // the open tasks counted, and what waits by category
+        "open-tasks" => pool_hold::category::open(cwd),
         // the pool's pause, under which the Stop hook that reports idle trees names no task to hand out and each filing is held as it is
         // filed
         // which feature ranks over the others, kept outside git

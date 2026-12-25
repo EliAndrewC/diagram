@@ -1,26 +1,3 @@
-## A pass that outlives its reason: kept until its pick changes, or lapsing (2026-12-08, 477 T240)
-
-- **Weighed**: a pass standing until its pick's state changes, against lapsing when its reason ends or after a bound, with
-  `make builder-next` listing the passes over an hour; 477 T193, T197 and T206, set aside at 15:07Z, 16:03Z and 18:12Z, sat
-  passed over for hours after their briefs could run, until cleared by hand at ~03:30Z (477 T240's line).
-- **Taken**: `LAPSE_SECS` 4 hours and `STALE_SECS` 1 hour in `pass_kept`, GUESSes (the head of `sched_pass.rs`), and a line
-  naming a held pool tree waiting on that tree.
-- **Weighed**: `make builder-next` listing every kept pass aged one to four hours, against only a pass the ranking still sets
-  its pick aside by, after the tier review of lane-355 found the list naming passes whose pick had changed (477 T247's line).
-- **Taken**: only a pass still setting its pick aside is listed (477 T247).
-- **Reopens**: a pass found standing by hand past its reason in the span of the last 50 landed tasks.
-
-## A run list's follow-ups: one default pair, or each kind's own (2026-12-10, 477 T348, T360)
-
-- **Weighed**: one system-wide follow depth and cap for every `make pool-run FOLLOW=1` list, against each kind of change
-  setting its own, the pair for a task with no kind, from the GM's words of 2026-12-10 in 477's request (477 T344, T348's
-  lines), which left the ident to the session.
-- **Taken**: `follow_by_kind`, the numbers GUESSes read off each kind's expected follow-ups (`rust/guard/shared/src/
-  change_kind.rs`'s `KINDS`), filed under this ident as 477 T348's line names it; the cap counted under the shaking-out
-  task's kind as the pre-review figures roll a follow-up up (477 T360).
-- **Reopens**: a kind's measured follow-ups a landed change at a check-in of `BUILDER_PRE_REVIEW` more than twice or under
-  half its expected rate (a GUESS), its numbers then read again.
-
 ## A follow-up past the run's cap: the run stopped, or held alone (2026-12-10, 477 T344)
 
 - **Weighed**: the next follow-up past the cap stopping the run and saying so, as 477 T344's line has it, against that follow-up held as any filing is and the run going on with its list.
@@ -238,3 +215,11 @@
   taken (S1550's plan section).
 - **Taken**: `departure_refused`, of a brief by hand; a rank that moves between the two starts one task a place early at worst.
 - **Reopens**: the runner found starting a task below one ranked first before its walk.
+
+## A category on hold (2026-12-25, S1565)
+
+- **Weighed**: the GM's question whether a whole category can be held: a hold a task, which misses one filed later, against a type, a
+  domain or a feature held by one line.
+- **Taken**: `category_held`, read as the holds are.
+- **Rejected**: a category written to `pool-hold.json`: an older build's write would drop it.
+- **Reopens**: a task held by a category nobody meant it to take.

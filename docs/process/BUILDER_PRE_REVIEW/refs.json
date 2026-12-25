@@ -53,7 +53,7 @@
   "named_by": [
     "Makefile",
     "docs/generated/make-targets.html",
-    "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+    "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/why.md",

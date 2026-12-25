@@ -138,7 +138,7 @@ pub fn standing(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
     let pool = l7r_lane::lane_log::lines_with(&log, &["\"brief\""]);
     let secs = now.duration_since(SystemTime::UNIX_EPOCH);
     let secs = secs.unwrap_or_default().as_secs_f64();
-    let on_hold = l7r_lane::pool_hold::read(common);
+    let on_hold = l7r_lane::pool_hold::read_at_work(common);
     let mut out: Vec<Stopped> = held
         .iter()
         .filter(|t| !working.contains(t) && own_work::of(t, &runs).is_none())

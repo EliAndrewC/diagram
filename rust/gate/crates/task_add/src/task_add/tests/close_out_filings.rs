@@ -132,8 +132,8 @@ fn every_filing_the_close_out_makes_passes_task_add_s_own_checks() {
     }
     // both ranks a code fault is filed with
     for rank in [
-        " BLOCKING=0 PRIORITY=no LANDS_CODE=\"the code the decision's text corrects\" DOCS_MINUTES=0 TYPE=\"Rule text\" SORT=\"put right\" SPEEDUP=\"no: a close-out's own filing\" TITLE=\"X: ",
-        " DETECTION=1 PRIORITY=no LANDS_CODE=\"the code the decision's text corrects\" DOCS_MINUTES=0 TYPE=\"Rule text\" SORT=\"put right\" SPEEDUP=\"no: a close-out's own filing\" TITLE=\"X: ",
+        " BLOCKING=0 PRIORITY=no RESEARCH=rendering LANDS_CODE=\"the code the decision's text corrects\" DOCS_MINUTES=0 TYPE=\"Rule text\" SORT=\"put right\" SPEEDUP=\"no: a close-out's own filing\" TITLE=\"X: ",
+        " DETECTION=1 PRIORITY=no RESEARCH=rendering LANDS_CODE=\"the code the decision's text corrects\" DOCS_MINUTES=0 TYPE=\"Rule text\" SORT=\"put right\" SPEEDUP=\"no: a close-out's own filing\" TITLE=\"X: ",
     ] {
         assert!(commands.iter().any(|c| c.contains(rank)), "{commands:?}");
     }

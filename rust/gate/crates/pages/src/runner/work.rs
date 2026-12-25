@@ -13,6 +13,7 @@ use std::process::{Command, ExitStatus, Stdio};
 
 use l7r_event_log::guards::event_log_hooks::{append_row_with, blocks_line, phase_row};
 use l7r_gate_core::program::is_gate;
+use l7r_lane::pool_hold::category;
 use serde_json::Value;
 
 use super::retry::{failed, far_reset, first_line, resume_command, wait_for, RESET_BOUND, RETRIES};
@@ -376,6 +377,32 @@ fn phase_line(run: &Run, item: &Value, began: std::time::SystemTime, rc: i32) {
     let _ = append_row_with(root, None, row, &env);
 }
 
+// The sessions of the `briefs` a `then` step printed: each admitted before any is made.
+fn late_of(ctx: &Ctx, briefs: &[String]) -> Result<Vec<Value>, Stop> {
+    let admitted: Result<Vec<_>, Stop> = briefs
+        .iter()
+        .map(|b| admit(ctx, b).map(|w| (b, w)))
+        .collect();
+    admitted?
+        .into_iter()
+        .map(|(b, w)| new_item(ctx, b, w))
+        .collect()
+}
+
+// Why no further session of a queue begun at `began_at` starts: research was put off since. A queue begun under the deferral was let
+// through it (`RESEARCH_OK`) and runs whole.
+// PROCESS: RESEARCH_WAITS_ON_SWITCH.work_ends_at_its_page
+fn put_off(common: &Path, began_at: f64) -> Option<String> {
+    let all = category::standing(common);
+    let c = all.iter().find(|c| c.name == category::RESEARCH)?;
+    (l7r_base::iso::parse(&c.utc)? > began_at).then(|| {
+        format!(
+            "research put off since {} ({}): the page at hand is ended, the rest wait for make research-open",
+            c.utc, c.reason
+        )
+    })
+}
+
 // The detached loop over `queue`, its lines in `run_log`, `ALL DONE` last.
 //
 // # Errors
@@ -421,19 +448,22 @@ pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
             }
             Stop::Raised(why) => Err(why),
         };
+    let common = PathBuf::from(git_dir(&ctx.root, "")?);
+    // a queue of work on the record itself searches for nothing (`make page-session WORK=documentation`)
+    let documents = run
+        .environ
+        .iter()
+        .any(|(k, v)| k == "L7R_PAGE_WORK" && v == "documentation");
+    // whether the next session goes on with the page the last one left
+    let mut mid_page = false;
     while let Some(item) = queue.pop_front() {
+        if let Some(why) = put_off(&common, began_at).filter(|_| !mid_page && !documents) {
+            stopped(&mut log, Stop::Refused(why), &mut queue)?;
+            continue;
+        }
+        mid_page = false;
         if let Some(then) = item.get("then").and_then(Value::as_str) {
-            let briefs = then_briefs(then, &ctx.root)?;
-            let late: Result<Vec<Value>, Stop> = briefs
-                .iter()
-                .map(|b| admit(ctx, b).map(|w| (b, w)))
-                .collect::<Result<Vec<_>, _>>()
-                .and_then(|admitted| {
-                    admitted
-                        .into_iter()
-                        .map(|(b, w)| new_item(ctx, b, w))
-                        .collect()
-                });
+            let late = late_of(ctx, &then_briefs(then, &ctx.root)?);
             match late {
                 Ok(late) => {
                     let n = late.len();
@@ -474,6 +504,7 @@ pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
                 Ok(next) => {
                     let line = format!("continued {sid} -> {}", field(&next, "sid"));
                     queue.push_front(next);
+                    mid_page = true;
                     say(&mut log, &line)?;
                 }
                 Err(e) => stopped(&mut log, e, &mut queue)?,

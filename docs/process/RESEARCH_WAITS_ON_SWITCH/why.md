@@ -3,7 +3,8 @@ session. When the GM judged that none of the research then queued was blocking, 
 and following those procedures would have started it all the same. So one recorded switch says whether research runs, and what
 starts it asks the switch.
 
-`starts_refused` stops at two calls because research started through those two alone when the rule was made. It reads what a Bash
+`starts_refused` stops at two calls because research started through those two alone when the rule was made. The runner and the
+research hand-out start it too now, and `tasks_passed_over` holds those. `starts_refused` reads what a Bash
 command runs, so a command that only mentions `page-session`, a search of the Makefile for one, passes. It does not see
 `scripts/pages/page-session.sh` run directly, nor a `research-pass` agent started by a workflow script; no source says why. A
 `check-wave` unit is put through the same hooks as a dispatch; whether that workflow takes a `research-pass` at all, in either
@@ -17,6 +18,20 @@ runs in, not the coordinator's, so it can miss a throw that tree does not hold y
 
 `stage_end_lists` is there because a stage's end is where the backlog is otherwise searched, so a deferral that left it out would have
 started those searches. It stops at listing so that what is owed is still seen. No source says why no tool holds it.
+
+Research is an internet search for new sources, and looking things up in the project's own corpus is documentation (the GM,
+2026-12-25). So a page session is asked which its work is, and `sources` marks the one kind of task.
+
+`tasks_passed_over` judges a task as it is picked because a hold written for each held only the tasks there were: a research task filed
+the next day was held by nobody. It goes by what the task's own work does, not by its type, since a fix of the research tools is of the
+type Research and costs no search. A task that decides something drawn (`physical`) goes on: its boxes may be answered
+`deferred: UNRESEARCHED`.
+
+`asked_at_filing` asks the filer because no reading of a title tells a search from a tool that searches: nearly every open task said
+`rendering`, the word a filing that said nothing got.
+
+`work_ends_at_its_page` stops nothing midway because a page left half done costs its tokens twice, once now and once when it is read
+again.
 
 `open_is_silent` reads a broken entry as `open` because that is the state in which the research rules bind
 (`docs/process/switches.md`).

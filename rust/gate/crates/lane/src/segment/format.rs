@@ -65,7 +65,8 @@ impl Kind {
 //   sum of `lr`, `fu` and `cr` (of lane repairs, of fix-ups, of correctness-tier repairs), `max` the builders the system allows,
 //   `handing_in` and `filing` the held trees with no builder in them whose own hand-in or filing still runs, `waiting` those with
 //   neither whose every task `make pool-hold` holds, `asking` those whose builder's question to the session has stood 15 minutes and `asked`
-//   those whose question is younger, `empty` the rest, `queued` the tasks that wait for a builder;
+//   those whose question is younger, `empty` the rest, `queued` the tasks that wait for a builder,
+//   `on_hold` each category of tasks on hold with how many wait for it (`97 research`);
 // - `promoting_state` an open snapshot's state (`checking`, `finding bad commit`, `rechecking`, `stuck`, `stopped`), empty with
 //   none open; `promoting` its hand-ins, 0 beside a state where it carries filings alone; `promoting_run` its run, 1 the first;
 //   `promoting_since` its H:MM and `promoting_minutes` the minutes since; `landed_at` and `landed_minutes` the same of
@@ -87,7 +88,7 @@ impl Kind {
 //   of the `make watchdog-stop` that stands;
 // - `turns_today` the coordinating session's turns, set only on a day past the bar, `turns_bar` the bar, and `turns_causes` its three
 //   largest causes, a list ([`crate::turns`]).
-pub(super) const NAMES: [(&str, Kind); 53] = [
+pub(super) const NAMES: [(&str, Kind); 54] = [
     ("builders", Kind::Number),
     ("doc", Kind::Number),
     ("fix", Kind::Number),
@@ -102,6 +103,7 @@ pub(super) const NAMES: [(&str, Kind); 53] = [
     ("asking", Kind::List),
     ("asked", Kind::List),
     ("queued", Kind::Number),
+    ("on_hold", Kind::List),
     ("promoting", Kind::Number),
     ("promoting_since", Kind::Text),
     ("promoting_minutes", Kind::Number),

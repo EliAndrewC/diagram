@@ -77,7 +77,7 @@ echo "6. MISSING FROM A TREE OF THIS PROJECT (477 T179): refused, naming the fil
 rm -f "$FIX/docs/settings/switches.json"; mkdir -p "$FIX/rust"; : > "$FIX/rust/Cargo.toml"
 check "missing in a project tree: research-pass" blocked "$(agent_ev research-pass q)"
 check "missing in a project tree: page-session"  blocked "$(bash_ev 'make page-session BRIEF=b')"
-if grep -q "the research switch's record is MISSING" "$HOOK_ERR" && grep -q 'switches.json is missing, though every tree' "$HOOK_ERR"; then
+if grep -q "the research switch's record is MISSING" "$HOOK_ERR" && grep -q 'switches.json is missing: deleted (git -C' "$HOOK_ERR"; then
   echo "  ok      names the missing record and its restore"; PASS=$((PASS+1))
 else echo "  FAIL    the refusal does not name the missing record"; FAIL=$((FAIL+1)); fi
 check "missing in a project tree: escaped"       ok "$(agent_ev research-pass $'q\nRESEARCH_OK: the GM asked for this pass')"

@@ -69,3 +69,16 @@
 - **Rejected**: the close: a file's label can land long before its feature closes, and by then nobody has the call in mind.
 - **Rejected**: a task for each decision: 13 entries stood that day, several to a file.
 - **Reopens**: an entry of the backlog with no task a day after its hand-in; or such a task closed with its label still `UNRESEARCHED`.
+
+## 2026-12-25: the switch holds the tasks too (S1565)
+
+- **Weighed**: the GM's wish to put off all research without holding tasks one by one (S1565's line). A hold a task, as 64 of the 109
+  then standing were, written because research or map work was off, against one category judged as each task is picked.
+- **Taken**: the category. `tasks_passed_over`, by a new word of the `research:` field, `sources`;
+  `asked_at_filing`; `work_ends_at_its_page`.
+- **Weighed**: whether work that reads sources, the record's own upkeep, is research. The GM ruled the same day that it is not: research is
+  new research, an internet search. So `starts_refused` lets a page session through that says `WORK=documentation`.
+- **Rejected**: the kind `docs/map` as a mark: it is the record's documentation.
+- **Rejected**: the type Research as the mark: it takes in fixes of the research tools, which the GM wants to go on.
+- **Rejected**: a new word for the tasks that say `rendering`: some 740 files rewritten under every tree at work.
+- **Reopens**: single holds written again for a category in force.

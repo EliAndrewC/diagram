@@ -5,7 +5,7 @@
 // tests again. This crate declares the whole tree already (`reads = ["."]`), so the test costs its own run here and nothing more.
 //
 // A requirement that someone must remember to meet is sometimes missed, so this one is a shape that can be checked. Every feature's task
-// says `research: rendering | physical | procedure`, and a `physical` task - one about how a place was built, farmed, planted, bounded or
+// says `research: rendering | physical | procedure | sources` (`sources` alone or beside `physical`), and a `physical` task - one about how a place was built, farmed, planted, bounded or
 // lived in - carries the boxes `research pass`, `source-reader confirmed` and `recorded and cited`, with `quote-check confirmed` and
 // `source-applicability confirmed` in the features filed since those two were asked. The check fails when a task marked `[x]` and
 // `research: physical` has a box unticked or missing. A task without a `research:` line is older than the rule and is not judged.

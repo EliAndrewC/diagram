@@ -52,6 +52,17 @@ fn deferred_refuses_a_research_pass_and_a_page_session_naming_the_switch() {
     let b = run(&dir, "Bash", &bash("make page-session BRIEF=/x/brief.md"));
     assert!(refused(&b, "BLOCKED: make page-session"));
     assert!(refused(&b, "in the command"));
+    // what the page work is, is asked, and work on the record goes on
+    assert!(refused(&b, "WORK=documentation in the command"));
+    assert!(!refused(&a, "WORK=documentation"));
+    let work = |cmd: &str| run(&dir, "Bash", &bash(cmd));
+    assert!(work("make page-session BRIEF=/x/b.md WORK=documentation").is_empty());
+    assert!(refused(
+        &work("make page-session BRIEF=b WORK=search"),
+        "DEFERRED"
+    ));
+    let two = "make page-session BRIEF=a WORK=documentation && make page-session BRIEF=b";
+    assert!(refused(&work(two), "DEFERRED"));
     // a mention is not an invocation, and another agent or target is not research
     assert!(run(&dir, "Bash", &bash("grep -n page-session Makefile")).is_empty());
     assert!(run(&dir, "Bash", &bash("make research-backlog STAGE=seat")).is_empty());
@@ -198,7 +209,7 @@ fn a_record_missing_from_a_tree_of_this_project_refuses_research_naming_it() {
     std::fs::write(dir.path().join("rust/Cargo.toml"), "").unwrap();
     let a = run(&dir, "Agent", &agent("the ford's width"));
     assert!(refused(&a, "the research switch's record is MISSING"));
-    assert!(refused(&a, "switches.json is missing, though every tree"));
+    assert!(refused(&a, "switches.json is missing: deleted (git -C"));
     assert!(refused(
         &a,
         "RESEARCH_OK=\"<why, two words or more>\" in the prompt"

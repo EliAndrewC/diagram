@@ -355,7 +355,7 @@ fn a_record_missing_from_a_tree_of_this_project_closes_and_says_it_is_missing() 
     let sw = read(&dir);
     assert!(sw
         .error
-        .contains("switches.json is missing, though every tree"));
+        .contains("switches.json is missing: deleted (git -C"));
     assert_eq!(
         (sw.claims.state.as_str(), sw.port.state.as_str()),
         ("clean", "integrated")
@@ -388,4 +388,21 @@ fn the_map_skip_answers_by_the_map_work_knob() {
         "{}",
         skips.stdout
     );
+}
+
+// Catches a throw that says nothing of what it holds, and a show that hides it.
+// Asserts RESEARCH_WAITS_ON_SWITCH.tasks_passed_over.
+#[test]
+fn a_throw_of_research_and_the_show_say_how_many_tasks_wait() {
+    let dir = held_repo("research-waits");
+    let task = "---\nid: S1\ntitle: t\nresearch: sources\n---\n";
+    put(&dir, "specs/open/standalone-tasks/S1.md", task);
+    let line = "\non hold: research since 2026-01-01T00:00:00Z, 1 open tasks wait";
+    assert!(!ask(&dir, &["show"]).stdout.contains("on hold"));
+    let throw =
+        |axis: &str, state: &str| ask(&dir, &["set", axis, state, "--why", "tokens"]).stdout;
+    assert!(throw("research", "deferred").contains(line));
+    assert!(ask(&dir, &["show"]).stdout.contains(line));
+    assert!(!throw("claims", "clean").contains("on hold"));
+    assert!(!throw("research", "open").contains("on hold"));
 }

@@ -346,6 +346,7 @@ fn a_conversion_s_queue_line_is_in_what_its_filing_wrote() {
     landed(&root);
     let env = env_of(&[
         ("TASK_PRIORITY", "no"),
+        ("TASK_RESEARCH", "rendering"),
         ("TASK_KIND", "docs/tooling"),
         ("TASK_PROCEDURE", "process-decision-conversion"),
     ]);

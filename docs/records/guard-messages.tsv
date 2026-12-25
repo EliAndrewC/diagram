@@ -38,6 +38,7 @@ key	verdict	chars	guard	kind	by	over	head
 111bbca7cd1733f4	PASS	693	pair-hooks	refuse	ae7429a3e0b898578		BLOCKED: round N of settlement-review--testmap for glyph-check in this feature - the
 11411cfbdf13f1d5	PASS	192	no-poll-hooks	notice	ad-hoc sonnet message-check aa702292a2fe849ce (round 1), 2026-11-23		A CEILING was added to the loop: past N minutes it prints
 116b93ae26e1d10f	PASS	480	check-bundle-hooks	refuse	message-check aeb5890c3b0eeed94		BLOCKED: this `source-reader` dispatch points the agent at files IN the repository.
+128b8daf1b14be07	PASS	1067	research-switch-hooks	refuse	ab1f8dfca53ff572b		BLOCKED: make page-session - the research switch's record is MISSING, so whether
 12dc82d97524fb1d	PASS	251	builder-brief-hooks	refuse	message-check a557cb52cdb56de63		BLOCKED (builder-brief): JOBS=N - a brief holds at most N jobs. Split
 12e7cf0aa14c9098	PASS	129	no-poll-hooks	notice	ad-hoc sonnet message-check aa702292a2fe849ce (round 1), 2026-11-23		The process-match pattern was bracketed for you: a literal pattern finds the
 13ad848307f4cbdf	PASS	237	finished-run-hooks	notice	aac8bf188da9fe140		finished-run: `make static` finished Ns ago and it failed: make: *** [Makefile:N:
@@ -104,6 +105,7 @@ key	verdict	chars	guard	kind	by	over	head
 306b4bd2044c6e71	PASS	249	escalation-hooks	refuse	message-check a68e7ef1a11fc40cc		QUESTIONS WAIT ON THE GM and your final message does not put
 30a65e6048e0f19e	PASS	462	check-bundle-hooks	refuse	message-check aeb5890c3b0eeed94		BLOCKED: this `entry-drift` dispatch points the agent at files IN the repository.
 30c626546fb0b01f	PASS	620	escalation-hooks	refuse	message-check a68e7ef1a11fc40cc		OFFER UNFILTERED: your final message offers a decision back to the GM
+30d95262d0f5c94f	PASS	652	research-switch-hooks	refuse	aef7d53f47f17f33a		BLOCKED: make page-session - research is DEFERRED (make switches; since N-N-NTN:N:NZ by
 316d437076e768cc	PASS	175	builder-confine-hooks	refuse	message-check ab3af79494e9e0804		BLOCKED: BUILDER_CONFINE_OK with no reason given. Give one where the token is,
 31b9d19748d2cb8f	PASS	215	foreground-hooks	notice	a0c0f51b750058445		foreground: this filing runs as a quiet job: its failure wakes you,
 324871588d6adbdb	BASELINE	415	house-style-hooks	notice	unreviewed - house-style's both-spellings notice, a family of 2 keys: 20 shown a session, 8,300 characters, under 2 x 31,680 - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		House style, in this command payload: `centre`. Not corrected for you: this
@@ -507,6 +509,7 @@ d9979b11ff788329	PASS	419	pair-hooks	refuse	ace1afc5bc6430da1		BLOCKED: N dispat
 d9ca7a18ed132312	PASS	169	coordinator-hooks	refuse	a96519bff8a286870		BLOCKED: SCRATCH_READ_OK with no reason given. Give one where the token is,
 d9f116a975186ba7	BASELINE	244	engine-freeze-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine edit while a map review is still running -
 da7228cba8cbceb9	PASS	980	context-cap-hooks	refuse	a684634a2d2af270f		BLOCKED: this builder's context is N tokens, past the cap of N:
+db0ac5dfd566e01e	PASS	899	research-switch-hooks	refuse	ab1f8dfca53ff572b		BLOCKED: a research-pass dispatch - the research switch's record is MISSING, so
 db116a131ed264b2	PASS	71	clone-sync-hooks	notice	a20831df02fee8ad3		lane: batch N-N landed - N TN (N change(s), N run(s), N.N
 dbbb6a0e05562710	BASELINE	410	house-style-hooks	notice	unreviewed - house-style's both-spellings notice, a family of 2 keys: 20 shown a session, 8,300 characters, under 2 x 31,680 - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		House style, in this command payload: `—`. Not corrected for you: this
 dc3a6834e4478bf7	PASS	586	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): the guard cannot read what `git update-ref --stdin` moves `staging`

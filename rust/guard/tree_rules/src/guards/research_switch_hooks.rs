@@ -2,7 +2,7 @@
 // `research-switch-hooks`: WHILE THE RESEARCH SWITCH IS `deferred` (`docs/settings/switches.json`, read by `l7r_lane_facts::switches`), NO SEARCH
 // PASS AND NO PAGE SESSION STARTS UNASKED, since the project's own procedures would otherwise start research the GM has put off. A
 // `research-pass` dispatch (a `check-wave` unit too, which `workflow_hooks` puts through the Agent hooks) and a `make page-session`
-// invocation are refused, naming the switch; `RESEARCH_OK="<reason>"` in the prompt or the command lets one through, recorded. While
+// invocation that does not say `WORK=documentation` are refused, naming the switch; `RESEARCH_OK="<reason>"` in the prompt or the command lets one through, recorded. While
 // `open` the guard is silent. The record MISSING from a tree of this project refuses the same starts, naming the file: whether the GM
 // deferred research cannot be read there.
 
@@ -11,7 +11,7 @@ use std::path::Path;
 use l7r_base::escape::{self, escape_or_refuse, Escape};
 use l7r_base::layout::{Layout, Shape};
 use l7r_base::log;
-use l7r_base::make::targets;
+use l7r_base::make::{invoked, targets, values};
 use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
@@ -26,6 +26,8 @@ pub const GUARD: Guard = Guard {
 };
 
 const TOKEN: &str = "RESEARCH_OK";
+// The make target of the page sessions.
+const PAGES: &str = "page-session";
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     // PROCESS: RESEARCH_WAITS_ON_SWITCH.coordinator_record
@@ -54,11 +56,20 @@ fn starts(event: &Event) -> Option<(&'static str, &str)> {
         }
         "Bash" => {
             let cmd = field(input, "command");
-            (cmd.contains("page-session") && targets(cmd).contains("page-session"))
-                .then_some(("make page-session", cmd))
+            let starts = cmd.contains(PAGES) && targets(cmd).contains(PAGES);
+            (starts && !documentation(cmd)).then_some(("make page-session", cmd))
         }
         _ => None,
     }
+}
+
+// Whether every `make page-session` of `cmd` says that its work is documentation (`WORK=documentation`): on the record, its archive and
+// the sources cited there, with no internet search for new ones.
+fn documentation(cmd: &str) -> bool {
+    let calls = invoked(cmd);
+    let calls = calls.iter().filter(|c| c.contains(PAGES)).count();
+    let said = values(cmd, PAGES, "WORK");
+    said.len() >= calls && said.iter().all(|w| w == "documentation")
 }
 
 // PROCESS: RESEARCH_WAITS_ON_SWITCH.escape_with_reason
@@ -140,16 +151,19 @@ pub(crate) fn judge(event: &Event, session: &Session, root: &Path) -> Vec<Answer
 }
 
 fn refusal(what: &str, switch: &Research) -> String {
-    let place = if what.starts_with("make") {
-        "command"
+    let pages = what.starts_with("make");
+    let place = if pages { "command" } else { "prompt" };
+    let documents = if pages {
+        "Work on the record, its archive or the sources cited there is documentation and goes on: say so, WORK=documentation in the command.\n\
+An internet search for new sources waits.\n"
     } else {
-        "prompt"
+        ""
     };
     if switch.missing {
         return format!(
             "\n\u{1b}[1mBLOCKED: {what} - the research switch's record is MISSING\u{1b}[0m, so whether the GM deferred research cannot be read.\n\
 {}.\n\n\
-To run this one anyway: RESEARCH_OK=\"<why, two words or more>\" in the {place}.\n",
+{documents}To run this one anyway: RESEARCH_OK=\"<why, two words or more>\" in the {place}.\n",
             switch.why
         );
     }
@@ -160,7 +174,7 @@ To run this one anyway: RESEARCH_OK=\"<why, two words or more>\" in the {place}.
     };
     format!(
         "\n\u{1b}[1mBLOCKED: {what} - research is DEFERRED\u{1b}[0m (make switches; since {} by {who}: {}).\n\n\
-Instead: draw the decision as a best guess labeled UNRESEARCHED; make research-backlog lists it for later.\n\
+{documents}Instead: draw the decision as a best guess labeled UNRESEARCHED; make research-backlog lists it for later.\n\
 A physical task's boxes take `deferred: UNRESEARCHED` on their line.\n\
 To reopen, once the GM turns to research: make research-open REASON=\"<the GM's words>\".\n\
 To run this one anyway: RESEARCH_OK=\"<why, two words or more>\" in the {place}.\n",

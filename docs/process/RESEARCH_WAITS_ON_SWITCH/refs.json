@@ -66,8 +66,20 @@
       "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.follow_up_filed"
     },
     {
+      "file": "rust/gate/crates/pages/src/runner/work.rs",
+      "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.work_ends_at_its_page"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/research.rs",
+      "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.asked_at_filing"
+    },
+    {
       "file": "rust/gate/crates/task_tick/src/tick/text.rs",
       "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.boxes_answered"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold/category.rs",
+      "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.tasks_passed_over"
     },
     {
       "file": "rust/guard/shared/lane_facts/src/switches.rs",
@@ -76,6 +88,10 @@
     {
       "file": "rust/guard/shared/lane_facts/src/switches.rs",
       "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.open_is_silent"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/open_work.rs",
+      "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.tasks_passed_over"
     },
     {
       "file": "rust/guard/tree_rules/src/guards/research_switch_hooks.rs",
@@ -107,6 +123,9 @@
     "docs/guidance/research/research-doctrine.md",
     "docs/guidance/research/research-doctrine/part-4.md",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/refs.json",
+    "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
+    "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+    "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/MAPS_FOLLOW_RESEARCH_UNASKED/refs.json",
@@ -116,6 +135,7 @@
     "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
     "docs/process/MISSING_SETTINGS_RECORD_SAID/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
+    "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/audits/citation-trials/524-T48.md",
     "docs/process/claims-index.json",
@@ -134,10 +154,20 @@
     "rust/gate/crates/claims/src/claims/backlog/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/own_tick.rs",
     "rust/gate/crates/lane/src/flow/tests/shelved.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/held.rs",
+    "rust/gate/crates/pages/src/runner/work.rs",
+    "rust/gate/crates/pages/src/runner/work/tests.rs",
+    "rust/gate/crates/task_add/src/task_add/research.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/research.rs",
     "rust/gate/crates/task_tick/src/tick/text.rs",
     "rust/gate/crates/task_tick/src/tick/text/tests.rs",
+    "rust/guard/shared/lane/src/pool_hold/category.rs",
+    "rust/guard/shared/lane/src/pool_hold/category/tests.rs",
     "rust/guard/shared/lane_facts/src/switches.rs",
     "rust/guard/shared/lane_facts/src/switches/tests.rs",
+    "rust/guard/shared/records/src/features/open_work.rs",
+    "rust/guard/shared/records/src/features/open_work/tests.rs",
     "rust/guard/tree_rules/src/guards/research_switch_hooks.rs",
     "rust/guard/tree_rules/src/guards/research_switch_hooks/tests.rs",
     "tests/hooks/test-research-switch-hooks.sh"
@@ -170,6 +200,10 @@
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
       "name": "S1402"
+    },
+    {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
+      "name": "S1565"
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
@@ -237,11 +271,39 @@
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/held.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
+      "name": "rust/gate/crates/pages/src/runner/work.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
+      "name": "rust/gate/crates/pages/src/runner/work/tests.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/research.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
       "name": "rust/gate/crates/task_tick/src/tick/text.rs"
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
       "name": "rust/gate/crates/task_tick/src/tick/text/tests.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
+      "name": "rust/guard/shared/lane/src/pool_hold/category.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
+      "name": "rust/guard/shared/lane/src/pool_hold/category/tests.rs"
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
@@ -318,6 +380,14 @@
       "rule": "RESEARCH_WAITS_ON_SWITCH.starts_refused"
     },
     {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.tasks_passed_over"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.asked_at_filing"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "RESEARCH_WAITS_ON_SWITCH.coordinator_record"
     },
@@ -363,6 +433,10 @@
     },
     {
       "file": "rust/gate/crates/ci/src/ci/switches/tests.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.tasks_passed_over"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/switches/tests.rs",
       "rule": "RESEARCH_WAITS_ON_SWITCH.thrown_with_reason"
     },
     {
@@ -382,6 +456,30 @@
       "rule": "RESEARCH_WAITS_ON_SWITCH.follow_up_filed"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/held.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.work_ends_at_its_page"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.work_ends_at_its_page"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work/tests.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.work_ends_at_its_page"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/research.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.asked_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.asked_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/research.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.asked_at_filing"
+    },
+    {
       "file": "rust/gate/crates/task_tick/src/tick/text.rs",
       "rule": "RESEARCH_WAITS_ON_SWITCH.boxes_answered"
     },
@@ -390,6 +488,18 @@
       "rule": "RESEARCH_WAITS_ON_SWITCH.boxes_answered"
     },
     {
+      "file": "rust/guard/shared/lane/src/pool_hold/category.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.tasks_passed_over"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold/category/tests.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.tasks_passed_over"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold/category/tests.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.work_ends_at_its_page"
+    },
+    {
       "file": "rust/guard/shared/lane_facts/src/switches.rs",
       "rule": "RESEARCH_WAITS_ON_SWITCH.missing_record_refused"
     },
@@ -404,6 +514,14 @@
     {
       "file": "rust/guard/shared/lane_facts/src/switches/tests.rs",
       "rule": "RESEARCH_WAITS_ON_SWITCH.open_is_silent"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/open_work.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.tasks_passed_over"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/open_work/tests.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.tasks_passed_over"
     },
     {
       "file": "rust/guard/tree_rules/src/guards/research_switch_hooks.rs",

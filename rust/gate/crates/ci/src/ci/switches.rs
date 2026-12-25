@@ -12,6 +12,7 @@ use std::path::Path;
 use std::process::Command;
 
 use l7r_base::layout::{self, Layout};
+use l7r_lane::pool_hold::category;
 
 use serde_json::{json, Value};
 
@@ -279,6 +280,13 @@ fn tiers(root: &Path) -> String {
     l7r_lane::tiers::describe_knobs(&home)
 }
 
+// The line of each category of tasks on hold, with its count and what is at work ([`category::lines`]).
+// PROCESS: BUILDER_SCHEDULING_POLICY.category_held
+fn on_hold(root: &Path) -> String {
+    let common = layout::common_dir(root).unwrap_or_else(|| root.join(".git"));
+    category::lines(&common, &category::held(&common))
+}
+
 fn described(name: &str, a: &Axis, default: &str) -> String {
     if a.state == default && a.why.is_empty() {
         format!("  {name:<7} {:<10} (default)", a.state)
@@ -375,7 +383,7 @@ pub fn cli(args: &[String], root: &Path, utc: &str) -> crate::Reply {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     match words.as_slice() {
         ["show"] => say(
-            format!("{}\n{}\n", describe(&read(root)), tiers(root)),
+            format!("{}\n{}\n{}", describe(&read(root)), tiers(root), on_hold(root)),
             String::new(),
             0,
         ),
@@ -397,7 +405,10 @@ pub fn cli(args: &[String], root: &Path, utc: &str) -> crate::Reply {
             0,
         ),
         ["set", name, state, "--why", why] => match write(root, name, state, why, utc) {
-            Ok(sw) => say(format!("{}\n", describe(&sw)), String::new(), 0),
+            Ok(sw) => {
+                let held = if *name == "research" { on_hold(root) } else { String::new() };
+                say(format!("{}\n{held}", describe(&sw)), String::new(), 0)
+            }
             Err(why) => say(String::new(), format!("switches: REFUSED - {why}\n"), 1),
         },
         _ => say(

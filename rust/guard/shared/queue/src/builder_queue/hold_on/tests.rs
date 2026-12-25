@@ -41,6 +41,7 @@ fn a_condition_holds_until_its_question_is_answered_its_batch_landed_or_its_feat
         utc: String::new(),
         until: None,
         on: vec!["GM:449#0".to_owned(), "F449".to_owned()],
+        covers: None,
     };
     assert!(stands(clone, &common, &h));
     // answered: the feature still holds it; closed too: nothing does
