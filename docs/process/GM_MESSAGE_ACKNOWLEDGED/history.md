@@ -3,8 +3,9 @@
 - **Weighed**: when to speak: at every such message, or only where no text followed it; and what the notice says of the message. The
   GM's words are in `specs/477-lane-builder-followups/request/01-2026-12-08-a-task-s-box-ticks-when-it.md`.
 - **Rejected**: only where no text followed: the message of 13:25Z that day had a line after 82 s, which was of progress, and its answer
-  after 315 s.
-- **Rejected**: the time alone: the wording's review found that it does not say which message is meant.
+  after 315 s (477 T353's plan section, from the session's transcript).
+- **Rejected**: the time alone: the wording's review found that it does not say which message is meant (477 T353's plan
+  section records it: the message-check failed that wording on fidelity).
 - **Taken**: `mid_turn_message_told` and `text_is_no_bar`.
 - **Reopens**: the GM saying again that a message went unacknowledged.
 

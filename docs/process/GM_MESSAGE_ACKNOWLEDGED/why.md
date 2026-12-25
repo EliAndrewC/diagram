@@ -6,6 +6,8 @@ that work. The GM waited minutes for a word that he had been heard, and asked wh
   - One line is asked, not the answer: the wait complained of was for an acknowledgement. Nothing checks that the line is written.
   - It stops at a message typed mid-turn. One that starts a turn is what that turn is about, and its first line came sooner; that this
     is why the line is drawn there is not recorded.
+  - It passes over a background task's notification, which the harness writes in the same form with another origin. The complaint was of
+    the GM's own messages, and no source weighs a notification.
   - It stops at the coordinating session because it was built into the guard on that session's calls a wake, whose walk back over the
     transcript already passes the message, so it costs no read of its own. No source weighs the other sessions the GM may type to.
   - Why the newest alone is told is not recorded. The older of two that came together is never told.

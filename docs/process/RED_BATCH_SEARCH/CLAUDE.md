@@ -9,8 +9,8 @@ parts until one change is left. These rules say what is split, where, and which 
   feature. A split under way ends so as well.
 - `cut_at_chain_ends`: validation's search ends no part inside a repair's chain: the repair, the changes it repairs, their reverts, and each
   later commit, no merge, that rewrites a line the repair wrote. The whole batch is always a part.
-- `chain_red_read_on_repair`: where the first red part added a whole chain, one change of it is ejected: of those the red's units name, or of
-  all where they name none, the earliest repair, else the last change.
+- `chain_red_read_on_repair`: where the first red part of validation's search added a whole chain, one change of it is ejected: of those the
+  red's units name, or of all where they name none, the earliest repair, else the last change.
 - `red_suite_run_on_prefix`: where promotion's snapshot is red in a guard's suite, each part it runs through `make hooks-changed` runs that
   suite by name, its hook changed there or not. A change the record charges with the suite is not ejected for it where the suite is red just
   before the change.

@@ -8,6 +8,8 @@ The repository is public, and so is every branch pushed to it, so a value commit
     nothing can be committed, and is copied from there into the git directory of each builder's tree, where it cannot be
     committed either, with mode 600.
 - `token_through_environment`: a command line can be read in `/proc`, and every tree shares the main checkout's git config.
-  - It covers the tools' own pushes and every git call of the source archive. A push typed by hand goes through the container's helper instead.
+  - It covers the tools' own pushes and every git call of the source archive. A push typed by hand goes through the
+    container's helper instead, because the askpass helper serves only a push whose environment names it, and the tools alone set that.
+    Why a session's own shell is not given it is not recorded.
   - With no token in the environment, the helper answers git from the `github-credentials` file; that too stays off the command line.
   - Git's own messages may repeat an address with the token in it, so the backup push masks both before it writes its log line.
