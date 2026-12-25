@@ -1,0 +1,16 @@
+A change to a step of the lane extends the flow test, which runs the real steps on a scratch repository
+
+The flow test is `rust/gate/crates/lane/src/flow/`, run with the `lane` crate's own tests. Which case shows which step is the table of that
+folder's `CLAUDE.md`.
+
+- `steps_run_for_real`: each case runs the lane's own code for the hand-in, the filing, the promotion, the landing, the ejection and the
+  tick, with real git, on a scratch repository with a bare origin, `main`, `staging` and `develop`. Stand-ins take the place only of the
+  gate's tools and long runs, the push to `main` and a builder's or a runner's program.
+
+**Asked, not refused**, so there is no escape:
+
+- `lane_change_extends_flow`: a change to the lane or to one of those steps changes the case it alters, or adds one, in the same
+  commit. `scripts/container/builder/common.md` asks it of every builder. A change that alters nothing a case could show, such as a
+  comment, a renamed item or a crate split, owes none.
+- `red_case_names_its_fix`: a case that is red on the code as it stands lands under `#[ignore]`, naming the task that will fix it, and that
+  task takes the line out. A case is never left out for being red.

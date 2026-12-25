@@ -70,6 +70,7 @@ review: read the file whole, work its checklist, hand in with the checks clean; 
 file runs the default. A fix-up's `PROCEDURE <name>: <tasks>.` line names the batch's tasks that run one: read
 `docs/process/procedures/<name>.md` and fix those tasks' reds by its Working checklist.
 
+<!-- PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow -->
 THE FLOW TEST (486 T17, plan D1; spec US3 scenario 7): a change to the lane, the hand-in, the filing, the promotion, the
 landing, the ejection or the tick extends `rust/gate/crates/lane/src/flow/tests/` with the case it changes or adds, in its own commit.
 

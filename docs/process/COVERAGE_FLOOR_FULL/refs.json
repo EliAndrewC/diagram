@@ -149,6 +149,8 @@
     "docs/process/CODE_COMMENT_SAYS_WHY/history.md",
     "docs/process/CODE_COMMENT_SAYS_WHY/refs.json",
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
+    "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/history.md",
+    "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/refs.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
     "docs/process/audits/citation-trials.md",

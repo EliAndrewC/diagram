@@ -1,0 +1,33 @@
+## A flow test that every lane change extends (2026-12-13, 486 T01, 486 T02, 486 D1)
+
+- **Weighed**: builders going on with the tests of the crates they change, or a test of the steps together as well. The GM's words are
+  in `specs/486-one-writer-one-home/request.md`.
+- **Rejected**: unit tests alone: of 112 tooling tasks filed since 2026-12-12, 34 were for a missing test and 31 for a seam between
+  steps.
+- **Taken**: `steps_run_for_real` and `red_case_names_its_fix`, the first cases being the failures of that night: the hand-in, the
+  promotion, the landing, `main` merged back and the ejection.
+- **Reopens**: a fault that a flow case passes because a stand-in answered otherwise than the real step.
+
+## Asked by a line, not by a check (2026-12-15, 486 D1, 486 T17)
+
+- **Weighed**: a line in the builders' rules, or a check on what a commit changes.
+- **Rejected**: the check: the line was the simpler route.
+- **Taken**: `lane_change_extends_flow`.
+- **Reopens**: a fault between two steps on `develop`, brought in by a change to a step that added no case. Set here, no source giving a
+  trigger.
+
+## An ident of its own (2026-12-25, 528 T26)
+
+- **Weighed**: which decision owns the flow test: `COVERAGE_FLOOR_FULL`, `GATE_RUNS_WHOLE_SUITE`, `NO_KNOWN_REGRESSION_LANDS`,
+  `BUILDER_BRIEF_FROM_TOOLING`, or an ident of its own. The survey's `TESTS_WRITTEN_WITH_CODE` and `TESTS_DECIDE_ON_VALUES`, which have no
+  files yet, were weighed on their findings.
+- **Rejected**: `COVERAGE_FLOOR_FULL`: it asks that each line be run by its own crate's tests, which a fault between two crates passes.
+- **Rejected**: `GATE_RUNS_WHOLE_SUITE`: it says which tests are run before a landing, not which are written.
+- **Rejected**: `NO_KNOWN_REGRESSION_LANDS`: it holds work that broke something known, where this finds what nobody knew was broken.
+- **Rejected**: `BUILDER_BRIEF_FROM_TOOLING`: it says how a builder is dispatched, not what the work owes.
+- **Rejected**: `TESTS_WRITTEN_WITH_CODE`: it says when a test is written and first run, for all code.
+- **Rejected**: `TESTS_DECIDE_ON_VALUES`: it takes git and programs out of unit tests, and would stand unchanged without this test.
+- **Taken**: this ident; no behavior changed.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T06-33-05Z/` - commits of a task that changed the code of the lane's steps, and those that changed the
+    flow test too: 9 of 31 before the line was written, 136 of 320 after it, to 2026-12-25.

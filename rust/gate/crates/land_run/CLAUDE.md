@@ -1,5 +1,6 @@
 # `land_run`: the landing on main, `make land`
 
+<!-- PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow -->
 It runs in the lane's tree alone, lands commits already handed in, and ticks nothing. A file's head comment says how it works and why. A
 changed landing extends the flow test's cases in `lane/src/flow/tests/`. Under `src/`:
 

@@ -1430,6 +1430,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T26": {
+   "section_sha256": "e12219fe5d3344d5a20442b92804808f11248a2eeb2ec0ecbaeec52ea2417a8d",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "new-ident",
+     "summary": "The finding becomes a new ident, FLOW_TEST_EXTENDED_WITH_LANE, after four standing idents and two survey groups are weighed in history.md",
+     "class": "within",
+     "why": "The GM asked that effectively new decisions get a new ident, and that existing decisions be checked first; FR-003 places it by the checklist."
+    },
+    {
+     "id": "three-rules",
+     "summary": "Three rules: the finding's, what the test runs for real, and red_case_names_its_fix, which the survey left out",
+     "class": "within",
+     "why": "The request is for all the decisions and rules made since the idents were assigned; a missed rule already stated in the code's head and in 486 D1 adds to the record and drops nothing."
+    },
+    {
+     "id": "untested-by-design",
+     "summary": "No flow case cites a rule; the folder is listed in untested_by_design, and the heads of flow.rs and flow/tests.rs, the builder brief and the guides carry the citations",
+     "class": "within",
+     "why": "FR-005 asks citation where a finding is carried; the cases assert other decisions' steps, and the files that state these rules cite them."
+    },
+    {
+     "id": "asked-not-refused",
+     "summary": "The card marks the extension rule as asked by a line, with no check behind it",
+     "class": "within",
+     "why": "This is the current state, which the GM asked to have documented, and 486 D1's own choice; FR-006 bars adding a check here."
+    },
+    {
+     "id": "table-corrected",
+     "summary": "The case table of lane/src/flow/CLAUDE.md gains the case files it left out",
+     "class": "within",
+     "why": "A documentation correction in a guide that carries the rule; FR-006 allows documentation changes and no behavior moves."
+    },
+    {
+     "id": "share-measured-no-fault",
+     "summary": "The share of lane commits that changed the flow test is stated (9 of 31 before, 136 of 320 after), said to be no count of cases owed, and no fault is filed",
+     "class": "within",
+     "why": "The request is to document decisions, not to audit past compliance; the figure is disclosed with its limit, and FR-006's task is owed for a fault found, which the count does not show."
+    },
+    {
+     "id": "reason-sources",
+     "summary": "The reason is sourced to 486 request.md and the choice of a line over a check to 486 D1",
+     "class": "within",
+     "why": "FR-004 asks for a named source, and both are named."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -1501,6 +1551,18 @@
   },
   "### T24 Approach (checklist part A)": {
    "sha256": "e16332330c91d0fc09c0a75430de90c22dd355a9dceaea14475c7b0251a4e4be",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T26 (the survey of 2026-12-24 found the flow test that every change to the lane extends asked of builders and held by no decision)": {
+   "sha256": "eb67d23aaf4601ddb79c9b354eeb2253e285a966639d9c049d1994a26f18add7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T26 Approach": {
+   "sha256": "f95aaa535ec97952ca5264cf615b78a046883734e1d415d79e312695fe04986f",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -2883,6 +2945,58 @@
      "summary": "Comments and documents alone change; no tool's behavior does",
      "class": "within",
      "why": "FR-006 and SC-004 as written; the GM called it a documentation task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T26 (the survey of 2026-12-24 found the flow test that every change to the lane extends asked of builders and held by no decision)",
+    "### T26 Approach"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "new-ident",
+     "summary": "The finding becomes a new ident, FLOW_TEST_EXTENDED_WITH_LANE, after four standing idents and two survey groups are weighed in history.md",
+     "class": "within",
+     "why": "The GM asked that effectively new decisions get a new ident, and that existing decisions be checked first; FR-003 places it by the checklist."
+    },
+    {
+     "id": "three-rules",
+     "summary": "Three rules: the finding's, what the test runs for real, and red_case_names_its_fix, which the survey left out",
+     "class": "within",
+     "why": "The request is for all the decisions and rules made since the idents were assigned; a missed rule already stated in the code's head and in 486 D1 adds to the record and drops nothing."
+    },
+    {
+     "id": "untested-by-design",
+     "summary": "No flow case cites a rule; the folder is listed in untested_by_design, and the heads of flow.rs and flow/tests.rs, the builder brief and the guides carry the citations",
+     "class": "within",
+     "why": "FR-005 asks citation where a finding is carried; the cases assert other decisions' steps, and the files that state these rules cite them."
+    },
+    {
+     "id": "asked-not-refused",
+     "summary": "The card marks the extension rule as asked by a line, with no check behind it",
+     "class": "within",
+     "why": "This is the current state, which the GM asked to have documented, and 486 D1's own choice; FR-006 bars adding a check here."
+    },
+    {
+     "id": "table-corrected",
+     "summary": "The case table of lane/src/flow/CLAUDE.md gains the case files it left out",
+     "class": "within",
+     "why": "A documentation correction in a guide that carries the rule; FR-006 allows documentation changes and no behavior moves."
+    },
+    {
+     "id": "share-measured-no-fault",
+     "summary": "The share of lane commits that changed the flow test is stated (9 of 31 before, 136 of 320 after), said to be no count of cases owed, and no fault is filed",
+     "class": "within",
+     "why": "The request is to document decisions, not to audit past compliance; the figure is disclosed with its limit, and FR-006's task is owed for a fault found, which the count does not show."
+    },
+    {
+     "id": "reason-sources",
+     "summary": "The reason is sourced to 486 request.md and the choice of a line over a check to 486 D1",
+     "class": "within",
+     "why": "FR-004 asks for a named source, and both are named."
     }
    ]
   }

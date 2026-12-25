@@ -1,3 +1,5 @@
+// PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow
+// PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.red_case_names_its_fix
 // THE FLOW TEST: the real hand-in, the correctness tier's promotion and the steps after them run end to end on one scratch repository with
 // a bare origin, `main`, `staging` and `develop`, each case a way the flow can fail. Only the gate's tools and long runs are stand-ins, by
 // the seams the crates' own tests use. A case that is red on the code as it stands lands with `#[ignore]` naming the task that will fix it,

@@ -1,0 +1,29 @@
+{
+  "label": "RULED",
+  "summary": "A change to a step of the lane extends the flow test, which runs the real steps on a scratch repository",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a fault between two steps of the lane on develop, brought in by a change to a step that added no flow case, or one a flow case passed because a stand-in answered otherwise than the real step"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "checklist",
+      "what": "scripts/container/builder/common.md, THE FLOW TEST, asks every builder for the case"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "measurements/flow-test-share.sh counts the task commits that changed the code of the lane's steps and those of them that changed the flow test too, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/lane/src/flow/tests/",
+      "why": "each case asserts what a step of the lane does, another decision's rule; that the steps are the real ones is how the cases are built, and that a change adds one is asked of its builder"
+    }
+  ]
+}

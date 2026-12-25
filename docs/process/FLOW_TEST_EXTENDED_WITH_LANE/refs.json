@@ -1,0 +1,134 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/land_filing/CLAUDE.md",
+      "citation": "<!-- PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow -->"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/CLAUDE.md",
+      "citation": "<!-- PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow -->"
+    },
+    {
+      "file": "rust/gate/crates/land_run/CLAUDE.md",
+      "citation": "<!-- PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow -->"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow.rs",
+      "citation": "// PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow.rs",
+      "citation": "// PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.red_case_names_its_fix"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/CLAUDE.md",
+      "citation": "<!-- PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow -->"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests.rs",
+      "citation": "// PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.steps_run_for_real"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
+    "docs/process/COVERAGE_FLOOR_FULL/refs.json",
+    "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
+    "docs/process/NO_KNOWN_REGRESSION_LANDS/refs.json",
+    "rust/gate/crates/land_filing/CLAUDE.md",
+    "rust/gate/crates/land_hand_in/CLAUDE.md",
+    "rust/gate/crates/land_run/CLAUDE.md",
+    "rust/gate/crates/lane/src/flow.rs",
+    "rust/gate/crates/lane/src/flow/CLAUDE.md",
+    "rust/gate/crates/lane/src/flow/tests.rs",
+    "scripts/container/builder/common.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/CLAUDE.md",
+      "name": "rust/gate/crates/lane/src/flow"
+    },
+    {
+      "file": "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/CLAUDE.md",
+      "name": "scripts/container/builder/common.md"
+    },
+    {
+      "file": "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/history.md",
+      "name": "specs/486-one-writer-one-home/request.md"
+    },
+    {
+      "file": "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/history.md",
+      "name": "486 T01"
+    },
+    {
+      "file": "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/history.md",
+      "name": "486 T02"
+    },
+    {
+      "file": "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/history.md",
+      "name": "486 T17"
+    },
+    {
+      "file": "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/history.md",
+      "name": "528 T26"
+    },
+    {
+      "file": "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/ident.json",
+      "name": "rust/gate/crates/lane/src/flow/tests"
+    },
+    {
+      "file": "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/ident.json",
+      "name": "scripts/container/builder/common.md"
+    },
+    {
+      "file": "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/measurements/flow-test-share.sh",
+      "name": "rust/gate/crates/land"
+    },
+    {
+      "file": "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/measurements/flow-test-share.sh",
+      "name": "rust/gate/crates/lane"
+    },
+    {
+      "file": "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/measurements/flow-test-share.sh",
+      "name": "rust/gate/crates/task_tick/src"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/land_filing/CLAUDE.md",
+      "rule": "FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/CLAUDE.md",
+      "rule": "FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow"
+    },
+    {
+      "file": "rust/gate/crates/land_run/CLAUDE.md",
+      "rule": "FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow.rs",
+      "rule": "FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow.rs",
+      "rule": "FLOW_TEST_EXTENDED_WITH_LANE.red_case_names_its_fix"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/CLAUDE.md",
+      "rule": "FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests.rs",
+      "rule": "FLOW_TEST_EXTENDED_WITH_LANE.steps_run_for_real"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow"
+    }
+  ]
+}
