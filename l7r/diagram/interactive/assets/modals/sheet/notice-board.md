@@ -17,6 +17,7 @@ The frames measured at two post towns on the Tokaido stood about 10 to 11 ft hig
 Guesses:
 - {0190#magistracy-kept-freestanding-board}
 - {0190#second-board-beside-wherever}
+- {0090#notice-board-within-40-ft}
 - Its size, a frame 16 ft long and 6 ft deep, within the sizes of those measured at two post towns on the Tokaido: no office's or
   village's board was measured.
 

@@ -83,8 +83,6 @@ with its pointer); a claim, doc or note restated to a page the record already ho
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
 - [ ] T030 [kind: local/map] the county example sheet's two drawing questions the research of T001 and T002 left to the GM: three of the four doors of its junior retainers' quarters face the hearing court about 16 ft away with no screen (turn them, screen them, or keep the GUESS 0099#lodging-doors-facing-court), and its menservants' room of 912 sq ft states no headcount, which no page read settles (0331) - visible effect: a reader sees lodging doors on a court where no source shows one
       research: rendering
-- [ ] T030 [kind: local/map] the county example sheet's two drawing questions the research of T001 and T002 left to the GM: three of the four doors of its junior retainers' quarters face the hearing court about 16 ft away with no screen (turn them, screen them, or keep the GUESS 0099#lodging-doors-facing-court), and its menservants' room of 912 sq ft states no headcount, which no page read settles (0331) - visible effect: a reader sees lodging doors on a court where no source shows one
-      research: rendering
 - [ ] GM review (make gm-reviewed F=452) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
