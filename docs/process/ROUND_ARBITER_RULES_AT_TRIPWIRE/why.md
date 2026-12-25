@@ -23,7 +23,9 @@ seven checks and 0100 about three; the tripwires were set to fire on both third 
   holds all of a page's such footnotes, since the arbiter judges the loop, not a note: one trigger each stopped a read already
   allowed again for the next footnote.
 - **`reversal_tripped`: text that comes back is an oscillation.** An Edit whose new text is an earlier Edit's replaced text in
-  the same file (read from the feature's event log) trips it; so does a page's or pop-up's block an earlier version had, a
+  the same file (read from the feature's event log) trips it, but only on a page or pop-up some check has dispatched rounds on:
+  those rounds are what the arbiter rules on, so on any other file, a builder's code or an unchecked page, the trigger would
+  hold its author with no ruling to come. So does a page's or pop-up's block an earlier version had, a
   later one dropped and the latest has again, compared by words over the versions each check dispatch found, because the
   match-the-research feature's bath bullet came back through a script and a `git checkout`, no Edit, re-worded. `SIMILAR`, 0.6 of
   the dropped block's words, is a GUESS no source sizes. A put-back holds only its own author's dispatches: on 2026-11-22 one

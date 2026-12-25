@@ -9,8 +9,9 @@ Past a check's round cap or at a tripwire, the round arbiter's one ruling binds 
 - `quote_fix_held`: a quote-check footnote flagged in `HOLD_AT` (2) rounds, changed between them, holds its page's next
   quote-check dispatch on the page's round trigger. One trigger a page and round names every such
   footnote, and its ruling clears them all.
-- `reversal_tripped`: an Edit putting back text an earlier Edit of the file replaced, or a block a page or pop-up dropped
-  coming back (`SIMILAR`, 0.6 of its words), holds the check dispatches of the session or builder that made it.
+- `reversal_tripped`: an Edit putting back text an earlier Edit of the file replaced, where the file is a page or
+  pop-up some check has dispatched rounds on, or a block a page or pop-up dropped coming back (`SIMILAR`, 0.6 of its words),
+  holds the check dispatches of the session or builder that made it.
 - `red_gate_held`: a second red `make done` in a row holds the next `make done`, and `make land` on an engine landing.
 - `cascade_tripped`: past `CASCADE_MIN` (10) record, modal and impl-drift dispatches since the last cascade ruling, more
   than `CASCADE_RATIO` (1) a changed line; it counts those three kinds and holds every check dispatch.

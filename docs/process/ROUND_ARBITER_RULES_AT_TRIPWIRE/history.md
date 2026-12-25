@@ -164,6 +164,16 @@
 - **Taken**: both sweeps (`reversal_tripped`), `ENDED_S` 6 hours a GUESS, for the reasons why.md gives; commit 5f7409f548.
 - **Reopens**: a live builder's row swept.
 
+## A put-back on a file no check has read (2026-12-17, 477 T726, ask:b4-facts-reversal)
+
+- **Weighed**: a put-back tripping on every file, against only where the arbiter's bundle could be built (check rounds on the
+  file or a history of it), against only where some check has rounds on it, after a put-back in a builder's `facts.rs` held the
+  coordinating session at least 17 minutes on a bundle refused as empty (477 T726's plan section).
+- **Taken**: the rounds alone (`reversal_tripped`), a dispatch running, returned or aborted counting alike, for the reason why.md
+  gives; commit 36ddc19b59.
+- **Rejected**: the bundle's whole condition, since its history half would put a `git log` in the Edit hook.
+- **Reopens**: a put-back loop on a file with no check rounds, found in any of the last 50 landed tasks (a GUESS).
+
 ## A capped round's accept: upheld, or overturned (2026-12-07, 479 T29)
 
 - **Weighed**: an accept that closes a unit either way, against one naming whether the reviewer was upheld, after 7 of 8
