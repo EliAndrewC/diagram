@@ -27,6 +27,8 @@ Doing it:
 - A reply to an issue is drafted to `/diagram/.git/l7r-handoffs/replies/<issue>.md`, each figure read off the page: an opening paragraph
   (what is answered, the coins, what the verdicts mean), then a heading for each question, `Page: <full path>` under it, and a bullet for each
   figure with its verdict, place and date. Post nothing to GitHub: the coordinating session does.
+  What the issue holds already is in `/diagram/.git/l7r-handoffs/replies/posted/<issue>.txt`: read it first, draft only what it lacks or has
+  wrong, and where that is nothing, draft nothing and give no `GITHUB:` line.
 - Memory is short: one archive search at a time, none by meaning, no l7r-embed started by you. No polling loops. Never stop a process you did
   not start; no pkill. No history rewritten, no git stash. No personal or project details in a request to an outside site. Research never
   runs on an API key.
