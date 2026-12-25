@@ -1,11 +1,14 @@
-Several builders file tasks from trees of their own at the same time, and each tree lags what the others have filed. Two builders who
-each took the next number of their own tree filed the same number twice, and the tasks had to be renumbered by hand.
+Several builders file tasks from trees of their own at the same time, and each tree lags what the others have filed, so a number read from
+one tree alone may already be taken. `make claim` numbers features the same way, under a lock and a ledger of its own; no source says why
+the two are kept apart.
 
-- `one_filing_at_a_time`: a filing writes its text, runs the quick checks and may take its text out again. Two that overlapped lost both
-  tasks, each putting back the files as it had first read them. The lock is per feature because ids are.
+- `one_filing_at_a_time`: a filing writes its text, runs the quick checks and may take its text out again. That puts the files back
+  as it first read them, which would erase another filing's text written meanwhile. The lock is per feature because ids are; the
+  standalone tasks are one series of ids, so they share one.
   - The 120 s, `LOCK_WAIT_S`, is a GUESS. It is meant to outlast two runs of the quick checks and the filing's own way onto `staging`, and
     still to refuse a holder that hangs. It falls short: a filing's whole call takes a median of 45.5 s and one in ten takes 106 s or
-    more, so a filing behind others that are still working is refused too, 12 of them in the days measured.
+    more, so a filing behind others that are still working is refused too, 12 of them from 2026-12-21 to
+    2026-12-25, beside 152 filings made.
 - `id_past_every_branch`: the coordinator's tree is not moved when a builder's work reaches `staging`, so it can lack an id that
   `staging` or `develop` holds, and the filing would stop there on a taken id. Nothing is fetched under the lock, so what another
   machine filed is not seen: the rule holds for one repository on one machine, as the builders' trees are.

@@ -27,7 +27,9 @@
 
 - **Weighed**: splitting compile out of test runs alone, against out of any run; and tying a build line to its
   run by make target alone, against by target or task.
-- **Taken**: any run, `compile_by_crate`, for why.md's reason; and target or task (451 T08).
+- **Taken**: any run, `compile_by_crate`, for why.md's reason; and target or task: of 984 compile phases 567 (60.9 min) matched no run's
+  target, and 170 (12.1 min) no run once the task tied too, measured 2026-11-21 (451 T08's plan section, in
+  `specs/451-time-retro-and-efficiency/archive/plan-done/006-T08-T55.md`).
 - **Reopens**: compile minutes tied to no run, shown in the footnote, past a tenth of the compile minutes in more than 20 of the
   last 200 landed tasks (10%, a GUESS).
 
@@ -52,7 +54,7 @@
 
 - **Weighed**: the span as the only sign, against a count written by the check from cargo's own messages.
 - **Taken**: in the code, the count first and the span where there is none (451 T528), for why.md's reason. No ruling approving
-  it was found, so `noop_told` stands as decided, by the span, and the code differs from it.
+  it was found, so `noop_told` stood as decided, by the span, until the 2026-12-24 entry.
 - **Reopens**: the count and the span disagreeing on more than a tenth of a task's compile lines in more than 20 of the last 200
   landed tasks (10%, a GUESS). The threshold in `docs/process/audits/compile-noop-threshold.md`, one in ten of a day's compile
   lines, was passed on 4 of the 7 days from 2026-12-17, nearly all of them slow no-ops; 522 T65 restated the audit (the last entry).
@@ -64,6 +66,7 @@
 
 - **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `Ran.worked` in `ran.rs` (523 T04): `self.said.unwrap_or(self.t1 - self.t0 >= NOOP_BELOW_S)` takes cargo's count first and the span only where a line has no count.
 - **Taken**: the text stands, decided before the conversion ("a no-op check told from a real build by its span"), and the code is to follow, filed as 523 T04.
+  Superseded by the 2026-12-24 entry below: the code's order stands, and the text follows it.
 - **Rejected**: the text brought to the code: it would accept what the faults do: the `N that compiled` count differs from the decided rule wherever count and span disagree, the minutes unchanged.
 - **Reopens**: the share of landed tasks the entry above, "cargo's word before the span", states.
 
@@ -73,9 +76,10 @@
   passed (522 T65).
 - **Taken**: kept, and the audit restated to measure those lines alone: the old threshold compared the span with the count where the
   count decides already. The coordinating session ruled the same day that the code's order, count first, stands and the card follows
-  it (523 T04, which holds that text repair).
+  it (523 T04; the card and why.md say so since S51).
 - **Rejected**: retiring it: a failed run gives no count, so its lines would all be told work or all no-ops.
-- **Reopens**: more than one compile line in ten of a day with no count, or any with no count of a run that exited 0 (GUESS).
+- **Reopens**: more than a tenth of a task's compile lines with no count in more than 20 of the last 200 landed tasks (10%, a GUESS), or
+  any line with no count of a run that exited 0.
 - **Measurements**:
   - `measurements/results/2026-12-24T13-48-19Z`: 747 of 29,872 compile lines had no count, 50 to 210 a day (1.7 to 4.4%), none of a run that exited 0,
     20 under 1.0 s.
@@ -83,16 +87,18 @@
 ## Minutes the work waits on: summed with the rest, or told apart (2026-12-23, 516 T27)
 
 - **Weighed**: each report stating a sum, as all but `make task-time` and `make measure-compare` did, against each figure saying its kind,
-  after the GM was given a conclusion drawn from mixed sums, though a note of 2026-11-28 had warned of them (RN-243, RN-036).
+  after the GM was given a conclusion drawn from mixed sums, that reviews of plans cost 10 to 14 hours a day, where the wait for one had
+  a median of 1.0 minute, though a note of 2026-11-28 had warned of them (RN-243, RN-036).
 - **Taken**: `blocking_told_apart`, the GM's ruling (516 T27, RN-243), for the reason why.md gives: one list of the reports and one
   place that prints it, with a test that a new report is in it (commit c4ab3ddc9a).
-- **Rejected**: past audit entries rewritten at once: each states its kinds at its next audit (516 T27's plan section).
+- **Rejected**: past audit entries rewritten at once (516 T27's plan section, which gives no reason).
 - **Reopens**: a cut proposed on minutes that no report had said the work waits on.
 
 ## Where the kinds of minutes belong (2026-12-25, 528 T62)
 
 - **Weighed**: this decision, `BUILDER_STEP_WEIGHED` and `TIME_THE_GOAL_COUNT_THE_GATE`.
-- **Taken**: this one, by the same rule: a time figure is booked so that a tuning aimed by it goes to the right place.
+- **Taken**: this one. 528 T62's plan section (D3) records the rule placed here and `waits_apart` left as it is, and gives no reason for
+  the home; the reasons in this entry are its writer's own, and no other source records them.
 - **Rejected**: `BUILDER_STEP_WEIGHED`: its `waits_apart` applies this to the list of builder steps alone.
 - **Rejected**: `TIME_THE_GOAL_COUNT_THE_GATE`: it says what a speed change aims at and what may refuse, not what a figure must say.
 - **Reopens**: a rule on what a time figure must say that has nothing to do with where the time went.

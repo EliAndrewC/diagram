@@ -26,9 +26,8 @@ no work. Each rule here takes out one such false reading.
   task's tables in `make task-time`, which reports the tasks landed in its window: the GM asked for the time of the tasks that had
   landed. No source gives a reason for leaving an open task's compiles out.
 - `noop_told`: every compiler call counts as a compile, so without this a check that found its crate fresh would read as work. The
-  code differs from this rule: it reads cargo's own count of the crates built first, and the span only where the line has no count,
-  because cargo exited non-zero or named no artifact. The count was put first because the span errs both ways: a small
-  crate can build in under a second, and a no-op can wait longer than one. `NOOP_BELOW_S` stands between a crate's
+  count comes first because the span errs both ways: a small crate can build in under a second, and a no-op can wait longer than one.
+  A line has no count where cargo exited non-zero or named no artifact. `NOOP_BELOW_S` stands between a crate's
   no-op floor, 0.03 to 0.15 s, and a single crate's real rebuild, over 1 s in nine of ten. The rule moves a count alone: the minutes are
   the same whichever way a line is told.
 - `clock_read`: the GM plans by these figures, so a wrong one misleads him about what kind of task is affordable, not about one task
@@ -36,9 +35,10 @@ no work. Each rule here takes out one such false reading.
   covers a task's time, since both were that; no source says whether it reaches further. No check holds it: a typed figure looks
   the same as a computed one.
 - `blocking_told_apart`: builders, reviews and background runs overlap, so their summed minutes say nothing of what held a task up, and
-  a cut in minutes that run beside the work saves no time. One audit gave each builder step a single figure with both in it, and the
-  GM was told on it that reviews of plans cost 10 to 14 hours a day, where the wait for one had a median of 1.0 minute. A figure
-  nobody measured is said to be so, since a guess at its kind would mislead in the same way. The list covers the reports of `l7r-gate
-  measure`, `make review-cost` and `make test-times`. No check reads a checklist or an audit entry, and an entry written before the
-  rule states its kinds when it is next audited. What makes a minute blocking is a decision of its own
+  a cut in minutes that run beside the work saves no time. A figure nobody measured is said to be so, since a guess at its kind would
+  mislead in the same way. Each report's kinds stand in `time_kind.rs` and are printed above its figures. The list covers the reports
+  of `l7r-gate measure`, which share one door, and `make review-cost` and `make test-times`, which have doors of their own. The lane's
+  lines on what a batch or a snapshot took say themselves that those minutes ran beside the builders. Its other lines and the
+  watchdog's are left out: they state how long something has stood, or its bar, an age and no cost. No check reads a
+  checklist or an audit entry, and an entry written before the rule states its kinds when it is next audited. What makes a minute blocking is a decision of its own
   (`docs/process/process-decisions/part-3.md`, "What counts as blocking time").

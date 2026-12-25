@@ -2,7 +2,8 @@
 
 - **Weighed**: filings left to run side by side, or one at a time under a lock for each feature.
 - **Rejected**: side by side: with the quick checks already red and the second started 0.3 s after the first, both tasks were lost in 6
-  rounds of 6, while each run said its own was filed.
+  rounds of 6, while each run said its own was filed (451 T84's plan section, in
+  `specs/451-time-retro-and-efficiency/archive/plan-done/012-T78-T85.md`).
 - **Taken**: `one_filing_at_a_time`.
 - **Reopens**: a filing refused at the wait while the one it waited for was still working. It has happened (the 2026-12-25 entry).
 
@@ -10,23 +11,23 @@
 
 - **Weighed**: the next number read from the filing tree alone; or read under the shared lock from `main` too, with a record of the ids
   handed out.
-- **Rejected**: the tree alone: two builders in two trees filed T247 twice, then T248 twice.
+- **Rejected**: the tree alone: two builders in two trees filed T247 twice, then T248 twice, and the tasks were renumbered by hand.
 - **Taken**: `id_past_every_branch` over the tree, `main` and `origin/main`, `reserved_before_written` and `unfiled_id_given_back`.
 - **Reopens**: a number given twice.
 
 ## The lane's branches counted (2026-12-12, 477 T393)
 
 - **Weighed**: `main` and `origin/main` alone, or `staging` and `develop` beside them.
-- **Rejected**: `main` alone: since 477 T355 a filing no longer moves the coordinator's tree to `staging`'s tip, and the old code gave
-  T10 again where `staging` held T10.
+- **Rejected**: `main` alone: since 477 T355 a filing no longer moves the coordinator's tree to `staging`'s tip, and the old code, in
+  the task's own test, gave T10 again where `staging` held T10 (commit b65acf639d).
 - **Taken**: both branches, in `id_past_every_branch`.
 - **Reopens**: a branch that tasks reach before any of these four.
 
 ## Tasks that are files, and standalone ones (2026-12-22, 498 D2, 498 T06)
 
-- **Weighed**: whether the lock and the record still serve once a task is a file named by its id.
-- **Taken**: both kept, one of each for all the standalone tasks; the count reads the new files, open and closed, beside the old lines;
-  and `standing_id_refused` added.
+- **Weighed**: whether the lock and the record still serve once a task is a file named by its id. 498 D2 names no other way to number one.
+- **Taken**: both kept, since they already keep an id from being given twice, one of each for all the standalone tasks; the count reads
+  the new files, open and closed, beside the old lines; and `standing_id_refused` added, for why.md's reason.
 - **Reopens**: builders' trees on more than one machine.
 
 ## An ident of its own (2026-12-25, 528 T40)

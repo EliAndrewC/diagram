@@ -70,6 +70,7 @@
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
+    "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
     "docs/process/RED_BATCH_SEARCH/history.md",
     "docs/process/RED_BATCH_SEARCH/refs.json",
@@ -125,6 +126,10 @@
     {
       "file": "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
       "name": "497 T84"
+    },
+    {
+      "file": "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
+      "name": "499 T35"
     },
     {
       "file": "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",

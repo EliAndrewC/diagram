@@ -8,9 +8,10 @@
 
 ## A file several changes grew is no one builder's (2026-12-10, 468 T284)
 
-- **Weighed**: an over-size file that several changes hold sent back to each of them, as any row naming several changes is, or read as a row
-  naming none.
+- **Weighed**: an over-size file that several changes hold sent back to each of them, as any row naming several changes is, its growth
+  split among them, or the row read as naming none.
 - **Rejected**: sending it to each: every builder would be handed the same growth of a shared file.
+- **Rejected**: splitting the growth: a new rule that no measure supported (468 T284's plan section).
 - **Taken**: `shared_growth_no_builders`.
 - **Reopens**: a file's growth that is plainly one change's, held up because another change touched the file.
 
@@ -33,8 +34,8 @@
 ## It forms again as often as `develop` moves (2026-12-15, 477 T579, `ask:lane-511-stale`)
 
 - **Weighed**: the once of the entry above kept, or dropped with `develop`'s own moves as the bound.
-- **Rejected**: the once: lane-511, itself formed again, was refused 5 times on rows `develop` had answered, and its runner died 3 times in
-  about an hour with nothing landed.
+- **Rejected**: the once: lane-511, lane-510's changes formed again under it (`l7r-reports/477-T579.md` in the shared git directory), was
+  refused 5 times on rows `develop` had answered, and its runner died 3 times in about an hour with nothing landed.
 - **Taken**: `stale_snapshot_reforms` as it stands: a later end wakes the session, and a restart ends a stale stop without running it.
 - **Reopens**: a run of ends in a row that the session was woken for and could have stopped.
 
@@ -50,18 +51,31 @@
 ## Ended at once where `develop` is already past (2026-12-20, 497 T62)
 
 - **Weighed**: a refused batch always waiting first, or ending at once where a newer `develop` is there already.
-- **Rejected**: always waiting: lane-621 stopped the runner while the newer `develop` passed the same checks.
-- **Taken**: `stale_snapshot_reforms` before `no_file_waits_on_develop`, but for a batch formed again already, which still waits.
+- **Rejected**: always waiting: lane-621, refused on faults its own recomposition made, which neither its snapshot nor `develop` held, landed
+  nothing after 29.8 minutes.
+- **Taken**: `stale_snapshot_reforms` before `no_file_waits_on_develop`, but for a batch formed again already, which still waits, as the
+  arbiter ruled for 477 T151.
 - **Reopens**: as for `no_file_waits_on_develop`.
 
 ## A whole batch red on others' content is not searched (2026-12-20, 497 T84, `ask:dead-size-rows-batch`)
 
 - **Weighed**: bisecting the batch as for any red, running the check on `develop`'s tip, or reading the refusals against what the
-  changes wrote.
+  changes wrote; and that reading ending a batch formed again already, or not where it rests on a file's name alone.
 - **Rejected**: bisecting: lane-625 ran 6 times in 61.3 minutes over two lines its snapshot already held, and landed nothing.
-- **Rejected**: the run on `develop`'s tip: the harder route.
-- **Taken**: `whole_red_reforms`.
+- **Rejected**: the run on `develop`'s tip: the harder route, by the comment opening `lane_batch/src/run/unowned/foreign.rs`, which gives
+  no more.
+- **Taken**: `whole_red_reforms`, with its limit on a batch formed again already, for why.md's reason. The task also ended a batch at a
+  part's refusal within such a bisection; the lane has since stopped bisecting a red that names no unit, so no such part runs.
 - **Reopens**: a batch ended so whose own change had turned the file red.
+
+## A part refused on its own files is that part's red (2026-12-20, 499 T35)
+
+- **Weighed**: a part of a bisection refused on a row naming no change stopping the runner, as before; every such row read as the part's
+  red; or only a row that names a file.
+- **Rejected**: the stop: lane-628 ran its refused first half at attempts 4, 6, 8, 11 and 13, and its other half never ran.
+- **Rejected**: every such row: it would eject the changes one by one on a row that names no file, which says nothing of any part.
+- **Taken**: the exception in `foreign_row_ejects_nothing`.
+- **Reopens**: a change ejected by a search that such a row had sent on, where the change had not caused it.
 
 ## An ident of its own (2026-12-25, 528 T01)
 
@@ -75,5 +89,7 @@
 - **Measurements**: the first run of its self-assessment.
   - `measurements/results/2026-12-25T05-08-14Z/` - of 633 snapshot batches since 2026-11-28, 108 ended or waited so, 722 minutes of
     batches in all, and no change was ejected after such an end. 12 in a row, lane-635 to lane-646, formed again on 2026-12-21 and -22.
-- **Reopens**: a change ejected for a row that names none, or more than 1 in 4 of the last 100 snapshot batches ending by these rules
-  (a GUESS; 108 of 633, 17%, so far).
+  - `measurements/results/2026-12-25T09-33-34Z/` - of the last 200 landed changes, each one hand-in, 30 had stood in a batch that ended or
+    waited so (15%); of all 1,709 since 2026-11-28, 219.
+- **Reopens**: a change ejected for a row that names none, or more than 50 of the last 200 landed changes having stood in a batch ended or
+  held by these rules (25%, a GUESS).

@@ -89,6 +89,8 @@
     "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
     "docs/process/GUARD_EDIT_STATES_REASON/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",
+    "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/refs.json",
+    "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/why.md",
     "docs/process/PAID_CI_RUN_CONDITIONS/refs.json",
     "docs/process/RECIPE_COMMENT_NEVER_RUNS/refs.json",
     "docs/process/RECIPE_COMMENT_NEVER_RUNS/why.md",
@@ -250,6 +252,10 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/why.md",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused"
+    },
+    {
+      "file": "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/why.md",
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused"
     },
     {

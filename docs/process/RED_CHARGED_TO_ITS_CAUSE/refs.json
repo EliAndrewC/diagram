@@ -98,6 +98,7 @@
     "docs/process/DEPENDENT_WAITS_FOR_REPAIR/refs.json",
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
+    "docs/process/FOREIGN_RED_EJECTS_NOTHING/why.md",
     "docs/process/RED_BATCH_SEARCH/refs.json",
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
     "docs/records/review-ledger/2026-12-148.md",

@@ -1,0 +1,10 @@
+# at 4fc48ce55f, 2026-12-25T09-33-34Z; from the root of any worktree of the repository
+# a landed change is one hand-in; it counts where any batch that held it was ended, waited or formed again by these rules
+L=$(git rev-parse --path-format=absolute --git-common-dir)/l7r-lane/lane.jsonl
+jq -rs '
+ (map(select(.event=="unowned" or .event=="reformed" or (.event=="develop-wait" and (.state=="pending" or .state=="rebuilt")))|{(.batch):1})|add) as $e
+ | (map(select(.event=="batch" and $e[.batch]!=null)|.changes[]?|{(.):1})|add) as $c
+ | [.[]|select(.event=="landed" and (.landed|type)=="array")|.landed[]] as $l
+ | def held: map(select($c[.]!=null))|length;
+ "landed changes\t\($l|length)", "of them in such a batch\t\($l|held)",
+ "the last 200\t\($l[-200:]|length)", "of them in such a batch\t\($l[-200:]|held)", "last line\t\(.[-1].utc)"' "$L"

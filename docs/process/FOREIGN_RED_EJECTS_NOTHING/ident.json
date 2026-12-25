@@ -5,7 +5,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "a change is ejected for a row that names no change, or more than 1 in 4 of the last 100 snapshot batches end by these rules (a GUESS)"
+      "case": "a change is ejected for a row that names no change, or more than 50 of the last 200 landed changes stood in a batch ended or held by these rules (25%, a GUESS)"
     }
   ],
   "enforcement": [
