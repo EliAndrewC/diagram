@@ -164,6 +164,8 @@
     "docs/process/NO_LOCAL_BRANCHES/why.md",
     "docs/process/NO_POLLING/refs.json",
     "docs/process/NO_POLLING/why.md",
+    "docs/process/ONE_AGENT_PER_JOB/CLAUDE.md",
+    "docs/process/ONE_AGENT_PER_JOB/refs.json",
     "docs/process/PERF_AB_QUICK_FIRST/refs.json",
     "docs/process/PERF_AB_QUICK_FIRST/why.md",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
@@ -428,6 +430,10 @@
     },
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/CLAUDE.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "docs/process/ONE_AGENT_PER_JOB/CLAUDE.md",
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {

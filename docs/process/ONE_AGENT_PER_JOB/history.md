@@ -1,7 +1,7 @@
 ## A batch's second review refused (2026-12-08, 477 T216)
 
-- **Weighed**: one batch, lane-331, reviewed by the runner's agent and by the session's own, both replies recorded: whether the dispatch of
-  the second is refused, and on what sign.
+- **Weighed**: one batch, lane-331, reviewed by the runner's agent and by the session's own, both replies recorded, the second over the
+  first, after 870 s and 993 s of review: whether the dispatch of the second is refused, and on what sign.
 - **Taken**: `one_tier_cycle_a_batch`, on the runner's agent living or the reply recorded. The task's line names both signs.
 - **Reopens**: a batch's review or fix-up check recorded twice with no `TIER_CYCLE_OK`.
 
@@ -10,10 +10,11 @@
 - **Weighed**: two drafters met in feature 483's directory, one backing off: what tells the session that the first still runs; how
   long an unmarked agent counts; and how much of a transcript is read for its feature.
 - **Rejected**: the session's notices: the one it had repeated an old stop, and misled it.
-- **Rejected**: no bound on the read: a malformed file with no line's end would be read whole. A bound near 10 KB: a longer prompt would be
-  cut and its feature missed.
-- **Taken**: `one_drafter_a_feature`, on the harness's mark, with `WINDOW_S` and `FIRST_LINE_MAX`. An agent unmarked for good is
-  real: 16 of the session's 6,238 agents were.
+- **Rejected**: a bound near 10 KB on the read: a longer prompt would be cut and its feature missed
+  (`docs/process/audits/spec-cycle-one-a-feature.md`, which weighed no bound as well).
+- **Taken**: `one_drafter_a_feature`, on the harness's mark, with `WINDOW_S` and `FIRST_LINE_MAX`, and a cycle's own `spec-amend` let through
+  (T295-D4). An agent unmarked for good is real: 16 of the session's 6,238 agents were, counted
+  2026-12-09 (477 T295's plan section, T295-D3).
 - **Measurements**: 227 drafters' prompts were 665 to 9,872 bytes, so `FIRST_LINE_MAX` is 26 times the longest.
 - **Reopens**: a prompt longer than `FIRST_LINE_MAX`; or two drafters on one feature with no `SPEC_CYCLE_OK`.
 

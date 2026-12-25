@@ -5,8 +5,7 @@ reset shell needs:
 
 - `builder_confined`: a pool builder's Edit, Write, `NotebookEdit` or shell write outside the tree the pool's registry holds for
   its task, any path opening `/tmp/claude-`, its own tasks' scratch `/tmp/<feature>-t<n>-*`, `/tmp/l7r-check`, `/dev`, a fresh
-  `mktemp` place in no git tree and the common git directory's `l7r-handoffs/` and `l7r-reports/`; a pool builder is a subagent whose brief holds `BUILDER-BRIEF`, or the lane
-  runner's headless builder; a shell path the guard reads only in part (`<start>$2.txt`) is judged by its start;
+  `mktemp` place in no git tree and the common git directory's `l7r-handoffs/` and `l7r-reports/`;
 - `git_writes_placed`: a builder's git write judged where git runs, and a write after a `cd` the command does not stop on
   failure judged in the coordinator's tree too.
 
@@ -20,7 +19,7 @@ reset shell needs:
 - `paperwork_own_tree`: an agent that only writes documents (a `spec-cycle` and its `spec-amend`, a `verdict-apply`, a close-out)
   commits in a tree made off `staging`'s tip for that one dispatch, and files from it by `make file-staged`. Once it has reported,
   `make paperwork-tree-drop` removes the tree, refused while it holds work `staging` lacks: file that first, or
-  `REASON="<two words or more>"` drops it anyway.
+  `REASON="<two words or more>"` (a GUESS) drops it anyway; one word is read as no reason, and the refusal stands.
 
 **Escapes**, a reason as `GUARD_ESCAPE_STATES_REASON.reason_floor` asks (less is refused), recorded
 (`make guard-log GUARD=builder-confine` or `GUARD=spec-commit`):
@@ -32,4 +31,5 @@ tools and the job's shell writes, for `builder_confined` and `git_writes_placed`
 
 - `make_only`: every run through its make target is `EVERYTHING_RUNS_THROUGH_MAKE`'s;
 - `pool_trees`: a tree made or removed only by the pool's commands is `BUILDER_TREES_FROM_POOL`'s;
-- `coordinator`: the coordinator's refused writes and carries are `COORDINATOR_ONLY_ORCHESTRATES`'s.
+- `coordinator`: the coordinator's refused writes, carries, log reads and scratchpad Reads are
+  `COORDINATOR_ONLY_ORCHESTRATES`'s.

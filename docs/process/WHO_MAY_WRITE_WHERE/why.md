@@ -1,13 +1,13 @@
 Several sessions and agents write into trees that share one git directory, and a write or a commit that lands in the wrong one
-is found only at a landing, where it is nobody's: so each writer is held to its own place by a guard, never by its brief alone.
-The two guards below answer who may write where for a builder and a spec agent, and the three pointer rules name the narrower
-decisions that hold the rest.
+is found only at a landing, where it is nobody's: so each writer has a place of its own. A builder and a spec agent are held to
+theirs by the two guards below, never by their brief alone. A document agent is given a tree of its own by a make target, with no
+guard holding it there. The three pointer rules name the narrower decisions that hold the rest.
 
 - **`builder_confined`: a builder writes only in its own tree.** A builder's shell is reset to the coordinator's tree between
   calls, so a relative write, or an absolute one copied from the session's paths, lands there, where the landing finds it
   uncommitted and nobody's. The tree is the one the pool's registry holds for the brief's feature and task, never the brief's word alone, since a tree released at the hand-in and handed to
   another task is no longer this builder's. What is confined stops at a briefed builder - a subagent whose brief holds the
-  marker, or the lane runner's headless builder, which has no agent id and carries the marker in its first prompt - because only
+  marker `BUILDER-BRIEF`, or the lane runner's headless builder, which has no agent id and carries the marker in its first prompt - because only
   a briefed builder has a tree to hold it to: the main session, a defined agent and an ad-hoc agent pass, as do a brief that
   will not read and a tree with no registry, since a guard that cannot see the pool does not guess it. The open places are the
   ones a builder's work needs outside its tree: the scratchpad, its own scratch files, `/tmp/l7r-check`, `/dev`, and the handoff
@@ -40,8 +40,7 @@ directory, which the shell refuses; a directory a file tool names (`rm -r`, a `c
   that writes; `worktree`, `init`, `switch`, `bisect`, `sparse-checkout`, `submodule`, `config` and the one that copies a
   repository are judged by their own arguments, where their form writes a tree or a file outside `.git`; `fetch`, `notes`, `update-ref` and
   `symbolic-ref` pass: they write `.git` alone, as `tag` and `branch` do, and why these four are open where those two are
-  judged is unexplained. A subcommand on neither list passes unseen; `revert`, which writes the tree and commits, was one
-  until it joined the first list. It stops at what only reads, such as `log`, `diff` or `status`. Instead: give git
+  judged is unexplained. A subcommand on neither list passes unseen. It stops at what only reads, such as `log`, `diff` or `status`. Instead: give git
   `git -C <dir>`, and make a `cd` sure as `mkdir -p <dir> && cd <dir> || exit 1`. Its escape is `builder_confined`'s.
 - **`spec_commits_own_feature`: a spec agent's commit carries only its own feature's files.** `spec-amend` and `spec-cycle`
   commit in the tree their dispatch names, where cycles may run side by side; a plain `git commit` takes everything staged, so one
@@ -68,7 +67,8 @@ directory, which the shell refuses; a directory a file tool names (`rm -r`, a `c
   the agent is done. The tree is one dispatch's, so what stands in it is that dispatch's work. It has no build cache, so it is
   made in seconds, and `make file-staged` knows it by a mark the make target alone writes, never by its name: a worktree made by
   hand files nothing. The drop is refused over an uncommitted path, a commit whose content `staging` lacks, or the kept place of a
-  held filing, since each would go with the tree. It covers the agents that write documents alone; a builder has its pool tree,
+  held filing, since each would go with the tree. `REASON` drops it all the same: no source records a case it was made for, nor a
+  basis for its two words, so work worth keeping is filed first. It covers the agents that write documents alone; a builder has its pool tree,
   and a close-out that is a builder's task, its `verdict-apply` with it, runs in the one held for that task.
   Its limit: no guard refuses such an agent the coordinator's tree, which the `spec-cycle` and `verdict-apply` briefs still admit.
   The code falls short in one place: the refusal of the session's own write of a spec prints a dispatch naming the coordinator's

@@ -12,7 +12,7 @@ A review or a feature's drafting that one agent has in hand is not given to a se
   a GUESS over a longest prompt of 9,872). Passed: a subagent's own dispatch; a prompt naming no feature. Instead: wait for the running
   one's notice that it finished; a notice that repeats an earlier stop is not that.
 
-**Escapes**, a line of the prompt or the message, its reason two words and eight characters or more, recorded
+**Escapes**, a line of the prompt or the message, its reason as `GUARD_ESCAPE_STATES_REASON.reason_floor` asks (a shorter one is refused), recorded
 (`make guard-log GUARD=pool-idle`): `TIER_CYCLE_OK: <why>` for the first, where the runner's agent is stuck; `SPEC_CYCLE_OK: <why>` for the
 second, where the other was stopped by hand.
 

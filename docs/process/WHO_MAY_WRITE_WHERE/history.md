@@ -52,7 +52,7 @@
 ## A failed `cd`'s doubt, and a directory a file tool names (2026-12-18, 490 T73)
 
 - **Weighed**: the rules' text narrowed to what the guard read, against the guard brought to the text, from the close-out's
-  three disagreements (490 T73's line): an `exit` in a group after `||` read as no stop, a directory a file tool names
+  three disagreements (the drift verdict 490 T73 was filed on, as its plan section lists them): an `exit` in a group after `||` read as no stop, a directory a file tool names
   passed, and the brief's line opening shell writes the card gave it only for the Edit and Write tools.
 - **Rejected**: the text narrowed for the first two: the first refuses a safe write, and the second passes `rm -r` of a
   directory of the coordinator's tree.
@@ -71,6 +71,14 @@
 - **Taken**: `/tmp/<feature>-t<n>-*` for the brief's own tasks, `builder_confined` (why.md), in place of the 2026-12-01 entry's
   scratchpad for every other `/tmp` path; a landing sweeps it as it does the scratchpad's.
 - **Reopens**: a builder's scratch refused still, or one task's files found written by another.
+
+## A builder's `git revert`: passed unseen, or judged as a git write (2026-12-21, 490 T66)
+
+- **Weighed**: `git revert` on neither of the guard's lists, so passed wherever it ran, as why.md then said, against its joining
+  the subcommands `git_writes_placed` judges.
+- **Rejected**: passed: it writes the tree and commits as `cherry-pick` does, which was judged already (490 T66's plan section).
+- **Taken**: judged where git runs, `git_writes_placed` (commit a5a8ed54a9).
+- **Reopens**: a builder's `git revert` in its own tree refused, or another subcommand that writes a tree found on neither list.
 
 ## A path built from shell variables in a loop (2026-12-21, 495 T72)
 
@@ -109,6 +117,8 @@
 - **Rejected**: keeping the rows: the coordinator row recorded its narrower ident's rules a second time (485 T50's line).
 - **Taken**: the pointers `make_only`, `pool_trees` and `coordinator`, cited at each guard's file after its owner, and
   `builder_confined`, `git_writes_placed`, `spec_commits_own_feature` and `ledger_by_tool` as this ident's own.
+  The builder-tree row's other rule, a kill reaching the lane's runner refused, left this card with the row: it is
+  `LANE_STOPPED_BY_COMMAND`'s `kill_refused` (464 T89). No ruling on its leaving is recorded.
 - **Reopens**: a narrower ident made for either guard, which takes its rules from this card.
 - **Measurements**:
   - `results/2026-12-16T12-18-38Z/` - the two guards' firings by case since each was first logged and over the last 50
