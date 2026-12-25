@@ -420,9 +420,10 @@ fn a_phase_task_s_refusals_and_a_stale_exempt_entry_join_the_first_pass() {
     let d = fx.root.join("specs/444-x");
     put(&d, "tasks.md", PHASE_TASKS);
     // the plan reviewed CLEAR, as the fixture's 449-x has it
-    for f in ["plan.md", "plan-review.json"] {
-        std::fs::copy(fx.root.join("specs/449-x").join(f), d.join(f)).unwrap();
-    }
+    let own = fx.root.join("specs/449-x");
+    std::fs::copy(own.join("plan.md"), d.join("plan.md")).unwrap();
+    let cleared = l7r_records::features::review_record::text(&own).unwrap();
+    l7r_records::features::testkit::review(&d, cleared);
     put(&fx.root, ".tooling/templates/phase-checklist.md", TEMPLATE);
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "444"]);

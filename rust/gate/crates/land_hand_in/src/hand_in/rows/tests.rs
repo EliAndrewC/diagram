@@ -29,11 +29,7 @@ fn the_hand_in_s_own_plan_review_row_is_written_into_its_tree() {
         "segment": 0, "wall": "5 s", "tokens": "1k in (0k cached) / 0.5k out"});
     put(&dir, ".git/check-passes.jsonl", &format!("{pass}\n"));
     let record = serde_json::json!({"feature": "900-flow", "tasks": {"T01": {"verdict": "CLEAR", "reviewed": "2026-12-14"}}});
-    put(
-        &dir,
-        "specs/900-flow/plan-review.json",
-        &format!("{record}\n"),
-    );
+    l7r_records::features::testkit::review(&dir.join("specs/900-flow"), &format!("{record}\n"));
     assert_eq!(written(&dir, "900", &tasks, ""), "");
     let rows =
         l7r_records::ledger::folder::read(&dir.join(l7r_records::ledger::folder::DIR)).unwrap();

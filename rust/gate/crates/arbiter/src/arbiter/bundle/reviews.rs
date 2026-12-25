@@ -45,7 +45,7 @@ fn object(path: &Path) -> Map<String, Value> {
 
 // The rounds `task`'s plan section has had in feature directory `d` ([`crate::plan::rounds_of`]).
 pub fn task_rounds(d: &Path, task: &str) -> Vec<Value> {
-    let review = Value::Object(object(&review_record::place(d)));
+    let review = Value::Object(object(&review_record::path(d)));
     let rounds = crate::plan::rounds_of(&review, task);
     rounds.into_iter().cloned().collect()
 }
@@ -53,7 +53,7 @@ pub fn task_rounds(d: &Path, task: &str) -> Vec<Value> {
 // An ask about a plan review carries that review's rounds: (lines, the plan's path). A plan round's trigger names its `task`, whose
 // rounds alone are listed, since the newest round of the plan may be another task's.
 pub fn plan_rounds(d: &Path, task: Option<&str>) -> (Vec<String>, PathBuf) {
-    let mut review = object(&review_record::place(d));
+    let mut review = object(&review_record::path(d));
     if let Some(t) = task {
         review.insert("block_reviews".to_owned(), json!(task_rounds(d, t)));
     }

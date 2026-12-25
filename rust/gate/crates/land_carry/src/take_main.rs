@@ -14,10 +14,6 @@
 //   commit, `origin/main`'s tip.
 // - Git's own `union` driver is made to fail (`carry::ledger::NO_UNION`), as in a pick, because it writes a row that both sides hold
 //   twice. The review ledger's month files (`docs/records/review-ledger/`) are merged by their rows.
-// - The review record (`specs/open/features/*/plan-review.json`, and the one beside the standalone tasks) has its own form here
-//   ([`records`]). The registered driver runs where the clone's config defines it, and a record still unmerged is
-//   merged in process, three ways, beside the merged plan.md. The carry's form reads the commit's parent to tell the carried commit's
-//   own entries from the rest, and the parent of a merged tip says nothing of the entries main gained before it.
 // - [`carry::missing`] names a file of main's tip that the merge dropped, but it reads that tip's own files only. So the end of a merge
 //   asks more ([`verified`]): nothing in progress, unmerged or staged, the merge's first parent the tip `staging` held, and
 //   `origin/main` an ancestor of the merge.
@@ -37,8 +33,8 @@ use l7r_lane::lane_log::write;
 use serde_json::json;
 
 use super::branches::{self, short, Swap, MAIN, STAGING};
-use super::carry::{self, Form, ONE_SIDE};
-use super::unfinished::{git, git_dir, lines, refusals};
+use super::carry::{self, Form};
+use super::unfinished::{git, lines, refusals};
 use crate::common_dir;
 
 // How many times the taking merges and tries its swap before it gives up. A GUESS knob (`docs/process/audits/take-main-tries.md`): a
@@ -68,50 +64,6 @@ pub enum Took {
     },
 }
 
-// The review records among `unmerged`, each merged in process, three ways, beside its feature's plan.md as the tree now holds it, the
-// other conflicts being resolved already; then written and staged. Or the paths that stop, with why.
-fn records(tree: &Path, unmerged: &[String]) -> Result<Result<Vec<String>, Vec<String>>, String> {
-    let scratch = git_dir(tree)?.join("l7r-take-main");
-    std::fs::create_dir_all(&scratch).map_err(super::io)?;
-    let (mut done, mut stops) = (Vec::new(), Vec::new());
-    for path in unmerged {
-        let mut stages = Vec::new();
-        for stage in ["1", "2", "3"] {
-            let (rc, text) = git(tree, &["show", &format!(":{stage}:{path}")])?;
-            stages.push((rc == 0).then_some(text));
-        }
-        let Some(sides) = carry::whole(path, &stages) else {
-            stops.push(format!("{path} ({ONE_SIDE})"));
-            continue;
-        };
-        let files = ["1", "2", "3"].map(|stage| scratch.join(stage));
-        for (file, text) in files.iter().zip(sides) {
-            std::fs::write(file, text).map_err(super::io)?;
-        }
-        let plan = path
-            .strip_suffix(carry::RECORD)
-            // the standalone tasks' home has no plan.md: their files are the plan
-            .filter(|dir| l7r_records::features::spec_dir::has_plan(&tree.join(dir)))
-            // the whole plan, the parts rolled over to other files included
-            .map(|dir| l7r_records::features::archive::plan_parts::full(&tree.join(dir)));
-        if l7r_gate_plan::plan::merge_files(&files[0], &files[1], &files[2], plan.as_deref()).code
-            != 0
-        {
-            stops.push(format!("{path} (a side is not JSON)"));
-            continue;
-        }
-        std::fs::copy(&files[1], tree.join(path)).map_err(super::io)?;
-        git(tree, &["add", "--", path])?;
-        done.push(format!("{path} (the record's merge)"));
-    }
-    let _ = std::fs::remove_dir_all(&scratch);
-    Ok(if stops.is_empty() {
-        Ok(done)
-    } else {
-        Err(stops)
-    })
-}
-
 // Resolves every conflict of the stopped merge and gives each file with its rule; or the files that stop, each with why.
 pub fn resolve(tree: &Path, main: &str) -> Result<Result<Vec<String>, Vec<String>>, String> {
     let unmerged = lines(&git(tree, &["diff", "--name-only", "--diff-filter=U"])?.1);
@@ -120,17 +72,7 @@ pub fn resolve(tree: &Path, main: &str) -> Result<Result<Vec<String>, Vec<String
             "no unmerged path: the merge did not start".to_owned()
         ]));
     }
-    let (record, rest): (Vec<String>, Vec<String>) =
-        unmerged.into_iter().partition(|p| carry::record_file(p));
-    let mut kept = match carry::resolve_all(tree, &rest, main, Form::Commit)? {
-        Ok(kept) => kept,
-        Err(stops) => return Ok(Err(stops)),
-    };
-    match records(tree, &record)? {
-        Ok(more) => kept.extend(more),
-        Err(stops) => return Ok(Err(stops)),
-    }
-    Ok(Ok(kept))
+    carry::resolve_all(tree, &unmerged, main, Form::Commit)
 }
 
 // What a merge takes and where, as the failure of its verified end names them.

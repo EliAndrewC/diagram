@@ -78,7 +78,7 @@ fn a_feature_s_task_becomes_a_standalone_one_and_the_rest_stay() {
     put(&common(&root).join("pool-hold.json"), &hold.to_string());
     let d = root.join("specs/9001-x");
     let review = json!({"tasks": {"T05": {"verdict": "CLEAR"}, "T06": {"verdict": "CLEAR"}}});
-    put(&d.join("plan-review.json"), &review.to_string());
+    l7r_records::features::testkit::review(&d, review.to_string());
     let done = moved(&root, &["T5", "9001", "standalone"]);
     assert_eq!(done.code, 0, "{}", done.stderr);
     assert!(done.stdout.contains("9001 T05 -> S3\n"), "{}", done.stdout);

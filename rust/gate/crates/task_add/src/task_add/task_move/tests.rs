@@ -381,7 +381,10 @@ fn world(dir: &TempDir) -> (PathBuf, PathBuf, PathBuf) {
     let blocks = json!({"# Plan": {"sha256": "x"}, "## T02 (why: after T01)": block});
     let tasks = json!({"T02": {"section_sha256": sha, "verdict": "CLEAR", "decisions": [{"id": "T02-D1"}]}});
     let review = json!({"feature": "9001-x", "tasks": tasks, "blocks": blocks});
-    put(&d.join("plan-review.json"), &review.to_string());
+    put(
+        &l7r_records::features::review_record::path(&d),
+        &review.to_string(),
+    );
     put(
         &d.join("queue.txt"),
         "# the queue\nT03,T04 build crates=- files=- waits=T01,T02\n",

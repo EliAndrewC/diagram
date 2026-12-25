@@ -207,12 +207,11 @@ pub fn check(root: &Path) -> Result<Vec<String>, Vec<String>> {
 
 // A conversion's own records in its feature's directory. Make targets write them, so they are in a conversion's scope by path alone;
 // besides these, only the directories of [`FEATURE_RECORD_DIRS`] are. `make task-add` writes the task's line and its plan section, the
-// archiving of finished tasks the two `-done` files, `make procedure-close` the `plan-review.json` row, and `make arbiter-ruled` the
-// row that rules on the close-out's own asks, beside its task or in `rulings/`.
-pub const FEATURE_RECORDS: [&str; 6] = [
+// archiving of finished tasks the two `-done` files, and `make arbiter-ruled` the row that rules on the close-out's own asks, beside
+// its task or in `rulings/`.
+pub const FEATURE_RECORDS: [&str; 5] = [
     "tasks.md",
     "plan.md",
-    "plan-review.json",
     crate::features::archive::PLAN_DONE,
     crate::features::archive::TASKS_DONE,
     crate::features::rulings::OLD,

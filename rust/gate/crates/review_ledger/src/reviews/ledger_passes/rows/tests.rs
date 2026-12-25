@@ -149,9 +149,8 @@ fn a_moved_task_s_review_is_found_in_its_successor_s_record() {
         &json!({}),
     ));
     p.insert("date".to_owned(), json!("2026-12-18"));
-    put(
-        &repo,
-        "specs/901-flow-2/plan-review.json",
+    l7r_records::features::testkit::review(
+        &repo.join("specs/901-flow-2"),
         r#"{"tasks": {"T02": {"reviewed": "2026-12-18"}}}"#,
     );
     put(
@@ -194,7 +193,8 @@ fn a_plan_reviews_record_answers_by_task_or_block() {
         r#"{"tasks": {"T9": {"reviewed": "2026-11-01"}}}"#,
     );
     assert!(in_the_record(&p(unknown, Some("2026-11-01")), &repo).unwrap());
-    let record = |text: &str| put(&repo, "specs/449-x/plan-review.json", text);
+    let record =
+        |text: &str| l7r_records::features::testkit::review(&repo.join("specs/449-x"), text);
     record("{");
     assert!(!in_the_record(&p(task, None), &repo).unwrap());
     record("[1]");

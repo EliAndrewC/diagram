@@ -290,7 +290,7 @@ impl Records {
             }
             None => (feature, None),
         };
-        let path = review_record::place(&l7r_gate_core::spec_dir::dir(repo, &feature));
+        let path = review_record::path(&l7r_gate_core::spec_dir::dir(repo, &feature));
         let rec = self.0.entry(path).or_insert_with_key(|path| {
             std::fs::read_to_string(path)
                 .ok()

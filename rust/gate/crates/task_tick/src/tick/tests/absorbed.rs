@@ -19,7 +19,7 @@ pub(super) fn absorbed(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::Pat
     let review = format!(
         "{{\"tasks\": {{\"T01\": {{\"verdict\": \"CLEAR\", \"section_sha256\": \"{digest}\"}}}}}}"
     );
-    put(&root, "specs/9001-x/plan-review.json", &review);
+    l7r_records::features::testkit::review(&root.join("specs/9001-x"), &review);
     (dir, root, plan)
 }
 
@@ -74,7 +74,7 @@ fn a_task_built_inside_a_host_not_clear_or_with_its_own_section_filled_is_refuse
         "- [x] T01 host\n- [ ] T05 absorbed\n- [ ] T06 left open\n",
     );
     assert_eq!(first(&["T05"])[0].refusal, "");
-    put(&root, "specs/9001-x/plan-review.json", "{}");
+    l7r_records::features::testkit::review(&root.join("specs/9001-x"), "{}");
     let filled = plan.replace("<the place as it should be>", "the wells drawn");
     put(&root, "specs/9001-x/plan.md", &filled);
     let both = first(&["T05"]).remove(0).refusal;
@@ -121,7 +121,7 @@ fn a_task_built_inside_a_section_whose_approach_does_not_name_it_is_refused() {
     let digest = l7r_base::sha256::hex(sec.as_bytes());
     let review =
         serde_json::json!({"tasks": {"T01": {"verdict": "CLEAR", "section_sha256": digest}}});
-    put(&root, "specs/9001-x/plan-review.json", &review.to_string());
+    l7r_records::features::testkit::review(&root.join("specs/9001-x"), &review.to_string());
     let refusal = || first_of(&root, &["T01", "T05"]).remove(1).refusal;
     let said = refusal();
     assert!(said.contains("T05 is built inside T01's section, whose Approach block does not name T05 - in `### T01 Approach` of 9001-x/plan.md answer part A for T05 too"), "{said}");
@@ -151,7 +151,7 @@ fn a_task_built_inside_an_archived_host_closes_and_an_unreadable_plan_raises() {
     let review = format!(
         "{{\"tasks\": {{\"T01\": {{\"verdict\": \"CLEAR\", \"section_sha256\": \"{digest}\"}}}}}}"
     );
-    put(&root, "specs/9001-x/plan-review.json", &review);
+    l7r_records::features::testkit::review(&root.join("specs/9001-x"), &review);
     let ticked = tick(&ask(&root, &d, "T05", "landed in batch"), false, true);
     assert_eq!(ticked.code, 0, "{}", ticked.stderr);
     assert!(ticked
@@ -171,10 +171,7 @@ fn a_task_built_inside_an_archived_host_closes_and_an_unreadable_plan_raises() {
         .remove("T01")
         .unwrap();
     let digest = l7r_base::sha256::hex(sec.as_bytes());
-    put(
-        &root,
-        "specs/9001-x/plan-review.json",
-        &format!("{{\"tasks\": {{\"T01\": {{\"verdict\": \"CLEAR\", \"section_sha256\": \"{digest}\"}}}}}}"),
+    l7r_records::features::testkit::review(&root.join("specs/9001-x"), &format!("{{\"tasks\": {{\"T01\": {{\"verdict\": \"CLEAR\", \"section_sha256\": \"{digest}\"}}}}}}"),
     );
     let mut ro = std::fs::metadata(d.join("plan.md")).unwrap().permissions();
     ro.set_readonly(true);

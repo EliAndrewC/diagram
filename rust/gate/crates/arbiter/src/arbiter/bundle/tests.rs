@@ -21,7 +21,7 @@ fn feature(root: &Path) {
     );
     put(root, "specs/500-f/spec.md", "the spec");
     put(root, "specs/500-f/request.md", "the GM's words");
-    put(root, "specs/500-f/plan-review.json", &json!({"block_reviews": [{"blocks": ["### T1 a"], "verdict": "BLOCKED", "reviewed": "d", "decisions": []}, {"blocks": ["### T1 a"], "verdict": "CLEAR", "reviewed": "d", "decisions": []}]}).to_string());
+    l7r_records::features::testkit::review(&root.join("specs/500-f"), &json!({"block_reviews": [{"blocks": ["### T1 a"], "verdict": "BLOCKED", "reviewed": "d", "decisions": []}, {"blocks": ["### T1 a"], "verdict": "CLEAR", "reviewed": "d", "decisions": []}]}).to_string());
     put(root, "specs/500-f/plan.md", "the plan");
     put(
         root,

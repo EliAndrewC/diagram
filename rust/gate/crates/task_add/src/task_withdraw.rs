@@ -6,7 +6,7 @@
 //   of a closed task already takes, so no reader has a new mark to learn, and the word is a spec's own closing status
 //   (`features::CLOSING`). It gets no `verify: DONE.` line, since nothing was verified.
 // - ITS UNFILLED PLAN STUB REMOVED from plan.md, or from the rolled-over part holding it: the template `make task-add` wrote for
-//   the id, with or without the performance checklist, byte for byte. A section that has been filled in, or one `plan-review.json`
+//   the id, with or without the performance checklist, byte for byte. A section that has been filled in, or one the plan review's record
 //   holds a verdict for, is refused: that task was worked, and it closes by a landing.
 // - WHO AND WHY, one `TaskWithdrawn` line a task in the feature's event log, through the hooks' writer (the tree, the session).
 //

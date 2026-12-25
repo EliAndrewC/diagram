@@ -62,11 +62,7 @@ fn moved_onto_staging(w: &World, removed: bool) -> (String, String, String) {
         })
         .collect();
     let record = serde_json::json!({"feature": "900-flow", "tasks": reviews});
-    put(
-        &moving,
-        &format!("{SPEC}/plan-review.json"),
-        &format!("{record}\n"),
-    );
+    l7r_records::features::testkit::review(&moving.join(SPEC), record.to_string());
     put(&moving, &format!("{TO}/spec.md"), "# Feature 901\n\n**Status**: Draft\n\n## Review history\n\n- Round 1: spec-fidelity FAITHFUL.\n");
     put(&moving, &format!("{TO}/tasks.md"), TO_TASKS);
     put(&moving, &format!("{TO}/plan.md"), TO_PLAN);
@@ -82,11 +78,7 @@ fn moved_onto_staging(w: &World, removed: bool) -> (String, String, String) {
         })
         .collect();
     let record = serde_json::json!({"feature": "901-flow-2", "tasks": {}, "blocks": blocks});
-    put(
-        &moving,
-        &format!("{TO}/plan-review.json"),
-        &format!("{record}\n"),
-    );
+    l7r_records::features::testkit::review(&moving.join(TO), record.to_string());
     // the two features as they stood before the move, their plans reviewed: what the push asks is what the move and the hand-in
     // changed
     git(&moving, &["add", "-A"]);

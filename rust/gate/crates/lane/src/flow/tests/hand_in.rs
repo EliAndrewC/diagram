@@ -86,30 +86,6 @@ fn a_reviewed_task_s_hand_in_carries_no_verdict() {
     assert_eq!(record["tasks"]["T01"]["verdict"], "CLEAR");
 }
 
-// The same of trees handed out before the verdicts left git (S1498), which still bring them in the checked-in record.
-// A new feature's review record, added by the builder's tree and by another task's hand-in before it, stops nothing: both tasks' reviews
-// stand on `staging`, and on `develop` once promoted.
-#[test]
-fn a_hand_in_whose_feature_s_record_staging_added_too_lands_with_both_reviews() {
-    let w = World::new("flow-hand-in-record-added");
-    let record = format!("{SPEC}/plan-review.json");
-    assert!(!w.tree.join(&record).exists());
-    let of = |task: &str| {
-        format!("{{\"tasks\": {{\"{task}\": {{\"verdict\": \"CLEAR\", \"reviewed\": \"2026-12-25\"}}}}}}\n")
-    };
-    filed(&w, &[(&record, &of("T02"))]);
-    put(&w.tree, &record, &of("T01"));
-    handed(&w.hand_in());
-    assert!(w.promote());
-    for tip in [w.tip(STAGING), w.tip(DEVELOP)] {
-        let text = git(&w.root, &["show", &format!("{tip}:{record}")]);
-        assert!(
-            text.contains("\"T01\"") && text.contains("\"T02\""),
-            "{text}"
-        );
-    }
-}
-
 // A task a builder files in its tree with no form asked for is a file, which its hand-in carries: the feature's list is changed by the
 // tick alone, and the task stands open once promoted. A question for the GM that escalation-check has not judged holds neither the filing
 // nor the hand-in (S1530): it stands in the list outside git, and in an old row of the tree's record.
@@ -232,8 +208,10 @@ fn a_hand_in_refused_for_its_plan_review_is_answered_and_ticks_what_its_section_
     let usage = || std::fs::read_to_string(w.common.join("l7r-events/usage/usage.jsonl"));
     assert!(usage().is_err());
     // the review recorded, but the host's Approach names no T02: refused still, for T02 alone
-    let record = format!("{SPEC}/plan-review.json");
-    put(&w.tree, &record, &format!("{}\n", reviewed(&plan, "CLEAR")));
+    l7r_records::features::testkit::review(
+        &w.tree.join(SPEC),
+        reviewed(&plan, "CLEAR").to_string(),
+    );
     let unnamed = w.hand_in();
     assert_eq!(unnamed.code, 2, "{}\n{}", unnamed.stdout, unnamed.stderr);
     let why = "T02 is built inside T01's section, whose Approach block does not name T02";
@@ -241,7 +219,10 @@ fn a_hand_in_refused_for_its_plan_review_is_answered_and_ticks_what_its_section_
     // answered: it names T02, and is reviewed again
     let plan = plan.replace("**one** answered", "**one** answered, for T02 too");
     put(&w.tree, &format!("{SPEC}/plan.md"), &plan);
-    put(&w.tree, &record, &format!("{}\n", reviewed(&plan, "CLEAR")));
+    l7r_records::features::testkit::review(
+        &w.tree.join(SPEC),
+        reviewed(&plan, "CLEAR").to_string(),
+    );
     handed(&w.hand_in());
     // its own line, unknown where no home is set, the hand-in standing all the same
     let line: serde_json::Value = serde_json::from_str(usage().unwrap().trim()).unwrap();
@@ -263,16 +244,14 @@ fn a_hand_in_refused_for_its_plan_review_is_answered_and_ticks_what_its_section_
     assert!(body.contains(says), "{body}");
 }
 
-// The hand-in stops in conflict, and its builder's round 2 of the plan review is recorded while it stands (`make plan-verdict`), the record
-// itself unmerged, before the next `make builder-done`. Its CLEAR is what the tick reads, and the other side's entry stands: a resume that
-// merged the index's sides alone would lose the round, and the tick would refuse T01 as unreviewed. The work also moves a module into
+// The hand-in stops in conflict, and its builder's round 2 of the plan review is recorded while it stands (`make plan-verdict`), before the
+// next `make builder-done`. Its CLEAR is what the tick reads, and another task's verdict stands beside it. The work also moves a module into
 // another crate, its paths alone changed, while `staging` deletes it at the old path: the builder keeps the deletion, and the moved copy
 // left out is not read as the work's own file dropped.
 #[test]
 fn a_hand_in_stopped_in_conflict_goes_on_by_what_its_builder_left_in_the_tree() {
     let w = World::new("flow-hand-in-conflict");
     w.review_by_builder();
-    let path = format!("{SPEC}/plan-review.json");
     let (old, new) = ("rust/a/src/q/kept.rs", "rust/b/src/q/kept.rs");
     let rest: String = (0..20).fold(String::new(), |mut folded, n| {
         let _ = writeln!(folded, "// Line {n}.");
@@ -286,14 +265,11 @@ fn a_hand_in_stopped_in_conflict_goes_on_by_what_its_builder_left_in_the_tree() 
         git(&w.root, &["commit", "-qm", subject]);
         git(&w.root, &["update-ref", STAGING, "HEAD"]);
     };
-    // the record and the module both start from, then another task's review and code on staging meanwhile
-    put(&w.root, &path, "{\"feature\": \"900-flow\"}\n");
+    // the module both start from, then another task's code on staging meanwhile
     put(&w.root, old, &text("crate"));
-    on_staging("a record and the module");
+    on_staging("the module");
     git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
-    let other = serde_json::json!({"blocks": {}, "tasks": {"T02": {"verdict": "CLEAR", "reviewed": "2026-12-20"}}});
     put(&w.root, "a.txt", "theirs\n");
-    put(&w.root, &path, &format!("{other}\n"));
     git(&w.root, &["rm", "-q", "--", old]);
     on_staging("another's, the module retired");
     let plan = "# Plan - feature 900, the flow test's feature\n\n## T01 the flow's first task\n\n### T01 Approach (checklist part A)\n\n1. **one** answered\n";
@@ -301,26 +277,28 @@ fn a_hand_in_stopped_in_conflict_goes_on_by_what_its_builder_left_in_the_tree() 
     put(&w.tree, "a.txt", "mine\n");
     git(&w.tree, &["rm", "-q", "--", old]);
     put(&w.tree, new, &text("l7r_lane"));
-    put(&w.tree, &path, &format!("{}\n", reviewed(plan, "BLOCKED")));
+    let mut round = reviewed(plan, "BLOCKED");
+    round["tasks"]["T02"] = serde_json::json!({"verdict": "CLEAR", "reviewed": "2026-12-20"});
+    l7r_records::features::testkit::review(&w.tree.join(SPEC), round.to_string());
     let said = w.hand_in();
     assert_eq!(said.code, 2, "{}\n{}", said.stdout, said.stderr);
     assert!(said.stderr.contains(new), "{}", said.stderr);
     let status = git(&w.tree, &["status", "--porcelain"]);
-    assert!(status.contains(&format!("UU {path}")), "{status}");
-    // round 2, into the record as it stands in the tree
-    let stands = std::fs::read_to_string(w.tree.join(&path)).unwrap();
-    let mut now: serde_json::Value = serde_json::from_str(&stands).unwrap();
-    let round = reviewed(plan, "CLEAR");
-    now["blocks"] = round["blocks"].clone();
-    now["tasks"]["T01"] = round["tasks"]["T01"].clone();
-    put(&w.tree, &path, &format!("{now}\n"));
+    assert!(status.contains("a.txt"), "{status}");
+    // round 2, written over the record as it stands
+    l7r_records::features::review_record::store(&w.tree.join(SPEC), &round, &{
+        let mut now = reviewed(plan, "CLEAR");
+        now["tasks"]["T02"] = round["tasks"]["T02"].clone();
+        now
+    })
+    .unwrap();
     put(&w.tree, "a.txt", "theirs\nmine\n");
     git(&w.tree, &["add", "--", "a.txt"]);
     git(&w.tree, &["rm", "-q", "--", new]);
     handed(&w.hand_in());
     let tip = w.tip(STAGING);
     assert!(w.ticked_at(&tip, "T01"), "{}", w.tasks_at(&tip));
-    let record = git(&w.root, &["show", &format!("{tip}:{path}")]);
+    let record = l7r_records::features::review_record::text(&w.root.join(SPEC)).unwrap();
     let both = record.contains("\"T02\"") && !record.contains("BLOCKED");
     assert!(both, "{record}");
     let kept = ["ls-tree", "-r", "--name-only", &tip, "--", old, new];

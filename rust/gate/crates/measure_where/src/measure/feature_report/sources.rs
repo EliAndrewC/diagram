@@ -213,7 +213,7 @@ pub fn spec_rounds(text: &str) -> Tally<String> {
     out
 }
 
-// How many recorded plan reviews were BLOCKED: the rounds of the feature's record outside git, else, for a feature reviewed while the record
+// How many recorded plan reviews were BLOCKED: the rounds of the feature's record outside git and of its archived parts, else, for a feature reviewed while the record
 // was checked in, over every version of `plan-review.json` its commits wrote.
 //
 // # Errors
@@ -230,9 +230,14 @@ pub fn plan_blocks(root: &Path, name: &str, shas: &HashSet<&str>) -> Result<usiz
         .first()
         .map(|f| review_record::path(&root.join(f).with_file_name("")));
     if let Some(record) = own.and_then(|p| std::fs::read_to_string(p).ok()) {
-        let record: Value = serde_json::from_str(&record).unwrap_or_default();
-        let rounds = record["block_reviews"].as_array().into_iter().flatten();
-        return Ok(rounds.filter(|r| r["verdict"] == "BLOCKED").count());
+        // `make archive-split` once cut a closed task's rounds out of the record into parts, which it holds no more
+        let texts = files.iter().flat_map(|f| review_parts(&root.join(f)));
+        let blocked = |text: String| {
+            let record: Value = serde_json::from_str(&text).unwrap_or_default();
+            let rounds = record["block_reviews"].as_array().into_iter().flatten();
+            rounds.filter(|r| r["verdict"] == "BLOCKED").count()
+        };
+        return Ok(texts.chain([record]).map(blocked).sum());
     }
     let mut args = vec!["log", "--format=%H", "--"];
     args.extend(files.iter().map(String::as_str));
@@ -243,6 +248,15 @@ pub fn plan_blocks(root: &Path, name: &str, shas: &HashSet<&str>) -> Result<usiz
         }
     }
     Ok(n)
+}
+
+// The texts of the parts beside the record's old place `file`, `archive/plan-review/*.json`.
+fn review_parts(file: &Path) -> Vec<String> {
+    let entries = std::fs::read_dir(file.with_file_name("archive/plan-review"));
+    let paths = entries.into_iter().flatten().flatten().map(|e| e.path());
+    paths
+        .filter_map(|p| std::fs::read_to_string(p).ok())
+        .collect()
 }
 
 // Whether the plan review record at `sha`, at whichever of `files` it stood, holds a BLOCKED verdict.

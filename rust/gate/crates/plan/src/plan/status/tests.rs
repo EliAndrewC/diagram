@@ -28,11 +28,7 @@ fn each_reason_a_feature_owes_a_review() {
         "plan-review-missing"
     );
     let dir = feature(Some(PLAN), None);
-    std::fs::write(
-        l7r_records::features::review_record::place(&dir),
-        "{not json",
-    )
-    .unwrap();
+    l7r_records::features::testkit::review(&dir, "{not json");
     assert_eq!(owed(&dir).unwrap().0, "plan-review-missing");
     assert_eq!(
         owed(&feature(
@@ -116,7 +112,7 @@ fn a_verdict_survives_a_typo_and_nothing_more() {
     ] {
         std::fs::write(dir.join("plan.md"), PLAN_375).unwrap();
         assert!(
-            !std::fs::read_to_string(l7r_records::features::review_record::place(&dir))
+            !std::fs::read_to_string(l7r_records::features::review_record::path(&dir))
                 .unwrap()
                 .contains("plan_text")
         );
@@ -460,7 +456,7 @@ fn reviewed() -> l7r_base::tempdir::Held<std::path::PathBuf> {
 
 fn read_review(dir: &std::path::Path) -> Value {
     serde_json::from_str(
-        &std::fs::read_to_string(l7r_records::features::review_record::place(&dir)).unwrap(),
+        &std::fs::read_to_string(l7r_records::features::review_record::path(&dir)).unwrap(),
     )
     .unwrap()
 }
@@ -486,11 +482,7 @@ fn an_edit_to_one_block_owes_that_block_alone() {
 fn a_record_from_before_the_amendment_covers_the_blocks_it_reviewed() {
     let dir = reviewed();
     let old = json!({"plan_sha256": digest(BLOCKS.as_bytes()), "plan_text": BLOCKS, "verdict": "CLEAR", "decisions": [within()]});
-    std::fs::write(
-        l7r_records::features::review_record::place(&dir),
-        old.to_string(),
-    )
-    .unwrap();
+    l7r_records::features::testkit::review(&dir, old.to_string());
     std::fs::write(
         dir.join("plan.md"),
         BLOCKS.replace("by the lane", "by the pond"),
@@ -506,11 +498,7 @@ fn a_record_from_before_the_amendment_covers_the_blocks_it_reviewed() {
                 .values()
                 .all(|e| e["verdict"] == "CLEAR")
     );
-    std::fs::write(
-        l7r_records::features::review_record::place(&dir),
-        slim.to_string(),
-    )
-    .unwrap();
+    l7r_records::features::testkit::review(&dir, slim.to_string());
     assert!(owed(&dir).unwrap().1.contains("Wave 2 (T02)"));
     std::fs::write(
         dir.join("plan.md"),
@@ -637,7 +625,7 @@ fn plan_delta_and_a_tick_owe_a_removed_stub_block_alike() {
         None,
     )
     .unwrap();
-    let path = l7r_records::features::review_record::place(&dir);
+    let path = l7r_records::features::review_record::path(&dir);
     let mut review: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
     review["blocks"]["### T02 (<why: the finding or measurement that files it>)"] =
         json!({"sha256": digest(b"a stub"), "verdict": "CLEAR"});

@@ -284,7 +284,7 @@ fn a_task_that_is_a_file_moves_as_one() {
         let sha = l7r_base::sha256::hex(was.as_bytes());
         review["tasks"][t] = json!({"section_sha256": sha, "verdict": "CLEAR"});
     }
-    put(&d.join("plan-review.json"), &review.to_string());
+    l7r_records::features::testkit::review(&d, review.to_string());
     let queue = read(&d.join("queue.txt"));
     put(
         &d.join("queue.txt"),
@@ -371,7 +371,7 @@ fn a_general_feature_s_tasks_become_standalone_but_a_held_one() {
     }
     put(&d.join("tasks.md"), "# Tasks\n\n- [ ] T10 a line\n");
     let review = json!({"tasks": {"T07": {"verdict": "CLEAR"}, "T09": {"verdict": "CLEAR"}}});
-    put(&d.join("plan-review.json"), &review.to_string());
+    l7r_records::features::testkit::review(&d, review.to_string());
     let common = l7r_base::layout::common_dir(&root).unwrap();
     let trees = json!({"trees": [
         {"tree": "/x/b1", "feature": "9001-x", "tasks": ["T09"], "since": ""},

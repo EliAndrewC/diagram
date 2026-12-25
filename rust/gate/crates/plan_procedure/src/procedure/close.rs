@@ -1,5 +1,5 @@
 // `make procedure-close F=<feature> T=<task> FORMAT=<verdict file> TRIAGE=<claims-triage reply>` records the close-out of a task
-// whose procedure replaces the plan review. Its row in the feature's `plan-review.json` (`"as": "procedure"`, CLEAR, the evidence
+// whose procedure replaces the plan review. Its row in the feature's plan review record (`"as": "procedure"`, CLEAR, the evidence
 // paths beside it) then stands where a plan review's verdict would. Each piece of evidence is checked first; a refusal names what
 // is missing and writes nothing, and there is no escape from it.
 //

@@ -26,11 +26,9 @@ mod inside;
 pub use inside::{box_suffix, builds, built_inside, built_inside_box, carried, Host};
 mod lint;
 pub use lint::red_exit_unrouted;
-mod merge;
 mod once;
 mod procedure;
 pub mod questions;
-pub use merge::{merge_carried, merge_files, Carried};
 mod record;
 pub use {
     bundle::rounds_of,
@@ -658,7 +656,7 @@ fn push_holds(root: &Path, range: &str, batch: Option<&str>) -> Vec<Value> {
 }
 
 // The usage line `answer` gives for words it does not take, the three verbs `l7r_gate_plan_procedure` answers above it among them.
-pub(super) const USAGE: &str = "usage: l7r-gate plan owed <dir> | push [range] | merge-record <base> <ours> <theirs> | record | record-task | record-blocks | delta | archive | slim | decide | decided | section-sha | split <feature> | plan-split <feature> | section <feature> <task[,task]> [--cited] (or a heading's opening text in place of the tasks) | arbiter-accept | approach | door | engine-edit | procedure-close <feature> <task> <format> <triage> [<ruled trigger>] | procedure-take <feature> <task> | procedure-apply <ident> <verdict>\n";
+pub(super) const USAGE: &str = "usage: l7r-gate plan owed <dir> | push [range] | record | record-task | record-blocks | delta | archive | slim | decide | decided | section-sha | split <feature> | plan-split <feature> | section <feature> <task[,task]> [--cited] (or a heading's opening text in place of the tasks) | arbiter-accept | approach | door | engine-edit | procedure-close <feature> <task> <format> <triage> [<ruled trigger>] | procedure-take <feature> <task> | procedure-apply <ident> <verdict>\n";
 
 #[expect(
     clippy::too_many_lines,
@@ -792,13 +790,6 @@ fn answer(
                 _ => once::held(|| plan_delta(&dir, out_root, env)),
             }
         }
-        // Git's merge driver for the record: `%O %A %B`, the merge written to `%A`.
-        ("merge-record", 4) => merge::merge_files(
-            Path::new(&words[1]),
-            Path::new(&words[2]),
-            Path::new(&words[3]),
-            None,
-        ),
         ("owed", 2) => match owed(Path::new(&words[1])) {
             Some((rule, reason)) => reply(format!("{rule}\t{reason}\n"), String::new(), 1),
             None => said(""),

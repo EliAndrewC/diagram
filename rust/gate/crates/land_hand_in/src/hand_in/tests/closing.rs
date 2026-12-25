@@ -101,7 +101,7 @@ fn closes_out(tag: &str, more: &str, home: &str) {
     for d in ["449-x", "450-y"] {
         let row = "{\"verdict\": \"CLEAR\", \"as\": \"procedure\"}";
         let text = format!("{{\"tasks\": {{\"T1\": {row}, \"{own}\": {row}}}}}\n");
-        put(&tree, &format!("specs/{d}/plan-review.json"), &text);
+        l7r_records::features::testkit::review(&tree.join("specs").join(d), &text);
     }
     let closed = hand_in(
         (home, &own),

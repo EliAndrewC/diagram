@@ -35,7 +35,7 @@ fn a_rolled_over_plan_s_stub_is_taken_from_its_part() {
     let review = format!(
         "{{\"tasks\": {{\"T01\": {{\"verdict\": \"CLEAR\", \"section_sha256\": \"{digest}\"}}}}}}"
     );
-    put(&root, "specs/9001-x/plan-review.json", &review);
+    l7r_records::features::testkit::review(&root.join("specs/9001-x"), &review);
     let parts = l7r_records::features::archive::plan_parts::write(&d).unwrap();
     assert!(!std::fs::read_to_string(d.join("plan.md"))
         .unwrap()

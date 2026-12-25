@@ -1023,8 +1023,8 @@ if (closeWrote) {
 // RECORDED IS SAID ONLY ONCE FILED (495 T67): trial 9 (495 T62, 2026-12-20) ended `recorded` with staging unmoved, its filing refused by
 // the audit-register check, as no audit entry named the new date's figures directory. So a refused filing stops the close-out as any
 // other step does, and the figures step writes the trial's line, its figures' path whole, under the trials' audit entry. Its number
-// is the task line's own: read from the last figures file, trial 9 was written as 8. The claims records and the feature's
-// plan-review.json, which trials 9 and 10 left uncommitted under COMMITTED=1, are committed first, a step of their own.
+// is the task line's own: read from the last figures file, trial 9 was written as 8. The claims records,
+// which trials 9 and 10 left uncommitted under COMMITTED=1, are committed first, a step of their own.
 // ONE FILING (500 T46): each verdict-apply filed its own commit, a median of 96 s over 87 filings to 2026-12-23, so a close-out of five applies
 // waited on five. Their commits now stand in the tree and go up here together. One goes up before: `make task-add` in this tree files
 // its HEAD, so a fix round's builder is briefed off a `staging` that holds the applies before it. A close-out that stops leaves its
@@ -1063,13 +1063,13 @@ if (CONVERSION) {
   }
   figures = fig.path
 }
-const RECORDS = `docs/process/claims-index.json docs/process/claims-blocks.json $(find specs -path "*/${F}-*/plan-review.json")`
+const RECORDS = 'docs/process/claims-index.json docs/process/claims-blocks.json'
 const handIn = `make builder-done T=${ownT} F=${ownF} MSG="<its subject>"`
 // 9. THE TREE FREED (500 T06): make procedure-take held the pool tree it ran in for this close-out
 // (builder_tree/close_out.rs), so no handout took it and no release parked it mid-run; filed, the hold is dropped. A tree it never
 // held (the coordinator's) gives a quiet line; the pool's own hold of the tree, a held task's, stands.
 const end = await stepsOf([
-  ['records', `Run: cd ${TREE} && git add -- ${RECORDS}${beside ? ` ':(glob)docs/records/measurements/*/citation-trials/${ID}.md' ${TRIAL}` : ''}${commits(`{ git diff --cached --quiet -- ${RECORDS} || git commit -m "${F} ${T}: its close-out's claims and review records" -- ${RECORDS}; }`)}\nNothing printed is a clean run: nothing was left to commit.`, 8],
+  ['records', `Run: cd ${TREE} && git add -- ${RECORDS}${beside ? ` ':(glob)docs/records/measurements/*/citation-trials/${ID}.md' ${TRIAL}` : ''}${commits(`{ git diff --cached --quiet -- ${RECORDS} || git commit -m "${F} ${T}: its close-out's claims records" -- ${RECORDS}; }`)}\nNothing printed is a clean run: nothing was left to commit.`, 8],
   ...(AS ? [] : [
     ['filing', `Run: cd ${TREE} && ${based(idents('--of-whole'))} && make file-staged COMMITTED=1\nReturn the first line make file-staged printed in line. Where it exits non-zero, return ok false, the line that says it STOPPED or refused in line, and every reason it printed in text.`, 8],
     ['free', `Run: cd ${TREE} && make procedure-free F=${F} T=${T}\nReturn its last line in line.`, 9],

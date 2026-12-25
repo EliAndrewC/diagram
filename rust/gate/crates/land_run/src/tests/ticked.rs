@@ -12,7 +12,7 @@ fn lane_43(tag: &str) -> Fx {
     put(&fx.root, "specs/450-y/plan.md", PLAN);
     let review =
         format!("{{\"plan_sha256\": \"{PLAN_SHA}\", \"verdict\": \"CLEAR\", \"decisions\": []}}\n");
-    put(&fx.root, "specs/450-y/plan-review.json", &review);
+    l7r_records::features::testkit::review(&fx.root.join("specs/450-y"), &review);
     put(
         &fx.root,
         "specs/450-y/tasks.md",
@@ -126,7 +126,7 @@ fn a_lane_batch_whose_boxes_are_ticked_in_an_archive_part_lands_tickless() {
     put(&fx.root, "specs/450-y/plan.md", PLAN);
     let review =
         format!("{{\"plan_sha256\": \"{PLAN_SHA}\", \"verdict\": \"CLEAR\", \"decisions\": []}}\n");
-    put(&fx.root, "specs/450-y/plan-review.json", &review);
+    l7r_records::features::testkit::review(&fx.root.join("specs/450-y"), &review);
     put(
         &fx.root,
         "specs/450-y/tasks.md",

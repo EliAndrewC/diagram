@@ -54,10 +54,6 @@
       "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named"
     },
     {
-      "file": "rust/guard/shared/lane_facts/Cargo.toml",
-      "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named"
-    },
-    {
       "file": "rust/guard/shared/paths/Cargo.toml",
       "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named"
     },

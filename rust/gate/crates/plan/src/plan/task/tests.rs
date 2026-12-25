@@ -12,7 +12,6 @@ use super::{
     resolve, touched_features,
 };
 use crate::checks::scratch;
-use l7r_records::features::review_record::FILE as RECORD;
 
 fn activate(root: &Path) {
     std::fs::create_dir_all(root.join(".tooling")).unwrap();
@@ -55,7 +54,7 @@ fn a_check_waits_for_its_task_s_decisions() {
     .unwrap();
     assert!(decision_refusal(&root).contains("T05: its plan section"));
     std::fs::write(dir.join("plan.md"), PLAN_TASKS).unwrap();
-    std::fs::remove_file(l7r_records::features::review_record::place(&dir)).unwrap();
+    std::fs::remove_file(l7r_records::features::review_record::path(&dir)).unwrap();
     let sha = digest(task_sections(PLAN_TASKS)["T05"].as_bytes());
     record_task(
         &dir,
@@ -174,12 +173,9 @@ fn the_push_judges_every_touched_feature_with_a_tick_at_head() {
             ("specs/004-d".to_owned(), "plan-missing")
         ]
     );
-    std::fs::write(
-        no_review.join("plan-review.json"),
-        current(&[], "CLEAR", PLAN).to_string(),
-    )
-    .unwrap();
-    assert!(push_owed(&root, &range, "HEAD")
+    // the record is read as it stands, outside git, whatever the commit pushed
+    l7r_records::features::testkit::review(&no_review, current(&[], "CLEAR", PLAN).to_string());
+    assert!(!push_owed(&root, &range, "HEAD")
         .iter()
         .any(|(f, ..)| f == "specs/001-a"));
     std::fs::create_dir_all(root.join("specs/005-e")).unwrap();
@@ -474,7 +470,7 @@ fn a_heading_that_names_a_ticked_task_leaves_none_of_its_own_section_behind() {
     )
     .unwrap();
     // the block's own entry made stale, as a merge that keeps an older verdict on the unfilled stub's text makes it
-    let path = l7r_records::features::review_record::place(&dir);
+    let path = l7r_records::features::review_record::path(&dir);
     let mut review: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
     review["blocks"]["### T02 Approach (checklist part A)"]["sha256"] =

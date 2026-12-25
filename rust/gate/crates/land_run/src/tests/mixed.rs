@@ -18,7 +18,7 @@ fn several(tag: &str, names: &[&str]) -> Fx {
         let review = format!(
             "{{\"plan_sha256\": \"{PLAN_SHA}\", \"verdict\": \"CLEAR\", \"decisions\": []}}\n"
         );
-        put(&fx.root, &format!("{d}/plan-review.json"), &review);
+        l7r_records::features::testkit::review(&fx.root.join(&d), &review);
     }
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "further features"]);

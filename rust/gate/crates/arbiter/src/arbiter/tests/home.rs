@@ -76,7 +76,7 @@ fn a_trigger_naming_its_feature_by_path_is_refused_and_nothing_is_written() {
         "round:spec-fidelity|plan:specs/999-x#T01@3: round:spec-fidelity|plan:specs/999-x#T01@3 names no feature",
     );
     assert!(rows(&root).is_empty());
-    assert!(!d.join("plan-review.json").exists());
+    assert!(!l7r_records::features::review_record::path(&d).exists());
 }
 
 // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruled_in_named_feature.

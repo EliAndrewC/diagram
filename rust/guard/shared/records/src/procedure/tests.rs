@@ -16,7 +16,6 @@ fn a_conversion_s_own_records_are_its_feature_s_and_the_two_triages() {
         [
             "specs/9001-x/tasks.md",
             "specs/9001-x/plan.md",
-            "specs/9001-x/plan-review.json",
             "specs/9001-x/plan-done.md",
             "specs/9001-x/tasks-done.md",
             "specs/9001-x/arbiter.jsonl",
@@ -36,7 +35,7 @@ fn a_conversion_s_own_records_are_its_feature_s_and_the_two_triages() {
     for dir in ["specs/open/features/9001-x", "specs/closed/features/9001-x"] {
         let listed = conversion_records(dir);
         assert_eq!(listed[0], format!("{dir}/tasks.md"));
-        assert_eq!(listed[9], format!("{dir}/archive/"));
+        assert_eq!(listed[8], format!("{dir}/archive/"));
         assert!(listed.iter().all(|r| is_conversion_record("9001-x", r)));
     }
 }
@@ -76,7 +75,6 @@ fn a_file_under_a_records_directory_is_a_record() {
 fn the_standalone_tasks_records_are_a_standalone_conversion_s() {
     let of = |p: &str| is_conversion_record("standalone-tasks", p);
     for p in [
-        "specs/open/standalone-tasks/plan-review.json",
         "specs/open/standalone-tasks/arbiter.jsonl",
         "specs/open/standalone-tasks/S12.md",
         "specs/closed/standalone-tasks/S7.md",
@@ -86,8 +84,9 @@ fn the_standalone_tasks_records_are_a_standalone_conversion_s() {
     }
     for p in [
         "specs/open/standalone-tasks/notes.md",
-        "specs/open/standalone-tasks-old/plan-review.json",
-        "specs/9001-x/plan-review.json",
+        "specs/open/standalone-tasks/plan-review.json",
+        "specs/open/standalone-tasks-old/arbiter.jsonl",
+        "specs/9001-x/arbiter.jsonl",
         "specs/open/features/9001-x/tasks/F9001.T1.md",
     ] {
         assert!(!of(p), "{p}");

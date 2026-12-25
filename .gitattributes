@@ -18,10 +18,6 @@ docs/records/claims-section-words.jsonl merge=union
 # rule in either layout, specs/<feature>/ or specs/open/features/<feature>/, and no file outside specs/ has one of these names
 # the notes a check listed and did not file (451 T229): every clone's recording command appends, so union keeps both sides' lines
 noted.jsonl merge=union
-# a plan review record (451 T256): every carry-over of a worktree's task conflicted here and was merged by hand as JSON; the driver,
-# `l7r-gate plan merge-record`, merges it three-way keeping both sides' entries, defined in the clone's git config by
-# scripts/sync-with-main.sh (a driver's command is local config); undefined, git's text merge runs as before
-plan-review.json merge=plan-review
 # a feature's tasks list (461 T240): the pulls of main (scripts/sync-with-main.sh) define the `tasks` driver, the carry's tasks.md rules
 # (`l7r-gate land --merge-tasks`), so a tick's archived boxes and newly filed ones at the same end merge; every other merge: text
 tasks.md merge=tasks

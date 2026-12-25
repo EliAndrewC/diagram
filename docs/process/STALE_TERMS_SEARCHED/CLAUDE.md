@@ -10,7 +10,7 @@ Before a later spec round, the old value of a change is searched for
 - `touched_words_alone`: an old value is a word the change touched, never one only wrapped onto another line.
 - `criterion_left_behind`: a success criterion citing a requirement the change rewrote, itself untouched, is a candidate.
 - `rewritten_line_spared`: a line the same change rewrote from one already about the subject is none.
-- `records_not_searched`: the GM's request files, `research.md`, `measurements.json`, `plan-review.json` and its archived parts,
+- `records_not_searched`: the GM's request files, `research.md`, `measurements.json`, a plan review's archived parts,
   `measure/`, the Review history and a `verify:` note yield none. Every other text file is searched.
 - `reason_passes`: `STALE_TERMS_OK="<why they stand>"` in the prompt sends the round where the candidates were read and are not stale.
   With no reason it is refused.

@@ -59,7 +59,7 @@ pub(super) fn world(tag: &str, log: &[String]) -> (l7r_base::tempdir::Held<PathB
         held(r);
     }
     put(&repo, "docs/records/review-ledger.md", HEAD);
-    put(&repo, "specs/449-x/plan-review.json", &json!({"tasks": {"T6": {"reviewed": "2026-11-01"}}, "blocks": {"b": {"reviewed": "2026-11-02"}, "c": 1}}).to_string());
+    l7r_records::features::testkit::review(&repo.join("specs/449-x"), &json!({"tasks": {"T6": {"reviewed": "2026-11-01"}}, "blocks": {"b": {"reviewed": "2026-11-02"}, "c": 1}}).to_string());
     put(
         &repo,
         "specs/449-x/implementation-check.md",

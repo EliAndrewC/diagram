@@ -186,3 +186,11 @@
 - **Measurements**:
   - `measurements/2026-12-25/s1468-past-applies/`: 2,333 applies that resolved a conflict, 2026-12-02 to 2026-12-25; of those compared on their
     landed commits, 1 of 26 prose merges and 1 of 67 task-line merges lost an edit, and none of any other kind.
+
+## The plan review record is carried no more (2026-12-25, S1518)
+
+- **Weighed**: whether `make carry` still merges a `plan-review.json` both sides added to, once `PLAN_REVIEWED_BEFORE_TICK.one_record_every_tree`
+  put the verdicts outside git and the trees handed out before it had handed in.
+- **Taken**: `conflict_ruled_or_stopped` names the task list alone. No commit carries a verdict, so the record's merge has nothing to merge.
+- **Rejected**: keeping the merge for a late file: none is left to come, and a conflict in one stops the carry, which names it.
+- **Reopens**: a carry stops on a `plan-review.json`.

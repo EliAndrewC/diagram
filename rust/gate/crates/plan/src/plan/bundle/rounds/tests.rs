@@ -60,7 +60,7 @@ fn t87_s_fifth_round_names_the_four_before() {
         ],
         "tasks": {"T87": {"section_sha256": "0".repeat(64), "verdict": "CLEAR"}},
     });
-    std::fs::write(dir.join("plan-review.json"), review.to_string()).unwrap();
+    l7r_records::features::testkit::review(&dir, review.to_string());
     let text = earlier(&task_prompt(&dir, &out, "T87").unwrap());
     assert!(!text.contains("every block here is new"), "{text}");
     let fourth = text.contains("- round 4, 2026-11-22, CLEAR: 1 decision(s), every one within");
@@ -78,7 +78,7 @@ fn t87_s_fifth_round_names_the_four_before() {
     let other = "### T90\n\n- round 1, undated, BLOCKED: 0 decision(s), every one within";
     let both = text.contains("### T87\n\n- round 1,") && text.contains(other);
     assert!(both, "{text}");
-    std::fs::write(dir.join("plan-review.json"), "{}").unwrap();
+    l7r_records::features::testkit::review(&dir, "{}");
     let text = earlier(&task_prompt(&dir, &out, "T87").unwrap());
     let untouched = !text.contains("The rounds before") && text.contains("every block here is new");
     assert!(untouched, "{text}");

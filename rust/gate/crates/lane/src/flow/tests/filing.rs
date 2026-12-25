@@ -159,8 +159,8 @@ fn a_tick_filed_after_its_record_waited_stands_on_staging_alone() {
         said.stdout
     };
     let row = "{\"tasks\": {\"T09\": {\"verdict\": \"CLEAR\", \"as\": \"procedure\"}}}\n";
-    let record = format!("{SPEC}/plan-review.json");
-    let said = file(&[(&record, row), ("docs/process/claims-index.json", "{}\n")]);
+    l7r_records::features::testkit::review(&c.join(SPEC), row);
+    let said = file(&[("docs/process/claims-index.json", "{}\n")]);
     assert!(said.contains("not put onto develop at once"), "{said}");
     let ticked = format!("{tasks}- [x] T09 a close-out\n");
     let said = file(&[(&rel, &ticked)]);
@@ -294,12 +294,12 @@ const LIBS: [(&str, &str); 6] = [
     ),
 ];
 
-// A MERGE UNDER `staging` WHOSE TWO SIDES BOTH CHANGE plan-review.json STARTS NO CARGO. git runs the record's merge driver, the launcher,
+// A MERGE UNDER `staging` WHOSE TWO SIDES BOTH CHANGE A KEYED FILE STARTS NO CARGO. git runs the file's merge driver, the launcher,
 // in a scratch tree, which has no build: asked for one there, cargo would build the whole gate, so the build that started the merge does it. The merge
 // is that of a change put onto `develop` (`make develop-fix`) with a `staging` further on.
 // The launcher stands beside the world's stand-in, under a name of its own, and its cargo is a fake that says it was called.
 #[test]
-fn a_merge_under_staging_of_plan_review_json_compiles_nothing() {
+fn a_merge_under_staging_of_a_keyed_file_compiles_nothing() {
     let w = World::new("flow-filing-merge");
     let c = &w.coordinator;
     let by = l7r_lane::tiers::By {
@@ -328,30 +328,23 @@ fn a_merge_under_staging_of_plan_review_json_compiles_nothing() {
         put(c, path, text);
     }
     l7r_gate_core::write_executable(&c.join(launcher), LAUNCHER);
-    put(
-        c,
-        ".gitattributes",
-        "specs/*/plan-review.json merge=plan-review\n",
-    );
+    let record = "docs/process/claims-index.json";
+    put(c, ".gitattributes", &format!("{record} merge=keyed\n"));
     let driver = format!(
-        "L7R_GATE_STALE_OK=1 L7R_GATE_STARTED='{}' L7R_GATE_CARGO='{}' L7R_GATE_TARGET='{}' {launcher} plan merge-record %O %A %B",
+        "L7R_GATE_STALE_OK=1 L7R_GATE_STARTED='{}' L7R_GATE_CARGO='{}' L7R_GATE_TARGET='{}' {launcher} land --merge-keyed %O %A %B %P",
         at("started/l7r-gate"),
         at("cargo"),
         at("target")
     );
-    git(
-        &w.root,
-        &["config", "merge.plan-review.driver", driver.as_str()],
-    );
-    let record = format!("{SPEC}/plan-review.json");
+    git(&w.root, &["config", "merge.keyed.driver", driver.as_str()]);
     let commit = |row: &str| {
-        put(c, &record, &format!("{{\"tasks\": {{{row}}}}}\n"));
+        put(c, record, &format!("{{\"tasks\": {{{row}}}}}\n"));
         git(c, &["add", "-A"]);
-        git(c, &["commit", "-qm", "a review recorded"]);
+        git(c, &["commit", "-qm", "a claim checked"]);
         git(c, &["rev-parse", "HEAD"])
     };
     let base = commit("");
-    // `staging` holds a row the change lacks, and the change adds one, so the merge has two sides of the record
+    // `staging` holds a row the change lacks, and the change adds one, so the merge has two sides of the file
     let staged = commit("\"T08\": {\"verdict\": \"CLEAR\"}");
     git(&w.root, &["update-ref", STAGING, &staged]);
     git(&w.root, &["update-ref", DEVELOP, &base]);
@@ -362,7 +355,7 @@ fn a_merge_under_staging_of_plan_review_json_compiles_nothing() {
     assert!(!out.join("called").exists(), "{put:?}");
     assert!(put.is_ok(), "{put:?}");
     let merged = std::fs::read_to_string(out.join("merged")).unwrap_or_default();
-    assert!(merged.contains("merge-record"), "{put:?}");
+    assert!(merged.contains("--merge-keyed"), "{put:?}");
 }
 
 // A TASK TICKED IN A FEATURE WITH NO PLAN REVIEW, FILED: `staging` holds the feature back and `develop` never takes the tick, where the

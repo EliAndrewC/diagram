@@ -39,7 +39,6 @@ mod page;
 mod phases;
 mod plan;
 mod procedure;
-mod record;
 mod regenerated;
 mod relocated;
 mod scratch;

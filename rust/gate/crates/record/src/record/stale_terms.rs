@@ -22,12 +22,11 @@ use crate::Reply;
 // Files whose old values are right to stand: `research.md` keeps the value that was tested, and when it was searched too, 16 of
 // 18 candidates were false.
 // PROCESS: STALE_TERMS_SEARCHED.records_not_searched
-const SKIP_NAMES: [&str; 5] = [
+const SKIP_NAMES: [&str; 4] = [
     "request.md",
     "gm-request.md",
     "research.md",
     "measurements.json",
-    "plan-review.json",
 ];
 const SKIP_DIR: &str = "measure";
 const COMMON: &str = "the and for that this with from are was were has have had not but its their they them then than into onto over each when where which while will would should could may must can one two all any more most some such only also both here there what how why who does did done being been same other after before under between against about";
@@ -204,7 +203,7 @@ fn skipped(name: &str) -> bool {
     let path = Path::new(name);
     let last = path.file_name().unwrap_or_default().to_string_lossy();
     SKIP_NAMES.contains(&last.as_ref())
-        // the closed entries of plan-review.json, split into parts, are skipped as the whole file is
+        // a plan review's archived parts, its reviewers' own text
         || name.contains("archive/plan-review/")
         // a split request's parts, skipped as request.md is
         || path.parent().is_some_and(|p| p.ends_with("request"))

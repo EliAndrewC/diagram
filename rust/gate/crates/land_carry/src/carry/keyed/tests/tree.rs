@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::git;
 
-use super::super::super::{ident_json, refs_ident, words, PAGE, RECORD};
+use super::super::super::{ident_json, refs_ident, words, PAGE};
 use super::super::{is_keyed, merged};
 
 fn root() -> PathBuf {
@@ -59,7 +59,7 @@ const NO_RULE_NEEDED: [(&str, &str); 14] = [
 ];
 
 // The other files a person writes, or a migration wrote once: named one by one.
-const BY_HAND: [&str; 45] = [
+const BY_HAND: [&str; 46] = [
     ".cargo/config.toml",
     ".claude/issue-watch.json",
     ".claude/settings.json",
@@ -98,6 +98,7 @@ const BY_HAND: [&str; 45] = [
     "research/to-download.state.json",
     "scripts/container/chromium.pin",
     "scripts/container/onnxruntime.pin",
+    "scripts/container/sccache.pin",
     "scripts/gates/closed-before-375.txt",
     "scripts/gates/last-run/make",
     "scripts/gates/room_table.json",
@@ -109,13 +110,11 @@ const BY_HAND: [&str; 45] = [
 
 // Whether a rule of the carry merges `path`, or writes it again: prose and Rust by words, records by key or by line.
 fn ruled(path: &str) -> bool {
-    let name = path.rsplit('/').next().unwrap_or(path);
     is_keyed(path)
         // a shell program is a person's, merged as text or stopped
         || path.ends_with(".sh")
         || path.ends_with(".jsonl")
         || path == PAGE
-        || name == RECORD
         || refs_ident(path).is_some()
         || ident_json(path).is_some()
         || words::kind(path).is_some()

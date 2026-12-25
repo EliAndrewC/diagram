@@ -58,11 +58,6 @@ fn world(dir: &TempDir) -> std::path::PathBuf {
     let review = json!({"feature": "498-real", "tasks": {"T04": {"section_sha256": sha}, "T05": {"section_sha256": "stale"}}, "blocks": {}});
     put(
         &root,
-        "specs/498-real/plan-review.json",
-        &review.to_string(),
-    );
-    put(
-        &root,
         "specs/498-real/queue.txt",
         "T04 fix crates=- files=docs/a.md waits=477:T01\n",
     );
@@ -102,6 +97,7 @@ fn world(dir: &TempDir) -> std::path::PathBuf {
         git(&root, &["config", key, value]).unwrap();
     }
     committed(&root);
+    l7r_records::features::testkit::review(&root.join("specs/498-real"), &review.to_string());
     put(
         &root,
         ".git/pool-hold.json",

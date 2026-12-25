@@ -13,7 +13,7 @@ use crate::checks::scratch;
 
 fn read(dir: &std::path::Path) -> Value {
     serde_json::from_str(
-        &std::fs::read_to_string(l7r_records::features::review_record::place(&dir)).unwrap(),
+        &std::fs::read_to_string(l7r_records::features::review_record::path(&dir)).unwrap(),
     )
     .unwrap()
 }
@@ -94,7 +94,7 @@ fn recording_declines_without_the_reviewer_and_refuses_what_it_cannot_trust() {
         None
     ))
     .contains("no plan.md"));
-    assert!(!l7r_records::features::review_record::place(&dir).exists());
+    assert!(!l7r_records::features::review_record::path(&dir).exists());
     let out = record(
         &dir,
         &json!({"plan_sha256": digest(PLAN.as_bytes()), "decisions": [narrow_bad()]}),
@@ -295,7 +295,7 @@ fn a_verdict_s_free_text_is_written_in_the_house_style_its_keys_as_given() {
     assert_eq!(house_style(None), None);
 }
 
-// A British spelling left in plan-review.json fails the style check, so the id, a straight-quoted word (that check holds straight
+// A British spelling left in the record fails the style check, so the id, a straight-quoted word (that check holds straight
 // quotes only in a prose file) and a nested list are written in the house style, a curly quotation and a code span as given.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
@@ -313,7 +313,7 @@ fn a_recorded_verdict_is_written_in_the_house_style_its_id_and_straight_quotes_t
     )
     .unwrap();
     let written =
-        std::fs::read_to_string(l7r_records::features::review_record::place(&dir)).unwrap();
+        std::fs::read_to_string(l7r_records::features::review_record::path(&dir)).unwrap();
     let got = &read(&dir)["decisions"][0];
     assert_eq!(got["id"], "D9r residual: the old behavior - kept");
     assert_eq!(

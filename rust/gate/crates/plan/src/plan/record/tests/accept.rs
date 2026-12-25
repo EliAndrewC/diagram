@@ -139,7 +139,10 @@ fn the_question_names_its_scope_and_an_archived_section_clears_nothing() {
     .unwrap();
     let got = arbiter_accept(&dir, trigger, None).unwrap();
     assert!(got.blocks.is_empty() && got.tasks.is_empty() && !got.whole);
-    assert!(!dir.join("plan-review.json").exists() || read(&dir).get("tasks").is_none());
+    assert!(
+        !l7r_records::features::review_record::path(&dir).exists()
+            || read(&dir).get("tasks").is_none()
+    );
     // a task of this feature with no section anywhere is judged by the plan-stage review, as `plan decided` reads it: the whole
     // plan
     std::fs::write(
@@ -184,7 +187,7 @@ fn a_task_this_feature_does_not_hold_clears_nothing() {
             got.blocks.is_empty() && got.tasks.is_empty() && !got.whole,
             "{trigger}: {got:?}"
         );
-        assert!(!dir.join("plan-review.json").exists());
+        assert!(!l7r_records::features::review_record::path(&dir).exists());
     }
     // ...and a task archived in tasks-done.md is still this feature's
     std::fs::write(

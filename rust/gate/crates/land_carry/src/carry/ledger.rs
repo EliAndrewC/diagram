@@ -3,7 +3,7 @@
 // Such a file never conflicts, so no rule of the carry would see it; and where both sides changed one place, union writes ours' lines and
 // then theirs', a line both hold among them twice. In the ledger that repeats rows both sides hold, and base rows that stood between
 // the commit's additions. So the pick runs with union's driver failing ([`NO_UNION`]; git asks a driver named in its config before its
-// built-in one of that name, and the file then stops unmerged with its three stages), as it runs with the plan review record's, and a
+// built-in one of that name, and the file then stops unmerged with its three stages), and a
 // union file both sides changed is merged here:
 //
 // - the ledger by its rows ([`merged`]): the clone's text whole, less the rows the commit removed, then the rows the commit added that

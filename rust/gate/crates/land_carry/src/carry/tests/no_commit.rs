@@ -9,7 +9,7 @@ use super::super::super::tests::has;
 use super::super::super::unfinished::asked;
 use super::super::apply::{apply, left, verified, Applied};
 use super::super::Form;
-use super::{cli, commit, git, record, trees, with_line, REVIEW, TASKS_MD};
+use super::{cli, commit, git, trees, with_line, TASKS_MD};
 
 // The exit, stdout and stderr of the no-commit apply of `from`'s HEAD onto `root` through the command line.
 fn applied(root: &Path, from: &Path) -> (i32, String, String) {
@@ -145,7 +145,7 @@ fn an_empty_apply_verifies_with_nothing_staged() {
 #[test]
 fn the_carry_s_rules_resolve_a_no_commit_apply_s_conflicts() {
     // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
-    // each side adds an Occasions line after the same line, and a verdict to the record
+    // each side adds an Occasions line after the same line
     let (_dir, root, builder) = trees("apply-rules");
     commit(
         &builder,
@@ -153,23 +153,18 @@ fn the_carry_s_rules_resolve_a_no_commit_apply_s_conflicts() {
         &[
             ("rust/detect.rs", "fn detect() {}\n"),
             (TASKS_MD, &with_line("T05")),
-            (REVIEW, &record(Some("T05"))),
         ],
     );
-    commit(
-        &root,
-        "T06 here first",
-        &[
-            (TASKS_MD, &with_line("T06")),
-            (REVIEW, &record(Some("T06"))),
-        ],
-    );
+    commit(&root, "T06 here first", &[(TASKS_MD, &with_line("T06"))]);
     let (code, out, err) = applied(&root, &builder);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
-    has(&out, "in the working tree; resolved specs/451-x/plan-review.json (the record's merge), specs/451-x/tasks.md (both sides' list lines)\n");
+    has(
+        &out,
+        "in the working tree; resolved specs/451-x/tasks.md (both sides' list lines)\n",
+    );
     assert_eq!(
         git(&root, &["status", "--porcelain"]),
-        "A  rust/detect.rs\nM  specs/451-x/plan-review.json\nM  specs/451-x/tasks.md"
+        "A  rust/detect.rs\nM  specs/451-x/tasks.md"
     );
     assert_eq!(git(&root, &["log", "-1", "--format=%s"]), "T06 here first");
 }

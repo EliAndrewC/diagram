@@ -17,8 +17,8 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-// The feature's files a landing commits by section: each holds every open task's section, line or verdict.
-pub const SECTIONED: [&str; 3] = ["plan.md", "tasks.md", "plan-review.json"];
+// The feature's files a landing commits by section: each holds every open task's section or line.
+pub const SECTIONED: [&str; 2] = ["plan.md", "tasks.md"];
 // How far back a file's last landed change is read; an edit older than this, or than its file's last landed change, is landed.
 pub const LANDED_SINCE: &str = "--since=7.days";
 

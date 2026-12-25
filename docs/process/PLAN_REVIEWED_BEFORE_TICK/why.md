@@ -70,8 +70,8 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
 - **`one_record_every_tree`: a verdict in a checked-in file met every other task's at the hand-in.** Of the 183 hand-in conflicts from
   2026-12-24T12Z to 12-25T16Z, 148 named a `plan-review.json` (`builder-pool.log`). Outside git no commit carries one, and a sibling's
   verdict is read as soon as it is given. A verdict replaced or taken out is kept beside the new one, since two trees may hold different
-  texts under one heading; its digest says which text it is on. The checked-in files are read still, for the trees handed out before,
-  and nothing writes them. A lost container loses the record, and the tasks still open would be reviewed again.
+  texts under one heading; its digest says which text it is on. A lost container loses the
+  record, and the tasks still open would be reviewed again.
 - **`build_half_later`: a build half's section is its closing half's to write.** Its hand-in asks neither the plan gate nor
   the Approach block of the task, and puts off the feature-close check (`report.md`, the close's ledger rows) with them;
   every other ask stands, and the closing half's hand-in and the tick owe the section and the close. A
@@ -103,7 +103,7 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   rule (a third run passing when its findings are all new ground), or any round arbiter's ruling on the format trigger (`accept`,
   `continue` or `process-fault`); the claims triage's reply; and the task's commits held to its opening check's scope, comment lines
   alone outside the ident's directory, since a code change there is a guard's or a check's behavior, outside the conversion kind. The
-  records make targets write are in scope whatever they change: the feature's `tasks.md`, `plan.md`, `plan-review.json` and
+  records make targets write are in scope whatever they change: the feature's `tasks.md`, `plan.md` and
   `arbiter.jsonl` with their parts and archives, the rulings of `rulings/`, and the claims triages' indexes (`FEATURE_RECORDS`, `FEATURE_RECORD_DIRS` and
   `PROCESS_RECORDS` in `rust/guard/shared/records/src/procedure.rs`). The check knows a target's write from a hand edit by the path
   alone, so a hand edit of one passes here; the hold on edits of a plan's text and the tick's checks of a task line stand behind it.

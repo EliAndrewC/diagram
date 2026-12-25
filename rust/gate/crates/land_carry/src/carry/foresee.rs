@@ -22,10 +22,7 @@ use super::super::{common_dir, io};
 use super::keyed::NO_KEYED;
 pub use super::ledger::unions;
 use super::ledger::NO_UNION;
-use super::{
-    claims_rows, feature_dir, ident_json, record_file, refs_ident, resolve_all, Form, NO_DRIVER,
-    PAGE,
-};
+use super::{claims_rows, feature_dir, ident_json, refs_ident, resolve_all, Form, PAGE};
 
 // A plan's driver set to its own fallback (`scripts/container/setup-dev-env.sh`): outside a `git merge` it leaves every plan to that
 // (`pull_plan.rs`), after a start of the gate for each.
@@ -43,13 +40,7 @@ pub fn stops(root: &Path, sha: &str, onto: &str) -> Result<Vec<String>, String> 
     let sha = &*super::relaid::onto(root, sha, onto)?;
     let dir = l7r_base::tempdir::TempDir::new("l7r-foresee");
     let tree = scratch(root, dir.path(), onto)?;
-    let config = [
-        NO_DRIVER,
-        NO_KEYED,
-        NO_UNION,
-        PLAN_AS_TEXT,
-        "core.quotePath=false",
-    ];
+    let config = [NO_KEYED, NO_UNION, PLAN_AS_TEXT, "core.quotePath=false"];
     let merge = merge_tree(&tree, &config, Some(&format!("{sha}^")), [onto, sha])?;
     if merge.rc == 0 {
         return Ok(Vec::new());
@@ -161,7 +152,7 @@ pub fn beside(path: &str) -> Vec<String> {
             .to_vec();
     }
     let of_ident = refs_ident(path).or_else(|| ident_json(path)).is_some();
-    let dir = if of_ident || record_file(path) {
+    let dir = if of_ident {
         path.rsplit_once('/').map(|(dir, _)| dir.to_owned())
     } else {
         l7r_gate_core::spec_dir::feature_of(path).map(|_| feature_dir(path))

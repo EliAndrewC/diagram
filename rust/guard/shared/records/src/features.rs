@@ -60,6 +60,7 @@ pub mod task_file;
 pub mod task_turned;
 pub mod task_view;
 pub mod tasks;
+pub mod testkit;
 pub mod touch;
 pub mod waits;
 pub mod work_type;

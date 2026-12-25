@@ -84,7 +84,7 @@ fn an_answer_due_after_the_work_leaves_the_verdict_standing() {
     );
     assert_eq!(said.code, 0, "{}", said.stderr);
     let review: serde_json::Value = serde_json::from_str(
-        &std::fs::read_to_string(l7r_records::features::review_record::place(&dir)).unwrap(),
+        &std::fs::read_to_string(l7r_records::features::review_record::path(&dir)).unwrap(),
     )
     .unwrap();
     let history = super::super::history::History::new(&dir.join("plan.md"), "HEAD");

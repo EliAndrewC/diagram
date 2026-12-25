@@ -37,11 +37,7 @@ fn the_host_is_found_with_its_verdict_wherever_its_section_stands() {
     ] {
         std::fs::write(d.join("plan.md"), &plan).unwrap();
         assert_eq!(built_inside(d, "T11").map(|h| h.clear), Some(false));
-        std::fs::write(
-            d.join("plan-review.json"),
-            review_of(&plan, "T10").to_string(),
-        )
-        .unwrap();
+        l7r_records::features::testkit::review(&d, review_of(&plan, "T10").to_string());
         let want = Host {
             task: "T10".to_owned(),
             what: "the half it absorbed".to_owned(),
@@ -53,7 +49,7 @@ fn the_host_is_found_with_its_verdict_wherever_its_section_stands() {
         let left = without_stub(&plan, "T11").unwrap().unwrap();
         std::fs::write(d.join("plan.md"), &left).unwrap();
         assert_eq!(built_inside(d, "T11"), Some(want));
-        std::fs::remove_file(d.join("plan-review.json")).unwrap();
+        std::fs::remove_file(l7r_records::features::review_record::path(&d)).unwrap();
     }
     // a task no section names, and a section naming its own task
     assert_eq!(built_inside(d, "T14"), None);
@@ -67,11 +63,7 @@ fn the_host_is_found_with_its_verdict_wherever_its_section_stands() {
     let done = format!("## archived\n\n{HOST}");
     std::fs::write(d.join("plan.md"), &stub).unwrap();
     std::fs::write(d.join("plan-done.md"), &done).unwrap();
-    std::fs::write(
-        d.join("plan-review.json"),
-        review_of(&done, "T10").to_string(),
-    )
-    .unwrap();
+    l7r_records::features::testkit::review(&d, review_of(&done, "T10").to_string());
     let host = built_inside(d, "T12").unwrap();
     assert!(host.clear && host.archived && host.task == "T10");
     // the archived host's verdict moved to a review part by the split, the flat record live only, still read
@@ -83,11 +75,7 @@ fn the_host_is_found_with_its_verdict_wherever_its_section_stands() {
     let parts = json!(["plan-review/001-T10-T10.json"]);
     let index = json!({"parts": {"plan-review.json": parts}, "tasks": {"plan-review.json": {"T10": parts}}});
     std::fs::write(at.join("index.json"), index.to_string()).unwrap();
-    std::fs::write(
-        d.join("plan-review.json"),
-        "{\"blocks\": {}, \"tasks\": {}}",
-    )
-    .unwrap();
+    l7r_records::features::testkit::review(&d, "{\"blocks\": {}, \"tasks\": {}}");
     assert!(built_inside(d, "T12").unwrap().clear);
 }
 
@@ -104,7 +92,7 @@ fn an_archived_host_is_current_where_a_closed_task_file_s_section_follows_it() {
         .map(|(k, b, _)| (k, json!({"verdict": "CLEAR", "sha256": block_digest(&b)})))
         .collect();
     let review = json!({"blocks": blocks, "tasks": {}}).to_string();
-    std::fs::write(d.join("plan-review.json"), review).unwrap();
+    l7r_records::features::testkit::review(&d, review);
     std::fs::write(d.join("plan-done.md"), format!("## archived\n\n{host}")).unwrap();
     let clear = || built_inside(&d, "T11").unwrap().clear;
     assert!(clear());
@@ -127,7 +115,7 @@ fn a_host_builds_what_its_clear_open_section_names() {
     std::fs::write(d.join("plan.md"), &plan).unwrap();
     assert!(builds(d, "T10").is_empty());
     let review = review_of(&plan, "T10").to_string();
-    std::fs::write(d.join("plan-review.json"), review).unwrap();
+    l7r_records::features::testkit::review(&d, review);
     assert_eq!(builds(d, "T10"), ["T11", "T12"]);
     assert!(builds(d, "T11").is_empty());
     std::fs::rename(d.join("plan.md"), d.join("plan-done.md")).unwrap();
@@ -233,11 +221,7 @@ fn the_bold_field_form_names_a_task_built_here_as_the_bare_line_does() {
     let done = format!("## archived\n\n{host}");
     std::fs::write(d.join("plan.md"), &stubs("T17")[1]).unwrap();
     std::fs::write(d.join("plan-done.md"), &done).unwrap();
-    std::fs::write(
-        d.join("plan-review.json"),
-        review_of(&done, "T15").to_string(),
-    )
-    .unwrap();
+    l7r_records::features::testkit::review(&d, review_of(&done, "T15").to_string());
     let got = built_inside(d, "T17").unwrap();
     assert!(got.clear && got.archived && got.task == "T15");
     // make decide: the finding spans the line as written, bold and all
@@ -282,11 +266,7 @@ fn a_task_a_hand_in_built_with_also_is_built_inside_its_carrier() {
         ("T436", false, false)
     );
     assert_eq!(got.what, super::ALSO);
-    std::fs::write(
-        d.join("plan-review.json"),
-        review_of(&plan, "T436").to_string(),
-    )
-    .unwrap();
+    l7r_records::features::testkit::review(&d, review_of(&plan, "T436").to_string());
     assert!(built_inside(&d, "T441").unwrap().clear);
     // the carrier archived at its tick: read in plan-done.md
     std::fs::write(d.join("plan.md"), &stubs("T442")[1]).unwrap();

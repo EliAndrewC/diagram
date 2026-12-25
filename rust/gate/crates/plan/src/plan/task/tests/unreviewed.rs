@@ -8,7 +8,6 @@ use super::super::super::tests::{current, feature_at, git, repo, repo_at};
 use super::super::{newly_held, push_owed, standalone_held, unreviewed};
 
 const DONE: &str = "## T04 the drain\n\n- one drain a tub\n\n";
-const REVIEW: &str = "plan-review.json";
 
 // Feature 476, its T04 ticked and its section still in plan.md, T05 open, no review of it, committed at review-tier `tier`.
 fn world(root: l7r_base::tempdir::TempDir) -> (l7r_base::tempdir::TempDir, PathBuf) {
@@ -101,24 +100,27 @@ fn a_tick_or_a_changed_section_of_an_unreviewed_feature_still_asks_its_review() 
     });
 }
 
+// Catches a checked-in `plan-review.json`, which a commit made before the records left git still carries, read as the feature's review.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.push_held.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.one_record_every_tree.
 #[test]
-fn a_push_that_takes_the_review_s_record_away_is_asked_it() {
-    let (root, dir) = world(repo());
-    std::fs::write(
-        l7r_records::features::review_record::place(&dir),
-        "{\"blocks\": {}}",
-    )
-    .unwrap();
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "the record"]);
-    // a feature that holds a record is none to tell of
-    assert_eq!(unreviewed(&root, "HEAD^..HEAD", "HEAD"), []);
-    std::fs::remove_file(l7r_records::features::review_record::place(&dir)).unwrap();
-    git(&root, &["commit", "-qam", "the record gone"]);
-    let owed = push_owed(&root, "HEAD^..HEAD", "HEAD");
-    let rules: Vec<&str> = owed.into_iter().map(|(_, rule, _)| rule).collect();
-    assert_eq!(rules, MISSING);
+fn a_checked_in_record_is_no_review_of_a_pushed_feature() {
+    let ticked = |d: &Path| {
+        let plan = std::fs::read_to_string(d.join("plan.md")).unwrap();
+        let review = current(&[], "CLEAR", &plan).to_string();
+        std::fs::write(d.join("plan-review.json"), review).unwrap();
+        edit(d, "tasks.md", "- [ ] T05", "- [x] T05");
+    };
+    let (owed, told) = pushed(ticked);
+    assert_eq!(owed, MISSING);
+    assert_eq!(told.len(), 1);
+    // the same words where the record stands are its review
+    let (owed, told) = pushed(|d| {
+        ticked(d);
+        let text = std::fs::read_to_string(d.join("plan-review.json")).unwrap();
+        l7r_records::features::testkit::review(d, text);
+    });
+    assert!(owed.is_empty() && told.is_empty(), "{owed:?} {told:?}");
 }
 
 // Past review-tier `builder` the gate asks no builder's review, so the hand-in is told of none.
@@ -240,9 +242,7 @@ fn a_new_finding_on_a_feature_refused_already_holds_the_move() {
     let (root, dir) = world(repo());
     let plan = std::fs::read_to_string(dir.join("plan.md")).unwrap();
     let review = current(&[], "CLEAR", &plan).to_string();
-    std::fs::write(l7r_records::features::review_record::place(&dir), review).unwrap();
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "reviewed"]);
+    l7r_records::features::testkit::review(&dir, review);
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     let step = |why: &str| {
         git(&root, &["add", "-A"]);
@@ -263,10 +263,11 @@ fn a_new_finding_on_a_feature_refused_already_holds_the_move() {
     edit(&dir, "plan.md", "by the kitchen", "by the gate");
     edit(&dir, "tasks.md", "- [ ] T05", "- [x] T05");
     assert_eq!(step("T05's too").len(), 1);
-    std::fs::remove_file(l7r_records::features::review_record::place(&dir)).unwrap();
-    let gone = step("the record taken away");
+    std::fs::remove_file(dir.join("plan.md")).unwrap();
+    std::fs::remove_file(dir.join("plan-done.md")).unwrap();
+    let gone = step("the plan taken away");
     assert!(
-        gone.len() == 1 && gone[0].1.contains("no plan review recorded"),
+        gone.len() == 1 && gone[0].1.contains("no plan.md"),
         "{gone:?}"
     );
 }
@@ -297,7 +298,7 @@ fn the_standalone_tasks_a_push_ticks_are_held_on_their_sections_reviews() {
         let name = format!("{id}.md");
         std::fs::rename(root.join(home).join(&name), closed.join(&name)).unwrap();
         if let Some(review) = review {
-            std::fs::write(root.join(home).join(REVIEW), review.to_string()).unwrap();
+            l7r_records::features::testkit::review(&root.join(home), review.to_string());
         }
         git(root, &["add", "-A"]);
         git(root, &["commit", "-qm", id]);
@@ -328,7 +329,7 @@ fn the_standalone_tasks_a_push_ticks_are_held_on_their_sections_reviews() {
 fn a_record_only_opened_is_no_review() {
     let (owed, told) = pushed(|d| {
         edit(d, "tasks.md", "- [ ] T05", "- [x] T05");
-        std::fs::write(d.join(REVIEW), "{\"feature\": \"476-x\"}\n").unwrap();
+        l7r_records::features::testkit::review(d, "{\"feature\": \"476-x\"}\n");
     });
     assert_eq!(owed, MISSING);
     let why = told[0].1.clone().unwrap_or_default();

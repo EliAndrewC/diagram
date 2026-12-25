@@ -495,8 +495,7 @@ fn retired(
 fn exempt(path: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or(path);
     VERBATIM.iter().any(|v| path.starts_with(v))
-        || path.ends_with("/plan-review.json")
-        // its closed entries' parts, the same reviewers' text
+        // a plan review's archived parts, its reviewers' own text
         || path.contains("/archive/plan-review/")
         || path == "research/moved-303.json"
         // the migration record that lists the retired forms, wherever its feature's directory stands

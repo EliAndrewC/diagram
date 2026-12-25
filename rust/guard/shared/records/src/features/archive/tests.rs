@@ -114,7 +114,7 @@ fn a_split_moves_every_task_whole_and_a_reader_of_one_task_opens_only_its_part()
         note.contains("make plan-section F=999 T=T<n>")
             && note.contains("`plan-done/001-T10-T10.md` |")
             && note.contains("| plan-done.md | ")
-            && note.contains("Read the feature's plan-review.json whole, or its parts here")
+            && note.contains("Read the feature's plan review record whole")
             && note.contains("WHY: these records grew to megabytes")
     );
     assert!(plan_done_is(&d, &before));

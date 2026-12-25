@@ -37,7 +37,7 @@ fn a_filled_checklist_stands_in_place_of_the_plan_review() {
     assert!(said.stdout.contains(words), "{}", said.stdout);
     assert!(!said.stderr.contains("VOIDS"), "{}", said.stderr);
     // the stop and the tick hold nothing: no verdict was ever recorded
-    std::fs::write(dir.join("plan-review.json"), "{}").unwrap();
+    l7r_records::features::testkit::review(&dir, "{}");
     assert_eq!(task_refusal(&root, "375", "T01"), "");
     assert_eq!(owed_for(&dir, &["T01"]), None);
 }
@@ -60,7 +60,7 @@ fn a_checklist_with_an_answer_missing_is_refused_and_still_owes_the_review() {
         let said = run(&root, &["decide", "375", "T01"]);
         assert_eq!(said.code, 2, "{item}: {}", said.stdout);
         assert!(said.stderr.contains(item), "{item}: {}", said.stderr);
-        std::fs::write(dir.join("plan-review.json"), "{}").unwrap();
+        l7r_records::features::testkit::review(&dir, "{}");
         // an id filed nowhere is `make decide`'s to read; the form alone is every judgment's
         let owed = owed_for(&dir, &["T01"]).is_some();
         assert_eq!(owed, item != "T77", "{item}");

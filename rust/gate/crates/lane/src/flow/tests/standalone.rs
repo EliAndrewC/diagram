@@ -202,7 +202,7 @@ fn a_standalone_task_ejected_is_open_again() {
     assert_eq!(open[0].tasks, ["S2"]);
 }
 
-pub(super) const RECORD: &str = "specs/open/standalone-tasks/plan-review.json";
+const RECORD: &str = "specs/open/standalone-tasks/plan-review.json";
 
 // `task`'s hand-in from the pool tree.
 fn hand_in(w: &World, task: &str) -> Reply {
@@ -260,9 +260,7 @@ fn a_standalone_task_is_handed_in_over_another_s_review() {
     const THIRD: &str = "specs/open/standalone-tasks/S3.md";
     let w = World::new("flow-standalone-records");
     let third = OWN.replace("id: S2", "id: S3");
-    // the record stands already, so both sides change it and neither adds the file
-    let empty = "{\n \"feature\": \"standalone-tasks\",\n \"blocks\": {},\n \"tasks\": {}\n}\n";
-    let was = filed_beside(&w, &[(THIRD, &third), (RECORD, empty)]);
+    let was = filed_beside(&w, &[(THIRD, &third)]);
     w.review_by_builder();
     let pool = builder_pool::read_all(&w.common);
     for (task, file, text, work) in [
@@ -281,8 +279,6 @@ fn a_standalone_task_is_handed_in_over_another_s_review() {
         cleared(&w, task);
         handed(&hand_in(&w, task));
     }
-    let record = git(&w.root, &["show", &format!("{STAGING}:{RECORD}")]);
-    assert_eq!(record, empty.trim_end());
     let home = w.root.join(RECORD);
     let got = l7r_records::features::review_record::value(home.parent().unwrap()).unwrap();
     for task in ["S2", "S3"] {

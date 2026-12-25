@@ -8,7 +8,6 @@ use std::path::Path;
 
 use super::{
     git, keyed, ledger, lines, resolve_parts, skipped_empty, taken, Form, Rules, CONTINUE,
-    NO_DRIVER,
 };
 
 // A task filing the tip holds already, which the filing's replay skips whole.
@@ -65,8 +64,6 @@ pub fn pick(root: &Path, sha: &str, lines_of: Lines, rules: Rules) -> Result<Pic
         &[
             "-c",
             "core.editor=true",
-            "-c",
-            NO_DRIVER,
             "-c",
             keyed::NO_KEYED,
             "-c",

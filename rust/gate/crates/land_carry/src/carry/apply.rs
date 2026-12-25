@@ -22,7 +22,7 @@ use std::path::Path;
 use super::super::unfinished::{asked_of, git, index_paths, lines, refusals};
 use super::keyed::NO_KEYED;
 use super::ledger::NO_UNION;
-use super::{resolve_all, Form, Rules, Said, NO_DRIVER};
+use super::{resolve_all, Form, Rules, Said};
 
 // What a no-commit apply came to.
 #[derive(Debug, PartialEq, Eq)]
@@ -134,17 +134,7 @@ pub fn apply(root: &Path, sha: &str, stacked: bool) -> Result<Applied, String> {
     };
     let (rc, out) = git(
         root,
-        &[
-            "-c",
-            NO_DRIVER,
-            "-c",
-            NO_KEYED,
-            "-c",
-            NO_UNION,
-            "cherry-pick",
-            "-n",
-            &sha,
-        ],
+        &["-c", NO_KEYED, "-c", NO_UNION, "cherry-pick", "-n", &sha],
     )?;
     let mut unmerged = Vec::new();
     let mut kept = if rc != 0 {
@@ -248,7 +238,7 @@ pub fn told(root: &Path, commit: &str, applied: &Applied, said: &mut Said) -> i3
 
 // A stopped no-commit apply of `sha` in `root` resolved as far as its rules go. [`super::resolve_all`] resolves all or none, so here the
 // paths no rule resolves are set aside and the rest asked again, until a pass resolves what is asked or nothing more can be told apart.
-// A file whose rule reads one set aside is set aside with it: a review record beside its plan.md, the generated page beside the
+// A file whose rule reads one set aside is set aside with it: the generated page beside the
 // Makefile, the process claims' blocks beside their index, an ident's `refs.json` beside a file of its directory. Returns what was resolved, each with its rule, and the paths still
 // unmerged.
 pub(in super::super) fn resolve_kept(
@@ -272,8 +262,6 @@ pub(in super::super) fn resolve_kept(
                     let own = format!("{}/{name}/", l7r_gate_process_checks::checks::process_idents::DIR);
                     aside.iter().any(|a| a.starts_with(&own))
                 })
-                || p.strip_suffix(super::RECORD)
-                    .is_some_and(|dir| aside.contains(&format!("{dir}plan.md")))
         };
         let asked: Vec<String> = index_paths(root)?
             .0

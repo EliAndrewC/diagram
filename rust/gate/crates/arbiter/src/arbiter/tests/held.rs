@@ -49,7 +49,7 @@ fn t78(tag: &str) -> (l7r_base::tempdir::Held<PathBuf>, PathBuf, PathBuf, PathBu
         std::fs::create_dir_all(&d).unwrap();
         tasks(&d, "- [ ] T70 another\n- [ ] T78 the runner's wake\n");
         std::fs::write(d.join("plan.md"), plan).unwrap();
-        std::fs::write(d.join("plan-review.json"), rounds).unwrap();
+        l7r_records::features::testkit::review(&d, rounds);
     }
     hold(&m, &b1, &["T78"]);
     owe(
@@ -201,6 +201,11 @@ fn a_held_task_s_short_record_is_refused_whatever_the_reason() {
 fn a_plan_round_whose_section_is_a_stub_or_whose_rounds_are_missing_is_refused() {
     let (_held, m, coord, b1) = t78("t63-short");
     hold(&m, &b1, &[]);
+    // no round of T78's in the feature's one record
+    l7r_records::features::testkit::review(
+        &coord.join("specs/489-next"),
+        review(&[("### T70 another", "CLEAR")]),
+    );
     let (r, manifest) = bundled(&coord, ROUND, &[]);
     assert_eq!(r.code, 2, "{}", r.stdout);
     assert!(manifest.is_empty(), "{manifest}");
@@ -215,11 +220,7 @@ fn a_plan_round_whose_section_is_a_stub_or_whose_rounds_are_missing_is_refused()
     // written, with one round of the two
     let d = coord.join("specs/489-next");
     std::fs::write(d.join("plan.md"), SECTION).unwrap();
-    std::fs::write(
-        d.join("plan-review.json"),
-        review(&[("### T78 the runner's wake", "CLEAR")]),
-    )
-    .unwrap();
+    l7r_records::features::testkit::review(&d, review(&[("### T78 the runner's wake", "CLEAR")]));
     let (r, _) = bundled(&coord, ROUND, &[]);
     assert_eq!(r.code, 2, "{}", r.stdout);
     assert!(

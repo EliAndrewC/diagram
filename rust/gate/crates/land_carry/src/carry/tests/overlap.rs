@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 
 use super::super::apply::{apply, Applied};
 use super::super::overlap::{by_class, class};
-use super::{carried, commit, git, record, trees, with_line, REVIEW, TASKS_MD};
+use super::{carried, commit, git, trees, with_line, TASKS_MD};
 
 // Every `overlap` line in the tree's event logs, in order.
 fn lines(root: &Path) -> Vec<Value> {
@@ -115,7 +115,6 @@ fn a_resolved_carry_names_its_conflicts_by_class_and_its_done_ref_s_task() {
         &[
             ("rust/detect.rs", "fn detect() {}\n"),
             (TASKS_MD, &with_line("T269")),
-            (REVIEW, &record(Some("T269"))),
         ],
     );
     let sha = git(&builder, &["rev-parse", "HEAD"]);
@@ -127,10 +126,7 @@ fn a_resolved_carry_names_its_conflicts_by_class_and_its_done_ref_s_task() {
     commit(
         &root,
         "T270 landed here first",
-        &[
-            (TASKS_MD, &with_line("T270")),
-            (REVIEW, &record(Some("T270"))),
-        ],
+        &[(TASKS_MD, &with_line("T270"))],
     );
     assert_eq!(carried(&root, &builder).0, 0);
     let got = lines(&root);
@@ -138,9 +134,9 @@ fn a_resolved_carry_names_its_conflicts_by_class_and_its_done_ref_s_task() {
     let l = &got[0];
     assert_eq!(
         (&l["outcome"], &l["code"], &l["conflicted"]),
-        (&json!("resolved"), &json!(0), &json!(2))
+        (&json!("resolved"), &json!(0), &json!(1))
     );
-    assert_eq!(l["conflicts"], json!({"spec": [REVIEW, TASKS_MD]}));
+    assert_eq!(l["conflicts"], json!({"spec": [TASKS_MD]}));
     assert_eq!(l["task"], "T269");
 }
 

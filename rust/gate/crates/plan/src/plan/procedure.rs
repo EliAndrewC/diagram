@@ -1,6 +1,6 @@
 // A TASK WHOSE PROCEDURE REPLACES THE PLAN REVIEW: its line tags a procedure (`[procedure: <name>]`, [`l7r_records::procedure`]) whose
 // file says `replaces: plan review`. Its plan review is judged on its close-out record, the row `make procedure-close` writes into
-// `plan-review.json` (`"as": "procedure"`), never on a CLEAR verdict: the plan crate's judgment ([`super::status`]) holds the tick, the
+// plan review record (`"as": "procedure"`), never on a CLEAR verdict: the plan crate's judgment ([`super::status`]) holds the tick, the
 // push and the landing's first pass (`l7r-gate plan decided`) until that row is written, and leaves the task's own section out of every
 // block it owes (`make plan-delta` bundles none of it). The builder-stop hold and the hand-in ask neither: the close-out's
 // process-format runs and triage are the session's dispatches after the hand-in, so a hold there would wait on what cannot run yet.
@@ -79,7 +79,7 @@ pub(super) fn replacing_in(spec_dir: &Path) -> Replacing {
     )
 }
 
-// Whether `review` (a feature's `plan-review.json`) holds `task`'s close-out: its row written by `make procedure-close`.
+// Whether `review` (a feature's plan review record) holds `task`'s close-out: its row written by `make procedure-close`.
 pub(super) fn closed(review: &Value, task: &str) -> bool {
     review
         .get("tasks")

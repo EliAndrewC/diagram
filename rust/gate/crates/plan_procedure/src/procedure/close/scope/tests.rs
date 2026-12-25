@@ -40,7 +40,7 @@ fn the_scope_by_path_comment_lines_and_citation() {
         "docs/process/X_Y/why.md",
         "specs/485-f/tasks.md",
         "specs/485-f/plan.md",
-        "specs/485-f/plan-review.json",
+        "specs/485-f/arbiter.jsonl",
         "docs/process/claims-index.json",
         "docs/process/claims-blocks.json",
     ]

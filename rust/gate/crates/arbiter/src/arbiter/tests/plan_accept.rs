@@ -117,7 +117,7 @@ fn a_process_fault_on_an_unwritten_section_s_round_records_no_verdict() {
     let line =
         "arbiter-ruled: no verdict recorded - T02's section is still the `make task-add` template";
     assert!(said.stdout.contains(line), "{}", said.stdout);
-    let path = root.join("specs/999-x/plan-review.json");
+    let path = l7r_records::features::review_record::path(&root.join("specs/999-x"));
     assert!(
         !path.exists()
             || review(&root)

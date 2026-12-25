@@ -12,7 +12,7 @@ use std::rc::Rc;
 
 use l7r_gate_core::ci::fixtures::{git, scratch};
 
-use super::{copy_tree, files, key, landing, Fx};
+use super::{copy_tree, files, key, landing, reviewed, Fx};
 
 // What a stub tool does before it answers, given its command: what it prints first.
 type Does = dyn Fn(&Command) -> String;
@@ -36,6 +36,7 @@ pub fn held(tag: &str) -> Fx {
     };
     l7r_base::spawn::answering(Some(Rc::new(answers)));
     l7r_held_git::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
+    reviewed(&root);
     over_origin(&dir);
     landing(dir)
 }

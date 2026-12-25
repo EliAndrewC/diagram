@@ -31,11 +31,7 @@ fn a_recorded_plan_review_of_no_open_task_is_written_into_the_clone_s_ledger() {
         "segment": 0, "wall": "5 s", "tokens": "1k in (0k cached) / 0.5k out"});
     put(&dir, ".git/check-passes.jsonl", &format!("{pass}\n"));
     let record = serde_json::json!({"feature": "900-flow", "tasks": {"T01": {"verdict": "CLEAR", "reviewed": "2026-12-14"}}});
-    put(
-        &dir,
-        "specs/900-flow/plan-review.json",
-        &format!("{record}\n"),
-    );
+    l7r_records::features::testkit::review(&dir.join("specs/900-flow"), &format!("{record}\n"));
     assert_eq!(written(&dir, &home_of(&dir, "flow-t01")), "");
     let rows =
         l7r_records::ledger::folder::read(&dir.join(l7r_records::ledger::folder::DIR)).unwrap();

@@ -15,7 +15,7 @@
 // commit that takes such a file shows the reviewer another task's change, but never drops the bundle's; and in a pool tree no other task
 // edits.
 //
-// A sectioned file (`specs/open/features/<feature>/plan.md`, `tasks.md`, `plan-review.json`) is never printed as a task's, because it holds every task's
+// A sectioned file (`specs/open/features/<feature>/plan.md`, `tasks.md`) is never printed as a task's, because it holds every task's
 // sections: where a task's line names it, it is left out of the output, and where none does, it is `unnamed`. The review commit keeps
 // HEAD's.
 
@@ -30,7 +30,7 @@ use crate::{reply, Reply};
 
 const USAGE: &str = "usage: l7r-gate own-split <root> <events dir> <feature> <tasks>\n";
 // The files that hold every task's sections, under the feature's `specs/` directory.
-const SECTIONED: [&str; 3] = ["plan.md", "tasks.md", "plan-review.json"];
+const SECTIONED: [&str; 2] = ["plan.md", "tasks.md"];
 
 // The split's lines, as the module's head says, for the uncommitted files of `w` and the bundle `tasks` of `w.feature`.
 #[must_use]

@@ -283,15 +283,7 @@ fn files() -> &'static Path {
         let dir = l7r_base::tempdir::beside_binary("land-files");
         let root = dir.join("repo");
         put(&root, "specs/449-x/tasks.md", TASKS);
-        // a plan reviewed CLEAR, so the tick's plan gate passes in process; the record's digest is the plan's sha256
         put(&root, "specs/449-x/plan.md", PLAN);
-        put(
-            &root,
-            "specs/449-x/plan-review.json",
-            &format!(
-                "{{\"plan_sha256\": \"{PLAN_SHA}\", \"verdict\": \"CLEAR\", \"decisions\": []}}\n"
-            ),
-        );
         put(
             &root,
             "docs/records/review-ledger/2026-11.md",
@@ -374,7 +366,16 @@ fn laid(name: &str) -> PathBuf {
         "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n\
          [user]\n\temail = t@t\n\tname = t\n[commit]\n\tgpgsign = false\n[maintenance]\n\tauto = false\n",
     );
+    reviewed(&root);
     dir
+}
+
+// The clone `root`'s plan reviewed CLEAR, so the tick's plan gate passes in process; the record's digest is the plan's sha256. The
+// repository stands already, since the record is kept in its git directory.
+fn reviewed(root: &Path) {
+    let review =
+        format!("{{\"plan_sha256\": \"{PLAN_SHA}\", \"verdict\": \"CLEAR\", \"decisions\": []}}\n");
+    l7r_records::features::testkit::review(&root.join("specs/449-x"), review);
 }
 
 // `from` copied to `to`: an executable hard-linked, never written, so no test's spawn can inherit it open for writing ("Text file

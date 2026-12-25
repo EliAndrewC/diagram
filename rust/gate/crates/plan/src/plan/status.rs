@@ -23,9 +23,6 @@ use places::Places;
 use scope::cited_scope;
 pub(super) use scope::{push_scope, scope_of, Scope};
 
-// The checked-in record of before, read and never written (`l7r_records::features::review_record`).
-pub(super) const RECORD: &str = l7r_records::features::review_record::FILE;
-
 // Whether `review` holds nothing past its feature's name, as a filing opened the checked-in record: judged as a missing one is.
 pub(super) fn only_opened(review: &Value) -> bool {
     review

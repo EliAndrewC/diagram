@@ -39,7 +39,7 @@ pub(super) fn home_root(root: &Path) -> PathBuf {
 }
 
 // Whether a ruling on `trigger` is a plan review's verdict - a plan round's cap, or an ask with `REVIEW=plan` (`review`, the ask's
-// own or its owed row's) - whose accept writes the plan's verdict (`plan-review.json`).
+// own or its owed row's) - whose accept writes the plan's verdict (`features::review_record`).
 fn plan_review(trigger: &str, review: &str) -> bool {
     trigger.starts_with(PLAN_ROUND) || (trigger.starts_with("ask:") && review == "plan")
 }

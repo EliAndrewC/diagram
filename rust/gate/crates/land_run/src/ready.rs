@@ -5,7 +5,7 @@
 // So a landing the hold refuses goes through where each task it lands is ready: started in this clone (`task-starts.jsonl`, the
 // record the event log files by), its plan section carrying a current CLEAR verdict (`l7r-gate plan decided <root> <feature>
 // <task>`), and its files its own - no file of the delta (`origin/main...HEAD`) holds an edit another open task's line names, made
-// after the file last landed and before the delta's last commit of it. The feature's plan.md, tasks.md and plan-review.json and the
+// after the file last landed and before the delta's last commit of it. The feature's plan.md and tasks.md and the
 // review ledger are not asked about, since every task writes them. A landing ruled ready names its tasks in `L7R_LAND_READY` to the
 // push, where `scripts/sync-with-main.sh` and the CI merge ask the same hold again. The ruling reads the delta and the tasks, never
 // which other task holds, so a task started while the gate runs changes nothing.

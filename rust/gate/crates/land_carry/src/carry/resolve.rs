@@ -5,14 +5,8 @@
 use std::collections::HashMap;
 use std::path::Path;
 
-use l7r_records::features::archive::plan_parts;
-use l7r_records::features::lookup;
-
 use super::super::unfinished::{git, git_dir, lines};
-use super::{
-    boxes, claims_rows, decided, ident_json, merged_plan, record_file, refs_ident, resolved, Form,
-    Rules, PAGE, RECORD,
-};
+use super::{boxes, claims_rows, decided, ident_json, refs_ident, Form, Rules, PAGE};
 
 // PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped
 // The stopped pick's conflicts resolved by every rule the carry has, where each has a rule that resolves it, all of them or none (but the archive's rule, which runs
@@ -71,25 +65,11 @@ pub(super) fn resolve_parts(
         .filter(|p| *p != PAGE && *p != claims_rows::BLOCKS && refs_ident(p).is_none())
         .filter(|p| !archived.iter().any(|(a, _)| a == *p))
         .collect();
-    // each review record after the rest, beside its feature's merged plan.md: the one resolved here, else the one the pick wrote
     let read = super::Unmerged::read(root, &merged)?;
-    let mut texts: Vec<Option<Result<(String, &'static str), String>>> = merged
+    let texts: Vec<Result<(String, &'static str), String>> = merged
         .iter()
-        .map(|p| (!record_file(p)).then(|| decided::text(root, &scratch, (p, &read), &left, sha)))
+        .map(|p| decided::text(root, &scratch, (p, &read), &left, sha))
         .collect();
-    for i in 0..merged.len() {
-        if texts[i].is_none() {
-            let plan = merged_plan(root, merged[i], &merged, &texts);
-            texts[i] = Some(resolved(
-                root,
-                &scratch,
-                (merged[i], &read),
-                plan.as_deref(),
-                sha,
-            ));
-        }
-    }
-    let texts: Vec<Result<(String, &'static str), String>> = texts.into_iter().flatten().collect();
     let _ = std::fs::remove_dir_all(&scratch);
     // an ident's refs.json is regenerated after the rest (below), so one whose directory holds no new-layout ident stops here
     let refs: Vec<(&String, &str)> = unmerged
@@ -118,7 +98,6 @@ pub(super) fn resolve_parts(
         .map(|(p, rule)| format!("{p} ({rule})"))
         .collect();
     if !stops.is_empty() {
-        shown(root, &merged, &texts, &stops)?;
         return Ok((archived, Err(stops)));
     }
     let mut done = archived;
@@ -223,33 +202,4 @@ fn new_layout(root: &Path, name: &str) -> bool {
         .join(name);
     NEW_LAYOUT.iter().all(|f| dir.join(f).exists())
         && !OLD_LAYOUT.iter().any(|f| dir.join(f).exists())
-}
-
-// A stop's review records, written in the working tree as their rule merges them and each left unmerged. The pick fails the record's
-// driver, and git then keeps ours' text with no conflict markers: a person who `git add`ed the file would drop the commit's own verdicts
-// without a sign. Since the record is still unmerged, a hand-in's resume merges it again from its stages, beside the plan as then resolved;
-// after a stopped `make carry`, the text written here is what a person adds. A record whose plan.md is itself a stop, or a task's file
-// beside it, is left as git left it, since its merge reads the merged plan and there is none yet.
-fn shown(
-    root: &Path,
-    merged: &[&String],
-    texts: &[Result<(String, &'static str), String>],
-    stops: &[String],
-) -> Result<(), String> {
-    for (path, text) in merged.iter().zip(texts) {
-        let Ok((text, _)) = text else { continue };
-        // a stop is its path and why
-        let of_plan = |stop: &String, dir: &str| {
-            let file = stop.split(" (").next().unwrap_or_default();
-            let name = file.rsplit('/').next().unwrap_or_default();
-            let task = name.strip_suffix(".md").is_some_and(lookup::is_task_id);
-            file.strip_prefix(dir)
-                .is_some_and(|rel| rel == plan_parts::PLAN || task)
-        };
-        let dir = path.strip_suffix(RECORD).unwrap_or_default();
-        if record_file(path) && !stops.iter().any(|s| of_plan(s, dir)) {
-            std::fs::write(root.join(path), text).map_err(super::super::io)?;
-        }
-    }
-    Ok(())
 }

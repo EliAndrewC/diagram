@@ -18,7 +18,7 @@ fn a_builder_s_repair_section_is_read_from_its_own_tree() {
     let settled: Vec<Value> = vec![r("CLEAR", &own), r("CLEAR", &own)];
     let doc = json!({ "block_reviews": settled }).to_string();
     for d in [&*clone, &*pool] {
-        std::fs::write(d.join("specs/301-x/plan-review.json"), &doc).unwrap();
+        l7r_records::features::testkit::review(&d.join("specs/301-x"), &doc);
     }
     let rep = "### T76 repair r560 (integrate: five paths in conflict)";
     std::fs::write(
@@ -57,7 +57,7 @@ fn a_repair_section_is_read_from_the_tree_its_bundle_was_built_from() {
     let write = |d: &std::path::Path, rows: &[Value], plan: &str| {
         let dir = d.join("specs/301-x");
         let doc = json!({ "block_reviews": rows }).to_string();
-        std::fs::write(dir.join("plan-review.json"), doc).unwrap();
+        l7r_records::features::testkit::review(&dir, doc);
         std::fs::write(dir.join("plan.md"), format!("# Plan\n\n{plan}")).unwrap();
     };
     let settled = [r(task), r(first)];
@@ -115,7 +115,7 @@ fn the_rounds_are_counted_from_the_record_outside_git() {
     let dir = d.join("specs/301-x");
     let r = json!({"verdict": "BLOCKED", "blocks": ["### T14 D"]});
     let one = json!({ "block_reviews": [r] }).to_string();
-    std::fs::write(dir.join("plan-review.json"), one).unwrap();
+    l7r_records::features::testkit::review(&dir, one);
     assert_eq!(super::plan_rounds(&dir, "T14"), 1);
     let own = l7r_records::features::review_record::path(&dir);
     assert!(own.starts_with(d.join(".git")), "{own:?}");

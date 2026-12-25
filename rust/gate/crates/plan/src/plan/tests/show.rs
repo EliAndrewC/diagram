@@ -458,7 +458,7 @@ fn a_standalone_task_s_review_is_asked_and_recorded_at_its_home() {
     let recorded = run(&root, &[&verb[..], &["--as", "spec-fidelity"]].concat());
     let said = "CLEAR recorded for standalone-tasks S2";
     assert!(recorded.stdout.contains(said), "{}", recorded.stderr);
-    let text = std::fs::read_to_string(l7r_records::features::review_record::place(&home)).unwrap();
+    let text = std::fs::read_to_string(l7r_records::features::review_record::path(&home)).unwrap();
     let record: serde_json::Value = serde_json::from_str(&text).unwrap();
     assert_eq!(record["tasks"]["S2"]["verdict"], "CLEAR");
     assert!(record["tasks"].get("S3").is_none(), "{text}");

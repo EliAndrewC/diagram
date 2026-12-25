@@ -436,7 +436,7 @@ fn a_block_key_in_a_comment_is_escaped_as_json_escapes_it() {
 }
 
 fn record_review(dir: &Path, review: &Value) {
-    std::fs::write(dir.join("plan-review.json"), review.to_string()).unwrap();
+    l7r_records::features::testkit::review(&dir, review.to_string());
 }
 
 #[test]

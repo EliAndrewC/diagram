@@ -148,7 +148,7 @@ pub(super) fn make_cold(
     reply(format!("{tree_text}\n"), notes, 0)
 }
 
-// The repository's git settings - the committer's identity, the push setting, the plan-review.json merge driver - set by the container
+// The repository's git settings - the committer's identity, the push setting, the merge drivers - set by the container
 // setup's own section (`scripts/container/setup-dev-env.sh --git-config`, in the new tree's checkout); a tree whose checkout holds none
 // is left as it is. They are set where a tree is made because every tree shares one config, so no command need ask for them at each run.
 fn git_settings(tree: &std::path::Path) {

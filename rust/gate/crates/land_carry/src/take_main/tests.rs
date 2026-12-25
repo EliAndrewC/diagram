@@ -24,7 +24,6 @@ const TAKEN: Sides = Sides {
 
 const NOW: &str = "2026-11-28T21:00:00Z";
 const TASKS_MD: &str = "specs/451-x/tasks.md";
-const REVIEW: &str = "specs/451-x/plan-review.json";
 const PLAN: &str = "specs/451-x/plan.md";
 const LEDGER: &str = "docs/records/review-ledger/2026-11.md";
 const MAIN_REF: &str = "refs/remotes/origin/main";
@@ -142,15 +141,6 @@ fn with_line(line: &str) -> String {
         "tooling only\n",
         &format!("tooling only\n- none: {line} - tooling only\n"),
     )
-}
-
-// A plan review record holding one more task's verdict.
-fn record(task: Option<&str>) -> String {
-    let mut tasks = json!({"T1": {"verdict": "CLEAR", "reviewed": "2026-11-25"}});
-    if let Some(t) = task {
-        tasks[t] = json!({"verdict": "CLEAR", "reviewed": "2026-11-26"});
-    }
-    serde_json::to_string_pretty(&json!({"tasks": tasks})).unwrap() + "\n"
 }
 
 // The taking that merged `main` into staging where it stands now, resolving `resolved`.
@@ -424,113 +414,6 @@ fn the_carrys_verified_end_holds_under_a_merge() {
         carry::missing(&w.tree, &main, &old, &[], Form::Commit),
         Ok((1, Vec::new()))
     );
-}
-
-#[test]
-fn a_review_record_is_merged_by_its_own_form_keeping_the_entries_main_gained_before_its_tip() {
-    // T5 is an entry main gained one commit before its tip. The carry's rule for a pick (`resolve_all`) tells the merged commit's own
-    // entries by its parent, which holds T5 already, and would lose it
-    let w = World::new(
-        "take-main-record",
-        &[(REVIEW, &record(None)), (PLAN, "# Plan\n")],
-    );
-    w.on_staging(&[(REVIEW, &record(Some("T7")))]);
-    w.on_main(&[(REVIEW, &record(Some("T5")))]);
-    let main = w.on_main(&[("rust/filed.rs", "fn filed() {}\n")]);
-    let took = take_main(&w.tree, NOW);
-    assert_eq!(
-        took,
-        Ok(merged(
-            &w,
-            main,
-            vec![format!("{REVIEW} (the record's merge)")]
-        ))
-    );
-    let merged: Value = serde_json::from_str(&w.text(REVIEW)).unwrap();
-    let mut held: Vec<&String> = merged["tasks"].as_object().unwrap().keys().collect();
-    held.sort();
-    assert_eq!(held, ["T1", "T5", "T7"]);
-    assert_eq!(git(&w.tree, &["status", "--porcelain"]), "");
-}
-
-// Catches a record that each branch added stopping the taking.
-#[test]
-fn a_review_record_both_branches_added_is_merged_from_an_empty_base() {
-    let w = World::new("take-main-record-added", &[(PLAN, "# Plan\n")]);
-    w.on_staging(&[(REVIEW, &record(Some("T7")))]);
-    let main = w.on_main(&[(REVIEW, &record(Some("T5")))]);
-    assert_eq!(
-        take_main(&w.tree, NOW),
-        Ok(merged(
-            &w,
-            main,
-            vec![format!("{REVIEW} (the record's merge)")]
-        ))
-    );
-    let got: Value = serde_json::from_str(&w.text(REVIEW)).unwrap();
-    for task in ["T1", "T5", "T7"] {
-        assert!(got["tasks"][task].is_object(), "{task}: {got}");
-    }
-}
-
-// Catches the record beside the standalone tasks stopping the taking, and one merged with no word of the tasks' files: S5's section stands
-// as staging's verdict judged it, where main's is of the same day on another text.
-#[test]
-fn the_standalone_tasks_record_is_merged_beside_their_files() {
-    const HOME_REVIEW: &str = "specs/open/standalone-tasks/plan-review.json";
-    let section = "### S5 (the wait)\n\nBuilt.\n";
-    let file = format!("---\nid: S5\ntitle: a task\nkind: mechanism/tooling\nresearch: rendering\n---\n\n{section}");
-    let entry =
-        |sha: &str, word: &str| json!({"sha256": sha, "verdict": word, "reviewed": "2026-12-25"});
-    let of = |blocks: Value| json!({"blocks": blocks}).to_string() + "\n";
-    let w = World::new(
-        "take-main-record-home",
-        &[
-            (HOME_REVIEW, &of(json!({}))),
-            ("specs/open/standalone-tasks/S5.md", &file),
-        ],
-    );
-    let held = l7r_base::sha256::hex(section.as_bytes());
-    let ours = json!({"### S5 (the wait)": entry(&held, "CLEAR")});
-    w.on_staging(&[(HOME_REVIEW, &of(ours))]);
-    let theirs = json!({"### S5 (the wait)": entry("other", "BLOCKED"), "### S6 (six)": entry("six", "CLEAR")});
-    let main = w.on_main(&[(HOME_REVIEW, &of(theirs))]);
-    let resolved = vec![format!("{HOME_REVIEW} (the record's merge)")];
-    let took = take_main(&w.tree, NOW);
-    assert_eq!(took, Ok(merged(&w, main, resolved)));
-    let got: Value = serde_json::from_str(&w.text(HOME_REVIEW)).unwrap();
-    let of = |key: &str| got["blocks"][key]["verdict"].clone();
-    assert_eq!([of("### S5 (the wait)"), of("### S6 (six)")], ["CLEAR"; 2]);
-}
-
-#[test]
-fn a_record_no_merge_can_take_stops_the_taking() {
-    // one side's record is no JSON
-    let w = World::new("take-main-record-odd", &[(REVIEW, &record(None))]);
-    let old = w.on_staging(&[(REVIEW, &record(Some("T7")))]);
-    let main = w.on_main(&[(REVIEW, "not JSON\n")]);
-    assert_eq!(
-        take_main(&w.tree, NOW),
-        Ok(Took::Conflict {
-            main,
-            files: vec![format!("{REVIEW} (a side is not JSON)")],
-            repair: "r1".to_owned()
-        })
-    );
-    assert_eq!((w.staging(), w.head()), (old.clone(), old));
-    // one side deleted it, the other changed it
-    let w = World::new("take-main-record-gone", &[(REVIEW, &record(None))]);
-    w.on_staging(&[(REVIEW, &record(Some("T7")))]);
-    let main = w.on_main(&[(REVIEW, "")]);
-    assert_eq!(
-        take_main(&w.tree, NOW),
-        Ok(Took::Conflict {
-            main,
-            files: vec![format!("{REVIEW} (added or deleted by one side)")],
-            repair: "r1".to_owned()
-        })
-    );
-    assert_eq!(git(&w.tree, &["status", "--porcelain"]), "");
 }
 
 #[test]

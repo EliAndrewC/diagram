@@ -1,5 +1,5 @@
 // The close-out's last steps: it may not end `recorded` where its filing was refused, its figures must be named by an audit entry, and
-// the claims records and plan-review.json must be committed.
+// the claims records must be committed.
 
 use std::path::Path;
 use std::process::Command;
@@ -188,7 +188,7 @@ mod e2e {
         sh("git init -q && git config user.name t && git config user.email t@t && mkdir -p docs/process specs/485-x \
             && echo a | tee docs/process/claims-index.json docs/process/claims-blocks.json other && git add . && git commit -qm one");
         // the claims records changed, the feature's review record new, another file's change not the close-out's
-        sh("echo b | tee docs/process/claims-index.json docs/process/claims-blocks.json other specs/485-x/plan-review.json");
+        sh("echo b | tee docs/process/claims-index.json docs/process/claims-blocks.json other");
         let (_, calls) = dry_run(&json!({"tree": at}), "");
         let order = labels(&calls);
         assert_eq!(

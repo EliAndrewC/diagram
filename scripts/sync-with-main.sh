@@ -107,13 +107,13 @@ esac
 cd "$ROOT"
 
 # THE GIT SETTINGS ARE NO RUN'S CHECK (494 T93; the GM 2026-12-19: "are we checking my name and email every time? That doesn't seem like
-# something we should need a hook for"): the committer's identity, the mirror's receive.denyCurrentBranch, the plan-review.json,
+# something we should need a hook for"): the committer's identity, the mirror's receive.denyCurrentBranch, the
 # plan.md and keyed files' merge drivers and the origin address are set once, by `make git-settings` (setup-dev-env.sh --git-config) - at the container's setup and where
 # a pool tree is made - in the config every tree shares. A run that STOPS asks whether one is missing and names it with that command.
 # PROCESS: SYNC_IN_LOCK_BOUNDED.settings_not_checked
 settings_missing() {
   local key
-  for key in user.name user.email receive.denyCurrentBranch merge.plan-review.driver merge.plan.driver merge.keyed.driver remote.origin.url; do
+  for key in user.name user.email receive.denyCurrentBranch merge.plan.driver merge.keyed.driver remote.origin.url; do
     [ -n "$(git -C "$MAIN" config --get "$key" 2>/dev/null)" ] \
       || echo "sync-with-main: git setting $key is missing on $MAIN - set it: make -C $MAIN git-settings" >&2
   done
@@ -123,7 +123,7 @@ settings_missing() {
 # main below (sync-in's, take-tip's merge in its place, and the push's locked pull) name union's driver (git asks a driver of that name
 # in its config before its built-in): the ledger by row, every other union file git's union, as the carry, the hand-in and take-main
 # merge it (NO_UNION, 461 T149). Passed on the pulls alone, never set in the clone's config, so no other merge of the clone changes.
-# The stale binary runs (L7R_GATE_STALE_OK, as the plan-review driver above); where it cannot (no binary, or one older than the verb),
+# The stale binary runs (L7R_GATE_STALE_OK, as the plan driver); where it cannot (no binary, or one older than the verb),
 # git's own union writes the file, as before.
 UNION_BY_ROW='L7R_GATE_STALE_OK=1 scripts/gates/l7r-gate.sh land --merge-union %O %A %B %P || git merge-file --union %A %O %B'
 # A FEATURE'S TASKS.MD BY THE CARRY'S RULES ON THE SAME PULLS (461 T240): `.gitattributes` names every `tasks.md` the `tasks`
@@ -379,7 +379,7 @@ sync_in() { # [--hook]
   # stopping the merge (feature 329 moved the whole project; research.md R5 measured both outcomes). The global git
   # config sets it too, for the clones whose own copy of this script predates the move.
   # THE CLONE TAKES MAIN OVER ITS UNCOMMITTED SECTIONED FILES (feature 461 T30, plan D11): `git pull` stops on a file the clone holds
-  # edited that main changed, and the coordinator's clone holds its plan.md, tasks.md, plan-review.json and review ledger edited while
+  # edited that main changed, and the coordinator's clone holds its plan.md, tasks.md and review ledger edited while
   # the lane pushes - so where the pull would stop on such a file, take-tip.sh (land-alone's step 7, kept) takes main piece by piece,
   # the uncommitted work kept; a conflict it cannot resolve moves nothing and is named.
   step take-main

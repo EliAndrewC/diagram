@@ -71,36 +71,3 @@ fn a_carried_checks_brief_both_sides_added_takes_the_appended_side() {
         "# checks\n- a check\n"
     );
 }
-
-// Catches a stopped carry that leaves only our side's verdicts in its review record: the record is written as its rule merges it, with
-// both sides' verdicts, and left unmerged beside the stop.
-#[test]
-fn a_stopped_carry_writes_its_record_merged_and_leaves_it_unmerged() {
-    let (_dir, root, builder) = trees("pick-record-stop");
-    commit(
-        &builder,
-        "T269",
-        &[
-            ("rust/lib.rs", "fn b() {}\n"),
-            (super::REVIEW, &super::record(Some("T269"))),
-        ],
-    );
-    commit(
-        &root,
-        "T270",
-        &[
-            ("rust/lib.rs", "fn c() {}\n"),
-            (super::REVIEW, &super::record(Some("T270"))),
-        ],
-    );
-    let (code, _, err) = super::carried(&root, &builder);
-    assert_eq!(code, 2, "{err}");
-    assert!(err.contains("rust/lib.rs"), "{err}");
-    let review: serde_json::Value =
-        serde_json::from_str(&std::fs::read_to_string(root.join(super::REVIEW)).unwrap()).unwrap();
-    for t in ["T269", "T270"] {
-        assert_eq!(review["tasks"][t]["verdict"], "CLEAR", "{t}");
-    }
-    let unmerged = git(&root, &["diff", "--name-only", "--diff-filter=U"]);
-    assert!(unmerged.contains(super::REVIEW), "{unmerged}");
-}

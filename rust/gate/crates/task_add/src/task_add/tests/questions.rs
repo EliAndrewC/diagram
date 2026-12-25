@@ -177,10 +177,10 @@ fn a_speed_task_is_asked_the_speed_up_list_and_never_the_old_checklist() {
     let perf = &["--performance"][..];
     let told = "task-add: its words also show Speed-up: where its work is on that too, add it to its file's `type`\n";
     for (n, (words, types, sort, work, answers, warned)) in [
-        (perf, "Lane", "changed", "other work", 9, told),
-        (perf, "Speed-up", "", "other work", 9, ""),
-        (perf, "Map, Speed-up", "a claim alone", "map work", 11, ""),
-        (&[][..], "Speed-up", "", "other work", 9, ""),
+        (perf, "Lane", "changed", "other work", 10, told),
+        (perf, "Speed-up", "", "other work", 10, ""),
+        (perf, "Map, Speed-up", "a claim alone", "map work", 12, ""),
+        (&[][..], "Speed-up", "", "other work", 10, ""),
     ]
     .into_iter()
     .enumerate()

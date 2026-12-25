@@ -380,6 +380,8 @@
     "docs/process/TASK_APPROACH_ANSWERED/why.md",
     "docs/process/TASK_TICK_BRANCH/CLAUDE.md",
     "docs/process/TASK_TICK_BRANCH/refs.json",
+    "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+    "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/audits/decision-quiz-agents.md",
     "docs/process/audits/review-tier.md",
@@ -848,10 +850,6 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/procedure.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/record.rs"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
@@ -1620,6 +1618,10 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
     },
     {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.one_record_every_tree"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
     },
@@ -1942,6 +1944,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/task/tests/unreviewed.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/task/tests/unreviewed.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.one_record_every_tree"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/task/tests/unreviewed.rs",

@@ -224,9 +224,10 @@ fn a_rust_stage_s_checklist_and_open_claims_are_asked_of_the_applied_work() {
     let fx = fx("hand-in-phase");
     let d = fx.root.join("specs/444-x");
     put(&d, "tasks.md", PHASE_TASKS);
-    for f in ["plan.md", "plan-review.json"] {
-        std::fs::copy(fx.root.join("specs/449-x").join(f), d.join(f)).unwrap();
-    }
+    let own = fx.root.join("specs/449-x");
+    std::fs::copy(own.join("plan.md"), d.join("plan.md")).unwrap();
+    let cleared = l7r_records::features::review_record::text(&own).unwrap();
+    l7r_records::features::testkit::review(&d, cleared);
     put(&fx.root, ".tooling/templates/phase-checklist.md", TEMPLATE);
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "444"]);

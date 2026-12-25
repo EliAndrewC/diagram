@@ -18,7 +18,6 @@ each file cites as `PROCESS:`; a file's head comment says how it works and why. 
 | `folded.rs` | a finding noted under an open task's box |
 | `bundle.rs`, `bundle/` | what a reviewer is given: `cited.rs` (the texts its blocks cite), `rounds.rs`, `rulings.rs`, `task_lines.rs`, `other_requests.rs` |
 | `record.rs` | `make plan-verdict` |
-| `merge.rs` | git's merge driver for the checked-in `plan-review.json`, which older trees still bring (S1518 removes it) |
 | `history.rs`, `history/index.rs`, `once.rs` | earlier texts of a block, their index on disk, and each file read once a call |
 | `elsewhere.rs` | the tree that holds a text the verdict was written on |
 | `task.rs`, `task/pushed.rs` | the active task, the plan's archive, and what a push asks |

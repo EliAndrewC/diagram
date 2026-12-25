@@ -65,7 +65,7 @@ fn documents_and_comments_are_handed_in_from_a_light_tree() {
     assert!(holds(&root, DONE));
 }
 
-// The records that `make claims-triage` and the plan review write are no code, and do not turn a hand-in back.
+// The records that `make claims-triage` writes are no code, and do not turn a hand-in back.
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn the_stop_point_s_own_records_are_handed_in_from_a_light_tree() {
@@ -75,7 +75,6 @@ fn the_stop_point_s_own_records_are_handed_in_from_a_light_tree() {
         "docs/generated/claims-index.json",
         "docs/generated/claims-pages.json",
         "docs/records/claims-section-words.jsonl",
-        "specs/9001-x/plan-review.json",
     ] {
         put(&tree, record, "{}\n");
     }

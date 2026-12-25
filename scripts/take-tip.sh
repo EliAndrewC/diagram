@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # take-tip.sh [--owed] <tip> - THE COORDINATOR'S TREE TAKES A TIP, ITS UNCOMMITTED WORK KEPT (feature 461 T30, plan D11): the one step
 # of the retired `land-alone.sh` (451 T88, its step 7) the coordinator's tree still needs, because it takes main after every lane push
-# while its plan.md, tasks.md, plan-review.json and review ledger hold uncommitted text - where `git pull` stops ("Your local changes
+# while its plan.md, tasks.md and review ledger hold uncommitted text - where `git pull` stops ("Your local changes
 # would be overwritten"). `scripts/sync-with-main.sh sync-in` runs it in place of the pull where `--owed` names a file: a sectioned
-# file (`specs/<feature>/plan.md`, `tasks.md`, `plan-review.json`, a month file of `docs/records/review-ledger/`) the tree holds edited that the tip changed.
+# file (`specs/<feature>/plan.md`, `tasks.md`, a month file of `docs/records/review-ledger/`) the tree holds edited that the tip changed.
 #
 # The take: HEAD moved to the tip (or, the tree holding commits the tip lacks, to a merge of the two built without touching its files);
 # each changed file the tree holds no work in written from the tip, or removed with the directories that empties; each one it does merged three ways with its uncommitted edit kept
@@ -26,9 +26,9 @@ if [ "${1:-}" = "--owed" ]; then MODE=owed; shift; else MODE=take; fi
 TIP=${1:?usage: take-tip.sh [--owed] <tip>}
 
 read -r -d '' PYLIB <<'PY'
-import json, os, re, shutil, subprocess, sys, tempfile
+import os, re, shutil, subprocess, sys, tempfile
 # a feature's sectioned files, by their names in it (`in_features` below): merged piece by piece where the line merge conflicts
-SECTIONED = re.compile(r'(plan\.md|plan/[^/]+\.md|tasks\.md|tasks/[^/]+\.md|plan-review\.json)$')
+SECTIONED = re.compile(r'(plan\.md|plan/[^/]+\.md|tasks\.md|tasks/[^/]+\.md)$')
 # the review ledger's month files (484 T04), merged at the take by line (451 T105): the tree's `make ledger-owed` rows and the tip's beside them
 LEDGER = (re.compile(r'docs/records/review-ledger/[0-9]{4}-[0-9]{2}(-[0-9]+)?\.md$'), 'review-ledger.md')
 # a feature's archive - its index, its note (464 T133) and a part (465 T06) - and its flat done files (465 T13): a merge of commits
@@ -123,14 +123,9 @@ def piece_name(key):
     # a conflicting piece as its file names it: a task's section or line, a ledger row's pass, a heading or line
     if key.startswith('task:'):
         return f"{key[5:]}'s section, changed otherwise on both sides"
-    if key.startswith('verdict:'):
-        return f"the verdict {key[8:]!r}, changed otherwise on both sides"
     if key.startswith('row:'):
         return f"the ledger row of the pass {key[4:].rsplit('#', 1)[0]!r}, changed otherwise on both sides"
     return f"the piece {key.rsplit('#', 1)[0][:80]!r}, changed otherwise on both sides"
-
-def dump(v):
-    return json.dumps(v, indent=1, ensure_ascii=False) + '\n'
 
 def merge3(base, ours, theirs, hunks=True, union=False):
     # git's line merge of three texts, and (`hunks`) of each hunk it leaves where both sides only added lines, the side whose added
@@ -181,8 +176,6 @@ def holds(big, small):
 def merge_pieces(name, base, ours, theirs):
     # a three-way merge piece by piece: each piece the tree changed put on the tip's; a piece both changed, merged by line (merge3);
     # (text, None), or (None, the piece's key) where the tip changed a piece the tree changed otherwise
-    if name == 'plan-review.json':
-        return merge_review(*(json.loads(x) if x.strip() else {} for x in (base, ours, theirs)))
     b, o, t = (dict(grouped(units(name, x))) for x in (base, ours, theirs))
     out, olist = list(t.items()), list(o.items())
     past = {k for k in t if k not in b and k not in o}
@@ -211,29 +204,6 @@ def merge_pieces(name, base, ours, theirs):
                 return None, k
             out = [u for u in out if u[0] != k]
     return join(out), None
-
-def merge_review(b, o, t):
-    out = dict(t)
-    for k in dict.fromkeys([*b, *o]):
-        if k == 'block_reviews':
-            out[k] = list(t.get(k, [])) + [r for r in o.get(k, []) if r not in b.get(k, []) and r not in t.get(k, [])]
-        elif k in ('blocks', 'tasks'):
-            bp, op, tp = b.get(k, {}), o.get(k, {}), dict(t.get(k, {}))
-            for kk in dict.fromkeys([*bp, *op]):
-                if op.get(kk) == bp.get(kk):
-                    continue
-                if tp.get(kk) not in (bp.get(kk), op.get(kk)):
-                    return None, f'verdict:{k}:{kk}'
-                if kk in op:
-                    tp[kk] = op[kk]
-                else:
-                    tp.pop(kk, None)
-            out[k] = tp
-        elif o.get(k) != b.get(k):
-            if t.get(k) not in (b.get(k), o.get(k)):
-                return None, f'verdict:{k}'
-            out[k] = o[k]
-    return dump(out), None
 
 def in_features(root, paths):
     # {a path: (its feature's directory, the file in it)} for each of `paths` in a feature, asked of the one lookup in either layout (498

@@ -8,8 +8,8 @@
 #
 # WHY AT THE PUSH AS WELL AS AT `make tick`. A box can be ticked by a hand edit of tasks.md, and nothing
 # refuses that (spec D4). So every feature the delta touches - the set review-gate.sh check 1 judges - that
-# has a ticked task must carry a plan-review.json matching its plan.md with a CLEAR verdict, read at HEAD
-# because HEAD is what lands. A feature with no ticked task, a plan still being drafted, passes (D3).
+# has a ticked task must have a plan review record (outside git, `features::review_record`) matching its plan.md with a CLEAR
+# verdict, the plan read at HEAD because HEAD is what lands. A feature with no ticked task, a plan still being drafted, passes (D3).
 #
 # It is deliberately coarse, like review-gate.sh: it checks that the review was RECORDED and current,
 # never that it was good. The judgment is `spec-fidelity`'s, in its PLAN REVIEW mode.

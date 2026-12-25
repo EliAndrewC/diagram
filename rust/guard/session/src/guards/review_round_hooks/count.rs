@@ -33,7 +33,7 @@ pub(super) fn block_reviews(path: &Path) -> Option<Value> {
 
 #[cfg(test)]
 thread_local! {
-    // The reads of `plan-review.json` on this thread, which a test counts.
+    // The reads of the plan review record on this thread, which a test counts.
     pub(crate) static READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
@@ -98,7 +98,7 @@ impl<'de> serde::Deserialize<'de> for SlimReview {
 #[cfg(test)]
 pub(crate) fn plan_rounds(feature_dir: &Path, task: &str) -> u64 {
     rounds_in(
-        block_reviews(&l7r_records::features::review_record::place(feature_dir)).as_ref(),
+        block_reviews(&l7r_records::features::review_record::path(feature_dir)).as_ref(),
         task,
         repair_of(feature_dir, task).as_deref(),
     )

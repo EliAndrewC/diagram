@@ -193,13 +193,13 @@ fn the_landings_are_resolved(c: &Path) {
 #[test]
 fn a_take_that_cannot_be_made_moves_nothing_and_names_why() {
     let plan = "### T1 the landing's\n\nT1's words.\n\n### T2 the section after\n\nT2's words.\n";
-    let review = "specs/451-x/plan-review.json";
+    let list = "specs/451-x/tasks.md";
     let (dir, c, o) = world(
         "take-tip-conflict",
         &[
             ("specs/451-x/plan.md", plan),
             ("specs/452-y/plan.md", "### T1\n"),
-            (review, "{}\n"),
+            (list, "- [ ] T1 a\n"),
             (LOG, "{\"trigger\": \"a\"}\n"),
             ("docs/notes.md", "a\n"),
         ],
@@ -208,7 +208,7 @@ fn a_take_that_cannot_be_made_moves_nothing_and_names_why() {
     let ours_plan = plan.replace("T2's words.", "T2's words, the tree's.");
     let ours = [
         ("specs/451-x/plan.md", ours_plan.as_str()),
-        (review, "{\"feature\": \"x\"}\n"),
+        (list, "- [ ] T1 a\n- [ ] T2 b\n"),
         (LOG, "{\"trigger\": \"a\", \"by\": \"the tree\"}\n"),
         ("docs/notes.md", "a\nthe tree's\n"),
     ];

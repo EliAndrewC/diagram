@@ -28,7 +28,6 @@ use l7r_records::features::{archive, task_view};
 use super::super::unfinished::{git, index_paths, lines};
 use super::keyed::NO_KEYED;
 use super::ledger::NO_UNION;
-use super::NO_DRIVER;
 
 // A task box's id and its words: `- [ ] T126 words` or `- [x] T126 words` as `("T126", "words")`.
 fn task(line: &str) -> Option<(&str, &str)> {
@@ -319,7 +318,7 @@ pub fn picked(root: &Path, sha: &str) -> Result<Option<Vec<String>>, String> {
     if NOT_PICKED.get() {
         return Ok(None);
     }
-    let config = ["-c", NO_DRIVER, "-c", NO_KEYED, "-c", NO_UNION];
+    let config = ["-c", NO_KEYED, "-c", NO_UNION];
     let pick = [&config[..], &["cherry-pick", "-n", sha]].concat();
     if git(root, &pick)?.0 != 0 {
         if !index_paths(root)?.0.is_empty() {

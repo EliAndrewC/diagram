@@ -7,7 +7,7 @@ use l7r_gate_core::Reply;
 use l7r_queue::builder_queue::Verdict;
 use l7r_records::procedure::close_out;
 
-use super::standalone::{filed_beside, files, KEY, RECORD};
+use super::standalone::{filed_beside, files, KEY};
 use super::{handed, World, FEATURE, SPEC, STAGING};
 
 const PROCEDURE: &str = "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n";
@@ -89,7 +89,7 @@ fn a_conversion_handed_in_is_closed_out_in_a_light_tree_and_one_hand_in_ticks_bo
     put(&light, &format!("{SPEC}/arbiter.jsonl"), "{\"trigger\": \"ask:x-y-closed\", \"kind\": \"ask\", \"asked\": \"n\", \"ruling\": \"continue\", \"what\": \"n\"}\n");
     let row = "{\"verdict\": \"CLEAR\", \"as\": \"procedure\"}";
     let rows = format!("{{\"tasks\": {{\"T01\": {row}, \"{own}\": {row}}}}}\n");
-    put(&light, &format!("{SPEC}/plan-review.json"), &rows);
+    l7r_records::features::testkit::review(&light.join(SPEC), &rows);
     handed(&hand_in(
         &light,
         &own,
@@ -171,7 +171,7 @@ fn a_standalone_conversion_is_closed_out_by_a_standalone_task() {
     ruled("x-y-closed");
     let row = "{\"verdict\": \"CLEAR\", \"as\": \"procedure\"}";
     let rows = format!("{{\"tasks\": {{\"S3\": {row}, \"S4\": {row}}}}}\n");
-    put(&w.tree, RECORD, &rows);
+    l7r_records::features::testkit::review(&w.tree.join("specs/open/standalone-tasks"), &rows);
     hand("S4", "S4: X_Y closed out\n\nDecisions: none");
     let done = w.tip(STAGING);
     assert_eq!(w.tip(&format!("{done}^")), tip);

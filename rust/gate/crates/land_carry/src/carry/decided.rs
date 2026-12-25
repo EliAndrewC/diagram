@@ -3,7 +3,6 @@
 // only those a decision settles, and any other path stops with the pick left standing for a person:
 //
 // - a tasks.md where each hunk is one both sides only added to (never the tick's rule, [`super::settled`]);
-// - a review record;
 // - a plan whose only conflicts are sections one side archived;
 // - a file a tool writes under keys, and one of git's `union` merge, in which git alone would report no conflict.
 //
@@ -14,8 +13,8 @@ use std::path::Path;
 
 use super::sections::{self, archived};
 use super::{
-    claims_rows, crossed, keyed, merge_file, plan_file, record_file, resolved, tasks_md, union,
-    Unmerged, BY_SECTION, CHANGED,
+    claims_rows, crossed, keyed, merge_file, plan_file, resolved, tasks_md, union, Unmerged,
+    BY_SECTION, CHANGED,
 };
 
 // Which rules a pick's conflicts are given to.
@@ -30,8 +29,8 @@ pub enum Rules {
 // Why a path stops that only a rule no decision settles would resolve.
 pub(super) const UNDECIDED: &str = "no rule of `make carry` settles it";
 
-// The paths of `unmerged` that `make carry` leaves to a person, each with why: no decision's rule is theirs, or that rule stops on them. A
-// review record is asked later, beside its merged plan, and the claims' blocks beside their index ([`super::claims_rows`]). Nothing is
+// The paths of `unmerged` that `make carry` leaves to a person, each with why: no decision's rule is theirs, or that rule stops on them. The
+// claims' blocks are asked later, beside their index ([`super::claims_rows`]). Nothing is
 // written in the tree, so a stop leaves every path as it was.
 pub(super) fn left(
     root: &Path,
@@ -41,12 +40,12 @@ pub(super) fn left(
 ) -> Result<HashMap<String, String>, String> {
     let asked: Vec<&String> = unmerged
         .iter()
-        .filter(|p| !record_file(p) && *p != claims_rows::BLOCKS)
+        .filter(|p| *p != claims_rows::BLOCKS)
         .collect();
     let read = Unmerged::read(root, &asked)?;
     let mut out = HashMap::new();
     for path in asked {
-        let by_rule = || resolved(root, scratch, (path, &read), None, sha).err();
+        let by_rule = || resolved(root, scratch, (path, &read), sha).err();
         let why = match read.sides.get(path) {
             _ if keyed::is_keyed(path) || read.union.contains(path) => by_rule(),
             Some(sides) if plan_file(path) => plan(root, scratch, path, sha, sides)?,
@@ -84,7 +83,7 @@ pub(super) fn text(
             let (text, _) = archived::of_commits(root, path, "HEAD", sha, texts)?;
             Ok((text, BY_SECTION))
         }
-        _ => resolved(root, scratch, (path, read), None, sha),
+        _ => resolved(root, scratch, (path, read), sha),
     }
 }
 

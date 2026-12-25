@@ -7,7 +7,7 @@ use std::path::Path;
 use l7r_records::features::{archive, review_record, spec_dir, task_view, tasks::joined};
 
 use super::super::sections::{blocks, heading_text, leading_tasks, strip_archive};
-use super::super::status::{at_texts, only_opened, scope_of, RECORD};
+use super::super::status::{at_texts, only_opened, scope_of};
 use super::{range_base, show, touched_features};
 
 // A feature's tasks and plan as one commit holds them, each read whole: its rolled-over parts, and its archive in either layout.
@@ -59,9 +59,9 @@ impl Side {
         let files = task_view::of_revision(root, rev, &[home]).concat();
         let plan = task_view::with_sections(archive::plan_parts::full_with(&at), &files, true);
         let done = task_view::with_sections(archive::text(&at, archive::PLAN_DONE), &files, false);
-        // the verdicts stand outside git, whatever the revision; the checked-in record of before is the revision's own
+        // the verdicts stand outside git, whatever the revision
         let own = std::fs::read_to_string(review_record::path(&root.join(feature))).ok();
-        let review = at_texts(own, at(RECORD), || [plan.clone(), done.clone()]);
+        let review = at_texts(own, || [plan.clone(), done.clone()]);
         Self {
             tasks: joined(
                 &joined(

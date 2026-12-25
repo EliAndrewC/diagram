@@ -36,20 +36,16 @@ fn a_verdict_is_written_in_the_common_directory_and_read_from_every_tree() {
     assert!(root.join(".git/l7r-plan-reviews/451-x.json").is_file());
 }
 
-// Catches a checked-in verdict lost at the first one recorded outside, or the checked-in file rewritten.
+// Catches a checked-in record of before still read, or carried into the first verdict recorded outside git.
 #[test]
-fn the_first_verdict_starts_from_the_checked_in_record_and_leaves_it() {
+fn a_checked_in_record_is_not_read() {
     let (_root, dir) = world("seed");
-    let was =
-        json!({"feature": "451-x", "tasks": {"T1": {"section_sha256": "a", "verdict": "CLEAR"}}});
+    let was = json!({"tasks": {"T1": {"section_sha256": "a", "verdict": "CLEAR"}}});
     std::fs::write(dir.join(FILE), was.to_string()).unwrap();
-    assert_eq!(value(&dir), Some(was.clone()));
-    let mut now = was.clone();
-    now["tasks"]["T2"] = json!({"section_sha256": "b", "verdict": "BLOCKED"});
-    store(&dir, &was, &now).unwrap();
+    assert_eq!(value(&dir), None);
+    let now = json!({"tasks": {"T2": {"section_sha256": "b", "verdict": "BLOCKED"}}});
+    store(&dir, &json!({}), &now).unwrap();
     assert_eq!(value(&dir), Some(now));
-    let checked_in = std::fs::read_to_string(dir.join(FILE)).unwrap();
-    assert_eq!(checked_in, was.to_string());
 }
 
 // Catches the later of two builders, each having read the record before the other wrote, writing the other's verdict away.

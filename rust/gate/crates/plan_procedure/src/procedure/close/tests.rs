@@ -78,12 +78,12 @@ fn procedure_close_checks_its_evidence_then_writes_the_row_the_tick_reads() {
     std::fs::write(root.join("docs/process/XX_FIXTURE/why.md"), "b\n").unwrap();
     git(&root, &["commit", "-qam", "375 T06"]);
     git(&root, &["update-ref", "refs/l7r/done/375-T06", "HEAD"]);
-    assert!(!l7r_records::features::review_record::place(&dir).exists());
+    assert!(!l7r_records::features::review_record::path(&dir).exists());
     assert!(!tick_gate(&dir, &root, None, "T06").0);
     let said = close(&format, &triage);
     assert_eq!(said.code, 0, "{}", said.stdout);
     let review: Value = serde_json::from_str(
-        &std::fs::read_to_string(l7r_records::features::review_record::place(&dir)).unwrap(),
+        &std::fs::read_to_string(l7r_records::features::review_record::path(&dir)).unwrap(),
     )
     .unwrap();
     assert_eq!(review["tasks"]["T06"]["as"], "procedure");
@@ -594,7 +594,7 @@ fn a_round_arbiter_s_accept_waives_the_scope_files_it_names() {
         let said = close(ruled);
         let (ok, out) = (said.code == 1 && said.stdout.contains(why), said.stdout);
         assert!(ok, "{ruled}: {out}");
-        assert!(!l7r_records::features::review_record::place(&dir).exists());
+        assert!(!l7r_records::features::review_record::path(&dir).exists());
     };
     // unruled, both files refused
     let said = run(&root, &["procedure-close", "375", "T06", &format, &triage]);
@@ -633,7 +633,7 @@ fn a_round_arbiter_s_accept_waives_the_scope_files_it_names() {
     let said = close("ask:t06-close");
     assert_eq!(said.code, 0, "{}", said.stdout);
     let review: Value = serde_json::from_str(
-        &std::fs::read_to_string(l7r_records::features::review_record::place(&dir)).unwrap(),
+        &std::fs::read_to_string(l7r_records::features::review_record::path(&dir)).unwrap(),
     )
     .unwrap();
     let row = &review["tasks"]["T06"];
@@ -722,7 +722,7 @@ fn procedure_close_records_with_no_quiz() {
     let said = run(&root, &["procedure-close", "375", "T06", &format, &triage]);
     assert_eq!(said.code, 0, "{}", said.stdout);
     let review: Value = serde_json::from_str(
-        &std::fs::read_to_string(l7r_records::features::review_record::place(&dir)).unwrap(),
+        &std::fs::read_to_string(l7r_records::features::review_record::path(&dir)).unwrap(),
     )
     .unwrap();
     let evidence = &review["tasks"]["T06"]["evidence"];
@@ -730,7 +730,7 @@ fn procedure_close_records_with_no_quiz() {
     assert!(ok, "{evidence}");
 }
 
-// A task whose line the tick archived is closed out from its archived line, since a row lost from plan-review.json must be able to
+// A task whose line the tick archived is closed out from its archived line, since a row lost from the plan review record must be able to
 // be written again. The row is written in the record's own form (one-space indent, `pretty`), so a close-out reformats no other
 // line of the file: a rewrite of every line conflicts with other work on the record, and a row can be lost in that merge.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
@@ -770,11 +770,10 @@ fn an_archived_task_is_closed_out_with_its_close_out_task() {
     let (format, triage) = (format.display().to_string(), triage.display().to_string());
     let said = run(&root, &["procedure-close", "375", "T06", &format, &triage]);
     assert_eq!(said.code, 0, "{}", said.stdout);
-    let text = std::fs::read_to_string(l7r_records::features::review_record::place(&dir)).unwrap();
+    let text = std::fs::read_to_string(l7r_records::features::review_record::path(&dir)).unwrap();
     let review: Value = serde_json::from_str(&text).unwrap();
     assert_eq!(review["tasks"]["T06"]["as"], "procedure");
-    let there =
-        std::fs::read_to_string(l7r_records::features::review_record::place(&next)).unwrap();
+    let there = std::fs::read_to_string(l7r_records::features::review_record::path(&next)).unwrap();
     let there: Value = serde_json::from_str(&there).unwrap();
     assert_eq!(there["tasks"]["T09"], review["tasks"]["T06"]);
     assert!(said.stdout.contains("with its close-out task 376 T09"));

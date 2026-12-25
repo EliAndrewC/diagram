@@ -39,7 +39,7 @@ fn reviewed(tasks: &str) -> (l7r_base::tempdir::TempDir, PathBuf) {
 
 // The close-out row `make procedure-close` writes, put into the record by hand.
 fn close_out(dir: &Path, task: &str) {
-    let path = l7r_records::features::review_record::place(&dir);
+    let path = l7r_records::features::review_record::path(&dir);
     let mut review: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
     review["tasks"][task] = json!({"verdict": "CLEAR", "as": AS});
     std::fs::write(&path, review.to_string()).unwrap();
@@ -84,7 +84,7 @@ fn a_procedure_task_s_tick_asks_its_close_out_not_its_review() {
     assert!(!ok && owed, "{why}");
     assert!(why.contains("make procedure-close F=375 T=T06"), "{why}");
     // a CLEAR task verdict of the plan review stands for nothing
-    let path = l7r_records::features::review_record::place(&dir);
+    let path = l7r_records::features::review_record::path(&dir);
     let mut review: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
     review["tasks"]["T06"] = json!({"verdict": "CLEAR"});
     std::fs::write(&path, review.to_string()).unwrap();

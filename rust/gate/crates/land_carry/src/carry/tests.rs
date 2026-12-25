@@ -1,12 +1,12 @@
 // `make carry` brings a builder worktree's commit over by one command. It keeps both sides of a conflict where both added an Occasions
-// line and of one in plan-review.json, and goes on; it stops on a conflict in code, with the pick standing; and it verifies its end.
+// line, and goes on; it stops on a conflict in code, with the pick standing; and it verifies its end.
 
 use std::path::{Path, PathBuf};
 
 use l7r_base::builder_pool;
 use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};
-use serde_json::{json, Value};
+use serde_json::json;
 
 use super::super::tests::has;
 use super::super::unfinished::{self, refusals};
@@ -14,7 +14,6 @@ use super::{cli, end, keep_both, missing, Form, Kind, Said};
 use crate::held::{repo, QUICK};
 use l7r_gate_land_base::testkit::TASKS;
 
-const REVIEW: &str = "specs/451-x/plan-review.json";
 const TASKS_MD: &str = "specs/451-x/tasks.md";
 
 fn with_line(line: &str) -> String {
@@ -22,15 +21,6 @@ fn with_line(line: &str) -> String {
         "tooling only\n",
         &format!("tooling only\n- none: {line} - tooling only\n"),
     )
-}
-
-// A plan review record, with one more task's verdict where `task` names it.
-fn record(task: Option<&str>) -> String {
-    let mut tasks = json!({"T1": {"verdict": "CLEAR", "reviewed": "2026-11-25"}});
-    if let Some(t) = task {
-        tasks[t] = json!({"verdict": "CLEAR", "reviewed": "2026-11-26"});
-    }
-    serde_json::to_string_pretty(&json!({"tasks": tasks})).unwrap() + "\n"
 }
 
 // Where the coordinator's tree stands in the develop branch layout around the checkout `root`.
@@ -69,16 +59,13 @@ fn layout(root: &Path) {
     assert_eq!(shape, l7r_base::layout::Shape::Layout);
 }
 
-// A checkout with a review record in the develop branch layout ([`layout`]), and a builder's linked worktree beside it.
+// A checkout in the develop branch layout ([`layout`]), and a builder's linked worktree beside it.
 fn trees(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     trees_in(repo(tag))
 }
 
 // [`trees`] in the checkout `root`, of the real git (`e2e`) or held in memory.
 fn trees_in((dir, root): (TempDir, PathBuf)) -> (TempDir, PathBuf, PathBuf) {
-    put(&root, REVIEW, &record(None));
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "the record"]);
     layout(&root);
     let builder = dir.join("builder");
     git(
@@ -223,10 +210,9 @@ fn lines_kept_from_both_sides_that_equal_ours_end_as_an_empty_pick_skipped() {
 }
 
 #[test]
-fn an_occasions_conflict_and_a_record_conflict_keep_both_sides_and_continue() {
+fn an_occasions_conflict_keeps_both_sides_and_continues() {
     // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
-    // each side adds an Occasions line after the same line, and a verdict to the record, whose merge driver this tree's git config
-    // does not define
+    // each side adds an Occasions line after the same line
     let (_dir, root, builder) = trees("carry-both");
     commit(
         &builder,
@@ -234,20 +220,19 @@ fn an_occasions_conflict_and_a_record_conflict_keep_both_sides_and_continue() {
         &[
             ("rust/detect.rs", "fn detect() {}\n"),
             (TASKS_MD, &with_line("T269")),
-            (REVIEW, &record(Some("T269"))),
         ],
     );
     commit(
         &root,
         "T270 landed here first",
-        &[
-            (TASKS_MD, &with_line("T270")),
-            (REVIEW, &record(Some("T270"))),
-        ],
+        &[(TASKS_MD, &with_line("T270"))],
     );
     let (code, out, err) = carried(&root, &builder);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
-    has(&out, "its 1 non-spec file(s) in HEAD; resolved specs/451-x/plan-review.json (the record's merge), specs/451-x/tasks.md (both sides' list lines)\n");
+    has(
+        &out,
+        "its 1 non-spec file(s) in HEAD; resolved specs/451-x/tasks.md (both sides' list lines)\n",
+    );
     let tasks = std::fs::read_to_string(root.join(TASKS_MD)).unwrap();
     assert_eq!(
         tasks,
@@ -256,11 +241,6 @@ fn an_occasions_conflict_and_a_record_conflict_keep_both_sides_and_continue() {
             "tooling only\n- none: T270 - tooling only\n- none: T269 - tooling only\n"
         )
     );
-    let review: Value =
-        serde_json::from_str(&std::fs::read_to_string(root.join(REVIEW)).unwrap()).unwrap();
-    for t in ["T1", "T269", "T270"] {
-        assert_eq!(review["tasks"][t]["verdict"], "CLEAR", "{t}");
-    }
     assert!(root.join("rust/detect.rs").exists());
     assert_eq!(git(&root, &["status", "--porcelain"]), "");
     assert_eq!(git(&root, &["log", "-1", "--format=%s"]), "T269: code");
@@ -344,13 +324,14 @@ fn a_tasks_conflict_that_is_not_both_sides_adding_stops() {
     let (code, _, err) = carried(&root, &builder);
     assert_eq!(code, 2);
     has(&err, "specs/452-y/tasks.md (added or deleted by one side)");
-    // a record that is not JSON on one side
-    let (_dir, root, builder) = trees("carry-not-json");
-    commit(&builder, "b", &[(REVIEW, "{ not json b\n")]);
-    commit(&root, "c", &[(REVIEW, "{ not json c\n")]);
+    // a plan review's record stands outside git: one that a commit still carries has no rule, and is left to a person by name
+    let (_dir, root, builder) = trees("carry-review");
+    let review = "specs/451-x/plan-review.json";
+    commit(&builder, "b", &[(review, "{\"b\": 1}\n")]);
+    commit(&root, "c", &[(review, "{\"c\": 1}\n")]);
     let (code, _, err) = carried(&root, &builder);
     assert_eq!(code, 2);
-    has(&err, "specs/451-x/plan-review.json (a side is not JSON)");
+    has(&err, "specs/451-x/plan-review.json (");
 }
 
 #[test]
@@ -753,7 +734,6 @@ mod opening;
 mod overlap;
 mod pick;
 mod predecessor;
-mod record;
 mod rolled_twice;
 mod spec;
 mod tasks_union;

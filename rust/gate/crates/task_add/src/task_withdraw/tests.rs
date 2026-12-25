@@ -148,14 +148,13 @@ fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
         .stderr
         .contains("T02's plan section has been filled in"));
     put(&root, "specs/9001-x/plan.md", &stub("T02", false));
-    put(
-        &root,
-        "specs/9001-x/plan-review.json",
+    l7r_records::features::testkit::review(
+        &root.join("specs/9001-x"),
         "{\"tasks\": {\"T02\": {\"reviewed\": \"2026-11-26\"}}}",
     );
     let ruled = cli_with(&words(&["9001", "T02"]), &root, WHY, &env);
     assert!(ruled.stderr.contains("  T02's plan section carries a review verdict: a reviewed task is no withdrawal but a landing - make land F=9001 T=T02\n"), "{}", ruled.stderr);
-    put(&root, "specs/9001-x/plan-review.json", "not json");
+    l7r_records::features::testkit::review(&root.join("specs/9001-x"), "not json");
     // started in a tree: a mark naming it, a bundle's member among them
     let start_env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     assert_eq!(
@@ -340,7 +339,7 @@ fn a_task_whose_commit_staging_holds_closes_as_built_from_its_own_tree_alone() {
         ("### T02 (why)\n\nfilled\n".to_owned(), "{}", true),
     ] {
         put(&root, "specs/9001-x/plan.md", &plan);
-        put(&root, "specs/9001-x/plan-review.json", review);
+        l7r_records::features::testkit::review(&root.join("specs/9001-x"), review);
         let one = read("9001").remove(0);
         assert_eq!((one.task.as_str(), one.decided), ("T02", decided));
         assert!(one.why.contains(&last[..10]), "{}", one.why);
@@ -348,7 +347,7 @@ fn a_task_whose_commit_staging_holds_closes_as_built_from_its_own_tree_alone() {
     std::fs::write(root.join("specs/9001-x/plan.md"), [0xff]).unwrap();
     let raised = super::built(&root, "9001", &t02, WHY).unwrap_err();
     assert!(raised.contains("Traceback"), "{raised}");
-    put(&root, "specs/9001-x/plan-review.json", "{}");
+    l7r_records::features::testkit::review(&root.join("specs/9001-x"), "{}");
     put(&root, "specs/9001-x/plan.md", &stub("T02", false));
     let why = format!("already built - commit {}", &last[..12]);
     let out = own(&why).map_err(|r| r.stderr).unwrap();

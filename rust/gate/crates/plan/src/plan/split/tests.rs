@@ -66,7 +66,7 @@ fn a_closed_feature_s_split_moves_its_sections_cuts_its_report_and_leaves_its_re
     let plan = read(&dir, "plan.md");
     assert!(plan.contains("## Summary") && !plan.contains("### T05") && !plan.contains("### T06"));
     // the review's record is no part of the split: nothing of it is written under `archive/`
-    let left: Value = serde_json::from_str(&read(&dir, "plan-review.json")).unwrap();
+    let left: Value = l7r_records::features::review_record::value(&dir).unwrap();
     assert_eq!(left, record());
     assert!(!dir.join("archive/plan-review").exists());
     // the report: an index naming its parts

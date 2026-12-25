@@ -23,10 +23,6 @@
 // - `specs/open/features/*/request.md`, where every conflicting hunk is one both sides only added to and each side's addition opens with a
 //   `## ` heading, a dated section of the GM's words: ours, a blank line, then the sections of theirs that ours lacks. One heading over
 //   different words on the two sides stops.
-// - `specs/open/features/*/plan-review.json` and the one beside the standalone tasks, three-way by the record's own merge, always in process:
-//   the pick runs with the record's git driver failing, so that the merge can be given the merged plan.md and keep the
-//   verdict on the text there. It is also told which entries are the carried commit's own, and a verdict recorded in the tree while the
-//   file stood unmerged wins over both sides' ([`reviewed`]).
 // - a page session's `specs/open/features/*/briefs/*-checks.md` that both sides added, one side's text opening with the other's whole: the longer
 //   ([`crossed`]).
 //
@@ -52,7 +48,7 @@
 //   checks gave it two verdicts.
 // - every other file a tool writes as records under keys, by key ([`keyed`]): the research claims' index and its page snapshots, the guard
 //   messages' verdicts, a feature's `queue.txt`, the task map, the glossary and its variants, and `rust/Cargo.lock`. Git's driver for
-//   these files fails in a pick, as the review record's does.
+//   these files fails in a pick, so a file both sides changed stops unmerged and is merged here.
 //
 // During a merge of two merge bases, a file's rule is asked of each real base first, and of git's virtual one only where those do not agree
 // and it holds no conflict of its own ([`crossed`]).
@@ -76,8 +72,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 use l7r_gate_core::Reply;
-use l7r_records::features::archive::plan_parts;
-use l7r_records::features::{lookup, marks, task_file, task_view};
+use l7r_records::features::marks;
 
 use super::unfinished::{git, git_dir, lines, refusals};
 
@@ -96,7 +91,7 @@ pub mod once;
 pub mod overlap;
 mod paths;
 pub use paths::tasks_md;
-pub use paths::{feature_dir, plan_file, record_file, spec_file};
+pub use paths::{feature_dir, plan_file, spec_file};
 mod notes;
 pub use notes::{holds_itself as notes_hold_themselves, is_part as is_notes_part};
 pub mod pick;
@@ -106,7 +101,6 @@ pub mod pull_tasks;
 mod records;
 pub mod relaid;
 mod resolve;
-mod reviewed;
 pub mod rolled;
 pub mod sections;
 mod settled;
@@ -130,8 +124,7 @@ const USAGE: &str =
 const CONTINUE: &str = "-c core.editor=true cherry-pick --continue";
 
 // The two stops no rule of the carry can lift. This one: a file no rule names that is no text, or that one of the three stages lacks.
-// [`ONE_SIDE`]: a file with a rule that a stage lacks, since a side deleted it or it was added after the base (but a review record both
-// sides added, [`whole`]). Every other stop is a rule's, and may pass on another pair of sides.
+// [`ONE_SIDE`]: a file with a rule that a stage lacks, since a side deleted it or it was added after the base. Every other stop is a rule's, and may pass on another pair of sides.
 pub const NO_RULE: &str = "a file the carry has no rule for";
 // See [`NO_RULE`].
 pub const ONE_SIDE: &str = "added or deleted by one side";
@@ -210,47 +203,6 @@ fn ident_json(path: &str) -> Option<&str> {
         .strip_suffix("/ident.json")
         .filter(|name| !name.contains('/'))
 }
-// A feature's plan review record, merged beside its plan.
-pub(super) const RECORD: &str = "plan-review.json";
-// The setting that makes git's driver for the record fail in a pick: a record both sides changed then stops unmerged and is merged in
-// process, beside the merged plan.md. Git's driver cannot be given that text, since mid-merge the work tree holds ours' plan.
-const NO_DRIVER: &str = "merge.plan-review.driver=false";
-
-// The merged plan beside the record at `path`, whole: plan.md and each rolled-over part it lists, each file as this pass resolved it
-// where it was unmerged, else as the pick wrote it; then the section of each open task that is a file of its own, which is all the
-// standalone tasks' home has. None where a feature has no plan.md to read, or this pass could not resolve one of these files.
-fn merged_plan(
-    root: &Path,
-    path: &str,
-    merged: &[&String],
-    texts: &[Option<Result<(String, &'static str), String>>],
-) -> Option<String> {
-    let dir = path.strip_suffix(RECORD)?;
-    // a file's text as this pass resolved it, none where it could not; None for a file that was not unmerged
-    let given = |file: &str| {
-        let i = merged.iter().position(|p| *p == file)?;
-        let text = texts[i].as_ref().and_then(|t| t.as_ref().ok());
-        Some(text.map(|(t, _)| t.clone()))
-    };
-    let read = |rel: &str| {
-        let file = format!("{dir}{rel}");
-        given(&file).unwrap_or_else(|| std::fs::read_to_string(root.join(&file)).ok())
-    };
-    let home = root.join(dir);
-    if !lookup::is_home_dir(&home) {
-        read(plan_parts::PLAN)?;
-    }
-    let mut files = task_view::of_dir(&home);
-    for file in &mut files {
-        if let Some(text) = given(&file.path) {
-            let name = file.path.rsplit('/').next().unwrap_or_default();
-            file.task = task_file::read(name, &text?);
-        }
-    }
-    let plan = plan_parts::full_with(&read);
-    Some(task_view::with_sections(plan, &files, true))
-}
-
 // The refs a hand-in keeps the full sha `sha` under in `root`, done refs and task branches, one entry for each name a ref stands for
 // ([`l7r_lane::task_refs::read`]).
 pub(super) fn kept_at(root: &Path, sha: &str) -> Result<Vec<l7r_lane::task_refs::TaskRef>, String> {
@@ -260,19 +212,9 @@ pub(super) fn kept_at(root: &Path, sha: &str) -> Result<Vec<l7r_lane::task_refs:
         .collect())
 }
 
-// The base, ours and theirs of the unmerged `path` from its three stages, none where one its rule needs is missing. A review record both
-// sides added has an empty base: a new feature's first reviews each open the file, in trees neither of which holds the other's.
-// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped
-pub(super) fn whole(path: &str, stages: &[Option<String>]) -> Option<Vec<String>> {
-    if let [None, Some(ours), Some(theirs)] = stages {
-        return record_file(path).then(|| vec![String::new(), ours.clone(), theirs.clone()]);
-    }
-    stages.iter().cloned().collect()
-}
-
 // What the rules of a pick's unmerged paths read of its index, read once for them all.
 struct Unmerged {
-    // Each path's base, ours and theirs, for a path all three stages stand of, and for a review record both sides added.
+    // Each path's base, ours and theirs, for a path all three stages stand of.
     sides: HashMap<String, Vec<String>>,
     // The paths of git's union merge.
     union: HashSet<String>,
@@ -286,24 +228,24 @@ impl Unmerged {
         let sides = paths.iter().zip(texts.chunks_exact(3));
         Ok(Self {
             sides: sides
-                .filter_map(|(p, of)| Some(((*p).clone(), whole(p, of)?)))
+                .filter_map(|(p, of)| {
+                    Some(((*p).clone(), of.iter().cloned().collect::<Option<_>>()?))
+                })
                 .collect(),
             union: ledger::unions(root, paths)?,
         })
     }
 }
 
-// One unmerged path resolved by its file's rule: its merged text and the rule's name, or why it is left to a hand. `plan` is the merged
-// plan where `path` is its review record, and `sha` the commit picked.
+// One unmerged path resolved by its file's rule: its merged text and the rule's name, or why it is left to a hand. `sha` is the
+// commit picked.
 fn resolved(
     root: &Path,
     scratch: &Path,
     (path, read): (&str, &Unmerged),
-    plan: Option<&str>,
     sha: &str,
 ) -> Result<(String, &'static str), String> {
     let named = spec_file(path, "request.md")
-        || record_file(path)
         || tasks_md(path)
         || plan_file(path)
         || keyed::is_keyed(path)
@@ -331,7 +273,7 @@ fn resolved(
     } else {
         sides
     };
-    let rule = |sides: Vec<String>| ruled(root, scratch, path, plan, (sha, union), &sides);
+    let rule = |sides: Vec<String>| ruled(root, scratch, path, (sha, union), &sides);
     // in a merge of two merge bases stage 1 is git's virtual base, so the rule is asked of each real base
     match crossed::by_real_bases(root, path, &sides, &rule)? {
         crossed::Bases::Agreed(text, name) => Ok((text, name)),
@@ -347,7 +289,6 @@ fn ruled(
     root: &Path,
     scratch: &Path,
     path: &str,
-    plan: Option<&str>,
     (sha, union): (&str, bool),
     sides: &[String],
 ) -> Result<(String, &'static str), String> {
@@ -423,11 +364,7 @@ fn ruled(
     if let Some(kind) = prose {
         return added::merged(&merge_file(root, &files)?, kind);
     }
-    if !record_file(path) {
-        return added::held_only(&merge_file(root, &files)?);
-    }
-    let text = reviewed::merged(root, (path, sha), plan, &files, &sides[1])?;
-    Ok((text, "the record's merge"))
+    added::held_only(&merge_file(root, &files)?)
 }
 
 // PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carry_verified

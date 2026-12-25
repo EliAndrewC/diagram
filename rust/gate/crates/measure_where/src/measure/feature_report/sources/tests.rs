@@ -208,4 +208,8 @@ fn blocked_reviews_are_counted_from_the_record_outside_git() {
     let rows = json!({"block_reviews": [{"verdict": "BLOCKED"}, {"verdict": "CLEAR"}, {"verdict": "BLOCKED"}]});
     put(&d, ".git/l7r-plan-reviews/901-s.json", &rows.to_string());
     assert_eq!(plan_blocks(&d, "901-s", &set).unwrap(), 2);
+    // and the rounds of closed tasks cut out of the record into its archived parts
+    let part = "specs/901-s/archive/plan-review/001-T1-T2.json";
+    put(&d, part, &rows.to_string());
+    assert_eq!(plan_blocks(&d, "901-s", &set).unwrap(), 4);
 }

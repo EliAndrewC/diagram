@@ -222,8 +222,7 @@ fn section(tree: &std::path::Path, clear: bool) {
     let sha = l7r_base::sha256::hex(text.as_bytes());
     let verdict = if clear { "CLEAR" } else { "BLOCKED" };
     let review = serde_json::json!({"tasks": {"T01": {"verdict": verdict, "section_sha256": sha}}});
-    let record = "specs/9001-x/plan-review.json";
-    put(tree, record, &review.to_string());
+    l7r_records::features::testkit::review(&tree.join("specs/9001-x"), review.to_string());
 }
 
 // T01's hand-in with `msg`, its section as [`section`] writes it and its brief of `kind`: whether T02 is ticked by it, and its message.

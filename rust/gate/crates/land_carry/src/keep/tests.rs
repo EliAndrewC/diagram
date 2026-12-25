@@ -276,20 +276,16 @@ fn an_archive_index_resolved_before_a_stop_is_kept_and_reported() {
     assert!(kept.contains("\"v\""), "{kept}");
 }
 
-// A Makefile that no rule resolves sets the generated page aside with it, and such a plan.md its feature's review record, because each
-// of those rules reads the other file. All four are left unmerged, and neither the page nor the record is asked again alone.
+// A Makefile that no rule resolves sets the generated page aside with it, because the page's rule reads the Makefile. Both are left
+// unmerged, and the page is not asked again alone.
 #[test]
-fn a_page_and_a_record_are_set_aside_with_the_makefile_and_plan_they_read() {
+fn a_page_is_set_aside_with_the_makefile_it_reads() {
     let (_dir, root) = repo("keep-resolve-aside");
     let files = |v: &str| {
         [
             ("Makefile", format!("X = {v}\n")),
             ("docs/generated/make-targets.html", format!("<p>{v}</p>\n")),
             ("specs/451-x/plan.md", format!("# Plan\n\n### T1\n\n{v}\n")),
-            (
-                "specs/451-x/plan-review.json",
-                format!("{{\"v\": \"{v}\"}}\n"),
-            ),
         ]
     };
     let commit = |from: &str, v: &str, subject: &str| {
@@ -302,7 +298,7 @@ fn a_page_and_a_record_are_set_aside_with_the_makefile_and_plan_they_read() {
     commit(&base, "2", "staging's tip");
     let stopped = asked(&root, &["cherry-pick", "-n", &change]);
     assert!(!stopped.status.success());
-    let all = "Makefile\ndocs/generated/make-targets.html\nspecs/451-x/plan-review.json\nspecs/451-x/plan.md";
+    let all = "Makefile\ndocs/generated/make-targets.html\nspecs/451-x/plan.md";
     assert_eq!(unmerged(&root), all);
     let r = cli(&root, "resolve", &change);
     assert_eq!(r.code, 3, "{}", r.stderr);

@@ -56,7 +56,7 @@ fn fresh_bundles(root: &Path) {
 
 fn review(dir: &Path) -> Value {
     serde_json::from_str(
-        &std::fs::read_to_string(l7r_records::features::review_record::place(&dir)).unwrap(),
+        &std::fs::read_to_string(l7r_records::features::review_record::path(&dir)).unwrap(),
     )
     .unwrap()
 }
@@ -169,11 +169,7 @@ fn a_process_fault_on_a_stub_s_round_records_no_verdict_and_the_filled_section_o
         .map(|(k, b, _)| (k, json!({"sha256": block_digest(&b), "verdict": "CLEAR"})))
         .collect();
     let old = json!({"blocks": stub_clear, "tasks": {"T07": {"section_sha256": digest(section.as_bytes()), "verdict": "CLEAR"}}});
-    std::fs::write(
-        l7r_records::features::review_record::place(&dir),
-        old.to_string(),
-    )
-    .unwrap();
+    l7r_records::features::testkit::review(&dir, old.to_string());
     std::fs::write(
         dir.join("plan.md"),
         plan.replace(FILLED, "the tub by the door"),

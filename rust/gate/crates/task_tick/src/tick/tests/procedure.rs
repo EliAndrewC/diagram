@@ -42,7 +42,7 @@ fn a_procedure_task_s_tick_asks_its_close_out_at_every_tier() {
         assert!(!asked(Section::HandIn).contains("procedure"), "{tier}");
     }
     let row = json!({"tasks": {"T06": {"verdict": "CLEAR", "as": "procedure"}}});
-    put(&root, "specs/9001-x/plan-review.json", &row.to_string());
+    l7r_records::features::testkit::review(&root.join("specs/9001-x"), &row.to_string());
     for tier in ["develop-to-main", "builder"] {
         crate::tests::at_tier(&root, tier);
         let got = asked(Section::Owed);
@@ -134,7 +134,7 @@ fn a_task_built_inside_a_procedure_task_closes_on_its_close_out_row() {
     let handed = asked(Section::HandIn);
     assert!(handed.iter().all(String::is_empty), "{handed:?}");
     let row = json!({"tasks": {"T06": {"verdict": "CLEAR", "as": "procedure"}}});
-    put(&root, "specs/9001-x/plan-review.json", &row.to_string());
+    l7r_records::features::testkit::review(&root.join("specs/9001-x"), &row.to_string());
     let through = asked(Section::Owed);
     assert!(through.iter().all(String::is_empty), "{through:?}");
 }
@@ -178,7 +178,7 @@ fn make_tick_of_a_procedure_host_ticks_what_its_hand_in_built_with_also() {
     };
     assert!(open("T06") && open("T07"));
     let row = json!({"tasks": {"T06": {"verdict": "CLEAR", "as": "procedure"}}});
-    put(&root, "specs/9001-x/plan-review.json", &row.to_string());
+    l7r_records::features::testkit::review(&root.join("specs/9001-x"), &row.to_string());
     let got = super::super::cli_with(&words(&["9001", "T06", "n"]), &root, &env);
     assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
     let ticked = !open("T06") && !open("T07") && open("T08");
@@ -192,7 +192,7 @@ fn make_tick_of_a_procedure_host_ticks_what_its_hand_in_built_with_also() {
         "- [ ] T08 [procedure: conv] d\n- [ ] T09 e\n",
     );
     let rows = json!({"tasks": {"T06": {"verdict": "CLEAR", "as": "procedure"}, "T08": {"verdict": "CLEAR", "as": "procedure"}}});
-    put(&root, "specs/9001-x/plan-review.json", &rows.to_string());
+    l7r_records::features::testkit::review(&root.join("specs/9001-x"), &rows.to_string());
     let refused = super::super::cli_with(&words(&["9001", "T08", "n"]), &root, &env);
     assert_eq!(refused.code, 2, "{}", refused.stdout);
     let said = format!("{}{}", refused.stdout, refused.stderr);
@@ -217,7 +217,7 @@ fn make_tick_of_a_conversion_ticks_its_close_out_task_after_it() {
     );
     let row = json!({"verdict": "CLEAR", "as": "procedure"});
     let rows = json!({"tasks": {"T06": row, "T07": row}});
-    put(&root, "specs/9001-x/plan-review.json", &rows.to_string());
+    l7r_records::features::testkit::review(&root.join("specs/9001-x"), &rows.to_string());
     crate::tests::at_tier(&root, "builder");
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     let got = super::super::cli_with(&words(&["9001", "T06", "n"]), &root, &env);

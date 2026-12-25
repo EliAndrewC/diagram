@@ -128,7 +128,7 @@ fn a_bundle_s_one_verdict_is_each_task_s() {
     );
     assert_eq!(recorded.code, 0, "{}", recorded.stderr);
     let review: Value = serde_json::from_str(
-        &std::fs::read_to_string(l7r_records::features::review_record::place(&dir)).unwrap(),
+        &std::fs::read_to_string(l7r_records::features::review_record::path(&dir)).unwrap(),
     )
     .unwrap();
     for t in ["T05", "T06", "T07"] {

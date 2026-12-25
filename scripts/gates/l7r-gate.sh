@@ -173,7 +173,7 @@ run_shared() {
 # `.git/l7r-file-staged-<pid>`, a landing's `<its git directory>/l7r-rows-filed`) is made and removed inside one command, so it has no
 # build and is owed none. Its `l7r-gate` and `l7r-rust` are the build that started the command (`L7R_GATE_STARTED`, named at every exec
 # below), else the kept good build, run as they stand; with none the call is refused, and a merge driver
-# so refused leaves git its conflict. WHY: on 2026-12-19 a filing's `git merge-tree` ran plan-review.json's merge driver there, which
+# so refused leaves git its conflict. WHY: on 2026-12-19 a filing's `git merge-tree` ran a merge driver there, which
 # built the whole gate from nothing: 08:17Z to 08:31Z, a 2 GB target, a build slot six builders waited for.
 case $TREE in */.git/*) case ${TREE##*/}:$SHARED in l7r-*:l7r-gate|l7r-*:l7r-rust)
   . "$HERE/../hooks/lib/tool-source.sh"

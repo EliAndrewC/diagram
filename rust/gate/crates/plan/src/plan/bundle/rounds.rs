@@ -1,7 +1,7 @@
 // The rounds before: a plan review's bundle names every round its tasks' blocks have had. A judged text is kept only in the git directory
 // of the clone that recorded it, or in the plan's history; where neither holds it, `earlier.md` alone would say "every block here is new"
 // of a section several rounds had judged. The reviewer reads each round's verdict and the narrowings it ruled on, oldest first, from
-// `plan-review.json`'s block reviews, whether or not any earlier text is kept.
+// the plan review record's block reviews, whether or not any earlier text is kept.
 
 use std::path::Path;
 use std::sync::LazyLock;

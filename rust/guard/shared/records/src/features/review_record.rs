@@ -2,9 +2,6 @@
 // the git common directory, which every tree of the repository reads and writes, so that recording a verdict changes no tracked file. WHY:
 // the record was a checked-in file that many tasks share, and 148 of the 183 hand-in conflicts of 2026-12-24T12Z to 12-25T16Z named one.
 //
-// THE CHECKED-IN `plan-review.json` IS READ AND NEVER WRITTEN. A feature with no record here is read from its own ([`place`]), and the
-// first verdict recorded starts from what it holds.
-//
 // A TREE WRITES ONLY WHAT IT CHANGED ([`store`]): the record as it stands is read again under a lock and takes the keys the caller
 // changed, so of two builders recording at once neither loses the other's. AN ENTRY REPLACED OR TAKEN OUT IS KEPT under `earlier`, a
 // replaced one where its digest is another text's: two trees can hold different texts of one block, and a verdict on the one leaves the other's standing. The reader
@@ -18,7 +15,7 @@ use serde_json::{json, Map, Value};
 
 // The record's directory in the git common directory.
 pub const DIR: &str = "l7r-plan-reviews";
-// The checked-in record of before, beside the plan.
+// The record's name where there is no repository, beside the plan.
 pub const FILE: &str = "plan-review.json";
 // The replaced entries, by map and key, each a list.
 pub const EARLIER: &str = "earlier";
@@ -30,7 +27,7 @@ const ROWS: &str = "block_reviews";
 // PROCESS: GUESS
 const WAIT: f64 = 30.0;
 
-// Where feature directory `dir`'s record is written.
+// Where feature directory `dir`'s record stands.
 #[must_use]
 pub fn path(dir: &Path) -> PathBuf {
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
@@ -40,21 +37,10 @@ pub fn path(dir: &Path) -> PathBuf {
     )
 }
 
-// The file `dir`'s record is read from: [`path`], or the checked-in one while nothing is written there.
-#[must_use]
-pub fn place(dir: &Path) -> PathBuf {
-    let own = path(dir);
-    if own.is_file() {
-        own
-    } else {
-        dir.join(FILE)
-    }
-}
-
 // The record's text, or None where the feature has none.
 #[must_use]
 pub fn text(dir: &Path) -> Option<String> {
-    std::fs::read_to_string(place(dir)).ok()
+    std::fs::read_to_string(path(dir)).ok()
 }
 
 // The record parsed, or None where there is none or it is no JSON.
