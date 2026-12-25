@@ -12,3 +12,17 @@
   not, the script itself waits for S1710, and the hand-in says so. Any other string in code that names the target is S1710's, such as the one in
   `task_brief/src/builder_brief/checks_line.rs`.
 - **Done**: the script, its target and its suite are gone, and `make static` passes.
+
+### {T} Approach (checklist part A)
+
+1. **The goal, in the world.** A command nobody runs is gone, and no document sends a session to it.
+2. **The constraints.** FR-002: a deletion alone, its reason stated. FR-013: what served only the script goes with it.
+3. **Where each comes from.** G: his words of 2026-12-25, 5:34 PM, and his ruling in S1513. O: feature 503's `sorting/scripts-b.md`.
+4. **Do they describe the world here?** The sites are listed again by `git grep` when the task starts, since they change daily.
+5. **The order.** Before S1710.
+6. **The exits.** Green: the hand-in takes it as deletions, and `make builder-checks` and `make static` pass. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** A site whose removal adds or changes a word: it is no deletion, and goes to S1710.
+8. **The budget.** One landing a task.
+9. **Done, measured.** What "Done" names.
+10. **Before moving a constant.** N/A: no constant moves.
+11. **Before fitting things into room.** N/A: nothing is fitted into room.

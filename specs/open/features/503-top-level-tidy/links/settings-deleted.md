@@ -16,3 +16,17 @@
 - **What is left**: an item whose removal needs code rewritten is taken out of the hand-in and named, with the place that needs it, in T70's section, a
   switch, or T71's, a list.
 - **Done**: `make tiers` shows none of the three, the sampler and the lane do what they did with each as it stood, and no code names the files gone.
+
+### {T} Approach (checklist part A)
+
+1. **The goal, in the world.** A setting that was settled is no longer a choice, and a list nothing needs is gone.
+2. **The constraints.** FR-002: a deletion alone, its reason stated; FR-023: no reason, author or date lost.
+3. **Where each comes from.** G: his words of 2026-12-25, 5:34 PM, and his ruling in S1513. O: `sorting/settings.md`.
+4. **Do they describe the world here?** The sites are listed again by `git grep` when the task starts, since they change daily.
+5. **The order.** Before T70 and T71.
+6. **The exits.** Green: the hand-in takes it as deletions, and `make builder-checks` and `make static` pass. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** A site whose removal adds or changes a word: it is no deletion, and goes to the task named under "What is left".
+8. **The budget.** One landing a task.
+9. **Done, measured.** What "Done" names, printed before and after.
+10. **Before moving a constant.** N/A: no constant moves.
+11. **Before fitting things into room.** N/A: nothing is fitted into room.
