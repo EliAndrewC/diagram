@@ -14,6 +14,7 @@ A module of `dispatch/` is named in the list below the table instead.
 |  | `review.rs`: the tier review's bundle and record; `review/procedure.rs` the changes it leaves out |  |
 |  | `review/carry.rs`: its findings filed as tasks; `own.rs` those filings committed alone; `follow_ups.rs` the feature that takes a closed one's |  |
 |  | `review/at_once.rs`: `make task-add` in the coordinator's tree, put onto `staging` at once |  |
+|  | `review/setting.rs`: a setting's commit put onto `staging` by the command that made it (`make tiers SET=` and the switches) |  |
 
 The modules of `dispatch/`:
 

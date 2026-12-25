@@ -179,13 +179,13 @@ research-open:  ## [project] RESEARCH OPEN - the shipped rules: a search pass ru
 # A READ RUNS UNBUILT (495 T35, `UNBUILT` below): a pool tree on staging ahead of develop in a tool source matches no kept build, so its
 # first make tiers built l7r-gate - 87 such builds, 18,653 s, on 2026-12-18 and 19 (the tool-build lines of l7r-events/). A set judges.
 # PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task
-tiers:          ## [project] the knobs of the three branches (feature 461 T130, FR-012): hand-in-base (clone, origin, staged), start-base (origin, develop), check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders (the builder count, 461 T161; make builders-set), builder-reuse (fresh, warm: a builder kept warm across tasks, 462 T588) and slot-wait-report-only (off, on: the sampler's build-slot waits only reported, stepping no builder down, 470 T106), host-io-report-only (off, on: the sampler's host io full avg300 only reported, stepping no builder down, 470 T119), step-up-builders (the most builders one step up of the sampler adds, 0 for all the way, 501 T67), each with its value, reason, who and when, what it takes and what it sets, read from the coordinator's tree's docs/settings/switches.json by every tree of the repository; with SET= one knob is set in the coordinator's tree (refused in a pool tree or the lane's), a knob line written on the lane's log and the file committed - an unknown knob or value refused with the list; make tiers-staged and make tiers-origin set both bases together   [SET=<knob>=<value> REASON="<why>"]
+tiers:          ## [project] the knobs of the three branches (feature 461 T130, FR-012): hand-in-base (clone, origin, staged), start-base (origin, develop), check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders (the builder count, 461 T161; make builders-set), builder-reuse (fresh, warm: a builder kept warm across tasks, 462 T588) and slot-wait-report-only (off, on: the sampler's build-slot waits only reported, stepping no builder down, 470 T106), host-io-report-only (off, on: the sampler's host io full avg300 only reported, stepping no builder down, 470 T119), step-up-builders (the most builders one step up of the sampler adds, 0 for all the way, 501 T67), each with its value, reason, who and when, what it takes and what it sets, read from the coordinator's tree's docs/settings/switches.json by every tree of the repository; with SET= one knob is set in the coordinator's tree (refused in a pool tree or the lane's), a knob line written on the lane's log and the file committed and, at hand-in-base staged, filed onto staging (527 T31) - an unknown knob or value refused with the list; make tiers-staged and make tiers-origin set both bases together   [SET=<knob>=<value> REASON="<why>"]
 ##  SET=<knob>=<value>  the knob to set - make tiers lists each with what it takes
 ##  REASON=<text>       why - recorded with who and when
 	@gate="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; \
 	  if [ -z "$$SET" ]; then $(UNBUILT) "$$gate" lane tiers; exit $$?; fi; \
 	  "$$gate" lane tiers set "$$SET" --why "$$REASON"; rc=$$?; [ $$rc != 2 ] || exit 2; \
-	  git add docs/settings/switches.json && git commit -q -m "chore: tiers $$SET - $$REASON" && printf '\ncommitted: tiers %s - %s\n' "$$SET" "$$REASON" || exit 1; \
+	  MSG="chore: tiers $$SET - $$REASON" "$$gate" lane setting-filed || exit 1; \
 	  exit $$rc
 # THE SWITCH (464 T05, 461 plan D24): both bases at once, one commit of the switch record each way.
 tiers-staged:   ## [project] THE SWITCH TO THE TIERS - hand-in-base staged, then start-base develop, one commit of the switch record (feature 464 T05, 461 plan D24); refused, nothing written, naming every ground that does not stand with its fix: staging and develop exist and hold origin/main as last fetched (make tiers-init), the correctness tier's tree in the pool, and both runners able to start (the lane's tree in the pool with its launcher, no make lane-hold standing); a knob already at its value left as it is, both already refused   REASON="<why>"
@@ -205,12 +205,14 @@ _tiers-switch:
 	@[ -n "$$REASON" ] || { printf '\n\033[1mREFUSED: a reason is required\033[0m - a reason someone will READ is a decision you have to defend.\n  make tiers-$(WAY) REASON="..."\n\n'; exit 1; }
 	@gate="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; \
 	  "$$gate" lane tiers $(WAY) --why "$$REASON"; rc=$$?; [ $$rc != 2 ] || exit 2; \
-	  git add docs/settings/switches.json && git commit -q -m "chore: tiers $(WAY) - $$REASON" && printf '\ncommitted: tiers %s - %s\n' "$(WAY)" "$$REASON" || exit 1; \
+	  MSG="chore: tiers $(WAY) - $$REASON" "$$gate" lane setting-filed || exit 1; \
 	  exit $$rc
+# `lane setting-filed` commits the record alone and files it onto staging, in this recipe and the two above: a hand `git commit` stood on no
+# branch, and the next checkout of staging in the coordinator's tree dropped the setting with it (527 T31).
 _switch:
 	@[ -n "$$REASON" ] || { printf '\n\033[1mREFUSED: a reason is required\033[0m - a reason someone will READ is a decision you have to defend.\n  make <target> REASON="..."\n\n'; exit 1; }
 	@$(SWITCH) set $(AXIS) $(STATE) --why "$$REASON"
-	@git add docs/settings/switches.json && git commit -q -m "chore: $$MSG - $$REASON" && printf '\ncommitted: %s - %s\n' "$$MSG" "$$REASON"
+	@MSG="chore: $$MSG - $$REASON" "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane setting-filed
 
 # ---- expensive: they generate ----
 # THE OWED LIST IS READ AGAIN AFTER THE REDRAW (449 T289, 2026-11-22): a compound not current has no legend now, so the list read before

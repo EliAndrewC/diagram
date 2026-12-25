@@ -161,7 +161,8 @@ fn the_lane_s_command_line_as_the_make_recipe_runs_it() {
         &args,
         &cwd,
         std::path::Path::new("/no/such/l7r-gate"),
-        &no_env,
+        // the commit's subject, which the recipe hands over
+        &|name| std::env::var(name).ok().filter(|_| name == "MSG"),
     );
     print!("{}", said.stdout);
     eprint!("{}", said.stderr);

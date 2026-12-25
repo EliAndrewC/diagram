@@ -335,6 +335,65 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T31": {
+   "section_sha256": "fe78bc953331a8f7779cdf79ac716794c3fd5417e507f6e4b1415b0078d80203",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T31-D1",
+     "summary": "A setting's commit is filed onto staging by the command that makes it, through a new step `lane setting-filed` using task-add's committer and `land --file-staged`",
+     "class": "within",
+     "why": "This is the task line's first ask, by the route it names (as make task-add does)."
+    },
+    {
+     "id": "T31-D2",
+     "summary": "All three recipes that commit the record are changed (tiers SET=, _tiers-switch, _switch), not tiers SET= alone",
+     "class": "within",
+     "why": "Same cause at every site; it widens the fix and leaves nothing asked for out."
+    },
+    {
+     "id": "T31-D3",
+     "summary": "Outside the coordinator's tree or a paperwork tree at hand-in-base staged, the step commits as before and files nothing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task's defect is a commit made in the coordinator's tree and dropped by a checkout of staging. Off staged there is no staging line to file to, so the ask cannot apply; another tree is outside the defect named. The ruling does not cover make tiers-origin run in the coordinator's tree while staged: the plan lists it among the recipes changed, so its commit is owed the filing even if the switch itself writes the value the step tests."
+    },
+    {
+     "id": "T31-D4",
+     "summary": "Where the filing stops, the setting stays in the tree, its commit is kept by a ref for the next filing, and the reply says so with the command",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A stopped filing cannot put the commit on staging. The commit is not lost and the session is told, so the silent loss the task names does not recur."
+    },
+    {
+     "id": "T31-D5",
+     "summary": "A filing that stops on another commit files this one alone",
+     "class": "within",
+     "why": "Serves the ask: the setting reaches staging in spite of another commit's stop, as a task's does."
+    },
+    {
+     "id": "T31-D6",
+     "summary": "make tiers names every setting that differs from staging's, told apart by the merge base as set here or changed on staging, each with its command",
+     "class": "within",
+     "why": "The task line's second ask, with the direction of the difference added. A value differing from both the base and staging is still a differing setting and is covered by 'every'."
+    },
+    {
+     "id": "T31-D7",
+     "summary": "make tiers says nothing off staged, or where git cannot read staging's record",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "With no staging line, or a record that cannot be read, there is no value to compare and no difference can be named. The ask is to name a differing setting, which is impossible there."
+    },
+    {
+     "id": "T31-D8",
+     "summary": "Tests: a flow test of set, file, hand checkout, knob stands; unit tests of the step's cases and each comparison line",
+     "class": "within",
+     "why": "The flow test reproduces the reported loss."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -526,6 +585,18 @@
   },
   "### T17 Approach (checklist part A)": {
    "sha256": "d6b56940651fe7ff01fef19287bd46ecf3d7cf9f90e9277d709ee92373d8066b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T31 (a knob's commit stood on no branch, and the next checkout of staging dropped it)": {
+   "sha256": "151e1ad704b36114643fb0219a91fecb5273b27008c17946c3edd5f265569bca",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T31 Approach (checklist part A)": {
+   "sha256": "562188b260ddf480d5ac9b5b28fc9ea7826988ae65bff17b647f626fbfafea26",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -1437,6 +1508,67 @@
      "summary": "The record's form stays and sessions may still append to it",
      "class": "within",
      "why": "The line asks for claims at the start and changes nothing about later appends."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T31 (a knob's commit stood on no branch, and the next checkout of staging dropped it)",
+    "### T31 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T31-D1",
+     "summary": "A setting's commit is filed onto staging by the command that makes it, through a new step `lane setting-filed` using task-add's committer and `land --file-staged`",
+     "class": "within",
+     "why": "This is the task line's first ask, by the route it names (as make task-add does)."
+    },
+    {
+     "id": "T31-D2",
+     "summary": "All three recipes that commit the record are changed (tiers SET=, _tiers-switch, _switch), not tiers SET= alone",
+     "class": "within",
+     "why": "Same cause at every site; it widens the fix and leaves nothing asked for out."
+    },
+    {
+     "id": "T31-D3",
+     "summary": "Outside the coordinator's tree or a paperwork tree at hand-in-base staged, the step commits as before and files nothing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task's defect is a commit made in the coordinator's tree and dropped by a checkout of staging. Off staged there is no staging line to file to, so the ask cannot apply; another tree is outside the defect named. The ruling does not cover make tiers-origin run in the coordinator's tree while staged: the plan lists it among the recipes changed, so its commit is owed the filing even if the switch itself writes the value the step tests."
+    },
+    {
+     "id": "T31-D4",
+     "summary": "Where the filing stops, the setting stays in the tree, its commit is kept by a ref for the next filing, and the reply says so with the command",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A stopped filing cannot put the commit on staging. The commit is not lost and the session is told, so the silent loss the task names does not recur."
+    },
+    {
+     "id": "T31-D5",
+     "summary": "A filing that stops on another commit files this one alone",
+     "class": "within",
+     "why": "Serves the ask: the setting reaches staging in spite of another commit's stop, as a task's does."
+    },
+    {
+     "id": "T31-D6",
+     "summary": "make tiers names every setting that differs from staging's, told apart by the merge base as set here or changed on staging, each with its command",
+     "class": "within",
+     "why": "The task line's second ask, with the direction of the difference added. A value differing from both the base and staging is still a differing setting and is covered by 'every'."
+    },
+    {
+     "id": "T31-D7",
+     "summary": "make tiers says nothing off staged, or where git cannot read staging's record",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "With no staging line, or a record that cannot be read, there is no value to compare and no difference can be named. The ask is to name a differing setting, which is impossible there."
+    },
+    {
+     "id": "T31-D8",
+     "summary": "Tests: a flow test of set, file, hand checkout, knob stands; unit tests of the step's cases and each comparison line",
+     "class": "within",
+     "why": "The flow test reproduces the reported loss."
     }
    ]
   }

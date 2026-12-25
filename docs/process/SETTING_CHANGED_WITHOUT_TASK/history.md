@@ -46,3 +46,12 @@
   - `measurements/results/2026-12-25T05-24-00Z/` - 84 sets committed since 2026-11-28, 54 of them the builder count and 13 the compiler
     places; of the 4 rows added since the list became a file, all 4 have a built-in row too, so each compiled the shared crate.
 - **Reopens**: a task filed only to change a number that already has its row.
+
+## A setting's commit filed by the command that made it (2026-12-25, 527 T31)
+
+- **Weighed**: the commit left on the coordinator's tree for its next filing to take, or filed by the set itself.
+- **Rejected**: waiting: on 2026-12-24 `research-trees=1`, set to stop a loop, stood on no branch, and a checkout of `staging` three
+  minutes later put 9 back without a word, while the session told the GM that starts were paused.
+- **Taken**: `set_without_a_task` files the commit onto `staging` at once, and `make tiers` names a setting
+  that differs from `staging`'s. The set that leaves `staged` is not filed, since the filing refuses at the base it leaves for; it says so.
+- **Reopens**: a setting lost again.

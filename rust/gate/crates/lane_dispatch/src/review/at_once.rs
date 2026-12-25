@@ -75,6 +75,18 @@ pub fn filed(root: &Path, (mut said, wrote): (Reply, Wrote), staged: bool, gate:
             return said;
         }
     };
+    onto_staging(said, kept, &format!("task-add: {id}"), root, gate)
+}
+
+// `root`'s HEAD filed onto `staging` through the gate binary `gate`, nothing else committed, and said after `said`: `kept` is the ref of
+// the commit just made there, `what` opens the line of a filing that did not take it.
+pub(super) fn onto_staging(
+    said: Reply,
+    kept: Option<String>,
+    what: &str,
+    root: &Path,
+    gate: &Path,
+) -> Reply {
     let mut land = Command::new(gate);
     land.args(["land", "--file-staged"])
         .env("COMMITTED", "1")
@@ -84,16 +96,16 @@ pub fn filed(root: &Path, (mut said, wrote): (Reply, Wrote), staged: bool, gate:
     let ran = l7r_gate_core::spawn::output(&mut land);
     // a filing that stopped on another commit of the tree files this one alone, and drops its ref
     let alone = kept.is_some_and(|k| !clone_kept::stands(root, &k));
-    answered(said, ran, alone, (&id, root, gate))
+    answered(said, ran, alone, (what, root, gate))
 }
 
-// The reply `said` with what the filing `ran` came to for the task `id`: filed where it succeeded, or `alone` where it stopped on the
-// tree's other work and filed the task's own commit by itself; else the command that files it.
+// The reply `said` with what the filing `ran` came to for `what`: filed where it succeeded, or `alone` where it stopped on the
+// tree's other work and filed `what`'s own commit by itself; else the command that files it.
 fn answered(
     mut said: Reply,
     ran: std::io::Result<std::process::Output>,
     alone: bool,
-    (id, root, gate): (&str, &Path, &Path),
+    (what, root, gate): (&str, &Path, &Path),
 ) -> Reply {
     match ran {
         Ok(o) if o.status.success() || alone => {
@@ -112,7 +124,7 @@ fn answered(
                     )
                 },
             );
-            let _ = writeln!(said.stderr, "{out}task-add: {id} is committed but NOT filed onto staging - run in {}: make file-staged COMMITTED=1 (477 T542)", root.display());
+            let _ = writeln!(said.stderr, "{out}{what} is committed but NOT filed onto staging - run in {}: make file-staged COMMITTED=1 (477 T542)", root.display());
             said.code = 1;
         }
     }

@@ -111,7 +111,8 @@ fn unreviewed_at_switch(common: &Path, knob: &str, to: &str) -> Option<String> {
     })
 }
 
-// [`show`], with what builds read under `slots` said where it is not the compiler places on record.
+// [`show`], with what builds read under `slots` said where it is not the compiler places on record, and each setting whose value differs
+// from `staging`'s ([`off_staging`]).
 #[must_use]
 pub fn show_here(common: &Path, slots: &Path) -> Reply {
     let mut shown = show(common);
@@ -119,6 +120,7 @@ pub fn show_here(common: &Path, slots: &Path) -> Reply {
     shown
         .stdout
         .extend(compiler_places::differs(slots, recorded));
+    shown.stdout.push_str(&off_staging::said(common));
     shown
 }
 
@@ -190,6 +192,7 @@ pub(crate) fn logged(common: &Path, now: &str, done: &tiers::Change, by: By) -> 
     log::append(common, now, "knob", &line).map_err(|e| format!("tiers: the record is written and the lane's log has no knob line for {} (a count cut at the change will miss it): {e}\n", done.knob))
 }
 
+mod off_staging;
 pub mod switch;
 
 #[cfg(test)]
