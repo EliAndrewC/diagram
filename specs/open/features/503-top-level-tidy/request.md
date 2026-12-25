@@ -25,3 +25,11 @@ Load this file when: you need feature 503's request - the GM's words verbatim, t
   - 2026-12-22, about 11:15 AM Eastern: comments in code are documentation work
 
 <!-- the index ends here: a section below it was added since the last split and follows every part -->
+
+## 2026-12-25, about 5:34 and 5:41 PM Eastern: which of the work may go now, and links in place of the moved folders
+
+> Clearing out dead scripts, finished settings, and retired agents should be a documentation task, right?  Since it's only deletion?  So we can dothat now.  Same with dropping "Mode A" from the code since that's only comments.  And moving folders sounds like docs only too, right?
+
+And, after the session answered that programs open these files by path:
+
+> And can't we use symlinks not checked into source control to avoid conflicts during the transition period?  Like leaving the `settings/` folder in place with symlinks to the new locations so that there's no conflict?
