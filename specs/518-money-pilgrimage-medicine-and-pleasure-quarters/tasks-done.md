@@ -12,6 +12,10 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. 0529, 0530, 0546 and 0547 on staging, their checks closed by ask:518c-c3-r3-own-edits (briefs/c3-checks.md); make record-owed names none of them, 2026-12-24; what waited is T08
+- [x] T04 [kind: docs/map] What of diagram#56 waited, after T01: each `WAITS ON:` line of queue A's handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. what of diagram#56 waited is in: staging ef5f623fec - Okura's diary of 1840 and Tanaka's money by heads on 0531, 0532 and 0540, archive keys 518a-1 and 518a-2 run; checks and past-cap answers in briefs/f1-handoff.md
 - [x] T06 [kind: docs/map] What of diagram#57 waited, after T02: each `WAITS ON:` line of queue B's handoff (a file or key another tree was defining) written in by file, or searched and answered here where that file is silent or will not land; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
