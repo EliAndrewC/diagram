@@ -10,10 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T03 [kind: docs/map] S2+C2, queue B: fishing villages: how big and how many, the right to fish, overfishing, quarrels over the grounds, with the comparative question on Europe where it can be written, diagram#43 Q1-Q4 (D1, D3, D5-D7; FR-001 to FR-011) - briefs/s2-write.md, then briefs/c2-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
-      research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places and kinds; no question but one tagged `subject=comparative,money` cites a comparative source
 - [ ] T07 [kind: docs/map] The close, once all three queues have landed, with no archive search of this feature still owed or its reason said: `implementation-check.md` joined from the three handoffs' lines, and make impl-check F=510 reports nothing missing (D1, D7; FR-005)
       research: rendering
       verify: `make impl-check F=510` reports nothing missing
