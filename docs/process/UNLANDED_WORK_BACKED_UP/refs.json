@@ -119,6 +119,7 @@
     "docs/process/NO_LOCAL_BRANCHES/refs.json",
     "docs/process/SYNC_IN_LOCK_BOUNDED/refs.json",
     "docs/process/UNRELATED_HISTORY_REFUSED/refs.json",
+    "docs/process/audits/citation-trials/526-T54.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/worktrees/part-3.md",
@@ -128,6 +129,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
+    "docs/records/measurements/2026-12-25/citation-trials/UNLANDED_WORK_BACKED_UP.md",
+    "docs/records/review-ledger/2026-12-134.md",
     "rust/gate/crates/land_base/src/backup.rs",
     "rust/gate/crates/land_base/src/backup/tests.rs",
     "rust/gate/crates/land_base/src/backup/tests/e2e.rs",
@@ -171,6 +174,14 @@
     {
       "file": "docs/process/UNLANDED_WORK_BACKED_UP/history.md",
       "name": "463 T069"
+    },
+    {
+      "file": "docs/process/UNLANDED_WORK_BACKED_UP/history.md",
+      "name": "464 T22"
+    },
+    {
+      "file": "docs/process/UNLANDED_WORK_BACKED_UP/history.md",
+      "name": "477 T403"
     },
     {
       "file": "docs/process/UNLANDED_WORK_BACKED_UP/history.md",
@@ -225,6 +236,46 @@
     {
       "file": "Makefile",
       "rule": "UNLANDED_WORK_BACKED_UP.saved_without_landing"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "UNLANDED_WORK_BACKED_UP.backed_up_at_stop"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "UNLANDED_WORK_BACKED_UP.deleted_once_on_main"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "UNLANDED_WORK_BACKED_UP.failure_is_one_line"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "UNLANDED_WORK_BACKED_UP.fast_forward_only"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "UNLANDED_WORK_BACKED_UP.guards_pass_it"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "UNLANDED_WORK_BACKED_UP.off_in_tool_trees"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "UNLANDED_WORK_BACKED_UP.remote_branch_only"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "UNLANDED_WORK_BACKED_UP.saved_without_landing"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "UNLANDED_WORK_BACKED_UP.staged_push_holds_nothing"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "UNLANDED_WORK_BACKED_UP.staged_pushed_when_stuck"
     },
     {
       "file": "docs/process/worktrees/part-3.md",

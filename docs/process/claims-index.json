@@ -6290,6 +6290,47 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
+ "Makefile::backup#UNLANDED_WORK_BACKED_UP": {
+  "checked": "2026-12-25",
+  "claim": "# PROCESS: UNLANDED_WORK_BACKED_UP.saved_without_landing",
+  "code": "e6885460b69bcaf6",
+  "note": "runs the backup step alone",
+  "pages": {
+   "UNLANDED_WORK_BACKED_UP": {
+    "blocks": [
+     "ba3816867f1bd756",
+     "6cc1a9f6cd5ff3d6",
+     "9390792ac4c11f05",
+     "78ac88202b2d7811",
+     "cbdc7192643fa89b",
+     "324765474cc76a22",
+     "6d7ff07e11bb5ae0",
+     "44c5bf30f675b7fb",
+     "fdcaf0f309f7b883",
+     "9395545cfbec405b",
+     "24583a94d1d65831",
+     "13d488b46a535734",
+     "2e37f169c19fd0c3",
+     "723b7dd27e987278",
+     "ec86ec2534ef8238",
+     "0780651986634d9c",
+     "915f72793fa4908d",
+     "63c5fa89b8a51097",
+     "8f76b4dacc25d0c9",
+     "0b91027c51a60910",
+     "05f728be6bd4a9b8",
+     "d1deb3823cd46f84",
+     "d831ba153bde3e05",
+     "c97de6969e3f8fe5",
+     "ccfc116c44ff3728",
+     "6ca935e6929a0de8"
+    ],
+    "ident": "6800339b6d6dd480"
+   }
+  },
+  "research": "bb8be7a659d0781b",
+  "verdict": "IN-STEP"
+ },
  "Makefile::builder-checks#COVERAGE_FLOOR_FULL": {
   "checked": "2026-12-22",
   "claim": "# PROCESS: COVERAGE_FLOOR_FULL.landing_tier_only",
@@ -16147,6 +16188,129 @@
   "research": "32b7a61ad6103815",
   "verdict": "IN-STEP"
  },
+ "docs/process/worktrees/part-3.md::The tree rules in full#UNLANDED_WORK_BACKED_UP": {
+  "checked": "2026-12-25",
+  "claim": "<!-- PROCESS: UNLANDED_WORK_BACKED_UP.backed_up_at_stop -->",
+  "code": "d7b0d2b3326e1b90",
+  "note": "`done` and `push`, landed or refused",
+  "pages": {
+   "UNLANDED_WORK_BACKED_UP": {
+    "blocks": [
+     "ba3816867f1bd756",
+     "6cc1a9f6cd5ff3d6",
+     "9390792ac4c11f05",
+     "78ac88202b2d7811",
+     "cbdc7192643fa89b",
+     "324765474cc76a22",
+     "6d7ff07e11bb5ae0",
+     "44c5bf30f675b7fb",
+     "fdcaf0f309f7b883",
+     "9395545cfbec405b",
+     "24583a94d1d65831",
+     "13d488b46a535734",
+     "2e37f169c19fd0c3",
+     "723b7dd27e987278",
+     "ec86ec2534ef8238",
+     "0780651986634d9c",
+     "915f72793fa4908d",
+     "63c5fa89b8a51097",
+     "8f76b4dacc25d0c9",
+     "0b91027c51a60910",
+     "05f728be6bd4a9b8",
+     "d1deb3823cd46f84",
+     "d831ba153bde3e05",
+     "c97de6969e3f8fe5",
+     "ccfc116c44ff3728",
+     "6ca935e6929a0de8"
+    ],
+    "ident": "6800339b6d6dd480"
+   }
+  },
+  "research": "bb8be7a659d0781b",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/worktrees/part-3.md::The tree rules in full#UNLANDED_WORK_BACKED_UP@2": {
+  "checked": "2026-12-25",
+  "claim": "<!-- PROCESS: UNLANDED_WORK_BACKED_UP.fast_forward_only -->",
+  "code": "d7b0d2b3326e1b90",
+  "note": "left alone, the GM's command printed",
+  "pages": {
+   "UNLANDED_WORK_BACKED_UP": {
+    "blocks": [
+     "ba3816867f1bd756",
+     "6cc1a9f6cd5ff3d6",
+     "9390792ac4c11f05",
+     "78ac88202b2d7811",
+     "cbdc7192643fa89b",
+     "324765474cc76a22",
+     "6d7ff07e11bb5ae0",
+     "44c5bf30f675b7fb",
+     "fdcaf0f309f7b883",
+     "9395545cfbec405b",
+     "24583a94d1d65831",
+     "13d488b46a535734",
+     "2e37f169c19fd0c3",
+     "723b7dd27e987278",
+     "ec86ec2534ef8238",
+     "0780651986634d9c",
+     "915f72793fa4908d",
+     "63c5fa89b8a51097",
+     "8f76b4dacc25d0c9",
+     "0b91027c51a60910",
+     "05f728be6bd4a9b8",
+     "d1deb3823cd46f84",
+     "d831ba153bde3e05",
+     "c97de6969e3f8fe5",
+     "ccfc116c44ff3728",
+     "6ca935e6929a0de8"
+    ],
+    "ident": "6800339b6d6dd480"
+   }
+  },
+  "research": "bb8be7a659d0781b",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/worktrees/part-3.md::The tree rules in full#UNLANDED_WORK_BACKED_UP@3": {
+  "checked": "2026-12-25",
+  "claim": "<!-- PROCESS: UNLANDED_WORK_BACKED_UP.deleted_once_on_main -->",
+  "code": "d7b0d2b3326e1b90",
+  "note": "deletes any backup main contains",
+  "pages": {
+   "UNLANDED_WORK_BACKED_UP": {
+    "blocks": [
+     "ba3816867f1bd756",
+     "6cc1a9f6cd5ff3d6",
+     "9390792ac4c11f05",
+     "78ac88202b2d7811",
+     "cbdc7192643fa89b",
+     "324765474cc76a22",
+     "6d7ff07e11bb5ae0",
+     "44c5bf30f675b7fb",
+     "fdcaf0f309f7b883",
+     "9395545cfbec405b",
+     "24583a94d1d65831",
+     "13d488b46a535734",
+     "2e37f169c19fd0c3",
+     "723b7dd27e987278",
+     "ec86ec2534ef8238",
+     "0780651986634d9c",
+     "915f72793fa4908d",
+     "63c5fa89b8a51097",
+     "8f76b4dacc25d0c9",
+     "0b91027c51a60910",
+     "05f728be6bd4a9b8",
+     "d1deb3823cd46f84",
+     "d831ba153bde3e05",
+     "c97de6969e3f8fe5",
+     "ccfc116c44ff3728",
+     "6ca935e6929a0de8"
+    ],
+    "ident": "6800339b6d6dd480"
+   }
+  },
+  "research": "bb8be7a659d0781b",
+  "verdict": "IN-STEP"
+ },
  "docs/process/worktrees/part-4.md::Name the tree in the command#SESSION_WRITES_IN_OWN_TREE": {
   "checked": "2026-12-24",
   "claim": "<!-- PROCESS: SESSION_WRITES_IN_OWN_TREE.reads_unheld -->",
@@ -24073,6 +24237,252 @@
   "research": "80ee0b6ffa9a7f50",
   "verdict": "DRIFTED"
  },
+ "rust/gate/crates/land_base/src/backup.rs::(file)#UNLANDED_WORK_BACKED_UP": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: UNLANDED_WORK_BACKED_UP.staged_pushed_when_stuck",
+  "code": "bf986f8bf1297bac",
+  "note": "both bounds, never forced, never deleted",
+  "pages": {
+   "UNLANDED_WORK_BACKED_UP": {
+    "blocks": [
+     "ba3816867f1bd756",
+     "6cc1a9f6cd5ff3d6",
+     "9390792ac4c11f05",
+     "78ac88202b2d7811",
+     "cbdc7192643fa89b",
+     "324765474cc76a22",
+     "6d7ff07e11bb5ae0",
+     "44c5bf30f675b7fb",
+     "fdcaf0f309f7b883",
+     "9395545cfbec405b",
+     "24583a94d1d65831",
+     "13d488b46a535734",
+     "2e37f169c19fd0c3",
+     "723b7dd27e987278",
+     "ec86ec2534ef8238",
+     "0780651986634d9c",
+     "915f72793fa4908d",
+     "63c5fa89b8a51097",
+     "8f76b4dacc25d0c9",
+     "0b91027c51a60910",
+     "05f728be6bd4a9b8",
+     "d1deb3823cd46f84",
+     "d831ba153bde3e05",
+     "c97de6969e3f8fe5",
+     "ccfc116c44ff3728",
+     "6ca935e6929a0de8"
+    ],
+    "ident": "6800339b6d6dd480"
+   }
+  },
+  "research": "bb8be7a659d0781b",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_base/src/backup.rs::(file)#UNLANDED_WORK_BACKED_UP@2": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: UNLANDED_WORK_BACKED_UP.staged_push_holds_nothing",
+  "code": "bf986f8bf1297bac",
+  "note": "detached child, lock wait bounded, a failed push one log line",
+  "pages": {
+   "UNLANDED_WORK_BACKED_UP": {
+    "blocks": [
+     "ba3816867f1bd756",
+     "6cc1a9f6cd5ff3d6",
+     "9390792ac4c11f05",
+     "78ac88202b2d7811",
+     "cbdc7192643fa89b",
+     "324765474cc76a22",
+     "6d7ff07e11bb5ae0",
+     "44c5bf30f675b7fb",
+     "fdcaf0f309f7b883",
+     "9395545cfbec405b",
+     "24583a94d1d65831",
+     "13d488b46a535734",
+     "2e37f169c19fd0c3",
+     "723b7dd27e987278",
+     "ec86ec2534ef8238",
+     "0780651986634d9c",
+     "915f72793fa4908d",
+     "63c5fa89b8a51097",
+     "8f76b4dacc25d0c9",
+     "0b91027c51a60910",
+     "05f728be6bd4a9b8",
+     "d1deb3823cd46f84",
+     "d831ba153bde3e05",
+     "c97de6969e3f8fe5",
+     "ccfc116c44ff3728",
+     "6ca935e6929a0de8"
+    ],
+    "ident": "6800339b6d6dd480"
+   }
+  },
+  "research": "bb8be7a659d0781b",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_base/src/backup.rs::LOCK_WAIT_S#UNLANDED_WORK_BACKED_UP": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: UNLANDED_WORK_BACKED_UP.staged_push_holds_nothing",
+  "code": "dc8edb6e56068af4",
+  "note": "1.0 s, a GUESS",
+  "pages": {
+   "UNLANDED_WORK_BACKED_UP": {
+    "blocks": [
+     "ba3816867f1bd756",
+     "6cc1a9f6cd5ff3d6",
+     "9390792ac4c11f05",
+     "78ac88202b2d7811",
+     "cbdc7192643fa89b",
+     "324765474cc76a22",
+     "6d7ff07e11bb5ae0",
+     "44c5bf30f675b7fb",
+     "fdcaf0f309f7b883",
+     "9395545cfbec405b",
+     "24583a94d1d65831",
+     "13d488b46a535734",
+     "2e37f169c19fd0c3",
+     "723b7dd27e987278",
+     "ec86ec2534ef8238",
+     "0780651986634d9c",
+     "915f72793fa4908d",
+     "63c5fa89b8a51097",
+     "8f76b4dacc25d0c9",
+     "0b91027c51a60910",
+     "05f728be6bd4a9b8",
+     "d1deb3823cd46f84",
+     "d831ba153bde3e05",
+     "c97de6969e3f8fe5",
+     "ccfc116c44ff3728",
+     "6ca935e6929a0de8"
+    ],
+    "ident": "6800339b6d6dd480"
+   }
+  },
+  "research": "bb8be7a659d0781b",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_base/src/backup.rs::STAGE_BACKUP_COMMITS#UNLANDED_WORK_BACKED_UP": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: UNLANDED_WORK_BACKED_UP.staged_pushed_when_stuck",
+  "code": "3a99835d6ddebb5d",
+  "note": "more than 20, a GUESS",
+  "pages": {
+   "UNLANDED_WORK_BACKED_UP": {
+    "blocks": [
+     "ba3816867f1bd756",
+     "6cc1a9f6cd5ff3d6",
+     "9390792ac4c11f05",
+     "78ac88202b2d7811",
+     "cbdc7192643fa89b",
+     "324765474cc76a22",
+     "6d7ff07e11bb5ae0",
+     "44c5bf30f675b7fb",
+     "fdcaf0f309f7b883",
+     "9395545cfbec405b",
+     "24583a94d1d65831",
+     "13d488b46a535734",
+     "2e37f169c19fd0c3",
+     "723b7dd27e987278",
+     "ec86ec2534ef8238",
+     "0780651986634d9c",
+     "915f72793fa4908d",
+     "63c5fa89b8a51097",
+     "8f76b4dacc25d0c9",
+     "0b91027c51a60910",
+     "05f728be6bd4a9b8",
+     "d1deb3823cd46f84",
+     "d831ba153bde3e05",
+     "c97de6969e3f8fe5",
+     "ccfc116c44ff3728",
+     "6ca935e6929a0de8"
+    ],
+    "ident": "6800339b6d6dd480"
+   }
+  },
+  "research": "bb8be7a659d0781b",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_base/src/backup.rs::STAGE_BACKUP_S#UNLANDED_WORK_BACKED_UP": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: UNLANDED_WORK_BACKED_UP.staged_pushed_when_stuck",
+  "code": "3ae8ba8228d2f569",
+  "note": "3600 s, a GUESS",
+  "pages": {
+   "UNLANDED_WORK_BACKED_UP": {
+    "blocks": [
+     "ba3816867f1bd756",
+     "6cc1a9f6cd5ff3d6",
+     "9390792ac4c11f05",
+     "78ac88202b2d7811",
+     "cbdc7192643fa89b",
+     "324765474cc76a22",
+     "6d7ff07e11bb5ae0",
+     "44c5bf30f675b7fb",
+     "fdcaf0f309f7b883",
+     "9395545cfbec405b",
+     "24583a94d1d65831",
+     "13d488b46a535734",
+     "2e37f169c19fd0c3",
+     "723b7dd27e987278",
+     "ec86ec2534ef8238",
+     "0780651986634d9c",
+     "915f72793fa4908d",
+     "63c5fa89b8a51097",
+     "8f76b4dacc25d0c9",
+     "0b91027c51a60910",
+     "05f728be6bd4a9b8",
+     "d1deb3823cd46f84",
+     "d831ba153bde3e05",
+     "c97de6969e3f8fe5",
+     "ccfc116c44ff3728",
+     "6ca935e6929a0de8"
+    ],
+    "ident": "6800339b6d6dd480"
+   }
+  },
+  "research": "bb8be7a659d0781b",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/land_base/src/backup.rs::after_swap#UNLANDED_WORK_BACKED_UP": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: UNLANDED_WORK_BACKED_UP.staged_push_holds_nothing",
+  "code": "0e2e6cb4b77108df",
+  "note": "no network wait, at most LOCK_WAIT_S on the lock, as the card now says",
+  "pages": {
+   "UNLANDED_WORK_BACKED_UP": {
+    "blocks": [
+     "ba3816867f1bd756",
+     "6cc1a9f6cd5ff3d6",
+     "9390792ac4c11f05",
+     "78ac88202b2d7811",
+     "cbdc7192643fa89b",
+     "324765474cc76a22",
+     "6d7ff07e11bb5ae0",
+     "44c5bf30f675b7fb",
+     "fdcaf0f309f7b883",
+     "9395545cfbec405b",
+     "24583a94d1d65831",
+     "13d488b46a535734",
+     "2e37f169c19fd0c3",
+     "723b7dd27e987278",
+     "ec86ec2534ef8238",
+     "0780651986634d9c",
+     "915f72793fa4908d",
+     "63c5fa89b8a51097",
+     "8f76b4dacc25d0c9",
+     "0b91027c51a60910",
+     "05f728be6bd4a9b8",
+     "d1deb3823cd46f84",
+     "d831ba153bde3e05",
+     "c97de6969e3f8fe5",
+     "ccfc116c44ff3728",
+     "6ca935e6929a0de8"
+    ],
+    "ident": "6800339b6d6dd480"
+   }
+  },
+  "research": "bb8be7a659d0781b",
+  "verdict": "IN-STEP"
+ },
  "rust/gate/crates/land_base/src/unfinished.rs::(file)#UNFINISHED_CARRY_LANDS_NOTHING": {
   "checked": "2026-12-25",
   "claim": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.unfinished_refused",
@@ -27145,6 +27555,47 @@
   },
   "research": "86afafe9c291088a",
   "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/lane_batch/src/run/attempt.rs::LandArgs.command#UNLANDED_WORK_BACKED_UP": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: UNLANDED_WORK_BACKED_UP.off_in_tool_trees",
+  "code": "4d3228844d87c908",
+  "note": "the lane's landing sets SYNC_BACKUP=off",
+  "pages": {
+   "UNLANDED_WORK_BACKED_UP": {
+    "blocks": [
+     "ba3816867f1bd756",
+     "6cc1a9f6cd5ff3d6",
+     "9390792ac4c11f05",
+     "78ac88202b2d7811",
+     "cbdc7192643fa89b",
+     "324765474cc76a22",
+     "6d7ff07e11bb5ae0",
+     "44c5bf30f675b7fb",
+     "fdcaf0f309f7b883",
+     "9395545cfbec405b",
+     "24583a94d1d65831",
+     "13d488b46a535734",
+     "2e37f169c19fd0c3",
+     "723b7dd27e987278",
+     "ec86ec2534ef8238",
+     "0780651986634d9c",
+     "915f72793fa4908d",
+     "63c5fa89b8a51097",
+     "8f76b4dacc25d0c9",
+     "0b91027c51a60910",
+     "05f728be6bd4a9b8",
+     "d1deb3823cd46f84",
+     "d831ba153bde3e05",
+     "c97de6969e3f8fe5",
+     "ccfc116c44ff3728",
+     "6ca935e6929a0de8"
+    ],
+    "ident": "6800339b6d6dd480"
+   }
+  },
+  "research": "bb8be7a659d0781b",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/lane_batch/src/run/gm_later.rs::settled_later#GM_REVIEW_AFTER_LANDING": {
@@ -76261,6 +76712,47 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
+ "rust/guard/tree_rules/src/guards/no_branch_hooks.rs::CREATES#UNLANDED_WORK_BACKED_UP": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: UNLANDED_WORK_BACKED_UP.guards_pass_it",
+  "code": "83bd70567049f2aa",
+  "note": "only checkout and switch options, no push",
+  "pages": {
+   "UNLANDED_WORK_BACKED_UP": {
+    "blocks": [
+     "ba3816867f1bd756",
+     "6cc1a9f6cd5ff3d6",
+     "9390792ac4c11f05",
+     "78ac88202b2d7811",
+     "cbdc7192643fa89b",
+     "324765474cc76a22",
+     "6d7ff07e11bb5ae0",
+     "44c5bf30f675b7fb",
+     "fdcaf0f309f7b883",
+     "9395545cfbec405b",
+     "24583a94d1d65831",
+     "13d488b46a535734",
+     "2e37f169c19fd0c3",
+     "723b7dd27e987278",
+     "ec86ec2534ef8238",
+     "0780651986634d9c",
+     "915f72793fa4908d",
+     "63c5fa89b8a51097",
+     "8f76b4dacc25d0c9",
+     "0b91027c51a60910",
+     "05f728be6bd4a9b8",
+     "d1deb3823cd46f84",
+     "d831ba153bde3e05",
+     "c97de6969e3f8fe5",
+     "ccfc116c44ff3728",
+     "6ca935e6929a0de8"
+    ],
+    "ident": "6800339b6d6dd480"
+   }
+  },
+  "research": "bb8be7a659d0781b",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/tree_rules/src/guards/no_branch_hooks.rs::creates#NO_LOCAL_BRANCHES": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: NO_LOCAL_BRANCHES.mention_passes",
@@ -76837,6 +77329,47 @@
    }
   },
   "research": "814c537acb5380a9",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/repo_safety_hooks/rewrites.rs::forces#UNLANDED_WORK_BACKED_UP": {
+  "checked": "2026-12-25",
+  "claim": "// PROCESS: UNLANDED_WORK_BACKED_UP.guards_pass_it",
+  "code": "cd5d751c79167e3d",
+  "note": "a plain push and a plain delete are no force",
+  "pages": {
+   "UNLANDED_WORK_BACKED_UP": {
+    "blocks": [
+     "ba3816867f1bd756",
+     "6cc1a9f6cd5ff3d6",
+     "9390792ac4c11f05",
+     "78ac88202b2d7811",
+     "cbdc7192643fa89b",
+     "324765474cc76a22",
+     "6d7ff07e11bb5ae0",
+     "44c5bf30f675b7fb",
+     "fdcaf0f309f7b883",
+     "9395545cfbec405b",
+     "24583a94d1d65831",
+     "13d488b46a535734",
+     "2e37f169c19fd0c3",
+     "723b7dd27e987278",
+     "ec86ec2534ef8238",
+     "0780651986634d9c",
+     "915f72793fa4908d",
+     "63c5fa89b8a51097",
+     "8f76b4dacc25d0c9",
+     "0b91027c51a60910",
+     "05f728be6bd4a9b8",
+     "d1deb3823cd46f84",
+     "d831ba153bde3e05",
+     "c97de6969e3f8fe5",
+     "ccfc116c44ff3728",
+     "6ca935e6929a0de8"
+    ],
+    "ident": "6800339b6d6dd480"
+   }
+  },
+  "research": "bb8be7a659d0781b",
   "verdict": "IN-STEP"
  },
  "rust/guard/tree_rules/src/guards/research_switch_hooks.rs::(file)#RESEARCH_WAITS_ON_SWITCH": {
@@ -86845,6 +87378,47 @@
   "research": "32b7a61ad6103815",
   "verdict": "IN-STEP"
  },
+ "scripts/land-tooling.sh::if ! git -C \"$WT\" apply --index \"$patch\" 2>/dev/null; then#UNLANDED_WORK_BACKED_UP": {
+  "checked": "2026-12-25",
+  "claim": "# PROCESS: UNLANDED_WORK_BACKED_UP.off_in_tool_trees",
+  "code": "7250cbc77f28a8dd",
+  "note": "its push runs with SYNC_BACKUP=off",
+  "pages": {
+   "UNLANDED_WORK_BACKED_UP": {
+    "blocks": [
+     "ba3816867f1bd756",
+     "6cc1a9f6cd5ff3d6",
+     "9390792ac4c11f05",
+     "78ac88202b2d7811",
+     "cbdc7192643fa89b",
+     "324765474cc76a22",
+     "6d7ff07e11bb5ae0",
+     "44c5bf30f675b7fb",
+     "fdcaf0f309f7b883",
+     "9395545cfbec405b",
+     "24583a94d1d65831",
+     "13d488b46a535734",
+     "2e37f169c19fd0c3",
+     "723b7dd27e987278",
+     "ec86ec2534ef8238",
+     "0780651986634d9c",
+     "915f72793fa4908d",
+     "63c5fa89b8a51097",
+     "8f76b4dacc25d0c9",
+     "0b91027c51a60910",
+     "05f728be6bd4a9b8",
+     "d1deb3823cd46f84",
+     "d831ba153bde3e05",
+     "c97de6969e3f8fe5",
+     "ccfc116c44ff3728",
+     "6ca935e6929a0de8"
+    ],
+    "ident": "6800339b6d6dd480"
+   }
+  },
+  "research": "bb8be7a659d0781b",
+  "verdict": "IN-STEP"
+ },
  "scripts/land-tooling.sh::if [ \"$#\" -eq 0 ]; then#CHECK_PASS_OWES_LEDGER_ROW": {
   "checked": "2026-12-22",
   "claim": "# PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses",
@@ -87010,6 +87584,375 @@
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
+ "scripts/sync-with-main.sh::backup_delete() { # <branch> <tip judged contained in origin/main>#UNLANDED_WORK_BACKED_UP": {
+  "checked": "2026-12-25",
+  "claim": "# PROCESS: UNLANDED_WORK_BACKED_UP.deleted_once_on_main",
+  "code": "f122b5e5bdaaef54",
+  "note": "delete conditional on the tip judged",
+  "pages": {
+   "UNLANDED_WORK_BACKED_UP": {
+    "blocks": [
+     "ba3816867f1bd756",
+     "6cc1a9f6cd5ff3d6",
+     "9390792ac4c11f05",
+     "78ac88202b2d7811",
+     "cbdc7192643fa89b",
+     "324765474cc76a22",
+     "6d7ff07e11bb5ae0",
+     "44c5bf30f675b7fb",
+     "fdcaf0f309f7b883",
+     "9395545cfbec405b",
+     "24583a94d1d65831",
+     "13d488b46a535734",
+     "2e37f169c19fd0c3",
+     "723b7dd27e987278",
+     "ec86ec2534ef8238",
+     "0780651986634d9c",
+     "915f72793fa4908d",
+     "63c5fa89b8a51097",
+     "8f76b4dacc25d0c9",
+     "0b91027c51a60910",
+     "05f728be6bd4a9b8",
+     "d1deb3823cd46f84",
+     "d831ba153bde3e05",
+     "c97de6969e3f8fe5",
+     "ccfc116c44ff3728",
+     "6ca935e6929a0de8"
+    ],
+    "ident": "6800339b6d6dd480"
+   }
+  },
+  "research": "bb8be7a659d0781b",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::backup_git() { # <git args...>: git under the bound, its output on stdout; exit 124 and the bound's line alone on no answer#UNLANDED_WORK_BACKED_UP": {
+  "checked": "2026-12-25",
+  "claim": "# PROCESS: UNLANDED_WORK_BACKED_UP.failure_is_one_line",
+  "code": "b1bf1dec5b3e4154",
+  "note": "120 s a call, the bound alone given as the reason",
+  "pages": {
+   "UNLANDED_WORK_BACKED_UP": {
+    "blocks": [
+     "ba3816867f1bd756",
+     "6cc1a9f6cd5ff3d6",
+     "9390792ac4c11f05",
+     "78ac88202b2d7811",
+     "cbdc7192643fa89b",
+     "324765474cc76a22",
+     "6d7ff07e11bb5ae0",
+     "44c5bf30f675b7fb",
+     "fdcaf0f309f7b883",
+     "9395545cfbec405b",
+     "24583a94d1d65831",
+     "13d488b46a535734",
+     "2e37f169c19fd0c3",
+     "723b7dd27e987278",
+     "ec86ec2534ef8238",
+     "0780651986634d9c",
+     "915f72793fa4908d",
+     "63c5fa89b8a51097",
+     "8f76b4dacc25d0c9",
+     "0b91027c51a60910",
+     "05f728be6bd4a9b8",
+     "d1deb3823cd46f84",
+     "d831ba153bde3e05",
+     "c97de6969e3f8fe5",
+     "ccfc116c44ff3728",
+     "6ca935e6929a0de8"
+    ],
+    "ident": "6800339b6d6dd480"
+   }
+  },
+  "research": "bb8be7a659d0781b",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::backup_on_exit() { # <the exit code the stop was leaving with>#UNLANDED_WORK_BACKED_UP": {
+  "checked": "2026-12-25",
+  "claim": "# PROCESS: UNLANDED_WORK_BACKED_UP.backed_up_at_stop",
+  "code": "1f6882f3271b12d7",
+  "note": "runs at every exit of the stop",
+  "pages": {
+   "UNLANDED_WORK_BACKED_UP": {
+    "blocks": [
+     "ba3816867f1bd756",
+     "6cc1a9f6cd5ff3d6",
+     "9390792ac4c11f05",
+     "78ac88202b2d7811",
+     "cbdc7192643fa89b",
+     "324765474cc76a22",
+     "6d7ff07e11bb5ae0",
+     "44c5bf30f675b7fb",
+     "fdcaf0f309f7b883",
+     "9395545cfbec405b",
+     "24583a94d1d65831",
+     "13d488b46a535734",
+     "2e37f169c19fd0c3",
+     "723b7dd27e987278",
+     "ec86ec2534ef8238",
+     "0780651986634d9c",
+     "915f72793fa4908d",
+     "63c5fa89b8a51097",
+     "8f76b4dacc25d0c9",
+     "0b91027c51a60910",
+     "05f728be6bd4a9b8",
+     "d1deb3823cd46f84",
+     "d831ba153bde3e05",
+     "c97de6969e3f8fe5",
+     "ccfc116c44ff3728",
+     "6ca935e6929a0de8"
+    ],
+    "ident": "6800339b6d6dd480"
+   }
+  },
+  "research": "bb8be7a659d0781b",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::backup_on_exit() { # <the exit code the stop was leaving with>#UNLANDED_WORK_BACKED_UP@2": {
+  "checked": "2026-12-25",
+  "claim": "# PROCESS: UNLANDED_WORK_BACKED_UP.failure_is_one_line",
+  "code": "1f6882f3271b12d7",
+  "note": "the stop's exit code handed on unchanged",
+  "pages": {
+   "UNLANDED_WORK_BACKED_UP": {
+    "blocks": [
+     "ba3816867f1bd756",
+     "6cc1a9f6cd5ff3d6",
+     "9390792ac4c11f05",
+     "78ac88202b2d7811",
+     "cbdc7192643fa89b",
+     "324765474cc76a22",
+     "6d7ff07e11bb5ae0",
+     "44c5bf30f675b7fb",
+     "fdcaf0f309f7b883",
+     "9395545cfbec405b",
+     "24583a94d1d65831",
+     "13d488b46a535734",
+     "2e37f169c19fd0c3",
+     "723b7dd27e987278",
+     "ec86ec2534ef8238",
+     "0780651986634d9c",
+     "915f72793fa4908d",
+     "63c5fa89b8a51097",
+     "8f76b4dacc25d0c9",
+     "0b91027c51a60910",
+     "05f728be6bd4a9b8",
+     "d1deb3823cd46f84",
+     "d831ba153bde3e05",
+     "c97de6969e3f8fe5",
+     "ccfc116c44ff3728",
+     "6ca935e6929a0de8"
+    ],
+    "ident": "6800339b6d6dd480"
+   }
+  },
+  "research": "bb8be7a659d0781b",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::backup_step() {#UNLANDED_WORK_BACKED_UP": {
+  "checked": "2026-12-25",
+  "claim": "# PROCESS: UNLANDED_WORK_BACKED_UP.remote_branch_only",
+  "code": "ead638b22aedd4b9",
+  "note": "backup/<directory name> on GitHub, no local branch",
+  "pages": {
+   "UNLANDED_WORK_BACKED_UP": {
+    "blocks": [
+     "ba3816867f1bd756",
+     "6cc1a9f6cd5ff3d6",
+     "9390792ac4c11f05",
+     "78ac88202b2d7811",
+     "cbdc7192643fa89b",
+     "324765474cc76a22",
+     "6d7ff07e11bb5ae0",
+     "44c5bf30f675b7fb",
+     "fdcaf0f309f7b883",
+     "9395545cfbec405b",
+     "24583a94d1d65831",
+     "13d488b46a535734",
+     "2e37f169c19fd0c3",
+     "723b7dd27e987278",
+     "ec86ec2534ef8238",
+     "0780651986634d9c",
+     "915f72793fa4908d",
+     "63c5fa89b8a51097",
+     "8f76b4dacc25d0c9",
+     "0b91027c51a60910",
+     "05f728be6bd4a9b8",
+     "d1deb3823cd46f84",
+     "d831ba153bde3e05",
+     "c97de6969e3f8fe5",
+     "ccfc116c44ff3728",
+     "6ca935e6929a0de8"
+    ],
+    "ident": "6800339b6d6dd480"
+   }
+  },
+  "research": "bb8be7a659d0781b",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::backup_step() {#UNLANDED_WORK_BACKED_UP@2": {
+  "checked": "2026-12-25",
+  "claim": "# PROCESS: UNLANDED_WORK_BACKED_UP.off_in_tool_trees",
+  "code": "ead638b22aedd4b9",
+  "note": "`off` skips the step",
+  "pages": {
+   "UNLANDED_WORK_BACKED_UP": {
+    "blocks": [
+     "ba3816867f1bd756",
+     "6cc1a9f6cd5ff3d6",
+     "9390792ac4c11f05",
+     "78ac88202b2d7811",
+     "cbdc7192643fa89b",
+     "324765474cc76a22",
+     "6d7ff07e11bb5ae0",
+     "44c5bf30f675b7fb",
+     "fdcaf0f309f7b883",
+     "9395545cfbec405b",
+     "24583a94d1d65831",
+     "13d488b46a535734",
+     "2e37f169c19fd0c3",
+     "723b7dd27e987278",
+     "ec86ec2534ef8238",
+     "0780651986634d9c",
+     "915f72793fa4908d",
+     "63c5fa89b8a51097",
+     "8f76b4dacc25d0c9",
+     "0b91027c51a60910",
+     "05f728be6bd4a9b8",
+     "d1deb3823cd46f84",
+     "d831ba153bde3e05",
+     "c97de6969e3f8fe5",
+     "ccfc116c44ff3728",
+     "6ca935e6929a0de8"
+    ],
+    "ident": "6800339b6d6dd480"
+   }
+  },
+  "research": "bb8be7a659d0781b",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::backup_step() {#UNLANDED_WORK_BACKED_UP@3": {
+  "checked": "2026-12-25",
+  "claim": "# PROCESS: UNLANDED_WORK_BACKED_UP.deleted_once_on_main",
+  "code": "ead638b22aedd4b9",
+  "note": "known (526 T66): the tree's own backup is deleted only inside `if git merge-base --is-ancestor HEAD refs/remotes/origin/main`; where main holds the backup's tip but lacks HEAD, and HEAD lacks that tip, line 733 keeps it and the sweep skips it (`[ \"$b\" = \"$br\" ] && continue`); decided: \"It deletes the clone's own backup once `main` contains it\"; fix: code; effect: the tree's new commits stay off GitHub at every stop and the GM is asked to run a merge, though main already holds the old backup; reopens: a tree's own backup is deleted because main held its tip while HEAD lacked it, and that branch is then found to have been needed",
+  "pages": {
+   "UNLANDED_WORK_BACKED_UP": {
+    "blocks": [
+     "ba3816867f1bd756",
+     "6cc1a9f6cd5ff3d6",
+     "9390792ac4c11f05",
+     "78ac88202b2d7811",
+     "cbdc7192643fa89b",
+     "324765474cc76a22",
+     "6d7ff07e11bb5ae0",
+     "44c5bf30f675b7fb",
+     "fdcaf0f309f7b883",
+     "9395545cfbec405b",
+     "24583a94d1d65831",
+     "13d488b46a535734",
+     "2e37f169c19fd0c3",
+     "723b7dd27e987278",
+     "ec86ec2534ef8238",
+     "0780651986634d9c",
+     "915f72793fa4908d",
+     "63c5fa89b8a51097",
+     "8f76b4dacc25d0c9",
+     "0b91027c51a60910",
+     "05f728be6bd4a9b8",
+     "d1deb3823cd46f84",
+     "d831ba153bde3e05",
+     "c97de6969e3f8fe5",
+     "ccfc116c44ff3728",
+     "6ca935e6929a0de8"
+    ],
+    "ident": "6800339b6d6dd480"
+   }
+  },
+  "research": "bb8be7a659d0781b",
+  "verdict": "DRIFTED"
+ },
+ "scripts/sync-with-main.sh::backup_step() {#UNLANDED_WORK_BACKED_UP@4": {
+  "checked": "2026-12-25",
+  "claim": "# PROCESS: UNLANDED_WORK_BACKED_UP.fast_forward_only",
+  "code": "ead638b22aedd4b9",
+  "note": "nothing forced, the GM's command printed",
+  "pages": {
+   "UNLANDED_WORK_BACKED_UP": {
+    "blocks": [
+     "ba3816867f1bd756",
+     "6cc1a9f6cd5ff3d6",
+     "9390792ac4c11f05",
+     "78ac88202b2d7811",
+     "cbdc7192643fa89b",
+     "324765474cc76a22",
+     "6d7ff07e11bb5ae0",
+     "44c5bf30f675b7fb",
+     "fdcaf0f309f7b883",
+     "9395545cfbec405b",
+     "24583a94d1d65831",
+     "13d488b46a535734",
+     "2e37f169c19fd0c3",
+     "723b7dd27e987278",
+     "ec86ec2534ef8238",
+     "0780651986634d9c",
+     "915f72793fa4908d",
+     "63c5fa89b8a51097",
+     "8f76b4dacc25d0c9",
+     "0b91027c51a60910",
+     "05f728be6bd4a9b8",
+     "d1deb3823cd46f84",
+     "d831ba153bde3e05",
+     "c97de6969e3f8fe5",
+     "ccfc116c44ff3728",
+     "6ca935e6929a0de8"
+    ],
+    "ident": "6800339b6d6dd480"
+   }
+  },
+  "research": "bb8be7a659d0781b",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::backup_step() {#UNLANDED_WORK_BACKED_UP@5": {
+  "checked": "2026-12-25",
+  "claim": "# PROCESS: UNLANDED_WORK_BACKED_UP.deleted_once_on_main",
+  "code": "ead638b22aedd4b9",
+  "note": "sweeps every other backup/ branch main holds",
+  "pages": {
+   "UNLANDED_WORK_BACKED_UP": {
+    "blocks": [
+     "ba3816867f1bd756",
+     "6cc1a9f6cd5ff3d6",
+     "9390792ac4c11f05",
+     "78ac88202b2d7811",
+     "cbdc7192643fa89b",
+     "324765474cc76a22",
+     "6d7ff07e11bb5ae0",
+     "44c5bf30f675b7fb",
+     "fdcaf0f309f7b883",
+     "9395545cfbec405b",
+     "24583a94d1d65831",
+     "13d488b46a535734",
+     "2e37f169c19fd0c3",
+     "723b7dd27e987278",
+     "ec86ec2534ef8238",
+     "0780651986634d9c",
+     "915f72793fa4908d",
+     "63c5fa89b8a51097",
+     "8f76b4dacc25d0c9",
+     "0b91027c51a60910",
+     "05f728be6bd4a9b8",
+     "d1deb3823cd46f84",
+     "d831ba153bde3e05",
+     "c97de6969e3f8fe5",
+     "ccfc116c44ff3728",
+     "6ca935e6929a0de8"
+    ],
+    "ident": "6800339b6d6dd480"
+   }
+  },
+  "research": "bb8be7a659d0781b",
+  "verdict": "IN-STEP"
+ },
  "scripts/sync-with-main.sh::case \"${1:-}\" in#SYNC_IN_LOCK_BOUNDED": {
   "checked": "2026-12-22",
   "claim": "# PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout",
@@ -87116,6 +88059,129 @@
   },
   "research": "026929fb6d6dd9a7",
   "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::case \"${1:-}\" in#UNLANDED_WORK_BACKED_UP": {
+  "checked": "2026-12-25",
+  "claim": "# PROCESS: UNLANDED_WORK_BACKED_UP.backed_up_at_stop",
+  "code": "2a2f46959504bb67",
+  "note": "`push` sets the exit trap first",
+  "pages": {
+   "UNLANDED_WORK_BACKED_UP": {
+    "blocks": [
+     "ba3816867f1bd756",
+     "6cc1a9f6cd5ff3d6",
+     "9390792ac4c11f05",
+     "78ac88202b2d7811",
+     "cbdc7192643fa89b",
+     "324765474cc76a22",
+     "6d7ff07e11bb5ae0",
+     "44c5bf30f675b7fb",
+     "fdcaf0f309f7b883",
+     "9395545cfbec405b",
+     "24583a94d1d65831",
+     "13d488b46a535734",
+     "2e37f169c19fd0c3",
+     "723b7dd27e987278",
+     "ec86ec2534ef8238",
+     "0780651986634d9c",
+     "915f72793fa4908d",
+     "63c5fa89b8a51097",
+     "8f76b4dacc25d0c9",
+     "0b91027c51a60910",
+     "05f728be6bd4a9b8",
+     "d1deb3823cd46f84",
+     "d831ba153bde3e05",
+     "c97de6969e3f8fe5",
+     "ccfc116c44ff3728",
+     "6ca935e6929a0de8"
+    ],
+    "ident": "6800339b6d6dd480"
+   }
+  },
+  "research": "bb8be7a659d0781b",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::case \"${1:-}\" in#UNLANDED_WORK_BACKED_UP@2": {
+  "checked": "2026-12-25",
+  "claim": "# PROCESS: UNLANDED_WORK_BACKED_UP.saved_without_landing",
+  "code": "2a2f46959504bb67",
+  "note": "`backup` runs the step alone",
+  "pages": {
+   "UNLANDED_WORK_BACKED_UP": {
+    "blocks": [
+     "ba3816867f1bd756",
+     "6cc1a9f6cd5ff3d6",
+     "9390792ac4c11f05",
+     "78ac88202b2d7811",
+     "cbdc7192643fa89b",
+     "324765474cc76a22",
+     "6d7ff07e11bb5ae0",
+     "44c5bf30f675b7fb",
+     "fdcaf0f309f7b883",
+     "9395545cfbec405b",
+     "24583a94d1d65831",
+     "13d488b46a535734",
+     "2e37f169c19fd0c3",
+     "723b7dd27e987278",
+     "ec86ec2534ef8238",
+     "0780651986634d9c",
+     "915f72793fa4908d",
+     "63c5fa89b8a51097",
+     "8f76b4dacc25d0c9",
+     "0b91027c51a60910",
+     "05f728be6bd4a9b8",
+     "d1deb3823cd46f84",
+     "d831ba153bde3e05",
+     "c97de6969e3f8fe5",
+     "ccfc116c44ff3728",
+     "6ca935e6929a0de8"
+    ],
+    "ident": "6800339b6d6dd480"
+   }
+  },
+  "research": "bb8be7a659d0781b",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::case \"${1:-}\" in#UNLANDED_WORK_BACKED_UP@3": {
+  "checked": "2026-12-25",
+  "claim": "# PROCESS: UNLANDED_WORK_BACKED_UP.backed_up_at_stop",
+  "code": "2a2f46959504bb67",
+  "note": "`done` sets the exit trap first",
+  "pages": {
+   "UNLANDED_WORK_BACKED_UP": {
+    "blocks": [
+     "ba3816867f1bd756",
+     "6cc1a9f6cd5ff3d6",
+     "9390792ac4c11f05",
+     "78ac88202b2d7811",
+     "cbdc7192643fa89b",
+     "324765474cc76a22",
+     "6d7ff07e11bb5ae0",
+     "44c5bf30f675b7fb",
+     "fdcaf0f309f7b883",
+     "9395545cfbec405b",
+     "24583a94d1d65831",
+     "13d488b46a535734",
+     "2e37f169c19fd0c3",
+     "723b7dd27e987278",
+     "ec86ec2534ef8238",
+     "0780651986634d9c",
+     "915f72793fa4908d",
+     "63c5fa89b8a51097",
+     "8f76b4dacc25d0c9",
+     "0b91027c51a60910",
+     "05f728be6bd4a9b8",
+     "d1deb3823cd46f84",
+     "d831ba153bde3e05",
+     "c97de6969e3f8fe5",
+     "ccfc116c44ff3728",
+     "6ca935e6929a0de8"
+    ],
+    "ident": "6800339b6d6dd480"
+   }
+  },
+  "research": "bb8be7a659d0781b",
   "verdict": "IN-STEP"
  },
  "scripts/sync-with-main.sh::fetch_main() {#SYNC_IN_LOCK_BOUNDED": {

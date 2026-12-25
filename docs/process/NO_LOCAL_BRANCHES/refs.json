@@ -72,6 +72,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/GATE_RUNS_WHOLE_SUITE.md",
     "docs/records/measurements/2026-12-24/citation-trials/NO_LOCAL_BRANCHES.md",
+    "docs/records/measurements/2026-12-25/citation-trials/UNLANDED_WORK_BACKED_UP.md",
     "docs/records/review-ledger/2026-12-112.md",
     "docs/records/review-ledger/2026-12-114.md",
     "rust/guard/tree_rules/src/guards/no_branch_hooks.rs",
