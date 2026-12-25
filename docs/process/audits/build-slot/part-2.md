@@ -112,4 +112,8 @@ shared sample past 9.0 GiB with the critical slot or the refresh held; either se
 Left for more data 2026-12-17 (477 T694, `docs/records/measurements/2026-12-17/477-t694-critical-jobs/results.md`): the
 before half - check-2951..2985's 19 code-changing snapshots, 273.3 min wall, 192.3 compiling (70%); the refresh's 10 rebuilds
 over 30 s, 28.1 min - against one light snapshot after (check-2990, 7.5 min) and no real refresh; the after window's peak 7.85
-GiB at 8 rustc. The knob stands at 8; 477 T699 measures the after half.
+GiB at 8 rustc. The knob stood at 8 until 477 T700's pool replaced it.
+Measured 2026-12-25 (494 T12, `docs/records/measurements/2026-12-25/494-t12-critical-jobs-after/results.md`): -j 8 made no
+measurable difference - 11 crates built alone took 492 s at -j 3 and 498 s at -j 8, both at opt-level 2; opt-level 0 (477 T691)
+took 26 crates from 708 s to 332 s. The falsifier did not fire (peak 8.81 GiB at 14 rustc; kill notices of that window are gone). The
+knob ran 3 h 16 min before the pool (477 T700) took its place, so nothing is left to move.
