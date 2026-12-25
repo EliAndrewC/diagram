@@ -410,7 +410,6 @@
 {"file":"scripts/hooks/lib/build-slot.sh","name":"L7R_BUILD_SLOTS","kind":"default","init":"2"}
 {"file":"scripts/hooks/lib/build-slot.sh","name":"L7R_BUILD_SLOT_HELD","kind":"knob","init":"1"}
 {"file":"scripts/hooks/lib/build-slot.sh","name":"L7R_BUILD_SLOT_POLL","kind":"default","init":"0.5"}
-{"file":"scripts/hooks/lib/tool-source.sh","name":"L7R_TOOLS_WAIT_SECS","kind":"default","init":"1800"}
 {"file":"scripts/hooks/lib/tool-source.sh","name":"L7R_TOOLS_KEEP","kind":"default","init":"8"}
 {"file":"scripts/measure/callgrind.sh","name":"TOP","kind":"default","init":"40"}
 {"file":"scripts/state-sync.sh","name":"GIT_TERMINAL_PROMPT","kind":"knob","init":"0"}
