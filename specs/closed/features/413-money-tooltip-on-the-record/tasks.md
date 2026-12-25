@@ -6,6 +6,6 @@
 
 ## Tasks
 
-- [ ] GM review (make gm-reviewed F=413) [lands-open]
+- [x] GM review (make gm-reviewed F=413) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)
