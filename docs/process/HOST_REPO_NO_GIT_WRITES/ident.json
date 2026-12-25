@@ -5,7 +5,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "the guard refuses a command that writes nothing in the GM's repository, or its escape is used, as make guard-log GUARD=repo-safety shows"
+      "case": "its escapes and its refusals of a command that writes nothing in the GM's repository, by make guard-log GUARD=repo-safety, above 2 of the last 500 landed tasks (0.4%, a GUESS; each taken as a task of its own, so a bound from above; no escape measured 2026-12-25)"
     },
     {
       "kind": "event",

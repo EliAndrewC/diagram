@@ -71,3 +71,16 @@
 - **Rejected**: the other repositories under the path passed, since no source sends a session to write in one.
 - **Reopens**: a git command that only reads there refused, or a write there found to have passed; or gm-assistant's copies made somewhere
   other than those two directories.
+
+## 2026-12-25: its escapes and false refusals reopen it by a share, not at one (S1732)
+
+- **Weighed**: any one escape or false refusal, as the trigger stood, or a share of the last landed tasks, as `task_share_thresholds`
+  (`docs/process/process-format.md`) asks. One case says nothing of how the decision works.
+- **Taken**: more than 2 of the last 500 landed tasks. A git change by a session found in the GM's repository still reopens it at one:
+  that is the harm itself.
+- **Rejected**: 2%, the line of the busier guards: `host-git-write` refused commands on one occasion in the two weeks to 2026-12-25,
+  so 10 cases in 500 would never come.
+- **Measurements**: by the method of `docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/`.
+  - no escape in the seven days to 2026-12-25T22:00Z over 1,510 landed tasks. Six refusals, in two seconds of 2026-12-25, each of
+    a command that writes, so none wrong.
+- **Reopens**: sessions sent to work in that repository more often, which would make 2 a small share of the guard's firings.

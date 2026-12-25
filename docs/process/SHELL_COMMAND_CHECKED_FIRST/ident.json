@@ -8,7 +8,7 @@
     {"name": "LIMIT_S", "value": 60, "date": "2026-12-24", "measurement": null, "at": "rust/gate/crates/core/src/word_origin.rs:LIMIT_S"},
     {"name": "WAIT_S", "value": 50, "date": "2026-12-24", "measurement": null, "at": "rust/gate/crates/core/src/word_origin.rs:WAIT_S"}
   ],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
+  "triggers": [{"kind": "event", "case": "its escapes and its refusals of a command right as written, by make guard-log GUARD=shell-check, above 10 of the last 500 landed tasks (2%, a GUESS; each taken as a task of its own, so a bound from above; 6 escapes measured 2026-12-25)"}],
   "enforcement": [{"kind": "tool", "what": "rust/guard/command_rules/src/guards/shell_check_hooks.rs and the files of its directory refuse or rewrite the command"}],
   "self_assessment": [{"kind": "tool", "what": "the guard log's shell-check entries counted by event and rule, and each escape read, recorded under measurements/results/"}],
   "untested_by_design": [

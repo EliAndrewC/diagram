@@ -247,3 +247,16 @@
 - **Taken**: the setting `brief-jobs`, in `sized_first`, its default the 3 it was. The command, the ranking and the guard read the one record.
 - **Rejected**: `MEASURES_MAX` as a setting too: nobody has asked to move it.
 - **Reopens**: a count set higher hands off unfinished as often as four jobs did.
+
+## 2026-12-25: its escapes and false refusals reopen it by a share, not at one (S1732)
+
+- **Weighed**: any one escape or false refusal, as the trigger stood, or a share of the last landed tasks, as `task_share_thresholds`
+  (`docs/process/process-format.md`) asks. One case says nothing of how the decision works.
+- **Taken**: more than 10 of the last 500 landed tasks, the 1 in 50 this file's first entry gives `BUILDER_BRIEF_OK`, now for all its
+  escapes together and the refusals of a right brief.
+- **Rejected**: leaving out the close-out's fix round, 167 of the week's 308 escapes, a dispatch the tooling itself orders: an escape
+  that must be taken so often is what the line is there to show.
+- **Measurements**: by the method of `docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/`.
+  - 308 escapes in the seven days to 2026-12-25T22:00Z over 1,510 landed tasks; 26, 275 and 7 in its three windows of 500, newest
+    first, so it stands past the line in two of them, the newest one too. Refusals of a right brief were not counted.
+- **Reopens**: the fix round no longer needing the escape, which would leave a smaller share to set the line by.

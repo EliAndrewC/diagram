@@ -2,7 +2,7 @@
   "label": "RULED",
   "summary": "No session of this repository writes in gm-assistant's main working tree.",
   "values": [],
-  "triggers": [{"kind": "event", "case": "the guard refuses a command that writes nothing in the tree, or its escape is used, as make guard-log GUARD=gm-tree shows"}],
+  "triggers": [{"kind": "event", "case": "its escapes and its refusals of a command that writes nothing in the tree, by make guard-log GUARD=gm-tree, above 2 of the last 500 landed tasks (0.4%, a GUESS; each taken as a task of its own, so a bound from above; none measured 2026-12-25)"}],
   "enforcement": [{"kind": "tool", "what": "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs refuses the write"}],
   "self_assessment": [{"kind": "tool", "what": "make guard-log GUARD=gm-tree SINCE=<date>: its blocked firings and its escapes"}],
   "untested_by_design": [

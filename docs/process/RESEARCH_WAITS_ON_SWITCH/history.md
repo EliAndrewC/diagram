@@ -82,3 +82,14 @@
 - **Rejected**: the type Research as the mark: it takes in fixes of the research tools, which the GM wants to go on.
 - **Rejected**: a new word for the tasks that say `rendering`: some 740 files rewritten under every tree at work.
 - **Reopens**: single holds written again for a category in force.
+
+## 2026-12-25: its escapes and false refusals reopen it by a share, not at one (S1732)
+
+- **Weighed**: any one escape or false refusal, as the trigger stood, or a share of the last landed tasks, as `task_share_thresholds`
+  (`docs/process/process-format.md`) asks. One case says nothing of how the decision works.
+- **Taken**: more than 2 of the last 500 landed tasks.
+- **Rejected**: 2%, the line of the busier guards: this one logged nothing in the two weeks to 2026-12-25, so 10 cases in 500 would
+  never come.
+- **Measurements**: by the method of `docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/`.
+  - no escape and no refusal in the seven days to 2026-12-25T22:00Z over 1,510 landed tasks.
+- **Reopens**: research begun under a deferral often enough that 2 is a small share of the starts.

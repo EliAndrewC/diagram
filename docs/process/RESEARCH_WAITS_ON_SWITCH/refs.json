@@ -189,7 +189,15 @@
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
+      "name": "docs/process/process-format.md"
+    },
+    {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
       "name": "docs/process/switches.md"
+    },
+    {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
+      "name": "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers"
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
@@ -210,6 +218,10 @@
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
       "name": "S1579"
+    },
+    {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
+      "name": "S1732"
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",

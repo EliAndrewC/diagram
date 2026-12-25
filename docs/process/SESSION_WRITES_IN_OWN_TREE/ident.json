@@ -24,7 +24,7 @@
     },
     {
       "kind": "event",
-      "case": "the guard refused or moved a write that lands outside the mirror, or its escape was used for one, as make guard-log GUARD=main-tree shows"
+      "case": "writes that land outside the mirror and that the guard refused or moved, or its escape passed, by make guard-log GUARD=main-tree, above 10 of the last 500 landed tasks (2%, a GUESS; each taken as a task of its own, so a bound from above; 1 escape of any kind measured 2026-12-25)"
     }
   ],
   "enforcement": [

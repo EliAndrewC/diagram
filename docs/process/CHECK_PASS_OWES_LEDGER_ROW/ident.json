@@ -8,7 +8,7 @@
     {"name": "WAIT", "value": 1, "date": "2026-12-23", "measurement": null, "at": "rust/guard/tree_rules/src/guards/ledger_hooks.rs:WAIT#1"}
   ],
   "triggers": [
-    {"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}
+    {"kind": "event", "case": "its escapes and its refusals where no row was owed, by make guard-log, above 2 of the last 100 landed tasks (2%, a GUESS; each taken as a task of its own, so a bound from above; no escape measured 2026-12-25)"}
   ],
   "enforcement": [
     {"kind": "tool", "what": "the check-state hooks log each return of a check (rust/guard/shared/check_rounds/src/checks/passes.rs)"},

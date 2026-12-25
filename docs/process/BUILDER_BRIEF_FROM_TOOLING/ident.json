@@ -20,7 +20,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+      "case": "its escapes and its refusals of a right brief, by make guard-log, above 10 of the last 500 landed tasks (2%, a GUESS; each taken as a task of its own, so a bound from above; 26 escapes measured 2026-12-25)"
     }
   ],
   "enforcement": [
