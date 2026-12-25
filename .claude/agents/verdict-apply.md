@@ -59,6 +59,7 @@ as each `make`, and write every git call as `git -C <TREE>`. Send the reads you 
    - A finding placed outside the directory (a test whose behavior the card must state) is applied in the directory's text, as
      its FIX says.
    <!-- PROCESS: GUARD_EDIT_STATES_REASON.reason_stated -->
+   <!-- PROCESS: PROCESS_CITATION_FORM.citation_bare -->
    - A CITATION A FINDING ASKS FOR (495 T34): where step 1 prints `may add one PROCESS: <IDENT>.<rule> comment line in <file>`, add
      that one line there, directly above the code that carries the rule, at its indentation, in the file's comment form (`//`, `#`,
      or `<!-- ... -->` in `.md`), nothing after the rule; `grep -n` the file for the words the FIX names and read only the lines

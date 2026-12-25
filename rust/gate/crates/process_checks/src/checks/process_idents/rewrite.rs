@@ -24,6 +24,7 @@ struct Count {
     files: BTreeSet<String>,
 }
 
+// PROCESS: PROCESS_CITATION_FORM.citation_bare
 // One citation's line with the summary `said` cut from it, or None where it does not carry it.
 fn edit(line: &str, c: &Citation, said: &str) -> Option<String> {
     if c.summary.as_deref() != Some(said) {

@@ -21,6 +21,7 @@ fn decision(root: &Path) {
     put(root, &format!("{DIR}/NEW_RULE/why.md"), WHY);
 }
 
+// Asserts PROCESS_CITATION_FORM.citation_bare.
 #[test]
 fn a_rule_prints_its_title_card_bullet_and_why_bullet_whole() {
     let root = repo("pi-expand-rule");
@@ -35,6 +36,7 @@ fn a_rule_prints_its_title_card_bullet_and_why_bullet_whole() {
     );
 }
 
+// Asserts PROCESS_CITATION_FORM.citation_bare.
 #[test]
 fn several_rules_print_in_order_and_a_shared_why_bullet_serves_each() {
     let root = repo("pi-expand-several");
@@ -75,6 +77,7 @@ fn several_rules_print_in_order_and_a_shared_why_bullet_serves_each() {
     assert_eq!(blocks[2], format!("NEW_RULE - {NEW_SUMMARY}\n"));
 }
 
+// Asserts PROCESS_CITATION_FORM.citation_bare.
 #[test]
 fn a_rule_no_why_bullet_names_prints_its_card_and_says_so() {
     let root = repo("pi-expand-nowhy");

@@ -98,6 +98,7 @@ with no bundle ever written for it, so its close-out judged the old text with th
   - Pitfall: the pilot's quiz answered its Q9 confidently wrong from a reason restated from memory (process-format.md, "The
     capture rules").
 <!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule -->
+<!-- PROCESS: PROCESS_CITATION_FORM.every_rule_site_cites -->
 - List every SITE of the decision's rules in the source notes, each with its path and line, the rule it carries and whether it
   was cited before, and cite each in a comment, the bare `PROCESS: <IDENT>[.<rule>]`, as step 2 above reaches it (485 T23). A TEST names its rule
   as `// Asserts <IDENT>.<rule>.` (`#` in a guard suite), a comment line of its own: no other form passes (495 T80). READ

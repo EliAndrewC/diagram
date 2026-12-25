@@ -35,6 +35,8 @@ required.
 
 ## The citation, in each kind of file (plan D9)
 
+<!-- PROCESS: PROCESS_CITATION_FORM.citation_bare -->
+
 | file | the citation |
 |---|---|
 | Rust | a `//` comment opening with `PROCESS:` (the one comment form, 477 T576; an old `///` or `//!` reads alike), e.g. `// PROCESS: <IDENT>` |

@@ -6,6 +6,8 @@ decision's rules (its Working checklist's site step), or you judge whether a sit
 Moved out of `docs/process/procedures/process-decision-conversion.md` (495 T24, T25), which stood 16 bytes under the 20,000-byte
 bar. It stands here and not in `procedures/`, where every page is read as a procedure of three parts.
 
+<!-- PROCESS: PROCESS_CITATION_FORM.every_rule_site_cites -->
+<!-- PROCESS: PROCESS_CITATION_FORM.citation_bare -->
 - List every SITE of the decision's rules and cite each (485 T23; the GM, `F486/request.md`, "The GM's words, 2026-12-13"). A site
   is code that enforces or decides a rule, or a doc that instructs - an agent file, the builder rules, a skill, a procedure; a
   descriptive doc, a test and a spec are no site (the GM: "tests and specs should be excluded"). Search by the ident, by each rule's
@@ -14,9 +16,10 @@ bar. It stands here and not in `procedures/`, where every page is read as a proc
   the rule it carries and whether it was cited before. A site that lacks one gets its citation in a comment, the bare `PROCESS:
   <IDENT>[.<rule>]` (`//` in `.rs`, `#` in a shell, Makefile, Python, TOML or YAML file, a shell or Python script with no extension
   known by its `#!` line, `<!--` in `.md`), its comment lines alone changed; the file then cites the ident, so the close-out's scope
-  holds it. `PROCESS:` opens the comment (`# PROCESS:`, `/// PROCESS:`), one rule a line, and no summary follows it (485 T54, the GM
-  2026-12-15: "it's the wrong level of detail"): `check process-idents` (`summary.rs`) refuses a citation carrying its ident's
-  summary, `make process-cite` strips every copy, and `make process-rule RULES="<IDENT>.<rule>"` prints what a bare citation names.
+  holds it. `PROCESS:` opens the comment (`# PROCESS:`, `/// PROCESS:`), several names on one line separated by commas, and no
+  summary follows it (485 T54, the GM 2026-12-15: "it's the wrong level of detail"): `check process-idents` (`summary.rs`) refuses
+  a citation carrying its ident's summary, `make process-cite` strips every copy, and `make process-rule RULES="<IDENT>.<rule>"`
+  prints what a bare citation names.
 
 - Pitfall: a comment with words before `PROCESS:` is no citation (`cite.rs` reads the marker, then `PROCESS:`): 485 T24 found
   the two rule citations `GATE_PREFLIGHT_FIRST` had, `(477 T409; PROCESS: ...)` in the Makefile and `derived_quick.rs`,
@@ -36,15 +39,16 @@ bar. It stands here and not in `procedures/`, where every page is read as a proc
 - Pitfall: a TEST is no site: it names the rule it asserts on a comment line of its own, `// Asserts <IDENT>.<rule>.` (`#` in a guard
   suite, under its section's heading). `check process-idents` refuses a bare `<IDENT>.<rule>` there, since the hand-in reads that
   form alone and refused such a file as out of scope (495 T77, T80). A test that only mentions a rule names the decision without it.
+<!-- PROCESS: PROCESS_CITATION_FORM.owner_cited_first -->
 - Note each DUPLICATE - a rule another decision also records - in the source notes with both idents, and cite its site to
-  both, the owner's first, a line each where either has a summary (`summary.rs` refuses `PROCESS: <OWNER>, <IDENT>` then;
-  the two names on one line only where neither has one): the close-out's scope holds a file that cites this ident. Where the
+  both, the owner's first, on one line or a line each: the close-out's scope holds a file that cites this ident. Where the
   owner is converted, name the duplicate for the GM's deduplication; where it is unconverted, file the note against the
   owner's conversion, `make task-add` naming both idents and the site, since the owner's directory is outside this task's
   scope (the GM expected such duplicates, `F486/request.md`, "The GM's words, 2026-12-13").
+<!-- PROCESS: PROCESS_CITATION_FORM.owner_cited_first -->
 - A POINTER RULE - a rule saying a behavior is another ident's (`NO_POLLING.producer_elsewhere` names
   `WAIT_BOUNDED_BY_PRODUCER`'s proof of life, ceiling and self-match refusal) - is cited at each site of what it points to,
-  the owner first and the pointer rule after, a line each, as a duplicate is. It records nothing a second time, so no
+  the owner first and the pointer rule after, as a duplicate is. It records nothing a second time, so no
   duplicate note or task is filed for it. Uncited, it has no site any check reads. 485 T33 cited 5 such sites this way.
 <!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.placed_by_checklist -->
 <!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.own_ident_given -->

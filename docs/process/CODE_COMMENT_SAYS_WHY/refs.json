@@ -40,6 +40,8 @@
     "docs/process/FOLDER_GUIDE_IS_AN_INDEX/why.md",
     "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/refs.json",
     "docs/process/GUARD_EDIT_STATES_REASON/refs.json",
+    "docs/process/PROCESS_CITATION_FORM/history.md",
+    "docs/process/PROCESS_CITATION_FORM/refs.json",
     "rust/Cargo.toml",
     "rust/gate/crates/checks/src/checks/comment_form.rs",
     "rust/gate/crates/checks/src/checks/comment_form/tests.rs",

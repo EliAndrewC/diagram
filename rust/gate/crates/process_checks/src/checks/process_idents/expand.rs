@@ -43,6 +43,7 @@ fn why(text: &str, rule: &str) -> Option<(usize, String)> {
     Some((at + 1, item(&lines, at)))
 }
 
+// PROCESS: PROCESS_CITATION_FORM.citation_bare
 // One spec's block, or its refusal.
 fn expand(root: &Path, spec: &str) -> Result<String, String> {
     let (name, rule) = spec

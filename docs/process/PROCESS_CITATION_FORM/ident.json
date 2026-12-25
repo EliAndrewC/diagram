@@ -1,0 +1,39 @@
+{
+  "label": "RULED",
+  "summary": "Each place that carries out a process decision's rule names that rule in a comment, without copying the decision's words",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a place found by hand that carries a rule and does not cite it, after that rule's decision was written; or the GM's word on the citation's form"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/process_checks/src/checks/process_idents/summary.rs refuses a citation carrying its decision's summary, in l7r-gate check process-idents"
+    },
+    {
+      "kind": "checklist",
+      "what": "docs/process/conversion-sites.md, read at the site step of docs/process/procedures/process-decision-conversion.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the citations make process-cite finds bare or copied, and the rules no citation names, by the commands of a run's commands.txt, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/expand.rs::an_unknown_rule_is_refused_naming_the_decisions_rules_and_the_rest_still_print", "why": "a name no decision holds, the command's own usage"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/expand.rs::an_unknown_ident_is_refused", "why": "a name no decision holds, the command's own usage"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/expand.rs::an_old_layout_decision_prints_its_title_and_has_no_rules", "why": "the old layout, which names no rules"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/expand.rs::a_new_layout_card_naming_no_rules_is_refused_naming_its_card", "why": "a malformed card, the command's own usage"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/expand.rs::no_rule_named_is_a_usage_error", "why": "the command line"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/rewrite.rs::an_ident_with_no_summary_or_no_directory_is_refused", "why": "a decision with no summary to strip, the command's own usage"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/rewrite.rs::cite_wants_its_ident", "why": "the command line"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/summary.rs::a_summary_is_one_short_line_of_words_without_an_html_close", "why": "the form of ident.json's summary, not of a citation"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/summary.rs::a_new_layout_card_opens_with_the_summary", "why": "the card's first line, a format rule of a decision's own files"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/summary.rs::a_card_with_no_claude_md_to_read_is_not_asked", "why": "the card's first line, a format rule of a decision's own files"}
+  ]
+}

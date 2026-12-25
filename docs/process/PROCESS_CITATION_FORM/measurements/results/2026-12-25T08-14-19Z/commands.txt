@@ -1,0 +1,4 @@
+# at 312000fdc7, 2026-12-25T08:14Z, from the repository root
+make process-cite    # its output line; it stripped nothing
+# rules on the cards, and those absent from refs.json's `citations`, then from its `rules`
+for list in citations rules; do for d in docs/process/*/; do n=$(basename "$d"); [ -f "$d/why.md" ] || continue; grep -oE '^- `[a-z][a-z0-9_]*`:' "$d/CLAUDE.md" | tr -d '`: -' | while read -r r; do if jq -c ".$list" "$d/refs.json" | grep -qE "$n\.$r([^a-z0-9_]|$)"; then echo named; else echo unnamed; fi; done; done | sort | uniq -c; done

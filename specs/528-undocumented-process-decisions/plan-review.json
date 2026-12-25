@@ -4717,6 +4717,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T85": {
+   "section_sha256": "eca197b290fcb83e2a58738f6b4be255ea6033a78ad1a5e43cfa90217eba3734",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D-T85a",
+     "summary": "one decision with three rules, one per finding, the survey's names kept; the printing command stands under citation_bare",
+     "class": "within",
+     "why": "Every finding of the group is documented as a rule (FR-003). The GM dropped the copied summary because a command prints the rule instead (483, 2026-12-15), so the command belongs under citation_bare."
+    },
+    {
+     "id": "D-T85b",
+     "summary": "a new ident, weighed against four existing ones, history.md saying why each is not the owner",
+     "class": "within",
+     "why": "FR-003 has the placement checklist choose the ident, and the GM asked that existing decisions be checked first (request, 11:58 PM)."
+    },
+    {
+     "id": "D-T85c",
+     "summary": "why the owner is cited first, and why tests and specs are left out, are written as not recorded",
+     "class": "within",
+     "why": "FR-004 asks exactly this where no source records a reason."
+    },
+    {
+     "id": "D-T85d",
+     "summary": "two stale sentences of conversion-sites.md mended to the current behavior",
+     "class": "within",
+     "why": "A documentation change that states the current state, as the GM asked; no tool changes (FR-006)."
+    },
+    {
+     "id": "D-T85e",
+     "summary": "the places cited; tests name citation_bare or are in untested_by_design with why; the two reader-held rules have no test",
+     "class": "within",
+     "why": "Each rule is cited where it is carried (FR-005, SC-002), by comments alone (SC-004). Neither the request nor the spec asks for a test of a rule readers hold."
+    },
+    {
+     "id": "D-T85f",
+     "summary": "the count of card rules with no citation read (130 of 1,564) is recorded as a first measurement, not filed",
+     "class": "within",
+     "why": "The request is to document and annotate what was done since the idents were assigned, not to audit every older card. The count proves no fault, so FR-006 owes no task. It does not relieve SC-002: a rule on this feature's findings list must still be cited."
+    },
+    {
+     "id": "found-and-left",
+     "summary": "citations in the root CLAUDE.md, .claude/workflows and Python or YAML files are read by no check; said in why.md and filed as S17",
+     "class": "within",
+     "why": "FR-006 changes no tool's behavior and makes a fault found a task; S17 is that task, landing before T91."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -10260,6 +10310,58 @@
      "summary": "One landing; done when builder-checks and the process-idents check pass, every rule is cited and both findings have an outcome",
      "class": "within",
      "why": "Matches SC-001 and SC-002 for this task's two findings; it waives no other criterion."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T85 (three rules on how a place in the tooling names its decision's rule were followed but named by no decision)",
+    "### T85 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D-T85a",
+     "summary": "one decision with three rules, one per finding, the survey's names kept; the printing command stands under citation_bare",
+     "class": "within",
+     "why": "Every finding of the group is documented as a rule (FR-003). The GM dropped the copied summary because a command prints the rule instead (483, 2026-12-15), so the command belongs under citation_bare."
+    },
+    {
+     "id": "D-T85b",
+     "summary": "a new ident, weighed against four existing ones, history.md saying why each is not the owner",
+     "class": "within",
+     "why": "FR-003 has the placement checklist choose the ident, and the GM asked that existing decisions be checked first (request, 11:58 PM)."
+    },
+    {
+     "id": "D-T85c",
+     "summary": "why the owner is cited first, and why tests and specs are left out, are written as not recorded",
+     "class": "within",
+     "why": "FR-004 asks exactly this where no source records a reason."
+    },
+    {
+     "id": "D-T85d",
+     "summary": "two stale sentences of conversion-sites.md mended to the current behavior",
+     "class": "within",
+     "why": "A documentation change that states the current state, as the GM asked; no tool changes (FR-006)."
+    },
+    {
+     "id": "D-T85e",
+     "summary": "the places cited; tests name citation_bare or are in untested_by_design with why; the two reader-held rules have no test",
+     "class": "within",
+     "why": "Each rule is cited where it is carried (FR-005, SC-002), by comments alone (SC-004). Neither the request nor the spec asks for a test of a rule readers hold."
+    },
+    {
+     "id": "D-T85f",
+     "summary": "the count of card rules with no citation read (130 of 1,564) is recorded as a first measurement, not filed",
+     "class": "within",
+     "why": "The request is to document and annotate what was done since the idents were assigned, not to audit every older card. The count proves no fault, so FR-006 owes no task. It does not relieve SC-002: a rule on this feature's findings list must still be cited."
+    },
+    {
+     "id": "found-and-left",
+     "summary": "citations in the root CLAUDE.md, .claude/workflows and Python or YAML files are read by no check; said in why.md and filed as S17",
+     "class": "within",
+     "why": "FR-006 changes no tool's behavior and makes a fault found a task; S17 is that task, landing before T91."
     }
    ]
   }

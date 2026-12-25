@@ -1,0 +1,178 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/verdict-apply.md",
+      "citation": "<!-- PROCESS: PROCESS_CITATION_FORM.citation_bare -->"
+    },
+    {
+      "file": "docs/process/conversion-content-rules.md",
+      "citation": "<!-- PROCESS: PROCESS_CITATION_FORM.every_rule_site_cites -->"
+    },
+    {
+      "file": "docs/process/conversion-sites.md",
+      "citation": "<!-- PROCESS: PROCESS_CITATION_FORM.citation_bare -->"
+    },
+    {
+      "file": "docs/process/conversion-sites.md",
+      "citation": "<!-- PROCESS: PROCESS_CITATION_FORM.every_rule_site_cites -->"
+    },
+    {
+      "file": "docs/process/conversion-sites.md",
+      "citation": "<!-- PROCESS: PROCESS_CITATION_FORM.owner_cited_first -->"
+    },
+    {
+      "file": "docs/process/conversion-sites.md",
+      "citation": "<!-- PROCESS: PROCESS_CITATION_FORM.owner_cited_first -->"
+    },
+    {
+      "file": "docs/process/procedures/process-decision-conversion.md",
+      "citation": "<!-- PROCESS: PROCESS_CITATION_FORM.every_rule_site_cites -->"
+    },
+    {
+      "file": "docs/process/process-idents/part-1.md",
+      "citation": "<!-- PROCESS: PROCESS_CITATION_FORM.citation_bare -->"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/expand.rs",
+      "citation": "// PROCESS: PROCESS_CITATION_FORM.citation_bare"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/rewrite.rs",
+      "citation": "// PROCESS: PROCESS_CITATION_FORM.citation_bare"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/summary.rs",
+      "citation": "// PROCESS: PROCESS_CITATION_FORM.citation_bare"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/verdict-apply.md",
+    "docs/process/CODE_COMMENT_SAYS_WHY/refs.json",
+    "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
+    "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
+    "docs/process/SETTING_CITES_ITS_DECISION/refs.json",
+    "docs/process/conversion-content-rules.md",
+    "docs/process/conversion-sites.md",
+    "docs/process/procedures/process-decision-conversion.md",
+    "docs/process/process-idents/part-1.md",
+    "rust/gate/crates/process_checks/src/checks/process_idents/expand.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/rewrite.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/summary.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests/expand.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests/rewrite.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests/summary.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/PROCESS_CITATION_FORM/history.md",
+      "name": "485 T23"
+    },
+    {
+      "file": "docs/process/PROCESS_CITATION_FORM/history.md",
+      "name": "485 T33"
+    },
+    {
+      "file": "docs/process/PROCESS_CITATION_FORM/history.md",
+      "name": "485 T38"
+    },
+    {
+      "file": "docs/process/PROCESS_CITATION_FORM/history.md",
+      "name": "485 T53"
+    },
+    {
+      "file": "docs/process/PROCESS_CITATION_FORM/history.md",
+      "name": "485 T54"
+    },
+    {
+      "file": "docs/process/PROCESS_CITATION_FORM/history.md",
+      "name": "528 T85"
+    },
+    {
+      "file": "docs/process/PROCESS_CITATION_FORM/ident.json",
+      "name": "docs/process/conversion-sites.md"
+    },
+    {
+      "file": "docs/process/PROCESS_CITATION_FORM/ident.json",
+      "name": "docs/process/procedures/process-decision-conversion.md"
+    },
+    {
+      "file": "docs/process/PROCESS_CITATION_FORM/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/summary.rs"
+    },
+    {
+      "file": "docs/process/PROCESS_CITATION_FORM/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests/expand.rs"
+    },
+    {
+      "file": "docs/process/PROCESS_CITATION_FORM/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests/rewrite.rs"
+    },
+    {
+      "file": "docs/process/PROCESS_CITATION_FORM/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests/summary.rs"
+    },
+    {
+      "file": "docs/process/PROCESS_CITATION_FORM/measurements/results/2026-12-25T08-14-19Z/commands.txt",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/PROCESS_CITATION_FORM/why.md",
+      "name": ".claude/workflows"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/verdict-apply.md",
+      "rule": "PROCESS_CITATION_FORM.citation_bare"
+    },
+    {
+      "file": "docs/process/conversion-content-rules.md",
+      "rule": "PROCESS_CITATION_FORM.every_rule_site_cites"
+    },
+    {
+      "file": "docs/process/conversion-sites.md",
+      "rule": "PROCESS_CITATION_FORM.citation_bare"
+    },
+    {
+      "file": "docs/process/conversion-sites.md",
+      "rule": "PROCESS_CITATION_FORM.every_rule_site_cites"
+    },
+    {
+      "file": "docs/process/conversion-sites.md",
+      "rule": "PROCESS_CITATION_FORM.owner_cited_first"
+    },
+    {
+      "file": "docs/process/procedures/process-decision-conversion.md",
+      "rule": "PROCESS_CITATION_FORM.every_rule_site_cites"
+    },
+    {
+      "file": "docs/process/process-idents/part-1.md",
+      "rule": "PROCESS_CITATION_FORM.citation_bare"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/expand.rs",
+      "rule": "PROCESS_CITATION_FORM.citation_bare"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/rewrite.rs",
+      "rule": "PROCESS_CITATION_FORM.citation_bare"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/summary.rs",
+      "rule": "PROCESS_CITATION_FORM.citation_bare"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/expand.rs",
+      "rule": "PROCESS_CITATION_FORM.citation_bare"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/rewrite.rs",
+      "rule": "PROCESS_CITATION_FORM.citation_bare"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/summary.rs",
+      "rule": "PROCESS_CITATION_FORM.citation_bare"
+    }
+  ]
+}

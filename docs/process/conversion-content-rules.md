@@ -40,6 +40,7 @@ Then read the card against the old `decision.md`, rule by rule (500 T84; the old
 
 Then read `history.md` once more, entry by entry, for a seventh (495 T34):
 
+<!-- PROCESS: PROCESS_CITATION_FORM.every_rule_site_cites -->
 - `behavior_named`: each behavior an entry weighs that still stands has a rule on the card, the entry's Taken bullet and its
   `why.md` paragraph name that rule, and `refs.json`'s `citations` (written by `make process-refs`) list a site citing
   `<IDENT>.<rule>`; one lacking any of the three gets it before the hand-in. A behavior withdrawn since needs none, and a site

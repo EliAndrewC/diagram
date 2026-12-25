@@ -19,27 +19,7 @@ Each task documents one group of the survey's findings, by `findings/how.md`.
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
-<!-- plan-archive: T84 to T84 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-### T85 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-<!-- plan-archive: T86 to T71 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-### T71 Approach
-
-1. No map changes. Whoever changes the driver, its fallback or its setting finds what each was chosen for.
-2. FR-003 to FR-006 of the spec, the group's `how.md`, `docs/process/process-format.md` and the ident check.
-3. O: the lost body and its replay, 501 T43's plan section, 2026-12-23. The rest is that section's D1 and D2 and the driver's own code.
-4. They hold for the code as it stands on 2026-12-25: `git config merge.plan.driver` gives the command the setup script writes.
-5. n/a: nothing is placed.
-6. (e): documented as the code stands, since the spec changes no behavior. Green: `make builder-checks` and a CLEAR review. Red: what
-   failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. No search.
-8. One hand-in.
-9. The finding has its outcome, each rule is cited where it is carried, and `check process-idents` passes. One goal.
-10. No constant moves.
-11. n/a: nothing is fitted into room.
-
+<!-- plan-archive: T84 to T71 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
 ### T74 Approach (checklist part A)
 
 1. **The goal, in the world.** Someone about to change how a decision is judged reads what was chosen and why, in one place the code names.

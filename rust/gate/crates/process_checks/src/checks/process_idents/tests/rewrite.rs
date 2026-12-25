@@ -14,6 +14,7 @@ fn read(root: &std::path::Path, rel: &str) -> String {
     std::fs::read_to_string(root.join(rel)).unwrap()
 }
 
+// Asserts PROCESS_CITATION_FORM.citation_bare.
 #[test]
 fn every_copied_summary_is_stripped_and_a_second_run_changes_nothing() {
     let root = repo("pi-cite");

@@ -48,6 +48,7 @@ fn a_summary_is_one_short_line_of_words_without_an_html_close() {
 
 // A citation is bare; one carrying its ident's summary word for word is refused with the bare line, while a bare line, a line of
 // several idents and words that are not the summary (a reason) pass.
+// Asserts PROCESS_CITATION_FORM.citation_bare.
 #[test]
 fn a_citation_is_bare_and_one_carrying_its_summary_is_refused() {
     let root = repo("pi-sum-cites");
@@ -87,6 +88,7 @@ fn a_citation_is_bare_and_one_carrying_its_summary_is_refused() {
     }
 }
 
+// Asserts PROCESS_CITATION_FORM.citation_bare.
 #[test]
 fn an_ident_with_no_summary_passes_its_citations_as_today() {
     let root = repo("pi-sum-none");

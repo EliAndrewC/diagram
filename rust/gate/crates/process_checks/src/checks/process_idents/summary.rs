@@ -67,6 +67,7 @@ fn bare(marker: &str, written: &str) -> String {
     format!("{marker} PROCESS: {written}{close}")
 }
 
+// PROCESS: PROCESS_CITATION_FORM.citation_bare
 // A citation is bare, `PROCESS: <IDENT>[.<rule>]`: one carrying its ident's summary word for word after its names is refused with the
 // bare line to write. Other words after the names (a reason) and a line of several idents pass.
 pub(super) fn citations(
