@@ -247,6 +247,31 @@ pkill -KILL -f "sleep 8640[01]$" 2>/dev/null
 check "a bound that is no count keeps the default" 'b=$(HOOKS_SUITE_TIMEOUT_S=x bash "$T9/hookrun.sh" --bound) && case $b in "" | *[!0-9]*) false ;; esac && [ "$(HOOKS_SUITE_TIMEOUT_S=x bash "$T9/hookrun.sh" --bound)" = "$(env -u HOOKS_SUITE_TIMEOUT_S bash "$T9/hookrun.sh" --bound)" ] && [ "$(HOOKS_SUITE_TIMEOUT_S=0 bash "$T9/hookrun.sh" --bound)" != 0 ]'
 cp "$H/ok.sh" "$T9/ok.sh"; HOOKS_SUITE_TIMEOUT_S=30 env -u HOOKS_SHIM TMPDIR="$T9/tmp" bash "$T9/hookrun.sh" --swept "$T9/w" "$T9/g" ok ok.sh sha
 check "a green suite under the bound stays green" '[ "$(cat "$T9/w/ok.rc")" = ok ] && ! grep -q TIMEOUT "$T9/w/ok.log"'
+# 527 T07: A WAIT FOR A COMPILER PLACE IS LEFT OUT OF THE BOUND. test-source-block-hooks.sh was killed at 1200 s on 2026-12-24 having only
+# stood in line for a token. Each fixture writes its waits as scripts/hooks/lib/build-slot.sh does: `<start> <build>`, then `<end>`
+W7="$D/waits"; mkdir -p "$W7/w" "$W7/g" "$W7/tmp"; cp "$(dirname "$P")/hookrun.sh" "$W7/"
+suite7() { { echo '#!/usr/bin/env bash'; echo 'us() { echo "${EPOCHREALTIME/[.,]/}"; }; nap() { timeout "$1" tail -f /dev/null; }'; cat; } > "$W7/$1.sh"; chmod +x "$W7/$1.sh"; }
+run7() { HOOKS_SUITE_TIMEOUT_S=$2 env -u HOOKS_SHIM TMPDIR="$W7/tmp" timeout -k 2 60 bash "$W7/hookrun.sh" --swept "$W7/w" "$W7/g" "$1" "$1.sh" sha; }
+suite7 waits <<'EOS'
+echo "$(us) b9 (pid 1): cargo test some_cases" > "$L7R_SUITE_WAITS/$$-1"; nap 5; us >> "$L7R_SUITE_WAITS/$$-1"
+EOS
+suite7 hangs <<'EOS'
+echo "$(us) b9 (pid 1): cargo test some_cases" > "$L7R_SUITE_WAITS/$$-1"; nap 3; us >> "$L7R_SUITE_WAITS/$$-1"
+nap 600
+EOS
+suite7 gone <<'EOS'
+sh -c 'echo $$' > "$TMPDIR/pid"; echo "$(us) b9 (pid 1): cargo test" > "$L7R_SUITE_WAITS/$(cat "$TMPDIR/pid")-1"
+nap 600
+EOS
+run7 waits 2; s0=$SECONDS; run7 hangs 2; took=$((SECONDS - s0)); s1=$SECONDS; run7 gone 2; took1=$((SECONDS - s1))
+check "a suite that only waits for a compiler place past its bound is not killed" '[ "$(cat "$W7/w/waits.rc")" = ok ] && ! grep -q TIMEOUT "$W7/w/waits.log"'
+check "one that hangs after its wait is killed, once it has had its bound beside the wait" '[ "$(cat "$W7/w/hangs.rc")" = FAIL ] && [ "$took" -ge 5 ] && [ "$took" -lt 40 ]'
+check "...and the line names the wait left out and the build that waited" 'grep -qE "timed out after 2 s .*, [3-9] s of waiting for a compiler place not counted: b9 .pid 1.: cargo test some_cases; its" "$W7/w/hangs.log"'
+check "a wait whose process is gone with no end written leaves nothing out" '[ "$(cat "$W7/w/gone.rc")" = FAIL ] && [ "$took1" -lt 40 ] && grep -q "timed out after 2 s (HOOKS_SUITE_TIMEOUT_S); its" "$W7/w/gone.log"'
+eval "$(sed -n '/^waited_us() {/,/^}/p' "$W7/hookrun.sh")"
+U="$W7/us"; mkdir -p "$U"; printf '100 a\n300\n' > "$U/1-1"; printf '200 b\n400\n' > "$U/1-2"; printf '150 c\n160\n' > "$U/1-3"; printf '500 d\n' > "$U/$$-1"; printf 'x y\n9\n' > "$U/1-4"
+check "waits side by side count once, an open one up to now, a line that is no time not at all" '[ "$(waited_us "$U" 650)" = 450 ]'
+check "no wait: none left out" '[ "$(waited_us "$W7/none" 650)" = 0 ]'
 # 470 T31: the watchdog's sleep ends with its suite. Its TERM trap exited the watchdog and left the sleep running, reparented to init
 # before `pkill -P` could find it, so every suite run left a `sleep 1200` for 20 minutes - 558 to 625 sleeps at once in the sampler's
 # pid_top, 2026-12-02 03:06-03:09Z, past half of pids.max; reproduced 5 of 5 runs on the code before the fix

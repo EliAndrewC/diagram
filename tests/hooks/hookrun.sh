@@ -157,6 +157,26 @@ across_of() { # <gitdir> <guard>: `<key> <sha> <attempt>` where the fix-up keeps
 # A value that is no positive count keeps the default: no setting turns the bound off.
 suite_bound() { local b=${HOOKS_SUITE_TIMEOUT_S:-1200}; case $b in '' | *[!0-9]* | 0) b=1200 ;; esac; printf '%s' "$b"; }
 SUITE_GRACE_S=2
+# A WAIT FOR A COMPILER PLACE IS LEFT OUT OF THE BOUND (527 T07): test-source-block-hooks.sh was killed at 1200 s on 2026-12-24 having
+# only stood in line for a token behind other trees' builds, and passed when run again. Each such wait is a file of L7R_SUITE_WAITS
+# (`_build_slot_waits`, scripts/hooks/lib/build-slot.sh): `<start> <what it builds>`, then `<end>`, in microseconds, named `<pid>-<n>`.
+# waited_us <dir> <now>: the microseconds up to <now> in which at least one build of the suite waited, waits side by side counted
+# once; a wait with no end runs to <now> while its process lives, and one whose process is gone leaves nothing out.
+waited_us() {
+  local f a b _ pid end=0 sum=0
+  while read -r a b; do
+    [ "$a" -ge "$end" ] || a=$end
+    [ "$b" -le "$a" ] || { sum=$((sum + b - a)); end=$b; }
+  done < <(for f in "$1"/*; do
+    [ -f "$f" ] || continue
+    a= b=; { read -r a _; read -r b; } < "$f"
+    pid=${f##*/}; pid=${pid%%-*}
+    [ -n "$b" ] || { [ -e "/proc/$pid" ] && b=$2; }
+    case $a$b in *[!0-9]*) continue ;; esac
+    [ -n "$a" ] && [ -n "$b" ] && printf '%s %s\n' "$a" "$b"
+  done | sort -n)
+  printf '%s' "$sum"
+}
 # every descendant of a pid, and every process in a group of theirs (the suite runs in a session of its own, its group its own), read
 # from one ps call - so a process whose parent was killed first, reparented to init, is still found by its group in the second pass.
 # The runner's own group (setsid's parent, when it forks, is in it; so are xargs and make) and the runner are never among them.
@@ -406,8 +426,9 @@ UNSYNCED_GIT=("GIT_CONFIG_COUNT=$((GN + 1))" "GIT_CONFIG_KEY_$GN=core.fsync" "GI
 # environment does not name (`L7R_LANE_CLAUDE`; rust/gate/crates/lane_dispatch/src/dispatch.rs, `program`). WHY: on 2026-12-05 two runs of
 # 468 T157's test started the real program for a tier-cycle review, spending tokens from a test.
 mkdir -p "$WORK/$ID.bin"; rm -f "$WORK/$ID.claude-calls"
+rm -rf "$WORK/$ID.waits"; mkdir -p "$WORK/$ID.waits"   # the suite's waits for a compiler place (527 T07)
 printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> %s\nexit 0\n' "'$WORK/$ID.claude-calls'" > "$WORK/$ID.bin/claude"; chmod +x "$WORK/$ID.bin/claude"
-UNSYNCED_GIT+=("PATH=$WORK/$ID.bin:$PATH" L7R_TEST=1)
+UNSYNCED_GIT+=("PATH=$WORK/$ID.bin:$PATH" L7R_TEST=1 "L7R_SUITE_WAITS=$WORK/$ID.waits")
 UNSYNCED_GIT+=('GIT_SSH_COMMAND=hookrun_no_ssh() { echo "hookrun: a suite ran ssh ($1) - no fixture may reach the network; name a missing local remote, file://<dir>/<name>.git (469 T12)" >&2; return 255; }; hookrun_no_ssh')
 # A SUITE'S TMPDIR IS A TMPFS (feature 473 T08), as the Rust test runners' is (462 T565, rust/gate/crates/rustc/src/rustc/tmpfs.rs,
 # its WHY and measurements there): the suite runs in a user and mount namespace of its own (`unshare -Urm`) with a tmpfs mounted OVER
@@ -444,19 +465,30 @@ if [ -n "${HOOKS_SHIM:-}" ] && [ -n "${HOOKS_ROOT:-}" ]; then
 else
   setsid -w "${WRAP[@]}" env TMPDIR="$SUITE_TMP" "${UNSYNCED_GIT[@]}" "$HERE/$SUITE" < /dev/null >> "$WORK/$ID.log" 2>&1 &
 fi
-SUITE_PID=$!
+SUITE_PID=$! T0=${EPOCHREALTIME/[.,]/}
 rm -f "$WORK/$ID.timedout"; TIMED_OUT=""
 # the watchdog's TERM trap kills its own sleep (470 T31): a trap of `exit 0` alone left the sleep reparented to init before the
 # runner's `pkill -P` could find it, one `sleep 1200` a suite run for 20 minutes - 558 to 625 of them at once, past half of pids.max
-( trap 'kill "$nap" 2>/dev/null; exit 0' TERM; sleep "$BOUND" & nap=$!; wait "$nap"; : > "$WORK/$ID.timedout"; kill_tree "$SUITE_PID" ) < /dev/null > /dev/null 2>&1 &
+( trap 'kill "$nap" 2>/dev/null; exit 0' TERM; left=$BOUND
+  while :; do
+    sleep "$left" & nap=$!; wait "$nap"
+    # what is left of the bound with the waits so far taken off, a part of a second rounded up; none left: the suite is out of time
+    now=${EPOCHREALTIME/[.,]/}; waited=$(waited_us "$WORK/$ID.waits" "$now")
+    left=$((BOUND * 1000000 - (now - T0) + waited)); [ "$left" -gt 0 ] || break
+    left=$(((left + 999999) / 1000000))
+  done
+  printf '%s' "$((waited / 1000000))" > "$WORK/$ID.timedout"; kill_tree "$SUITE_PID" ) < /dev/null > /dev/null 2>&1 &
 WATCH=$!
 wait "$SUITE_PID"; rc=$?
 # a watchdog that fired is left to finish its kill (at most the grace and two ps calls); one that did not is stopped, its trap ending its sleep
 if [ -e "$WORK/$ID.timedout" ]; then wait "$WATCH" 2>/dev/null; else kill -TERM "$WATCH" 2>/dev/null; wait "$WATCH" 2>/dev/null; fi
 SUITE_PID=""
 if [ -e "$WORK/$ID.timedout" ]; then
-  rm -f "$WORK/$ID.timedout"; rc=124; TIMED_OUT=1
-  printf '\nTIMEOUT: %s timed out after %s s (HOOKS_SUITE_TIMEOUT_S); its process tree was killed so the run, and any tier holding it, goes on\n  fix: the log above ends where the suite blocked - rerun it alone (bash tests/hooks/%s) and find the process that waits (ps -ef --forest); a suite that is only slow on this host may raise the bound, HOOKS_SUITE_TIMEOUT_S=<seconds> make hooks-test\n' "$SUITE" "$BOUND" "$SUITE" >> "$WORK/$ID.log"
+  waited=$(cat "$WORK/$ID.timedout"); rm -f "$WORK/$ID.timedout"; rc=124; TIMED_OUT=1
+  # the waits left out, and the builds that waited, named
+  [ "${waited:-0}" = 0 ] || waited=", $waited s of waiting for a compiler place not counted: $(sed -n '1s/^[0-9]* //p' -s "$WORK/$ID.waits"/* | sort -u | paste -sd ';' | sed 's/;/; /g')"
+  [ "${waited:-0}" != 0 ] || waited=
+  printf '\nTIMEOUT: %s timed out after %s s (HOOKS_SUITE_TIMEOUT_S)%s; its process tree was killed so the run, and any tier holding it, goes on\n  fix: the log above ends where the suite blocked - rerun it alone (bash tests/hooks/%s) and find the process that waits (ps -ef --forest); a suite that is only slow on this host may raise the bound, HOOKS_SUITE_TIMEOUT_S=<seconds> make hooks-test\n' "$SUITE" "$BOUND" "$waited" "$SUITE" >> "$WORK/$ID.log"
 fi
 # l7r-test-scratch is what a whole Rust test process shares (`beside_binary`), which nothing in it outlives to remove: it goes with
 # SUITE_TMP on this runner's exit, as it goes with `make rust-test`'s own run directory; l7r-tmp is the TempDirs' own subdirectory
@@ -464,7 +496,7 @@ fi
 # (on the tmpfs, read from the listing the wrap wrote inside it, 473 T08)
 if [ -f "$WORK/$ID.left" ]; then listed() { cat "$WORK/$ID.left"; }; else listed() { ls -A "$SUITE_TMP" 2>/dev/null; ls -A "$SUITE_TMP/l7r-tmp" 2>/dev/null | sed 's|^|l7r-tmp/|'; }; fi
 left=$(listed | grep -vx -e 'l7r-test-scratch' -e 'l7r-tmp' | tr '\n' ' ')
-rm -f "$WORK/$ID.left" "$WORK/$ID.bin/claude"; rmdir "$WORK/$ID.bin" 2>/dev/null   # the stub claude goes with the run (468 T158); its calls file, written only on a call, stays
+rm -rf "$WORK/$ID.waits"; rm -f "$WORK/$ID.left" "$WORK/$ID.bin/claude"; rmdir "$WORK/$ID.bin" 2>/dev/null   # the stub claude goes with the run (468 T158); its calls file, written only on a call, stays
 if [ -n "$left" ] && [ -z "$TIMED_OUT" ]; then   # a killed suite's scratch is expected; the directory goes whole below
   printf '\nLEAK: the suite left %s in its TMPDIR, which it must remove\n  fix: make each mktemp with a trap that removes it on EXIT (`d=$(mktemp -d); trap '"'"'rm -rf "$d"'"'"' EXIT`), or remove it before the case returns; a Rust test holds an l7r_base::tempdir::TempDir\n' "$left" >> "$WORK/$ID.log"
   rc=1

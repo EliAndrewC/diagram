@@ -363,6 +363,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T07 (a hook suite killed at its bound having only waited for a compiler place)": {
+   "sha256": "f03a6edccf99c13a2306c3690bb6d25602af04fd773796505bb42d28f477b240",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T07 Approach (checklist part A)": {
+   "sha256": "c142507cee278c61c1180a6ef0b65ca9ee960c1eec06a080f3f030e90c8fac3b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -887,6 +899,71 @@
      "summary": "SLACK_SECS, 300 s, added to the time limit as a stated guess",
      "class": "within",
      "why": "The task line leaves the time limit's value open."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T07 (a hook suite killed at its bound having only waited for a compiler place)",
+    "### T07 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T07-D1",
+     "summary": "Waits for a compiler place are recorded once, in build-slot.sh's two loops, and taken off the suite's bound by the watchdog, overlapping waits counted once; the TIMEOUT line says what was left out",
+     "class": "within",
+     "why": "The task asks that the wait left not count against the bound; recording it at the shared loops covers every launcher named, not the one suite alone."
+    },
+    {
+     "id": "T07-D2",
+     "summary": "The guard crate's test binary is named as what the suite compiles, and is still compiled there because it is the suite's own cases and no tool",
+     "class": "within",
+     "why": "The task line asks that what is compiled be named and, where it is a tool, not built there; a test binary of the cases is not a tool, and suite calls of l7r-gate and l7r-guard run a kept build. Judged on the task line's account of the GM's 2026-12-23 rule, whose words are not in the bundle."
+    },
+    {
+     "id": "T07-D3",
+     "summary": "Only a real cargo's wait is left out (BUILD_SLOT_REAL); a fixture's stand-in counts as before",
+     "class": "within",
+     "why": "The task is about waits on a compiler; a stand-in in a fixture is none."
+    },
+    {
+     "id": "T07-D4",
+     "summary": "A waiter that is gone without writing its end leaves out nothing, so its wait counts against the bound",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task says the wait left does not count, and this wait does. But when it ended is not known once the waiter is dead, so there is no length to take off, and taking off time up to now would let a suite that hangs after its build died run on without end, which defeats the bound the task keeps. A live waiter's wait is still left out."
+    },
+    {
+     "id": "T07-D5",
+     "summary": "The compile itself still counts against the bound",
+     "class": "within",
+     "why": "The task takes out waits, not compiling."
+    },
+    {
+     "id": "T07-D6",
+     "summary": "A recorded wait has no ceiling of its own; it ends with the builds that hold the tokens",
+     "class": "within",
+     "why": "The task leaves the wait out without a limit; a ceiling would have been the narrowing."
+    },
+    {
+     "id": "T07-D7",
+     "summary": "HOOKS_SUITE_TIMEOUT_S's default is untouched and the audit records the kill and why the bound is not raised",
+     "class": "within",
+     "why": "The task says the number stays."
+    },
+    {
+     "id": "T07-D8",
+     "summary": "Tests: a suite past the bound in a recorded wait goes green, one hung after its wait is killed, dead waiter, overlap, real cargo against stand-in",
+     "class": "within",
+     "why": "They show both halves: waits left out, hangs still ended."
+    },
+    {
+     "id": "T07-D9",
+     "summary": "Red exit: what failed is recorded and the task set down, a claim that it cannot be done ruled by the round arbiter",
+     "class": "within",
+     "why": "It leaves the task open and drops nothing asked."
     }
    ]
   }

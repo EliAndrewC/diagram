@@ -342,6 +342,27 @@ L7R_BUILD_SLOT_HELD=1 cases
 is "guard cases under a holder's mark: no slot of their own" "mark=1 small-0:free slot-0:free slot-1:free" "$(last "$CALLS")"
 has "guard cases under a holder's mark: their line marked nested" "--src rust --nested guard-cases:" "$(last "$PHASES")"
 
+# 14b. A SUITE'S WAIT IS TOLD (527 T07): a real cargo's wait, for a slot or for a token, is written with its end where hookrun.sh asks
+# (L7R_SUITE_WAITS), so its watchdog leaves it out of the suite's bound; a stand-in's never is, nor a call that waited for nothing. The
+# real one is the fake cargo standing at an account home's own `.cargo/bin/cargo`
+W14="$TMP/waits14"; H14="$TMP/home14"; mkdir -p "$W14" "$H14/.cargo/bin" "$H14/.cache/l7r-build-slots"; ln -s "$TMP/cargo" "$H14/.cargo/bin/cargo"
+told() { cat "$W14"/* 2>/dev/null | sed -E 's/^[0-9]{16}/T/; s/\(pid [0-9]+\)/(pid N)/'; rm -f "$W14"/*; }
+told14="T tree (pid N): cargo test -p l7r_guard --lib some_cases
+T"
+fresh; L7R_SUITE_WAITS="$W14" L7R_TOOLS_HOME="$H14" cases
+is "a suite's wait: none told where the build waited for nothing" "" "$(told)"
+fresh; hold small-0 slot-0 slot-1; ( sleep 2; kill "$HELD_slot_0" ) &
+L7R_SUITE_WAITS="$W14" cases
+is "a suite's wait: a stand-in cargo's is not told" "" "$(told)"
+release
+fresh; hold small-0 slot-0 slot-1; ( sleep 2; kill "$HELD_slot_0" ) &
+L7R_SUITE_WAITS="$W14" L7R_TOOLS_HOME="$H14" cases
+is "a suite's wait: a real cargo's for a slot, its start, its build and its end" "$told14" "$(told)"
+release
+fresh; flock "$H14/.cache/l7r-build-slots/token-0" sleep 2 & sleep 0.5
+L7R_BUILD_TOKENS=1 L7R_SUITE_WAITS="$W14" L7R_TOOLS_HOME="$H14" cases
+is "a suite's wait: a real cargo's for a compiler token" "$told14" "$(told)"
+
 # 15. THE GUARD CASES' MARK IS CLOSED BY A PHASE LINE (470 T78): their start mark named step `guard-cases`, but the script exec'd
 # cargo and no Phase line ever closed it - 24 of 1,271 marks 2026-12-02 19:00Z-23:15Z (470 T75's tally) - so `make holder-peaks`
 # read no span for them, and no kill. Now cargo runs as a child; at its end the slot is let go and the line written, step

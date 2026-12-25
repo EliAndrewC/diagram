@@ -137,7 +137,27 @@ build_slot_ended() { if [ "$2" -eq 0 ]; then mv -f "$1.new" "$1" 2>/dev/null; el
 # until it ends. WHY THE SLOT TOO: with the tokens alone it stood 780 s and 1200 s on 2026-12-19 behind builders' builds.
 # WHERE IT BUILDS: BUILD_SLOT_TARGET, cargo's build directory (`<target>/<profile>`), which no other build may hold as this one takes its
 # token (`_build_slot_busy`); a launcher whose directory no other build shares names none.
+# A SUITE'S WAIT IS TOLD (527 T07): the call goes through this wrapper, so a wait begun in either loop below is written ended at every way out.
 build_slot_take() {
+  local _BUILD_SLOT_WAITS=
+  _build_slot_take "$@"
+  [ -z "$_BUILD_SLOT_WAITS" ] || printf '%s\n' "${EPOCHREALTIME/[.,]/}" 2>/dev/null >> "$_BUILD_SLOT_WAITS"
+  return 0
+}
+
+# _build_slot_waits <who>: this call has begun to wait - its start, in microseconds, and what it builds, in a file of its own under
+# L7R_SUITE_WAITS, the directory `tests/hooks/hookrun.sh` gives each suite, whose watchdog leaves the wait out of the suite's bound.
+# Written once a call, and by a real cargo's alone (`build_slot_cargo`): a stand-in's wait is its suite's own doing, a hang there a hang.
+# WHY: test-source-block-hooks.sh was killed at 1200 s on 2026-12-24 having only stood in line for a compiler token.
+_build_slot_waits() {
+  [ -z "$_BUILD_SLOT_WAITS" ] && [ -n "${BUILD_SLOT_REAL:-}" ] && [ -d "${L7R_SUITE_WAITS:-}" ] || return 0
+  # PROCESS: NONE - a counter naming this shell's next wait apart from its last, no setting
+  _BUILD_SLOT_WAITS_N=$((${_BUILD_SLOT_WAITS_N:-0} + 1))
+  _BUILD_SLOT_WAITS=$L7R_SUITE_WAITS/$BASHPID-$_BUILD_SLOT_WAITS_N
+  printf '%s %s\n' "${EPOCHREALTIME/[.,]/}" "$1" 2>/dev/null > "$_BUILD_SLOT_WAITS" || _BUILD_SLOT_WAITS=
+}
+
+_build_slot_take() {
   local who=$1 ceiling=${2:-${L7R_BUILD_SLOT_CEILING:-900}} tree=${3:-} name=${4:-} step=${5:-tool-build} ahead=${6:-} critical=${7:-} wide=${L7R_BUILD_SLOTS:-2}
   # PROCESS: COMPILER_PLACES_SHARED.short_builds_apart - the lane's width, `slot.rs`'s `SMALL_DEFAULT` (489 T57)
   local small=${L7R_BUILD_SLOTS_SMALL:-2}
@@ -227,6 +247,7 @@ build_slot_take() {
       exec {fd}>&-
     done
     now=${EPOCHREALTIME/[.,]/}
+    _build_slot_waits "$who"
     [ -n "$BUILD_SLOT_T0" ] || BUILD_SLOT_T0=$(_build_slot_s "$began")
     # A CRITICAL BUILD WAITS IN THE OPEN (477 T706): while it waits it holds `critical-wait` beside the slots, which a run
     # keeping its place between builds reads and gives that up (`slot/critical.rs`'s `WAIT`); let go at its take or its end
@@ -466,6 +487,7 @@ _build_slot_join() {
   rc=1; _build_slot_busy || { _build_slot_first "$dir" "$own" "$from" "$count" "$after" "$ninth" "$kind"; rc=$?; _build_slot_turn || rc=1; }
   if [ "$rc" -eq 1 ]; then
     began=${EPOCHREALTIME/[.,]/}
+    _build_slot_waits "${who:-}"
     while :; do
       if _build_slot_busy; then
         busy=1; _build_slot_line_leave
