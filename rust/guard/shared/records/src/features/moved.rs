@@ -106,10 +106,11 @@ pub fn moves(root: &Path) -> Arc<Vec<Move>> {
 
 // The references `start` passes through by `moves`, in turn, `start` first; the walk stops before a reference comes round again.
 fn walk<'a>(moves: &'a [Move], start: &'a Reference) -> Vec<&'a Reference> {
-    let next: BTreeMap<&Reference, &Reference> = moves.iter().map(|m| (&m.from, &m.to)).collect();
+    // looked up in the list, the last line naming a reference holding: a map of all the lines, made at each walk, cost more than the walk
+    let next = |at: &Reference| moves.iter().rev().find(|m| m.from == *at).map(|m| &m.to);
     let (mut path, mut seen) = (vec![start], BTreeSet::from([start]));
-    while let Some(to) = next.get(path[path.len() - 1]) {
-        if !seen.insert(*to) {
+    while let Some(to) = next(path[path.len() - 1]) {
+        if !seen.insert(to) {
             break;
         }
         path.push(to);
@@ -125,11 +126,27 @@ pub fn follow(moves: &[Move], from: &Reference) -> Option<Reference> {
 }
 
 // Every reference `moves` leads to `at`, in the map's order, `at` itself left out: the names a task had before it was moved there.
+//
+// It is walked back from `at`, and only what that reaches is followed: every reader of a task's old names asks it for each open task. With
+// every line of the map followed for each, a Stop took 12 to 41 s on 2026-12-25 and a builder's start over two minutes (934 lines).
 fn before(moves: &[Move], at: &Reference) -> Vec<Reference> {
+    let mut reached = BTreeSet::from([at]);
+    loop {
+        let count = reached.len();
+        for m in moves {
+            if reached.contains(&m.to) {
+                reached.insert(&m.from);
+            }
+        }
+        if reached.len() == count {
+            break;
+        }
+    }
     moves
         .iter()
         .map(|m| &m.from)
-        .filter(|from| *from != at && follow(moves, from).as_ref() == Some(at))
+        .filter(|from| *from != at && reached.contains(from))
+        .filter(|from| follow(moves, from).as_ref() == Some(at))
         .cloned()
         .collect()
 }

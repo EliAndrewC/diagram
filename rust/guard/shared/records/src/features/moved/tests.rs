@@ -194,3 +194,36 @@ fn a_standalone_task_s_old_id_is_followed_into_its_feature() {
         "489"
     );
 }
+
+// Walked back from where a task stands, its old names are those that following every line of the map gives, in the map's order: through a
+// chain, a line a later one replaces, and a ring.
+#[test]
+fn the_old_names_are_those_every_line_followed_gives() {
+    let text = [
+        "1 T1\t2 T2",
+        "2 T2\t3 T3",
+        "9 T9\t3 T3",
+        "4 T4\t3 T3",
+        "4 T4\t5 T5",
+        "6 T6\t7 T7",
+        "7 T7\t6 T6",
+        "8 T8\tS1",
+    ]
+    .map(|l| format!("{l}\t2026-12-25\n"))
+    .concat();
+    let moves = super::parse(&text).unwrap();
+    let all: Vec<super::Reference> = moves
+        .iter()
+        .flat_map(|m| [m.from.clone(), m.to.clone()])
+        .collect();
+    for at in &all {
+        let every: Vec<super::Reference> = moves
+            .iter()
+            .map(|m| m.from.clone())
+            .filter(|f| f != at && super::follow(&moves, f).as_ref() == Some(at))
+            .collect();
+        assert_eq!(super::before(&moves, at), every, "{at:?}");
+    }
+    let three = super::before(&moves, &("3".to_owned(), "T3".to_owned()));
+    assert_eq!(three.len(), 3, "{three:?}");
+}
