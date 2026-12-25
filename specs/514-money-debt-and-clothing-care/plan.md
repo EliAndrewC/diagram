@@ -43,28 +43,7 @@ N/A: no generator change.
 
 ## Task sections
 
-<!-- plan-archive: T01 to T07 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-### T08 Approach (checklist part A)
-
-1. **The goal, in the world.** n/a
-2. **The constraints.** D1, D7; FR-005.
-3. **Where each comes from.** The FRs named, from `request.md`; the choices as D1 to D7 give them.
-4. **Do they describe the world here?** Yes.
-5. **The order.** After all three queues, T04 and T06 have landed, with the correction tasks their handoffs asked for filed.
-6. **The exits.** Green: `implementation-check.md` landed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** `make impl-check F=514` reports nothing missing.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** n/a: not a fix; the task closes the feature's record of what no code decides.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T01 to T08 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
 ### T09 (four older pages still called silent what queue C had found)
 
 - **Approach**: each sentence of 0261, 0275, 0315 and 0427 that said no price or wage was found is set against 0476, 0485 and 0486 as they stand on staging, corrected, and linked to the page that holds the figure (006b688802, 427f540806). The close adds the corrections the handoffs and the checks' files still listed: 0394, 0417, 0388, 0416, 0482, and the comments of 0480, 0481, 0482 and 0505.

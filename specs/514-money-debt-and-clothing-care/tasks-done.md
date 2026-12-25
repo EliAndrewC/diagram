@@ -26,3 +26,6 @@
 - [x] T07 [kind: docs/map] The reply on diagram#51, after T03 and T06: each part and figure of Q1-Q4, its fragment file, verdict, the periods, places, garments, jobs, conditions and grades found and empty, and what is still open, the canon beside (D4, D5, D7; FR-001, FR-002, FR-006 to FR-011)
       research: rendering
       verify: DONE. the reply and its follow-up are on diagram#51 (follow-up issuecomment-8045333347, 2026-12-24)
+- [x] T08 [kind: docs/map] The close, once all three queues, T04 and T06 have landed, with no archive search of this feature still owed or its reason said: `implementation-check.md` joined from the three handoffs' lines, and make impl-check F=514 reports nothing missing (D1, D7; FR-005)
+      research: rendering
+      verify: DONE. implementation-check.md written, make impl-check F=514 reports nothing missing; all eight archive searches ran 2026-12-24
