@@ -194,6 +194,12 @@ out=$(mk "$A" guard-messages SUITE=test-fx-hooks.sh); rc=$?
 check "reviewed, the suite's run is green (its file name taken as well as its guard's)" '[ "$rc" = 0 ] && case $out in *"1 wordings, each reviewed"*) true ;; *) echo "$out"; false ;; esac'
 f1=$(runs "$A" fx-hooks); mk "$A" hooks-test > /dev/null
 check "... and stamped at its real key: the full run skips it" '[ "$(runs "$A" fx-hooks)" = "$f1" ]'
+# a run in the background holds a stdin that never ends: no step of the target reads it (527 T36), shown by a launcher that would
+cp "$A/scripts/hooks/l7r-guard.sh" "$D/launcher"; mkfifo "$D/open"; exec 9<> "$D/open"
+sed '1a cat > /dev/null' "$D/launcher" > "$A/scripts/hooks/l7r-guard.sh"
+( export ROOT; export -f mk; timeout 60 bash -c 'mk "$1" guard-messages' mk "$A" <&9 > /dev/null 2>&1 ); rc=$?
+check "guard-messages ends under a stdin held open" '[ "$rc" != 124 ]'
+exec 9>&-; cp "$D/launcher" "$A/scripts/hooks/l7r-guard.sh"
 # a split suite: every shard runs, each shard's wording judged
 stub "$A/scripts/hooks/sx-hooks.sh"; suite "$A" sx-hooks.1 "the wording of the first shard"; suite "$A" sx-hooks.2 "the wording of the second shard"
 out=$(mk "$A" guard-messages SUITE=sx-hooks.sh)

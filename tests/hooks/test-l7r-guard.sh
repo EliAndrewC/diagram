@@ -195,6 +195,13 @@ err=$(BUILD=broken VERSION=v0 "$T/scripts/hooks/l7r-guard.sh" Stop < <(printf '{
 check "none built, Stop: exit" "$rc" 1
 case "$err" in *"went through unguarded"*) ok ;; *) bad "none built, Stop: notice [$err]" ;; esac
 check "none built: a failed build is not retried until the sources change" "$(calls)" 1
+# ...and a command leaves its caller's stdin unread: one held open, as a background make's is, hung `messages store` on a `cat` (527 T36)
+mkfifo "$W/open"; exec 9<> "$W/open"
+for c in "messages store $T" "deps --keys x" "--builder-status t"; do
+  BUILD=broken VERSION=v0 timeout 30 "$T/scripts/hooks/l7r-guard.sh" $c <&9 > /dev/null 2>&1; rc=$?
+  check "none built, a command under an open stdin ends: ${c%% *}" "$rc" 1
+done
+exec 9>&-; rm -f "$W/open"
 
 # 2. the sources change and the build passes: built, self-checked, kept and run
 touch_sources

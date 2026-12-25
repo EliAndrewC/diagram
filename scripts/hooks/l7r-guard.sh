@@ -501,8 +501,10 @@ if [ -x "$GOOD" ]; then
   exec "$GOOD" "$@"
 fi
 
-# none ever built: the call goes through, said and recorded
-INPUT=$(cat)
+# none ever built: the call goes through, said and recorded. Its stdin is read only for a hook event's input: a command's (`messages
+# store`, `deps --keys`) is its caller's, and a make run in the background holds one that never ends, so a `cat` there hung (527 T36)
+INPUT=
+case "${HOOK:+hook}:$EVENT" in hook:* | :[[:upper:]]* | :--only) INPUT=$(cat) ;; esac
 . "$HERE/lib/guardlog.sh"
 # the entry is the gate's (`l7r-gate log guard`, feature 449 T143); where the gate has no binary either, the one entry written without
 # one (`lib/failed-open-log.sh`, the T143 plan review): the only record that the guards did not run, on the tree where nothing else leaves one

@@ -7,26 +7,7 @@ use l7r_base::tempdir::TempDir;
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mut stdin = String::new();
-    if !matches!(
-        args.first().map(String::as_str),
-        Some(
-            "--version"
-                | "--self-check"
-                | "--idle-tests"
-                | "--agent-stall"
-                | "--escalation"
-                | "--review-round"
-                | "--stall-watchdog"
-                | "--scratch-sweep"
-                | "--finished-run"
-                | "permit"
-                | "dropped"
-                | "deps"
-                | "trace"
-                | "bench"
-                | "messages"
-        )
-    ) {
+    if l7r_guard::reads_input(args.first().map(String::as_str)) {
         let _ = std::io::stdin().read_to_string(&mut stdin);
     }
     let sandbox = (args.first().map(String::as_str) == Some("--self-check")).then(sandbox);

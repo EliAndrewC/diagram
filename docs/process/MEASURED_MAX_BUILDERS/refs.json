@@ -167,6 +167,7 @@
     "docs/records/review-ledger/2026-12-118.md",
     "docs/records/review-ledger/2026-12-147.md",
     "docs/records/review-ledger/2026-12-149.md",
+    "docs/records/review-ledger/2026-12-150.md",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/climb.rs",

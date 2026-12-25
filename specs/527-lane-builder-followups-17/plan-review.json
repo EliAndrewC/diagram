@@ -871,6 +871,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T36 (`make guard-messages` in the background hung on a `cat`: 522 T53's builder, 2026-12-24)": {
+   "sha256": "dd3c290be708edfcb516bf63c6283133bfde4febd90984b9a63b9e9cae3684eb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T36 Approach (checklist part A)": {
+   "sha256": "fff510b23528d145e404e8afc79dda2ad4208b311387eb68a5cca27bd9ae1bd4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2206,6 +2218,109 @@
      "summary": "The refusal's wording is unchanged",
      "class": "within",
      "why": "The task asks for a code fix to what is judged; it asks nothing of the message."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T36 (`make guard-messages` in the background hung on a `cat`: 522 T53's builder, 2026-12-24)",
+    "### T36 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T36-D1",
+     "summary": "The cause is restated: the guard launcher's fallback cat, not a suite's program",
+     "class": "within",
+     "why": "It corrects the task line's diagnosis and still delivers what the line asks (D4), so nothing asked is dropped."
+    },
+    {
+     "id": "T36-D2",
+     "summary": "With no guard built, the launcher reads stdin only for a hook's call (marked as a hook's, an event's name, or --only); any other word is a command",
+     "class": "within",
+     "why": "It removes the hang at its source for every command; a hook's call still reads its input and is recorded as before."
+    },
+    {
+     "id": "T36-D3",
+     "summary": "The guard's list of commands that read no stdin becomes reads_input in lib.rs, tested, with --builder-status added",
+     "class": "within",
+     "why": "The same defect at a second site, fixed rather than left; it takes nothing away from the task."
+    },
+    {
+     "id": "T36-D4",
+     "summary": "The target's whole recipe takes stdin from /dev/null at its start, not only its suites",
+     "class": "within",
+     "why": "The line asks for the suites to run with stdin from /dev/null; the recipe-wide redirect covers them and every other step."
+    },
+    {
+     "id": "T36-D5",
+     "summary": "The launcher's other cat and l7r-hook's stay",
+     "class": "within",
+     "why": "Both are on a hook's call alone, whose stdin is the hook's input, so the reported hang does not reach them."
+    },
+    {
+     "id": "T36-D6",
+     "summary": "With no guard built the target still fails with the launcher's notice",
+     "class": "within",
+     "why": "The task is the hang; the run now ends at once with a failing exit and its reason, which is no wrong outcome left behind."
+    },
+    {
+     "id": "T36-D7",
+     "summary": "Tests: three commands under an open stdin with no guard, the target under an open stdin on a launcher made to read it, and a unit test of which first words read input",
+     "class": "within",
+     "why": "They cover each of the changed sites and drop no case the line asks for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T36 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T36-goal",
+     "summary": "A builder's message check run in the background ends by itself",
+     "class": "within",
+     "why": "It is the outcome the task line asks for: the hang in the background removed."
+    },
+    {
+     "id": "T36-constraints",
+     "summary": "A hook's call still reads its input by cat from fd 0, and with no guard built it is recorded as before",
+     "class": "within",
+     "why": "Keeps the hooks doing their job while the hang is fixed; nothing asked for is left out."
+    },
+    {
+     "id": "T36-exits",
+     "summary": "Green when the cases pass; red is recorded, the task set down, and a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "Leaves no route to drop the task on the session's own word."
+    },
+    {
+     "id": "T36-order-budget",
+     "summary": "No other task waits for it; one landing",
+     "class": "within",
+     "why": "Scheduling only; no part of the task is put off."
+    },
+    {
+     "id": "T36-hooks-test-space",
+     "summary": "The space lost between two variables on hooks-test's guard build line (527 T01) is put back in this task, tested by test-parts.3.sh's cases, red without it",
+     "class": "within",
+     "why": "A tool that refused to run in every tree is a defect, found on the way and fixed here instead of left; it adds to the task and takes nothing from it, and this task's own case runs that recipe."
+    },
+    {
+     "id": "T36-builder-status",
+     "summary": "--builder-status, found by the search of the launcher's reads, is fixed here",
+     "class": "within",
+     "why": "The same class of defect fixed in the same task, not left or filed away."
+    },
+    {
+     "id": "T36-none-left",
+     "summary": "Found and left: none",
+     "class": "within",
+     "why": "No known defect is carried forward; both finds state their date and method."
     }
    ]
   }

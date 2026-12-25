@@ -121,6 +121,7 @@
     "docs/records/measurements/2026-12-24/citation-trials/RESEARCH_POINTER_NAMES_FRAGMENT.md",
     "docs/records/measurements/2026-12-24/citation-trials/SPEC_REVIEWED_BEFORE_BUILD.md",
     "docs/records/review-ledger/2026-12-148.md",
+    "docs/records/review-ledger/2026-12-150.md",
     "docs/records/review-ledger/2026-12-48.md",
     "rust/gate/crates/ci/src/ci/features.rs",
     "rust/gate/crates/ci/src/ci/features/tests.rs",

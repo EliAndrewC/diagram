@@ -84,6 +84,33 @@ pub fn guards() -> Vec<Guard> {
     ]
 }
 
+// Whether a call's stdin holds a hook's input, by its first word. A command's is its caller's own, never read: a make run in the
+// background holds one that never ends, and the read would hang (527 T36).
+#[must_use]
+pub fn reads_input(first: Option<&str>) -> bool {
+    !matches!(
+        first,
+        None | Some(
+            "--version"
+                | "--self-check"
+                | "--idle-tests"
+                | "--builder-status"
+                | "--agent-stall"
+                | "--escalation"
+                | "--review-round"
+                | "--stall-watchdog"
+                | "--scratch-sweep"
+                | "--finished-run"
+                | "permit"
+                | "dropped"
+                | "deps"
+                | "trace"
+                | "bench"
+                | "messages"
+        )
+    )
+}
+
 // The command line: `<event>` decides the hook input on `stdin` with every guard; `--only <guard> <event>` with that one guard, its
 // suite's entry point; `--self-check` runs every guard on a fixed input, which a build must pass to be kept as the last good one;
 // `--version`. The other forms are a guard's own command or the suites' tooling. An input that is not JSON runs no guard and lets the
@@ -252,6 +279,30 @@ mod tests {
 
     fn args(a: &[&str]) -> Vec<String> {
         a.iter().map(|s| (*s).to_owned()).collect()
+    }
+
+    // A command, or a call of no word, never reads its caller's stdin, which may never end; an entry that takes a hook's input does.
+    #[test]
+    fn only_a_hook_s_input_is_read() {
+        for command in [
+            None,
+            Some("messages"),
+            Some("deps"),
+            Some("--builder-status"),
+            Some("--version"),
+        ] {
+            assert!(!super::reads_input(command), "{command:?}");
+        }
+        for hook in [
+            "PreToolUse",
+            "Stop",
+            "--only",
+            "--idle-check",
+            "--watchdog-start",
+            "--watchdog-guard",
+        ] {
+            assert!(super::reads_input(Some(hook)), "{hook}");
+        }
     }
 
     // The idle check's block reaches the command line as exit 2 and its words on stderr, which is how an `asyncRewake` hook wakes the
