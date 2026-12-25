@@ -1,4 +1,4 @@
-// The fast track's grounds - which filings only add files, each wait said, nothing said where nothing is new - and the correctness tier's move of
+// The fast track's grounds - which filings hold files under `specs/` alone, each wait said, nothing said where nothing is new - and the correctness tier's move of
 // `develop` over a filing put there while it ran: merged and held by `staging`, a move by code still the caller's error.
 
 use std::fmt::Write as _;
@@ -115,7 +115,7 @@ fn track(root: &Path, tip: &str, files: &[(&str, &str)]) -> Track {
 }
 
 // Each kind of filing that only adds files, on a `staging` a hand-in of code ahead: `develop` takes those files alone.
-// Asserts FILING_STRAIGHT_TO_DEVELOP.new_files_laid_at_once, FILING_STRAIGHT_TO_DEVELOP.own_change_alone.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.specs_alone_laid_at_once, FILING_STRAIGHT_TO_DEVELOP.own_change_alone.
 #[test]
 fn a_new_task_a_new_standalone_task_and_a_new_feature_are_each_laid_as_they_stand() {
     let (_d, root) = tiers("fast-track-new-files");
@@ -147,7 +147,7 @@ fn a_new_task_a_new_standalone_task_and_a_new_feature_are_each_laid_as_they_stan
 }
 
 // A file laid as plain text would lose its executable bit. On the real git: the one in memory holds no mode.
-// Asserts FILING_STRAIGHT_TO_DEVELOP.new_files_laid_at_once.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.specs_alone_laid_at_once.
 #[test]
 fn a_new_files_mode_goes_onto_develop_with_it() {
     let (_d, root) = tiers_in(l7r_gate_land_base::testkit::repo("fast-track-mode"));
@@ -166,76 +166,132 @@ fn a_new_files_mode_goes_onto_develop_with_it() {
     assert!(entry.starts_with("100755 "), "{entry}");
 }
 
-// Asserts FILING_STRAIGHT_TO_DEVELOP.new_files_laid_at_once.
+// What check-3995 held: standing task files edited and nothing else, on a `staging` a hand-in of code ahead. An edit goes at once, also in
+// a file that the hand-in edited elsewhere, whose own words stay off `develop`; so do a feature's spec, its request and a file of `specs/`
+// that belongs to no feature.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.specs_alone_laid_at_once, FILING_STRAIGHT_TO_DEVELOP.own_change_alone.
 #[test]
-fn a_filing_that_does_more_than_add_a_task_or_a_feature_waits_and_the_first_path_is_named() {
-    let (_d, root) = tiers("fast-track-more");
+fn edits_of_standing_files_under_specs_are_laid_at_once_without_what_a_hand_in_wrote() {
+    let (_d, root) = tiers("fast-track-edits");
     let start = git(&root, &["rev-parse", DEVELOP]);
-    let nine = "specs/451-x/tasks/F451.T9.md";
-    let texts = [task("F451.T9"), line("T11"), task("F451.T10")];
-    let [nine_text, listed, ten] = texts.each_ref().map(String::as_str);
-    let tip = on(
+    let spec = "specs/451-x/spec.md";
+    let long = format!("{}\nThe first.\n\nThe middle.\n\nThe last.\n", task("S7"));
+    let old = on(
         &root,
         &start,
-        &[(nine, nine_text), ("specs/451-x/plan.md", "# P\n")],
+        &[(S7, &long), (spec, "# F\n"), ("specs/task-map.tsv", "a\n")],
     );
-    for r in [STAGING, DEVELOP] {
-        git(&root, &["update-ref", r, &tip]);
-    }
+    git(&root, &["update-ref", DEVELOP, &old]);
+    let handed = long.replace("The last.", "The last, built.");
+    let tip = on(&root, &old, &[(S7, &handed), ("rust/x.rs", "fn x() {}\n")]);
+    let filed = handed.replace("kind: local/tooling", "kind: docs/tooling");
+    let files = [
+        (S7, filed.as_str()),
+        (spec, "# F\n\nmore\n"),
+        ("specs/451-x/request.md", "words\n"),
+        ("specs/task-map.tsv", "a\nb\n"),
+    ];
+    let said = track(&root, &tip, &files);
+    assert!(matches!(said, Track::Moved { .. }), "{said:?}");
+    assert!(said
+        .said()
+        .contains("files under specs/ alone, so put onto develop at once"));
+    let got = git(&root, &["diff", "--name-status", &old, DEVELOP]);
+    let mut want = vec![
+        format!("M\t{S7}"),
+        format!("M\t{spec}"),
+        "A\tspecs/451-x/request.md".to_owned(),
+        "M\tspecs/task-map.tsv".to_owned(),
+    ];
+    want.sort();
+    let mut got: Vec<&str> = got.lines().collect();
+    got.sort_unstable();
+    assert_eq!(got, want);
+    let show = |rev: &str| git(&root, &["show", &format!("{rev}:{S7}")]);
+    let laid = long.replace("kind: local/tooling", "kind: docs/tooling");
+    assert_eq!(
+        [show(DEVELOP), show(STAGING)],
+        [laid.trim_end(), filed.trim_end()]
+    );
+    assert!(holds(&root, DEVELOP, STAGING), "staging holds develop");
+}
+
+// Each edit that would leave `develop` wrong, and each file that is none of `specs/`, beside a new task that would go alone.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break.
+#[test]
+fn a_filing_that_is_not_specs_alone_or_does_not_lay_cleanly_waits_whole_and_says_why() {
+    let (_d, root) = tiers("fast-track-more");
+    let start = git(&root, &["rev-parse", DEVELOP]);
+    let nine = "specs/open/standalone-tasks/S9.md";
+    let six = "specs/open/standalone-tasks/S6.md";
+    let texts = [task("S9"), task("F451.T10"), task("S6")];
+    let [nine_text, ten, six_text] = texts.each_ref().map(String::as_str);
+    let d = on(&root, &start, &[(nine, nine_text)]);
+    git(&root, &["update-ref", DEVELOP, &d]);
+    // `staging` ahead: a task of its own, another's title changed, a list with a line more
+    let ahead = nine_text.replace("title: filed", "title: handed in");
+    let list = line("T11");
+    let tip = on(
+        &root,
+        &d,
+        &[(six, six_text), (nine, &ahead), (TASKS_MD, &list)],
+    );
+    let done =
+        l7r_records::features::task_file::with_field(&ahead, "verify", "DONE. built").unwrap();
+    let retitled = ahead.replace("title: handed in", "title: filed again");
     let ledger = "docs/records/review-ledger/2026-12.md";
-    let stands = |p: &str| format!("it changes {p}, which stands, and only new files");
-    let beside = |p: &str| {
-        format!("it adds {p} to feature 451-x, which stands, and it is no new task's file")
-    };
-    let other = |p: &str| format!("it adds {p}, no file of a new task or a new feature");
-    // beside a new task each: a list's line, a plan, a task that stands; then the new files of another kind
+    let carries = |p: &str| format!("it carries {p}, and only files under specs/");
     let cases = [
-        (TASKS_MD, listed, stands(TASKS_MD)),
+        (ledger, "| a row |\n", carries(ledger)),
+        ("rust/x.rs", "fn x() {}\n", carries("rust/x.rs")),
         (
-            "specs/451-x/plan.md",
-            "# P\n\nmore\n",
-            stands("specs/451-x/plan.md"),
-        ),
-        (nine, ten, stands(nine)),
-        (
-            "specs/451-x/request.md",
-            "words\n",
-            beside("specs/451-x/request.md"),
-        ),
-        (
-            "specs/451-x/tasks/F452.T1.md",
+            "specs/closed/standalone-tasks/S5.md",
             "x\n",
-            beside("specs/451-x/tasks/F452.T1.md"),
+            "it adds S5 closed already".to_owned(),
+        ),
+        (six, "x\n", format!("it edits {six}, which develop lacks")),
+        (nine, done.as_str(), "it finishes S9".to_owned()),
+        (
+            nine,
+            retitled.as_str(),
+            format!("its edits do not merge with develop's copies cleanly: {nine}"),
         ),
         (
-            "specs/451-x/tasks/closed/F451.T8.md",
-            "x\n",
-            beside("specs/451-x/tasks/closed/F451.T8.md"),
-        ),
-        (ledger, "| a row |\n", other(ledger)),
-        ("rust/x.rs", "fn x() {}\n", other("rust/x.rs")),
-        (
-            "specs/closed/standalone-tasks/S6.md",
-            "x\n",
-            "it adds S6 closed already".to_owned(),
+            TASKS_MD,
+            "# Tasks\n",
+            format!("it edits {TASKS_MD}, a list develop holds with other text"),
         ),
     ];
     for (path, text, want) in cases {
         let said = track(&root, &tip, &[(T10, ten), (path, text)]).said();
         let whole = format!("not put onto develop at once: {want}");
         assert!(said.contains(&whole), "{path}: {said}");
-        assert_eq!(git(&root, &["rev-parse", DEVELOP]), tip);
+        assert_eq!(git(&root, &["rev-parse", DEVELOP]), d);
     }
+    // a file taken away, as a close takes them
     git(&root, &["checkout", "-q", "--detach", &tip]);
     git(&root, &["rm", "-q", nine]);
-    git(&root, &["commit", "-qm", "gone"]);
+    git(&root, &["commit", "-qm", "S9 gone"]);
     let to = git(&root, &["rev-parse", "HEAD"]);
     let said = filed(&root, &tip, &to).unwrap().said();
-    let away = format!("it takes away {nine}, which stands");
+    let away = format!("at once: it takes away {nine}");
     assert!(said.contains(&away), "{said}");
 }
 
-// New files that `develop` cannot take as they are, each ground said.
+// A list both branches hold alike: a box added goes, a box ticked waits for what its check reads.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.specs_alone_laid_at_once, FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break.
+#[test]
+fn a_box_added_to_a_list_goes_at_once_and_a_tick_waits() {
+    let (_d, root) = tiers("fast-track-list");
+    let start = git(&root, &["rev-parse", DEVELOP]);
+    let ticked = TASKS.replace("- [ ] T9 nine", "- [x] T9 nine");
+    let said = track(&root, &start, &[(TASKS_MD, &ticked)]).said();
+    let ticks = "it ticks 451 T9";
+    assert!(said.contains(ticks), "{said}");
+    let said = track(&root, &start, &[(TASKS_MD, &line("T11"))]);
+    assert!(matches!(said, Track::Moved { .. }), "{said:?}");
+}
+
 // Asserts FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break.
 #[test]
 fn each_ground_of_a_wait_is_said_and_nothing_new_is_silent() {
@@ -290,7 +346,7 @@ fn each_ground_of_a_wait_is_said_and_nothing_new_is_silent() {
     );
     // a task finished as it is filed
     let done = l7r_records::features::task_file::with_field(ten, "verify", "DONE. built").unwrap();
-    waits(&d, &[(T10, &done)], "it adds F451.T10 finished already");
+    waits(&d, &[(T10, &done)], "it finishes F451.T10");
     // an id develop has on a line
     let nine = task("F451.T9");
     let path = "specs/451-x/tasks/F451.T9.md";
@@ -387,7 +443,7 @@ fn a_git_call_that_fails_is_said_and_a_commit_staging_holds_is_taken_as_it_stand
     assert_eq!(git(&root, &["rev-parse", STAGING]), tip);
 }
 
-// Asserts FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break, FILING_STRAIGHT_TO_DEVELOP.new_files_laid_at_once.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break, FILING_STRAIGHT_TO_DEVELOP.specs_alone_laid_at_once.
 #[test]
 fn a_filing_whose_swap_is_lost_is_laid_on_the_tip_that_stands_and_waits_where_every_one_is() {
     let (_d, root) = tiers("fast-track-staging");

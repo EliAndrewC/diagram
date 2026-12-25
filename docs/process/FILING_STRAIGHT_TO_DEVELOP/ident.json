@@ -1,11 +1,11 @@
 {
   "label": "RULED",
-  "summary": "A filing that only adds files - a new feature, a new task - goes onto `develop` at once, not at the next promotion",
+  "summary": "A filing of files under `specs/` alone, new or edited, goes onto `develop` at once, not at the next promotion",
   "values": [],
   "triggers": [
     {
       "kind": "event",
-      "case": "a filing that only adds tasks said to wait for the promotion, a green snapshot thrown away because a filing moved develop, or work held up by a change of a standing task or plan that is not on develop yet"
+      "case": "a filing of files under specs/ alone said to wait for the promotion, a green snapshot thrown away because a filing moved develop, or a batch refused for an edited spec file that a filing laid on develop"
     }
   ],
   "enforcement": [

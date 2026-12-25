@@ -5,10 +5,10 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
-# What the tests read of the tree at run time (feature 449 T93): two settings files, one spec and the landing's step files (516 T09). Every rule about the whole tree is
+# What the tests read of the tree at run time (feature 449 T93): two settings files and the landing's step files (516 T09). Every rule about the whole tree is
 # `check tree-scans`' to ask, a step of `make static` (491 T30), so a change elsewhere runs none of this crate's tests again.
 [package.metadata.l7r]
-reads = ["docs/settings/md-rolling.jsonl", ".tooling/templates/spec-template.md", "F236/spec.md", "rust/gate/crates/cohort/src/push.rs", "rust/gate/crates/land_run/src/lib.rs", "rust/gate/crates/land_run/src/cheap.rs", "rust/gate/crates/land_run/src/carry_done.rs", "rust/gate/crates/land_run/src/long_runs.rs"]
+reads = ["docs/settings/md-rolling.jsonl", ".tooling/templates/spec-template.md", "rust/gate/crates/cohort/src/push.rs", "rust/gate/crates/land_run/src/lib.rs", "rust/gate/crates/land_run/src/cheap.rs", "rust/gate/crates/land_run/src/carry_done.rs", "rust/gate/crates/land_run/src/long_runs.rs"]
 # The tests that read them (477 T122, `rustc/kept/readers.rs`): where the test binary passed whole and only those moved, these alone run.
 # A test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel()) outside them is refused by `make rust-test` until it is named here.
 # PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart
@@ -17,7 +17,6 @@ readers = [
   "checks::md_size::tests::a_features_open_tasks_and_plan_are_left_to_their_writer_s_roll_over_and_a_part_is_judged",
   "checks::md_size::tests::the_trees_rows_declare_a_plans_parts_rolling_naming_their_roll_over",
   "checks::spec_figures::tests::the_spec_template_does_not_trip_it",
-  "checks::spec_lint::tests::this_feature_s_own_spec_passes_checks_1_and_3",
 ]
 
 [dependencies]

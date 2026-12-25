@@ -1,4 +1,4 @@
-// Where `start-base` is `develop`, a filing that only adds files goes onto `develop` at once, `staging` holding it, so its task is offered while
+// Where `start-base` is `develop`, a filing of files under `specs/` alone goes onto `develop` at once, `staging` holding it, so its task is offered while
 // `staging` stands ahead of `develop` and red. Were it to wait for the correctness tier to promote `staging`, a red `staging` would make
 // that wait unbounded. A filing carrying code still waits for the promotion.
 
@@ -37,7 +37,7 @@ fn holds(w: &World, a: &str, b: &str) -> bool {
         .success()
 }
 
-// Asserts FILING_STRAIGHT_TO_DEVELOP.new_files_laid_at_once, FILING_STRAIGHT_TO_DEVELOP.own_change_alone.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.specs_alone_laid_at_once, FILING_STRAIGHT_TO_DEVELOP.own_change_alone.
 #[test]
 fn a_new_task_is_on_develop_at_once_while_staging_stands_ahead_and_red() {
     let (w, d) = ahead("file-staged-develop");
@@ -74,7 +74,7 @@ fn a_new_task_is_on_develop_at_once_while_staging_stands_ahead_and_red() {
     assert!(holds(&w, DEVELOP, STAGING));
 }
 
-// Asserts FILING_STRAIGHT_TO_DEVELOP.new_files_laid_at_once.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.specs_alone_laid_at_once.
 #[test]
 fn a_filing_carrying_code_waits_for_the_promotion_and_off_start_base_develop_nothing_moves() {
     let (w, d) = ahead("file-staged-develop-code");
@@ -89,7 +89,7 @@ fn a_filing_carrying_code_waits_for_the_promotion_and_off_start_base_develop_not
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(w.rev(DEVELOP), d);
     let out = said.stdout;
-    let waits = out.contains("not put onto develop at once: it changes rust/lib.rs, which stands");
+    let waits = out.contains("not put onto develop at once: it carries rust/lib.rs");
     assert!(waits, "{out}");
     // at start-base origin the tree starts at the clone's HEAD: a filing leaves develop as it stands, and says nothing of it
     let (w, d) = ahead("file-staged-develop-origin");

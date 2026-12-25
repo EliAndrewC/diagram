@@ -164,10 +164,7 @@ fn a_tick_filed_after_its_record_waited_stands_on_staging_alone() {
     assert!(said.contains("not put onto develop at once"), "{said}");
     let ticked = format!("{tasks}- [x] T09 a close-out\n");
     let said = file(&[(&rel, &ticked)]);
-    assert!(
-        said.contains(&format!("it changes {rel}, which stands")),
-        "{said}"
-    );
+    assert!(said.contains("it ticks 900 T09"), "{said}");
     // open lines and archived ones: the filing archives the tick
     assert!(w.tasks_at(STAGING).contains("- [x] T09 a close-out"));
     let tasks = w.tasks_at(DEVELOP);

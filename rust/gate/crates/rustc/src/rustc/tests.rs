@@ -68,6 +68,7 @@ mod room;
 mod runlock;
 mod side;
 mod slot;
+mod specs;
 mod stale;
 mod start;
 mod stay;

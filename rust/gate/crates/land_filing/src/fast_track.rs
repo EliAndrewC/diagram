@@ -1,14 +1,15 @@
-// A filing that only adds files goes onto `develop` at once: a new feature, a new standalone task, a new task of a feature that stands
-// (498 FR-014). Where `start-base` is `develop`, a handout's tree starts at `develop` and a task `develop` lacks is passed over. Without
+// A filing of files under `specs/` alone goes onto `develop` at once, new or edited: the promotion would run no check of it that its own
+// filing has not. Where `start-base` is `develop`, a handout's tree starts at `develop` and a task `develop` lacks is passed over. Without
 // this, such a task would wait until the correctness tier promotes `staging`, and a red `staging` makes that wait unbounded.
 //
-// [`filed`] runs once `make file-staged` has moved `staging` from `tip` to `to`. Where that move only adds files (`new_files.rs` says which
-// do), they are put on `develop`'s tip as they stand, a commit of its own. No text is merged, since `develop` holds none of them.
+// [`filed`] runs once `make file-staged` has moved `staging` from `tip` to `to`. Where that move holds files under `specs/` alone
+// (`specs_alone.rs`), what it does to them is merged onto `develop`'s tip, a commit of its own: a new file as it stands, an edit where it
+// merges cleanly.
 // `staging` takes the commit by a merge first, so that `staging` always holds `develop`, and then `develop` is moved onto it by the swap.
 //
 // `develop` stays as it stood, and one line says that the filing waits for the promotion, where:
-// - the filing changes a file that stands, takes one away, or adds one of another kind;
-// - `develop` cannot take a file it adds as the file of the same task or feature (`new_files.rs`);
+// - the filing carries a file outside `specs/`, takes one away, or finishes a task;
+// - `develop` cannot take what it adds or edits as the file of the same task or feature, or not cleanly (`specs_alone.rs`);
 // - `staging` does not hold `develop`, which a move of it by hand leaves so, or cannot take the laid commit;
 // - it would put a second task line there for one id;
 // - the landing's first pass would refuse `develop` for it (`file_staged::refused_on_develop`);
@@ -149,7 +150,7 @@ impl Track {
         match self {
             Self::Silent => String::new(),
             Self::Waits(why) => format!("file-staged: not put onto develop at once: {why} - its tasks wait for the correctness tier to promote {STAGING} (468 T186)\n"),
-            Self::Moved { from, to, .. } => format!("file-staged: it only adds files, so put onto develop at once, {} -> {} (498 T16): its tasks are offered now\n", short(from), short(to)),
+            Self::Moved { from, to, .. } => format!("file-staged: files under specs/ alone, so put onto develop at once, {} -> {}: its tasks are offered now\n", short(from), short(to)),
         }
     }
 }
@@ -158,7 +159,7 @@ impl Track {
 //
 // # Errors
 // A git call that fails.
-// PROCESS: FILING_STRAIGHT_TO_DEVELOP.new_files_laid_at_once
+// PROCESS: FILING_STRAIGHT_TO_DEVELOP.specs_alone_laid_at_once
 // PROCESS: FILING_STRAIGHT_TO_DEVELOP.own_change_alone
 // PROCESS: FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break
 pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
@@ -195,14 +196,18 @@ fn tried(tree: &Path, [tip, d, to]: [&str; 3]) -> Result<Option<Track>, String> 
             short(d)
         ));
     }
-    let files = match new_files::alone(tree, [tip, d, to])? {
+    let files = match specs_alone::files(tree, [tip, d, to])? {
         Ok(files) => files,
         Err(why) => return waits(why),
     };
     if files.is_empty() {
         return Ok(Some(Track::Silent));
     }
-    let f = laid(tree, d, to, &files)?;
+    let of = match specs_alone::merged(tree, [tip, d, to], &files)? {
+        Ok(of) => of,
+        Err(why) => return waits(why),
+    };
+    let f = laid(tree, d, to, &of)?;
     let taken = super::taken_ids::introduced(tree, d, &f)?;
     if !taken.is_empty() {
         return waits(format!(
@@ -230,12 +235,11 @@ fn tried(tree: &Path, [tip, d, to]: [&str; 3]) -> Result<Option<Track>, String> 
     }))
 }
 
-// The commit on `d` that holds the new `files` as `to` has them, and the idents' lists written with them there.
-fn laid(tree: &Path, d: &str, to: &str, files: &[String]) -> Result<String, String> {
-    let of = spec_files::with_files(tree, d, to, files)?;
-    let of = refs::fresh(tree, d, &of)?;
+// The commit on `d` that holds the tree `of`, the filing `to` merged there, and the idents' lists written with it.
+fn laid(tree: &Path, d: &str, to: &str, of: &str) -> Result<String, String> {
+    let of = refs::fresh(tree, d, of)?;
     let msg = format!(
-        "file-staged: staging's {} laid onto develop {}, new files alone (498 T16)",
+        "file-staged: staging's {} laid onto develop {}, files under specs/ alone",
         short(to),
         short(d)
     );
@@ -339,9 +343,9 @@ pub fn promote(
     Ok(Err(Unmoved::Moved(now)))
 }
 
-mod new_files;
 mod refs;
 mod spec_files;
+mod specs_alone;
 
 #[cfg(test)]
 mod tests;

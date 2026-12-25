@@ -25,6 +25,9 @@ the queue; in a builder, on the builder, many times a day.
 - **`tree_readers_apart`: a moved file can change the answer of the tests that read it and of no other.** The list is held true by the
   refusal, since an unlisted reader would keep a green for a file it never read. The scan goes by lines and knows three ways of naming the
   tree: `CARGO_MANIFEST_DIR`, `top()` and `toplevel()`. A test that finds the tree in another way is not seen.
+- **`specs_pick_no_test`: the record of the work changes all day, and no test's answer rests on it.** Three crates declare that they read
+  the whole tree, so each batch of task files alone compiled them. A declared read there is refused, since a kept green would stand over a
+  file whose change runs nothing.
 - **`fresh_red_drops_greens`: a kept green that a fresh run contradicts rests on something no key holds**, such as the state of the
   machine. Every green of the crate's tests goes, since one unseen input makes each of them doubtful. Where the red is the code's own,
   all that is lost is some runs of older code. No source gives a reason why a fresh red of another check drops nothing.

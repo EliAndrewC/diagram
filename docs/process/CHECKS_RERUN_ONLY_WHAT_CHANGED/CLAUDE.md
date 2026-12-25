@@ -31,6 +31,8 @@ In any run of a crate's tests:
 - `tree_readers_apart`: a crate may name, as `readers` in its `Cargo.toml`, its tests that read the repository's files. Where all its
   tests passed and only files it declares it reads have moved, those tests alone run, and their green stands for the crate. A test
   seen to name the tree but not listed refuses the run. Instead: add it to `readers`. No escape.
+- `specs_pick_no_test`: a changed file under `specs/` runs no crate's tests, whatever the crate declares it reads. A `Cargo.toml` whose
+  `reads` name a file there is refused. Instead: give the test a fixture, or make what it asks a check of the filing. No escape.
 - `fresh_red_drops_greens`: a crate whose tests go red on a fresh run (`FRESH=1`) loses every kept green of its tests, so its next run
   really runs. A fresh red of another check takes none.
 

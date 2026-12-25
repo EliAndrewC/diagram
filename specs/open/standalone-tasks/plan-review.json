@@ -646,6 +646,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### S1524 (a filing of task files compiled Rust crates at the promotion)": {
+   "sha256": "e9688d86dd6d9d57e5deac3aaf6953c3a0076a48e1afaf25428d5faace3fe1b8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### S1524 Approach (checklist part A)": {
+   "sha256": "d3159b737f1051aceb0b119d4ab009605037ed1d3fcb7bae9f651d860efc0af6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3865,6 +3877,91 @@
      "why": "The request says to do this part alone and file those as a second task."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### S1524 (a filing of task files compiled Rust crates at the promotion)",
+    "### S1524 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "P1-laid-at-once",
+     "summary": "A filing whose every file is under specs/ (the idents' refs.json aside) goes onto develop at once, new or edited, merged by git over the filing's own base.",
+     "class": "within",
+     "why": "This is item (1) of the title; allowing refs.json beside it only widens what is laid."
+    },
+    {
+     "id": "P1-first-pass",
+     "summary": "What the landing's first pass would refuse is still asked of the commit laid.",
+     "class": "within",
+     "why": "The title conditions the lay on the filing's checks having passed; this asks them of the commit that lands."
+    },
+    {
+     "id": "W1-removal",
+     "summary": "A filing that takes a file away (a close or reopening) still waits.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The title names files new or edited, and a removal is neither: the limit is in its own words. The GM's complaint is the compiler at a filing of tasks, and by part 2 the waiting removal picks no crate."
+    },
+    {
+     "id": "W2-lacks-or-conflicts",
+     "summary": "An edit of a file develop lacks, or one that conflicts, still waits.",
+     "class": "within",
+     "why": "The title says 'where it merges clean'; neither case does."
+    },
+    {
+     "id": "W3-finishes-a-task",
+     "summary": "A filing that finishes a task still waits.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from the others. A tick reports work built rather than filing a task. Laid literally it has develop call built what it lacks, and the plan check then refuses for want of a review record on staging alone: the plan cites a batch refused so (lane-593), which holds up the promotion the request means to free. It compiles nothing by part 2."
+    },
+    {
+     "id": "W4-tasks-md-diverged",
+     "summary": "An edit of a tasks.md that develop holds with other text still waits.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The closest case, since filing a task in a feature edits its tasks.md. Git reports no conflict yet can lose or double a box, so the merge is not clean in the sense the title conditions on, and laying it could lose the very task filed. It is bounded to a diverged tasks.md, and the GM's own words (no compiler, no tests) are still met by part 2."
+    },
+    {
+     "id": "P2-under",
+     "summary": "A path under specs/ is under no declared read, so it picks no crate in rust-changed, builder-checks or the kept keys.",
+     "class": "within",
+     "why": "Item (2) of the title, applied in every run that asks."
+    },
+    {
+     "id": "P2-refusal",
+     "summary": "A Cargo.toml whose reads name a file of specs/ is refused with the way out.",
+     "class": "within",
+     "why": "Holds item (2)'s second half, that no test reads the live specs/; it takes nothing from what was asked."
+    },
+    {
+     "id": "P2-fixtures",
+     "summary": "The three tests that read the live specs/ (tree state, claims silent, checks spec_lint) are given fixtures.",
+     "class": "within",
+     "why": "The title offers exactly this: a fixture, or a check of the filing."
+    },
+    {
+     "id": "FR-014",
+     "summary": "F498 FR-014, which sends other changes of a feature through staging, gives way to the title, and its text is amended.",
+     "class": "within",
+     "why": "The title asks for edited files to be laid at once, so following it over the older requirement is what was asked. FR-014's text was NOT FOUND in the bundle; this rests on the block's account of it."
+    },
+    {
+     "id": "RULES",
+     "summary": "specs_alone_laid_at_once replaces new_files_laid_at_once, waits_where_it_would_break gains an edit's grounds, specs_pick_no_test is new.",
+     "class": "within",
+     "why": "Records the decisions above and adds no other limit."
+    },
+    {
+     "id": "DONE",
+     "summary": "Done is measured on lane.jsonl: no check row for a specs-only filing that merges cleanly, no crate in rust-changed for any other.",
+     "class": "within",
+     "why": "Measures both items of the title; the waits W1, W3 and W4 are the 'any other', though the wording 'merges cleanly' does not say so."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -5467,6 +5564,89 @@
      "summary": "The archives' indexes, arbiter.jsonl, gm-review.jsonl and queue.txt go to a second task",
      "class": "within",
      "why": "The request says to do this part alone and file those as a second task."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "S1524": {
+   "section_sha256": "ca8499533cf2cea1e77f17fef1856b6c33a65e7a9074c7ff159572a30cda8430",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "P1-laid-at-once",
+     "summary": "A filing whose every file is under specs/ (the idents' refs.json aside) goes onto develop at once, new or edited, merged by git over the filing's own base.",
+     "class": "within",
+     "why": "This is item (1) of the title; allowing refs.json beside it only widens what is laid."
+    },
+    {
+     "id": "P1-first-pass",
+     "summary": "What the landing's first pass would refuse is still asked of the commit laid.",
+     "class": "within",
+     "why": "The title conditions the lay on the filing's checks having passed; this asks them of the commit that lands."
+    },
+    {
+     "id": "W1-removal",
+     "summary": "A filing that takes a file away (a close or reopening) still waits.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The title names files new or edited, and a removal is neither: the limit is in its own words. The GM's complaint is the compiler at a filing of tasks, and by part 2 the waiting removal picks no crate."
+    },
+    {
+     "id": "W2-lacks-or-conflicts",
+     "summary": "An edit of a file develop lacks, or one that conflicts, still waits.",
+     "class": "within",
+     "why": "The title says 'where it merges clean'; neither case does."
+    },
+    {
+     "id": "W3-finishes-a-task",
+     "summary": "A filing that finishes a task still waits.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from the others. A tick reports work built rather than filing a task. Laid literally it has develop call built what it lacks, and the plan check then refuses for want of a review record on staging alone: the plan cites a batch refused so (lane-593), which holds up the promotion the request means to free. It compiles nothing by part 2."
+    },
+    {
+     "id": "W4-tasks-md-diverged",
+     "summary": "An edit of a tasks.md that develop holds with other text still waits.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The closest case, since filing a task in a feature edits its tasks.md. Git reports no conflict yet can lose or double a box, so the merge is not clean in the sense the title conditions on, and laying it could lose the very task filed. It is bounded to a diverged tasks.md, and the GM's own words (no compiler, no tests) are still met by part 2."
+    },
+    {
+     "id": "P2-under",
+     "summary": "A path under specs/ is under no declared read, so it picks no crate in rust-changed, builder-checks or the kept keys.",
+     "class": "within",
+     "why": "Item (2) of the title, applied in every run that asks."
+    },
+    {
+     "id": "P2-refusal",
+     "summary": "A Cargo.toml whose reads name a file of specs/ is refused with the way out.",
+     "class": "within",
+     "why": "Holds item (2)'s second half, that no test reads the live specs/; it takes nothing from what was asked."
+    },
+    {
+     "id": "P2-fixtures",
+     "summary": "The three tests that read the live specs/ (tree state, claims silent, checks spec_lint) are given fixtures.",
+     "class": "within",
+     "why": "The title offers exactly this: a fixture, or a check of the filing."
+    },
+    {
+     "id": "FR-014",
+     "summary": "F498 FR-014, which sends other changes of a feature through staging, gives way to the title, and its text is amended.",
+     "class": "within",
+     "why": "The title asks for edited files to be laid at once, so following it over the older requirement is what was asked. FR-014's text was NOT FOUND in the bundle; this rests on the block's account of it."
+    },
+    {
+     "id": "RULES",
+     "summary": "specs_alone_laid_at_once replaces new_files_laid_at_once, waits_where_it_would_break gains an edit's grounds, specs_pick_no_test is new.",
+     "class": "within",
+     "why": "Records the decisions above and adds no other limit."
+    },
+    {
+     "id": "DONE",
+     "summary": "Done is measured on lane.jsonl: no check row for a specs-only filing that merges cleanly, no crate in rust-changed for any other.",
+     "class": "within",
+     "why": "Measures both items of the title; the waits W1, W3 and W4 are the 'any other', though the wording 'merges cleanly' does not say so."
     }
    ],
    "verdict": "CLEAR"

@@ -25,6 +25,7 @@ mod reach;
 mod readers;
 mod run_key;
 mod said;
+pub(super) mod specs;
 pub(super) mod stood;
 mod test_files;
 use crate::Reply;

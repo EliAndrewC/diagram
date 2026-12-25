@@ -17,7 +17,11 @@ use super::unfinished::git;
 
 // Each feature directory under `specs/` whose tasks (`tasks.md` and its parts in `tasks/`, `tasks-done.md`, `archive/`)
 // `from`..`to` changes.
-fn features(tree: &Path, from: &str, to: &str) -> Result<BTreeSet<String>, String> {
+//
+// # Errors
+//
+// A diff git cannot make (a commit missing).
+pub fn features(tree: &Path, from: &str, to: &str) -> Result<BTreeSet<String>, String> {
     let (rc, out) = git(tree, &["diff", "--name-only", from, to, "--", "specs/"])?;
     if rc != 0 {
         return Err(format!(
@@ -42,7 +46,8 @@ fn features(tree: &Path, from: &str, to: &str) -> Result<BTreeSet<String>, Strin
 }
 
 // The number of the feature whose directory is named `dir`, as a message says it: `498` of `498-x`.
-fn number(dir: &str) -> &str {
+#[must_use]
+pub fn number(dir: &str) -> &str {
     dir.split_once('-').map_or(dir, |(n, _)| n)
 }
 

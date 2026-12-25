@@ -71,7 +71,7 @@ fn committed(tree: &Path, at: &str, files: &Files) {
     git(tree, &["commit", "-qm", "a filing"]);
 }
 
-// Asserts FILING_STRAIGHT_TO_DEVELOP.new_files_laid_at_once, FILING_STRAIGHT_TO_DEVELOP.own_change_alone.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.specs_alone_laid_at_once, FILING_STRAIGHT_TO_DEVELOP.own_change_alone.
 #[test]
 fn each_pair_of_filings_side_by_side_is_on_develop_at_once_and_the_promotion_meets_no_conflict() {
     let (w, other) = two_trees("flow-new-files");
@@ -135,10 +135,10 @@ fn each_pair_of_filings_side_by_side_is_on_develop_at_once_and_the_promotion_mee
     );
 }
 
-// A CHANGE OF WHAT STANDS: a spec, a plan and a task's own file, each on `staging` alone till the promotion brings it.
-// Asserts FILING_STRAIGHT_TO_DEVELOP.new_files_laid_at_once.
+// A CHANGE OF WHAT STANDS: a spec, a plan and a task's own file, each on `develop` as it is filed, no promotion between.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.specs_alone_laid_at_once.
 #[test]
-fn a_changed_spec_plan_and_task_each_reach_develop_by_the_promotion() {
+fn a_changed_spec_plan_and_task_each_reach_develop_as_they_are_filed() {
     let (w, _) = two_trees("flow-changed-files");
     let own = format!("{SPEC}/tasks/F900.T10.md");
     committed(&w.coordinator, DEVELOP, &filing("task", 10));
@@ -147,25 +147,25 @@ fn a_changed_spec_plan_and_task_each_reach_develop_by_the_promotion() {
         said.stdout.contains("so put onto develop at once"),
         "{said:?}"
     );
-    let mut changed = Files::new();
+    handed(&w.hand_in());
     for path in [format!("{SPEC}/spec.md"), format!("{SPEC}/plan.md"), own] {
         let show = |rev: &str| git(&w.root, &["show", &format!("{rev}:{path}")]);
-        let was = show(DEVELOP);
-        let now = format!("{was}\n\nmore words");
+        let now = format!("{}\n\nmore words", show(STAGING));
         committed(
             &w.coordinator,
             STAGING,
             &vec![(path.clone(), format!("{now}\n"))],
         );
         let said = file_committed(&w.coordinator, None);
-        let waits = format!("not put onto develop at once: it changes {path}, which stands");
-        assert!(said.stdout.contains(&waits), "{said:?}");
-        assert_eq!([show(STAGING), show(DEVELOP)], [now.clone(), was]);
-        changed.push((path, now));
+        assert!(
+            said.stdout.contains("so put onto develop at once"),
+            "{path}: {said:?}"
+        );
+        assert_eq!([show(STAGING), show(DEVELOP)], [now.clone(), now]);
     }
+    // the hand-in's code waits for the promotion, which meets no conflict
+    let code = |rev: &str| git(&w.root, &["diff", "--name-only", rev, STAGING]);
+    assert!(code(DEVELOP).contains(WORK));
     assert!(w.promote());
-    for (path, now) in changed {
-        let on = git(&w.root, &["show", &format!("{DEVELOP}:{path}")]);
-        assert_eq!(on, now);
-    }
+    assert_eq!(code(DEVELOP), "");
 }

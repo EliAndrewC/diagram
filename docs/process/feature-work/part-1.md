@@ -77,10 +77,10 @@ one, never a path, since closing moves the file. In a header a bare number or a 
 
 **What goes straight onto `develop`.** `make file-staged` decides it, and its reply says which way a filing went.
 
-- A filing that only adds files goes onto `develop` at once, waiting for no promotion: a new feature, a new standalone task, a new task of a
-  feature that stands.
-- Any other change of a feature goes through `staging` and reaches `develop` at the next promotion: its spec, its plan, a task that stands,
-  words added to its `request.md`. One filing that does both waits whole, so file a new task apart from such a change
+- A filing of files under `specs/` alone goes onto `develop` at once, new or edited, waiting for no promotion: a new feature or task, and a
+  change of a spec, a plan, a `request.md` or a task that stands.
+- It waits for the next promotion where it carries a file outside `specs/`, takes one away, finishes a task, or edits what `develop` lacks
+  or cannot merge cleanly. Such a filing waits whole, so file a new task apart from it
   (`docs/process/FILING_STRAIGHT_TO_DEVELOP/`).
 
 ## The trial form, dropped (438; dropped by 502 T20)
