@@ -1,0 +1,5 @@
+# the owed list as it stood at the time this directory is named for; the ruling was committed at 2026-12-09T10:40:24Z (70982f9a42)
+O=$(git rev-parse --path-format=absolute --git-common-dir)/l7r-owed.jsonl
+P='tooling run (check|stop rules)|open tooling|tooling window|not shrinking'
+jq -r --arg p "$P" 'select(.note|test($p;"i"))|[.utc,.when,.done]|@tsv' "$O"
+jq -s --arg p "$P" 'group_by(.utc>="2026-12-09T10:40:24Z")[]|[length,(map(select(.note|test($p;"i")))|length)]|@tsv' -r "$O"

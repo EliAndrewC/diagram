@@ -16,6 +16,8 @@
   ],
   "named_by": [
     "docs/process/BUILDER_PRE_REVIEW/refs.json",
+    "docs/process/UNATTENDED_RUN_STOP_RULES/history.md",
+    "docs/process/UNATTENDED_RUN_STOP_RULES/refs.json",
     "rust/gate/crates/measure_where/src/measure/regressions.rs",
     "rust/gate/crates/measure_where/src/measure/regressions/tests.rs"
   ],

@@ -30,6 +30,8 @@
     "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
     "docs/process/TASK_APPROACH_ANSWERED/history.md",
     "docs/process/TASK_APPROACH_ANSWERED/refs.json",
+    "docs/process/UNATTENDED_RUN_STOP_RULES/history.md",
+    "docs/process/UNATTENDED_RUN_STOP_RULES/refs.json",
     "docs/process/claims-blocks.json",
     "docs/process/feature-work/part-1.md",
     "rust/gate/crates/task_tick/src/set_down.rs",
