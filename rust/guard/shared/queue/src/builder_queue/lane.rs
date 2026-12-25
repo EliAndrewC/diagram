@@ -64,7 +64,7 @@ pub fn waits(e: &Entry, f: &Facts) -> Vec<String> {
 pub fn flag(e: &Entry, f: &Facts, pad: &str) -> String {
     let unknown = e.lane.iter().filter(|id| f.lane.get(*id) == Some(&None));
     unknown.fold(String::new(), |mut out, id| {
-        let _ = writeln!(out, "{pad}FLAG: {} waits=lane:{id} but the lane's log names no such batch or repair, so it is READY. Name a batch (lane-<n>) or a repair (r<n>) of make lane, or drop the word", e.name());
+        let _ = writeln!(out, "{pad}FLAG: {} waits=lane:{id} but the lane's log names no such batch or repair, so it is READY. Drop the word; to hold it on a batch (lane-<n>) or a repair (r<n>) of make lane: make pool-hold TASKS= ON=lane:<id> REASON=", e.name());
         out
     })
 }

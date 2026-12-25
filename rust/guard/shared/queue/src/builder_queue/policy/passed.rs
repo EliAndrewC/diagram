@@ -37,12 +37,19 @@ pub(super) fn held_over(
     passed: &mut Vec<Passed>,
 ) {
     let common = super::super::common_of(clone);
-    let mut holds = holds(&common);
+    let mut holds = holds(clone, &common);
+    // a hold whose conditions are met is ended in the file too
+    let met: Vec<String> = l7r_lane::pool_hold::read(&common)
+        .into_iter()
+        .filter(|h| !h.on.is_empty() && !holds.contains(h))
+        .map(|h| h.name)
+        .collect();
     // a ticked task's hold is lifted, or it would stand though the work is done
     let done: Vec<String> = holds
         .iter()
         .filter(|h| ticked(clone, reads, &h.name))
         .map(|h| h.name.clone())
+        .chain(met)
         .collect();
     if !done.is_empty() {
         let _ = l7r_lane::pool_hold::clear(&common, &done);
@@ -114,10 +121,15 @@ pub(super) fn held_over(
     });
 }
 
-// The hold `make pool-hold` set under `common`, each one until a time telling the kept ranking when it lifts itself
+// The holds `make pool-hold` set under `common` that still stand, one on conditions while any is unmet in the clone at `clone`
+// ([`crate::builder_queue::hold_on`]), each one until a time telling the kept ranking when it lifts itself
 // ([`super::kept::lapses_at`]): every reader of the hold in the queue asks this.
-pub(in crate::builder_queue) fn holds(common: &std::path::Path) -> Vec<l7r_lane::pool_hold::Held> {
-    let held = l7r_lane::pool_hold::read(common);
+pub(in crate::builder_queue) fn holds(
+    clone: &std::path::Path,
+    common: &std::path::Path,
+) -> Vec<l7r_lane::pool_hold::Held> {
+    let mut held = l7r_lane::pool_hold::read(common);
+    held.retain(|h| crate::builder_queue::hold_on::stands(clone, common, h));
     for at in held.iter().filter_map(|h| h.until) {
         super::kept::lapses_at(at);
     }
@@ -127,12 +139,13 @@ pub(in crate::builder_queue) fn holds(common: &std::path::Path) -> Vec<l7r_lane:
 // How the reason of a piece `make pool-hold` holds for the GM's go opens ([`l7r_lane::pool_hold::Held::said`]), which [`gm_held`] reads it by.
 const GM_HELD: &str = "held for the GM's go, make pool-hold";
 
-// How many pieces of `passed` the GM's go holds (`make pool-hold`; a reviewer's note, a `SCHED_OK`'s pass or a hold until a time is none of his). A
+// How many pieces of `passed` the GM's go holds (`make pool-hold`, a question of his among its conditions too; a reviewer's note, a `SCHED_OK`'s pass or a hold until a time is none of his). A
 // piece that overlaps a held tree is not among them, since the overlap is asked first, except an unlisted blocking or detection
 // task, which no overlap holds back.
 #[must_use]
 pub fn gm_held(passed: &[Passed]) -> usize {
-    passed.iter().filter(|p| p.why.starts_with(GM_HELD)).count()
+    let his = |p: &&Passed| p.why.starts_with(GM_HELD) || p.why.starts_with("held on GM:");
+    passed.iter().filter(his).count()
 }
 
 // Whether the task a hold names (`468 T149`) is ticked in its feature under `clone`: its box `[x]` in `tasks.md` (as the ranking

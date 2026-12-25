@@ -1,11 +1,12 @@
 The next builder task is the scheduling policy's pick, and a brief or a start that departs from it states why
 
-- `policy_record`: the order is `docs/settings/builder-policy.txt`, a line the GM's dated words; absent, measurement, perf then bugfix then
+- `policy_record`: the classes are `docs/settings/builder-policy.txt`'s, the features' forms `make feature-rank`'s, outside git, a line
+  the GM's dated words; absent, measurement, perf then bugfix then
   every feature `share`; malformed, read so and said.
 - `one_ranking`: every offer, brief, start and pick wake asks one ranking.
 - `rank_order`: an owed repair or fix-up; `[detection]`; `[blocking]`; a `<key> first` feature; class measurement; the
   other class lines; the feature's form (floor unmet, `all`, `share`, floor met); the caller's feature; name order; queue
-  lines, then unlisted tasks; a `make prioritize` task or the run list (`POOL_TREES_KEPT_BUSY.run_list`) next after an
+  lines by task number, then unlisted tasks, a build half's closing half offered from the pool's log; a `make prioritize` task or the run list (`POOL_TREES_KEPT_BUSY.run_list`) next after an
   owed repair.
 - `perf_by_benefit`: in class perf the larger `[benefit: ...]` first, an unestimated task last, one under 5 min/day after
   class bugfix; `make task-add` tags a speed filing `[perf]` and asks it `[blocking]` or not, and a fix `[blocking]`, `[perf]` or neither.

@@ -390,6 +390,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T08 (what changes fast is written outside git: plan T01's part 3, its table of the status still in git)": {
+   "sha256": "7486d5de94e613c2710c1ebb852c667eee43a2c858ee757d3b6732dc9679cd6e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T08 Approach (checklist part A)": {
+   "sha256": "d91f8ae6cb1de861658ca1fdfc541726c677f1915e808c0936faaf1c814444dc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3716,6 +3728,167 @@
      "summary": "One landing after T12 and before T13; done is judged by the sizes, and T13's dry run asks them again",
      "class": "within",
      "why": "The task line says it lands before T13 and sets the sizes as the measure."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T08 (what changes fast is written outside git: plan T01's part 3, its table of the status still in git)",
+    "### T08 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Waits on the GM, a lane or the session, and a feature's hold until another closes, become conditional holds in pool-hold.json in the git common directory",
+     "class": "within",
+     "why": "Puts 'what's on hold' outside git, as the GM and FR-013 ask."
+    },
+    {
+     "id": "D2",
+     "summary": "A closing half owed is read from the pool's log; queue-add KIND=closing-half is refused",
+     "class": "within",
+     "why": "Removes a committed status line; the ranking still offers the closing half."
+    },
+    {
+     "id": "D3",
+     "summary": "An entry's line position no longer orders it: a run list, a priority, else task number",
+     "class": "within",
+     "why": "Queue order leaves git; order can still be changed by the untracked run list or priority."
+    },
+    {
+     "id": "D4",
+     "summary": "Feature rankings move to pool-features.txt by make feature-rank; a feature line in builder-policy.txt is refused; the GM's words go to the ranked feature's request.md first",
+     "class": "within",
+     "why": "Queue order leaves git and his words are kept in git."
+    },
+    {
+     "id": "D5",
+     "summary": "The class lines of builder-policy.txt stay in git, being rules",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "They bear on queue order, but the GM's words are 'fast-changing status'; a standing rule about classes of work is not status, so his own words imply the exception."
+    },
+    {
+     "id": "D6",
+     "summary": "Hold semantics: ends itself when all conditions are met, session never does; an unknown id refused at setting, one that names nothing later fails open; a feature's hold covers all its tasks, later ones too, and one tree does not lift it",
+     "class": "within",
+     "why": "How a hold works outside git; nothing asked is reduced."
+    },
+    {
+     "id": "D7",
+     "summary": "Old queue lines' GM, lane and session words and closing halves stay in git and are still read until T12 moves them; no command writes a new one",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A delay inside the same feature, not a carve-out: no new status is written to git and the plan names T12 as the task that moves the old. Dropping the reading first would release tasks still held."
+    },
+    {
+     "id": "D8",
+     "summary": "alone, waits=T<n>, kinds, crates and files stay in the line; builder-done WAITS= takes tasks alone and still commits",
+     "class": "within",
+     "why": "FR-013 says a wait on another task is part of what the task is and stays in git."
+    },
+    {
+     "id": "D9",
+     "summary": "The ON HOLD text of specs 384 and 372 is left as written and holds nothing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-013 governs the holding of tasks and neither feature has an open one, so nothing is held by those words; they do not change, and any hold on either feature is set outside git by the table's command."
+    },
+    {
+     "id": "D10",
+     "summary": "417 T55's SET DOWN text is left in git",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from D9: the words record an arbiter's ruling, a result, which the split the GM agreed to keeps in git, and no tool reads them as status."
+    },
+    {
+     "id": "D11",
+     "summary": "Step 9's definition of done tests holds, a feature's ranking and a closing half; it leaves out a claim, and never says the tests run on a standalone task",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "SC-009 requires a claim, a hold, a release and a change of order each tested, 'on a feature's task and on a standalone one', and FR-013 covers standalone tasks alike. The plan neither names SC-009 nor gives a reason or another task that tests the rest, so T08 could be done by its own measure with the criterion unmet."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T08 (what changes fast is written outside git: plan T01's part 3, its table of the status still in git)",
+    "### T08 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The five kinds of status T01 found each get an untracked place in the git common directory, written by the command that used to write git; an entry's place in its feature becomes task-number order",
+     "class": "within",
+     "why": "FR-013 and the GM's words: who works it, what is held and the queue order are kept outside git."
+    },
+    {
+     "id": "D2",
+     "summary": "A hold's conditions end it with no command, all of them met; session never ends by itself; a met hold is dropped from the file",
+     "class": "within",
+     "why": "How a hold works outside git; takes nothing from the request."
+    },
+    {
+     "id": "D3",
+     "summary": "An id naming nothing is refused when the hold is set; one that names nothing later holds nothing",
+     "class": "within",
+     "why": "Behavior of the hold tool, the later case as today's; the request says nothing against it."
+    },
+    {
+     "id": "D4",
+     "summary": "A feature's hold is named by the feature alone, covers all its tasks, later ones too, and is not lifted by taking one task",
+     "class": "within",
+     "why": "Moves a feature's hold outside git, as asked. The GM's rule on bare numbers is of task metadata fields, not this command's argument."
+    },
+    {
+     "id": "D5",
+     "summary": "The class lines of builder-policy.txt stay in git, being rules; a feature's ranking line leaves and is refused there",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM named fast-changing status. A standing rule on a class of work is not the order of particular entries; every line that ranks a feature leaves, so the purpose holds, and the task line settles it so."
+    },
+    {
+     "id": "D6",
+     "summary": "The GM's words on a ranking line are kept in the request.md of the feature it ranks before the line goes",
+     "class": "within",
+     "why": "The task line's own instruction."
+    },
+    {
+     "id": "D7",
+     "summary": "Old queue lines' GM, lane and session words and closing halves stay and are still read until T12 moves them; no command writes a new one",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A bounded changeover with a named task to end it; dropping the reading now would release held tasks. Nothing new is written to git."
+    },
+    {
+     "id": "D8",
+     "summary": "alone, waits=T<n>, kinds, crates and files stay in the line; builder-done WAITS= takes tasks alone and keeps its commit",
+     "class": "within",
+     "why": "FR-013: what a task is, its waits on another task among it, stays in git."
+    },
+    {
+     "id": "D9",
+     "summary": "The ON HOLD text of specs 384 and 372 is left as written and holds nothing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Neither has an open task, so the words are no live status and no one will change them; the form's use for a live hold moves to pool-hold.json."
+    },
+    {
+     "id": "D10",
+     "summary": "417 T55's SET DOWN text is left in git",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "No code reads the words, the ruling stands in arbiter.jsonl, and the block now says the open task's live hold is in pool-hold.json, outside git, which is what was asked."
+    },
+    {
+     "id": "D11",
+     "summary": "Step 9's definition of done is SC-009 whole: a claim, a hold, a release and a change of order, each on a feature's task and on a standalone one, in tests of the commands, with the kinds of condition, the feature ranking and the closing half besides",
+     "class": "within",
+     "why": "Answers round 1's finding: the claim and the standalone task are both named. SC-009 whole includes its 'write no commit', which git status alone would not show."
     }
    ]
   }

@@ -19,6 +19,10 @@
     },
     {
       "file": "Makefile",
+      "citation": "# PROCESS: BUILDER_SCHEDULING_POLICY.policy_record"
+    },
+    {
+      "file": "Makefile",
       "citation": "# PROCESS: BUILDER_SCHEDULING_POLICY.priority_asked"
     },
     {
@@ -64,6 +68,10 @@
     {
       "file": "rust/gate/crates/task_brief/src/builder_queue.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/feature_rank.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.policy_record"
     },
     {
       "file": "rust/gate/crates/task_brief/src/pool_hold.rs",
@@ -253,6 +261,8 @@
     "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
     "rust/gate/crates/task_brief/src/builder_brief/waits.rs",
     "rust/gate/crates/task_brief/src/builder_queue.rs",
+    "rust/gate/crates/task_brief/src/feature_rank.rs",
+    "rust/gate/crates/task_brief/src/feature_rank/tests.rs",
     "rust/gate/crates/task_brief/src/pool_hold.rs",
     "rust/gate/crates/task_brief/src/pool_hold/run.rs",
     "rust/gate/crates/task_tick/src/task_start.rs",
@@ -303,6 +313,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "docs/records/measurements/2026-12-23/511-t22-priority-scripts/results.md"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "docs/settings/builder-policy.txt"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -403,6 +417,14 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "497 T07"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "498 T01"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "498 T08"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -2916,6 +2938,10 @@
     },
     {
       "file": "Makefile",
+      "rule": "BUILDER_SCHEDULING_POLICY.policy_record"
+    },
+    {
+      "file": "Makefile",
       "rule": "BUILDER_SCHEDULING_POLICY.priority_asked"
     },
     {
@@ -3021,6 +3047,14 @@
     {
       "file": "rust/gate/crates/task_brief/src/builder_queue.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.pass_kept"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/feature_rank.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.policy_record"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/feature_rank/tests.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.policy_record"
     },
     {
       "file": "rust/gate/crates/task_brief/src/pool_hold.rs",

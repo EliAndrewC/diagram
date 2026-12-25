@@ -23,7 +23,10 @@ fn the_tasks_are_read_with_their_feature() {
     assert!(parse("468 T").unwrap_err().contains("T is neither"));
     assert!(parse("468 T1ab").is_err());
     assert!(parse("468 T1A").is_err());
-    assert!(parse("468").unwrap_err().contains("no task named"));
+    // a feature with no task after it is held whole; the standalone tasks have no whole
+    assert_eq!(parse("468").unwrap(), ["468"]);
+    assert_eq!(parse("384-x 468 T1 500").unwrap(), ["384", "468 T1", "500"]);
+    assert!(parse("standalone").unwrap_err().contains("no task named"));
     assert_eq!(parse("r224 468 T1").unwrap(), ["r224", "468 T1"]);
     assert!(parse("r").unwrap_err().contains("r224"));
     assert!(parse("  ").is_err());
@@ -101,6 +104,7 @@ fn a_damaged_file_holds_nothing() {
             reason: String::new(),
             utc: String::new(),
             until: None,
+            on: Vec::new(),
         }]
     );
     // a write that fails lifts nothing

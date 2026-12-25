@@ -99,18 +99,17 @@ fn a_held_feature_refuses_its_bundle_once() {
     let dir = held_repo("start-bundle-held");
     let root = root_of(&dir);
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
-    put(
-        &root,
-        "specs/9001-x/spec.md",
-        "**Status**: ON HOLD until feature 9003\n",
-    );
+    let on = ["F9003".to_owned()];
+    let whole = ["9001".to_owned()];
+    l7r_lane::pool_hold::set_as(&root.join(".git"), &whole, ("it waits", "u"), (None, &on))
+        .unwrap();
     put(&root, "specs/9003-y/spec.md", "**Status**: In progress\n");
     put(&root, "specs/9003-y/tasks.md", "- [ ] T01 a\n");
     let held = cli_with(&words(&["9001", "T01,T02"]), &root, &env);
     assert_eq!(held.code, 2);
     let named = held
         .stderr
-        .matches("is ON HOLD until 9003-y closes")
+        .matches("is ON HOLD until feature 9003 is done")
         .count();
     assert!(named >= 1, "{}", held.stderr);
     assert!(!root.join(".git/active-task").exists());

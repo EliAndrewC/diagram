@@ -59,7 +59,6 @@
 {"file":"rust/gate/crates/lane/src/end/carry/stands.rs","name":"NEAR","kind":"rust","init":"3"}
 {"file":"rust/gate/crates/lane/src/halve.rs","name":"LANE_RETRY","kind":"rust","init":"0"}
 {"file":"rust/gate/crates/lane/src/lane/stop.rs","name":"WHY_CHARS","kind":"rust","init":"80"}
-{"file":"rust/gate/crates/lane/src/moot.rs","name":"SURVIVES","kind":"rust","init":"0.75"}
 {"file":"rust/gate/crates/lane/src/moot.rs","name":"NAMED","kind":"rust","init":"5"}
 {"file":"rust/gate/crates/lane/src/review.rs","name":"DIFF_CAP","kind":"rust","init":"40_000"}
 {"file":"rust/gate/crates/lane/src/runner.rs","name":"LANE_IDLE_S","kind":"rust","init":"3600.0"}
@@ -71,7 +70,6 @@
 {"file":"rust/gate/crates/lane/src/runner/clone_of.rs","name":"WAIT_S","kind":"rust","init":"30.0"}
 {"file":"rust/gate/crates/lane/src/runner/run/fixup.rs","name":"NAMED","kind":"rust","init":"5"}
 {"file":"rust/gate/crates/lane/src/runner/run/fixup/head.rs","name":"CAP","kind":"rust","init":"8"}
-{"file":"rust/gate/crates/lane/src/runner/run/fixup/stuck.rs","name":"FIXUP_UNBUILT_S","kind":"rust","init":"45.0 * 60.0"}
 {"file":"rust/gate/crates/lane/src/runner/run/gate_lock.rs","name":"GIT_DIR_WAIT_S","kind":"rust","init":"30.0"}
 {"file":"rust/gate/crates/lane/src/runner/run/snapshot.rs","name":"HOLD_WAIT_S","kind":"rust","init":"3600.0"}
 {"file":"rust/gate/crates/lane/src/runner/run/snapshot.rs","name":"HOLD_RECHECK_S","kind":"rust","init":"300.0"}
@@ -262,8 +260,6 @@
 {"file":"rust/gate/crates/task/src/phase_sources.rs","name":"ALLOW_MINUTES","kind":"rust","init":"10"}
 {"file":"rust/gate/crates/task/src/research_boxes.rs","name":"QUOTE_BOX_FROM","kind":"rust","init":"194"}
 {"file":"rust/gate/crates/task/src/research_boxes.rs","name":"APPLICABILITY_BOX_FROM","kind":"rust","init":"211"}
-{"file":"rust/gate/crates/task/src/task_add.rs","name":"LOCK_WAIT_S","kind":"rust","init":"120.0"}
-{"file":"rust/gate/crates/task/src/task_add/fold.rs","name":"MOST","kind":"rust","init":"5"}
 {"file":"rust/gate/crates/task/src/task_add/in_flight.rs","name":"WAIT_S","kind":"rust","init":"900.0"}
 {"file":"rust/gate/crates/task/src/task_add/trivial.rs","name":"HEAD","kind":"rust","init":"140"}
 {"file":"rust/gate/crates/tree/src/measure/ratchet.rs","name":"CALIBRATION_N","kind":"rust","init":"300_000_000"}

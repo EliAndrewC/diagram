@@ -68,6 +68,11 @@ pub(super) fn unopened(at: &str, entry: &queue::Entry) -> Option<String> {
     })
 }
 
+// Whether an entry of `entry`'s tasks and kind stands open in the queue.
+pub(super) fn stands(p: &Pool, dir: &Path, entry: &queue::Entry) -> bool {
+    found(p, dir, entry).is_some()
+}
+
 // Why `make queue-add` refuses `entry` as a second line of one already open, named with its state and line.
 pub(super) fn already_open(p: &Pool, dir: &Path, at: &str, entry: &queue::Entry) -> Option<String> {
     let (e, s) = found(p, dir, entry)?;

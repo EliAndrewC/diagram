@@ -12,28 +12,20 @@ use super::offered;
 use crate::builder_tree::Env;
 
 // THE LINE THAT QUIETS A PICK THAT WAITS, for the refusal's end: an unlisted pick's `make queue-add` (the words of its brief's
-// command, which has no `ENTRY=`, with `WAITS=` added), a listed one's `waits=` on its line of its feature's `queue.txt`, before
-// any `note=` (the rest of the line is the note, so a `waits=` after it quiets nothing); none for a lane repair, which waits on
+// command, which has no `ENTRY=`, with `WAITS=` added), a listed one's the same on its own tasks and kind; none for a lane repair, which waits on
 // nothing.
-fn waits_line(clone: &Path, pick: &policy::Work) -> Option<String> {
+fn waits_line(pick: &policy::Work) -> Option<String> {
     let lead = "; where it waits on a task or on the GM, quiet it for every later brief instead:";
     match pick.source {
-        policy::Source::Unlisted(_) => {
+        policy::Source::Unlisted(_) | policy::Source::Entry(_) => {
             let rest = pick.command.strip_prefix("make builder-brief ")?;
+            let words: Vec<&str> = rest
+                .split_whitespace()
+                .filter(|w| !w.starts_with("ENTRY="))
+                .collect();
             Some(format!(
-                "{lead}\n  make queue-add {rest} WAITS=\"<T<n> GM alone>\""
-            ))
-        }
-        policy::Source::Entry(line) => {
-            let dir = l7r_records::features::lookup::feature(
-                l7r_records::features::lookup::At::Tree(clone),
-                &pick.key,
-            )
-            .ok()?
-            .path;
-            Some(format!(
-                "{lead} add ` waits=<T<n>,GM,alone>` to line {line} of {dir}/{}, before any ` note=` (a note is the rest of its line)",
-                l7r_base::names::QUEUE_FILE
+                "{lead}\n  make queue-add {} WAITS=\"<T<n> GM alone>\"",
+                words.join(" ")
             ))
         }
         policy::Source::Repair(_) => None,
@@ -102,6 +94,6 @@ pub(super) fn departure(
         me.why,
         pick.work.command,
         sched_escape::form(&name, &picked),
-        waits_line(clone, &pick.work).unwrap_or_default()
+        waits_line(&pick.work).unwrap_or_default()
     ))
 }

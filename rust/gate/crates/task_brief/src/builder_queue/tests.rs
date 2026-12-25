@@ -229,14 +229,14 @@ fn an_entry_is_appended_as_one_line_or_refused() {
         3,
     );
     assert_eq!(said.code, 0);
-    let line = "T01,T02 build-half jobs=2 crates=rust/gate/crates/task,rust/guard files=Makefile,docs/guards.md waits=T03,GM,alone note=the pool kept full";
+    let line = "T01,T02 build-half jobs=2 crates=rust/gate/crates/task,rust/guard files=Makefile,docs/guards.md waits=T03,alone note=the pool kept full";
     let text = std::fs::read_to_string(root.join("specs/9001-x/queue.txt")).unwrap();
     assert!(text.starts_with("# The builders' queue"));
     assert_eq!(text.lines().count(), 6);
     assert_eq!(text.lines().last().unwrap(), line);
     assert_eq!(
         said.stdout,
-        format!("queue-add: specs/9001-x/queue.txt line 6: {line}\n")
+        format!("queue-add: held 9001 T01, 9001 T02 on GM:9001#0 - the scheduling policy passes it over until then; make pool-hold CLEAR=1 lifts it before\nqueue-add: specs/9001-x/queue.txt line 6: {line}\n")
     );
     // the second after it, a file left without its last newline healed
     put(&root, "specs/9001-x/queue.txt", text.trim_end());
@@ -332,11 +332,18 @@ fn a_second_line_of_an_entry_already_open_is_refused_naming_its_line() {
     assert!(again.stderr.starts_with("queue-add: refused - T01 fix is already queued, READY, at specs/9001-x/queue.txt line 6: T01 fix crates=- files=-; on its own tasks and kind WAITS= adds to its waits and FILES=\"+<path> -<path>\" adds and drops paths, or add another once it is built\n"), "{}", again.stderr);
     assert_eq!(std::fs::read_to_string(&at).unwrap(), before);
     // the same task's other kind is a line of its own, and its own second line is refused in turn, waiting as it is
-    let half = ask("queue-add", &["T01", "9001", "closing-half"], &root);
+    let half = ask("queue-add", &["T01", "9001", "build-half"], &root);
     assert_eq!(half.code, 0, "{}", half.stderr);
-    let twice = ask("queue-add", &["T01", "9001", "closing-half"], &root);
+    let twice = ask("queue-add", &["T01", "9001", "build-half"], &root);
     assert_eq!(twice.code, 2);
-    assert!(twice.stderr.contains("T01 closing-half is already queued, waiting on T01's earlier entry, line 6, at specs/9001-x/queue.txt line 7: "), "{}", twice.stderr);
+    assert!(twice.stderr.contains("T01 build-half is already queued, waiting on T01's earlier entry, line 6, at specs/9001-x/queue.txt line 7: "), "{}", twice.stderr);
+    // a closing half is offered from the pool's log, so git takes no line for it
+    let closing = ask("queue-add", &["T01", "9001", "closing-half"], &root);
+    assert!(
+        closing.code == 2 && closing.stderr.contains("a closing half needs no line"),
+        "{}",
+        closing.stderr
+    );
     // an entry whose tasks overlap an open one of its kind is refused too, a bundle over a single and a single under a bundle
     let bundle = ask("queue-add", &["T01,T02", "9001", "fix"], &root);
     assert_eq!(bundle.code, 2, "{}", bundle.stdout);
@@ -580,7 +587,7 @@ fn mechanisms(tag: &str) -> (crate::told::Told, PathBuf) {
     (dir, root)
 }
 
-const FLAG10: &str = "FLAG: T10 is typed fix but names a new mechanism (\"a new guard\"), which KIND=fix refuses. Retype its line in queue.txt build-half and add a closing-half line after it, then";
+const FLAG10: &str = "FLAG: T10 is typed fix but names a new mechanism (\"a new guard\"), which KIND=fix refuses. Retype its line in queue.txt build-half (its closing half is offered once that is handed in), then";
 const HALF10: &str = "make builder-brief T=T10 F=9001 KIND=build-half ENTRY=1";
 const MISREAD: &str = "or, where the test misreads the line (a quoted refusal phrase, `make -C`):";
 const FIX10: &str =
@@ -650,7 +657,7 @@ fn queue_add_flags_a_fix_entry_whose_task_line_names_a_mechanism() {
     );
     assert_eq!(said.code, 0);
     // the line written is said before the FLAG, so that the FLAG is not read as a refusal and the command run again
-    let want = "queue-add: specs/9001-x/queue.txt line 7: T10 fix crates=- files=docs/g.md\n  written - the FLAG below is a notice, not a refusal: mend line 7 in queue.txt as it says, never by a second make queue-add\n  FLAG: T10 is typed fix but names a new mechanism (\"a new guard\"), which KIND=fix refuses. Retype its line in queue.txt build-half and add a closing-half line after it, then\n    make builder-brief T=T10 F=9001 KIND=build-half ENTRY=3\n";
+    let want = "queue-add: specs/9001-x/queue.txt line 7: T10 fix crates=- files=docs/g.md\n  written - the FLAG below is a notice, not a refusal: mend line 7 in queue.txt as it says, never by a second make queue-add\n  FLAG: T10 is typed fix but names a new mechanism (\"a new guard\"), which KIND=fix refuses. Retype its line in queue.txt build-half (its closing half is offered once that is handed in), then\n    make builder-brief T=T10 F=9001 KIND=build-half ENTRY=3\n";
     assert!(said.stdout.starts_with(want), "{}", said.stdout);
     let plain = ask(
         "queue-add",
@@ -834,8 +841,53 @@ fn a_gm_wait_with_no_question_is_refused_and_a_waiting_line_says_how_long() {
     assert_eq!(ask("queue-add", &by_id, &root).code, 2);
     let by_id = ["T01", "9001", "fix", "", "", "", "", "GM:9001#0", ""];
     let said = ask("queue-add", &by_id, &root).stdout;
-    assert!(said.ends_with(" waits=GM:9001#0\n"), "{said}");
-    // committed, a waiting line says its age; uncommitted, nothing
+    let opens = said.starts_with("queue-add: held 9001 T01 on GM:9001#0 - ");
+    assert!(opens, "{said}");
+    // the wait is a hold and no line of git's; the row asked again, with a file beside it, writes the file alone
+    assert!(!root.join("specs/9001-x/queue.txt").exists());
+    let with = ["T01", "9001", "fix", "", "", "", "docs/a.md", "GM", ""];
+    assert_eq!(ask("queue-add", &with, &root).code, 0);
+    let text = || std::fs::read_to_string(root.join("specs/9001-x/queue.txt")).unwrap();
+    let kept = text();
+    let line = "\nT01 fix crates=- files=docs/a.md\n";
+    assert!(kept.ends_with(line), "{kept}");
+    let listed = ask("queue", &["9001"], &root).stdout;
+    assert!(listed.contains("0 READY, 1 held\n"), "{listed}");
+    let line = " held on GM:9001#0, make pool-hold (its wait, make queue-add;";
+    assert!(listed.contains(line), "{listed}");
+    // on an open entry the session's own word is added to the hold, the file left as it was
+    let before = text();
+    let own = ask(
+        "queue-add",
+        &["T01", "9001", "fix", "", "", "", "", "session", ""],
+        &root,
+    );
+    assert!(
+        own.code == 0 && own.stdout.contains("held 9001 T01 on session"),
+        "{}",
+        own.stderr
+    );
+    assert_eq!(text(), before);
+    // a task held for a go no event gives keeps that hold
+    let common = common_of(&root);
+    l7r_lane::pool_hold::set(&common, &["9001 T02".to_owned()], "the GM's go", "u").unwrap();
+    let kept = ask(
+        "queue-add",
+        &["T02", "9001", "fix", "", "", "", "", "session", ""],
+        &root,
+    );
+    assert!(
+        kept.code == 2 && kept.stderr.contains("is held already (the GM's go)"),
+        "{}",
+        kept.stderr
+    );
+    let _ = l7r_lane::pool_hold::clear(&common, &[]);
+    // an old line's own wait is read still: committed, it says its age; uncommitted, nothing
+    put(
+        &root,
+        "specs/9001-x/queue.txt",
+        "T01 fix files=docs/a.md waits=GM:9001#0\n",
+    );
     let listed = ask("queue", &["9001"], &root).stdout;
     assert!(listed.contains("on the GM (question 9001#0)\n"), "{listed}");
     git(&root, &["add", "specs/9001-x/queue.txt"]);
@@ -868,7 +920,14 @@ fn a_lane_wait_on_no_batch_is_refused_and_one_on_an_open_batch_waits_and_says_ho
         "{\"event\":\"batch\",\"batch\":\"lane-3\",\"changes\":[]}\n",
     );
     let said = ask("queue-add", &args, &root).stdout;
-    assert!(said.ends_with(" waits=lane:r7\n"), "{said}");
+    let opens = said.starts_with("queue-add: held 9001 T01 on lane:r7 - ");
+    assert!(opens, "{said}");
+    let _ = l7r_lane::pool_hold::clear(&common, &[]);
+    put(
+        &root,
+        "specs/9001-x/queue.txt",
+        "T01 fix files=- waits=lane:r7\n",
+    );
     git(&root, &["add", "specs/9001-x/queue.txt"]);
     git(&root, &["commit", "-q", "-m", "queue"]);
     let listed = ask("queue", &["9001"], &root).stdout;

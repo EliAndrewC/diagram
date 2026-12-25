@@ -61,3 +61,10 @@ The manner and the condition, as put to him: the first five go first; if their r
 (the GM, 2026-12-22, on question 1 of 495's question-lists/review.md, round 3; copied from 495's request.md)
 
 > yes those 4 shapes are right and you should write the questions for Changeover, thanks
+
+## 2026-12-21: this feature first, after what blocks everything
+
+> And yeah, uh, while I want to prioritize things according to what I said, I think that actually means that actually what I said does need a little tweak in that catastrophic fixes that are kind of blocking everything should actually come before things that I have said should be our top priority, because those catastrophic fixes for things that are, like, blocking everything are necessary in order for whatever I have set our top priority to be to happen. And so, I think that you're right that task 15 and task 16 of feature 501 should come before, uh, trial number 15, and I think that that probably shouldn't require me to rule, because I think me saying that those things are our highest priority, like the process decision rewrites are our highest priority, should be understood to mean that anything such as task 15 and task 16, which interfere with our ability to effectively do them, because they are, like, kind of catastrophic bug fixes, should always come first. Does that make sense, or am I being kind of inconsistent here, and we need to talk more about what the rule actually is in order to ensure that these things are clear for the future? Because I realize that these things are sometimes hard to express in the English language, and so I want to make sure that I'm not doing the thing where I think I'm being clear, but actually am being very ambiguous in a way that will cause problems later.
+
+(the GM, 2026-12-21; copied from 501's request.md. The session ranked this feature `first` on these words: its conversion trials and their
+procedure fixes stand ahead of every class and form, after the showstoppers.)

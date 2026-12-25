@@ -207,3 +207,13 @@
   comes from. `BUILDER_ACCOUNT_BY_KNOB`: who pays, and only its exception to the soft cap.
 - **Rejected**: an ident for the runner's dispatch: `runner_dispatches` and the run list's rules would have to be weighed in both.
 - **Reopens**: this decision split under `IDENT_SPLIT_WHEN_OVERGROWN`.
+
+## A wait on the GM, the lane or the session kept outside git (2026-12-25, 498 T08)
+
+- **Weighed**: such a wait a word of the queue's line, or `ON HOLD` in a spec's Status, against a hold with conditions in `pool-hold.json`:
+  each was a commit to set and another to lift (498 T01's count).
+- **Taken**: the hold, `make pool-hold ON=`, ended by the ranking once every condition is met; a feature held whole by its number
+  (`decision_clears`). A wait on a task stays in the line, being what the task is (`queue_file`).
+- **Weighed**: a condition that names nothing later holding for good, against holding nothing.
+- **Taken**: nothing, as a queue line's word did; one that names nothing when set is refused.
+- **Reopens**: a task handed out while what its hold names was still open.

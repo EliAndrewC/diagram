@@ -14,10 +14,9 @@ fn with(key: &str, task: &str, b: Option<u64>, perf: bool, bugfix: bool) -> Work
 }
 
 fn record() -> Policy {
-    parse(&format!(
+    policy(&format!(
         "class perf{WORDS}\nclass bugfix{WORDS}\n491 first{WORDS}\n461 all{WORDS}\n"
     ))
-    .unwrap()
 }
 
 // 491's task of 1 min/day (under the 5 min/day line) ranks above another feature's 50 min/day [perf] task and its [bugfix] task,
@@ -72,7 +71,7 @@ fn a_first_feature_s_small_task_ranks_above_larger_perf_and_bugfix_below_the_sho
 #[test]
 fn the_first_form_is_a_record_line_and_its_plain_task_is_class_work() {
     assert_eq!(record().form("491"), Form::First);
-    let why = parse(&format!("491 first now{WORDS}\n")).unwrap_err();
+    let why = forms::form("first now").unwrap_err();
     assert!(
         why.contains("is no form (all, first, floor <n>, share)"),
         "{why}"

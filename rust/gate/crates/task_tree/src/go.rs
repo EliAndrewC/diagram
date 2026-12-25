@@ -15,7 +15,8 @@ pub fn go(common: &Path, tasks: &[String], feature: &str) -> String {
     let held = pool_hold::read(common);
     let ours: Vec<String> = names
         .into_iter()
-        .filter(|n| pool_hold::holding(&held, n).is_some())
+        // its own hold alone: a whole feature's stands though one task is taken
+        .filter(|n| held.iter().any(|h| h.name == *n))
         .collect();
     if ours.is_empty() {
         return String::new();
@@ -46,5 +47,9 @@ mod tests {
         let held = l7r_lane::pool_hold::read(common);
         assert!(l7r_lane::pool_hold::holding(&held, "9001 T01").is_none());
         assert!(l7r_lane::pool_hold::holding(&held, "9001 T02").is_some());
+        // a whole feature's hold stands though one of its tasks is taken
+        let whole = ["9001".to_owned()];
+        l7r_lane::pool_hold::set(common, &whole, "its own reason", "2026-12-25T07:00:00Z").unwrap();
+        assert_eq!(super::go(common, &tasks, "9001-x"), "");
     }
 }

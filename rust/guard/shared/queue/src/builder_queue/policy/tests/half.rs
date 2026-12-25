@@ -1,5 +1,5 @@
-// A task whose build half is handed in is not offered again, though its hand-in's ref is lost: the runner would brief a second
-// build half.
+// A task whose build half is handed in is offered as its closing half, though its hand-in's ref is lost: the runner would brief a
+// second build half.
 
 use std::fmt::Write as _;
 
@@ -10,7 +10,7 @@ use super::*;
 // Asserts BUILDER_SCHEDULING_POLICY.one_ranking.
 // Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
-fn a_task_whose_build_half_is_handed_in_waits_on_its_closing_half_though_no_ref_keeps_it() {
+fn a_task_whose_build_half_is_handed_in_is_offered_as_its_closing_half_though_no_ref_keeps_it() {
     let tasks = "- [ ] T70 two halves\n- [ ] T71 no half\n";
     let (_dir, clone) = handed_in("half-open", tasks, &[]);
     let mut log = String::new();
@@ -20,14 +20,30 @@ fn a_task_whose_build_half_is_handed_in_waits_on_its_closing_half_though_no_ref_
         put(&clone.join(".git/builder-pool.log"), &log);
         sha
     };
-    let half = hand_in("build-half");
+    let _ = hand_in("build-half");
+    let commands = |r: &Ranking| -> Vec<String> {
+        let own = r.work.iter().filter(|w| w.work.tasks == ["T70"]);
+        own.map(|w| w.work.command.clone()).collect()
+    };
+    let closing = ["make builder-brief T=T70 F=462 KIND=closing-half"];
     let r = ranked(&clone, "");
-    let offered = names(&r.work);
-    assert!(offered.contains(&"462 T71".to_owned()));
-    assert!(!offered.contains(&"462 T70".to_owned()));
-    let why = r.passed.iter().find(|p| p.name == "462 T70");
-    let want = format!("its build half is handed in ({}) and waits on its closing half: make builder-brief T=T70 F=462 KIND=closing-half", &half[..10]);
-    assert_eq!(why.unwrap().why, want);
+    assert!(names(&r.work).contains(&"462 T71".to_owned()));
+    assert_eq!(commands(&r), closing);
+    // the queue line that briefed the build half is spent, and says nothing of the closing half: it is offered whatever the form
+    let queue = clone.join("specs/462-efficiency-backlog/queue.txt");
+    put(&queue, "T70 build-half crates=- files=a\n");
+    for form in ["all", "share"] {
+        record(&clone, &format!("462 {form}{WORDS}\n"));
+        assert_eq!(commands(&ranked(&clone, "")), closing, "{form}");
+    }
+    // an old line that names the closing half still ranks as its own, and the task is offered once
+    let old = "T70 build-half crates=- files=a\nT70 closing-half crates=- files=a\n";
+    put(&queue, old);
+    let own = commands(&ranked(&clone, ""));
+    assert_eq!(own.len(), 1, "{own:?}");
+    assert!(own[0].contains("KIND=closing-half"), "{own:?}");
+    std::fs::remove_file(&queue).unwrap();
+    record(&clone, &format!("462 all{WORDS}\n"));
     // the closing half handed in after it, on no branch: no half is open, and the task, its box unticked, is offered
     hand_in("closing-half");
     let r = ranked(&clone, "");

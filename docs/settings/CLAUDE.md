@@ -12,7 +12,7 @@ file: it is to say so, never to take the setting as unset.
 - `knobs.json` - the list of the tiers' knobs whose values `switches.json` holds: what each takes, its default, what it sets and why the
   default. A knob is added or reworded here, with no Rust but its reader's, which gives the name as text to `l7r_lane_facts::knobs::value`
   (`whole`, `seconds`). A changed default or `takes` of a knob in `rust/guard/shared/lane_facts/src/knobs/built_in.json` is changed there too.
-- `builder-policy.txt` - who gets a free builder (the scheduling policy); only the GM's words set it.
+- `builder-policy.txt` - who gets a free builder (the scheduling policy's class lines; a feature's rank is `make feature-rank`'s, outside git); only the GM's words set it.
 - `builder-steps.json` - every step a builder pays for, what it catches and costs and who approved it: `make builder-steps`; a new row
   answers `docs/process/builder-step-checklist.md`, its verdict written by `make builder-step-judged`.
 <!-- PROCESS: STATUS_LINE_SAYS_EACH_ONCE.words_in_template -->

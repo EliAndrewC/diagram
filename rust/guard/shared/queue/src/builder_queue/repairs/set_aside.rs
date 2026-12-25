@@ -54,7 +54,10 @@ impl<'a> Reader<'a> {
     pub(in crate::builder_queue) fn new(common: &'a Path) -> Self {
         Self {
             common,
-            hold: crate::builder_queue::policy::passed::holds(common),
+            hold: crate::builder_queue::policy::passed::holds(
+                common.parent().unwrap_or(common),
+                common,
+            ),
             passes: sched_pass::read(common),
             open: BTreeMap::new(),
             rows: BTreeMap::new(),

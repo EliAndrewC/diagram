@@ -195,3 +195,15 @@
   How it is made to happen he left open; `make task-tag` writing `[perf]` and a benefit is 526 T14's.
 - **Rejected**: `POOL_TREES_KEPT_BUSY`: it fills a free tree by the order and gives no task its rank.
 - **Reopens**: the process review's answer on how it is made to happen.
+
+## A feature's rank and an entry's place kept outside git (2026-12-25, 498 T08)
+
+- **Weighed**: each feature's form a line of `docs/settings/builder-policy.txt`, and an entry ranked by its line's place in `queue.txt`,
+  against both kept where a change commits nothing. 498 T01 counted them among five kinds of status still committed, each change a
+  commit to be promoted that collides with others.
+- **Taken**: the forms in `pool-features.txt` of the git common directory, written by `make feature-rank` (`policy_record`); entries by
+  task number, `make prioritize` or the run list putting one first (`rank_order`).
+- **Rejected**: the class lines moved too: they are rules, not status.
+- **Weighed**: a closing half queued on its own line, against offered from the pool's log, whose `done` line says the build half is in.
+- **Taken**: the log (`rank_order`); an old line that names one still ranks.
+- **Reopens**: a feature's rank lost with the git common directory, its words in `request.md` not restoring it.

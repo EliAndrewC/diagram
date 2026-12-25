@@ -6,13 +6,15 @@
 #                                     the first class line or none (477 T649, 501 T23)
 #   class perf note=<his words>         performance work first, of any feature (451 FR-013's membership)
 #   class bugfix note=<his words>       a process bugfix - a box tagged [bugfix] (make task-add BUGFIX=1) - next
+# A feature's form is status, not a rule, so this file refuses one: `make feature-rank F= FORM= WORDS=` writes it beside the pool, in
+# pool-features.txt of the git common directory, in this form (498 T08):
 #   <key> first note=<his words>        every task of the feature after the showstoppers, ahead of every class and form (491 T01, 501 T23)
 #   <key> all note=<his words>          the feature gets every builder it can use; the others get what is left
 #   <key> floor <n> note=<his words>    the feature always holds <n> builders; past them it fills only uncontended trees
 #   <key> share note=<his words>        the default form of every feature this file does not name
 #
 # The rank: an owed repair, [detection], [blocking], then a `first` feature's every task (by benefit; 501 T23, the GM 2026-12-21), then class measurement (477 T649), then the other classes, then the feature's form (a floor not yet met, all, share, a floor met), then the caller's own feature,
-# then the features' name order, then within a feature its lane repair, its queue's lines in order, its unlisted tasks.
+# then the features' name order, then within a feature its lane repair, its queue's entries by task number, its unlisted tasks.
 # A file with no class line keeps measurement, perf then bugfix; `class none` ranks no class. A malformed file ranks as the default and says why.
 # Within class perf, a task's expected benefit ranks it (461 T220): its line's `[benefit: <n> min/day|turns/day, <source>]`, the
 # larger first, an unestimated task after every estimated one (`make task-add` asks a [perf] filing for it, BENEFIT=). Not a line
@@ -24,5 +26,3 @@
 class measurement note=the GM 2026-12-16: "I would want measurement tasks to happen as the next priority down, even in advance of other bug fixes or tooling tasks or process improvements"
 class perf note=the GM 2026-11-20: "can we in general priotitize performance improvements going forward?"
 class bugfix note=the GM 2026-11-28: "performance fixes and process-based bugfixes get priority over everything else regardless of what feature they are attached to"
-500 first note=the GM 2026-12-21: the process decision conversion trials and their procedure fixes first; "catastrophic fixes that are kind of blocking everything should actually come before things that I have said should be our top priority"
-491 first note=the GM 2026-12-16: "making our tests faster is going to yield such enormous speed up on all of our ability to iterate on everything, that that should be our primary focus at the moment"

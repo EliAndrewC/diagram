@@ -130,6 +130,10 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/pool_hold/on.rs",
+      "citation": "// PROCESS: POOL_TREES_KEPT_BUSY.decision_clears"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/pool_hold/run/carried.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.refused_task_carried`"
     },
@@ -398,6 +402,9 @@
     "rust/gate/crates/task_brief/src/builder_queue/tests/staged_box.rs",
     "rust/gate/crates/task_brief/src/builder_queue/tests/step.rs",
     "rust/gate/crates/task_brief/src/builder_queue/tests/walk.rs",
+    "rust/gate/crates/task_brief/src/pool_hold/on.rs",
+    "rust/gate/crates/task_brief/src/pool_hold/on/tests.rs",
+    "rust/gate/crates/task_brief/src/pool_hold/on/tests/status_out_of_git.rs",
     "rust/gate/crates/task_brief/src/pool_hold/run/carried.rs",
     "rust/gate/crates/task_brief/src/pool_hold/run/tests/carried.rs",
     "rust/gate/crates/task_tree/src/builder_tree/settled.rs",
@@ -572,7 +579,15 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "498 T01"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "498 T06"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "498 T08"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -2359,6 +2374,18 @@
     {
       "file": "rust/gate/crates/task_brief/src/builder_queue/tests/walk.rs",
       "rule": "POOL_TREES_KEPT_BUSY.no_handout_passes"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/pool_hold/on.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/pool_hold/on/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/pool_hold/on/tests/status_out_of_git.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
     },
     {
       "file": "rust/gate/crates/task_brief/src/pool_hold/run/carried.rs",

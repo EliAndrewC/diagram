@@ -34,6 +34,7 @@ pub const VERBS: &[&str] = &[
     "closing-split",
     "own-split",
     "pool-hold",
+    "feature-rank",
     "pool-pause",
     "pool-resume",
     "pool-run",

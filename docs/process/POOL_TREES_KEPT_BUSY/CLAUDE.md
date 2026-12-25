@@ -1,6 +1,6 @@
 A free pool tree is not left idle while a task is ready: the lane's runner or the watchdog's wake fills it
 
-- `queue_file`: the queue is `specs/<feature>/queue.txt`, an entry a line, its state computed; the coordinator's file is read with the waits
+- `queue_file`: the queue is `specs/<feature>/queue.txt`, an entry a line, its state computed, its place ranking nothing; the coordinator's file is read with the waits
   `staging` holds and it lacks, which a builder writes there for its own task (`make builder-done WAITS=`), its tree freed.
 - `ready_entry`: an entry is READY where it waits on nothing and overlaps no task holding a tree; an unlisted
   `[blocking]` or `[detection]` task's overlap, read from its line's words, holds nothing.
@@ -13,7 +13,8 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
 - `idle_pick`: a free tree's pick stands where a builder's tree is free or may be made, its set's count, Rust or light, is
   unreached (at it, only for a pick that passes it) and a pick stands; no Stop is held over it.
 - `decision_clears`: a pick held by a recorded decision (`waits=`, `make pool-hold`, a kept `SCHED_OK` pass) is offered by
-  no wake; one held until a UTC time (`UNTIL=`, or the task line's `(waits: <time>)`) is offered again once it passes.
+  no wake; one held until a UTC time (`UNTIL=`, or the task line's `(waits: <time>)`) is offered again once it passes. A hold is kept
+  outside git, of a task or a whole feature; one on conditions (`ON=`) ends once each is met.
 - `no_handout_passes`: where `make builder-tree` would refuse every pick, no pick is offered.
 - `unfiled_commits_hold_no_tree`: a handout that starts from `develop` is not refused for the coordinator's commits `staging` lacks; those
   it may not file are named with the command that files them.

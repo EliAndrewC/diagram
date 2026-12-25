@@ -68,23 +68,27 @@ fn a_held_feature_s_task_is_refused_and_a_raise_keeps_what_was_printed() {
     let dir = held_repo("start-held");
     let root = root_of(&dir);
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
-    put(
-        &root,
-        "specs/9001-x/spec.md",
-        "**Status**: ON HOLD until feature 9003\n",
-    );
+    let on = ["F9003".to_owned()];
+    let whole = ["9001".to_owned()];
+    l7r_lane::pool_hold::set_as(&root.join(".git"), &whole, ("it waits", "u"), (None, &on))
+        .unwrap();
     put(&root, "specs/9003-y/spec.md", "**Status**: In progress\n");
     put(&root, "specs/9003-y/tasks.md", "- [ ] T01 a\n");
     let held = cli_with(&words(&["9001", "T01"]), &root, &env);
     assert_eq!(held.code, 2);
-    assert!(held.stderr.contains("is ON HOLD until 9003-y closes"));
+    assert!(held
+        .stderr
+        .contains("is ON HOLD until feature 9003 is done"));
     assert!(!root.join(".git/task-marks").exists());
     // an unreadable plan raises before anything is written
     std::fs::write(root.join("specs/9001-x/plan.md"), [0xff]).unwrap();
     assert_eq!(cli_with(&words(&["9001", "T01"]), &root, &env).code, 1);
     // `.tooling` a file: the mark written, then the raise
     std::fs::remove_file(root.join("specs/9001-x/plan.md")).unwrap();
-    put(&root, "specs/9001-x/spec.md", "**Status**: In progress\n");
+    assert_eq!(
+        l7r_lane::pool_hold::clear(&root.join(".git"), &whole),
+        whole
+    );
     std::fs::remove_dir_all(root.join(".tooling")).ok();
     put(&root, ".tooling", "x");
     let raised = cli_with(&words(&["9001", "T01"]), &root, &env);
@@ -96,14 +100,6 @@ fn a_held_feature_s_task_is_refused_and_a_raise_keeps_what_was_printed() {
     std::fs::create_dir_all(root.join(".git/task-starts.jsonl")).unwrap();
     assert_eq!(cli_with(&words(&["9001", "T01"]), &root, &env).code, 1);
     std::fs::remove_dir(root.join(".git/task-starts.jsonl")).unwrap();
-    // the hold's own raise
-    put(
-        &root,
-        "specs/9001-x/spec.md",
-        "**Status**: ON HOLD until feature 9003\n",
-    );
-    put(&root, ".tooling/affects.json", "[");
-    assert_eq!(cli_with(&words(&["9001", "T01"]), &root, &env).code, 1);
 }
 
 #[test]
