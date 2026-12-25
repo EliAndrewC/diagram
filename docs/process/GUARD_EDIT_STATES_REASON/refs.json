@@ -86,6 +86,10 @@
       "citation": "<!-- PROCESS: GUARD_EDIT_STATES_REASON.reason_stated -->"
     },
     {
+      "file": "rust/guard/shared/base/src/escape/edit.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.reason_stated"
+    },
+    {
       "file": "rust/guard/shared/paths/src/guard_files.rs",
       "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.files_held"
     },
@@ -123,6 +127,7 @@
     "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/tests/forms.rs",
     "rust/guard/guide/04-writing-a-guard.md",
+    "rust/guard/shared/base/src/escape/edit.rs",
     "rust/guard/shared/paths/src/guard_files.rs",
     "rust/guard/shared/paths/src/guard_files/tests.rs",
     "tests/hooks/test-guard-file-hooks.sh",
@@ -445,6 +450,10 @@
     },
     {
       "file": "rust/guard/guide/04-writing-a-guard.md",
+      "rule": "GUARD_EDIT_STATES_REASON.reason_stated"
+    },
+    {
+      "file": "rust/guard/shared/base/src/escape/edit.rs",
       "rule": "GUARD_EDIT_STATES_REASON.reason_stated"
     },
     {
