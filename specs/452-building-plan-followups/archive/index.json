@@ -1,0 +1,108 @@
+{
+  "tasks": {
+    "plan-done.md": {
+      "T007": [
+        "plan-done/001-T001-T26.md"
+      ],
+      "T008": [
+        "plan-done/001-T001-T26.md"
+      ],
+      "T009": [
+        "plan-done/001-T001-T26.md"
+      ],
+      "T010": [
+        "plan-done/001-T001-T26.md"
+      ],
+      "T011": [
+        "plan-done/001-T001-T26.md"
+      ],
+      "T012": [
+        "plan-done/001-T001-T26.md"
+      ],
+      "T013": [
+        "plan-done/001-T001-T26.md"
+      ],
+      "T014": [
+        "plan-done/001-T001-T26.md"
+      ],
+      "T015": [
+        "plan-done/001-T001-T26.md"
+      ],
+      "T21": [
+        "plan-done/001-T001-T26.md"
+      ],
+      "T23": [
+        "plan-done/001-T001-T26.md"
+      ],
+      "T26": [
+        "plan-done/001-T001-T26.md"
+      ],
+      "T001": [
+        "plan-done/001-T001-T26.md"
+      ],
+      "T002": [
+        "plan-done/002-T002-T016.md"
+      ],
+      "T016": [
+        "plan-done/002-T002-T016.md"
+      ]
+    },
+    "tasks-done.md": {
+      "T001": [
+        "tasks-done/001-T001-T26.md"
+      ],
+      "T002": [
+        "tasks-done/001-T001-T26.md"
+      ],
+      "T007": [
+        "tasks-done/001-T001-T26.md"
+      ],
+      "T008": [
+        "tasks-done/001-T001-T26.md"
+      ],
+      "T009": [
+        "tasks-done/001-T001-T26.md"
+      ],
+      "T010": [
+        "tasks-done/001-T001-T26.md"
+      ],
+      "T011": [
+        "tasks-done/001-T001-T26.md"
+      ],
+      "T012": [
+        "tasks-done/001-T001-T26.md"
+      ],
+      "T013": [
+        "tasks-done/001-T001-T26.md"
+      ],
+      "T014": [
+        "tasks-done/001-T001-T26.md"
+      ],
+      "T015": [
+        "tasks-done/001-T001-T26.md"
+      ],
+      "T016": [
+        "tasks-done/001-T001-T26.md"
+      ],
+      "T21": [
+        "tasks-done/001-T001-T26.md"
+      ],
+      "T23": [
+        "tasks-done/001-T001-T26.md"
+      ],
+      "T26": [
+        "tasks-done/001-T001-T26.md"
+      ]
+    }
+  },
+  "parts": {
+    "plan-done.md": [
+      "plan-done/001-T001-T26.md",
+      "plan-done/002-T002-T016.md"
+    ],
+    "tasks-done.md": [
+      "tasks-done/001-T001-T26.md"
+    ]
+  },
+  "bound": 20000
+}

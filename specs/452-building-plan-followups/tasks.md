@@ -65,9 +65,6 @@ with its pointer); a claim, doc or note restated to a page the record already ho
 
 ### Notes and record brought to their drawings (FR-005)
 
-- [x] T016 from 449 T406: 0093's drawing page states the gatehouse site knob 449 T398 drew (found 2026-11-23 by 449 T398: the drawing page's bullet 'Where the gatekeepers sit follows the gate's form' seats a one-bay gate's gatekeepers' house beside it only, where the generator now rolls beside or behind the gate per sheet from 0093's Kita-in guardroom, against its gate now and inside behind it on the plan of 1841): a page session restates the drawing bullet to the knob, the setback past the gate's held approach labeled a GUESS; visible effect: none on a map - a reader of the page is told one seat where the maps roll two
-      research: rendering
-      verify: DONE. on staging 6bbff0b6bc: 0093's drawing page gives both seats, the setback a GUESS; checks answered
 - [ ] T017 from 449 T410: 0334's Shibata row passage (hoppou-shibata-ashigaru) names 'men of the rope office' (御綱方) with no gloss (record-format 2026-11-24 round 2 on the T394 bundle, NO EDIT; the round arbiter's ruling ask:449-T394-0334-round3, accept) - visible effect: a reader is not told what the post did; look up 御綱方 at Shibata, add a bracketed translator's gloss once a source says, re-run that edit's quote-check, translation-check and record-format; and check whether the glossary's 'banner' tooltip lands inside 'banner-bearer' in that passage
       research: physical
       - [ ] research pass
