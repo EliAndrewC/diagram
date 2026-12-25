@@ -47,7 +47,7 @@ make task-add F=529 KIND=mechanism/tooling TYPE="Measurement, Lane" SORT="a tool
 **T07**, medium. Waits on T06.
 
 ```sh
-make task-add F=529 KIND=mechanism/tooling TYPE="Review, Lane" PRIORITY=no WAITS="F529.T06" TITLE="the block of each fix made by hand is judged at its first look, all those due together in one agent run; and one agent a day at most asks of the changes looked at what nobody thought to measure: only what its command shows to be a fault is filed (529 plan D8; FR-010, FR-014)"
+make task-add F=529 KIND=mechanism/tooling TYPE="Review, Lane" PRIORITY=no WAITS="F529.T06" TITLE="the block of each fix made by hand is judged at its first look, all those due together in one agent run; and one agent a day at most asks, of every change with a look come due since the last run, what nobody thought to measure: only what its command shows to be a fault is filed (529 plan D8; FR-010, FR-014)"
 ```
 
 **T08**, small. Waits on T07. No code.

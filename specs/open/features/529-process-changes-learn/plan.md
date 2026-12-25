@@ -135,7 +135,8 @@ entry says so.
 - **A hand fix is judged after it has landed**, when the histories hold its own entry. So its MANIFEST names the commit before it,
   `make rule-history` takes `AT=<commit>`, and the search is a `git grep` at that commit.
 - A process change whose procedure or filing checklist stands in the place of the plan review still gets this one criterion judged, on its
-  block alone, before its hand-in.
+  block alone, before its hand-in. Its own history entry may be in the tree by then, so it is searched as a hand fix is, at the commit its
+  work started from.
 
 ### D7 The trial before anything is refused (T04; FR-016)
 
@@ -171,9 +172,9 @@ entry says so.
 - **The hand fixes** have the same trigger and the same looks. `make hand-fix` (D5) writes it. When a first look comes due with a block
   unjudged, the watchdog starts one headless `spec-fidelity` on every such block due by then, by D6's criterion. The start of a run is what
   batches them.
-- **The daily run**: once a UTC day, where a look came due, the watchdog starts one headless `spec-fidelity` on a bundle of the day's changes.
-  CHOICE: no new agent, since its verdicts and tools fit. It writes at most one missing question a change, with a command; the tool runs that
-  command and files only what shows a fault.
+- **The daily run**: once a UTC day at most, where a look has come due since the last run, the watchdog starts one headless `spec-fidelity` on
+  a bundle of every change with such a look. CHOICE: no new agent, since its verdicts and tools fit. It writes at most one missing question a
+  change, with a command; the tool runs that command and files only what shows a fault.
 - Changes handed in between T05 and T06 have their figures in the block and no trigger yet: T06 writes theirs.
 
 ### D9 The order, and when the tasks are filed
@@ -221,9 +222,9 @@ borne out, blocks that were wrong, repeats let through, and the cost. T05 keeps 
 
 T08 reads all of this after the first twenty, with whether each question changed anything; one that never did goes to the GM. It gives the GM
 one recommendation: loosen, tighten, or leave it. It writes the trigger that brings the same reading back after the first hundred. Where "the
-wrong checklist" is one in five or more of the reasons given (GUESS), at either reading, a first question that asks for the right checklist is
-added to both checklists (FR-017). The audit entry these mechanisms owe, `docs/process/audits/process-changes-learn.md`, is begun by T01 and
-points here for its figures.
+wrong checklist" is one in five or more of the reasons given, and at least three of them (GUESSES), at either reading, a first question that
+asks for the right checklist is added to both checklists (FR-017). The audit entry these mechanisms owe,
+`docs/process/audits/process-changes-learn.md`, is begun by T01 and points here for its figures.
 
 ### D11 A sheet for each setting that is tuned (T09 to T11; FR-019 to FR-025)
 
@@ -242,12 +243,12 @@ points here for its figures.
   or explains, its command with the span left open, and how large a difference counts. Under it, the span, the settings that must stand still,
   and the past trials. `general.md` is the fallback.
 - **The first three** (T10): from the reasons and figures on record. A trial with no figures is entered as such, never filled in afterwards.
-- **The commands of the compile sheet** (T10), for each thing the GM named. Memory, the processor and stalls: `make sampler-report`. How long
-  builders are blocked on the compiler: `make sampler-report`'s slot-wait minutes a tree-hour, and `make measure-compare`'s blocking by
-  category. How long tasks take: `make task-time`. How long promotions take: `make tier-counts`, hand-in to `develop` and `develop` to `main`.
-  Two gaps are T10's to close. None prints the tasks landed an hour by kind of work, so T10 adds that. And T10 finds out whether the waits
-  count a build that has started and then waits for a compiler place, and whether the disk's waits are printed; what no command prints it
-  adds, or the sheet says who reads it and how.
+- **The commands of the compile sheet** (T10), for each thing the GM named. Memory, the processor and stalls: `make sampler-report`. Waits on
+  the disk: `make sampler-report` too, its "io full avg60" and "io full avg300". How long builders are blocked on the compiler:
+  `make sampler-report`'s slot-wait minutes a tree-hour, and `make measure-compare`'s blocking by category. How long tasks take:
+  `make task-time`. How long promotions take: `make tier-counts`, hand-in to `develop` and `develop` to `main`. Two gaps are T10's to close.
+  None prints the tasks landed an hour by kind of work, so T10 adds that. And T10 finds out whether the waits count a build that has started
+  and then waits for a compiler place; if no command prints that, T10 adds it.
 - **What limits the documentation places** (T10). His view is memory; the reason on record for the last set, 25 to 15, is that at 20 "the
   writers took a third of the processor, load 114". The sampler's samples of the hours at 9, 17, 25 and 15 places are compared first: memory
   in use, memory stall, processor stall, tasks landed. If they do not settle it, one trial is run with nothing else moved. The builder asks
