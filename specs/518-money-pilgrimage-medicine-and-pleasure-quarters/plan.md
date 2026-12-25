@@ -107,38 +107,35 @@ N/A: no generator change.
 
 **Decided by a measurement?** no
 
-### T11 (<why: the finding or measurement that files it>)
+### T11 (four pages said a figure was missing that another page holds)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
+- **Approach**: the seven corrections of briefs/f1-handoff.md, made in b018565d70 by the session that landed the follow-up; this task compared them with the pages they point to and with the owed list, 2026-12-24.
 
 ### T11 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** n/a
+2. **The constraints.** D1; a page states no sum that no quotation holds.
+3. **Where each comes from.** R: 0275, 0531 and 0541, each quoting its source.
+4. **Do they describe the world here?** Yes.
+5. **The order.** After pages10 reached staging.
+6. **The exits.** Green: no unit of the four pages owed. Red: the page's finding mended against its source.
+7. **The search smell.** None.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (docs/process/feature-work/part-2.md)>
+9. **Done, measured.** `make record-owed` leaves no unit of 0250, 0274, 0403 or 0539 unanswered.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** A reader of the four pages was told that a price or a wage was not found which another page gives.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?** none
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+**Decided by a measurement?** no
 
 ### T11 Filing checklist (in place of the plan review)
 
 1. **Every figure the line names.** the wording of pages 0250, 0274, 0403 and 0539
 2. **The population and the share sampled.** the seven corrections listed
 3. **What it must run before.** four shared pages say a figure is missing that another page holds
-4. **What is left and where filed.** <`Nothing left.`, or each part left and its open task, `filed as T<m>`>
+4. **What is left and where filed.** Nothing left.
 
