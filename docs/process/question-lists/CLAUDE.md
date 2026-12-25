@@ -3,6 +3,7 @@
 Look here when you answer, attach, check or write a question list. The GM signed the lists off on 2026-12-22 (495 T43). The pages
 marked "as signed" were moved here unchanged from `F495/question-lists/`, so their opening lines still
 call them drafts that are not in force: that was true before the sign-off, not now. No tool reads any page here until 502 T04.
+A list written since then (`speed-ups.md`) says so at its head.
 
 - `answering.md` - the four rules for whoever answers a list, and what counts as an answer.
 - `hooks.md` - the ten questions for a new, changed or standing hook, and which of them a small change answers.
@@ -17,6 +18,7 @@ call them drafts that are not in force: that was true before the sign-off, not n
 - `rule-text.md` - the nine questions for a page someone will act on, by whether it is new, changed, put right or standing. Not yet gone through by the GM.
 - `reviews.md` - the ten questions for work on the agents that judge: a new review, what one is told, when it is owed, or a standing one.
   Written on 2026-12-25 (S1099), after the sign-off: the GM has not read it. It is not 495's `review.md`, named below.
+- `speed-ups.md` - the nine questions for work that only makes something faster or cheaper, and two more where that work is on the maps.
 - `types.md` (as signed) - the eleven types of work and the signs that suggest them: when a task's types are settled.
 - `shapes.md` (as signed) - the four shapes of a feature, and how a task gets its feature's shape.
 - `overhaul.md`, `changeover.md` (as signed) - the ten questions of each of those two shapes, answered once for the feature.

@@ -1,0 +1,201 @@
+# The question list for a speed-up
+
+Load this file when: your task's type is Speed-up, or you judge someone's answers for one.
+
+Written on 2026-12-25 (S1100) from the questions the GM signed off on 2026-12-22, in the form of the Hook list. He has not read this
+page. No tool attaches it yet (S1089), and the trial of the first lists (S1092) will tune it.
+
+A speed-up is work that leaves the outcome as it was and changes only the time, the tokens or the memory it takes
+([types.md](types.md)). There are nine questions. The first five are asked before the work starts, because the answer may be not to
+do it: if 1 says it can be avoided, or 2 that nothing waits for it and nothing else is saved, stop there.
+
+Each has two lines. **SETTLED BY** is the cheap look that answers it in the common case: do that, write one or two sentences naming what
+you saw, and go on. **DEEPER WHEN** says what sends you further, and how far. The rules are in [answering.md](answering.md). A bar
+marked GUESS has not been measured.
+
+| # | The question | When |
+|---|---|---|
+| 1 | Is this what holds everything up now, and can it be avoided? | before |
+| 2 | Does anything wait for the minutes it saves? | before |
+| 3 | Has the slow step been taken apart before a cause is named? | before |
+| 4 | Has this been done already, tried, or ruled on? | before |
+| 5 | What should it save, how often, and is that worth its cost? | before |
+| 6 | Does it remove work, or only move it? | both |
+| 7 | What does the faster way give up? | both |
+| 8 | Did the whole get faster? | after |
+| 9 | What was decided, and where is it written? | after |
+
+**Work of two types is not asked the same thing twice.** One answer serves both lists: question 1 here is question 1 of
+[hooks.md](hooks.md) for a hook made faster, and question 8 here is questions 6 and 8 of [measurements.md](measurements.md). Map work
+answers two more, at the end of the list.
+
+# The questions
+
+## 1. Is this what holds everything up now, and can it be avoided?
+
+- **SETTLED BY**: the whole it is part of (a task, a landing, a turn), how long that takes, and this step's share of it, from a report
+  or a log you name. Then one sentence on what would go wrong if the step were not done at all.
+- **DEEPER WHEN**: another step takes more of the same whole, or nothing would go wrong without this one. Then say why this step
+  comes first, or make the task its removal.
+- **What happened**: the session named the fixed cost of a task as the main problem. It was 11 to 16% of the time.
+- **It would have caught**: that claim, when it was made.
+- **From**: RN-021, RN-023, RN-042, RN-044, RN-046, RN-121, RN-140, RN-212, RN-217; the performance checklist's first question.
+
+## 2. Does anything wait for the minutes it saves?
+
+- **SETTLED BY**: beside each figure, one of three: the work waits on it, it runs beside the work, or that was not measured.
+  `make task-time` tells the first two apart for a task. The kinds are never added together.
+- **DEEPER WHEN**: it runs beside the work, or was not measured. Then name what else it saves (memory, processor time, tokens) and
+  how much. If it saves none of these, the work is not done.
+- **What happened**: plan reviews were said to cost 10 to 14 hours a day, in one figure that did not say what waited. Most of it was
+  two commands and not the reviews. A builder sat waiting for a review about a minute each time.
+- **It would have caught**: that figure, before a change was proposed on it.
+- **From**: RN-036, RN-037, RN-040, RN-090, RN-122, RN-243; the performance checklist's first question.
+
+## 3. Has the slow step been taken apart before a cause is named?
+
+- **SETTLED BY**: the step run once alone, its time beside its time in ordinary use, and its parts: how much is work, how much is
+  waiting for a turn, and how many times it runs. The largest part is the cause you name.
+- **DEEPER WHEN**: most of it is waiting, or it runs more often than its input changes. If it waits, find what it waits behind, and
+  whether quick jobs stand behind slow ones. If it runs too often, find what sets it off. Look no further than that one part.
+- **What happened**: tests were blamed for being slow. Alone they took one to three seconds. The rest was mostly a build waiting up
+  to 57 seconds for its turn.
+- **It would have caught**: the wrong cause, with one run.
+- **From**: RN-002, RN-015, RN-123, RN-132, RN-169, RN-202, RN-207, RN-208.
+
+## 4. Has this been done already, tried, or ruled on?
+
+- **SETTLED BY**: one search of the GM's rulings, the reviewer notes and `docs/process/audits/` (the options turned down are its
+  `declined-*.md` files): the words searched for and what they found. One sentence on whether something already produces this result,
+  and one on how the tool or the language itself offers to do it.
+- **DEEPER WHEN**: the search finds the same idea, turned down or taken back. Then read that entry whole, its `falsifier` line first,
+  and say what is different now. If nothing is, stop.
+- **What happened**: the full check compiled everything three times and ran the tests twice. And a limit on compilers was made by
+  hand, when the build tool has a shared one of its own.
+- **It would have caught**: both, if the search was made.
+- **From**: RN-010, RN-012, RN-027, RN-029, RN-063, RN-077, RN-123, RN-206, RN-207.
+
+## 5. What should it save, how often, and is that worth its cost?
+
+- **SETTLED BY**: three numbers written down before the work: the time saved each time, how many times a day it would apply, counted
+  over a recent ordinary day, and what the work costs to build and keep. Each says measured or guess.
+- **DEEPER WHEN**: it would apply to fewer than one case in ten (GUESS) or save under a second each time (GUESS), or the count comes
+  from a quiet day. Then count a busy day as well. A small saving is not turned down for its size alone: weigh it against its cost,
+  and if it is not taken, list it with its figure (question 9).
+- **What happened**: one idea would have helped 3 more of 258 cases. Five others saved under a second a run.
+- **It would have caught**: all six. Measuring first did catch them, and none was built.
+- **From**: RN-021, RN-046, RN-179, RN-181, RN-216; declined: pool-idle-ranking-parts, test-run-levers, staging-commit-fold; the
+  performance checklist's third question.
+
+## 6. Does it remove work, or only move it?
+
+Work is removed when fewer things are tried, a result is kept, or a cheap test comes before a dear one. It is moved when it is done by
+another step, at another time, or under another name.
+
+- **SETTLED BY**: one sentence naming the work that is no longer done. Then what else uses the thing you changed, by one search, and
+  whether each of those now does more.
+- **DEEPER WHEN**: you cannot name any work that is gone, or something else does more. Then time that other step before and after too,
+  and count both in the saving. Work put off until later is counted with the mending it brings.
+- **What happened**: a stage of the map engine made 38 to 44% fewer calls, and took 0 to 6% less time. Much of the work had only been
+  written out in place, which also made the code harder to read.
+- **It would have caught**: that change, had anyone tried to name the work that was gone.
+- **From**: RN-009, RN-015, RN-090; the performance checklist's second question.
+
+## 7. What does the faster way give up?
+
+- **SETTLED BY**: one line on what is now done less, later or not at all, and what would show if that mattered. For a result that is
+  kept and used again: everything it depends on, and which of those would not be noticed if it changed. For work started early: how
+  often it would be thrown away. For a cheaper model or a shorter text: one past case that the old way got right, tried the new way.
+- **DEEPER WHEN**: a kept result depends on something that would not be noticed, or the early work would be thrown away more than one
+  time in ten (GUESS). For the first, write a test in which that thing changes, or do not keep the result. For the second, set the
+  minutes thrown away against those saved.
+- **What happened**: building before a review came back was worth it, as 5 of 69 blocked reviews undid any work. Starting a fix before
+  the fault was shown was not: the first idea of the fault was wrong in 8 of 42. A cheaper model took 2.7 times as long and cut a
+  question the GM had answered.
+- **It would have caught**: the second and the third, which were measured and not taken up.
+- **From**: RN-006, RN-007, RN-082, RN-124; declined: split-reproduction, escalation-sonnet.
+
+## 8. Did the whole get faster?
+
+- **SETTLED BY**: the whole from question 1, before and after, beside what question 5 expected. For each side: the size of the work
+  and how much else was running. Run old and new by turns where you can, and the old one twice, to see how much it varies by itself.
+- **DEEPER WHEN**: the step got faster and the whole did not, the gain is no larger than the old way's own variation, or less than half
+  of what was expected came (GUESS). Then find what the time went to. If that cannot be found, say the gain was not shown. A timing
+  is evidence and never refuses a landing.
+- **What happened**: after several fixes a batch still took 48 minutes. The repair builder was the slow part, and the fixes were to
+  the re-run.
+- **It would have caught**: the first of those fixes, and so the choice of the next.
+- **From**: RN-005, RN-009, RN-090, RN-108, RN-147, RN-150, RN-153, RN-165, RN-206; declined: rust-compile-levers, build-levers; the
+  performance checklist's fifth question.
+
+## 9. What was decided, and where is it written?
+
+- **SETTLED BY**: the entry, by its path: a process decision's `history.md` or a page of `docs/process/audits/`. It holds the
+  figures, what was turned down, what would change our mind, and the date someone looks again.
+- **DEEPER WHEN**: something measured was not taken. Then it has an entry too, with its figure, however small the saving. There is
+  nothing further to look at.
+- **What happened**: on 2026-11-26, 254 of the 267 things in force had no record of whether they worked. The GM also says that 3% here
+  and 3% there add up, and that a report ranked by size drops them.
+- **It would have caught**: little by itself. It is what lets question 4 find anything.
+- **From**: RN-001, RN-002, RN-013, RN-015, RN-020, RN-029, RN-136, RN-216; the performance checklist's seventh question.
+
+# Two more, for map work alone
+
+A task that is both Map and Speed-up answers these as well. They are the performance checklist's fourth and sixth questions. None of
+the 11 speed tasks that answered that checklist from 2026-12-01 to 2026-12-19 was map work, so nobody else is asked them.
+
+## Map 1. How does the work grow with the settlement?
+
+- **SETTLED BY**: the stage's growth from 10 to 80 households, as `make work-budget` prints it, before and after.
+- **DEEPER WHEN**: the work grows faster than what is placed. Then say whether this change bends that curve, and if not, what would.
+
+## Map 2. Did any map move, and does it still keep the research?
+
+- **SETTLED BY**: which maps moved, and the checks of the rules and the research claims, green on them. A map may move; it is held to
+  the rules and the research, never to identical output.
+- **DEEPER WHEN**: a check is red, or a moved map has no check for what moved. Then that is mended before any time is claimed.
+
+# What becomes of the performance checklist
+
+This list takes the place of the seven questions of [performance-checklist.md](../performance-checklist.md), once a tool attaches it.
+Until that day `make task-add ... PERF=1` writes those seven into a task and they are the ones answered. Nobody should be asked both.
+
+| The checklist's question | Here |
+|---|---|
+| 1. Where does the time go, and does anything wait on it? | 1, 2, 3 |
+| 2. Does the change remove work, or only move it? | 6 |
+| 3. What do you expect it to save, and why? | 5 |
+| 4. How does the work grow with the settlement? | Map 1 |
+| 5. What did the before and after show, and under what conditions? | 8 |
+| 6. Did any map move, and does it still keep the research? | Map 2 |
+| 7. What was decided, and where is it recorded? | 9 |
+
+The rest of that page is no list of questions, and stays: how time and counted work are weighed, the shapes of slow code to look for,
+and the commands.
+
+# Tried on five past cases
+
+This was done on paper on 2026-12-25, from the records. All five are speed-ups that went wrong or fell short. Questions 4 and 8 were partly
+written from the first, which proves little. The other four were chosen because no collected question names them.
+
+| Case | What went wrong | Caught by |
+|---|---|---|
+| **The limit on compilers** (477 T628) | Each build was given a fixed share of three compilers. Builds of changed code at promotion then took 3 to 5 times as long. | **4**, then **8** |
+| **The slow stop** (477 T249) | The hook that ran when the session stopped took 10 to 33 seconds, and was to come under 2. After the work it still took 6.4 in the middle case, and a second task was filed the same day. | **8** |
+| **Building ahead** (451 T316) | A builder's tree was to be built before the builder needed it. On a quiet machine that cut a build from 7.7 seconds to 0.1. On 2026-12-23, 155 were started and 14 built anything. | **5**, if a busy day is counted |
+| **Building with less optimizing** (477 T691) | The code built sooner and ran slower. One package's tests took about three times the processor time, and a test with a time limit failed. | **6** |
+| **The seven-hour-old pass** (501 T60) | A test's earlier pass was used again because its files had not changed. The test also read the state of the machine. Run afresh it failed, and the wrong change was blamed. | **7** |
+
+What the trial shows:
+
+- **All five were caught, but that says less than it seems.** The line in question 7 about kept results was written with the last case
+  in mind. The questions as collected ask only whether the cost in quality is fair, and would probably have missed it.
+- **Building ahead** passes question 5 on the figures its builder had. It is caught only by the line that asks for a busy day.
+- **The slow stop** was noticed without a list. What the list adds is that the shortfall is said before the task is called done.
+- **The trial does not show** whether someone in a hurry would answer honestly, or how long nine answers take. That needs real use.
+
+# What was left out, and where it went
+
+The two collections hold 11 questions under Speed-up, and all are in the list, joined where two ask nearly the same thing. So are the
+five under Check and Measurement that name Speed-up as well. Of those asked of every type, the ones that would stop or change a
+speed-up are in questions 1, 4, 5, 7 and 9. The others, such as "is it what was asked for?", are not repeated here.
