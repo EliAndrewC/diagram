@@ -1,0 +1,9 @@
+targets	341
+by_recipe	52
+by_NAMED	9
+ruled_out	278
+in_no_set	develop-fix stop-pass
+measurements_not_in_document	0
+modules	47
+modules_not_in_document	0
+ruled_out_sharing_one_reason	210

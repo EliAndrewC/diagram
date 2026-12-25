@@ -83,11 +83,8 @@ Each task documents one group of the survey's findings, by `findings/how.md`.
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 <!-- plan-archive: T86 to T86 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-### T87 (<why: the finding or measurement that files it>)
-
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
 <!-- plan-archive: T88 to T88 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
+
 ### T89 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -104,23 +101,23 @@ Each task documents one group of the survey's findings, by `findings/how.md`.
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
-<!-- plan-archive: T17 to T59 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
+<!-- plan-archive: T17 to T87 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
+### T87 Approach (checklist part A)
 
-### T93 Approach (checklist part A)
-
-1. **The goal, in the world.** Someone who reads one of two decisions on the same matter is told the same thing by both, and where the rule stands.
-2. **The constraints.** The task's line, `findings/how.md`, `docs/process/process-format.md`; a light tree, so documents alone.
-3. **Where each comes from.** G: the GM's request of 2026-12-24 (`request.md`); O: the format's rules, checked by `check process-idents`.
-4. **Do they describe the world here?** Yes: each disputed statement was read against both decisions' files and, where it turns on it, the code.
-5. **The order.** The pairs read, the code faults filed, the cards mended, then the outcomes in the group's file.
-6. **The exits.** Green: `make builder-checks` and the filing checklist answered. Red: what failed recorded and the task set down, a claim that
-   it cannot be done ruled through `make arbiter-ask`.
+1. **The goal, in the world.** Whoever adds or judges a measurement finds that one document describes them all, what holds it whole, and why.
+2. **The constraints.** The spec's FR-002 to FR-006, `findings/how.md`, `docs/process/process-format.md`; no tool's behavior changes.
+3. **Where each comes from.** G: the GM's request of 2026-12-24 (`request.md`) and his words of 2026-12-07 (479 `request.md`, amendment 4); O:
+   the format's rules, checked by `check process-idents`.
+4. **Do they describe the world here?** Yes: each rule was read in the check, its tests, the document and the bundles' writer.
+5. **The order.** The files, then the citations, then the outcome in the group's file.
+6. **The exits.** Green: `make builder-checks`. Red: what failed recorded and the task set down, a claim that it cannot be done ruled
+   through `make arbiter-ask`.
 7. **The search smell.** none
 8. **The budget.** One hand-in.
-9. **Done, measured.** `check process-idents` passes, and no pair of the group is without an outcome.
+9. **Done, measured.** `check process-idents` passes, no make target stands in no set, and the group's finding has its outcome.
 10. **Before moving a constant.** n/a: none moves.
 11. **Before fitting things into room.** n/a
-12. **Before any fix.** The cause is a rule restated by hand where a pointer would do; the restated floor was searched for in every card.
+12. **Before any fix.** The two targets no list held are data the check asks for; the cause, that no builder is asked, is filed.
 
 **Performance work?** no
 

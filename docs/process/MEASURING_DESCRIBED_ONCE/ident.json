@@ -1,0 +1,22 @@
+{
+  "label": "RULED",
+  "summary": "How the project measures its own work is described in one document, and a check refuses a measurement it does not name",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the process reviewer built; the measure crate renamed; or a run of the check past 2 s, or one wrong refusal by it (each figure a GUESS)"
+    }
+  ],
+  "enforcement": [
+    {"kind": "tool", "what": "rust/gate/crates/checks/src/checks/measurement_doc.rs: l7r-gate check measurement-doc, in make quick, make doc-checks, make static and at the push"},
+    {"kind": "tool", "what": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run.rs writes the document's path into both bundles"}
+  ],
+  "self_assessment": [
+    {"kind": "tool", "what": "the make targets by the set the check puts them in, those in none, the modules the document names, and how many ruled-out lines share one reason, by the commands in a run's commands.txt"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/checks/src/checks/measurement_doc/tests.rs::the_command_line_says_clean_or_each_problem", "why": "the command's arguments, exit codes and counts, plumbing no card rule states"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/tests.rs", "why": "how a self-assessment run is started, closed and disputed, which is another decision's; the two tests of the bundles' text name their rule"}
+  ]
+}

@@ -282,6 +282,7 @@ fn returned(run: &Run) -> Vec<String> {
         .collect()
 }
 
+// PROCESS: MEASURING_DESCRIBED_ONCE.bundles_name_it
 // How each measurement is taken and its known limits, named in both bundles by its path, not its text.
 const MEASUREMENT_DOC: &str = "docs/process/measurement.md";
 // Its parts, split by its headings to stay within the size bar for a document: both bundles name them beside its head.

@@ -3688,6 +3688,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T87": {
+   "section_sha256": "e12a21e53e24e75dd51a3ea56f892d1e1219cee3acd52a153f41bf795b3cc9fb",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The finding becomes one new ident, MEASURING_DESCRIBED_ONCE, in documents and comments alone; no tool changes",
+     "class": "within",
+     "why": "The GM asked for undocumented decisions to get a new ident 'as a documentation task'; FR-003 and FR-006 say the same."
+    },
+    {
+     "id": "D2",
+     "summary": "Nine rules, stated as the code and document hold them today, each cited where it is carried, each test naming its rule",
+     "class": "within",
+     "why": "'Document the current state of it, and then do the annotation in the code and in the documentation'; FR-003, FR-005. The listed parts add up to nine."
+    },
+    {
+     "id": "D3",
+     "summary": "The label is RULED, from the GM's approval of the shape on 2026-12-07",
+     "class": "within",
+     "why": "A named source is given (479 request.md, amendment 4), as FR-004 asks. It leaves nothing asked for undone. The quotation itself is not in the bundle and was not checked here."
+    },
+    {
+     "id": "D4",
+     "summary": "No standing ident takes the finding; history.md weighs four",
+     "class": "within",
+     "why": "This is the GM's 'check whether this already exists in another process decision', done and recorded."
+    },
+    {
+     "id": "D5",
+     "summary": "develop-fix and stop-pass are ruled out in docs/records/measurement-ruled-out.jsonl",
+     "class": "within",
+     "why": "An addition to a documentation record the check reads, not a change to the check: its behavior and its refusals stand, so FR-006 and SC-004 hold. Nothing asked for is narrowed."
+    },
+    {
+     "id": "D6",
+     "summary": "Section 8 of the measurement document says what the check does, in place of saying a task builds it",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented."
+    },
+    {
+     "id": "D7",
+     "summary": "That a builder is not asked the check is not fixed here; it is filed as F527.T95",
+     "class": "within",
+     "why": "The request is a documentation task, and FR-006 settles this case in terms: no tool's behavior changes and a fault found becomes a task. The fault is named and filed, not dropped."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -3981,6 +4031,12 @@
   },
   "### T62 Approach (checklist part A)": {
    "sha256": "3ae198f3f40d431747c7269f37c0b61a5f6da6a21712b8784ffdb21907884e44",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T87 Approach (checklist part A)": {
+   "sha256": "1c0edbc12de28a64a8b8018d8972ae8355d8e6c71ff45a46d06fd4c6ca9b8fbb",
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
@@ -7820,6 +7876,58 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "FR-005 has what carries a finding cite it, and .gitattributes carries this one, so leaving it out narrows. It is legitimate because the obstacle is a check that takes a comment for code: changing that check is a tool behavior change FR-006 forbids here, and FR-006 itself sends a fault found to a task, which is what is done. The finding is still documented and cited in the code that reads the attribute, so the purpose holds, and the one missing site is recorded, not dropped. The ruling covers this one file only."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T87 (the survey of 2026-12-24 found the one measurement document and its check in no process decision)",
+    "### T87 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The finding becomes one new ident, MEASURING_DESCRIBED_ONCE, in documents and comments alone; no tool changes",
+     "class": "within",
+     "why": "The GM asked for undocumented decisions to get a new ident 'as a documentation task'; FR-003 and FR-006 say the same."
+    },
+    {
+     "id": "D2",
+     "summary": "Nine rules, stated as the code and document hold them today, each cited where it is carried, each test naming its rule",
+     "class": "within",
+     "why": "'Document the current state of it, and then do the annotation in the code and in the documentation'; FR-003, FR-005. The listed parts add up to nine."
+    },
+    {
+     "id": "D3",
+     "summary": "The label is RULED, from the GM's approval of the shape on 2026-12-07",
+     "class": "within",
+     "why": "A named source is given (479 request.md, amendment 4), as FR-004 asks. It leaves nothing asked for undone. The quotation itself is not in the bundle and was not checked here."
+    },
+    {
+     "id": "D4",
+     "summary": "No standing ident takes the finding; history.md weighs four",
+     "class": "within",
+     "why": "This is the GM's 'check whether this already exists in another process decision', done and recorded."
+    },
+    {
+     "id": "D5",
+     "summary": "develop-fix and stop-pass are ruled out in docs/records/measurement-ruled-out.jsonl",
+     "class": "within",
+     "why": "An addition to a documentation record the check reads, not a change to the check: its behavior and its refusals stand, so FR-006 and SC-004 hold. Nothing asked for is narrowed."
+    },
+    {
+     "id": "D6",
+     "summary": "Section 8 of the measurement document says what the check does, in place of saying a task builds it",
+     "class": "within",
+     "why": "The GM asked for the current state to be documented."
+    },
+    {
+     "id": "D7",
+     "summary": "That a builder is not asked the check is not fixed here; it is filed as F527.T95",
+     "class": "within",
+     "why": "The request is a documentation task, and FR-006 settles this case in terms: no tool's behavior changes and a fault found becomes a task. The fault is named and filed, not dropped."
     }
    ]
   }
