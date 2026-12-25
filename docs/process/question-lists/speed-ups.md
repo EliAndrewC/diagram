@@ -184,7 +184,8 @@ the 11 speed tasks that answered that checklist from 2026-12-01 to 2026-12-19 wa
 # What became of the performance checklist
 
 This list took the place of the seven questions of [performance-checklist.md](../performance-checklist.md) on 2026-12-25 (S1528). A task
-filed before that day with the seven answers those, and not this list as well: nobody is asked both.
+filed before that day with the seven answers those, and not this list as well: nobody is asked both. Four open speed-ups that no
+builder had begun still held the seven unanswered, and were given this list in their place (S1581).
 
 | The checklist's question | Here |
 |---|---|
