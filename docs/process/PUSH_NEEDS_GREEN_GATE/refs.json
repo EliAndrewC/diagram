@@ -71,7 +71,15 @@
     },
     {
       "file": "rust/gate/crates/tree/src/stamp.rs",
+      "citation": "// PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp.rs",
       "citation": "// PROCESS: PUSH_NEEDS_GREEN_GATE.ungated_owes_nothing"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/stamp.rs",
+      "citation": "// PROCESS: PUSH_NEEDS_GREEN_GATE.unstamped_refused"
     },
     {
       "file": "rust/gate/crates/tree/src/stamp.rs",
@@ -199,6 +207,10 @@
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
       "name": "524 T93"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+      "name": "526 T03"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",

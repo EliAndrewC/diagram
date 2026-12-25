@@ -9,10 +9,10 @@ That no work lands on a red gate was already the rule, but the push never knew w
   an asset edit that no run had seen.
 - `make hooks-changed`, which leaves suites out, stamps the guards' area only where every suite is green or unchanged since it was, and
   the check of the guards' messages is green too. The stamp skips the full run later, so here it may not stand for a suite left unrun.
-- The code falls short for a suite kept across a fix-up, one green in the lane's red attempt and not run again on the fixed code: the
-  full `make hooks-test` stamps the guards' area all the same. It does so because, with no stamp, the landing refused the push it had
-  just gated. The kept suite's own key stays unmarked, so its next run runs it. `make hooks-changed` writes no stamp in that case.
-- The code also falls short for the page: `make page-check` runs no test since the page's Python tests were deleted, and stamps all the
+- A suite may be kept across a fix-up: green in the lane's red attempt, not run again on the fixed code. The full `make hooks-test` then
+  stamps the guards' area for its own attempt of the lane alone. That attempt's landing may push what it just gated. Every other run
+  finds no stamp, so the next gate runs `make hooks-test`, and the kept suite with it. `make hooks-changed` writes no stamp in that case.
+- The code falls short for the page: `make page-check` runs no test since the page's Python tests were deleted, and stamps all the
   same. Its stamp says that somebody ran the command. A task is filed for it.
 - `make hooks-test` runs for minutes, so it hashes the hook paths before it picks a suite and stamps them only where they hash the same at
   its end. The run stays green, since no suite failed, and says that it wrote no stamp. An edit put back before the suites end is not seen.

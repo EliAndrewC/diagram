@@ -91,6 +91,9 @@
       ],
       "T52": [
         "plan-done/027-T48-T52.md"
+      ],
+      "T03": [
+        "plan-done/028-T03-T03.md"
       ]
     },
     "tasks-done.md": {
@@ -225,6 +228,9 @@
       ],
       "T52": [
         "tasks-done/040-T52-T52.md"
+      ],
+      "T03": [
+        "tasks-done/041-T03-T03.md"
       ]
     }
   },
@@ -255,7 +261,8 @@
       "plan-done/024-T48-T48.md",
       "plan-done/025-T55-T55.md",
       "plan-done/026-T51-T51.md",
-      "plan-done/027-T48-T52.md"
+      "plan-done/027-T48-T52.md",
+      "plan-done/028-T03-T03.md"
     ],
     "tasks-done.md": [
       "tasks-done/001-T11-T36.md",
@@ -295,7 +302,8 @@
       "tasks-done/037-T79-T79.md",
       "tasks-done/038-T51-T51.md",
       "tasks-done/039-T86-T86.md",
-      "tasks-done/040-T52-T52.md"
+      "tasks-done/040-T52-T52.md",
+      "tasks-done/041-T03-T03.md"
     ]
   },
   "bound": 20000

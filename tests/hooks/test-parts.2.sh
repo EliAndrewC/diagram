@@ -308,9 +308,9 @@ check "make hooks-test reads the suites a reach keep's commit selects and hands 
 check "make hooks-test asks --across for a suite that would run, outside HOOKS_ALL, and holds it at the kept key" 'grep -q "\[ -z \"\$(HOOKS_ALL)\" \] && \[ -n \"\$\${L7R_KEPT_ACROSS:-}\" \] && ak=\$\$(HOOKS_REACHED=\"\$\$reached\" \"\$\$root/tests/hooks/hookrun.sh\" --across \"\$\$gitdir\" \"\$\$b\") && kept_at \"\$\${ak%% \*}\"" "$MK"'
 check "make hooks-test marks its held suites at the attempt" 'grep -q "hookrun.sh\" --mark \"\$\$gitdir\" < \"\$\$work/marks\"" "$MK"'
 # repair r259 (batch lane-216, 2026-12-05 20:38Z): the landing's own run kept 35 suites across fix-up 5871c8ef87 and wrote no hooks
-# stamp, so `make land` refused its own push ("hooks: the last green gate ran against DIFFERENT code"). The run keeps the area stamp
-# as `make done` keeps the diagram stamp beside crate checks kept across a fix-up; the suites' own keys stay unmarked at the fixed code
-check "the full run stamps the hooks area beside suites kept across a fix-up, as make done stamps beside kept crate checks" 'grep -q "else said=\"hooks area stamped\"; \[ \"\$\$across\" = 0 \] || said=" "$MK" && ! grep -q "not run on the fixed code; no hooks stamp written" "$MK"'
+# stamp, so `make land` refused its own push ("hooks: the last green gate ran against DIFFERENT code"). The run stamps the area
+# for its own attempt alone (526 T03: a stamp every tree read stood for suites unrun on the fixed code); test-parts.3.sh runs it, and
+# the suites' own keys stay unmarked at the fixed code
 check "... and the correctness tier's HOOKS_OWN run still writes none beside a kept suite" 'grep -q "\[ \"\$\$across\" = 0 \] || why=" "$MK"'
 
 echo "parts.2: $pass passed, $fail failed"

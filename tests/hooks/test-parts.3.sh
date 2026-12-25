@@ -80,6 +80,24 @@ check "a fresh worktree of the same content runs no suite" 'case $out in *"0 gua
 check "... none at all" '[ -z "$(ls "$B" | grep "^runs-")" ]'
 check "... and its own store holds every wording" '[ "$(mk "$B" guard-messages | sed -n "s/^guard-messages: \([0-9]*\) wordings, each reviewed.*/\1/p")" = "$count" ]'
 
+# feature 526 T03: BESIDE A SUITE KEPT ACROSS A FIX-UP THE RUN STAMPS FOR ITS OWN ATTEMPT ALONE. A third tree's suites are green at
+# attempt lane-1-1; its fix-up moves one suite's key; attempt lane-1-2 keeps that suite unrun, and its stamp is that attempt's, so a run
+# told of no attempt runs the suite and stamps for every reader. The gate's launcher here records what it is asked.
+C="$D/c"; git -C "$A" worktree add -q --detach "$C" HEAD
+stamps() { grep '^stamp --write' "$D/stamp-calls"; : > "$D/stamp-calls"; }
+printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "%s/stamp-calls"\n[ "$2" != --key ] || echo k0\nexit 0\n' "$D" > "$C/scripts/gates/l7r-gate.sh"
+mk "$C" hooks-test L7R_LANE_ATTEMPT=lane-1-1 > /dev/null
+check "an attempt that keeps no suite stamps the hooks area for every reader" '[ "$(stamps)" = "stamp --write hooks k0" ]'
+printf '# the fix-up\n' >> "$C/tests/hooks/test-state-sync.sh"
+out=$(mk "$C" hooks-test L7R_LANE_ATTEMPT=lane-1-2 L7R_KEPT_ACROSS="abc1234 lane-1-1 hooks")
+check "a suite kept across the fix-up is not run, and the area is stamped for that attempt alone" '[ "$(runs "$C" state-sync)" = 0 ] && [ "$(stamps)" = "stamp --write hooks k0 --this-attempt" ] && case $out in *"stamped for attempt lane-1-2 alone, 1 kept across a fix-up"*) true ;; *) echo "$out"; false ;; esac'
+mk "$C" hooks-test > /dev/null
+check "the next gate runs the kept suite and stamps for every reader" '[ "$(runs "$C" state-sync)" = 1 ] && [ "$(stamps)" = "stamp --write hooks k0" ]'
+printf '# another fix-up\n' >> "$C/tests/hooks/test-state-sync.sh"
+out=$(mk "$C" hooks-test L7R_KEPT_ACROSS="abc1234 lane-1-1 hooks")
+check "with no attempt named nothing is stamped, and the run says so" 'case $out in *"no hooks stamp written: 1 kept across a fix-up"*) true ;; *) echo "$out"; false ;; esac && [ -z "$(stamps)" ]'
+git -C "$A" worktree remove --force "$C"
+
 # EFFECT (a): B changes a wording and its run names it; A, the old wording, runs; B's wording is still owed
 suite "$B" fx-hooks "a NEW wording of fx, written in the linked tree"
 out=$(mk "$B" hooks-test)

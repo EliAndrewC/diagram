@@ -880,6 +880,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-25",
    "declared": "spec-fidelity"
+  },
+  "### T03 A hooks stamp beside kept suites stands for its own attempt alone": {
+   "sha256": "4438ea5c58cf37d96e1dc7028e48431f0d69d27e819857960dee188ad48b30b3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
+  },
+  "### T03 Approach (checklist part A)": {
+   "sha256": "5ccf83e157c5ed8ed520348f3afaab9e0aaf3019ed98844b0c0e8c7b43939288",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-25",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2259,6 +2271,54 @@
      "summary": "A finding in a file one change alone edited, broken by another change of the snapshot from another file, is still charged on the record",
      "class": "within",
      "why": "The task line asks only about a red of develop's own; this red is another change's, so leaving it narrows nothing the line or FR-001 asks. The plan's 'accepted limit' is not sourced in the bundle."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-25",
+   "blocks": [
+    "### T03 A hooks stamp beside kept suites stands for its own attempt alone",
+    "### T03 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T03-D1",
+     "summary": "Beside a kept suite the hooks stamp is keyed to the attempt; only that attempt's own readers take it, every later gate runs the full suites",
+     "class": "within",
+     "why": "It is what T03's line asks: a stamp no longer stands for suites that did not run, and the landing does not refuse the push it just gated. Keeping suites across a lint fix-up is existing behavior (468 T24 as the plan cites it), not a new exception."
+    },
+    {
+     "id": "T03-D2",
+     "summary": "With no attempt named beside kept suites nothing is stamped and the run says so; with none kept the stamp is unchanged",
+     "class": "within",
+     "why": "The strict side of the rule: no stamp for what did not run, and a full green run still stamps."
+    },
+    {
+     "id": "T03-D3",
+     "summary": "The fault's sentence leaves why.md, the behavior takes its place, history.md takes an entry",
+     "class": "within",
+     "why": "T03's line asks for the sentence to go once the fault is fixed."
+    },
+    {
+     "id": "T03-tests",
+     "summary": "New crate and recipe tests replace the pinned test that held the fault",
+     "class": "within",
+     "why": "The old test pinned the behavior the task removes; the new one covers the red attempt, its fix-up and the next gate."
+    },
+    {
+     "id": "T03-left-engine",
+     "summary": "The same fault in the engine's area and the green-local state is left to S9, landing before 526 T04",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A real defect under the same rule, and RN-259 asks for a rule to be carried through everywhere. But T03's line names only the hooks-test stamp, and the plan claims no exception: it calls this a fault, files it and orders it before the next task, which is the GM's own order (known bugs fixed before the next step). The ruling rests on that order; S9 slipping past T04 would undo it."
+    },
+    {
+     "id": "T03-left-hash-at-end",
+     "summary": "The stamp hashed at the run's end, so a script edited mid-run is stamped unrun, is left to 524 T92, landing before T04",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Same recipe and same rule, but a separate cause from the kept suites T03's line names. It is named as a defect, filed and ordered before the next task, not excepted. The ruling rests on that order; until it lands the checklist's goal 1 is not wholly met."
     }
    ]
   }

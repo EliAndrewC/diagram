@@ -351,14 +351,36 @@ fn kept_keys(root: &Path, area: &Area) -> Option<Vec<String>> {
     )
 }
 
+// The variable naming the attempt a run is part of, `<batch>-<n>` (the lane's; `lane_base/src/ask.rs`).
+const ATTEMPT: &str = "L7R_LANE_ATTEMPT";
+
+// The key as `attempt` alone may read it. A gate that kept suites across a fix-up did not run them on this content, so its green
+// stands for the landing it is part of and for no gate after it, which runs them.
+fn attempt_key(key: &str, attempt: &str) -> String {
+    format!("{key}@{attempt}")
+}
+
+// Whether the stamp's lines `kept` cover `want`: a whole green of that content, or this very attempt's own.
+fn covers(kept: &[String], want: &str, attempt: Option<&str>) -> bool {
+    let own = attempt.map(|a| attempt_key(want, a));
+    kept.iter().any(|k| k == want || own.as_ref() == Some(k))
+}
+
 // `ran` is the key the gate took as it started, for a gate whose run is long enough for a file to change under it: where the content
-// now is another, the stamp would name what no run saw, so none is written.
+// now is another, the stamp would name what no run saw, so none is written. `only` is the attempt the green is kept for, where the
+// gate kept suites unrun; with none it is kept for every reader.
 // PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green
-fn write_stamp(root: &Path, area: &Area, ran: Option<&str>) -> Result<(), String> {
-    let key = area_key(root, area)?;
-    if ran.is_some_and(|k| k != key) {
+fn write_stamp(
+    root: &Path,
+    area: &Area,
+    ran: Option<&str>,
+    only: Option<&str>,
+) -> Result<(), String> {
+    let whole = area_key(root, area)?;
+    if ran.is_some_and(|k| k != whole) {
         return Err(format!("no {} stamp written - a file it covers changed while the gate ran, so the run vouches for neither content\n  fix: run the gate again and leave its files alone till it ends", area.name));
     }
+    let key = only.map_or_else(|| whole.clone(), |a| attempt_key(&whole, a));
     let path = stamp_path(root, area).ok_or("no git directory to record into")?;
     let mut keys = vec![key.clone()];
     keys.extend(
@@ -379,7 +401,7 @@ fn write_stamp(root: &Path, area: &Area, ran: Option<&str>) -> Result<(), String
 // PROCESS: PUSH_NEEDS_GREEN_GATE.unstamped_refused
 // Refuse an area whose gated code changed since `base` with no matching stamp; the lines to print. Code moved out of an area is a
 // change of it.
-fn refusals(root: &Path, base: &str) -> Result<Vec<String>, String> {
+fn refusals(root: &Path, base: &str, attempt: Option<&str>) -> Result<Vec<String>, String> {
     let since = format!("{base}...HEAD");
     let diff = git(root, &["diff", "--no-renames", "--name-only", &since])?;
     let text = String::from_utf8_lossy(&diff).into_owned();
@@ -408,7 +430,7 @@ fn refusals(root: &Path, base: &str) -> Result<Vec<String>, String> {
         let want = area_key(root, area)?;
         match kept {
             None => bad.push(format!("{}: no green gate has been recorded at all ({gate} stamps it)", area.name)),
-            Some(have) if !have.contains(&want) => bad.push(format!("{}: the last green gate ran against DIFFERENT code than you are pushing ({gate} again)", area.name)),
+            Some(have) if !covers(&have, &want, attempt) => bad.push(format!("{}: the last green gate ran against DIFFERENT code than you are pushing ({gate} again)", area.name)),
             Some(_) => {}
         }
     }
@@ -528,10 +550,12 @@ pub fn raw_matches(root: &Path, paths: &mut dyn Read) -> Result<String, String> 
         .collect())
 }
 
-// `l7r-gate stamp --write <area> [<key at the gate's start>] | --fresh <area> | --check <base> | --selftest | --key <area> | --list <area> | --raw-match` (the
+// `l7r-gate stamp --write <area> [<key at the gate's start>] [--this-attempt] | --fresh <area> | --check <base> | --selftest | --key <area> | --list <area> | --raw-match` (the
 // paths on stdin). Each run of the first four leaves its outcome in the usage log; the other three only answer a question.
+// `--this-attempt` keeps the green for the lane attempt [`ATTEMPT`] names alone, and is refused where none is named.
 pub fn cli(args: &[String], top: Option<&Path>, stdin: &mut dyn Read) -> crate::Reply {
-    let reply = answer(args, top, stdin);
+    let attempt = std::env::var(ATTEMPT).ok().filter(|a| !a.trim().is_empty());
+    let reply = answer(args, top, stdin, attempt.as_deref());
     if let (Some(root), Some("--write" | "--fresh" | "--check" | "--selftest")) =
         (top, args.first().map(String::as_str))
     {
@@ -540,7 +564,14 @@ pub fn cli(args: &[String], top: Option<&Path>, stdin: &mut dyn Read) -> crate::
     reply
 }
 
-fn answer(args: &[String], top: Option<&Path>, stdin: &mut dyn Read) -> crate::Reply {
+// PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green
+// PROCESS: PUSH_NEEDS_GREEN_GATE.unstamped_refused
+fn answer(
+    args: &[String],
+    top: Option<&Path>,
+    stdin: &mut dyn Read,
+    attempt: Option<&str>,
+) -> crate::Reply {
     // not a git checkout: the guard is a no-op rather than an obstacle, and nothing can be fresh
     let Some(root) = top else {
         return crate::Reply {
@@ -556,13 +587,13 @@ fn answer(args: &[String], top: Option<&Path>, stdin: &mut dyn Read) -> crate::R
     };
     let area = args.get(1).and_then(|n| area_named(n));
     match (args.first().map(String::as_str), area) {
-        (Some("--write"), Some(area)) => match write_stamp(root, area, args.get(2).map(String::as_str)) {
+        (Some("--write"), Some(area)) => match written(root, area, &args[2..], attempt) {
             Ok(()) => say(String::new(), String::new(), 0),
             Err(why) => say(String::new(), format!("gate-stamp: {why}\n"), 1),
         },
         (Some("--fresh"), Some(area)) => {
             let kept = kept_keys(root, area);
-            let same = kept.is_some_and(|k| area_key(root, area).is_ok_and(|want| k.contains(&want)));
+            let same = kept.is_some_and(|k| area_key(root, area).is_ok_and(|want| covers(&k, &want, attempt)));
             say(String::new(), String::new(), i32::from(!same))
         }
         (Some("--selftest"), _) => selftest_reply(selftest(root)),
@@ -578,7 +609,7 @@ fn answer(args: &[String], top: Option<&Path>, stdin: &mut dyn Read) -> crate::R
             Ok(key) => say(format!("{key}\n"), String::new(), 0),
             Err(why) => say(String::new(), format!("gate-stamp: {why}\n"), 1),
         },
-        (Some("--check"), _) => match refusals(root, args.get(1).map_or_else(|| l7r_gate_core::delta_base::against(root), String::as_str)) {
+        (Some("--check"), _) => match refusals(root, args.get(1).map_or_else(|| l7r_gate_core::delta_base::against(root), String::as_str), attempt) {
             Err(why) => say(String::new(), format!("gate-stamp: {why}\n"), 1),
             Ok(bad) if bad.is_empty() => say(String::new(), String::new(), 0),
             Ok(bad) => {
@@ -586,8 +617,26 @@ fn answer(args: &[String], top: Option<&Path>, stdin: &mut dyn Read) -> crate::R
                 say(String::new(), format!("gate-stamp: refusing to push code that no green gate has seen (docs/process/PUSH_NEEDS_GREEN_GATE/):\n{}gate-stamp: run the named gate at the repository root and push again - it stamps on success.\ngate-stamp: a cohort/sweep regression is NOT covered here; check it separately.\ngate-stamp: escape hatch, with a reason: GATE_STAMP_OK='<why this push is safe>'\n", lines.concat()), 1)
             }
         },
-        _ => say(String::new(), "usage: l7r-gate stamp --write <area> [<key at the gate's start>] | --fresh <area> | --check <base> | --selftest | --key <area> | --list <area> | --raw-match\n".to_owned(), 2),
+        _ => say(String::new(), "usage: l7r-gate stamp --write <area> [<key at the gate's start>] [--this-attempt] | --fresh <area> | --check <base> | --selftest | --key <area> | --list <area> | --raw-match\n".to_owned(), 2),
     }
+}
+
+// `--write`'s words after its area: the key at the gate's start, and `--this-attempt`, which keeps the green for the attempt named.
+fn written(root: &Path, area: &Area, rest: &[String], attempt: Option<&str>) -> Result<(), String> {
+    let only = rest.iter().any(|w| w == "--this-attempt");
+    let ran = rest.iter().find(|w| *w != "--this-attempt");
+    if only && attempt.is_none() {
+        return Err(format!(
+            "no {} stamp written - {ATTEMPT} names no attempt to keep it for",
+            area.name
+        ));
+    }
+    write_stamp(
+        root,
+        area,
+        ran.map(String::as_str),
+        attempt.filter(|_| only),
+    )
 }
 
 // The self-test's verdict as the command's reply.

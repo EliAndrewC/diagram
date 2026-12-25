@@ -118,3 +118,13 @@
 - **Rejected**: a red run, since no suite failed and the push refuses the unstamped area by itself; the starting key stamped whatever the
   tree holds at the end, since a suite that started after the edit ran on other content.
 - **Reopens**: a hook reaches main with no suite run on it, through an edit put back before the suites ended.
+
+## A stamp beside kept suites is its attempt's own (2026-12-25, 526 T03)
+
+- **Weighed**: a full `make hooks-test` stamped the guards' area for every tree, though suites kept across a fix-up had not run on the
+  fixed code. With no stamp at all, the landing had refused the push it had just gated (repair r259).
+- **Taken**: `stamped_on_green` and `unstamped_refused`: such a stamp names the lane's attempt
+  that wrote it, and only a run told of that attempt reads it.
+- **Rejected**: every kept suite run again before the push, which undoes the keep; the push let by on the kept suites' own marks, a
+  second reading of what a stamp says.
+- **Reopens**: a landing refused beside kept suites, its gate and its push told of different attempts.

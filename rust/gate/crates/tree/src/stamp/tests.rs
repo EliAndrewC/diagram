@@ -489,7 +489,12 @@ fn what_git_cannot_answer_refuses_rather_than_passes() {
 #[test]
 fn a_byte_hashed_area_is_a_pattern_and_keeps_the_old_answer_on_the_shared_root() {
     let dir = repo("raw");
-    let bad = answer(&["--raw-match".to_owned()], Some(&dir), &mut &[0xff_u8][..]);
+    let bad = answer(
+        &["--raw-match".to_owned()],
+        Some(&dir),
+        &mut &[0xff_u8][..],
+        None,
+    );
     assert_eq!(bad.code, 1);
     for path in [
         "l7r/diagram/interactive/classes/not-on-disk.py",
@@ -588,14 +593,21 @@ fn outside_a_repository_it_stands_aside_and_nothing_is_fresh() {
     );
     assert_eq!(cli(&owned(&[]), None, &mut &b""[..]).code, 0);
     assert_eq!(
-        answer(&owned(&["--nonsense"]), Some(Path::new(".")), &mut &b""[..]).code,
+        answer(
+            &owned(&["--nonsense"]),
+            Some(Path::new(".")),
+            &mut &b""[..],
+            None
+        )
+        .code,
         2
     );
     assert_eq!(
         answer(
             &owned(&["--write", "no-area"]),
             Some(Path::new(".")),
-            &mut &b""[..]
+            &mut &b""[..],
+            None
         )
         .code,
         2
@@ -616,7 +628,7 @@ fn the_self_test_passes_on_the_real_id_and_fails_on_a_wrong_row() {
     ];
     let failed = selftest_in(&scratch, &dir, &rows);
     assert_eq!(failed, Err("moved".to_owned()));
-    let ok = answer(&["--selftest".to_owned()], Some(&dir), &mut &b""[..]);
+    let ok = answer(&["--selftest".to_owned()], Some(&dir), &mut &b""[..], None);
     assert_eq!(ok.code, 0);
     let refused = selftest_reply(Err("why".to_owned()));
     assert_eq!(
@@ -671,4 +683,49 @@ fn in_the_new_layout_every_tree_keeps_its_stamps_in_the_checkout_s_common_direct
         stamp_path(&real, diagram),
         Some(crate::layout_world::common(&real).join("gate-green-diagram"))
     );
+}
+
+// A green that left suites unrun on its content is read by the attempt that wrote it, so its landing's push goes; every other attempt,
+// and a run of no attempt, gates again. A whole green of the content, written later, is read by all.
+// Asserts PUSH_NEEDS_GREEN_GATE.stamped_on_green.
+// Asserts PUSH_NEEDS_GREEN_GATE.unstamped_refused.
+#[test]
+fn a_stamp_for_one_attempt_is_read_by_no_other() {
+    let dir = repo("attempt");
+    put(&dir, "pool/a.json", "x = 1\n");
+    commit(&dir);
+    git(&dir, &["branch", "base"]);
+    put(&dir, "pool/a.json", "x = 2\n");
+    commit(&dir);
+    let at = |args: &[&str], attempt: Option<&str>| {
+        let owned: Vec<String> = args.iter().map(|s| (*s).to_owned()).collect();
+        answer(&owned, Some(&dir), &mut &b""[..], attempt)
+    };
+    let write = ["--write", "diagram", "--this-attempt"];
+    let unnamed = at(&write, None);
+    assert_eq!(unnamed.code, 1);
+    assert!(unnamed.stderr.contains("L7R_LANE_ATTEMPT names no attempt"));
+    let moved = at(
+        &["--write", "diagram", "another", "--this-attempt"],
+        Some("lane-1-2"),
+    );
+    assert_eq!(moved.code, 1);
+    assert!(moved.stderr.contains("changed while the gate ran"));
+    assert!(!common(&dir).join("gate-green-diagram").exists());
+
+    assert_eq!(at(&write, Some("lane-1-2")).code, 0);
+    let codes = |attempt: Option<&str>| {
+        (
+            at(&["--fresh", "diagram"], attempt).code,
+            at(&["--check", "base"], attempt).code,
+        )
+    };
+    assert_eq!(codes(Some("lane-1-2")), (0, 0));
+    assert_eq!(codes(Some("lane-1-3")), (1, 1));
+    assert_eq!(codes(None), (1, 1));
+
+    put(&dir, "pool/a.json", "x = 3\n");
+    assert_eq!(codes(Some("lane-1-2")), (1, 1));
+    assert_eq!(at(&["--write", "diagram"], Some("lane-1-3")).code, 0);
+    assert_eq!(codes(None), (0, 0));
 }
