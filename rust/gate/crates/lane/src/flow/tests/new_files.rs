@@ -169,3 +169,68 @@ fn a_changed_spec_plan_and_task_each_reach_develop_as_they_are_filed() {
     assert!(w.promote());
     assert_eq!(code(DEVELOP), "");
 }
+
+// A CLOSE FILED WHILE A BATCH RUNS: the feature's report went to `staging` beside a ledger row before the snapshot, and its close comes
+// during the check. It is on `develop` at once, report and all, and the batch's green is promoted over it.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.move_laid_whole, FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
+#[test]
+fn a_feature_closed_while_a_batch_runs_is_on_develop_at_once_and_the_batch_is_promoted() {
+    let (w, _) = two_trees("flow-close-during");
+    let [open, closed] = ["open", "closed"].map(|f| format!("specs/{f}/features/901-old"));
+    let spec = super::SPEC_MD.replace("900", "901");
+    let start = w.tip(DEVELOP);
+    committed(
+        &w.coordinator,
+        &start,
+        &vec![(format!("{open}/spec.md"), spec.clone())],
+    );
+    let at = git(&w.coordinator, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &at]);
+    git(&w.root, &["update-ref", DEVELOP, &at]);
+    let files = vec![
+        (
+            format!("{open}/report.md"),
+            "# Report\n\nDone.\n".to_owned(),
+        ),
+        (
+            "docs/records/review-ledger/2026-12.md".to_owned(),
+            "| a row |\n".to_owned(),
+        ),
+    ];
+    committed(&w.coordinator, &at, &files);
+    let said = file_committed(&w.coordinator, None);
+    assert!(
+        said.stdout
+            .contains("not put onto develop at once: it carries"),
+        "{said:?}"
+    );
+    handed(&w.hand_in());
+    let under =
+        |rev: &str, home: &str| git(&w.root, &["ls-tree", "-r", rev, "--", &format!("{home}/")]);
+    let close = || {
+        git(&w.coordinator, &["checkout", "-q", "--detach", STAGING]);
+        std::fs::create_dir_all(w.coordinator.join("specs/closed/features")).unwrap();
+        git(&w.coordinator, &["mv", &open, &closed]);
+        put(
+            &w.coordinator,
+            &format!("{closed}/spec.md"),
+            &spec.replace("**Status**: Draft", "**Status**: Withdrawn - no need"),
+        );
+        git(&w.coordinator, &["add", &closed]);
+        git(&w.coordinator, &["commit", "-qm", "901 closed"]);
+        let said = file_committed(&w.coordinator, None);
+        assert!(
+            said.stdout.contains("so put onto develop at once"),
+            "{said:?}"
+        );
+        assert_eq!(under(DEVELOP, &open), "");
+        assert!(under(DEVELOP, &closed).contains("report.md"));
+    };
+    assert!(w.promote_during(&close));
+    assert_eq!(
+        git(&w.root, &["show", &format!("{DEVELOP}:{WORK}")]),
+        "the flow's work"
+    );
+    assert_eq!(git(&w.root, &["diff", "--name-only", DEVELOP, STAGING]), "");
+    assert_eq!(under(DEVELOP, &closed), under(STAGING, &closed));
+}

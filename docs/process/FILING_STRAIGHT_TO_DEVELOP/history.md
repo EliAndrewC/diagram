@@ -114,3 +114,20 @@
 - **Rejected**: a tick laid at once: 489 T95's ground holds still. It compiles nothing at the promotion either.
 - **Taken**: `specs_alone_laid_at_once`, in place of `new_files_laid_at_once`; `waits_where_it_would_break` with the grounds an edit has.
 - **Reopens**: a batch refused for a spec file that a filing edited on `develop`.
+
+## A close goes at once (2026-12-25, S1644)
+
+- **Weighed**: a filing that moves a feature left to the promotion, as 498 T10 had it; its files judged one by one; or the feature's folder
+  laid whole, with a commit that holds code as the one ground.
+- **Rejected**: left to the promotion: 27 features closed on `staging` stood open on `develop` behind code batches, one of which had failed
+  after 39 minutes. The GM: "I don't see any additional closed features since the last time I checked. What's the hold-up with that?"
+  (S1644's title). On 2026-12-19 he had thought that "updating an existing feature in some way other than adding a new task probably does
+  need to go through staging", to prevent merge conflicts (`F498/request.md`); a folder laid whole meets none.
+- **Rejected**: file by file: 20 of the 27 were filings of their own and each was held by the ground of a file taken away. With that ground
+  alone gone, 15 would have met the next, a file that `develop` lacks or holds in an older state.
+- **Rejected**: the folder alone: a close can hand its open tasks to standalone ones, as S1566 did for five features, and `develop` would have
+  them nowhere until the promotion.
+- **Rejected**: every feature that still waits laid by the next filing, whoever's: it would put one hand-in's work there through another's.
+- **Taken**: `move_laid_whole`, for a hand-in's closes too. A running batch's green is kept over such a move, in
+  `green_promoted_over_filings`: a test showed git stop on it.
+- **Reopens**: a feature closed on `develop` whose work is not there, or a green lost to a move.

@@ -11,6 +11,14 @@
     },
     {
       "file": "rust/gate/crates/land_filing/src/fast_track.rs",
+      "citation": "// PROCESS: FILING_STRAIGHT_TO_DEVELOP.move_laid_whole"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/fast_track.rs",
+      "citation": "// PROCESS: FILING_STRAIGHT_TO_DEVELOP.move_laid_whole"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/fast_track.rs",
       "citation": "// PROCESS: FILING_STRAIGHT_TO_DEVELOP.own_change_alone"
     },
     {
@@ -24,6 +32,10 @@
     {
       "file": "rust/gate/crates/land_filing/src/fast_track.rs",
       "citation": "// PROCESS: FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/fast_track/moves.rs",
+      "citation": "// PROCESS: FILING_STRAIGHT_TO_DEVELOP.move_laid_whole"
     },
     {
       "file": "rust/gate/crates/land_filing/src/fast_track/refs.rs",
@@ -48,6 +60,7 @@
     "docs/process/FILING_REPLAYED_NEVER_MERGED/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/CLAUDE.md",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
+    "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/why.md",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
@@ -55,14 +68,17 @@
     "docs/process/feature-work/part-1.md",
     "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/land_filing/src/fast_track.rs",
+    "rust/gate/crates/land_filing/src/fast_track/moves.rs",
     "rust/gate/crates/land_filing/src/fast_track/refs.rs",
     "rust/gate/crates/land_filing/src/fast_track/specs_alone.rs",
     "rust/gate/crates/land_filing/src/fast_track/tests.rs",
     "rust/gate/crates/land_filing/src/fast_track/tests/archive.rs",
+    "rust/gate/crates/land_filing/src/fast_track/tests/moves.rs",
     "rust/gate/crates/land_filing/src/fast_track/tests/refs.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/develop.rs",
     "rust/gate/crates/lane/src/flow/tests/new_files.rs",
     "rust/gate/crates/lane/src/flow/tests/promotion.rs",
+    "rust/gate/crates/lane/src/flow/tests/shelved.rs",
     "rust/gate/crates/lane_tier/src/snapshot/kept.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/edges.rs"
   ],
@@ -74,6 +90,14 @@
     {
       "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/history.md",
       "name": "S1524"
+    },
+    {
+      "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/history.md",
+      "name": "S1566"
+    },
+    {
+      "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/history.md",
+      "name": "S1644"
     },
     {
       "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/history.md",
@@ -161,6 +185,10 @@
     },
     {
       "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/ident.json",
+      "name": "rust/gate/crates/lane/src/flow/tests/shelved.rs"
+    },
+    {
+      "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/edges.rs"
     }
   ],
@@ -175,6 +203,10 @@
     },
     {
       "file": "rust/gate/crates/land_filing/src/fast_track.rs",
+      "rule": "FILING_STRAIGHT_TO_DEVELOP.move_laid_whole"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/fast_track.rs",
       "rule": "FILING_STRAIGHT_TO_DEVELOP.own_change_alone"
     },
     {
@@ -184,6 +216,10 @@
     {
       "file": "rust/gate/crates/land_filing/src/fast_track.rs",
       "rule": "FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/fast_track/moves.rs",
+      "rule": "FILING_STRAIGHT_TO_DEVELOP.move_laid_whole"
     },
     {
       "file": "rust/gate/crates/land_filing/src/fast_track/refs.rs",
@@ -218,6 +254,22 @@
       "rule": "FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings"
     },
     {
+      "file": "rust/gate/crates/land_filing/src/fast_track/tests/moves.rs",
+      "rule": "FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/fast_track/tests/moves.rs",
+      "rule": "FILING_STRAIGHT_TO_DEVELOP.move_laid_whole"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/fast_track/tests/moves.rs",
+      "rule": "FILING_STRAIGHT_TO_DEVELOP.own_change_alone"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/fast_track/tests/moves.rs",
+      "rule": "FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break"
+    },
+    {
       "file": "rust/gate/crates/land_filing/src/fast_track/tests/refs.rs",
       "rule": "FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings"
     },
@@ -232,6 +284,14 @@
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/develop.rs",
       "rule": "FILING_STRAIGHT_TO_DEVELOP.specs_alone_laid_at_once"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/new_files.rs",
+      "rule": "FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/new_files.rs",
+      "rule": "FILING_STRAIGHT_TO_DEVELOP.move_laid_whole"
     },
     {
       "file": "rust/gate/crates/lane/src/flow/tests/new_files.rs",
@@ -244,6 +304,10 @@
     {
       "file": "rust/gate/crates/lane/src/flow/tests/promotion.rs",
       "rule": "FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/shelved.rs",
+      "rule": "FILING_STRAIGHT_TO_DEVELOP.move_laid_whole"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/kept.rs",

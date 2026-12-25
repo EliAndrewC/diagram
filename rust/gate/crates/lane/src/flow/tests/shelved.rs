@@ -8,7 +8,7 @@ use std::rc::Rc;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_land_carry::eject_revert::{eject, Ejection};
 
-use super::{handed, World, SPEC, STAGING, WORK};
+use super::{handed, World, DEVELOP, SPEC, STAGING, WORK};
 
 const OPEN: &str = "specs/open/features/900-flow";
 const CLOSED: &str = "specs/closed/features/900-flow";
@@ -65,6 +65,49 @@ fn a_hand_in_that_closes_its_feature_moves_it_and_its_ejection_brings_it_back() 
     assert!(!all.contains(CLOSED), "{all}");
     let tasks = git(&w.root, &["show", &format!("{STAGING}:{OPEN}/tasks.md")]);
     assert!(tasks.contains("- [ ] T01"), "{tasks}");
+}
+
+// THE LAST BOX TICKED BY A HAND-IN WITH NO CODE, trees starting at `develop`: the feature is closed there at once, with no promotion; the same
+// hand-in with a file of code leaves it open there, its reply naming the commit.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.move_laid_whole.
+#[test]
+fn a_hand_in_with_no_code_that_closes_its_feature_closes_it_on_develop_too() {
+    for code in [false, true] {
+        let w = world("flow-shelved-develop");
+        git(&w.root, &["update-ref", DEVELOP, STAGING]);
+        let by = l7r_lane::tiers::By {
+            why: "the flow test starts trees at develop",
+            who: "t",
+            utc: "2026-12-25T00:00:00Z",
+        };
+        let clone = l7r_lane_facts::knobs::clone_of(&w.common);
+        l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
+        put(&w.tree, &format!("{OPEN}/answers.md"), "# Answers\n");
+        let said = if code {
+            w.hand_in()
+        } else {
+            let msg = "900 T01: the answers\n\nDecisions: none";
+            let var = |name: &str| (if name == "MSG" { msg } else { "" }).to_owned();
+            l7r_gate_land::hand_in_with(&["T01".to_owned(), "900".to_owned()], &w.tree, &var)
+        };
+        handed(&said);
+        let there = git(
+            &w.root,
+            &["ls-tree", "-r", "--name-only", DEVELOP, "specs/"],
+        );
+        assert_eq!(
+            there.contains(&format!("{CLOSED}/answers.md")),
+            !code,
+            "{there}"
+        );
+        assert_eq!(there.contains(OPEN), code, "{there}");
+        let want = if code {
+            format!("(900 T01: the flow's work) changed it together with {WORK}")
+        } else {
+            "hand-in: files under specs/ alone, so put onto develop at once".to_owned()
+        };
+        assert!(said.stdout.contains(&want), "{}", said.stdout);
+    }
 }
 
 // The commands a filing starts that closes feature 900 with `parts` parts in its archive, which move with it.

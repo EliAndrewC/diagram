@@ -45,6 +45,7 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/land_filing/src/fast_track/tests/moves.rs", "why": "a feature moved onto develop by a filing or a hand-in, FILING_STRAIGHT_TO_DEVELOP's rules"},
     {
       "tests": "rust/gate/crates/land_base/src/tests.rs",
       "why": "the crate's git helpers, scratch trees and fixtures; the spared staged path is stated where it is asserted"

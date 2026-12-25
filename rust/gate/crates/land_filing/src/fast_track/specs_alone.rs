@@ -2,7 +2,7 @@
 // `specs/` (`rustc_base`'s `under`), so the promotion has nothing to say of such a filing that its own checks have not said.
 //
 // Such a filing waits all the same where:
-// - it takes a file away: a close or a reopening moves a feature between the folders;
+// - it takes a file away. A feature moved between the folders, a close or a reopening, is judged by itself, whole (`moves.rs`);
 // - `develop` lacks a file it edits, or holds one it adds: that file's own filing or removal is on `staging` alone;
 // - a feature it adds a file to stands elsewhere on `develop` or not at all: the file would make a second directory of it;
 // - a new feature's directory is added where the layouts of `specs/` differ, the move of it being on `staging` alone: no one path is right
@@ -14,7 +14,7 @@
 
 use std::path::Path;
 
-use l7r_records::features::lookup::{self, At, Feature, Folder, Unit, Which};
+use l7r_records::features::lookup::{self, Feature, Folder, Unit};
 use l7r_records::features::task_file;
 use l7r_records::features::tasks::{all_text_at, ticked_ids};
 
@@ -22,10 +22,10 @@ use super::super::branches::STAGING;
 use super::super::carry::tasks_md;
 use super::super::taken_ids::{features, number};
 use super::super::unfinished::merge_tree;
-use super::{commit, must, refs::regenerated, spec_files};
+use super::{commit, moves::Move, must, refs::regenerated, spec_files};
 
-// The files that the filing `tip`..`to` adds or edits, for `develop` at `d` to take, the idents' `refs.json` aside: `Ok(Err)` says why it
-// waits.
+// The files that the filing `tip`..`to` adds or edits, for `develop` at `d` to take, the idents' `refs.json` and the features it moves
+// (`moves`) aside: `Ok(Err)` says why it waits. `homes` are the features of `tip` and of `d`.
 //
 // # Errors
 // A git call that fails, or a revision that cannot be read.
@@ -34,12 +34,14 @@ use super::{commit, must, refs::regenerated, spec_files};
 pub(super) fn files(
     tree: &Path,
     [tip, d, to]: [&str; 3],
+    homes: [&[Feature]; 2],
+    moves: &[Move],
 ) -> Result<Result<Vec<String>, String>, String> {
     let said = must(tree, &["diff", "--no-renames", "--name-status", tip, to])?;
     let changed: Vec<(&str, &str)> = said
         .lines()
         .filter_map(|l| l.split_once('\t'))
-        .filter(|(_, path)| !regenerated(path))
+        .filter(|(_, path)| !regenerated(path) && !moves.iter().any(|m| m.holds(path)))
         .collect();
     if let Some((_, path)) = changed.iter().find(|(_, p)| !p.starts_with("specs/")) {
         return Ok(Err(format!(
@@ -53,19 +55,21 @@ pub(super) fn files(
         return Ok(Ok(Vec::new()));
     }
     // read over a feature's every list, since a filing's roll-over moves a box it finds ticked out of tasks.md
-    for dir in features(tree, tip, to)? {
-        let before = ticked_ids(&all_text_at(tree, tip, &dir));
-        let after = ticked_ids(&all_text_at(tree, to, &dir));
+    let listed = features(tree, tip, to)?;
+    for dir in listed
+        .iter()
+        .filter(|d| !moves.iter().any(|m| m.name == **d))
+    {
+        let before = ticked_ids(&all_text_at(tree, tip, dir));
+        let after = ticked_ids(&all_text_at(tree, to, dir));
         if let Some(first) = after.difference(&before).next() {
-            return Ok(Err(format!("it ticks {} {first}", number(&dir))));
+            return Ok(Err(format!("it ticks {} {first}", number(dir))));
         }
     }
-    let held = |rev| lookup::features(At::Rev(tree, rev), Which::All);
-    let homes = [held(tip)?, held(d)?];
     let mut files = Vec::new();
     for (how, path) in changed {
         let waits = if how == "A" {
-            kept_off([&homes[0], &homes[1]], path).or_else(|| stands(tree, d, path))
+            kept_off(homes, path).or_else(|| stands(tree, d, path))
         } else {
             edit_waits(tree, [tip, d], path)
         };

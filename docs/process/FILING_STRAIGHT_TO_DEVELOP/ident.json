@@ -23,6 +23,7 @@
   "untested_by_design": [
     {"tests": "rust/gate/crates/land_filing/src/fast_track/tests.rs", "why": "a git call that fails, the direct route's tick, and how two copies of a spec file, an archive part or a list are merged on a tree, the carry's rules, which no rule of this card states"},
     {"tests": "rust/gate/crates/land_filing/src/fast_track/tests/", "why": "how two copies of a spec file, an archive part or a list are merged on a tree, the carry's rules, which no rule of this card states"},
+    {"tests": "rust/gate/crates/lane/src/flow/tests/shelved.rs", "why": "a feature's move between the folders on staging, its ejection and what a filing of it starts, not what develop takes"},
     {"tests": "rust/gate/crates/lane/src/flow/tests/promotion.rs", "why": "the promotion's other walks: ejections, repairs, the critical path and who a red is blamed on, not a promotion over a filing"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/edges.rs", "why": "the promotion's other edges: ejections, reverts, a bisection and errors, not a promotion over a filing"}
   ]

@@ -4,15 +4,18 @@
 //
 // [`filed`] runs once `make file-staged` has moved `staging` from `tip` to `to`. Where that move holds files under `specs/` alone
 // (`specs_alone.rs`), what it does to them is merged onto `develop`'s tip, a commit of its own: a new file as it stands, an edit where it
-// merges cleanly.
+// merges cleanly. A feature it moves between the open and the closed folder goes whole (`moves.rs`).
 // `staging` takes the commit by a merge first, so that `staging` always holds `develop`, and then `develop` is moved onto it by the swap.
 //
-// `develop` stays as it stood, and one line says that the filing waits for the promotion, where:
-// - the filing carries a file outside `specs/`, takes one away, or finishes a task;
+// Each feature's move, and the rest of the filing, is a part of its own: one that waits holds no other back, and is said. A part waits
+// for the promotion where:
+// - it carries a file outside `specs/`, takes one away, or finishes a task, or is a move with a ground of its own (`moves.rs`);
 // - `develop` cannot take what it adds or edits as the file of the same task or feature, or not cleanly (`specs_alone.rs`);
-// - `staging` does not hold `develop`, which a move of it by hand leaves so, or cannot take the laid commit;
 // - it would put a second task line there for one id;
-// - the landing's first pass would refuse `develop` for it (`file_staged::refused_on_develop`);
+// - the landing's first pass would refuse `develop` for it (`file_staged::refused_on_develop`).
+//
+// The whole filing waits, and `develop` stays as it stood, where:
+// - `staging` does not hold `develop`, which a move of it by hand leaves so, or cannot take the laid commit;
 // - the swap was lost past [`TAKE_TRIES`]. Lost to another filing made at the same moment, it is asked again on the tip that stands.
 //
 // `make file-staged` commits, beside a change, the `refs.json` of each ident the change touched. Such a file ([`regenerated`]) does not
@@ -36,6 +39,7 @@ use std::path::Path;
 use super::branches::{self, short, Swap, DEVELOP, STAGING};
 use super::take_main::TAKE_TRIES;
 use super::unfinished::{git, lines};
+use l7r_records::features::lookup::Feature;
 use refs::regenerated;
 
 // Whether `path` is spec-only: under `specs/` or `docs/process/audits/`, or another of the coordinator's own files
@@ -135,11 +139,12 @@ pub enum Track {
     Silent,
     // Not taken: the filing waits for the correctness tier's promotion, and why.
     Waits(String),
-    // `develop` moved `from` -> `to`, and `staging` stands at `staging`.
+    // `develop` moved `from` -> `to`, and `staging` stands at `staging`. `held` is why each part not laid waits for the promotion.
     Moved {
         from: String,
         to: String,
         staging: String,
+        held: Vec<String>,
     },
 }
 
@@ -150,7 +155,13 @@ impl Track {
         match self {
             Self::Silent => String::new(),
             Self::Waits(why) => format!("file-staged: not put onto develop at once: {why} - its tasks wait for the correctness tier to promote {STAGING} (468 T186)\n"),
-            Self::Moved { from, to, .. } => format!("file-staged: files under specs/ alone, so put onto develop at once, {} -> {}: its tasks are offered now\n", short(from), short(to)),
+            Self::Moved { from, to, held, .. } => {
+                let mut said = format!("file-staged: files under specs/ alone, so put onto develop at once, {} -> {}: its tasks are offered now\n", short(from), short(to));
+                for why in held {
+                    said.push_str(&format!("file-staged: not put onto develop with them: {why} - it waits for the correctness tier to promote {STAGING} (468 T186)\n"));
+                }
+                said
+            }
         }
     }
 }
@@ -160,9 +171,32 @@ impl Track {
 // # Errors
 // A git call that fails.
 // PROCESS: FILING_STRAIGHT_TO_DEVELOP.specs_alone_laid_at_once
+// PROCESS: FILING_STRAIGHT_TO_DEVELOP.move_laid_whole
 // PROCESS: FILING_STRAIGHT_TO_DEVELOP.own_change_alone
 // PROCESS: FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break
 pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
+    track(tree, What::Filing, tip, to)
+}
+
+// The features that a hand-in, which moved `staging` from `tip` to `to`, closed or opened, put onto `develop` at once as a filing's are
+// (`moves.rs`): one that holds no code can close a feature, and one that holds code leaves the move waiting. Nothing else of a hand-in
+// goes with them but the standalone tasks they leave.
+//
+// # Errors
+// A git call that fails.
+// PROCESS: FILING_STRAIGHT_TO_DEVELOP.move_laid_whole
+pub fn handed_in(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
+    track(tree, What::HandIn, tip, to)
+}
+
+// What moved `staging`: all of a filing is asked, of a hand-in the features it moves alone.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum What {
+    Filing,
+    HandIn,
+}
+
+fn track(tree: &Path, what: What, tip: &str, to: &str) -> Result<Track, String> {
     let common = super::common_dir(tree)?;
     if !matches!(
         l7r_lane::tiers::start_base(&common),
@@ -174,7 +208,7 @@ pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
         let Some(d) = branches::tip(tree, DEVELOP)? else {
             return Ok(Track::Silent);
         };
-        if let Some(track) = tried(tree, [tip, &d, to])? {
+        if let Some(track) = tried(tree, what, [tip, &d, to])? {
             return Ok(track);
         }
     }
@@ -184,8 +218,8 @@ pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
     )))
 }
 
-// [`filed`] tried on `develop`'s tip `d`: none where another writer moved `develop` as its swap was made.
-fn tried(tree: &Path, [tip, d, to]: [&str; 3]) -> Result<Option<Track>, String> {
+// [`track`] tried on `develop`'s tip `d`: none where another writer moved `develop` as its swap was made.
+fn tried(tree: &Path, what: What, [tip, d, to]: [&str; 3]) -> Result<Option<Track>, String> {
     let waits = |why: String| Ok(Some(Track::Waits(why)));
     // read after `develop`: another filing moves `staging` first, so what stands now holds the `develop` it moved
     let now = branches::tip(tree, STAGING)?.unwrap_or_default();
@@ -196,33 +230,57 @@ fn tried(tree: &Path, [tip, d, to]: [&str; 3]) -> Result<Option<Track>, String> 
             short(d)
         ));
     }
-    let files = match specs_alone::files(tree, [tip, d, to])? {
-        Ok(files) => files,
-        Err(why) => return waits(why),
+    let homes = [moves::held(tree, tip)?, moves::held(tree, d)?];
+    let moving = moves::of(&homes[0], &moves::held(tree, to)?);
+    let (mut ready, mut held) = (Vec::new(), Vec::new());
+    for m in &moving {
+        match moves::ready(tree, [d, to], &homes[1], m)? {
+            Ok(m) => ready.push(m),
+            Err(why) => held.push(why),
+        }
+    }
+    let mut rest = None;
+    if what == What::Filing {
+        match rest_of(tree, [tip, d, to], [&homes[0], &homes[1]], &moving)? {
+            Ok(of) => rest = of,
+            Err(why) => held.push(why),
+        }
+    }
+    if rest.is_none() && ready.is_empty() {
+        return Ok(Some(if held.is_empty() {
+            Track::Silent
+        } else {
+            Track::Waits(held.join("; "))
+        }));
+    }
+    let mut judged = fit(tree, [d, to], rest.as_deref(), &ready)?;
+    // refused together: each part is asked by itself, and those that stand are asked once more together
+    if judged.is_err() && ready.len() + usize::from(rest.is_some()) > 1 {
+        let mut stand = Vec::new();
+        for m in ready {
+            match fit(tree, [d, to], None, std::slice::from_ref(&m))? {
+                Ok(_) => stand.push(m),
+                Err(why) => held.push(m.waits(&why)),
+            }
+        }
+        if rest.is_some() {
+            if let Err(why) = fit(tree, [d, to], rest.as_deref(), &[])? {
+                held.push(why);
+                rest = None;
+            }
+        }
+        if rest.is_none() && stand.is_empty() {
+            return waits(held.join("; "));
+        }
+        judged = fit(tree, [d, to], rest.as_deref(), &stand)?;
+    }
+    let f = match judged {
+        Ok(f) => f,
+        Err(why) => {
+            held.push(why);
+            return waits(held.join("; "));
+        }
     };
-    if files.is_empty() {
-        return Ok(Some(Track::Silent));
-    }
-    let of = match specs_alone::merged(tree, [tip, d, to], &files)? {
-        Ok(of) => of,
-        Err(why) => return waits(why),
-    };
-    let f = laid(tree, d, to, &of)?;
-    let taken = super::taken_ids::introduced(tree, d, &f)?;
-    if !taken.is_empty() {
-        return waits(format!(
-            "it would put a task id on a second task line on develop: {}",
-            taken.join("; ")
-        ));
-    }
-    // what the landing's first pass would refuse of `develop` for this move, asked of the commit laid there, which `staging`'s
-    // own judgment of the filing (`file_staged/held.rs`) does not read: a review or a verdict it leaned on may stand on `staging` alone
-    let refused = super::file_staged::refused_on_develop(tree, d, &f)?;
-    if !refused.is_empty() {
-        return waits(format!(
-            "the landing's first pass would refuse develop for it: {refused}"
-        ));
-    }
     let staging = match under_staging(tree, &f, &[to])? {
         Ok(s) => s,
         Err(why) => return waits(why),
@@ -232,7 +290,52 @@ fn tried(tree: &Path, [tip, d, to]: [&str; 3]) -> Result<Option<Track>, String> 
         from: d.to_owned(),
         to: f,
         staging,
+        held,
     }))
+}
+
+// The tree of `develop` at `d` with what the filing holds beside the features it moves: none where it holds nothing else, `Ok(Err)` why
+// that part waits.
+fn rest_of(
+    tree: &Path,
+    [tip, d, to]: [&str; 3],
+    homes: [&[Feature]; 2],
+    moving: &[moves::Move],
+) -> Result<Result<Option<String>, String>, String> {
+    match specs_alone::files(tree, [tip, d, to], homes, moving)? {
+        Ok(files) if files.is_empty() => Ok(Ok(None)),
+        Ok(files) => Ok(specs_alone::merged(tree, [tip, d, to], &files)?.map(Some)),
+        Err(why) => Ok(Err(why)),
+    }
+}
+
+// The commit on `d` that holds `rest` (`develop`'s own tree where none) with `ready` moved there, or why `develop` would be wrong or
+// refused with it.
+fn fit(
+    tree: &Path,
+    [d, to]: [&str; 2],
+    rest: Option<&str>,
+    ready: &[moves::Move],
+) -> Result<Result<String, String>, String> {
+    let own = format!("{d}^{{tree}}");
+    let of = moves::made(tree, rest.unwrap_or(&own), to, ready)?;
+    let f = laid(tree, d, to, &of)?;
+    let taken = super::taken_ids::introduced(tree, d, &f)?;
+    if !taken.is_empty() {
+        return Ok(Err(format!(
+            "it would put a task id on a second task line on develop: {}",
+            taken.join("; ")
+        )));
+    }
+    // what the landing's first pass would refuse of `develop` for this move, asked of the commit laid there, which `staging`'s
+    // own judgment of the filing (`file_staged/held.rs`) does not read: a review or a verdict it leaned on may stand on `staging` alone
+    let refused = super::file_staged::refused_on_develop(tree, d, &f)?;
+    if refused.is_empty() {
+        return Ok(Ok(f));
+    }
+    Ok(Err(format!(
+        "the landing's first pass would refuse develop for it: {refused}"
+    )))
 }
 
 // The commit on `d` that holds the tree `of`, the filing `to` merged there, and the idents' lists written with it.
@@ -319,7 +422,8 @@ pub fn promote(
                 return Ok(Err(Unmoved::Moved(now)));
             }
             // PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike
-            let of = match refs::merged(tree, green, &now)? {
+            let ours = moves::before_merge(tree, green, &now)?;
+            let of = match refs::merged(tree, &ours, &now)? {
                 Ok(of) => of,
                 Err(why) => return Ok(Err(Unmoved::Conflict { stands: now, why })),
             };
@@ -343,6 +447,7 @@ pub fn promote(
     Ok(Err(Unmoved::Moved(now)))
 }
 
+mod moves;
 mod refs;
 mod spec_files;
 mod specs_alone;

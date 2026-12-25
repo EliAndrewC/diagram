@@ -268,7 +268,7 @@ fn a_filing_that_is_not_specs_alone_or_does_not_lay_cleanly_waits_whole_and_says
         assert!(said.contains(&whole), "{path}: {said}");
         assert_eq!(git(&root, &["rev-parse", DEVELOP]), d);
     }
-    // a file taken away, as a close takes them
+    // a file taken away, its feature standing
     git(&root, &["checkout", "-q", "--detach", &tip]);
     git(&root, &["rm", "-q", nine]);
     git(&root, &["commit", "-qm", "S9 gone"]);
@@ -891,6 +891,7 @@ mod archived_box;
 mod archived_section;
 // A criss-cross's plan read against its real bases.
 mod crossed;
+mod moves;
 mod refs;
 // A box develop rolled into a part.
 mod rolled;

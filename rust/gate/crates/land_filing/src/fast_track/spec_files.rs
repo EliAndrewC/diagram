@@ -278,6 +278,38 @@ pub(super) fn with_files(
     indexed(tree, &index, &["write-tree"])
 }
 
+// The tree `of` with each directory of `homes`, `[from, into]`, taken out at both paths and put in at `into` as `at` has it, by a scratch
+// index: directories whole, since a feature's folder holds up to 200 files.
+pub(super) fn moved(
+    tree: &Path,
+    of: &str,
+    at: &str,
+    homes: &[[&str; 2]],
+) -> Result<String, String> {
+    let dir = l7r_os::tempdir::TempDir::new("l7r-land-under-staging");
+    let index = dir.path().join("index");
+    indexed(tree, &index, &["read-tree", of])?;
+    for [from, into] in homes {
+        // -f: the scratch index is no copy of the work tree, which git would else compare it with
+        let out = [
+            "rm",
+            "-r",
+            "-f",
+            "-q",
+            "--cached",
+            "--ignore-unmatch",
+            "--",
+            from,
+            into,
+        ];
+        indexed(tree, &index, &out)?;
+        let prefix = format!("--prefix={into}/");
+        let whole = format!("{at}:{into}");
+        indexed(tree, &index, &["read-tree", &prefix, &whole])?;
+    }
+    indexed(tree, &index, &["write-tree"])
+}
+
 // One conflicted path of a merge-tree: its mode and its stages' blobs.
 struct Conflicted {
     path: String,

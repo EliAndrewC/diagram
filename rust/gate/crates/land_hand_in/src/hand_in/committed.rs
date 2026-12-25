@@ -4,6 +4,7 @@
 use std::time::SystemTime;
 
 use l7r_gate_core::Reply;
+use l7r_gate_land_filing::fast_track::{self, Track};
 use l7r_hooks::guards::conflict_marker_hooks::has_conflict;
 use l7r_text::builder_pool::Base;
 
@@ -75,7 +76,16 @@ pub(super) fn committed(
             Err(why) => return staged::refused(hand, &made.sha, &why),
         }
     }
-    kept(hand, &made, &w, onto)
+    let base = hand.base.clone();
+    let mut reply = kept(hand, &made, &w, onto)?;
+    if onto {
+        // a feature it closed: `staging` holds the commit, so what stops this is said and undoes nothing
+        let track = fast_track::handed_in(&hand.tree, &base, &made.sha);
+        let said = track.unwrap_or_else(Track::Waits).said();
+        let said = said.replace("file-staged: ", "hand-in: ");
+        reply.stdout.insert_str(0, &said);
+    }
+    Ok(reply)
 }
 
 // The work staged, its paths; refused where a conflict's markers stand in one of them. The `settle` line stepped from `began`.

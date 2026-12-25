@@ -90,7 +90,7 @@ fn a_status_line_that_closes_moves_the_feature_and_waits_for_the_promotion() {
     let said = filed(&w, OPEN, "spec.md", &spec);
     stands(&w, CLOSED);
     assert_eq!(w.rev(DEVELOP), was);
-    let waits = "not put onto develop at once: it carries docs/settings/md-size-baseline.jsonl";
+    let waits = "to specs/closed/features/451-x: docs/settings/md-size-baseline.jsonl names a file of it there";
     assert!(said.contains(waits), "{said}");
 }
 
