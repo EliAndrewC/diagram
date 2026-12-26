@@ -370,7 +370,7 @@ fn block(
     // PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool
     // PROCESS: WHO_MAY_WRITE_WHERE.pool_trees
     let mut out = format!(
-        "{}\nBlocks: {}\nTree (held for {}): {} - `cd` into it each command, work ONLY there, make/remove no worktree.{}\nRead first: docs/instructions/builder/common.md, {}.md. Scratch files: `{}*`.\n{}",
+        "{}\nBlocks: {}\nTree (held for {}): {} - `cd` there each command, work ONLY there, make/remove no worktree.{}\nRead first: docs/instructions/builder/common.md, common-end.md, {}.md. Scratch: `{}*`.\n{}",
         marker.line(),
         if a.blocks.is_empty() { "none" } else { a.blocks },
         named.held,
@@ -436,7 +436,7 @@ fn block(
     }
     // a consult costs a small task minutes of its builder's time and its reply cannot be read back
     // (F462/measurements/2026-11-28/small-task-floor); coverage is the landing tier's, its reds the batch's fix-up's
-    out.push_str("Make no advisor (consult) call.\n");
+    out.push_str("Make no advisor call.\n");
     // Every builder hands in itself, last, so that a conflict or a first-pass refusal reaches the builder that holds the context: a
     // fix and a closing half once their review is CLEAR; a build half once its handoff is written (its section's asks are put off
     // at its hand-in: `land/hand_in.rs`'s `section_of`, the kind read from this brief's line of the pool's log); a measurement once

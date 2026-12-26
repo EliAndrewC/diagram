@@ -22,7 +22,7 @@ A builder reads files in parts; past 300,000 tokens of context it may only write
   is refused naming a fresh dispatch with the handoff. Escape: `CONTEXT_OK="<reason>"` in its `summary`.
 - `idle_shared`: the idle check reads the same cap, naming a builder past it for a fresh dispatch, never a wake. No escape.
 - `call_reads_barred`: a pool builder's call whose file reads together print more than the knob `builder-read-bar` (8,000 bytes, set on an
-  estimate; 0 is no bar) is refused before it runs, naming each file's bytes and the ranged read to use. Escape:
+  estimate; 0 is no bar) is refused before it runs, naming each file's bytes and the ranged read to use; a file its brief orders read whole is not counted. Escape:
   `WHOLE_READ_OK="<reason>"` in a Bash command, or a brief line `WHOLE_READ_OK: <reason>`.
 - `conversion_reads_in_parts`: a builder converting a process decision reads its sources by search and writes each file once that
   part's sources are read (`docs/process/conversion-reading.md`). An instruction: nothing refuses, so no escape.

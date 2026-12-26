@@ -221,3 +221,13 @@
 - **Rejected**: a refusal, since 14 of the 62 did finish under the cap, and a builder about to edit would be stopped.
 - **Reopens**: of 20 builders told, as many pass the cap as the 77% that did untold.
 - **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/results.md`.
+
+## 2026-12-26: every file a builder is ordered to read whole is let through (S1506)
+
+- **Weighed**: cutting `common-end.md` back under 8,000 bytes, or letting through each file the rules order read whole.
+- **Taken**: the second, in `call_reads_barred`. The brief's `Read first` line names `common-end.md`, and the file of the procedure a
+  `PROCEDURE` line runs is not counted. The bar had refused 274 of 1,070 builder sessions on `common-end.md`, about 440 tokens and a second
+  command each, and the two procedure files 133 times.
+- **Rejected**: the cut, since the file grows with the rules and would pass the bar again.
+- **Reopens**: a file the rules order read whole is refused again.
+- **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-25/s1048-read-bar-week/results.md`.

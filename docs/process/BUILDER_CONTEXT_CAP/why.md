@@ -59,7 +59,7 @@ dispatch resumes - from a stalled builder that a message would wake.
 because calls of many reads brought in 84,000 of the 173,000 tokens of reads in a session that passed the cap. The bar is 8,000 bytes on
 an estimate, not a trial: for whole reads alone it would have kept 67 of 97 capped sessions under the cap with half the cut read back. It
 counts a Read, whole or by its range, and what `cat`, `nl`, `sed`, `head` and `tail` print. It leaves out a file the brief orders read
-whole, on its `Read first` or `REPORT` line, since every builder needs all of it; an image or a PDF, which is shown and not printed; a
+whole, on its `Read first` or `REPORT` line or as the procedure its `PROCEDURE` line runs, since the builder needs all of it; an image or a PDF, which is shown and not printed; a
 read piped on or written to a file; and what cannot be sized before the call runs, such as what `grep` prints or a `sed` address by
 pattern. Two calls sent together are two calls, because the guard sees one at a time. Instead: `grep -n` for the place, then
 `sed -n '<a>,<b>p'`. `WHOLE_READ_OK` is for a file every line of which the work needs. It holds a builder in a pool tree alone, as the rest of the

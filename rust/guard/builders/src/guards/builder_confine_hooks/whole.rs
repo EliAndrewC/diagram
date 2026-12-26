@@ -8,8 +8,8 @@
 // kinds through: several files read in one call, and a `sed` range as long as its file.
 //
 // NOT COUNTED:
-// - a file the brief orders read whole (its `Read first` rules, its REPORT line's format); one it names elsewhere is a working read,
-//   counted;
+// - a file the brief orders read whole (its `Read first` rules, its PROCEDURE line's own file, its REPORT line's format); one it names
+//   elsewhere is a working read, counted;
 // - an image or a PDF, which the Read tool shows and does not print;
 // - a read piped on or written to a file, and a file that does not stand;
 // - what is not known before the call runs: a `sed` address by pattern, a name from `$(...)` or a variable the command does not set, and
@@ -459,7 +459,7 @@ pub(crate) fn over(reads: &[(PathBuf, Part)], bar: u64, brief: &str) -> Vec<Coun
         let shown_whole = path
             .extension()
             .is_some_and(|e| SHOWN.contains(&e.to_string_lossy().to_ascii_lowercase().as_str()));
-        let Some(meta) = meta.filter(|_| !shown_whole && !named(path, brief)) else {
+        let Some(meta) = meta.filter(|_| !shown_whole && !ordered(path, brief)) else {
             continue;
         };
         let read = size(path, *part, meta.len()).unwrap_or_default();
@@ -480,6 +480,21 @@ pub(crate) fn over(reads: &[(PathBuf, Part)], bar: u64, brief: &str) -> Vec<Coun
         .collect();
     over.sort_by_key(|f| std::cmp::Reverse(f.read));
     over
+}
+
+// Whether the brief `brief` orders the file `path` read whole.
+fn ordered(path: &Path, brief: &str) -> bool {
+    named(path, brief) || runs(path, brief)
+}
+
+// Whether `path` is the file of a procedure the brief runs: the name a `PROCEDURE <name>` line opens with, a fix-up's line giving that
+// name alone (`PROCEDURE <name>: <tasks>.`). Any other file such a line names is a working read.
+fn runs(path: &Path, brief: &str) -> bool {
+    brief
+        .lines()
+        .filter_map(|l| l.trim_start().strip_prefix("PROCEDURE "))
+        .filter_map(|l| l.split([' ', ':']).next())
+        .any(|name| path.ends_with(format!("{}/{name}.md", l7r_records::procedure::DIR)))
 }
 
 // The brief's lines that order a file read whole: its launch rules (`Read first: ...`) and its report's format (`REPORT to ... as <format>

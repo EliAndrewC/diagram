@@ -203,14 +203,14 @@ fn checked(dir: &Path, root: &Path, e: &Env, a: &[&str]) -> l7r_gate_core::Reply
     assert!(n < 2000, "{n}");
     // a builder reads the rules every builder holds and its own kind's part, not the session's whole rules file
     let read = format!(
-        "\nRead first: docs/instructions/builder/common.md, {}.md.",
+        "\nRead first: docs/instructions/builder/common.md, common-end.md, {}.md.",
         a[2]
     );
     assert!(r.stdout.contains(&read), "{}", r.stdout);
     // `context_cap_hooks/split.rs` knows a code builder by this line
     assert!(r.stdout.lines().any(|l| l.starts_with("STOP POINT (")),);
     // no consult, and no coverage-as-you-go line (coverage is the landing tier's)
-    assert!(r.stdout.contains("\nMake no advisor (consult) call.\n"));
+    assert!(r.stdout.contains("\nMake no advisor call.\n"));
     assert!(!r.stdout.contains("as if coverage ran"));
     // every kind hands in itself, through `make builder-done` alone, after what its stop point ends at
     let end = "final message its 3-line headline. Never land or push; never rewrite history.\n";
@@ -260,13 +260,13 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     let t = tree.display();
     for words in [
         "\nBlocks: none\n".to_owned(),
-        format!("Tree (held for T01): {t} - `cd` into it each command, work ONLY there, make/remove no worktree. `export SPECIFY_FEATURE=9001-x SPECIFY_FEATURE_DIRECTORY=specs/open/features/9001-x`\n"),
-        "Read first: docs/instructions/builder/common.md, fix.md. Scratch files: `/tmp/9001-t01-*`.\n".to_owned(),
+        format!("Tree (held for T01): {t} - `cd` there each command, work ONLY there, make/remove no worktree. `export SPECIFY_FEATURE=9001-x SPECIFY_FEATURE_DIRECTORY=specs/open/features/9001-x`\n"),
+        "Read first: docs/instructions/builder/common.md, common-end.md, fix.md. Scratch: `/tmp/9001-t01-*`.\n".to_owned(),
         // the block names the plan read, so a builder takes it without opening the rules file
         "Read plan sections by `make plan-section T=T01` only, never grep, sed or Read plan.md or plan-done.md.\n".to_owned(),
         "STOP POINT (fix): the work as SHAPE says - its tests run with the code, first only for a bug you have not seen happen - then the plan section, `make decide`, the plan review (`make plan-delta F=9001`). No claims step: the promotion asks it. Review tier: builder.\n".to_owned(),
         "CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's (a batch gate's coverage repair: `make crate-checks`). Long runs, repeat till done: `timeout 170 make ...`; review: `make wait-reply FORM=plan-review`; no sleep, no turn end.\n".to_owned(),
-        format!("{SHAPE}Make no advisor (consult) call.\n"),
+        format!("{SHAPE}Make no advisor call.\n"),
         "FILE what you find and leave: `make task-add F=9001 TITLE=\"<title, paths, figures>\"`.\n".to_owned(),
         // the full report to a file, the final message its three-line headline
         "REPORT to <git common dir>/l7r-reports/9001-T01.md as docs/instructions/builder-report-format.md says; final message its 3-line headline.".to_owned(),
@@ -380,7 +380,7 @@ fn a_measurement_s_block_changes_no_source_and_names_earlier_scripts() {
     let measured = checked(&dir, &root, &e, &["T01", "9001", "measurement", "2", "6"]);
     assert_eq!(parse(&measured.stdout), Some(marker));
     assert!(measured.stdout.contains("STOP POINT (measurement, 6 things): change NO source. Write the record (commands, figures, units) in its <IDENT>'s/feature's measurements/, named in its history.md or docs/process/audits/ (push-checked), and file each priced lever; then the plan section (the record's figures its Approach; measurement.md's checklist its review) and `make decide`.\nCHECKS: none.\nTOOLS first: `make task-time`, "), "{}", measured.stdout);
-    assert!(measured.stdout.contains("earlier scripts for its question: none matched its line. A repeat analysis becomes a `measure` subcommand (rust/gate/crates/measure/), never a copied script.\nMake no advisor (consult) call.\nHAND IN last, the record and checklist written, your one commit: `make builder-done T=T01 F=9001 MSG="), "{}", measured.stdout);
+    assert!(measured.stdout.contains("earlier scripts for its question: none matched its line. A repeat analysis becomes a `measure` subcommand (rust/gate/crates/measure/), never a copied script.\nMake no advisor call.\nHAND IN last, the record and checklist written, your one commit: `make builder-done T=T01 F=9001 MSG="), "{}", measured.stdout);
     // the earlier records' scripts for its question, named by the words they share with its line, the block under its cap
     for rel in [
         "docs/process/NO_POLLING/measurements/2026-11-28/451-t9999-quoted-path-reader/t9999-misreads-census.py",
@@ -451,7 +451,7 @@ fn a_bundle_is_briefed_as_one_builder_on_the_tree_held_for_it() {
     for words in [
         "Tree (held for T01,T03): ".to_owned(),
         // the feature too, so two features' builders of one task number never share a file
-        "Scratch files: `/tmp/9001-t01-*`.\n".to_owned(),
+        "Scratch: `/tmp/9001-t01-*`.\n".to_owned(),
         format!("END by about 200k at a handoff, {}:", handoff.display()),
     ] {
         assert!(both.stdout.contains(&words), "{words}\n{}", both.stdout);

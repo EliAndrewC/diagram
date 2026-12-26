@@ -131,6 +131,29 @@ fn a_file_the_brief_orders_read_whole_is_read_whole() {
 }
 
 // Asserts BUILDER_CONTEXT_CAP.call_reads_barred.
+// It would catch a procedure the brief says to read whole refused, in a task's own line or a fix-up's, and a line that lets through
+// the other files it names.
+#[test]
+fn the_file_of_a_procedure_the_brief_runs_is_read_whole() {
+    let w = world(
+        "whole-procedure",
+        &["T06"],
+        "PROCEDURE conversion (docs/process/procedures/conversion.md, read it whole first): its Opening check passed, src/big.rs found.\nPROCEDURE close-out: T26,9001:T20.",
+    );
+    for (name, refused) in [
+        ("docs/process/procedures/conversion.md", false),
+        ("docs/process/procedures/close-out.md", false),
+        ("docs/process/procedures/verdict-apply.md", true),
+        ("docs/process/conversion.md", true),
+        ("src/big.rs", true),
+    ] {
+        let path = file(&w, name, 200);
+        let said = read(&w, &json!({ "file_path": path }));
+        assert_eq!(refusal(&said).is_some(), refused, "{name}");
+    }
+}
+
+// Asserts BUILDER_CONTEXT_CAP.call_reads_barred.
 #[test]
 fn the_escapes_and_a_bar_of_0_pass_the_read() {
     let w = world(

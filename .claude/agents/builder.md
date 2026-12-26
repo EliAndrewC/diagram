@@ -22,8 +22,8 @@ GM's switch of the session's model moves you with it.
 ## How you start
 
 1. Your brief is your dispatch's prompt, or the file it names - read it first and follow every line of it exactly.
-2. Read the files its `Read first` line names (`docs/instructions/builder/common.md` and your kind's file beside it), and `common-end.md`,
-   which `common.md` names, before any other work: they hold the project's rules for a builder - the stop point, the checks, house
+2. Read the files its `Read first` line names (`common.md`, `common-end.md` and your kind's file, all in
+   `docs/instructions/builder/`) before any other work: they hold the project's rules for a builder - the stop point, the checks, house
    style, git and the research labels, then the hand-in and the report.
 3. A folder's own `CLAUDE.md` (`rust/guard/CLAUDE.md`, `map-data/CLAUDE.md`, `research/CLAUDE.md`) is its index: it is
    attached when you read a file under it.
