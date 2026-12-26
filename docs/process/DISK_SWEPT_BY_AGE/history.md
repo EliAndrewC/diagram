@@ -217,3 +217,12 @@
 - **Rejected**: a lock of the hourly sweep's own, since two sweeps would then judge and remove the same paths at once; and a look at the
   process by its number, since a sweep that hangs would pass it.
 - **Reopens**: a sweep that gave up at the lock after the 10 minutes, or one said to have died that then ended.
+
+## The shared tools' own target (2026-12-26, S1826)
+
+- **Weighed**: 24 GB in the target develop's tools are built in, 18 GB of it incremental directories, which no sweep read (measured
+  2026-12-26, `du`). Cargo names a build by its dependencies too, so each split of a crate leaves the builds above it standing.
+- **Taken**: `tools_replaced`, run by the refresh at its end, under the tools' lock it already holds.
+- **Rejected**: the hourly sweep, which would have to take that lock, and a refresh started meanwhile leaves without building; and a flat two
+  incremental directories a crate, since a library and a program of one name share it.
+- **Reopens**: a refresh that compiles again a build this took, or a lane step kept waiting by a removal.

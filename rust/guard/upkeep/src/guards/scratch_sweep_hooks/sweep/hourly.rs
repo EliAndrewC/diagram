@@ -149,7 +149,7 @@ const PARTS: [(Part, &str, &str); 6] = [
 // directory and no link; the rest of `path` is one plain name or more, none of them empty, `.` or `..`; no part of it is a link, itself
 // included; and resolved, it is still that same place under the resolved root. Every removal and every move asks this just before it acts.
 // PROCESS: DISK_SWEPT_BY_AGE.only_under_root
-fn under(root: &Path, path: &Path) -> Option<PathBuf> {
+pub(super) fn under(root: &Path, path: &Path) -> Option<PathBuf> {
     // `Path` drops an empty part and a `.` between two names, so the text is asked for them
     let text = path.to_str()?.strip_prefix('/')?;
     if text.split('/').any(|part| matches!(part, "" | "." | "..")) || root.parent().is_none() {
@@ -175,7 +175,7 @@ fn under(root: &Path, path: &Path) -> Option<PathBuf> {
 }
 
 // The bytes that go with `path`: a file with several names counts its share for each, since its blocks are freed only with the last.
-fn size(path: &Path) -> u64 {
+pub(super) fn size(path: &Path) -> u64 {
     let mut total = 0;
     walk(path, |_, m| {
         total += m.blocks() * 512 / if m.is_dir() { 1 } else { m.nlink().max(1) };
@@ -375,7 +375,7 @@ impl Round<'_> {
                 continue;
             }
             self.incremental(&profile, stale);
-            for paths in old::plan(&profile, old) {
+            for paths in old::plan(&profile, old, 1) {
                 // its fingerprint, the first of its paths, is written at each build of it
                 if !self.unit(Part::Old, &profile, &paths, &|| idle(&paths[0], old)) {
                     break;
@@ -519,7 +519,7 @@ impl Round<'_> {
     }
 }
 
-fn gb(bytes: u64) -> String {
+pub(super) fn gb(bytes: u64) -> String {
     let hundredths = bytes / 10_000_000;
     format!("{}.{:02} GB", hundredths / 100, hundredths % 100)
 }

@@ -23,3 +23,4 @@ or `make disk-sweep DRY=0` (without it, a list), which builds elsewhere do not h
 - `builder_tools`: there, a builder tree's `tool/` build state goes 6 h unwritten; its programs stay.
 - `scratch_moved`: there, `/tmp` scratch idle 6 h is moved to `.git/l7r-tmp-kept`, and deleted after 3 days in it.
 - `only_under_root`: there, nothing goes but by a path strictly under its fixed root, through no symbolic link.
+- `tools_replaced`: a refresh of the shared tools removes from its own target all but a kind's newest 2 builds and those under 6 h old.

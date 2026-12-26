@@ -385,6 +385,7 @@ tools_refresh() {
   # the link swapped in one rename: a call never finds no good build mid-move; the build before is kept (a runner may still run it)
   ln -sfn "good.$sha" "$TOOLS/good.link" && mv -T "$TOOLS/good.link" "$TOOLS/good" || return 1
   tools_prune "$clone" "$sha" "$good"
+  tools_replaced "$TOOLS/target"
   rm -f "$TOOLS/failed" "$TOOLS/notice"
   [ -z "$TOOLS_SHELL_WHY" ] || printf "l7r-tools: develop's %s: its hooks' shell %s, so every hook runs %s until develop's next build (%s)\n" \
     "${sha:0:10}" "$TOOLS_SHELL_WHY" "$([ -e "$TOOLS/good/main-checkout" ] && echo "develop's last good one" || echo "the main checkout's")" "$TOOLS/build.log" | tee "$TOOLS/notice"
@@ -425,6 +426,14 @@ tools_prune() {
     n=$((n + 1)); [ "$n" -le $((keep - 2)) ] || rm -rf "$d"
   done < <(ls -1dt "$TOOLS"/good.*/ 2>/dev/null)
   return 0
+}
+
+# tools_replaced <target>: what later builds replaced in <target> removed (`sweep/replaced.rs`), by the good build's guard, under the lock
+# its caller holds; the disk's hourly sweep reads no directory of the tools. Its one line goes to the log; a guard of before S1826 answers
+# with its usage, and neither that nor a failure is the refresh's
+# PROCESS: DISK_SWEPT_BY_AGE.tools_replaced
+tools_replaced() {
+  "$TOOLS/good/l7r-guard" --scratch-sweep replaced "$1" < /dev/null 2> /dev/null || true
 }
 
 # THE SEARCH PROGRAM AND THE BROWSER PROGRAM ARE BUILT ONCE TOO (the GM, 2026-12-24: tools are compiled in one place, for develop):
@@ -563,4 +572,5 @@ tools_side_build() {
     ls -1dt "$dir/$b".*/ 2>/dev/null | tail -n +3 | xargs -r -d '\n' rm -rf
     echo "l7r-tools: develop's ${sha:0:10} is $b's build"
   done
+  tools_replaced "$tgt"
 }

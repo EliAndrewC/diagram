@@ -2,7 +2,7 @@
 // builds on has changed leaves its last build standing, in `deps/`, `build/` and `.fingerprint/`, and nothing but a sweep takes it.
 //
 // The rule: a unit is old where all of this holds.
-// - A later build of the same thing stands in the profile: the same package, features, target, profile and flags (`Unit::same`), built
+// - Later builds of the same thing, as many as the caller keeps, stand in the profile: the same package, features, target, profile and flags (`Unit::same`), built
 //   on something else or by another compiler.
 // - It was built before the cutoff (`L7R_SWEEP_OLD_HOURS`).
 // - Nothing that stays was built on it. Without this a build still current for one crate would lose a library it links, and cargo would
@@ -19,21 +19,21 @@ use std::time::SystemTime;
 
 use super::dead::{built, units};
 
-// The profile's old units, each the paths to remove in their order, the fingerprint first.
+// The profile's old units, those past the newest `keep` of the same, each the paths to remove in their order, the fingerprint first.
 // PROCESS: DISK_SWEPT_BY_AGE.old_versions
-pub(super) fn plan(profile: &Path, cutoff: SystemTime) -> Vec<Vec<PathBuf>> {
+pub(super) fn plan(profile: &Path, cutoff: SystemTime, keep: usize) -> Vec<Vec<PathBuf>> {
     let (units, prints) = units(profile);
-    let mut newest: HashMap<&str, SystemTime> = HashMap::new();
+    let mut builds: HashMap<&str, Vec<SystemTime>> = HashMap::new();
     for (same, written) in units.iter().filter_map(|u| Some((&*u.same, u.written?))) {
-        let n = newest.entry(same).or_insert(written);
-        *n = written.max(*n);
+        builds.entry(same).or_default().push(written);
     }
+    let later = |same: &str, w| builds[same].iter().filter(|b| **b > w).count();
     let mut old: BTreeSet<usize> = (0..units.len())
         .filter(|i| {
             let u = &units[*i];
             !u.same.is_empty()
                 && u.written
-                    .is_some_and(|w| w < cutoff && newest.get(&*u.same).is_some_and(|n| w < *n))
+                    .is_some_and(|w| w < cutoff && later(&u.same, w) >= keep)
         })
         .collect();
     loop {

@@ -52,7 +52,7 @@ cat > "$TMP/cargo-tools" <<'EOF'
 v=$(cat VERSION); echo "$v" >> "$OWN_CALLS.tools"
 [ -e BREAK ] && exit 101
 mkdir -p "$CARGO_TARGET_DIR/tool"
-printf '#!/usr/bin/env bash\n[ "$1" = --self-check ] && exit 0\necho "develop %s guard"\n' "$v" > "$CARGO_TARGET_DIR/tool/l7r-guard"
+printf '#!/usr/bin/env bash\n[ "$1" = --self-check ] && exit 0\n[ "$1" = --scratch-sweep ] && echo "swept by %s: $*"\necho "develop %s guard"\n' "$v" "$v" > "$CARGO_TARGET_DIR/tool/l7r-guard"
 for b in l7r-gate l7r-rust; do printf '#!/usr/bin/env bash\ncase " $* " in *" handed "*) echo "$L7R_GATE_KEPT|$L7R_GATE_TREE|$L7R_GATE_BUILD"; exit ;; *" fresh "*) echo "fresh=$L7R_GATE_FRESH"; exit ;; esac\necho "develop %s %s $*"\n' "$v" "$b" > "$CARGO_TARGET_DIR/tool/$b"; done
 chmod +x "$CARGO_TARGET_DIR/tool/"*
 EOF
@@ -138,6 +138,10 @@ is "the kept builds: the newest two, at L7R_TOOLS_KEEP=2, and the checkout's and
 roled land "$dev3"
 is "a lane's tree past the kept builds: develop's" "develop v5 l7r-gate x 0" "$(lgate x) $(owns)"
 pooled
+# the refresh ends by having what later builds replaced removed from its own target, by the guard it just built (S1826)
+# Asserts DISK_SWEPT_BY_AGE.tools_replaced
+is "a refresh has what later builds replaced removed from its target" "swept by v5: --scratch-sweep replaced $TOOLS/target" \
+  "$(grep '^swept by' "$TOOLS/build.log" | tail -1)"
 
 # 3b. A BUILD A LIVE TREE NAMES OUTLASTS THE KEPT BUILDS (461 T217): a tree's `.tools-same.*` stamp, under its own target
 # (L7R_TOOLS_TARGETS/<the tree's name>), and a tree's HEAD each keep the build they name past L7R_TOOLS_KEEP; a removed tree's

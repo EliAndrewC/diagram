@@ -39,7 +39,7 @@ fn unit(
 fn taken(p: &Path) -> Vec<Vec<String>> {
     let rel = |f: PathBuf| f.strip_prefix(p).unwrap().to_string_lossy().into_owned();
     let day = SystemTime::now() - Duration::from_secs(24 * HOUR);
-    let units = plan(p, day).into_iter();
+    let units = plan(p, day, 1).into_iter();
     let mut out: Vec<Vec<String>> = units.map(|u| u.into_iter().map(rel).collect()).collect();
     out.sort();
     out

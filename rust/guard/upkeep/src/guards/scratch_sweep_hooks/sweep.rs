@@ -18,6 +18,7 @@ pub(crate) use dead::{due as dead_due, moved as dead_moved, sweep as dead_builds
 pub(crate) mod leftovers;
 mod old;
 mod prune;
+pub(crate) mod replaced;
 #[cfg(test)]
 pub(crate) use prune::WHY as PRUNED;
 mod tmp;

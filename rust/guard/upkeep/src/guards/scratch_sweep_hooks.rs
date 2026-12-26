@@ -387,6 +387,13 @@ pub(crate) fn with(args: &[String], c: &mut Config, now: SystemTime) -> Reply {
         Some("hourly") => {
             sweep::hourly::run(c, now, args.get(1).is_some_and(|a| a == "act"))
         }
+        // what later builds replaced in a target of the shared tools, run by their refresh
+        Some("replaced") => say(
+            args.get(1)
+                .map(|target| sweep::replaced::run(c, target.as_ref(), now))
+                .unwrap_or_default(),
+            0,
+        ),
         // the low-disk trigger's eviction and the audit
         Some(mode @ ("evict" | "evict-dry")) => disk::evict(c, now, mode == "evict-dry"),
         Some("audit") => disk::audit(c, now),
@@ -400,7 +407,7 @@ pub(crate) fn with(args: &[String], c: &mut Config, now: SystemTime) -> Reply {
         ),
         _ => Reply {
             stdout: String::new(),
-            stderr: "usage: l7r-guard --scratch-sweep run | now | dry | floor | cache | cache-dry | evict | evict-dry | hourly [act] | dead | dead-dry | audit | trees | landed <feature> <task-starts.jsonl> <task>... [--keep <session id>]\n"
+            stderr: "usage: l7r-guard --scratch-sweep run | now | dry | floor | cache | cache-dry | evict | evict-dry | hourly [act] | replaced <target> | dead | dead-dry | audit | trees | landed <feature> <task-starts.jsonl> <task>... [--keep <session id>]\n"
                 .to_owned(),
             code: 2,
         },

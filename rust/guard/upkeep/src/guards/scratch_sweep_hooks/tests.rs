@@ -416,6 +416,11 @@ fn the_environment_sets_the_paths_and_the_command_line_its_modes() {
     );
     assert!(set.age == Duration::from_secs(3 * DAY) && !set.off);
     assert_eq!(cli(&args(&["bogus"])).code, 2);
+    // the tools' refresh runs this one, and a target that is not there or not named has nothing to take
+    for asked in [&["replaced", "/nowhere/target"][..], &["replaced"]] {
+        let said = cli(&args(asked));
+        assert_eq!((said.code, &*said.stdout), (0, ""));
+    }
     assert_eq!(size(12_345_678), "12.3 MB");
     l7r_text::env::set("L7R_SELF_CHECK", "1"); // the test thread's own
     let e = Event {

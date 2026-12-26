@@ -366,6 +366,22 @@
       "citation": "// PROCESS: DISK_SWEPT_BY_AGE.incremental_by_age"
     },
     {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/replaced.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.tools_replaced"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/replaced.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.tools_replaced"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/replaced.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.tools_replaced"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/replaced.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.tools_replaced"
+    },
+    {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/tmp.rs",
       "citation": "// PROCESS: DISK_SWEPT_BY_AGE.landed_scratch"
     },
@@ -416,6 +432,10 @@
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/variants.rs",
       "citation": "// PROCESS: DISK_SWEPT_BY_AGE.variants_last"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-refresh.sh",
+      "citation": "# PROCESS: DISK_SWEPT_BY_AGE.tools_replaced"
     }
   ],
   "named_by": [
@@ -483,6 +503,8 @@
     "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/old/tests.rs",
     "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/prune.rs",
     "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/prune/tests.rs",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/replaced.rs",
+    "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/replaced/tests.rs",
     "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/tmp.rs",
     "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/tmp/tests.rs",
     "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/trees.rs",
@@ -490,12 +512,19 @@
     "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/variants.rs",
     "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/variants/tests.rs",
     "rust/guard/upkeep/src/guards/scratch_sweep_hooks/tests.rs",
+    "scripts/hooks/lib/tool-refresh.sh",
+    "tests/hooks/test-l7r-gate.20.sh",
+    "tests/hooks/test-l7r-gate.6.sh",
     "tests/hooks/test-scratch-sweep-hooks.sh"
   ],
   "names": [
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
       "name": "S1568"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "S1826"
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
@@ -668,6 +697,10 @@
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/ident.json",
       "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/prune/tests.rs"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/ident.json",
+      "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/replaced.rs"
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/ident.json",
@@ -1104,6 +1137,18 @@
       "rule": "DISK_SWEPT_BY_AGE.live_kept"
     },
     {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/replaced.rs",
+      "rule": "DISK_SWEPT_BY_AGE.tools_replaced"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/replaced/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.only_under_root"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/replaced/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.tools_replaced"
+    },
+    {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/tmp.rs",
       "rule": "DISK_SWEPT_BY_AGE.landed_scratch"
     },
@@ -1154,6 +1199,18 @@
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/tests.rs",
       "rule": "DISK_SWEPT_BY_AGE.swept_at_prompt"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-refresh.sh",
+      "rule": "DISK_SWEPT_BY_AGE.tools_replaced"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.20.sh",
+      "rule": "DISK_SWEPT_BY_AGE.tools_replaced"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.6.sh",
+      "rule": "DISK_SWEPT_BY_AGE.tools_replaced"
     },
     {
       "file": "tests/hooks/test-scratch-sweep-hooks.sh",

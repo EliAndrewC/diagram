@@ -108,5 +108,8 @@ settle; rm -f "$BREAKS" "$TOOLS"/failed "$TOOLS"/side/failed.*
 move rust/embed/src/main.rs; SAYS=1 L7R_TOOL_PHASE_GATE="$TMP/phase-gate" side; settle
 is "its Phase line names what cargo compiled" "compiled l7r-embed:embed" "$(grep embed "$TMP/said")"
 is "...and the file is gone after" "" "$(ls "$TOOLS/side/target" | grep cargo.json)"
+# 8. it ends by having what later builds replaced removed from its own target, as the refresh does (S1826)
+# Asserts DISK_SWEPT_BY_AGE.tools_replaced
+is "its own target is swept last" 1 "$(tail -n 1 "$TMP/side" | grep -c -- "^l7r-guard .* --scratch-sweep replaced $TOOLS/side/target$")"
 settle; [ "$FAILED" -eq 0 ] && echo "$(basename "$0"): all passed"
 exit "$FAILED"
