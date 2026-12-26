@@ -10,7 +10,8 @@
 // feature's file by its number (`F498/request.md`) or by its path:
 // `specs/open/features/<NNN-slug>/request.md` or a part of it (or the `gm-request.md` gm-assistant opens for him), `docs/gm-rulings.md` or one of its
 // parts (`docs/gm-rulings/part-<n>.md`), `specs/open/features/<NNN-slug>/gm-review.jsonl` (a `make gm-reviewed` row, which carries `gm_words`), or a
-// feature's dated rulings file, `specs/open/features/<NNN-slug>/rulings-YYYY-MM-DD.md`, which holds his rulings verbatim.
+// feature's dated rulings file, `specs/open/features/<NNN-slug>/rulings-YYYY-MM-DD.md` or a part of a day split for its size (`rulings-YYYY-MM-DD/part-<n>.md`), which
+// holds his rulings verbatim.
 //
 // NOT a record: a `tasks.md`, an `audit.md` or a commit message that quotes him. Each quotes a sentence of his second-hand, beside a
 // session's own sentences and for the session's purpose, and since the words are not checked (below) a pointer at one would pass on a
@@ -55,7 +56,7 @@ pub(super) static NAMES: LazyLock<Regex> = LazyLock::new(|| {
 });
 static POINTER: LazyLock<Regex> = LazyLock::new(|| {
     compiled(
-        &["(?:", PATTERN, r"[A-Za-z0-9._-]+/|\bF\d{3}/)(?:(?:gm-)?request(?:/[A-Za-z0-9._-]+)?\.md|gm-review\.jsonl|rulings-\d{4}-\d{2}-\d{2}\.md)|docs/gm-rulings(?:/part-\d+)?\.md"].concat(),
+        &["(?:", PATTERN, r"[A-Za-z0-9._-]+/|\bF\d{3}/)(?:(?:gm-)?request(?:/[A-Za-z0-9._-]+)?\.md|gm-review\.jsonl|rulings-\d{4}-\d{2}-\d{2}(?:/part-\d+)?\.md)|docs/gm-rulings(?:/part-\d+)?\.md"].concat(),
     )
 });
 // The words by which a text says that no record of the GM's words backs it.

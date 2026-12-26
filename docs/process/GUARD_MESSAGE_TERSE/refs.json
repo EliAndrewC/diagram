@@ -182,6 +182,7 @@
     "docs/records/measurements/2026-12-15/citation-trials/GUARD_MESSAGE_TERSE.md",
     "docs/records/measurements/2026-12-24/citation-trials/GUARD_ESCAPE_STATES_REASON.md",
     "docs/records/measurements/2026-12-24/citation-trials/UNCOMMITTED_WORK_NOT_DISCARDED.md",
+    "docs/records/review-ledger/2026-12-59.md",
     "rust/gate/crates/record/src/record/stale_terms.rs",
     "rust/gate/crates/record/src/record/stale_terms/tests.rs",
     "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",

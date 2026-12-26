@@ -190,6 +190,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-20/citation-trials/SPEC_LINTED_BEFORE_REVIEW.md",
     "docs/records/measurements/2026-12-22/citation-trials/FEATURE_FILED_WITH_GM_APPROVAL.md",
+    "docs/records/review-ledger/2026-12-148.md",
+    "docs/records/review-ledger/2026-12-64.md",
     "rust/gate/crates/author/src/claim.rs",
     "rust/gate/crates/author/src/claim/tests.rs",
     "rust/gate/crates/checks/src/checks/spec_lint.rs",

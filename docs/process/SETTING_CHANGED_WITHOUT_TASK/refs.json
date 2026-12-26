@@ -77,6 +77,7 @@
     "docs/process/SETTING_CITES_ITS_DECISION/refs.json",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/refs.json",
     "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
+    "docs/records/review-ledger/2026-12-148.md",
     "rust/gate/crates/lane/src/flow/tests/knob.rs",
     "rust/gate/crates/lane_dispatch/src/review/setting.rs",
     "rust/gate/crates/lane_dispatch/src/review/setting/tests.rs",

@@ -168,6 +168,28 @@ fn a_dated_rulings_file_backs_it_and_a_second_hand_file_does_not() {
     assert_eq!(run(&root, &[]).code, 0);
 }
 
+// A day of rulings past the size bar is split into parts (503 T64, S1709). Would catch: a pointer to a part refused though it holds his
+// words, one to a part that is not there passed, or any other file of that folder taken for a part.
+// Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.record_named.
+#[test]
+fn a_part_of_a_dated_rulings_file_backs_it() {
+    let root = tree("gma-rulings-part");
+    put(&root, RUST, "");
+    let day = "specs/open/features/503-c/rulings-2026-11-26";
+    put(&root, &format!("{day}/part-2.md"), "his words");
+    put(&root, &format!("{day}/notes.md"), "a session's words");
+    let page = |file: &str| {
+        put(&root, PAGE, &format!("<!-- the GM's ruling ({file}) -->\n"));
+        run(&root, &[])
+    };
+    assert_eq!(page(&format!("{day}/part-2.md")).code, 0);
+    assert_eq!(page("F503/rulings-2026-11-26/part-2.md").code, 0);
+    let missing = page(&format!("{day}/part-3.md"));
+    assert_eq!(missing.code, 1);
+    assert!(missing.stderr.contains("part-3.md does not exist)"));
+    assert_eq!(page(&format!("{day}/notes.md")).code, 1);
+}
+
 // "A GM ruling" names a ruling as "the GM's ruling" does, here on a claim line.
 // Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.record_named.
 #[test]

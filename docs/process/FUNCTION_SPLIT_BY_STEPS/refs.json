@@ -76,6 +76,7 @@
     "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/refs.json",
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
     "docs/process/rust-code.md",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/Cargo.toml",
     "rust/gate/crates/rustc/src/rustc/fn_length.rs",
     "rust/gate/crates/rustc/src/rustc/fn_length/split.rs",

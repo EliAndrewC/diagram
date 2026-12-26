@@ -225,6 +225,7 @@
     "docs/process/question-lists/measurements.md",
     "docs/process/question-lists/overhaul.md",
     "docs/process/question-lists/shapes.md",
+    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/land_hand_in/src/hand_in/procedure.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/procedure.rs",
     "rust/gate/crates/lane/src/flow/tests/standalone.rs",

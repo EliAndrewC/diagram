@@ -77,6 +77,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-22/citation-trials/LANDING_ONLY_IN_LANE.md",
+    "docs/records/review-ledger/2026-12-64.md",
+    "docs/records/review-ledger/2026-12-65.md",
     "rust/gate/crates/land_run/src/lib.rs",
     "rust/gate/crates/land_run/src/route.rs",
     "rust/gate/crates/land_run/src/route/tests.rs",

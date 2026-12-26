@@ -161,6 +161,7 @@
     "docs/records/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
     "docs/records/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
     "docs/records/measurements/2026-12-22/citation-trials/LANDING_ONLY_IN_LANE.md",
+    "docs/records/review-ledger/2026-12-62.md",
     "rust/gate/crates/land_run/src/route.rs",
     "rust/gate/crates/land_run/src/route/tests.rs",
     "rust/gate/crates/land_run/src/stop.rs",

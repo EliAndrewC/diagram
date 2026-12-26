@@ -157,6 +157,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-24/citation-trials/AGENT_WAVE_THROUGH_WORKFLOW.md",
+    "docs/records/review-ledger/2026-12-117.md",
+    "docs/records/review-ledger/2026-12-148.md",
     "rust/gate/crates/checks/src/checks/documents/agent_waves.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/review.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/review.rs",

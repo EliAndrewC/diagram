@@ -102,6 +102,7 @@
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/results.md",
+    "docs/records/review-ledger/2026-12-142.md",
     "rust/guard/shared/tree_walk/src/tree.rs",
     "rust/guard/shared/tree_walk/src/tree/bind.rs",
     "rust/guard/shared/tree_walk/src/tree/class.rs",

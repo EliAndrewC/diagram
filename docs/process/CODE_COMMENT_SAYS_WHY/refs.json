@@ -43,6 +43,7 @@
     "docs/process/PROCESS_CITATION_FORM/history.md",
     "docs/process/PROCESS_CITATION_FORM/refs.json",
     "docs/process/rust-code.md",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/Cargo.toml",
     "rust/gate/crates/checks/src/checks/comment_form.rs",
     "rust/gate/crates/checks/src/checks/comment_form/tests.rs",

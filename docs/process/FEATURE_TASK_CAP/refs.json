@@ -85,6 +85,7 @@
     "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
     "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
     "docs/process/audits/feature-task-cap.md",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/task_add/src/task_add/cap.rs",
     "rust/gate/crates/task_add/src/task_add/closed.rs",
     "rust/gate/crates/task_add/src/task_add/id.rs",

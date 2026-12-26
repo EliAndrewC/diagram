@@ -186,6 +186,8 @@
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/results.md",
+    "docs/records/review-ledger/2026-12-116.md",
+    "docs/records/review-ledger/2026-12-117.md",
     "research/editing-the-record.md",
     "rust/gate/crates/arbiter/src/checks_door.rs",
     "rust/gate/crates/arbiter/src/checks_door/tests.rs",

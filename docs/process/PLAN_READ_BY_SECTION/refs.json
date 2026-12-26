@@ -74,6 +74,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/PLAN_READ_BY_SECTION.md",
+    "docs/records/review-ledger/2026-12-129.md",
     "rust/gate/crates/plan/src/plan.rs",
     "rust/gate/crates/plan/src/plan/show.rs",
     "rust/gate/crates/plan/src/plan/split/tests.rs",

@@ -129,6 +129,7 @@
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/why.md",
     "docs/process/SYNC_IN_LOCK_BOUNDED/refs.json",
     "docs/process/audits/build-slot/part-6.md",
+    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/lane_watch/src/watchdog/needless.rs",
     "rust/gate/crates/lane_watch/src/watchdog/needless/tests.rs",
     "rust/gate/crates/measure_lane/src/measure/tool_builds/tests.rs",

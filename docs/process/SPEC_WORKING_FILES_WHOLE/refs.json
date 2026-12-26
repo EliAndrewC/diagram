@@ -41,6 +41,7 @@
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/why.md",
+    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/checks/src/checks/spec_lint.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/appended.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/appended/tests.rs",

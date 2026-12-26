@@ -87,3 +87,12 @@
   2026-12-22, so `record_named` now refuses every one with no record.
 - **Rejected**: the check's `--seed` and `--prune` kept, which only wrote the list.
 - **Reopens**: `record_named` widened to wordings that many standing comments use, too many to mend at once.
+
+## A part of a dated file (2026-12-26, 503 T64, S1709)
+
+- **Weighed**: a pointer to `rulings-<YYYY-MM-DD>/part-<n>.md`, a day split for its size, accepted; or each day kept in one file.
+- **Taken**: accepted by `record_named`, as a part of a `request.md` already is. The check had refused two pointers of the research pages
+  that lead to his words.
+- **Rejected**: one file a day, which the size limit on documents refuses.
+- **Rejected**: any file of that folder accepted, since a session's notes there would pass as his words.
+- **Reopens**: a split day whose parts are named in another way.

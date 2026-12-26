@@ -99,6 +99,7 @@
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/CLAUDE.md",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/lane_base/src/attribute.rs",
     "rust/gate/crates/lane_base/src/attribute/tests.rs",
     "rust/gate/crates/lane_base/src/attribute/tests/md_size.rs",

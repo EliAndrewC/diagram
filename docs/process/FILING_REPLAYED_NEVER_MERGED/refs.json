@@ -106,6 +106,7 @@
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/audits/merge-stops.md",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/land_carry/src/carry/taken/filed.rs",
     "rust/gate/crates/land_carry/src/carry/taken/filed/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged.rs",

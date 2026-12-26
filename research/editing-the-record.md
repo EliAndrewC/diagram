@@ -117,7 +117,7 @@ references" (the QUESTIONS we asked) -> the answer on the research page -> the s
 2. **A note for a session is an HTML comment**: the `Grounds:` and `Evidence:` fields, a feature, a task, a spec,
    a test, a make target, an engine identifier, a fetch verdict. Visible: a source key's link, a decision and the
    alternatives it declined - told as the project's choice, never as a GM ruling (feature 292, GM 2026-09-29: the
-   ruling, its date and words go in an HTML comment beside it) - the honest label on a claim (a GUESS; that a search
+   ruling, its date and the file that holds the words go in an HTML comment beside it) - the honest label on a claim (a GUESS; that a search
    found nothing - its date and terms are a comment).
 3. **No history of the document in the document**: no "used to say", no correction dates, no "re-sourced by".
    A changed finding is REWRITTEN; git holds the old wording. An absence note's provenance ("the passage came from
@@ -143,7 +143,7 @@ The record is hand-authored HTML: the questions under `research/questions/`, the
 ## The record is the ONE home per topic (GM 2026-09-12, feature 229)
 
 Per question a page holds the finding, the decision it drove (what was chosen and why, the alternatives declined - the
-GM's ruling, its date and words in an HTML comment, feature 292), and - for a rule no generator yet encodes - the
+GM's ruling, its date and the file that holds the words in an HTML comment, feature 292), and - for a rule no generator yet encodes - the
 **specification**, `<p class="spec"><strong>The rule the map follows:</strong> ...</p>` (or a `<div class="spec">` holding a list), in real feet at the tier's scale
 (the pixel figure in a comment beside it), naming no engine identifier or check in its visible text, and - where it rests
 on no finding - saying which it is: a convention, a calibration against the drawn exhibits, or a guess; it is retired once

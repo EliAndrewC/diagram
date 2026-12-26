@@ -88,6 +88,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
     "docs/records/measurements/2026-12-24/citation-trials/LANE_STOPPED_BY_COMMAND.md",
+    "docs/records/review-ledger/2026-12-124.md",
+    "docs/records/review-ledger/2026-12-125.md",
     "rust/gate/crates/lane/src/flow/tests/unnamed_stop.rs",
     "rust/gate/crates/lane/src/lane/stop.rs",
     "rust/gate/crates/lane/src/lane/stop/tests.rs",

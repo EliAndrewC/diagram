@@ -50,6 +50,7 @@
     "docs/process/process-decisions/part-7.md",
     "docs/records/measurements/2026-12-16/477-t651-map-split/results.md",
     "docs/records/measurements/2026-12-17/477-t735-opt-level-cpu-crates/bench.sh",
+    "docs/records/review-ledger/2026-12-146.md",
     "rust/Cargo.toml",
     "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs",
     "rust/gate/crates/checks/src/checks/guard_deps/outside_sets.rs",

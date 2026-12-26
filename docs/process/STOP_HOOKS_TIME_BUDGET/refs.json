@@ -114,6 +114,7 @@
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
     "docs/process/audits/slow-hook-said.md",
     "docs/process/audits/stop-rules-quick.md",
+    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/lane_watch/src/watchdog/hooks.rs",
     "rust/gate/crates/lane_watch/src/watchdog/hooks/runs.rs",
     "rust/gate/crates/lane_watch/src/watchdog/hooks/stall.rs",

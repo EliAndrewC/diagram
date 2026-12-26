@@ -148,6 +148,8 @@
     "docs/records/measurements/2026-12-19/citation-trials/PLAN_LINTED_BEFORE_REVIEW.md",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-20/citation-trials/RUST_FORMATTED_ON_COMMIT.md",
+    "docs/records/review-ledger/2026-12-61.md",
+    "docs/records/review-ledger/2026-12-62.md",
     "rust/guard/run_state/src/guards/finished_run_hooks.rs",
     "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
     "rust/guard/run_state/src/guards/finished_run_hooks/runs/tests.rs",

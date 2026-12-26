@@ -177,6 +177,8 @@
     "docs/records/measurements/2026-12-24/citation-trials/PLAN_READ_BY_SECTION.md",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
+    "docs/records/review-ledger/2026-12-118.md",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/claims/src/claims/impl_check.rs",
     "rust/gate/crates/claims/src/claims/impl_check/tests.rs",
     "rust/gate/crates/cohort/src/close_check.rs",

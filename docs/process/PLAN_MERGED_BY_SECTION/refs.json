@@ -27,6 +27,7 @@
     "docs/process/FILING_REPLAYED_NEVER_MERGED/refs.json",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
+    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/land_carry/src/carry/foresee.rs",
     "rust/gate/crates/land_carry/src/carry/pull_plan.rs",
     "rust/gate/crates/land_carry/src/carry/pull_plan/tests.rs",

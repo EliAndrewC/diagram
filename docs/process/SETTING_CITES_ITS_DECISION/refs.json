@@ -42,6 +42,7 @@
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/process-idents/part-1.md",
     "docs/process/process-idents/part-2.md",
+    "docs/records/review-ledger/2026-12-148.md",
     "rust/gate/crates/process_checks/src/checks/process_idents/settings.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/settings/tests.rs"
   ],

@@ -118,6 +118,7 @@
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
+    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/lane/src/flow/tests/look.rs",
     "rust/gate/crates/lane_dispatch/src/review/carry.rs",
     "rust/gate/crates/lane_dispatch/src/review/carry/tests.rs",

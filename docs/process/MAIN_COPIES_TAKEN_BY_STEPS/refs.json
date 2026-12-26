@@ -57,6 +57,7 @@
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/VALIDATION_STOPS_APART/refs.json",
     "docs/process/audits/main-copies-by-steps.md",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/land_carry/src/take_main.rs",
     "rust/gate/crates/land_carry/src/take_main/copies.rs",
     "rust/gate/crates/land_carry/src/take_main/tests/copies.rs",

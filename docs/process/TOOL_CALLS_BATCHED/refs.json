@@ -166,6 +166,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/TOOL_CALLS_BATCHED.md",
+    "docs/records/review-ledger/2026-12-113.md",
+    "docs/records/review-ledger/2026-12-114.md",
     "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.resolved",
     "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.theirs",
     "rust/guard/questions/src/guards/wake_calls_hooks.rs",

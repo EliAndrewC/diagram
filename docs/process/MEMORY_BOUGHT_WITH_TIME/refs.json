@@ -52,6 +52,7 @@
     "docs/process/TARGET_TIME_RATCHETED/why.md",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/refs.json",
     "docs/process/claims-blocks.json",
+    "docs/records/review-ledger/2026-12-147.md",
     "map-data/CLAUDE.md",
     "rust/building_maps/src/raster.rs",
     "rust/embed/src/host.rs",

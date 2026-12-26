@@ -120,7 +120,7 @@ or describing the validator feature 166 deleted - with a thin layer of decision 
 existed nowhere else. The GM asked for the rule files to move into the research pages, the unscripted tiers' files with them (`F229/request.md`, "Feature 229 - the GM's request, verbatim (2026-09-12)"). So since 2026-09-12:
 
 - **A research page holds, per question, three things**: the finding, the decision it drove (the GM's ruling
-  with its date and words, the alternatives declined, a fix tried and reverted with its measurement), and - for
+  with its date and the file that holds the words, the alternatives declined, a fix tried and reverted with its measurement), and - for
   a rule no generator yet encodes - the **specification** the future generator must satisfy.
 - **A specification is `<p class="spec">`, opening `<strong>The rule the map follows:</strong>`**, one per rule
   or tight family, under the question whose finding grounds it. It speaks in the reader's terms - real feet at

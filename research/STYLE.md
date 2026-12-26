@@ -40,7 +40,7 @@ the GM's example, accepted when the GM signed the pilot off, 2026-09-30).
   the record shows existed, which the evidence suggests were commoner, and how the maps render that variety - for
   example, "we know of farms whose grove took two sides, three or all four; two-sided groves are the form reported in
   the most regions, so this project makes them the commonest, then three, then four". Where the shares are arbitrary,
-  say so. The ruling itself - date, words, alternatives declined - is kept for later sessions in an HTML comment beside
+  say so. The ruling itself - date, alternatives declined, the file holding the GM's words - is kept in an HTML comment beside
   the sentence it produced. (GM, 2026-09-29: *"We should not have anything like this in our research writeup ... it is okay to capture my rulings in our checked-in repository for your own understanding ... you could keep it by having it be hidden. Like, this is in an HTML comment ... when explaining this to a human reading this later, you should not refer to this as a GM ruling. Rather, you should describe it the way this project has chosen to render the variety of settlements that we know existed historically."*)
 
 ## 2. It opens with a short plain-English account

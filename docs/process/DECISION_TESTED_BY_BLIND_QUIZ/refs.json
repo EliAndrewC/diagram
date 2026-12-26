@@ -119,6 +119,7 @@
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/procedures/process-decision-conversion.md",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/process_checks/src/checks/decision_quiz.rs",
     "rust/gate/crates/process_checks/src/checks/decision_quiz/blind.rs",
     "rust/gate/crates/process_checks/src/checks/decision_quiz/bundles.rs",

@@ -35,6 +35,7 @@
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
+    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/land_hand_in/src/hand_in/fixup/merge.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/fixup_merge.rs",
     "rust/gate/crates/lane/src/flow/tests/fixup_merge.rs",

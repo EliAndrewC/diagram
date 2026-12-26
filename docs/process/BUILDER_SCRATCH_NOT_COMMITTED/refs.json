@@ -38,6 +38,7 @@
     "docs/process/SECRET_NEVER_COMMITTED/history.md",
     "docs/process/SECRET_NEVER_COMMITTED/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/land_hand_in/src/hand_in.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/scratch.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/scratch.rs",

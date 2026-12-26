@@ -88,6 +88,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-24/citation-trials/README_WRITTEN_BY_GM.md",
+    "docs/records/review-ledger/2026-12-131.md",
     "rust/guard/command_rules/src/guards/readme_hooks.rs",
     "rust/guard/command_rules/src/guards/readme_hooks/by_git.rs",
     "rust/guard/command_rules/src/guards/readme_hooks/tests.rs",

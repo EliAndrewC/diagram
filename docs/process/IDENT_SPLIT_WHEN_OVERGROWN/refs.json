@@ -40,6 +40,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/IDENT_SPLIT_WHEN_OVERGROWN.md",
+    "docs/records/review-ledger/2026-12-123.md",
+    "docs/records/review-ledger/2026-12-124.md",
     "rust/gate/crates/process_checks/src/checks/process_idents.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs"

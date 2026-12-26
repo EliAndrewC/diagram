@@ -126,6 +126,7 @@
     "docs/process/procedures/close-out.md",
     "docs/process/procedures/process-decision-conversion.md",
     "docs/process/procedures/verdict-apply.md",
+    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/checks/src/checks/procedures.rs",
     "rust/gate/crates/checks/src/checks/procedures/tests.rs",
     "rust/gate/crates/comments/src/ident_scope.rs",

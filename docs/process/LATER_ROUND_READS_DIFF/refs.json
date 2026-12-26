@@ -118,6 +118,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/LATER_ROUND_READS_DIFF.md",
+    "docs/records/review-ledger/2026-12-126.md",
     "rust/guard/session/src/guards/review_round_hooks.rs",
     "rust/guard/session/src/guards/review_round_hooks/closed.rs",
     "rust/guard/session/src/guards/review_round_hooks/closed_tests.rs",

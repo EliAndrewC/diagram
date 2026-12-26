@@ -64,7 +64,7 @@ A casual RPG enthusiast who clicked through from a map, not the next session.
 - The title names the topic in plain English; the question that prompted it appears nowhere.
 - A term the reader would not know is a glossary tooltip, never wrapped by hand.
 - Anything for a session is an HTML comment: a feature, a task, a make target, an engine name, a search's date and terms, a GM
-  ruling and its words. The visible text tells a decision as the project's choice.
+  ruling and the file that holds its words. The visible text tells a decision as the project's choice.
 - No history of the document in the document: a changed finding is rewritten, and git holds the old wording.
 - How the maps draw a thing goes on the drawing page, in real feet, with the rule the map follows. A rule the engine's code
   already states with its reasoning is not written again.

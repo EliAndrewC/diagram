@@ -51,6 +51,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-24/citation-trials/REVIEWED_TREE_FROZEN.md",
+    "docs/records/review-ledger/2026-12-132.md",
     "map-data/CLAUDE.md",
     "rust/gate/crates/plan/src/plan/engine_edit.rs",
     "rust/gate/crates/plan/src/plan/engine_edit/tests.rs",

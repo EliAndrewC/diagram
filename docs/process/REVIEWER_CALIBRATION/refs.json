@@ -114,6 +114,8 @@
     "docs/records/measurements/2026-12-18/citation-trials/BUILDER_SCHEDULING_POLICY.md",
     "docs/records/measurements/2026-12-18/citation-trials/REVIEWER_CALIBRATION.md",
     "docs/records/measurements/2026-12-18/citation-trials/WHO_MAY_WRITE_WHERE-detail.md",
+    "docs/records/review-ledger/2026-12-146.md",
+    "docs/records/review-ledger/2026-12-60.md",
     "rust/gate/crates/arbiter/src/arbiter.rs",
     "rust/gate/crates/lane_batch/src/eject_ask/tests.rs",
     "rust/gate/crates/plan_procedure/src/procedure/close/scope/tests.rs",

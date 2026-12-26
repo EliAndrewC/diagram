@@ -45,6 +45,7 @@
     "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/history.md",
     "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/ident.json",
     "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/refs.json",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/research/src/record/rules.rs",
     "rust/gate/crates/research/src/record/rules/tests.rs"
   ],

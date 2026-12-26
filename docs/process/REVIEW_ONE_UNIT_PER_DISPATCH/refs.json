@@ -105,6 +105,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
     "docs/records/measurements/2026-12-24/citation-trials/REVIEW_ONE_UNIT_PER_DISPATCH.md",
+    "docs/records/review-ledger/2026-12-132.md",
+    "docs/records/review-ledger/2026-12-133.md",
     "rust/gate/crates/review_owed/src/reviews/prereq.rs",
     "rust/gate/crates/review_owed/src/reviews/prereq/tests.rs",
     "rust/gate/crates/review_owed/src/reviews/snapshot.rs",

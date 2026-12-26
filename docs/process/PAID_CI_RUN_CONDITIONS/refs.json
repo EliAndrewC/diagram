@@ -80,6 +80,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/PAID_CI_RUN_CONDITIONS.md",
+    "docs/records/review-ledger/2026-12-127.md",
+    "docs/records/review-ledger/2026-12-128.md",
     "rust/gate/crates/ci/src/ci/features.rs",
     "rust/gate/crates/ci/src/ci/features/tests.rs",
     "rust/gate/crates/ci/src/ci/gated.rs",

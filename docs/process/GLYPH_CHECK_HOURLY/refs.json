@@ -162,6 +162,9 @@
     "docs/records/measurements/2026-12-25/standalone-s1647-step-back-salvage/results.md",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
+    "docs/records/review-ledger/2026-12-119.md",
+    "docs/records/review-ledger/2026-12-120.md",
+    "docs/records/review-ledger/2026-12-148.md",
     "rust/gate/crates/review_owed/src/reviews/glyph.rs",
     "rust/gate/crates/review_owed/src/reviews/glyph/tests.rs",
     "rust/gate/crates/review_owed/src/reviews/owed.rs",
@@ -178,6 +181,10 @@
     "tests/hooks/test-review-gate.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/GLYPH_CHECK_HOURLY/history.md",
+      "name": "docs/records/review-ledger/2026-10-17.md"
+    },
     {
       "file": "docs/process/GLYPH_CHECK_HOURLY/history.md",
       "name": "375 T56"

@@ -102,6 +102,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-24/citation-trials/GM_SOURCE_BLOCKS_UNEDITABLE.md",
+    "docs/records/review-ledger/2026-12-120.md",
+    "docs/records/review-ledger/2026-12-121.md",
     "rust/guard/shared/base/src/escape/edit.rs",
     "rust/guard/shared/base/src/escape/made.rs",
     "rust/guard/shared/tree_walk/src/tree/written.rs",

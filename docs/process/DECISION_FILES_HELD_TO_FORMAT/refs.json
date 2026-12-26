@@ -117,6 +117,7 @@
     "docs/process/procedures/process-decision-conversion.md",
     "docs/process/process-format.md",
     "docs/process/process-idents/part-1.md",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/land_filing/src/process_refs.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/format.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/later.rs",
