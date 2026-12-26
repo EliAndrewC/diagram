@@ -1,0 +1,7 @@
+# the turns: each message of the GM's from 2026-12-24T12:00Z to 2026-12-26T00:23Z, with the session's message before it, from the
+# transcript ~/.claude/projects/-diagram/dee7e504-e8dc-424a-812b-0370fcfbf1fd.jsonl
+# the first read, and a second where it holds; the prompt is "THE SESSION WROTE:" and the last 3,000 characters, "THE GM WROTE:" and the same
+claude -p "<prompt>" --model opus --effort medium --tools "" --setting-sources "" --settings '{"disableAllHooks":true}' --no-session-persistence --strict-mcp-config --output-format json --system-prompt "<miss/corrected.txt>"
+# the same with --model haiku, twice each, over the last 45 turns
+# whether a held one was said before: "THE EARLIER ONES:", the held ones of the 24 hours before, "THE NEW ONE:"; twice each
+claude -p "<prompt>" --model opus ... --system-prompt "<miss/again.txt>"

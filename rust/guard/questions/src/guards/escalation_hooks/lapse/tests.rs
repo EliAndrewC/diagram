@@ -94,7 +94,9 @@ fn an_admitted_lapse_with_no_fix_is_held_once() {
     assert!(said.contains(&format!("\n  {SLOW}\n")), "{said}");
     assert_eq!(unmended(&input), None);
     let calls = calls.borrow();
-    assert_eq!(calls.len(), 3);
+    // and one of the GM's own words
+    assert_eq!(calls.len(), 4);
+    assert!(calls[3][1].ends_with("\n\nTHE GM WROTE:\nwhy was it empty?"));
     let given = format!("THE GM WROTE:\nwhy was it empty?\n\nTHE MESSAGE:\n{words}");
     assert_eq!(calls[0][1], given);
     assert_eq!(calls[2][1], format!("{given}\n\nTHE SENTENCE:\n{SLOW}"));
@@ -144,7 +146,7 @@ fn a_tools_fault_with_no_fix_is_held_by_the_large_model() {
         .map(|c| (c[3].as_str(), c.last().unwrap().as_str()))
         .collect();
     let (small, large) = (("haiku", SECOND), ("opus", TOOLING));
-    assert_eq!(asked, [("haiku", FIRST), small, large, large]);
+    assert_eq!(asked[..4], [("haiku", FIRST), small, large, large]);
     assert!(calls[3][1].ends_with(&format!("\n\nTHE SENTENCE:\n{jam}")));
     assert!(logged("fault-unmended"));
 }
@@ -290,6 +292,36 @@ fn only_a_message_that_answers_the_gm_is_read() {
     assert!(calls.borrow().is_empty());
 }
 
+// Catches a correction of the GM's that is not told beside the session's own lapse, or not told where the session states none.
+// Asserts GM_ESCALATIONS_FILTERED.correction_names_question.
+#[test]
+fn a_correction_of_the_gm_s_is_told() {
+    let wrong = "Why was it filed as docs?";
+    let read =
+        json!({"work": "the filing", "wrong": "its kind", "words": wrong, "verdict": "HOLD"})
+            .to_string();
+    let none = || json!({"problems": []}).to_string();
+    let d = world(&[ended("Filed it."), typed(wrong), ended("Refiled.")]);
+    let _calls = model(vec![none(), read.clone(), read.clone()]);
+    let said = unmended(&stop(&d, "Refiled.")).unwrap();
+    assert!(said.starts_with("NAME THE QUESTION"), "{said}");
+    let named = said.contains(&format!("\n  #1 the filing: \"{wrong}\"\n"));
+    assert!(named, "{said}");
+    assert!(logged("question-unnamed"));
+    let d = world(&[typed(wrong), ended(SLOW)]);
+    let hold = second("HOLD", "session");
+    let _calls = model(vec![
+        first(SLOW, "none"),
+        hold.clone(),
+        hold,
+        read.clone(),
+        read,
+    ]);
+    let said = unmended(&stop(&d, SLOW)).unwrap();
+    assert!(said.starts_with("NO FIX NAMED"), "{said}");
+    assert!(said.contains("\n\nNAME THE QUESTION"), "{said}");
+}
+
 // Catches a failed read taken for a hold, or one that leaves no trace.
 // Asserts GM_ESCALATIONS_FILTERED.lapse_mended.
 #[test]
@@ -317,7 +349,8 @@ fn the_turn_is_read_back_to_the_message_before() {
     ]);
     let tr = d.join("tr.jsonl").to_string_lossy().into_owned();
     let words = asked_by_gm(&tr, "fine");
-    assert_eq!(words.as_deref(), Some("how is it?\nand b9?"));
+    let want = ("how is it?\nand b9?".to_owned(), "an answer".to_owned());
+    assert_eq!(words, Some(want));
     assert_eq!(asked_by_gm(&tr, "written again"), None);
 }
 

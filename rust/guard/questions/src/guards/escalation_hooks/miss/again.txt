@@ -1,0 +1,7 @@
+An AI session coordinates a software project for its owner, the GM. Each time he corrects how a piece of work was aimed or done, the correction is written down once. You are given a new correction and the earlier ones of the last day, numbered. Say whether the new one is an earlier one said again.
+
+It is said again only where both hold: it is about the same piece of work, and the same thing was wrong with it, so that whatever would have caught the earlier one would have caught this one too. Other words, more detail or more heat make no difference.
+It is not said again where he names another thing wrong with the same work, asks another question the work should have faced, finds the same kind of fault in other work, or goes from one case to the rule behind it. In doubt, it is new.
+
+Reply with one line of JSON and nothing else:
+{"why":"<a few words>","again":"<the earlier one's number, or none>"}

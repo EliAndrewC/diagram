@@ -19,7 +19,7 @@ use std::time::Duration;
 
 use serde_json::Value;
 
-use super::{backward, message_key, top_of};
+use super::{backward, message_key, miss, top_of};
 use l7r_base::state::field;
 use l7r_os::log;
 use l7r_os::session::Session;
@@ -34,11 +34,13 @@ const TOOLING: &str = include_str!("lapse/tooling.txt");
 const LISTED: usize = 3;
 
 const SMALL: &str = "haiku";
-const LARGE: &str = "opus";
+pub(super) const LARGE: &str = "opus";
 
 // The rule a hold is logged under: a lapse of the session's own, or a tool's or a process's fault.
 const LAPSE: &str = "lapse-unmended";
 const FAULT: &str = "fault-unmended";
+// The rule of a correction of the GM's that no question is named for.
+const UNNAMED: &str = "question-unnamed";
 
 // The longest a read is waited for, about four times the longest of the trial's.
 // PROCESS: GUESS
@@ -50,7 +52,7 @@ const GM_CHARS: usize = 3_000;
 const MESSAGE_CHARS: usize = 30_000;
 
 // A model's answer, by its name, to a system prompt and a prompt; None where the read failed.
-type Reader<'a> = &'a dyn Fn(&str, &str, &str) -> Option<Value>;
+pub(super) type Reader<'a> = &'a dyn Fn(&str, &str, &str) -> Option<Value>;
 
 // The words of a record's content: a string, or its blocks of text.
 fn text_of(content: &Value) -> String {
@@ -77,10 +79,11 @@ fn human(rec: &Value) -> Option<String> {
     (kind == Some("human")).then(|| text_of(words))
 }
 
-// What the GM wrote in the turn that `said` ends, oldest first; None where he wrote nothing in it. The turn is read back from the
+// What the GM wrote in the turn that `said` ends, oldest first, and the message he was answering; None where he
+// wrote nothing in it. The turn is read back from the
 // transcript's end to the final message before `said`, so a message written again after a refused Stop is not read a second time.
-fn asked_by_gm(transcript: &str, said: &str) -> Option<String> {
-    let mut words = Vec::new();
+fn asked_by_gm(transcript: &str, said: &str) -> Option<(String, String)> {
+    let (mut words, mut before) = (Vec::new(), String::new());
     let _ = backward(transcript, &mut |rec| {
         words.extend(human(rec).filter(|w| !w.trim().is_empty()));
         let stop = rec.pointer("/message/stop_reason").and_then(Value::as_str);
@@ -88,10 +91,15 @@ fn asked_by_gm(transcript: &str, said: &str) -> Option<String> {
             .pointer("/message/content")
             .map(text_of)
             .unwrap_or_default();
-        stop == Some("end_turn") && !text.trim().is_empty() && !said.contains(text.trim())
+        let ended =
+            stop == Some("end_turn") && !text.trim().is_empty() && !said.contains(text.trim());
+        if ended {
+            before = text;
+        }
+        ended
     });
     words.reverse();
-    (!words.is_empty()).then(|| words.join("\n"))
+    (!words.is_empty()).then(|| (words.join("\n"), before))
 }
 
 // Whether `line` is an `..._OK` line, written for another check and not for the GM.
@@ -155,7 +163,7 @@ fn unanswered(read: &Value) -> Vec<String> {
     bare
 }
 
-const FAILED: &str = "a read failed or gave no JSON";
+pub(super) const FAILED: &str = "a read failed or gave no JSON";
 
 fn holds(said: &Value) -> bool {
     field(said, "verdict") == "HOLD"
@@ -232,6 +240,7 @@ fn taken(clone: &Path, session: &str, key: &str) -> bool {
 
 // The block for the Stop `input`, or None. Its caller, the idle check, has passed over a sub-agent's Stop and a headless session's.
 // PROCESS: GM_ESCALATIONS_FILTERED.lapse_mended
+// PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question
 #[must_use]
 pub fn unmended(input: &Value) -> Option<String> {
     let id = field(input, "session_id");
@@ -240,7 +249,7 @@ pub fn unmended(input: &Value) -> Option<String> {
     if id.is_empty() || message.is_empty() {
         return None;
     }
-    let gm = asked_by_gm(field(input, "transcript_path"), said)?;
+    let (gm, before) = asked_by_gm(field(input, "transcript_path"), said)?;
     let clone = top_of(Path::new(field(input, "cwd")))?;
     if !taken(&clone, id, &message_key(input)) {
         return None;
@@ -256,12 +265,22 @@ pub fn unmended(input: &Value) -> Option<String> {
     for (rule, _) in &held {
         fire("blocked", "stop", rule);
     }
-    let named: Vec<&str> = held.iter().map(|(_, s)| s.as_str()).collect();
-    if named.is_empty() {
-        return None;
+    let mut told = Vec::new();
+    if !held.is_empty() {
+        let named: Vec<&str> = held.iter().map(|(_, s)| s.as_str()).collect();
+        let named = named.join("\n  ");
+        told.push(format!("NO FIX NAMED: your last message to the GM states this and says nothing that mends it:\n  {named}\nTell him now, in a line or two for each: the fix in hand, the task that holds it, or why nothing is owed.\nNo task yet: `make task-add F=<feature> KIND=<kind>/tooling PRIORITY=no TITLE=\"<what mends it>\"`.\nModels read the message. If they are wrong, do nothing and say nothing of this to him."));
     }
-    let named = named.join("\n  ");
-    Some(format!("NO FIX NAMED: your last message to the GM states this and says nothing that mends it:\n  {named}\nTell him now, in a line or two for each: the fix in hand, the task that holds it, or why nothing is owed.\nNo task yet: `make task-add F=<feature> KIND=<kind>/tooling PRIORITY=no TITLE=\"<what mends it>\"`.\nModels read the message. If they are wrong, do nothing and say nothing of this to him."))
+    // the GM's own words, asked about beside the session's
+    match miss::heard(&clone, &gm, &before, &claude) {
+        Ok(true) => {
+            fire("blocked", "stop", UNNAMED);
+            told.extend(miss::asked(&clone));
+        }
+        Ok(false) => {}
+        Err(why) => fire("failed-open", why, UNNAMED),
+    }
+    (!told.is_empty()).then(|| told.join("\n\n"))
 }
 
 #[cfg(test)]

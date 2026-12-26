@@ -11,7 +11,8 @@
 // its commands.
 //
 // A lapse of the session's own admitted to the GM with nothing that mends it is read for by a small model from the Stop's background
-// check, never here: `lapse.rs`.
+// check, never here: `lapse.rs`. The GM's own words are read there too, for a correction that a question of our lists should have
+// caught; the Stop is refused until that question is named: `miss.rs`.
 //
 // Only the session's own reviews count, once each, after they return. A sub-agent's dispatch (its payload's `agent_id`) neither
 // arms nor disarms: a builder's own building-review is the builder's to dispose, and the session never relays its findings. A
@@ -820,6 +821,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
             why.push_str(unasked::MARKED);
         }
         answers.extend(part("promise", || promise::stop(event, session, &clone)));
+        answers.extend(part("miss", || miss::stop(event, session, &clone)));
         owed::reads::start(&clone, field(&event.input, "transcript_path"));
         answers
     } else if event.name == "SubagentStop" {
@@ -893,7 +895,7 @@ fn run_cli(args: &[String], here: &Path) -> Reply {
         code,
     };
     let arg = |i: usize| args.get(i).map_or("", String::as_str);
-    if let Some(reply) = owed::cli(args) {
+    if let Some(reply) = owed::cli(args).or_else(|| miss::cli(args)) {
         return reply;
     }
     match arg(0) {
@@ -947,6 +949,7 @@ fn run_cli(args: &[String], here: &Path) -> Reply {
 
 mod gm_ready;
 pub mod lapse;
+mod miss;
 pub(crate) mod owed;
 pub(crate) mod promise;
 mod questions;

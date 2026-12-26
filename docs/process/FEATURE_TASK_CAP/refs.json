@@ -6,6 +6,10 @@
       "citation": "# PROCESS: FEATURE_TASK_CAP.moved_only_at_close, FEATURE_TASK_CAP.one_task_moved"
     },
     {
+      "file": "Makefile",
+      "citation": "# PROCESS: FEATURE_TASK_CAP.moved_only_at_close, FEATURE_TASK_CAP.one_task_moved"
+    },
+    {
       "file": "docs/process/audits/feature-task-cap.md",
       "citation": "<!-- PROCESS: FEATURE_TASK_CAP.full_left_open -->"
     },

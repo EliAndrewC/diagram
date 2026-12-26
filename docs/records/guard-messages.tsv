@@ -109,6 +109,7 @@ key	verdict	chars	guard	kind	by	over	head
 30c626546fb0b01f	PASS	620	escalation-hooks	refuse	message-check a68e7ef1a11fc40cc		OFFER UNFILTERED: your final message offers a decision back to the GM
 30d95262d0f5c94f	PASS	652	research-switch-hooks	refuse	aef7d53f47f17f33a		BLOCKED: make page-session - research is DEFERRED (make switches; since N-N-NTN:N:NZ by
 316d437076e768cc	PASS	175	builder-confine-hooks	refuse	message-check ab3af79494e9e0804		BLOCKED: BUILDER_CONFINE_OK with no reason given. Give one where the token is,
+319aee32895b3072	PASS	437	escalation-hooks	refuse	a38517e71c2a55087		NAME THE QUESTION: the GM corrected how work was aimed or done.
 31b9d19748d2cb8f	PASS	215	foreground-hooks	notice	a0c0f51b750058445		foreground: this filing runs as a quiet job: its failure wakes you,
 324871588d6adbdb	BASELINE	415	house-style-hooks	notice	unreviewed - house-style's both-spellings notice, a family of 2 keys: 20 shown a session, 8,300 characters, under 2 x 31,680 - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		House style, in this command payload: `centre`. Not corrected for you: this
 336df48fd5e4c294	PASS	382	builder-brief-hooks	refuse	message-check a1ec2a2aee139b292		BLOCKED (builder-brief): the marker's tree <path> is not held by N TN
@@ -207,6 +208,7 @@ key	verdict	chars	guard	kind	by	over	head
 58189f8e31fa941d	PASS	462	check-bundle-hooks	refuse	message-check aeb5890c3b0eeed94		BLOCKED: this `quote-check` dispatch points the agent at files IN the repository.
 58788f1c009dc664	PASS	1628	check-bundle-hooks	refuse	message-check a83c6cc7fb5c17b95		BLOCKED: N pop-ups owe modal-depiction together - send ONE agent on them
 58a93255c36b0747	PASS	303	escalation-hooks	refuse	message-check a9e4e2aaa8e2d1262		READY FOR THE GM: these tasks' waits have landed and only his
+593209447d5531b5	PASS	437	escalation-hooks	notice	a38517e71c2a55087		NAME THE QUESTION: the GM corrected how work was aimed or done.
 5942d13a2076c680	PASS	166	workflow-hooks	refuse	af2a3c05966af4e2f		BLOCKED: unit a: verify step N needs a prompt and an agentType
 5a35798c0d0bdef5	PASS	145	research-switch-hooks	refuse	a7d96724557e39ebb		BLOCKED: RESEARCH_OK with no reason given. Put one, two words or more,
 5a84a528916d7ff0	PASS	155	spec-commit-hooks	refuse	aeb049f002e81eead		BLOCKED: SWEEP_OK with no reason given. Give one where the token is,

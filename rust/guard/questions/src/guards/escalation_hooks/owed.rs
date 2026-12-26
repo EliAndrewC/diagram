@@ -107,14 +107,14 @@ fn rulings_file(clone: &Path) -> PathBuf {
     dir(clone).join("l7r-promises.jsonl")
 }
 
-fn rows(path: &Path) -> Vec<Value> {
+pub(super) fn rows(path: &Path) -> Vec<Value> {
     let text = std::fs::read_to_string(path).unwrap_or_default();
     text.lines()
         .filter_map(|l| serde_json::from_str(l).ok())
         .collect()
 }
 
-fn write_rows(path: &Path, rows: &[Value]) -> bool {
+pub(super) fn write_rows(path: &Path, rows: &[Value]) -> bool {
     let lines: Vec<String> = rows.iter().map(ToString::to_string).collect();
     let text = lines.join("\n") + "\n";
     let tmp = path.with_extension("jsonl.tmp");
@@ -479,7 +479,7 @@ pub(crate) fn arbiter(clone: &Path, reads: &Reads) -> Option<String> {
     ))
 }
 
-fn record(guard: &str, event: &str, detail: &str, rule: &str) {
+pub(super) fn record(guard: &str, event: &str, detail: &str, rule: &str) {
     let _ = log::write(&log::Entry {
         guard,
         event,
@@ -491,7 +491,7 @@ fn record(guard: &str, event: &str, detail: &str, rule: &str) {
     });
 }
 
-fn ok(text: String) -> Reply {
+pub(super) fn ok(text: String) -> Reply {
     Reply {
         stdout: text + "\n",
         stderr: String::new(),
@@ -499,7 +499,7 @@ fn ok(text: String) -> Reply {
     }
 }
 
-fn no(text: &str) -> Reply {
+pub(super) fn no(text: &str) -> Reply {
     Reply {
         stdout: String::new(),
         stderr: format!("{text}\n"),

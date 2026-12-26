@@ -550,6 +550,28 @@ rc=0; lapse lapse-1 none || rc=$?
 lapse lapse-1 none; grep -q "NO FIX NAMED" "$HOOK_ERR" && no "the same message was held twice" || ok "...once a message"
 lapse lapse-2 "filed as T9"; grep -q "NO FIX NAMED" "$HOOK_ERR" && no "a lapse with its task named was held" "$(cat "$HOOK_ERR")" || ok "...and a lapse with its task named passes"
 
+echo "7c. a correction of the GM's with no question of our lists named for it (S1784)"
+# Asserts GM_ESCALATIONS_FILTERED.correction_names_question.
+cat > "$BIN/claude" <<'EOF'
+#!/bin/sh
+case "$*" in
+  *'"problems"'*) r='{"problems":[]}' ;;
+  *'"again"'*) r='{"why":"new","again":"none"}' ;;
+  *) r='{"work":"the filing","wrong":"its kind","words":"Why was it filed as docs?","verdict":"HOLD"}' ;;
+esac
+jq -nc '{result:$ARGS.positional[0]}' --args -- "$r"
+EOF
+printf '{"type":"user","origin":{"kind":"human"},"message":{"content":"Why was it filed as docs?"}}\n' > "$BIN/tr.jsonl"
+mkdir -p "$FIX/docs/process/question-lists"; printf '# Hooks\n\n## 2. Is it right?\n' > "$FIX/docs/process/question-lists/hooks.md"
+rc=0; lapse miss-1 none || rc=$?
+[ "$rc" -eq 2 ] && grep -q "NAME THE QUESTION" "$HOOK_ERR" && grep -q '  #1 the filing: "Why was it filed as docs?"' "$HOOK_ERR" && ok "a correction of the GM's wakes the session with his words" || no "a correction passed" "(rc=$rc) $(cat "$HOOK_ERR")"
+rc=0; final_stop "Done." || rc=$?
+[ "$rc" -eq 2 ] && grep -q "NAME THE QUESTION" "$HOOK_ERR" && ok "...the next Stop is refused while no question is named" || no "an unanswered miss passed the Stop" "(rc=$rc) $(cat "$HOOK_ERR")"
+out=$(owe_cmd question-miss "$FIX" 1 hooks 7 "it asks of the hook alone" "" ""); seen out -q "is no question of" && ok "...a question that is not there is refused" || no "a question that is not there was taken" "$out"
+owe_cmd question-miss "$FIX" 1 hooks 2 "it asks of the hook alone" "" "" > /dev/null
+rc=0; final_stop "Done." || rc=$?
+grep -q "NAME THE QUESTION" "$HOOK_ERR" && no "an answered miss was held" "$(cat "$HOOK_ERR")" || ok "...and passes once one is"
+
 echo "7z. a turn that the GM did not start opens with the line on what to tell them (S153)"
 # Asserts GM_ESCALATIONS_FILTERED.unasked_turn_quiet.
 # the owed list of the sections above is set aside, so that the line is judged alone

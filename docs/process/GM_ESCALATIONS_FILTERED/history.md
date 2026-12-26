@@ -199,3 +199,13 @@
   timer's turn was taken for the GM's, its mark keeping 200 characters of the prompt, and is known by those now.
 - **Reopens**: over 30 words shown a turn or 1 turn in 3 showing any, news the GM had to ask for that a held text said, or a harness without
   that hook.
+
+## A correction of the GM's names the question that missed it (2026-12-25, S1784)
+
+- **Weighed**: the GM's order: "we want process based enforced fixes for all of this, including for what our checklists and procedures need
+  to be to ask the correct questions next time". A small model against a large one; the answer as a line of the message against a command.
+- **Taken**: `correction_names_question`. Opus reads his words twice, and a third read finds one said again.
+- **Rejected**: Haiku, which twice held words that correct nothing; a line of the message, which he would read.
+- **Measurements**:
+  - `measurements/results/2026-12-26T00-50-00Z/results.md`: 187 of his turns, 43 held, 40 of them rightly; 3 of the 43 said again, all found.
+- **Reopens**: over a quarter of the first 20 rows answered `NONE=` (a GUESS), read on 2027-01-08 (`docs/process/audits/question-misses.md`).

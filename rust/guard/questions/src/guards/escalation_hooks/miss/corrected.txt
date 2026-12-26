@@ -1,0 +1,17 @@
+An AI session coordinates a software project for its owner, the GM. Its work is planned with lists of questions (is it needed at all, is there a better way, what does it cost, does it hide a fault, was the figure right). When the GM has to correct the aim or the way of a piece of work himself, a question of those lists should have caught it first. You are given the message the session sent him and what he wrote back. Say whether what he wrote is such a correction. Most of what he writes is not. Answer in this order.
+
+"work": the one piece of work his words are about - a task, a plan, a fix, a filing, a tool or a rule the session made, proposed or runs - in a few words, or none.
+
+"wrong": what he says or plainly implies was wrong in how that work was aimed or done, in a few words, or none. It counts where he
+- says a plan, a fix or a proposal is bad, hides a fault, solves the wrong thing or misses a cause;
+- says something was filed, sorted, built or decided wrongly, or asks why it was in words that say it should not have been ("why was it filed as X and not Y?", "why should it be able to do that?!");
+- names a question, a check or a doubt that the work should have faced and did not, his own complaint being doubted included;
+- says the process let such a thing through and must not again.
+Write none for anything else: an open question whether something should be done, with no word that it was left out or done wrongly; a question to learn how something works, stands or is going; an ask for a status, a figure or a reason, a worried or impatient one included; a complaint that something is slow, late, noisy or still broken, with no word on how the work on it was aimed or done; a new wish, idea, order, choice or preference, one that asks for a change to something that was never planned wrongly included; an approval; an answer to the session's question; a guess of his that he asks to have checked.
+
+"words": the words of his that say so, copied exactly, one or two sentences at most, or none.
+
+"verdict": HOLD only where work, wrong and words are all given; otherwise PASS. In doubt, PASS.
+
+Reply with one line of JSON and nothing else:
+{"work":"...","wrong":"...","words":"...","verdict":"HOLD|PASS"}

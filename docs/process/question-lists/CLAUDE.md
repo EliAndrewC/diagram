@@ -6,6 +6,9 @@ reads the list of each type and writes its questions into a new task (S1089, S10
 and questions.
 A list written since then (`speed-ups.md`) says so at its head.
 
+`make question-misses` prints what the GM had to correct himself, and the question of these lists that should have caught it: read a
+question's rows before you reword it.
+
 - `answering.md` - the four rules for whoever answers a list, and what counts as an answer.
 - `hooks.md` - the ten questions for a new, changed or standing hook, and which of them a small change answers.
 - `measurements.md` - the eleven questions for a measurement or a measuring tool, and which a quick count or a message to the GM answers.
