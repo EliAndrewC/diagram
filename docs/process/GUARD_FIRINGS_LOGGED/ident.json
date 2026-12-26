@@ -50,10 +50,6 @@
       "why": "make audit's other sections (the gate runs, the bypasses, the feature numbers claimed) and its number formats; no rule of this card"
     },
     {
-      "tests": "rust/gate/crates/measure/src/measure/gatecost/tests.rs",
-      "why": "which class of recorded runs a median is taken over; no rule of this card"
-    },
-    {
       "tests": "rust/gate/crates/measure_session/src/measure/guard_log/tests.rs",
       "why": "the listing's index and a blank field's text, plumbing that keeps the listing fast; no rule of this card"
     },

@@ -200,10 +200,6 @@
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
-      "name": "rust/gate/crates/measure/src/measure/gatecost/tests.rs"
-    },
-    {
-      "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
       "name": "rust/gate/crates/measure_session/src/measure/guard_log/tests.rs"
     },
     {

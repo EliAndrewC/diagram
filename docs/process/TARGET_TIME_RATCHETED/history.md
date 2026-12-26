@@ -176,3 +176,17 @@
 - **Rejected**: every turn of a reviewer taken off `paper-turns`. Most of them were never in it, and 22 tasks are past its limit without them: S2002.
 - **Rejected**: a limit moved. The figures were wrong and not the limits.
 - **Reopens**: a look whose reader answers that a figure counts what it does not say.
+
+## 2026-12-26: the cold baseline taken out (S1216)
+
+- **Weighed**: a further attempt after 196, 449 T75 and 526 T51, not enough because other: the state's writer was deleted and its
+  readers left, 449 T75's warning median brought in two days later;
+  and a plain bug in the bound for a full run. No run could reach the baseline for a cold roll cache: write the cache's state again, or
+  take the baseline out. The cache kept drawn maps for the Python map engine, and both were deleted (ea5638968e, 444 T39). Nothing
+  under `rust/`, `scripts/` or the Makefile writes the state (searched 2026-12-26, `git grep roll-cache`).
+- **Taken**: `warm_and_cold_apart` and `class_median_warns` end, with the 549 s baseline and the state in the run record. The GM's ruling
+  for separate medians (196's `request.md`) was about two kinds of run, and one kind is left. `done_on_the_median` keeps his 400 s.
+- **Taken**: `few_runs_on_the_run`, the part of `warm_and_cold_apart` that still acts. A full run under 5 runs is now unjudged whatever its
+  median, as 196's spec, FR-004, has it (S1469, S1472, which were 527 T53 and T59).
+- **Rejected**: the state written again. There is no cache to read it from, so it would be one value for every run.
+- **Reopens**: `make done` again keeps work between runs, so that its full runs fall into two groups of times.

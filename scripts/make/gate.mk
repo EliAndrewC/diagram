@@ -34,7 +34,6 @@ done:          ## [tests] tier 3, the whole gate: lint, the static checks, the r
 	fi; \
 	$(if $(FULL),$(MAKE) --no-print-directory bypass-audit || exit 1;,) \
 	T0=$$(date +%s); fail=""; \
-	rm -f "$$(git rev-parse --absolute-git-dir)/roll-cache-class"; \
 	G=$$(git rev-parse --absolute-git-dir); $(RUNSTATS) start "$$G" 2>/dev/null || true; \
 	statics() { for phase in static format $(if $(filter rust-only,$(PORT)),seeds,); do \
 	  printf '\n\033[1m== %s ==\033[0m\n' "$$phase"; ts=$$(date +%s); \
@@ -63,13 +62,12 @@ done:          ## [tests] tier 3, the whole gate: lint, the static checks, the r
 	own=$${L7R_KEPT_ACROSS:+--this-attempt}; \
 	[ -n "$$root" ] && "$$root/scripts/gates/l7r-gate.sh" stamp --write diagram $$own && "$$root/scripts/gates/l7r-gate.sh" stamp --write page $$own || true; \
 	$(if $(BROWSER_SKIP),,[ -n "$$root" ] && "$$root/scripts/gates/l7r-gate.sh" stamp --write browser $$own || true;) \
-	RUN_MODE="$$mode" RUN_SELECTED="$$sel" RUN_STATS="$$($(RUNSTATS) end "$$G" 2>/dev/null)" $(LOGRUN) $(DONE_NAME) "$(if $(FULL),full,reference)" "$$(( $$(date +%s) - $$T0 ))" green "$$(cat "$$(git rev-parse --absolute-git-dir)/roll-cache-class" 2>/dev/null || true)"; $(COMMIT_RUN_RECORD) green; \
+	RUN_MODE="$$mode" RUN_SELECTED="$$sel" RUN_STATS="$$($(RUNSTATS) end "$$G" 2>/dev/null)" $(LOGRUN) $(DONE_NAME) "$(if $(FULL),full,reference)" "$$(( $$(date +%s) - $$T0 ))" green; $(COMMIT_RUN_RECORD) green; \
 	root=$$(git rev-parse --show-toplevel); \
-	cls=$$(cat "$$(git rev-parse --absolute-git-dir)/roll-cache-class" 2>/dev/null || true); \
 	scp="$(if $(FULL),full,reference)"; \
-	med=$$("$$root/scripts/gates/l7r-gate.sh" measure gatecost $(DONE_NAME) "$$scp" "$${cls:-}" 2>/dev/null | grep -oE '^[0-9]+' | head -1); \
-	n=$$("$$root/scripts/gates/l7r-gate.sh" measure gatecost --count $(DONE_NAME) "$$scp" "$${cls:-}" 2>/dev/null || echo 0); \
-	if [ "$$mode" = incremental ]; then printf 'ratchet: incremental run (%s tests) - not judged; the median is over full runs\n' "$$sel"; else "$$root/scripts/gates/l7r-gate.sh" measure ratchet $(DONE_NAME) "$$(( $$(date +%s) - $$T0 ))" "$${med:-}" "$${cls:-}" "$$scp" "$$n" || exit 1; fi; \
+	med=$$("$$root/scripts/gates/l7r-gate.sh" measure gatecost $(DONE_NAME) "$$scp" 2>/dev/null | grep -oE '^[0-9]+' | head -1); \
+	n=$$("$$root/scripts/gates/l7r-gate.sh" measure gatecost --count $(DONE_NAME) "$$scp" 2>/dev/null || echo 0); \
+	if [ "$$mode" = incremental ]; then printf 'ratchet: incremental run (%s tests) - not judged; the median is over full runs\n' "$$sel"; else "$$root/scripts/gates/l7r-gate.sh" measure ratchet $(DONE_NAME) "$$(( $$(date +%s) - $$T0 ))" "$${med:-}" "$$scp" "$$n" || exit 1; fi; \
 	$(STATE) green-local $(DONE_NAME) $$own; \
 	$(if $(FULL),printf '\n\033[1mgate green (FULL - plus the perf bookends)\033[0m\n',printf '\n\033[1mgate green\033[0m (the whole suite and every pool map; `FULL=1` adds only the perf bookends)\n')
 

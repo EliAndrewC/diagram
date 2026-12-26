@@ -19,6 +19,7 @@
   ],
   "triggers": [
     {"kind": "looks", "task": "S1992", "rule": "finished_tasks_looked_at", "figures": {"works": {"target": "pace-report", "figure": "[\\s\\S]*red-runs ([0-9.]+)", "above": 4, "before": 9.6}, "unbroken": {"by_hand": "the session: looks of make pace-report that lack an input, none"}, "used": {"by_hand": "the session: looks taken by make pace-report, one every four hours"}}},
+    {"kind": "looks", "task": "S1216", "rule": "few_runs_on_the_run", "figures": {"works": {"by_hand": "the session: files that git grep -lE 'roll-cache-class|baseline_cold' -- rust scripts .settings lists, none"}, "unbroken": {"by_hand": "the session: green runs of make done refused on a time under their ceiling, none"}, "used": {"by_hand": "the session: green runs of make done in the run records whose mode is not incremental, which alone are judged"}}},
     {
       "kind": "event",
       "case": "a baseline of docs/settings/ratchets.json is moved, or the Makefile judges make quick or make done again"
@@ -48,10 +49,5 @@
       "what": "how many looks were taken, which figures were past their limits, and how many of the tasks their answers name were followed by a lower figure, by make pace-report"
     }
   ],
-  "untested_by_design": [
-    {
-      "tests": "rust/gate/crates/measure/src/measure/gatecost/tests.rs::the_command_line_prints_the_figure_or_nothing",
-      "why": "the command line's plumbing: what it prints where the log cannot answer"
-    }
-  ]
+  "untested_by_design": []
 }

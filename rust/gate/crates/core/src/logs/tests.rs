@@ -41,26 +41,21 @@ fn none() -> RunEnv {
 // Asserts FINISHED_RUN_REPORTED.own_tree_run.
 // Asserts EXPENSIVE_RUN_NOT_REPEATED.every_run_recorded.
 #[test]
-fn a_run_is_recorded_with_its_mode_cache_and_stats_and_the_pointer_to_it() {
+fn a_run_is_recorded_with_its_mode_and_stats_and_the_pointer_to_it() {
     let root = repo("logs-run");
     let env = RunEnv {
         mode: Some("full".to_owned()),
         selected: "7".to_owned(),
         stats: "{\"selected\": 7048, \"host\": {\"load\": [1.5]}}".to_owned(),
     };
-    run_record(
-        &words(&["done", "reference", "139", "green", "warm"]),
-        &env,
-        &root,
-    )
-    .unwrap();
+    run_record(&words(&["done", "reference", "139", "green"]), &env, &root).unwrap();
     let r = one_record(&root, "run-log");
     let keys: Vec<&String> = r.as_object().unwrap().keys().collect();
     assert_eq!(
         keys,
         [
-            "utc", "target", "scope", "seconds", "result", "commit", "tree", "cache", "mode",
-            "selected", "host"
+            "utc", "target", "scope", "seconds", "result", "commit", "tree", "mode", "selected",
+            "host"
         ]
     );
     assert_eq!(
@@ -78,7 +73,7 @@ fn a_run_is_recorded_with_its_mode_cache_and_stats_and_the_pointer_to_it() {
 }
 
 #[test]
-fn a_run_needs_no_cache_or_mode_and_bad_stats_are_none() {
+fn a_run_needs_no_mode_and_bad_stats_are_none() {
     let root = repo("logs-run-plain");
     let env = RunEnv {
         stats: "not json".to_owned(),
@@ -91,7 +86,7 @@ fn a_run_needs_no_cache_or_mode_and_bad_stats_are_none() {
     )
     .unwrap();
     let r = one_record(&root, "run-log");
-    assert!(r.get("cache").is_none() && r.get("mode").is_none());
+    assert!(r.get("mode").is_none());
     assert_eq!(r["result"], "failed: x");
 }
 

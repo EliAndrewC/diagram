@@ -8,7 +8,7 @@
     "armed": true,
     "calibration_s": 0.116,
     "calibration_reason": "measured 2026-11-09 (the Rust loop of rust/gate/crates/tree/src/measure/ratchet.rs, 300,000,000 iterations, on 6 threads, best of 3 runs of `make`-free `l7r-gate measure ratchet --calibrate 6`, each the best of 5 rounds' slowest, load average 7 on this 22-CPU host): 0.116 s, chosen to take about the time the Python loop's 0.12 s did. The Python figure's history: measured 2026-10-27, load average 1.0; the GM 2026-10-27 approved reading quick net of load (feature 440: \"quick's 15 s ceiling failing under load\") - the 15 s ceiling and the 11 s baseline unchanged",
-    "min_class_runs": 5
+    "min_runs": 5
   },
   "done": {
     "baseline": 400,
@@ -17,15 +17,13 @@
     "hard_at_or_below": 35,
     "compare": "median",
     "armed": true,
-    "baseline_cold": 549,
-    "reason_cold": "GUARD_EDIT_OK: PINNED BY FEATURE 196 (2026-09-06). The GM: *\"separate medians for warm and cold seem like the correct solution\"*. 549 is the median of the five cold (roll-cache MISS) runs this session can account for - 522, 544, 549, 610, 651 - of which FOUR are evidenced by an instrumented `[MISS]` line and ONE (the 549 itself) is INFERRED: it sits between a cold 610 and a warm 379 on the same commit and was taken while hamlet_floor/scatter_audit were being edited, which invalidates the roll cache by construction. The inference TIGHTENS the bar (549/713) rather than loosening it (577/750 without), which is the opposite direction from every error this feature made on the way here - its population was corrected twice, both times permissive. THIS IS A SESSION-PINNED NUMBER, not one the GM ratified: 400 is theirs and is untouched. If a fuller sample moves 549 materially it goes back to them. Ceiling 713.",
-    "min_class_runs": 5
+    "min_runs": 5
   },
   "test-full": {
     "baseline": 0,
     "reason": "not armed - the GM: 'I am not interested in running the lengthy tests at this time, especially given that they run on AWS'. Pin a measured baseline before arming",
     "compare": "run",
     "armed": false,
-    "min_class_runs": 5
+    "min_runs": 5
   }
 }

@@ -31,11 +31,11 @@
     },
     {
       "file": "rust/gate/crates/measure/src/measure/gatecost.rs",
-      "citation": "// PROCESS: TARGET_TIME_RATCHETED.full_runs_only"
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.few_runs_on_the_run"
     },
     {
       "file": "rust/gate/crates/measure/src/measure/gatecost.rs",
-      "citation": "// PROCESS: TARGET_TIME_RATCHETED.warm_and_cold_apart"
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.full_runs_only"
     },
     {
       "file": "rust/gate/crates/pace/src/pace.rs",
@@ -87,11 +87,11 @@
     },
     {
       "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
-      "citation": "// PROCESS: TARGET_TIME_RATCHETED.class_median_warns"
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.done_on_the_median"
     },
     {
       "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
-      "citation": "// PROCESS: TARGET_TIME_RATCHETED.done_on_the_median"
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.few_runs_on_the_run"
     },
     {
       "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
@@ -112,14 +112,6 @@
     {
       "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.target_is_a_row"
-    },
-    {
-      "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
-      "citation": "// PROCESS: TARGET_TIME_RATCHETED.warm_and_cold_apart"
-    },
-    {
-      "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
-      "citation": "// PROCESS: TARGET_TIME_RATCHETED.warm_and_cold_apart"
     },
     {
       "file": "rust/guard/shared/lane_facts/src/figure.rs",
@@ -225,6 +217,18 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S1216"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S1469"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S1472"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S1927"
     },
     {
@@ -313,15 +317,15 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
-      "name": "rust/gate/crates/measure/src/measure/gatecost/tests.rs"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
       "name": "rust/gate/crates/pace"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
       "name": "rust/gate/crates/tree/src/measure/ratchet.rs"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "S1216"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
@@ -411,11 +415,11 @@
     },
     {
       "file": "rust/gate/crates/measure/src/measure/gatecost.rs",
-      "rule": "TARGET_TIME_RATCHETED.full_runs_only"
+      "rule": "TARGET_TIME_RATCHETED.few_runs_on_the_run"
     },
     {
       "file": "rust/gate/crates/measure/src/measure/gatecost.rs",
-      "rule": "TARGET_TIME_RATCHETED.warm_and_cold_apart"
+      "rule": "TARGET_TIME_RATCHETED.full_runs_only"
     },
     {
       "file": "rust/gate/crates/measure/src/measure/gatecost/tests.rs",
@@ -423,11 +427,11 @@
     },
     {
       "file": "rust/gate/crates/measure/src/measure/gatecost/tests.rs",
-      "rule": "TARGET_TIME_RATCHETED.full_runs_only"
+      "rule": "TARGET_TIME_RATCHETED.few_runs_on_the_run"
     },
     {
       "file": "rust/gate/crates/measure/src/measure/gatecost/tests.rs",
-      "rule": "TARGET_TIME_RATCHETED.warm_and_cold_apart"
+      "rule": "TARGET_TIME_RATCHETED.full_runs_only"
     },
     {
       "file": "rust/gate/crates/pace/src/pace.rs",
@@ -483,11 +487,11 @@
     },
     {
       "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
-      "rule": "TARGET_TIME_RATCHETED.class_median_warns"
+      "rule": "TARGET_TIME_RATCHETED.done_on_the_median"
     },
     {
       "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
-      "rule": "TARGET_TIME_RATCHETED.done_on_the_median"
+      "rule": "TARGET_TIME_RATCHETED.few_runs_on_the_run"
     },
     {
       "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
@@ -504,10 +508,6 @@
     {
       "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
       "rule": "TARGET_TIME_RATCHETED.target_is_a_row"
-    },
-    {
-      "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
-      "rule": "TARGET_TIME_RATCHETED.warm_and_cold_apart"
     },
     {
       "file": "rust/gate/crates/tree/src/measure/ratchet/tests.rs",
@@ -519,11 +519,11 @@
     },
     {
       "file": "rust/gate/crates/tree/src/measure/ratchet/tests.rs",
-      "rule": "TARGET_TIME_RATCHETED.class_median_warns"
+      "rule": "TARGET_TIME_RATCHETED.done_on_the_median"
     },
     {
       "file": "rust/gate/crates/tree/src/measure/ratchet/tests.rs",
-      "rule": "TARGET_TIME_RATCHETED.done_on_the_median"
+      "rule": "TARGET_TIME_RATCHETED.few_runs_on_the_run"
     },
     {
       "file": "rust/gate/crates/tree/src/measure/ratchet/tests.rs",
@@ -540,10 +540,6 @@
     {
       "file": "rust/gate/crates/tree/src/measure/ratchet/tests.rs",
       "rule": "TARGET_TIME_RATCHETED.target_is_a_row"
-    },
-    {
-      "file": "rust/gate/crates/tree/src/measure/ratchet/tests.rs",
-      "rule": "TARGET_TIME_RATCHETED.warm_and_cold_apart"
     },
     {
       "file": "rust/guard/shared/lane_facts/src/figure.rs",

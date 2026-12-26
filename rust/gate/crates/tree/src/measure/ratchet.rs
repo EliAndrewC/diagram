@@ -6,7 +6,7 @@
 // - A ceiling stated in the table (`hard_ceiling`) is the bar while the row's baseline is at or below `hard_at_or_below`. Past that the
 //   ceiling is derived from the baseline ([`derive_ceiling`]).
 // - The baseline is pinned, not rolling, and moves only with a written reason.
-// - What is compared, this run or the median of recent green runs, differs by target and by the state of the roll cache.
+// - What is compared, this run or the median of recent green runs, differs by target and by how many runs there are.
 // - A new target is a row, not a mechanism.
 //
 // A run at or over a stated ceiling is first corrected for a busy host, where the row allows it (`calibration_s`): a fixed calculation,
@@ -35,11 +35,9 @@ pub struct Ratchet {
     pub hard_at_or_below: Option<i64>,
     pub compare: String,
     pub armed: bool,
-    pub baseline_cold: Option<i64>,
     pub calibration_s: Option<f64>,
     pub calibration_reason: String,
-    pub reason_cold: String,
-    pub min_class_runs: i64,
+    pub min_runs: i64,
 }
 
 fn row(v: &Value) -> Ratchet {
@@ -51,11 +49,9 @@ fn row(v: &Value) -> Ratchet {
         hard_at_or_below: v["hard_at_or_below"].as_i64(),
         compare: text("compare"),
         armed: v["armed"].as_bool().unwrap_or(true),
-        baseline_cold: v["baseline_cold"].as_i64(),
         calibration_s: v["calibration_s"].as_f64(),
         calibration_reason: text("calibration_reason"),
-        reason_cold: text("reason_cold"),
-        min_class_runs: v["min_class_runs"].as_i64().unwrap_or(5),
+        min_runs: v["min_runs"].as_i64().unwrap_or(5),
     }
 }
 
@@ -92,16 +88,6 @@ pub fn ceiling_for(r: &Ratchet) -> (i64, String) {
         }
     }
     (derive_ceiling(r.baseline, None), r.compare.clone())
-}
-
-// PROCESS: TARGET_TIME_RATCHETED.warm_and_cold_apart
-// The ceiling for one state of the roll cache. An unknown state takes the warm one, which is the stricter.
-#[must_use]
-pub fn ceiling_for_class(r: &Ratchet, cache: Option<&str>) -> (i64, String) {
-    match (cache, r.baseline_cold) {
-        (Some("cold"), Some(cold)) => (derive_ceiling(cold, None), r.compare.clone()),
-        _ => ceiling_for(r),
-    }
 }
 
 fn spin(n: u64) -> f64 {
@@ -156,9 +142,8 @@ pub fn round_even(x: f64) -> i64 {
 pub struct Asked<'a> {
     pub seconds: Option<i64>,
     pub median: Option<i64>,
-    pub cache: Option<&'a str>,
     pub scope: Option<&'a str>,
-    pub class_runs: Option<i64>,
+    pub runs: Option<i64>,
 }
 
 // PROCESS: TARGET_TIME_RATCHETED.slower_fails
@@ -167,7 +152,6 @@ pub struct Asked<'a> {
 fn over(
     target: &str,
     r: &Ratchet,
-    a: Asked<'_>,
     (measured, raw, slow): (i64, i64, f64),
     ceiling: i64,
     mode: &str,
@@ -182,15 +166,9 @@ fn over(
     } else {
         "the median of recent green runs"
     };
-    let klass = a
-        .cache
-        .map_or_else(String::new, |c| format!(" ({c} roll cache)"));
-    let base = match (a.cache, r.baseline_cold) {
-        (Some("cold"), Some(cold)) => cold,
-        _ => r.baseline,
-    };
+    let base = r.baseline;
     format!(
-        "\n\x1b[1m{target} is at {measured}s{net}, at or over its {ceiling}s ceiling{klass}.\x1b[0m\nMeasured on {what}, against a pinned baseline of {base}s.\nSTOP and find out what got slower - that is the point of this failing rather than you\nnoticing in three days' time. `make audit` shows the history; `make test-times CRATE=<dir>`\ntimes a crate's tests one by one.\nIf the new time is legitimate and permanent, move the pinned baseline in docs/settings/ratchets.json\nWITH a written reason - that is the only way it ever moves (feature 171, FR-003/FR-010).\n"
+        "\n\x1b[1m{target} is at {measured}s{net}, at or over its {ceiling}s ceiling.\x1b[0m\nMeasured on {what}, against a pinned baseline of {base}s.\nSTOP and find out what got slower - that is the point of this failing rather than you\nnoticing in three days' time. `make audit` shows the history; `make test-times CRATE=<dir>`\ntimes a crate's tests one by one.\nIf the new time is legitimate and permanent, move the pinned baseline in docs/settings/ratchets.json\nWITH a written reason - that is the only way it ever moves (feature 171, FR-003/FR-010).\n"
     )
 }
 
@@ -204,9 +182,13 @@ pub fn verdict(target: &str, r: Option<&Ratchet>, a: Asked<'_>, slow: f64) -> (b
     let Some(r) = r.filter(|r| r.armed) else {
         return (true, String::new());
     };
-    let (ceiling, mut mode) = ceiling_for_class(r, a.cache);
-    if a.class_runs.is_some_and(|n| n < r.min_class_runs) && a.scope == Some("reference") {
-        // PROCESS: TARGET_TIME_RATCHETED.warm_and_cold_apart
+    let (ceiling, mut mode) = ceiling_for(r);
+    // PROCESS: TARGET_TIME_RATCHETED.few_runs_on_the_run
+    if a.runs.is_some_and(|n| n < r.min_runs) {
+        // the baselines are measured at reference scope: a full run does more work, and the median it is asked with holds its own time
+        if a.scope != Some("reference") {
+            return (true, String::new());
+        }
         "run".clone_into(&mut mode); // judge THIS run: never "pass for lack of evidence"
     }
     let Some(raw) = (if mode == "run" { a.seconds } else { a.median }) else {
@@ -218,13 +200,9 @@ pub fn verdict(target: &str, r: Option<&Ratchet>, a: Asked<'_>, slow: f64) -> (b
         raw
     };
     if measured >= ceiling {
-        // PROCESS: TARGET_TIME_RATCHETED.class_median_warns
-        // a median taken over the runs of one roll-cache state only warns: it is printed and refuses nothing, where a median over all
-        // green runs refuses. A timing that never refused before is not to start
-        let refuses = !(mode == "median" && a.cache.is_some());
         return (
-            !refuses,
-            over(target, r, a, (measured, raw, slow), ceiling, &mode),
+            false,
+            over(target, r, (measured, raw, slow), ceiling, &mode),
         );
     }
     if r.calibration_s.is_none() || mode != "run" {
@@ -249,7 +227,7 @@ fn workers_of(setting: Option<String>) -> usize {
     setting.and_then(|w| w.parse().ok()).unwrap_or(6)
 }
 
-// `l7r-gate measure ratchet <target> <seconds> [median] [cache] [scope] [class_runs] | --calibrate [workers]`.
+// `l7r-gate measure ratchet <target> <seconds> [median] [scope] [runs] | --calibrate [workers]`.
 #[must_use]
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let workers = workers_of(std::env::var("XDIST_WORKERS").ok());
@@ -282,12 +260,8 @@ fn decide(
     let a = Asked {
         seconds: digits(args, 1),
         median: digits(args, 2),
-        cache: args
-            .get(3)
-            .map(String::as_str)
-            .filter(|c| *c == "warm" || *c == "cold"),
-        scope: args.get(4).map(String::as_str).filter(|s| !s.is_empty()),
-        class_runs: digits(args, 5),
+        scope: args.get(3).map(String::as_str).filter(|s| !s.is_empty()),
+        runs: digits(args, 4),
     };
     let r = find(root, target);
     // PROCESS: TARGET_TIME_RATCHETED.quick_net_of_load

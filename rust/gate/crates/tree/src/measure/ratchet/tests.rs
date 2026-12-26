@@ -5,8 +5,8 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{
-    best_round, ceiling_for, ceiling_for_class, cli, decide, derive_ceiling, find, round_even,
-    round_of, slowdown, spin, verdict, workers_of, Asked, Ratchet,
+    best_round, ceiling_for, cli, decide, derive_ceiling, find, round_even, round_of, slowdown,
+    spin, verdict, workers_of, Asked, Ratchet,
 };
 
 fn constant(_: usize) -> f64 {
@@ -117,7 +117,6 @@ fn every_pinned_baseline_carries_its_own_written_reason_and_the_aws_row_is_off()
     for name in data.as_object().unwrap().keys() {
         let r = real(name);
         assert!(r.reason.split_whitespace().count() >= 5);
-        assert!(r.baseline_cold.is_none() || r.reason_cold.split_whitespace().count() >= 5);
     }
     let full = real("test-full");
     assert!(!full.armed && verdict("test-full", Some(&full), runs(99_999), 1.0).0);
@@ -141,62 +140,31 @@ fn a_failure_says_what_to_do() {
     }
 }
 
-// Asserts TARGET_TIME_RATCHETED.warm_and_cold_apart.
+// The median a full run is asked with holds its own time, so its first green runs would be judged by themselves.
+// Asserts TARGET_TIME_RATCHETED.few_runs_on_the_run.
 #[test]
-fn warm_and_cold_are_separate_populations() {
+fn under_five_runs_a_reference_run_is_judged_by_itself_and_a_full_one_is_not_judged() {
     let r = real("done");
-    let cold = r.baseline_cold.unwrap();
-    assert_eq!(
-        ceiling_for_class(&r, Some("cold")).0,
-        derive_ceiling(cold, None)
-    );
-    assert_eq!(
-        ceiling_for_class(&r, Some("warm")).0,
-        derive_ceiling(r.baseline, None)
-    );
-    let class = |seconds, cache, scope| Asked {
-        seconds: Some(seconds),
-        cache,
-        scope,
-        class_runs: Some(0),
-        median: None,
+    let bar = ceiling_for(&r).0;
+    let judged = |seconds, median, scope, runs| {
+        let asked = Asked {
+            seconds: Some(seconds),
+            median: Some(median),
+            scope: Some(scope),
+            runs: Some(runs),
+        };
+        verdict("done", Some(&r), asked, 1.0)
     };
-    let bar = derive_ceiling(cold, None);
-    let (ok, msg) = verdict(
-        "done",
-        Some(&r),
-        class(bar + 1, Some("cold"), Some("reference")),
-        1.0,
-    );
-    assert!(!ok && msg.contains("cold roll cache") && msg.contains(&format!("{cold}s")));
+    let (ok, msg) = judged(bar, bar - 1, "reference", 4);
     assert!(
-        verdict(
-            "done",
-            Some(&r),
-            class(bar - 1, Some("cold"), Some("reference")),
-            1.0
-        )
-        .0
+        !ok && msg.contains("this run") && msg.contains(&format!("baseline of {}s", r.baseline))
     );
-    let warm = derive_ceiling(r.baseline, None);
-    assert!(
-        !verdict(
-            "done",
-            Some(&r),
-            class(warm + 1, None, Some("reference")),
-            1.0
-        )
-        .0
-    );
-    assert!(
-        verdict(
-            "done",
-            Some(&r),
-            class(bar + 500, Some("cold"), Some("full")),
-            1.0
-        )
-        .0
-    );
+    assert!(judged(bar - 1, bar, "reference", 4).0);
+    assert_eq!(judged(bar, bar, "full", 4), (true, String::new()));
+    for scope in ["reference", "full"] {
+        assert!(!judged(bar - 1, bar, scope, 5).0);
+        assert!(judged(bar, bar - 1, scope, 5).0);
+    }
 }
 
 fn tree(table: &Value) -> l7r_os::tempdir::TempDir {
@@ -227,11 +195,10 @@ fn the_command_line_judges_says_and_measures_only_at_the_ceiling() {
         .contains("slowdown not measured"));
     assert_eq!(ask(&root, &["quick", "99"], &at_two).code, 1);
     assert_eq!(ask(&root, &["quick", "20"], &at_two).code, 0);
-    assert_eq!(
-        ask(&root, &["done", "5", "1", "warm", "", "9"], &at_two).stdout,
-        ""
-    );
+    assert_eq!(ask(&root, &["done", "5", "1", "", "9"], &at_two).stdout, "");
     assert_eq!(ask(&root, &["done", "x", "200"], &at_two).code, 1);
+    let scoped = |scope| ask(&root, &["done", "200", "200", scope, "1"], &at_two).code;
+    assert_eq!((scoped("reference"), scoped("full")), (1, 0));
     assert_eq!(ask(&root, &[], &at_two).code, 0);
     assert_eq!(ask(&root, &["--calibrate"], &at_two).stdout, "2.000\n");
     assert_eq!(ask(&root, &["--calibrate", "1"], &at_two).stdout, "2.000\n");
@@ -247,18 +214,4 @@ fn the_command_line_judges_says_and_measures_only_at_the_ceiling() {
         ),
         (3, 6, 6)
     );
-}
-
-// Asserts TARGET_TIME_RATCHETED.class_median_warns.
-#[test]
-fn a_class_median_over_its_ceiling_is_printed_and_does_not_refuse() {
-    let done = real("done");
-    let ceiling = ceiling_for(&done).0;
-    let classed = Asked {
-        median: Some(ceiling),
-        cache: Some("warm"),
-        ..Asked::default()
-    };
-    let (ok, msg) = verdict("done", Some(&done), classed, 1.0);
-    assert!(ok && msg.contains("at or over its"));
 }

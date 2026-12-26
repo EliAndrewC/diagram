@@ -6,9 +6,8 @@ A make target that gets slower fails at its ceiling, and its baseline moves only
 - `done_on_the_median`: `make done` is judged on the median of its last 25 green runs of the same scope. Once its baseline is 35 s
   or less, it is judged on the run itself and fails at 45 s.
 - `full_runs_only`: an incremental `make done` is not judged and enters no median.
-- `warm_and_cold_apart`: `make done` has a baseline for a warm roll cache and one for a cold. An unknown state takes the warm one.
-  With fewer than 5 runs of its state, a run without `FULL=1` is judged by itself, and a run with it is not judged.
-- `class_median_warns`: a median of one cache state's runs, at or over the ceiling, is printed and refuses nothing.
+- `few_runs_on_the_run`: with fewer than 5 green runs of its scope, a `make done` without `FULL=1` is judged by itself, and one with
+  it is not judged.
 - `ceiling_derived`: where no ceiling of the GM's is in force, the ceiling is the larger of the baseline + 4 s and the baseline x 1.3,
   never above his number for that target.
 - `baseline_pinned`: a baseline is a committed number in `docs/settings/ratchets.json`. It moves, up or down, only by an edit that

@@ -17,26 +17,17 @@ one with another. Each step up was small, so no single run looked wrong.
   number, and he spoke of a run, so the median ends there. The baseline is 400 s today, which gives a ceiling of 520 s.
 - `full_runs_only`: an incremental run does only what the change calls for, so its time measures the change and not the target.
   It covers `make done` alone.
-- `warm_and_cold_apart`: a run that finds no roll cache draws its maps again and takes far longer, so one median over both kinds
-  describes neither. The baselines are 400 s warm, the GM's figure, and 549 s cold, the median of five runs, one of them inferred. The
-  unknown state takes the warm baseline because it is the stricter: passing an unknown would switch the check off. Under 5 runs
-  the run stands in for the median, so that a state with no history is still judged; no source explains why it is 5. That holds at
-  reference scope alone, which is `make done` without `FULL=1`: every baseline was measured there, and a full run does more work, so
-  a cold one would fail with nothing slower in it. The spec that set warm and cold runs apart
-  leaves a full run under 5 runs unjudged. The code falls short twice. Nothing writes the state, so every run is of
-  unknown state. And a full run is passed under 5 runs only where its median is empty, but each run is recorded before the median
-  is asked for, so the first green one could be refused on its own time. Both faults are filed: `history.md`'s entry of 2026-12-24
-  names the spec's requirement and the two tasks.
-- `class_median_warns`: refusing on this median would be a new refusal on a time, which the GM's ruling of 2026-10-26
-  against timings as a gate rules out. It covers that one median. A median over all runs still refuses, and so does a run judged
-  by itself.
+- `few_runs_on_the_run`: under 5 runs the run stands in for the median, so that a target with no history is still judged; no source
+  explains why it is 5. That holds at reference scope alone, which is `make done` without `FULL=1`: the baseline was measured there, and
+  a full run does more work, so it would fail with nothing slower in it. Each run is recorded before the median is asked for, so
+  the first full run's median is its own time: the count of runs decides, never an empty median.
 - `ceiling_derived`: the formula gives the GM's two numbers from the two times he reasoned from: 15 s from 11 s and 45 s from 35 s.
   That is the ground for using it on a target he has not named. His number caps it, or a baseline that crept up would loosen the
   bar just as the slowdown began. `make done` is outside the cap while its baseline is above 35 s, as 45 s would then fail every run.
   The code has no cap for `make quick` once its baseline is over 11 s: at 12 s it would allow 16 s. That fault is filed.
 - `baseline_pinned`: a committed number stays put until someone says why it should move, so a slowdown shows against it. A lowered
-  one owes its reason too, or a bar gets pinned to one lucky run. The test reads the reasons in the table as they stand (`reason`,
-  and `reason_cold` for the cold baseline) and compares no number with an earlier one. The decision asks for an ordinary
+  one owes its reason too, or a bar gets pinned to one lucky run. The test reads the reasons in the table as they stand (`reason`)
+  and compares no number with an earlier one. The decision asks for an ordinary
   reviewed edit and nothing more. No source explains the 5 words.
 - `quick_net_of_load`: other sessions' work on the host pushed `make quick` past 15 s with nothing slower in it. A fixed
   calculation is timed on as many threads as the target's workers (6 unless set) and compared with its pinned time. 6 was measured

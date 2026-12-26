@@ -121,13 +121,11 @@ impl RunEnv {
     }
 }
 
-// `log run <target> <scope> <seconds> <result> [cache]`: the record of a gate run, named in the tree's git directory.
+// `log run <target> <scope> <seconds> <result>`: the record of a gate run, named in the tree's git directory.
 // PROCESS: FINISHED_RUN_REPORTED.own_tree_run
 fn run_record(args: &[String], env: &RunEnv, root: &Path) -> Result<(), String> {
-    let [target, scope, seconds, result, rest @ ..] = args else {
-        return Err(
-            "usage: l7r-gate log run <target> <scope> <seconds> <result> [cache]".to_owned(),
-        );
+    let [target, scope, seconds, result, ..] = args else {
+        return Err("usage: l7r-gate log run <target> <scope> <seconds> <result>".to_owned());
     };
     let seconds: i64 = seconds
         .parse()
@@ -147,12 +145,6 @@ fn run_record(args: &[String], env: &RunEnv, root: &Path) -> Result<(), String> 
     // for its own tree's last one alone
     let tree = git(root, &["rev-parse", "--show-toplevel"]).1;
     put("tree", json!(tree.trim()));
-    if let Some(cache) = rest
-        .first()
-        .filter(|c| matches!(c.as_str(), "warm" | "cold"))
-    {
-        put("cache", json!(cache));
-    }
     if let Some(mode) = &env.mode {
         put("mode", json!(mode));
         put("selected", json!(env.selected));
