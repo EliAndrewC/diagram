@@ -38,6 +38,10 @@
   ],
   "untested_by_design": [
     {
+      "tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/misses.rs",
+      "why": "the daily helper that answers the GM's corrections, GM_ESCALATIONS_FILTERED.correction_names_question's; no rule of this card"
+    },
+    {
       "tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/tools_red.rs",
       "why": "the one repair opened where develop's shared tools do not build (the GM, 2026-12-23), docs/process/worktrees/part-4.md's; the run list hands it out as any owed repair, and no rule of this card is asserted"
     },

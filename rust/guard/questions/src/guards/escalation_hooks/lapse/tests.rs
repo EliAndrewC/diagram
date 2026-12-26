@@ -292,22 +292,24 @@ fn only_a_message_that_answers_the_gm_is_read() {
     assert!(calls.borrow().is_empty());
 }
 
-// Catches a correction of the GM's that is not told beside the session's own lapse, or not told where the session states none.
+// Catches a correction of the GM's that wakes the session, alone or beside a lapse of its own, or that leaves no row.
 // Asserts GM_ESCALATIONS_FILTERED.correction_names_question.
 #[test]
-fn a_correction_of_the_gm_s_is_told() {
+fn a_correction_of_the_gm_s_is_kept_and_wakes_nobody() {
     let wrong = "Why was it filed as docs?";
     let read =
         json!({"work": "the filing", "wrong": "its kind", "words": wrong, "verdict": "HOLD"})
             .to_string();
     let none = || json!({"problems": []}).to_string();
+    let kept = |d: &TempDir| {
+        std::fs::read_to_string(d.join(".git/l7r-question-misses.jsonl"))
+            .unwrap()
+            .contains(wrong)
+    };
     let d = world(&[ended("Filed it."), typed(wrong), ended("Refiled.")]);
     let _calls = model(vec![none(), read.clone(), read.clone()]);
-    let said = unmended(&stop(&d, "Refiled.")).unwrap();
-    assert!(said.starts_with("NAME THE QUESTION"), "{said}");
-    let named = said.contains(&format!("\n  #1 the filing: \"{wrong}\"\n"));
-    assert!(named, "{said}");
-    assert!(logged("question-unnamed"));
+    assert_eq!(unmended(&stop(&d, "Refiled.")), None);
+    assert!(kept(&d));
     let d = world(&[typed(wrong), ended(SLOW)]);
     let hold = second("HOLD", "session");
     let _calls = model(vec![
@@ -319,7 +321,8 @@ fn a_correction_of_the_gm_s_is_told() {
     ]);
     let said = unmended(&stop(&d, SLOW)).unwrap();
     assert!(said.starts_with("NO FIX NAMED"), "{said}");
-    assert!(said.contains("\n\nNAME THE QUESTION"), "{said}");
+    assert!(!said.contains(wrong), "{said}");
+    assert!(kept(&d));
 }
 
 // Catches a failed read taken for a hold, or one that leaves no trace.

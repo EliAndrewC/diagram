@@ -474,7 +474,9 @@ fn unanswered<'a>(lines: &'a [Value], asked: &str, answer: &str) -> Vec<&'a Valu
 #[must_use]
 pub fn in_flight(common: &Path, proc: &Path) -> bool {
     let lines = log::read(common);
-    open(&lines).iter().any(|d| lives(proc, d)) || restart::in_flight(&lines, proc)
+    open(&lines).iter().any(|d| lives(proc, d))
+        || restart::in_flight(&lines, proc)
+        || misses::in_flight(&lines, proc)
 }
 
 // Whether the builder of dispatch line `d` lives.
@@ -731,7 +733,8 @@ pub fn sweep(common: &Path, env: Env<'_>, now: &str, proc: &Path) -> Vec<Value> 
 }
 
 // The ends ([`with_beside`]'s first thread) at `now`. First, whatever the knobs say, each of the runner's builders whose final
-// message stands is ended (`super::finished`) and what follows a repair builder's end is done (`moves::ended`). Then, where the
+// message stands is ended (`super::finished`), what follows a repair builder's end is done (`moves::ended`) and the GM's corrections are
+// answered or filed ([`misses`]). Then, where the
 // `run-dispatch` knob is `runner`, each builder that outlives its report is ended ([`outlived`]) and each ended builder read, one
 // that owes briefed again. `proc` is `/proc`; `env` names the programs, the home of the transcripts and the graces.
 #[must_use]
@@ -747,6 +750,8 @@ pub fn ends(
     let stood = stood.unwrap_or(finished::FINAL_S);
     let mut made = finished::reap(common, now, proc, &home, stood);
     made.extend(moves::ended(common, env, now, proc));
+    // the GM's corrections, whose two days run whatever the knob says
+    made.extend(misses::sweep(restart::At { common, env, now }, proc));
     if !l7r_lane::tiers::run_dispatches(common) {
         return made;
     }
@@ -899,6 +904,8 @@ pub mod refused;
 mod asks;
 pub use asks::{asks, notes, owes};
 pub mod report;
+// the GM's corrections, answered once a day by one helper
+pub mod misses;
 // the restarts past the runner's own, each a fresh reviewer's to decide
 pub mod restart;
 // a listed task its brief's size sets aside, said once

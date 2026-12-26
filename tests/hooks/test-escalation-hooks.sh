@@ -564,13 +564,17 @@ EOF
 printf '{"type":"user","origin":{"kind":"human"},"message":{"content":"Why was it filed as docs?"}}\n' > "$BIN/tr.jsonl"
 mkdir -p "$FIX/docs/process/question-lists"; printf '# Hooks\n\n## 2. Is it right?\n' > "$FIX/docs/process/question-lists/hooks.md"
 rc=0; lapse miss-1 none || rc=$?
-[ "$rc" -eq 2 ] && grep -q "NAME THE QUESTION" "$HOOK_ERR" && grep -q '  #1 the filing: "Why was it filed as docs?"' "$HOOK_ERR" && ok "a correction of the GM's wakes the session with his words" || no "a correction passed" "(rc=$rc) $(cat "$HOOK_ERR")"
+[ "$rc" -eq 0 ] && [ ! -s "$HOOK_ERR" ] && ok "a correction of the GM's wakes nobody" || no "a correction woke the session" "(rc=$rc) $(cat "$HOOK_ERR")"
+out=$(owe_cmd question-misses "$FIX"); seen out -q '#1 the filing: "Why was it filed as docs?"' && ok "...and is kept with his words" || no "a correction left no row" "$out"
+# the tree section 19 left behind is let pass by name, so that this Stop is judged by the correction alone
+owe_cmd stop-pass "$FIX" unfiled "left by section 19" > /dev/null
 rc=0; final_stop "Done." || rc=$?
-[ "$rc" -eq 2 ] && grep -q "NAME THE QUESTION" "$HOOK_ERR" && ok "...the next Stop is refused while no question is named" || no "an unanswered miss passed the Stop" "(rc=$rc) $(cat "$HOOK_ERR")"
-out=$(owe_cmd question-miss "$FIX" 1 hooks 7 "it asks of the hook alone" "" ""); seen out -q "is no question of" && ok "...a question that is not there is refused" || no "a question that is not there was taken" "$out"
-owe_cmd question-miss "$FIX" 1 hooks 2 "it asks of the hook alone" "" "" > /dev/null
-rc=0; final_stop "Done." || rc=$?
-grep -q "NAME THE QUESTION" "$HOOK_ERR" && no "an answered miss was held" "$(cat "$HOOK_ERR")" || ok "...and passes once one is"
+[ "$rc" -eq 0 ] && ok "...the next Stop passes while no question is named" || no "an unanswered miss held the Stop" "(rc=$rc) $(cat "$HOOK_ERR")"
+out=$(owe_cmd question-miss "$FIX" 1 hooks 7 "it asks of the hook alone" "" "" ""); seen out -q "is no question of" && ok "...a question that is not there is refused" || no "a question that is not there was taken" "$out"
+owe_cmd question-miss "$FIX" 1 hooks 2 "it asks of the hook alone" "" "" "" > /dev/null
+out=$(owe_cmd question-day "$FIX" 2026-01-01T00:00:00Z ""); [ -f "$out" ] && grep -q "list=hooks q=2" "$out" && ok "...and the day's page names the question" || no "the day left no page" "$out"
+out=$(prompt_call); seen out -q "What the GM corrected of late" && ok "...whose path the next prompt gives the session" || no "the page was not told of" "$out"
+out=$(prompt_call); seen out -q "What the GM corrected of late" && no "the page was told of twice" "$out" || ok "...once"
 
 echo "7z. a turn that the GM did not start opens with the line on what to tell them (S153)"
 # Asserts GM_ESCALATIONS_FILTERED.unasked_turn_quiet.

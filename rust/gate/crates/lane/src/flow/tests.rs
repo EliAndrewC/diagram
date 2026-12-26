@@ -51,6 +51,7 @@ mod light;
 mod lock_wait;
 mod look;
 mod merge_back;
+mod misses;
 mod moved;
 mod new_files;
 mod old_history;

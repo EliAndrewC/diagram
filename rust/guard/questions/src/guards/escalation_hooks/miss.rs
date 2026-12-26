@@ -1,12 +1,14 @@
 // A correction the GM had to make is a question our lists did not ask. Where models find that his words correct the aim or the way of a
-// piece of work, a row opens in a kept record and the session is asked which question of which list should have caught it.
+// piece of work, a row opens in a kept record. The rows gather: none wakes the session or holds its turn.
 //
-// The words are read from the Stop's background check, beside the session's own (`lapse.rs`), and that check wakes the session. From
-// then on a Stop is refused from the record alone, once a turn, until `make question-miss` answers the row.
+// The words are read from the Stop's background check, beside the session's own (`lapse.rs`). Once a day the lane's runner starts one
+// helper (`.claude/agents/question-miss.md`; `misses.rs` of the gate's dispatch), which answers every open row by `make question-miss`.
+// What closes the day, the rows left too long and the page the session reads, is `miss/day.rs`.
 //
 // The record is `l7r-question-misses.jsonl` in the clone's common git directory, one row a miss: `utc`, `words` (the GM's), `work`, `state`
-// (`open`, `named`, `task` or `none`), and its answer, `list` and `q`, `why`, `task`. A row's id is its place, from 1. `sent` is the task a
-// question's misses were given to: the second one since the last such task files it (`make task-add`), with nobody asked.
+// (`open`, `named`, `task`, `joined` or `none`), and its answer, `list` and `q`, `why`, `task`, `to` (the row whose cause a joined one
+// has) and `answered`, when. A row's id is its place, from 1. `sent` is the task a question's misses were given to: the second one since the
+// last such task files it (`make task-add`), with nobody asked.
 //
 // He may say one thing twice, in other words. A new correction is held against the last day's rows by a read of its own, and one said
 // again joins its row (`again`, his words each time), so that it neither asks twice nor counts as a second miss.
@@ -18,9 +20,8 @@ use std::path::{Path, PathBuf};
 
 use l7r_base::escape::enough;
 use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Reply};
+use l7r_hooks::protocol::Reply;
 use l7r_lane::owed_due::stamp;
-use l7r_os::session::Session;
 use l7r_os::tool;
 use l7r_records::features::{spec_dir, task_view};
 use l7r_text::names::STANDALONE;
@@ -29,7 +30,8 @@ use serde_json::{json, Value};
 
 use super::lapse::{Reader, FAILED, LARGE};
 use super::owed::{dir, no, now, ok, record, rows, write_rows};
-use super::refuse_stop;
+
+pub(super) mod day;
 
 const CORRECTED: &str = include_str!("miss/corrected.txt");
 const AGAIN: &str = include_str!("miss/again.txt");
@@ -118,16 +120,17 @@ fn again(all: &[Value], new: &Value, read: Reader) -> Option<usize> {
     near.into_iter().find(|i| i + 1 == id)
 }
 
-// Reads what the GM wrote back to `before`: whether a new row was opened for it. One said again joins its row, and opens none.
+// Reads what the GM wrote back to `before`, and opens a row where it corrects how work was aimed or done. One said again joins its row, and
+// opens none.
 // PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question
 pub(super) fn heard(
     clone: &Path,
     gm: &str,
     before: &str,
     read: Reader,
-) -> Result<bool, &'static str> {
+) -> Result<(), &'static str> {
     let Some((words, work)) = corrected(gm, before, read)? else {
-        return Ok(false);
+        return Ok(());
     };
     let path = file(clone);
     let new = json!({"utc": stamp(now()), "state": "open", "words": words, "work": work});
@@ -141,27 +144,10 @@ pub(super) fn heard(
     } else {
         all.push(new);
     }
-    Ok(write_rows(&path, &all) && same.is_none())
-}
-
-// What the open rows ask of the session; None where none is open.
-// PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question
-pub(super) fn asked(clone: &Path) -> Option<String> {
-    let all = rows(&file(clone));
-    let open = (1..).zip(&all).filter(|(_, r)| field(r, "state") == "open");
-    let open: Vec<String> = open.map(|(id, r)| told(id, r)).collect();
-    (!open.is_empty()).then(|| format!("NAME THE QUESTION: the GM corrected how work was aimed or done. Which question of {LISTS}/ should have caught it?\n  {}\nFor each: make question-miss ID=<n> and\n- LIST=<list> Q=<number> WHY=\"<why it did not catch it>\"; or\n- TASK=<id>, the task that adds the question, with LIST= and Q= where it rewords one; or\n- NONE=\"<why the words correct nothing>\"\nSay nothing of this to him.", open.join("\n  ")))
-}
-
-// A Stop with a row still open is refused, but for the Stop that follows a refused one, so no turn is held twice.
-// PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question
-pub(super) fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
-    if event.input.get("stop_hook_active") == Some(&Value::Bool(true)) {
-        return Vec::new();
+    if write_rows(&path, &all) {
+        return Ok(());
     }
-    asked(clone).map_or_else(Vec::new, |text| {
-        refuse_stop(event, session, "question-unnamed", text)
-    })
+    Err("the record of the GM's corrections could not be written")
 }
 
 // What `make question-miss` was given beside the row's id.
@@ -171,6 +157,7 @@ struct Given<'a> {
     why: &'a str,
     task: &'a str,
     none: &'a str,
+    join: &'a str,
 }
 
 fn known_question(clone: &Path, list: &str, q: &str) -> Result<(), String> {
@@ -204,8 +191,31 @@ fn known_task(clone: &Path, task: &str) -> Result<(), String> {
     Err(format!("TASK=\"{task}\" is no task of this tree, as S12 or F123.T04: file it first (make task-add TYPE=\"Rule text\")"))
 }
 
-// The answer's own fields of the row, or why it is none.
-fn answer(clone: &Path, given: &Given) -> Result<Value, String> {
+// The row `to` of `all`, whose cause the row at `at` shares. One answered before that row opened had its question named by then, so the same
+// fault again is a second miss of it.
+fn joined(all: &[Value], at: usize, to: &str) -> Result<Value, String> {
+    let row = to.parse::<usize>().ok().and_then(|n| n.checked_sub(1));
+    let row = row.and_then(|i| all.get(i));
+    let Some(row) = row.filter(|r| ["named", "task"].contains(&field(r, "state"))) else {
+        return Err(format!(
+            "JOIN=\"{to}\" is no row answered with a question or a task: answer that one first"
+        ));
+    };
+    if field(row, "answered") < field(&all[at], "utc") {
+        return Err(format!("#{to} was answered before this was said, so this is a second miss: name the question, LIST= Q= WHY="));
+    }
+    Ok(json!({"state": "joined", "to": to}))
+}
+
+// The answer's own fields of the row at `at`, or why it is none.
+fn answer(clone: &Path, all: &[Value], at: usize, given: &Given) -> Result<Value, String> {
+    if !given.join.is_empty() {
+        let others = [given.list, given.q, given.why, given.task, given.none];
+        if others.iter().any(|o| !o.is_empty()) {
+            return Err("JOIN= takes no other answer beside it".to_owned());
+        }
+        return joined(all, at, given.join);
+    }
     let question = !given.list.is_empty() || !given.q.is_empty();
     let named = || known_question(clone, given.list, given.q);
     match (given.none.is_empty(), given.task.is_empty(), question) {
@@ -225,14 +235,23 @@ fn answer(clone: &Path, given: &Given) -> Result<Value, String> {
             named()?;
             Ok(json!({"state": "named", "list": given.list, "q": given.q, "why": given.why}))
         }
-        _ => Err("give one of LIST=<list> Q=<number> WHY=\"<why it did not catch it>\", TASK=<id> [LIST= Q=], or NONE=\"<why the words correct nothing>\", each reason in two words or more".to_owned()),
+        _ => Err("give one of LIST=<list> Q=<number> WHY=\"<why it did not catch it>\", TASK=<id> [LIST= Q=], JOIN=<the row of the same cause>, or NONE=\"<why the words correct nothing>\", each reason in two words or more".to_owned()),
     }
 }
 
 // Files the task that rewords question `q` of `list`; its id, or what the filing said.
 // PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question
 fn send(clone: &Path, list: &str, q: &str) -> Result<String, String> {
-    let title = format!("TITLE=question {q} of {LISTS}/{list}.md let through {TWICE} things the GM then had to correct: reword it so that it would have caught both, by the rows of it that make question-misses prints, his words and why it missed each");
+    let title = format!("question {q} of {LISTS}/{list}.md let through {TWICE} things the GM then had to correct: reword it so that it would have caught both, by the rows of it that make question-misses prints, his words and why it missed each");
+    file_task(
+        clone,
+        &title,
+        "the misses of the one question, all of them read",
+    )
+}
+
+// Files a task on the text of the lists, from the rows that `population` says; its id, or what the filing said.
+fn file_task(clone: &Path, title: &str, population: &str) -> Result<String, String> {
     let args = [
         "task-add",
         "FORM=file",
@@ -242,9 +261,9 @@ fn send(clone: &Path, list: &str, q: &str) -> Result<String, String> {
         "PRIORITY=no",
         "RESEARCH=rendering",
         "FIGURES=none: the rows are read, not counted",
-        "POPULATION=the misses of the one question, all of them read",
+        &format!("POPULATION={population}"),
         "BEFORE=nothing waits for it",
-        &title,
+        &format!("TITLE={title}"),
     ];
     let said = tool::ask(clone, "make", &args, "");
     let words = said.out.split(|c: char| !c.is_ascii_alphanumeric());
@@ -275,13 +294,14 @@ fn named(clone: &Path, id: &str, given: &Given) -> Reply {
             "no open miss ID={id}; make question-misses lists them"
         ));
     };
-    let fields = match answer(clone, given) {
+    let fields = match answer(clone, &all, at, given) {
         Ok(fields) => fields,
         Err(why) => return refused(&why),
     };
     for (key, value) in fields.as_object().into_iter().flatten() {
         all[at][key] = value.clone();
     }
+    all[at]["answered"] = json!(stamp(now()));
     let mut said = format!("miss #{id} is answered");
     let state = field(&all[at], "state").to_owned();
     let mut missed = unsent(&all, &all[at]);
@@ -318,6 +338,13 @@ fn named(clone: &Path, id: &str, given: &Given) -> Reply {
     ok(said)
 }
 
+// The answer's fields of a row as they are printed, each after a space.
+fn given_of(row: &Value) -> String {
+    let keys = ["list", "q", "task", "to", "sent", "why"];
+    let given = keys.iter().filter(|k| !field(row, k).is_empty());
+    given.map(|k| format!(" {k}={}", field(row, k))).collect()
+}
+
 // `make question-misses`: every row, what was answered, and how many were no correction.
 fn listed(clone: &Path) -> Reply {
     let all = rows(&file(clone));
@@ -325,9 +352,6 @@ fn listed(clone: &Path) -> Reply {
         return ok("no miss is recorded".to_owned());
     }
     let line = |(id, r): (usize, &Value)| {
-        let keys = ["list", "q", "task", "sent", "why"];
-        let given = keys.iter().filter(|k| !field(r, k).is_empty());
-        let answer: Vec<String> = given.map(|k| format!(" {k}={}", field(r, k))).collect();
         let (day, state) = (field(r, "utc"), field(r, "state"));
         let more = r["again"].as_array().map_or(0, Vec::len);
         let more = if more > 0 {
@@ -335,7 +359,7 @@ fn listed(clone: &Path) -> Reply {
         } else {
             String::new()
         };
-        format!("{day} {}\n  {state}{more}{}", told(id, r), answer.concat())
+        format!("{day} {}\n  {state}{more}{}", told(id, r), given_of(r))
     };
     let wrong = all.iter().filter(|r| field(r, "state") == "none").count();
     let lines: Vec<String> = (1..).zip(&all).map(line).collect();
@@ -346,10 +370,10 @@ fn listed(clone: &Path) -> Reply {
     ))
 }
 
-// The two commands, each `<name> <clone> ...`; None for a word that is neither.
+// The three commands, each `<name> <clone> ...`; None for any other word.
 pub(super) fn cli(args: &[String]) -> Option<Reply> {
     let arg = |i: usize| args.get(i).map_or("", |a| a.trim());
-    if !["question-miss", "question-misses"].contains(&arg(0)) {
+    if !["question-miss", "question-misses", "question-day"].contains(&arg(0)) {
         return None;
     }
     let Some(clone) = super::top_of(Path::new(arg(1))) else {
@@ -358,12 +382,16 @@ pub(super) fn cli(args: &[String]) -> Option<Reply> {
     if arg(0) == "question-misses" {
         return Some(listed(&clone));
     }
+    if arg(0) == "question-day" {
+        return Some(day::close(&clone, arg(2), arg(3)));
+    }
     let given = Given {
         list: arg(3).trim_end_matches(".md"),
         q: arg(4),
         why: arg(5),
         task: arg(6),
         none: arg(7),
+        join: arg(8),
     };
     Some(named(&clone, arg(2), &given))
 }

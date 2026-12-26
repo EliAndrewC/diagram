@@ -271,14 +271,9 @@ pub fn unmended(input: &Value) -> Option<String> {
         let named = named.join("\n  ");
         told.push(format!("NO FIX NAMED: your last message to the GM states this and says nothing that mends it:\n  {named}\nTell him now, in a line or two for each: the fix in hand, the task that holds it, or why nothing is owed.\nNo task yet: `make task-add F=<feature> KIND=<kind>/tooling PRIORITY=no TITLE=\"<what mends it>\"`.\nModels read the message. If they are wrong, do nothing and say nothing of this to him."));
     }
-    // the GM's own words, asked about beside the session's
-    match miss::heard(&clone, &gm, &before, &claude) {
-        Ok(true) => {
-            fire("blocked", "stop", UNNAMED);
-            told.extend(miss::asked(&clone));
-        }
-        Ok(false) => {}
-        Err(why) => fire("failed-open", why, UNNAMED),
+    // the GM's own words, read beside the session's: a row in a record, and no wake
+    if let Err(why) = miss::heard(&clone, &gm, &before, &claude) {
+        fire("failed-open", why, UNNAMED);
     }
     (!told.is_empty()).then(|| told.join("\n\n"))
 }

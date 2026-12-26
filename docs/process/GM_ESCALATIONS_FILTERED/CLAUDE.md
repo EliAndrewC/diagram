@@ -31,10 +31,12 @@ Findings, questions and offers reach the GM only after an independent check has 
   sentence. Models read for it. Tell him the fix in hand, the task that holds it, or why nothing is owed; where they are wrong, go on
   and say nothing of it. No escape.
 - `correction_names_question`: where the GM's own words correct the aim or the way of a piece of work, models say so once the turn has
-  ended, and the session is asked which question of `docs/process/question-lists/` should have caught it. Until `make question-miss`
-  answers, each turn's end is refused once. The answer names the question and why it missed; or the task that adds or rewords one; or,
-  as `NONE=`, why his words correct nothing. Each miss is one row of a kept record (`make question-misses`), and the same correction said
-  again within a day joins its row. The second miss of a question files the task that rewords it, and its count starts again.
+  ended and a row opens in a kept record (`make question-misses`). It wakes nobody and holds no Stop. At most once a day the lane's runner
+  starts one helper (`question-miss`), which answers every open row by `make question-miss`: the question of `docs/process/question-lists/`
+  that should have caught it, and why it missed; the task that adds or rewords one; the row whose cause it shares (`JOIN=`); or, as `NONE=`,
+  why his words correct nothing. A row open two days files a task, helper or none. The answers are one page, its path told to the
+  session once. The same correction said again within a day joins its row. The second miss of a question files the task that rewords it, and its
+  count starts again.
 - `unasked_turn_quiet`: in a turn the GM did not start (a job's end, a hook's wake, a timer, another session's message), the screen shows
   only a message that opens with a mark: `ANSWER:`, `CHANGED:`, `FAULT:` or `QUESTION:` (a question put to them, by its id). The mark is
   taken off, the transcript keeps every text, and the prompt hook says so where the turn opens. The Stop rules here judge only what was

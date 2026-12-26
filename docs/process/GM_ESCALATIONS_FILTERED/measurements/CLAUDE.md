@@ -10,5 +10,6 @@
 - `results/2026-12-25T18-00-00Z/` - the small model asked of every unanswered sentence whether it is a lapse, not of the first alone.
 - `results/2026-12-26T00-50-00Z/` - a large model's reading of 187 of the GM's own turns for a correction of how work was aimed or done, and of
   whether he had said it before.
+- `results/2026-12-26T01-05-00Z/` - the 43 turns that reading held, read again by another builder: 41 rightly.
 - `results/2026-12-25T10-30-00Z/` - a large model's reading of the same messages and 19 newer for a tool's or a process's fault with
   nothing that mends it.

@@ -69,11 +69,11 @@ pub struct At<'a> {
 }
 
 // Whether `l` is the lane's move `m`.
-fn is(l: &Value, m: &str) -> bool {
+pub(super) fn is(l: &Value, m: &str) -> bool {
     l["event"] == moves::MOVE && l["move"] == m
 }
 
-fn text(l: &Value, key: &str) -> String {
+pub(super) fn text(l: &Value, key: &str) -> String {
     l[key].as_str().unwrap_or_default().to_owned()
 }
 
@@ -128,23 +128,7 @@ pub fn review(at: At<'_>, program: &str, (lines, d): (&[Value], &Value)) -> resu
             "Read {} and reply as your instructions say.",
             file.display()
         );
-        let mut cmd = [
-            program,
-            "-p",
-            &prompt,
-            "--agent",
-            AGENT,
-            "--permission-mode",
-            "bypassPermissions",
-        ]
-        .map(str::to_owned)
-        .to_vec();
-        let home = (at.env)("HOME");
-        cmd.extend(crate::dispatch::cache_flags(
-            home.as_deref(),
-            &coordinator,
-            false,
-        ));
+        let cmd = agent_command(at, &coordinator, (program, AGENT), &prompt);
         crate::dispatch::start_said(at.common, &coordinator, &mark, &cmd).map(|sent| (file, sent))
     });
     let mut mv = json!({"move": ASKED, "task": d["task"], "run": d["run"], "of": d["agent_log"], "n": tries.len(), "tree": d[FIELD]});
@@ -166,6 +150,24 @@ pub fn review(at: At<'_>, program: &str, (lines, d): (&[Value], &Value)) -> resu
             resume::Again::Unreviewed(format!("{why}; {}", hand(&mv)))
         }
     }
+}
+
+// The command that starts the defined agent `agent` headless on `prompt` in `tree`, as every lane session runs.
+pub(super) fn agent_command(
+    at: At<'_>,
+    tree: &Path,
+    (program, agent): (&str, &str),
+    prompt: &str,
+) -> Vec<String> {
+    let mode = ["--permission-mode", "bypassPermissions"];
+    let mut cmd: Vec<String> = [program, "-p", prompt, "--agent", agent]
+        .into_iter()
+        .chain(mode)
+        .map(str::to_owned)
+        .collect();
+    let home = (at.env)("HOME");
+    cmd.extend(crate::dispatch::cache_flags(home.as_deref(), tree, false));
+    cmd
 }
 
 // The command that overrules the verdict move `v`. It names the task by its repair's id where it serves one, else by its ids.
@@ -356,13 +358,38 @@ pub fn sweep(at: At<'_>, proc: &Path) -> Vec<Value> {
     made
 }
 
+// Ends the living agent of the move `a` where its final message has stood [`QUIET_S`], or where it has run `bound` seconds, for `why`; the
+// move line written.
+pub(super) fn bounded(
+    at: At<'_>,
+    proc: &Path,
+    lines: &[Value],
+    a: &Value,
+    (bound, why): (f64, &str),
+) -> Option<Value> {
+    let out = text(a, "agent_log");
+    let (done, grace) = match reap::ran_out(a) {
+        Some(t) => ((t, reap::RAN_OUT), QUIET_S),
+        None => ((super::started_at(a), why), bound),
+    };
+    let reaped: Vec<&Value> = lines.iter().filter(|l| is(l, reap::REAP)).collect();
+    let sweep = reap::Sweep {
+        common: at.common,
+        now: at.now,
+        clock: l7r_os::iso::parse(at.now).unwrap_or(0.0),
+        proc,
+        grace,
+        reaped: &reaped,
+    };
+    let pid = a["pid"].as_u64().and_then(|p| u32::try_from(p).ok());
+    sweep.end(pid?, done, &out, ("agent_log", &out))
+}
+
 // Reads the verdict of each review asked whose reviewer has ended and logs one [`VERDICT`] move. For any verdict but CONTINUE, an
 // `owed` line that wakes the session is written first. A reviewer still alive past its final message, or past [`REVIEW_S`], is
 // ended before its reply is read.
 fn read(at: At<'_>, proc: &Path) -> Vec<Value> {
     let lines = log::read(at.common);
-    let clock = l7r_os::iso::parse(at.now).unwrap_or(0.0);
-    let reaped: Vec<&Value> = lines.iter().filter(|l| is(l, reap::REAP)).collect();
     let bound = (at.env)("LANE_RESTART_REVIEW_S")
         .and_then(|v| v.trim().parse::<f64>().ok())
         .unwrap_or(REVIEW_S);
@@ -370,23 +397,8 @@ fn read(at: At<'_>, proc: &Path) -> Vec<Value> {
     for a in open(&lines) {
         let out = text(a, "agent_log");
         if super::lives(proc, a) {
-            let (done, grace) = match reap::ran_out(a) {
-                Some(t) => ((t, reap::RAN_OUT), QUIET_S),
-                None => (
-                    (super::started_at(a), "its review ran past its bound"),
-                    bound,
-                ),
-            };
-            let sweep = reap::Sweep {
-                common: at.common,
-                now: at.now,
-                clock,
-                proc,
-                grace,
-                reaped: &reaped,
-            };
-            let pid = a["pid"].as_u64().and_then(|p| u32::try_from(p).ok());
-            made.extend(pid.and_then(|p| sweep.end(p, done, &out, ("agent_log", &out))));
+            let past = (bound, "its review ran past its bound");
+            made.extend(bounded(at, proc, &lines, a, past));
             continue;
         }
         let reply = std::fs::read_to_string(&out).unwrap_or_default();

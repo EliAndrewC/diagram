@@ -1,47 +1,3 @@
-## The lane's own sessions are passed (2026-12-02, 468 T81)
-
-- **Weighed**: a session the lane's runner started read as the coordinator, against passing it; the task asked whether any hook beyond
-  clone-sync's prompt and pool-idle's Stop did read it so. On 2026-12-21 (500 T29), the same for another session's child, a builder
-  started by `claude -p --agent builder`, which was read as the coordinator and given its wake notice and owed line.
-- **Taken**: `review_filtered` and every other rule of the card pass such a session, for `why.md`'s reason. For `review_filtered` this is
-  within the GM's ruling of 2026-11-23 (451 `request.md`, "Stop hooks that keep the session busy"), who approved that the findings
-  guard fires only for reviews the main session dispatched, once; T81's own line names no ruling. 500 T29 passes another
-  session's child too, as no more the coordinator than the runner's session is; its line names no ruling. 502 T36 (2026-12-23) has
-  the child told by its own `claude` process's environment.
-- **Rejected**: telling the child by the hook's own environment, as 500 T29 did: it named the coordinator a child as well, which
-  switched this guard off for it (502 T36).
-- **Reopens**: such a session writing to the GM.
-
-## An owed item is named only when due (2026-12-03, 468 T106, T132, T142)
-
-- **Weighed**: every open item named at each Stop, which cost a session turn and which the GM called out (T106), against the due
-  ones alone; a promise an open item already holds, held again or passed (T132); an item whose date and stated day disagree, or
-  whose work an agent has out (T142).
-- **Taken**: `one_off_owed` names a dated item once past its date and never an event in words, passes a promise that an open item
-  holds by its id or its words, and passes an item whose work a running agent holds. Where the machine date and the day stated in
-  the item disagree, the stated day is honored (T142).
-- **Rejected**: holding a Stop for an item not yet due.
-- **Reopens**: an event's item forgotten because nothing named it.
-
-## A required fix is never put to him (2026-12-13, 477 T502)
-
-- **Weighed**: a round arbiter's process-fault remedy kept as a question because it stood against an earlier instruction of the
-  GM's, against cutting it (the GM, answering 477#3, `specs/477-lane-builder-followups/request/01-2026-12-08-a-task-s-box-ticks-when-it.md`);
-  kept, it froze landing for about 2 hours.
-- **Taken**: `required_fix_cut`, in the filter's own rubric.
-- **Reopens**: a fix carried out under it that the GM would have stopped.
-
-## A ruling with no check behind it (2026-12-15, 477 T559)
-
-- **Weighed**: the hold's one message for a promise not ruled, against one that says a ruling was recorded with no check. The session
-  recorded two rulings and was held three times, and T559's line took the wording for the cause, the hold quoting the promise with
-  its code spans blanked. T559's plan section (`specs/477-lane-builder-followups/archive/plan-done/396-T559-T559.md`; commit
-  2517795cdb) found from the transcript and the recorded rulings that no `escalation-check` had been dispatched, and that the hold
-  reads a ruling by its time, never its words.
-- **Taken**: `standing_change_ruled` names the ruling recorded unchecked, and quotes the promise as it was said.
-- **Rejected**: matching a ruling to its promise by words, the hold reading rulings by their time.
-- **Reopens**: a hold on a promise whose check has ruled it.
-
 ## The rules named (2026-12-24, 522 T07)
 
 - **Weighed**: the card stating what the code does, against what was decided, where the two differ.
@@ -209,3 +165,15 @@
 - **Measurements**:
   - `measurements/results/2026-12-26T00-50-00Z/results.md`: 187 of his turns, 43 held, 40 of them rightly; 3 of the 43 said again, all found.
 - **Reopens**: over a quarter of the first 20 rows answered `NONE=` (a GUESS), read on 2027-01-08 (`docs/process/audits/question-misses.md`).
+
+## The question is named by one helper a day (2026-12-25, S1791)
+
+- **Weighed**: the session asked at once, as S1784 built it, against one helper a day that answers all the rows together.
+- **Taken**: `correction_names_question`: the rows gather, the lane's runner starts the helper, and a row open two days files a task by itself.
+- **Rejected**: the wake and the refused Stop: about 29 a day by the trial, on an answer that is not the session's alone to give.
+- **Rejected**: a task for each row left two days: a helper that failed for two days would file some 58.
+- **Measurements**:
+  - `measurements/results/2026-12-26T01-05-00Z/results.md`: the 43 held turns read again by another builder, 41 rightly held. At nine in ten or
+    more the prompt's wording stands.
+- **Reopens**: over a quarter of the first 20 rows answered `NONE=`, or any row filed by its two days (each a GUESS), read on 2027-01-08
+  (`docs/process/audits/question-misses.md`).

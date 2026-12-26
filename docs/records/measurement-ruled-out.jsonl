@@ -282,3 +282,4 @@
 {"target":"quiet-job","reason":"runs a script apart from the session and wakes it only on a failure (526 T20), an act and no figure of work"}
 {"target":"question-miss","reason":"answers one correction of the GM's with the question that missed it (S1784), an act and no figure of work"}
 {"target":"question-misses","reason":"prints the record of the GM's corrections and their answers (S1784), a list, no figure of the project's work"}
+{"target":"question-day","reason":"closes a day of the GM's corrections and writes its page (S1791), an act and no figure of work"}

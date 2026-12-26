@@ -821,7 +821,6 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
             why.push_str(unasked::MARKED);
         }
         answers.extend(part("promise", || promise::stop(event, session, &clone)));
-        answers.extend(part("miss", || miss::stop(event, session, &clone)));
         owed::reads::start(&clone, field(&event.input, "transcript_path"));
         answers
     } else if event.name == "SubagentStop" {
@@ -862,6 +861,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
             unasked,
             unasked::listed(&held),
             day,
+            miss::day::page_said(&common),
         ]
         .into_iter()
         .flatten()

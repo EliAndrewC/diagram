@@ -31,6 +31,8 @@
 // - `run-dry` (`crate::dispatch::run::dry`): a run list with fewer tasks to start than trees free, said once a list.
 // - `restart-review`, `restart-verdict` and `restart-brief` (`crate::dispatch::run::restart`): a task stopped past the runner's own
 //   restarts read by a fresh reviewer, its verdict, and the restart made.
+// - `misses-asked` and `misses-closed` (`crate::dispatch::run::misses`): the one helper a day that answers the GM's corrections started, and
+//   its day closed.
 //
 // The lane's own runner makes what follows the end of its batch's fix-up builder ([`fixups`]) at every base: the fix-up started again,
 // or its `owed` line written unmoved. Validation being held or switched off holds that and no other builder.

@@ -94,8 +94,9 @@ to the final message before it. Why it stops there is unexplained. It has no esc
 `correction_names_question` exists because a correction was mended for the work in hand and never carried to the lists: on the evening of
 2026-12-25 the GM put questions no list had, each after a plan of ours had gone wrong, and asked that the lists be made to ask them. His
 words are read by a model because he corrects in any words, and by the large one, twice, because the small one held plain wishes. It asks
-for the question by a command, since he reads the messages. The Stop is refused once a turn and not without end, so that a filing the lane
-declines traps nobody. He may say one thing twice, and a second row for it would send a question back after one failure: so a new
+for the question by a command, since he reads the messages. The naming is one helper's daily work and not the
+session's, because it needs the lists and his words and nothing waits on it: asked of the session, it would have woken it some 29 times a
+day. What the helper leaves files itself, so that nobody has to remember it. He may say one thing twice, and a second row for it would send a question back after one failure: so a new
 correction is first held against the last day's.
 
 `unasked_turn_quiet` keeps the text off the screen because asking for silence failed four times: the harness itself asks a turn that ends empty

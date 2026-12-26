@@ -1,0 +1,2 @@
+# the 43: the turns with two HOLD verdicts in S1784's run, each printed with his words, the message before them and the model's answer
+# (the turns are those of ../2026-12-26T00-50-00Z/commands.txt), and read one by one
