@@ -15,6 +15,7 @@
     }
   ],
   "named_by": [
+    ".gitignore",
     "docs/guidance/maps/usage/part-2.md",
     "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/history.md",
     "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/refs.json",
@@ -27,6 +28,14 @@
     }
   ],
   "rules": [
+    {
+      "file": ".gitignore",
+      "rule": "RENDERS_DERIVED_NOT_TRACKED.hand_sheet_tracked"
+    },
+    {
+      "file": ".gitignore",
+      "rule": "RENDERS_DERIVED_NOT_TRACKED.render_untracked"
+    },
     {
       "file": "docs/guidance/maps/usage/part-2.md",
       "rule": "RENDERS_DERIVED_NOT_TRACKED.hand_sheet_tracked"

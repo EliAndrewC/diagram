@@ -1,185 +1,82 @@
-__pycache__
-*.lock
-# the Rust workspace's lock pins every crate's version (feature 449 T251): tracked, unlike the flock files above
-!rust/Cargo.lock
-.env
-.coverage
-# pytest-xdist writes one per worker: .coverage.<host>.<pid>.<rand>
-.coverage.*
+# Why each rule stands, and what the rules that went had covered: F503/sorting/dotfiles.md.
 
-# A builder's scratch in its tree (497 T13): .scratch/ and a root *.out, which the hand-in also sets aside for its run
-# (rust/gate/crates/land_hand_in/src/hand_in/scratch.rs), so none is committed (16 such files had reached staging).
+# Python's compiled files: a measurement's script run by hand leaves them beside it
+__pycache__
+# lock files that tools hold; the Rust workspace's lock is tracked, since it pins every crate's version
+*.lock
+!rust/Cargo.lock
+
+# SECRETS AND SPOILERS: these three stay whether or not such a file stands today
+.env
+# the GitHub token a push reads: docs/process/container.md, "The secrets file, by hand"
+development-secrets.ini
+# the /dream scenes that hold spoilers: the GM's disk alone, never committed
+.claude/skills/dream/pool-local/
+
+# a builder's scratch in its tree, which the hand-in also sets aside (rust/gate/crates/land_hand_in/src/hand_in/scratch.rs)
 .scratch/
 /*.out
 
-# Local virtualenv + test runner caches.
-.venv/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-
-# Per-machine Claude Code permission grants - gitignored by convention.
+# one machine's Claude Code permissions
 .claude/settings.local.json
+# GNOME's temporary file while it saves
+.goutputstream-*
 
-# Isolated per-session working clones for parallel Claude sessions (see CLAUDE.md "Parallel
-# sessions"). Each is a full `git clone` of this repo, kept out of git so the two working trees
-# never cross-contaminate. Lives on the host mount, so it survives a container rebuild.
+# the old folder of session clones, which still holds the session claim map until 503 T53
 .clones/
-# the develop branch layout's trees, /diagram/.worktrees/<role> (feature 463 D1)
+# the working trees, /diagram/.worktrees/<role>
 .worktrees/
-# PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.caches_on_host_mount (this folder and .tools-cache/ below)
-# The shared cargo target cache, mounted at ~/.cache/l7r-cargo-target by the container-mounts line of CLAUDE.md, so a
-# rebuilt container keeps its warm builds (the GM, 2026-11-28; a fresh container had cost the whole 163 GB cache).
+# PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.caches_on_host_mount
+# the shared cargo target cache and the tool binaries' build, which CLAUDE.md's container-mounts line mounts under ~/.cache
 .cargo-cache/
-# The tool binaries' build, ~/.cache/l7r-tools (develop's good l7r-gate, l7r-rust and l7r-guard), mounted from .tools-cache by the
-# container-mounts line of CLAUDE.md since 2026-12-17 (the GM), so a rebuilt container's hooks start on a built gate (489 T01).
 .tools-cache/
 
-# /diagram POOL - TWO TREES WITH OPPOSITE POLICIES, which is why these rules are patterns rather
-# than the 49 hand-written lines they replaced (feature 161).
-#
-#   pool/<tier>/<map>/            LIVE. Regenerated and re-gated every run, so every render is
-#                                 DERIVED and ignored - a to-scale .svg is tens of MB (one
-#                                 primitive per crop row) and rebuilds on demand with
-#                                 `make map MAP=pool/<tier>/<map>`.
-#   pool/legacy/<tier>/<map>/     FROZEN exhibits (GM 2026-08-16). Their gens are never re-run, so
-#                                 once the engine drifted their renders stopped being reproducible:
-#                                 they are historical artifacts nothing can faithfully rebuild.
-#                                 They were COMMITTED write-once for exactly that reason, and as of
-#                                 feature 178 they are NOT - see below.
-#
-# Before the split the two policies were interleaved in one directory, so each exhibit had to be
-# exempted BY NAME. Separating the trees turned a per-file exemption list into a per-tree rule.
-# WHEN A MAP IS CONVERTED to scripted generation it MOVES TREES (git mv into pool/), and its
-# renders become derived and ignored automatically - no ignore line to add or delete either way.
-#
-# FEATURE 178 (GM 2026-09-03): NO GENERATED RENDER IS TRACKED, ANYWHERE. One rule, no exceptions.
-# *"in general, the generated html pages should not be tracked just like the generated svg and png
-# files should not be tracked"* - and, on the frozen exhibits specifically, *"I don't see why we
-# should be tracking those renders."* They were also removed from git HISTORY, which took the pack
-# from 345.71 MiB to 38.68 MiB.
-#
-# TWO THINGS A LATER READER MUST KNOW, because both were true here and are no longer:
-#
-# 1. THE FROZEN EXHIBITS ARE GONE FROM GIT AND CANNOT BE REBUILT. The paragraph above is still true
-#    about them - nothing can faithfully rebuild them - so they live at
-#    `/host-l7r-repo/diagram-render-archive/` with a MANIFEST.json of sha256 per file, verified on
-#    the way in (83 files, 440.8 MB, 83/83 matched on read-back). That archive is the only copy
-#    besides the GM's own backup. Do not treat a missing exhibit as a bug to regenerate; it cannot
-#    be regenerated, and it is not lost.
-# 2. THE MODE A EXCEPTION HOLDS FOR THREE OF THE FIVE, and the 2026-09-03 retirement of it was
-#    wrong. That note read: "all five HAVE a `.gen.py` and all five regenerate BYTE-FOR-BYTE
-#    (identical md5, empty git diff). The `.gen.py` is the source; the `.svg` is its output." Measured
-#    again 2026-09-13 (feature 237): TWO of the five generate their svg - `county-magistracy-example`
-#    and `ochiba-roundtrip-test` call `compound.place()` and `emit_svg()` and write it, 0.17 s end to
-#    end, 6 KB out - and THREE do not. `hayakawa`, `ochiba-magistracy` and `ubame` have a `.gen.py`
-#    whose entire body is `resvg <svg> <png>`: the svg is hand-drawn source and nothing rebuilds it.
-#    The byte-for-byte result could not have meant what it said for those three, because running
-#    their gens does not write an svg - the file on disk was left untouched and its md5 was compared
-#    with itself. An unchanged file is not a reproduced one.
-#
-#    So the three are UN-IGNORED below and tracked as the source they are, at 35.6 + 38.6 + 39.7 KB =
-#    114 KB, against the 345.71 -> 38.68 MiB the purge won. The cost of not tracking them was
-#    measured too: `render-sync` exits 1 on the first of the three in any clone that lacks the file -
-#    every fresh clone - so every map after it in the walk never renders either. The list is
-#    enumerated rather than derived ON PURPOSE: which plans are hand-drawn is a curation decision,
-#    and a new one is a deliberate line here rather than something a glob infers.
-#
-# The ONLY renders still tracked are `tests/fixtures/*-red.svg`: hand-broken by a person to prove a
-# check fires, with no generator anywhere. That is the whole exception list now.
+# THE MAPS' RENDERS: none is tracked, since `make map` draws a live map's again. A frozen map's (pool/legacy/) nothing can draw
+# again: pool/CLAUDE.md says what follows. The last line is a stamp nothing writes now; four stand in /diagram.
+# PROCESS: RENDERS_DERIVED_NOT_TRACKED.render_untracked, RENDERS_DERIVED_NOT_TRACKED.hand_sheet_tracked
 pool/*/*/*.svg
 pool/*/*/*.png
-# ...except the hand-drawn Mode A plans, which no generator can rebuild (note 2 above). ONE LINE PER
-# HAND-DRAWN TIER (feature 254): a building type declares its tier hand-drawn in
-# `l7r/diagram/buildings/types.json`, and `tests/test_building_types.py` holds this file to that
-# declaration - a tier un-ignored here that is not declared, or declared and not here, fails the gate.
-# The two maps in the magistracy tier whose gen WRITES the svg are the declared generated exceptions,
-# re-ignored by name below the tier's line.
+# A hand-drawn sheet's .svg is its source, so it is tracked: a line for each tier that map-data/buildings/types.json declares
+# hand-drawn, and below the magistracies' line the two of its sheets that the engine draws.
 !pool/magistracies/*/*.svg
 pool/magistracies/county-magistracy-example/county-magistracy-example.svg
 pool/magistracies/ochiba-roundtrip-test/ochiba-roundtrip-test.svg
 !pool/country-shrines/*/*.svg
 pool/*/*/*.html
-# A hand-drawn sheet's stamp from the Python render cache, deleted by feature 449 T222: nothing writes one now, but main still holds
-# four, so the line stays until they are gone (removed, they would show as untracked in the mirror).
-pool/*/*/.*.render-cache
-# the same three for the frozen maps, one folder deeper
+pool/*/*/*.driver.svg
+pool/*/*/*.driver.json
 pool/legacy/*/*/*.svg
 pool/legacy/*/*/*.png
 pool/legacy/*/*/*.html
 pool/index.html
+pool/*/*/.*.render-cache
+# a roll's staging directory beside its map: nothing makes one now, four stand in /diagram
+.roll-*/
 
-# THE RESEARCH RECORD'S BUILT PAGES (feature 301, GM 2026-10-01: "we should definitely stop checking the assembled
-# files into source control"). The record is its questions under research/questions/ and the registry's fragments under
-# research/sources/ (feature 303); `make record` builds the site from them into research/site/, and render-sync builds it
-# on the main checkout as it does the map renders. A page file at the record's root, and the glossary script, are what
-# the assembly wrote before 301 - ignored so a stale copy left in a working tree is never committed again.
+# the research record's pages, which `make record` builds, and the folder it builds them in
 research/site/
 research/.site-*/
-research/*.html
-research/assets/glossary.js
 
-# Spoiler-sensitive /dream scenes: the local tier is the GM's disk only, never committed.
-# The public tier (.claude/skills/dream/pool/) stays tracked; see that skill's SKILL.md.
-.claude/skills/dream/pool-local/
-
-# GNOME atomic-save temp files (a stray one was once committed); never track these.
-.goutputstream-*
-
-top_up-improvement.md
-
-
-# The ACTIVE-FEATURE pointer - per-workspace state, never shared. It was tracked until
-# 2026-08-16, when a peer session's commit repointed it mid-chain and the merge
-# handed this session the OTHER feature's directory. That is not cosmetic: the arbiter's and
-# the plan's tools read this file and not SPECIFY_FEATURE, so a stale pointer silently sends their
-# writes into a peer's specs/NNN-*/. Each clone writes its own; nothing
-# shares it. See CLAUDE.md 'Concurrent sessions' and scripts/hooks/clone-sync-hooks.sh's re-track guard.
+# HOST STATE under the main checkout's .tooling/, shared by every tree and never committed
+# each tree's active feature: tracked once, it sent one session's writes into another's feature
 .tooling/feature.json
-
-# Feature 197: the LEDGER of feature numbers `make claim` has handed out (its lock file is
-# covered by `*.lock` above). Both live under the MIRROR's .tooling/ - the mirror root is the host
-# volume, so they survive a container rebuild and are seen by every session's clone - and both are
-# host state, never content: the ledger is derivable from the specs/ directories it records (spec 197
-# D2), so a missing one is recreated by the next claim rather than restored from git.
+# the feature numbers `make claim` has given out, and the reserved footnote prefixes
 .tooling/feature-numbers.jsonl
-
-# feature 130: the GitHub credential a push reads (docs/process/container.md says how to write it)
-development-secrets.ini
-# the prefix reservation ledger (feature 265 FR-010): host state shared by every clone, never committed
 .tooling/prefixes.jsonl
-# feature 288: the sources-consulted ledger and the page cache keyed by URL - host state under the MIRROR's .tooling/,
-# shared by every clone and never committed (the lock is covered by `*.lock`)
+# the sources consulted, and the pages fetched by URL
 .tooling/sources-consulted.jsonl
 .tooling/page-cache
-# feature 447: the semantic index model's files (BGE-M3, about 0.6 GB) - host state under the MIRROR's .tooling/
+# the semantic index model's files, about 0.6 GB
 .tooling/model-cache
-# feature 309: the host's one working copy of the private source archive (its own repository, pushed to GitHub) and
-# its count of bytes committed and not yet pushed
+# the one working copy of the private source archive, and its count of bytes not yet pushed
 .tooling/source-archive
 .tooling/source-archive.unpushed
-# feature 313: the download list's number ledger (its lock covered by `*.lock`), and feature 447: the research search's
-# sources already shown, a day each - host state under the MIRROR's .tooling/, shared by every clone, never committed
-# (463 T118: left untracked they read as a dirty /diagram tree)
+# the download list's numbers, and the sources a research search has shown already
 .tooling/download-ids.jsonl
 .tooling/search-seen
 
-# The project's own caches and staging (from the old skill directory's .gitignore, feature 329): each matches at any depth.
+# the maps' generation cache (rust/gate/crates/pool/src/cache.rs)
 .gencache/
-.mapcheck.json
-# pytest-testmon: per-clone change-selection database (T28)
-.testmondata*
-.dmypy.json
-.firing-journal/
-# a roll's staging directory beside its map (hamletgen.driver.stage_for, feature 261): promoted or removed, never tracked
-.roll-*/
-
-# cargo's build output, should a crate be built without `l7r-gate rust`'s shared target directory (feature 444 T17)
+# cargo's output from a build outside the shared cache, and a coverage run's profiles
 target/
-# the built Rust phases (feature 444 D8), rebuilt from rust/ by the phases' build
-.rust-ext/
-
-# the Rust driver's outputs (feature 444 T42), regenerated by make hamlet SPEC=
-pool/*/*/*.driver.svg
-pool/*/*/*.driver.json
 *.profraw
