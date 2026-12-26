@@ -918,3 +918,33 @@ fn a_held_section_gone_does_not_keep_the_next_from_its_write_back() {
     assert!(named && msg.lines().count() == 2, "{msg}");
     assert_eq!(restore(&mut state, Some(&root), "later"), "");
 }
+
+// Catches a verdict laid to a review of another task, feature or tree, to one that has died, or to one of two that both read the text.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.dead_hold_dropped.
+#[test]
+fn the_review_recording_a_verdict_is_the_one_running_on_its_blocks() {
+    let root = dir("reviewer");
+    let of = |holds: Value, keys: &[&str]| {
+        let state = json!({ "plan_holds": holds });
+        super::reviewer(&state, &root, "900-a", keys, 10.0)
+    };
+    let some = Some("ag".to_owned());
+    let own = running("T01", &[], 1.0);
+    assert_eq!(of(json!({"a": own}), &["## T01 the bath"]), some);
+    assert_eq!(of(json!({"a": own}), &["### T02, T01 (bundle)"]), some);
+    assert_eq!(of(json!({"a": own}), &["## T02 other", "## Summary"]), None);
+    let wide = running("", &["## Summary"], 1.0);
+    assert_eq!(of(json!({"a": wide}), &["## Summary"]), some);
+    assert_eq!(of(json!({"a": wide}), &["## Other"]), None);
+    assert_eq!(of(json!({"a": own, "b": own}), &["## T01 the bath"]), None);
+    let changed = |field: &str, to: Value| {
+        let mut h = own.clone();
+        h[field] = to;
+        of(json!({"a": h}), &["## T01 the bath"])
+    };
+    assert_eq!(changed("feature", json!("901-b")), None);
+    assert_eq!(changed("root", json!("/elsewhere")), None);
+    assert_eq!(changed("t", json!(-2000.0)), None);
+    assert_eq!(changed("aid", json!("")), None);
+    assert_eq!(super::reviewer(&json!({}), &root, "900-a", &[], 10.0), None);
+}

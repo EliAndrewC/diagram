@@ -23,6 +23,9 @@ pub const EARLIER: &str = "earlier";
 pub const KEYED: [(&str, &str); 2] = [("blocks", "sha256"), ("tasks", "section_sha256")];
 // The log of rounds, each row kept.
 const ROWS: &str = "block_reviews";
+// The fields of a round that say which review wrote it, by its agent's id, and which text it judged, one digest of its blocks.
+pub const REVIEWER: &str = "reviewer";
+pub const TEXT: &str = "text_sha256";
 // A writer holds the lock for one read and one write, so a wait this long is a hung holder.
 // PROCESS: GUESS
 const WAIT: f64 = 30.0;
@@ -122,11 +125,25 @@ fn changed(stands: &mut Value, was: &Value, now: &Value) {
         all.unwrap_or_default()
     };
     // the rounds are a log: a row past those the caller read is its own, the same words twice being two rounds
+    // but where one review wrote both
     let own: Vec<Value> = rows(now).into_iter().skip(rows(was).len()).collect();
     if !own.is_empty() {
         let mut all = rows(stands);
-        all.extend(own);
+        for row in own {
+            put_round(&mut all, row);
+        }
         stands[ROWS] = Value::Array(all);
+    }
+}
+
+// `row` among the rounds `all`: in the place of the one the same review wrote on the same text, as when a reviewer records its verdict
+// again to correct it, else a round of its own. A row that names no review is always its own.
+fn put_round(all: &mut Vec<Value>, row: Value) {
+    let of = |r: &Value| Some((r.get(REVIEWER)?.clone(), r.get(TEXT)?.clone()));
+    let before = of(&row).and_then(|it| all.iter().position(|r| of(r).as_ref() == Some(&it)));
+    match before {
+        Some(at) => all[at] = row,
+        None => all.push(row),
     }
 }
 

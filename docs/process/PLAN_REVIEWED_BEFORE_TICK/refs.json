@@ -147,6 +147,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/record.rs",
+      "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.recorded_again_one_round"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/record.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
     },
     {
@@ -515,6 +519,14 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S1835"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S1839"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S1854"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -1860,11 +1872,19 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/record.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.recorded_again_one_round"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/record.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/record/tests.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/record/tests.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.recorded_again_one_round"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/record/tests.rs",

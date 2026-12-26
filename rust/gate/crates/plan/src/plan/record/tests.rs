@@ -598,3 +598,50 @@ fn a_record_from_before_block_verdicts_is_slimmed_its_verdicts_kept() {
 }
 
 mod accept;
+
+// Catches a review whose reviewer corrects its verdict and records it again counted as two rounds (S1839's, 2026-12-26, which had its
+// second review refused as a third round), BLOCKED or CLEAR, by task or by block; and a second review of the same text counted as none.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.recorded_again_one_round.
+#[test]
+fn a_verdict_its_running_review_records_again_is_one_round() {
+    let dir = feature(Some(PLAN_TASKS), None);
+    let root = l7r_records::features::lookup::place_of(&dir).0;
+    std::fs::create_dir_all(root.join(".git")).unwrap();
+    let review_by = |aid: &str| {
+        let hold = json!({"feature": "243-x", "task": "T05", "t": l7r_os::iso::now(), "state": "running", "aid": aid});
+        let holds = json!({"plan_holds": {"t": hold}});
+        std::fs::write(root.join(".git/plan-holds.json"), holds.to_string()).unwrap();
+    };
+    let sf = "spec-fidelity";
+    let sha = digest(task_sections(PLAN_TASKS)["T05"].as_bytes());
+    let by_task = |decisions: Value| {
+        let review = json!({"section_sha256": sha, "decisions": decisions});
+        record_task(&dir, "T05", &review, sf, None).unwrap();
+    };
+    let verdicts = || -> Vec<String> {
+        let all = read(&dir)["block_reviews"].as_array().cloned().unwrap();
+        let said = all.iter().map(|r| r["verdict"].as_str().unwrap());
+        said.map(str::to_owned).collect()
+    };
+    review_by("one");
+    by_task(json!([narrow_bad()]));
+    by_task(json!([narrow_bad(), within()]));
+    assert_eq!(verdicts(), ["BLOCKED"]);
+    review_by("two");
+    by_task(json!([narrow_bad()]));
+    assert_eq!(verdicts(), ["BLOCKED", "BLOCKED"]);
+    by_task(json!([within()]));
+    by_task(json!([within(), within()]));
+    assert_eq!(verdicts(), ["BLOCKED", "CLEAR"]);
+    let named: serde_json::Map<String, Value> = blocks(PLAN_TASKS)
+        .into_iter()
+        .filter(|(k, ..)| k.contains("T05"))
+        .map(|(k, b, _)| (k, json!(block_digest(&b))))
+        .collect();
+    review_by("three");
+    for _ in 0..2 {
+        let review = json!({"blocks": named, "decisions": [within()]});
+        record_blocks(&dir, &review, sf, None).unwrap();
+    }
+    assert_eq!(verdicts(), ["BLOCKED", "CLEAR", "CLEAR"]);
+}

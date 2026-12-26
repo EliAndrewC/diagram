@@ -4,7 +4,11 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
+use l7r_check_rounds::checks::planhold::reviewer;
+use l7r_check_rounds::checks::store::holds_path;
+use l7r_check_rounds::checks::{load, state_path};
 use l7r_hooks::guards::house_style_hooks::americanize_json;
+use l7r_os::iso::now;
 use l7r_records::features::review_record;
 use serde_json::{json, Map, Value};
 
@@ -144,6 +148,23 @@ fn store(spec_dir: &Path, was: &Value, out: &Value) -> Result<(), Stop> {
     review_record::store(spec_dir, was, out).or_else(refused)
 }
 
+// A round's row with the review that writes it and the digest of the text it judged, its blocks' keys and digests: a verdict that the same
+// review records again on that text then takes the row's place (`review_record`). A row whose review is not known names none.
+// PROCESS: PLAN_REVIEWED_BEFORE_TICK.recorded_again_one_round
+fn signed(spec_dir: &Path, mut row: Value, judged: &Map<String, Value>) -> Value {
+    let keys: Vec<&str> = judged.keys().map(String::as_str).collect();
+    let root = l7r_records::features::lookup::place_of(spec_dir).0;
+    let holds = state_path(&root.to_string_lossy()).map(|p| load(&holds_path(&p)));
+    let by = holds.and_then(|h| reviewer(&h, &root, &feature_name(spec_dir), &keys, now()));
+    if let Some(by) = by {
+        let mut text: Vec<String> = judged.iter().map(|(k, sha)| format!("{k} {sha}")).collect();
+        text.sort();
+        row[review_record::REVIEWER] = json!(by);
+        row[review_record::TEXT] = json!(digest(text.join("\n").as_bytes()));
+    }
+    row
+}
+
 // A decision preflight's verdict on one task's section, kept under `tasks.<id>`.
 pub(super) fn record_task(
     spec_dir: &Path,
@@ -216,6 +237,7 @@ pub(super) fn record_task(
             let mut named: Vec<&str> = vec![task];
             named.extend(shared.iter().copied());
             let row = json!({"reviewed": day, "blocks": keys, "verdict": verdict, "decisions": decisions, "tasks": named});
+            let row = signed(spec_dir, row, &inside);
             if let Some(rows) = o.entry("block_reviews").or_insert(json!([])).as_array_mut() {
                 rows.push(row);
             }
@@ -450,6 +472,7 @@ pub(super) fn record_blocks(
     sorted.sort();
     let row =
         json!({"reviewed": day, "blocks": sorted, "verdict": verdict, "decisions": decisions});
+    let row = signed(spec_dir, row, named);
     map.entry("block_reviews")
         .or_insert(json!([]))
         .as_array_mut()

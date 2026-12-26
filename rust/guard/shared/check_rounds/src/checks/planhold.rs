@@ -207,6 +207,34 @@ pub fn live(h: &Value, now: f64) -> bool {
     text(h, "state") == "running" && !dead(h, now)
 }
 
+// The id of the agent whose running review of `feature`, dispatched for the tree at `root`, reads one of the plan blocks `keys`: who is
+// recording a verdict on them. None where no such review runs, or more than one does, since the shell that records names no agent.
+#[must_use]
+pub fn reviewer(
+    state: &Value,
+    root: &Path,
+    feature: &str,
+    keys: &[&str],
+    now: f64,
+) -> Option<String> {
+    let reads = |h: &Value| {
+        let task = text(h, "task");
+        let held = h.get("blocks").and_then(Value::as_array);
+        keys.iter().any(|k| {
+            let title = k.trim_start_matches('#').trim();
+            l7r_os::plan_text::leading_tasks(title).contains(&task)
+                || held.is_some_and(|b| b.iter().any(|b| b == k))
+        })
+    };
+    let mut found = state
+        .get("plan_holds")
+        .and_then(Value::as_object)?
+        .values()
+        .filter(|h| live(h, now) && text(h, "feature") == feature && reaches(h, root) && reads(h));
+    let aid = text(found.next()?, "aid").to_owned();
+    (found.next().is_none() && !aid.is_empty()).then_some(aid)
+}
+
 // PROCESS: CHECKS_DECIDE_THEN_FREEZE.dead_hold_dropped
 // A dead hold goes, and the text kept for a hold gone, so that an empty state costs a call nothing: a pending one past `PENDING_S` never
 // launched and never will, a running one past `HOLD_MAX_S` lost its return (a session killed), and one whose agent has [`finished`] had a

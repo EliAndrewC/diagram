@@ -131,3 +131,34 @@ fn outside_a_repository_the_file_beside_the_plan_is_the_record() {
     std::fs::remove_dir_all(&dir).unwrap();
     assert!(store(&dir, &json!({}), &json!({})).is_err());
 }
+
+// Catches a verdict its review records again on the same text counted as a second round, and another review of that text, or the same
+// one's of an edited text, taking the place of the round before.
+#[test]
+fn a_round_its_review_records_again_on_the_same_text_replaces_the_one_before() {
+    let (_root, dir) = world("again");
+    let row = |n: u64, by: &str, text: &str| json!({"n": n, "reviewer": by, "text_sha256": text});
+    let mut want = vec![json!({"n": 0})];
+    for (new, at) in [
+        (row(1, "a", "x"), 1),
+        (row(2, "b", "x"), 2),
+        (row(3, "a", "x"), 1),
+        (row(4, "a", "y"), 3),
+        (json!({"n": 0}), 4),
+    ] {
+        let was = value(&dir).unwrap_or(json!({"block_reviews": []}));
+        let mut now = was.clone();
+        let rows = now["block_reviews"].as_array_mut().unwrap();
+        if rows.is_empty() {
+            rows.push(json!({"n": 0}));
+        }
+        rows.push(new.clone());
+        store(&dir, &was, &now).unwrap();
+        if at < want.len() {
+            want[at] = new;
+        } else {
+            want.push(new);
+        }
+        assert_eq!(value(&dir).unwrap()["block_reviews"], json!(want));
+    }
+}

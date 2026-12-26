@@ -241,3 +241,17 @@
   named 1 of 95 bundles of standalone tasks (measured 2026-12-26, that search) and should name none built after S1766 landed. The date
   is taken out once it is done.
 - **Reopens**: a bundle that search names.
+
+## A verdict its reviewer records twice: one round or two (2026-12-26, S1854)
+
+- **Weighed**: counting every recorded verdict a round, against counting once what one review records again on the same text; and
+  telling that review by the text's digest alone, or by the running review's agent id beside it.
+- **Rejected**: every verdict a round: S1839's reviewer recorded its BLOCKED verdict twice, 17 s apart, to correct a date, and the
+  second review was refused as a third until the round arbiter ruled. Of 1,587 pairs of a reviewer and what it judged in the reviewers'
+  transcripts of the 8 days to 2026-12-26, 12 were recorded more than once: 5 within 17 s, the other 7 between 53 s and 23 minutes
+  apart, most a reviewer resumed on an edited section.
+- **Rejected**: the digest alone: an unchanged section sent to one new reviewer after another until one passed it would never reach
+  the cap.
+- **Taken**: `recorded_again_one_round`: the round's row carries the agent id of the running review, read from its plan hold, and
+  the digest. Where no hold names one review alone (its agent ended, two at once), the verdict is a round, as before.
+- **Reopens**: a review refused by the cap for a round that no separate review made, or a section reviewed past the cap uncounted.

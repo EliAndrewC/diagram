@@ -31,6 +31,8 @@ A task is ticked, and its tick pushed, only on a current CLEAR review of the pla
 - `reviewer_records`: a verdict is written by `make plan-verdict ... AS=spec-fidelity` alone, with no escape, or, past the
   round cap, by the round arbiter's accept (`ARBITER=<trigger>`); a procedure task's row by `make procedure-close` alone
   (`RULED=<trigger>` waives scope);
+- `recorded_again_one_round`: a verdict its running review records again on the same text takes the place of the one before, one round
+  of the cap; another review of that text, or a verdict on an edited one, is a round of its own;
 - `cited_request_in_bundle`: the review's bundle carries whole each other feature's request that a reviewed block or task line
   cites.
 
