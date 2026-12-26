@@ -115,7 +115,7 @@ fn every_condition_holding_is_a_push() {
 // A process table with one make in it, run in `cwd`, or none.
 struct Under(Option<String>);
 
-impl crate::ci::via_make::Procs for Under {
+impl l7r_gate_core::via_make::Procs for Under {
     fn ancestry(&self) -> Vec<u32> {
         self.0.iter().map(|_| 1).collect()
     }

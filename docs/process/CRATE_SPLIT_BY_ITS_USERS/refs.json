@@ -86,6 +86,7 @@
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-21/499-t68-gate-first-trial/results.md",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
+    "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
     "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/history.md",
     "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/refs.json",
     "docs/process/RUST_BUILD_SETTINGS/history.md",
@@ -202,6 +203,10 @@
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
       "name": "rust/gate/src/tests.rs"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
+      "name": "rust/gate/src/tests/operations.rs"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",

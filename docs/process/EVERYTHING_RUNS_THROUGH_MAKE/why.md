@@ -50,8 +50,9 @@ impossible, but that none can pass for care: what is left is an edit that shows 
   by it. The process tree is read. The make found must stand in this repository and name no makefile outside it, since a make
   running a foreign makefile would otherwise pass the tree reading; one inside passes, unlike under `makefile_own`, which reads
   the words alone. A shell, a wrapper or a nested make between the two changes nothing. It has no escape; run the target it names.
-  The code falls short here: `make ci-status` and `make switches` are the only operations that ask, so the gate's other verbs run
-  bare through the wrapper. A fault of the code, filed.
+  The operations stand in one list, `OPERATIONS`, each with its target, and tests hold every verb of the gate, each form of it that
+  a recipe runs and each command of the Rust checks to that list or to one that says why it asks nothing: over two days to 2026-12-26 sessions ran the gate's commands through the wrapper some 1,200
+  times, nearly all of them checks and lookups that an agent's contract names, and the lane's runner files its tasks with no make above it.
 - `fault_escaped`: it is for a fault of the guard, not for a run wanted sooner. It is logged with its reason, since an unlogged
   escape looks the same as a command that broke no rule. `GUARD_EDIT_OK: <rule> <reason>` stands in the command, as a trailing comment,
   the reason two words and eight characters or more, a bar reasoned from examples and not measured; a bare token is refused. It is

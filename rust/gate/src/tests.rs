@@ -131,3 +131,5 @@ fn each_area_asked_of_another_program_answers_the_verbs_asked() {
     }
     assert!(l7r_gate_program_measure::VERBS.contains(&"measure"));
 }
+
+mod operations;

@@ -20,6 +20,10 @@
     }
   ],
   "untested_by_design": [
+    {
+      "tests": "rust/gate/src/tests/operations.rs",
+      "why": "which verbs ask whether make started them, which EVERYTHING_RUNS_THROUGH_MAKE holds; the programs are only where it reads the verbs"
+    },
     {"tests": "rust/gate/src/tests.rs::it_says_its_version_and_refuses_what_it_does_not_know", "why": "the command line's version and its refusal of a word that is no verb, plumbing no card rule states"}
   ]
 }

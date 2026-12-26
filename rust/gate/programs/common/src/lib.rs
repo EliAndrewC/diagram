@@ -8,7 +8,7 @@
 use std::ffi::OsString;
 use std::path::Path;
 
-use l7r_gate_core::{logs, Reply};
+use l7r_gate_core::{logs, via_make, Reply};
 
 pub mod lane_ask;
 pub mod moved_args;
@@ -38,7 +38,7 @@ pub fn main(name: &str, dispatch: &Dispatch<'_>) -> ! {
 
 // The command line as the process was given it: `log guard` takes its arguments as bytes, because a gate's detail is `head -c 400` of its
 // output, which can cut a character in two. Every other subcommand takes UTF-8, and an argument that is not is refused with exit 101,
-// the code of a Rust panic.
+// the code of a Rust panic. An operation started outside this project's make is refused here, before its verb runs (`via_make`).
 #[must_use]
 pub fn cli_os(name: &str, args: &[OsString], dispatch: &Dispatch<'_>) -> Reply {
     if let [verb, sub, rest @ ..] = args {
@@ -51,7 +51,8 @@ pub fn cli_os(name: &str, args: &[OsString], dispatch: &Dispatch<'_>) -> Reply {
         .map(|a| a.clone().into_string())
         .collect::<Result<Vec<_>, _>>()
     {
-        Ok(text) => cli(name, &text, dispatch),
+        Ok(text) => via_make::refused_here(&text, l7r_gate_tree::top)
+            .unwrap_or_else(|| cli(name, &text, dispatch)),
         Err(bad) => Reply {
             stdout: String::new(),
             stderr: format!(

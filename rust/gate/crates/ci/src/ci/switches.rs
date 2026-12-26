@@ -436,9 +436,15 @@ fn utc_of(secs: u64) -> String {
 
 // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make
 // `l7r-gate switches ...`, refused outside this project's make.
-pub fn guarded(args: &[String], root: &Path, procs: &dyn super::via_make::Procs) -> crate::Reply {
+pub fn guarded(
+    args: &[String],
+    root: &Path,
+    procs: &dyn l7r_gate_core::via_make::Procs,
+) -> crate::Reply {
     let tree = crate::codeid::gate_tree(root);
-    if let Some(text) = super::via_make::refusal(procs, &tree, "l7r.diagram.switches", "switches") {
+    if let Some(text) =
+        l7r_gate_core::via_make::refusal(procs, &tree, "l7r.diagram.switches", "switches")
+    {
         return crate::Reply {
             stdout: String::new(),
             stderr: text,

@@ -15,6 +15,7 @@ Every crate of the gate but `pool` builds on it, and so does `rust/building_maps
 | `spec_dir.rs` | a feature's directory: never build `specs/open/features/<name>` by hand |
 | `delta_base.rs`, `pending_message.rs` | the base a change is read from at a hand-in, and the message its commit will carry |
 | `codeid.rs`, `build.rs`, `own_tool.rs` | a file's id less its comments; which build gave an answer; a refusal by `develop`'s kept build and not the tree's own |
+| `via_make.rs` | the refusal of an operation not run through `make`, and the list of them: a new verb that compiles or writes state gets its row |
 | `difflib.rs` | two texts compared |
 | `word_origin.rs` | which commit brought a word in; any search of the history by content (`git log -S`), bounded and one at a time |
 | `logs.rs`, `logs/` | the logs the shell writes through the gate |

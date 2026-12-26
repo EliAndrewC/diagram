@@ -14,7 +14,9 @@ Every engine run, check and tool is started through its make target
 - `variable_once`: one variable set twice in one make call is refused. Give one quoted list, `Q="<a> <b>"`, or one call a value.
 - `mention_passes`: a command that only names one of these, in a quoted string, a heredoc or an argument, is no run. Except: an
   unquoted `REF_OK=`, `REF_WHY=` or `GATE_OK=` anywhere in a command that also runs make is refused.
-- `run_under_make`: an operation itself refuses, exit 2, when no make of this repository stands above it in the process tree.
+- `run_under_make`: an operation itself refuses, exit 2, when no make of this repository stands above it in the process tree. An operation
+  here compiles or tests the tree, or writes the project's own state. A gate command that a hook, a script, the lane's runner or an
+  agent's contract starts without make passes, as does one that only answers a question.
 - `fault_escaped`: `GUARD_EDIT_OK: <rule> <reason>` in the command passes a refusal that fired on correct work, and is logged. `<rule>`
   is the name the refusal prints, such as `bare-cargo`; a comment that names no rule passes a guard-file write alone.
 - `shell_guard_write`: a guard file written from a shell is `GUARD_EDIT_STATES_REASON`'s; the same guard refuses it.

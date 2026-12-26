@@ -20,6 +20,10 @@
     {"kind": "tool", "what": "the lane log's landing-gate runs red in coverage and changes landed by the direct route, over the last 200 changes to reach main, and the code marked out of the coverage build, recorded under measurements/results/"}
   ],
   "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/rustc/src/rustc/tests/operations.rs",
+      "why": "which commands ask whether make started them, which EVERYTHING_RUNS_THROUGH_MAKE holds"
+    },
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/specs.rs", "why": "that a change under specs/ runs no crate's tests, CHECKS_RERUN_ONLY_WHAT_CHANGED's rule, asserted there"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/changed/callers.rs", "why": "which crates naming an altered item promotion tests, CHECK_RUN_AT_LATEST_STAGE's rule, asserted there"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/standing.rs", "why": "a promotion's crate tested on the program that stands, CHECKS_RERUN_ONLY_WHAT_CHANGED's rule, asserted there"},

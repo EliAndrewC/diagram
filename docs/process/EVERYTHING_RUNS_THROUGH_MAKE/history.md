@@ -141,3 +141,17 @@
 - **Taken**: `own_build_refused`, which asks the launchers' own test, so the two cannot differ.
 - **Rejected**: `GUARD_EDIT_OK` as its escape: the launchers must read the escape too, and a comment reaches no program.
 - **Reopens**: a refusal in a tree that had changed the tool.
+
+## Which operations ask (2026-12-26, S1324)
+
+- **Weighed**: a further attempt after feature 127, not enough because nothing enforced the rule: each verb had to ask for itself, and two
+  did. Every verb of the gate asking, as the card then read, against those that compile, test or write the project's state.
+- **Taken**: the second, `run_under_make`: 158 commands, where two asked before. The condition that reopens the entry of 519 T93 had come
+  true: hooks, scripts, agents' contracts and the lane's runner start other verbs with no make above them, on correct work.
+- **Rejected**: every verb, which would stop that work; the two alone, since the Rust checks ran bare too, `rust cover` among them, which
+  a builder is not to run; an environment value by which a caller says who it is, which any session can set (127 FR-003).
+- **Reopens**: an operation on the list found to need a caller with no make above it, or one off it found run bare to go round its target.
+- **Measurements**: the bare runs of the gate's wrapper
+  - 3,078 Bash calls name it and hold 1,247 runs, 6 of them `rust cover`, 1 `rust lint` and 8 `rust format` (observed 2026-12-26, method:
+    the Bash calls of the transcripts changed in the two days before, heredocs taken out, the wrapper searched at a command position; a
+    search's own words are counted in a few).

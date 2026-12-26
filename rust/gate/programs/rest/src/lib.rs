@@ -103,7 +103,7 @@ fn arm_tree(verb: &str) -> Option<Arm> {
         "delta" => |a| delta::cli(a, Path::new("."), &mut std::io::stdin()),
         "ci" => |a| ci::gated::entry(a, &top()),
         "cohort" => |a| cohort::cli(a, &top()),
-        "switches" => |a| ci::switches::guarded(a, &top(), &ci::via_make::Live),
+        "switches" => |a| ci::switches::guarded(a, &top(), &l7r_gate_core::via_make::Live),
         "github-token" => |_| ci::config::github_token(&top()),
         "push-gate" => |a| push::gate_cli(a, &top()),
         "push-checks" => |a| {

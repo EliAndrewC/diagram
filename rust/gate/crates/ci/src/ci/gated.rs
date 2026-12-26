@@ -10,10 +10,10 @@ use std::process::Command;
 use l7r_base::escape::enough;
 
 use super::features::{self, FeatureStatus};
-use super::via_make;
 use crate::delta;
 use crate::stamp;
 use crate::state::{self, State};
+use l7r_gate_core::via_make;
 
 struct Condition {
     name: &'static str,

@@ -26,7 +26,11 @@
       "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
     },
     {
-      "file": "rust/gate/crates/ci/src/ci/via_make.rs",
+      "file": "rust/gate/crates/core/src/via_make.rs",
+      "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
+    },
+    {
+      "file": "rust/gate/crates/core/src/via_make.rs",
       "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
     },
     {
@@ -95,6 +99,10 @@
     "docs/process/COMPILER_PLACES_SHARED/why.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source-2.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+    "docs/process/COVERAGE_FLOOR_FULL/refs.json",
+    "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
+    "docs/process/CRATE_SPLIT_BY_ITS_USERS/refs.json",
     "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
     "docs/process/GUARD_EDIT_STATES_REASON/CLAUDE.md",
     "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
@@ -124,8 +132,11 @@
     "rust/gate/crates/ci/src/ci/gated/tests.rs",
     "rust/gate/crates/ci/src/ci/switches.rs",
     "rust/gate/crates/ci/src/ci/switches/tests.rs",
-    "rust/gate/crates/ci/src/ci/via_make.rs",
-    "rust/gate/crates/ci/src/ci/via_make/tests.rs",
+    "rust/gate/crates/core/src/via_make.rs",
+    "rust/gate/crates/core/src/via_make/tests.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/operations.rs",
+    "rust/gate/programs/common/src/tests/door.rs",
+    "rust/gate/src/tests/operations.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/own_build.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
@@ -140,6 +151,10 @@
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
       "name": "rust/guard/guide/04-writing-a-guard.md"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "S1324"
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
@@ -231,11 +246,11 @@
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
-      "name": "rust/gate/crates/ci/src/ci/via_make.rs"
+      "name": "rust/gate/crates/core/src/via_make.rs"
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
-      "name": "rust/gate/crates/ci/src/ci/via_make/tests.rs"
+      "name": "rust/gate/crates/core/src/via_make/tests.rs"
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
@@ -255,7 +270,15 @@
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
       "name": "tests/hooks/test-make-only-hooks.sh"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
+      "name": "S1324"
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/why.md",
@@ -348,11 +371,23 @@
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
     },
     {
-      "file": "rust/gate/crates/ci/src/ci/via_make.rs",
+      "file": "rust/gate/crates/core/src/via_make.rs",
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
     },
     {
-      "file": "rust/gate/crates/ci/src/ci/via_make/tests.rs",
+      "file": "rust/gate/crates/core/src/via_make/tests.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/operations.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
+    },
+    {
+      "file": "rust/gate/programs/common/src/tests/door.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
+    },
+    {
+      "file": "rust/gate/src/tests/operations.rs",
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_under_make"
     },
     {

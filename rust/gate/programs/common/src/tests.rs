@@ -116,3 +116,5 @@ fn main_prints_the_reply_and_ends_the_process_on_its_code() {
     assert!(String::from_utf8_lossy(&out.stdout).contains("said\n"));
     assert!(String::from_utf8_lossy(&out.stderr).contains("warned\n"));
 }
+
+mod door;

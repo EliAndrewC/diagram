@@ -22,6 +22,7 @@ pub mod quoted;
 pub mod record;
 pub mod regresses;
 pub mod split_doc;
+pub mod via_make;
 pub mod word_origin;
 // A child's start made again where it failed for a passing reason; the landing's and the lane's git calls, this crate's own git
 // readers and the tests' start through it. Why, and how many tries: `rust/guard/shared/os/src/spawn.rs` and
