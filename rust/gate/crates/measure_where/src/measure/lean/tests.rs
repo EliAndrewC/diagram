@@ -2,41 +2,10 @@
 
 use serde_json::{json, Value};
 
-use super::{tool_row, top_text, usage_row, Block, Text};
+use super::{tool_row, usage_row, Block, Text};
 
 fn text(s: &str) -> Text<'_> {
     Text(Some(s.into()))
-}
-
-#[test]
-fn top_text_is_the_last_text_of_its_key_on_an_object() {
-    assert_eq!(
-        top_text(r#"{"ev":"x","t":"2026-11-27T02:00:00Z"}"#, "t").as_deref(),
-        Some("2026-11-27T02:00:00Z")
-    );
-    assert_eq!(
-        top_text(r#"{"t":"a","n":{"t":"b"},"t":"c"}"#, "t").as_deref(),
-        Some("c")
-    );
-    assert_eq!(top_text(r#"{"t":"ab"}"#, "t").as_deref(), Some("ab"));
-    // Where there is no text to give, the caller parses the line whole.
-    for line in [
-        r#"{"t":5}"#,
-        r#"{"t":null}"#,
-        r#"{"t":true}"#,
-        r#"{"t":-1}"#,
-        r#"{"t":1.5}"#,
-        r#"{"t":[1,{"a":2}]}"#,
-        r#"{"t":{"a":true,"b":1.5,"c":-1}}"#,
-        r#"["t"]"#,
-        r#""t""#,
-        "7",
-        r#"{"u":"a"}"#,
-        r#"{"t":"a""#,
-        r#"{"t":"a"} x"#,
-    ] {
-        assert_eq!(top_text(line, "t"), None, "{line}");
-    }
 }
 
 #[test]
@@ -130,10 +99,9 @@ macro_rules! every_kind {
 fn each_visitor_passes_over_every_kind_it_does_not_read() {
     use super::{
         BlockVisitor, BlocksVisitor, InputSeed, Level, MessageSeed, TextVisitor, ToolVisitor,
-        TopText, UsageSeed,
+        UsageSeed,
     };
     every_kind!(TextVisitor);
-    every_kind!(TopText("t"));
     every_kind!(UsageSeed(true));
     every_kind!(MessageSeed(true));
     every_kind!(ToolVisitor(Level::Top));

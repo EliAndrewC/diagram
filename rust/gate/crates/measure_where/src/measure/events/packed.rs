@@ -213,7 +213,7 @@ const JSON: u8 = 8;
 const SHARED_JSON: u8 = 9;
 
 // `n`, seven bits a byte, the lowest first, each byte but the last with its high bit set.
-fn put(out: &mut Vec<u8>, mut n: u64) {
+pub(super) fn put(out: &mut Vec<u8>, mut n: u64) {
     while n >= 0x80 {
         out.push((n & 0x7f) as u8 | 0x80);
         n >>= 7;
@@ -258,7 +258,8 @@ fn time_of(text: &str) -> Option<(u8, u64)> {
     (time_text(tag, ms) == text).then_some((tag, ms))
 }
 
-fn put_value(out: &mut Vec<u8>, key: &str, v: &Value) {
+// `texts` gives a shared text's number.
+fn put_value(out: &mut Vec<u8>, key: &str, v: &Value, texts: &mut dyn FnMut(&str) -> u64) {
     match v {
         Value::Null => out.push(NULL),
         Value::Bool(b) => out.push(if *b { TRUE } else { FALSE }),
@@ -270,7 +271,7 @@ fn put_value(out: &mut Vec<u8>, key: &str, v: &Value) {
                 put_bytes(out, TEXT, t.as_bytes());
             } else {
                 out.push(SHARED);
-                put(out, numbered(&TEXTS, t));
+                put(out, texts(t));
             }
         }
         Value::Number(n) if n.is_u64() => {
@@ -281,7 +282,7 @@ fn put_value(out: &mut Vec<u8>, key: &str, v: &Value) {
             let json = v.to_string();
             if v.is_array() && json.len() <= SHARED_MAX && !OWN.contains(&key) {
                 out.push(SHARED_JSON);
-                put(out, numbered(&TEXTS, &json));
+                put(out, texts(&json));
             } else {
                 put_bytes(out, JSON, json.as_bytes());
             }
@@ -289,9 +290,76 @@ fn put_value(out: &mut Vec<u8>, key: &str, v: &Value) {
     }
 }
 
+// The number of `text` in this process's table of shared texts.
+pub(super) fn shared(text: &str) -> u64 {
+    numbered(&TEXTS, text)
+}
+
+// The number of the key `name` in this process's table of them.
+pub(super) fn key(name: &str) -> u64 {
+    numbered(&KEYS, name)
+}
+
+// The bytes of a line of `fields`, its keys numbered by `keys` and its shared texts by `texts`: this process's own tables for an
+// [`Event`], a kept block's for a line written to outlast the process (`super::kept_lines`).
+pub(super) fn packed(
+    fields: &Map<String, Value>,
+    keys: &mut dyn FnMut(&str) -> u64,
+    texts: &mut dyn FnMut(&str) -> u64,
+) -> Vec<u8> {
+    let mut out = Vec::with_capacity(96);
+    for (key, v) in fields {
+        put(&mut out, keys(key));
+        put_value(&mut out, key, v, texts);
+    }
+    out
+}
+
+// The event of `bytes`, a line whose keys and shared texts bear other tables' numbers, which `keys` and `texts` turn into this process's.
+pub(super) fn renumbered(
+    bytes: &[u8],
+    keys: &mut dyn FnMut(u64) -> u64,
+    texts: &mut dyn FnMut(u64) -> u64,
+) -> Event {
+    let mut out = Vec::with_capacity(bytes.len() + 16);
+    let mut line = Fields::of(bytes);
+    while !line.done() {
+        put(&mut out, keys(line.number()));
+        let from = line.at;
+        match line.value() {
+            Packed::Shared(n) => {
+                out.push(SHARED);
+                put(&mut out, texts(n));
+            }
+            Packed::SharedJson(n) => {
+                out.push(SHARED_JSON);
+                put(&mut out, texts(n));
+            }
+            _ => out.extend_from_slice(&bytes[from..line.at]),
+        }
+    }
+    Event(out.into_boxed_slice())
+}
+
+// The time under the key numbered `key` in a line's bytes, as its text; none where it has none written as a time.
+pub(super) fn time_in(bytes: &[u8], key: u64) -> Option<String> {
+    match Fields::of(bytes).find(|(k, _, _)| *k == key)?.1 {
+        Packed::Time(tag, ms) => Some(time_text(tag, ms)),
+        _ => None,
+    }
+}
+
+// The number of the shared text under the key numbered `key` in a line's bytes; none where it has none.
+pub(super) fn shared_in(bytes: &[u8], key: u64) -> Option<u64> {
+    match Fields::of(bytes).find(|(k, _, _)| *k == key)?.1 {
+        Packed::Shared(n) => Some(n),
+        _ => None,
+    }
+}
+
 // A value as it is written in a line's bytes.
 #[derive(Clone, Copy)]
-enum Packed<'a> {
+pub(super) enum Packed<'a> {
     Plain(u8),
     // its number in [`TEXTS`], looked up only where the value is asked for: a search for one field passes over the others
     Shared(u64),
@@ -303,18 +371,26 @@ enum Packed<'a> {
 }
 
 // The fields of a line's bytes, each its key's number, its value, and where it starts and ends.
-struct Fields<'a> {
+pub(super) struct Fields<'a> {
     bytes: &'a [u8],
     at: usize,
 }
 
 impl<'a> Fields<'a> {
+    pub(super) fn of(bytes: &'a [u8]) -> Self {
+        Self { bytes, at: 0 }
+    }
+
+    pub(super) fn done(&self) -> bool {
+        self.at >= self.bytes.len()
+    }
+
     fn byte(&mut self) -> u8 {
         self.at += 1;
         self.bytes[self.at - 1]
     }
 
-    fn number(&mut self) -> u64 {
+    pub(super) fn number(&mut self) -> u64 {
         let (mut n, mut shift) = (0, 0);
         loop {
             let b = self.byte();
@@ -326,23 +402,15 @@ impl<'a> Fields<'a> {
         }
     }
 
-    fn slice(&mut self) -> &'a [u8] {
+    pub(super) fn slice(&mut self) -> &'a [u8] {
         let n = self.number() as usize;
         self.at += n;
         &self.bytes[self.at - n..self.at]
     }
-}
 
-impl<'a> Iterator for Fields<'a> {
-    type Item = (u64, Packed<'a>, (usize, usize));
-
-    fn next(&mut self) -> Option<Self::Item> {
-        if self.at >= self.bytes.len() {
-            return None;
-        }
-        let from = self.at;
-        let key = self.number();
-        let v = match self.byte() {
+    // The value here, its key passed.
+    fn value(&mut self) -> Packed<'a> {
+        match self.byte() {
             SHARED => Packed::Shared(self.number()),
             TEXT => Packed::Text(std::str::from_utf8(self.slice()).unwrap_or_default()),
             tag @ (MILLIS | SECONDS) => Packed::Time(tag, self.number()),
@@ -350,7 +418,20 @@ impl<'a> Iterator for Fields<'a> {
             JSON => Packed::Json(self.slice()),
             SHARED_JSON => Packed::SharedJson(self.number()),
             tag => Packed::Plain(tag),
-        };
+        }
+    }
+}
+
+impl<'a> Iterator for Fields<'a> {
+    type Item = (u64, Packed<'a>, (usize, usize));
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.done() {
+            return None;
+        }
+        let from = self.at;
+        let key = self.number();
+        let v = self.value();
         Some((key, v, (from, self.at)))
     }
 }
@@ -385,10 +466,7 @@ impl Event {
     }
 
     fn fields(&self) -> Fields<'_> {
-        Fields {
-            bytes: &self.0,
-            at: 0,
-        }
+        Fields::of(&self.0)
     }
 
     fn find(&self, key: &str) -> Option<(Packed<'_>, (usize, usize))> {
@@ -452,7 +530,7 @@ impl Event {
         let mut out = Vec::with_capacity(self.0.len() + 16);
         out.extend_from_slice(&self.0[..from]);
         put(&mut out, numbered(&KEYS, key));
-        put_value(&mut out, key, v);
+        put_value(&mut out, key, v, &mut shared);
         out.extend_from_slice(&self.0[to..]);
         self.0 = out.into_boxed_slice();
     }
@@ -475,12 +553,8 @@ impl Event {
 
 impl From<Map<String, Value>> for Event {
     fn from(fields: Map<String, Value>) -> Self {
-        let mut out = Vec::with_capacity(96);
-        for (key, v) in &fields {
-            put(&mut out, numbered(&KEYS, key));
-            put_value(&mut out, key, v);
-        }
-        Self(out.into_boxed_slice())
+        let bytes = packed(&fields, &mut |k| numbered(&KEYS, k), &mut shared);
+        Self(bytes.into_boxed_slice())
     }
 }
 

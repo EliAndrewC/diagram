@@ -73,4 +73,43 @@ One run of each side, at a load of 25 to 45. The two reports are the same byte f
 
 What S1796 cost an optimized build is not settled: 243 s before it and 255 after, one run each of two different compiles.
 
-What is left goes on in S1851: the log lines read anew by every report, and the memory held by the transcripts and the runs.
+The log lines read anew by every report went with S1851, below. The memory held by the transcripts and the runs goes on in S1871.
+
+## The logs' lines kept from one report to the next (S1851, 2026-12-26)
+
+Every report read every log from its first byte, 1.1 GB, whatever its window. The lines are now kept
+(`rust/gate/crates/measure_where/src/measure/events/kept_lines.rs`) in `<common>/l7r-cache/lines-<log>-<stamp>.kept`, in blocks of about 1 MB of the log, each with its least
+and greatest time. A report reads the blocks that touch its window and what each log gained since.
+
+The step alone, the old reader and the new by turns in one unoptimized program over the live logs, on 2026-12-26 at a load of about 40:
+
+| the lines since | before, s of processor time | after, s | lines given after |
+|---|---|---|---|
+| 2026-12-25T12:00Z, two turns | 41 and 36 | 3.5 and 2.9 | 205,000 |
+| 2026-12-22T13:00Z, one turn | 93 | 7.4 | 846,000 |
+| 2026-12-16T13:00Z, one turn | 129 | 13.3 | 1,288,000 |
+
+The old reader was given the stream's end, 2026-12-25T13:00Z, and gave some 75,000 lines fewer in each window (129,000, 770,000 and 1,212,000). The new one was timed
+as a draft that did not yet cut the stream there, so its times are for more lines, not fewer.
+
+The whole report, by unoptimized builds of the code before and after, at a load of 26 to 132. The reports of a window are the same
+by their hash, but for one run that differs in one number, the recorded count of builder places, a setting changed between the runs.
+
+| window | what the run found kept | before, s of processor time | after, s |
+|---|---|---|---|
+| one minute, none read back | the transcripts' rows | 83 (1,258 MB read) | 24, 42 and 58 (181 to 183 MB) |
+| the same | not all of those rows | 96, 98, 99, 115 and 117 (1,746 to 1,759 MB) | 46, 54, 70 and 74 (660 to 669 MB) |
+| the same | nothing, the first report of a stamp | - | 319 and 345 (1,753 to 1,760 MB) |
+| three hours, six read back | the transcripts' rows | 138 (2,105 MB) | 96 and 111 (1,026 and 1,035 MB) |
+| the same | not all of those rows | 158 (2,725 MB) | 122 and 135 (1,438 and 1,934 MB) |
+
+The highest memory over one minute was 44 to 49 MB before and 46 and 47 after, over three hours 75 and 80 before and 75 and 79 after. Two earlier builds of the change held up to 53: they
+still built the stream's lines past the window's end.
+Of the same work, one run took up to four times the processor time of another at this load, so the bytes and the turns say more than two single runs do. The installed,
+optimized build was not measured: S1806 had 29 to 31 s for this step of a week.
+
+- **The first report of a stamp** parses every line of every log: 169 s for the step on the unoptimized build, where the next took under 4, and it holds no more
+  than any other report, since a block is written as it is made and those that stay are copied from file to file. The stamp is of `kept_lines.rs` and `packed.rs`.
+- **The lines kept** are 155 MB for 116 logs. Builds of two stamps keep theirs apart; a third takes the place of the one written longest ago.
+- **Falsifier of this part**: a report that differs from the same report with every `lines-*.kept` file taken away. One such difference takes the kept lines out.
+- **Turned down**: the lines kept as JSON, which every report would parse again; and a file a day, since a line written late would have its day's file opened again.

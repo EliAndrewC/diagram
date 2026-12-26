@@ -93,43 +93,6 @@ fn key<'de, A: MapAccess<'de>>(map: &mut A) -> Result<Option<Cow<'de, str>>, A::
     Ok(map.next_key::<Text<'de>>()?.and_then(|k| k.0))
 }
 
-// The text a JSON line has at its top level under `key`. `None` where the line does not parse, is no object, or has no text there; the
-// reader then parses the line whole and decides on it.
-#[must_use]
-pub fn top_text<'a>(line: &'a str, key: &str) -> Option<Cow<'a, str>> {
-    let mut de = serde_json::Deserializer::from_str(line);
-    let got = TopText(key).deserialize(&mut de).ok()?;
-    de.end().ok()?;
-    got.0
-}
-
-struct TopText<'k>(&'k str);
-
-impl<'de> DeserializeSeed<'de> for TopText<'_> {
-    type Value = Text<'de>;
-    fn deserialize<D: Deserializer<'de>>(self, d: D) -> Result<Self::Value, D::Error> {
-        d.deserialize_any(self)
-    }
-}
-
-impl<'de> Visitor<'de> for TopText<'_> {
-    type Value = Text<'de>;
-    lax_others!();
-    lax_text!();
-    lax_seq!();
-    fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
-        let mut out = Text(None);
-        while let Some(k) = key(&mut map)? {
-            if k == self.0 {
-                out = map.next_value()?;
-            } else {
-                map.next_value::<IgnoredAny>()?;
-            }
-        }
-        Ok(out)
-    }
-}
-
 // What a usage reader takes of a transcript row. The texts are the row's own `timestamp` and the `id` and `model` of its `message`.
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct UsageRow<'a> {
@@ -386,8 +349,6 @@ impl<'de> Visitor<'de> for InputSeed {
         Ok(out)
     }
 }
-
-pub mod raw;
 
 #[cfg(test)]
 mod tests;

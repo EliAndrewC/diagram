@@ -19,6 +19,7 @@ pub use l7r_gate_core::cohort::truthy;
 pub use l7r_gate_core::record::bundle::{head, py_str};
 
 mod box_log;
+mod kept_lines;
 mod packed;
 mod stored;
 pub use box_log::box_log;
@@ -622,12 +623,13 @@ pub fn load_cut(
     let open = |p: &Path| read_jsonl(p).map_err(|e| format!("OSError: {}: {e}", p.display()));
     let mut kept = Kept::default();
     let cut = ((since, until), stream_until);
+    let asked = kept_lines::Cut {
+        window: (since, until),
+        stream_until,
+    };
     for p in logs {
         // each line is packed as it is read, so that no log is ever held whole
-        window::read(p, (since, until), stream_until, &mut |v| match v {
-            Value::Object(m) => kept.take(m.into(), cut),
-            _ => Err("AttributeError: an event log line is no object".to_owned()),
-        })?;
+        kept_lines::read(p, asked, &mut |e| kept.take(e, cut))?;
     }
     for p in transcripts {
         for row in from_transcript(&open(p)?)? {
@@ -708,8 +710,6 @@ impl Kept {
         Ok(())
     }
 }
-
-mod window;
 
 #[cfg(test)]
 pub mod tests;
