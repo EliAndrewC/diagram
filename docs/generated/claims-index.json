@@ -2790,13 +2790,12 @@
   "verdict": "IN-STEP"
  },
  "map-data/buildings/drawing.md::Scale#buildings at true size": {
-  "body": "06202a977f6122fc",
-  "claim": "buildings at true size - CANON: the GM's ruling of 2026-07-21 (docs/gm-rulings.md, \"To scale means true size\": \"We're trying to be perfectly to scale, remember?\"), buildings drawn at true size; the-size-of-a-compound-and-the-rank-of-its-buildings bears only on the proportion ranking, the kitchen, stable and shrine ranks being this project's reading",
-  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
-  "code": "086bbf04cee314c0",
-  "core": "2873251ff1ab87b6",
-  "date": "2026-12-08",
-  "note": "the claim names the GM's ruling (\"To scale means true size\") for drawing buildings at true size, and the section's prose holds to it. 0116 does not settle the drawing rule. It gives only the Takayama size order, and it says the kitchen, stable and shrine ranks are \"this project's reading\", as the claim states",
+  "body": "b0be24bd3e4444d3",
+  "claim": "buildings at true size - CANON: the GM's ruling of 2026-07-21 (F503/rulings-2026-07-21.md, \"To scale means true size\": \"We're trying to be perfectly to scale, remember?\"), buildings drawn at true size; the-size-of-a-compound-and-the-rank-of-its-buildings bears only on the proportion ranking, the kitchen, stable and shrine ranks being this project's reading",
+  "code": "31dda448043644fc",
+  "core": "17a51ae202a6cef4",
+  "date": "2026-12-26",
+  "note": "the account names and quotes the GM's ruling, and the section draws every building at true size; the cited page ranks the measured buildings and calls the kitchen, stable and shrine ranks this project's reading",
   "pages": {
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.html": "cabe03303ad641cc"
   },
@@ -2807,10 +2806,10 @@
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.html:810821d06441c9f0",
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.html:8a9c6454630327b1",
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.html:8f475d6fee9c99bf",
-   "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.html:d89c58633b72e2d1"
+   "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.html:d89c58633b72e2d1",
+   "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.html:db57b08eddbdf289"
   ],
-  "section": "f2ff38c176ca413c",
-  "triaged": "2026-12-26",
+  "section": "17a51ae202a6cef4",
   "verdict": "IN-STEP"
  },
  "map-data/buildings/drawing.md::Scale#caption placement": {
@@ -2834,7 +2833,7 @@
    "0242-labels-on-maps-cartographic-label-placement.drawing.html:c1c19453413e41cd",
    "0242-labels-on-maps-cartographic-label-placement.drawing.html:d41f01686cd6294d"
   ],
-  "section": "f2ff38c176ca413c",
+  "section": "17a51ae202a6cef4",
   "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
@@ -2854,7 +2853,7 @@
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.html:04ac23f9653e01fb",
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.html:ba58f3e359358d5e"
   ],
-  "section": "f2ff38c176ca413c",
+  "section": "17a51ae202a6cef4",
   "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
@@ -2875,7 +2874,7 @@
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b92fdf4980d4aceb",
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:c859cd34a60be9c0"
   ],
-  "section": "f2ff38c176ca413c",
+  "section": "17a51ae202a6cef4",
   "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
@@ -2898,7 +2897,7 @@
    "0091-samurai-residences-and-their-rooms-buke-yashiki.drawing.html:f7b4c512f3d44a49",
    "0118-samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing.html:954095005dac4440"
   ],
-  "section": "f2ff38c176ca413c",
+  "section": "17a51ae202a6cef4",
   "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
@@ -2911,7 +2910,7 @@
   "pages": {},
   "research": "",
   "rests": [],
-  "section": "f2ff38c176ca413c",
+  "section": "17a51ae202a6cef4",
   "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
@@ -2926,7 +2925,7 @@
   "pages": {},
   "research": "",
   "rests": [],
-  "section": "f2ff38c176ca413c",
+  "section": "17a51ae202a6cef4",
   "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
@@ -2945,7 +2944,7 @@
    "0196-communal-wells-ido.drawing.html:6ae8258e9425fcd7",
    "0196-communal-wells-ido.drawing.html:ff48898c682cc774"
   ],
-  "section": "f2ff38c176ca413c",
+  "section": "17a51ae202a6cef4",
   "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
@@ -2964,7 +2963,7 @@
   "rests": [
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html:8e987c0a197b11d5"
   ],
-  "section": "f2ff38c176ca413c",
+  "section": "17a51ae202a6cef4",
   "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
