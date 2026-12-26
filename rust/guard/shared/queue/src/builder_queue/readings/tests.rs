@@ -123,6 +123,7 @@ fn performance_work_is_its_tag_after_the_id_or_the_checklist_perf_1_writes() {
         ""
     ));
     assert!(performance("T09", "(451 T9) [bugfix] [perf] x", ""));
+    assert!(performance("S968", "(moved from 477 T632) [perf] x", ""));
     // only that one form: other prose in parentheses, or the tag after the title's first words, is still no mark
     assert!(!performance("T05", "(waits: T02) [perf] x", ""));
     assert!(!performance("T05", "(451 T509) x [perf]", ""));

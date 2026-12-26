@@ -44,6 +44,13 @@ fn reference(text: &str) -> Option<Reference> {
         .then(|| (feature.to_owned(), task.to_owned()))
 }
 
+// Is `inside`, what a parenthesis on a task's line holds, a moved task's old reference: `moved from 477 T241` as the move tool writes it, or
+// an earlier move's `470 T86`?
+#[must_use]
+pub fn is_old_reference(inside: &str) -> bool {
+    reference(inside.strip_prefix("moved from ").unwrap_or(inside)).is_some()
+}
+
 // The map's lines in order, a blank line passed over.
 //
 // # Errors

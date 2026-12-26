@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use super::{held_by_each, spec_text, spec_texts, Reads};
+use super::{held_as_told, held_by_each, spec_text, spec_texts, Reads};
 use l7r_os::tempdir::TempDir;
 
 fn set(ids: &[&str]) -> BTreeSet<String> {
@@ -89,6 +89,30 @@ fn held_by_answers_each_commit_as_is_ancestor_does_and_spec_texts_as_spec_text_d
     assert_eq!(spec_texts(&dirs, "spec.md"), vec!["", "one\n", ""]);
     assert_eq!(spec_texts(&dirs, "spec.md"), each());
     assert!(spec_texts(&[], "spec.md").is_empty());
+}
+
+// Catches a rev whose own read git fails (a commit of its history missing) taken for one that holds every commit asked, which would meet
+// a wait that nothing met: it holds none, as `--is-ancestor` failing says, and the other revs are answered still. So with the first read.
+#[test]
+fn a_read_git_fails_holds_no_commit() {
+    let told = |failing: &'static str| {
+        move |args: &[&str]| {
+            let lacking = if args.contains(&"--no-walk") {
+                "aa1\nbb2\n"
+            } else {
+                "bb2\n"
+            };
+            (!args.contains(&failing)).then(|| lacking.to_owned())
+        }
+    };
+    let asks = [
+        ("broken", vec!["aa1", "bb2"]),
+        ("whole", vec!["aa1", "bb2"]),
+    ];
+    let held = |failing| held_as_told(&told(failing), &asks);
+    assert_eq!(held("no-rev"), vec![set(&["aa1"]), set(&["aa1"])]);
+    assert_eq!(held("broken"), vec![set(&[]), set(&["aa1"])]);
+    assert_eq!(held("--no-walk"), vec![set(&[]), set(&[])]);
 }
 
 // A ranking's `Reads::spec` answers as `spec_text` does - at `staged` from `staging` and elsewhere the clone's file - and, once read

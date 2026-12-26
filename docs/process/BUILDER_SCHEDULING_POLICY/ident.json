@@ -53,6 +53,7 @@
     }
   ],
   "triggers": [
+    {"kind": "looks", "task": "S1223", "rule": "rank_order", "figures": {"works": {"by_hand": "the session: open tasks whose title holds an old reference, then [perf], [bugfix], [blocking] or [detection] among its first tags, that make builder-next ranks below an ordinary task no list or hold put first; 8 open tasks were misread on 2026-12-26 (S943, S968, S971, S972, S985, S986, S987, S1000), above 0 is a miss"}, "unbroken": {"by_hand": "the session: open tasks ranked in a class by a tag their title only quotes, after its first words; 4 titles quote one on 2026-12-26 and none is ranked by it, above 0 is a miss"}, "used": {"by_hand": "the session: open tasks whose title holds an old reference before one of the four tags, 8 of 989 on 2026-12-26, with those of them landed since; below 1 is a miss"}}},
     {
       "kind": "event",
       "case": "briefs taken on `SCHED_OK` (the pool log's brief lines) above 10% of the briefs in the span of the last 50 landed tasks (GUESS)"

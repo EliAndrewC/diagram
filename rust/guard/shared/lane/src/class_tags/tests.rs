@@ -10,7 +10,7 @@ fn the_bugfix_tag_is_read_among_the_tags_after_the_id_and_never_from_the_title()
     assert!(!bugfix("names a [bugfix] tag in its prose"));
     assert!(!bugfix("[P] plain"));
     assert!(!bugfix(""));
-    // a tag holding a space is read whole, as PERF_TAG reads it; a tag run into the next word, or left open, ends the scan
+    // a tag holding a space is read whole, a tag run into the next word, or left open, ends the scan
     assert!(bugfix("[waits: T80] [bugfix] after a spaced tag"));
     assert!(bugfix("[P]  [bugfix] two spaces"));
     assert!(!bugfix("[bugfix]x run on"));
@@ -51,6 +51,10 @@ fn a_moved_line_s_old_reference_does_not_hide_its_tags() {
         "(moved from 477 T241) [kind: local/tooling] [blocking] the lane stops"
     ));
     assert!(bugfix("(470 T86) [bugfix] a refusal"));
+    // the task's own file is read with its fields first, so the reference its title opens with comes after them
+    assert!(blocking(
+        "[touches: none] [moved-from: F493.T35] (moved from 477 T525) [blocking] an ejected task"
+    ));
     assert!(!blocking("(see 477 T241) [blocking] quoted"));
     assert!(!blocking("(moved from 477 T241 [blocking]"));
 }

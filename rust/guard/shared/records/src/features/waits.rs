@@ -43,11 +43,6 @@ static ID: LazyLock<Regex> = LazyLock::new(|| re(r"^T(\d{1,9})([a-z]?)$"));
 
 // A UTC time to the minute or the second, as [`time`] reads it.
 static TIME: LazyLock<Regex> = LazyLock::new(|| re(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?Z$"));
-// FR-013's tag: `[perf]` among the bracketed tags right after the id (`- [ ] T28 [P] [perf] ...`), never a `[perf]` the title quotes - T28's
-// own line names "a [perf] tag" in its prose. A moved task's leading `(<feature> T<n>)` stands before the tags (461 T222: 462's
-// `- [ ] T509 (451 T509) [perf] ...` and T22 read as no performance work); no other parenthesis does.
-static PERF_TAG: LazyLock<Regex> =
-    LazyLock::new(|| re(r"^(?:\(\d+ T\d+\) +)?(?:\[[^\]\n]*\] +)*\[perf\](?: |$)"));
 
 // The forms a refusal names.
 pub const FORMS: &str = "(waits: T1 lands), (waits: T1, T3-T5 land) or (waits: a full day after T1 lands), the tasks of the line's own feature, or (waits: 2026-12-25T00:00Z), a UTC time (a [perf] task's goes on make pool-hold TASKS= UNTIL= REASON=, its reason recorded); another feature's task goes in the task's own file, waits-on: F<feature>.T<n>, and any other condition in the line's words";
@@ -75,10 +70,10 @@ pub fn time(text: &str) -> Option<u64> {
         .map(|t| t as u64)
 }
 
-// Whether `title` (a task line after its id) carries the `[perf]` tag ([`PERF_TAG`]).
+// Whether `title` (a task line after its id) carries FR-013's `[perf]` tag ([`super::line_tags::tagged`]).
 #[must_use]
 pub fn perf_tagged(title: &str) -> bool {
-    PERF_TAG.is_match(title).unwrap_or(false)
+    super::line_tags::tagged(title, "[perf]")
 }
 
 // What a line's `(waits: ...)` clause names (`WAITS`).

@@ -1,29 +1,3 @@
-## A follow-up past the run's cap: the run stopped, or held alone (2026-12-10, 477 T344)
-
-- **Weighed**: the next follow-up past the cap stopping the run and saying so, as 477 T344's line has it, against that follow-up held as any filing is and the run going on with its list.
-- **Taken**: held, the run going on (a plan review of 477 T344, the head of `pool_hold/run.rs`), in `follow_by_kind` for the
-  reason why.md gives.
-- **Reopens**: a run whose listed tasks waited behind follow-ups held past its cap.
-
-## The pick a brief departs from: the ranking's first, or the offer's (2026-12-16, 477 T602)
-
-- **Weighed**: `make builder-brief`'s departure test reading the ranking's first piece of work, against the one offer `make
-  builder-next` and the watchdog read; at ~04:3xZ builder-next offered one task while the brief refused it for another (477
-  T602's line).
-- **Taken**: the one offer (`builder_brief/offered.rs`), in `departure_refused` for the reasons why.md gives.
-- **Reopens**: `make builder-next` and a brief's refusal naming different picks over one state.
-
-## A close-out's fix round: queued behind the pick, or briefed past it (2026-12-16, 485 T129)
-
-- **Weighed**: a close-out's fix round run at the run list's head by the lane's runner, with a wait the close-out holds in its
-  turn, against a close-out's brief passing the pick and the count as the runner's own brief passes the count (485 T129's
-  line); each of 485 T66's three fix rounds was refused on the pick, the builder count and the run list, each costing a
-  main-session resume.
-- **Taken**: `make builder-brief CLOSE_OUT=<the procedure task>` passes the departure test, in `departure_refused` for the
-  reason why.md gives; it holds to one `KIND=fix` task, no repair, whose line names a round of that procedure task
-  (`builder_brief/close_out.rs`).
-- **Reopens**: a `CLOSE_OUT=` brief taken for work that is no close-out's fix round.
-
 ## A gap found by hand: ordinary work, or a class first after an owed repair (2026-12-16, 477 T626)
 
 - **Weighed**: a task closing a gap the session found by hand filed as ordinary work and put first by hand, against a
@@ -243,3 +217,12 @@
   median 4.0 s wall, and `make builder-brief` by hand 4.1 s; one run of five of each passed 5 s (S1790, 2026-12-25, `time`).
 - **Rejected**: a reading kept between runs: `docs/process/audits/declined-pool-idle-ranking-parts.md` declined it for the Stop.
 - **Reopens**: a median `make builder-next` past 5 s on a kept build at such a load.
+
+## A moved task's class, read by one reader (2026-12-26, S1223)
+
+- **Weighed**: a further attempt after 461 T222 and 489 T05, not enough because a plain bug: each taught one of two readers one more form
+  of a moved task's old reference. The move's words added to the `[perf]` reader's pattern, against one reader for all the class tags.
+- **Taken**: one reader, `l7r_records::features::line_tags`, which passes over the reference in either form and wherever it stands among the
+  tags, since a task's own file is read with its fields first. `rank_order` is unchanged.
+- **Rejected**: the pattern widened alone: the next form of a line would again reach one reader and not the other.
+- **Reopens**: a moved task found ranked below its class.

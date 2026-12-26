@@ -45,6 +45,7 @@ use l7r_text::py_text::{split, strip, SPACE_CLASS};
 
 pub mod archive;
 pub mod change_block;
+pub mod line_tags;
 pub mod lookup;
 pub mod marks;
 pub mod moved;

@@ -178,6 +178,10 @@
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept"
     },
     {
+      "file": "rust/guard/shared/records/src/features/line_tags.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.rank_order"
+    },
+    {
       "file": "scripts/make/builders.mk",
       "citation": "# PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused"
     },
@@ -351,6 +355,7 @@
     "rust/guard/shared/queue/src/builder_queue/repairs/set_aside.rs",
     "rust/guard/shared/queue/src/sched_escape.rs",
     "rust/guard/shared/queue/src/sched_pass.rs",
+    "rust/guard/shared/records/src/features/line_tags.rs",
     "scripts/make/builders.mk",
     "scripts/make/queue.mk",
     "scripts/make/tasks.mk"
@@ -390,6 +395,10 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "S1223"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "S1550"
     },
     {
@@ -418,19 +427,15 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "461 T222"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "461 T225"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "477 T344"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "477 T597"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "477 T602"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -454,19 +459,15 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "485 T66"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "485 T129"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "485 T139"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "485 T164"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "489 T05"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -703,6 +704,22 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
       "name": "477 T360"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/02.md",
+      "name": "477 T344"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/02.md",
+      "name": "477 T602"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/02.md",
+      "name": "485 T66"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/02.md",
+      "name": "485 T129"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
@@ -1115,6 +1132,42 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "rust/guard/shared/queue/src/sched_pass/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "S943"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "S968"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "S971"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "S972"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "S985"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "S986"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "S987"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "S1000"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "S1223"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
@@ -3529,6 +3582,10 @@
     {
       "file": "rust/guard/shared/queue/src/sched_pass.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.pass_kept"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/line_tags.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
     },
     {
       "file": "scripts/make/builders.mk",

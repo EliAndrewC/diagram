@@ -258,11 +258,20 @@ impl Reads {
 // FOR EACH REV OF `asks`, THOSE OF ITS COMMITS THAT IT HOLDS (an ancestor of it, or it), as `git merge-base --is-ancestor` reads each:
 // the commits the clone has are named by ONE `rev-list --no-walk` over every rev's asks (a name it cannot read is held by nothing, as
 // `--is-ancestor` refuses it), then one `rev-list` of them a rev, `--not` that rev, names those it lacks. A rev git cannot read holds
-// none: `--ignore-missing` drops it, so every commit reads as lacking. Each is returned as it was asked, the sets in `asks`' order.
+// none: `--ignore-missing` drops it, so every commit reads as lacking; nor does one whose `rev-list` fails, or an unread history would
+// meet the waits asked of it. Each is returned as it was asked, the sets in `asks`' order.
 pub(super) fn held_by_each(clone: &Path, asks: &[(&str, Vec<&str>)]) -> Vec<BTreeSet<String>> {
+    held_as_told(&|args| git_ok(clone, args), asks)
+}
+
+// [`held_by_each`] by what `git` answers, `None` where it failed.
+fn held_as_told(
+    git: &dyn Fn(&[&str]) -> Option<String>,
+    asks: &[(&str, Vec<&str>)],
+) -> Vec<BTreeSet<String>> {
     let run = |head: &[&str], tail: &[&str]| {
         let args: Vec<&str> = head.iter().chain(tail).copied().collect();
-        git_ok(clone, &args).unwrap_or_default()
+        git(&args)
     };
     let mut seen: HashSet<&str> = HashSet::new();
     let all = asks.iter().flat_map(|(_, cs)| cs.iter().copied());
@@ -270,7 +279,7 @@ pub(super) fn held_by_each(clone: &Path, asks: &[(&str, Vec<&str>)]) -> Vec<BTre
     let known = if every.is_empty() {
         String::new()
     } else {
-        run(&["rev-list", "--no-walk", "--ignore-missing"], &every)
+        run(&["rev-list", "--no-walk", "--ignore-missing"], &every).unwrap_or_default()
     };
     // in order, so that the ones a short name opens stand together
     let known: BTreeSet<&str> = known.lines().collect();
@@ -286,10 +295,12 @@ pub(super) fn held_by_each(clone: &Path, asks: &[(&str, Vec<&str>)]) -> Vec<BTre
             if mine.is_empty() {
                 return BTreeSet::new();
             }
-            let lacks = run(
+            let Some(lacks) = run(
                 &["rev-list", "--ignore-missing", "--not", rev, "--not"],
                 &mine.iter().copied().collect::<Vec<_>>(),
-            );
+            ) else {
+                return BTreeSet::new();
+            };
             let lacks: BTreeSet<&str> = lacks.lines().collect();
             // in order, the ones a name opens stand together from where the name itself would
             let held: BTreeSet<&str> = mine.into_iter().filter(|k| !lacks.contains(k)).collect();
