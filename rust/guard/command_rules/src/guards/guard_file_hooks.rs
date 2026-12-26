@@ -396,7 +396,8 @@ const TREES: [&str; 2] = ["/diagram", "/host-l7r-repo"];
 // Whether a path is scratch, so that a guard file's name there is a fixture or a copy and no guard file. Its real path,
 // links resolved so that a scratch link into a project tree is that tree's, lies under `/tmp` or `$TMPDIR` and in no
 // project tree. A `$TMPDIR` of `/`, the home directory or a place holding it is no scratch of its own. A git worktree
-// in scratch of a project repository is a project tree (`project_worktree`).
+// in scratch of a project repository is a project tree (`project_worktree`). The folder of scratch the sweep keeps in the
+// repository's git directory is scratch too, since `/tmp/l7r-check` and `/tmp/l7r-pass` are links into it.
 //
 // Every other place keeps the reading by name: `/Makefile`, where the walk puts a path it cannot place
 // (`$UNSET/Makefile`), and `~/.claude/settings.json`, which registers the user's own hooks.
@@ -411,13 +412,16 @@ fn scratch(file: &str) -> bool {
         .filter(|t| t.starts_with('/'))
         .map(|t| realpath(Path::new(&t)))
         .filter(|t| t.as_path() != Path::new("/") && !Path::new(&home).starts_with(t));
-    let mut roots = std::iter::once(realpath(Path::new("/tmp"))).chain(temp);
     let trees: Vec<PathBuf> = TREES
         .iter()
         .map(|t| (*t).to_owned())
         .chain(l7r_text::env::opt("CLONE_MAIN").filter(|t| t.starts_with('/')))
         .map(|t| realpath(Path::new(&t)))
         .collect();
+    if let Some(root) = real.ancestors().find(|a| a.ends_with(".git/l7r-tmp-kept")) {
+        return !project_worktree(&real, root, &trees);
+    }
+    let mut roots = std::iter::once(realpath(Path::new("/tmp"))).chain(temp);
     roots.find(|r| real.starts_with(r)).is_some_and(|root| {
         !trees.iter().any(|t| real.starts_with(t)) && !project_worktree(&real, &root, &trees)
     })

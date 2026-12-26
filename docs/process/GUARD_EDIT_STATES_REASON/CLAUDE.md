@@ -7,7 +7,7 @@ A guard file is edited only with its reason stated
   `scripts/**/*-hooks.sh`, `.claude/settings.json`, `tests/rolls.py`,
   `docs/settings/switches.json`, `docs/settings/work-budget.json`, the sources and manifests of the crates under `rust/guard/`,
   `scripts/hooks/l7r-guard.sh`, `l7r-kept.sh` and `l7r-hook`. The guards' tests and suites are free.
-- `scratch_free`: such a name under `/tmp` or `$TMPDIR` is free, unless its real path is in a project tree or in a git worktree of one,
+- `scratch_free`: such a name under `/tmp`, `$TMPDIR` or the sweep's `.git/l7r-tmp-kept` is free, unless its real path is in a project tree or in a git worktree of one,
   or the shell command writing it names `CDPATH` or `worktree add`.
 - `permit_an_hour`: a permit covers the one file it names for 60 minutes. It is refused for a file that is no guard file, for a
   short reason and for a file in no repository.

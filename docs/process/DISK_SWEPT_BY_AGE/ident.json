@@ -32,6 +32,7 @@
     {"name": "PASSES", "value": 3, "date": "2026-12-24", "measurement": null, "at": "rust/gate/crates/lane_watch/src/watchdog/disk/filling.rs:PASSES"}
   ],
   "triggers": [
+    {"kind": "looks", "task": "S1208", "rule": "bundles_on_image", "figures": {"works": {"by_hand": "the session: du -sh of /tmp/l7r-check/ and /tmp/l7r-pass themselves, not through a link, 0.23 GB on 2026-12-26; anything but two links an hour after a container starts is a miss"}, "unbroken": {"by_hand": "the session: tmp_free_after and free_after in l7r-lane/disk-sweep.jsonl, 42 and 95 GB on 2026-12-26; free_after below 40 GB while l7r-tmp-kept/l7r-check and l7r-pass hold over 20 GB is a miss", "ongoing": true}, "used": {"by_hand": "the session: entries of a day in .git/l7r-tmp-kept/l7r-check, below 50 is a miss"}}},
     {"kind": "event", "case": "a gate refused for want of disk space while the low-disk removals were on, or a live build rebuilt because a sweep took it"}
   ],
   "enforcement": [

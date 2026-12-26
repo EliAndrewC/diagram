@@ -112,8 +112,13 @@ goes only when space is short.
   loose file at the top of `/tmp` (under 1 MB, `LOOSE`, a GUESS) stays for `scratch_by_age`, since it may be a lock or a stamp. The
   stops of `scratch_by_age` hold here too: another user's entry, a name in `READ_LATER`, a socket or a pipe, and an entry holding a
   registered worktree, clean or not. One gives way: the folders inside `l7r-check` and `l7r-pass`, both in `READ_LATER`, are moved one
-  by one, because they were half of what filled `/tmp`; what may still read an old one is not recorded. Nothing is moved onto a disk it
+  by one where `bundles_on_image` could not make its link, because they were half of what filled `/tmp`. Nothing is moved onto a disk it
   would bring below the gate's floor (15 GB, a GUESS, `GATE_ASKS_FREE_DISK.asked_first`'s); it stays in `/tmp`.
+- **`bundles_on_image`: a link, so that no name changes.** The check bundles and the search passes were half of what filled `/tmp` on
+  2026-12-23. Their two paths are written in the tools, the agents' contracts, the guards' patterns and replies already saved, so the
+  place moves and the names stay. A bundle then keeps one path for its 3 days, where the move at 6 h emptied it under whoever came back.
+  Two things read an old one: a verdict being recorded, which reads its bundle's `MANIFEST.md`, and a session resumed. A plan
+  verdict's hash is kept in the plan and needs no bundle. Age alone takes them, not the landing of their task: few names say the task.
 - **`only_under_root`: it deletes with nobody watching.** An empty name in a path built from parts, or a link, could turn one entry's
   removal into its root's or another folder's. The roots are three: the build cache (`~/.cache/l7r-cargo-target`), `/tmp`, which scratch is
   moved out of, and `.git/l7r-tmp-kept`, which it is moved into and later deleted from. A path that fails the test is left where it

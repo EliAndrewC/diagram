@@ -49,11 +49,13 @@ fn scratch_name(name: &str) -> Option<Option<u64>> {
 // The top-level `/tmp` entries a later step reads, never swept whole: the gate's bundles and verdicts (`l7r-check`), the research-pass
 // agent's scratch and downloads (`l7r-pass` and `l7r-dl`, `.claude/agents/research-pass.md`), and the guards' state across a session's
 // turns (`l7r-archive-first`, `l7r-guard-default`, `claude-measure`, `claude-batching`), which a quiet session would otherwise lose to
-// the age rule and be asked again.
+// the age rule and be asked again; and what the hourly sweep has set aside of the first two and not yet copied whole (`homed.rs`).
 // PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
-const READ_LATER: [&str; 7] = [
+const READ_LATER: [&str; 9] = [
     "l7r-check",
+    "l7r-check-moving",
     "l7r-pass",
+    "l7r-pass-moving",
     "l7r-dl",
     "l7r-archive-first",
     "l7r-guard-default",

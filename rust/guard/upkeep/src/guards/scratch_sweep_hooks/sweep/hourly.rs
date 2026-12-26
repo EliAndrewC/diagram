@@ -8,6 +8,7 @@
 // - from each build directory ([`Round::tree`]): all of it, where its tree is gone; else the cargo stores of a builder's `tool/`, where no
 //   tool was built in it lately; each incremental directory unwritten for `L7R_SWEEP_INCREMENTAL_HOURS`; and the artifacts older than
 //   `L7R_SWEEP_OLD_HOURS` that a later build has replaced (`old.rs`);
+// - the check bundles' folder and the search passes', whose place in `/tmp` is made a link into that folder (`homed.rs`);
 // - from `/tmp`, our scratch idle for `L7R_SWEEP_SCRATCH_HOURS`, moved to that folder and never deleted where it stands
 //   ([`Round::scratch`]).
 //
@@ -34,6 +35,7 @@ use serde_json::json;
 use super::{cargo, children, idle, leftovers, live_paths, old, prune, tmp, walk};
 use super::{Config, Item};
 
+mod homed;
 mod passed;
 
 // How long an incremental directory goes unwritten before it goes (GUESS, a knob: `L7R_SWEEP_INCREMENTAL_HOURS`): longer than a builder's
@@ -405,8 +407,13 @@ impl Round<'_> {
         let text =
             |p: Option<&std::ffi::OsStr>| p.unwrap_or_default().to_string_lossy().into_owned();
         let mut found: Vec<(PathBuf, &str, String)> = Vec::new();
-        for group in ["l7r-check", "l7r-pass"] {
-            let ours = children(&c.tmp.join(group));
+        for group in homed::GROUPS {
+            let at = c.tmp.join(group);
+            // through its link the group stands in the kept folder already, where its entries count their days
+            if at.is_symlink() {
+                continue;
+            }
+            let ours = children(&at);
             let ours = ours.into_iter().filter(|(_, _, m)| m.uid() == c.uid);
             found.extend(ours.map(|(path, name, _)| (path, group, name)));
         }
@@ -614,6 +621,7 @@ pub(crate) fn run(c: &Config, now: SystemTime, act: bool) -> Reply {
         let before = super::super::disk::free(&c.cargo);
         round.kept(&live);
         round.trees();
+        round.homed();
         round.scratch(&live);
         let took = round.began.elapsed();
         let written = if act {

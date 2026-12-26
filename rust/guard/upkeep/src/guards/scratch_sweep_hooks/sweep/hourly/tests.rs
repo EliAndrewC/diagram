@@ -387,7 +387,9 @@ fn idle_scratch_is_moved_whole_and_what_is_used_fresh_small_or_read_later_stays(
     drop_held(held);
     for (from, to) in going {
         assert!(kept.join(to).is_file(), "{to}");
-        assert!(!c.tmp.join(from).exists(), "{from}");
+        // the bundles and the passes are read through their folder's link as before (`homed.rs`)
+        let through = from.starts_with("l7r-");
+        assert_eq!(c.tmp.join(from).exists(), through, "{from}");
     }
     assert!(kept.join("l7r-check/one/a/c").is_symlink());
     assert!(kept.join("top/work/before").exists() && kept.join("top/large.log").exists());

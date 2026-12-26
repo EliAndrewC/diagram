@@ -181,3 +181,11 @@
   are the same recipes after it.
 - **Rejected**: leaving them free, or to the marker: the move alone would have put every recipe outside the rule.
 - **Reopens**: a needed change of one of these files that the permit and the Edit tool cannot make.
+
+## 2026-12-26: the scratch kept in the git directory (S1208)
+
+- **Weighed**: `/tmp/l7r-check` and `/tmp/l7r-pass` became links into `.git/l7r-tmp-kept`, so a copy of a guard file in a check bundle
+  resolves to a path in the project tree, and its edit would have been refused.
+- **Taken**: `scratch_free` reads that folder as scratch; a worktree of a project repository in it stays held.
+- **Rejected**: judging by the path as written, since a scratch link into a tree would then free that tree's guards.
+- **Reopens**: a guard file that lives in that folder.

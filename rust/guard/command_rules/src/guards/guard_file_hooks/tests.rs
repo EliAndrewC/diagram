@@ -645,9 +645,11 @@ fn a_guard_file_name_in_scratch_is_not_held_but_one_in_a_project_tree_is() {
         p(&s, "docs/settings/work-budget.json"),
         p(&s, "rust/guard/src/guards/a.rs"),
         "/tmp/tmp.XXXXXXXXXX/docs/settings/work-budget.json".to_owned(),
+        // where `/tmp/l7r-check` leads
+        "/diagram/.git/l7r-tmp-kept/l7r-check/one/Makefile".to_owned(),
     ];
     let got: Vec<bool> = freed.iter().map(|f| super::held(f)).collect();
-    assert_eq!(got, [false; 4], "{freed:?}");
+    assert_eq!(got, [false; 5], "{freed:?}");
     let home = l7r_text::env::var("HOME");
     let kept = [
         p(&d, "Makefile"),

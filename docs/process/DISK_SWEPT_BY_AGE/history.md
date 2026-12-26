@@ -176,3 +176,15 @@
   then lock another.
 - **Reopens**: a build fails or a live unit is built again because the sweep took what it was using; or the cache stands over its
   budget with idle profiles left in it.
+
+## The bundles and passes written on the repository's disk (2026-12-26, S1208)
+
+- **Weighed**: a further attempt after 449 T101, 449 T102, 449 T103, 451 T158, 451 T517, 451 T523, 462 T301, 473 T03, 516 T34, 523 T49,
+  not enough because the rule was too loose: each said when scratch leaves `/tmp`, none that it be written on another disk. With the hourly sweep running, `/tmp/l7r-check` held 0.23 GB and the kept folder 4.7 GB of bundles and 2.3 GB of passes
+  from 3 days (measured 2026-12-26, `du`). So the scratch had its end, but still filled the smaller disk first for 6 h, and the move
+  broke each path: 1,038 links left in the two folders by the moves by hand led to nothing (counted 2026-12-26, `find -xtype l`).
+- **Taken**: `bundles_on_image`. The folder is exchanged for the link in one step (`mv --exchange`), so no tool finds the path missing.
+  `GUARD_EDIT_STATES_REASON.scratch_free` reads the kept folder as scratch, or a copied `Makefile` in a bundle would be a guard file.
+- **Rejected**: another path in the code, since about 60 files and every saved reply name this one; and taking a bundle as its task lands.
+- **Reopens**: a guard or a tool that resolves the link and takes a bundle for a file of the repository; or the repository's disk
+  short while these two folders hold much of it.
