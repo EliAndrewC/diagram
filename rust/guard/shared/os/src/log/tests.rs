@@ -202,6 +202,42 @@ fn a_programs_log_is_never_moved() {
     assert!(ran.status.success() && said.contains("1 passed"), "{said}");
 }
 
+// A test that names no log and asks for none still logs apart from the session's, whose log its process was started with. Asked in a
+// child, since the log is the process's and another test here may have asked for it already.
+// Asserts GUARD_FIRINGS_LOGGED.suites_log_apart.
+#[test]
+fn a_test_that_asks_for_no_log_writes_to_none_of_a_sessions() {
+    const CHILD: &str = "L7R_LOG_UNASKED_CHILD";
+    if std::env::var_os(CHILD).is_some() {
+        let input = json!({});
+        let e = Entry {
+            guard: "g",
+            event: "blocked",
+            detail: "",
+            rule: "",
+            context: None,
+            input: &input,
+            session_name: "",
+        };
+        let row = super::write(&e).unwrap();
+        assert!(super::a_test_log(row.parent().unwrap()), "{row:?}");
+        return;
+    }
+    let sessions = crate::tempdir::TempDir::new("a-sessions-log");
+    let ran = std::process::Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "log::tests::a_test_that_asks_for_no_log_writes_to_none_of_a_sessions",
+        ])
+        .env(CHILD, "1")
+        .env("GUARD_LOG_DIR", &*sessions)
+        .output()
+        .unwrap();
+    let said = String::from_utf8_lossy(&ran.stdout);
+    assert!(ran.status.success() && said.contains("1 passed"), "{said}");
+    assert_eq!(std::fs::read_dir(&*sessions).unwrap().count(), 0);
+}
+
 // A test owns its log: the directory it names in its own thread's environment is read before the process's.
 // Asserts GUARD_FIRINGS_LOGGED.suites_log_apart.
 #[test]

@@ -28,13 +28,18 @@ pub struct Entry<'a> {
 }
 
 // PROCESS: GUARD_FIRINGS_LOGGED.log_on_host
-// The log's directory: `GUARD_LOG_DIR`, else `~/.claude/guard-log`. A test build reads the test thread's own variable first
-// (`env::opt`), so that a test that reads back its records has a log to itself, and then the process's, the crate's shared log
-// (`quiet`).
+// PROCESS: GUARD_FIRINGS_LOGGED.suites_log_apart
+// The log's directory: `GUARD_LOG_DIR`, else `~/.claude/guard-log`. A test reads its thread's own variable first (`env::opt`), so that a
+// test that reads back its records has a log to itself, and then its process's shared log, made here by the first that asks (`quiet`).
+// No test has to ask for that log: the gate's tests of the lane, which reach a guard through three crates, never did, and left over
+// 1,000 refusals of fixtures a day in the live log, where they counted as real ones (S142).
 #[must_use]
 pub fn dir() -> PathBuf {
     dir_from(
-        l7r_text::env::opt("GUARD_LOG_DIR").or_else(|| std::env::var("GUARD_LOG_DIR").ok()),
+        l7r_text::env::opt("GUARD_LOG_DIR").or_else(|| {
+            quiet();
+            std::env::var("GUARD_LOG_DIR").ok()
+        }),
         &std::env::var("HOME").unwrap_or_default(),
     )
 }
@@ -234,8 +239,9 @@ pub fn fire(
 }
 
 // PROCESS: GUARD_FIRINGS_LOGGED.suites_log_apart
-// The tests' guard log: one directory for the whole crate, set once before any test logs. Were each module to set its own, it
-// would race another's read of the variable. Nothing in a program, which logs where its environment says (`env::real`).
+// The tests' guard log: one directory for the whole test process, set once, by [`dir`] or by a test that starts a program before
+// anything logs. Were each module to set its own, it would race another's read of the variable. Nothing in a program, which logs where
+// its environment says (`env::real`).
 pub fn quiet() {
     static ONCE: std::sync::Once = std::sync::Once::new();
     if l7r_text::env::real() {

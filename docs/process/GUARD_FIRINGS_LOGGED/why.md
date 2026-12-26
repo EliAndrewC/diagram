@@ -48,8 +48,8 @@ escape rate is what the guards are tuned on: a refusal escaped more often than o
   against. A later row can be told, and the rate is given over those. Below 20 rows one row moves the rate by five points or more, so
   until then the line says how many are missing.
 - `suites_log_apart`: a census its own tests write to answers nothing, and that had happened. A suite sets `GUARD_LOG_DIR` to a
-  directory of its own; a Rust test's log is set by `l7r_os::log::quiet`. A fault of the code: some tests of the builder-stop
-  guard still write to the live log.
+  directory of its own; a Rust test's process is given one by `l7r_os::log::dir`, whether or not the test asks. A fault of the code: a
+  test program copied out of cargo's `deps/` and run from there is taken for a real program, and writes to the live log.
 - `runner_exempt`: the log measures what a guard costs a session, and `idle-tests` runs tests while a session is idle: it refuses,
   rewrites and corrects no command. It stops there: `agent-stall`, which also runs on its own, is logged, because its report is a
   reminder to the session.

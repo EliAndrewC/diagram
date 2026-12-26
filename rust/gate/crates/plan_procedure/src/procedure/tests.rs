@@ -4,20 +4,10 @@ use std::os::unix::process::ExitStatusExt as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Output};
 use std::rc::Rc;
-use std::sync::Once;
 
 use super::cli;
 
 pub(super) const PLAN_TASKS: &str = "# plan\n\n**D1 - a decision.** Each tub by a door.\n\n## T05 the bath (amendment 1)\n\n- the bath 10 x 8 ft (GUESS)\n\n## T06 the wells\n\n- a well by the kitchen\n";
-
-// The guard census of these tests, in the test build: never the live one.
-fn quiet_census() {
-    static ONCE: Once = Once::new();
-    ONCE.call_once(|| {
-        let dir = l7r_os::tempdir::beside_binary("gate-plan-procedure-census");
-        std::env::set_var("GUARD_LOG_DIR", dir);
-    });
-}
 
 // The feature `name` under `root`: two open tasks, its request, and `plan` its plan.md where given.
 pub(super) fn feature_at(root: &Path, plan: Option<&str>, name: &str) -> PathBuf {
@@ -69,7 +59,7 @@ pub(super) fn ended(code: i32, out: &str, err: &str) -> Output {
 
 // A repository at review tier `builder`, where a tick asks the plan review a close-out's row stands for.
 pub(super) fn repo() -> l7r_os::tempdir::TempDir {
-    quiet_census();
+    l7r_os::log::quiet();
     let root = l7r_os::tempdir::TempDir::new("plan-procedure-repo");
     git(&root, &["init", "-q", "-b", "main"]);
     std::fs::create_dir_all(root.join("docs/settings")).unwrap();

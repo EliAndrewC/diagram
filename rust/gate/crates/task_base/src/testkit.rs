@@ -3,7 +3,7 @@
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
-use std::sync::{LazyLock, OnceLock};
+use std::sync::LazyLock;
 
 use l7r_gate_core::ci::fixtures::{git, kept::Kept, put, scratch};
 use l7r_os::tempdir::TempDir;
@@ -17,13 +17,8 @@ pub const REASON: &str = "a test of the task gate";
 
 // The guard census of these tests, never the live one: one directory for the process (the plan crate's `quiet_census`).
 pub fn quiet_census() -> PathBuf {
-    static DIR: OnceLock<PathBuf> = OnceLock::new();
-    DIR.get_or_init(|| {
-        let dir = l7r_os::tempdir::beside_binary("gate-task-census");
-        std::env::set_var("GUARD_LOG_DIR", &dir);
-        dir
-    })
-    .clone()
+    l7r_os::log::quiet();
+    l7r_os::log::dir()
 }
 
 // A plan answering part A for each of `tasks`, as the checklist the fixture writes asks.

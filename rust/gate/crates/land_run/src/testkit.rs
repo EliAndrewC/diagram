@@ -264,13 +264,8 @@ const TOOLS: [&str; 8] = [
 // from a fixture into `~/.claude/guard-log`. One directory for the process, set before the fixture is built, so every test whose
 // landing asks the tick's checks writes there (the plan and task crates' `quiet_census`).
 pub fn quiet_census() -> PathBuf {
-    static DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
-    DIR.get_or_init(|| {
-        let dir = l7r_os::tempdir::beside_binary("land-census");
-        std::env::set_var("GUARD_LOG_DIR", &dir);
-        dir
-    })
-    .clone()
+    l7r_os::log::quiet();
+    l7r_os::log::dir()
 }
 
 // The files every fixture starts from, written once a test binary: the clone's, its `F449/tasks.md` among them, and the stub

@@ -1,7 +1,6 @@
 // The plan gate's command line, and what the other test modules share.
 
 use std::path::{Path, PathBuf};
-use std::sync::OnceLock;
 
 use l7r_os::tempdir::Held;
 use serde_json::{json, Value};
@@ -27,16 +26,10 @@ pub(super) fn within() -> Value {
     json!({"id": "P2", "summary": "a module", "class": "within", "why": "w"})
 }
 
-// The guard census of these tests, never the live one: its guard log, once a process, in the test build (`beside_binary`), since a
-// process-wide directory is never dropped and so could not be a `TempDir`.
+// The guard census of these tests, never the live one: the test process's own guard log.
 pub(super) fn quiet_census() -> PathBuf {
-    static DIR: OnceLock<PathBuf> = OnceLock::new();
-    DIR.get_or_init(|| {
-        let dir = l7r_os::tempdir::beside_binary("gate-plan-census");
-        std::env::set_var("GUARD_LOG_DIR", &dir);
-        dir
-    })
-    .clone()
+    l7r_os::log::quiet();
+    l7r_os::log::dir()
 }
 
 pub(super) fn feature_at(

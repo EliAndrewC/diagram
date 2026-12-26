@@ -97,3 +97,13 @@
   standing were cut. No ruling narrowed the rule, so the card keeps it whole; the check falls short of it by the builder's choice,
   since a message does not show whether its figure was typed (the same section, "The bound").
 - **Reopens**: a message found with a typed run time that both checks pass, or a correct message that either refuses.
+
+## A Rust test's own log: asked for by each test, or given to every test process (2026-12-26, S142)
+
+- **Weighed**: a call in each test that reaches a guard, against the log's directory chosen by the log itself wherever the process is a
+  test's.
+- **Rejected**: the call in each test. The tests of the lane reach the plan gate, the audit register and the filing through other
+  crates, and nobody writing them knew that a guard would log: 1,275 rows of their fixtures stood in the live log of 2026-12-26 by
+  16:57Z. Six test helpers had each been written after such a find.
+- **Taken**: `suites_log_apart`, met by `l7r_os::log::dir`.
+- **Reopens**: a fixture's row in the live log from a test program run where cargo built it (one run elsewhere: S1123).

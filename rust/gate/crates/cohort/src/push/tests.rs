@@ -19,22 +19,12 @@ fn git(repo: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&done.stdout).trim().to_owned()
 }
 
-// The guard log of these tests, never the live one: one directory for the process, set once before any fixture, in the variable
-// that both the closing row's `log_write` and any script a test spawns read.
-fn quiet_log() {
-    static DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
-    DIR.get_or_init(|| {
-        let dir = l7r_os::tempdir::beside_binary("gate-cohort-log");
-        std::env::set_var("GUARD_LOG_DIR", &dir);
-        dir
-    });
-}
-
 // A clone at its first commit with `origin/main` there, written by `crate::fixture::built`. The ref is written directly, with no
 // origin to push to: the push reads only the ref, and each git process costs time in a test that must end within a tenth of a
 // second.
 fn repo() -> l7r_os::tempdir::Held<PathBuf> {
-    quiet_log();
+    // set before a script is started, which inherits it
+    l7r_os::log::quiet();
     let (dir, _) = crate::fixture::built(
         "push",
         &[&[("scripts/g.sh", "gate\n"), ("map-data/a.py", "x = 1\n")]],

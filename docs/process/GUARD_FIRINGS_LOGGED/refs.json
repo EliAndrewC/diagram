@@ -66,6 +66,10 @@
       "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.suites_log_apart"
     },
     {
+      "file": "rust/guard/shared/os/src/log.rs",
+      "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.suites_log_apart"
+    },
+    {
       "file": "rust/guard/src/suite_tools/messages/typed.rs",
       "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.no_typed_duration"
     },
@@ -131,6 +135,14 @@
     "tests/hooks/test-guard-log.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
+      "name": "S142"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
+      "name": "S1123"
+    },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
       "name": "162 T02"

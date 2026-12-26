@@ -1,20 +1,8 @@
 use super::{close_cli, close_in};
 
-// The guard log of this test, one directory for the process: without it each run would write its two `CHECK_CLOSED` escapes into the
-// live log, where they would be counted as real ones.
-fn quiet_log() {
-    static DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
-    DIR.get_or_init(|| {
-        let dir = l7r_os::tempdir::beside_binary("gate-arbiter-log");
-        std::env::set_var("GUARD_LOG_DIR", &dir);
-        dir
-    });
-}
-
 // Asserts CHECKS_DECIDE_THEN_FREEZE.silent_check_closed.
 #[test]
 fn close_answers_its_usage_and_its_verdict() {
-    quiet_log();
     // the usage is answered before any tree is read: the one call on the process's own directory
     assert_eq!(close_cli(&[]).code, 2);
     // a scratch tree with no check state, never the one the tests run in
