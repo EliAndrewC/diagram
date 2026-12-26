@@ -114,7 +114,6 @@
     "docs/records/measurements/2026-12-24/citation-trials/RESEARCH_POINTER_NAMES_FRAGMENT.md",
     "docs/records/review-ledger/2026-12-139.md",
     "docs/records/review-ledger/2026-12-140.md",
-    "l7r/diagram/interactive/CLAUDE.md",
     "map-data/interactive/CLAUDE.md",
     "research/CLAUDE.md",
     "research/editing-the-record.md",
@@ -358,10 +357,6 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart"
-    },
-    {
-      "file": "l7r/diagram/interactive/CLAUDE.md",
-      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable"
     },
     {
       "file": "map-data/interactive/CLAUDE.md",

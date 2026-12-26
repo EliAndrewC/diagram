@@ -378,3 +378,41 @@ fn a_spec_file_s_references_are_left_out_and_a_decision_s_own_to_one_stays() {
     let out = run(&root, &[]);
     assert_eq!(out.code, 0, "{}", out.stderr);
 }
+
+// A folder moved behind a link is listed by git under its new name alone. A file of it, or a folder in it, that an ident's own words
+// name by either name stays in `names`, as it is written there; one that does not stand is in neither.
+#[test]
+fn a_path_named_by_its_folder_s_old_name_is_listed_past_the_link() {
+    let root = repo("pi-refs-linked");
+    new_ident(&root, "NEW_RULE");
+    put(&root, ".settings/sheets/general.md", "a sheet\n");
+    put(&root, "map-data/pool.json", "{}\n");
+    std::fs::create_dir_all(root.join("l7r")).unwrap();
+    std::os::unix::fs::symlink("../.settings", root.join("docs/settings")).unwrap();
+    std::os::unix::fs::symlink("../map-data", root.join("l7r/diagram")).unwrap();
+    put(
+        &root,
+        &format!("{DIR}/NEW_RULE/why.md"),
+        "Read from docs/settings/sheets/general.md, `docs/settings/sheets/`, .settings/sheets/general.md and l7r/diagram/pool.json; never docs/settings/gone.json, .settings/gone.json or docs/settings-old/sheets.\n",
+    );
+    commit(&root);
+    assert_eq!(run(&root, &["--refs", "NEW_RULE"]).code, 0);
+    let refs: serde_json::Value = serde_json::from_str(&stored(&root, "NEW_RULE")).unwrap();
+    let why = format!("{DIR}/NEW_RULE/why.md");
+    let named: Vec<&str> = refs["names"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|n| n["file"] == why.as_str())
+        .map(|n| n["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        named,
+        [
+            ".settings/sheets/general.md",
+            "docs/settings/sheets",
+            "docs/settings/sheets/general.md",
+            "l7r/diagram/pool.json",
+        ]
+    );
+}

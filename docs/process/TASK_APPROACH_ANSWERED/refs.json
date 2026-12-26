@@ -259,7 +259,6 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-25/citation-trials/TASK_APPROACH_ANSWERED.md",
     "docs/records/review-ledger/2026-12-135.md",
-    "l7r/diagram/CLAUDE.md",
     "map-data/CLAUDE.md",
     "rust/gate/crates/arbiter/src/arbiter/commands.rs",
     "rust/gate/crates/cohort/src/cohort/known.rs",
@@ -582,10 +581,6 @@
     {
       "file": "docs/process/map-work-checklist.md",
       "rule": "TASK_APPROACH_ANSWERED.map_work_questioned"
-    },
-    {
-      "file": "l7r/diagram/CLAUDE.md",
-      "rule": "TASK_APPROACH_ANSWERED.property_traced"
     },
     {
       "file": "map-data/CLAUDE.md",

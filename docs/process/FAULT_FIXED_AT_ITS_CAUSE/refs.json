@@ -26,10 +26,6 @@
       "citation": "<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.limit_not_raised -->"
     },
     {
-      "file": "docs/settings/sheets/general.md",
-      "citation": "<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly, FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended -->"
-    },
-    {
       "file": "scripts/container/builder/fix.md",
       "citation": "<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.cause_and_sites_named -->"
     },
@@ -55,7 +51,6 @@
     "docs/process/hand-edit-checklist.md",
     "docs/process/question-lists/checks.md",
     "docs/records/review-ledger/2026-12-147.md",
-    "docs/settings/sheets/general.md",
     "scripts/container/builder/fix.md"
   ],
   "names": [
@@ -148,10 +143,6 @@
     {
       "file": "docs/process/question-lists/checks.md",
       "rule": "FAULT_FIXED_AT_ITS_CAUSE.limit_not_raised"
-    },
-    {
-      "file": "docs/settings/sheets/general.md",
-      "rule": "FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended"
     },
     {
       "file": "scripts/container/builder/fix.md",

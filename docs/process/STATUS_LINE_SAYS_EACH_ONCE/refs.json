@@ -26,10 +26,6 @@
       "citation": "<!-- PROCESS: STATUS_LINE_SAYS_EACH_ONCE.said_once -->"
     },
     {
-      "file": "docs/settings/CLAUDE.md",
-      "citation": "<!-- PROCESS: STATUS_LINE_SAYS_EACH_ONCE.words_in_template -->"
-    },
-    {
       "file": "rust/gate/crates/lane/src/lane.rs",
       "citation": "// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.one_stage_at_a_time"
     },
@@ -96,7 +92,6 @@
     "docs/process/STATUS_SEGMENT_KEPT/refs.json",
     "docs/process/audits/status-builders-active.md",
     "docs/records/review-ledger/2026-12-146.md",
-    "docs/settings/CLAUDE.md",
     "rust/gate/crates/lane/src/lane.rs",
     "rust/gate/crates/lane/src/segment.rs",
     "rust/gate/crates/lane/src/segment/active.rs",
@@ -269,10 +264,6 @@
     {
       "file": "docs/process/audits/status-builders-active.md",
       "rule": "STATUS_LINE_SAYS_EACH_ONCE.said_once"
-    },
-    {
-      "file": "docs/settings/CLAUDE.md",
-      "rule": "STATUS_LINE_SAYS_EACH_ONCE.words_in_template"
     },
     {
       "file": "rust/gate/crates/lane/src/lane.rs",

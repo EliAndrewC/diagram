@@ -140,7 +140,6 @@
     "docs/records/measurements/2026-12-22/citation-trials/EXPENSIVE_RUN_NOT_REPEATED.md",
     "docs/records/measurements/2026-12-24/citation-trials/PUSH_NEEDS_GREEN_GATE.md",
     "docs/records/review-ledger/2026-12-120.md",
-    "l7r/diagram/interactive/CLAUDE.md",
     "map-data/interactive/CLAUDE.md",
     "rust/gate/crates/checks/src/checks/run_plausible.rs",
     "rust/gate/crates/checks/src/checks/run_plausible/history.rs",
@@ -390,10 +389,6 @@
     {
       "file": "docs/process/iteration-loop.md",
       "rule": "PUSH_NEEDS_GREEN_GATE.ungated_owes_nothing"
-    },
-    {
-      "file": "l7r/diagram/interactive/CLAUDE.md",
-      "rule": "PUSH_NEEDS_GREEN_GATE.unstamped_refused"
     },
     {
       "file": "map-data/interactive/CLAUDE.md",

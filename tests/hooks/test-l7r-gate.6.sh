@@ -206,6 +206,12 @@ is "print-fresh in a builder's tree that edited a tool source: its cheap binary"
 is "built once, asked twice; none at the tool profile's place or in the store" "$TMP/b1-target/cheap/l7r-gate 1 no 0" \
   "$(L7R_GATE_PRINT_FRESH=1 lgate) $(owns) $([ -e "$TMP/b1-target/tool/l7r-gate" ] && echo yes || echo no) $(grep -lx 'echo "cheap $\*"' "$TOOLS"/store/*/* "$TOOLS"/good.*/* 2>/dev/null | wc -l)"
 is "the run it names (L7R_GATE_FRESH) runs it" "cheap x 1" "$(L7R_GATE_FRESH="$TMP/b1-target/cheap/l7r-gate" lgate x) $(owns)"
+# a check that takes the build there is (L7R_GATE_AS_BUILT), and a hand-in's lists by it, run what the tree built of its own edit: the
+# kept one, without the edit, wrote the lists by the code the work replaced
+is "as built, that build current: it runs, though the run names develop's" "cheap x cheap x 1" \
+  "$(L7R_GATE_AS_BUILT=1 lgate x) $(L7R_GATE_AS_BUILT=1 L7R_GATE_FRESH="$shared" lgate x) $(owns)"
+touch -d '+1 minute' "$L/rust/gate/lib.rs"
+is "...a source edited since: the kept one, none built" "develop v9 l7r-gate x 1" "$(L7R_GATE_AS_BUILT=1 lgate x) $(owns)"
 roled land; echo b > "$L/rust/gate/lib.rs"
 is "print-fresh in a lane's tree that edited a tool source: develop's" "$shared" "$(L7R_GATE_PRINT_FRESH=1 lgate)"
 tree

@@ -388,7 +388,7 @@ run_it() {
 }
 case ${L7R_GATE_FRESH:-} in
   "${L7R_TOOLS_DIR:-$real/.cache/l7r-tools}"/good.*/"${BIN##*/}")
-    [ -z "${L7R_GATE_OWN_BUILD:-}" ] && { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$SHARED" = l7r-rust ]; } && [ -x "$L7R_GATE_FRESH" ] \
+    [ -z "${L7R_GATE_OWN_BUILD:-}${L7R_GATE_AS_BUILT:-}" ] && { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$SHARED" = l7r-rust ]; } && [ -x "$L7R_GATE_FRESH" ] \
       && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; } && RUN=$L7R_GATE_FRESH ;;
 esac
 # L7R_GATE_AS_BUILT=1 runs a build there is, waiting for none and making none: the tree's own where it is current, else the newest kept
@@ -399,8 +399,13 @@ esac
 if { [ -n "${L7R_GATE_AS_BUILT:-}" ] || { [ -n "${L7R_GATE_STALE_OK:-}" ] && [ -z "${L7R_GATE_PRINT_FRESH:-}" ] && [ ! -x "$BIN" ]; }; } && [ "$RUN" = "$BIN" ] && { gate_like || [ "$SHARED" = l7r-rust ]; } \
   && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; } && stale; then
   . "$HERE/../hooks/lib/tool-source.sh"
-  tools_at "$real"; tools_clone_of "$TREE"; TOOLS_BIN=
-  if [ -n "$TOOLS_CLONE" ]; then tools_newest "$TREE" "$SHARED" "$TOOLS_CLONE" || tools_use "$TOOLS_CLONE" "$SHARED"; fi
+  tools_at "$real"; tools_clone_of "$TREE"
+  # a builder's own is its cheap one, of the verb's area (below), which a run that names develop's l7r-gate has not asked for yet; in a
+  # subshell, so that where it is not current this call goes on as it was
+  TOOLS_BIN=$([ "$BIN" != "$TARGET/tool/l7r-gate" ] || gate_area "${1:-}"
+    BIN="$TARGET/cheap/${BIN##*/}"; [ ! -x "$BIN" ] || stale || printf '%s' "$BIN")
+  if [ -n "$TOOLS_BIN" ]; then :
+  elif [ -n "$TOOLS_CLONE" ]; then tools_newest "$TREE" "$SHARED" "$TOOLS_CLONE" || tools_use "$TOOLS_CLONE" "$SHARED"; fi
   if [ -n "$TOOLS_BIN" ]; then
     [ -n "${L7R_GATE_PRINT_FRESH:-}" ] && { printf '%s\n' "$TOOLS_BIN"; exit 0; }
     L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json" 2>/dev/null)

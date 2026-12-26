@@ -6,10 +6,6 @@
       "citation": "<!-- PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset -->"
     },
     {
-      "file": "docs/settings/CLAUDE.md",
-      "citation": "<!-- PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset -->"
-    },
-    {
       "file": "rust/gate/crates/ci/src/ci/switches.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
     },
@@ -41,7 +37,6 @@
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/records/measurements/2026-12-25/standalone-s1647-step-back-salvage/results.md",
     "docs/records/review-ledger/2026-12-146.md",
-    "docs/settings/CLAUDE.md",
     "rust/gate/crates/ci/src/ci/switches.rs",
     "rust/gate/crates/ci/src/ci/switches/tests.rs",
     "rust/gate/crates/core/src/cohort.rs",
@@ -193,10 +188,6 @@
   "rules": [
     {
       "file": ".settings/CLAUDE.md",
-      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
-    },
-    {
-      "file": "docs/settings/CLAUDE.md",
       "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     },
     {

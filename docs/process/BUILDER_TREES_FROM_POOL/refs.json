@@ -192,7 +192,6 @@
     "docs/records/review-ledger/2026-12-149.md",
     "docs/records/review-ledger/2026-12-41.md",
     "docs/records/review-ledger/2026-12-45.md",
-    "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/comments/src/comment_form/only/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/built_times.rs",
     "rust/gate/crates/land_run/src/parity.rs",

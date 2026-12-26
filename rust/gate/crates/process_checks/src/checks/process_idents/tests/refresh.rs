@@ -533,3 +533,27 @@ fn a_list_out_of_step_is_named_by_the_check_over_the_whole_tree() {
     assert!(out.stdout.contains(said), "{}", out.stdout);
     assert!(!out.stderr.contains("refs.json"), "{}", out.stderr);
 }
+
+// A settings file added under the folder's new name touches the ident whose own words name it by the old one, past the link.
+// Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
+#[test]
+fn a_file_added_behind_a_link_touches_the_ident_naming_it_by_the_old_name() {
+    let root = repo("pi-refresh-linked");
+    new_ident(&root, "NEW_RULE");
+    new_ident(&root, "SECOND_RULE");
+    put(&root, ".settings/a.json", "{}\n");
+    std::os::unix::fs::symlink("../.settings", root.join("docs/settings")).unwrap();
+    put(
+        &root,
+        &format!("{DIR}/NEW_RULE/why.md"),
+        "Its switch is docs/settings/b.json.\n",
+    );
+    regenerate_refs(&root, &["NEW_RULE", "SECOND_RULE"]).unwrap();
+    commit(&root);
+    assert!(!refs(&root, "NEW_RULE").contains("b.json"));
+    put(&root, ".settings/b.json", "{}\n");
+    commit(&root);
+    let written = refresh_work(&root, &changed(&[".settings/b.json"])).unwrap();
+    assert_eq!(written, vec![path("NEW_RULE")]);
+    assert!(refs(&root, "NEW_RULE").contains("docs/settings/b.json"));
+}
