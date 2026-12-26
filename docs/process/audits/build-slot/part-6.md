@@ -218,3 +218,9 @@ from promoted to snapshot went from a median of 34.5 s to 44.5 s, so it got no s
 then said "another refresh", and two waits (652 s and 403 s, 2026-12-24) met those words: each stood behind the build of the very commit wanted,
 which this rule lets go on. So the rule stands and the words were narrowed. Those waits ended when promotion stopped waiting for builds
 ([part-8.md](part-8.md)).
+
+The watch counted the runner's builders too (S110, 2026-12-26). They are started by promotion's runner and stand under it, so of the 108
+`lock-wait` lines of 2026-12-23T23:29Z to 12-26T06:36Z, 103 named a pool tree's `guard.lock`. S110 read the 26 such lines of 2026-12-25T04:02Z
+to 11:14Z against the builders' transcripts: each fell inside a call of the builder in that tree, most of them `make guard-messages`, and none
+was a step of the runner. A look now stops at each agent it meets, so promotion's own waits alone are said: the other 5 lines. Turned down:
+taking the wait off the runner's path, since it was never on it. Would reopen it: a `lock-wait` line naming a pool tree's `guard.lock`.

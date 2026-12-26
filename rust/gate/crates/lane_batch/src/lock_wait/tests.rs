@@ -6,6 +6,7 @@ use std::process::{Child, Command, Stdio};
 use l7r_gate_core::ci::fixtures::scratch;
 
 use super::*;
+use crate::dispatch::builder::descendants;
 
 const PROC: &str = "/proc";
 
@@ -80,6 +81,32 @@ fn a_wait_past_two_minutes_names_the_lock_and_its_holder_once_and_its_end_is_sai
     assert_eq!(lines(&mut waits, &lock, 146.0), [("lock-waited", over)]);
     assert_eq!(lines(&mut waits, &lock, 147.0), []);
     assert!(by.wait().is_ok());
+}
+
+// It would catch a builder's wait for its own tree's guard build said as the runner's: the same `flock`, under an agent and under none.
+#[test]
+fn a_wait_under_an_agent_is_not_the_runner_s() {
+    use std::os::unix::process::CommandExt as _;
+    let dir = scratch("lane-lock-agent");
+    let lock = dir.path().join("lock");
+    let name = lock.to_str().unwrap();
+    for (program, said) in [("/usr/bin/claude", 0), ("bash", 1)] {
+        let by = held(name);
+        let mut shell = Command::new("bash")
+            .arg0(program)
+            .args(["-c", "flock -w 30 \"$0\" true; true", name])
+            .stdin(Stdio::null())
+            .spawn()
+            .unwrap();
+        assert!(crate::locks::within(20.0, || waiting(&lock)));
+        let mut waits = Waits::default();
+        assert_eq!(lines(&mut waits, &lock, 0.0), []);
+        // the wait is last seen at this look, so 120 s of it are reached here
+        assert_eq!(lines(&mut waits, &lock, 125.0).len(), said, "{program}");
+        // the lock let go, the wait under the shell ends, and the shell with it
+        ended(by);
+        assert!(shell.wait().is_ok());
+    }
 }
 
 #[test]

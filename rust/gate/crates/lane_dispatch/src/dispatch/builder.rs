@@ -546,6 +546,12 @@ pub const HAND_IN: &str = "builder-done";
 // Every process under `pid` in `proc` (`/proc`), by each one's parent in its `stat`.
 #[must_use]
 pub fn descendants(proc: &Path, pid: u32) -> Vec<u32> {
+    descendants_outside(proc, pid, &|_| false)
+}
+
+// The same, but neither a process that is `apart` nor any under it.
+#[must_use]
+pub fn descendants_outside(proc: &Path, pid: u32, apart: &dyn Fn(u32) -> bool) -> Vec<u32> {
     let parents: Vec<(u32, u32)> = std::fs::read_dir(proc)
         .into_iter()
         .flatten()
@@ -562,7 +568,7 @@ pub fn descendants(proc: &Path, pid: u32) -> Vec<u32> {
     while let Some(at) = todo.pop() {
         let new: Vec<u32> = parents
             .iter()
-            .filter(|(p, pp)| *pp == at && !out.contains(p))
+            .filter(|(p, pp)| *pp == at && !out.contains(p) && !apart(*p))
             .map(|(p, _)| *p)
             .collect();
         out.extend(&new);

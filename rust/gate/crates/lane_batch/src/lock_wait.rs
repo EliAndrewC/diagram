@@ -7,6 +7,11 @@
 // log naming the lock's holder, once a wait; its end is a `lock-waited` line. `make lane` prints the wait while it stands
 // ([`status_line`]). A build slot or a compiler token, polled with no `flock` standing, is said each minute by its own wait
 // (`build-slot.sh`, `rustc`'s `slot`).
+//
+// THE WAIT OF AN AGENT IS NOT THE RUNNER'S. The builders are started by promotion's runner and so stand under it, and it goes on with its
+// own steps while one of them waits, mostly for its own tree's guard build. So a look stops at each agent (`claude`) it meets. WHY:
+// with them counted, 103 of the 108 `lock-wait` lines of 2026-12-23T23:29Z to 12-26T06:36Z named a builder tree's `guard.lock`, and the
+// watchdog and `make lane` said promotion waited there (S110).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -14,7 +19,7 @@ use std::time::Duration;
 
 use serde_json::{json, Value};
 
-use crate::dispatch::builder::descendants;
+use crate::dispatch::builder::descendants_outside;
 use crate::locks::holds;
 use crate::log;
 
@@ -90,9 +95,14 @@ fn holder(proc: &Path, lock: &Path) -> Option<(u32, String)> {
     Some((pid, line))
 }
 
-// One look at `now` (seconds) at the processes under `me`: the log lines it owes, each an event's name and its fields.
+// One look at `now` (seconds) at the processes under `me` and under no agent: the log lines it owes, each an event's name and its fields.
 pub fn look(waits: &mut Waits, proc: &Path, me: u32, now: f64) -> Vec<(&'static str, Value)> {
-    for pid in descendants(proc, me) {
+    let agent = |p| {
+        words(proc, p)
+            .first()
+            .is_some_and(|w| w.rsplit('/').next() == Some("claude"))
+    };
+    for pid in descendants_outside(proc, me, &agent) {
         // a `flock` that has its lock, a command run under it, waits for nothing
         let Some(lock) = asked(proc, pid, &words(proc, pid)).filter(|l| !holds(pid, l)) else {
             continue;
