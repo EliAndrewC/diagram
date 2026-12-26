@@ -26,7 +26,7 @@
     },
     {
       "kind": "tool",
-      "what": "scripts/hooks/l7r-hook runs the scripts kept with develop's good build, and main's where they are missing or break"
+      "what": "scripts/hooks/l7r-hook runs the scripts kept with develop's good build, the build before it where its guard crashes, and main's where they are missing or break"
     },
     {
       "kind": "tool",

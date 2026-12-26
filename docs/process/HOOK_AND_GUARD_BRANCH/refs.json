@@ -59,6 +59,10 @@
     },
     {
       "file": "scripts/hooks/l7r-hook",
+      "citation": "#   PROCESS: HOOK_AND_GUARD_BRANCH.crash_falls_back"
+    },
+    {
+      "file": "scripts/hooks/l7r-hook",
       "citation": "#   PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
     {
@@ -155,7 +159,15 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "scripts/hooks/l7r-hook"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "scripts/hooks/lib/tool-source.sh"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "S94"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
@@ -297,6 +309,10 @@
     },
     {
       "file": "scripts/hooks/l7r-hook",
+      "rule": "HOOK_AND_GUARD_BRANCH.crash_falls_back"
+    },
+    {
+      "file": "scripts/hooks/l7r-hook",
       "rule": "HOOK_AND_GUARD_BRANCH.failed_build_falls_back"
     },
     {
@@ -330,6 +346,10 @@
     {
       "file": "tests/hooks/test-l7r-guard.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.over_bound_passes"
+    },
+    {
+      "file": "tests/hooks/test-l7r-hook.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.crash_falls_back"
     },
     {
       "file": "tests/hooks/test-l7r-hook.sh",

@@ -129,6 +129,39 @@ rm "$G/main-checkout"; aside "no scripts that passed"; echo "$M" > "$G/main-chec
 echo /gone > "$TOOLS/on"; aside "the tools' tree gone"; echo "$C" > "$TOOLS/on"
 hook PreToolUse; is "...and with all of it back, develop's" "develop PreToolUse|$IN|$M 0" "$OUT $RC"
 
+echo "4b. a crash goes to the develop build before the live one"
+# Asserts HOOK_AND_GUARD_BRANCH.crash_falls_back: red where the main checkout's copy is asked while an earlier build stands
+older() { # <build> <days ago> <its guard's exit>: a kept build whose guard is another program and says its build's name
+  local at="$TOOLS/good.$1"
+  rm -rf "$at"; programs "$at"; cp -r "$G/scripts" "$at/"; echo "$M" > "$at/main-checkout"
+  printf '#!/usr/bin/env bash\nprintf "%s %%s|%%s" "$*" "$(cat)"; exit %s\n' "$1" "$3" > "$at/l7r-guard"
+  printf '#!/usr/bin/env bash\necho "$*|$(cat)|$L7R_GUARD_TREE" >> "%s"\n' "$TMP/crash-log" > "$at/l7r-gate"
+  touch -d "$2 days ago" "$at"
+}
+crash() { : > "$TMP/crash-log"; GUARD_RC=101 hook PreToolUse; OUT=${OUT#"develop PreToolUse|$IN|$M"}; } # (less what the live stand-in said before it crashed)
+older old1 3 0; older old2 2 0
+programs "$TOOLS/good.same"; cp -r "$G/scripts" "$TOOLS/good.same/"; echo "$M" > "$TOOLS/good.same/main-checkout"
+crash; is "the newest build with another guard answers, given the whole input" "old2 PreToolUse|$IN 0" "$OUT $RC"
+has "...the crash said" "develop's guard exit 101 on PreToolUse; another copy is asked" "$ERR"
+has "...and logged with its exit" \
+  "develop's guard ($TOOLS/good/l7r-guard) exit 101 on PreToolUse; the build before it ($TOOLS/good.old2) answered (S94)" "$(cat "$TMP/crash-log")"
+has "...as the event the count reads" "log guard l7r-guard develop-crashed " "$(cat "$TMP/crash-log")"
+has "...with the hook's input and the main checkout" "|$IN|$M" "$(cat "$TMP/crash-log")"
+is "...and nothing left behind" "" "$(ls "$TOOLS" | grep crashed)"
+hook PreToolUse; is "no crash: the live build answers" "develop PreToolUse|$IN|$M 0" "$OUT $RC"
+older old2 2 2; crash; is "its block is a block" "old2 PreToolUse|$IN 2" "$OUT $RC"
+stub "$M/scripts/hooks/l7r-guard.sh" 'main past=${L7R_GUARD_PAST_BOUND:-}'
+older old2 2 97; crash; has "it passes its memory bound: main's copy is told so" "main past=1 PreToolUse|$IN" "$OUT"
+stub "$M/scripts/hooks/l7r-guard.sh" main
+older old2 2 101; crash; has "it crashes too: main's copy answers, no third guard asked" "main PreToolUse|$IN" "$OUT"
+is "...with main's exit, the crash left to main's copy to log" "0|" "$RC|$(cat "$TMP/crash-log")"
+older old2 2 0; printf 'exit 2\n' > "$TOOLS/good.old2/scripts/hooks/l7r-kept.sh"; crash
+has "its dispatcher broken: main's copy answers" "main PreToolUse|$IN" "$OUT"; is "...and nothing is blocked" 0 "$RC"
+older old2 2 0; echo /other > "$TOOLS/good.old2/main-checkout"; crash
+is "one that serves another main checkout is passed over" "old1 PreToolUse|$IN 0" "$OUT $RC"
+rm -rf "$TOOLS/good.old1" "$TOOLS/good.old2" "$TOOLS/good.same"
+crash; is "none kept: main's copy answers" "main PreToolUse|$IN 0" "$OUT $RC"
+
 echo "5. what tools_shell refuses to keep: the last good build's scripts stand in"
 cp -r "$ROOT/scripts/hooks/." "$C/scripts/hooks/"; echo 'if then' >> "$C/scripts/hooks/lib/guardlog.sh"
 S2=$(commit "a library broken"); programs "$TOOLS/good.$S2"

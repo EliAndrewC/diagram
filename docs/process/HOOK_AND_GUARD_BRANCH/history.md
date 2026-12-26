@@ -92,3 +92,12 @@
 - **Rejected**: another kept guard asked, as `crash_falls_back` has it: the second copy grew past the first on the same input.
 - **Rejected**: a block: a fault that grows at every event would stop every session.
 - **Reopens**: a `past-bound` entry in the guard log on a call a guard should have refused, or one on a call whose reading had no fault.
+
+## A crash goes to the develop build before the live one (S94)
+
+- **Weighed**: the main checkout's copy asked at once, as `scripts/hooks/l7r-hook` had it, against an earlier kept build of `develop` first.
+  The main checkout stood at 2026-12-21 on 2026-12-25 (S94), while validation was off.
+- **Taken**: `crash_falls_back` asks the newest kept build whose guard is another program, on RN-259, the tools built in one place alone
+  (S94).
+- **Rejected**: every kept build asked in turn: an input that crashes one may crash each, and the call waits for all of them.
+- **Reopens**: a `develop-crashed` entry in the guard log where the build before crashed too.

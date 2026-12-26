@@ -18,6 +18,8 @@ every session, so a bad one can lock all of them out at once.
   answers. A wrong block looks the same as a right one, so no wrapper can catch it; a hang is ended by the harness, unguarded, at the
   hook's `timeout` in `.claude/settings.json`: 600 s before a tool call, 60 s at the other events a guard answers. No source gives a
   reason for either.
+  - The main checkout's copy is asked last. It stands still while validation is off, and a copy from before commit `49f94c5abc` compiles
+    its own guard. One earlier build is asked and no more, so that a call that crashes them all waits for few.
 - **`over_bound_passes`: the same input takes every copy as far.** On 2026-12-26 one command took a guard to 5.2 GB and then the copy asked
   in its place to 6.4 GB, and every container stalled on memory. The guard counts what it holds, rather than its shell setting
   `ulimit -v`, which every process the guard starts would inherit. The call passes, as where no guard stands, since a guard at fault that
