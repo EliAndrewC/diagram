@@ -419,6 +419,10 @@
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "S1370"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
       "name": "485 T24"
     },
     {
@@ -547,11 +551,23 @@
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "522 T60"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
       "name": "522 T63"
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
       "name": "522 T92"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "523 T46"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "523 T48"
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
@@ -659,6 +675,10 @@
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "S1370"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
       "name": "519 T54"
     },
     {
@@ -667,7 +687,15 @@
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "522 T60"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
       "name": "522 T63"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "523 T48"
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COMPILER_RUNS_SUPERVISED.md",

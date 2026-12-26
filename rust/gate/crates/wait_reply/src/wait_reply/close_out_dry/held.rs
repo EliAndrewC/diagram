@@ -4,12 +4,38 @@
 use serde_json::{json, Value};
 
 use super::drift::{drift_run_with, drifted};
-use super::{ends, of_type, prompt_of};
+use super::{ends, of_type, prompt_of, scene_run, set_aside, BRIEF, CLAIMS, FILE};
 
 const ROUTE: &str = "rust/gate/crates/land_run/src/route.rs::rule#LANDING_ONLY_IN_LANE";
 const HOOKS: &str = "rust/guard/run_state/src/guards/measure_hooks.rs::judge#X";
 const CODE: &str = "DRIFTED - the refusal names another tree; fix: code; effect: a wrong path";
 const LIST: &str = "drift1 open tasks";
+const ROUND: &str = "builder process-format fix round 1";
+
+// A close-out whose drift finds [`ROUTE`] beside a first format run that sends `applied`, `count` findings of it, to a builder; `over`
+// holds more of the runner's steps.
+fn round_run(args: &Value, (count, applied): (i64, &str), over: &Value) -> (String, Vec<Value>) {
+    let mut runner = json!({
+        "drift1 bundle": [{"line": "BUNDLE", "path": CLAIMS}],
+        "drift1 code 1 file": [{"line": "T901"}],
+        LIST: [{"line": "NONE"}],
+        FILE: [{"line": "T999", "prompt": BRIEF}],
+    });
+    let over = over.as_object().unwrap().clone();
+    runner.as_object_mut().unwrap().extend(over);
+    let scene = json!({
+        "format": [1, 0],
+        "apply": [count, 0],
+        "applied": [applied, "t"],
+        "facts": [{"text": format!("LEFT: {ASIDE}")}],
+        "builder": ["staged; handed in to the lane"],
+        "drift": [drifted(&[(ROUTE, CODE)])],
+        "runner": runner,
+    });
+    scene_run(args, "", &scene)
+}
+
+const ASIDE: &str = "rule_named at docs/process/X/why.md (the code must change)";
 
 fn has(text: &str, want: &str) {
     assert!(text.contains(want), "{want}: {text}");
@@ -127,12 +153,82 @@ fn a_standalone_task_holds_a_fault_by_its_id_alone() {
     has(&result, &format!("{HOOKS} (485 T65a);"));
 }
 
-// The test kept on the real program.
+// The drift step's fault is filed beside the fix-reader, before the format round's builder starts. Catches that builder, in the
+// close-out's own tree or in one of its own, left to file the same fault again (S1370).
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed.
+#[test]
+fn a_fix_round_s_builder_is_told_the_faults_filed_before_it() {
+    let own = json!({"tree": "/diagram/.worktrees/light1", "as": "T140"});
+    let told = format!("none to be filed again: {ROUTE} (485 T901).");
+    for args in [json!({}), own] {
+        let (_, calls) = round_run(&args, (1, &set_aside(&[ASIDE])), &json!({}));
+        has(&prompt_of(&calls, ROUND), &told);
+    }
+    // nothing filed yet, as where the whole verdict goes to the builder: nothing is said
+    let (_, calls) = round_run(&json!({}), (-1, "refused"), &json!({}));
+    let sent = prompt_of(&calls, ROUND);
+    assert!(!sent.contains("already filed"), "{sent}");
+}
+
+// The tests kept on the real program.
 mod e2e {
     use super::*;
-    use l7r_gate_core::ci::fixtures::{put, scratch};
+    use l7r_gate_core::ci::fixtures::{git, put, scratch};
     use std::path::Path;
     use std::process::Command;
+
+    // The open tasks' command `calls` sent.
+    fn command_of(calls: &[Value]) -> String {
+        let step = prompt_of(calls, &format!("runner {LIST}"));
+        let line = step.lines().find_map(|l| l.strip_prefix("Run: "));
+        line.unwrap().to_owned()
+    }
+
+    // The output of `cmd` and whether it held, `make` keeping what it was asked and answering by `answer`.
+    fn sh(answer: &str, cmd: &str) -> (String, bool) {
+        let whole = format!("make() {{ printf '%s\\n' \"$@\" > asked; {answer}; }}; {cmd}");
+        let out = Command::new("bash").args(["-c", &whole]).output().unwrap();
+        (String::from_utf8(out.stdout).unwrap(), out.status.success())
+    }
+
+    // A format round's builder filed 523 T46 and the drift step of the same run 523 T48, one fault: T46's line had no word the list looks
+    // for (S1370). Catches a task the run filed that is not on the list - written in this tree, staged or not, or handed in by a round's
+    // builder from a tree of its own, its report naming it by an id of the feature that took the round - and a task that stood before the
+    // run, or another file, taken for one.
+    // Asserts CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed.
+    #[test]
+    fn the_run_s_own_filings_are_asked_of_the_gate() {
+        let d = scratch("close-out-own-filings");
+        let at: &Path = &d;
+        let standalone = "specs/open/standalone-tasks";
+        git(at, &["init", "-q", "-b", "staging"]);
+        put(at, &format!("{standalone}/S1.md"), "before\n");
+        git(at, &["add", "-A"]);
+        git(at, &["commit", "-q", "-m", "base"]);
+        put(at, &format!("{standalone}/S1.md"), "changed\n");
+        put(at, &format!("{standalone}/S20.md"), "staged\n");
+        git(at, &["add", "-A"]);
+        let feature = "specs/open/features/485-x";
+        put(at, &format!("{feature}/tasks/F485.T46.md"), "written\n");
+        put(at, &format!("{feature}/plan.md"), "no task\n");
+        put(
+            at,
+            "l7r-reports/522-T999.md",
+            "- filed: T7 - a\n- filed: S8\n",
+        );
+        put(at, "l7r-close-out/x", "");
+        let full = "task-add: refused, nothing written: 485 is full. File it in a successor: make task-add F=522";
+        let over = json!({
+            "take": [{"path": at}],
+            FILE: [{"ok": false, "line": full}],
+            format!("{FILE} in 522"): [{"line": "T999", "prompt": BRIEF}],
+        });
+        let (_, calls) = round_run(&json!({"tree": at}), (-1, "refused"), &over);
+        assert_eq!(sh("true", &command_of(&calls)), ("NONE\n".to_owned(), true));
+        let asked = std::fs::read_to_string(at.join("asked")).unwrap();
+        let named = "NAMED=rust/gate/crates/land_run/src/route.rs,522 T7,S8,S20,F485.T46\n";
+        assert!(asked.ends_with(named), "{asked}");
+    }
 
     // The open tasks' own command, run as the script sends it on real `bash`, `make` a stand-in that keeps what it was asked: which tasks
     // are open is `make found-by`'s, tested with it. Catches a task of the builder's report or of `filed`, or
@@ -150,15 +246,7 @@ mod e2e {
             let over = json!({"take": [{"path": at}]});
             let args = json!({"tree": at, "filed": filed});
             let (_, calls) = drift_run_with(&args, &found, &over);
-            let step = prompt_of(&calls, &format!("runner {LIST}"));
-            let line = step.lines().find_map(|l| l.strip_prefix("Run: "));
-            line.unwrap().to_owned()
-        };
-        // the command's output and whether it held, `make` answering by `answer`
-        let sh = |answer: &str, cmd: &str| {
-            let whole = format!("make() {{ printf '%s\\n' \"$@\" > asked; {answer}; }}; {cmd}");
-            let out = Command::new("bash").args(["-c", &whole]).output().unwrap();
-            (String::from_utf8(out.stdout).unwrap(), out.status.success())
+            command_of(&calls)
         };
         let asked = || std::fs::read_to_string(at.join("asked")).unwrap();
         let both = "printf '485 T65 the old 9 T9\\n486 T04 x\\nS12a y\\n'";

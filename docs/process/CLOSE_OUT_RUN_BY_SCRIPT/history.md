@@ -133,3 +133,14 @@
 - **Rejected**: after each fix round: the drift round, the filings and a builder's round each write too, so each would need its own ask.
 - **Taken**: `scope_asked_at_hand_in`, asked by `make procedure-close` too, of the uncommitted work, before it writes the record.
 - **Reopens**: a close-out recorded and then refused by its hand-in for its scope.
+
+## The run's own filings among the open tasks (2026-12-26, S1370)
+
+- **Weighed**: a further attempt after S1312, not enough because a plain bug: it finds an open task by its words or the faulted file's path,
+  and a fix round's builder may write neither. 522 T60's close-out filed one fault twice on 2026-12-24, 523 T46 by that builder and
+  523 T48 by the drift step.
+- **Rejected**: the builder's last message naming what it filed: a resume or an odd reply would lose it, and the files stand in the tree.
+- **Taken**: `faults_filed_not_fixed` as it stands. Each task whose file the tree adds is on the list of open tasks; so is one filed
+  by a round's builder in a tree of its own, whose files are not here, by the report it saved. A round's builder is told the faults
+  filed before it.
+- **Reopens**: a close-out files one fault twice in the same run.

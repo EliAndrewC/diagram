@@ -349,10 +349,13 @@ const quotable = s => s.replace(/[`"$\\]/g, '').trim()
 // A VERDICT'S WORDS GO INTO A TASK LINE WITH NO REQUIREMENT ID (495 T84): spec-lint reads `FR-404` on a task line as one the feature's
 // spec must define, so 495 T77's close-out stopped at a fault that quoted a made-up one as its example. It is written `FR 404`.
 const fileable = s => quotable(s).replace(/\b(FR|SC)-(?=\d{3})/g, '$1 ')
+// A FIX ROUND'S BUILDER FILES WHAT IT FINDS IN THE CODE, so it is told which faults the drift step, read beside the first format run, has
+// filed before it (S1370); a fault it files first is on that step's list of open tasks (`openTasks`).
+const filedAlready = () => (filedCode.length ? ` Faults of the code already filed as tasks, none to be filed again: ${filedList()}.` : '')
 const builderRound = async (step, verdict, what, title = what) => {
   // a close-out task's round is worked in its own tree, its work the task's own (500 T62)
   if (AS) {
-    const b = await agent(`BUILDER-BRIEF ${ownF} ${ownT} KIND=fix JOBS=1 TREE=${TREE}\nBUILDER_BRIEF_OK: close-out fix round in the close-out task's held tree\nWork in ${TREE} as the ${step} of ${F} ${T}'s close-out: fix ${what} of ${verdict}, read the source notes (${take.path}/l7r-handoffs/${F}-${T}-sources.md) first and append the round to them, stage your edits, commit nothing and run no make builder-done. End with one line: \`staged\`, or what stopped you.`, { agentType: 'builder', label: `builder ${step}`, phase: 'Format' })
+    const b = await agent(`BUILDER-BRIEF ${ownF} ${ownT} KIND=fix JOBS=1 TREE=${TREE}\nBUILDER_BRIEF_OK: close-out fix round in the close-out task's held tree\nWork in ${TREE} as the ${step} of ${F} ${T}'s close-out: fix ${what} of ${verdict}, read the source notes (${take.path}/l7r-handoffs/${F}-${T}-sources.md) first and append the round to them, stage your edits, commit nothing and run no make builder-done.${filedAlready()} End with one line: \`staged\`, or what stopped you.`, { agentType: 'builder', label: `builder ${step}`, phase: 'Format' })
     if (!b || !/\bstaged\b/i.test(b)) return { stop: `${step}'s builder: ${b ? b.split('\n')[0] : 'no reply'}` }
     fixes.push(`${ownF} ${ownT} ${step}`)
     return {}
@@ -374,7 +377,7 @@ const builderRound = async (step, verdict, what, title = what) => {
   const fix = filed.line
   fixes.push(`${home} ${fix}`)
   const tree = (filed.prompt.match(/^BUILDER-BRIEF .*\bTREE=(\S+)/m) || [])[1] || ''
-  const block = `${filed.prompt}\nThe verdict to fix, verbatim: ${verdict} - ${what}; read the source notes (${take.path}/l7r-handoffs/${F}-${T}-sources.md) first.\n${insideOf(home)}`
+  const block = `${filed.prompt}\nThe verdict to fix, verbatim: ${verdict} - ${what}; read the source notes (${take.path}/l7r-handoffs/${F}-${T}-sources.md) first.${filedAlready()}\n${insideOf(home)}`
   const b = await agent(block, { agentType: 'builder', label: `builder ${step}`, phase: 'Format' })
   const owed = b && /^PLAN REVIEW OWED$/m.test(b)
   if (!b || (!/handed in/i.test(b) && !owed)) return { stop: `${step}'s builder: ${b ? b.split('\n')[0] : 'no reply'}` }
@@ -528,13 +531,13 @@ const WRONG_WRITE = /\beffect: a wrong write passes\b/i
 const filedCode = []
 // a standalone task's reference is its id alone, `S12`
 const refOf = c => (c.feature ? `${c.feature} ${c.id}` : c.id)
+const filedList = () => filedCode.map(c => `${c.key} (${refOf(c)})`).join(', ')
 const driftMore = () => {
   const old = CONVERSION ? ` ${ID} was converted: read its old decision and history first and rule by "A conversion's bundle".` : ''
   const opens = old + ' Where the effect of a `fix: code` claim is that a guard or tool lets through a write the decision forbids, write it `effect: a wrong write passes`, then how.' +
     ` End every \`fix: code\` note with \`; reopens: \` and one clause of ${CLAUSE_MAX} characters at most: the event, particular to that rule of the decision, that would show its words wrong and the code right - never the fix, nor a line that would stand in another decision.`
   if (!filedCode.length) return opens
-  const list = filedCode.map(c => `${c.key} (${refOf(c)})`).join(', ')
-  return `${opens} Faults of the code already filed as tasks: ${list}. A claim that disagrees only as filed is DRIFTED, its note opening \`known (<the feature and task named beside it>):\`; any other fault of it is judged as new.`
+  return `${opens} Faults of the code already filed as tasks: ${filedList()}. A claim that disagrees only as filed is DRIFTED, its note opening \`known (<the feature and task named beside it>):\`; any other fault of it is judged as new.`
 }
 // WHAT WOULD REOPEN THE CHOICE IS THE JUDGE'S TO SAY (500 T99): it alone holds the decision and the fault together. Its `reopens:` clause
 // is taken off the note here, for the history entry's Reopens; the task filed and the text's fix hold the note without it.
@@ -559,13 +562,20 @@ const driftOwed = text => {
 // each code claim whether one of them holds it; a held claim is settled by that task as a filed one is. The conversion and its
 // close-out, `[procedure: ...]` lines, hold no fault. None open, nothing is asked. The successors since 522 T92: 519 T92's close-out,
 // 519 full, filed 522 T89 beside 522 T41, the same fault in that report's words.
+// THE RUN'S OWN FILINGS ARE AMONG THEM (S1370): a format fix round's builder filed 523 T46 and the drift step 523 T48 seven minutes later, one
+// fault, as T46's line said neither `by` nor `in` the task. So whatever their words, the tasks whose files this tree adds to staging's
+// are named too, and, a round's builder in a tree of its own handing its filings in, those its report says it filed.
+const FILED_HERE = `{ git diff --name-only --diff-filter=A "$(git merge-base HEAD refs/heads/staging)" -- specs/open; git ls-files -o --exclude-standard specs/open; } 2>/dev/null | sed -nE 's#.*/((F[0-9]+\\.T|S)[0-9]+[a-z]?)\\.md$#\\1#p'`
 const heldBy = []
 const openTasks = (pass, claims) => {
   const file = `${OUT}/${F}-${T}-held${pass}.md`
   const faulted = claims.map(c => c.key.split('::')[0]).filter(f => /^[\w.-]+(\/[\w.-]+)+$/.test(f))
   const given = [...new Set([...FILED.map(refOf), ...faulted])].map(r => `"${r}"`).join(' ')
-  const reported = `grep -oiE "\\bfiled(:| as) (([0-9]+ |F[0-9]+\\.)?T[0-9]+[a-z]?|S[0-9]+[a-z]?)\\b" ${take.path}/l7r-reports/${F}-${T}.md 2>/dev/null | sed -E "s/^[^ ]*( as)? //"`
-  const named = `{ ${given ? `printf "%s\\n" ${given}; ` : ''}${reported}; } | paste -sd,`
+  // a report names a task of its own feature by the id alone, so one of another feature's is given that feature
+  const filedIn = (feature, task) => `grep -oiE "\\bfiled(:| as) (([0-9]+ |F[0-9]+\\.)?T[0-9]+[a-z]?|S[0-9]+[a-z]?)\\b" ${take.path}/l7r-reports/${feature}-${task}.md 2>/dev/null | sed -E "s/^[^ ]*( as)? //${feature === F ? '' : `; s/^T/${feature} T/`}"`
+  const rounds = AS ? [] : fixes.map(fix => fix.split(' '))
+  const reported = [[F, T], ...rounds].map(([feature, task]) => filedIn(feature, task)).join('; ')
+  const named = `{ ${given ? `printf "%s\\n" ${given}; ` : ''}${reported}; ${FILED_HERE}; } | paste -sd,`
   const body = `Run: cd ${TREE} && named=$(${named}) && make -s found-by F=${F} T=${T} NAMED="$named" > ${file} && if [ -s ${file} ]; then sed -E 's/^(S[0-9]+[a-z]?|[0-9]+ [^ ]+) .*/\\1/' ${file} | paste -sd,; else echo NONE; fi\nReturn its last line in line.`
   return { file, step: `drift${pass} open tasks`, body }
 }
