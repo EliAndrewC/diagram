@@ -67,6 +67,8 @@ Not among the five: the 29 real-git tests of `run::tests::snapshot::{ahead, held
 cut: S1354 holds 12 of `seams`, S1903 the other 17. Nor the 11 in the submodules' own `e2e` (`snapshot::red` 6, `snapshot::out` 3,
 `snapshot::recheck` 1, `repeat` 1).
 
+*Note, 2026-12-26 (the close; spec FR-003)*: S1354 has landed and `seams` is gone; 16 of the 29 are left, which S1903 holds.
+
 ## Its map
 
 Written here by its task (D4): past the md-size bar, [`map-runner-run.tsv`](map-runner-run.tsv), one row a test (T03: the

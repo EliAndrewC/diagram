@@ -105,7 +105,8 @@ In its own part: [`spec/01-user-scenarios.md`](spec/01-user-scenarios.md) (split
     2026-12-26, method: `#[test]` lines counted by file: `ahead` 11, `held_out` 2, `rows_again` 3); S1903 holds those. Six `e2e`
     test modules hold more than five tests (observed 2026-12-26, method: `#[test]` lines counted by `e2e` module): `held_git` 26,
     `land_hand_in`'s `confirmed` 7, and 6 each in `task_add`, `land_carry`'s `carry`, `lane_snapshot`'s `snapshot::red` and
-    `lane_batch`'s `fixup_carry`. S1903 holds `snapshot::red`'s sixth test; no task holds the other five modules'.
+    `lane_batch`'s `fixup_carry`. S1483 holds the sixth tests of `snapshot::red` (S1903's note names it too) and of
+    `fixup_carry`; no task holds the other four modules'.
 - **FR-004**: Each git-world test a refactor removes is named against the test that now checks its decision; the module's
   behavior is unchanged (US1 scenario 4).
   - At the close: lane `runner::run`'s map is complete (491 T09, `plan/map-runner-run.tsv`). The later tasks' own lists, in their
@@ -178,6 +179,8 @@ In its own part: [`spec/01-user-scenarios.md`](spec/01-user-scenarios.md) (split
 - 2026-12-16, round 3: FAITHFUL.
 - 2026-12-26, round 1 (the close): CHANGES REQUIRED, 4 items (T25's reading gets a holder; 16 real-git tests, S1903's sixth; five
   starting git dated; `kept-slow/` lists named), applied.
+- 2026-12-26, round 2 (the close): CHANGES REQUIRED, 2 items (S1483 holds two sixth tests; a dated note in `plan/m1-runner-run.md`),
+  applied.
 
 ## Assumptions
 

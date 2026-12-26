@@ -82,7 +82,8 @@ check-ins).
    check-in.
    - At the close: the word is given, 2026-12-26, "and yes 491 can close in the manner you describe" (`request.md`, "2026-12-26:
      compiling moves out, the test work stops, 491 closes"). No further module is begun, and no module is in work. The leftover test
-     work and the last measurement stand in S1903, S1905, S1932, S1933 and S1723, as the question he answered said they would.
+     work and the last measurement stand in S1903, S1905, S1483, S1932, S1933 and S1723, as the question he answered said they
+     would.
 3. **Given** no such word, **Then** the work goes on module by module (US1 scenario 5).
 
 ### User Story 4 - Then compilation, a cheap win early, ranked ahead of other features' work (Priority: P2)
