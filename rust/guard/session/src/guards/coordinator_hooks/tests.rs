@@ -158,6 +158,7 @@ fn what_the_coordinator_records_and_files_is_never_refused() {
     for free in [
         "specs/461-lane/request.md",
         "specs/461-lane/tasks.md",
+        "specs/open/standalone-tasks/S12.md",
         "docs/process/reviewer-notes.md",
         "docs/records/review-ledger/2026-12.md",
     ] {

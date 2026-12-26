@@ -146,7 +146,7 @@ fn owned(agents: &[Agent], path: &str) -> bool {
 
 // The tracked files of `tree` changed since its HEAD that the coordinator keeps, but those one of `agents` owns. Git is asked of the
 // paths they can stand at alone: over the whole tree it looks at every file, 42,847 on 2026-12-26, 1.4 s where the machine had dropped
-// them from its memory, against some 1,500 files here.
+// them from its memory, against some 2,700 files here.
 fn edits(tree: &Path, agents: &[Agent]) -> Vec<String> {
     let mut args = vec!["diff", "--no-renames", "--name-only", "HEAD", "--"];
     args.extend(coordinator::PATHSPECS);

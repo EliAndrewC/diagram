@@ -1,38 +1,3 @@
-## The coverage ledger and its rulings: kept by the session, or a builder's (2026-12-07, 479 T02, T18)
-
-- **Weighed**: keeping `coverage.jsonl` (479 T02) and `coverage-rulings.jsonl` beside the reviewer notes, or leaving them to a
-  builder or `FILES=`.
-- **Rejected**: the rulings off the list: `make coverage-checked` writes them in the coordinator's tree, so their filing was not
-  spec-only and `make file-staged` needed `FILES=` (479 T18).
-- **Taken**: both kept, `other_writes` and `filings_own_files` (why.md).
-- **Reopens**: as the entry on the session's writes, its kept list.
-
-## A split file's parts: kept as the whole file, or a builder's (2026-12-08 and 09, 484 T04, T34, 477 T294, T330)
-
-- **Weighed**: keeping the parts a kept file is cut into - the review ledger's month files (484 T04), the reviewer notes' parts
-  (484 T34), `request/` parts (477 T294), `tasks/` parts (477 T330) - as the whole file is, or leaving them to `other_writes`.
-- **Taken**: kept as the whole file, `other_writes` (why.md).
-- **Rejected**: leaving them out: each split was for the size bar alone, and the session's own records would be refused
-  (484 T34's line; 477 T294's parts hold the GM's words as `request.md` does).
-- **Reopens**: a kept file split with its parts left off the list.
-
-## A small doc edit: a builder task, the escape, or a named route (2026-12-09, 477 T273)
-
-- **Weighed**: a builder task per doc tweak, the escape, or a small Edit of a `.md` doc filed by `make file-staged`.
-- **Rejected**: a builder task: 477 T272 sent a three-line note through a brief, a builder, its checks and a hand-in.
-- **Rejected**: the escape: it counts against the guard's falsifier.
-- **Taken**: the small Edit, `small_doc_edits` (why.md), its knobs GUESSes: the live case's Edit was four lines, a
-  three-line note and the line it anchors on; six leaves room for a sentence rewrapped, and 1,200 bytes is six lines of the
-  docs' wrap.
-- **Weighed**: counting a straight-quoted value after `=` (`KEY="value"`) as a quotation, or not.
-- **Taken**: not, as commit f6fd10bb69's Decisions drew it with a code span's quotes (why.md).
-- **Rejected**: a Write or shell write: only an Edit states its old and new text, so only an Edit can be judged small.
-- **Rejected**: letting through a changed quotation, a generated file, a pool map's notes (the engine reads them) or a fixture:
-  none is a small tweak.
-- **Rejected**: offering the small edit on a file refused for its kind, departing from 477 T273's line: message-check's FAIL
-  (commit f6fd10bb69's Decisions); the refusal names the file's own route.
-- **Reopens**: a doc edit a later check refuses or reverts, or the knobs passing an edit a builder's review would catch.
-
 ## The quotation bar: the Edit's strings, an overlap, or the whole file (2026-12-09, 477 T306, T334)
 
 - **Weighed**: T273's bar (the Edit's two strings judged line by line, an added quotation let through), refusing wherever
@@ -249,3 +214,12 @@
 - **Rejected**: 12: the hours they complained of late that evening ran at 13 (`make session-turns`).
 - **Taken**: `busy_day_filed`, as it now stands.
 - **Reopens**: the GM names another number.
+
+## A standalone task's file: kept as a feature's task file, or a builder's (2026-12-26, S1858)
+
+- **Weighed**: keeping `specs/open/standalone-tasks/S<n>.md`, its closed twin and the queue beside them as a feature's
+  `tasks/F<nnn>.T<n>.md` and `queue.txt` are, or leaving them to `other_writes`.
+- **Taken**: kept, `other_writes` and `filings_own_files` (why.md).
+- **Rejected**: leaving them out: both kinds of file hold a task's box and its plan section. The list named the features' folders alone, and
+  no source gives a reason.
+- **Reopens**: a new home for task files left off the list.

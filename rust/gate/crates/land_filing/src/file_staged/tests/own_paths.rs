@@ -103,6 +103,27 @@ fn a_filing_commits_the_coordinator_s_own_paths_and_leaves_another_agent_s_draft
     assert!(git(&w.root, &["status", "--porcelain", "--untracked-files=no"]).is_empty());
 }
 
+// A standalone task's file is filed with no FILES, as a feature's task file is: its plan section, filled by the session, would else be left
+// behind and named as another's.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
+#[test]
+fn a_filing_takes_a_changed_standalone_task_s_file() {
+    const TASK: &str = "specs/open/standalone-tasks/S5.md";
+    let w = with_a_foreign_draft("file-staged-standalone");
+    put(&w.root, TASK, "# S5\n");
+    git(&w.root, &["add", TASK]);
+    git(&w.root, &["commit", "-qm", "S5 filed", "--", TASK]);
+    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    put(&w.root, TASK, "# S5\n\n- **Approach**: its cause\n");
+    let said = file(&w.root, "S5: its approach", &[], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(
+        git(&w.root, &["show", "--format=", "--name-only", "HEAD"]),
+        TASK
+    );
+    the_draft_stands(&w);
+}
+
 // A hand-in on `staging` changed the very file an agent is drafting in the clone: the filing is replayed aside and `staging` moved, but the
 // clone's checkout of the tip would overwrite the draft. So the clone stays at its commit (whose replay `staging` holds), the draft
 // untouched, and the reply says how to move it once the draft is committed.

@@ -1,6 +1,6 @@
-// The files the coordinating session keeps by hand, in one list: the tasks, requests and queue lines of a feature, the reviewer notes with
-// their coverage ledger and rulings, the review ledger, the figures of a conversion's run and the status line's format. [`kept`] names each
-// where it matches it.
+// The files the coordinating session keeps by hand, in one list: the tasks, requests and queue lines of a feature, the standalone tasks and
+// their queue, the reviewer notes with their coverage ledger and rulings, the review ledger, the figures of a conversion's run and the
+// status line's format. [`kept`] names each where it matches it.
 //
 // The guard refuses the session's Edit of any other file of the clone (`rust/guard/session/src/guards/coordinator_hooks.rs`, which adds the
 // git directory), and `make file-staged` commits only these and the paths its FILES names
@@ -8,14 +8,15 @@
 // into the session's commit. The list is in the guard's library because both read it and the guard reaches no gate crate.
 
 // Git's pathspecs for every path [`kept`] can take, and some it does not: a caller asks git of these alone and [`kept_path`] of what comes
-// back, so that git looks at some 1,500 files and not at the whole tree. A file added to [`kept`] is added here too.
+// back, so that git looks at some 2,700 files and not at the whole tree. A file added to [`kept`] is added here too.
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`
-pub const PATHSPECS: [&str; 15] = [
+pub const PATHSPECS: [&str; 16] = [
     ":(glob)specs/**/tasks.md",
     ":(glob)specs/**/request.md",
     ":(glob)specs/**/queue.txt",
     ":(glob)specs/**/tasks/*.md",
     ":(glob)specs/**/request/*.md",
+    ":(glob)specs/*/standalone-tasks/S*.md",
     "docs/records/review-ledger",
     ":(glob)docs/records/measurements/*/citation-trials/*.md",
     "docs/process/reviewer-notes",
@@ -43,7 +44,7 @@ pub fn kept(parts: &[&str]) -> bool {
             l7r_records::ledger::folder::part(name).is_some()
         }
         // the reviewer notes' parts
-        ["docs", "process", "reviewer-notes", name] => notes_part(name),
+        ["docs", "process", "reviewer-notes", name] => numbered(name, "part-"),
         // a conversion's run figures, which its procedure has the session write
         ["docs", "records", "measurements", date, "citation-trials", name] => {
             dated(date)
@@ -63,6 +64,10 @@ pub fn kept(parts: &[&str]) -> bool {
         ["specs", _, "tasks", name] => std::path::Path::new(name)
             .extension()
             .is_some_and(|e| e == "md"),
+        // a standalone task's file, its box and plan section in one as a feature's task file holds them, and the queue beside it
+        ["specs", "open" | "closed", "standalone-tasks", name] => {
+            *name == "queue.txt" || numbered(name, "S")
+        }
         _ => matches!(
             parts,
             // a feature's tasks, request and queue lines, which the session files itself
@@ -79,9 +84,9 @@ pub fn kept(parts: &[&str]) -> bool {
     }
 }
 
-// Whether a file name is one of the reviewer notes' parts, `part-<n>.md`.
-fn notes_part(name: &str) -> bool {
-    name.strip_prefix("part-")
+// Whether a file name is `<prefix><n>.md`: a part of the reviewer notes (`part-1.md`), a standalone task (`S12.md`).
+fn numbered(name: &str, prefix: &str) -> bool {
+    name.strip_prefix(prefix)
         .and_then(|r| r.strip_suffix(".md"))
         .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
 }
@@ -123,6 +128,32 @@ mod tests {
         assert!(!kept_path("specs/open/features/477-x/plan/01-t01.md"));
     }
 
+    // A standalone task's file holds its box and its plan section as a feature's task file does, so the two answer alike, and so do the two
+    // homes' queues; a record a tool writes beside them is not the session's.
+    // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
+    #[test]
+    fn a_standalone_task_s_file_is_kept_as_a_feature_s_is() {
+        for rel in [
+            "specs/open/features/503-x/tasks/F503.T65.md",
+            "specs/open/standalone-tasks/S1858.md",
+            "specs/closed/standalone-tasks/S5.md",
+            "specs/open/standalone-tasks/queue.txt",
+        ] {
+            assert!(kept_path(rel), "{rel}");
+        }
+        for rel in [
+            "specs/open/standalone-tasks/S.md",
+            "specs/open/standalone-tasks/S12x.md",
+            "specs/open/standalone-tasks/S12.txt",
+            "specs/open/standalone-tasks/notes.md",
+            "specs/open/standalone-tasks/noted.jsonl",
+            "specs/open/standalone-tasks/rulings/S12.md",
+            "specs/standalone-tasks/S12.md",
+        ] {
+            assert!(!kept_path(rel), "{rel}");
+        }
+    }
+
     // A kept file git is not asked of would pass the Stop unfiled, so each kind of [`kept`]'s is found by [`super::PATHSPECS`], in every
     // place a feature may stand, and a file of the engine is not looked at. The real git reads them, since its globs are the question.
     // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
@@ -146,6 +177,9 @@ mod tests {
             "docs/records/review-ledger/2026-12.md",
             "docs/settings/status-line.jinja",
             ".settings/status-line.jinja",
+            "specs/open/standalone-tasks/S12.md",
+            "specs/open/standalone-tasks/queue.txt",
+            "specs/closed/standalone-tasks/S5.md",
         ]
         .map(str::to_owned)
         .to_vec();
