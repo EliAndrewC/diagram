@@ -58,13 +58,14 @@ fn of_feature(
     let number = l7r_text::names::key_of(&name);
     let boxes = open_boxes(&l7r_records::features::tasks::open_text(dir)?);
     let moves = l7r_records::features::moved::moves(root);
+    let index = super::Boxes::of(&boxes);
     let mut out = Vec::new();
     for (id, title) in &boxes {
         let Some(q) = open.iter().find(|q| q.asks_ever(&moves, &number, id)) else {
             continue;
         };
         if landing(title).is_none()
-            || waits(root, &name, &boxes, (id.as_str(), title.as_str()), lands)?.as_deref()
+            || waits(root, &name, &index, (id.as_str(), title.as_str()), lands)?.as_deref()
                 != Some(GM_ANSWER)
         {
             continue;

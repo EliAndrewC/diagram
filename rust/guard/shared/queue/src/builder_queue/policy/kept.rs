@@ -138,7 +138,7 @@ pub struct Stat {
 }
 
 // `p` stated, following links as its readers do; none where it is absent.
-fn stat(p: &Path) -> Option<Stat> {
+pub(super) fn stat(p: &Path) -> Option<Stat> {
     use std::os::unix::fs::MetadataExt as _;
     let m = std::fs::metadata(p).ok()?;
     let ns = |s: i64, n: i64| i128::from(s) * 1_000_000_000 + i128::from(n);
@@ -367,13 +367,16 @@ fn write(file: &Path, print: &Print, ranking: &Ranking) {
 }
 
 // THE POOL-IDLE STOP'S RANKING: [`super::ranked_in`] of `clone` over `logs`, preferring no feature - the one last kept where
-// every input still reads as its print does, else ranked afresh and kept with the print taken before it.
+// every input still reads as its print does, else ranked afresh and kept with the print taken before it. Under a runner's sweep, the one
+// that sweep made ([`super::sweep`]).
 #[must_use]
 pub fn ranked(clone: &Path, logs: &l7r_lane::lane_wake::Reading) -> Ranking {
-    ranked_by(clone, || {
-        let r = super::ranked_in(clone, "", logs);
-        super::count::ranked(logs.common(), &r);
-        r
+    super::sweep::ranked(clone, logs, || {
+        ranked_by(clone, || {
+            let r = super::ranked_in(clone, "", logs);
+            super::count::ranked(logs.common(), &r);
+            r
+        })
     })
 }
 

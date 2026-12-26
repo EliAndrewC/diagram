@@ -7,6 +7,16 @@ fn build(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
+// The lines of `plan` that [`performance`] reads, the checklist headings: a caller that asks it of many tasks gives it these, or each asks a
+// whole plan again, megabytes for the standalone tasks' one (0.46 s of a ranking, 2026-12-25).
+#[must_use]
+pub fn headings(plan: &str) -> String {
+    plan.lines()
+        .filter(|l| l.starts_with("### ") && l.contains(" Performance checklist"))
+        .flat_map(|l| [l, "\n"])
+        .collect()
+}
+
 // Is a task performance work, which is offered ahead of the ordinary? Its line carries the `[perf]` tag after its id, as
 // `make task-add ... PERF=1` writes it, or its plan section holds the heading that PERF=1 left as its one mark before it wrote the tag
 // (`### T<n> Performance checklist`, the plan crate's `template::PERFORMANCE_WAS`): tasks filed then are open still. `title` is the line

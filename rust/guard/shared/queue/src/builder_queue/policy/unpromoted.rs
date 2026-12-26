@@ -5,11 +5,13 @@
 // ([`super::super::staging_start`]), which holds its line. A lane repair is never held: its entry is the lane's own, and its brief
 // says where to read its line.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use super::super::facts::git_ok;
-use super::super::staging_start::{staging_start, subject_tasks, task_line, DEVELOP, STAGING};
+use super::super::staging_start::{
+    staging_start, subject_tasks, task_line, task_lines, DEVELOP, STAGING,
+};
 use super::passed::Passed;
 use super::{Ground, Source, Work};
 
@@ -35,22 +37,26 @@ pub(super) fn held_back(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed
     let mut develop = l7r_records::features::tasks::TextsAt::new(g.clone, DEVELOP);
     develop.prefetch(&keys);
     let staged = Staged::read(g.clone);
+    // each feature's lines by task, read once for all its work
+    let mut lines = BTreeMap::new();
     let mut kept = Vec::with_capacity(out.len());
     for w in out.drain(..) {
         if matches!(w.source, Source::Repair(_)) {
             kept.push(w);
             continue;
         }
-        let on = develop.get(&w.key);
-        let lacking = w.tasks.iter().find(|t| task_line(on, t).is_none()).cloned();
+        let on = lines
+            .entry(w.key.clone())
+            .or_insert_with(|| task_lines(develop.get(&w.key)));
+        let lacking = w.tasks.iter().find(|t| !on.contains_key(*t)).cloned();
         // a line `develop` holds that names a make target only `staging` holds waits for the promotion of the hand-in that put it
         // there
         let why = match lacking {
             Some(t) => (staging_start(g.clone, &w.key, &w.tasks).is_none())
                 .then(|| wait(g.clone, &w.key, &t)),
             None => w.tasks.iter().find_map(|t| {
-                let line = task_line(on, t)?;
-                staged.wait(g.clone, &w.key, &w.tasks, &line)
+                let line = on.get(t)?;
+                staged.wait(g.clone, &w.key, &w.tasks, line)
             }),
         };
         match why {

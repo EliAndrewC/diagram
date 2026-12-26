@@ -282,3 +282,35 @@ fn the_2026_12_19_case_a_repair_named_as_the_incident_behind_a_line_is_no_eviden
     }
     drop(dir);
 }
+
+// Would catch: the pool's log parsed whole for the evidence, or read again for each pick of one walk, and an answer given from another walk.
+// The log emptied within a walk changes nothing it says, since it was read at its first ask.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.built_already_refused.
+#[test]
+fn a_walk_reads_the_repairs_answers_once_through_the_logs_kept_index() {
+    let (dir, root, _) = filed("brief-built-once");
+    let common = common_of(&root);
+    let lines = [
+        (
+            &"T07a".to_owned(),
+            "- [ ] T07a T07's rebuild (repair r341)".to_owned(),
+        ),
+        (&"T01".to_owned(), "- [ ] T01 its repair r9".to_owned()),
+    ];
+    let found = |i: usize| {
+        crate::builder_brief::built::found(&root, &common, "9001", &lines[i..=i], true)
+            .map(|(t, _)| t.to_owned())
+    };
+    let some = Some("T07a".to_owned());
+    let walk = l7r_queue::builder_queue::memo::Scope::begin();
+    assert_eq!([found(0), found(1)], [some.clone(), None]);
+    let index = std::fs::read_dir(common.join("l7r-cache")).unwrap();
+    let names = index.map(|e| e.unwrap().file_name().into_string().unwrap());
+    let kept = names.filter(|n| n.starts_with("kept-builder-pool.log-"));
+    assert_eq!(kept.count(), 1);
+    std::fs::write(common.join("builder-pool.log"), "").unwrap();
+    assert_eq!(found(0), some);
+    drop(walk);
+    assert_eq!(found(0), None);
+    drop(dir);
+}

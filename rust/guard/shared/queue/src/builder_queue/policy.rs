@@ -102,6 +102,7 @@ pub mod forms;
 pub mod kept;
 pub mod queued;
 pub mod run;
+pub mod sweep;
 pub(in crate::builder_queue) use run::feature_dir;
 pub mod unpromoted;
 // the class tags' reading, the lane crate's
@@ -675,6 +676,7 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed
             continue;
         };
         let (open, plan) = boxes(&dir, g.reads);
+        let marked = crate::builder_queue::perf::headings(&plan);
         // an unlisted task that cannot start is no pick: a feature a ruling holds names none, and a task a ruling holds by name, a
         // parked stage's, or one that waits (the set-down hook's own reading) is passed over
         let name = dir
@@ -689,7 +691,7 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed
         let holds = blocked::Holds::of(g, &key, &name, &open);
         for (k, (id, title)) in open.iter().enumerate() {
             let is_perf = perf.contains(&format!("{key} {id}"))
-                || crate::builder_queue::perf::performance(id, title, &plan);
+                || crate::builder_queue::perf::performance(id, title, &marked);
             let task = (key.as_str(), id.as_str());
             let closing = halves.contains_key(&task);
             let quiet = (names.get(key.as_str()).is_some_and(|l| l.contains(id))

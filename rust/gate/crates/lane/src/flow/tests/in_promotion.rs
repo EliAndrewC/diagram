@@ -14,7 +14,9 @@ use serde_json::{json, Value};
 
 use super::{World, SPEC, STAGING};
 use crate::dispatch::builder::SHELL;
-use crate::dispatch::run::{handouts, handouts_until, pick, with_beside_as, DISPATCHED, REFUSED};
+use crate::dispatch::run::{
+    dispatch_all, handouts, handouts_until, pick, with_beside_as, DISPATCHED, REFUSED,
+};
 use crate::dispatch::PROGRAM;
 use crate::log;
 use crate::supervised::Which;
@@ -198,6 +200,30 @@ fn a_brief_under_way_holds_no_other_start() {
     started.sort_unstable();
     assert_eq!(started, ["900 T01", "900 T02"]);
     assert!(p.moved(REFUSED).is_empty());
+}
+
+// Catches a sweep that ranks the open tasks again for each tree it fills: T01's brief takes its tree, and T02 is still picked from the
+// ranking T01 was. The next pick, outside the sweep, ranks afresh (S1751).
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_sweep_fills_both_trees_from_one_ranking() {
+    use l7r_queue::builder_queue::policy::kept::made;
+    let p = Promoting::new("flow-promo-one-ranking");
+    p.knob(BUILDER_COUNT, "2");
+    let since = "2026-12-25T05:00:00Z";
+    p.trees(&[("T01", since), ("", "")]);
+    let registry = p.w.common.join(builder_pool::FILE);
+    std::fs::copy(&registry, p.w.root.join("held-T01")).unwrap();
+    p.trees(&[("", ""), ("", "")]);
+    let (before, now) = (made(), utc_now());
+    let next = |back: &[String]| pick(&p.w.common, back, false);
+    let _ = dispatch_all(&p.w.common, &|k| p.env(k), (&now, 60.0), &next, 2);
+    let mut started = p.moved(DISPATCHED);
+    started.sort();
+    assert_eq!(started, ["900 T01", "900 T02"]);
+    assert_eq!(made() - before, 1);
+    let _ = next(&["900 T02".to_owned()]);
+    assert_eq!(made() - before, 2);
 }
 
 // Catches a runner that fills every free tree before it can go on as its new build, promotion waiting the while.

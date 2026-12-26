@@ -245,6 +245,7 @@
     "rust/guard/shared/queue/src/builder_queue/policy/tests/moved.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/on_main.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/parts.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/tests/reads_once.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/run.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/tick_only.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/unpromoted.rs",
@@ -1379,6 +1380,10 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/parts.rs",
       "rule": "TASK_TICK_BRANCH.done_on_develop"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/reads_once.rs",
+      "rule": "TASK_TICK_BRANCH.waits_read_develop"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/run.rs",

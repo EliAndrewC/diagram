@@ -1,5 +1,5 @@
 // WHY AN UNLISTED TASK CANNOT START, said by what holds it: a ruling naming it, its parked stage, or a wait, read by the set-down
-// hook's one reading (`readings::waits_on`).
+// hook's one reading (`readings::waits`).
 //
 // A TASK LEFT OPEN HOLDS ITS REST BY NO WAIT: a task whose placed hand-in says `Leaves open: T06 -> T27` ticks only once T27
 // closes ([`super::on_main::left`]), so T27's `after T06` (or `(waits: T06 lands)`) would hold each on the other for good. Such a
@@ -17,14 +17,12 @@ pub(super) struct Holds<'a> {
     clone: &'a Path,
     // The git common directory, through the layout resolver, so it is right for the coordinator's worktree too.
     pub(super) common: PathBuf,
-    // The feature's key and its directory's name.
-    key: &'a str,
+    // The feature's directory's name.
     name: &'a str,
-    open: &'a [(String, String)],
+    // The open boxes, indexed once for the feature, each rest told which tasks left open to it (the module's doc).
+    open: readings::Boxes<'a>,
     // The tasks a ruling holds by name.
     ruled: Vec<String>,
-    // The tasks left open, by name ([`super::Ground::left`]).
-    left: &'a BTreeMap<String, Left>,
 }
 
 impl<'a> Holds<'a> {
@@ -38,11 +36,9 @@ impl<'a> Holds<'a> {
         Self {
             clone: g.clone,
             common: crate::builder_queue::common_of(g.clone),
-            key,
             name,
-            open,
+            open: readings::Boxes::of(open).less(|o| rests(&g.left, &format!("{key} {o}")), key),
             ruled: readings::holds::named(g.clone, name),
-            left: &g.left,
         }
     }
 
@@ -56,14 +52,7 @@ impl<'a> Holds<'a> {
         if let Some(why) = ruled_or_parked(self.clone, &self.common, &self.ruled, (id, title)) {
             return Some(why);
         }
-        let me = format!("{} {id}", self.key);
-        let boxes: Vec<(String, String)> = self
-            .open
-            .iter()
-            .filter(|(o, _)| !rests(self.left, &format!("{} {o}", self.key)).contains(&me))
-            .cloned()
-            .collect();
-        readings::waits_on(self.clone, self.name, &boxes, (id, title), lands)
+        readings::waits(self.clone, self.name, &self.open, (id, title), lands)
             .ok()
             .flatten()
             .map(|on| format!("it waits on {on}"))

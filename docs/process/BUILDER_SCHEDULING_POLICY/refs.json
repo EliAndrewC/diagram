@@ -343,6 +343,7 @@
     "rust/guard/shared/queue/src/builder_queue/policy/tests/left_rest.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/measurement.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/parts.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/tests/reads_once.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/unpromoted.rs",
     "rust/guard/shared/queue/src/builder_queue/readings.rs",
     "rust/guard/shared/queue/src/builder_queue/remember.rs",
@@ -3497,6 +3498,10 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/parts.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/reads_once.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.one_ranking"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/unpromoted.rs",

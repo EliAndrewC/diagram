@@ -112,34 +112,23 @@ const GM_ANSWER: &str = "the GM's answer to a question naming it";
 // all ask this one reading, so none names a task that another would not start. `boxes` are the feature's open boxes; the event log
 // is read only for a clause that names a day after a landing.
 // PROCESS: SESSION_SET_DOWN_CHECKED.waiting_unnamed
-fn waits(
+pub(super) fn waits(
     root: &Path,
     feature: &str,
-    boxes: &[(String, String)],
+    boxes: &Boxes<'_>,
     (id, title): (&str, &str),
     lands: &mut Lands,
 ) -> Result<Option<String>, String> {
-    let open = |t: &str| boxes.iter().any(|(o, _)| o == t);
     let mut on: Vec<&str> = AFTER
         .captures_iter(title)
         .map_while(Result::ok)
         .filter_map(|c| c.get(1).map(|m| m.as_str()))
-        .filter(|t| open(t))
+        .filter(|t| boxes.open(t, id))
         .collect();
-    // the plain words are looked for first, for speed: the regex would run over every other open box for each task, and a line
-    // without the words cannot match it
-    let before = boxes.iter().filter(|(o, t)| {
-        o != id
-            && t.contains("lands before ")
-            && BEFORE
-                .captures_iter(t)
-                .map_while(Result::ok)
-                .any(|c| &c[1] == id)
-    });
-    on.extend(before.map(|(o, _)| o.as_str()));
+    on.extend(boxes.before(id));
     let clause = landing(title);
     if let Some((_, named)) = &clause {
-        on.extend(boxes.iter().map(|(o, _)| o.as_str()).filter(|o| named(o)));
+        on.extend(boxes.others(id).filter(|o| named(o)));
     }
     let outside: Vec<&str> = task_view::waits_outside(title)
         .into_iter()
@@ -189,7 +178,7 @@ pub fn waits_on(
     task: (&str, &str),
     lands: &mut Lands,
 ) -> Result<Option<String>, String> {
-    waits(root, feature, boxes, task, lands)
+    waits(root, feature, &Boxes::of(boxes), task, lands)
 }
 
 // The feature's open boxes, the GM's review box left out.
@@ -474,11 +463,7 @@ fn open_where(
             read(&plan_path)?;
             l7r_records::features::archive::plan_parts::full(&spec_dir)
         };
-        let headings: String = plan
-            .lines()
-            .filter(|l| l.starts_with("### ") && l.contains(" Performance checklist"))
-            .flat_map(|l| [l, "\n"])
-            .collect();
+        let headings = crate::builder_queue::perf::headings(&plan);
         for (id, title) in boxes {
             let class = if perf {
                 performance(&id, &title, &headings)
@@ -504,13 +489,22 @@ fn open_where(
 // Whether a task waits on the GM's answer, so that it is not named as the next to start: an open question of his list names it
 // ([`l7r_records::gm_questions::Question::asks`]). Once the question is closed, the task can start.
 fn asks_the_gm(root: &Path, feature: &str, id: &str) -> bool {
+    let open = crate::builder_queue::memo::kept("gm open", root, || {
+        std::rc::Rc::new(l7r_records::gm_questions::open(root))
+    });
+    if open.is_empty() {
+        return false;
+    }
     let key = l7r_text::names::key_of(feature);
     let moves = l7r_records::features::moved::moves(root);
-    l7r_records::gm_questions::open(root)
-        .iter()
-        .any(|q| q.asks_ever(&moves, &key, id))
+    let names = l7r_records::features::moved::ids(&moves, &key, id);
+    open.iter().any(|q| names.iter().any(|(f, t)| q.asks(f, t)))
 }
 
+mod boxes;
+pub(super) use boxes::Boxes;
+#[cfg(test)]
+pub(super) use boxes::READ as BOX_LINES_READ;
 mod day;
 use day::within_day;
 pub use day::{day_after_waits, until_waits};

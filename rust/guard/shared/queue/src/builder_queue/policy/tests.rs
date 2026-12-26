@@ -11,7 +11,7 @@ fn put(path: &Path, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-fn tree(path: &str, feature: &str, tasks: &[&str]) -> Tree {
+pub(super) fn tree(path: &str, feature: &str, tasks: &[&str]) -> Tree {
     Tree {
         tree: PathBuf::from(path),
         feature: feature.to_owned(),
@@ -35,7 +35,7 @@ fn work(key: &str, task: &str, source: Source, perf: bool, bugfix: bool) -> Work
     }
 }
 
-fn names(r: &[Ranked]) -> Vec<String> {
+pub(super) fn names(r: &[Ranked]) -> Vec<String> {
     r.iter().map(|r| r.work.name()).collect()
 }
 
@@ -342,6 +342,26 @@ fn world(tag: &str, policy: &str) -> (TempDir, PathBuf) {
     if !policy.is_empty() {
         record(&clone, policy);
     }
+    (dir, clone)
+}
+
+// The world with its repair answered and five tasks of 462: T1 and T2 name one crate, T3 another, T4 and T5 queue entries over one file.
+pub(super) fn sweep_world() -> (TempDir, PathBuf) {
+    let (dir, clone) = world("sweep", &format!("462 all{WORDS}\n"));
+    answered(&clone);
+    let of = clone.join("specs/462-efficiency-backlog");
+    put(
+        &of.join("tasks.md"),
+        "- [ ] T1 rust/guard/shared/lane/src/a.rs\n- [ ] T2 rust/guard/shared/lane/src/b.rs\n- [ ] T3 rust/guard/shared/text/src/c.rs\n- [ ] T4 one\n- [ ] T5 two\n",
+    );
+    put(
+        &of.join("queue.txt"),
+        "T4 fix crates=- files=docs/a.md\nT5 fix crates=- files=docs/a.md\n",
+    );
+    put(
+        &clone.join("specs/461-landing-lane/tasks.md"),
+        "- [x] T09 landed\n",
+    );
     (dir, clone)
 }
 
@@ -762,6 +782,8 @@ mod early;
 mod measurement;
 // a rolled-over tasks.md's parts read by the ranking's preload, no git start a part
 mod parts;
+
+mod reads_once;
 
 // The BLOCKING class - a box tagged `[blocking]` (make task-add BLOCKING=1) - ranks above every class the record names (`class
 // none` too), only `[detection]` standing before it, and across every feature and form; the record cannot name it, since such a

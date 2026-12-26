@@ -4,7 +4,7 @@
 //
 // The picks stay one at a time, on the sweep's own thread, and the next is made only once the last one's brief holds its tree or has
 // ended. So each pick is walked over a registry that shows every tree taken before it: the builders' count is not passed, and no task
-// starts beside one whose crates it overlaps. What a brief does past its take, and the launch, go on beside the next pick, each on a
+// starts beside one whose crates it overlaps, though the open tasks are ranked once for the sweep (`policy::sweep`). What a brief does past its take, and the launch, go on beside the next pick, each on a
 // thread of its own, at most [`STARTS`] at once.
 // PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 
@@ -98,6 +98,8 @@ pub fn dispatch_all(
         made: Vec::new(),
         refused: false,
     };
+    // every place is filled from the one ranking the first pick makes
+    let _one = l7r_queue::builder_queue::policy::sweep::Sweep::begin();
     std::thread::scope(|s| {
         let (ended, ends) = channel::<End>();
         for _ in 0..most {

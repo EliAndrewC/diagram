@@ -146,6 +146,10 @@
       "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
     },
     {
+      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/reads_once.rs",
+      "why": "how often the ranking reads a task's line, the scheduling policy's; no rule of the brief speaks of it"
+    },
+    {
       "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/benefit.rs",
       "why": "the queue's ranking, waits and holds, the scheduling policy's and the pool's rules; what it shares with the brief is asserted where cited"
     },

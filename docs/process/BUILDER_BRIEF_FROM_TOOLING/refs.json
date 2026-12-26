@@ -640,6 +640,10 @@
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/reads_once.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
       "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/run.rs"
     },
     {

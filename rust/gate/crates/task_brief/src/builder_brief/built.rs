@@ -25,6 +25,10 @@
 //   being mended would otherwise be refused, its words older than the hand-in. `fix r<n>` still counts there.
 
 use std::path::Path;
+use std::rc::Rc;
+use std::sync::Arc;
+
+use l7r_queue::builder_queue::memo;
 
 use crate::git;
 
@@ -280,13 +284,32 @@ pub fn found<'a>(
     lines: &'a [(&String, String)],
     staged: bool,
 ) -> Option<(&'a str, String)> {
-    let named = |l: &str| !own_repairs(l).is_empty() || !after(l, "key", &key_id).is_empty();
-    if !lines.iter().any(|(_, l)| named(l)) {
+    let any = |named: &dyn Fn(&str) -> bool| lines.iter().any(|(_, l)| named(l));
+    let repairs = any(&|l| !own_repairs(l).is_empty());
+    let keyed = any(&|l| !after(l, "key", &key_id).is_empty());
+    if !repairs && !keyed {
         return None;
     }
-    // shared and not copied: the lane's runner asks this of each pick it offers
-    let pool = l7r_lane::lane_log::tail::rows(&common.join(l7r_text::names::POOL_LOG));
-    let keys = passed(clone, staged);
+    // Each read is made only for a line that asks it, and once for a walk over many picks ([`memo`]). The log's lines come through its kept
+    // index: parsed whole, its 50 MB were 1.5 s of `make builder-next` (2026-12-25).
+    let pool = if repairs {
+        memo::kept("repair answers", common, || {
+            let log = common.join(l7r_text::names::POOL_LOG);
+            l7r_lane::lane_log::kept::rows_kept(&log, common, &["\"repair_of\""])
+        })
+    } else {
+        Arc::default()
+    };
+    let keys = if keyed {
+        let what = if staged {
+            "keys at staging"
+        } else {
+            "keys passed"
+        };
+        memo::kept(what, clone, || Rc::new(passed(clone, staged)))
+    } else {
+        Rc::default()
+    };
     let at = Reads {
         on: &|c| on_branch(clone, c),
         touched: &|c| touched_by(clone, c),

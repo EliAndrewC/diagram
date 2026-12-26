@@ -20,6 +20,7 @@
 // A task moved from another feature is one task under every id it has had ([`now`]): its commit may name the old one, its line the new.
 // A dependency that none of these says is not seen.
 
+use std::collections::HashMap;
 use std::path::Path;
 
 use super::facts::git_ok;
@@ -35,13 +36,26 @@ pub const DEVELOP: &str = "refs/heads/develop";
 #[must_use]
 pub fn task_line(all: &str, task: &str) -> Option<String> {
     all.lines()
-        .find(|l| {
-            let rest = l.trim_start().strip_prefix("- [");
-            rest.and_then(|r| r.get(3..))
-                .and_then(|r| r.split_whitespace().next())
-                == Some(task)
-        })
+        .find(|l| task_of(l) == Some(task))
         .map(str::to_owned)
+}
+
+// The task a box line is of.
+fn task_of(line: &str) -> Option<&str> {
+    let rest = line.trim_start().strip_prefix("- [")?;
+    rest.get(3..)?.split_whitespace().next()
+}
+
+// [`task_line`] of every task of `all`, by its id, for a reader that asks many: each asking apart searches the whole text again.
+#[must_use]
+pub fn task_lines(all: &str) -> HashMap<String, String> {
+    let mut out = HashMap::new();
+    for l in all.lines() {
+        if let Some(t) = task_of(l) {
+            out.entry(t.to_owned()).or_insert_with(|| l.to_owned());
+        }
+    }
+    out
 }
 
 // Whether `git merge-base --is-ancestor a b` holds in `clone`.

@@ -399,3 +399,16 @@ fn a_prioritized_task_starts_at_staging_and_one_not_among_the_first_does_not() {
     assert!(first, "{why}");
     assert_eq!(start("T02"), None);
 }
+
+// Would catch: a line indexed under another task than the one that asks for it alone, or the last of two in place of the first.
+// Asserts WORK_COMPARED_WITH_DEVELOP.staging_start.
+#[test]
+fn every_task_s_line_read_at_once_is_the_line_each_is_given_alone() {
+    let all = "# T9\n- [ ] T1 one\n  - [x] S2 two\n- [ ] T1 again\n- [\nT3 no box\n- [ ]\n";
+    let lines = task_lines(all);
+    let ids = ["T1", "S2", "T3", "T9"];
+    let each = ids.map(|t| task_line(all, t));
+    assert_eq!(ids.map(|t| lines.get(t).cloned()), each);
+    assert_eq!(each[0].as_deref(), Some("- [ ] T1 one"));
+    assert_eq!(lines.len(), 2);
+}
