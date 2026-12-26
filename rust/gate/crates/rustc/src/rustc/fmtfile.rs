@@ -16,6 +16,9 @@ use std::sync::{LazyLock, Mutex, PoisonError};
 use fancy_regex::Regex;
 use l7r_gate_core::record::repo::cat_blobs;
 
+pub(super) mod known;
+use known::Known;
+
 use super::{assertline, cover, own_writes, phase, re, World};
 use crate::Reply;
 
@@ -90,15 +93,15 @@ fn owner(root: &Path, file: &Path) -> Result<(PathBuf, String), String> {
     }
 }
 
-// rustfmt over `text` on its standard input, from `dir`: its output, or its words where it failed.
-fn rustfmt(world: &World, dir: &Path, edition: &str, text: &str) -> Result<String, String> {
+// rustfmt with `words`, `text` on its standard input, from `dir`: its output, or its words where it failed.
+fn rustfmt(world: &World, dir: &Path, words: &[&str], text: &str) -> Result<String, String> {
     let exe = rustfmt_exe(&world.path_dir);
     // a test's fake rustfmt answers here, nothing started; no other build asks
     #[cfg(test)]
     if let Some(ran) = super::tests::fakes::answer(
         Some(dir),
         &exe,
-        &["--edition".to_owned(), edition.to_owned()],
+        &words.iter().map(|w| (*w).to_owned()).collect::<Vec<_>>(),
         &std::collections::BTreeMap::new(),
         text,
     ) {
@@ -109,7 +112,7 @@ fn rustfmt(world: &World, dir: &Path, edition: &str, text: &str) -> Result<Strin
         };
     }
     let spawned = Command::new(exe)
-        .args(["--edition", edition])
+        .args(words)
         .current_dir(dir)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -134,6 +137,26 @@ fn rustfmt(world: &World, dir: &Path, edition: &str, text: &str) -> Result<Strin
     }
 }
 
+// What rustfmt makes of `text`, and whether that was `known`: such a text is given back as it is, and no rustfmt started. One that
+// rustfmt now leaves as it was is kept.
+fn answer(
+    world: &World,
+    known: Option<&Known>,
+    dir: &Path,
+    edition: &str,
+    text: &str,
+) -> (Result<String, String>, bool) {
+    let line = known.and_then(|k| Some((k, k.line(world, dir, edition, text)?)));
+    if line.as_ref().is_some_and(|(k, line)| k.has(line)) {
+        return (Ok(text.to_owned()), true);
+    }
+    let got = rustfmt(world, dir, &["--edition", edition], text);
+    if let (Some((k, line)), true) = (line, got.as_ref().is_ok_and(|g| g == text)) {
+        k.keep(line);
+    }
+    (got, false)
+}
+
 // PROCESS: COVERAGE_FLOOR_FULL.unrun_message_named
 // One file formatted, or checked: its line for the reply, and whether it failed. `base` is the text against which an assert's message on
 // a line of its own is judged new. With none it is the text before the format pass, so what the pass made is named; the builder's
@@ -143,6 +166,7 @@ fn one(
     named: &str,
     check: bool,
     base: Option<&str>,
+    known: Option<&Known>,
 ) -> Result<(String, bool), String> {
     let file = world.root.join(named);
     let shown = file
@@ -160,7 +184,7 @@ fn one(
     let text = std::fs::read_to_string(&file).map_err(|e| format!("{named}: {e}"))?;
     let began = std::time::SystemTime::now();
     let dir = file.parent().unwrap_or(&world.root);
-    let got = rustfmt(world, dir, &edition, &text);
+    let (got, stood) = answer(world, known, dir, &edition, &text);
     let changes = got.as_ref().is_ok_and(|g| *g != text);
     // an assert's message on a line of its own is named here, where it is written: one the pass made, or, given a base, one the tree
     // made, even where rustfmt left the file as it was
@@ -175,7 +199,10 @@ fn one(
         _ => Vec::new(),
     };
     let failed = got.is_err() || (check && changes) || !made.is_empty();
-    phase::wrote(world, "format", &[&manifest], began, i32::from(failed));
+    // a text known to be formatted ran nothing, so it has no line but for what is red in it
+    if failed || !stood {
+        phase::wrote(world, "format", &[&manifest], began, i32::from(failed));
+    }
     Ok(match got {
         Err(words) => (format!("rust-checks: format FAILED on {shown}\n{words}"), true),
         Ok(_) if !changes && made.is_empty() => (format!("rust-checks: format on {shown}: already formatted\n"), false),
@@ -235,7 +262,7 @@ pub(super) fn format_files(world: &World, args: &[String]) -> Reply {
             met.insert(std::fs::canonicalize(&at).unwrap_or(at))
         })
         .collect();
-    for ran in at_once(files, |named| one(world, named, check, None)) {
+    for ran in at_once(files, |named| one(world, named, check, None, None)) {
         match ran {
             Err(why) => return usage(&why),
             Ok((line, false)) => stdout.push_str(&line),
@@ -282,6 +309,8 @@ fn head_texts(root: &Path, files: &[String]) -> Vec<String> {
 // What stays red is what a format cannot mend: a file rustfmt cannot read, and an assert's message on a line of its own that HEAD did
 // not have, whether the pass put it there or the builder wrote it so, since the landing's coverage run would refuse it
 // (`assertline.rs`). `format --check` is the landing tier's.
+//
+// A text rustfmt has left as it was is not given to it again (`fmtfile/known.rs`), and the line says how many were known.
 pub(super) fn format_changed(world: &World, args: &[String]) -> Reply {
     let mut crates: Vec<String> = Vec::new();
     let mut rest = args.iter().skip(1).filter(|a| *a != CHANGED);
@@ -296,12 +325,13 @@ pub(super) fn format_changed(world: &World, args: &[String]) -> Reply {
     }
     let files = changed_files(&world.root, &crates);
     let (mut rewrote, mut stderr) = (Vec::new(), String::new());
+    let known = (!files.is_empty()).then(|| Known::of(world)).flatten();
     own_writes::own(world, || {
         // against the file as HEAD holds it: a message HEAD already had is no message this tree wrote
         let heads = head_texts(&world.root, &files);
         let jobs = files.iter().zip(heads).collect();
         let ran = at_once(jobs, |(named, head): (&String, String)| {
-            one(world, named, false, Some(&head))
+            one(world, named, false, Some(&head), known.as_ref())
         });
         for (named, ran) in files.iter().zip(ran) {
             match ran {
@@ -316,6 +346,12 @@ pub(super) fn format_changed(world: &World, args: &[String]) -> Reply {
             }
         }
     });
+    let stood = known.map_or(0, Known::close);
+    let stood = if stood > 0 {
+        format!("{stood} known as formatted, ")
+    } else {
+        String::new()
+    };
     let said = if rewrote.is_empty() {
         "nothing to rewrite".to_owned()
     } else {
@@ -323,7 +359,7 @@ pub(super) fn format_changed(world: &World, args: &[String]) -> Reply {
     };
     Reply {
         stdout: format!(
-            "rust-checks: format --changed over {}: {} changed Rust file(s), {said}\n",
+            "rust-checks: format --changed over {}: {} changed Rust file(s), {stood}{said}\n",
             crates.join(" "),
             files.len()
         ),

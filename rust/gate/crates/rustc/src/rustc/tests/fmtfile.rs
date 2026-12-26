@@ -10,6 +10,7 @@ use super::{dispatch, two_crates, world_with};
 use crate::rustc::World;
 
 pub(super) mod e2e;
+mod known;
 
 fn rustfmt_calls(world: &World) -> Vec<String> {
     std::fs::read_to_string(world.path_dir.join("rustfmt-calls"))
@@ -423,7 +424,10 @@ fn many_files_are_formatted_side_by_side_eight_at_most_and_answered_in_order() {
     // how many run now, and the most that ever did
     let running = Arc::new((Mutex::new((0_usize, 0_usize)), Condvar::new()));
     let seen = Arc::clone(&running);
-    give(&exe, move |_| {
+    give(&exe, move |c| {
+        if c.line() == "--version" {
+            return says(0, "");
+        }
         let (count, came) = &*seen;
         let mut now = count.lock().unwrap();
         now.0 += 1;

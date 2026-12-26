@@ -193,13 +193,18 @@ fn is_place(arg: &str) -> bool {
 }
 
 // Every assert message in `text` that no passing test runs.
+// Blanking a text is the dear part, so one that names no assert is not blanked.
 pub(super) fn scan(text: &str) -> Vec<Hit> {
+    if !MACROS.iter().any(|(name, _)| text.contains(name)) {
+        return Vec::new();
+    }
     let m = masked(text);
     let out_ranges = compiled_out(&m);
     // a line's number is the count of the pieces the newlines before it cut
     let line = |at: usize| text.as_bytes()[..at].split(|c| *c == b'\n').count();
     let mut hits: Vec<Hit> = Vec::new();
-    for at in 0..m.len() {
+    // each macro's name opens so, and what is blanked is only ever a space
+    for (at, _) in text.match_indices("assert") {
         let after_word = at == 0 || !(m[at - 1].is_ascii_alphanumeric() || m[at - 1] == b'_');
         let Some(&(mac, first)) = MACROS
             .iter()
@@ -237,12 +242,16 @@ pub(super) fn scan(text: &str) -> Vec<Hit> {
 
 // The hits in `after` that `before` did not hold: those the format pass made, each known by its macro and words.
 pub(super) fn created(before: &str, after: &str) -> Vec<Hit> {
+    let hits = scan(after);
+    if hits.is_empty() {
+        return hits;
+    }
     let mut had: BTreeMap<(&'static str, String), usize> = BTreeMap::new();
     for h in scan(before) {
         *had.entry((h.mac, h.text)).or_default() += 1;
     }
     let mut made = Vec::new();
-    for h in scan(after) {
+    for h in hits {
         match had.get_mut(&(h.mac, h.text.clone())) {
             Some(n) if *n > 0 => *n -= 1,
             _ => made.push(h),

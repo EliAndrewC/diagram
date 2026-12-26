@@ -27,6 +27,4 @@ Not taken:
   `rust-toolchain.toml`, and a wrong choice formats a file another way.
 - One rustfmt for many files: 100 paths took 1.1 to 1.6 s in one process. Given a path, rustfmt also formats every file that one declares as a `mod`, and the stable
   channel has no option against it.
-- Keeping which texts are already formatted, so that a second run skips them. It would save the processor time too. How many of a day's files are formatted again
-  unchanged was not measured, because the event log names no file. S1753
-  counts them and takes it from there.
+- Keeping which texts are already formatted, so that a second run skips them: taken since, by S1753 (`format-known-texts.md`).
