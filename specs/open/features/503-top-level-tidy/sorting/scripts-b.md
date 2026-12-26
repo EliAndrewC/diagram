@@ -50,7 +50,7 @@ Rust paths below are under `rust/gate/crates/` unless they say otherwise.
 | `scripts/measure/inline-census.sh` | `make inline-census`, by hand: 4 runs, the last 2026-11-12 | counted the Python left in the hook scripts, for feature 449's port; finished | **dead**, see below: T60. Carried out, 2026-12-25 |
 | `scripts/pages/page-session.sh` | `make page-session`, its suite | research pages worked in fresh sessions; wanted, a run log written on 2026-12-22 | needed |
 | `scripts/pages/pull-queue.sh` | its suite alone; nothing tells a session to run it | brought a finished research queue's commits back; now done by the queue's own end | **dead**, see below: T60. Carried out, 2026-12-25 |
-| `scripts/reviews/layout_carry.sh` | `sync-with-main.sh` twice, `make static`'s self-test step | moved old untracked files after feature 329's move of the project; finished | **dead**, see below: T60. Its calls went 2026-12-25; the file goes by T109 |
+| `scripts/reviews/layout_carry.sh` | `sync-with-main.sh` twice, `make static`'s self-test step | moved old untracked files after feature 329's move of the project; finished | **dead**, see below: T60. Carried out 2026-12-25: its calls by T60, the file, its folder and its row by T109 |
 
 ## Why each is dead or moves, and what goes with it
 
