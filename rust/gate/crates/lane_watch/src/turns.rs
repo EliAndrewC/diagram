@@ -31,6 +31,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_core::record::bundle::thousands;
 use l7r_gate_core::Reply;
+use l7r_lane::lane_wake::watchdog::NEWS;
 use l7r_lane_facts::{busy_day, knobs, shown};
 use serde_json::{json, Value};
 
@@ -56,12 +57,13 @@ const WAIT_S: f64 = 30.0;
 const DAYS: usize = 14;
 
 // What starts a turn, as the file names it, and as the table and the status line do.
-const CAUSES: [(&str, &str); 8] = [
+const CAUSES: [(&str, &str); 9] = [
     ("gm", "GM"),
     ("command", "commands"),
     ("agent", "agents"),
     ("hook", "hooks"),
     ("watchdog", "watchdog"),
+    ("news", "news"),
     ("session", "other sessions"),
     ("check", "own checks"),
     ("other", "other"),
@@ -126,11 +128,13 @@ fn cause(r: &Value) -> Option<&'static str> {
     (r["promptSource"] == "system").then_some("other")
 }
 
-// Which notice `said` is: a hook's that woke the session, the watchdog's told apart, or the end of an agent, whose id is `a` and 16
+// Which notice `said` is: a hook's that woke the session, the watchdog's told apart and, of those, the ones that bring the GM news, or the end of an agent, whose id is `a` and 16
 // digits, or of a background command.
 fn notified(said: &str) -> &'static str {
     if said.contains("<summary>Stop hook feedback</summary>") {
-        return if said.contains(": watchdog: ") {
+        return if said.contains(NEWS) {
+            "news"
+        } else if said.contains(": watchdog: ") {
             "watchdog"
         } else {
             "hook"
@@ -502,16 +506,21 @@ pub fn count(common: &Path, transcript: &Path, day: &Day) -> Result<(), String> 
 // The settings an ended day is held to, an hour's turns that the GM did not start and an hour's commands, and each where it does not read.
 // PROCESS: COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed
 const LINES: [(&str, usize); 2] = [
-    ("coordinator-wakes-hour", 12),
+    ("coordinator-wakes-hour", 4),
     ("coordinator-commands-hour", 80),
 ];
 
-// The turns of the day `d` that the GM did not start, its commands, and the hours it was at work; none for a day whose hours were never
+// The turns of the day `d` that neither the GM nor news for them started, its commands, and the hours it was at work; none for a day whose hours were never
 // counted.
 fn pace(d: &Value) -> Option<[u64; 3]> {
     let hours = d["hours"].as_object().filter(|h| !h.is_empty())?;
     let commands = hours.values().filter_map(Value::as_u64).sum();
-    Some([unasked(d), commands, hours.len() as u64])
+    let news = d["turns"]["news"].as_u64().unwrap_or(0);
+    Some([
+        unasked(d).saturating_sub(news),
+        commands,
+        hours.len() as u64,
+    ])
 }
 
 // Keeps the ended day `day` to be filed where it is past either of [`LINES`].
@@ -527,7 +536,7 @@ fn past(common: &Path, state: &Value, day: &str) -> Result<(), String> {
         return Ok(());
     }
     let said = format!(
-        "was woken {} times an hour without the GM and ran {} commands an hour (the lines: {most_wakes} and {most_commands})",
+        "was woken {} times an hour by neither the GM nor news for them and ran {} commands an hour (the lines: {most_wakes} and {most_commands})",
         rate(wakes, hours),
         rate(commands, hours)
     );

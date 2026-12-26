@@ -93,8 +93,10 @@ pub(super) fn stand_by(common: &Path, wait: f64, clock: Clock) -> bool {
         }
         (clock.pause)(STANDBY_POLL);
     }
+    // what went to the desk's helper woke nobody
     watchdog::lines(common)
-        .last()
+        .iter()
+        .rfind(|l| l[watchdog::DESK] != true)
         .is_some_and(|l| l["event"] == "wake")
 }
 

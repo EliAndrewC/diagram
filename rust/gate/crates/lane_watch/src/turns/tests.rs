@@ -208,7 +208,7 @@ fn the_command_prints_a_row_a_day() {
     assert!(said.contains("\nturns the GM did not start, 2026-12-23: 301, - of them showed the GM a text (- words in all), - texts held back\n"));
     assert_eq!(rows[1][..4], ["2026-12-22", "300", "0", "300"]);
     // a day whose words and lines were never counted
-    assert_eq!(rows[1][10..], ["255,000,000", "-", "-"]);
+    assert_eq!(rows[1][11..], ["255,000,000", "-", "-"]);
     assert_eq!(rows[2][..2], ["2026-12-23", "301"]);
     assert!(said.lines().nth(2).unwrap().ends_with("  over 300"));
     assert_eq!(rows[3][..3], ["2026-12-24", "1", "1"]);
@@ -224,6 +224,7 @@ fn the_command_prints_a_row_a_day() {
         "41",
         "0",
         "2",
+        "0",
         "0",
         "0",
         "0",
@@ -566,6 +567,10 @@ fn an_ended_day_past_either_line_waits_to_be_filed() {
         let mut ran = reply("r1", 5);
         ran["message"]["content"] = json!(vec![json!({"type": "tool_use", "id": "u"}); calls]);
         let mut all = vec![wake(); wakes];
+        // a wake that brings the GM news is held against no line
+        let news =
+            "<summary>Stop hook feedback</summary> \"Stop\": watchdog: news for the GM: it is live";
+        all.push(on(notice(news), "2026-12-24T12:10:00Z"));
         all.push(on(typed(), "2026-12-24T12:30:00Z"));
         all.push(on(ran, "2026-12-24T13:00:00Z"));
         put(&t, &all);
@@ -577,18 +582,18 @@ fn an_ended_day_past_either_line_waits_to_be_filed() {
         count(&d, &t, &local).unwrap();
         busy_day::waiting(&d)
     };
-    // two hours at work: 24 wakes and 160 commands stand at the lines
-    assert_eq!(ended("turns-pace-at", 24, 160), None);
-    let [day, said, figures] = ended("turns-pace-wakes", 25, 3).unwrap();
+    // two hours at work: 8 wakes and 160 commands stand at the lines
+    assert_eq!(ended("turns-pace-at", 8, 160), None);
+    let [day, said, figures] = ended("turns-pace-wakes", 9, 3).unwrap();
     assert_eq!(day, "2026-12-24");
-    assert_eq!(said, "was woken 12.5 times an hour without the GM and ran 1.5 commands an hour (the lines: 12 and 80)");
+    assert_eq!(said, "was woken 4.5 times an hour by neither the GM nor news for them and ran 1.5 commands an hour (the lines: 4 and 80)");
     let rows: Vec<Vec<&str>> = figures
         .lines()
         .map(|l| l.split_whitespace().collect())
         .collect();
     assert_eq!(
         rows[2][..8],
-        ["2026-12-24", "2", "25", "12.5", "3", "1.5", "1", "25"]
+        ["2026-12-24", "2", "9", "4.5", "3", "1.5", "1", "9"]
     );
     let [_, said, _] = ended("turns-pace-commands", 1, 161).unwrap();
     assert!(said.contains("ran 80.5 commands an hour"), "{said}");

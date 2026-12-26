@@ -160,28 +160,6 @@
 - **Rejected**: silencing it: a stop forgotten while the lane runs is as silent as the outage (T36's plan review).
 - **Reopens**: the watchdog down past 10 minutes while the lane ran, unsaid; or an idle coordinator that slept on a stand-in's line.
 
-## A free tree the runner fills: the session woken at once, or past a bound (2026-12-20, 497 T16)
-
-- **Weighed**: a wake at the first check that finds a free tree's pick, against one only once the lane's runner, where it hands the
-  work out, has had the tree 10 minutes with no brief under way.
-- **Rejected**: at once: on 2026-12-19 from about 19:46Z to 20:10Z it woke the session for four tasks the runner was briefing or briefed
-  within about two minutes (495 T40, 495 T41, 497 T08, 489 T66), held only by the tree's ending builder.
-- **Taken**: the bound, in `watchdog_idle_wake`, 10 minutes, a GUESS: in the week to 2026-12-20T08:20Z 538 of 844 gaps between two
-  builders of one tree ended within it, and 85 of 94 wakes naming a pick were followed by a tree taken within it. The lane's line
-  that a brief of the runner's was refused waits the same bound.
-- **Reopens**: a tree that stood free past the bound with work ready and no wake, or such wakes again for trees the runner fills.
-
-## The soft cap's pause: every Stop held, or the turn ended quietly (2026-12-20, 499 T23)
-
-- **Weighed**: the Stop rules and the owed list's line holding under a soft cap's pause as under the GM's own, against both
-  quiet while it stands.
-- **Rejected**: holding: on 2026-12-20 from 16:48Z, `make pool-pause SOFT_CAP=1` standing and the session told to wind down, each Stop asked
-  for `make watchdog` over an open batch and named the stalled lane (a `LANE_WAIT_OK` line each turn), and the owed list named the same due
-  rows at each Stop and each prompt.
-- **Taken**: under a soft cap's pause the lane rule is not asked, and a due item is named once, marked with the pause's time;
-  both return when it lifts. The GM's own pause holds as before.
-- **Reopens**: work owed under a soft cap's pause that no layer woke the session for once it lifted.
-
 ## Promotion with nothing in test: said late, or by the watchdog (2026-12-24, the GM's ask of about 1:35 PM ET, in no task; the commit that adds this entry)
 
 - **Weighed**: the lane-wait's line for a frozen tier with a shorter bound, against a finding of the watchdog on a clock of its own.
@@ -219,3 +197,15 @@
 - **Rejected**: the runner repeating its own work unseen (the disk sweep, a research place, its restart): the line says that it failed.
 - **Taken**: `filing_wakes_nobody`, by the way a busy day is filed (`COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed`).
 - **Reopens**: another line that is only ever answered by its command, or a filing left waiting a day.
+
+## What would wake the session goes to a helper first (2026-12-26, S1844)
+
+- **Measurements**: 21.5 turns an hour that the GM did not start on 2026-12-25. 188 of the 228 ends of commands and agents were of ones launched in such a
+  turn. Of 29 watchdog wakes spread over the day, 4 needed the session (method and the other sources: S1844's section).
+- **Weighed**: fewer kinds of wake, each mended at its source; a lower rate, wakes held and joined; or the work done elsewhere.
+- **Rejected**: source by source: seven tasks had done so by that evening, and 13 an hour were left. Held and joined: a true finding would wait.
+- **Weighed**: one helper at a time, or one for each arrival.
+- **Rejected**: one at a time: 103 of the day's 206 wakes came within 5 minutes of the one before, and would have waited.
+- **Rejected**: every builder told to write to the desk, not the session: in the week to 2026-12-26, 3 of 2,297 builders wrote to it unasked (S1844's repair).
+- **Taken**: `desk_answers_first`.
+- **Reopens**: news a helper kept to itself, or over 4 wakes an hour besides news (`docs/process/audits/session-desk.md`).

@@ -154,7 +154,8 @@ pub fn review(at: At<'_>, program: &str, (lines, d): (&[Value], &Value)) -> resu
 }
 
 // The command that starts the defined agent `agent` headless on `prompt` in `tree`, as every lane session runs.
-pub(super) fn agent_command(
+#[must_use]
+pub fn agent_command(
     at: At<'_>,
     tree: &Path,
     (program, agent): (&str, &str),

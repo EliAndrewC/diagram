@@ -2,8 +2,16 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": ".claude/agents/session-desk.md",
+      "citation": "<!-- PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first -->"
+    },
+    {
       "file": ".claude/agents/tier-cycle.md",
       "citation": "<!-- PROCESS: COORDINATOR_KEPT_AWAKE.owed_dispatch_stop -->"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first"
     },
     {
       "file": "Makefile",
@@ -160,6 +168,14 @@
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/apart.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/desk.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/desk.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/filing.rs",
@@ -583,6 +599,10 @@
     },
     {
       "file": "rust/guard/shared/lane/src/lane_wake/watchdog.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/lane_wake/watchdog.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
     },
     {
@@ -659,6 +679,7 @@
     }
   ],
   "named_by": [
+    ".claude/agents/session-desk.md",
     ".claude/agents/tier-cycle.md",
     ".settings/tested-behaviors-baseline.jsonl",
     "CLAUDE.md",
@@ -741,6 +762,7 @@
     "docs/process/audits/citation-trials.md",
     "docs/process/audits/lane-promotion-heartbeat.md",
     "docs/process/audits/run-dispatch.md",
+    "docs/process/audits/session-desk.md",
     "docs/process/audits/slow-run-flags.md",
     "docs/process/audits/status-segment-kept.md",
     "docs/process/claims-blocks.json",
@@ -760,6 +782,7 @@
     "docs/records/review-ledger/2026-12-149.md",
     "docs/records/review-ledger/2026-12-150.md",
     "docs/records/review-ledger/2026-12-33.md",
+    "rust/gate/crates/lane/src/flow/tests/desk.rs",
     "rust/gate/crates/lane/src/flow/tests/watched.rs",
     "rust/gate/crates/lane/src/quiet_job.rs",
     "rust/gate/crates/lane/src/quiet_job/tests.rs",
@@ -788,6 +811,8 @@
     "rust/gate/crates/lane_watch/src/watchdog.rs",
     "rust/gate/crates/lane_watch/src/watchdog/apart.rs",
     "rust/gate/crates/lane_watch/src/watchdog/apart/tests.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/desk.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/desk/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/filing.rs",
     "rust/gate/crates/lane_watch/src/watchdog/find.rs",
     "rust/gate/crates/lane_watch/src/watchdog/find/tests.rs",
@@ -895,6 +920,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "docs/process/audits/session-desk.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "docs/process/audits/slow-run-flags.md"
     },
     {
@@ -919,27 +948,11 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "489 T66"
+      "name": "S1844"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "489 T99"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "495 T40"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "495 T41"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "497 T08"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "497 T16"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -952,10 +965,6 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "498 T36"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "499 T23"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -1294,6 +1303,30 @@
       "name": "S1832"
     },
     {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/06.md",
+      "name": "489 T66"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/06.md",
+      "name": "495 T40"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/06.md",
+      "name": "495 T41"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/06.md",
+      "name": "497 T08"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/06.md",
+      "name": "497 T16"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/06.md",
+      "name": "499 T23"
+    },
+    {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "rust/gate/crates/lane_batch/src/run/declines.rs"
     },
@@ -1596,12 +1629,20 @@
   ],
   "rules": [
     {
+      "file": ".claude/agents/session-desk.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.desk_answers_first"
+    },
+    {
       "file": ".claude/agents/tier-cycle.md",
       "rule": "COORDINATOR_KEPT_AWAKE.owed_dispatch_stop"
     },
     {
       "file": "CLAUDE.md",
       "rule": "COORDINATOR_KEPT_AWAKE.quiet_job"
+    },
+    {
+      "file": "Makefile",
+      "rule": "COORDINATOR_KEPT_AWAKE.desk_answers_first"
     },
     {
       "file": "Makefile",
@@ -1728,6 +1769,10 @@
       "rule": "COORDINATOR_KEPT_AWAKE.promotion_idle"
     },
     {
+      "file": "docs/process/audits/session-desk.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.desk_answers_first"
+    },
+    {
       "file": "docs/process/claims-blocks.json",
       "rule": "COORDINATOR_KEPT_AWAKE.coordinator_alone"
     },
@@ -1790,6 +1835,10 @@
     {
       "file": "docs/records/measurements/2026-12-25/citation-trials/STALLED_SESSION_MARKED.md",
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/desk.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.desk_answers_first"
     },
     {
       "file": "rust/gate/crates/lane/src/flow/tests/watched.rs",
@@ -1918,6 +1967,14 @@
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/apart/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/desk.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.desk_answers_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/desk/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.desk_answers_first"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/filing.rs",
@@ -2394,6 +2451,10 @@
     {
       "file": "rust/guard/shared/lane/src/lane_wake/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.woken_only_to_act"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/lane_wake/watchdog.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.desk_answers_first"
     },
     {
       "file": "rust/guard/shared/lane/src/lane_wake/watchdog.rs",

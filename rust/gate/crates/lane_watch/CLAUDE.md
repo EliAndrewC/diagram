@@ -26,6 +26,7 @@
 |  | `watchdog/hooks/runs.rs`: how often each hook ran in the last day, from the event logs |  |
 |  | `watchdog/hooks/stall.rs`: a moment the machine stood still, told by the sampler's pressure: its record and its count |  |
 |  | `watchdog/guard.rs`: the watchdog's guard gone (the guard itself is `l7r_lane::lane_wake::watchdog::guard`); `restart.rs` `make watchdog-restart` |  |
+|  | `watchdog/desk.rs`: what goes to a helper in place of waking the session, and what of its report wakes it; `make desk` |  |
 |  | `watchdog/judge.rs`: `make watchdog-report` |  |
 |  | `turns.rs`: the session's turns counted by day and cause, `make session-turns` and the status line's day past the bar |  |
 |  | `turns/screen.rs`: the turns that drew a line with no news in it, `make screen-turns` |  |
