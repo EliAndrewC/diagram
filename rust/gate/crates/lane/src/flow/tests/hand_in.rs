@@ -198,6 +198,8 @@ fn a_hand_in_refused_for_its_plan_review_is_answered_and_ticks_what_its_section_
     let base = std::fs::read_to_string(w.root.join(refs)).unwrap();
     let was = w.tip(STAGING);
     w.review_by_builder();
+    // ten code lines: a smaller change owes no Approach items (S1839), so its hand-in would not ask that T02 be named
+    put(&w.tree, "notes/more.txt", &"the flow's work\n".repeat(10));
     // the work touches the naming file and carries the refs.json out of date
     put(&w.tree, "docs/named.md", "under FLOW_RULE, again\n");
     put(&w.tree, refs, &base.replace("named.md", "stale.md"));
