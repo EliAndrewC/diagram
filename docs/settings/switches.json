@@ -30,10 +30,10 @@
     "utc": "2026-11-29T08:46:52Z"
   },
   "builders": {
-    "state": "8",
-    "why": "the GM, 10 AM 2026-12-24: raise it quickly and back off if it hurts",
+    "state": "12",
+    "why": "the GM, 2026-12-25 9:35 PM ET: giving the procedure a shot now, more builders after the memory and processor fixes; judged by docs/settings/sheets/general.md over two hours before and after, compiler-places left at 8",
     "who": "Eli Courtwright",
-    "utc": "2026-12-24T14:58:26Z"
+    "utc": "2026-12-26T02:28:08Z"
   },
   "builders-light": {
     "state": "15",
