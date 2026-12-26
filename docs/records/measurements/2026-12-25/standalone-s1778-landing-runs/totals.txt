@@ -1,0 +1,158 @@
+lines skipped 0
+
+== then, ended before the gate: 73 runs; minutes sum 357 median 2.3 p90 11.6; last to end in static [('-', 73)]
+  static       median      0.0  mean      0.0  p90      0.0  max      0.0  sum         0  runs>0 0
+  lint         median      0.0  mean      0.0  p90      0.0  max      0.0  sum         0  runs>0 0
+  cover        median      0.0  mean      0.0  p90      0.0  max      0.0  sum         0  runs>0 0
+  lint_alone   median      0.0  mean      0.0  p90      0.0  max      0.0  sum         0  runs>0 0
+  cover_alone  median      0.0  mean      0.0  p90      0.0  max      0.0  sum         0  runs>0 0
+  lint_n       median      0.0  mean      2.2  p90      5.0  max     33.0  sum       164  runs>0 10
+  cover_n      median      0.0  mean      0.1  p90      0.0  max      4.0  sum         4  runs>0 1
+  lint_wait    median      0.0  mean      0.0  p90      0.0  max      0.0  sum         0  runs>0 0
+  cover_wait   median      0.0  mean      0.0  p90      0.0  max      0.0  sum         0  runs>0 0
+  hooks        median      0.0  mean      0.0  p90      0.0  max      0.0  sum         0  runs>0 0
+  inert        median      0.0  mean      2.8  p90      0.0  max    135.0  sum       204  runs>0 4
+  preflight    median      0.0  mean      0.0  p90      0.0  max      3.0  sum         3  runs>0 1
+  tools_out    median      0.0  mean      4.4  p90     16.8  max    109.1  sum       323  runs>0 19
+  wait_out     median      0.0  mean      1.8  p90      1.5  max     65.5  sum       133  runs>0 8
+  cheap        median     34.3  mean     39.5  p90     80.2  max    124.1  sum      2886  runs>0 61
+  push         median      0.0  mean      6.4  p90     20.3  max    128.8  sum       468  runs>0 14
+  covered      median     59.2  mean     73.0  p90    163.3  max    523.2  sum      5331  runs>0 62
+  lint_crates  median      0.0  mean      2.2  p90      5.0  max     33.0  sum       164  runs>0 10
+  cover_crates median      0.0  mean      0.5  p90      0.0  max     33.0  sum        33  runs>0 1
+  lint_units   median      0.0  mean      2.7  p90      2.0  max     43.0  sum       198  runs>0 8
+  cover_units  median      0.0  mean      0.5  p90      0.0  max     40.0  sum        40  runs>0 1
+
+== then, reached the gate: 110 runs; minutes sum 1410 median 8.6 p90 25.0; last to end in static [('cover', 63), ('-', 47)]
+  static       median    326.0  mean    570.8  p90   1058.0  max  17200.0  sum     62785  runs>0 110
+  lint         median    152.6  mean    241.7  p90    562.3  max   1207.3  sum     26584  runs>0 105
+  cover        median     81.8  mean    302.7  p90    483.7  max  16642.0  sum     33298  runs>0 68
+  lint_alone   median    152.6  mean    241.7  p90    562.3  max   1207.3  sum     26584  runs>0 105
+  cover_alone  median     81.8  mean    302.7  p90    483.7  max  16642.0  sum     33298  runs>0 68
+  lint_n       median     15.0  mean     18.4  p90     34.0  max     38.0  sum      2025  runs>0 105
+  cover_n      median      2.0  mean      2.4  p90      5.0  max      8.0  sum       259  runs>0 68
+  lint_wait    median      2.0  mean     62.3  p90    209.5  max    901.7  sum      6857  runs>0 57
+  cover_wait   median      0.0  mean      0.2  p90      0.0  max     19.2  sum        19  runs>0 1
+  hooks        median     68.5  mean     78.4  p90    187.0  max    518.0  sum      8624  runs>0 71
+  inert        median     14.5  mean     51.9  p90    153.0  max    226.0  sum      5704  runs>0 109
+  preflight    median     13.0  mean     30.5  p90     84.0  max    336.0  sum      3357  runs>0 102
+  tools_out    median      0.0  mean      9.5  p90     42.2  max    112.7  sum      1049  runs>0 36
+  wait_out     median      0.0  mean      6.2  p90     22.8  max     92.1  sum       677  runs>0 20
+  cheap        median     42.1  mean     52.7  p90    111.3  max    661.1  sum      5797  runs>0 78
+  push         median      0.0  mean      9.6  p90     38.7  max    104.3  sum      1057  runs>0 28
+  covered      median    438.1  mean    704.0  p90   1307.2  max  17325.3  sum     77443  runs>0 110
+  lint_crates  median     14.0  mean     18.3  p90     34.0  max     35.0  sum      2016  runs>0 105
+  cover_crates median      8.5  mean     15.0  p90     34.0  max     35.0  sum      1655  runs>0 68
+  lint_units   median     32.0  mean     37.0  p90     78.0  max    256.0  sum      4073  runs>0 81
+  cover_units  median     16.0  mean     23.9  p90     42.0  max    302.0  sum      2633  runs>0 67
+  lint call: 2189 calls, 2189 crates, sum 27774 s, median 4.8, seconds a crate 12.7, units 4271
+  cover-build call: 263 calls, 1710 crates, sum 13845 s, median 40.1, seconds a crate 8.1, units 2673
+
+== now, ended before the gate: 68 runs; minutes sum 556 median 7.9 p90 16.0; last to end in static [('-', 68)]
+  static       median      0.0  mean      0.0  p90      0.0  max      0.0  sum         0  runs>0 0
+  lint         median      0.0  mean      0.0  p90      0.0  max      0.0  sum         0  runs>0 0
+  cover        median      0.0  mean      0.0  p90      0.0  max      0.0  sum         0  runs>0 0
+  lint_alone   median      0.0  mean      0.0  p90      0.0  max      0.0  sum         0  runs>0 0
+  cover_alone  median      0.0  mean      0.0  p90      0.0  max      0.0  sum         0  runs>0 0
+  lint_n       median      0.0  mean      0.0  p90      0.0  max      0.0  sum         0  runs>0 0
+  cover_n      median      0.0  mean      0.0  p90      0.0  max      0.0  sum         0  runs>0 0
+  lint_wait    median      0.0  mean      0.0  p90      0.0  max      0.0  sum         0  runs>0 0
+  cover_wait   median      0.0  mean      0.0  p90      0.0  max      0.0  sum         0  runs>0 0
+  hooks        median      0.0  mean      0.0  p90      0.0  max      0.0  sum         0  runs>0 0
+  inert        median      0.0  mean      0.0  p90      0.0  max      0.0  sum         0  runs>0 0
+  preflight    median      0.0  mean      0.0  p90      0.0  max      0.0  sum         0  runs>0 0
+  tools_out    median    114.7  mean    222.0  p90    641.3  max   1144.9  sum     15099  runs>0 57
+  wait_out     median      5.3  mean     42.0  p90    132.0  max    273.6  sum      2855  runs>0 39
+  cheap        median    272.9  mean    344.0  p90    779.8  max   1264.3  sum     23389  runs>0 54
+  push         median      0.0  mean      0.6  p90      0.0  max     38.2  sum        38  runs>0 1
+  covered      median    469.2  mean    480.1  p90    952.1  max   1526.8  sum     32650  runs>0 68
+  lint_crates  median      0.0  mean      0.0  p90      0.0  max      0.0  sum         0  runs>0 0
+  cover_crates median      0.0  mean      0.0  p90      0.0  max      0.0  sum         0  runs>0 0
+  lint_units   median      0.0  mean      0.0  p90      0.0  max      0.0  sum         0  runs>0 0
+  cover_units  median      0.0  mean      0.0  p90      0.0  max      0.0  sum         0  runs>0 0
+
+== now, reached the gate: 87 runs; minutes sum 1644 median 16.1 p90 31.2; last to end in static [('lint', 46), ('cover', 28), ('-', 13)]
+  static       median    420.0  mean    597.3  p90   1316.0  max   5466.0  sum     51969  runs>0 87
+  lint         median    318.1  mean    504.0  p90   1240.8  max   5382.3  sum     43848  runs>0 78
+  cover        median    307.6  mean    337.3  p90    641.6  max   1739.9  sum     29341  runs>0 81
+  lint_alone   median     66.3  mean    224.1  p90    667.0  max   3643.3  sum     19496  runs>0 78
+  cover_alone  median      0.9  mean     57.4  p90    170.7  max    421.9  sum      4990  runs>0 76
+  lint_n       median      6.0  mean     14.0  p90     46.0  max     75.0  sum      1216  runs>0 78
+  cover_n      median      2.0  mean      1.7  p90      2.0  max      3.0  sum       151  runs>0 81
+  lint_wait    median     18.8  mean     95.9  p90    197.0  max   1635.5  sum      8343  runs>0 59
+  cover_wait   median      0.0  mean     13.8  p90      8.0  max    419.4  sum      1196  runs>0 10
+  hooks        median    161.0  mean    184.6  p90    437.0  max    915.0  sum     16056  runs>0 76
+  inert        median     43.0  mean     66.4  p90    175.0  max    310.0  sum      5781  runs>0 87
+  preflight    median     23.0  mean     46.9  p90     82.0  max    805.0  sum      4081  runs>0 87
+  tools_out    median    150.0  mean    185.1  p90    431.0  max    645.0  sum     16105  runs>0 80
+  wait_out     median      2.4  mean     34.5  p90    123.8  max    452.9  sum      2999  runs>0 49
+  cheap        median    196.3  mean    226.5  p90    400.0  max   1116.1  sum     19703  runs>0 80
+  push         median      0.0  mean     42.2  p90    115.4  max    454.1  sum      3676  runs>0 36
+  covered      median    916.6  mean   1110.8  p90   1871.5  max   7667.7  sum     96638  runs>0 87
+  lint_crates  median      6.0  mean     14.0  p90     46.0  max     75.0  sum      1215  runs>0 78
+  cover_crates median     12.0  mean     22.5  p90     49.0  max     75.0  sum      1956  runs>0 81
+  lint_units   median     33.0  mean     44.1  p90    109.0  max    183.0  sum      3837  runs>0 71
+  cover_units  median     35.0  mean     35.0  p90     54.0  max     84.0  sum      3047  runs>0 80
+  lint call: 1216 calls, 1216 crates, sum 43850 s, median 15.3, seconds a crate 36.1, units 3837
+  cover-build call: 151 calls, 1965 crates, sum 22033 s, median 128.6, seconds a crate 11.2, units 3047
+
+== minutes a run, each second counted once (mean; the then side without its one 290.5-minute run)
+  the static checks                        | then gate  6.97 (med  5.28) | now gate  9.96 (med  7.00) | then early  0.00 (med  0.00) | now early  0.00 (med  0.00)
+  hook suites, counters, seeds, format     | then gate  0.30 (med  0.22) | now gate  0.33 (med  0.21) | then early  0.09 (med  0.00) | now early  0.00 (med  0.00)
+  wait for a build slot                    | then gate  0.18 (med  0.00) | now gate  0.57 (med  0.04) | then early  0.03 (med  0.00) | now early  0.69 (med  0.09)
+  building the landing's own tools         | then gate  0.22 (med  0.00) | now gate  2.84 (med  2.31) | then early  0.06 (med  0.00) | now early  3.23 (med  1.40)
+  the push                                 | then gate  0.16 (med  0.00) | now gate  0.70 (med  0.00) | then early  0.11 (med  0.00) | now early  0.01 (med  0.00)
+  preflight                                | then gate  0.32 (med  0.20) | now gate  0.72 (med  0.31) | then early  0.00 (med  0.00) | now early  0.00 (med  0.00)
+  the first pass, its rest                 | then gate  0.79 (med  0.57) | now gate  2.59 (med  2.27) | then early  0.62 (med  0.52) | now early  3.97 (med  2.73)
+  in `land`, no step named                 | then gate  0.23 (med  0.00) | now gate  0.79 (med  0.37) | then early  0.09 (med  0.00) | now early  0.11 (med  0.03)
+  outside `land`, no step named            | then gate  1.10 (med  0.59) | now gate  0.38 (med  0.09) | then early  3.88 (med  1.09) | now early  0.18 (med  0.09)
+  a run whole                              | then gate 10.27 (med  8.60) | now gate 18.89 (med 16.10) | then early  4.88 (med  2.30) | now early  8.18 (med  7.90)
+
+== the landing's own tools built, a tool: builds, runs, seconds, median
+  then  l7r-mode-a       68 asks (50 of 5 s or more, median 18 s) in 52 runs, 1108 s
+  then  l7r-guard        59 asks (21 of 5 s or more, median 18 s) in 41 runs, 877 s
+  then  l7r-gate         22 asks (12 of 5 s or more, median 16 s) in 17 runs, 425 s
+  then  l7r-embed        33 asks (0 of 5 s or more, median 0 s) in 33 runs, 29 s
+  then  l7r-browser      35 asks (0 of 5 s or more, median 0 s) in 35 runs, 12 s
+  then  hamlet           10 asks (1 of 5 s or more, median 7 s) in 10 runs, 11 s
+  then  l7r-rust          7 asks (0 of 5 s or more, median 0 s) in 7 runs, 2 s
+  now   l7r-gate         94 asks (80 of 5 s or more, median 121 s) in 92 runs, 13260 s
+  now   l7r-guard       144 asks (122 of 5 s or more, median 56 s) in 128 runs, 11936 s
+  now   l7r-mode-a      114 asks (108 of 5 s or more, median 56 s) in 114 runs, 9238 s
+  now   l7r-rust        190 asks (52 of 5 s or more, median 20 s) in 47 runs, 1723 s
+  now   l7r-embed        33 asks (7 of 5 s or more, median 20 s) in 33 runs, 285 s
+  now   hamlet           37 asks (6 of 5 s or more, median 21 s) in 37 runs, 266 s
+  now   l7r-browser      34 asks (2 of 5 s or more, median 15 s) in 34 runs, 45 s
+
+== the first pass's rest, seconds, by the changes in the batch (runs that reached the first pass)
+  then    0-1   changes:  75 runs, median    42, mean    61
+  then    2-5   changes:  43 runs, median    45, mean    55
+  then    6-12  changes:  13 runs, median    44, mean    45
+  then   13-30  changes:   8 runs, median    52, mean    59
+  now     0-1   changes:  21 runs, median    83, mean   112
+  now     2-5   changes:  17 runs, median   107, mean   144
+  now     6-12  changes:  43 runs, median   156, mean   167
+  now    13-30  changes:  25 runs, median   171, mean   190
+  now    31-999 changes:  28 runs, median   418, mean   464
+
+== the lint and the coverage build, one call's seconds, gated runs
+  then  rust/lint         1991 calls, 1991 crates, 3995 units, 26053 s, 13.1 s a crate, 6.5 s a unit, of it beside a slot wait 6613 s (25%), so 9.8 s a crate without
+  then  rust/cover-build  254 calls, 1643 crates, 2591 units, 13558 s, 8.3 s a crate, 5.2 s a unit, of it beside a slot wait 19 s (0%), so 8.2 s a crate without
+  now   rust/lint         1216 calls, 1216 crates, 3837 units, 43850 s, 36.1 s a crate, 11.4 s a unit, of it beside a slot wait 19222 s (44%), so 20.3 s a crate without
+  now   rust/cover-build  151 calls, 1965 crates, 3047 units, 22033 s, 11.2 s a crate, 7.2 s a unit, of it beside a slot wait 10192 s (46%), so 6.0 s a crate without
+
+== runs with no step logged, left out from here on: Counter({'then': 11})
+  the step furthest over the then side's median, now's runs: [("building the landing's own tools", 57), ('the first pass, its rest', 32), ('the static checks', 30), ('no step a minute over', 24), ('wait for a build slot', 6), ('the push', 2), ('in `land`, no step named', 2), ('outside `land`, no step named', 1), ('preflight', 1)]
+  the same, the slowest tenth (15 runs): [('the static checks', 14), ("building the landing's own tools", 1)]
+  minutes a run, every run (mean, then its median; without runs over 200 minutes):
+    the static checks                        | then  4.44 (med  1.17), a minute or more in 90 of 171 | now  5.59 (med  1.55), a minute or more in 79 of 155
+    hook suites, counters, seeds, format     | then  0.23 (med  0.16), a minute or more in 4 of 171 | now  0.19 (med  0.13), a minute or more in 4 of 155
+    wait for a build slot                    | then  0.13 (med  0.00), a minute or more in 8 of 171 | now  0.62 (med  0.04), a minute or more in 31 of 155
+    building the landing's own tools         | then  0.17 (med  0.00), a minute or more in 10 of 171 | now  3.01 (med  2.20), a minute or more in 100 of 155
+    the push                                 | then  0.15 (med  0.00), a minute or more in 5 of 171 | now  0.40 (med  0.00), a minute or more in 27 of 155
+    preflight                                | then  0.20 (med  0.12), a minute or more in 8 of 171 | now  0.40 (med  0.20), a minute or more in 12 of 155
+    the first pass, its rest                 | then  0.77 (med  0.57), a minute or more in 41 of 171 | now  3.20 (med  2.42), a minute or more in 124 of 155
+    in `land`, no step named                 | then  0.18 (med  0.00), a minute or more in 9 of 171 | now  0.49 (med  0.18), a minute or more in 12 of 155
+    outside `land`, no step named            | then  1.40 (med  0.62), a minute or more in 54 of 171 | now  0.29 (med  0.09), a minute or more in 13 of 155
+
+== the lint's seconds here over the seconds the run's own log prints: 75 runs, median 0.98, least 0.30, most 1.00
