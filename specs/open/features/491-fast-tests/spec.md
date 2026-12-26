@@ -90,24 +90,26 @@ In its own part: [`spec/01-user-scenarios.md`](spec/01-user-scenarios.md) (split
 
 - **FR-001**: Each refactored Rust module makes its decisions on a description of the repository's state, and its unit tests run no
   `git` or `make` subprocess (US1 scenarios 1-2).
-  - At the close: not met in full for lane `runner::run`. Five of its 661 unit tests still start `git` or `make` (491 T09,
-    `t09-results.md`); S1903 holds them. The tests of the two map crates (`rust/building_maps`, `rust/phases`) were not begun;
-    S1723 holds them.
+  - At the close: not met in full for lane `runner::run`. At T09's run of 2026-12-26 five of its 661 unit tests still started
+    `git` or `make` (`t09-results.md`); S1354 has since moved one to a git held in memory, and S1903 holds the four left. The
+    tests of the two map crates (`rust/building_maps`, `rust/phases`) were not begun; S1723 holds them.
 - **FR-002**: A refactored Rust module's unit tests cover every branch of its decision code, measured (US1 scenario 2).
   - At the close: not met. In lane `runner::run` 187 of 1,772 branch arms are reached by no unit test, 129 in `lane_snapshot` and
     58 in `lane_batch` (`t09-results.md`); S1905 holds them. For the modules of T27 to T72 the figure is not measured, but for
-    T58's (T79, `t79-results.md`); S1932 takes it, not before 2026-12-28T10:44Z.
-    T25's module, `last_run_hooks`, has no figure, and S1932's line does not name it.
+    T58's (T79, `t79-results.md`); S1932 takes it, not before 2026-12-28T10:44Z, and T25's with the others.
+    T25's is for the Rust half, `last_run_hooks`, alone: most of what its tests ask is decided in the shell script
+    `scripts/gates/last-run.sh`, which `llvm-cov` does not measure.
 - **FR-003**: A refactored Rust module keeps at most `KEPT_E2E` real-git end-to-end tests, each named with its reason, run where its
   tests run today (US1 scenario 3).
-  - At the close: not met in full. Lane `runner::run` keeps its five, and 17 more real-git tests stand outside them; S1903 holds
-    those. Six `e2e` test modules hold more than five tests (observed 2026-12-26, method: `#[test]` lines counted by `e2e` module):
-    `held_git` 26, `land_hand_in`'s `confirmed` 7, and 6 each in `task_add`, `land_carry`'s `carry`, `lane_snapshot`'s
-    `snapshot::red` and `lane_batch`'s `fixup_carry`. No task holds these six.
+  - At the close: not met in full. Lane `runner::run` keeps its five, and 16 more real-git tests stand outside them (observed
+    2026-12-26, method: `#[test]` lines counted by file: `ahead` 11, `held_out` 2, `rows_again` 3); S1903 holds those. Six `e2e`
+    test modules hold more than five tests (observed 2026-12-26, method: `#[test]` lines counted by `e2e` module): `held_git` 26,
+    `land_hand_in`'s `confirmed` 7, and 6 each in `task_add`, `land_carry`'s `carry`, `lane_snapshot`'s `snapshot::red` and
+    `lane_batch`'s `fixup_carry`. S1903 holds `snapshot::red`'s sixth test; no task holds the other five modules'.
 - **FR-004**: Each git-world test a refactor removes is named against the test that now checks its decision; the module's
   behavior is unchanged (US1 scenario 4).
   - At the close: lane `runner::run`'s map is complete (491 T09, `plan/map-runner-run.tsv`). The later tasks' own lists, in their
-    plan sections, were not read again for the close, so nothing is claimed of them here.
+    plan sections and in `kept-slow/T<n>.tsv`, were not read again for the close, so nothing is claimed of them here.
 - **FR-005**: Modules - Rust test modules and hook suites - are begun one at a time, each the slowest not yet refactored by serial
   seconds in a whole-workspace census taken before it, until the GM stops the work (US1 scenario 5, US2 scenario 5).
   - At the close: kept for the first module, lane `runner::run`, alone. T24's census then filed every other Rust test over the
@@ -121,7 +123,7 @@ In its own part: [`spec/01-user-scenarios.md`](spec/01-user-scenarios.md) (split
     (observed 2026-12-26, method: `t10-results.md`, each test alone, the before 2026-12-17's). The tier's after is not
     measured. The figures standing now are interim, from the two days that end at the module's last landing: test-side 572 to 222
     minutes, build-side 958 to 1,771 (observed 2026-12-26, method: `t10-sides.py` over the check tier's `Phase` lines).
-    S1932 takes the last reading, for `runner::run` and for T27 to T72, not before 2026-12-28T10:44Z.
+    S1932 takes the last reading, for `runner::run`, for T25 and for T27 to T72, not before 2026-12-28T10:44Z.
 - **FR-007**: The test work stops at the GM's word, at his check-ins, each landing's record reported to him; no measured figure
   stops or continues it on its own; once he stops it no further module is begun, and a module in work is his to rule on (US3).
   - At the close: his word is given, "and yes 491 can close in the manner you describe" (the close). This feature begins no further
@@ -144,8 +146,8 @@ In its own part: [`spec/01-user-scenarios.md`](spec/01-user-scenarios.md) (split
 
 - **SC-001** (FR-001, FR-002): each refactored Rust module's unit tests, its kept end-to-end tests left out, pass with `git` and
   `make` absent from `PATH`, and its decision code is shown covered at every branch.
-  - At the close: not met. Of lane `runner::run`'s 661 unit tests 656 pass so, and 187 of its branch arms are not reached; S1903 and
-    S1905 hold these, S1932 the other modules' branch figures.
+  - At the close: not met. At T09's run of 2026-12-26, 656 of lane `runner::run`'s 661 unit tests passed so, and 187 of its branch
+    arms are not reached; S1903 and S1905 hold these, S1932 the other modules' branch figures.
 - **SC-002** (FR-003, FR-004): the plan's section for each module names each kept end-to-end test (a Rust module's) with its
   reason and each removed test or suite case with the test that now checks its decision.
   - At the close: met for lane `runner::run`'s map and its five kept tests; the rest as FR-003 and FR-004 say.
@@ -174,6 +176,8 @@ In its own part: [`spec/01-user-scenarios.md`](spec/01-user-scenarios.md) (split
 - 2026-12-16, round 2: CHANGES REQUIRED, 4 items (Input lever from suggested list; Rust module in FR-001-003; suite tier figure
   re-counted; lint's last date), applied.
 - 2026-12-16, round 3: FAITHFUL.
+- 2026-12-26, round 1 (the close): CHANGES REQUIRED, 4 items (T25's reading gets a holder; 16 real-git tests, S1903's sixth; five
+  starting git dated; `kept-slow/` lists named), applied.
 
 ## Assumptions
 
