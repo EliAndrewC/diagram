@@ -1,12 +1,13 @@
 // What a fixture does to its repository in memory: `add`, `commit`, `update-ref`, `rm --cached`, `checkout`, `reset`, `clean`,
 // `restore --staged`, `symbolic-ref`, `commit-tree`, `write-tree`.
 
+use std::borrow::Cow;
 use std::path::Path;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
 use super::read::{blob_id, id_of};
-use super::state::{changes, limited, under, Commit, Repo, Tree, Words, LEFT_OUT};
+use super::state::{changes, indexed, limited, under, Commit, Repo, Tree, Words, LEFT_OUT};
 use super::{dates, fails, refused, said};
 use crate::Said;
 
@@ -255,14 +256,15 @@ impl Repo {
     }
 
     // `commit-tree <tree> -p <parent>... -m <message>`, or its message in the file `-F` names.
-    pub fn commit_tree(&mut self, args: &[&str]) -> Said {
+    pub fn commit_tree(&mut self, from: &str, args: &[&str]) -> Said {
         let (parents, rest) = valued(args, "-p");
         let (words, rest) = valued(&rest, "-m");
         let (file, rest) = valued(&rest, "-F");
         let file = file.first().map(|f| words_in(&self.top.join(f)));
         let words = file.unwrap_or_else(|| words[0].to_owned());
         let ids = parents.iter().map(|p| Some(self.commit_of(p)?.id.clone()));
-        let made = self.files_of(rest[0]).zip(ids.collect::<Option<Vec<_>>>());
+        let tree = self.files_at(from, rest[0]);
+        let made = tree.zip(ids.collect::<Option<Vec<_>>>());
         let Some((tree, parents)) = made else {
             return refused(128, format!("fatal: not a valid object name {}", rest[0]));
         };
@@ -398,6 +400,9 @@ impl Repo {
     pub fn index_info(&mut self, rows: &str) -> Said {
         for row in rows.lines() {
             let (what, path) = row.split_once('\t').unwrap();
+            if !indexed(path) {
+                continue;
+            }
             let what: Vec<&str> = what.split(' ').filter(|w| *w != "blob").collect();
             if what[0] == "0" {
                 self.index.remove(path);
@@ -493,9 +498,12 @@ impl Repo {
         self.stages.clear();
     }
 
-    // `clean -fdq [<path>...]`: the untracked files removed, under the paths named or everywhere, and with `-x` those git ignores too.
+    // `clean -fdq [<path>...]`: the untracked files removed, under the paths named or else the directory asked in, and with `-x` those git ignores too.
     pub fn clean(&self, from: &str, w: &Words) -> Said {
-        let words: Vec<&str> = w.free.iter().chain(&w.paths).copied().collect();
+        let mut words: Vec<&str> = w.free.iter().chain(&w.paths).copied().collect();
+        if words.is_empty() {
+            words.push(".");
+        }
         let specs = self.specs(from, &words).unwrap();
         let work = if w.has("-ffdxq") {
             self.on_disk()
@@ -555,7 +563,7 @@ impl Repo {
     // `checkout <rev> -- <paths>`: each path as `rev` has it, staged and on disk.
     fn from_rev(&mut self, from: &str, w: &Words) -> Said {
         let specs = self.specs(from, &w.paths).unwrap();
-        let Some(mut back) = self.commit_of(w.free[0]).map(|c| c.tree.clone()) else {
+        let Some(mut back) = self.files_at(from, w.free[0]).map(Cow::into_owned) else {
             return fails(128);
         };
         back.retain(|p, _| under(&specs, p));

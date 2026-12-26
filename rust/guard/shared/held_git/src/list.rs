@@ -6,7 +6,7 @@ use std::fmt::Write as _;
 
 use fancy_regex::Regex;
 
-use super::read::{about, blob_id, counted, listed, patch};
+use super::read::{about, blob_id, counted, listed, patch, relative};
 use super::state::{changes, limited, Change, Commit, Repo, Tree, Words};
 use super::write::valued;
 use super::{dates, extended, fails, refused, said};
@@ -519,13 +519,15 @@ impl Repo {
             patterns.push(words[0]);
             words = &words[1..];
         }
+        // none named: the directory asked in alone
+        let paths = if paths.is_empty() { &["."] } else { paths };
         let Some(specs) = self.specs(from, paths) else {
             return refused(128, "fatal: a path is outside repository");
         };
         // each revision named, in turn
         let mut trees = Vec::new();
         for rev in words {
-            match self.files_of(rev) {
+            match self.files_at(from, rev) {
                 Some(tree) => trees.push((tree, format!("{rev}:"))),
                 None => return refused(128, format!("fatal: unable to resolve revision: {rev}")),
             }
@@ -562,10 +564,14 @@ impl Repo {
                 with_next(text, &holds, &mut out);
                 continue;
             }
-            let mut lines = text.lines().zip(1..).filter(|(l, _)| holds(l));
+            let mut lines = text.lines().zip(1..).filter(|(l, _)| holds(l)).peekable();
+            if lines.peek().is_none() {
+                continue;
+            }
+            let path = relative(from, path);
             if count {
                 let n = lines.count();
-                out.extend((n > 0).then(|| format!("{before}{path}:{n}")));
+                out.push(format!("{before}{path}:{n}"));
                 continue;
             }
             if alone {
@@ -613,20 +619,24 @@ impl Repo {
     // `diff-tree`: the files a commit changed on its one parent, nothing of a merge, or of a first commit but with `--root`, or what
     // changed between two.
     pub fn diff_tree(&self, from: &str, w: &Words) -> Said {
-        let none = Tree::new();
         let sides = match w.free[..] {
             [one] => {
                 let Some(c) = self.commit_of(one) else {
                     return fails(128);
                 };
                 match &c.parents[..] {
-                    [parent] => Some((&self.commit_of(parent).unwrap().tree, &c.tree)),
-                    [] if w.has("--root") => Some((&none, &c.tree)),
+                    [parent] => {
+                        let was = &self.commit_of(parent).unwrap().tree;
+                        Some((Cow::Borrowed(was), Cow::Borrowed(&c.tree)))
+                    }
+                    [] if w.has("--root") => {
+                        Some((Cow::Owned(Tree::new()), Cow::Borrowed(&c.tree)))
+                    }
                     _ => return said(""),
                 }
             }
             _ => {
-                let of = |rev: &str| self.commit_of(rev).map(|c| &c.tree);
+                let of = |rev: &str| self.files_at(from, rev);
                 of(w.free[0]).zip(of(w.free[1]))
             }
         };
@@ -634,7 +644,7 @@ impl Repo {
             return fails(128);
         };
         let specs = self.specs(from, &w.paths).unwrap();
-        let (a, b) = (limited(a, &specs), limited(b, &specs));
+        let (a, b) = (limited(&a, &specs), limited(&b, &specs));
         let mut found = changes(&a, &b, w.has("-M"));
         let mut flags = w.flags.iter();
         if let Some(letter) = flags.find_map(|f| f.strip_prefix("--diff-filter=")) {
@@ -660,10 +670,13 @@ impl Repo {
     }
 
     // `check-attr merge -- <path>`.
-    pub fn attribute(&self, w: &Words) -> Said {
+    pub fn attribute(&self, from: &str, w: &Words) -> Said {
         assert_eq!(w.free, ["merge"], "the test's git in memory");
         let path = w.paths[0];
-        let driver = self.driver(path);
+        let Some(named) = self.spec(from, path) else {
+            return refused(128, "fatal: a path is outside repository");
+        };
+        let driver = self.driver(&named);
         said(format!(
             "{path}: merge: {}",
             driver.as_deref().unwrap_or("unspecified")

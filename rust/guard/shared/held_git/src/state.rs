@@ -207,6 +207,12 @@ pub(super) fn under(specs: &[String], path: &str) -> bool {
     (whole || within.any(|s| named(s))) && !out.any(named)
 }
 
+// Whether git's index takes a file by the name `path`: it reads no `.` or `..` in one, and refuses it.
+pub(super) fn indexed(path: &str) -> bool {
+    path.split('/')
+        .all(|p| !matches!(p, "" | "." | ".." | ".git"))
+}
+
 // The files of `tree` under `specs`, all of them where none is named.
 pub(super) fn limited<'a>(tree: &'a Tree, specs: &[String]) -> Cow<'a, Tree> {
     if specs.is_empty() {
@@ -572,6 +578,13 @@ impl Repo {
 
     // One command of git, asked from the directory `from` under the top.
     pub fn git(&mut self, from: &str, words: &[&str]) -> Said {
+        let here: Vec<Cow<'_, str>> = match words[0] {
+            "cat-file" | "ls-tree" | "rev-parse" | "show" => {
+                words.iter().map(|w| self.here(from, w)).collect()
+            }
+            _ => words.iter().map(|w| Cow::Borrowed(*w)).collect(),
+        };
+        let words: &[&str] = &here.iter().map(|w| &**w).collect::<Vec<_>>();
         let (sub, args) = words.split_first().unwrap();
         let w = Words::of(args);
         // PROCESS: TESTS_DECIDE_ON_VALUES.unknown_git_stops_test
@@ -649,7 +662,7 @@ impl Repo {
             "rev-parse" => self.rev_parse(from, args),
             "diff" => self.diff(from, &w),
             "status" => self.status(from, &w),
-            "show" if w.free.first().is_some_and(|r| r.contains(':')) => self.show(from, w.free[0]),
+            "show" if w.free.first().is_some_and(|r| r.contains(':')) => self.show(w.free[0]),
             "show" if w.has("--name-only") && w.has("--format=") && !w.has("-m") => {
                 self.names_of(w.free[0])
             }
@@ -678,19 +691,19 @@ impl Repo {
                     .collect::<Vec<_>>()
                     .join("\n"),
             ),
-            "read-tree" => self.read_tree(w),
-            "checkout-index" => self.checkout_index(w),
-            "update-index" if w.has("--force-remove") => self.off_index(w.paths[0]),
+            "read-tree" => self.read_tree(from, w),
+            "checkout-index" => self.checkout_index(from, w),
+            "update-index" if w.has("--force-remove") => self.off_index(from, w.paths[0]),
             "update-index" if w.has("--assume-unchanged") => self.mark(from, &w, 'h'),
             "update-index" if w.has("--skip-worktree") => self.mark(from, &w, 'S'),
-            "update-index" => self.put_by_id(w),
+            "update-index" => self.put_by_id(w.free[0]),
             "for-each-ref" => self.refs_listed(args),
             "grep" => self.grep(from, args),
             "diff-tree" => self.diff_tree(from, &w),
-            "check-attr" => self.attribute(&w),
+            "check-attr" => self.attribute(from, &w),
             "check-ignore" => self.ignores(from, w.paths[0]),
             "merge-file" => super::pick::merge_file(&self.top.join(from), args),
-            "commit-tree" => self.commit_tree(args),
+            "commit-tree" => self.commit_tree(from, args),
             "revert" if w.has("--quit") => self.quit(),
             "revert" if w.has("--abort") => self.revert_abort(),
             "revert" => self.revert(w),
@@ -698,12 +711,12 @@ impl Repo {
             "cherry-pick" if w.has("--continue") => self.pick_on("commit (cherry-pick)"),
             "cherry-pick" if w.has("--skip") || w.has("--abort") => self.pick_off(w.has("--skip")),
             "cherry-pick" => self.pick_made(args),
-            "merge-tree" => self.merge_tree(w),
+            "merge-tree" => self.merge_tree(from, w),
             "write-tree" => self.write_tree(),
-            "blame" => self.blame(w.paths[0]),
+            "blame" => self.blame(from, w.paths[0]),
             "clean" => self.clean(from, w),
             "cat-file" => self.cat_file(&w),
-            "ls-tree" => self.ls_tree(&w),
+            "ls-tree" => self.ls_tree(from, &w),
             "merge-base" => self.merge_base(&w),
             "ls-files" => self.ls_files(from, &w),
             "hash-object" if w.has("-t") => {
@@ -939,6 +952,22 @@ impl Repo {
             return self.index.get(path).cloned();
         }
         self.files_of(rev)?.get(path).cloned()
+    }
+
+    // `word`, where it is `<rev>:./<path>` or `<rev>:../<path>`, with its path from the top: git reads these two from the directory
+    // `from`, and any other `<rev>:<path>` as it is written.
+    pub fn here<'a>(&self, from: &str, word: &'a str) -> Cow<'a, str> {
+        let at = [":./", ":../"].iter().filter_map(|m| word.find(m)).min();
+        let whole = at.and_then(|at| {
+            let (rev, path) = word.split_at(at + 1);
+            Some(rev.to_owned() + &self.spec(from, path)?)
+        });
+        whole.map_or(Cow::Borrowed(word), Cow::Owned)
+    }
+
+    // [`Repo::files_of`] what `rev` names to one who asks in the directory `from`.
+    pub fn files_at(&self, from: &str, rev: &str) -> Option<Cow<'_, Tree>> {
+        self.files_of(&self.here(from, rev))
     }
 
     // Each word as a path from the top, read from the directory `from`; None where one leaves the repository.

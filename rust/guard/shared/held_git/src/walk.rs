@@ -218,7 +218,9 @@ impl Repo {
 
     // `blame --line-porcelain -- <path>`: each line of the file on disk by the oldest commit of HEAD's history that has held it since, one
     // not committed by git's all-zero name. Of a line's headers, its commit and that commit's time, which are the ones read.
-    pub fn blame(&self, path: &str) -> Said {
+    pub fn blame(&self, from: &str, path: &str) -> Said {
+        let named = self.spec(from, path);
+        let path = named.as_deref().unwrap_or(path);
         if !self.index.contains_key(path) {
             let why = format!("fatal: no such path '{path}' in HEAD");
             return refused(128, why);

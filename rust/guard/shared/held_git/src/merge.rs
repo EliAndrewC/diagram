@@ -201,18 +201,20 @@ impl Repo {
 
     // `merge-tree --write-tree [--no-messages] [--merge-base=<rev>] <a> <b>`: the tree the two come to, the files left unmerged by their stages, and exit 1
     // where there is one, then past a blank line each stop in git's words, unless none are asked.
-    pub fn merge_tree(&mut self, w: &Words) -> Said {
+    pub fn merge_tree(&mut self, from: &str, w: &Words) -> Said {
         let base = w.flags.iter().find_map(|f| f.strip_prefix("--merge-base="));
         let named = base.iter().chain(&w.free);
-        if let Some(none) = named.copied().find(|r| self.files_of(r).is_none()) {
+        if let Some(none) = named.copied().find(|r| self.files_at(from, r).is_none()) {
             return refused(128, format!("fatal: could not parse as tree '{none}'"));
         }
         let names = [w.free[0], w.free[1]];
-        let [a, b] = names.map(|r| self.files_of(r).unwrap());
-        let base = base.and_then(|r| self.files_of(r)).unwrap_or_else(|| {
-            let [a, b] = names.map(|r| self.commit_of(r).unwrap());
-            Cow::Owned(self.base_tree(a, b))
-        });
+        let [a, b] = names.map(|r| self.files_at(from, r).unwrap());
+        let base = base
+            .and_then(|r| self.files_at(from, r))
+            .unwrap_or_else(|| {
+                let [a, b] = names.map(|r| self.commit_of(r).unwrap());
+                Cow::Owned(self.base_tree(a, b))
+            });
         let union = self.union([&base, &a, &b], names, Style::Marks);
         let (mut tree, mut rows) = (union.tree, Vec::new());
         let mut stops = String::new();

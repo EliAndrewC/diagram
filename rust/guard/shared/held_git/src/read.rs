@@ -247,10 +247,21 @@ pub(super) fn patch(c: &Change, a: &Tree, b: &Tree, around: usize) -> String {
 
 // The entry `ls-tree <asked>` shows for the file `path` under one of them: git goes down into every directory that leads to one of them,
 // or is one written with its last `/`, and names what it meets there.
-fn shown<'a>(asked: &[&str], path: &'a str) -> &'a str {
+fn shown<'a>(asked: &[String], path: &'a str) -> &'a str {
     let mut ends = path.match_indices('/').map(|(at, _)| at);
     let cut = ends.find(|at| !asked.iter().any(|d| d.starts_with(&path[..=*at])));
     cut.map_or(path, |at| &path[..at])
+}
+
+// `path`, from the top, as `ls-tree` names it to one who asks in the directory `from`.
+pub(super) fn relative(from: &str, path: &str) -> String {
+    let ups: Vec<&str> = from.split('/').filter(|p| !p.is_empty()).collect();
+    let down: Vec<&str> = path.split('/').collect();
+    let same = ups.iter().zip(&down).take_while(|(a, b)| a == b).count();
+    match "../".repeat(ups.len() - same) + &down[same..].join("/") {
+        here if here.is_empty() => "./".to_owned(),
+        named => named,
+    }
 }
 
 impl Repo {
@@ -310,7 +321,10 @@ impl Repo {
     fn object(&self, rev: &str) -> Option<String> {
         if let Some((of, path)) = rev.split_once(':') {
             let file = self.blob(rev).map(|text| blob_id(&text));
-            let dir = || self.files_of(of).and_then(|tree| dir_id(&tree, path));
+            let dir = || match path {
+                "" => self.files_of(of).map(|tree| tree_id(&tree)),
+                _ => self.files_of(of).and_then(|tree| dir_id(&tree, path)),
+            };
             return file.or_else(dir);
         }
         if rev.ends_with("^{tree}") {
@@ -323,8 +337,8 @@ impl Repo {
     }
 
     // The two trees a `diff` compares: HEAD and the index, the index and the disk, a revision and the disk, or two revisions.
-    fn sides(&self, w: &Words) -> Option<(Cow<'_, Tree>, Cow<'_, Tree>)> {
-        let tree = |rev: &str| self.files_of(rev);
+    fn sides(&self, from: &str, w: &Words) -> Option<(Cow<'_, Tree>, Cow<'_, Tree>)> {
+        let tree = |rev: &str| self.files_at(from, rev);
         let index = Cow::Borrowed(&self.index);
         Some(match w.free[..] {
             [] if w.has("--cached") => (Cow::Owned(self.head_tree()), index),
@@ -357,7 +371,7 @@ impl Repo {
         if !revs && !(w.has("--cached") && named) {
             self.settled("diff");
         }
-        let sides = self.sides(w).zip(self.specs(from, &w.paths));
+        let sides = self.sides(from, w).zip(self.specs(from, &w.paths));
         let Some(((a, b), specs)) = sides else {
             return refused(128, "fatal: bad revision");
         };
@@ -469,9 +483,12 @@ impl Repo {
         if specs.is_empty() {
             specs.push(from.to_owned());
         }
+        // named from the top, else from the directory asked in
+        let from = if w.has("--full-name") { "" } else { from };
         if w.has("-u") || w.has("--unmerged") {
             let mut each = Vec::new();
             for (path, stages) in self.stages.iter().filter(|(p, _)| under(&specs, p)) {
+                let path = relative(from, path);
                 let held = stages.iter().zip(1..);
                 each.extend(held.filter_map(|(text, n)| {
                     Some(format!("100644 {} {n}\t{path}", blob_id(text.as_ref()?)))
@@ -509,20 +526,17 @@ impl Repo {
             each.retain(|p| work.get(p) != self.index.get(p));
         }
         each.retain(|p| under(&specs, p));
-        // named from the top, else from the directory asked in
-        let from = if w.has("--full-name") { "" } else { from };
         // each path asked must name a file of the list, which is said all the same
         let unmatched = |s: &String| !each.iter().any(|p| under(std::slice::from_ref(s), p));
         let code = i32::from(w.has("--error-unmatch") && specs.iter().any(unmatched));
         let named = |p: &String| {
-            let below = p.strip_prefix(from).unwrap();
-            let name = below.trim_start_matches('/');
+            let name = relative(from, p);
             if w.has("-s") {
                 format!("100644 {} 0\t{name}", blob_id(&self.index[p]))
             } else if w.has("-v") {
                 format!("{} {name}", self.marked.get(p).unwrap_or(&'H'))
             } else {
-                name.to_owned()
+                name
             }
         };
         let each: Vec<_> = each.iter().map(named).collect();
@@ -625,34 +639,24 @@ impl Repo {
         listed(w, &each)
     }
 
-    pub fn show(&self, from: &str, spec: &str) -> Said {
+    pub fn show(&self, spec: &str) -> Said {
         let none = || refused(128, format!("fatal: path '{spec}' does not exist"));
-        // `<rev>:./<path>` is read from the directory git is asked in
-        let here = spec.split_once(":./").and_then(|(rev, path)| {
-            let path = self.spec(from, path)?;
-            Some(format!("{rev}:{path}"))
-        });
-        let spec = here.as_deref().unwrap_or(spec);
         self.blob(spec).map_or_else(none, said)
     }
 
     // Whether `<rev>:<path>`, the revision a commit or a tree, is a directory.
     fn is_dir(&self, spec: &str) -> bool {
-        let Some((rev, path)) = spec.split_once(':') else {
-            return false;
-        };
-        let below = format!("{path}/");
-        let held = self.files_of(rev);
-        held.is_some_and(|tree| tree.keys().any(|p| p.starts_with(&below)))
+        spec.contains(':') && self.files_of(spec).is_some()
     }
 
     // `cat-file --batch`'s answer to `asks`, a `<rev>:<path>` a line. Of a directory only that it is one is told, not its listing.
-    pub fn batch(&self, asks: &str) -> String {
+    pub fn batch(&self, from: &str, asks: &str) -> String {
         let mut out = String::new();
         for ask in asks.lines() {
-            let _ = match self.text_of(ask) {
+            let named = &*self.here(from, ask);
+            let _ = match self.text_of(named) {
                 Some(text) => writeln!(out, "{} blob {}\n{text}", blob_id(&text), text.len()),
-                None if self.is_dir(ask) => writeln!(out, "{} tree 0\n", blob_id("")),
+                None if self.is_dir(named) => writeln!(out, "{} tree 0\n", blob_id("")),
                 None => writeln!(out, "{ask} missing"),
             };
         }
@@ -660,8 +664,8 @@ impl Repo {
     }
 
     // `cat-file --batch-check`'s answer to `asks`, each a file at a commit.
-    pub fn batch_sizes(&self, asks: &str) -> String {
-        let told = |ask: &str| match self.blob(ask) {
+    pub fn batch_sizes(&self, from: &str, asks: &str) -> String {
+        let told = |ask: &str| match self.blob(&self.here(from, ask)) {
             Some(text) => format!("{} blob {}\n", blob_id(&text), text.len()),
             None => format!("{ask} missing\n"),
         };
@@ -670,11 +674,11 @@ impl Repo {
 
     // `cat-file --batch-check=%(objectname) %(objecttype)`'s answer to `asks`, each a commit or a file at one; the name alone where the
     // kind is not asked for (`kinds`).
-    pub fn batch_check(&self, asks: &str, kinds: bool) -> String {
+    pub fn batch_check(&self, from: &str, asks: &str, kinds: bool) -> String {
         let kind = |k: &'static str| if kinds { k } else { "" };
         let told = |ask: &str| {
             let file = self
-                .blob(ask)
+                .blob(&self.here(from, ask))
                 .map(|t| format!("{}{}\n", blob_id(&t), kind(" blob")));
             let commit = || Some(format!("{}{}\n", self.commit_of(ask)?.id, kind(" commit")));
             let found = file.or_else(commit);
@@ -741,8 +745,10 @@ impl Repo {
         fails(0)
     }
 
-    // `ls-tree` of a revision, or of a directory at one (`<rev>:<dir>`), whose files are named from there.
-    pub fn ls_tree(&self, w: &Words) -> Said {
+    // `ls-tree` of a revision, or of a directory at one (`<rev>:<dir>`), whose files are named from there. Its paths are read, and what
+    // it lists named, from the directory `from`, which alone is listed where none is named; with `--full-tree` from the top.
+    pub fn ls_tree(&self, from: &str, w: &Words) -> Said {
+        let from = if w.has("--full-tree") { "" } else { from };
         let (rev, dir) = w.free[0].split_once(':').unwrap_or((w.free[0], ""));
         let from_dir = |tree: Cow<'_, Tree>| -> Tree {
             let held = tree.iter();
@@ -760,53 +766,45 @@ impl Repo {
             let why = format!("fatal: Not a valid object name {}", w.free[0]);
             return refused(128, why);
         };
-        let asked: Vec<&str> = w.free[1..].iter().chain(&w.paths).copied().collect();
-        let specs: Vec<String> = asked
-            .iter()
-            .map(|d| d.trim_end_matches('/').to_owned())
-            .collect();
-        // each entry by its name, with what it holds: a file's text, or all a directory has below it
-        let mut found: BTreeMap<&str, (bool, Vec<(&str, &str)>)> = BTreeMap::new();
-        if w.has("-d") {
-            // no directory named: those of the top, and with -r every one
-            let ends = tree
-                .keys()
-                .flat_map(|p| p.match_indices('/').map(|(at, _)| &p[..at]));
-            let every = ends.filter(|d| specs.is_empty() && (w.has("-r") || !d.contains('/')));
-            for dir in specs.iter().map(String::as_str).chain(every) {
-                let below = below(&tree, dir);
-                if !below.is_empty() {
-                    found.insert(dir, (true, below));
-                }
-            }
-        } else {
-            let meant = |p: &str| specs.is_empty() || under(&specs, p);
-            // each directory gone down into is an entry too with -t
-            assert!(!w.has("-t") || (w.has("-r") && w.has("--name-only")));
-            for (path, text) in tree.iter().filter(|(p, _)| meant(p)) {
-                for (at, _) in path.match_indices('/').filter(|_| w.has("-t")) {
-                    found.entry(&path[..at]).or_default().0 = true;
-                }
-                // without -r, `specs/` lists what stands in the directory, not what stands below it
-                let cut = Some(shown(&asked, path)).filter(|_| !w.has("-r"));
-                let name = cut.unwrap_or(path);
-                let entry = found.entry(name).or_default();
-                entry.0 = name != path;
-                entry.1.push((&path[name.len()..], text));
-            }
+        let mut words: Vec<&str> = w.free[1..].iter().chain(&w.paths).copied().collect();
+        if words.is_empty() {
+            words.push(".");
         }
+        let Some(specs) = self.specs(from, &words) else {
+            return refused(128, "fatal: a path is outside repository");
+        };
+        // a directory written with a last `/`, or as `.` or `..`, is one whose files are asked for
+        let inside = |d: &str| matches!(d.rsplit('/').next(), Some("" | "." | ".."));
+        let asked = words.iter().zip(&specs);
+        let asked = asked.map(|(d, s)| format!("{s}{}", if inside(d) { "/" } else { "" }));
+        let asked: Vec<String> = asked.collect();
+        // each entry by its name, with a file's text and none for a directory
+        let mut found: BTreeMap<&str, Option<&String>> = BTreeMap::new();
+        // each directory gone down into is an entry too with -t, and with -d -r
+        assert!(!w.has("-t") || (w.has("-r") && w.has("--name-only")));
+        let every = w.has("-t") || (w.has("-d") && w.has("-r"));
+        for (path, text) in tree.iter().filter(|(p, _)| under(&specs, p)) {
+            let through = path.match_indices('/').filter(|_| every);
+            found.extend(through.map(|(at, _)| (&path[..at], None)));
+            // without -r, `specs/` lists what stands in the directory, not what stands below it
+            let cut = Some(shown(&asked, path)).filter(|_| !w.has("-r"));
+            let name = cut.unwrap_or(path);
+            found.insert(name, (name == path).then_some(text));
+        }
+        // the directories alone
+        found.retain(|_, text| text.is_none() || !w.has("-d"));
         let end = if w.has("-z") { '\0' } else { '\n' };
         let mut all = String::new();
         // git sorts a directory as if its name ended in a slash
         let mut found: Vec<_> = found.into_iter().collect();
-        found.sort_by_key(|(name, (dir, _))| format!("{name}{}", if *dir { "/" } else { "" }));
-        for (name, (dir, held)) in found {
-            all += &match dir {
+        found.sort_by_key(|(name, text)| format!("{name}{}", text.map_or("/", |_| "")));
+        for (name, text) in found {
+            all += &match text {
                 _ if w.has("--name-only") => String::new(),
-                true => format!("040000 tree {}\t", id_of(&held)),
-                false => format!("100644 blob {}\t", blob_id(held[0].1)),
+                None => format!("040000 tree {}\t", dir_id(&tree, name).unwrap()),
+                Some(text) => format!("100644 blob {}\t", blob_id(text)),
             };
-            all += name;
+            all += &relative(from, name);
             all.push(end);
         }
         said(all)

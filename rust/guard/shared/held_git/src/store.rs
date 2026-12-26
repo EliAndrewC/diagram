@@ -4,13 +4,13 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use super::read::{below, blob_id, dir_id, id_of, tree_id};
-use super::state::{Commit, Repo, Tree};
+use super::state::{indexed, Commit, Repo, Tree};
 use super::{fails, refused, said};
 use crate::Said;
 
 impl Repo {
     // The answer to one of the store's commands, `input` on its stdin.
-    pub fn stored(&mut self, words: &[&str], input: &str) -> Said {
+    pub fn stored(&mut self, from: &str, words: &[&str], input: &str) -> Said {
         match words {
             ["cat-file", _, rev] => self.raw(rev),
             ["hash-object", "--stdin"] => said(blob_id(input)),
@@ -21,21 +21,25 @@ impl Repo {
             }
             ["hash-object", ..] => self.commit_of_text(input),
             ["mktree", _] => self.tree_of_rows(input),
-            ["update-index", "--add", "--cacheinfo", row] => self.set_path(row),
-            ["update-index", .., "--stdin"] => self.take_named(input),
-            ["checkout-index", ..] => self.write_named(input),
+            ["update-index", .., "--stdin"] => self.take_named(from, input),
+            ["checkout-index", ..] => self.write_named(from, input),
+            ["update-index", "--add", "--cacheinfo", row] => self.put_by_id(row),
             // its message from its stdin
             ["commit-tree", tree, "-p", parent, ..] => {
-                self.commit_tree(&[tree, "-p", parent, "-m", input])
+                self.commit_tree(from, &[tree, "-p", parent, "-m", input])
             }
             _ => self.set_paths(input),
         }
     }
 
     // `update-index -z --add --remove --stdin`: each path `named` as it stands on disk, one gone taken out. A directory is refused.
-    fn take_named(&mut self, named: &str) -> Said {
+    fn take_named(&mut self, from: &str, named: &str) -> Said {
         let disk = self.on_disk();
         for path in named.split_terminator('\0') {
+            let Some(at) = self.spec(from, path) else {
+                return refused(128, format!("fatal: '{path}' is outside repository"));
+            };
+            let path = &at[..];
             if self.top.join(path).is_dir() {
                 let why = format!("error: {path}: is a directory - add individual files instead\nfatal: Unable to process path {path}");
                 return refused(128, why);
@@ -50,17 +54,14 @@ impl Repo {
     }
 
     // `checkout-index -q -u -z --stdin`: each path `named` written out of the index.
-    fn write_named(&self, named: &str) -> Said {
-        let held = |p: &str| Some((p.to_owned(), self.index.get(p)?.clone()));
-        self.write(&named.split_terminator('\0').filter_map(held).collect());
-        fails(0)
-    }
-
-    // `update-index --add --cacheinfo <mode>,<id>,<path>`: the file `<id>` names, which the store must hold, at `<path>` in the index.
-    fn set_path(&mut self, row: &str) -> Said {
-        let words: Vec<&str> = row.splitn(3, ',').collect();
-        let text = self.text_of(words[1]).unwrap();
-        self.index.insert(words[2].to_owned(), text);
+    fn write_named(&self, from: &str, named: &str) -> Said {
+        let named: Vec<&str> = named.split_terminator('\0').collect();
+        let Some(named) = self.specs(from, &named) else {
+            return refused(128, "fatal: a path is outside repository");
+        };
+        let held = |p: String| Some((self.index.get(&p)?.clone(), p));
+        let held = named.into_iter().filter_map(held);
+        self.write(&held.map(|(text, p)| (p, text)).collect());
         fails(0)
     }
 
@@ -156,6 +157,9 @@ impl Repo {
     fn set_paths(&mut self, rows: &str) -> Said {
         for row in rows.split_terminator('\0') {
             let (what, path) = row.split_once('\t').unwrap();
+            if !indexed(path) {
+                continue;
+            }
             // the id is the last word: `ls-tree` writes the kind between
             let (mode, id) = what.rsplit_once(' ').unwrap();
             // a path set or taken out is unmerged no more

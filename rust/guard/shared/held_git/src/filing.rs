@@ -4,7 +4,7 @@
 use std::fmt::Write as _;
 
 use super::read::blob_id;
-use super::state::{under, Repo, Tree, Words};
+use super::state::{indexed, under, Repo, Tree, Words};
 use super::{fails, refused, said};
 use crate::Said;
 
@@ -23,11 +23,15 @@ pub(super) fn below(tree: &Tree, dir: &str) -> Tree {
 
 impl Repo {
     // `read-tree --empty`, `read-tree <tree>`, or `read-tree --prefix=<dir>/ <tree>`, which adds the tree under that directory.
-    pub fn read_tree(&mut self, w: &Words) -> Said {
+    pub fn read_tree(&mut self, from: &str, w: &Words) -> Said {
         let prefix = w.flags.iter().find_map(|f| f.strip_prefix("--prefix="));
+        let named = prefix.map(|p| p.strip_suffix('/').unwrap_or(p));
+        if named.is_some_and(|p| !indexed(p)) {
+            return refused(128, "error: invalid path");
+        }
         let tree = match w.free.first() {
             None => Tree::new(),
-            Some(rev) => match self.files_of(rev) {
+            Some(rev) => match self.files_at(from, rev) {
                 Some(tree) => tree.into_owned(),
                 None => return refused(128, format!("fatal: Not a valid object name {rev}")),
             },
@@ -42,19 +46,23 @@ impl Repo {
         fails(0)
     }
 
-    // `checkout-index -a --prefix=<dir>/`: every file of the index written there.
-    pub fn checkout_index(&self, w: &Words) -> Said {
+    // `checkout-index -a --prefix=<dir>/`: every file the index holds in the directory `from` written there.
+    pub fn checkout_index(&self, from: &str, w: &Words) -> Said {
         let mut flags = w.flags.iter();
         let into = flags.find_map(|f| f.strip_prefix("--prefix=")).unwrap();
-        let named = self.index.iter();
+        let below = [from.to_owned()];
+        let named = self.index.iter().filter(|(path, _)| under(&below, path));
         let named = named.map(|(path, text)| (format!("{into}{path}"), text.clone()));
         self.write(&named.collect());
         fails(0)
     }
 
-    // `update-index --add --cacheinfo <mode>,<id>,<path>`.
-    pub fn put_by_id(&mut self, w: &Words) -> Said {
-        let entry: Vec<&str> = w.free[0].splitn(3, ',').collect();
+    // `update-index --add --cacheinfo <mode>,<id>,<path>`: the file `<id>` names, at `<path>` in the index.
+    pub fn put_by_id(&mut self, row: &str) -> Said {
+        let entry: Vec<&str> = row.splitn(3, ',').collect();
+        if !indexed(entry[2]) {
+            return refused(128, format!("error: Invalid path '{}'", entry[2]));
+        }
         let text = self.text_of(entry[1]);
         let text = text.expect("a file the test's git in memory holds");
         self.index.insert(entry[2].to_owned(), text);
@@ -62,8 +70,11 @@ impl Repo {
     }
 
     // `update-index --force-remove -- <path>`: the path out of the index, whether or not the index held it.
-    pub fn off_index(&mut self, path: &str) -> Said {
-        self.index.remove(path);
+    pub fn off_index(&mut self, from: &str, path: &str) -> Said {
+        let Some(path) = self.spec(from, path) else {
+            return fails(128);
+        };
+        self.index.remove(&path);
         fails(0)
     }
 

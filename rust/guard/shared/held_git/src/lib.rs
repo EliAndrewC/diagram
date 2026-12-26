@@ -427,7 +427,8 @@ pub fn given(dir: &Path, words: &[&str], input: &str) -> Option<Output> {
             let Some(repo) = innermost(repos, at) else {
                 return outside();
             };
-            let said = repo.stored(words, input);
+            let from = from_top(repo, at);
+            let said = repo.stored(&from, words, input);
             shared(repos, at);
             said
         })?,
@@ -480,9 +481,9 @@ fn fed(dir: &Path, words: &[&str], input: &str) -> Option<Said> {
         };
         let from = from_top(repo, at);
         match words[0] {
-            "cat-file" if words[1] == "--batch" => said(repo.batch(input)),
-            "cat-file" if words[1] == "--batch-check" => said(repo.batch_sizes(input)),
-            "cat-file" => said(repo.batch_check(input, words[1] == OBJECT_KIND)),
+            "cat-file" if words[1] == "--batch" => said(repo.batch(&from, input)),
+            "cat-file" if words[1] == "--batch-check" => said(repo.batch_sizes(&from, input)),
+            "cat-file" => said(repo.batch_check(&from, input, words[1] == OBJECT_KIND)),
             "diff-tree" => said(repo.changed_by_each(words, input)),
             "hash-object" => {
                 let said = repo.hash_each(&from, input);

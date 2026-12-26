@@ -74,6 +74,7 @@
     "rust/guard/shared/held_git/src/tests/e2e/arms.rs",
     "rust/guard/shared/held_git/src/tests/e2e/carries.rs",
     "rust/guard/shared/held_git/src/tests/e2e/clones.rs",
+    "rust/guard/shared/held_git/src/tests/e2e/dotted.rs",
     "rust/guard/shared/held_git/src/tests/e2e/filing.rs",
     "rust/guard/shared/held_git/src/tests/e2e/forms.rs",
     "rust/guard/shared/held_git/src/tests/e2e/logs.rs",
@@ -1694,6 +1695,10 @@
     },
     {
       "file": "rust/guard/shared/held_git/src/tests/e2e/clones.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
+    },
+    {
+      "file": "rust/guard/shared/held_git/src/tests/e2e/dotted.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
     },
     {

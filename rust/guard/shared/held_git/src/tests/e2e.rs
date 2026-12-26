@@ -10,6 +10,7 @@ use crate::{output, run, Said};
 mod arms;
 mod carries;
 mod clones;
+mod dotted;
 mod filing;
 mod forms;
 mod logs;
