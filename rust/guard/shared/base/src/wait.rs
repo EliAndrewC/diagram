@@ -35,13 +35,13 @@ pattern!(
 );
 pattern!(IN_REDIR, r"<\s*(?:\./|/|~/)?[\w./-]+");
 // A loop's keyword at a command position: the text's start, after a separator, a group's opening, a `!`, a compound's own word or a
-// shell's `-c` quote, past any `NAME=value` words (an escape's, `SLOW_POLL_OK=x until ...`). Read anywhere, the word `until` in a
-// `POLL_OK`'s reason would take a later `for` header's `; do` for its condition's end, and a ceiling written into that header is a bash
-// syntax error.
+// shell's `-c` quote, escaped or not (`bash -c "bash -c \"until ...`), past any `NAME=value` words (an escape's, `SLOW_POLL_OK=x until
+// ...`). Read anywhere, the word `until` in a `POLL_OK`'s reason would take a later `for` header's `; do` for its condition's end, and
+// a ceiling written into that header is a bash syntax error.
 macro_rules! at_command {
     ($kw:literal) => {
         concat!(
-            r#"(?s)(?:\A|(?<=[;&|(\n{!`])|(?<=\bdo)|(?<=\bthen)|(?<=\belse)|(?<=\belif)|(?<=c ')|(?<=c "))\s*"#,
+            r#"(?s)(?:\A|(?<=[;&|(\n{!`])|(?<=\bdo)|(?<=\bthen)|(?<=\belse)|(?<=\belif)|(?<=c )\\*["'])\s*"#,
             r#"(?:[A-Za-z_]\w*=(?:"(?:\\.|[^"\\])*"|'[^']*'|[^\s;&|"']*)\s+)*"#,
             $kw
         )
@@ -87,16 +87,16 @@ pattern!(
     r#"\bpgrep\b(?:\s+-[a-zA-Z]+)*\s+-[a-zA-Z]*f[a-zA-Z]*(?:\s+-[a-zA-Z]+)*\s+(['"]?)(?:\[m\]|m)ake\s+([\w][\w .=/-]*?)\1(?=[\s|;&)]|$)"#
 );
 // The ceiling clause `add_ceiling` adds: its elapsed time [`ELAPSED_S`], or bash's `$SECONDS`, which a command carried over from an
-// older session may still hold
+// older session may still hold; plain, or escaped for the quotes it stands in
 pattern!(
     CEILING_CLAUSE,
-    r#"\s(?:\|\||&&) \{ \[ "(?:\$SECONDS|\$\(\( \$\(date \+%s\) - \$\{L7R_WAIT_T0:=\$\(date \+%s\)\} \)\))" -(?:ge|lt) \d+ \] (?:&&|\|\|) \{ echo "WAIT TIMED OUT[^"]*"; exit 4; \}; \}"#
+    r#"\s(?:\|\||&&) \{ \[ \\*"(?:\\*\$SECONDS|\\*\$\(\( \\*\$\(date \+%s\) - \\*\$\{L7R_WAIT_T0:=\\*\$\(date \+%s\)\} \)\))\\*" -(?:ge|lt) \d+ \] (?:&&|\|\|) \{ echo \\*"WAIT TIMED OUT[^"]*"; exit 4; \}; \}"#
 );
-// The proof-of-life clause `proof_of_life` adds, plain or fitted inside double quotes. It is the guard's own, so a wait that has it is
-// still a file watch: the guard's rewrite, given back as a new call, must not be refused as a busy-wait
+// The proof-of-life clause `proof_of_life` adds, plain or escaped for the quotes it stands in. It is the guard's own, so a wait
+// that has it is still a file watch: the guard's rewrite, given back as a new call, must not be refused as a busy-wait
 pattern!(
     PROOF_CLAUSE,
-    r#"\s(?:\|\||&&) \{ [^\s{}]+ \\?"(?:[^"\\]|\\[^"])*\\?" \|\| exit 3;(?: false;)? \}"#
+    r#"\s(?:\|\||&&) \{ [^\s{}]+ \\*"(?:[^"\\]|\\+[^"\\])*\\*" \|\| exit 3;(?: false;)? \}"#
 );
 // A loop's keyword at a command position (`at_command!`), as `sleep_in_loop` and the pace reader
 // (`rust/guard/command_rules/src/guards/no_poll_hooks/pace.rs`) read a loop: taken after any blank, it would read prose - `echo waiting
@@ -207,31 +207,59 @@ fn watches_a_file(cond: &str) -> Option<String> {
     (!kinds.is_empty() && !kinds.contains(&"") && kinds.contains(&"file")).then_some(c)
 }
 
-// The quote open at byte `pos` of `cmd`: `'`, `"` or "" for none.
-fn quote_state(cmd: &str, pos: usize) -> &'static str {
-    let b = cmd.as_bytes();
-    let (mut state, mut i) = ("", 0);
-    while i < pos.min(b.len()) {
-        let c = b[i];
-        if state == "'" {
-            if c == b'\'' {
-                state = "";
+// What the end of a text stands in: code, with the parentheses open in it, or a quoted string, with its value so far.
+enum Open {
+    Code(usize),
+    Double(String),
+    Single(String),
+}
+
+// The value so far of the quoted string `text` ends inside, and whether its quotes are double ones - or None where it ends in code. A
+// `$(...)` inside double quotes is code again; a comment's quotes open nothing.
+fn open_string(text: &str) -> Option<(String, bool)> {
+    let mut open = vec![Open::Code(0)];
+    let mut chars = text.chars().peekable();
+    let mut before = ' ';
+    while let Some(c) = chars.next() {
+        let nested = open.len() > 1;
+        match (open.last_mut()?, c) {
+            (Open::Single(_), '\'') | (Open::Double(_), '"') => drop(open.pop()),
+            (Open::Code(0), ')') if nested => drop(open.pop()),
+            (Open::Code(_), '\'') => open.push(Open::Single(String::new())),
+            (Open::Code(_), '"') => open.push(Open::Double(String::new())),
+            (Open::Code(_), '\\') => drop(chars.next()),
+            (Open::Code(_), '#') if before.is_whitespace() || before == ';' => {
+                while chars.next_if(|&n| n != '\n').is_some() {}
             }
-        } else if c == b'\\' {
-            i += 2;
-            continue;
-        } else if state == "\"" {
-            if c == b'"' {
-                state = "";
-            }
-        } else if c == b'\'' {
-            state = "'";
-        } else if c == b'"' {
-            state = "\"";
+            (Open::Code(parens), '(') => *parens += 1,
+            (Open::Code(parens), ')') => *parens = parens.saturating_sub(1),
+            (Open::Code(_), _) => {}
+            (Open::Double(_), '$') if chars.next_if_eq(&'(').is_some() => open.push(Open::Code(0)),
+            (Open::Double(value), '\\') => match chars.next() {
+                Some('\n') | None => {}
+                Some(n) if "\"$`\\".contains(n) => value.push(n),
+                Some(n) => value.extend([c, n]),
+            },
+            (Open::Double(value) | Open::Single(value), _) => value.push(c),
         }
-        i += 1;
+        before = c;
     }
-    state
+    match open.pop()? {
+        Open::Code(_) => None,
+        Open::Double(value) => Some((value, true)),
+        Open::Single(value) => Some((value, false)),
+    }
+}
+
+// How many double-quoted strings, one inside another, the end of `text` stands in: each string's value is read in turn as the shell it
+// is handed to reads it. Single quotes round or between them count for nothing.
+fn double_quotes_open(text: &str) -> usize {
+    let (mut text, mut count) = (text.to_owned(), 0);
+    while let Some((value, double)) = open_string(&text) {
+        count += usize::from(double);
+        text = shell_code(&value);
+    }
+    count
 }
 
 // Is byte `pos` of `cmd` inside a quote an assignment opened (`POLL_OK="... ; until ..."`), a value's words and never a command?
@@ -255,14 +283,39 @@ fn in_assigned_quote(cmd: &str, pos: usize) -> bool {
     open.is_some_and(|o| o > 0 && b[o - 1] == b'=')
 }
 
-// A clause escaped to stand inside an open double quote.
+// Round a part of a clause copied from the command, which is written for the quotes it stands in already.
+const COPIED: char = '\0';
+
+// A clause escaped to stand inside `quotes` double-quoted strings, once for each, since every shell on the way in takes one level off;
+// a part between two [`COPIED`] marks as it stands.
 // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.clause_escaped`
-fn fit(clause: &str, state: &str) -> String {
-    if state == "\"" {
-        clause.replace('"', "\\\"").replace('$', "\\$")
-    } else {
-        clause.to_owned()
-    }
+fn fit(clause: &str, quotes: usize) -> String {
+    let escaped = |part: &str| {
+        (0..quotes).fold(part.to_owned(), |inner, _| {
+            inner
+                .replace('\\', "\\\\")
+                .replace('"', "\\\"")
+                .replace('$', "\\$")
+        })
+    };
+    let parts = clause.split(COPIED).enumerate();
+    parts
+        .map(|(i, part)| {
+            if i % 2 == 0 {
+                escaped(part)
+            } else {
+                part.to_owned()
+            }
+        })
+        .collect()
+}
+
+// The path `operand`, read from the condition `cond`, as `cond` writes it: with the backslashes before its `$`, which say the shell that
+// expands it.
+fn as_written<'t>(cond: &'t str, operand: &'t str) -> &'t str {
+    cond.rfind(operand).map_or(operand, |at| {
+        &cond[cond[..at].trim_end_matches('\\').len()..at + operand.len()]
+    })
 }
 
 // `cmd` with each loop head given a clause built from its keyword and condition, at the condition's end - or None where `make`
@@ -289,13 +342,13 @@ fn cond_end(c: &Captures<'_>) -> usize {
         .map_or(0, |m| m.start() + m.as_str().trim_end().len())
 }
 
-// `cmd` with each clause inserted at its byte, fitted to the quote open there in `code`, its [`shell_code`] - or None where there is
+// `cmd` with each clause inserted at its byte, fitted to the quotes open there in `code`, its [`shell_code`] - or None where there is
 // none.
 fn insert_all(cmd: &str, code: &str, mut at: Vec<(usize, String)>) -> Option<String> {
     at.sort_by_key(|(pos, _)| *pos);
     let (mut out, mut shift) = (cmd.to_owned(), 0);
     for (pos, clause) in &at {
-        let clause = fit(clause, quote_state(code, *pos));
+        let clause = fit(clause, double_quotes_open(&code[..*pos]));
         out.insert_str(pos + shift, &clause);
         shift += clause.len();
     }
@@ -317,7 +370,8 @@ pub fn proof_of_life(cmd: &str, helper: &str) -> Option<String> {
             .last()?
             .as_str()
             .to_owned();
-        let check = format!("{helper} \"{last}\" || exit 3");
+        let file = as_written(cond, &last);
+        let check = format!("{helper} \"{COPIED}{file}{COPIED}\" || exit 3");
         Some(if kw == "until" {
             format!(" || {{ {check}; false; }}")
         } else {

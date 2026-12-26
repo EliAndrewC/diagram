@@ -182,6 +182,10 @@
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
+      "name": "S1397"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
       "name": "227 T09"
     },
     {
@@ -323,6 +327,10 @@
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
       "name": "tests/hooks/test-no-poll-hooks.sh"
+    },
+    {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",
+      "name": "S1397"
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/ident.json",

@@ -648,3 +648,91 @@ fn a_loop_whose_do_is_on_the_next_line_still_parses() {
     let (out, _) = codes_under("bash", &cases);
     assert_eq!(codes(&out), [4, 7]);
 }
+
+// `script` as a shell's `-c` string in double quotes, or in single ones.
+fn in_double(script: &str) -> String {
+    let mut body = script.to_owned();
+    for c in ['\\', '"', '$', '`'] {
+        body = body.replace(c, &format!("\\{c}"));
+    }
+    format!("bash -c \"{body}\"")
+}
+
+fn in_single(script: &str) -> String {
+    format!("bash -c '{script}'")
+}
+
+// Catches a ceiling escaped for one quote where its loop stands in two, or none, or in single quotes round double ones: a syntax error
+// in the shell that runs it, where the loop itself runs.
+// Asserts WAIT_BOUNDED_BY_PRODUCER.wait_ceiling.
+// Asserts WAIT_BOUNDED_BY_PRODUCER.clause_escaped.
+#[test]
+fn a_ceiling_is_escaped_for_every_quote_round_its_loop() {
+    let after = ":; until false; do exit 7; done";
+    let first = "while true; do exit 7; done";
+    let each = "for i in 1; do exit 7; done";
+    let mut cases = Vec::new();
+    for script in [after, first, each] {
+        let two = in_double(&in_double(script));
+        cases.extend([
+            in_double(script),
+            in_double(&two),
+            in_double(&in_single(script)),
+            in_single(&in_double(script)),
+            two,
+        ]);
+    }
+    // a quote in a comment or a here-document's text opens nothing, at any level
+    cases.push(in_single(&format!(": # an 8\" pipe\n{after}")));
+    cases.push(in_double(&format!(
+        "cat > /dev/null <<E\n8\" pipe\nE\n{after}"
+    )));
+    // a substitution's text is code again, whatever quote holds it, and the quote goes on behind it
+    cases.push(format!("bash -c \"$(cat <<'E'\n{after}\nE\n)\""));
+    cases.push(format!("bash -c \": $( (echo a) ); {after}\""));
+    for cmd in &cases {
+        let ceiled = add_ceiling(cmd, 60).unwrap();
+        let past = format!("export L7R_WAIT_T0=1; {ceiled}");
+        let (out, err) = codes_under("bash", &[ceiled.clone(), past]);
+        assert_eq!((codes(&out), err.as_str()), (vec![7, 4], ""), "{ceiled}");
+    }
+}
+
+// Catches the guard's own rewrite, given back as a new call, read as a busy wait because its clauses are escaped.
+// Asserts NO_POLLING.file_waits.
+// Asserts WAIT_BOUNDED_BY_PRODUCER.proof_of_life.
+// Asserts WAIT_BOUNDED_BY_PRODUCER.clause_escaped.
+#[test]
+fn a_rewritten_file_watch_is_still_one_inside_any_quotes() {
+    let watch = "until grep -q X /tmp/a.log; do sleep 5; done";
+    let one = in_double(watch);
+    for cmd in [in_double(&one), in_single(&one), one] {
+        let proof = proof_of_life(&cmd, "/bin/false").unwrap();
+        let (rc, _, err) = run_under("bash", &format!("{proof} 2>/dev/null"));
+        assert_eq!((rc, err.as_str()), (3, ""), "{proof}");
+        let ceiled = add_ceiling(&proof, 60).unwrap();
+        assert!(file_watching_loop(&ceiled), "{ceiled}");
+        assert_eq!(proof_of_life(&ceiled, "/bin/false"), None, "{ceiled}");
+    }
+}
+
+// Catches the watched file's variable escaped where the command leaves it to an outer shell: the shell that runs the loop has none of
+// that name, and the check is asked of no file.
+// Asserts WAIT_BOUNDED_BY_PRODUCER.proof_of_life.
+// Asserts WAIT_BOUNDED_BY_PRODUCER.clause_escaped.
+#[test]
+fn the_file_checked_is_expanded_by_the_shell_that_expands_the_condition() {
+    let outer = r#"F=/tmp/no-such.log; bash -c "until [ -s $F ]; do sleep 5; done""#;
+    let quoted = r#"F=/tmp/no-such.log; bash -c "until [ -s \"$F\" ]; do sleep 5; done""#;
+    let inner = in_double("F=/tmp/no-such.log; until [ -s \"$F\" ]; do sleep 5; done");
+    let nested = in_double(&inner);
+    let plain = "F=/tmp/no-such.log; until [ -s \"$F\" ]; do sleep 5; done";
+    for cmd in [outer, quoted, &inner, &nested, plain] {
+        let proof = proof_of_life(cmd, "! echo").unwrap();
+        let (rc, out, _) = run_under("bash", &proof);
+        assert_eq!((rc, out.as_str()), (3, "/tmp/no-such.log\n"), "{proof}");
+    }
+    // a path the grammar read past a quoted mark is not in the condition as it stands, and is taken as read
+    let proof = proof_of_life("until [ -s \"/tmp/a&b.log\" ]; do sleep 5; done", "w").unwrap();
+    assert!(proof.contains("{ w \"/tmp/ab.log\" || exit 3"), "{proof}");
+}

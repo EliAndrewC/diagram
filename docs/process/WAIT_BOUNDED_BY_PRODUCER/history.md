@@ -194,3 +194,13 @@
   wait-for`'s is `COORDINATOR_KEPT_AWAKE.wait_for_conditions`, which states it already. No behavior changed.
 - **Rejected**: `LIVE_RUN_NOT_ABANDONED` for `make verify-wait`'s: it says that a session waits on a run, not when that wait ends.
 - **Reopens**: a gate still running when the 90 minutes end the wait on it.
+
+## 2026-12-26: S1397, `clause_escaped` counts the quotes round the loop
+
+- **Weighed**: a further attempt after 295 T06, 467 T60, not enough because a plain bug: a clause escaped once for the one quote open where it stands, against once for each double-quoted string round it, or
+  leaving a loop two quotes deep unchanged and refusing it.
+- **Rejected**: once: two double quotes deep, or in double quotes inside single ones, the ceiling was a syntax error (exit 2 where the
+  loop exits 7), and a loop directly after an inner `-c \"` got none.
+- **Rejected**: the refusal: the levels can be counted, and a refused command only costs a rewrite by hand.
+- **Taken**: `clause_escaped` as the card gives it, the watched path keeping the command's own escaping.
+- **Reopens**: a command that parsed before the guard's clause was added and does not after.

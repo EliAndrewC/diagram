@@ -43,9 +43,9 @@ wait that can only find itself, and a waiter already spinning is named.
   apart from a red one's, since its log's end must be read for the cause. The 90 minutes are a GUESS: no source gives their size.
 - **`clause_escaped`: the guard's rewrite must not break the command it bounds.** Both clauses hold a `"`, which would close the
   string the loop stands in, and the ceiling's `$` would be read by the outer shell, before the loop runs. Inside single quotes
-  nothing is escaped, since no clause holds a single quote. Its limit: one level is escaped, so in a string itself
-  quoted inside double quotes a loop after a separator (`bash -c "bash -c \"x; until ...\""`) gets a ceiling escaped once where
-  it needs twice, a syntax error when it runs; a loop directly after that inner quote is not read as one and gets no clause.
+  nothing is escaped, since no clause holds a single quote. Each shell on the way to the loop takes one level of escaping off, so
+  the levels are counted, each string read as the shell it is handed to reads it. The watched path is copied as the command
+  writes it: in `bash -c "until [ -s $F ] ..."` the outer shell expands `$F`, and the inner one may have no such variable.
 - **`no_self_match`: a wait that matches its own command can never end, and no rewrite fixes it.** A pattern whose text stands
   in its own command matches that command's shell, bracketed or not, so a `pgrep` wait never ends and a `pkill` kills its own
   shell. So a pattern still matching its command after `NO_POLLING`'s bracketing and scoping is refused, the escaped path as
