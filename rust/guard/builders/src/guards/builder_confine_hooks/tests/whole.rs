@@ -4,6 +4,7 @@
 
 use serde_json::json;
 
+use super::super::whole::{globbed, read as read_of, FILES};
 use super::{put, refusal, world, World};
 
 // A file of `lines` lines of 100 bytes each in the builder's tree, at `name`.
@@ -279,5 +280,50 @@ fn the_refusal_names_the_five_most_read_and_counts_the_rest() {
     assert!(
         text.contains("  and 2 more (`wc -c <files>` sizes them)\n"),
         "{text}"
+    );
+}
+
+// Catches a reading that grows with the product of a command's braces or variables: the Perl script of S1833, which took the
+// guard to 5 GB, and a name built from itself.
+// Asserts BUILDER_CONTEXT_CAP.call_reads_barred.
+#[test]
+fn a_command_whose_words_multiply_is_read_within_bounds() {
+    let w = world("whole-bounded", &["T06"], "");
+    file(&w, "src/big.rs", 120);
+    let script = include_str!("fixtures/s1833-perl-script.sh");
+    let cwd = w.tree.display().to_string();
+    assert!(read_of("Bash", &json!({ "command": script }), &cwd).len() < 100);
+    let doubled = "p=$p$p; ".repeat(60);
+    let crossed = "for q in $q$q$q; do ".repeat(20);
+    let done = "; done".repeat(20);
+    let tree = w.tree.display();
+    for cmd in [
+        format!("p=ab; {doubled}cat $p src/big.rs"),
+        format!("for q in a b c; do {crossed}cat $q src/big.rs{done}; done"),
+    ] {
+        let said = w.bash(&format!("cd {tree} && {cmd}"));
+        let text = refusal(&said).unwrap_or_else(|| panic!("refused: {cmd}"));
+        assert!(text.contains("src/big.rs: 12000"), "{text}");
+    }
+}
+
+// Catches a wildcard, or many braces beside each other, naming files without end: here ten links of a directory to itself, five parts
+// deep, name 100,000.
+// Asserts BUILDER_CONTEXT_CAP.call_reads_barred.
+#[test]
+fn a_command_is_read_as_a_bounded_number_of_files() {
+    let w = world("whole-files", &["T06"], "");
+    let links = w.tree.join("links");
+    std::fs::create_dir_all(&links).unwrap();
+    for n in 0..10 {
+        std::os::unix::fs::symlink(".", links.join(format!("l{n}"))).unwrap();
+    }
+    assert_eq!(globbed(&links.join("*/*")).len(), 100);
+    assert_eq!(globbed(&links.join("*/*/*/*/*")).len(), FILES);
+    let cmd = format!("cat {}", "n{1..1000} ".repeat(11));
+    let cwd = w.tree.display().to_string();
+    assert_eq!(
+        read_of("Bash", &json!({ "command": cmd }), &cwd).len(),
+        FILES
     );
 }

@@ -81,6 +81,28 @@ if [ -z "${L7R_GUARD_PRINT_FRESH:-}${L7R_GUARD_BUILD_SECS:-}" ]; then
     esac
   fi
 fi
+# through <note>: the call goes on unguarded, and its reader is told
+through() {
+  case "$EVENT" in
+    PreToolUse|PostToolUse|UserPromptSubmit|SessionStart|SubagentStart|PostToolUseFailure)
+      printf '{"hookSpecificOutput": {"hookEventName": "%s", "additionalContext": "%s"}}\n' "$EVENT" "$1" ;;
+    *) printf '%s\n' "$1" >&2; exit 1 ;;
+  esac
+  exit 0
+}
+# PROCESS: HOOK_AND_GUARD_BRANCH.over_bound_passes
+# past_bound: a guard that ended at its memory bound (exit 97, `OVER` in rust/guard/src/bounded.rs) is asked again through no other copy:
+# on 2026-12-26 the second, given the same input, took 6.4 GB after the first's 5.2 (S1833). $INPUT is the hook's input, for the log
+past_bound() {
+  local said="the guard passed its memory bound on $EVENT, and no other copy was asked (S1833)"
+  . "$HERE/lib/guardlog.sh"
+  _guard_log_write l7r-guard past-bound "$said" past-bound > /dev/null 2>&1 \
+    || { . "$HERE/lib/failed-open-log.sh"; failed_open_log "$said" "$TREE" > /dev/null 2>&1; } || true
+  through "l7r-guard: the guards passed their memory bound reading this $EVENT call, so it went through unguarded, logged as past-bound. It is a fault in a guard's reading: file it with \`make task-add\`, naming the call. A long script goes in a file by the Write tool."
+}
+# the kept dispatcher's guard ended so already (scripts/hooks/l7r-hook)
+past=${L7R_GUARD_PAST_BOUND:-}; unset L7R_GUARD_PAST_BOUND
+if [ -n "$past" ]; then INPUT=$(cat); past_bound; fi
 # a call with a target or cargo of its own and no `L7R_TOOLS_DIR` is a test's fixture; the suites' shim names this tree's own and the real cargo
 SEAM= TOOLS_WHICH=own CRASHED=
 if [ -z "${L7R_TOOLS_DIR:-}" ]; then
@@ -110,7 +132,7 @@ if [ -z "$SEAM${L7R_GUARD_DETACHED:-}" ] && [ -r "$HERE/lib/tool-source.sh" ] &&
       else L7R_GUARD_TREE="$TREE" "$TOOLS_BIN" "$@"; fi  # its stdin left alone: a make step's may be a terminal, and the commands read none
       rc=$?
       # a hook's guard answers 0 or 2 alone; a command refuses with 1 or 2
-      case $ask:$rc in hook:0|hook:2) exit "$rc" ;; state:101) ;; state:*) [ "$rc" -ge 126 ] || exit "$rc" ;; esac
+      case $ask:$rc in hook:0|hook:2) exit "$rc" ;; hook:97) past_bound ;; state:101) ;; state:*) [ "$rc" -ge 126 ] || exit "$rc" ;; esac
       CRASHED=$TOOLS_BIN
       if [ "$ask" = hook ]; then
         exec 0<<< "$INPUT"
@@ -527,7 +549,11 @@ if [ -n "${L7R_GUARD_PRINT_FRESH:-}" ]; then
 fi
 if [ -x "$GOOD" ]; then
   export L7R_GUARD_TREE="$TREE"  # the tree a decider asks its tools in (T006: the tools stay theirs until phase 3)
-  exec "$GOOD" "$@"
+  [ -n "$HOOK" ] || exec "$GOOD" "$@"
+  INPUT=$(cat)
+  "$GOOD" "$@" <<< "$INPUT"; rc=$?
+  [ "$rc" != 97 ] || past_bound
+  exit "$rc"
 fi
 
 # none ever built: the call goes through, said and recorded. Its stdin is read only for a hook event's input: a command's (`messages
@@ -546,9 +572,4 @@ note="l7r-guard: no good guard binary has ever been built from $TREE, so this $E
 # a build still running (this call's, left detached, or another's: the lock held) is said as one, not as a build to fix (467 T27)
 [ "$TOOLS_WHICH" = kept ] || flock -n "$TARGET/guard.lock" true 2>/dev/null \
   || note="l7r-guard: no good guard binary has been built from $TREE yet, so this $EVENT call went through unguarded; its build is running (log $LOG), and the call after it ends runs the guards."
-case "$EVENT" in
-  PreToolUse|PostToolUse|UserPromptSubmit|SessionStart|SubagentStart|PostToolUseFailure)
-    printf '{"hookSpecificOutput": {"hookEventName": "%s", "additionalContext": "%s"}}\n' "$EVENT" "$note" ;;
-  *) printf '%s\n' "$note" >&2; exit 1 ;;
-esac
-exit 0
+through "$note"

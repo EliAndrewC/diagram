@@ -328,6 +328,7 @@ fn a_hand_move_and_an_emptied_cache_are_refused_as_a_removal_is() {
         format!("rm -rf {c}/b1/debug"),
         format!("rm -rf {c}/b1/debug/deps/"),
         format!("rm -rf {c}/b1/{{guard.failed,tool}}"),
+        format!("rm -rf {c}/b{{1..3}}"),
         format!("rm -rf {c}/b1/de*"),
         format!("rm -rf {c}/b1/*/deps"),
         format!("rm -f {c}/b1/debug/deps/*"),

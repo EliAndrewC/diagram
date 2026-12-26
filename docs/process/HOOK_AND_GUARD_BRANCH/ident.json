@@ -14,6 +14,10 @@
     },
     {
       "kind": "tool",
+      "what": "rust/guard/src/bounded.rs ends a hook's call past its memory bound, and scripts/hooks/l7r-guard.sh lets it through, said and logged"
+    },
+    {
+      "kind": "tool",
       "what": "scripts/gates/l7r-gate.sh runs develop's kept tools and refuses to compile one in a tree that is to run them"
     },
     {
@@ -37,6 +41,10 @@
     {
       "kind": "tool",
       "what": "the guard log's develop-crashed entries, counted by the command in a run's commands.txt"
+    },
+    {
+      "kind": "tool",
+      "what": "the guard log's past-bound entries, each a guard's reading to mend"
     }
   ]
 }

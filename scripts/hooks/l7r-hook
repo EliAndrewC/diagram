@@ -13,8 +13,8 @@
 #   the main checkout's, then the tree's own beside this file, each where the one before is missing or fails.
 #   PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop
 #   THE KEPT COPY CANNOT LOCK A SESSION OUT: a shell exits 2 on a script's syntax error, and exit 2 is a hook's block, so the kept
-#   dispatcher's (l7r-kept.sh) own exit is never this file's. It runs as a child and says what its guard answered: 80 a pass, 82 a block, 99 a guard
-#   that crashed. Anything else is a broken script, and like a crash it leaves the call to the main checkout's copy, given the same
+#   dispatcher's (l7r-kept.sh) own exit is never this file's. It runs as a child and says what its guard answered: 80 a pass, 82 a block, 97 a guard
+#   past its memory bound, which the main checkout's copy records and asks no guard after (S1833), 99 a guard that crashed. Anything else is a broken script, and like a crash it leaves the call to the main checkout's copy, given the same
 #   input (so the input is read here first, by `cat` from fd 0: a hook's is a socket, which /dev/stdin cannot open).
 #   NOT the kept copy: where the build is another tree's or serves another main checkout (its file `main-checkout`; a suite's). While
 #   develop's newest tools build stands failed, the kept copy is the last that passed (HOOK_AND_GUARD_BRANCH.failed_build_falls_back).
@@ -76,6 +76,7 @@ rc=$?
 case $rc in
   80) exit 0 ;;
   82) exit 2 ;;
+  97) export L7R_GUARD_PAST_BOUND=1 ;;
   99) ;;  # its guard crashed, and it said so
   *) n="l7r-hook: develop's scripts in $t/good/scripts failed on ${1:-} (exit $rc), so $h answered: \`sh -n\` its l7r-kept.sh, and fix it on develop"
     echo "$n" >&2

@@ -40,6 +40,7 @@ use l7r_os::plan_text::{leading_tasks, HEAD};
 use l7r_base::state::field;
 use l7r_lane_facts::knobs::review_tier_at;
 use l7r_records::features::archive::plan_parts::{self, is_part};
+use l7r_text::braces::spread;
 use l7r_text::shape::shlex;
 use l7r_text::spelled::{command_at, name_of};
 use l7r_tree_walk::tree::{commands, glob_is, shown};
@@ -138,12 +139,10 @@ fn takes_md(glob: &str) -> bool {
             .strip_prefix('*')
             .is_some_and(|t| !t.contains(['*', '?', '[', '{']) && ".md".ends_with(t));
     }
-    if let Some((pre, set)) = glob.split_once('{') {
-        if let Some((set, post)) = set.split_once('}') {
-            return set
-                .split(',')
-                .any(|alt| takes_md(&format!("{pre}{alt}{post}")));
-        }
+    // a set of one name, `*.{md}`, is that name to ripgrep and stays written in a shell's word
+    if glob.contains('{') {
+        let plain = |n: &String| n.replace(['{', '}'], "");
+        return spread(glob).iter().any(|n| takes_md(&plain(n)));
     }
     match glob.rfind(['*', '?', ']']) {
         None => glob.ends_with(".md"),

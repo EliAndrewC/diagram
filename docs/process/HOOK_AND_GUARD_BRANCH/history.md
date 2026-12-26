@@ -81,3 +81,14 @@
 - **Rejected**: holding the batch, or compiling the tool there: 527 T06 rules out both, as the entry above does the build.
 - **Rejected**: the same for a lint or a hook suite left: promotion's setting, `rust-changed`, runs neither.
 - **Reopens**: promotion's setting names another check that tests only what changed since `develop`.
+
+## A guard past its memory bound (2026-12-26, S1833)
+
+- **Weighed**: a guard with no bound, as it had been, against one that ends by itself; and, once ended, the call passed, blocked or
+  given to another kept guard.
+- **Taken**: `over_bound_passes`: 500 MB, a GUESS.
+- **Rejected**: `ulimit -v` in `scripts/hooks/l7r-guard.sh`, as the task proposed: the watchdogs, suites and builds a guard starts would
+  inherit it.
+- **Rejected**: another kept guard asked, as `crash_falls_back` has it: the second copy grew past the first on the same input.
+- **Rejected**: a block: a fault that grows at every event would stop every session.
+- **Reopens**: a `past-bound` entry in the guard log on a call a guard should have refused, or one on a call whose reading had no fault.

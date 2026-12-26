@@ -7,11 +7,12 @@
 
 use std::path::Path;
 
+use l7r_text::braces::spread;
 use l7r_tree_walk::tree::glob_is;
 
 // Whether taking away `path`, a glob and a brace list in it read as bash reads them, leaves `tree` or its `cache` gone or cold.
 pub(super) fn chills(path: &Path, tree: &Path, cache: &Path) -> bool {
-    braces(&path.to_string_lossy()).iter().any(|word| {
+    spread(&path.to_string_lossy()).iter().any(|word| {
         holds(word, tree).is_some_and(|inside| inside.is_empty())
             || holds(word, cache).is_some_and(|inside| inside.is_empty() || empties(cache, &inside))
     })
@@ -55,19 +56,4 @@ fn empties(at: &Path, inside: &[&str]) -> bool {
     let shown = names.iter().filter(|n| !n.starts_with('.')).count();
     (more.is_empty() && !hit.is_empty() && hit.len() >= shown)
         || hit.iter().any(|n| empties(&at.join(n), more))
-}
-
-// A word's brace lists written out, as bash does before it globs: `b1/{debug,tool}` is two words; a brace with no comma is itself.
-fn braces(word: &str) -> Vec<String> {
-    let list = word.rfind('{').and_then(|open| {
-        let close = open + word[open..].find('}')?;
-        word[open..close].contains(',').then_some((open, close))
-    });
-    let Some((open, close)) = list else {
-        return vec![word.to_owned()];
-    };
-    word[open + 1..close]
-        .split(',')
-        .flat_map(|one| braces(&format!("{}{one}{}", &word[..open], &word[close + 1..])))
-        .collect()
 }

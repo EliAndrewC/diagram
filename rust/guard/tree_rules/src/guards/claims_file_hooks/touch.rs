@@ -8,6 +8,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
+use l7r_text::room::Room;
 use l7r_text::shape::{executing_backticks, quoted_spans, shlex};
 use l7r_text::spelled::{command_at, name_of};
 use l7r_tree_walk::tree::{self, Step};
@@ -129,14 +130,19 @@ fn held(text: &str) -> Vec<(String, String)> {
 // `text` with each `$NAME` and `${NAME}` of `holders` written as the path it holds.
 fn expanded(text: &str, holders: &[(String, String)]) -> String {
     let mut text = text.to_owned();
+    let mut room = Room::default();
     for (name, value) in holders {
-        text = text.replace(&format!("${{{name}}}"), value);
+        let braced = format!("${{{name}}}");
+        if room.fits(text.matches(&braced).count() * value.len()) {
+            text = text.replace(&braced, value);
+        }
         let written = format!("${name}");
         let mut parts = text.split(written.as_str());
         let mut out = parts.next().unwrap_or_default().to_owned();
         for after in parts {
             let longer = after.starts_with(|c: char| c.is_alphanumeric() || c == '_');
-            out.push_str(if longer { &written } else { value });
+            let kept = longer || !room.fits(value.len());
+            out.push_str(if kept { &written } else { value });
             out.push_str(after);
         }
         text = out;

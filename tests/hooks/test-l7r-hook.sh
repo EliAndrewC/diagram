@@ -106,6 +106,11 @@ cp "$TMP/whole" "$D"; mv "$G/l7r-guard" "$TMP/guard"
 hook PreToolUse; is "its guard gone: main's copy answers" "main PreToolUse|$IN 0" "$OUT $RC"
 mv "$TMP/guard" "$G/l7r-guard"
 GUARD_RC=101 hook PreToolUse; has "its guard crashes: main's copy answers" "main PreToolUse|$IN" "$OUT"; is "...with main's exit" 0 "$RC"
+# Asserts HOOK_AND_GUARD_BRANCH.over_bound_passes.
+stub "$M/scripts/hooks/l7r-guard.sh" 'main past=${L7R_GUARD_PAST_BOUND:-}'
+GUARD_RC=97 hook PreToolUse; has "its guard past its memory bound: main's copy is told so" "main past=1 PreToolUse|$IN" "$OUT"
+GUARD_RC=101 hook PreToolUse; has "...and not of a crash" "main past= PreToolUse|$IN" "$OUT"
+stub "$M/scripts/hooks/l7r-guard.sh" main
 printf 'exit 2\n' > "$D"; mv "$M/scripts" "$M/away"
 hook PreToolUse; is "main's copy missing too: the tree's own answers" "tree PreToolUse|$IN 0" "$OUT $RC"
 mv "$M/away" "$M/scripts"; cp "$TMP/whole" "$D"

@@ -14,6 +14,10 @@
       "citation": "// PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
     {
+      "file": "rust/guard/src/bounded.rs",
+      "citation": "// PROCESS: HOOK_AND_GUARD_BRANCH.over_bound_passes"
+    },
+    {
       "file": "scripts/container/setup-dev-env.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
@@ -44,6 +48,10 @@
     {
       "file": "scripts/hooks/l7r-guard.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "scripts/hooks/l7r-guard.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.over_bound_passes"
     },
     {
       "file": "scripts/hooks/l7r-guard.sh",
@@ -93,6 +101,7 @@
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/CLAUDE.md",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/refs.json",
+    "docs/process/audits/guard-memory-bound.md",
     "docs/process/coverage-sources/part-1.md",
     "docs/process/coverage.jsonl",
     "docs/process/process-decisions.md",
@@ -104,6 +113,7 @@
     "rust/gate/crates/lane_tier/src/snapshot/tests/untested.rs",
     "rust/gate/crates/lane_tier/src/snapshot/untested.rs",
     "rust/guard/shared/base/src/kept_tree.rs",
+    "rust/guard/src/bounded.rs",
     "scripts/container/setup-dev-env.sh",
     "scripts/gates/callgrind.sh",
     "scripts/gates/l7r-gate.sh",
@@ -114,10 +124,15 @@
     "scripts/hooks/lib/tool-source.sh",
     "scripts/land-tooling.sh",
     "tests/hooks/test-l7r-gate.19.sh",
+    "tests/hooks/test-l7r-guard.sh",
     "tests/hooks/test-l7r-hook.sh",
     "tests/hooks/test-one-build.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/CLAUDE.md",
+      "name": "rust/guard/src/bounded.rs"
+    },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/CLAUDE.md",
       "name": "scripts/hooks/l7r-hook"
@@ -136,7 +151,15 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "scripts/hooks/l7r-guard.sh"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "scripts/hooks/lib/tool-source.sh"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "S1833"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
@@ -176,6 +199,10 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "rust/guard/src/bounded.rs"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "scripts/gates/l7r-gate.sh"
     },
     {
@@ -205,6 +232,10 @@
       "rule": "HOOK_AND_GUARD_BRANCH.left_tests_run_next"
     },
     {
+      "file": "docs/process/audits/guard-memory-bound.md",
+      "rule": "HOOK_AND_GUARD_BRANCH.over_bound_passes"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/tools_red.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.failed_build_opens_repair"
     },
@@ -223,6 +254,10 @@
     {
       "file": "rust/guard/shared/base/src/kept_tree.rs",
       "rule": "HOOK_AND_GUARD_BRANCH.shell_from_develop"
+    },
+    {
+      "file": "rust/guard/src/bounded.rs",
+      "rule": "HOOK_AND_GUARD_BRANCH.over_bound_passes"
     },
     {
       "file": "scripts/container/setup-dev-env.sh",
@@ -251,6 +286,10 @@
     {
       "file": "scripts/hooks/l7r-guard.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "scripts/hooks/l7r-guard.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.over_bound_passes"
     },
     {
       "file": "scripts/hooks/l7r-guard.sh",
@@ -287,6 +326,14 @@
     {
       "file": "tests/hooks/test-l7r-gate.19.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "tests/hooks/test-l7r-guard.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.over_bound_passes"
+    },
+    {
+      "file": "tests/hooks/test-l7r-hook.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.over_bound_passes"
     },
     {
       "file": "tests/hooks/test-one-build.sh",

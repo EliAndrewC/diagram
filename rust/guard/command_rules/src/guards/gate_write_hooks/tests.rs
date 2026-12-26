@@ -791,3 +791,14 @@ fn in_the_develop_branch_layout_a_write_is_its_nearest_tree_s() {
     let own = w.run_from(&coordinator, "Edit", &edit(&coordinator.join("a.md")));
     assert_eq!(own, Vec::new());
 }
+
+// Catches variables built each from the one before growing without end (S1833).
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
+#[test]
+fn variables_that_double_are_put_in_within_bounds() {
+    let chain: String = (1..60)
+        .map(|n| format!("a{n}=$a{0}$a{0}\n", n - 1))
+        .collect();
+    let read = super::inert::text_read(&format!("a0=ab\n{chain}cat $a59 $a1 <<'E'\nx\nE\n"));
+    assert!(read.len() < 1 << 20);
+}

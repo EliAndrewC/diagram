@@ -271,6 +271,7 @@ fn the_grep_tool_s_search_of_a_spec_directory_reads_its_plan() {
         "013-T1-T9.md",
         "*.m?",
         "*.{rs,md}",
+        "*.{md}",
         "!*.rs",
         "{013.md",
     ] {

@@ -576,3 +576,14 @@ fn a_process_tree_is_listed_children_first() {
     std::fs::write(w.proc.join("23/stat"), "23 (bash) Z 20 0 0").unwrap();
     assert_eq!(w.procs().tree(20), vec![22, 21, 20]);
 }
+
+// Catches a variable built many times over from itself growing without end (S1833), and a log beside it left unread.
+// Asserts LIVE_RUN_NOT_ABANDONED.watched_passes.
+#[test]
+fn a_variable_built_from_itself_is_read_within_bounds() {
+    let w = world("doubled");
+    let log = w.root.join("a.log");
+    let many = "$p".repeat(2000);
+    let cmd = format!("p={many}; S={}; tail $p $S/a.log", w.root.display());
+    assert!(files_named(&cmd, Path::new("/")).contains(&log));
+}

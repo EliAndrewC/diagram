@@ -346,3 +346,11 @@ fn a_script_editing_another_file_only_names_the_sheet() {
         passes(c);
     }
 }
+
+// Catches names of the sheet's path, each holding the others, growing without end (S1833).
+// Asserts LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused.
+#[test]
+fn the_sheets_names_are_put_in_within_bounds() {
+    let doubled = "p=$p$p${p}/S; ".repeat(60);
+    refused(&format!("{doubled}q=S; tac $p $q"));
+}

@@ -7,6 +7,7 @@ use std::collections::HashMap;
 use fancy_regex::{Captures, Regex};
 
 use l7r_text::regex::Lazy;
+use l7r_text::room::Room;
 use l7r_text::shape::strip_heredocs;
 
 mod bind;
@@ -248,6 +249,7 @@ fn substituted(token: &str, env: &Env, home: &str) -> String {
     let mut token = token
         .strip_prefix('~')
         .map_or_else(|| token.to_owned(), |rest| format!("{home}{rest}"));
+    let mut room = Room::default();
     for _ in 0..6 {
         if !token.contains('$') {
             break;
@@ -265,7 +267,8 @@ fn substituted(token: &str, env: &Env, home: &str) -> String {
                     (Some(op), Some(word)) if value.is_empty() && op.as_str().starts_with(':') => {
                         strip_quote_chars(word.as_str()).to_owned()
                     }
-                    _ => value.clone(),
+                    _ if room.fits(value.len()) => value.clone(),
+                    _ => read.to_owned(),
                 }
             })
             .into_owned();

@@ -427,3 +427,13 @@ fn a_test_and_an_old_arithmetic_compare_and_redirect_nothing() {
     let shown: Vec<&str> = w.targets.iter().map(|t| t.segment.as_str()).collect();
     assert_eq!(shown, ["echo x > /tmp/q"]);
 }
+
+// Catches a variable built from itself growing without end (S1833), and the rest of its command left unread for it.
+// Asserts SESSION_WRITES_IN_OWN_TREE.text_resolved.
+#[test]
+fn a_variable_built_from_itself_is_read_within_bounds() {
+    let (_d, m, _c) = mirror("doubled");
+    let cmd = format!("D={m}; p=ab; {}cp $p $D/b", "p=$p$p; ".repeat(60));
+    let b = format!("{m}/b");
+    assert_eq!(writes(&cmd, "/tmp", &m), [at(&b, "main", "named")]);
+}

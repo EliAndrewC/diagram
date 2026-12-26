@@ -23,6 +23,7 @@ use l7r_base::state::field;
 use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_os::tool::{ask, ask_git_private, Said};
+use l7r_text::room::Room;
 use l7r_text::shape::shlex;
 use l7r_text::spelled::{command_at, names};
 use l7r_tree_walk::tree::written::{acts, Act};
@@ -109,10 +110,12 @@ type Vars = BTreeMap<String, String>;
 // A token with each variable the command has set by then put in, its name read whole (`$DIR` is no `$D`). Any other variable is
 // left as written.
 fn expand(token: &str, vars: &Vars) -> String {
+    let mut room = Room::default();
     VARIABLE
         .replace_all(token, |c: &Captures| {
             let name = c.get(1).or_else(|| c.get(2)).map_or("", |g| g.as_str());
-            vars.get(name).map_or(&c[0], String::as_str).to_owned()
+            let value = vars.get(name).filter(|v| room.fits(v.len()));
+            value.map_or(&c[0], String::as_str).to_owned()
         })
         .into_owned()
 }

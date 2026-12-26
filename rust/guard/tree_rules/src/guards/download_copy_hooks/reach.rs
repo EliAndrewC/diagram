@@ -8,6 +8,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
 
+use l7r_text::braces::spread;
 use l7r_text::shape::shlex;
 use l7r_text::spelled::name_of;
 use l7r_tree_walk::tree::written::written;
@@ -20,9 +21,6 @@ const COPIERS: [&str; 4] = ["cp", "ln", "install", "rsync"];
 // How deep a shell handed to a shell is read: a knob, past any command seen.
 // PROCESS: GUESS
 const DEEP: usize = 4;
-// How many words one operand's braces may make: a knob, past any command seen.
-// PROCESS: GUESS
-const WORDS: usize = 256;
 
 // A shell by its name or its path, and the words that may follow a command on its line, quoted or bare.
 const SHELL: &str = r"(?<![\w.-])(?:[\w./-]*/)?(?:bash|sh|dash|zsh)";
@@ -191,7 +189,7 @@ fn reached(t: &Target) -> Option<String> {
     } else {
         name_of(words.next().unwrap_or(""))
     };
-    let mut places = braces(path);
+    let mut places = spread(path);
     if COPIERS.contains(&program) {
         // `cp f{,.bak}` writes the last of the words its brace makes
         places.drain(..places.len() - 1);
@@ -218,24 +216,4 @@ fn is(path: &str, file: &Path) -> bool {
                 &f.as_os_str().to_string_lossy(),
             )
         })
-}
-
-// The words a word's braces make, in the shell's order: `a{b,c}` is `ab` and `ac`; a brace with no comma stays as it is.
-fn braces(word: &str) -> Vec<String> {
-    static GROUP: LazyLock<Regex> = LazyLock::new(|| super::re(r"\{([^{}]*,[^{}]*)\}"));
-    let mut words = vec![word.to_owned()];
-    while words.len() < WORDS {
-        let Some((k, span, inner)) = words.iter().enumerate().find_map(|(k, w)| {
-            let c = GROUP.captures(w).ok().flatten()?;
-            Some((k, c.get(0)?.range(), c.get(1)?.as_str().to_owned()))
-        }) else {
-            break;
-        };
-        let whole = words[k].clone();
-        let made = inner
-            .split(',')
-            .map(|part| format!("{}{part}{}", &whole[..span.start], &whole[span.end..]));
-        words.splice(k..=k, made.collect::<Vec<_>>());
-    }
-    words
 }

@@ -18,6 +18,10 @@ every session, so a bad one can lock all of them out at once.
   answers. A wrong block looks the same as a right one, so no wrapper can catch it; a hang is ended by the harness, unguarded, at the
   hook's `timeout` in `.claude/settings.json`: 600 s before a tool call, 60 s at the other events a guard answers. No source gives a
   reason for either.
+- **`over_bound_passes`: the same input takes every copy as far.** On 2026-12-26 one command took a guard to 5.2 GB and then the copy asked
+  in its place to 6.4 GB, and every container stalled on memory. The guard counts what it holds, rather than its shell setting
+  `ulimit -v`, which every process the guard starts would inherit. The call passes, as where no guard stands, since a guard at fault that
+  blocked could stop every session.
 - **`failed_build_falls_back`: a build that fails says nothing against the one that passed before it.** What it costs is that a mended
   rule waits until `develop` builds again.
 - **`failed_build_opens_repair`: a builder compiles only the tool whose own code it changes, and promotion none**, so a change that stops

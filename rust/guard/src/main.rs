@@ -1,12 +1,20 @@
 // `l7r-guard`: the guards' one process. `lib::cli` decides; this prints its reply and exits with its code.
 
-use std::io::Read;
+use std::io::{Read, Write};
 
+use l7r_guard::bounded::{bound, Bounded, OVER};
 use l7r_os::tempdir::TempDir;
+
+#[global_allocator]
+static MEMORY: Bounded = Bounded::new(over);
 
 fn main() {
     l7r_text::env::started();
     let args: Vec<String> = std::env::args().skip(1).collect();
+    let set = std::env::var("L7R_GUARD_MOST_MB").ok();
+    if let Some(most) = bound(args.first().map(String::as_str), set.as_deref()) {
+        MEMORY.hold_to(most);
+    }
     let mut stdin = String::new();
     if l7r_guard::reads_input(args.first().map(String::as_str)) {
         let _ = std::io::stdin().read_to_string(&mut stdin);
@@ -18,6 +26,12 @@ fn main() {
     // `exit` runs no destructor, so the self-check's directory goes first
     drop(sandbox);
     std::process::exit(reply.code);
+}
+
+// The end of a hook's call that would hold more memory than its bound; its launcher (scripts/hooks/l7r-guard.sh) says and logs it.
+fn over() {
+    let _ = std::io::stderr().write_all(b"l7r-guard: past its memory bound\n");
+    std::process::exit(OVER);
 }
 
 // The self-check leaves nothing behind: it runs every guard on a fixed input, and the event log would write that input into the log of

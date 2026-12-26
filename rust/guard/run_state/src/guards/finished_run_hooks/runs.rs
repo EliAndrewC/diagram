@@ -623,9 +623,11 @@ fn add_file(files: &mut BTreeSet<PathBuf>, path: &str) {
 
 // `$X`/`${X}` replaced by what `env` holds, an unknown left as it is.
 fn expand(text: &str, env: &HashMap<String, String>) -> String {
+    let mut room = l7r_text::room::Room::default();
     VAR.replace_all(text, |c: &Captures| {
         let name = c.get(1).or_else(|| c.get(2)).map_or("", |m| m.as_str());
-        env.get(name).cloned().unwrap_or_else(|| c[0].to_owned())
+        let value = env.get(name).filter(|v| room.fits(v.len()));
+        value.cloned().unwrap_or_else(|| c[0].to_owned())
     })
     .into_owned()
 }

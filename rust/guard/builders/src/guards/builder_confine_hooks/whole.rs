@@ -28,6 +28,7 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 
 use l7r_base::state::field;
+use l7r_text::braces::{spread as spread_braces, WORDS};
 use l7r_text::shape::shlex;
 use l7r_text::spelled::{command_at, name_of};
 use l7r_tree_walk::tree::{fed_by, shown};
@@ -99,7 +100,8 @@ fn printed(cmd: &str, cwd: &str) -> Vec<(PathBuf, Part)> {
         };
         if let [first, name, second, values @ ..] = words.as_slice() {
             if first == "for" && second == "in" {
-                let values = values.iter().flat_map(|v| valued(v, &vars)).collect();
+                let values = values.iter().flat_map(|v| valued(v, &vars));
+                let values = values.take(WORDS).collect();
                 vars.insert(name.clone(), values);
                 continue;
             }
@@ -136,15 +138,24 @@ fn printed(cmd: &str, cwd: &str) -> Vec<(PathBuf, Part)> {
         let files: Vec<PathBuf> = operands
             .iter()
             .flat_map(|a| valued(a, &vars))
-            .flat_map(|a| unbraced(&a))
+            .flat_map(|a| spread_braces(&a))
             .flat_map(|a| globbed(&dir.join(a)))
+            .take(FILES)
             .collect();
         reads.extend(spread(program, &parts, &files));
     }
     reads
 }
 
-// The word `word` with each variable of `vars` in it put in, one word for each of its values; a variable not there stays written.
+// The most files one command's operands are read as: a wildcard over a whole disk names more (S1833).
+// PROCESS: GUESS
+pub(super) const FILES: usize = 10_000;
+// The longest word a variable is put into, Linux's longest path: one built from itself (`p=$p$p`) would grow without end.
+// PROCESS: NONE
+const LONGEST: usize = 4096;
+
+// The word `word` with each variable of `vars` in it put in, one word for each of its values; a variable not there stays written, and
+// so does a word that would make more than [`WORDS`] or one longer than [`LONGEST`].
 fn valued(word: &str, vars: &BTreeMap<String, Vec<String>>) -> Vec<String> {
     let Some((before, after)) = word.split_once('$') else {
         return vec![word.to_owned()];
@@ -164,66 +175,19 @@ fn valued(word: &str, vars: &BTreeMap<String, Vec<String>>) -> Vec<String> {
         return vec![word.to_owned()];
     };
     let rests = valued(rest, vars);
+    let longest = |of: &[String]| of.iter().map(String::len).max().unwrap_or(0);
+    let length = before.len() + longest(values) + longest(&rests);
+    if values.len() * rests.len() > WORDS || length > LONGEST {
+        return vec![word.to_owned()];
+    }
     values
         .iter()
         .flat_map(|v| rests.iter().map(move |r| format!("{before}{v}{r}")))
         .collect()
 }
 
-// The word `word` with its first `{a,b}` or `{1..5}` spread out, one word for each, and so on through the rest; any other brace
-// stays written.
-fn unbraced(word: &str) -> Vec<String> {
-    for (open, _) in word.match_indices('{') {
-        let (mut depth, mut from, mut choices) = (0, open + 1, Vec::new());
-        for (at, c) in word[open..].char_indices().map(|(i, c)| (open + i, c)) {
-            match c {
-                '{' => depth += 1,
-                ',' if depth == 1 => {
-                    choices.push(word[from..at].to_owned());
-                    from = at + 1;
-                }
-                '}' if depth == 1 => {
-                    let last = &word[from..at];
-                    if choices.is_empty() {
-                        choices = counted_up(last);
-                    } else {
-                        choices.push(last.to_owned());
-                    }
-                    if choices.is_empty() {
-                        break;
-                    }
-                    let (before, after) = (&word[..open], &word[at + 1..]);
-                    return choices
-                        .iter()
-                        .flat_map(|c| unbraced(&format!("{before}{c}{after}")))
-                        .collect();
-                }
-                '}' => depth -= 1,
-                _ => {}
-            }
-        }
-    }
-    vec![word.to_owned()]
-}
-
-// The most words a `{1..n}` is spread into.
-// PROCESS: NONE - a cap on what one check of a call builds
-const COUNTED: usize = 1000;
-
-// The numbers of a brace's `1..5`; none for any other text.
-fn counted_up(text: &str) -> Vec<String> {
-    let ends = text.split_once("..");
-    let Some((Ok(from), Ok(to))) = ends.map(|(a, b)| (a.parse::<u32>(), b.parse::<u32>())) else {
-        return Vec::new();
-    };
-    (from.min(to)..=from.max(to))
-        .take(COUNTED)
-        .map(|n| n.to_string())
-        .collect()
-}
-
 // The files the path `path` names: itself, or where a part of it holds a `*`, `?` or `[...]`, each standing path it matches.
-fn globbed(path: &Path) -> Vec<PathBuf> {
+pub(super) fn globbed(path: &Path) -> Vec<PathBuf> {
     let mut found = vec![PathBuf::new()];
     for part in path.components() {
         let name = part.as_os_str().to_string_lossy().into_owned();
@@ -244,6 +208,7 @@ fn globbed(path: &Path) -> Vec<PathBuf> {
                 file.starts_with(&['.']) == name.starts_with('.') && takes(&pattern, &file)
             })
             .map(|e| e.path())
+            .take(FILES)
             .collect();
     }
     found

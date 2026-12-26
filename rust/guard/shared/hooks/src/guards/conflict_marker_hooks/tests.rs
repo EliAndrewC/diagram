@@ -715,3 +715,16 @@ fn a_commit_with_include_reads_the_staged_copies_beside_its_paths() {
     let passed = ["git commit -i a.md -m x", "git commit sub/ok.md -m x"];
     assert_eq!(misjudged(&passed, at, false), [""; 0]);
 }
+
+// Catches a variable built from itself growing without end (S1833).
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
+#[test]
+fn a_variable_built_from_itself_is_put_in_within_bounds() {
+    let mut vars = assigns(&["p=ab".to_owned(), "D=/y".to_owned()]).unwrap();
+    for _ in 0..60 {
+        let p = expand("$p$p", &vars);
+        vars.insert("p".to_owned(), p);
+    }
+    assert!(vars["p"].len() <= 2 * l7r_text::room::PUT_IN);
+    assert_eq!(expand("$D/a", &vars), "/y/a");
+}

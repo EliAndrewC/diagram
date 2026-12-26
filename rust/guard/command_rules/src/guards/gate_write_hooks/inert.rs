@@ -506,6 +506,7 @@ fn reads(text: &str, name: &str) -> bool {
 fn substitute(text: &str, known: &[(String, String)]) -> String {
     let mut out = String::new();
     let mut pos = 0;
+    let mut room = l7r_text::room::Room::default();
     for (i, _) in text.match_indices('$') {
         if i < pos || text[..i].ends_with('\\') {
             continue;
@@ -519,7 +520,8 @@ fn substitute(text: &str, known: &[(String, String)]) -> String {
         if braced && !inner[len..].starts_with('}') {
             continue;
         }
-        if let Some((_, value)) = known.iter().find(|(n, _)| n == name) {
+        let value = known.iter().find(|(n, _)| n == name);
+        if let Some((_, value)) = value.filter(|(_, v)| room.fits(v.len())) {
             out.push_str(&text[pos..i]);
             out.push_str(value);
             pos = i + 1 + usize::from(braced) * 2 + len;

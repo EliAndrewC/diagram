@@ -609,6 +609,21 @@ log=$(cat "$W/log"/*.json 2>/dev/null)
 case "$log" in *'"event": "develop-crashed"'*'exit 101'*|*'exit 101'*'"event": "develop-crashed"'*) ok ;; *) bad "develop's guard crashes: a guard-log entry naming its exit [$log]" ;; esac
 printf '#!/usr/bin/env bash\ncat > /dev/null; kill -SEGV $$\n' > "$TD/good/l7r-guard"
 check "develop's guard killed by a signal: main's copy answers" "$(L7R_TOOLS_DIR="$TD" hook ok j2 2>/dev/null)" "main PreToolUse|$IN"
+# Asserts HOOK_AND_GUARD_BRANCH.over_bound_passes: a guard past its memory bound (exit 97) is asked again through no copy, said and logged
+# (S1833: on 2026-12-26 the second copy took 6.4 GB after the first's 5.2)
+past() { # <label> <out>
+  case "$2" in *'"additionalContext"'*"passed their memory bound"*) ok ;; *) bad "$1: the notice [$2]" ;; esac
+  case "$2" in *"main PreToolUse"*) bad "$1: another copy was asked [$2]" ;; *) ok ;; esac
+  case "$(cat "$W/log"/*.json 2>/dev/null)" in *'"event": "past-bound"'*) ok ;; *) bad "$1: a guard-log entry" ;; esac
+  rm -f "$W/log"/*.json
+}
+printf '#!/usr/bin/env bash\ncat > /dev/null; exit 97\n' > "$TD/good/l7r-guard"; rm -f "$W/log"/*.json
+past "develop's guard past its bound" "$(L7R_TOOLS_DIR="$TD" hook ok j2b 2>/dev/null)"
+past "the kept dispatcher's guard past its bound" "$(L7R_GUARD_PAST_BOUND=1 L7R_TOOLS_DIR="$TD" hook ok j2c 2>/dev/null)"
+printf '#!/usr/bin/env bash\ncat > /dev/null; exit 101\n' > "$TD/good/l7r-guard"
+cp "$W/target/l7r-guard.good" "$W/target/aside"; printf '#!/usr/bin/env bash\ncat > /dev/null; exit 97\n' > "$W/target/l7r-guard.good"
+past "the guard asked after a crash past its bound" "$(L7R_TOOLS_DIR="$TD" hook ok j2d 2>/dev/null)"
+cat "$W/target/aside" > "$W/target/l7r-guard.good"; rm "$W/target/aside"
 # ...a block (exit 2) and a pass (exit 0) are develop's answers, never a crash: passed through, main's copy not asked
 printf '#!/usr/bin/env bash\ncat > /dev/null; echo "develop blocks"; echo "refused" >&2; exit 2\n' > "$TD/good/l7r-guard"
 check "develop's guard blocks: its answer stands" "$(L7R_TOOLS_DIR="$TD" hook ok j3 2>/dev/null)" "develop blocks"
@@ -736,6 +751,10 @@ if [ -n "$CARGO_BIN" ]; then
   # the binary that call ran, as print-fresh names it: this tree's own, or in a builder's tree a kept one or its cheap one
   RG=$(env -u L7R_GUARD_FRESH L7R_GUARD_PRINT_FRESH=1 L7R_GUARD_BUILD_SECS=600 L7R_GUARD_TARGET="$RT" L7R_GUARD_CARGO="$CARGO_BIN" "$R/scripts/hooks/l7r-guard.sh" < /dev/null 2>/dev/null)
   [ -x "$RG" ] && ok || bad "real build: the self-checked binary kept"
+  # Asserts HOOK_AND_GUARD_BRANCH.over_bound_passes: a hook's call past its bound ends with exit 97, a command has none
+  big=$(head -c 3000000 /dev/zero | tr '\0' x)
+  check "real build: a call past its memory bound" "$(printf '{"tool_name": "%s"}' "$big" | L7R_GUARD_MOST_MB=2 "$RG" PreToolUse > /dev/null 2>&1; echo $?)" 97
+  check "real build: a command has no bound" "$(L7R_GUARD_MOST_MB=0 "$RG" --version > /dev/null 2>&1; echo $?)" 0
   # the self-check touches nothing: run in the coordinator's tree with a feature (the new shape, 476 T62: a checkout, the tree under
   # its .worktrees/, the registry naming it), it writes no event log into the common directory, where the event log lives (T012)
   SC="$W/sc"; git init -q "$SC" && git -C "$SC" -c user.email=t@t -c user.name=T commit -q --allow-empty -m base \
