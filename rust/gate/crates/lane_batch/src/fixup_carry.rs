@@ -151,13 +151,10 @@ pub(crate) fn at_end(common: &Path, lines: &[serde_json::Value], id: &str) -> St
         held_outside(&clone, "origin/main", &fix.commit, &files)
     };
     let road = road(!landed.is_empty(), fix.dropped, ejected, mend);
-    let keep = keeper(&clone);
-    let at = At {
-        clone: &clone,
-        keep: &keep,
-    };
-    let words = taken(common, &at, &fix, (id, lines), road, || {
-        on_staging(&clone, &fix)
+    let words = keeping(&clone, |at| {
+        taken(common, at, &fix, (id, lines), road, || {
+            on_staging(&clone, &fix)
+        })
     });
     format!("lane: batch {id} ended{words}")
 }
@@ -212,18 +209,11 @@ fn standing(at: &At, fix: &Ended, keeps: Option<&str>, on: bool) -> Option<Strin
     })
 }
 
-// Where an ended fix-up is taken: its tree `clone`, and `keep`, which keeps a ref at a commit. `keep` is [`keeper`] in use and a
+// Where an ended fix-up is taken: its tree `clone`, and `keep`, which keeps a ref at a commit. `keep` is [`keeping`]'s in use and a
 // test's record of the refs, so that the words and the refs kept are decided without git.
 struct At<'a> {
     clone: &'a Path,
     keep: &'a dyn Fn(&str, &str),
-}
-
-// Keeps ref `name` at `commit` in `clone` with `git update-ref`; a failure of it is not said.
-fn keeper(clone: &Path) -> impl Fn(&str, &str) + '_ {
-    move |name, commit| {
-        let _ = git(clone, &["update-ref", name, commit]);
-    }
 }
 
 // Whether `staging` holds the fix-up `fix`: its commit is an ancestor of `staging`.
@@ -293,16 +283,11 @@ pub fn carried(common: &Path, lines: &[serde_json::Value], id: &str, trigger: &s
         return String::new();
     };
     let clone = tree_of(common);
-    let keep = keeper(&clone);
-    let at = At {
-        clone: &clone,
-        keep: &keep,
-    };
-    if let Some(said) = standing(&at, &fix, None, on_staging(&clone, &fix)) {
-        return said;
-    }
     let how = format!("by make lane-end on the round arbiter's ruling {trigger}");
-    carry(common, &at, &fix, id, &how)
+    keeping(&clone, |at| {
+        standing(at, &fix, None, on_staging(&clone, &fix))
+            .unwrap_or_else(|| carry(common, at, &fix, id, &how))
+    })
 }
 
 // The tree the carry runs in: the carry tree that the layout resolver names, which is the coordinator's and never the main checkout
@@ -488,10 +473,12 @@ fn outside_carry_on(
 }
 
 mod conflicts;
+mod keeping;
 mod onto;
 mod scratch;
 mod stands;
 
+use keeping::keeping;
 use onto::put;
 
 #[cfg(test)]

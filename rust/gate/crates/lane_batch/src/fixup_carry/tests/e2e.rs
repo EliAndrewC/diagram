@@ -48,18 +48,15 @@ fn under_the_staged_setting_a_fix_up_is_carried_whole_or_but_for_the_ejected_fil
     let p: &Path = dir.path();
     let common = p.join(".git");
     put(p, "docs/settings/switches.json", staged);
-    let keep = super::super::keeper(p);
-    let at = super::super::At {
-        clone: p,
-        keep: &keep,
-    };
     let lines = [
         serde_json::json!({"event": "fixup", "batch": "lane-13", "repair": "r34", "n": 1}),
         serde_json::json!({"event": "fixed", "batch": "lane-13", "commit": fix.commit, "code": 0}),
     ];
     let mends = ["rust/fix.rs".to_owned()].into();
     let was = git(p, &["rev-parse", STAGING]);
-    let said = super::super::outside_carry(&common, &at, &fix, "lane-13", &mends);
+    let said = super::super::keeping(p, |at| {
+        super::super::outside_carry(&common, at, &fix, "lane-13", &mends)
+    });
     let only = "mends only the ejected change's files";
     assert!(said.contains(only), "{said}");
     assert_eq!(git(p, &["rev-parse", kept]), fix.commit);
@@ -82,7 +79,9 @@ fn under_the_staged_setting_a_fix_up_is_carried_whole_or_but_for_the_ejected_fil
         ..fix
     };
     let mends = ["rust/mine.rs".to_owned()].into();
-    let said = super::super::outside_carry(&common, &at, &two, "lane-13", &mends);
+    let said = super::super::keeping(p, |at| {
+        super::super::outside_carry(&common, at, &two, "lane-13", &mends)
+    });
     let but = "but for the ejected change's files";
     assert!(said.contains(but), "{said}");
     let held = git(p, &["ls-tree", "--name-only", "-r", STAGING]);
@@ -106,6 +105,29 @@ fn under_the_staged_setting_a_fix_up_is_carried_whole_or_but_for_the_ejected_fil
     );
 }
 
+// Runs git because the failure is git's own: a ref standing at `refs/l7r/fixup-ended` lets it write none below that name.
+//
+// A commit that could not be kept is said, with git's reason and the command that keeps it, since the batch's ref is deleted next and
+// the `owed` line would else name a ref that is not there.
+#[test]
+fn a_fix_up_that_could_not_be_kept_is_said_with_the_command_that_keeps_it() {
+    let (dir, fix) = world("lane-end-unkept");
+    let p: &Path = dir.path();
+    git(p, &["update-ref", "refs/l7r/fixup-ended", STAGING]);
+    let dropped = [
+        serde_json::json!({"event": "fixup", "batch": "lane-14", "repair": "r35", "n": 1}),
+        serde_json::json!({"event": "fixed", "batch": "lane-14", "commit": fix.commit, "code": 2}),
+    ];
+    let said = super::super::at_end(&p.join(".git"), &dropped, "lane-14");
+    let lost = "; BUT refs/l7r/fixup-ended/lane-14 was NOT written (";
+    let by_hand = format!(
+        "): keep the commit before git prunes it, git update-ref refs/l7r/fixup-ended/lane-14 {}",
+        fix.commit
+    );
+    assert!(said.contains(lost), "{said}");
+    assert!(said.ends_with(&by_hand), "{said}");
+}
+
 // Runs git because `diff-tree` reads the ejected change's files and the fix-up's own, and `merge-base` reads `staging`.
 //
 // A batch that landed nothing and ejected a change, its fix-up mending none of that change's files, with no `staged` setting: the
@@ -117,11 +139,6 @@ fn an_outside_road_with_no_mend_keeps_the_fix_up_and_one_staging_holds_is_not_ca
     let (dir, fix) = world("lane-end-outside");
     let p: &Path = dir.path();
     let common = p.join(".git");
-    let keep = super::super::keeper(p);
-    let at = super::super::At {
-        clone: p,
-        keep: &keep,
-    };
     let base = git(p, &["rev-parse", STAGING]);
     let lines = [
         serde_json::json!({"event": "fixup", "batch": "lane-13", "repair": "r34", "n": 1}),
@@ -129,7 +146,9 @@ fn an_outside_road_with_no_mend_keeps_the_fix_up_and_one_staging_holds_is_not_ca
         serde_json::json!({"event": "fixed", "batch": "lane-13", "commit": fix.commit, "code": 0}),
     ];
     let road = super::super::Road::Outside;
-    let said = super::super::taken(&common, &at, &fix, ("lane-13", &lines), road, || false);
+    let said = super::super::keeping(p, |at| {
+        super::super::taken(&common, at, &fix, ("lane-13", &lines), road, || false)
+    });
     let words = "is kept at refs/l7r/fixup-ended/lane-13, not carried: hand-in-base is not staged";
     assert!(said.contains(words), "{said}");
     assert_eq!(git(p, &["rev-parse", kept]), fix.commit);

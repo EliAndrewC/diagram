@@ -56,7 +56,8 @@ hand-in was kept under a private ref per task); the reader of both stays, so not
 `staging` before the ref is deleted - its delta alone (`git merge-tree --merge-base=<fix>^`), committed on the tip and moved by
 the swap, no work tree touched, and the `owed` line names the commit. Where it cannot be (dropped by a run, a base other than
 `staged`, no `staging`, a conflict, lost swaps) the batch still ends, the commit is kept at `refs/l7r/fixup-ended/<id>` and the
-`owed` line says why and to carry it onto `staging` by hand, then `make file-staged`. No done line is written for the carry, so
+`owed` line says why and to carry it onto `staging` by hand, then `make file-staged`; a ref git could not write is said there too,
+with the command that keeps the commit (S1249). No done line is written for the carry, so
 no landing ticks the batch's tasks for it.
 
 **The tools build from develop under `staged`** (464 T62; the GM 2026-11-29, evening: "I also think that tooling probably should

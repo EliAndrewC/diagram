@@ -79,3 +79,10 @@
 - **Taken**: `ended_fixup_tree_freed`, here and not in `BUILDER_TREES_FROM_POOL`, which says where trees come from and which are dropped: the
   tree goes because its repair is closed, so it is weighed with `fixup_ends_with_batch`.
 - **Reopens**: work lost with a tree freed so, or a tree still held after its batch ended with no reason said.
+
+## A fix-up's commit that git could not keep (2026-12-26, S1249)
+
+- **Weighed**: a failed write of the kept ref said on the batch's `owed` line, or the batch held open until the ref is written.
+- **Rejected**: holding the batch: every change in it would wait on one ref that a command by hand writes.
+- **Taken**: `fixup_ends_with_batch` as it stood. The line names each ref not written, git's reason and the command that keeps the commit.
+- **Reopens**: a fix-up's commit lost after a line said its ref was not written.
