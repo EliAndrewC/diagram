@@ -1,4 +1,5 @@
-// The spec files read by object id over a scratch repository, held to git's own answer by name.
+// The spec files read by object id over a scratch repository, held to git's own answer by name; and over two commits given as values, which
+// starts no git.
 
 use super::*;
 use l7r_os::tempdir::TempDir;
@@ -56,59 +57,80 @@ fn many_names_are_read_as_git_reads_them_and_a_moved_branch_is_seen() {
     );
 }
 
+// Two commits, each of one spec file, `turn one` and `turn two`: git's answers for them given on this thread.
+const TURNS: [(&str, &str); 2] = [("1", "turn one\n"), ("2", "turn two\n")];
+
+fn whole(digit: &str) -> String {
+    digit.repeat(40)
+}
+
+// How many listings and file reads `read` asked of git over [`TURNS`]. A commit `1` has the spec root `a1`, and that the
+// file `b1`; any other question ends the test.
+fn over_turns(read: impl FnOnce(&Path)) -> (usize, usize) {
+    let counted = std::rc::Rc::new(Cell::new((0, 0)));
+    let count = std::rc::Rc::clone(&counted);
+    let answer = move |cmd: &Command, input: &str| {
+        let args: Vec<_> = cmd.get_args().map(|a| a.to_str().unwrap()).collect();
+        let (last, (lists, reads)) = (args[args.len() - 1], count.get());
+        let root = |n: &str| format!("a{n}").repeat(20);
+        let file = |n: &str| format!("b{n}").repeat(20);
+        let turn = |is: &dyn Fn(&str) -> bool| TURNS.into_iter().find(|(n, _)| is(n)).unwrap();
+        let said = match args[2] {
+            "rev-parse" => root(turn(&|n| last == format!("{}:specs", whole(n))).0),
+            "ls-tree" => {
+                count.set((lists + 1, reads));
+                let id = file(turn(&|n| last == root(n)).0);
+                format!("100644 blob {id}\t9-x/tasks.md\0")
+            }
+            _ => {
+                count.set((lists, reads + 1));
+                let text = turn(&|n| input.trim() == file(n)).1;
+                format!("{} blob {}\n{text}\n", input.trim(), text.len())
+            }
+        };
+        Some(std::process::Output {
+            status: std::process::ExitStatus::default(),
+            stdout: said.into_bytes(),
+            stderr: Vec::new(),
+        })
+    };
+    let before = l7r_os::spawn::answering(Some(std::rc::Rc::new(answer)));
+    read(Path::new("/no-such-repository/turns"));
+    l7r_os::spawn::answering(before);
+    counted.get()
+}
+
 // Would catch: a commit asked by its id listed for a few names, or read from another commit's listing.
 #[test]
 fn a_commit_is_listed_for_many_names_alone() {
-    let t = TempDir::new("specs-listed-commit");
-    let root = t.path();
-    run(root, &["init", "-q", "-b", "main"]);
-    let head = || git(root, &["rev-parse", "HEAD"]).unwrap().trim().to_owned();
-    put(root, "specs/9-x/tasks.md", "one\n");
-    let one = head();
-    put(root, "specs/9-x/tasks.md", "two\n");
-    let two = head();
+    let [(one, first), (two, _)] = TURNS;
     let rels = many();
-    let at = |rev: &str, n: usize| read(root, rev, &rels[..n]);
-    assert_eq!(
-        text(at(&one, LIST_FROM), "9-x/tasks.md").as_deref(),
-        Some("one\n")
-    );
-    assert!(at(&two, 1).is_none(), "another commit, few names");
-    assert_eq!(
-        text(at(&one, 1), "9-x/tasks.md").as_deref(),
-        Some("one\n"),
-        "the listed commit"
-    );
+    let asked = over_turns(|dir| {
+        let at = |rev: &str, n: usize| read(dir, &whole(rev), &rels[..n]);
+        assert_eq!(
+            text(at(one, LIST_FROM), "9-x/tasks.md").as_deref(),
+            Some(first)
+        );
+        assert!(at(two, 1).is_none(), "another commit, few names");
+        assert_eq!(
+            text(at(one, 1), "9-x/tasks.md").as_deref(),
+            Some(first),
+            "the listed commit"
+        );
+    });
+    assert_eq!(asked, (1, 1));
 }
 
 // Would catch: the two ends of a filing, read in turn for each feature it moves, listed again at every turn or their files read again.
 #[test]
 fn two_commits_read_in_turn_are_listed_and_read_once_each() {
-    let t = TempDir::new("specs-listed-turns");
-    let root = t.path();
-    run(root, &["init", "-q", "-b", "main"]);
-    let head = || git(root, &["rev-parse", "HEAD"]).unwrap().trim().to_owned();
-    // words no other test holds: what is kept is the whole process's
-    put(root, "specs/9-x/tasks.md", "turn one\n");
-    let one = head();
-    put(root, "specs/9-x/tasks.md", "turn two\n");
-    let two = head();
-    let counted = std::rc::Rc::new(Cell::new((0, 0)));
-    let count = std::rc::Rc::clone(&counted);
-    let before = l7r_os::spawn::answering(Some(std::rc::Rc::new(move |cmd: &Command, _: &str| {
-        let has = |word: &str| usize::from(cmd.get_args().any(|a| a == word));
-        let (lists, reads) = count.get();
-        count.set((lists + has("ls-tree"), reads + has("cat-file")));
-        None
-    })));
-    for _ in 0..3 {
-        for (rev, held) in [(&one, "turn one\n"), (&two, "turn two\n")] {
-            let got = text(read(root, rev, &many()), "9-x/tasks.md");
+    let asked = over_turns(|dir| {
+        for (rev, held) in [TURNS; 3].concat() {
+            let got = text(read(dir, &whole(rev), &many()), "9-x/tasks.md");
             assert_eq!(got.as_deref(), Some(held));
         }
-    }
-    l7r_os::spawn::answering(before);
-    assert_eq!(counted.get(), (2, 2));
+    });
+    assert_eq!(asked, (2, 2));
 }
 
 // Would catch: a revision git cannot name, or one with no spec root, answered as holding nothing rather than left to git by name.
@@ -314,4 +336,22 @@ fn a_moved_branch_is_listed_once_for_all_that_is_made_of_it() {
     assert_eq!(texts[..6], texts[6..]);
     // one listing, and each feature's file read by its id once
     assert_eq!(counted.get(), (1, 6));
+}
+
+// Would catch: the listing one test reads twice dropped between the two by the commits other tests ask on their own threads, as in
+// check-4035 and check-4050 (S1755).
+#[test]
+fn commits_asked_on_another_thread_leave_this_ones_listing_kept() {
+    let dir = Path::new("/no-such-repository/kept-by-thread");
+    let commit = |n: usize| format!("{n:040x}");
+    let keep = |n: usize| kept(|k| k.keep(dir, &commit(n), (commit(n), Arc::default())));
+    let holds = |n: usize| listing(dir, &commit(n), &commit(n), false).is_some();
+    keep(1);
+    std::thread::scope(|s| {
+        s.spawn(|| (2..=1 + crate::features::recent::KEPT).for_each(keep));
+    });
+    assert!(holds(1));
+    // on one thread the last few alone stay kept, as in a run
+    (2..=1 + crate::features::recent::KEPT).for_each(keep);
+    assert!(!holds(1));
 }

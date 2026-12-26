@@ -38,12 +38,25 @@ struct Kept {
     made: BTreeMap<(String, String), String>,
 }
 
-static KEPT: Mutex<Kept> = Mutex::new(Kept {
-    listings: BTreeMap::new(),
-    commits: Recent::new(),
-    texts: BTreeMap::new(),
-    made: BTreeMap::new(),
-});
+const fn nothing() -> Mutex<Kept> {
+    Mutex::new(Kept {
+        listings: BTreeMap::new(),
+        commits: Recent::new(),
+        texts: BTreeMap::new(),
+        made: BTreeMap::new(),
+    })
+}
+
+#[cfg(not(test))]
+static KEPT: Mutex<Kept> = nothing();
+
+// In this crate's test build what is kept is the thread's own: the commits other tests ask beside it would push a test's listings out of
+// the last few between two of its reads.
+#[cfg(test)]
+thread_local! {
+    // PROCESS: NONE (a test build's store)
+    static KEPT: Mutex<Kept> = const { nothing() };
+}
 
 thread_local! {
     // How many reads of a revision git has failed on this thread. One that failed reads as a file or a feature that is not there, so
@@ -58,7 +71,11 @@ pub(in crate::features) fn failed() {
 }
 
 fn kept<T>(f: impl FnOnce(&mut Kept) -> T) -> T {
-    f(&mut KEPT.lock().unwrap_or_else(PoisonError::into_inner))
+    let with = |kept: &Mutex<Kept>| f(&mut kept.lock().unwrap_or_else(PoisonError::into_inner));
+    #[cfg(not(test))]
+    return with(&KEPT);
+    #[cfg(test)]
+    KEPT.with(with)
 }
 
 impl Kept {
