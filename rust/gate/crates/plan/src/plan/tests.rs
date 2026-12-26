@@ -288,6 +288,7 @@ fn the_decide_commands_and_the_guard_that_waits_for_them() {
         "It is kept across whitespace, re-wrapping, case, punctuation and up to 3 words respelled, none holding a digit, and across a leftover unfilled `make task-add` stub removed;",
         "any other edit of the section VOIDS it and owes another round.",
         "An edit while the review runs gets its record refused.",
+        "decide: no process rule is named by T05.",
     ] {
         assert!(decided.stderr.contains(said), "{said}: {}", decided.stderr);
     }

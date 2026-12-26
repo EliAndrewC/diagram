@@ -123,3 +123,14 @@ fn the_rules_that_lines_cite_are_read() {
     let found: Vec<_> = cited(text).into_iter().collect();
     assert_eq!(found, [of("A", "one"), of("B_2", "two_x")]);
 }
+
+// Would catch a task filed before any rule was asked passed by in silence, and one asked that names a rule, or none and why, or is map work.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.unnamed_asked_at_decide.
+#[test]
+fn a_task_that_names_no_rule_is_told_so_at_decide_unless_it_is_map_work() {
+    let tasks = "- [ ] T01 [kind: local/tooling] a\n- [ ] T02 b\n- [ ] T03 [kind: local/map] c\n- [ ] T04 [rule: none: a file split alone] d\n- [ ] T05 [rule: unsettled] e\n";
+    let all = ["T01", "T02", "T03", "T04", "T05", "T99"].map(str::to_owned);
+    let said = super::unnamed(tasks, &all);
+    assert!(said.starts_with("decide: no process rule is named by T01, T02. "));
+    assert_eq!(super::unnamed(tasks, &all[2..]), "");
+}

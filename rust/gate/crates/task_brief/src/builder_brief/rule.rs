@@ -1,7 +1,7 @@
 // THE PROCESS RULE A TASK NAMES, TOLD TO ITS BUILDER AT THE START: the rule as its card has it, whether its card or its decision's
 // history has changed since the task was filed, and the rules added since that are near it. A task waits days before its start, and a rule
-// that another change has moved meanwhile is confirmed, or named again, before anything is built. A tooling task that names none, filed
-// before the field was or by a program, names it now.
+// that another change has moved meanwhile is confirmed, or named again, before anything is built. A task a program filed, which had nobody
+// to ask, names it now.
 //
 // IT IS A FILE OF ITS OWN, `<git common dir>/l7r-handoffs/<feature>-<tasks>-rule.md`, which one line of the brief names: a card's rule and
 // what changed beside it would take the block past the prefix guard's 2,000 characters.
@@ -13,15 +13,15 @@
 //
 // It names no command to run: one named here would be a step of every builder's (`docs/process/builder-step-checklist.md`).
 //
-// Nothing here refuses: the brief asks, and the answer stands in the task's file. Map work that names no rule, a task that is a line of a
-// list, a repair and a close-out's round have no such file.
+// Nothing here refuses: the brief asks, and the answer stands in the task's file. A task that names no rule is told nothing
+// here: that ask was most of these files, each a search from nothing (529 T12). `make decide` asks it, once its work is known. A task that is a line of a list, a
+// repair and a close-out's round have no such file.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::change_kind;
 use l7r_gate_plan::plan::rule::{
     card, card_path, cited, of_line, read, Named, Said, Way, CONFIRMED, FIELD, FORM, HOME,
 };
@@ -227,20 +227,14 @@ fn of_named(tree: &Path, rel: &str, line: &str, named: &[Named]) -> String {
 
 // What the builder of the task `line`, its file at `rel`, is told of its rule; none where there is nothing to say.
 fn of_task(tree: &Path, rel: &str, line: &str) -> Option<String> {
-    let given = of_line(line);
     let ask = |why: &str| {
         format!("{why} Before any other edit, write it in the header of {rel}, `{FIELD}: ...`: {FORM}. Find the rule by docs/process/placement-checklist.md. `none` is for work that changes nothing of how our process behaves or what it asks.\n")
     };
-    match given.map(read) {
-        None => {
-            let map = change_kind::of(line).and_then(Result::ok);
-            let map = map.is_some_and(|t| t.domain == "map");
-            (!map).then(|| ask("It names no rule."))
-        }
-        Some(Ok(Said::Unsettled)) => Some(ask("Its rule is unsettled: a program filed it.")),
-        Some(Err(why)) => Some(ask(&format!("Its `{FIELD}` cannot be read: {why}."))),
-        Some(Ok(Said::None(_))) => None,
-        Some(Ok(Said::Rules(named))) => Some(of_named(tree, rel, line, &named)),
+    match read(of_line(line)?) {
+        Ok(Said::Unsettled) => Some(ask("Its rule is unsettled: a program filed it.")),
+        Err(why) => Some(ask(&format!("Its `{FIELD}` cannot be read: {why}."))),
+        Ok(Said::None(_)) => None,
+        Ok(Said::Rules(named)) => Some(of_named(tree, rel, line, &named)),
     }
 }
 

@@ -364,7 +364,8 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     match prompt {
         Ok(text) => {
             let kept = if unasked.is_some() { "" } else { KEPT };
-            reply(text + "\n", kept.to_owned(), 0)
+            let unnamed = rule::unnamed(&once::text(&dir.join("tasks.md")), &members);
+            reply(text + "\n", unnamed + kept, 0)
         }
         Err(why) => fail(why + "\n", 1),
     }

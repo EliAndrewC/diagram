@@ -16,7 +16,7 @@ each file cites as `PROCESS:`; a file's head comment says how it works and why. 
 | `checklist.rs` | the filing checklist that stands in for the review where no code lands |
 | `inside.rs` | a task built inside another's section, `Built here:` |
 | `folded.rs` | a finding noted under an open task's box |
-| `bundle.rs`, `bundle/` | what a reviewer is given: `cited.rs` (the texts its blocks cite), `rounds.rs`, `rulings.rs`, `task_lines.rs`, `other_requests.rs` |
+| `bundle.rs`, `bundle/` | what a reviewer is given: `cited.rs` (the texts its blocks cite), `rounds.rs`, `rulings.rs`, `task_lines.rs`, `rule_history.rs`, `other_requests.rs` |
 | `record.rs` | `make plan-verdict` |
 | `history.rs`, `history/index.rs`, `once.rs` | earlier texts of a block, their index on disk, and each file read once a call |
 | `elsewhere.rs` | the tree that holds a text the verdict was written on |

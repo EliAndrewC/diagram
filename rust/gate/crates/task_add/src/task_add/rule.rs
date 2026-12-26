@@ -3,7 +3,8 @@
 // (`make rule-history`), and three tasks on one rule in a week did not ask why the one before was not enough.
 //
 // A rule on no card is refused. A tooling task that names none is filed and told so; a program's filing, which has nobody to ask, is
-// written `unsettled`; its builder settles both at the start. Map work is asked nothing, and may name one.
+// written `unsettled`, with a kind or without; its builder settles that one at the start, and is asked for no other (529 T12). Map work
+// is asked nothing, and may name one.
 //
 // The SECTION= file's own header may give the field in place of `RULE=`, and is held to the same.
 
@@ -55,8 +56,7 @@ pub(super) fn asked(
         });
     }
     let tag = change_kind::of(line).and_then(Result::ok);
-    // a line with no domain is left with no field, which its start reads as unsettled
-    if tag.is_none_or(|t| t.domain != "tooling") {
+    if tag.as_ref().is_some_and(|t| t.domain != "tooling") {
         return Ok(Asked::default());
     }
     if !need || speed_up::by_program(env) {
@@ -64,6 +64,10 @@ pub(super) fn asked(
             field: UNSETTLED.to_owned(),
             told: String::new(),
         });
+    }
+    // a session is refused a line with no kind elsewhere; one that passes is no known tooling work
+    if tag.is_none() {
+        return Ok(Asked::default());
     }
     Ok(Asked {
         field: String::new(),

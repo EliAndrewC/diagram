@@ -528,6 +528,13 @@ pub(super) fn build(
     let mut texts = bodies.clone();
     texts.extend(lines.as_deref());
     let others = other_requests::other_requests(spec_dir, &texts);
+    let tried = lines
+        .as_deref()
+        .and_then(|l| rule_history::rule_history(Path::new(&tree_of(spec_dir)), l));
+    let tried_named = tried.map_or("", |text| {
+        write("rule-history.md", text);
+        TRIED
+    });
     let lines_named = lines.map_or("", |text| {
         write("task-lines.md", text);
         "`task-lines.md` each reviewed task's line of tasks.md - the session's build of the GM's words, not his words verbatim\n(474 T16); "
@@ -586,9 +593,12 @@ pub(super) fn build(
         None => format!("{AIMED}{}", if but.is_empty() { "" } else { ANSWERS }),
     };
     let manifest = out.join("MANIFEST.md");
-    let _ = std::fs::write(&manifest, format!("# Plan review bundle - {feature}, {name}\n\nA MODE 4 plan review of the blocks in `blocks.md` and nothing else of the plan (feature 375 amendment 11). Read the files beside\nthis MANIFEST and nothing in the repository{but}: `request.md` is the GM's words verbatim - the original request and every amendment\nfrom the one these blocks answer on, the earlier ones indexed in `request-index.md`; `spec-cited.md` holds every requirement,\ndecision and `m:` measurement the blocks name, in full; `rulings.md` the round arbiter's ruling, why, what and tooling fix, verbatim, for every `ask:`\nruling the blocks cite; {lines_named}{others_named}`spec-index.md` every other requirement's first sentence on one line, a long one cut and marked `[...]` - grep it for one the blocks\nshould have named; `earlier.md` what a changed block said when last judged, and the verdict it got.\n\n{answers}Built from the tree `{tree}`: record the verdict there, by the command below (451 T257).\n\nFind each decision in the blocks, class it `within` or `narrowing`, and rule on each narrowing (LEGITIMATE / NOT LEGITIMATE).\n\n{how}\n", tree = tree_of(spec_dir)));
+    let _ = std::fs::write(&manifest, format!("# Plan review bundle - {feature}, {name}\n\nA MODE 4 plan review of the blocks in `blocks.md` and nothing else of the plan (feature 375 amendment 11). Read the files beside\nthis MANIFEST and nothing in the repository{but}: `request.md` is the GM's words verbatim - the original request and every amendment\nfrom the one these blocks answer on, the earlier ones indexed in `request-index.md`; `spec-cited.md` holds every requirement,\ndecision and `m:` measurement the blocks name, in full; `rulings.md` the round arbiter's ruling, why, what and tooling fix, verbatim, for every `ask:`\nruling the blocks cite; {lines_named}{tried_named}{others_named}`spec-index.md` every other requirement's first sentence on one line, a long one cut and marked `[...]` - grep it for one the blocks\nshould have named; `earlier.md` what a changed block said when last judged, and the verdict it got.\n\n{answers}Built from the tree `{tree}`: record the verdict there, by the command below (451 T257).\n\nFind each decision in the blocks, class it `within` or `narrowing`, and rule on each narrowing (LEGITIMATE / NOT LEGITIMATE).\n\n{how}\n", tree = tree_of(spec_dir)));
     Ok(manifest)
 }
+
+// How a bundle's MANIFEST names its `rule-history.md`.
+const TRIED: &str = "`rule-history.md` what was tried before at each rule a task changes or adds, to be read last, against\nwhat the section says of earlier attempts: one it leaves out is a decision to rule on (529 T12); ";
 
 // What a bundle's MANIFEST asks of the reviewer of every block, whether or not its task was filed with the aim's questions.
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aim_asked_first
@@ -762,6 +772,7 @@ pub(super) fn delta_prompt(
 mod cited;
 mod other_requests;
 mod rounds;
+mod rule_history;
 pub use rounds::rounds_of;
 mod rulings;
 mod section;

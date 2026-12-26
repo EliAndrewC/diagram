@@ -7,7 +7,7 @@ measurement: before - nothing recorded which changes were further attempts, so t
 command: make rule-history RULE=COORDINATOR_KEPT_AWAKE.woken_only_to_act
 falsifier: of the process changes landed since, those that a later one calls a further attempt
 threshold: 1 in 10 (GUESS)
-cost: at a filing, one field and a line told; at a start, one short file read
+cost: at a filing, one field and a line told; at a start, one short file read where a rule is named; at make decide, a line told where none is, and one file more for the reviewer of work that changes a rule
 last-audited: 2026-12-26
 cadence-days: 14
 ---

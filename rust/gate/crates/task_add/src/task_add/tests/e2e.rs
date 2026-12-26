@@ -57,7 +57,7 @@ fn a_line_quick_refuses_is_withdrawn_and_a_clean_line_stays() {
     let kept = cli(&words(&["9001"]), &root, "a clean line");
     assert_eq!(kept.code, 0, "{}", kept.stderr);
     assert!(kept.stdout.contains("make quick's checks over it: clean"));
-    assert!(super::listed(&root).contains("- [ ] T10 a clean line\n"));
+    assert!(super::listed(&root).contains("- [ ] T10 [rule: unsettled] a clean line\n"));
     for never in ["printed", "stamped"] {
         assert!(!root.join(never).exists(), "{never} ran");
     }

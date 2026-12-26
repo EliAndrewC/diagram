@@ -8,7 +8,8 @@
   "enforcement": [
     {"kind": "tool", "what": "rust/gate/crates/task_add/src/task_add/rule.rs asks a filing for its rule and refuses one on no card, read by rust/gate/crates/plan/src/plan/rule.rs"},
     {"kind": "tool", "what": "rust/gate/crates/task_brief/src/builder_brief/rule.rs tells the builder of the rule and what has changed of it since the filing"},
-    {"kind": "tool", "what": "rust/gate/crates/process_checks/src/checks/process_idents/rule_history.rs, make rule-history, prints the earlier attempts"},
+    {"kind": "tool", "what": "rust/gate/crates/plan/src/plan/rule.rs tells the builder of a task that names no rule, at make decide"},
+    {"kind": "tool", "what": "rust/gate/crates/process_checks/src/checks/process_idents/rule_history.rs, make rule-history, prints the earlier attempts, and rust/gate/crates/plan/src/plan/bundle/rule_history.rs puts them in a plan review's bundle"},
     {"kind": "tool", "what": "rust/gate/crates/process_checks/src/checks/process_idents/capture.rs refuses a finished task that changes or adds a rule whose history does not name it"}
   ],
   "self_assessment": [

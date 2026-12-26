@@ -62,9 +62,9 @@ fn detection_1_tags_the_box_and_no_filing_hold_holds_it() {
     assert_eq!(
         titles,
         vec![
-            "[detection] the lane-wait misses a stall",
-            "[detection] [blocking] both classes",
-            "[detection] tagged by its author"
+            "[detection] [rule: unsettled] the lane-wait misses a stall",
+            "[detection] [blocking] [rule: unsettled] both classes",
+            "[detection] [rule: unsettled] tagged by its author"
         ]
     );
     assert!(titles.iter().all(|t| detection(t)));

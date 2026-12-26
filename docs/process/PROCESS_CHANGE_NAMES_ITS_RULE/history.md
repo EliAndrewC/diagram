@@ -1,3 +1,17 @@
+## The rule asked at the plan check and not at the start, the earlier attempts given to the reviewer (2026-12-26, 529 T12)
+
+- **Weighed**: `confirmed_at_the_start` as first built: a task that named no rule asked for one at its start, by its builder.
+- **Rejected**: it was 39 of the 44 rule files of that day's first hours, 28 of the 39 for tasks filed before the field was (observed 2026-12-26,
+  method: a script over `l7r-handoffs/*-rule.md` and the tree before 83e4ca022d), each a search for a rule from nothing, and no step in
+  the list of builders' steps stated its cost.
+- **Rejected**: the filing alone, as this was planned at first: 683 of the 694 open tooling tasks that name no rule were filed before any was
+  asked (observed 2026-12-26, method: the same script over `specs/open`), so nobody would ever have asked them (the plan review of 529 T12).
+- **Taken**: `unnamed_asked_at_decide`. A program's filing is still asked at its start, one with no kind too (529 FR-004).
+- **Weighed**: `earlier_attempts_printed` for each builder, for each review, or for a review of work that changes or adds a rule.
+- **Taken**: the last. The command is run once as the bundle is made, 1.9 to 2.6 s (measured 2026-12-26 (`time make rule-history` on two rules)).
+- **Rejected**: work that only serves a rule: it decides nothing of the rule. 529 T03 weighs that again with the reviewer's own search.
+- **Reopens**: a finished process change that names no rule, told of it at `make decide` and passed over.
+
 ## A process change names its rule (2026-12-25, 529 plan D2 and D4; built 2026-12-26, 529 T01)
 
 - **Weighed**: whose rule this is, by `docs/process/placement-checklist.md`: `DECISION_RECORDED_WHERE_MADE`, `TASK_IS_ITS_OWN_FILE`,

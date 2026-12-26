@@ -111,7 +111,7 @@ fn a_task_takes_the_next_id_and_its_file_holds_its_title_and_its_section() {
         .starts_with("- [x] T01 done\n"));
     assert_eq!(bare.1.unwrap(), b"## T03 a section\n\n## T04 - the close\n");
     let tasks = listed(&root);
-    let line = "- [ ] T08 [perf] [benefit: 3 min/day, GUESS] [questions: Aim, Speed-up] the next thing\n      research: physical\n";
+    let line = "- [ ] T08 [perf] [benefit: 3 min/day, GUESS] [questions: Aim, Speed-up] [rule: unsettled] the next thing\n      research: physical\n";
     assert!(tasks.contains(line), "{tasks}");
     let plan = sections(&root);
     let own = std::fs::read_to_string(d.join("tasks/F9001.T08.md")).unwrap();
@@ -142,7 +142,7 @@ fn a_task_takes_the_next_id_and_its_file_holds_its_title_and_its_section() {
     );
     assert_eq!(joined.code, 0, "{}", joined.stderr);
     assert!(listed(&root)
-        .contains("- [ ] T10 rows in: - 06:5 a.rs; - 06:7 b.rs.\n      research: rendering\n"));
+        .contains("- [ ] T10 [rule: unsettled] rows in: - 06:5 a.rs; - 06:7 b.rs.\n      research: rendering\n"));
 }
 
 // The id takes the feature's own width: the widest of its zero-padded ids, or two digits where it has none. In a feature numbered
@@ -326,7 +326,7 @@ fn perf_1_and_a_perf_title_each_file_a_task_the_reader_calls_performance_work() 
     let plan = sections(&root);
     assert_eq!(
         title_of("T03"),
-        "[perf] [benefit: 1 min/day, GUESS] a faster loop"
+        "[perf] [benefit: 1 min/day, GUESS] [rule: unsettled] a faster loop"
     );
     assert_eq!(
         plan.matches("### T02 Questions: Speed-up, other work (")
@@ -376,9 +376,9 @@ fn bugfix_1_tags_the_box_the_policy_reads_as_a_process_bugfix() {
     assert_eq!(
         titles,
         vec![
-            "[bugfix] the lane drops a superseded change",
-            "[bugfix] tagged by its author",
-            "a plain task"
+            "[bugfix] [rule: unsettled] the lane drops a superseded change",
+            "[bugfix] [rule: unsettled] tagged by its author",
+            "[rule: unsettled] a plain task"
         ]
     );
     assert!(bugfix(titles[0]) && bugfix(titles[1]) && !bugfix(titles[2]));
@@ -412,9 +412,9 @@ fn blocking_1_tags_the_box_the_policy_ranks_above_every_class() {
     assert_eq!(
         titles,
         vec![
-            "[blocking] the runner stops the wrong lane",
-            "[blocking] [bugfix] both classes",
-            "[blocking] tagged by its author"
+            "[blocking] [rule: unsettled] the runner stops the wrong lane",
+            "[blocking] [bugfix] [rule: unsettled] both classes",
+            "[blocking] [rule: unsettled] tagged by its author"
         ]
     );
     assert!(titles.iter().all(|t| blocking(t)));
@@ -498,7 +498,7 @@ fn a_red_already_there_keeps_the_line() {
     assert!(kept.stderr.contains("already red"), "{}", kept.stderr);
     assert!(kept.stderr.contains("cites FR-401"));
     let tasks = listed(&root);
-    assert!(tasks.contains("- [ ] T10 a clean line\n      research: rendering\n"));
+    assert!(tasks.contains("- [ ] T10 [rule: unsettled] a clean line\n      research: rendering\n"));
 }
 
 // A tree whose `make quick` cannot be listed files nothing.

@@ -138,19 +138,16 @@ fn a_rule_the_files_cite_that_is_new_since_is_told() {
     }
 }
 
-// Would catch a task filed before the field was, or by a program, started with no rule asked; and one asked that owes none.
+// Would catch a task a program filed started with no rule asked, and one asked that `make decide` asks, or that owes none.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start.
 #[test]
-fn a_task_that_names_no_rule_is_asked_for_one_unless_it_is_map_work() {
+fn only_a_rule_left_unsettled_or_unreadable_is_asked_for() {
     for (fields, asks) in [
-        (
-            "kind: local/tooling\n",
-            "It names no rule. Before any other edit",
-        ),
-        ("", "It names no rule. "),
+        ("kind: local/tooling\n", ""),
+        ("", ""),
         (
             "rule: unsettled\n",
-            "Its rule is unsettled: a program filed it. ",
+            "Its rule is unsettled: a program filed it. Before any other edit",
         ),
         (
             "rule: the lane\n",

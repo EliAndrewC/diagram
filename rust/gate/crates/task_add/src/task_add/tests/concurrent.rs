@@ -11,10 +11,11 @@ use super::{archived_first, bytes, cli, common_of, landed, quick_repo, tree, wor
 use crate::held::{inited, lint, one_check};
 
 // Each filing's own text read back: its line and its section's heading, by its id.
+// How often `tid`'s line, as a program filed it with no kind, and its section stand in `root`.
 pub(super) fn own_lines(root: &std::path::Path, tid: &str, title: &str) -> (usize, usize) {
     (
         super::listed(root)
-            .matches(&format!("- [ ] {tid} {title}\n"))
+            .matches(&format!("- [ ] {tid} [rule: unsettled] {title}\n"))
             .count(),
         super::sections(root)
             .matches(&format!("### {tid} ("))

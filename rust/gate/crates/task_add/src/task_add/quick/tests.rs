@@ -82,7 +82,7 @@ fn quick_ok_without_a_reason_is_refused_and_with_one_is_taken_and_recorded() {
     let said = "QUICK_OK taken (recorded) - F9001.T10 kept";
     assert!(taken.stderr.contains(said), "{}", taken.stderr);
     assert!(taken.stderr.contains("cites FR-404"));
-    assert!(tasks().contains("- [ ] T10 cite FR-404\n"));
+    assert!(tasks().contains("- [ ] T10 [rule: unsettled] cite FR-404\n"));
     let logged = std::fs::read_dir(&census).unwrap().flatten().any(|e| {
         std::fs::read_to_string(e.path())
             .unwrap_or_default()

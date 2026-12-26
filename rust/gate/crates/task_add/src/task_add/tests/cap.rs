@@ -62,7 +62,7 @@ fn a_feature_of_98_tasks_files_its_99th() {
     let (_dir, root) = feature_of("task-add-cap-98", 98, "# X\n\n**Status**: Open\n");
     let said = add(&root, "the last one");
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(tasks(&root).contains("- [ ] T99 the last one\n"));
+    assert!(tasks(&root).contains("- [ ] T99 [rule: unsettled] the last one\n"));
 }
 
 // Asserts FEATURE_TASK_CAP.task_cap.
@@ -109,7 +109,7 @@ fn a_task_moved_out_does_not_count_toward_the_cap() {
     put(&root, l7r_records::features::moved::MAP, map);
     let said = add(&root, "room again");
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(tasks(&root).contains("- [ ] T100 room again\n"));
+    assert!(tasks(&root).contains("- [ ] T100 [rule: unsettled] room again\n"));
 }
 
 // Asserts FEATURE_TASK_CAP.task_cap.

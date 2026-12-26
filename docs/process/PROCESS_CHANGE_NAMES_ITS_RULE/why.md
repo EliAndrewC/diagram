@@ -17,7 +17,13 @@ whole into a part of the history is not. "At the filing" is the first commit tha
 list it then stood: a task that has been moved has waited the longest, and most may have changed. The rule stands in a file beside the brief,
 for the brief itself has to stay under the 2,000 characters past which a repeated block is refused.
 
+A task that names no rule is not asked for one there. Most open tasks were filed before anyone was asked, so nearly every builder would
+begin by finding a rule from nothing, for work that often changes none. `unnamed_asked_at_decide` puts the question later, when the
+builder knows what its work changes and has the rules cited in those files before it, and while the review can still be given the earlier
+attempts. Only a program's filing is asked at the start.
+
 `earlier_attempts_printed` goes by shared notes and tasks because an attempt under another decision seldom names this rule. It takes
 one such step and no more: a second reaches entries that have nothing to do with the trouble. It prints headings and `Reopens` lines alone,
 which are enough to choose what to read, and says of each why it is there. It judges nothing: whether an entry's `Reopens` case has come
-true is for the reader.
+true is for the reader. The plan's reviewer is that reader, so the earlier attempts are put in the review's bundle, once a
+review, and only for a rule the work changes or adds: work that serves a rule as it stands decides nothing about it.

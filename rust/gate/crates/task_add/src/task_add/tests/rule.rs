@@ -103,7 +103,9 @@ fn a_program_s_filing_is_unsettled_and_map_work_is_asked_nothing() {
         said(tooling, &[("TASK_SPEEDUP", CLOSE_OUT)], true),
         unsettled
     );
-    assert_eq!(said("t", &[], false), Asked::default());
+    // no kind either: its start asks only where the field says so
+    assert_eq!(said("t", &[], false), unsettled);
+    assert_eq!(said("t", &[], true), Asked::default());
     for need in [true, false] {
         assert_eq!(said("[kind: local/map] t", &[], need), Asked::default());
     }

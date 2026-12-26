@@ -51,7 +51,9 @@ fn regresses_is_written_after_the_leading_tags_and_a_bad_form_is_refused() {
     );
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
-        tasks().contains("- [ ] T02 [bugfix] [regresses: 468 T63] the gate refuses\n"),
+        tasks().contains(
+            "- [ ] T02 [bugfix] [regresses: 468 T63] [rule: unsettled] the gate refuses\n"
+        ),
         "{}",
         tasks()
     );
@@ -59,7 +61,7 @@ fn regresses_is_written_after_the_leading_tags_and_a_bad_form_is_refused() {
     let r = add(&["9001"], "a slip", &[("TASK_REGRESSES", "C44D9A14DC")]);
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
-        tasks().contains("- [ ] T03 [regresses: c44d9a14dc] a slip\n"),
+        tasks().contains("- [ ] T03 [regresses: c44d9a14dc] [rule: unsettled] a slip\n"),
         "{}",
         tasks()
     );
