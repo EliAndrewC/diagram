@@ -244,6 +244,14 @@ fn another_change_s_case_in_the_same_red_output_is_not_the_unreverted_change_s()
 #[test]
 fn a_red_no_change_is_named_for_is_not_bisected_over_an_unreverted_red_change() {
     let (w, x) = filed("on-top-unplaced", &[]);
+    // its repair was never asked on the tip, as where a builder worked on it already, so its mend below leaves it open
+    let log = crate::log::path(&w.common);
+    let mut text = std::fs::read_to_string(&log).unwrap();
+    text = text
+        .split_inclusive('\n')
+        .filter(|l| !l.contains("\"recheck\""))
+        .collect();
+    std::fs::write(&log, text).unwrap();
     hand(&w, "T10", &["quiet.txt"], &[], "");
     hand(&w, "T22", &["fix.txt"], &[], "r9");
     carried(&w, &x);

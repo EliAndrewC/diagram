@@ -6,7 +6,10 @@ use std::cell::Cell;
 
 use super::*;
 
-// A step whose `rust-test` is red wherever the tree holds `crate_b/m.rs` and no `fix.txt`; `meanwhile` is run once, as the first crate
+// A mend in the red's own crate.
+const FIX: &str = "crate_b/fix.rs";
+
+// A step whose `rust-test` is red wherever the tree holds `crate_b/m.rs` and neither `fix.txt` nor `FIX`; `meanwhile` is run once, as the first crate
 // is asked by name, which is after the snapshot is cut and before its repair is filed.
 fn stepped(w: &World, meanwhile: &dyn Fn()) -> bool {
     let checks = vec!["rust-test".to_owned()];
@@ -19,7 +22,7 @@ fn stepped(w: &World, meanwhile: &dyn Fn()) -> bool {
         }
         let mut m = ByFile::new(&["crate_b/m.rs"]);
         m.phase = Some(("crate_b", w.common.clone()));
-        if tree.join("fix.txt").exists() {
+        if tree.join("fix.txt").exists() || tree.join(FIX).exists() {
             m.bad.clear();
         }
         m.run(tree, target, attempt)
@@ -119,4 +122,59 @@ fn a_change_its_revert_took_out_is_never_asked() {
     assert!(of(&w, "recheck").is_empty());
     assert!(moots(&w).is_empty());
     assert_eq!(l7r_queue::builder_queue::repairs::open(&w.common).len(), 1);
+}
+
+// r724 (2026-12-26): the mend is filed by hand after the repair, and names nothing. The next step sees it, answers the repair and
+// promotes; a commit of another crate before it asks nothing, and one of the red's crate that mends nothing is asked once.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
+#[test]
+fn an_open_repair_is_asked_again_once_staging_moves_in_its_crates() {
+    let (w, _) = unrevertable("check-tip-again");
+    stepped(&w, &|| {});
+    w.hand_in("crate_c/x.rs");
+    assert!(!stepped(&w, &|| {}));
+    assert_eq!(of(&w, "recheck").len(), 1);
+    w.hand_in("crate_b/other.rs");
+    for _ in 0..2 {
+        assert!(!stepped(&w, &|| {}));
+        assert_eq!(of(&w, "recheck").len(), 2);
+    }
+    assert!(moots(&w).is_empty());
+    assert_eq!(of(&w, "snapshot").len(), 1, "nothing runs while it waits");
+
+    let mend = w.hand_in(FIX);
+    assert!(stepped(&w, &|| {}));
+    let ran = of(&w, "recheck");
+    assert_eq!((ran.len(), &ran[2]["code"]), (3, &0.into()));
+    assert_eq!(ran[2]["staging"], mend.as_str());
+    assert_eq!(moots(&w)[0]["repair_of"], ran[2]["repair"]);
+    let said = of(&w, "owed").pop().unwrap();
+    assert_eq!(said["info"], true);
+    let words = said["line"].as_str().unwrap();
+    assert!(words.contains(" is mended on staging - "), "{words}");
+    assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
+}
+
+// A stop between the green line and its moot: the next step asks again and closes it, `staging` where it was. Nothing is asked over a
+// line that names no runs, as one written before they were named.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
+#[test]
+fn a_step_stopped_before_the_moot_is_finished_by_the_next() {
+    let (w, _) = unrevertable("check-tip-stopped");
+    stepped(&w, &|| {});
+    let mend = w.hand_in(FIX);
+    let mut green = of(&w, "recheck")[0].clone();
+    green["code"] = 0.into();
+    green["staging"] = mend.as_str().into();
+    let log = crate::log::path(&w.common);
+    let text = std::fs::read_to_string(&log).unwrap();
+    let mut bare = green.clone();
+    bare.as_object_mut().unwrap().remove("crates");
+    std::fs::write(&log, format!("{text}{bare}\n")).unwrap();
+    assert!(!stepped(&w, &|| {}));
+    assert!(moots(&w).is_empty());
+    std::fs::write(&log, format!("{text}{green}\n")).unwrap();
+    assert!(stepped(&w, &|| {}));
+    assert_eq!(moots(&w).len(), 1);
+    assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
 }

@@ -8,7 +8,8 @@ something behind it comes in.
   is not asked again. No escape: repair the named files on `staging`, or carry by hand on the ruling.
 - `cut_carried_through_repair`: a cut goes on to the repair behind it, and no further, where it holds a stuck change and an ejection's
   revert, a red change that could not be reverted, or a red seen mended on `staging`. For a red whose tests were seen to pass at
-  a tip of `staging`, the cut goes to that tip; for a repair answered by hand, to `staging`'s tip.
+  a tip of `staging`, the cut goes to that tip; for a repair answered by hand, to `staging`'s tip. With several such reds it goes to the
+  furthest mend. Where a red whose repair is open lies on the way to a mend, nothing is run until that one is answered.
 - `red_cut_not_rerun`: a cut that ran red is not run again when `staging` moves behind it. What frees it is a repair or mend it is carried
   to, or a carry by hand. No escape: no command runs it again.
 - `carried_by_hand_on_ruling`: `make tier-carry C=<commit> REASON="... ask:<trigger>"` has a cut at or before that commit run to `staging`'s

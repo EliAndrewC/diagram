@@ -25,7 +25,8 @@
 //    --no-commit` of the revert, else `git revert --no-commit` of the ejected commit), and `develop` is never moved there.
 //
 //    The search ends with nothing ejected as soon as `staging` holds a hand-in that names the red (`red/fixed.rs`), which is
-//    taken to mend it. It ends too where a prefix is red on another case of a hook suite the snapshot was red in
+//    taken to mend it, or the red's own tests pass on `staging`'s tip (`red/tip.rs`); both are asked before it starts too, and
+//    then no prefix is run. It ends too where a prefix is red on another case of a hook suite the snapshot was red in
 //    (`red/stray.rs`): the snapshot's red checks are run once more, and it is held where a case fails twice or the red is more
 //    than such cases, else ended as a green snapshot. A prefix red only in tests the snapshot passes is not red for the search
 //    (`red/bisect.rs`): a later change cured them, and `develop` is not moved to it.
@@ -386,6 +387,10 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     // a red mended on `staging` since the snapshot was cut is the next snapshot's to judge, and nothing is bisected
     let units = if spared.is_empty() { units } else { spared };
     if let Some(f) = fixed::on_staging(t.common, snap, &units) {
+        return fixed::said(t, snap, &f).map(|()| false);
+    }
+    // nor where the mend names nothing and the red's tests pass on `staging`'s tip: asked before the session is told of a bisection
+    if let Some(f) = tip::mends(t, snap)? {
         return fixed::said(t, snap, &f).map(|()| false);
     }
     // a red that names no change wakes the session as its bisection starts
@@ -942,7 +947,7 @@ mod on_top;
 mod stands;
 mod stray;
 pub(crate) mod stuck;
-mod tip;
+pub(super) mod tip;
 mod unnamed;
 
 #[cfg(test)]

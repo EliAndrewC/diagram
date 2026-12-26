@@ -179,6 +179,41 @@ fn promotion_goes_on_once_the_ejected_repair_of_such_a_change_is_answered_moot()
     assert_eq!(w.tip(DEVELOP), mend);
 }
 
+// ITS REPAIR ANSWERED MOOT, A `[blocking]` HAND-IN BEFORE THE MEND, an earlier red's mend before both: the next snapshot is not cut at
+// the blocking hand-in, short of the mend, where it would be red in the same tests again (check-4052, 2026-12-26).
+#[test]
+fn promotion_is_not_cut_at_a_blocking_hand_in_short_of_the_mend_of_a_red_answered_moot() {
+    let (w, repair) = fixed_on_top("flow-promotion-moot-blocking");
+    let sweep = w.tip(STAGING);
+    let earlier = serde_json::json!({"utc": "2026-12-25T23:57:51Z", "event": "recheck", "tier": "check", "id": "check-0",
+        "snapshot": w.tip(&format!("{STAGING}^")), "repair": null, "staging": sweep, "code": 0});
+    added(&crate::log::path(&w.common), &earlier);
+    let lane = w.lane();
+    git(&lane, &["checkout", "-q", "--detach", STAGING]);
+    let tasks = "- [x] T01 [blocking] the lane is broken\n- [ ] T09 a later one\n";
+    l7r_gate_core::ci::fixtures::put(&lane, "specs/901-b/tasks.md", tasks);
+    let blocking = onto_staging(&w, &[], "901 T01: the blocking work");
+    let done = serde_json::json!({"utc": "2026-12-26T00:08:31Z", "event": "done", "tree": "t", "detail": "901 T01",
+        "commit": blocking, "handed_in": true, "base": "staged"});
+    added(&w.common.join(l7r_text::names::POOL_LOG), &done);
+    let mend = onto_staging(&w, &["notes/fix.txt"], "the red's tests mended");
+    let now = "2026-12-26T00:28:00Z";
+    let said = crate::moot::moot(&w.common, repair.as_str(), Some("mended on staging"), now);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(w.promote_by(&red_unfixed));
+    let log = crate::log::read(&w.common).to_vec();
+    let last = log.iter().rfind(|l| l["event"] == "snapshot").unwrap();
+    assert_eq!(last["snapshot"], mend.as_str(), "{last}");
+    assert!(last["first"].is_null(), "{last}");
+    assert_eq!(w.tip(DEVELOP), mend);
+}
+
+// `line` added at the end of the log `file`.
+fn added(file: &Path, line: &serde_json::Value) {
+    let text = std::fs::read_to_string(file).unwrap_or_default();
+    std::fs::write(file, format!("{text}{line}\n")).unwrap();
+}
+
 // A hand-in of `file` on `staging`, T02's, its tree's base holding the ejected `change` and not the revert.
 fn built_on(w: &World, change: &str, file: &str) -> String {
     git(&w.tree, &["checkout", "-q", "--detach", STAGING]);

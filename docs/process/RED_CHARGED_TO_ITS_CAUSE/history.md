@@ -122,3 +122,13 @@
 - **Taken**: `failed_test_run_again_alone`. The lane's log has one `test-again` row a test.
 - **Reopens**: more than 2 of the first 20 tests reported had their fault in the code (a GUESS). It is looked at once 20 are reported, or on
   2027-01-25.
+
+## A mend that comes after the repair is filed (2026-12-26, S1788)
+
+- **Weighed**: a repair's tests run on `staging`'s tip once, as it is filed, or again when `staging` moves in their crates.
+- **Rejected**: once: r724's mend came 9 minutes after the filing, named no repair as the lane reads one, and promotion waited until the
+  repair was answered by hand. Of the week's 27 repairs answered moot, 12 were for a red mended on `staging` already.
+- **Rejected**: asked at every step: an unrelated commit would cost a run.
+- **Taken**: `mended_red_starts_no_builder`, for an open repair too, and
+  `mended_red_ends_search`, asked before the search begins.
+- **Reopens**: a repair closed this way whose red came back.

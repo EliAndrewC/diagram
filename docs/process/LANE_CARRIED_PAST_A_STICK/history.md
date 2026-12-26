@@ -68,3 +68,11 @@
     the same `develop`, 15 of them one cut's; since, 3 of 1,334, each after a stop of the runner that cut its run short. Since then the arbiter
     was asked over 6 stuck searches, 4 carries were made by hand over 598 promotions, and 3 mains were said stalled.
 - **Reopens**: a state found in which the lane tries again for ever and which this card does not name.
+
+## Several mended reds in one cut (2026-12-26, S1788)
+
+- **Weighed**: the first mend found, or the mend of every red the cut holds; and a cut carried over a red whose repair is open, or held.
+- **Rejected**: the first mend found: check-4052 was cut short of r724's mend, since an earlier red's mend stood in the cut already.
+- **Rejected**: carried over an open red: check-4051 ran 6.4 minutes to go red in the tests r724 was open for.
+- **Taken**: `cut_carried_through_repair`, to the furthest mend, and held at an open red.
+- **Reopens**: a snapshot red in tests whose mend stood on `staging` when it was cut.

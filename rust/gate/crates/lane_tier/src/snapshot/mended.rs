@@ -5,16 +5,26 @@
 // - by a green `recheck` line (`red/tip.rs`): the red snapshot stands on the chain at or before the cut, and the tip its red tests
 //   passed at after it. The cut is carried to that tip.
 // - by an unreverted red change of the prefix answered moot (`unreverted.rs`), itself or by a later repair of its repair, as
-//   `make repair-moot` answers it by hand. It names no mend, so the cut is carried to `staging`'s tip.
+//   `make repair-moot` answers it by hand. It names no mend, so the cut is carried to `staging`'s tip; but where a green `recheck`
+//   line answered that repair, its tip is the mend.
+//
+// A prefix may hold several mended reds, and must hold the mend of each, so every one is asked, the furthest mend is taken, and the
+// longer prefix is asked again. One whose mend the prefix holds already says nothing of the others: check-4052 was cut short of
+// r724's mend because an earlier red's stood in it (2026-12-26). A red change fixed on top further on counts by its repair too.
+//
+// A cut is not carried over an open red, an unreverted change with neither repair nor moot: the longer prefix is red in that one's
+// tests, and the shorter in the mended one's. Nothing is run then until the open one is answered (check-4051 ran 6.4 minutes for it).
 
 use std::path::Path;
 
 use serde_json::Value;
 
-use super::{chain, unreverted};
+use super::chain;
+use super::unreverted::{self, Unreverted};
 use crate::log;
 
-// The commit the cut `to` of the chain `develop` `d`..`s` is carried to (the module's doc); none where it stands.
+// The commit the cut `to` of the chain `develop` `d`..`s` is carried to (the module's doc); none where it stands, and `d` itself, where
+// nothing is run, where an open red lies on the way.
 // PROCESS: LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair
 // PROCESS: RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search
 pub(super) fn past(
@@ -27,18 +37,42 @@ pub(super) fn past(
     let chain = chain(tree, d, s);
     let at = |sha: &Value| chain.iter().position(|c| Some(c.as_str()) == sha.as_str());
     let p = chain.iter().position(|c| c == to)?;
-    let tip = own
+    let greens: Vec<&Value> = own
         .iter()
         .filter(|l| l["event"] == crate::moot::RECHECK && l["code"] == 0)
-        .filter(|l| at(&l["snapshot"]).is_some_and(|i| i <= p))
-        .filter_map(|l| at(&l["staging"]))
-        .max();
-    if let Some(j) = tip {
-        return (j > p).then(|| chain[j].clone());
-    }
+        .collect();
     let (pool, lane) = (crate::log::pool(common), log::read(common));
-    let moot = unreverted::entries(common, &chain, &pool, &lane)
+    let reds = unreverted::entries(common, &chain, &pool, &lane);
+    // each mended red's place on the chain and its mend's
+    let answered = |u: &Unreverted| {
+        let passed = greens.iter().filter(|l| l["repair"] == u.repair.as_str());
+        let passed = passed.filter_map(|l| at(&l["staging"])).max();
+        u.moot.then(|| passed.unwrap_or(chain.len() - 1))
+    };
+    let seen = greens
         .iter()
-        .any(|u| u.at <= p && u.moot);
-    (moot && p + 1 < chain.len()).then(|| s.to_owned())
+        .filter_map(|l| Some((at(&l["snapshot"])?, at(&l["staging"])?)));
+    let mends: Vec<(usize, usize)> = reds
+        .iter()
+        .filter_map(|u| Some((u.at, u.fixed.as_ref().map(|f| f.0).or_else(|| answered(u))?)))
+        .chain(seen)
+        .collect();
+    let mut end = p;
+    while let Some(j) = mends
+        .iter()
+        .filter(|(red, mend)| *red <= end && *mend > end)
+        .map(|(_, mend)| *mend)
+        .max()
+    {
+        end = j;
+    }
+    if end == p {
+        return None;
+    }
+    let open = |u: &Unreverted| u.at <= end && u.fixed.is_none() && !u.moot;
+    Some(if reds.iter().any(open) {
+        d.to_owned()
+    } else {
+        chain[end].clone()
+    })
 }

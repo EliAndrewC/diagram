@@ -231,7 +231,9 @@ fn pass(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
     if (t.now)() - since < t.wait_s {
         return Ok(false);
     }
-    let (mut own, mut s, mut d) = (own, s, d);
+    // a red whose repair is open may be mended by now, and what waits for it then goes on
+    red::tip::reasked(t, &tree, &chain(&tree, &d, &s))?;
+    let (mut own, mut s, mut d) = (lines(t.common), s, d);
     // each run again follows an ejection, which takes a change of the chain out, or a blocking hand-in's prefix taken first, at
     // most once a change: twice the chain's length bounds them
     let mut ran = false;

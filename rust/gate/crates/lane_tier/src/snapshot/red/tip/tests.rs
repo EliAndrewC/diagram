@@ -230,3 +230,22 @@ fn a_repair_whose_tests_were_left_on_the_tip_is_not_closed() {
     assert_eq!(answered(&t, &w.snap(&units), &units, &r), Ok(None));
     assert!(log::pool(&common).iter().all(|l| l["event"] != "moot"));
 }
+
+// Catches an open repair answered under the builder that works on it: r1's, started by the tier's runner, while its process lives.
+#[test]
+fn a_repair_is_worked_while_its_own_builder_lives() {
+    let w = world("tip-worked", PANIC);
+    let common = w.common();
+    let owed = json!({"utc": "2026-12-26T00:10:58Z", "event": "owed", "tier": "check", "id": "check-1", "repair": "r1", "moved": true,
+        "builder": "/t/b1", "pid": 7, "agent": "check-1-r1"});
+    let file = log::path(&common);
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    std::fs::write(&file, format!("{owed}\n")).unwrap();
+    let proc = w.dir.join("proc");
+    assert!(!worked(&common, &proc, "r1"));
+    std::fs::create_dir_all(proc.join("7")).unwrap();
+    std::fs::write(proc.join("7/stat"), "7 (claude) S 1").unwrap();
+    std::fs::write(proc.join("7/environ"), "L7R_LANE_AGENT=check-1-r1\0").unwrap();
+    assert!(worked(&common, &proc, "r1"));
+    assert!(!worked(&common, &proc, "r2"));
+}

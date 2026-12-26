@@ -24,9 +24,10 @@ set by running prefixes of it.
 - `refused_changes_ejected_together`: every change that validation's refusals name is put out in the one attempt, and what is left is asked
   the same checks again, but for the review gate, until they name none.
 - `mended_red_ends_search`: promotion's search ends, with nothing put out, once `staging` holds a hand-in naming the red or passes the red's
-  own tests.
+  own tests. Both are asked before the search begins too.
 - `mended_red_starts_no_builder`: before a red costs a builder, its tests are run on `staging`'s tip, where such a run can answer it; where
-  they pass, the repair is closed or never filed.
+  they pass, the repair is closed or never filed. In promotion a repair still open for a red left on `staging` is asked again when
+  `staging` moves in those tests' crates or suites, while no builder works on it.
 - `hand_eject_on_ruling_alone`: `make lane-eject` puts one change out of an open batch of validation's, never of a snapshot of promotion's,
   and only where a round arbiter's ruling names the batch and asks that task ejected.
 

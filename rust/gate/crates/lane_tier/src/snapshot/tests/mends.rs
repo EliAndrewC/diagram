@@ -97,6 +97,24 @@ fn a_fix_filed_with_no_name_ends_the_search_at_the_next_prefix_or_before_the_cha
     }
 }
 
+// check-4052: a mend handed in while the snapshot itself ran is asked before the search: no prefix is run, and no line tells the session
+// of a bisection.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search.
+#[test]
+fn a_red_mended_while_its_snapshot_ran_is_never_bisected() {
+    let (w, _) = chain("check-mends-before");
+    let ran = stepped(&w, &|n| {
+        if n == 1 {
+            w.hand_in(FIX);
+        }
+    });
+    assert_eq!(ran, 1);
+    let owed = of(&w, "owed");
+    assert_eq!(owed.len(), 1, "{owed:?}");
+    assert!(owed[0]["unnamed"].is_null(), "{owed:?}");
+    ended(&w);
+}
+
 // A red the record places on its change at once is asked too.
 // Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search.
 #[test]
@@ -223,4 +241,79 @@ fn a_cut_is_carried_past_a_moot_of_the_repair_s_own_repair() {
     assert_eq!(past(), None);
     write(pool, &[done, moot]);
     assert_eq!(past(), Some(c[3].clone()));
+}
+
+// check-4052: two mended reds before the cut, the mend of the first held by it. The second, answered moot, still carries it: to
+// `staging`'s tip, or to the tip its own tests passed at, and not at all where the cut holds that one too.
+// Asserts LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search.
+#[test]
+fn a_mend_the_cut_holds_does_not_hide_a_later_one_it_lacks() {
+    let w = World::new("check-mends-cut-two");
+    let d = w.tip(DEVELOP);
+    let files = ["a", "b", "c", "d", "e", "f"];
+    let c: Vec<String> = files.iter().map(|f| w.hand_in(f)).collect();
+    let entry = serde_json::json!({"utc": "2026-12-26T00:09:35Z", "repair": "r7", "feature": "", "tasks": [], "kind": "integrate",
+        "ejected": [c[1]], "batch": "check-2", "why": "revert", "units": ["rust-test"], "attempt": "/a"});
+    let file = crate::repairs::path(&w.common);
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    std::fs::write(&file, format!("{entry}\n")).unwrap();
+    let green = |snap: usize, tip: usize, repair: Option<&str>| serde_json::json!({"event": "recheck", "snapshot": c[snap], "staging": c[tip], "repair": repair, "code": 0});
+    let past = |own: &[Value], to: usize| {
+        super::super::mended::past(&w.common, &w.root, own, (&d, &c[5]), &c[to])
+    };
+    let first = green(0, 2, None);
+    // r7 still open
+    assert_eq!(past(std::slice::from_ref(&first), 3), None);
+    let moot = serde_json::json!({"event": "moot", "repair_of": "r7", "moot": "mended on staging"});
+    let pool = w.common.join(l7r_text::names::POOL_LOG);
+    std::fs::write(pool, format!("{moot}\n")).unwrap();
+    assert_eq!(past(std::slice::from_ref(&first), 3), Some(c[5].clone()));
+    let own = [first, green(3, 4, Some("r7"))];
+    // the cut before r7's red snapshot, and at it
+    assert_eq!(past(&own, 2), Some(c[4].clone()));
+    assert_eq!(past(&own, 3), Some(c[4].clone()));
+    assert_eq!(past(&own, 4), None);
+}
+
+// check-4051: an open red between the cut and the mend it would be carried to. Nothing is run, since either prefix is red; once the open
+// one's repair is in, the cut goes on through it, and past a third red to that one's mend.
+// Asserts LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search.
+#[test]
+fn a_cut_is_not_carried_over_an_open_red_and_goes_on_to_the_last_mend() {
+    let w = World::new("check-mends-cut-open");
+    let d = w.tip(DEVELOP);
+    let files = ["a", "b", "c", "d", "e", "f"];
+    let c: Vec<String> = files.iter().map(|f| w.hand_in(f)).collect();
+    let entry = serde_json::json!({"utc": "2026-12-26T00:09:35Z", "repair": "r7", "feature": "", "tasks": [], "kind": "integrate",
+        "ejected": [c[1]], "batch": "check-2", "why": "revert", "units": ["rust-test"], "attempt": "/a"});
+    let file = crate::repairs::path(&w.common);
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    std::fs::write(&file, format!("{entry}\n")).unwrap();
+    let green = |snap: usize, tip: usize| serde_json::json!({"event": "recheck", "snapshot": c[snap], "staging": c[tip], "code": 0});
+    let own = [green(0, 2), green(3, 4)];
+    let past = || super::super::mended::past(&w.common, &w.root, &own, (&d, &c[5]), &c[0]);
+    assert_eq!(past(), Some(d.clone()));
+    let done = serde_json::json!({"event": "done", "commit": c[3], "detail": "main r7", "repair_of": "r7"});
+    let pool = w.common.join(l7r_text::names::POOL_LOG);
+    std::fs::write(pool, format!("{done}\n")).unwrap();
+    assert_eq!(past(), Some(c[4].clone()));
+}
+
+// A stop of the lane after a snapshot's red `run` line, its search not begun: the next step runs `staging`'s tip, which holds the mend.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search.
+#[test]
+fn a_red_snapshot_cut_off_before_its_search_is_followed_by_the_tip_that_holds_the_mend() {
+    let (w, shas) = chain("check-mends-cut-off");
+    let d = w.tip(DEVELOP);
+    let log = crate::log::path(&w.common);
+    std::fs::create_dir_all(log.parent().unwrap()).unwrap();
+    let cut = serde_json::json!({"event": "snapshot", "tier": "check", "id": "check-1", "snapshot": shas[3], "develop": d, "changes": shas});
+    let ran = serde_json::json!({"event": "run", "tier": "check", "id": "check-1", "snapshot": shas[3], "code": 2, "red": ["rust-test"]});
+    std::fs::write(&log, format!("{cut}\n{ran}\n")).unwrap();
+    w.hand_in(FIX);
+    assert_eq!(stepped(&w, &|_| {}), 1);
+    assert!(of(&w, "eject").is_empty());
+    assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
 }

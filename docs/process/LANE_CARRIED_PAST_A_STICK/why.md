@@ -9,6 +9,7 @@ reaches main. These rules find the states that waiting does not end, and give ea
   - The hand-ins carried past their wait are not charged with a red, since what they were built on is still out.
   - A repair is known by the ejection it answers or by its task, and one ejected in its turn by its own repair. A mend known by
     neither is seen only by the red's own tests passing on `staging`'s tip. A repair answered by hand names no commit to stop at.
+  - Over an open red neither prefix can be green: the shorter lacks the mend, the longer holds the open red.
 - `red_cut_not_rerun`: the same commits give the same red. A run that a stop of the runner cut short gave no result, so it is outside the
   rule and is run again. A flaky red is inside it, since only the red is read; no source weighs that case. It is asked of the cut and not
   of `staging`'s tip alone, which moves with every hand-in while the cut stands.
