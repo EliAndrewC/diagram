@@ -110,7 +110,7 @@
       "why": "how a hold-out makes the candidate again, its picks and its own reverts, and not what leaves with a held change"
     },
     {
-      "tests": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot/held_out.rs::a_hold_out_keeps_the_chain_before_the_held_change_and_what_its_merges_bring",
+      "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/out/tests/chain.rs::a_hold_out_keeps_the_chain_before_the_held_change_and_what_its_merges_bring",
       "why": "how a hold-out makes the candidate again, its picks and its own reverts, and not what leaves with a held change"
     }
   ]

@@ -260,7 +260,6 @@ fn what_it_does_not_work_out_stops_the_test() {
     assert!(stops("log-atom", "log --format=%GK"));
     assert!(stops("ref-atom", "for-each-ref --format=%(authorname)"));
     assert!(stops("date", "commit -q --allow-empty -m x --date today"));
-    assert!(stops("abort", "revert --abort"));
     assert!(stops("pattern", "grep f.* HEAD"));
     assert!(stops("size", "cat-file -s HEAD"));
     assert!(stops("patch", "show -p HEAD"));

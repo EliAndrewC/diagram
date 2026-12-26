@@ -238,11 +238,14 @@ impl Repo {
         }
     }
 
-    // `revert --abort` of one that stopped: the tree put back as HEAD has it.
+    // `revert --abort`: the tree put back as HEAD has it, whether the revert stopped or lies applied and uncommitted; refused where no
+    // revert stands.
     pub fn revert_abort(&mut self) -> Said {
-        let stopped = !self.stages.is_empty();
-        assert!(stopped, "a revert that applied is not aborted here");
-        self.reset_to("HEAD")
+        if !self.own.join("REVERT_HEAD").exists() {
+            let why = "error: no cherry-pick or revert in progress\nfatal: revert failed";
+            return refused(128, why);
+        }
+        self.reset_merge()
     }
 
     pub fn merge_abort(&mut self) -> Said {

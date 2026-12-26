@@ -26,7 +26,6 @@
 // `staging`. Where `staging` has not moved since the last time, asking again costs one question to git and runs nothing.
 
 use std::path::Path;
-use std::process::Stdio;
 
 use l7r_gate_land_base::branches::{self, short, STAGING};
 use l7r_gate_rustc_base::unit_tests_only;
@@ -291,11 +290,7 @@ fn run(
     ];
     let words = words(step, crates);
     let words: Vec<&str> = words.iter().map(String::as_str).collect();
-    Ok(in_tree(tree, &words, &env)
-        .stdout(Stdio::from(out))
-        .stderr(Stdio::from(err))
-        .status()
-        .map_or(-1, |s| s.code().unwrap_or(-1)))
+    Ok(crate::ask::ended(in_tree(tree, &words, &env), (out, err)))
 }
 
 // `make`'s words for one `step` over `crates`.

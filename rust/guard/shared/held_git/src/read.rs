@@ -768,7 +768,12 @@ impl Repo {
         // each entry by its name, with what it holds: a file's text, or all a directory has below it
         let mut found: BTreeMap<&str, (bool, Vec<(&str, &str)>)> = BTreeMap::new();
         if w.has("-d") {
-            for dir in &specs {
+            // no directory named: those of the top, and with -r every one
+            let ends = tree
+                .keys()
+                .flat_map(|p| p.match_indices('/').map(|(at, _)| &p[..at]));
+            let every = ends.filter(|d| specs.is_empty() && (w.has("-r") || !d.contains('/')));
+            for dir in specs.iter().map(String::as_str).chain(every) {
                 let below = below(&tree, dir);
                 if !below.is_empty() {
                     found.insert(dir, (true, below));

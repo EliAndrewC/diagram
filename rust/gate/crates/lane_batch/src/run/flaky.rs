@@ -34,7 +34,7 @@
 // This is the one red the lane runs again: `halve::LANE_RETRY` is 0, and every other red is read as it stands.
 
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::Command;
 
 use serde_json::json;
 
@@ -165,11 +165,7 @@ fn alone_on(
         ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
         ("L7R_LANE_BATCH", id),
     ];
-    let green = (calls.make)(&env)
-        .stdout(Stdio::from(file))
-        .stderr(Stdio::from(err))
-        .status()
-        .is_ok_and(|s| s.success());
+    let green = crate::ask::ended((calls.make)(&env), (file, err)) == 0;
     let at = rerun.to_string_lossy().into_owned();
     let line = |suites: &[String], again: bool| json!({"batch": id, "n": out.n, "suites": suites, "logs": kept(&output, suites), "rerun": at, "tree": content, "again": again});
     if green {

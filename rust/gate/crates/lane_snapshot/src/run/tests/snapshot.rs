@@ -1,4 +1,4 @@
-// The develop-to-main tier's snapshot batch on real repositories: the world its groups below share, with the staged setting, hand-ins
+// The develop-to-main tier's snapshot batch on real repositories: the world the end-to-end tests share, with the staged setting, hand-ins
 // and filings on `develop`. What the run decides between its calls is tested on values in
 // `run/snapshot/rounds/tests.rs`; a batch from its freeze to its landing is `e2e/placed.rs`'s.
 
@@ -146,7 +146,3 @@ impl World {
         log::append(&self.common, "2026-12-05T00:00:00Z", "moved", &v).unwrap();
     }
 }
-
-mod ahead;
-mod held_out;
-mod rows_again;

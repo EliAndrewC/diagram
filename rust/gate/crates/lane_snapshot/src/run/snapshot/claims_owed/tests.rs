@@ -147,26 +147,13 @@ fn a_row_names_three_claims_and_counts_the_rest() {
 // The candidate's own reading: a change's files from its commit, and a tree with no engine owing nothing, holds nothing.
 #[test]
 fn a_candidate_with_no_engine_holds_nothing() {
-    let dir = TempDir::new("lane-claims-owed");
-    let t = dir.path();
-    let git = |args: &[&str]| {
-        let out = std::process::Command::new("git")
-            .arg("-C")
-            .arg(t)
-            .args(args)
-            .output()
-            .unwrap();
-        assert!(out.status.success(), "{args:?}");
-        String::from_utf8(out.stdout).unwrap()
-    };
-    git(&["init", "-q", "-b", "main"]);
-    git(&["config", "user.email", "t@example.org"]);
-    git(&["config", "user.name", "t"]);
-    std::fs::create_dir_all(t.join("rust/gate")).unwrap();
-    std::fs::write(t.join("rust/gate/x.rs"), "pub fn x() {}\n").unwrap();
-    git(&["add", "-A"]);
-    git(&["commit", "-qm", "one"]);
+    use l7r_gate_core::ci::fixtures::{commit, git};
+    let dir = l7r_gate_task_tree::told::dir("lane-claims-owed");
+    let t = &dir.join("tree");
+    std::fs::create_dir_all(t).unwrap();
+    git(t, &["init", "-q", "-b", "main"]);
+    commit(t, "rust/gate/x.rs", "pub fn x() {}\n");
     let mut h = change("496", &["T12"]);
-    h.commit = git(&["rev-parse", "HEAD"]).trim().to_owned();
+    h.commit = git(t, &["rev-parse", "HEAD"]);
     assert!(held(t, &[&h]).is_empty());
 }

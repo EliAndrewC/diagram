@@ -157,7 +157,7 @@
     "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/rows/tests.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/red/step/tests.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/rows_again.rs",
-    "rust/gate/crates/lane_snapshot/src/run/tests/snapshot/ahead.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/rows_again/tests.rs",
     "rust/gate/crates/lane_tier/src/snapshot/again.rs",
     "rust/gate/crates/lane_tier/src/snapshot/mended.rs",
     "rust/gate/crates/lane_tier/src/snapshot/red.rs",
@@ -585,8 +585,12 @@
       "rule": "RED_CHARGED_TO_ITS_CAUSE.refused_changes_ejected_together"
     },
     {
-      "file": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot/ahead.rs",
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/rows_again/tests.rs",
       "rule": "RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/rows_again/tests.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.refused_changes_ejected_together"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/again.rs",

@@ -113,3 +113,37 @@ fn the_arbiter_s_ask_is_said_by_its_bundle_its_kept_output_or_its_refusal() {
     );
     assert!(held, "{said}");
 }
+
+// A command's output lands in the files it is given, and its exit is said; so does an answer given in its place, with nothing started. One
+// that cannot start, and one whose files cannot be written, has no exit.
+#[test]
+fn a_command_ends_in_its_files_and_its_exit_whether_it_ran_or_was_answered() {
+    let dir = scratch("lane-ended");
+    let at = dir.path().join("said");
+    let run = |cmd: Command| {
+        let file = std::fs::File::create(&at).unwrap();
+        let err = file.try_clone().unwrap();
+        (
+            ended(cmd, (file, err)),
+            std::fs::read_to_string(&at).unwrap(),
+        )
+    };
+    let mut sh = Command::new("sh");
+    sh.args(["-c", "echo out; echo err >&2; exit 3"]);
+    assert_eq!(run(sh), (3, "out\nerr\n".to_owned()));
+    assert_eq!(run(Command::new("/no/such/program")), (-1, String::new()));
+    let given = |_: &Command, _: &str| {
+        Some(std::process::Output {
+            status: std::os::unix::process::ExitStatusExt::from_raw(2 << 8),
+            stdout: b"told\n".to_vec(),
+            stderr: b"why\n".to_vec(),
+        })
+    };
+    let was = l7r_os::spawn::answering(Some(std::rc::Rc::new(given)));
+    let told = run(Command::new("/no/such/program"));
+    let read_only = || std::fs::File::open(&at).unwrap();
+    let unwritten = ended(Command::new("make"), (read_only(), read_only()));
+    l7r_os::spawn::answering(was);
+    assert_eq!(told, (2, "told\nwhy\n".to_owned()));
+    assert_eq!(unwritten, -1);
+}

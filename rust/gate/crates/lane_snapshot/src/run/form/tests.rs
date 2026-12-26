@@ -142,14 +142,8 @@ fn a_resume_drops_a_superseded_change_unless_a_later_one_of_the_batch_is_built_o
 #[test]
 fn a_hand_in_that_names_its_base_waits_on_the_unanswered_change_the_base_holds() {
     let b = bare("lane-form-base-at");
-    let git = |args: &[&str]| {
-        let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
-        let mut cmd = std::process::Command::new("git");
-        let cmd = cmd.arg("-C").arg(&b.common).args(who).args(args);
-        let o = l7r_gate_core::spawn::output(cmd).unwrap();
-        assert!(o.status.success(), "{args:?}");
-        String::from_utf8(o.stdout).unwrap().trim().to_owned()
-    };
+    let _told = l7r_gate_task_tree::told::dir("lane-form-base-git");
+    let git = |args: &[&str]| l7r_gate_core::ci::fixtures::git(&b.common, args);
     git(&["init", "-q", "--bare", "."]);
     let empty = git(&["hash-object", "-t", "tree", "-w", "/dev/null"]);
     let before = git(&["commit-tree", &empty, "-m", "before"]);

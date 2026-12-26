@@ -137,9 +137,11 @@ fn a_path_s_stages_are_read_from_ls_files() {
 // rest is the fix-up's.
 #[test]
 fn a_carry_takes_head_s_side_of_a_conflict_and_leaves_a_path_as_it_was() {
-    let d = l7r_os::tempdir::TempDir::new("lane-hunks-carry");
+    let told = l7r_gate_task_tree::told::dir("lane-hunks-carry");
+    let d = &told.join("tree");
+    std::fs::create_dir_all(d).unwrap();
     let run = |args: &[&str]| {
-        let (code, out, err) = git(d.path(), args);
+        let (code, out, err) = git(d, args);
         assert_eq!(code, Some(0), "{args:?}: {err}");
         out.trim().to_owned()
     };
@@ -162,7 +164,7 @@ fn a_carry_takes_head_s_side_of_a_conflict_and_leaves_a_path_as_it_was() {
     ]);
     run(&["checkout", "-q", "--detach", &base]);
     commit(&[("both.txt", "head\n")]);
-    assert!(carry_leaving(d.path(), &fix, &["left.txt".to_owned()]));
+    assert!(carry_leaving(d, &fix, &["left.txt".to_owned()]));
     let read = |p: &str| std::fs::read_to_string(d.join(p)).unwrap();
     assert_eq!(read("both.txt"), "head\n");
     assert_eq!(read("left.txt"), "base\n");

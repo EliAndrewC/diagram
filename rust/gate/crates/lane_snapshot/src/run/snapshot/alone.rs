@@ -206,11 +206,8 @@ fn gate(l: &Lane, s: &super::red::Snap, n: usize) -> Result<Ran, String> {
         ("L7R_LANE_BATCH", id),
     ];
     let t0 = now_stamp(SystemTime::now());
-    let code = in_tree(tree, &["--no-print-directory", "done"], &env)
-        .stdout(file)
-        .stderr(err)
-        .status()
-        .map_or(-1, |x| x.code().unwrap_or(-1));
+    let done = in_tree(tree, &["--no-print-directory", "done"], &env);
+    let code = crate::ask::ended(done, (file, err));
     read_gate(l, s, n, (code, &attempt), (began, &t0))
 }
 

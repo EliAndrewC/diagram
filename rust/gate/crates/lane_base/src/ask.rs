@@ -1,6 +1,8 @@
 // A `make` run in a tree for the lane: the environment taken off it, its outcome, and the round arbiter's ask, which both the
 // lane's batches and the correctness tier make.
 
+use std::fs::File;
+use std::io::Write as _;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
@@ -163,6 +165,20 @@ pub fn outcome(o: std::io::Result<std::process::Output>) -> (i32, String, String
         ),
         Err(e) => (-1, String::new(), e.to_string()),
     }
+}
+
+// `run` run to its end, its output on `out` and `err`: its exit, -1 where it has none or could not start. An answer given in its place
+// (`l7r_os::spawn::answering`) is written there the same, so that a test says what a `make` of the lane's tree would.
+#[must_use]
+pub fn ended(mut run: Command, (mut out, mut err): (File, File)) -> i32 {
+    let came = if let Some(given) = l7r_os::spawn::given(&run, "") {
+        let kept = out.write_all(&given.stdout);
+        kept.and_then(|()| err.write_all(&given.stderr))
+            .map(|()| given.status)
+    } else {
+        run.stdout(out).stderr(err).status()
+    };
+    came.map_or(-1, |s| s.code().unwrap_or(-1))
 }
 
 // `make arbiter-ask SUBJECT= WHY= FILES=` run in `tree` under the spec directory `spec`, its output kept beside `attempt`

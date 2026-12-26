@@ -201,18 +201,24 @@ fn the_wrapper_narrows_the_red_by_the_tree_s_own_run() {
     let two = [hand_in("461", &["T01"], "a"), hand_in("462", &["T01"], "b")];
     let todo: Vec<&HandIn> = two.iter().collect();
     std::fs::create_dir_all(b.common.join("l7r-lane/attempts")).unwrap();
-    std::fs::write(b.tree.join("said"), RED).unwrap();
-    std::fs::write(
-        b.tree.join("Makefile"),
-        "hooks-test:\n\t@cat said; exit 1\n",
-    )
-    .unwrap();
     let attempt = b.dir.path().join("attempt.log");
     let text = format!("{SHARD}{RED}");
     std::fs::write(&attempt, &text).unwrap();
     let mut out = redden(&reds(&[], &text), &files(&OF));
     out.attempt = attempt.to_string_lossy().into_owned();
+    // the tree's `make hooks-test` as it would answer, git asked of a tree that is no repository
+    let said = |cmd: &Command, _: &str| {
+        let make = cmd.get_program() == "make" && cmd.get_args().any(|a| a == "hooks-test");
+        let (code, stdout) = if make { (2, RED) } else { (128, "") };
+        Some(std::process::Output {
+            status: std::os::unix::process::ExitStatusExt::from_raw(code << 8),
+            stdout: stdout.into(),
+            stderr: Vec::new(),
+        })
+    };
+    let was = l7r_os::spawn::answering(Some(std::rc::Rc::new(said)));
     assert_eq!(alone(&b.lane(), ID, &b.tree, &todo, &mut out), Ok(false));
+    l7r_os::spawn::answering(was);
     assert_eq!(out.units, ["hooks l7r-guard.sh"]);
     assert_eq!(b.lines()[0]["suites"], json!(["set-down-hooks.sh"]));
 }

@@ -1,9 +1,10 @@
-// Which units are asked, before which prefix, on a directory with no repository; the prefix brought and run on real git is
-// `run::tests::snapshot::ahead`'s.
+// Which units are asked, before which prefix, on a directory with no repository; and the prefix brought and run on the git in memory,
+// `make` answered by the test (`run/described.rs`).
 
 use super::super::step::{Chain, Point};
 use super::*;
 use crate::run::bare::{bare, gap, hand_ins, phase, redden, reds, row, strings, Bare, ID};
+use crate::run::described::{world, World};
 
 fn snap(b: &Bare) -> Snap<'_> {
     Snap {
@@ -142,4 +143,81 @@ fn a_unit_asked_afresh_stands_by_its_failing_case() {
     assert_eq!(of(), [unit.as_str()]);
     run("run", ID, &file("other.log", "two"));
     assert!(of().is_empty());
+}
+
+// A world whose `make` is red, saying `said`, while the lane's tree holds `rule.txt`.
+fn ruled(tag: &str, said: &'static str) -> World {
+    world(tag, &[("lib/two/held.rs", "held\n")], move |tree, _| {
+        if tree.join("rule.txt").is_file() {
+            return (2, said.to_owned());
+        }
+        (0, String::new())
+    })
+}
+
+// What [`stands`] says of the red `r` placed on the second of `of`, and the runs it counted.
+fn asked(w: &World, of: &[HandIn], r: &Redden) -> (Vec<String>, usize) {
+    let todo: Vec<&HandIn> = of.iter().collect();
+    let mut runs = 0;
+    let on = (1, &r.units[..]);
+    let stood = stands(&w.lane(), &w.snap(), &todo, r, on, None, &mut runs);
+    (stood.unwrap(), runs)
+}
+
+// A crate's red that an earlier change brought stands in the prefix just before the change it is placed on, asked by the crate's own
+// tests run afresh: it is not that change's. Where the prefix is green the red is the change's own, and no line says otherwise.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked.
+#[test]
+fn a_crate_s_red_is_asked_of_the_prefix_before_by_the_crate_s_own_tests() {
+    let r = redden(&reds(&[phase("test", "lib/two")], ""), &[]);
+    for (first, stood) in [("rule.txt", r.units.clone()), ("a.txt", Vec::new())] {
+        let w = ruled("lane-ahead-crate", "");
+        let of = [
+            w.change("T01", &[(first, "1\n")]),
+            w.change("T02", &[("lib/two/x.rs", "x\n")]),
+        ];
+        assert_eq!(asked(&w, &of, &r), (stood.clone(), 1));
+        let probe = json!(["rust-test CRATE=lib/two L7R_RUST_FRESH=1"]);
+        assert_eq!(w.each("run", "targets"), [probe]);
+        assert_eq!(w.each("run", "prefix"), [json!(of[0].commit)]);
+        let spared = w.of("spared");
+        assert_eq!(spared.len(), usize::from(!stood.is_empty()), "{first}");
+        for x in spared {
+            assert_eq!((&x["change"], &x["k"]), (&json!(of[1].commit), &json!(1)));
+            assert_eq!(x["units"], json!(stood));
+        }
+    }
+}
+
+// A check's finding in a file, which the whole gate alone answers, is asked by one `make done` of the prefix.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked.
+#[test]
+fn a_check_s_finding_is_asked_of_the_prefix_before_by_the_whole_gate() {
+    let said = "pipe-race: scripts/tool.sh:6: x\nhooks-test FAILED: pipe-race\n";
+    let w = ruled("lane-ahead-finding", said);
+    let of = [
+        w.change("T01", &[("rule.txt", "1\n")]),
+        w.change("T02", &[("scripts/tool.sh", "x\n")]),
+    ];
+    let r = redden(&reds(&[], said), &[]);
+    assert!(!r.units.is_empty());
+    assert_eq!(asked(&w, &of, &r), (r.units.clone(), 1));
+    assert_eq!(w.each("run", "targets"), [json!(["done"])]);
+    assert_eq!(w.each("spared", "change"), [json!(of[1].commit)]);
+}
+
+// A prefix that does not merge with main shows nothing: none of it is run, and the red stays the change's. The whole merges, as main
+// took the file as the change leaves it.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked.
+#[test]
+fn a_prefix_that_does_not_merge_with_main_spares_nothing() {
+    let w = ruled("lane-ahead-unbrought", "");
+    let of = [
+        w.change("T01", &[("m.txt", "ours\n"), ("rule.txt", "1\n")]),
+        w.change("T02", &[("m.txt", "main\n"), ("lib/two/x.rs", "x\n")]),
+    ];
+    w.main_moves(&[("m.txt", "main\n")]);
+    let r = redden(&reds(&[phase("test", "lib/two")], ""), &[]);
+    assert_eq!(asked(&w, &of, &r), (Vec::new(), 0));
+    assert!(w.of("run").is_empty() && w.of("spared").is_empty());
 }

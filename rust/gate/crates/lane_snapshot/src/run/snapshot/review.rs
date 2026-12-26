@@ -383,12 +383,8 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
         .as_ref()
         .and_then(|b| b["t0"].as_str().map(str::to_owned))
         .unwrap_or_else(|| now_stamp(SystemTime::now()));
-    let first = args
-        .command(s.tree, s.id, &[(FIRST_PASS, "1")])
-        .stdout(file)
-        .stderr(err)
-        .status()
-        .map_or(-1, |x| x.code().unwrap_or(-1));
+    let first = args.command(s.tree, s.id, &[(FIRST_PASS, "1")]);
+    let first = crate::ask::ended(first, (file, err));
     // a gate run now is read as it runs (`stream`), a red review's units owed beside its first red
     let also = red.units();
     let watch = stream::Watch {

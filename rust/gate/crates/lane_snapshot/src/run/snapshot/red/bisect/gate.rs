@@ -232,8 +232,7 @@ fn make(
         .try_clone()
         .and_then(|f| Ok((f, err.try_clone()?)))
         .map_err(|e| format!("lane: the attempt's file for {target}: {e}"))?;
-    let came = in_tree(tree, &words, env).stdout(file).stderr(err).status();
-    Ok(came.map_or(-1, |s| s.code().unwrap_or(-1)))
+    Ok(crate::ask::ended(in_tree(tree, &words, env), (file, err)))
 }
 
 // The prefix's [`targets`] run once in its tree, `applied` the reverts it holds uncommitted: the tree cleaned after, its red units

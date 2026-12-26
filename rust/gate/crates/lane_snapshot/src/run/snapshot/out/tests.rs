@@ -1,6 +1,6 @@
 // A hold-out's readings, on git's answers as given: whether a commit is another's pick ([`super::same`]), where its picks start,
 // whether a merge brings a held change, which commit is a revert of the batch's; and the hold kept on a candidate formed again.
-// What it reads from a repository is tested in `e2e`.
+// Whole hold-outs over a chain on the git in memory are `chain`'s; what real git alone shows is tested in `e2e`.
 
 use serde_json::json;
 
@@ -9,6 +9,7 @@ use super::{
 };
 use crate::run::bare::{bare, sha, ID};
 
+mod chain;
 mod e2e;
 
 // One commit, a pick of it (its author, author time and subject kept on another parent) and another commit, as git's `show -s

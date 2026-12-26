@@ -11,7 +11,6 @@
 // eject, the batch ends as the bisection ends on such a commit, once nothing else is left to eject.
 
 use std::collections::BTreeMap;
-use std::fs::File;
 use std::path::Path;
 
 use serde_json::json;
@@ -172,7 +171,7 @@ impl Asked<'_> {
         let (path, file, err) = attempt_named(l, &name)?;
         let code = if quick {
             let make = crate::ask::in_tree(s.tree, &["--no-print-directory", "quick"], &[]);
-            ended(make, (file, err))
+            crate::ask::ended(make, (file, err))
         } else {
             first_pass(s.tree, s.id, &set, (file, err))?
         };
@@ -184,12 +183,6 @@ impl Asked<'_> {
         )?;
         Ok(std::fs::read_to_string(&path).unwrap_or_default())
     }
-}
-
-// The exit code of `run`, its output on `file` and `err`; -1 where it has none.
-fn ended(mut run: std::process::Command, (file, err): (File, File)) -> i32 {
-    let came = run.stdout(file).stderr(err).status();
-    came.map_or(-1, |x| x.code().unwrap_or(-1))
 }
 
 // The parts of `rows`, split as a check joins its lines, that name one of `files`, each with that file; none where a row has no such part.

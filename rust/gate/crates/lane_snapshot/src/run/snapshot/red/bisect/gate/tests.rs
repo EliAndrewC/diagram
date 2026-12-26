@@ -178,3 +178,35 @@ fn each_fresh_run_is_made_and_the_gate_only_after_greens() {
     let none = made(&[DONE.to_owned()], |_| Err("no file".to_owned()));
     assert_eq!(none, Err("no file".to_owned()));
 }
+
+// The base alone asked for a red of a feature whose first work is in the batch, so that main holds no spec directory of it: its run is
+// made and filed under the name the candidate holds. A feature that neither holds is an error.
+#[test]
+fn a_base_with_no_directory_of_the_feature_is_asked_under_the_candidate_s_name() {
+    use crate::run::described::world;
+    let w = world("lane-gate-new-feature", &[], |_, cmd| {
+        let mut env = cmd.get_envs();
+        let named = env.find(|(k, _)| *k == "SPECIFY_FEATURE").unwrap().1;
+        (0, named.unwrap().to_string_lossy().into_owned())
+    });
+    let h = w.change(
+        "T01",
+        &[("specs/open/features/470-n/tasks.md", "- [ ] T01 one\n")],
+    );
+    git(&w.tree, &["checkout", "-q", "--detach", "origin/main"]);
+    assert!(!w.tree.join("specs/open/features/470-n").exists());
+    let red = crate::run::bare::redden(&[], &[]);
+    let asked = |feature: &str| {
+        let h = HandIn {
+            feature: feature.to_owned(),
+            ..h.clone()
+        };
+        let (at, none) = ((0, 1), (&[][..], &red));
+        gate(&w.lane(), "lane-1", &w.tree, &[&h], &[], "main", at, none)
+    };
+    assert_eq!(asked("470"), Ok(true));
+    let attempt = w.each("run", "attempt").pop().unwrap();
+    let said = std::fs::read_to_string(attempt.as_str().unwrap()).unwrap();
+    assert_eq!(said, "470-n");
+    assert!(asked("471").is_err());
+}

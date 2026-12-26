@@ -92,9 +92,9 @@
     "rust/gate/crates/land_carry/src/eject_revert/tests/task_branch.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/out/rests.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/out/step/tests.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/out/tests/chain.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/out/tests/e2e.rs",
-    "rust/gate/crates/lane_snapshot/src/run/snapshot/red/candidate.rs",
-    "rust/gate/crates/lane_snapshot/src/run/tests/snapshot/held_out.rs"
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/red/candidate.rs"
   ],
   "names": [
     {
@@ -171,11 +171,11 @@
     },
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
-      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/out/tests/e2e.rs"
+      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/out/tests/chain.rs"
     },
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
-      "name": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot/held_out.rs"
+      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/out/tests/e2e.rs"
     },
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/measurements/2026-11-28/461-t126-three-branches/results.md",
@@ -288,6 +288,10 @@
       "rule": "RED_CHANGE_TAKEN_OFF_STAGING.built_on_leaves_too"
     },
     {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/out/tests/chain.rs",
+      "rule": "RED_CHANGE_TAKEN_OFF_STAGING.built_on_leaves_too"
+    },
+    {
       "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/out/tests/e2e.rs",
       "rule": "RED_CHANGE_TAKEN_OFF_STAGING.built_on_leaves_too"
     },
@@ -298,10 +302,6 @@
     {
       "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/candidate.rs",
       "rule": "RED_CHANGE_TAKEN_OFF_STAGING.record_stays"
-    },
-    {
-      "file": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot/held_out.rs",
-      "rule": "RED_CHANGE_TAKEN_OFF_STAGING.built_on_leaves_too"
     }
   ]
 }

@@ -19,7 +19,6 @@
 // row is over the fix-up's own delta, every row is left to it.
 
 use std::path::Path;
-use std::process::Stdio;
 
 use l7r_gate_land_run::{gate_row, push_row, push_rows};
 use l7r_gate_lane_batch::run::fixup::head::Lint;
@@ -148,7 +147,7 @@ fn asked(s: &Snap, launcher: &Path, args: &LandArgs) -> String {
         ("L7R_LANE_BATCH", s.id),
         ("L7R_LAND_TICKS", ticks.as_str()),
     ];
-    let run = program_in(s.tree, launcher, &push_rows(&root), &env).output();
+    let run = l7r_os::spawn::output(&mut program_in(s.tree, launcher, &push_rows(&root), &env));
     let (code, out, err) = crate::ask::outcome(run);
     let text = out + &err;
     let refused = code == 1 && text.lines().any(|x| x.starts_with("sync-with-main: "));
@@ -183,13 +182,12 @@ fn gates(tree: &Path, env: &[(&str, &str)]) -> Vec<String> {
     let begun: Vec<_> = there
         .map(|g| {
             let mut c = program_in(tree, &at(g), &[], env);
-            (g, c.stdout(Stdio::piped()).stderr(Stdio::piped()).spawn())
+            (g, l7r_os::spawn::started(&mut c))
         })
         .collect();
     let mut rows = Vec::new();
     for (g, child) in begun {
-        let (code, out, err) =
-            crate::ask::outcome(child.and_then(std::process::Child::wait_with_output));
+        let (code, out, err) = crate::ask::outcome(child.and_then(l7r_os::spawn::Started::ended));
         if code > 0 {
             let flight = l7r_gate_claims::claims::flight_live(tree).ok();
             rows.extend(flight.and_then(|f| gate_row(g, &(out + &err), &f)));
