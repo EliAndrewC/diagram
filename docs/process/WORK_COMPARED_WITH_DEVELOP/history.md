@@ -85,3 +85,12 @@
 - **Rejected**: a build for the light tree: one build of the tools serves everyone (`scripts/hooks/lib/tool-source.sh`).
 - **Taken**: the build asked and not the branch: S1629 was refused the command at 21:16Z, `develop` holding it since 21:13Z, and ran it at 21:21Z.
 - **Reopens**: a light task held for long by a wait that needs no command.
+
+## A task's own build half (2026-12-26, S1881)
+
+- **Weighed**: a closing half whose build half `staging` alone holds, S1717 having put a build half's commit there at its hand-in.
+- **Taken**: one more case of `staging_start`, read from the subject of the task's own hand-in. 529 T01's closing half was started at `develop`
+  at 2:07 AM ET, four minutes after its build half's hand-in, with none of its code, and fetched it by `ONTO_STAGING=1`.
+- **Rejected**: the closing half held until the promotion: it is ranked first so that a half-built task ends soon.
+- **Rejected**: the task's branch read too: a tree released with no hand-in may leave it at the commit it started from.
+- **Reopens**: a closing half that lacks its build half's code, or a repair of it, in its tree.

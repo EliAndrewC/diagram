@@ -166,9 +166,8 @@ fn a_line_naming_a_task_whose_done_commit_only_staging_holds_starts_at_staging_s
     assert_eq!(at(), says("9001 T07", &tip));
     git(&root, &["update-ref", "refs/l7r/done/9001-T07", &develop]);
     assert_eq!(at(), None);
-    // the task's own number is never a dependency
+    // the task's own number on its line is no dependency
     filed(&root, &tip, "- [ ] T01 like T01 before it\n");
-    on_staging(&root, "9001 T01: an earlier part");
     assert_eq!(at(), None);
 }
 
@@ -212,7 +211,9 @@ fn a_moved_task_is_found_by_the_commit_that_names_its_old_id() {
     let old = touching(&root, "8001 T622: a helper", "rust/a/src/x.rs");
     let named = format!("which 9001 T05's hand-in {} changed", &old[..10]);
     assert!(begun("T02").unwrap().contains(&named), "{:?}", begun("T02"));
-    assert_eq!(begun("T05"), None);
+    let own = format!("T05's own earlier hand-in {} staging", &old[..10]);
+    let why = begun("T05").unwrap();
+    assert!(why.starts_with(&own), "{why}");
     let lone = now(&root, STANDALONE, "S7");
     assert_eq!(lone, (STANDALONE.to_owned(), "S7".to_owned()));
 }
@@ -283,10 +284,9 @@ fn a_same_crate_sibling_s_staging_only_hand_in_starts_at_staging_s_tip() {
     )
     .unwrap();
     let at = || staging_start(&root, "9001", &["T05".to_owned()]);
-    // a hand-in of another crate, another feature's in this crate, and the task's own: none
+    // a hand-in of another crate, and another feature's in this crate: none
     touching(&root, "9001 T03: elsewhere", "rust/c/src/z.rs");
     touching(&root, "9002 T04: another feature's", "rust/a/src/w.rs");
-    touching(&root, "9001 T05: its own earlier part", "rust/a/src/y.rs");
     touching(&root, "a filing, no hand-in", "rust/a/src/v.rs");
     assert_eq!(at(), None);
     // a sibling's hand-in in a crate its entry names: its reason
@@ -310,6 +310,44 @@ fn a_same_crate_sibling_s_staging_only_hand_in_starts_at_staging_s_tip() {
     )
     .unwrap();
     assert_eq!(at(), None);
+}
+
+// Would catch: a closing half handed develop's tip without its own build half's code (529 T01, 2026-12-26).
+// Asserts WORK_COMPARED_WITH_DEVELOP.staging_start.
+#[test]
+fn a_task_whose_own_build_half_only_staging_holds_starts_at_staging_s_tip() {
+    let (_dir, root) = world("staging-start-own");
+    let (develop, _) = three(&root, "- [ ] T01 in two halves\n- [ ] T02 another\n");
+    let start = |t: &str| staging_start(&root, "9001", &[t.to_owned()]);
+    let says = |t: &str, sha: &str| {
+        Some(format!(
+            "{t}'s own earlier hand-in {} staging holds and develop lacks",
+            &sha[..10]
+        ))
+    };
+    // a filing that names it, another feature's task of its number, and its branch left at the commit a released tree started from: none
+    on_staging(&root, "9001 T01 filed");
+    let tip = on_staging(&root, "9002 T01: another feature's");
+    git(&root, &["update-ref", "refs/heads/task/9001-T01", &tip]);
+    assert_eq!(start("T01"), None);
+    // its build half: its reason, and none for a task that is no part of it
+    let half = on_staging(&root, "9001 T01: the build half");
+    assert_eq!(start("T01"), says("T01", &half));
+    assert_eq!(start("T02"), None);
+    // a bundle's hand-in is each of its tasks' own, the newest named
+    let both = on_staging(&root, "9001 T01, T02: a second part");
+    assert_eq!(start("T01"), says("T01", &both));
+    assert_eq!(start("T02"), says("T02", &both));
+    // develop holding it: none
+    git(&root, &["update-ref", DEVELOP, &both]);
+    assert_eq!(start("T01"), None);
+    git(&root, &["update-ref", DEVELOP, &develop]);
+    // a standalone task's, whose hand-in names no feature
+    let lone = on_staging(&root, "S7: the build half");
+    assert_eq!(
+        own_part(&root, STANDALONE, "S7").as_deref(),
+        Some(&lone[..10])
+    );
 }
 
 // Asserts WORK_COMPARED_WITH_DEVELOP.staging_start.

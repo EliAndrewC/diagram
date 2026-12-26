@@ -16,8 +16,8 @@ Work starts from `develop` and is compared with it, with `staging` once handed i
   `staged` before `start-base` = `develop`, and `start-base` = `origin` before `hand-in-base` = `origin`.
 - `staging_start`: the tree starts at `staging`'s tip instead where the task needs what `staging` alone holds: its line is
   `[blocking]`, or names such a commit or a task whose hand-in is one; its queue entry or its brief's `WAITS=` waits on such a task; a
-  hand-in of its own feature there changed a crate its queue entry names; it is among the first of `make prioritize`; or it is a
-  close-out's fix round.
+  hand-in of its own feature there changed a crate its queue entry names; its own build half's hand-in is
+  there; it is among the first of `make prioritize`; or it is a close-out's fix round.
 - `light_waits_for_build`: a light builder's task that waits on a hand-in to the tools (its header, line, queue entry or `WAITS=` says so,
   or it names a make target `staging` alone holds) is passed over, and refused by `make builder-brief`, until the tools' shared build holds
   that hand-in, wherever its tree starts. Never held: `[blocking]` work, a lane repair, a Rust builder's task. No escape. Instead: take a

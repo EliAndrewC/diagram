@@ -20,8 +20,8 @@ finished work as unfinished. `develop` holds what promotion's checks ran green, 
 - `staging_start`: started at `develop`, the builder would lay the missing work in by hand, or write it again, and meet it as a conflict at
   its hand-in. The risk taken is that the work under the tree is ejected
   and the task needs doing again. A `[blocking]` task repairs what `staging` holds; units of one feature in one crate use each other's
-  test helpers and seldom name each other; a prioritized task waits for no promotion of its own filing; a close-out's own commits stand on
-  `staging` before its fix round is briefed. A need that none of these says is not seen: name the task or the commit on the line, or
+  test helpers and seldom name each other; a closing half changes its build half's code; a prioritized
+  task waits for no promotion of its own filing; a close-out's own commits stand on `staging` before its fix round is briefed. A need that none of these says is not seen: name the task or the commit on the line, or
   give the brief `WAITS=`.
 - `light_waits_for_build`: a tree at `staging`'s tip holds a command's source, and a Rust builder's builds it from there; a light tree
   compiles nothing and runs develop's build, which has the command only after the promotion and the build of it. Repairs and `[blocking]`

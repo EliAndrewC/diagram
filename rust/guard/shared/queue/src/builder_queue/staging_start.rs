@@ -17,6 +17,8 @@
 //   beside its line where a task with no queue entry can say it;
 // - its queue entry names a crate that the hand-in of another task of its feature changed on `develop..staging` ([`sibling`]): a step's
 //   units in one crate build on each other's test helpers.
+// - an earlier hand-in of its own is so held ([`own_part`]): a closing half changes its build half's code, which goes onto `staging` alone
+//   at that half's hand-in (S1717, S1881).
 // A task moved from another feature is one task under every id it has had ([`now`]): its commit may name the old one, its line the new.
 // A dependency that none of these says is not seen.
 
@@ -112,6 +114,11 @@ pub fn staging_start_waiting(
                     format!("{t}'s queue entry names crate {krate}, which {named}'s hand-in {sha} changed - staging holds it and develop lacks it")
                 })
             })
+            .or_else(|| {
+                own_part(clone, f, id).map(|sha| {
+                    format!("{t}'s own earlier hand-in {sha} staging holds and develop lacks")
+                })
+            })
     })
 }
 
@@ -151,10 +158,39 @@ fn sibling(clone: &Path, key: &str, id: &str) -> Option<(String, String, String)
                 .into_iter()
                 .map(|(f, t)| now(clone, &f, &t))
                 .find(|(f, t)| f == key && t != id)
-                .map(|(f, t)| (format!("{f} {t}"), sha.get(..10).unwrap_or(sha).to_owned()))
+                .map(|(f, t)| (format!("{f} {t}"), short(sha)))
         });
         found.map(|(named, sha)| (krate, named, sha))
     })
+}
+
+// The short sha of the newest hand-in of task `id` (feature `key`) on `develop..staging`, by the commit's subject alone ([`handed_in`]): a
+// tree released with no hand-in may leave the task's branch at the commit it started from, which is no part of the task.
+fn own_part(clone: &Path, key: &str, id: &str) -> Option<String> {
+    let sha = handed_in(clone, &staging_log(clone), &now(clone, key, id))?;
+    Some(short(&sha))
+}
+
+// The commits `staging` holds and `develop` lacks, newest first, each `<sha>\t<subject>`; empty where git cannot say.
+fn staging_log(clone: &Path) -> String {
+    let range = format!("{DEVELOP}..{STAGING}");
+    git_ok(clone, &["log", "--format=%H%x09%s", &range]).unwrap_or_default()
+}
+
+// The first commit of `log` ([`staging_log`]) whose subject is the hand-in ([`subject_tasks`]) of the task that now stands at `at`.
+fn handed_in(clone: &Path, log: &str, at: &(String, String)) -> Option<String> {
+    log.lines().find_map(|l| {
+        let (sha, subject) = l.split_once('\t')?;
+        subject_tasks(subject)
+            .iter()
+            .any(|(f, t)| now(clone, f, t) == *at)
+            .then(|| sha.to_owned())
+    })
+}
+
+// A sha as a reason says it.
+fn short(sha: &str) -> String {
+    sha.get(..10).unwrap_or(sha).to_owned()
 }
 
 // The tasks `line` names (`T<n>`, of the line's feature `key`, or `<feature> T<n>` / `<feature>-T<n>` of another), as
@@ -218,9 +254,7 @@ fn staging_task(clone: &Path, key: &str, id: &str, line: &str) -> Option<(String
     if named.is_empty() {
         return None;
     }
-    let range = format!("{DEVELOP}..{STAGING}");
-    let log = git_ok(clone, &["log", "--format=%H%x09%s", &range]).unwrap_or_default();
-    let short = |sha: &str| sha.get(..10).unwrap_or(sha).to_owned();
+    let log = staging_log(clone);
     // refs that cannot be read name none, and the subjects are read all the same
     let refs = l7r_lane::task_refs::read(clone).unwrap_or_default();
     named.into_iter().find_map(|(f, t)| {
@@ -233,17 +267,7 @@ fn staging_task(clone: &Path, key: &str, id: &str, line: &str) -> Option<(String
                     .is_some_and(|(rf, rt)| now(clone, rf, rt) == at)
             })
             .find(|r| holds(clone, &r.commit, STAGING) && !holds(clone, &r.commit, DEVELOP));
-        let found = if let Some(r) = held {
-            Some(r.commit.clone())
-        } else {
-            log.lines().find_map(|l| {
-                let (sha, subject) = l.split_once('\t')?;
-                subject_tasks(subject)
-                    .iter()
-                    .any(|(sf, st)| now(clone, sf, st) == at)
-                    .then(|| sha.to_owned())
-            })
-        };
+        let found = held.map_or_else(|| handed_in(clone, &log, &at), |r| Some(r.commit.clone()));
         found.map(|sha| (format!("{f} {t}"), short(&sha)))
     })
 }
