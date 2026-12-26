@@ -110,6 +110,10 @@
   "names": [
     {
       "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/history.md",
+      "name": "S1349"
+    },
+    {
+      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/history.md",
       "name": "168 T07"
     },
     {
@@ -155,6 +159,10 @@
     {
       "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/ident.json",
       "name": "rust/guard/tree_rules/src/guards/source_block_hooks.rs"
+    },
+    {
+      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/ident.json",
+      "name": "S1349"
     },
     {
       "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/measurements/results/2026-12-24T08-24-05Z/commands.txt",

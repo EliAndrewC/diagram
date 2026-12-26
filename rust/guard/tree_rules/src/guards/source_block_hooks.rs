@@ -282,6 +282,10 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     if event.tool() == "Bash" {
         return decide_shell(event, session, field(input, "command"));
     }
+    // Before the token: text that only names it, in an edit that leaves every block whole, is no escape and owes no reason.
+    let Some(what) = report(input) else {
+        return Vec::new();
+    };
     let path = field(input, "file_path");
     let shown: String = path.chars().take(200).collect();
     if let Some(why) = edit_reason(input, TOKEN) {
@@ -306,9 +310,6 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         );
         return vec![Answer::Refuse(NO_REASON.to_owned())];
     }
-    let Some(what) = report(input) else {
-        return Vec::new();
-    };
     log::fire(
         "source-block",
         "blocked",

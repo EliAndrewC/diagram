@@ -2,7 +2,8 @@
   "label": "CONVENTION",
   "summary": "A session never edits the GM's own writing between his SOURCE markers",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a block found changed with no instruction of the GM's, or more than 10% of the last 50 landed tasks refused a write that changes no block (each refusal counted as a task of its own, an upper bound; make guard-log GUARD=source-block)"}],
+  "triggers": [{"kind": "event", "case": "a block found changed with no instruction of the GM's, or more than 10% of the last 50 landed tasks refused a write that changes no block (each refusal counted as a task of its own, an upper bound; make guard-log GUARD=source-block)"},
+    {"kind": "looks", "task": "S1349", "rule": "gm_instruction_escape", "figures": {"works": {"by_hand": "the session: token rows (source-edit-ok, SOURCE_EDIT_OK-no-reason) of an Edit or a Write in make guard-log GUARD=source-block, test runs left out, whose file holds no block opening at a line's start; at least 9 of 11 on 2026-12-26, any after the landing is a miss"}, "unbroken": {"by_hand": "the session: block texts of an earlier commit missing now with no instruction of the GM's, by the commands of the run measurements/results/2026-12-24T08-24-05Z; 0 of 186 on 2026-12-24, any is a miss", "ongoing": true}, "used": {"by_hand": "the session: Edits and Writes in the transcripts whose new text names SOURCE_EDIT_OK and that left no row in the guard's log; 0 before S1349, below 1 is a miss"}}}],
   "enforcement": [
     {"kind": "tool", "what": "rust/guard/tree_rules/src/guards/source_block_hooks.rs refuses an Edit or a Write that changes or drops a SOURCE block, and a Bash write, but an append or a git discard, to a file holding one"},
     {"kind": "tool", "what": "rust/guard/shared/tree_walk/src/tree/written.rs names the files a Bash command may change the standing text of"}

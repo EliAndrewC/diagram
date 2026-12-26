@@ -10,5 +10,5 @@ A session never edits the GM's own writing between his SOURCE markers
 - `own_text_outside`: what a session writes stands outside the markers.
 - `gm_instruction_escape`: `SOURCE_EDIT_OK`, for a change to a block that the GM told you to make and no other case. In an Edit or
   a Write, `SOURCE_EDIT_OK: <what he told you>` in the new text, where one the replaced text already held does not count; in Bash,
-  `SOURCE_EDIT_OK="<what he told you>"` before the command.
+  `SOURCE_EDIT_OK="<what he told you>"` before the command. It is read only where the call would be refused without it.
   The reason is two words or more and eight characters, else the call is refused; the use is recorded.

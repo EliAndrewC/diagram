@@ -77,3 +77,11 @@
 - **Rejected**: the directory alone, which would refuse every `git stash pop` at the repository's top; and letting an unread patch pass,
   since the rule is of what a command may change.
 - **Reopens**: as under "Where the code and the text disagreed at the close-out", counting a refused stash or patch too.
+
+## 2026-12-26: the token is read only where a block would change (S1349)
+
+- **Weighed**: reading an Edit's or a Write's token first, against first asking whether the call changes a block, as for a command.
+- **Taken**: the second, under `gm_instruction_escape`. Of the 8 token firings to 2026-12-24, on 7 files, 6 of the files held no
+  block: reports and the guard's own code, refused or recorded as escapes for naming the token.
+- **Rejected**: the token first: it asked for an instruction of the GM's where his words were not touched, and put false escapes in the log.
+- **Reopens**: a recorded escape of an Edit or a Write that changed no block (`make guard-log GUARD=source-block`).

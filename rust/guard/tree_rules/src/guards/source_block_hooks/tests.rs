@@ -82,6 +82,28 @@ fn the_refusal_and_the_escape() {
     assert!(decide(&bare, &Session::from_input(&bare.input)).is_empty());
 }
 
+// Catches the token read before the file, which refused or logged as an escape an edit that changes no block.
+// Asserts GM_SOURCE_BLOCKS_UNEDITABLE.gm_instruction_escape.
+#[test]
+fn text_that_names_the_token_and_changes_no_block_passes() {
+    let named = "the escape is SOURCE_EDIT_OK";
+    let plain = file("token-plain", "a report\n");
+    let beside = file("token-beside", &format!("ours\n{BLOCK}\n"));
+    for input in [
+        json!({"file_path": plain, "old_string": "a report", "new_string": named}),
+        json!({"file_path": plain, "content": named}),
+        json!({"file_path": format!("{plain}.new"), "content": named}),
+        json!({"file_path": beside, "old_string": "ours", "new_string": named}),
+        json!({"file_path": beside, "content": format!("{named}\n{BLOCK}\n")}),
+    ] {
+        assert!(run(&input).is_empty(), "{input}");
+    }
+    assert!(refused(
+        &run(&json!({"file_path": beside, "content": named})),
+        "with no reason"
+    ));
+}
+
 // Catches a marker an earlier edit left beside the words passing a second change to the block.
 // Asserts GM_SOURCE_BLOCKS_UNEDITABLE.gm_instruction_escape.
 #[test]
