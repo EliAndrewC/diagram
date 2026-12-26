@@ -84,9 +84,10 @@ fn closed(root: &Path, staging: &mut TextsAt, trigger: &str, row: &Value) -> boo
 // Whether `develop` holds the change the tier was stuck on when it asked `trigger`: the `stuck` commit of the lane log's newest owed line
 // of that trigger. No such line, as for an ask made by hand, or a commit git cannot place, is not passed.
 fn passed(root: &Path, trigger: &str) -> bool {
-    let log = common_dir(root).join(LANE_DIR).join(LANE_LOG);
-    let log = std::fs::read(log).unwrap_or_default();
-    let log = String::from_utf8_lossy(&log);
+    let common = common_dir(root);
+    let log = common.join(LANE_DIR).join(LANE_LOG);
+    // the log runs to tens of megabytes and a dozen of its lines name a stuck change
+    let log = l7r_base::kept_file::text_kept(&log, &common, &["\"stuck\""]);
     let stuck = log
         .lines()
         .rev()

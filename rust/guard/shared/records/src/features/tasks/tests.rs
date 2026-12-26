@@ -341,6 +341,9 @@ fn every_task_is_ticked_only_where_each_box_or_its_successor_s_is() {
     );
     let moved = "8 T1\t9 T1\t2026-12-18\n8 T2\t9 T2\t2026-12-18\nS5\t9 T1\t2026-12-25\n8 T4\tS6\t2026-12-25\n";
     put(&root, super::super::moved::MAP, moved);
+    // no task's text, so only the folder can say how each stands
+    put(&root, "specs/closed/standalone-tasks/S80.md", "no header\n");
+    put(&root, "specs/open/standalone-tasks/S81.md", "no header\n");
     git_at(&root, &["add", "-A"]);
     let who = ["-c", "user.email=t@t", "-c", "user.name=t"];
     let commit = ["-c", "commit.gpgsign=false", "commit", "-qm", "c"];
@@ -358,4 +361,10 @@ fn every_task_is_ticked_only_where_each_box_or_its_successor_s_is() {
     // a standalone task moved into a feature is read there, and one that is no file yet is open though others were moved out
     assert!(ticked("standalone", &["S5"]) && !ticked("standalone", &["S7"]));
     assert!(!ticked("8", &["T4"]));
+    // a standalone task is ticked by its folder, and its home's files are not read
+    assert!(ticked("standalone", &["S80"]) && ticked("9", &["standalone:S80"]));
+    assert!(!ticked("standalone", &["S8"]) && !ticked("standalone", &["S80", "S81"]));
+    assert!(!at.texts.contains_key("standalone"));
+    let mut none = TextsAt::new(&root, "no-such-rev");
+    assert!(!all_ticked(&mut none, &["S80".to_owned()], "standalone"));
 }

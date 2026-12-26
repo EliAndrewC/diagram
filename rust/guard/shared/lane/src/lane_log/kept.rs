@@ -8,6 +8,7 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use super::tail::Rows;
+use super::DoneLines;
 
 // The lines of `file` holding one of `tokens` (as [`super::lines_with`] keeps them), parsed in order; the index of them kept under
 // `common`'s [`CACHE`](l7r_base::kept_file::CACHE) and folded over only the bytes appended since. A `done` line of the pool's log comes
@@ -40,6 +41,24 @@ pub fn pool_lines(common: &Path, tokens: &[&str]) -> Vec<Value> {
 pub fn hand_in_lines(common: &Path) -> Vec<Value> {
     let [done, take, make, adopt, brief] = super::DONE_LINES_READ;
     pool_lines(common, &[done, take, make, adopt, brief, "\"moot\""])
+}
+
+// The name the pool's [`DoneLines`] fold is kept under: a change to its shape or its reading bumps the number, and every kept
+// fold is folded afresh.
+const DONE_LINES_FOLD: &str = "done-lines-2";
+
+// The fold of the pool's log under `common`, its `done` lines and the briefs' kinds, over only the lines appended since the last reading
+// of any process ([`l7r_base::kept_file::folded`]).
+#[must_use]
+pub fn done_lines(common: &Path) -> DoneLines {
+    let log = common.join(l7r_text::names::POOL_LOG);
+    l7r_base::kept_file::folded(
+        &log,
+        common,
+        DONE_LINES_FOLD,
+        &super::DONE_LINES_READ,
+        DoneLines::fold,
+    )
 }
 
 // The lines of the lane's log under `common` that settle whether a change is ejected and name its repair ([`super::ejected_task`]).

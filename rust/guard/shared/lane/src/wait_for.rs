@@ -12,12 +12,14 @@
 // `landed` line lists, and one read of each log it needs. The wait polls every [`POLL_S`] and gives up at [`CEILING_S`], saying
 // so, which wakes the session to arm it again or drop it.
 
+use std::cell::RefCell;
 use std::path::Path;
 use std::process::Command;
 use std::rc::Rc;
 
 use serde_json::Value;
 
+use crate::lane_log::{kept, HandIn};
 use l7r_base::state::field;
 use l7r_lane_facts::wait_cond::{parse, Cond};
 use l7r_records::features::lookup;
@@ -139,54 +141,45 @@ fn on_develop(common: &Path, feature: &str, tasks: &[String]) -> Result<Option<S
     }))
 }
 
-// A `landed:` condition reads the pool's log and the lane's, which run to megabytes, and the owed list's prompt line and Stop ask
-// every open item's condition in turn. So each read is kept ([`read_once`]) for the process while its file's size and time stand;
-// without that, a handful of such items costs the prompt seconds.
+// A `landed:` condition reads the pool's log and the lane's, which run to tens of megabytes, and the owed list's readers ask every open
+// item's condition in turn. So what a reading made of a log is kept for the process while the file's size and time stand ([`once`]), and
+// from one process to the next by the log's growth ([`crate::lane_log::kept`]), since the reading that each prompt and Stop starts is a
+// process of its own.
 thread_local! {
     // PROCESS: NONE - one process's reads, each with its file's size and time when it was read.
-    static READ: std::cell::RefCell<Vec<Kept>> = const { std::cell::RefCell::new(Vec::new()) };
+    static POOL: RefCell<Vec<Kept<HandIn>>> = const { RefCell::new(Vec::new()) };
+    // PROCESS: NONE - as [`POOL`].
+    static LANE: RefCell<Vec<Kept<Value>>> = const { RefCell::new(Vec::new()) };
 }
 
-// One read kept: its file, its tokens, the file's size and time when read, and the lines it gave.
-struct Kept {
+// One read kept: its file, the file's size and time when read, and what it gave.
+struct Kept<T> {
     file: std::path::PathBuf,
-    tokens: Vec<String>,
     stamp: Option<(u64, std::time::SystemTime)>,
-    lines: Rc<Vec<Value>>,
+    made: Rc<Vec<T>>,
 }
 
-// `file`'s lines holding one of `tokens` (`lane_log::lines_with`), read again only where the file's size or time moved since this
-// process last read them.
-fn read_once(file: &Path, tokens: &[&str]) -> Rc<Vec<Value>> {
+// What `read` makes of `file`, asked again only where the file's size or time moved since this process last read it.
+fn once<T>(held: &mut Vec<Kept<T>>, file: &Path, read: &dyn Fn() -> Vec<T>) -> Rc<Vec<T>> {
     let meta = std::fs::metadata(file).ok();
     let stamp = meta.and_then(|m| Some((m.len(), m.modified().ok()?)));
-    let same = |k: &Kept| {
-        k.file == file
-            && k.tokens
-                .iter()
-                .map(String::as_str)
-                .eq(tokens.iter().copied())
-    };
-    READ.with_borrow_mut(|kept| {
-        if let Some(k) = kept.iter().find(|k| same(k) && k.stamp == stamp) {
-            return Rc::clone(&k.lines);
-        }
-        let lines = Rc::new(crate::lane_log::lines_with(file, tokens));
-        kept.retain(|k| !same(k));
-        kept.push(Kept {
-            file: file.to_path_buf(),
-            tokens: tokens.iter().map(|t| (*t).to_owned()).collect(),
-            stamp,
-            lines: Rc::clone(&lines),
-        });
-        lines
-    })
+    if let Some(k) = held.iter().find(|k| k.file == file && k.stamp == stamp) {
+        return Rc::clone(&k.made);
+    }
+    let made = Rc::new(read());
+    held.retain(|k| k.file != file);
+    held.push(Kept {
+        file: file.to_path_buf(),
+        stamp,
+        made: Rc::clone(&made),
+    });
+    made
 }
 
 // The lane log's lines a `landed` condition reads: its `landed` and `eject` lines.
 fn lane_lines(common: &Path) -> Rc<Vec<Value>> {
     let log = l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG);
-    read_once(&log, &["\"landed\"", "\"eject\""])
+    LANE.with_borrow_mut(|held| once(held, &log, &|| kept::fate_lines(common)))
 }
 
 // The lane log's `landed` lines.
@@ -201,8 +194,9 @@ fn landed_lines(common: &Path) -> Vec<Value> {
 // Each task's hand-in held by [`MAIN`] (ancestry) or listed by a `landed` line; a task with several hand-ins (a repair's) holds
 // where any one does. An ejected hand-in (`lane_log::ejected`) has not landed, though main's ancestry keeps it beside its revert.
 fn landed(common: &Path, feature: &str, tasks: &[String]) -> Result<Option<String>, String> {
-    let pool = read_once(&common.join(l7r_text::names::POOL_LOG), &["\"done\""]);
-    let hand_ins = crate::lane_log::hand_ins(&pool);
+    let pool = common.join(l7r_text::names::POOL_LOG);
+    let hand_ins = POOL
+        .with_borrow_mut(|held| once(held, &pool, &|| kept::done_lines(common).hand_ins(false)));
     let listed: Vec<String> = landed_lines(common)
         .iter()
         .filter_map(|l| l.get("landed").and_then(Value::as_array).cloned())

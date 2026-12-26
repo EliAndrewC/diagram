@@ -200,6 +200,8 @@ pub struct TextsAt {
     texts: std::collections::BTreeMap<String, String>,
     // The task map as `rev` holds it, read once ([`TextsAt::moves`]).
     moves: Option<std::sync::Arc<Vec<super::moved::Move>>>,
+    // The file names of the closed standalone tasks, listed once ([`TextsAt::ticks`]).
+    closed: Option<Vec<String>>,
 }
 
 impl TextsAt {
@@ -212,6 +214,7 @@ impl TextsAt {
             listed: None,
             texts: std::collections::BTreeMap::new(),
             moves: None,
+            closed: None,
         }
     }
 
@@ -236,6 +239,21 @@ impl TextsAt {
     pub fn get(&mut self, key: &str) -> &str {
         self.prefetch(&[key]);
         self.texts.get(key).map_or("", String::as_str)
+    }
+
+    // Whether `rev` holds task `id` of feature `key` ticked, by its own box, the task map left aside. A standalone task is ticked by its
+    // file's folder, so its folder is listed and no file read: the home's 1,400 files are 11 git runs and 6.6 MB of text.
+    fn ticks(&mut self, key: &str, id: &str) -> bool {
+        if !super::lookup::is_home(key) {
+            return archived(self.get(key), id);
+        }
+        let at = At::Rev(&self.dir, &self.rev);
+        let closed = self
+            .closed
+            .get_or_insert_with(|| super::lookup::closed_standalone(at));
+        closed
+            .iter()
+            .any(|name| name.strip_suffix(".md") == Some(id))
     }
 
     // The directory of the one feature `key` names ([`super::lookup`]), its path from the spec root.
@@ -423,10 +441,10 @@ pub fn all_ticked(ticks: &mut TextsAt, tasks: &[String], key: &str) -> bool {
             let moves = ticks.moves();
             let from = (k.to_owned(), id.to_owned());
             if let Some((k, id)) = super::moved::follow(&moves, &from) {
-                return archived(ticks.get(&k), &id);
+                return ticks.ticks(&k, &id);
             }
             let closed = moves.iter().any(|m| m.from.0 == k);
-            (closed && !ticks.holds(k)) || archived(ticks.get(k), id)
+            (closed && !ticks.holds(k)) || ticks.ticks(k, id)
         })
 }
 

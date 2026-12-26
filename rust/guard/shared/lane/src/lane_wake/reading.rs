@@ -16,14 +16,10 @@ use serde_json::Value;
 
 use super::POOL_LOG;
 use crate::lane_log::kept::{lines_slim, rows_kept};
-use crate::lane_log::{DoneLines, DONE_LINES_READ};
+use crate::lane_log::DoneLines;
 use crate::repair_type::Repair;
-use l7r_base::kept_file::folded;
 use l7r_text::names::{lane_dir, LANE_LOG};
 
-// The name the pool's [`DoneLines`] fold is kept under: a change to its shape or its reading bumps the number, and every kept
-// fold is folded afresh.
-const DONE_LINES_FOLD: &str = "done-lines-2";
 use crate::lane_log::tail::Rows;
 use crate::lane_log::{lines_of, Batch, HandIn};
 
@@ -166,18 +162,11 @@ impl Reading {
     }
 
     // The pool's `done` lines and the briefs' kinds ([`DoneLines`]), folded over only the lines appended since the last reading
-    // ([`l7r_base::kept_file::folded`]) at the first ask: the hand-ins and the owed tick's fix-ups are read from it.
+    // ([`crate::lane_log::kept::done_lines`]) at the first ask: the hand-ins and the owed tick's fix-ups are read from it.
     #[must_use]
     pub fn done_lines(&self) -> &DoneLines {
-        self.done_lines.get_or_init(|| {
-            folded(
-                &self.common.join(POOL_LOG),
-                &self.common,
-                DONE_LINES_FOLD,
-                &DONE_LINES_READ,
-                DoneLines::fold,
-            )
-        })
+        self.done_lines
+            .get_or_init(|| crate::lane_log::kept::done_lines(&self.common))
     }
 
     // Whether `origin/main` holds the waiting hand-in commit `commit` by ancestry: every waiting one asked at the first ask, in two

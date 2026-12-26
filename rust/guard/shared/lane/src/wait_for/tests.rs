@@ -300,22 +300,69 @@ fn landed_conditions_read_each_log_once_while_it_stands() {
     std::fs::write(&pool_log, done_line(&a, "477 T397")).unwrap();
     lane(&common, &[json!({"event": "eject", "change": "0000"})]);
     let lane_log = l7r_text::names::lane_dir(&common).join(l7r_text::names::LANE_LOG);
-    let parses = |of: &Path| {
-        crate::lane_log::PARSED.with_borrow(|p| p.iter().filter(|f| f.as_path() == of).count())
-    };
+    let parses =
+        || crate::lane_log::PARSED.with_borrow(|p| p.iter().filter(|f| **f == lane_log).count());
+    let hand_ins = || super::POOL.with_borrow(|held| std::rc::Rc::clone(&held[0].made));
     let one = parse("landed:477 T397").unwrap().unwrap();
     let other = parse("landed:477 T398").unwrap().unwrap();
     assert!(holds(&common, &one).unwrap().is_some());
+    let first = hand_ins();
     assert_eq!(holds(&common, &other).unwrap(), None);
     assert!(holds(&common, &parse("batch:lane-1").unwrap().unwrap())
         .unwrap()
         .is_none());
-    assert_eq!((parses(&pool_log), parses(&lane_log)), (1, 1));
+    assert!(std::rc::Rc::ptr_eq(&first, &hand_ins()) && parses() == 1);
     // the pool's log grown: read again, the lane's kept
     let more = done_line(&a, "477 T397") + &done_line(&b, "477 T398");
     std::fs::write(&pool_log, more).unwrap();
     assert!(holds(&common, &other).unwrap().is_some());
-    assert_eq!((parses(&pool_log), parses(&lane_log)), (2, 1));
+    assert!(!std::rc::Rc::ptr_eq(&first, &hand_ins()) && parses() == 1);
+}
+
+// Each prompt and Stop starts a process that asks the `landed:` items: what an earlier one read of the two logs is not read again, only
+// what they grew by. So the old lines are blanked where they stand, which a whole reading would miss, and a new thread stands for the
+// next process.
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
+#[test]
+fn landed_conditions_read_only_what_each_log_grew_by() {
+    use std::os::unix::fs::FileExt as _;
+    let t = TempDir::new("wait-for-grown");
+    let (tree, common) = repo(&t);
+    let a = commit(&tree, &[], "477 T397: a");
+    let b = commit(&tree, &[], "477 T398: b");
+    let root = git(&tree, &["commit-tree", "-m", "main", "HEAD^{tree}"]);
+    set(&tree, "refs/remotes/origin/main", &root);
+    let pool = common.join(l7r_text::names::POOL_LOG);
+    let log = l7r_text::names::lane_dir(&common).join(l7r_text::names::LANE_LOG);
+    let filler = json!({"event": "x", "pad": "-".repeat(80)});
+    std::fs::write(&pool, format!("{}{filler}\n", done_line(&a, "477 T397"))).unwrap();
+    lane(
+        &common,
+        &[json!({"event": "landed", "landed": [a]}), filler],
+    );
+    let held = |task: &str| {
+        let (common, task) = (common.clone(), format!("landed:477 {task}"));
+        let asked = move || holds(&common, &parse(&task).unwrap().unwrap()).unwrap();
+        std::thread::spawn(asked).join().unwrap().is_some()
+    };
+    assert!(held("T397") && !held("T398"));
+    let grow = |file: &Path, line: &str| {
+        let mut text = std::fs::read_to_string(file).unwrap();
+        let first = text.find('\n').unwrap();
+        let f = std::fs::OpenOptions::new().write(true).open(file).unwrap();
+        // the hand-in's line of the pool's log alone: the lane's kept lines are read where they stand
+        if file == pool {
+            f.write_all_at(&vec![b' '; first], 0).unwrap();
+        }
+        let end = text.len() as u64;
+        text = format!("{line}\n");
+        f.write_all_at(text.as_bytes(), end).unwrap();
+    };
+    grow(&pool, done_line(&b, "477 T398").trim_end());
+    grow(&log, &json!({"event": "landed", "landed": [b]}).to_string());
+    assert!(held("T397") && held("T398"));
+    let kept = std::fs::read_dir(common.join(l7r_base::kept_file::CACHE)).unwrap();
+    assert_eq!(kept.count(), 2);
 }
 
 // The task lines `git grep -E` finds on `develop`, asked of the real git: which files its pathspecs take, whose `*` crosses a `/`, and which

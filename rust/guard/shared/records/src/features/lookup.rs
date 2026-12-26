@@ -157,6 +157,14 @@ pub fn is_home(name: &str) -> bool {
     name == HOME || name == STANDALONE
 }
 
+// The names of the files in the closed standalone tasks' folder at `at`; none where it cannot be listed.
+pub(super) fn closed_standalone(at: At) -> Vec<String> {
+    let dirs = at.task_dirs(None).into_iter();
+    dirs.filter(|(_, folder)| *folder == Some(Folder::Closed))
+        .flat_map(|(dir, _)| at.files_of(&dir).unwrap_or_default())
+        .collect()
+}
+
 // The standalone tasks' home as a feature ([`HOME`]). It stands whether or not its folder does: git keeps no empty one.
 pub(crate) fn standalone_home() -> Feature {
     Feature {

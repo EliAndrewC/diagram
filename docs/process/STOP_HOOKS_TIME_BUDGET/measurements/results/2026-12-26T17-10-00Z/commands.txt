@@ -1,0 +1,12 @@
+# S1968, 2026-12-26, 16:45Z to 17:15Z, 22 processors, load 56 to 74.
+# The world: a shared clone of /diagram with develop, staging and origin/main where they stood, given copies of the pool's log (50.8 MB), the
+# lane's (18.9 MB), the owed list (8 `landed:` items open) and the arbiter's owed list (123 triggers); the coordinating session's own
+# transcript (379 MB) named.
+# reads.txt: /usr/bin/time -f 'wall %e user %U sys %S rssKB %M majflt %F' <guard> --escalation prompt-reads <world> <transcript>. A git run's
+# processor time is in it; the memory is the largest single process's. `-due`: L7R_OWED_NOW=1798400000, so that dated items are due and the
+# session's running agents are asked.
+# old: develop's shipped guard (the tool profile). new: this task's, in the DEV profile, unoptimized, since a builder's tree builds no other:
+# its processor time is a ceiling of what will ship, the gain a floor.
+# The old one's git, each run timed by a wrapper on PATH: 47 runs, 0.60 s of processor, 0.59 of it 20 `cat-file`; the new one's 31 runs, 0.12 s.
+# Same answers: an owed list of 250 `landed:` items drawn from the pool's hand-ins, and a plan round's trigger for each of the 1,310
+# standalone tasks of staging with the tier's one ask: both guards held 78 and left 825 to rule, their files alike byte for byte but the second.

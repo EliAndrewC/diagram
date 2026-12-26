@@ -1,70 +1,3 @@
-## Each Stop guard's seconds kept (2026-12-09, 477 T258)
-
-- **Weighed**: timing a guard by hand when a Stop is felt to be slow, or a row for each guard at every Stop.
-- **Rejected**: by hand: `pool-idle-hooks` stood at 22 to 60 s a Stop, against 1.2 s for the other six together, until each was timed so.
-- **Rejected**: an entry of the guard log's own kind for each: `make audit` would count it as a guard's firing.
-- **Taken**: `guard_seconds_kept` for the two stop events, with one earlier file kept.
-- **Reopens**: the rows already gone when a slow guard was asked about, in more than 5 of the last 50 landed tasks (10%, a GUESS). One
-  file lasted about 14 hours on 2026-12-25; S1476 made it 12 MiB, about 41 hours.
-
-## The slow guards of every other event (2026-12-09, 477 T284)
-
-- **Weighed**: rows for the stop events alone, for every guard of every event, or for the slow ones of the other events.
-- **Rejected**: the stop events alone: a commit's 9.0 and 14.1 s lay in guards that no row named, `feature-approval-hooks` and
-  `ledger-hooks` once each was timed (commit 7530be67f6).
-- **Rejected**: every guard: dozens of rows on each tool call, of which only the slow ones are read (the header of
-  `rust/guard/shared/hooks/src/protocol/timing.rs`).
-- **Taken**: `SLOW_SECS`, at one second.
-- **Reopens**: a guard over a second that no row named.
-
-## A slow hook is asked why (2026-12-09, 477 T288)
-
-- **Weighed**: a figure that every event's hook is held to, against asking why a slow one is slow.
-- **Rejected**: a figure held to: the GM asked for the reason and allowed that it may be good enough (his words of 2026-12-09, 477
-  request.md).
-- **Taken**: `other_hook_asked_why`, with no gate, asked by a filed task: 477 T288, then 501 T08 of the prompt and 527 T70 of the tool
-  events.
-- **Measurements**: the first asking cut a Stop on a transcript of 765 MB from a median of 7.63 s to 1.34 s (6 runs each, commit
-  68f4257ba9).
-- **Reopens**: a ruling that sets a figure.
-
-## A row for each part of a guard (2026-12-16, 477 T627)
-
-- **Weighed**: one row for each guard, or one for each timed part of it as well.
-- **Rejected**: the guard's row alone: where a guard makes several slow reads it cannot say which of them spent the time (`timing.rs`, the
-  comment on its parts).
-- **Taken**: a part's row beside its guard's and kept by the same rule, in `guard_seconds_kept`.
-- **Reopens**: a slow guard whose parts had to be timed by hand, in more than 5 of the last 50 landed tasks (10%, a GUESS).
-
-## One second for the Stop (2026-12-16, 477 T648)
-
-- **Weighed**: the GM's figure for the total, and how it is held: on computing alone, on computing and waiting each, or on both together;
-  and a notice at the end of a turn that passed it.
-- **Rejected**: computing alone: a sleeping guard would pass. The Stop's one long wait then was up to 10 s for a starter of the lane's
-  watchdog (477 T648's plan section).
-- **Rejected**: a second for each: two seconds would pass.
-- **Rejected**: the notice: it would wake the coordinator's whole context (the same section). The `(all)` row is the report of each turn
-  that the task asked for.
-- **Taken**: `stop_under_a_second`, `llm_check_apart` and the `(all)` row of `whole_time_kept`. 
-- **Measurements**: the coordinator's Stops took a median of 4.6 s over 15 turns (the task's line), and once 477 T627 was live 0.32 to
-  0.35 s on three Stops, the 10 s wait aside (its plan section).
-- **Reopens**: a Stop check that asks an LLM, whose budget has then to be set.
-
-## The test taken out of the ordinary runs (2026-12-17, 477 T711)
-
-- **Weighed**: the guards' computing held in a truer world, a measurement the lane reports, or the test left out until one of them is built.
-- **Rejected**: the test left where it was: it measured 4.656 s on a loaded machine, 3.000 of them computing, and its red
-  (check-2997) froze every promotion, while live Stops had a median of 0.46 s that night (477 T711's plan section).
-- **Taken**: the test ignored, and run by hand. The other two were left to a later task, 494 T20.
-- **Reopens**: 494 T20.
-
-## A prompt's whole time (2026-12-21, 501 T08)
-
-- **Weighed**: a prompt's slow guards alone, as for the other events, or its total on every call.
-- **Rejected**: the slow guards alone: they gave 189 rows and no number of prompts to set them against.
-- **Taken**: `whole_time_kept` for a prompt.
-- **Reopens**: another event whose usual time has to be known.
-
 ## An ident of its own (2026-12-25, 528 T30)
 
 - **Weighed**: `GUARD_FIRINGS_LOGGED`, `HOOK_EVENTS_LOGGED`, `TARGET_TIME_RATCHETED`, `TIME_THE_GOAL_COUNT_THE_GATE`, or an ident of its own.
@@ -214,3 +147,18 @@
 - **Measurements**: the Stop's processor time fell from 0.36 to 0.20 s and its memory from 26.3 to 19.2 MB, medians by turns.
   - `measurements/results/2026-12-26T15-10-00Z/` - the whole Stop by turns, and its parts alone, old, S1475's and new.
 - **Reopens**: the Stop's processor time past 0.4 s on the same world (a GUESS), or a promise that no word check let through.
+
+## The reading beside a prompt goes by what the logs' growth left kept (2026-12-26, S1968)
+
+- **Weighed**: for the reading that `prompt_reads_after` starts, each of its three whole reads kept, or the reading started less often.
+- **Rejected**: less often: a prompt takes the readings of the last turn's end, so one not started is a line said late.
+- **Taken**: under `prompt_reads_after`, with no rule changed: the pool's hand-ins and the lane's `landed`, `eject` and `stuck` lines kept by
+  their logs' growth, and a standalone task's tick read from its file's folder, where all 1,398 files of the home were read.
+  S1818 held that nothing kept of two logs that change every minute would serve the next reading; what is kept is now carried on by the
+  lines they grew by, as S1909's is.
+- **Measurements**: a reading's processor time fell from 0.95 to 0.43 s and its memory from 41.9 to 26.2 MB, medians of 8 by turns, the new
+  one timed unoptimized, so the gain is a floor. `make how-sure` on the two lists: CANNOT TELL, the machine's load having moved both sides
+  threefold; in each of the 8 pairs the new one took 41 to 53% of the old one's.
+  - `measurements/results/2026-12-26T17-10-00Z/` - old and new by turns, what is left by parts, and how the answers were compared.
+- **Rejected**: for now, one git run for the `landed:` items' commits in place of one each: 31 git runs take 0.12 s together.
+- **Reopens**: a reading past 0.6 s of processor time on the same world with the shipped guard (a GUESS).
