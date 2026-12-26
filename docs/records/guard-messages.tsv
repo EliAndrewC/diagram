@@ -253,6 +253,7 @@ key	verdict	chars	guard	kind	by	over	head
 6bb788353600fd5e	PASS	831	feature-approval-hooks	refuse	ae8117787125e7c4f		BLOCKED: this would add a feature with open work the GM has
 6be467b25b533c38	PASS	128	agent-model-hooks	refuse	a693f9ee083246741		BLOCKED: this `builder` agent names `opus`, but its file pins no model
 6c5295019f087304	PASS	829	feature-approval-hooks	refuse	ae8117787125e7c4f		BLOCKED: this would add a feature with open work the GM has
+6c6351a186fdaedd	PASS	588	builder-confine-hooks	refuse	message-check a7c53f98db4c81903		BLOCKED (builder-confine): `cargo` compiles, and <path> is a light tree, where nothing
 6cec2326f43c9d92	BASELINE	281	record-edit-hooks	notice	unreviewed - stood before 451 T170		<path> is assembled from <path> and is never hand-edited, so this edit
 6d20043fc61254a3	PASS	248	batching-hooks	notice	ad-hoc sonnet message-check aa702292a2fe849ce (round 1), 2026-11-23		BATCHING NOTICE: N of your last N turns were one bare read
 6d8cb25e3f3509a0	PASS	481	ledger-hooks	notice	a876ed5dc80051b22		ledger-owed: N check pass(es) have no row in <path>'s measured table -
@@ -564,6 +565,7 @@ ec1113a0983dd4bf	PASS	520	builder-brief-hooks	refuse	a044425c09da145cf		BLOCKED 
 ec8e8d598815349f	PASS	320	shell-check-hooks	refuse	ad72662e0d8fb2106		BLOCKED: a `git cherry-pick` piped into `tail` can hide its CONFLICT lines,
 ed03dbffe350253b	PASS	816	builder-confine-hooks	refuse	message-check a0260a1e975c40de1		BLOCKED (builder-confine): N TN's builder writes only in its tree, <path>, its
 ed2c02e9f77124cd	PASS	640	coordinator-hooks	refuse	a572e6506b6b06e14		BLOCKED: <path> - a whole-file Write, so not the session's small doc
+ed3e2de6cf41e13e	PASS	597	builder-confine-hooks	refuse	message-check a7c53f98db4c81903		BLOCKED (builder-confine): `make rust-test` compiles, and <path> is a light tree, where
 ed867366c9bfb422	PASS	492	builder-stop-hooks	block	message-check ab60b686c55449c54		builder-stop: your own background work still runs: bhung (pid N). Stopping now
 edba516b24f6471a	PASS	664	claims-file-hooks	refuse	message-check a430dd1274c665e91		BLOCKED: the research claims sheet is not opened by hand (Read). Ask
 ee111d8def80a0e2	PASS	355	workflow-hooks	refuse	a066d53b0b706fa51		BLOCKED: an ad-hoc agent() call names no model and carries no SESSION_MODEL:

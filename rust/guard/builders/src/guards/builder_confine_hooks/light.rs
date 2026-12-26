@@ -37,7 +37,7 @@ pub(crate) fn builds(cmd: &str) -> Option<String> {
 // The refusal of `what` in the light tree `tree`.
 pub(crate) fn refusal(what: &str, tree: &Path) -> String {
     format!(
-        "BLOCKED (builder-confine): `{what}` compiles, and {} is a light tree, where nothing does. Check documents and comments with `make builder-checks CRATE=\"<crate>\"`. Where the task needs code, or a measurement needs a build, run `make builder-done` as it stands: it keeps the work and gives the task to a Rust builder. A process-decision conversion instead files the code change with `make task-add` and leaves it out.",
+        "BLOCKED (builder-confine): `{what}` compiles, and {} is a light tree, where nothing does. Check documents and comments with `make builder-checks CRATE=\"<crate>\"`. Where the task needs code, or a measurement needs a build, run `make builder-done` as it stands; with no work, or documents alone, run none and report `RUNNER: a Rust builder takes it`. Either keeps the work and gives the task to a Rust builder. A process-decision conversion instead files the code change with `make task-add` and leaves it out.",
         tree.display()
     )
 }

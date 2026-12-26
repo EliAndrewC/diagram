@@ -16,6 +16,9 @@ fn a_light_tree_s_block_says_that_nothing_compiles_there() {
     let light = checked(&dir, &root, &e, &["T01", "9001", "fix"]);
     assert!(light.stderr.contains("a LIGHT tree"), "{}", light.stderr);
     assert!(light.stdout.contains(super::super::LIGHT_LINE));
+    // would catch the line sending a tree of documents alone to the hand-in, which takes them for the finished task (S1572): the two
+    // ends are common.md's to tell, and it tells both
+    assert!(super::super::LIGHT_LINE.ends_with("code needed: as common.md says.\n"));
     // a light tree runs its guard's suite on develop's kept guard, so its CHECKS line names guard-messages as a Rust tree's does
     assert!(light.stdout.contains("CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's"), "{}", light.stdout);
     // its SHAPE line leaves out the code half, so the longest light block, the sweep hint's, is under the cap too
@@ -56,6 +59,13 @@ fn what_a_light_tree_is_sent_to_run_is_never_refused_there() {
         .split("\n\n")
         .find(|p| p.starts_with("A LIGHT TREE ("))
         .unwrap();
+    for end in [
+        "run `make builder-done` as it stands",
+        "documents alone",
+        "`RUNNER: a Rust builder takes it`",
+    ] {
+        assert!(rules.contains(end), "{end}: {rules}");
+    }
     let mut sent = vec![
         ("the brief".to_owned(), brief),
         ("common.md".to_owned(), rules.to_owned()),

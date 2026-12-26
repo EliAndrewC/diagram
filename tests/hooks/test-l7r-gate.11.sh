@@ -29,6 +29,9 @@ gate() { "$L/scripts/gates/l7r-gate.sh" "$@" 2>/dev/null; }
 gate --version; is "no shared build: refused" 1 "$?"
 L7R_GATE_HOOK=1 gate --version; is "a hook's query is skipped" 75 "$?"
 for engine in browser embed mode-a hamlet; do gate "$engine" x; is "the engine $engine is refused" 1 "$?"; done
+# S1824: the refusal sends a task that needs one to both ends of common.md's paragraph, never to the hand-in alone (S1572)
+case "$("$L/scripts/gates/l7r-gate.sh" hamlet x 2>&1)" in *'goes to one as scripts/container/builder/common.md says, A LIGHT TREE'*) said=yes ;; *) said=no ;; esac
+is "it names common.md's paragraph" yes "$said"
 # a shared build kept for this clone
 sha=$(git -C "$M" rev-parse HEAD); mkdir -p "$TMP/tools/good.$sha"
 for b in l7r-gate l7r-rust l7r-guard; do printf '#!/usr/bin/env bash\necho "kept %s $*"\n' "$b" > "$TMP/tools/good.$sha/$b"; chmod +x "$TMP/tools/good.$sha/$b"; done

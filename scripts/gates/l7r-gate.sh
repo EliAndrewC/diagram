@@ -232,7 +232,7 @@ if [ -z "$SEAM" ]; then
       [ -z "$SIDE" ] || wait=  # nothing waits for the refresh to run one it does not build
       [ -z "${L7R_GATE_TOOLS_AHEAD:-}" ] || [ -z "$wait" ] || wait=ahead  # promotion's query waits for no build
       tools_at "$real"; tools_which "$TREE" "$SHARED" "$ask" $wait ;;
-    *) ! tools_light "$TREE" || { echo "l7r-gate: refused - $SHARED is built in the tree that runs it, and ${TREE##*/} is a light tree, where nothing compiles; a Rust builder runs it - a measurement that needs it hands in as it stands (make builder-done) and goes to one (497 T09, 501 T23)" >&2; exit 1; } ;;
+    *) ! tools_light "$TREE" || { echo "l7r-gate: refused - $SHARED is built in the tree that runs it, and ${TREE##*/} is a light tree, where nothing compiles; a Rust builder runs it - a task that needs it goes to one as scripts/container/builder/common.md says, A LIGHT TREE (497 T09, 501 T23)" >&2; exit 1; } ;;
   esac
 fi
 # A BUILDER BUILDS NO TOOL ITS TASK DOES NOT CHANGE (`tools_spare_build`): the setting typed, exported or written in a script, and a

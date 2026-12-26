@@ -33,7 +33,7 @@ pub(super) fn refusal(tree: &Path, cmd: &str) -> Option<Reply> {
     if cmd == FORMAT || !l7r_text::builder_pool::is_light(tree) {
         return None;
     }
-    let said = format!("rust-checks: refused - {} is a light tree, where nothing compiles, and `{cmd}` compiles: change documents and comments there, or delete what is safely gone; where the task needs code, or a measurement needs a build, hand in as it stands (make builder-done) and it goes to a Rust builder with the work kept (497 T09, 501 T23)\n", tree.display());
+    let said = format!("rust-checks: refused - {} is a light tree, where nothing compiles, and `{cmd}` compiles: change documents and comments there, or delete what is safely gone; where the task needs code, or a measurement needs a build, hand in as it stands (make builder-done), or, with no work or documents alone, hand in nothing and report `RUNNER: a Rust builder takes it`: either way it goes to a Rust builder with the work kept (497 T09, 501 T23)\n", tree.display());
     Some(Reply {
         stdout: String::new(),
         stderr: said,

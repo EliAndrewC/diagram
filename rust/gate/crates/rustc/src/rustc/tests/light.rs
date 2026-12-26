@@ -17,6 +17,8 @@ fn a_light_tree_refuses_every_step_but_the_format() {
         assert!(said
             .stderr
             .contains("or a measurement needs a build, hand in as it stands (make builder-done)"));
+        // and a tree of documents alone the other, which its hand-in would take for the finished task (S1572)
+        assert!(said.stderr.contains("with no work or documents alone, hand in nothing and report `RUNNER: a Rust builder takes it`"));
         assert!(refusal(Path::new("/d/.worktrees/b2"), step).is_none());
     }
     assert!(refusal(light, "format").is_none());

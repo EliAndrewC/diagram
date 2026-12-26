@@ -41,7 +41,9 @@ fn a_light_builder_s_builds_are_refused_and_a_rust_builder_s_pass() {
             text.contains(what)
                 && text.contains("light1 is a light tree")
                 // a measurement that needs a build is told its way out
-                && text.contains("or a measurement needs a build, run `make builder-done` as it stands"),
+                && text.contains("or a measurement needs a build, run `make builder-done` as it stands")
+                // and one whose tree holds documents alone the other, which its hand-in would take for the finished task (S1572)
+                && text.contains("with no work, or documents alone, run none and report `RUNNER: a Rust builder takes it`"),
             "{text}"
         );
     }
