@@ -119,18 +119,17 @@ pub(super) fn snapshots(c: &Config, cutoff: SystemTime) -> Vec<(PathBuf, &'stati
 }
 
 // Every review unit any tree owes, at landing (`l7r-gate reviews owed --root <tree> --units --landing`, the glyph units not yet due
-// among them), asked of the newest gate built ([`gate`]). The mirror is not asked: it is never a workspace, and it would list units no
-// one is working on. None where no gate is built or a tree's ask fails: what is owed is then unknown, and every carried snapshot is
+// among them), asked of the kept gate (`Config::gate`). The mirror is not asked: it is never a workspace, and it would list units no
+// one is working on. None where no gate is kept or a tree's ask fails: what is owed is then unknown, and every carried snapshot is
 // kept.
 // PROCESS: DISK_SWEPT_BY_AGE.snapshots_by_age
 fn owed_units(c: &Config) -> Option<BTreeSet<String>> {
-    let gate = gate(c)?;
     let mut units = BTreeSet::new();
     for tree in trees(c) {
         if tree == c.mirror || std::fs::symlink_metadata(tree.join(".git")).is_err() {
             continue;
         }
-        let out = Command::new(&gate)
+        let out = Command::new(&c.gate)
             .args(["reviews", "owed", "--root"])
             .arg(&tree)
             .args(["--units", "--landing"])
@@ -149,19 +148,6 @@ fn owed_units(c: &Config) -> Option<BTreeSet<String>> {
         );
     }
     Some(units)
-}
-
-// The gate asked which units every tree owes: `SCRATCH_SWEEP_GATE`, else the newest any tree has built
-// (`<cargo>/<tree>/tool/l7r-gate`) - a built binary, never a tree's launcher, which would build one from a detached sweep.
-pub(super) fn gate(c: &Config) -> Option<PathBuf> {
-    c.gate.clone().or_else(|| {
-        children(&c.cargo)
-            .into_iter()
-            .map(|(p, _, _)| p.join("tool/l7r-gate"))
-            .filter_map(|p| Some((std::fs::metadata(&p).ok()?.modified().ok()?, p)))
-            .max()
-            .map(|(_, p)| p)
-    })
 }
 
 // A JSON file's object, or `Null` where it is missing or torn.

@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use super::{
-    credentials_kept, dead_stores, event_copies, feature_named, gate, git_dirs, landed, number,
+    credentials_kept, dead_stores, event_copies, feature_named, git_dirs, landed, number,
     open_elsewhere, scratchpad, snapshots, CREDENTIALS,
 };
 use crate::guards::scratch_sweep_hooks::sweep::{landed_leftovers, remove, Item};
@@ -208,11 +208,10 @@ fn a_carried_snapshot_goes_idle_once_no_tree_owes_its_unit() {
     std::fs::write(c.clones.join("clone/owes"), "glyph-check--owed\n").unwrap();
     // the mirror's answer is not asked: it is never a workspace
     std::fs::write(c.mirror.join("owes"), "glyph-check--mirror-owes\n").unwrap();
-    // no gate built: nothing carried is taken
-    c.gate = None;
-    c.cargo = base.join("no-cargo");
+    // no gate kept: nothing carried is taken
+    c.gate = base.join("no-gate");
     assert!(names(&snapshots(&c, ago(7)), top).is_empty());
-    c.gate = Some(stub_gate(top));
+    c.gate = stub_gate(top);
     assert_eq!(
         names(&snapshots(&c, ago(7)), top),
         [
@@ -225,20 +224,49 @@ fn a_carried_snapshot_goes_idle_once_no_tree_owes_its_unit() {
     assert!(names(&snapshots(&c, ago(7)), top).is_empty());
 }
 
-// With no gate named, the newest gate any tree has built (`<cargo>/<tree>/tool/l7r-gate`) is the one asked, never a launcher, which
-// would build one.
+// The gate asked is the kept one, in the shared tools' directory, and never one a tree built: an old build's gate, which lists by the
+// rules of its day, is not run, so with none kept every carried snapshot stays.
+// Asserts DISK_SWEPT_BY_AGE.snapshots_by_age.
 #[test]
-fn the_gate_asked_is_the_newest_built() {
+fn the_gate_asked_is_the_kept_one_and_never_a_trees_own() {
     let (base, mut c) = world();
-    c.cargo = base.join("cargo");
-    c.gate = None;
-    assert_eq!(gate(&c), None);
-    put(&base, &c.cargo.join("old/tool/l7r-gate"), 3);
-    put(&base, &c.cargo.join("new/tool/l7r-gate"), 1);
-    put(&base, &c.cargo.join("none/tool/other"), 0);
-    assert_eq!(gate(&c), Some(c.cargo.join("new/tool/l7r-gate")));
-    c.gate = Some(base.join("named"));
-    assert_eq!(gate(&c), Some(base.join("named")));
+    let top = &*base;
+    let git = c.mirror.join(".git");
+    let key = sheet_key("s", "x", "x");
+    let pass = format!(r#"{{"verdict": "PASS", "content_key": "{key}"}}"#);
+    tree_snap(top, &git, "glyph-check--owed-nowhere", 30, Some(&pass));
+    let configured = |k: &str, v: &str| {
+        let (home, k, v) = (base.join("home"), k.to_owned(), v.to_owned());
+        let env = move |n: &str| match n {
+            "HOME" => Some(home.display().to_string()),
+            n if n == k => Some(v.clone()),
+            _ => None,
+        };
+        Config::from_env(&env, 4242).gate
+    };
+    assert_eq!(
+        configured("SCRATCH_SWEEP_GATE", "/named/gate"),
+        Path::new("/named/gate")
+    );
+    assert_eq!(
+        configured("L7R_TOOLS_DIR", "/tools"),
+        Path::new("/tools/good/l7r-gate")
+    );
+    c.gate = configured("", "");
+    assert_eq!(c.gate, base.join("home/.cache/l7r-tools/good/l7r-gate"));
+    // a tree's old build, which would say no tree owes anything, is not asked
+    c.cargo = base.join("home/.cache/l7r-cargo-target");
+    let old = c.cargo.join("clone/tool");
+    std::fs::create_dir_all(&old).unwrap();
+    std::fs::rename(stub_gate(top), old.join("l7r-gate")).unwrap();
+    assert!(names(&snapshots(&c, ago(7)), top).is_empty());
+    let kept = c.gate.parent().unwrap();
+    std::fs::create_dir_all(kept).unwrap();
+    std::fs::rename(stub_gate(top), &c.gate).unwrap();
+    assert_eq!(
+        names(&snapshots(&c, ago(7)), top),
+        ["diagram/.git/review-snapshot/glyph-check--owed-nowhere"]
+    );
 }
 
 // A hand-made copy of an event log beside it goes idle past the sweep's age; the logs themselves, and the layout cutover's `.pre-463`

@@ -48,7 +48,6 @@
     {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/tests.rs::a_tree_the_registry_names_free_is_never_named_as_scratch", "why": "the notice of scratch worktrees, which removes nothing"},
     {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/low/tests.rs::the_knob_and_the_stand_in_disk_read_from_the_environment", "why": "how the paths, the knobs and the modes are read"},
     {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead/tests.rs::names_and_bytes_read_as_cargo_writes_them", "why": "how a file is found and its name or bytes are read"},
-    {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/leftovers/tests.rs::the_gate_asked_is_the_newest_built", "why": "which gate binary is asked for the owed units"},
     {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/prune/tests.rs::a_deep_profile_is_found_and_files_beside_profiles_are_passed_over", "why": "how a file is found and its name or bytes are read"},
     {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/prune/tests.rs::names_read_as_crates_and_kinds", "why": "how a file is found and its name or bytes are read"},
     {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::refused (exit 1)", "why": "the floor of free space, which is GATE_ASKS_FREE_DISK's"},

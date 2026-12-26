@@ -86,8 +86,11 @@ pub(crate) struct Config {
     // How long a review snapshot sits idle before the sweep takes it, unless it carries the verdict of a unit some tree still owes
     // (`SCRATCH_SWEEP_SNAPSHOT_DAYS`).
     pub snapshot_age: Duration,
-    // The gate asked which review units every tree owes (`SCRATCH_SWEEP_GATE`); None: the newest any tree has built.
-    pub gate: Option<PathBuf>,
+    // The gate asked which review units every tree owes: `SCRATCH_SWEEP_GATE`, else the kept one, `good/l7r-gate` in the shared tools'
+    // directory (`L7R_TOOLS_DIR`, else `~/.cache/l7r-tools`). Never one a tree built: builders' trees make none any more, and one an
+    // old build left there answers by the rules of its day.
+    // PROCESS: DISK_SWEPT_BY_AGE.snapshots_by_age
+    pub gate: PathBuf,
     // This process's uid: only its own `/tmp` entries are judged.
     pub uid: u32,
     // Below this share of the disk free, a prompt starts the cache's eviction (`L7R_DISK_FREE_PCT`), as a fraction.
@@ -185,7 +188,14 @@ impl Config {
             snapshot_age: Duration::from_secs_f64(
                 knob("SCRATCH_SWEEP_SNAPSHOT_DAYS", disk::SNAPSHOT_DAYS) * DAY,
             ),
-            gate: set("SCRATCH_SWEEP_GATE").map(PathBuf::from),
+            gate: set("SCRATCH_SWEEP_GATE").map_or_else(
+                || {
+                    set("L7R_TOOLS_DIR")
+                        .map_or_else(|| home.join(".cache/l7r-tools"), PathBuf::from)
+                        .join("good/l7r-gate")
+                },
+                PathBuf::from,
+            ),
             uid,
             free_at: knob("L7R_DISK_FREE_PCT", disk::FREE_PCT) / 100.0,
             space: set("SCRATCH_SWEEP_DF").and_then(|v| {
