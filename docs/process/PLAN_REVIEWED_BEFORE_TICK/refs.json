@@ -507,8 +507,7 @@
     "scripts/gates/plan-gate.sh",
     "scripts/make/plans.mk",
     "scripts/make/tasks.mk",
-    "scripts/sync-with-main.sh",
-    "tests/hooks/cited-idents.sh"
+    "scripts/sync-with-main.sh"
   ],
   "names": [
     {

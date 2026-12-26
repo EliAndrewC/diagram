@@ -133,7 +133,6 @@
     "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/stalls.rs",
     "scripts/hooks/agent-stall-hooks.sh",
     "scripts/make/gate.mk",
-    "tests/hooks/cited-idents.sh",
     "tests/hooks/test-agent-stall-hooks.sh"
   ],
   "names": [

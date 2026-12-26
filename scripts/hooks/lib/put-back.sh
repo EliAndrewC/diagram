@@ -34,8 +34,10 @@ sources_moved() {
   [ ! -s "$stamp.looked" ] || read -r known < "$stamp.looked"
   line=$(find "${up[@]}" "${paths[@]}" \( "${at[@]}" -false \) -printf '|%i %p\n' -prune -o \
     \( -newer "$stamp" -printf '.\n' -o -true \) \( -type f -o -type d \) -cnewer "$since" -print 2>/dev/null); rc=$?
+  # one mark says it, and a tree newer than its build prints one a path: 6,081 of them read here cost 95 to 136 ms a call (S1933)
+  case $'\n'$line$'\n' in *$'\n.\n'*) newer=1 line=$(grep -vxF . <<< "$line") ;; esac
   while IFS= read -r line; do
-    case $line in '') ;; .) newer=1 ;; '|'*) above+=${line#?}'|' ;; *) files+=("$line") ;; esac
+    case $line in '') ;; '|'*) above+=${line#?}'|' ;; *) files+=("$line") ;; esac
   done <<< "$line"
   [ -n "$newer" ] || [ "${#files[@]}" -gt 0 ] || [ "$rc" -eq 0 ] || return 2
   # one above the paths is moved in only where the last look met another there

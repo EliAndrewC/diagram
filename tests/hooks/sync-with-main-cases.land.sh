@@ -105,10 +105,10 @@ OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: the
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: ticked tasks with no plan review -> refused (feature 243)" 1 $?
 expect_out "PLAN GATE"
 ( cd "$D/main/.worktrees/c" && printf '# plan\n' > specs/open/features/140-x/plan.md \
-  && printf '{"plan_sha256": "%s", "decisions": [], "verdict": "CLEAR"}\n' "$(sha256sum specs/open/features/140-x/plan.md | cut -d' ' -f1)" > specs/open/features/140-x/plan-review.json \
-  && git add -A && git commit -qm "the plan, reviewed" )
+  && reviewed specs/open/features/140-x \
+  && settled && git add -A && git commit -qm "the plan, reviewed" )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: every task ticked and the plan reviewed -> the docs land" 0 $?
-( cd "$D/main/.worktrees/c" && echo 'def a(): return 9' > pool/x/a.py && printf -- '- [x] T01 done\n- [ ] T02 the GM accepts\n' > specs/open/features/140-x/tasks.md && printf '# report\n' > specs/open/features/140-x/report.md && git add -A && git commit -qm engine ); stamp_hooks "$D"; start "$D" T02
+( cd "$D/main/.worktrees/c" && reopened && echo 'def a(): return 9' > pool/x/a.py && printf -- '- [x] T01 done\n- [ ] T02 the GM accepts\n' > specs/open/features/140-x/tasks.md && printf '# report\n' > specs/open/features/140-x/report.md && git add -A && git commit -qm engine ); stamp_hooks "$D"; start "$D" T02
 OUT=$(CI_ROUTE=GATED CI_MERGE="echo SKIP-VERIFIED > $(gitdir "$D/main/.worktrees/c")/ci-verdict" syncmain "$D" push); check "IT FIRES on the GATED route too, before ci-merge is even consulted" 1 $?
 expect_out "IN PROGRESS"
 }
@@ -134,10 +134,10 @@ D=$(topology fr)
 ( cd "$D/main/.worktrees/c" && mkdir -p specs/open/features/140-x && printf -- '- [x] T01 done\n- [ ] T02 the report\n' > specs/open/features/140-x/tasks.md && printf '# report\n' > specs/open/features/140-x/report.md \
   && printf -- '# Feature Specification: x\n\n**Status**: Done (2026-10-08): landed in abc1234; only the report was left unticked\n\n## Review history\n- spec-fidelity round 1: FAITHFUL\n' > specs/open/features/140-x/spec.md \
   && printf '# plan\n' > specs/open/features/140-x/plan.md \
-  && printf '{"plan_sha256": "%s", "decisions": [], "verdict": "CLEAR"}\n' "$(sha256sum specs/open/features/140-x/plan.md | cut -d' ' -f1)" > specs/open/features/140-x/plan-review.json \
-  && echo docs > note.md && git add -A && git commit -qm "closed by its status line" ); start "$D" T02
+  && reviewed specs/open/features/140-x \
+  && settled && echo docs > note.md && git add -A && git commit -qm "closed by its status line" ); start "$D" T02
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: an open box under a closing status line (Done) -> lands" 0 $?
-( cd "$D/main/.worktrees/c" && printf -- '# Feature Specification: x\n\n**Status**: Implemented, mostly\n' > specs/open/features/140-x/spec.md && echo more > note.md && git add -A && git commit -qm "not closed" )
+( cd "$D/main/.worktrees/c" && reopened && printf -- '# Feature Specification: x\n\n**Status**: Implemented, mostly\n' > specs/open/features/140-x/spec.md && echo more > note.md && git add -A && git commit -qm "not closed" )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: the same open box under a status that closes nothing -> refused" 1 $?
 expect_out "IN PROGRESS"
 # plan review round 4: the closing-status exemption must not change how boxes are READ - an indented open task, or a
@@ -155,7 +155,7 @@ D=$(topology ft)
 ( cd "$D/main/.worktrees/c" && mkdir -p specs/open/features/140-x && printf -- '- [x] T01 done\n- [ ] T99 later batches [lands-open]\n- [ ] T98 not started\n' > specs/open/features/140-x/tasks.md && printf '# report\n' > specs/open/features/140-x/report.md \
   && printf -- '# Feature Specification: x\n\n**Status**: In progress - batch 2 next\n\n**Owed at**: now\n\n## Review history\n- spec-fidelity round 1: FAITHFUL\n' > specs/open/features/140-x/spec.md \
   && printf '# plan\n' > specs/open/features/140-x/plan.md \
-  && printf '{"plan_sha256": "%s", "decisions": [], "verdict": "CLEAR"}\n' "$(sha256sum specs/open/features/140-x/plan.md | cut -d' ' -f1)" > specs/open/features/140-x/plan-review.json \
+  && reviewed specs/open/features/140-x \
   && echo m5 > note.md && git add -A && git commit -qm unstarted )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: only boxes nobody has started open -> lands" 0 $?
 ( cd "$D/main/.worktrees/c" && printf -- '- [ ] T01 open\n- [ ] T99 later batches [lands-open]\n' > specs/open/features/140-x/tasks.md && echo m6 > note.md && git add -A && git commit -qm "the task being worked" ); start "$D" T01
@@ -179,7 +179,8 @@ OUT=$(L7R_LAND_TICKS="T99" L7R_LAND_READY="T99" SPECIFY_FEATURE="141-z" CI_ROUTE
 OUT=$(L7R_LAND_TICKS="T99" L7R_LAND_READY="T99" SPECIFY_FEATURE="140-x" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: make land ruled its task ready beside the active one (451 T101) -> lands" 0 $?
 ( cd "$D/main/.worktrees/c" && printf -- '- [x] T01 done\n- [ ] T02 being worked [lands-open]\n' > specs/open/features/140-x/tasks.md && echo m7 > note.md && git add -A && git commit -qm "a mark on the active task" ); start "$D" T02
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: a [lands-open] mark is text - the active task still holds" 1 $?
-( cd "$D/main/.worktrees/c" && printf -- '- [x] T01 done\n- [x] T02 done\n- [ ] GM review (make gm-reviewed F=140) [lands-open]\n' > specs/open/features/140-x/tasks.md && echo m8 > note.md && git add -A && git commit -qm "the GM's box" )
+( cd "$D/main/.worktrees/c" && printf -- '- [x] T01 done\n- [x] T02 done\n- [ ] GM review (make gm-reviewed F=140) [lands-open]\n' > specs/open/features/140-x/tasks.md \
+  && echo '{"finding": "a map to look at"}' > specs/open/features/140-x/gm-review.jsonl && echo m8 > note.md && git add -A && git commit -qm "the GM's box" )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: the GM-review box never holds -> lands" 0 $?
 }
 

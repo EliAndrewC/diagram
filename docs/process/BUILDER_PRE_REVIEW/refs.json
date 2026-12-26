@@ -84,8 +84,7 @@
     "rust/guard/shared/lane_facts/src/knobs.rs",
     "rust/guard/shared/os/src/change_kind.rs",
     "scripts/make/measure.mk",
-    "scripts/make/tasks.mk",
-    "tests/hooks/test-sync-with-main.sh"
+    "scripts/make/tasks.mk"
   ],
   "names": [
     {

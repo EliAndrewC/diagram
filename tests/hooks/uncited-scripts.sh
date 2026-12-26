@@ -1,0 +1,16 @@
+# uncited-scripts.sh - sourced by the suites whose fixtures copy the real scripts/ and push: `uncited_scripts <dest>` copies them into
+# <dest>/scripts/ with every process citation written as `PROCESS: NONE`, and the citation baseline's rows for them.
+#
+# WHY (S1933, 2026-12-26): the push's process-idents row (479 T05) judges each citation against the decision's own directory, so the
+# fixtures copied those too, 111 of them, each with a list written by its own run of the gate. A decision names whatever it likes of the
+# real tree, which a fixture lacks: each new name refused every push of the suites until the fixture was given that thing as well (repairs
+# r315, r341, r545, 485 T165, 495 T85, 498 T35), and test-sync-with-main.sh stood red from 2026-12-22 for one agent's file. The row
+# itself is tested by its own crate and run over the real tree by every push; a fixture's push needs only to pass it.
+# The baseline's rows go with the scripts: a setting with no citation passes on them alone (repair r315).
+uncited_scripts() {
+  local dest=$1 top
+  top=$(cd "$HERE/../.." && pwd)
+  mkdir -p "$dest/scripts" "$dest/docs/settings" && cp -r "$top/scripts/." "$dest/scripts/" || return 1
+  grep -rlZE 'PROCESS: *`?[A-Z]' "$dest/scripts" | xargs -0 -r sed -i -E 's/PROCESS: *`?[A-Z][A-Z0-9_]+[A-Za-z0-9_.,` ]*/PROCESS: NONE /'
+  grep -E '"file": ?"scripts/' "$top/docs/settings/process-citation-baseline.jsonl" > "$dest/docs/settings/process-citation-baseline.jsonl" || true
+}

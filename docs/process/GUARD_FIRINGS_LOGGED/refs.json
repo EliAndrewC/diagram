@@ -128,7 +128,6 @@
     "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
     "scripts/hooks/lib/failed-open-log.sh",
     "scripts/hooks/lib/guardlog.sh",
-    "tests/hooks/cited-idents.sh",
     "tests/hooks/test-guard-log.sh"
   ],
   "names": [

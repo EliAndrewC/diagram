@@ -9,7 +9,8 @@
 set -uo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
-source "$HERE/cited-idents.sh"  # cited_idents <dest>: the docs/process/<IDENT>/ directories scripts/ cites, copied into a fixture (481 T07)
+source "$HERE/fresh-gate.sh"; name_fresh_gate "the guard log's session name"  # this tree's own gate, never an old one (S1933)
+source "$HERE/uncited-scripts.sh"  # uncited_scripts <dest>: scripts/ copied into a fixture with no process decision cited (S1933)
 HOOK=$HERE/clone-sync-hooks.sh
 SYNC=$HERE/../../scripts/sync-with-main.sh
 # GUARD_EDIT_OK: feature 168 - clone-sync-hooks.sh now RECORDS its five refusals, so this suite
@@ -278,10 +279,7 @@ FMAIN5=$TMP/main5
 git init -q -b main "$FMAIN5"   # the push-time guards check against origin/main, so the fixture's branch must be main
 # the copied scripts and decisions stand on main already, as a real tree's do: pushed as new, each old reference in them was refused as one this
 # push wrote (498 FR-007, 496 T29)
-cp -r "$HERE/../../scripts" "$FMAIN5/scripts"; printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > "$FMAIN5/scripts/gates/l7r-gate.sh"   # the fixture has no rust/, so the gate is the real one; the push runs review-gate.sh and check-duplicate-defs.py from the tree
-# the push's process-idents row reads every setting in scripts/ against the citation baseline, so its scripts/ rows go with the scripts
-# (repair r316, as r315 for test-sync-with-main.sh; its other rows name files this fixture lacks, which the check refuses as stale)
-mkdir -p "$FMAIN5/docs/settings" && { grep -E '"file": ?"scripts/' "$HERE/../../docs/settings/process-citation-baseline.jsonl" > "$FMAIN5/docs/settings/process-citation-baseline.jsonl" || true; }; cited_idents "$FMAIN5"
+uncited_scripts "$FMAIN5"; printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > "$FMAIN5/scripts/gates/l7r-gate.sh"   # the fixture has no rust/, so the gate is the real one; the push runs review-gate.sh and check-duplicate-defs.py from the tree
 ( export GIT_AUTHOR_NAME=Eli GIT_AUTHOR_EMAIL=eli@t GIT_COMMITTER_NAME=Eli GIT_COMMITTER_EMAIL=eli@t
   echo m0 > "$FMAIN5/f"; printf '.worktrees/\n' > "$FMAIN5/.gitignore"; git -C "$FMAIN5" add f .gitignore scripts docs; git -C "$FMAIN5" commit -qm m0 )
 git -C "$FMAIN5" remote add origin "$FMAIN5"; git -C "$FMAIN5" fetch -q origin

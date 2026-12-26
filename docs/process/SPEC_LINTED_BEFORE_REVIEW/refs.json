@@ -158,8 +158,7 @@
     "rust/gate/programs/rest/src/tests.rs",
     "scripts/gates/static-run.sh",
     "scripts/make/builder-checks.mk",
-    "scripts/make/gate.mk",
-    "tests/hooks/test-sync-with-main.sh"
+    "scripts/make/gate.mk"
   ],
   "names": [
     {

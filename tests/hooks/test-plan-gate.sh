@@ -22,7 +22,8 @@ printf '{"review-tier": {"state": "builder"}}\n' > "$FIX/repo/docs/settings/swit
 echo base > "$FIX/repo/README"; g add -A; g commit -q -m base; BASE=$(g rev-parse HEAD)
 D="$FIX/repo/specs/open/features/243-x"; mkdir -p "$D"
 commit() { g add -A; g commit -q -m "$1"; }
-review() { printf '{"plan_sha256": "%s", "decisions": [], "verdict": "%s"}\n' "$(sha256sum "$D/plan.md" | cut -d' ' -f1)" "$1" > "$D/plan-review.json"; }
+# the record stands in the common directory, where the gate reads it (S1518)
+review() { mkdir -p "$FIX/repo/.git/l7r-plan-reviews"; printf '{"plan_sha256": "%s", "decisions": [], "verdict": "%s"}\n' "$(sha256sum "$D/plan.md" | cut -d' ' -f1)" "$1" > "$FIX/repo/.git/l7r-plan-reviews/${D##*/}.json"; }
 
 # 1. a delta that touches no feature is quiet
 ok "$(run)" 0 "no feature touched"

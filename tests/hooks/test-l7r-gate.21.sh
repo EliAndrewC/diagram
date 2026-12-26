@@ -89,6 +89,13 @@ tick; : > "$TMP/stamp"; sources=("$A/rust/guard"); _tools_moved "$A" "$TMP/stamp
 tick; touch -d '2 hours ago' "$G"; _tools_moved "$A" "$TMP/stamp" "${sources[@]}"; is "...and not past a file put back" 0 $?
 sources_moved "$A" "$TMP/none" "${sources[@]}"; is "no stamp: moved" 0 $?
 sources_moved "$A" "$TMP/stamp" "$TMP/none"; is "no path to read: neither" 2 $?
+# many paths newer than the build are one answer, told in as few steps as one (S1933): a tree stamped before its sources read each of 6,081
+mkdir -p "$TMP/many"; : > "$TMP/early"; touch -d '1 hour ago' "$TMP/early"; : > "$TMP/early.looked"
+steps() { ( exec 7> "$TMP/trace"; BASH_XTRACEFD=7; set -x; sources_moved "$TMP" "$TMP/early" "$TMP/many"; set +x ); wc -l < "$TMP/trace"; }
+: > "$TMP/many/1"; tick; : > "$TMP/early.looked"; one=$(steps)
+for i in $(seq 2 300); do : > "$TMP/many/$i"; done; tick; : > "$TMP/early.looked"
+is "300 newer paths: told in the steps of one" "$one" "$(steps)"
+sources_moved "$TMP" "$TMP/early" "$TMP/many"; is "...and told moved" 0 $?
 
 # 4. the tool store: a source edited and put back while the compile ran is seen
 . "$ROOT/scripts/hooks/lib/tool-store.sh"

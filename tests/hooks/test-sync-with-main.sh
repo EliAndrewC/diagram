@@ -18,7 +18,8 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SYNC="$HERE/../../scripts/sync-with-main.sh"
 source "$HERE/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
 source "$(dirname "${BASH_SOURCE[0]}")/makefile.sh"  # makefile_text, makefile_copy: the Makefile with its pieces (S1813)
-source "$HERE/cited-idents.sh"  # cited_idents <dest>: the docs/process/<IDENT>/ directories scripts/ cites, copied into a fixture (481 T07)
+source "$HERE/fresh-gate.sh"  # name_fresh_gate <what>: this tree's own gate, for the calls that take a build as it stands (S1933)
+source "$HERE/uncited-scripts.sh"  # uncited_scripts <dest>: scripts/ copied into a fixture with no process decision cited (S1933)
 PASS=0; FAIL=0
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 # GUARD_EDIT_OK: feature 170 - sync-with-main.sh RECORDS now (its GATE_STAMP_OK escape was the third
@@ -50,15 +51,7 @@ expect_out() { case "$OUT" in *"$1"*) : ;; *) echo "FAIL  output lacks '$1': $OU
 template_build() { # $1 = dir; builds $1/{github.git,seed,main,main/.worktrees/c}
   local d=$1; rm -rf "$d"; mkdir -p "$d"
   git init -q --bare -b main "$d/github.git"
-  # THE CITATION BASELINE'S SCRIPTS ROWS GO WITH THE SCRIPTS (repair r315): the push's process-idents row (479 T05/T06) reads every setting in
-  # scripts/ against docs/settings/process-citation-baseline.jsonl, and a world holding the scripts without it refused every push for 22 uncited
-  # settings (check-1591, 44 failures); its other rows name files this world lacks, which the check refuses as stale
-  # A SWITCHES FILE FROM THE SEED (485 T165): BUILDER_PRE_REVIEW's files name docs/settings/switches.json, so the refs.json cited_idents
-  # wrote without it went stale once a case added one, and the push refused 4 cases (the plan gate's, the landing cohort's two, the port's)
-  # THE REVIEW LEDGER TOO (495 T85): the why.md of SPEC_LINTED_BEFORE_REVIEW names docs/records, where the ledger then stood, and the cases that
-  # write one made it a real path, so the push refused 3 (check-3375); a file in it and in the ledger's folder today, as the references are read from git's files, not directories
-  # THE NEW LAYOUT'S FOLDER TOO (498 T35): the recorded commands of SPEC_VERDICT_READ_ONCE name specs/open/features, which case_11m makes
-  git init -q -b main "$d/seed"; ( cd "$d/seed" && mkdir -p scripts pool/x docs/settings docs/records .tooling/logs/review-ledger specs/open/features && : > docs/records/.gitkeep && : > .tooling/logs/review-ledger/.gitkeep && : > specs/open/features/.gitkeep && echo base > f && printf '.worktrees/\n.tooling/feature.json\n' > .gitignore && echo 'def a(): return 1' > pool/x/a.py && echo '{}' > docs/settings/switches.json && cp -r "$HERE/../../scripts/." scripts/ && { grep -E '"file": ?"scripts/' "$HERE/../../docs/settings/process-citation-baseline.jsonl" > docs/settings/process-citation-baseline.jsonl || true; } && cited_idents . && printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > scripts/gates/l7r-gate.sh && git add -A && git commit -qm base && git push -q "$d/github.git" HEAD:main )
+  git init -q -b main "$d/seed"; ( cd "$d/seed" && mkdir -p scripts pool/x docs/settings docs/records .tooling/logs/review-ledger specs/open/features && : > docs/records/.gitkeep && : > .tooling/logs/review-ledger/.gitkeep && : > specs/open/features/.gitkeep && echo base > f && printf '.worktrees/\n.tooling/feature.json\n' > .gitignore && echo 'def a(): return 1' > pool/x/a.py && echo '{}' > docs/settings/switches.json && uncited_scripts . && printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > scripts/gates/l7r-gate.sh && git add -A && git commit -qm base && git push -q "$d/github.git" HEAD:main )
   git clone -q "$d/github.git" "$d/main"
   git -C "$d/main" config receive.denyCurrentBranch updateInstead
   git -C "$d/main" worktree add -q --detach "$d/main/.worktrees/c" origin/main
@@ -117,6 +110,14 @@ start() {
     printf '{"ev":"PostToolUse","cat":"edit","task":"%s","t":"%s","path":"%s/%s"}\n' "$task" "$t" "$top" "$f"
   done >> "$g/l7r-events/$feature.jsonl"
 }
+# in a tree: feature directory $1's plan reviewed CLEAR, its record in the common directory where the plan gate reads it (S1518)
+reviewed() {
+  local g; g=$(common .); mkdir -p "$g/l7r-plan-reviews"
+  printf '{"plan_sha256": "%s", "decisions": [], "verdict": "CLEAR"}\n' "$(sha256sum "$1/plan.md" | cut -d' ' -f1)" > "$g/l7r-plan-reviews/${1##*/}.json"
+}
+# in a tree: feature 140-x moved to the folder of the closed features, where the push wants one that closed (498 T13), and back
+settled() { mkdir -p specs/closed/features && mv specs/open/features/140-x specs/closed/features/; }
+reopened() { mkdir -p specs/open/features && mv specs/closed/features/140-x specs/open/features/; }
 in_progress() { # $1 = topology dir: a feature with an open task being worked plus an unrelated file, so a stop is refused
   ( cd "$1/main/.worktrees/c" && mkdir -p specs/open/features/140-x && printf -- '- [ ] T01 open\n' > specs/open/features/140-x/tasks.md \
     && printf -- '**Status**: APPROVED by `spec-fidelity` - round 1 verdict FAITHFUL\n' > specs/open/features/140-x/spec.md \
@@ -141,15 +142,7 @@ declare -A WEIGHT=([case_01]=1 [case_02]=1 [case_03]=1 [case_04]=1 [case_05]=1 [
 # runner itself is tests/hooks/parts.sh since amendment 4 (plan D28), shared by every split suite
 [ -n "${SYNC_CASES:-}" ] && PARTS_CASES=$SYNC_CASES
 SYNC_PARTS=${SYNC_PARTS:-8}  # 8, not 4: with the measured weights and case_11 split, 36.2 -> 17.9 s (6 parts: 24.3 s), 2026-10-17 at load 8
-# THE TREE'S OWN GATE (464 T135, repair r76): take-tip runs `l7r-gate land --merge-archive` (464 T133) under L7R_GATE_STALE_OK=1, which
-# runs whatever binary the target holds - run by itself, the suite met a build older than T133 (`land` printed its usage; case_36's five
-# checks red). `make hooks-test` names the run's fresh build (L7R_GATE_FRESH); a suite run alone names this tree's the same way, built
-# here where stale, and fails closed where it does not build
-if [ -z "${L7R_GATE_FRESH:-}" ]; then
-  L7R_GATE_FRESH=$(L7R_GATE_PRINT_FRESH=1 "$HERE/../../scripts/gates/l7r-gate.sh" </dev/null) \
-    || { echo "FAIL  this tree's l7r-gate does not build, so take-tip's land --merge-archive cannot be tested"; exit 1; }
-  export L7R_GATE_FRESH
-fi
+name_fresh_gate "take-tip's land --merge-archive"
 # the template every topology copies (T106), in the suite's own $T: each part reassigns T, so the path is fixed here, before them
 TEMPLATE=$T/.template; template_build "$TEMPLATE"
 # shellcheck source=/dev/null
