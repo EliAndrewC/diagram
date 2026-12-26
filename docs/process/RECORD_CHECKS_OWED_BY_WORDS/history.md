@@ -192,3 +192,13 @@
 - **Taken**: `task_boxes`, here: they say which checks a piece of research owes, as the rest of this card does. No behavior changes.
 - **Rejected**: their own: a check added to the record would be weighed in both.
 - **Reopens**: a check of the record that a task owes and no box asks.
+
+## A check that had nothing to read (2026-12-26, S125)
+
+- **Weighed**: three closed tasks whose box said in words why a check did not run (504 T08, 506 T05, 507 T08): the box ticked with a
+  reason, the box left open with an answer, or the box left out.
+- **Taken**: `box_none_owed`, the box left open with its answer, as `RESEARCH_WAITS_ON_SWITCH.boxes_answered` does. The source-reader that 504 T08
+  and 507 T08 did owe was run: four claims, all read in their sources.
+- **Rejected**: a tick with a reason: it says that the check ran.
+- **Rejected**: the box left out: a forgotten check would look the same.
+- **Reopens**: a check found owed at a task's close whose box said that none was.

@@ -1,5 +1,6 @@
 // What the guards and the gate's crates below the lane read of it: a builder's brief and context, the lane's own sessions, whether its
-// runner lives, a waiting condition's form, a hand-in ref's names, and the switches and knobs. Nothing here names the lane.
+// runner lives, a waiting condition's form, a hand-in ref's names, the switches and knobs, and the answers a
+// research box may carry. Nothing here names the lane.
 
 pub mod agent;
 pub mod builder_brief;
@@ -10,6 +11,7 @@ pub mod hand_over;
 pub mod knobs;
 pub mod launched;
 pub mod ref_names;
+pub mod research_boxes;
 pub mod runner;
 pub mod session_proc;
 pub mod shown;

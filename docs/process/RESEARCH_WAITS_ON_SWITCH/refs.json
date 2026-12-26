@@ -47,7 +47,7 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/documents/research_boxes.rs",
-      "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.boxes_answered"
+      "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.boxes_answered, RECORD_CHECKS_OWED_BY_WORDS.box_none_owed"
     },
     {
       "file": "rust/gate/crates/ci/src/ci/switches.rs",
@@ -148,6 +148,8 @@
     "docs/process/MISSING_SETTINGS_RECORD_SAID/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/CLAUDE.md",
+    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
     "docs/process/RESEARCH_BEFORE_GUESS/CLAUDE.md",
     "docs/process/RESEARCH_BEFORE_GUESS/history.md",
@@ -415,6 +417,14 @@
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/CLAUDE.md",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.boxes_answered"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.boxes_answered"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
       "rule": "RESEARCH_WAITS_ON_SWITCH.boxes_answered"
     },
     {

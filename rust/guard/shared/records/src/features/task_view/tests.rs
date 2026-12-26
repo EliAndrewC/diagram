@@ -334,7 +334,7 @@ fn a_new_task_is_a_file_that_reads_back_and_writes_over_none() {
     }
 }
 
-// Catches a file's research boxes lost, a checkbox below its first heading taken for one, or an answered box ticked.
+// Catches a file's research boxes lost, a checkbox below its first heading taken for one, or a line written otherwise than its ticker says.
 #[test]
 fn a_file_s_research_boxes_are_those_above_its_first_heading() {
     let t = TempDir::new("task-view-boxes");
@@ -347,5 +347,9 @@ fn a_file_s_research_boxes_are_those_above_its_first_heading() {
     let own = "      - [ ] one  - [ ] two\n      - [ ] three  put off\n";
     assert_eq!(held, [own, ""]);
     let ticked = text.replace("[ ] one  - [ ] two", "[x] one  - [x] two");
-    assert_eq!(boxes_ticked(text, "put off"), ticked);
+    let first = |l: &str| l.replace("[ ] one  - [ ] two", "[x] one  - [x] two");
+    assert_eq!(boxes_ticked(text, first), ticked);
+    let all = |l: &str| l.replace("[ ]", "[x]");
+    let above = ticked.replace("[ ] three", "[x] three");
+    assert_eq!(boxes_ticked(text, all), above);
 }

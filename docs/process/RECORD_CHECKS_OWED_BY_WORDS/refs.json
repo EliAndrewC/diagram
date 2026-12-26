@@ -114,6 +114,10 @@
       "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/documents/research_boxes.rs",
+      "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.boxes_answered, RECORD_CHECKS_OWED_BY_WORDS.box_none_owed"
+    },
+    {
       "file": "rust/gate/crates/core/src/build.rs",
       "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked"
     },
@@ -242,8 +246,16 @@
       "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes"
     },
     {
+      "file": "rust/gate/crates/task_tick/src/tick/text.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.box_none_owed"
+    },
+    {
       "file": "rust/guard/shared/check_rounds/src/checks/rounds/cap.rs",
       "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/research_boxes.rs",
+      "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.box_none_owed"
     },
     {
       "file": "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs",
@@ -315,6 +327,7 @@
     "docs/process/audits/record-owed-notes-store.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
+    "docs/process/feature-work/part-1.md",
     "docs/records/review-ledger/2026-12-131.md",
     "docs/records/review-ledger/2026-12-132.md",
     "docs/records/review-ledger/2026-12-146.md",
@@ -326,6 +339,7 @@
     "rust/gate/crates/bundle/src/record/bundle/check/tests.rs",
     "rust/gate/crates/bundle/src/record/bundle/owed.rs",
     "rust/gate/crates/bundle/src/record/bundle/owed/tests.rs",
+    "rust/gate/crates/checks/src/checks/documents/research_boxes.rs",
     "rust/gate/crates/core/src/build.rs",
     "rust/gate/crates/core/src/record/units.rs",
     "rust/gate/crates/core/src/record/units/tests.rs",
@@ -353,8 +367,11 @@
     "rust/gate/crates/record/src/record/apply_edits/tests/rounds.rs",
     "rust/gate/crates/record/src/record/merge_answers.rs",
     "rust/gate/crates/record/src/record/merge_answers/tests.rs",
+    "rust/gate/crates/task_tick/src/tick/text.rs",
+    "rust/gate/crates/task_tick/src/tick/text/tests.rs",
     "rust/guard/shared/check_rounds/src/checks/rounds/cap.rs",
     "rust/guard/shared/check_rounds/src/checks/rounds/tests.rs",
+    "rust/guard/shared/lane_facts/src/research_boxes.rs",
     "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs",
     "rust/guard/tree_rules/src/guards/check_bundle_hooks/tests.rs",
     "scripts/gates/entry-gate.sh",
@@ -362,6 +379,10 @@
     "tests/hooks/test-entry-gate.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "S125"
+    },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
       "name": "S145"
@@ -440,6 +461,18 @@
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "504 T08"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "506 T05"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "507 T08"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
       "name": "511 T56"
     },
     {
@@ -481,6 +514,10 @@
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
       "name": "rust/gate/crates/bundle/src/record/bundle/owed/tests.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/documents/research_boxes.rs"
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
@@ -544,7 +581,19 @@
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/gate/crates/task_tick/src/tick/text.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/gate/crates/task_tick/src/tick/text/tests.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
       "name": "rust/guard/shared/check_rounds/src/checks/rounds/tests.rs"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
+      "name": "rust/guard/shared/lane_facts/src/research_boxes.rs"
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
@@ -681,6 +730,10 @@
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.words_compared"
     },
     {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.box_none_owed"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.absence_note_unread"
     },
@@ -743,6 +796,10 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.words_compared"
+    },
+    {
+      "file": "docs/process/feature-work/part-1.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.box_none_owed"
     },
     {
       "file": "research/CLAUDE.md",
@@ -827,6 +884,10 @@
     {
       "file": "rust/gate/crates/bundle/src/record/bundle/owed/tests.rs",
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/research_boxes.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.box_none_owed"
     },
     {
       "file": "rust/gate/crates/core/src/build.rs",
@@ -1017,12 +1078,24 @@
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes"
     },
     {
+      "file": "rust/gate/crates/task_tick/src/tick/text.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.box_none_owed"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/text/tests.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.box_none_owed"
+    },
+    {
       "file": "rust/guard/shared/check_rounds/src/checks/rounds/cap.rs",
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes"
     },
     {
       "file": "rust/guard/shared/check_rounds/src/checks/rounds/tests.rs",
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.moved_link_owes"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/research_boxes.rs",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.box_none_owed"
     },
     {
       "file": "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs",

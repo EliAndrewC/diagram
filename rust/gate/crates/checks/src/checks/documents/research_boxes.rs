@@ -8,11 +8,12 @@
 // says `research: rendering | physical | procedure | sources` (`sources` alone or beside `physical`), and a `physical` task - one about how a place was built, farmed, planted, bounded or
 // lived in - carries the boxes `research pass`, `source-reader confirmed` and `recorded and cited`, with `quote-check confirmed` and
 // `source-applicability confirmed` in the features filed since those two were asked. The check fails when a task marked `[x]` and
-// `research: physical` has a box unticked or missing. A task without a `research:` line is older than the rule and is not judged.
+// `research: physical` has a box missing, or one unticked that carries no answer of
+// `l7r_lane_facts::research_boxes`. A task without a `research:` line is older than the rule and is not judged.
 
 use std::path::{Path, PathBuf};
 
-use l7r_lane_facts::switches::DEFERRED_ANSWER;
+use l7r_lane_facts::research_boxes::answers;
 use l7r_records::features::task_view;
 
 use super::{re, read};
@@ -75,13 +76,10 @@ fn violations(text: &str, feature: u32, at: &str) -> Vec<String> {
             continue;
         }
         for b in &boxes {
-            let open = format!("- [ ] {b}");
-            // PROCESS: RESEARCH_WAITS_ON_SWITCH.boxes_answered
-            // a box answered `deferred: UNRESEARCHED` on its line is answered, whatever the research switch says now
-            let deferred = body
-                .lines()
-                .any(|l| l.contains(&open) && l.contains(DEFERRED_ANSWER));
-            if !deferred && !body.contains(&format!("- [x] {b}")) {
+            // PROCESS: RESEARCH_WAITS_ON_SWITCH.boxes_answered, RECORD_CHECKS_OWED_BY_WORDS.box_none_owed
+            // a box answered `deferred: UNRESEARCHED` on its line, whatever the research switch says now, or `none owed: <why>`
+            let answered = body.lines().any(|l| answers(l, b));
+            if !answered && !body.contains(&format!("- [x] {b}")) {
                 bad.push(format!("{at}{id}: `{b}` not ticked"));
             }
         }
@@ -90,14 +88,17 @@ fn violations(text: &str, feature: u32, at: &str) -> Vec<String> {
 }
 
 // What each crate of the task gate may declare that its tests read. None declares a read under `specs/`, so a tick or `make task-add`
-// leaves their kept test results standing. `task_brief`'s tests read the Makefile and what a light tree is told to run, and `task_add`'s
-// the close-out workflow, whose tasks it files.
+// leaves their kept test results standing. `task_brief`'s tests read the make files and what a light tree is told to run, and `task_add`'s
+// the close-out workflow, whose tasks it files, and the questions it writes into a task.
 const TASK_READS: [(&str, &str); 6] = [
     (
         "task_brief",
-        r#"reads = ["Makefile", "docs/process/procedures/", "docs/instructions/builder/common.md"]"#,
+        r#"reads = ["Makefile", "scripts/make/", "docs/process/procedures/", "docs/instructions/builder/common.md"]"#,
     ),
-    ("task_add", r#"reads = [".claude/workflows/close-out.js"]"#),
+    (
+        "task_add",
+        r#"reads = [".claude/workflows/close-out.js", "docs/process/question-lists/", "docs/process/tooling-checklist.md"]"#,
+    ),
     ("task", ""),
     ("task_base", ""),
     ("task_tree", ""),
@@ -211,6 +212,25 @@ mod tests {
             violations(&text.replace("  deferred: UNRESEARCHED", ""), 0, "").len(),
             2
         );
+    }
+
+    // Asserts RECORD_CHECKS_OWED_BY_WORDS.box_none_owed.
+    // Catches the answer refused, or taken with no reason or for the search pass.
+    #[test]
+    fn a_check_s_box_answered_none_owed_is_no_violation() {
+        let text = "- [x] T01 **x**\n      research: physical\n      - [x] research pass  - [ ] source-reader confirmed  none owed: no note was added or changed  - [x] recorded and cited\n";
+        assert_eq!(violations(text, 0, ""), Vec::<String>::new());
+        let bare = text.replace(" no note was added or changed", "");
+        let own = text.replace(
+            "[x] research pass",
+            "[ ] research pass  none owed: the record answers it",
+        );
+        for (text, name) in [(bare, "source-reader confirmed"), (own, "research pass")] {
+            assert_eq!(
+                violations(&text, 0, ""),
+                [format!("T01: `{name}` not ticked")]
+            );
+        }
     }
 
     // Would catch a scan that read `tasks.md` alone, or a task crate that came to declare a read under `specs/`.

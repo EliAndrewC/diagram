@@ -439,18 +439,18 @@ pub fn boxes(file: &Listed) -> String {
         .collect()
 }
 
-// The task's file `whole` with those boxes ticked, but for a line that holds `answered`, which says why its boxes stay open.
+// The task's file `whole` with the lines of those boxes as `ticked` writes them.
 #[must_use]
-pub fn boxes_ticked(whole: &str, answered: &str) -> String {
+pub fn boxes_ticked(whole: &str, ticked: fn(&str) -> String) -> String {
     let mut headed = false;
     whole
         .split_inclusive('\n')
         .map(|l| {
             headed |= l.starts_with('#');
-            if headed || !holds_boxes(l) || l.contains(answered) {
+            if headed || !holds_boxes(l) {
                 l.to_owned()
             } else {
-                l.replace("- [ ]", "- [x]")
+                ticked(l)
             }
         })
         .collect()

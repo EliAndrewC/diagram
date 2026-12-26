@@ -114,3 +114,21 @@ fn a_box_answered_deferred_lands_only_while_research_is_deferred() {
     assert!(new.contains("      - [x] recorded and cited"));
     assert!(new.contains("      - [ ] research pass  - [ ] source-reader"));
 }
+
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.box_none_owed.
+// Catches a tick refused over a check answered `none owed: <why>`, whatever the switch says, the answered box ticked by `BOXES=1`, or
+// `BOXES=1` refused where every box is ticked or answered.
+#[test]
+fn a_check_answered_none_owed_is_neither_refused_nor_ticked() {
+    let answered = "- [ ] T03 p\n      research: physical\n      - [x] research pass  - [ ] source-reader confirmed  none owed: no note was added or changed\n";
+    for deferred in [false, true] {
+        assert_eq!(boxes_refusal(answered, "T03", false, deferred), "");
+    }
+    let (new, _) = tick(answered, "T03", "n", true).unwrap();
+    assert!(new.contains("- [ ] source-reader confirmed  none owed: no note"));
+    let owing = answered.replace("[x] research pass", "[ ] research pass");
+    let said = boxes_refusal(&owing, "T03", false, false);
+    assert!(said.contains("`- [ ] <check> confirmed  none owed: <why>`"));
+    let (new, _) = tick(&owing, "T03", "n", true).unwrap();
+    assert!(new.contains("- [x] research pass  - [ ] source-reader confirmed  none owed: no note"));
+}

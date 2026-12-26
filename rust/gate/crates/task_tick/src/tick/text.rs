@@ -5,6 +5,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_gate_task_base::re;
+use l7r_lane_facts::research_boxes::{self, NONE_OWED};
 use l7r_lane_facts::switches::DEFERRED_ANSWER;
 use l7r_records::features::splitlines;
 use l7r_text::py_text::{is_space, repr, strip, SPACE_CLASS};
@@ -63,8 +64,8 @@ pub(crate) fn is_answered(line: &str) -> bool {
 }
 
 fn tick_boxes(line: &str) -> String {
-    if is_boxes_line(line) && !is_answered(line) {
-        line.replace("- [ ]", "- [x]")
+    if is_boxes_line(line) {
+        research_boxes::ticked(line)
     } else {
         line.to_owned()
     }
@@ -137,7 +138,11 @@ pub fn tick(text: &str, task: &str, note: &str, boxes: bool) -> Result<(String, 
     if boxes {
         let ticked: Vec<String> = block.iter().map(|l| tick_boxes(l)).collect();
         // asked to tick the boxes and finding none to tick, it refuses rather than report the task ticked
-        if ticked == block && !block.iter().any(|l| is_answered(l)) {
+        if ticked == block
+            && !block
+                .iter()
+                .any(|l| is_boxes_line(l) && research_boxes::holds_answer(l))
+        {
             return Err(Refused::Exit(format!(
                 "--boxes: no research-box line found in {} - is this a `research: physical` task?",
                 repr(strip(&block[0]))
@@ -162,6 +167,9 @@ pub fn tick(text: &str, task: &str, note: &str, boxes: bool) -> Result<(String, 
 // A box answered `deferred: UNRESEARCHED` on its line is no refusal while the research switch is `deferred` (`research_deferred`,
 // `l7r_lane_facts::switches`). While it is `open` the answer is refused, `--boxes` or not, since `--boxes` does not tick an answered box and the
 // standing rule (`checks`' `documents/research_boxes.rs`) accepts it whatever the switch says.
+//
+// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.box_none_owed
+// A check's box answered `none owed: <why>` (`l7r_lane_facts::research_boxes`) is no refusal, whatever the switch says.
 #[must_use]
 pub fn boxes_refusal(text: &str, task: &str, boxes: bool, research_deferred: bool) -> String {
     let lines = splitlines(text);
@@ -184,7 +192,11 @@ pub fn boxes_refusal(text: &str, task: &str, boxes: bool, research_deferred: boo
     if block[1..].iter().any(|l| open(l) && is_answered(l)) && !research_deferred {
         return format!("{task} answers a research box `{DEFERRED_ANSWER}`, but the research switch is open - run the research pass and tick the box (BOXES=1), or, if the GM defers research, make research-deferred REASON=\"<the GM's words>\" first (make switches shows it)");
     }
-    if boxes || !block[1..].iter().any(|l| open(l) && !is_answered(l)) {
+    if boxes
+        || !block[1..]
+            .iter()
+            .any(|l| is_boxes_line(l) && research_boxes::unanswered(l))
+    {
         return String::new();
     }
     let answer = if research_deferred {
@@ -192,7 +204,7 @@ pub fn boxes_refusal(text: &str, task: &str, boxes: bool, research_deferred: boo
     } else {
         String::new()
     };
-    format!("{task} is a `research: physical` task with a research box unticked - verify each, then tick with BOXES=1 (make tick F=<n> T={task} BOXES=1 NOTE=..., or make land ... BOXES=1){answer}")
+    format!("{task} is a `research: physical` task with a research box unticked - verify each, then tick with BOXES=1 (make tick F=<n> T={task} BOXES=1 NOTE=..., or make land ... BOXES=1); a check of the record that had nothing to read is answered on its own box, `- [ ] <check> confirmed  {NONE_OWED} <why>`{answer}")
 }
 
 #[cfg(test)]

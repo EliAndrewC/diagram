@@ -38,4 +38,8 @@ A research-record check runs only where the words it reads changed, and the push
   in the prompt.
 - `task_boxes`: a ticked task whose `research:` line says `physical`, about how a place was built, farmed or lived in, has its boxes ticked: the
   search pass, the reading of its sources, the finding recorded and cited, the quotations checked, the sources judged. No escape: do the step and tick it. While
-  research is put off, `RESEARCH_WAITS_ON_SWITCH.boxes_answered` says what stands in place of a tick.
+  research is put off, `RESEARCH_WAITS_ON_SWITCH.boxes_answered` says what stands in place of a tick; where a check had nothing to read,
+  `box_none_owed` does.
+- `box_none_owed`: where the work gave a check nothing to read, its box stays unticked and is answered on itself, `- [ ] source-reader confirmed
+  none owed: <why>`, all on one line; so for `quote-check confirmed` and `source-applicability confirmed`, never for the search pass or the recording. `make
+  tick` and the scan take it; one with no reason of two words is an open box. A check that was owed is run, not answered.

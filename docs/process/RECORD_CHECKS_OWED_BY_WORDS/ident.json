@@ -14,7 +14,8 @@
     {"kind": "tool", "what": "scripts/gates/entry-gate.sh refuses the push and the hand-in while a unit is unanswered"},
     {"kind": "tool", "what": "rust/gate/crates/bundle/src/record/bundle/owed.rs refuses a bundle for a check nothing owes"},
     {"kind": "tool", "what": "rust/gate/crates/bundle/src/record/bundle/check/behind.rs refuses a bundle from a tree behind develop on a file it holds"},
-    {"kind": "tool", "what": "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs refuses a dispatch its bundle does not owe, or into the repository"}
+    {"kind": "tool", "what": "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs refuses a dispatch its bundle does not owe, or into the repository"},
+    {"kind": "tool", "what": "rust/guard/shared/lane_facts/src/research_boxes.rs reads a box answered none owed, for rust/gate/crates/task_tick/src/tick/text.rs at the tick and rust/gate/crates/checks/src/checks/documents/research_boxes.rs over the tree"}
   ],
   "self_assessment": [
     {
@@ -48,6 +49,9 @@
     {"tests": "rust/gate/crates/owed/src/record/owed/tests/ruled.rs", "why": "what one ruling's commit costs to read, and a commit with no merge base"},
     {"tests": "rust/gate/crates/pages/src/runner/work/tests.rs", "why": "the page queue's sessions, retries, environment and filing; the call that answers its accepted rounds states its rule"},
     {"tests": "rust/guard/tree_rules/src/guards/check_bundle_hooks/tests.rs", "why": "the wait on a task's decisions and the round counter, CHECKS_DECIDE_THEN_FREEZE's and ROUND_ARBITER_RULES_AT_TRIPWIRE's, which the same guard file holds"},
-    {"tests": "tests/hooks/test-check-bundle-hooks.sh", "why": "the wait on a task's decisions, CHECKS_DECIDE_THEN_FREEZE's, which the same guard holds"}
+    {"tests": "tests/hooks/test-check-bundle-hooks.sh", "why": "the wait on a task's decisions, CHECKS_DECIDE_THEN_FREEZE's, which the same guard holds"},
+    {"tests": "rust/gate/crates/task_tick/src/tick/text/tests.rs", "why": "how a tick rewrites a task's lines, its other refusals and the deferral's answer, RESEARCH_WAITS_ON_SWITCH's; the box answered none owed is asserted beside them"},
+    {"tests": "rust/gate/crates/checks/src/checks/documents/research_boxes.rs", "why": "which boxes a ticked physical task owes by its feature's number, which files the scan reads and the deferral's answer; the box answered none owed is asserted beside them"},
+    {"tests": "rust/guard/shared/lane_facts/src/research_boxes.rs", "why": "the deferral's answer, RESEARCH_WAITS_ON_SWITCH's, and how a line is cut at its boxes; the box answered none owed is asserted beside them"}
   ]
 }

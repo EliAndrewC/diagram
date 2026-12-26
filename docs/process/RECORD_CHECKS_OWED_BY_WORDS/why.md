@@ -116,3 +116,8 @@ cannot be bundled.
 
 **`task_boxes`** - A step that someone must remember is sometimes missed, so it is made a shape that a test can see. The last two boxes are asked
 of the features filed since each was added. A task with no `research:` line is older than the rule and is not judged.
+
+**`box_none_owed`** - With no form for it, three tasks closed on 2026-12-24 said in their own words why a check did not run, and the scan of
+the whole tree stayed red on them. A tick would say that the check ran. The answer counts for its own box and for no other on the line. In
+two of the three, a check that was owed had been put in the same words as one that was not, so the reason is read by whoever reviews the task: no tool
+compares it with `make record-owed`, whose answer moves with the merge base.

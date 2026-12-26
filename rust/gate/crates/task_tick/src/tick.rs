@@ -30,7 +30,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_reviews::reviews::closing::landing::{self, Ticked};
-use l7r_lane_facts::switches::DEFERRED_ANSWER;
+use l7r_lane_facts::research_boxes;
 use l7r_records::features::{lookup::is_home_dir, shelf, task_view, tasks};
 use l7r_text::pyjson::dumps;
 use serde_json::{json, Value};
@@ -559,7 +559,7 @@ fn file_closed(
     }
     if boxes {
         let at = task_view::on_disk(dir, file);
-        let new = task_view::boxes_ticked(&read_strict(&at)?, DEFERRED_ANSWER);
+        let new = task_view::boxes_ticked(&read_strict(&at)?, research_boxes::ticked);
         crate::write_file(&at, new.as_bytes())?;
     }
     task_view::close(dir, file, &fields)
