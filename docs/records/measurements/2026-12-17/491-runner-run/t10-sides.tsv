@@ -1,0 +1,22 @@
+window	side or step	lines	summed min	merged wall min
+before	TEST-SIDE	2990	1274.7	572.0
+before	BUILD-SIDE	3137	1086.9	957.5
+before	BOTH	6127	2361.5	1492.0
+before	build	1108	533.9	533.9
+before	guard-cases	84	51.1	20.2
+before	slot-small	268	3.2	3.2
+before	slot-tell	1108	0.4	0.4
+before	slot-wait	260	283.0	240.5
+before	suite	1802	535.1	113.3
+before	test	1104	688.5	458.7
+before	tool-build	393	266.4	264.1
+last2	TEST-SIDE	4873	542.9	222.3
+last2	BUILD-SIDE	15414	1801.6	1771.2
+last2	BOTH	20287	2344.5	1871.7
+last2	build	5280	1599.6	1599.6
+last2	kept-read	189	11.2	11.2
+last2	lock-wait	4	0.1	0.1
+last2	slot-tell	9766	28.2	28.2
+last2	slot-wait	155	137.3	137.3
+last2	test	4873	542.9	222.3
+last2	tool-build	13	25.2	25.2

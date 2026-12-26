@@ -1,0 +1,27 @@
+round	crate	start UTC	load1 before	load1 after	wall s	user s	system s
+1	batch	2026-12-26T10:55:36Z	37.06	68.61	210.964	22.676	58.831
+1	snapshot	2026-12-26T10:59:07Z	68.61	62.13	117.056	19.040	50.903
+2	batch	2026-12-26T11:01:04Z	62.13	104.38	159.133	17.204	46.882
+2	snapshot	2026-12-26T11:03:43Z	104.38	72.41	246.545	23.819	65.881
+3	batch	2026-12-26T11:07:50Z	72.41	49.78	113.508	20.685	53.804
+3	snapshot	2026-12-26T11:09:44Z	49.78	55.73	162.652	25.509	70.584
+
+round	group	tests	serial s	at 100 ms or more	failed
+1	lane_batch run:: (its own)	316	5.6	9	0
+1	lane_snapshot run:: outside run::tests	266	18.9	19	0
+1	lane_snapshot run::tests, whole-run tests	34	97.6	34	0
+1	lane_batch tests::whole_run, the same again	34	197.3	34	0
+1	THE MODULE, the four above	650	319.5	96	0
+1	lane_batch, not the module	97	6.9	10	0
+2	lane_batch run:: (its own)	316	1.2	3	0
+2	lane_snapshot run:: outside run::tests	266	37.2	23	0
+2	lane_snapshot run::tests, whole-run tests	34	208.5	34	0
+2	lane_batch tests::whole_run, the same again	34	156.4	34	0
+2	THE MODULE, the four above	650	403.3	94	0
+2	lane_batch, not the module	97	1.4	6	0
+3	lane_batch run:: (its own)	316	3.3	4	0
+3	lane_snapshot run:: outside run::tests	266	15.3	18	0
+3	lane_snapshot run::tests, whole-run tests	34	145.9	34	0
+3	lane_batch tests::whole_run, the same again	34	101.7	34	0
+3	THE MODULE, the four above	650	266.3	90	0
+3	lane_batch, not the module	97	7.8	13	0

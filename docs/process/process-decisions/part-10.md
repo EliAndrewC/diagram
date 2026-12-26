@@ -199,3 +199,15 @@ ranking needs no exact time and each task times its own tests again; a smaller s
 
 **Falsifier**: the first three follow-ups to land, timed before and after on one host, saving less than half of their tests'
 seconds, or a follow-up whose tests are mostly under 100 ms when timed again.
+
+## Lane `runner::run` after its refactor: builds, not tests, now fill the tier (491 T10, measured by its builder, 2026-12-26)
+
+**Measured**: `docs/records/measurements/2026-12-17/491-runner-run/t10-results.md`, with its scripts. The tier's figures are an interim, the two
+days ending as T09 landed; F491.T82 reads the two days after.
+
+- **The module**: 488.5 s one at a time before, 319.5 s now on a busier host. About half is 34 whole-run tests `lane_batch` runs again (S1354,
+  S1903); each test once is 164.5 s.
+- **The tier**, minutes a step was running in two days: test-side 572 to 222, build-side 958 to 1,771. Other modules and settings moved it too.
+
+**Decided**: no new lever filed; the two open tasks hold what is left. **Weighed and not taken**: waiting two days to report at all.
+**Falsifier**: T82's window with the test side above the build side. **Command**: `t10-tier.py`, `t10-sides.py`, `t10-serial.py`.
