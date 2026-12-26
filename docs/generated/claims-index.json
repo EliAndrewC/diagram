@@ -2324,7 +2324,7 @@
   "pages": {},
   "research": "",
   "rests": [],
-  "section": "2efb05c4f1331d35",
+  "section": "f28474f17a7b293f",
   "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
@@ -2337,7 +2337,7 @@
   "pages": {},
   "research": "",
   "rests": [],
-  "section": "2efb05c4f1331d35",
+  "section": "f28474f17a7b293f",
   "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
@@ -2356,7 +2356,7 @@
    "0096-holding-cells-agariya-and-roya.html:798a67666670807f",
    "0096-holding-cells-agariya-and-roya.html:822b7c5e4691c840"
   ],
-  "section": "2efb05c4f1331d35",
+  "section": "f28474f17a7b293f",
   "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
@@ -2369,7 +2369,7 @@
   "pages": {},
   "research": "",
   "rests": [],
-  "section": "2efb05c4f1331d35",
+  "section": "f28474f17a7b293f",
   "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
@@ -2809,7 +2809,7 @@
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.html:8f475d6fee9c99bf",
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.html:d89c58633b72e2d1"
   ],
-  "section": "b7c93a6e2b12e72e",
+  "section": "f2ff38c176ca413c",
   "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
@@ -2834,7 +2834,7 @@
    "0242-labels-on-maps-cartographic-label-placement.drawing.html:c1c19453413e41cd",
    "0242-labels-on-maps-cartographic-label-placement.drawing.html:d41f01686cd6294d"
   ],
-  "section": "b7c93a6e2b12e72e",
+  "section": "f2ff38c176ca413c",
   "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
@@ -2854,7 +2854,7 @@
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.html:04ac23f9653e01fb",
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.html:ba58f3e359358d5e"
   ],
-  "section": "b7c93a6e2b12e72e",
+  "section": "f2ff38c176ca413c",
   "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
@@ -2875,13 +2875,14 @@
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:b92fdf4980d4aceb",
    "0090-magistrates-compounds-jinya-and-yamen.drawing.html:c859cd34a60be9c0"
   ],
-  "section": "b7c93a6e2b12e72e",
+  "section": "f2ff38c176ca413c",
   "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
  "map-data/buildings/drawing.md::Scale#residence size": {
   "body": "f7312f311592ca8b",
   "claim": "residence size - samurai-residences-and-their-rooms-buke-yashiki.drawing, samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing: a magistracy's house about 49 tsubo with its kitchen, bath and corridor (samurai-residences-and-their-rooms-buke-yashiki.drawing: the 150-koku district magistrate's house the plan is measured against), up to about 2,400 sq ft (~67 tsubo) for a richer posting (samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing: a senior lot's house covers about 1,200 to 2,400 sq ft; that a rich posting's magistrate keeps a senior house is a GUESS, recorded on samurai-residences-and-their-rooms-buke-yashiki.drawing); Ochiba's ~141 and Ubame's ~152 tsubo houses a DEVIATION recorded on samurai-residences-and-their-rooms-buke-yashiki.drawing, the GM, 2026-10-26, `F433/request.md`, \"Request: the GM, 2026-10-26, the magistracy residences (verbatim, dictated)\" (feature 433; F433/request.md)",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "cc74f14d87add32f",
   "core": "7ea14b990bafa8bf",
   "date": "2026-12-25",
@@ -2897,7 +2898,7 @@
    "0091-samurai-residences-and-their-rooms-buke-yashiki.drawing.html:f7b4c512f3d44a49",
    "0118-samurai-house-lots-and-houses-by-rank-bukeyashiki.drawing.html:954095005dac4440"
   ],
-  "section": "b7c93a6e2b12e72e",
+  "section": "f2ff38c176ca413c",
   "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
@@ -2910,13 +2911,14 @@
   "pages": {},
   "research": "",
   "rests": [],
-  "section": "b7c93a6e2b12e72e",
+  "section": "f2ff38c176ca413c",
   "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
  "map-data/buildings/drawing.md::Scale#true size for every footprint": {
   "body": "a01974ec1b5917da",
   "claim": "true size for every footprint - CONVENTION: point glyphs included, only stroke floors, location markers and the bales drawn about 4 ft long (0199's drawing page) diverge",
+  "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "d5d0faa748568d63",
   "core": "b7c93a6e2b12e72e",
   "date": "2026-12-26",
@@ -2924,7 +2926,8 @@
   "pages": {},
   "research": "",
   "rests": [],
-  "section": "b7c93a6e2b12e72e",
+  "section": "f2ff38c176ca413c",
+  "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
  "map-data/buildings/drawing.md::Scale#well location marker": {
@@ -2942,7 +2945,7 @@
    "0196-communal-wells-ido.drawing.html:6ae8258e9425fcd7",
    "0196-communal-wells-ido.drawing.html:ff48898c682cc774"
   ],
-  "section": "b7c93a6e2b12e72e",
+  "section": "f2ff38c176ca413c",
   "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
@@ -2961,7 +2964,7 @@
   "rests": [
    "0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html:8e987c0a197b11d5"
   ],
-  "section": "b7c93a6e2b12e72e",
+  "section": "f2ff38c176ca413c",
   "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
@@ -3251,18 +3254,19 @@
   "verdict": "IN-STEP"
  },
  "map-data/buildings/drawing.md::Walls and gates#threshold stones": {
-  "body": "2a1417d3c9e1e609",
+  "body": "86932fc61d65fe2d",
   "claim": "threshold stones - CANON: l7r.md's Vermillion Threshold Stones (\"The Imperial Road Through Minami\"), the Fox road-warding the County Magistrate of Ochiba maintains, river-stones the size of two fists painted with cinnabar; the pair flanking the road outside the opening and never in the passage, and the ~3.3x4.7 ft stone at Ochiba (larger than the canon's two fists), are this project's drawing rules, not canon: the procedure dates them 2026-07-25 and 2026-09-26 as the GM's, and no record holds a sentence of his for either (451 T251)",
   "code": "6f11da21bda182e0",
-  "core": "9fbcc788f612aba3",
-  "date": "2026-11-26",
-  "note": "CANON names l7r.md's Vermillion Threshold Stones for the stones themselves; the paired placement and the larger stone at Ochiba are openly stated as the project's drawing rules, not canon, and no cited page sizes or places them",
+  "core": "5baea9b7b5ceaadc",
+  "date": "2026-12-26",
+  "note": "the claim says the procedure dates the pair's placement and the ~3.3x4.7 ft size \"2026-07-25 and 2026-09-26 as the GM's\", but this section calls the size \"this project's rule of 2026-09-26, which no record of the GM's words backs\", and gives the placement no date and no GM attribution; restate by dropping the \"as the GM's\" clause, keep CANON for the stones themselves (existence, cinnabar, two-fist size), and give the pair's placement and the Ochiba size a claim of their own as UNRESEARCHED, since the claim itself says they are not canon and none of the bundle's pages, 0113, 0123 and 0191 included, speaks to either; fix: claim; effect: none",
   "pages": {},
   "research": "",
   "rests": [],
-  "section": "9fbcc788f612aba3",
-  "triage": "touched",
-  "verdict": "IN-STEP"
+  "said": "threshold stones - CANON: l7r.md's Vermillion Threshold Stones (\"The Imperial Road Through Minami\"), the Fox road-warding the County Magistrate of Ochiba maintains, river-stones the size of two fists painted with cinnabar; the pair flanking the road outside the opening and never in the passage, and the ~3.3x4.7 ft stone at Ochiba (larger than the canon's two fists), are this project's drawing rules, not canon: the procedure dates them 2026-07-25 and 2026-09-26 as the GM's, and no record holds a sentence of his for either (451 T251)",
+  "section": "5baea9b7b5ceaadc",
+  "siblings": "6de23caf0ccdb050",
+  "verdict": "DRIFTED"
  },
  "map-data/buildings/drawing.md::Wells#a fourth well only for very large compounds": {
   "body": "5e3bdffb20ca50e3",
