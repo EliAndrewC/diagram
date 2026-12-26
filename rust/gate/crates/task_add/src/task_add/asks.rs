@@ -10,6 +10,7 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_records::features::waits;
 use l7r_text::py_text::strip;
 
 use super::{one_line, own_file};
@@ -162,26 +163,48 @@ impl<'a> Asks<'a> {
 
     // The whole line to run again.
     fn line(&self) -> String {
+        let (_, _, args, ..) = super::flags(self.words, "");
+        let feature = args
+            .iter()
+            .find(|a| !["--form", "file"].contains(&a.as_str()));
+        let mut home = Vec::new();
+        if self.is_homeless() {
+            home.push(("F", HOME));
+        } else if let Some(feature) = feature {
+            home.push(("F", feature));
+        }
+        if let Some(form) = self.after("--form") {
+            home.push(("FORM", form));
+        }
+        self.line_in(&home, self.title, "")
+    }
+
+    // The line that files the same words as a standalone task; none for a program's filing, which has no one to run it. A standalone task has no
+    // feature for a title's `(waits: T07 lands)` to be of, so the line gives that wait as `waits_on`, the ids the filing read it as.
+    pub(super) fn standalone(&self, waits_on: &str) -> Option<String> {
+        let cut = waits::cut(self.title).map(|(left, _)| left);
+        let title = cut.as_deref().unwrap_or(self.title);
+        self.need
+            .then(|| self.line_in(&[("FORM", "file")], title, waits_on))
+    }
+
+    // The line that files `title` where the words of `home` say, `waits_on` put before the WAITS= given.
+    fn line_in(&self, home: &[(&str, &str)], title: &str, waits_on: &str) -> String {
         let has = |flag: &str| self.words.iter().any(|w| w == flag);
         let mut line = "make task-add".to_owned();
         let mut put = |name: &str, value: &str| line += &format!(" {name}={}", quoted(value));
-        let (_, _, args, section, _) = super::flags(self.words, "");
-        if self.is_homeless() {
-            put("F", HOME);
-        } else if let Some(feature) = args
-            .iter()
-            .find(|a| !["--form", "file"].contains(&a.as_str()))
-        {
-            put("F", feature);
+        for (name, value) in home {
+            put(name, value);
         }
-        if let Some(form) = self.after("--form") {
-            put("FORM", form);
-        }
+        let (_, _, _, section, _) = super::flags(self.words, "");
         if !section.is_empty() {
             put("SECTION", &section);
         }
         for (name, var, place) in FIELDS {
-            let value = (self.env)(var).filter(|v| !strip(v).is_empty());
+            let mut value = (self.env)(var).filter(|v| !strip(v).is_empty());
+            if name == "WAITS" && !waits_on.is_empty() {
+                value = Some(format!("{waits_on} {}", value.unwrap_or_default()));
+            }
             // the two that an older make line gives as a flag alone
             let flagged = match name {
                 "BLOCKING" if has("--blocking") => Some("1".to_owned()),
@@ -203,7 +226,7 @@ impl<'a> Asks<'a> {
                 put(name, "1");
             }
         }
-        put("TITLE", self.title);
+        put("TITLE", title);
         line
     }
 

@@ -3,7 +3,8 @@
 //
 // `make task-add` refuses a feature's [`TASK_CAP`]-th task, and any task of a Closed feature, and says where the task goes instead. A
 // feature at its cap is not closed: it stays open until its own tasks are done and only stops taking new ones, so the refusal names its
-// successor, or how to claim one, and never proposes closing it.
+// successor, or how to claim one, and never proposes closing it. A filing by hand is given the standalone form of its own command
+// beside that ([`or_standalone`]), since a builder can claim no successor.
 
 use std::path::Path;
 
@@ -38,6 +39,15 @@ pub(super) fn refusal_at(d: &Path, cap: usize) -> Option<Reply> {
         format!("{head}. {instead}{open}\n"),
         2,
     ))
+}
+
+// `full`, a feature's refusal, with `line`, the command that files the task as a standalone one, under it where there is one.
+// PROCESS: FEATURE_TASK_CAP.standalone_named
+pub(super) fn or_standalone(mut full: Reply, line: Option<String>) -> Reply {
+    if let Some(line) = line {
+        full.stderr += &format!("Or file it as a standalone task, which no cap counts:\n{line}\n");
+    }
+    full
 }
 
 // `n` as an English ordinal: 100th, 101st, 112th, 122nd.

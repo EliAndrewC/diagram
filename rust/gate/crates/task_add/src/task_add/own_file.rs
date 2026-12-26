@@ -505,7 +505,7 @@ pub(super) fn cli(
     };
     let _filing = lock(&root, &home.d, env)?;
     let tree = in_flight::hold(&root).map_err(raise)?;
-    let (own, mut done) = filed(&root, (&home, &said), quick, env, wrote)?;
+    let (own, mut done) = filed(&root, (&home, &said), quick, asks, wrote)?;
     drop(tree);
     if done.code == 0 {
         done.stderr.insert_str(0, &also);
@@ -530,9 +530,10 @@ fn filed(
     root: &Path,
     (home, said): (&Home, &Said),
     (quick_ok, lines): (String, Vec<String>),
-    env: Env,
+    asks: &Asks,
     wrote: &mut Wrote,
 ) -> Result<(String, Reply), Reply> {
+    let (env, _) = asks.who();
     let raise = |why: String| raised("task-add", String::new(), "", &why);
     // the feature as a refusal's `make task-add F=<it>` names it
     let on_command = home
@@ -545,7 +546,10 @@ fn filed(
         .as_ref()
         .and_then(|_| super::cap::refusal(&home.d))
     {
-        return Err(refused);
+        return Err(super::cap::or_standalone(
+            refused,
+            asks.standalone(&said.waits_on),
+        ));
     }
     let (own, id) = home.next(root).map_err(raise)?;
     free(root, &id).map_err(|why| refusal(&why))?;

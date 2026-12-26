@@ -80,3 +80,10 @@
 - **Rejected**: the group: only a line of a feature's `queue.txt` made one, and no code reads that file any more.
 - **Taken**: `successor_part_filled`: a successor is filled task by task, in the lane's order.
 - **Reopens**: two tasks that one builder must take together, split between two features by a move.
+
+## The standalone filing printed at the cap (2026-12-26, S21)
+
+- **Weighed**: the refusal naming a successor alone, against printing the standalone command beside it.
+- **Rejected**: the successor alone: six builders in one day could claim none, and left what they found unfiled.
+- **Taken**: `standalone_named`, for a full feature and a closed one alike, since both leave a builder nothing to run.
+- **Reopens**: work that belongs to a feature's goal filed as standalone tasks because the command stands ready.

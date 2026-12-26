@@ -4,6 +4,8 @@ A feature holds fewer than 100 tasks: a full one stays open and takes no more, a
   counts, open, done or withdrawn, filed in it or moved into it, and so does an id reserved for it; one moved out does not. The 100 is
   the GM's round figure, not measured. Instead: file in the successor the refusal names, or, where the spec's `**Successors**:` line
   names none that is open, claim one (`make claim SLUG=<slug>`), have it recorded on that line by a spec amendment, and file there.
+- `standalone_named`: where a filing by hand is refused under `task_cap` or `closed_takes_none`, the refusal also prints the command that
+  files the same words as a standalone task, which no cap counts. A program's filing is not given it.
 - `full_left_open`: a feature at its cap is not closed and none of its tasks is moved. It closes when its own tasks are done.
 - `closed_takes_none`: `make task-add` refuses any task in a feature whose spec's `**Status**:` begins with Done, Superseded by or
   Withdrawn, whatever its count. Instead: as under `task_cap`.

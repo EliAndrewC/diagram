@@ -15,6 +15,10 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/cap.rs",
+      "citation": "// PROCESS: FEATURE_TASK_CAP.standalone_named"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/cap.rs",
       "citation": "// PROCESS: FEATURE_TASK_CAP.task_cap"
     },
     {
@@ -115,6 +119,10 @@
     {
       "file": "docs/process/FEATURE_TASK_CAP/history.md",
       "name": "docs/process/audits/feature-task-cap.md"
+    },
+    {
+      "file": "docs/process/FEATURE_TASK_CAP/history.md",
+      "name": "S21"
     },
     {
       "file": "docs/process/FEATURE_TASK_CAP/history.md",
@@ -224,6 +232,10 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/cap.rs",
+      "rule": "FEATURE_TASK_CAP.standalone_named"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/cap.rs",
       "rule": "FEATURE_TASK_CAP.task_cap"
     },
     {
@@ -293,6 +305,10 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/cap.rs",
       "rule": "FEATURE_TASK_CAP.full_left_open"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/cap.rs",
+      "rule": "FEATURE_TASK_CAP.standalone_named"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/cap.rs",

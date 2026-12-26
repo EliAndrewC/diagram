@@ -10,7 +10,7 @@ use super::{landed, words};
 use crate::tests::env_of;
 
 // [`world`] in the features' new layout, with the pages of the lists, where a filing is asked its type.
-fn laid(tag: &str) -> (l7r_gate_task_tree::told::Told, std::path::PathBuf) {
+pub(super) fn laid(tag: &str) -> (l7r_gate_task_tree::told::Told, std::path::PathBuf) {
     let (dir, root) = world(tag);
     let spec = "# Y\n\n**Status**: Open\n";
     put(&root, "specs/open/features/9002-y/spec.md", spec);
@@ -22,13 +22,18 @@ fn laid(tag: &str) -> (l7r_gate_task_tree::told::Told, std::path::PathBuf) {
 }
 
 // The filing by hand of `title` by `args`, with `env` and nothing answered for it.
-fn by_hand(root: &Path, args: &[&str], title: &str, env: &[(&str, &str)]) -> crate::Reply {
+pub(super) fn by_hand(
+    root: &Path,
+    args: &[&str],
+    title: &str,
+    env: &[(&str, &str)],
+) -> crate::Reply {
     let (args, env) = (words(args), env_of(env));
     super::super::cli_into(&args, root, title, &env, &mut Wrote::default(), true)
 }
 
 // The last line of a refusal, which is the line to run again.
-fn last(said: &crate::Reply) -> &str {
+pub(super) fn last(said: &crate::Reply) -> &str {
     said.stderr.lines().last().unwrap()
 }
 
@@ -46,7 +51,7 @@ const ASKED: [&str; 9] = [
 ];
 
 // The answers that file it.
-const ANSWERS: [(&str, &str); 9] = [
+pub(super) const ANSWERS: [(&str, &str); 9] = [
     ("TASK_KIND", "local/tooling"),
     ("TASK_PRIORITY", "no"),
     ("TASK_BLOCKING", "0"),

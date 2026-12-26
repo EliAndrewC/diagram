@@ -5,7 +5,9 @@
 use l7r_gate_core::ci::fixtures::put;
 use std::fmt::Write as _;
 
+use super::asks::{by_hand, laid, last, ANSWERS};
 use super::env_of;
+use super::own_file::changed;
 use super::{landed, quick_repo, words};
 
 // A feature 9001 whose tasks.md holds `n` boxes T01.. (every other one ticked) and whose spec reads `spec`, committed.
@@ -214,4 +216,54 @@ fn a_close_out_is_filed_under_the_cap_or_in_the_last_successor_with_room() {
     );
     assert_eq!(file(&root).unwrap(), (own, String::new()));
     assert_eq!(tasks(&root), before);
+}
+
+// Would catch: a feature that takes no task leaving its filer with no command to run, one that loses a word given, and one refused in its
+// turn for the bare wait of its title.
+// Asserts FEATURE_TASK_CAP.standalone_named.
+#[test]
+fn a_feature_that_takes_no_task_prints_the_standalone_filing_and_it_files() {
+    let (_dir, root) = laid("asks-full");
+    let mut boxes = String::new();
+    for i in 1..=99 {
+        boxes += &format!("- [ ] T{i:02} task {i}\n");
+    }
+    let spec = "# Z\n\n**Status**: Open\n";
+    put(&root, "specs/open/features/9003-z/spec.md", spec);
+    put(&root, "specs/open/features/9003-z/tasks.md", &boxes);
+    landed(&root);
+    let before = changed(&root);
+    let title = "(waits: T07 lands) mend the hook's refusal";
+    let env = [&ANSWERS[..], &[("TASK_WAITS", "F9002.T01")]].concat();
+    let said = by_hand(&root, &["9003", "--bugfix"], title, &env);
+    assert_eq!(said.code, 2);
+    let whole = "make task-add FORM='file' KIND='local/tooling' PRIORITY='no' BLOCKING='0' RESEARCH='rendering' LANDS_CODE='the hook'\\''s code' DOCS_MINUTES='0' TYPE='Hook' SORT='changed' SPEEDUP='no: it tells what a fault cost' WAITS='F9003.T07 F9002.T01' BUGFIX='1' TITLE='mend the hook'\\''s refusal'";
+    assert_eq!(last(&said), whole);
+    let tail = format!("Or file it as a standalone task, which no cap counts:\n{whole}\n");
+    assert!(said.stderr.contains("claim one first") && said.stderr.ends_with(&tail));
+    // with no wait in its title the title and WAITS= stand as given
+    let plain = by_hand(&root, &["9003"], "mend a hook", &env);
+    assert!(last(&plain).ends_with(" WAITS='F9002.T01' TITLE='mend a hook'"));
+    // a closed feature is answered alike, and a program, which has no one to run it, is given no line
+    let program = super::super::cli_with(
+        &words(&["9003"]),
+        &root,
+        "mend a hook",
+        &crate::tests::env_of(&env),
+    );
+    assert!(program.stderr.contains("TASK_CAP is 100") && !program.stderr.contains("FORM="));
+    let done = "# Z\n\n**Status**: Done 2026-12-17\n";
+    put(&root, "specs/open/features/9003-z/spec.md", done);
+    let closed = by_hand(&root, &["9003"], "mend a hook", &env);
+    assert!(closed.stderr.contains("a Closed feature takes no task"));
+    assert!(last(&closed).starts_with("make task-add FORM='file' KIND='local/tooling' "));
+    put(&root, "specs/open/features/9003-z/spec.md", spec);
+    assert_eq!(changed(&root), before);
+    // the line as it was printed, run
+    let waits = [("TASK_WAITS", "F9003.T07 F9002.T01")];
+    let env = [&ANSWERS[..], &waits].concat();
+    let title = "mend the hook's refusal";
+    let filed = by_hand(&root, &["--form", "file", "--bugfix"], title, &env);
+    assert_eq!(filed.code, 0, "{}", filed.stderr);
+    assert!(filed.stdout.starts_with("task-add: S"), "{}", filed.stdout);
 }

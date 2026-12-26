@@ -10,6 +10,10 @@ can be read by mistake however the tools avoid it, so the count of tasks is held
   - A finding folded as a note under an open task (`make task-add FOLD_INTO=T<n>`) adds no task, so it passes in a full feature.
   - A count that cannot be read refuses nothing by this rule, since taking the task's id reads the same files and fails on them.
   - A feature that stood past 100 when the cap was made keeps its tasks and takes no more.
+- `standalone_named`: a builder can claim no successor, so a refusal that named only that left it nothing to run. On 2026-12-25 six
+  builders of feature 528 left a fault they had found unfiled, in their reports alone: 528 and 527 both held 100 tasks and 527 named
+  no successor.
+  - A title's wait on a task of the feature is printed as `WAITS=`, since a standalone task is refused a bare `T07`.
 - `full_left_open`: the GM asks of a full feature only that it stop taking tasks. That it closes when its own tasks are done is read from
   his words, not said in them.
 - `closed_takes_none`: a box filed there would never be seen, for the reason under `moved_only_at_close`.
