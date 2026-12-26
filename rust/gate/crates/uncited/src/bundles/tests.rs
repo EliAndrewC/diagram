@@ -173,6 +173,7 @@ fn the_verdicts_read_and_every_problem_named() {
         r#"{"id": "p2", "verdict": "NOT-KEPT", "reasons": "off-topic"}"#,
         r#"{"id": "p2", "verdict": "NOT-KEPT", "reasons": ["bogus"]}"#,
         r#"{"id": "p2", "verdict": "NOT-KEPT", "reasons": {"duplicate": 1}}"#,
+        r#"{"id": "p2", "verdict": "NOT-KEPT", "reasons": ["duplicate"]}"#,
         r#"{"id": "p3", "verdict": "KEEP"}"#,
         r#"{"id": "p3", "verdict": "NOT-KEPT", "reasons": ["duplicate"]}"#,
     ]);
@@ -194,6 +195,7 @@ fn the_verdicts_read_and_every_problem_named() {
             "p2: NOT-KEPT needs reasons from off-topic, modern-only, unreliable-kind, no-substance, duplicate, unreadable - got None",
             "p2: NOT-KEPT needs reasons from off-topic, modern-only, unreliable-kind, no-substance, duplicate, unreadable - got 'off-topic'",
             "p2: NOT-KEPT needs reasons from off-topic, modern-only, unreliable-kind, no-substance, duplicate, unreadable - got ['bogus']",
+            "p2: NOT-KEPT needs reasons from off-topic, modern-only, unreliable-kind, no-substance, duplicate, unreadable - got {'duplicate': 1}",
             "p1: no verdict",
             "p4: no verdict",
             "p5: no verdict",

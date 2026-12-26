@@ -171,14 +171,16 @@ fn unkeep_and_the_requeue_rewrite_the_lists() {
             .message,
         "https://k.org/1 is not on the kept list"
     );
-    // the page leaves the kept list before the reasons are checked
+    // a refused reason leaves the page on the kept list, and nothing on the other
+    let before = w.read(NOT_KEPT);
     assert_eq!(
         unkeep(w.root(), "https://k.org/2", &s(&["bad"]), "s", "")
             .unwrap_err()
             .kind,
         "ValueError"
     );
-    assert_eq!(w.read(KEPT), "");
+    assert!(w.read(KEPT).contains("k.org/2"));
+    assert_eq!(w.read(NOT_KEPT), before);
     std::fs::remove_file(w.root().join(KEPT)).unwrap();
     assert_eq!(
         unkeep(w.root(), "u", &s(&["duplicate"]), "s", "")
@@ -207,6 +209,26 @@ fn unkeep_and_the_requeue_rewrite_the_lists() {
     std::fs::remove_file(w.root().join(NOT_KEPT)).unwrap();
     std::fs::create_dir_all(w.root().join(NOT_KEPT)).unwrap();
     assert!(drop_verdicts(w.root(), "u").is_err());
+}
+
+// Would catch a list looked for at the path its constant spells, where the feature that holds it has moved.
+#[test]
+fn a_verdict_is_dropped_where_the_lists_feature_now_stands() {
+    let w = W::new("lists-moved");
+    let home = "specs/closed/features/312-uncited-source-catalog/kept.jsonl";
+    w.put(home, "{\"url\": \"k.org/1\"}\n{\"url\": \"k.org/2\"}\n");
+    assert!(drop_verdicts(w.root(), "https://k.org/1").unwrap());
+    assert_eq!(w.read(home), "{\"url\": \"k.org/2\"}\n");
+}
+
+// Would catch a kept verdict dropped by a run that then fails on the other list.
+#[test]
+fn a_line_that_does_not_read_leaves_both_lists_as_they_were() {
+    let w = W::new("lists-half");
+    w.put(KEPT, "{\"url\": \"k.org/1\"}\n");
+    w.put(NOT_KEPT, "not json\n");
+    assert!(drop_verdicts(w.root(), "https://k.org/1").is_err());
+    assert_eq!(w.read(KEPT), "{\"url\": \"k.org/1\"}\n");
 }
 
 #[test]

@@ -147,40 +147,42 @@ pub fn read(root: &Path, rel: &str) -> Result<Vec<Value>> {
 }
 
 // Moves a page from the kept list to the not-kept list, where it turns out to be a duplicate or to have been kept in error. An
-// entry written for it stays; it is `merge` that retires one. The page leaves the kept list before the new line's reasons are
-// checked, so a reason that is refused leaves it on neither list.
+// entry written for it stays; it is `merge` that retires one. The new line is written before the page leaves the kept list, so a
+// line that is refused, for its reasons or its URL, leaves the page where it was, never on neither list.
 //
 // # Errors
 // A page not on the kept list (`ValueError`), the lock, the write, the line.
 pub fn unkeep(root: &Path, raw: &str, reasons: &[String], basis: &str, note: &str) -> Result<()> {
     let path = l7r_gate_core::spec_dir::resolve(&base(root), KEPT);
     let q = dumps(&json!(raw), None, false);
-    {
-        let _lock = consulted::locked(&consulted::home(root), 30.0)?;
-        let text = read_text(&path)?;
-        let all = lines_keep(&text);
-        if !all.iter().any(|s| s.contains(&q)) {
-            return Err(Error::new(
-                "ValueError",
-                format!("{raw} is not on the kept list"),
-            ));
-        }
-        let kept: String = all.into_iter().filter(|s| !s.contains(&q)).collect();
-        crate::write_text(&path, &kept)?;
+    if !read_text(&path)?.contains(&q) {
+        return Err(Error::new(
+            "ValueError",
+            format!("{raw} is not on the kept list"),
+        ));
     }
-    write(root, &[line(raw, reasons, basis, note, "")?], NOT_KEPT)
+    write(root, &[line(raw, reasons, basis, note, "")?], NOT_KEPT)?;
+    let _lock = consulted::locked(&consulted::home(root), 30.0)?;
+    let text = read_text(&path)?;
+    let kept: String = lines_keep(&text)
+        .into_iter()
+        .filter(|s| !s.contains(&q))
+        .collect();
+    crate::write_text(&path, &kept)
 }
 
-// Takes every kept and not-kept line of a work off the lists, and says whether there was one.
+// Takes every kept and not-kept line of a work off the lists, and says whether there was one. Both
+// lists are read before either is written, so a line that does not read leaves both as they were.
 //
 // # Errors
 // The lock, a line that is not JSON or has no URL, the write.
 pub fn drop_verdicts(root: &Path, raw: &str) -> Result<bool> {
     let n = work(&norm(raw));
     let mut hit = false;
+    let mut left = Vec::new();
     let _lock = consulted::locked(&consulted::home(root), 30.0)?;
     for rel in [KEPT, NOT_KEPT] {
-        let path = base(root).join(rel);
+        let path = l7r_gate_core::spec_dir::resolve(&base(root), rel);
         let text = if path.is_file() {
             read_text(&path)?
         } else {
@@ -195,7 +197,10 @@ pub fn drop_verdicts(root: &Path, raw: &str) -> Result<bool> {
                 hit = true;
             }
         }
-        crate::write_text(&path, &keep)?;
+        left.push((path, keep));
+    }
+    for (path, keep) in &left {
+        crate::write_text(path, keep)?;
     }
     Ok(hit)
 }

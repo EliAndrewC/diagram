@@ -351,16 +351,15 @@ pub fn read_verdicts(d: &Path) -> Result<Verdicts> {
     Ok((got, problems))
 }
 
-// Whether a verdict's reasons are all known ones, at least one. A text is refused though it may name a reason. A mapping whose keys
-// are known reasons passes here, but [`apply`] refuses it.
+// Whether a verdict's reasons are all known ones, at least one. A text or a mapping is refused though it may name a reason:
+// [`apply`] reads a list alone.
 fn reasons_ok(reasons: Option<&Value>) -> Result<bool> {
     match reasons {
-        None | Some(Value::String(_)) => Ok(false),
+        None | Some(Value::String(_) | Value::Object(_)) => Ok(false),
         Some(r) if !truthy(r) => Ok(false),
         Some(Value::Array(a)) => Ok(a
             .iter()
             .all(|r| r.as_str().is_some_and(|s| REASONS.contains(&s)))),
-        Some(Value::Object(m)) => Ok(m.keys().all(|k| REASONS.contains(&k.as_str()))),
         Some(other) => Err(Error::new(
             "TypeError",
             format!(
