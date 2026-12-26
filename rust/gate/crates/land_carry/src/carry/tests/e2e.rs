@@ -4,7 +4,7 @@
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_land_base::testkit::repo;
 
-use super::super::apply::{apply, resolve_kept, Applied};
+use super::super::apply::{apply, apply_onto, resolve_kept, Applied};
 use super::super::foresee::{beside, stopped_index, stops};
 use super::claims_rows::{block, met_in, read, row, unmerged, BLOCKS, INDEX};
 use super::{carried, cli, commit, has, trees_in, with_line, TASKS_MD};
@@ -187,4 +187,34 @@ fn a_pick_that_cannot_start_or_continue_is_stopped_with_gits_words() {
         &err,
         "(CHERRY_PICK_HEAD, 1 staged path(s) uncommitted) - finish it: `git -C ",
     );
+}
+
+// The work and its base are joined while the tree still stands at the work, whose own attributes may lack a file's merge driver. This
+// test catches a join that reads those: it would merge by text a file that the base leaves to its keyed driver, and stage it as clean.
+#[test]
+fn a_join_reads_the_base_s_attributes_as_a_pick_made_there_does() {
+    let (_dir, root, builder) = trees_in(repo("join-attributes"));
+    let lines = |first: &str, last: &str| format!("{first}\na\nb\nc\nd\ne\n{last}\n");
+    commit(&root, "base", &[("data.txt", &lines("one", "two"))]);
+    let first = git(&root, &["rev-parse", "HEAD"]);
+    git(&builder, &["checkout", "-q", "--detach", &first]);
+    commit(&builder, "work", &[("data.txt", &lines("one", "work"))]);
+    let theirs = lines("theirs", "two");
+    let own = [
+        (".gitattributes", "data.txt merge=keyed\n"),
+        ("data.txt", &*theirs),
+    ];
+    commit(&root, "own", &own);
+    let sha = git(&builder, &["rev-parse", "HEAD"]);
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    let picked = apply(&root, &sha, false);
+    // git's merge stopped on the file, and the carry's own rule settled it
+    assert!(
+        matches!(&picked, Ok(Applied::Verified { resolved, .. }) if resolved.len() == 1),
+        "{picked:?}"
+    );
+    assert_eq!(apply_onto(&builder, &sha, &base, false), picked);
+    let text = |tree: &std::path::Path| std::fs::read_to_string(tree.join("data.txt")).unwrap();
+    assert_eq!(text(&builder), text(&root));
+    assert_eq!(git(&builder, &["rev-parse", "HEAD"]), base);
 }

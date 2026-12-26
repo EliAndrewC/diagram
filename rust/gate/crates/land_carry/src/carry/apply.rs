@@ -19,7 +19,7 @@
 
 use std::path::Path;
 
-use super::super::unfinished::{asked_of, git, index_paths, lines, refusals};
+use super::super::unfinished::{asked_of, git, index_paths, lines, merge_tree, refusals};
 use super::keyed::NO_KEYED;
 use super::ledger::NO_UNION;
 use super::{resolve_all, Form, Rules, Said};
@@ -112,52 +112,142 @@ pub fn apply(root: &Path, sha: &str, stacked: bool) -> Result<Applied, String> {
             root.display()
         )));
     }
-    let sha = out.trim().to_owned();
-    let (base, began) = (
-        git(root, &["rev-parse", "HEAD"])?.1.trim().to_owned(),
-        std::time::SystemTime::now(),
-    );
-    let owner = super::overlap::owner(root, &sha)?;
-    let sha = super::relaid::onto(root, &sha, "HEAD")?;
-    // the carry-over's line on the event log, its conflicted files by class; `code` is its exit as `told` gives it: 0 verified, 1 not
-    // verified, 2 stopped on a conflict
-    let logged = |applied: Applied, unmerged: &[String], code: i32| -> Result<Applied, String> {
-        super::overlap::carried(
-            root,
-            (Form::NoCommit, owner.as_ref()),
-            (&sha, &base),
-            unmerged,
-            code,
-            began,
-        )?;
-        Ok(applied)
-    };
+    let lay = Lay::of(root, out.trim(), "HEAD")?;
     let (rc, out) = git(
         root,
-        &["-c", NO_KEYED, "-c", NO_UNION, "cherry-pick", "-n", &sha],
+        &[
+            "-c",
+            NO_KEYED,
+            "-c",
+            NO_UNION,
+            "cherry-pick",
+            "-n",
+            &lay.sha,
+        ],
     )?;
-    let mut unmerged = Vec::new();
-    let mut kept = if rc != 0 {
-        unmerged = index_paths(root)?.0;
-        if unmerged.is_empty() {
-            return Ok(Applied::Refused(format!(
-                "git cherry-pick -n said: {}",
-                lines(&out).join(" | ")
-            )));
-        }
-        match resolve_all(root, &unmerged, &sha, Form::NoCommit)? {
-            Err(stops) => return logged(Applied::Conflict(left(&unmerged, &stops)), &unmerged, 2),
-            Ok(paths) => paths,
-        }
+    if rc == 0 {
+        return lay.clean(root);
+    }
+    let unmerged = index_paths(root)?.0;
+    if unmerged.is_empty() {
+        return Ok(Applied::Refused(format!(
+            "git cherry-pick -n said: {}",
+            lines(&out).join(" | ")
+        )));
+    }
+    match resolve_all(root, &unmerged, &lay.sha, Form::NoCommit)? {
+        Err(stops) => lay.logged(root, Applied::Conflict(left(&unmerged, &stops)), &unmerged),
+        Ok(kept) => lay.ended(root, kept, &unmerged),
+    }
+}
+
+// `sha`, the commit `root` stands at with nothing uncommitted, applied onto `tip` as [`apply`] leaves it: HEAD at `tip`, the work staged.
+// The two are joined in git's store and the tree is brought to what they come to by one checkout, where checking `tip` out and picking the
+// work back reads the whole index and looks at every file twice, and writes each file of the work twice. A join that is not clean, or that
+// git cannot lay, is left to that older way, whose rules resolve conflicts. `force` is given to a checkout as its `-f`.
+pub fn apply_onto(root: &Path, sha: &str, tip: &str, force: bool) -> Result<Applied, String> {
+    let go: &[&str] = if force {
+        &["checkout", "-q", "-f", "--detach"]
     } else {
-        // after a clean apply, bare open boxes are given their lines back, as `resolve_all` does beside a conflict
-        super::clean_boxes(root, &sha, &[])?
+        &["checkout", "-q", "--detach"]
     };
-    // a task line the base already holds is not filed again, as when a repair re-applies an ejected change
-    kept.extend(super::taken::again(root, &sha)?);
-    let end = ended(verified(root, &sha, &kept)?, kept);
-    let code = i32::from(matches!(end, Applied::NotVerified { .. }));
-    logged(end, &unmerged, code)
+    if refusals(root)?.is_empty() {
+        let lay = Lay::of(root, sha, tip)?;
+        if let Some(both) = joined(root, &lay)? {
+            if git(root, &[go, &[&both]].concat())?.0 == 0 {
+                asked(root, &["reset", "-q", "--soft", &lay.base])?;
+                return lay.clean(root);
+            }
+        }
+    }
+    asked(root, &[go, &[tip]].concat())?;
+    apply(root, sha, false)
+}
+
+// A commit on the base holding what the base and the work come to; none where they do not join clean. The attributes are the base's, as a
+// pick made there reads them: the tree still stands at the work, whose own could lack a file's merge driver.
+fn joined(root: &Path, lay: &Lay) -> Result<Option<String>, String> {
+    let (sha, base) = (lay.sha.as_str(), lay.base.as_str());
+    let (from, attributes) = (format!("{sha}^"), format!("attr.tree={base}"));
+    let config = [NO_KEYED, NO_UNION, &attributes];
+    let both = merge_tree(root, &config, Some(&from), [base, sha])?;
+    if both.rc != 0 {
+        return Ok(None);
+    }
+    let words = "the work and its base joined, to be checked out";
+    let args = ["commit-tree", &both.tree, "-p", base, "-m", words];
+    asked(root, &args).map(Some)
+}
+
+// What `git args` said, trimmed; its words where it failed.
+fn asked(root: &Path, args: &[&str]) -> Result<String, String> {
+    let (rc, out) = git(root, args)?;
+    let said = out.trim().to_owned();
+    (rc == 0).then_some(said.clone()).ok_or_else(|| {
+        let (words, at) = (args.join(" "), root.display());
+        format!("git {words} failed in {at}: {said}")
+    })
+}
+
+// One commit being applied: as it is laid (`relaid.rs`), the base it goes onto, whose hand-in it is, and when it began.
+struct Lay {
+    sha: String,
+    base: String,
+    owner: Option<(String, String)>,
+    began: std::time::SystemTime,
+}
+
+impl Lay {
+    fn of(root: &Path, sha: &str, onto: &str) -> Result<Self, String> {
+        Ok(Self {
+            began: std::time::SystemTime::now(),
+            base: git(root, &["rev-parse", onto])?.1.trim().to_owned(),
+            owner: super::overlap::owner(root, sha)?,
+            sha: super::relaid::onto(root, sha, onto)?,
+        })
+    }
+
+    // A clean apply's end: bare open boxes are given their lines back, as `resolve_all` does beside a conflict.
+    fn clean(&self, root: &Path) -> Result<Applied, String> {
+        self.ended(root, super::clean_boxes(root, &self.sha, &[])?, &[])
+    }
+
+    // The end verified, `kept` what the rules resolved of `unmerged`. A task line the base already holds is not filed again, as when a
+    // repair re-applies an ejected change.
+    fn ended(
+        &self,
+        root: &Path,
+        mut kept: Vec<String>,
+        unmerged: &[String],
+    ) -> Result<Applied, String> {
+        kept.extend(super::taken::again(root, &self.sha)?);
+        let end = ended(verified(root, &self.sha, &kept)?, kept);
+        self.logged(root, end, unmerged)
+    }
+
+    // The carry-over's line on the event log, its conflicted files by class; its code is the exit `told` gives: 0 verified, 1 not
+    // verified, 2 stopped on a conflict.
+    fn logged(
+        &self,
+        root: &Path,
+        applied: Applied,
+        unmerged: &[String],
+    ) -> Result<Applied, String> {
+        let code = match applied {
+            Applied::Conflict(_) => 2,
+            Applied::NotVerified { .. } => 1,
+            _ => 0,
+        };
+        super::overlap::carried(
+            root,
+            (Form::NoCommit, self.owner.as_ref()),
+            (&self.sha, &self.base),
+            unmerged,
+            code,
+            self.began,
+        )?;
+        Ok(applied)
+    }
 }
 
 // Every path a stopped apply leaves unmerged, each with why. The rules resolve all of a pick's conflicts or none, so a path its rule

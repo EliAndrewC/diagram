@@ -136,13 +136,14 @@ impl Land {
 // Inside some steps' spans there is one line a part, `<step>:<part>`, each code 0 (`Found::part`), written just before its
 // step's. The time of these steps does not follow the size of the work, so their own line could not say which part ran long:
 // - `apply:sweep` (the stray profraw files), `apply:scratch` (everything staged and the scratch commit made), `apply:detach` (the
-//   scratch refs and the base file written, the tree detached at the base) and `apply:pick` (the no-commit apply and its verified
-//   end);
+//   scratch refs and the base file written, and no more since the scratch commit takes HEAD off its branch) and `apply:pick` (the work and
+//   the base joined, the tree brought to it, and the verified end);
 // - `write:own` (the feature's own files and the make page), `write:lists` (the decisions' `refs.json` and the claims' moved rows) and
 //   `write:rows` (the ledger's rows, once a hand-in);
-// - `keep:refs` (the done refs), `keep:log` (the pool log's `done` line), `keep:arbiter` (a round arbiter's pending fix kept on
-//   the commit), `keep:release` (the tree released), `keep:marks` (the tasks' starts ended) and `keep:next` (the next dispatch,
-//   the scheduling policy's pick). A fix-up or an integrate repair writes `log`, `release` and `marks` alone;
+// - `keep:claims` (the claims the work owes a check, read while the hand-in holds the tree), `keep:refs` (the done refs), `keep:log`
+//   (the pool log's `done` line), `keep:arbiter` (a round arbiter's pending fix kept on the commit), `keep:release` (the tree
+//   released), `keep:marks` (the tasks' starts ended), `keep:next` (the next dispatch, the scheduling policy's pick) and `keep:list`
+//   (the done refs `staging` does not hold). A fix-up or an integrate repair writes `log`, `release` and `marks` alone;
 // - `tick:stage` (everything staged and the staged paths read), `tick:index` (the index written), `tick:root` (the tree's root
 //   read), `tick:report` (a closing tick's feature report asked) and one `tick:tick` for each task ticked.
 //

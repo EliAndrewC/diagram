@@ -5,12 +5,28 @@ use std::path::Path;
 
 use l7r_gate_core::blobs;
 
+// A `git status` that names every new file, `ask` running it with the flag for untracked files it is given and `text` its output, with `-z`
+// or in lines. Git's cache of the untracked files serves the plain question alone, and `-uall` opens every directory of the tree, a second
+// or more where they are not in memory. So the plain one is asked first, and `-uall` only where it names a new directory in place of the
+// files in it.
+pub fn every_path<T>(ask: impl Fn(&str) -> T, text: impl Fn(&T) -> &[u8]) -> T {
+    let plain = ask("-unormal");
+    let mut rows = text(&plain).split(|b| [0, b'\n'].contains(b));
+    let whole = rows.any(|r| r.starts_with(b"?? ") && (r.ends_with(b"/") || r.ends_with(b"/\"")));
+    if whole {
+        ask("-uall")
+    } else {
+        plain
+    }
+}
+
 // The uncommitted paths of `tree` whose content is not `target`'s: what bringing it to `target` would lose ([`held_of`]).
 pub fn held(tree: &Path, target: &str) -> Vec<String> {
-    let status = crate::git_out(
-        tree,
-        &["status", "--porcelain", "--no-renames", "-uall", "-z"],
-    );
+    let ask = |new: &str| {
+        let status = ["status", "--porcelain", "--no-renames", new, "-z"];
+        crate::git_out(tree, &status)
+    };
+    let status = every_path(ask, |said| said.as_ref().map_or(&[][..], |o| &o.stdout));
     held_of(status, &|paths| {
         differing(
             paths,

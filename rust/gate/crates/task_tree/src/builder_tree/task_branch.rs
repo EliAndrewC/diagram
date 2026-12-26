@@ -8,7 +8,7 @@
 
 use std::path::Path;
 
-use super::{git, tree_git_dir};
+use super::{git, text, tree_git_dir};
 
 // Checks `tree`, handed out to `feature`'s `tasks`, out on its task branch at its HEAD where the knob of the clone at `common`
 // reads `branch`. Returns the handout's line: that the tree stands on the branch, that it is left detached because the branch keeps
@@ -67,7 +67,7 @@ fn of_fixup(common: &Path, at: &str) -> Option<String> {
 
 // Detaches `tree` where it stands, its work kept, where its HEAD names a task branch, and returns that branch's full name for
 // [`dropped`]. It does not ask the knob, so that a tree still on a branch when the knob was set back to `done-ref` leaves it too.
-// HEAD is read from its file in the tree's own git directory, and a tree that is detached already is not checked out again.
+// HEAD is read from its file in the tree's own git directory, and a tree that is detached already is left as it is.
 pub(super) fn detached(tree: &Path) -> Option<String> {
     let head = tree_git_dir(tree)
         .ok()
@@ -78,7 +78,9 @@ pub(super) fn detached(tree: &Path) -> Option<String> {
         .strip_prefix("ref: ")
         .filter(|r| r.starts_with(l7r_lane_facts::ref_names::TASK_BRANCHES))?
         .to_owned();
-    git(tree, &["checkout", "-q", "--detach"]);
+    // HEAD alone is moved, off the branch and onto the commit it stands at: a checkout would look at every file to change none
+    let at = text(&git(tree, &["rev-parse", "HEAD"]).1);
+    git(tree, &["update-ref", "--no-deref", "HEAD", &at]);
     Some(on)
 }
 

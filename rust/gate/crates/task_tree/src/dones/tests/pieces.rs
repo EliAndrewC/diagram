@@ -302,3 +302,20 @@ fn an_ejected_done_commit_held_by_head_is_still_uncarried() {
     let eject = json!({"utc": "2026-11-28T00:00:00Z", "event": "eject", "batch": "check-1", "change": "a".repeat(40), "repair": "r1", "why": "red"});
     assert_eq!(names(&[eject]), ["9001-T01", "9001-T02", "9001-T03"]);
 }
+
+// Catches the lane's log read by a token that a line naming the commit does not hold, so that an ejected commit reads as carried.
+#[test]
+fn a_commit_the_history_holds_waits_again_where_the_lane_s_log_names_it_ejected() {
+    let (_dir, root) = layout_world("uncarried-named");
+    commit(&root, "rust/a.rs", "fn a() {}\n");
+    let sha = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", "refs/l7r/done/9001-T01", &sha]);
+    let all = crate::dones::dones(&root).unwrap();
+    let left = |rev: &str| crate::dones::uncarried_by(&root, rev, &all).len();
+    assert_eq!((left("HEAD"), left("HEAD~1")), (0, 1));
+    // the line naming it cuts it short
+    let eject = json!({"batch": "check-1", "change": &sha[..10], "repair": "r1", "why": "red"});
+    let now = "2026-12-25T00:00:00Z";
+    l7r_lane::lane_log::write::append(&common_of(&root), now, "eject", &eject).unwrap();
+    assert_eq!((left("HEAD"), left("HEAD~1")), (1, 1));
+}

@@ -332,13 +332,38 @@ fn a_file_a_rule_resolved_back_to_the_base_s_text_stays_resolved_past_a_failed_e
 #[test]
 fn a_scratch_commit_git_refuses_leaves_the_work_uncommitted() {
     let (_dir, root, tree) = pool("hand-in-scratch-refused");
-    stepping(refusing("commit", "refused by the hook"));
+    stepping(refusing("--no-deref", "refused by git"));
     put(&tree, "rust/held.rs", "fn held() {}\n");
     let said = handed(&tree, "clone", &clear);
     nothing_done(&root, &said, 1, "hand-in: git commit failed in ");
-    has(&said.stderr, "refused by the hook");
+    has(&said.stderr, "refused by git");
     assert!(!holds(&root, SCRATCH));
     assert_eq!(git(&tree, &["status", "--porcelain"]), "?? rust/held.rs");
+}
+
+// Catches a scratch commit that moves the task branch the tree stands on, or that leaves the work staged against the new HEAD, and one
+// made of no change, which `git commit` refused.
+#[test]
+fn a_scratch_commit_moves_head_alone_and_none_is_made_of_no_change() {
+    let (dir, _root, tree) = pool("hand-in-scratch-head");
+    git(&tree, &["checkout", "-q", "-B", "task/9001-T01"]);
+    let base = git(&tree, &["rev-parse", "HEAD"]);
+    let message = dir.join("message");
+    std::fs::write(&message, "9001 T01: the work\n").unwrap();
+    let made = || super::scratch_commit(&tree, &message.to_string_lossy());
+    let none = "nothing to commit, the tree holds no change";
+    assert_eq!(made(), Err(none.to_owned()));
+    put(&tree, "rust/held.rs", "fn held() {}\n");
+    git(&tree, &["add", "-A"]);
+    let sha = made().unwrap();
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), sha);
+    assert_eq!(git(&tree, &["rev-parse", "HEAD^"]), base);
+    assert_eq!(git(&tree, &["rev-parse", "refs/heads/task/9001-T01"]), base);
+    assert_eq!(
+        git(&tree, &["log", "-1", "--format=%s"]),
+        "9001 T01: the work"
+    );
+    assert_eq!(git(&tree, &["status", "--porcelain"]), "");
 }
 
 #[test]
@@ -367,10 +392,11 @@ fn a_hand_in_commit_git_refuses_is_said_and_the_next_run_resumes() {
 fn an_apply_refused_puts_the_work_back_uncommitted() {
     let (_dir, root, tree) = pool("hand-in-apply-refused");
     put(&tree, "rust/held.rs", "fn held() {}\n");
-    // a file staged once the tree is checked out: the apply then finds staged work and refuses before applying anything
+    // a file staged once the scratch commit stands: the apply then finds staged work and refuses before applying anything
     let (at, once) = (tree.clone(), Cell::new(false));
     stepping(move |words| {
-        if !words.iter().any(|w| w == "checkout") || once.replace(true) {
+        let set = words.iter().any(|w| w == "update-ref") && words.iter().any(|w| w == SCRATCH);
+        if !set || once.replace(true) {
             return None;
         }
         let words: Vec<&str> = words.iter().map(String::as_str).collect();

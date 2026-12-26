@@ -197,6 +197,7 @@ const SCRIPT: &[Step] = &[
     Git("add -A"),
     Git("add -A -- docs"),
     Git("status --porcelain -z --no-renames --untracked-files=normal"),
+    Git("status --porcelain -unormal"),
     Git("status --porcelain -uall"),
     Git("status --porcelain -- top.md"),
     Git("add -A -- docs/new.md"),

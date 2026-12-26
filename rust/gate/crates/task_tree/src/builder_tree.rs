@@ -875,6 +875,7 @@ pub use turn::{lock, Lock};
 pub use env::Env;
 #[cfg(test)]
 use env::{apply_words, knobs, land_words, sampler_words};
+pub use held::every_path;
 use held::held;
 #[cfg(test)]
 use held::{differing, held_of};

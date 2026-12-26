@@ -88,6 +88,10 @@ pub fn uncarried<'a>(clone: &Path, dones: &'a [Done]) -> Vec<&'a Done> {
     uncarried_by(clone, "HEAD", dones)
 }
 
+// The least a line of the lane's log names a commit by (`lane_log::names`).
+// PROCESS: NONE
+const NAMED_BY: usize = 7;
+
 // Those of `dones` that `rev`'s history does not hold, [`uncarried`]'s rule asked of any revision.
 #[must_use]
 pub fn uncarried_by<'a>(clone: &Path, rev: &str, dones: &'a [Done]) -> Vec<&'a Done> {
@@ -99,8 +103,13 @@ pub fn uncarried_by<'a>(clone: &Path, rev: &str, dones: &'a [Done]) -> Vec<&'a D
     // a done commit that was reverted on a shared branch is still in its history and yet waits, so the lane's log is asked which
     // were ejected. The log is found from the clone's git common directory; where there is none, it is read as empty and never
     // looked for relative to the working directory
+    //
+    // of the log, megabytes long, only the lines that name a commit the history holds are parsed, by the start a line may cut it to
+    let on = dones.iter().filter(|d| held.contains(d.key.as_str()));
+    let named: Vec<&str> = on.filter_map(|d| d.sha.get(..NAMED_BY)).collect();
     let lane = l7r_text::layout::common_dir(clone)
-        .map(|c| l7r_lane::lane_log::tail::rows(&l7r_lane::lane_log::write::path(&c)))
+        .filter(|_| !named.is_empty())
+        .map(|c| l7r_lane::lane_log::lines_with(&l7r_lane::lane_log::write::path(&c), &named))
         .unwrap_or_default();
     not_held(dones, &held, &lane)
 }

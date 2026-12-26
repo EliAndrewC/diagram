@@ -239,7 +239,7 @@ fn kept(hand: &mut Hand, made: &Made, w: &Written, onto: bool) -> Result<Reply, 
         feature: hand.f.feature(),
         tasks: hand.f.tasks(),
     };
-    let owed = claims_owed::owed(&commit);
+    let owed = hand.f.timed("claims", || claims_owed::owed(&commit));
     let common = l7r_text::layout::common_dir(&hand.tree);
     let mut kept = hand.f.kept(sha, Some(staged::word(hand.knob)));
     let noted = || claims_owed::notice(&commit, common.as_deref(), &owed);

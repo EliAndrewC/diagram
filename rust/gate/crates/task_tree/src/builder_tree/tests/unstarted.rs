@@ -183,3 +183,29 @@ fn a_tree_s_paths_are_asked_together_and_those_the_target_holds_are_no_loss() {
     };
     assert_eq!(asked_of("held-few", 3), asked_of("held-many", 30));
 }
+
+// Catches a new directory left unopened, whose files would then not be named as work the tree holds, and `-uall` asked where the plain
+// status names every path already: it opens every directory of the tree.
+#[test]
+fn a_status_is_asked_again_only_where_it_names_a_new_directory() {
+    let asked = |plain: &'static str| {
+        let times = std::cell::Cell::new(0);
+        let ask = |new: &str| {
+            times.set(times.get() + 1);
+            if new == "-uall" {
+                "every path"
+            } else {
+                plain
+            }
+        };
+        let said = crate::builder_tree::every_path(ask, |s| s.as_bytes());
+        (said, times.get())
+    };
+    for plain in ["", " M a.rs\n?? new.rs\n", " M a.rs\0?? new.rs\0"] {
+        assert_eq!(asked(plain), (plain, 1));
+    }
+    let named = [" M a.rs\n?? new/\n", "?? new/\0", "?? \"n\\303\\251w/\"\n"];
+    for plain in named {
+        assert_eq!(asked(plain), ("every path", 2));
+    }
+}

@@ -42,7 +42,7 @@ use l7r_queue::builder_queue::repairs::{self, staged::MAIN_KEY, staged::WHY_ON_T
 use l7r_text::builder_pool;
 
 use super::super::branches::{self, short, Swap, STAGING};
-use super::super::carry::apply::{apply, Applied};
+use super::super::carry::apply::{apply_onto, Applied};
 use super::super::keep;
 use super::super::unfinished::{git, git_dir, lines};
 use super::staged::{between, HAND_IN_TRIES};
@@ -334,15 +334,15 @@ impl Carry {
 // `sha` carried onto `tip` uncommitted (step 5): a merge by merging it in with the rules a taking of main uses, a plain commit by
 // the no-commit carry.
 fn carried(tree: &Path, merge: bool, sha: &str, tip: &str) -> Result<Carry, String> {
-    must(tree, &["checkout", "-q", "-f", "--detach", tip])?;
     if merge {
+        must(tree, &["checkout", "-q", "-f", "--detach", tip])?;
         return Ok(match keep::merge(tree, sha) {
             Ok((left, _)) if left.is_empty() => Carry::Clean,
             Ok((left, _)) => Carry::Stopped(left),
             Err(why) => Carry::Back(why),
         });
     }
-    Ok(of(apply(tree, sha, false)?))
+    Ok(of(apply_onto(tree, sha, tip, true)?))
 }
 
 // What a plain commit's no-commit carry came to: a refused apply's reason, or what an end that did not verify fails, puts the work

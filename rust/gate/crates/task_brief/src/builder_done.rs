@@ -49,7 +49,7 @@ use l7r_gate_core::Reply;
 use l7r_hooks::guards::conflict_marker_hooks::has_conflict;
 use serde_json::json;
 
-use crate::builder_tree::{self, refused, text, Env, Pool};
+use crate::builder_tree::{self, every_path, refused, text, Env, Pool};
 use crate::reply;
 use l7r_gate_task_base::held::{git, REFS};
 use l7r_gate_task_tree::dones::{
@@ -149,8 +149,11 @@ struct Stands {
 fn stands(tree: &Path, doors: &Doors) -> Result<Stands, String> {
     let git_dir = (doors.git_dir)(tree)?;
     let op = OPS.iter().find(|(m, _)| git_dir.join(m).exists()).copied();
-    let status = ["status", "--porcelain", "--no-renames", "-uall", "-z"];
-    let paths = changed(&(doors.git)(tree, &status).1);
+    let ask = |new: &str| {
+        let status = ["status", "--porcelain", "--no-renames", new, "-z"];
+        (doors.git)(tree, &status)
+    };
+    let paths = changed(&every_path(ask, |said| said.1.as_bytes()).1);
     // PROCESS: CONFLICT_MARKERS_NEVER_STAGED.tool_commits
     let marked =
         |path: &String| std::fs::read_to_string(tree.join(path)).is_ok_and(|t| has_conflict(&t));
@@ -432,9 +435,17 @@ impl Found {
         format!("{}\n{body}{guard}\n{}\n", self.subject, self.trailer)
     }
 
-    // The stray profile files an instrumented binary dropped, removed.
+    // The stray profile files an instrumented binary dropped, removed: at the root and under `rust/`, where a test program runs. Git
+    // ignores them, so one left elsewhere is in no commit, and to look for it would open every directory of the tree.
     pub fn sweep(&self) {
-        let strays = ["ls-files", "-o", "-z", "--", ":(glob)**/default_*.profraw"];
+        let strays = [
+            "ls-files",
+            "-o",
+            "-z",
+            "--",
+            ":(glob)default_*.profraw",
+            ":(glob)rust/**/default_*.profraw",
+        ];
         let (_, out, _) = (self.doors.git)(&self.tree, &strays);
         for stray in out.split('\0').filter(|f| !f.is_empty()) {
             let _ = std::fs::remove_file(self.tree.join(stray));
@@ -532,7 +543,9 @@ impl Found {
                 (self.doors.next)(p, a.feature)
             }
         });
-        let out = self.said(sha, &kept, handed_in, &freed.stdout, &next);
+        let out = self.timed("list", || {
+            self.said(sha, &kept, handed_in, &freed.stdout, &next)
+        });
         // an agent type the commit adds is not dispatchable by type in the running session
         let out = out + &agents::notice(&(self.doors.git)(&p.clone, &agents::ask(sha)).1);
         reply(out, freed.stderr, freed.code)

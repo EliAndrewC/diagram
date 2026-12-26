@@ -315,6 +315,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "--untracked-files=no",
             "--untracked-files=normal",
             "-uall",
+            "-unormal",
             "-z",
         ],
         "cat-file" => &["-e", "-p", "-s", "-t"],

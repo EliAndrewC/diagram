@@ -34,7 +34,7 @@ use l7r_gate_core::Reply;
 use l7r_gate_task_add::task_withdraw::{self, in_own_tree, last_boxes, Built};
 use l7r_gate_task_brief::builder_done::{self, Found, Words};
 use l7r_gate_task_tick::tick;
-use l7r_gate_task_tree::builder_tree;
+use l7r_gate_task_tree::builder_tree::{self, every_path};
 use l7r_text::builder_pool::{self, Base};
 
 use super::super::branches::{self, Swap, STAGING};
@@ -319,7 +319,10 @@ fn back(tree: &Path, head: &str) -> Result<(), String> {
 // names, or the commits since the start the registry records. A commit `staging` holds is not counted: a tree a stopped hand-in
 // left at staging's tip carries nothing of its own.
 fn carried(f: &Found, tree: &Path) -> Result<Option<(String, bool)>, String> {
-    let (_, status) = git(tree, &["status", "--porcelain", "-uall"])?;
+    let ask = |new: &str| git(tree, &["status", "--porcelain", new]);
+    let (_, status) = every_path(ask, |said| {
+        said.as_ref().map_or(&[][..], |(_, out)| out.as_bytes())
+    })?;
     let paths: Vec<&str> = status.lines().filter_map(|l| l.get(3..)).collect();
     if !paths.is_empty() {
         let filed = paths.iter().all(|p| p.starts_with("specs/"));

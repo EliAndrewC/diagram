@@ -103,7 +103,7 @@ fn a_hand_in_writes_a_phase_line_for_each_step_and_none_a_reader_counts_as_a_lan
         parts(&root, "apply"),
         ["sweep", "scratch", "detach", "pick"]
     );
-    let keep = ["refs", "log", "release", "marks", "next"];
+    let keep = ["claims", "refs", "log", "release", "marks", "next", "list"];
     assert_eq!(parts(&root, "keep"), keep);
     // and what the hand-in writes before its checks, which no line said while it took 41% of the hand-ins' time (S166)
     assert_eq!(parts(&root, "write"), ["own", "lists", "rows"]);

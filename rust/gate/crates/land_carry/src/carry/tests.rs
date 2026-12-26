@@ -728,6 +728,7 @@ mod ended;
 mod files;
 mod generated;
 mod held;
+mod joined;
 mod no_commit;
 mod notes;
 mod opening;

@@ -25,7 +25,7 @@ impl Found {
     }
 
     // `go` run and timed as the part `name`.
-    pub(super) fn timed<T>(&self, name: &'static str, go: impl FnOnce() -> T) -> T {
+    pub fn timed<T>(&self, name: &'static str, go: impl FnOnce() -> T) -> T {
         let began = SystemTime::now();
         let done = go();
         self.part(name, began);

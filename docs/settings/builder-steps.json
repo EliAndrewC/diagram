@@ -735,7 +735,9 @@
       "approved": "nobody: it stood before this list and was never weighed (516 T08)",
       "logged": [
         "builder-done:keep",
+        "builder-done:keep:claims",
         "builder-done:keep:next",
+        "builder-done:keep:list",
         "builder-done:keep:release",
         "builder-done:keep:refs",
         "builder-done:keep:log",

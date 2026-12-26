@@ -72,7 +72,7 @@ use l7r_lane_facts::knobs;
 use l7r_queue::builder_queue::repairs;
 use l7r_text::builder_pool::{self, Base};
 
-use super::carry::apply::{apply, ended, verified, Applied};
+use super::carry::apply::{apply_onto, ended, verified, Applied};
 use super::carry::{relaid, resolve_all, Form};
 use super::unfinished::{git, git_dir, lines};
 use super::{Land, Pass};
@@ -731,25 +731,15 @@ fn scratched(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
     io(std::fs::create_dir_all(&hand.files))?;
     let message = hand.file("message");
     io(std::fs::write(&message, f.message()))?;
-    // a tree on its task branch is detached first, so that the branch moves only by the hand-in's own commit
-    let (_, on) = git(&hand.tree, &["symbolic-ref", "-q", "HEAD"])?;
-    if on
-        .trim()
-        .starts_with(l7r_lane_facts::ref_names::TASK_BRANCHES)
-    {
-        must(&hand.tree, &["checkout", "-q", "--detach"])?;
-    }
     staging::all(&hand.tree)?;
-    // no hook has any business on a commit that is thrown away: its files are formatted once, at the commit that stays
-    let message = message.to_string_lossy();
-    let commit = ["commit", "-q", "--no-verify", "-F", &message];
-    let (rc, out) = git(&hand.tree, &commit)?;
-    if rc != 0 {
-        must(&hand.tree, &["reset", "-q"])?;
-        let _ = std::fs::remove_dir_all(&hand.files);
-        return Ok(said(format!("hand-in: git commit failed in {} - nothing committed, nothing left staged, the tree still held:\n{}\n", hand.tree.display(), out.trim()), 1));
-    }
-    hand.sha = must(&hand.tree, &["rev-parse", "HEAD"])?;
+    hand.sha = match scratch_commit(&hand.tree, &message.to_string_lossy()) {
+        Ok(sha) => sha,
+        Err(why) => {
+            must(&hand.tree, &["reset", "-q"])?;
+            let _ = std::fs::remove_dir_all(&hand.files);
+            return Ok(said(format!("hand-in: git commit failed in {} - nothing committed, nothing left staged, the tree still held:\n{why}\n", hand.tree.display()), 1));
+        }
+    };
     if hand.held.is_empty() {
         hand.held.clone_from(&hand.sha);
     }
@@ -775,7 +765,21 @@ fn scratched(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
     }
 }
 
-// The scratch refs written, the base file, the tree detached at the base and the scratch commit applied there.
+// What stands staged in `tree` committed on its HEAD with the message at `message`, and HEAD moved to it: the commit. `git commit` and a
+// checkout that detaches would each look at every file of the tree again, which the staging has just done. HEAD is moved alone, off the
+// task branch it may stand on, so that the branch moves only by the hand-in's own commit. No hook runs: the commit is thrown away, and its
+// files are formatted once, at the commit that stays.
+fn scratch_commit(tree: &Path, message: &str) -> Result<String, String> {
+    let files = must(tree, &["write-tree"])?;
+    if files == must(tree, &["rev-parse", "HEAD^{tree}"])? {
+        return Err("nothing to commit, the tree holds no change".to_owned());
+    }
+    let sha = must(tree, &["commit-tree", &files, "-p", "HEAD", "-F", message])?;
+    must(tree, &["update-ref", "--no-deref", "HEAD", &sha])?;
+    Ok(sha)
+}
+
+// The scratch refs and the base file written, and the scratch commit, where the tree stands, applied onto the base.
 fn placed(hand: &Hand) -> Result<Applied, String> {
     let began = SystemTime::now();
     confirmed::applied(hand);
@@ -785,10 +789,9 @@ fn placed(hand: &Hand) -> Result<Applied, String> {
     }
     io(std::fs::write(hand.file("held"), &hand.held))?;
     io(std::fs::write(hand.file("base"), &hand.base))?;
-    must(&hand.tree, &["checkout", "-q", "--detach", &hand.base])?;
     hand.f.part("detach", began);
     let began = SystemTime::now();
-    let applied = apply(&hand.tree, &hand.sha, false);
+    let applied = apply_onto(&hand.tree, &hand.sha, &hand.base, false);
     hand.times_back();
     hand.f.part("pick", began);
     applied
