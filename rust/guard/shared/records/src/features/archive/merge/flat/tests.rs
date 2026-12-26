@@ -138,6 +138,60 @@ fn two_branches_ticks_in_the_unarchived_done_files_are_united_the_incoming_sides
     ok(&root, &["commit", "-q", "--no-edit"]);
 }
 
+// Three hand-ins of one feature, as 528's on 2026-12-25: the second's section was put before the first's, so the file the third is laid
+// on no longer opens with the third's base. Its section joins them all the same, none lost and none twice. Would catch the stop each of
+// those hand-ins was joined by hand for.
+#[test]
+fn a_section_put_before_the_bases_last_one_still_unites() {
+    let t = TempDir::new("flat-merge-between");
+    let of = |ts: &[&str]| {
+        let boxes: Vec<(&str, &str)> = ts.iter().map(|t| (*t, "x")).collect();
+        [(TASKS, Some(tasks(&boxes))), (PLAN, Some(plan(ts)))]
+    };
+    let (root, unmerged) = stopped(
+        &t,
+        &of(&["T01", "T15"]),
+        &of(&["T01", "T17", "T15", "T19"]),
+        &of(&["T01", "T15", "T09"]),
+    );
+    assert_eq!(unmerged, [PLAN, TASKS]);
+    assert_eq!(resolve(&root, &unmerged).unwrap().len(), 2);
+    for (path, text) in of(&["T01", "T15", "T09", "T17", "T19"]) {
+        assert_eq!(read(&root, path), text.unwrap());
+    }
+}
+
+// The additions found by section, where one stands before the base's last: a task both sides ticked is the incoming side's alone and
+// named; a design section, which names no task, is kept once where both hold it and kept where one does; an opening line or an older
+// section edited, or one removed, leaves the file.
+#[test]
+fn additions_found_by_section_keep_each_once_and_leave_an_edit() {
+    let base = plan(&["T01", "T15"]);
+    let merged =
+        |ours: &str, theirs: &str| super::merged("plan-done.md", Some(&base), ours, theirs);
+    assert_eq!(
+        merged(
+            &plan(&["T01", "T17", "T15", "T19"]),
+            &plan(&["T01", "T15", "T17"])
+        ),
+        Some((plan(&["T01", "T15", "T17", "T19"]), vec!["T17".to_owned()]))
+    );
+    let design = |n: &str| {
+        format!("<!-- plan-archive: archived 2026-12-01 -->\n### {n} The rerun (T01)\n\nText of {n}.\n\n")
+    };
+    let (d1, d2) = (design("D1"), design("D2"));
+    let ours = format!("{}{d1}{d2}{}", plan(&["T01"]), section("T15"));
+    let theirs = plan(&["T01", "T15"]) + &d1;
+    assert_eq!(
+        merged(&ours, &theirs),
+        Some((format!("{theirs}{d2}"), vec![]))
+    );
+    let moved = plan(&["T01", "T17", "T15"]);
+    assert_eq!(merged(&moved.replace("T15's", "reworded"), &theirs), None);
+    assert_eq!(merged(&moved.replace("the plan's", "its"), &theirs), None);
+    assert_eq!(merged(&plan(&["T17", "T15"]), &theirs), None);
+}
+
 // A new feature's first tick on each branch: both create tasks-done.md (an add/add conflict, no base) - the header once, main's
 // entry then the stopped side's.
 #[test]
@@ -201,7 +255,7 @@ fn a_task_ticked_on_both_sides_keeps_the_incoming_sides_entry_alone() {
     assert_eq!(read(&root, PLAN), plan(&["T01", "T04", "T05", "T09"]));
 }
 
-// The stopped side's change that is not an addition at the end (an older entry edited), and a side that removed the file, are
+// The stopped side's change that is no addition (an older entry edited), and a side that removed the file, are
 // left to the merge's own resolution: nothing written, the path still unmerged.
 #[test]
 fn an_older_entry_edited_or_a_removed_file_is_left() {

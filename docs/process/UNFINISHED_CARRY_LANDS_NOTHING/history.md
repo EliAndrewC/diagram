@@ -194,3 +194,12 @@
 - **Taken**: `conflict_ruled_or_stopped` names the task list alone. No commit carries a verdict, so the record's merge has nothing to merge.
 - **Rejected**: keeping the merge for a late file: none is left to come, and a conflict in one stops the carry, which names it.
 - **Reopens**: a carry stops on a `plan-review.json`.
+
+## The done files are joined by section (2026-12-26, S124)
+
+- **Weighed**: why two hand-ins that each archive a plan section still stopped on `plan-done.md`, though a rule joined them. The rule read
+  only text added at the end, and itself puts the incoming section before the other's, so the hand-in after two others met a file it could not read.
+- **Taken**: `conflict_ruled_or_stopped` finds each side's added sections wherever they stand, in `tasks-done.md` too;
+  `branch_merges_ruled_alike` asks the same rule, where a promotion had stopped on the same file.
+- **Rejected**: git's `union` merge for the two files: it joins lines, and can lay one section's heading among another's lines.
+- **Reopens**: a merge of these files loses a section or keeps one twice.

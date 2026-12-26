@@ -8,9 +8,12 @@
 // side's entry is cut, with the lead-in mark before its plan section. Each side's sections are kept whole: united by hand, one
 // side's headings are easily left between the other's.
 //
-// LEFT TO THE MERGE'S OWN RESOLUTION: a stopped side that changed the file other than by adding at its end (an older entry
-// edited: the rule would drop that edit), and a side that removed the file (a fold, say). The path is not reported resolved, so
-// the caller stops on it.
+// THE ADDITIONS ARE FOUND BY SECTION where the stopped side's file does not open with the base's whole ([`added`]). This rule
+// itself makes such a file: it puts the incoming side's entries before the stopped side's, so after two hand-ins the next one's
+// base no longer opens the file it is laid on.
+//
+// LEFT TO THE MERGE'S OWN RESOLUTION: a stopped side that edited or removed an older entry (the rule would drop that change), and a
+// side that removed the file (a fold, say). The path is not reported resolved, so the caller stops on it.
 
 use std::path::Path;
 
@@ -83,8 +86,50 @@ fn cut(record: &str, suffix: &str, twice: &[String]) -> (String, Vec<String>) {
     (out, gone)
 }
 
+// `text` as what stands before its first section, and its sections in order, each with the lead-in marks before it. A lead-in opens a
+// section too, since a plan's design sections (`### D1 ...`) name no task.
+fn sections(record: &str, text: &str) -> (String, Vec<String>) {
+    let mut opening = String::new();
+    let mut out: Vec<String> = Vec::new();
+    for line in text.split_inclusive('\n') {
+        let opens = lead_in(line) || owned(record, line).is_some();
+        match out.last_mut() {
+            Some(last) if !opens || words(last).is_empty() => last.push_str(line),
+            None if !opens => opening.push_str(line),
+            _ => out.push(line.to_owned()),
+        }
+    }
+    (opening, out)
+}
+
+// A section's words: its lead-in marks and the blank space around it aside.
+fn words(section: &str) -> String {
+    let said: String = section
+        .split_inclusive('\n')
+        .filter(|l| !lead_in(l))
+        .collect();
+    said.trim().to_owned()
+}
+
+// The sections `ours` holds beyond the base's, wherever they stand, in its order; none where it lacks one of the base's as the base has
+// it (edited or removed). One that names no task and that `theirs` holds too is left out: [`cut`] knows a twice-held section by its task.
+fn added(record: &str, base: &str, ours: &str, theirs: &str) -> Option<String> {
+    let (was, held) = sections(record, base);
+    let (is, mut mine) = sections(record, ours);
+    if was.trim() != is.trim() {
+        return None;
+    }
+    for section in held {
+        let at = mine.iter().position(|m| words(m) == words(&section))?;
+        mine.remove(at);
+    }
+    let (_, incoming) = sections(record, theirs);
+    mine.retain(|m| !ids(record, m).is_empty() || !incoming.iter().any(|t| words(t) == words(m)));
+    Some(mine.concat())
+}
+
 // The merged text of `record` from its three sides (`base` none where both sides created the file), and the twice-ticked ids folded
-// - none where the stopped side changed the file other than by adding at its end.
+// - none where the stopped side edited or removed what the base holds.
 #[must_use]
 pub fn merged(
     record: &str,
@@ -111,13 +156,15 @@ pub fn merged(
     // the base whole, or past a change in its trailing blank lines alone
     let suffix = ours
         .strip_prefix(base.as_str())
-        .or_else(|| ours.strip_prefix(base.trim_end()))?;
+        .or_else(|| ours.strip_prefix(base.trim_end()))
+        .map(str::to_owned)
+        .or_else(|| added(record, &base, ours, theirs))?;
     let had = ids(record, &base);
     let theirs_new: Vec<String> = ids(record, theirs)
         .into_iter()
         .filter(|t| !had.contains(t))
         .collect();
-    let (add, gone) = cut(record, suffix, &theirs_new);
+    let (add, gone) = cut(record, &suffix, &theirs_new);
     let text = if add.trim().is_empty() {
         theirs.to_owned()
     } else if add.starts_with(char::is_whitespace) {

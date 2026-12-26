@@ -891,6 +891,7 @@ mod archived_box;
 mod archived_section;
 // A criss-cross's plan read against its real bases.
 mod crossed;
+mod done_files;
 mod moves;
 mod refs;
 // A box develop rolled into a part.

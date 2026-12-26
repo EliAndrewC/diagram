@@ -14,6 +14,8 @@
 //   once. No conflict means that the union never ran on it, so such a block is laid once afterward (`carry/once.rs`).
 // - A feature's archive index, note and parts go by the archive's own rule (`archive_index.rs`).
 // - A box that the merge lays in tasks.md beside the same task in the merged archive is left out, last (`archived_box.rs`).
+// - A feature's `tasks-done.md` and `plan-done.md` go by the done files' own rule (`merge/flat.rs` of `l7r_records`), the one the hand-in
+//   asks: the commit taken in stands as its incoming side, whose sections come first, and the other side's are added after them.
 // - An ident's `refs.json` is no one's words: the first side's copy is taken, and [`super::refs`] writes the list from the merged tree.
 //
 // The same rules serve [`super::under_staging`] and `promote`'s merge of a snapshot with `develop`'s tip. A filing's lay onto `develop` is
@@ -24,6 +26,8 @@
 // of the merge would meet the same conflict.
 
 use std::path::Path;
+
+use l7r_records::features::archive::merge::flat;
 
 use super::super::carry::{keyed, once, plan_file, rolled, sections, tasks_md, tasks_union};
 use super::super::tree_edit::Edits;
@@ -60,6 +64,12 @@ fn ruled(
         if let Some(text) = keyed::merged(path, [was, o, t]) {
             return Ok((text?, Vec::new(), Vec::new()));
         }
+    }
+    // a feature's done files, both sides' sections kept
+    if let (Some(record), Some(o), Some(t)) = (flat::record_of(path), &ours, &theirs) {
+        return flat::merged(record, was.as_deref(), o, t)
+            .map(|(text, _)| (text, Vec::new(), Vec::new()))
+            .ok_or_else(|| "one side changed a section the other holds too".to_owned());
     }
     // tasks.md or a rolled-over part of it
     let tasks = tasks_md(path);
