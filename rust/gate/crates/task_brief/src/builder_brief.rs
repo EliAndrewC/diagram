@@ -55,6 +55,7 @@ use l7r_lane_facts::{
 };
 use l7r_queue::builder_queue::policy::unpromoted;
 use l7r_queue::builder_queue::repairs::{self, staged::MAIN_KEY, Repair};
+use l7r_queue::builder_queue::tool_wait::ToolWaits;
 use l7r_records::features::marks;
 use l7r_text::builder_pool;
 use serde_json::json;
@@ -757,6 +758,14 @@ pub(crate) fn hinted(
         };
         if let Some(why) = unpromoted_wait(&clone, &key, &lines).or_else(staged) {
             return refused(why);
+        }
+    }
+    // Light work that waits on a command the tools' build lacks is refused wherever its tree starts, as the ranking passes it over.
+    if env.develop && !main && repair.is_none() {
+        let waits = ToolWaits::new(&clone, &common);
+        let staged = unpromoted::Staged::read(&clone);
+        if let Some((t, w)) = waits.first(&staged, &key, &bundle, &env.waits) {
+            return refused(format!("builder-brief: refused - {t}: {w}. Brief it once that build is made; a wait that no longer holds is taken out of its line first; make builder-next offers other work\n"));
         }
     }
     if env.staged && !main && !at_staging {

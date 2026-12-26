@@ -73,3 +73,15 @@
   - `measurements/results/2026-12-25T05-29-19Z/` - 51 source files ask the helper; the scan refuses no source and one row of its 52, out of
     date; 30 handouts were refused over main on 2026-12-19, the day the merge went, and 1,308 were made from then to 2026-12-25.
 - **Reopens**: a rule on the base of work found in the code that this card does not hold.
+
+## A light task waits for the build of its command (2026-12-25, S1630)
+
+- **Weighed**: holding every wait until `develop` has it; a form by which a filing says that its work runs the command; giving a light tree a
+  build; and holding light work alone, read from the waits it states already.
+- **Taken**: `light_waits_for_build`, the last. S1566 was started on 2026-12-25 right after the hand-in of the command it waited for, S1522's,
+  never got it, and left its 57 moves to a second task.
+- **Rejected**: every wait held: a Rust builder's tree builds the command from `staging`, so its task would lose the time for nothing.
+- **Rejected**: a form in the filing: `waits-on:` and a kind that compiles nothing say it already.
+- **Rejected**: a build for the light tree: one build of the tools serves everyone (`scripts/hooks/lib/tool-source.sh`).
+- **Taken**: the build asked and not the branch: S1629 was refused the command at 21:16Z, `develop` holding it since 21:13Z, and ran it at 21:21Z.
+- **Reopens**: a light task held for long by a wait that needs no command.

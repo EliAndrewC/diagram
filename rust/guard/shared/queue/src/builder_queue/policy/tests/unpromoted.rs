@@ -244,3 +244,39 @@ fn a_prioritized_task_develop_lacks_is_offered_and_one_not_on_the_list_still_wai
     assert!(!offered.contains(&"461 T91".to_owned()), "{offered:?}");
     assert!(why_of(&r, "461 T91").is_some_and(|w| w.contains("waits for the correctness tier")));
 }
+
+// A light task whose wait was ticked on `staging` alone is passed over although its line, naming that hand-in, starts its tree at
+// `staging`'s tip: a tree that compiles nothing runs develop's build of the tools. Its promotion offers it.
+// Asserts TASK_TICK_BRANCH.waits_read_develop.
+#[test]
+fn a_light_task_waiting_on_a_command_only_staging_holds_is_passed_over() {
+    let (dir, clone) = world("unpromoted-light", &format!("461 all{WORDS}\n"));
+    l7r_text::env::set("L7R_TOOLS_DIR", dir.join("tools"));
+    answered(&clone);
+    tiers(
+        &clone,
+        "develop",
+        &[(
+            "file-staged: T90 filed",
+            "- [ ] T90 [kind: docs/tooling] (waits: T09 lands) the moves, by 461 T09's command",
+        )],
+    );
+    crate::builder_queue::light::record(&clone.join(".git"), 2);
+    put(&clone.join("scripts/x.sh"), "moved\n");
+    git(&clone, &["add", "scripts"]);
+    git(&clone, &["commit", "-q", "-m", "461 T09: one task moved"]);
+    let handed = git(&clone, &["rev-parse", "--short=10", "HEAD"]);
+    git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
+    let r = ranked(&clone, "");
+    assert!(!names(&r.work).contains(&"461 T90".to_owned()));
+    let why = why_of(&r, "461 T90").unwrap();
+    assert!(
+        why.starts_with(&format!("it waits on 461 T09, whose hand-in {handed} ")),
+        "{why}"
+    );
+    git(
+        &clone,
+        &["update-ref", "refs/heads/develop", "refs/heads/staging"],
+    );
+    assert!(names(&ranked(&clone, "").work).contains(&"461 T90".to_owned()));
+}

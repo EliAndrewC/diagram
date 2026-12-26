@@ -12,6 +12,7 @@ use super::super::facts::git_ok;
 use super::super::staging_start::{
     staging_start, subject_tasks, task_line, task_lines, DEVELOP, STAGING,
 };
+use super::super::tool_wait::ToolWaits;
 use super::passed::Passed;
 use super::{Ground, Source, Work};
 
@@ -37,6 +38,7 @@ pub(super) fn held_back(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed
     let mut develop = l7r_records::features::tasks::TextsAt::new(g.clone, DEVELOP);
     develop.prefetch(&keys);
     let staged = Staged::read(g.clone);
+    let tools = ToolWaits::new(g.clone, &common);
     // each feature's lines by task, read once for all its work
     let mut lines = BTreeMap::new();
     let mut kept = Vec::with_capacity(out.len());
@@ -59,6 +61,8 @@ pub(super) fn held_back(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed
                 staged.wait(g.clone, &w.key, &w.tasks, line)
             }),
         };
+        // where its tree starts at `staging`'s tip, light work still lacks a command only `staging` holds
+        let why = why.or_else(|| tools.first(&staged, &w.key, &w.tasks, "").map(|(_, w)| w));
         match why {
             Some(why) => passed.push(Passed {
                 name: w.name(),
@@ -144,11 +148,15 @@ impl Staged {
     // it waits for. None where it names no such target, or its tree starts at `staging`'s tip ([`staging_start`]).
     #[must_use]
     pub fn wait(&self, clone: &Path, key: &str, tasks: &[String], line: &str) -> Option<String> {
+        let why = self.named(clone, line)?;
+        staging_start(clone, key, tasks).is_none().then_some(why)
+    }
+
+    // [`Staged::wait`] wherever the tree starts: a light tree at `staging`'s tip runs develop's tools all the same.
+    #[must_use]
+    pub fn named(&self, clone: &Path, line: &str) -> Option<String> {
         let t =
             l7r_lane_facts::builder_brief::named_targets(line).find(|t| self.only.contains(*t))?;
-        if staging_start(clone, key, tasks).is_some() {
-            return None;
-        }
         let range = format!("{DEVELOP}..{STAGING}");
         let added = format!("^{t}:");
         let log = git_ok(

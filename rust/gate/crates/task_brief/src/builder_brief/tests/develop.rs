@@ -245,3 +245,35 @@ fn an_unpromoted_task_s_line_names_the_clone_s_place_where_staging_holds_no_feat
         "T50's line is filed on staging, not yet in your tree: `git show refs/heads/staging:specs/9001-x/tasks.md`.\n"
     );
 }
+
+// Catches a light task briefed by hand for a command no light tree can run yet: its wait ticked on `staging`, the tools' build without it.
+#[test]
+fn a_light_task_whose_wait_the_tools_build_lacks_is_refused_and_no_tree_taken() {
+    let (dir, root) = world("brief-develop-light");
+    // the machine's own build of the tools is of no commit here, so develop is asked
+    let mut e = env(&dir);
+    e.staged = true;
+    e.develop = true;
+    let filed =
+        format!("{TASKS}- [ ] T50 [kind: docs/tooling] the moves\n      research: rendering\n");
+    put(&root, "specs/9001-x/tasks.md", &filed);
+    git(&root, &["commit", "-qam", "file-staged: T50 filed"]);
+    git(&root, &["update-ref", DEVELOP, "HEAD"]);
+    git(&root, &["checkout", "-q", "--detach"]);
+    put(&root, "scripts/x.sh", "moved\n");
+    git(&root, &["add", "scripts"]);
+    git(&root, &["commit", "-qm", "S1522: one task moved"]);
+    let tip = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", STAGING, &tip]);
+    git(&root, &["checkout", "-q", "main"]);
+    e.waits = "S1522".to_owned();
+    let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
+    let wait = format!("builder-brief: refused - T50: it waits on S1522, whose hand-in {} changed the tools and is not in their shared build yet", &tip[..10]);
+    assert_eq!((said.code, said.stdout.as_str()), (2, ""));
+    assert!(said.stderr.starts_with(&wait), "{}", said.stderr);
+    assert!(pool_of(&root).is_empty());
+    // promoted, with no build's commit to read: not refused for it
+    git(&root, &["update-ref", DEVELOP, &tip]);
+    let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
+    assert!(!said.stderr.contains("S1630"), "{}", said.stderr);
+}

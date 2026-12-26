@@ -134,7 +134,8 @@ impl Lights {
         self.line_of(key, task).is_some_and(|l| line(&l))
     }
 
-    fn line_of(&self, key: &str, task: &str) -> Option<String> {
+    // The line of `task` of feature `key`, its box first; none where it has none.
+    pub(super) fn line_of(&self, key: &str, task: &str) -> Option<String> {
         let mut texts = self.texts.borrow_mut();
         let lines = texts
             .entry(key.to_owned())

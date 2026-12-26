@@ -18,6 +18,10 @@ Work starts from `develop` and is compared with it, with `staging` once handed i
   `[blocking]`, or names such a commit or a task whose hand-in is one; its queue entry or its brief's `WAITS=` waits on such a task; a
   hand-in of its own feature there changed a crate its queue entry names; it is among the first of `make prioritize`; or it is a
   close-out's fix round.
+- `light_waits_for_build`: a light builder's task that waits on a hand-in to the tools (its header, line, queue entry or `WAITS=` says so,
+  or it names a make target `staging` alone holds) is passed over, and refused by `make builder-brief`, until the tools' shared build holds
+  that hand-in, wherever its tree starts. Never held: `[blocking]` work, a lane repair, a Rust builder's task. No escape. Instead: take a
+  wait that no longer holds out of the task's line.
 
 Owners: a started task's hold on a landing, read against `develop` too, is `LANDING_TAKES_FINISHED_WORK.active_task_holds`'s; how many
 prioritized names count as the first, `BUILDER_SCHEDULING_POLICY.first_at_every_wait`'s.

@@ -83,6 +83,8 @@ mod flags;
 mod lined;
 // the start at `staging`'s tip, asked by the ranking as by the handout
 pub mod staging_start;
+// a light task's wait for the build of the command it waited on
+pub mod tool_wait;
 // the waits staging alone holds, joined to a queue's text
 pub mod staged_waits;
 // the queryable task index: a feature's spec facts, kept by its generation

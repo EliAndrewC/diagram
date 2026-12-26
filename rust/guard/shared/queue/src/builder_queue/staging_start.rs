@@ -117,7 +117,7 @@ pub fn staging_start_waiting(
 
 // The queue entry of task `id` (the `queue.txt` of the feature keyed `key` as the ranking reads it, [`super::staged_waits`]); none where no entry
 // names it or the file cannot be read or parsed.
-fn entry_of(clone: &Path, key: &str, id: &str) -> Option<super::Entry> {
+pub(super) fn entry_of(clone: &Path, key: &str, id: &str) -> Option<super::Entry> {
     let text = l7r_records::features::spec_dir::matching(clone, key)
         .into_iter()
         .find_map(|d| super::staged_waits::read(&d).ok())
@@ -159,7 +159,7 @@ fn sibling(clone: &Path, key: &str, id: &str) -> Option<(String, String, String)
 
 // The tasks `line` names (`T<n>`, of the line's feature `key`, or `<feature> T<n>` / `<feature>-T<n>` of another), as
 // `(feature, task)`, `own` left out.
-fn named_tasks(key: &str, own: &str, line: &str) -> Vec<(String, String)> {
+pub(super) fn named_tasks(key: &str, own: &str, line: &str) -> Vec<(String, String)> {
     let words: Vec<&str> = line.split(|c: char| !c.is_ascii_alphanumeric()).collect();
     let mut named = Vec::new();
     for (i, w) in words.iter().enumerate() {
@@ -206,7 +206,7 @@ pub fn subject_tasks(subject: &str) -> Vec<(String, String)> {
 }
 
 // The feature and task `f` `t` stands under now, by the task map.
-fn now(clone: &Path, f: &str, t: &str) -> (String, String) {
+pub(super) fn now(clone: &Path, f: &str, t: &str) -> (String, String) {
     // the map names a standalone task by its id alone
     let f = if f == STANDALONE { "" } else { f };
     let (f, t) = l7r_records::features::moved::resolve(clone, f, t);

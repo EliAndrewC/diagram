@@ -23,3 +23,6 @@ finished work as unfinished. `develop` holds what promotion's checks ran green, 
   test helpers and seldom name each other; a prioritized task waits for no promotion of its own filing; a close-out's own commits stand on
   `staging` before its fix round is briefed. A need that none of these says is not seen: name the task or the commit on the line, or
   give the brief `WAITS=`.
+- `light_waits_for_build`: a tree at `staging`'s tip holds a command's source, and a Rust builder's builds it from there; a light tree
+  compiles nothing and runs develop's build, which has the command only after the promotion and the build of it. Repairs and `[blocking]`
+  work are let through because the promotion that ends the wait may wait on them.

@@ -289,6 +289,7 @@ impl Print {
         }
         paths.push(clone.join("Makefile"));
         paths.extend(COMMON.iter().map(|f| common.join(f)));
+        paths.push(super::super::tool_wait::build_file()); // a new build of the tools ends a light task's wait
         Self {
             clone: clone.to_path_buf(),
             exe: exe(),
