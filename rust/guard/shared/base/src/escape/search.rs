@@ -8,7 +8,7 @@ use fancy_regex::{Captures, Regex};
 use super::comment_at;
 use l7r_text::spelled::{command_at, name_of};
 
-const SEARCHERS: [&str; 8] = [
+pub const SEARCHERS: [&str; 8] = [
     "grep", "egrep", "fgrep", "ugrep", "rg", "ack", "ag", "ripgrep",
 ];
 // The programs whose words hold a pattern beside what they may write.
@@ -120,12 +120,19 @@ fn drop_segments(clean: &str, programs: &[&str]) -> String {
     kept.join(" ")
 }
 
-// Where the command that searches starts among `words` and where its searcher stands, or None where they search nothing. Only
-// `find -exec` starts one past the first word.
+// Where the command that searches starts among `words` and where its searcher stands, or None where they search nothing.
 fn search_at(words: &[&str], programs: &[&str]) -> Option<(usize, usize)> {
+    reached(words, &|name, rest| {
+        programs.contains(&name) || (name == "git" && git_searches(rest))
+    })
+}
+
+// Where the command starts among `words` whose program and own words `wanted` takes, and where that program stands: the command
+// they run, or one that `find -exec` runs. Only `find -exec` starts one past the first word.
+fn reached(words: &[&str], wanted: &dyn Fn(&str, &[&str]) -> bool) -> Option<(usize, usize)> {
     let at = program_at(words);
     let (name, rest) = (name_of(words.get(at)?), &words[at + 1..]);
-    if programs.contains(&name) || (name == "git" && git_searches(rest)) {
+    if wanted(name, rest) {
         return Some((0, at));
     }
     if name != "find" {
@@ -135,13 +142,27 @@ fn search_at(words: &[&str], programs: &[&str]) -> Option<(usize, usize)> {
         let from = at + i + 2;
         let (start, found) = EXECS
             .contains(w)
-            .then(|| search_at(&words[from..], programs))??;
+            .then(|| reached(&words[from..], wanted))??;
         Some((from + start, from + found))
     })
 }
 
+// Whether a command's `words` run a search, whatever stands before the searcher: a wrapper with its options, git's own options,
+// `find -exec`.
+#[must_use]
+pub fn searches(words: &[&str]) -> bool {
+    search_at(words, &SEARCHERS).is_some()
+}
+
+// Whether a command's `words` run `program`, reached in any of the ways [`searches`] reads.
+#[must_use]
+pub fn runs(words: &[&str], program: &str) -> bool {
+    reached(words, &|name, _| name == program).is_some()
+}
+
 // Where the program stands that `words` run: past the shell's openers, the redirections, the assignments and the wrappers.
-fn program_at(words: &[&str]) -> usize {
+#[must_use]
+pub fn program_at(words: &[&str]) -> usize {
     let mut at = 0;
     while let Some(w) = words.get(at) {
         let step = if OPENERS.contains(w) {

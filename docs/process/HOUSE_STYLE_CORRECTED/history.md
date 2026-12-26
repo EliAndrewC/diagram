@@ -140,6 +140,23 @@
 - **Rejected**: the card following the code: no ruling widened the rule.
 - **Reopens**: a ruling, under S1542, that a copied line passes or that it is reported.
 
+## 2026-12-26: four faults of the hook mended (standalone S1541, S1704)
+
+- **Weighed**: the four places where S1010's drift run found the hook short of the text: a dash at a line's edge joined two
+  lines; a searcher behind git's or `xargs`' options was not held; nor was a `sed` behind them; and a Bash command was exempt
+  by the last file it named.
+- **Taken**: the code follows the text. A line break stays (`hyphens_only`); a searcher and a `sed` are
+  found by the reader the guards share (`l7r_base::escape::searches`, `runs`) (`names_left`,
+  `fix_warned`); a command is exempt where each file it writes is exempt or outside, and one that writes
+  the GM's own writing, or may, is warned on (`rule_files_exempt`, `gm_words_reported`); every kind of text file counts as a
+  named file, or a Python program that reads a rule file and writes a page would pass (`outside_left`); and a quotation not
+  closed on its line is held, since such a program's edit of a page was found to carry one (`names_left`).
+  A heredoc into `~/.claude/projects/` typed with its `~` is held too (S1704).
+- **Rejected**: the pattern that skips a leading program lengthened by git's and `xargs`' options: `spelled.rs` holds each
+  wrapper's options already, and a second list would fall behind it.
+- **Reopens**: a correct command corrected, or a wrong write passed, by one of the four in over 1 of the last 100 landed tasks,
+  each such firing in their span taken as a task of its own (a bound; a GUESS).
+
 ## Where the code and the text disagreed at the close-out (standalone S1010, drift run 1)
 
 - **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `house_style_delta.rs` (S1540): `delta_lines` skips an untracked file of 2,000,000 bytes or more, with no reason stated and no message. `correct_plain` in `house_style_hooks.rs` (S1541): the dash pattern takes line breaks as well as spaces, so a dash that ends or opens a line becomes " - " and the two lines are joined. `held_ranges` in `house_style_hooks.rs` (S1541): `head` passes over `git` but not its options, so `git -C <dir> grep` is not seen as a search and its segment is not held. `held_ranges` in `house_style_hooks.rs` (S1541): `head` does not pass over the value of an `xargs` option, so `xargs -n 1 sed` reads its program as `1` and is neither held nor warned on, and a pattern of several words in it is corrected. `report` in `house_style_hooks.rs` (S1541): for a Bash call the exemption is asked of the joined names in the command, not of the file written, so a command that names a rule file last is not read whatever it writes. `outside_heredocs` in `house_style_hooks.rs` (S1704): `HEREDOC_TO` takes only a target opening with `/`, so a heredoc into `~/.claude/projects/...` typed with its `~` is not held when the same command also writes a project file.

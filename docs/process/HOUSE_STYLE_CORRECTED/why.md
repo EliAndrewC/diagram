@@ -1,8 +1,8 @@
 The house style's two mechanical rules, hyphens only and American spellings, each map a wrong form to exactly one right one,
 so the hook makes the change itself: a refusal would cost the session a model round trip to type what the hook already knows
 (`corrected_not_refused`). The other house-style rules (what "people" means, they/their for an office-holder) need judgment
-and no regex decides them, so this decision stops at these two. The code still joins two lines at a dash that ends or opens
-one (`hyphens_only`). The word table, `house_style_words.tsv`, is a file of its own because the hook and the delta check
+and no regex decides them, so this decision stops at these two. A dash that ends or opens a line keeps
+the line break, since in a command the next line would otherwise run as part of the first (`hyphens_only`). The word table, `house_style_words.tsv`, is a file of its own because the hook and the delta check
 both read it, so the two never disagree on a word (`american_spellings`, `delta_fails_quick`).
 
 An edit still holding a hit after the correction is refused (`corrected_not_refused`): the correction left a word it could
@@ -23,8 +23,8 @@ be edited at all is `GM_SOURCE_BLOCKS_UNEDITABLE`'s rule (`docs/process/GM_SOURC
 The files that state the rule must name the British words to say what is wrong (`rule_files_exempt`), and a fixture under
 `tests/hooks/fixtures/` is a verbatim record of real commands, some of them spelling sweeps, so correcting one would falsify
 the measurement it reproduces. A copied table of registered names (`mimetypes.tsv`) is a quotation of another's text, so
-neither the hook nor the delta check reads it. For a Bash call the code still asks the exemption of the names in the command
-and not of the file written (`rule_files_exempt`, `bash_corrected`). `/host-l7r-repo` holds the GM's setting notes, `l7r.md`
+neither the hook nor the delta check reads it. A Bash command that only reads such a file and writes
+another is corrected: the exemption is asked of the files written (`rule_files_exempt`, `bash_corrected`). `/host-l7r-repo` holds the GM's setting notes, `l7r.md`
 is the chief of them, and `gm-request.md` is the older name of a request file: the GM's own writing, which the root
 `CLAUDE.md` holds out of the house style. The delta check passes the request files because the hook leaves their words as
 written; a `.worktrees` path is another tree's copy of a file. The `measure/` dumps of the two patterns the card names pass
@@ -40,14 +40,13 @@ is unexplained: no source gives a reason.
 A write through Bash (an `echo >>`, a heredoc) reaches a file just as an Edit does, so it is corrected too
 (`bash_corrected`). A command also carries words it only looks for or names, and correcting those breaks a command that was
 right: a search would look for the other spelling, a sweep's word list would stop matching the words it hunts, a file name
-would stop naming its file (`names_left`). The code does not yet hold `git -C <dir> grep`. The classes left are the ones
+would stop naming its file (`names_left`). The classes left are the ones
 found by replaying real commands through the hook, not imagined ones. A heredoc whose file lands outside the project is held
-whole, since a reply recorded there is a quotation of the agent that wrote it. The code does not yet hold a heredoc whose
-target is typed with a leading `~` when the same command also writes a project file.
+whole, since a reply recorded there is a quotation of the agent that wrote it.
 
 A command that is itself the spelling fix is left as typed (`fix_warned`): correcting it could replace a word with itself
 and make the fix silently do nothing. The GM named the sed shape; a command carrying both spellings of a word is the same
-shape written another way. The code does not yet see `xargs -n 1 sed` as the sed shape.
+shape written another way.
 
 The delta check (`delta_fails_quick`) catches what reached a file by any other route. It reads untracked files because
 the failures that prompted it were new files written through heredocs, which a diff against the base does not show, and

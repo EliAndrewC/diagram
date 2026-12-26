@@ -17,13 +17,14 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 use crate::protocol::{Answer, Event, Guard};
-use l7r_base::escape::drop_search_segments;
+use l7r_base::escape::{drop_search_segments, program_at, runs, searches, SEARCHERS};
 use l7r_base::state::field;
 use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_text::regex::Lazy;
 use l7r_text::shape::{blank, blank_heredocs, quoted_spans, DELIMITER};
-use l7r_tree_walk::tree::walk;
+use l7r_text::spelled::{before, program_of, WRAPPER_WORDS};
+use l7r_tree_walk::tree::{walk, walk_judged};
 
 // PROCESS: HOUSE_STYLE_CORRECTED.corrected_not_refused
 pub const GUARD: Guard = Guard {
@@ -33,7 +34,6 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-const SEARCHERS: &str = "grep|egrep|fgrep|rg|ack|ag|ripgrep";
 const DASHES: &str = "\u{2014}\u{2013}";
 const EM: &str = "\u{2014}";
 const EN: &str = "\u{2013}";
@@ -98,28 +98,26 @@ pub fn has_mark(text: &str) -> bool {
     marks(text).next().is_some()
 }
 
-// git by its name however it is spelled, with a closing quote: `\git grep` and `$(/usr/bin/git grep ...)` are searches too, and
-// their patterns must not be corrected.
+// git by its name however it is spelled, with a closing quote, and its own options: `\git grep`, `$(/usr/bin/git grep ...)` and
+// `git -C <dir> grep` are searches too, and their patterns must not be corrected.
 // PROCESS: HOUSE_STYLE_CORRECTED.names_left
-static GIT: LazyLock<String> =
-    LazyLock::new(|| format!(r#"{}git\b["']?"#, l7r_text::spelled::before("git")));
-static LEAD: LazyLock<Regex> = LazyLock::new(|| {
-    re(&format!(
-        r"^(?:\s+|!|\(|\{{|\$\(|`|(?:then|do|else|elif|if|while|until|time|sudo|command|env|nohup)\b|{}|[A-Za-z_][A-Za-z0-9_]*=\S*|xargs(?:\s+-\S+)*\b)+",
-        *GIT
-    ))
+static GIT: LazyLock<String> = LazyLock::new(|| {
+    format!(
+        r#"{}git\b["']?(?:\s+(?:-[Cc]|--git-dir|--work-tree|--namespace)\s+(?:"[^"\n]*"|'[^'\n]*'|\S+)|\s+-\S+)*"#,
+        before("git")
+    )
 });
 // PROCESS: HOUSE_STYLE_CORRECTED.names_left
 // Each is built only for a command holding what every match of it holds: the search in `$(...)` alone took 28.7 ms
 // to build, unoptimized (measured 2026-12-25, a probe timing each build, 491 T78).
-static HELD_SHAPES: [Lazy; 6] = [
+static HELD_SHAPES: [Lazy; 7] = [
     Lazy::new(
         |c| c.contains("$("),
         || {
             re(&format!(
-                r"\$\(\s*(?:{}|{}\s+)*(?:{SEARCHERS})\b[^)]*\)",
-                l7r_text::spelled::WRAPPER_WORDS,
-                *GIT
+                r"\$\(\s*(?:{WRAPPER_WORDS}|{}\s+)*(?:{})\b[^)]*\)",
+                *GIT,
+                SEARCHERS.join("|")
             ))
         },
     ),
@@ -145,6 +143,11 @@ static HELD_SHAPES: [Lazy; 6] = [
         |c| c.contains(['\'', '"']),
         || re(r#"(['"])[\w\\.?*+()\[\]{}|-]{1,40}\1"#),
     ),
+    // a quotation opened and not closed on its line: a page's edit often carries only the first part of one
+    Lazy::new(
+        |c| c.contains(['\u{300c}', '\u{300e}', '\u{201c}']),
+        || re("(?m)[\u{300c}\u{300e}\u{201c}][^\u{300d}\u{300f}\u{201d}\\n]*$"),
+    ),
 ];
 // A Python `re` call up to the opening quote of its pattern argument. The argument itself is read by a scan (`re_call_patterns`),
 // because a pattern that matches a quoted string backtracks: on a quote that nothing closes, followed by a long run of escapes, it
@@ -157,22 +160,27 @@ static RE_CALL: Lazy = Lazy::new(
         )
     },
 );
+static TOKEN: LazyLock<Regex> = LazyLock::new(|| re(r"\S+"));
 static SEPARATOR: LazyLock<Regex> = LazyLock::new(|| re(r"&&|\|\||;|\||\n"));
-static SED_EXEC: LazyLock<Regex> = LazyLock::new(|| re(r"-exec\s+sed\b"));
 static HEREDOC_TO: Lazy = Lazy::new(
     |c| c.contains("<<"),
     || {
         re(&format!(
-            r#"(?:\b(?:cat|tee)\s+(?:-a\s+)?(?:>>?\s*)?(?P<p1>/\S+)\s*<<-?\s*['"\\]?(?P<t1>{DELIMITER})['"]?|\bcat\s*<<-?\s*['"\\]?(?P<t2>{DELIMITER})['"]?\s*>>?\s*(?P<p2>/\S+))[^\n]*\n"#
+            r#"(?:\b(?:cat|tee)\s+(?:-a\s+)?(?:>>?\s*)?(?P<p1>[^\s<>|;&]+)\s*<<-?\s*['"\\]?(?P<t1>{DELIMITER})['"]?|\bcat\s*<<-?\s*['"\\]?(?P<t2>{DELIMITER})['"]?\s*>>?\s*(?P<p2>[^\s<>|;&]+))[^\n]*\n"#
         ))
     },
 );
 // A name is a file, never a directory on the way to one: in `/tmp/t42/run.py8Q/diagram/...` the letters `.py` are part of a
 // temporary directory's random name, and reading `/tmp/t42/run.py` as the file would judge a write to the project as one outside it.
 // The extension takes the word characters after it (`.jsonl`, `.pyc`), so that a longer extension is still read as a file's.
+// The kinds are the text a session writes in this project. A `.log` or an `.out` is left out: it is a program's own output and, in a
+// Python program, as often a call (`math.log`) as a file. `mk` takes no letter after it, or `os.mkdir` would be one.
 // PROCESS: HOUSE_STYLE_CORRECTED.outside_left
-static NAMED_PATH: LazyLock<Regex> =
-    LazyLock::new(|| re(r"[\w./-]+\.(?:md|py|sh|toml|json)\w*(?![\w/])"));
+static NAMED_PATH: LazyLock<Regex> = LazyLock::new(|| {
+    re(
+        r"[\w./-]+\.(?:(?:md|py|sh|toml|json|rs|tsv|html|txt|csv|css|js|svg|ya?ml|jinja)\w*|mk)(?![\w/])|[\w./-]*\bMakefile\b",
+    )
+});
 // PROCESS: HOUSE_STYLE_CORRECTED.rule_files_exempt
 static EXEMPT: LazyLock<Regex> = LazyLock::new(|| {
     re(
@@ -225,6 +233,38 @@ fn cased(src: &str, dst: &str) -> String {
     dst.to_owned()
 }
 
+// What ends a line.
+const BREAKS: [char; 7] = [
+    '\n', '\r', '\u{b}', '\u{c}', '\u{85}', '\u{2028}', '\u{2029}',
+];
+
+// A space within a line. The separators U+001C to U+001F count as one, though Rust's own reading leaves them out.
+fn inline_space(c: char) -> bool {
+    (c.is_whitespace() || ('\u{1c}'..='\u{1f}').contains(&c)) && !BREAKS.contains(&c)
+}
+
+// `text` with each `dash` a hyphen between single spaces, whatever spaces stood around it. At a line's edge the line break stays, and
+// the line's indentation: taking the break would join two lines, and in a command run the second as part of the first.
+// PROCESS: HOUSE_STYLE_CORRECTED.hyphens_only
+fn hyphenated(text: &str, dash: &str) -> String {
+    let mut parts = text.split(dash);
+    let mut out = parts.next().unwrap_or_default().to_owned();
+    for part in parts {
+        let kept = out.trim_end_matches(inline_space).len();
+        if !out[..kept].ends_with(BREAKS) {
+            out.truncate(kept);
+            out.push(' ');
+        }
+        out.push('-');
+        let rest = part.trim_start_matches(inline_space);
+        if !rest.starts_with(BREAKS) {
+            out.push(' ');
+        }
+        out.push_str(rest);
+    }
+    out
+}
+
 // The mechanical corrections on text with no span held out: a dash to a hyphen, the table, case kept.
 // PROCESS: HOUSE_STYLE_CORRECTED.hyphens_only
 // PROCESS: HOUSE_STYLE_CORRECTED.american_spellings
@@ -232,12 +272,7 @@ fn correct_plain(text: &str) -> (String, Vec<String>) {
     let (mut text, mut notes) = (text.to_owned(), Vec::new());
     for (dash, name) in [(EM, "em-dash"), (EN, "en-dash")] {
         if text.contains(dash) {
-            // the separators U+001C to U+001F count as space around a dash too, and the regex crate's `\s` leaves them out
-            text = sub_all(
-                &re(&format!(r"[\s\x1c-\x1f]*{dash}[\s\x1c-\x1f]*")),
-                &text,
-                &|_| " - ".to_owned(),
-            );
+            text = hyphenated(&text, dash);
             notes.push(format!("{name} -> hyphen"));
         }
     }
@@ -361,7 +396,9 @@ fn masked(cmd: &str) -> String {
 
 fn split_segments(cmd: &str) -> Vec<(usize, usize)> {
     let (mut out, mut start) = (Vec::new(), 0);
-    for m in SEPARATOR.find_iter(&masked(cmd)).map_while(Result::ok) {
+    // a line continued by a backslash is one line
+    let joined = masked(cmd).replace("\\\n", "  ");
+    for m in SEPARATOR.find_iter(&joined).map_while(Result::ok) {
         out.push((start, m.start()));
         start = m.end();
     }
@@ -369,20 +406,37 @@ fn split_segments(cmd: &str) -> Vec<(usize, usize)> {
     out
 }
 
-// The program a segment runs, past whatever stands in front of it.
-fn head(text: &str) -> &str {
-    let lead = LEAD.find(text).ok().flatten().map_or(0, |m| m.end());
-    let rest = if lead > 0 {
-        &text[lead..]
-    } else {
-        text.trim_start()
-    };
-    rest.split_whitespace()
-        .next()
-        .unwrap_or("")
-        .rsplit('/')
-        .next()
-        .unwrap_or("")
+// What opens a command with no space after it: a subshell, a group, a `$(...)`, a backtick or a `!`.
+const GLUED: [&str; 5] = ["$(", "(", "`", "!", "{"];
+
+// A segment's words from its command on, past the brackets and shell words that open it. A quoted string is one word, its spaces
+// with it, and the backslash that continues a line is none.
+fn command_words(seg: &str) -> Vec<&str> {
+    let quotes: Vec<_> = quoted_spans(seg)
+        .into_iter()
+        .map(|(at, end)| (at + 1, end))
+        .collect();
+    let solid = blank(seg, &quotes, 'x');
+    let mut words: Vec<&str> = TOKEN
+        .find_iter(&solid)
+        .map_while(Result::ok)
+        .map(|m| &seg[m.start()..m.end()])
+        .filter(|w| *w != "\\")
+        .collect();
+    loop {
+        words.drain(..program_at(&words));
+        let Some(bare) = words
+            .first()
+            .and_then(|w| GLUED.iter().find_map(|g| w.strip_prefix(g)))
+        else {
+            return words;
+        };
+        if bare.is_empty() {
+            words.remove(0);
+        } else {
+            words[0] = bare;
+        }
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -393,19 +447,31 @@ enum Kind {
 
 type Held = (usize, usize, Kind);
 
+// The GM's setting notes, and a request file under its older name.
+fn gm_notes(path: &str) -> bool {
+    path.contains("/host-l7r-repo") || path.ends_with("l7r.md") || path.contains("gm-request.md")
+}
+
+// Whether the guard leaves `path` unread: the GM's notes, a fixture, a file that must quote the rule.
+// PROCESS: HOUSE_STYLE_CORRECTED.rule_files_exempt
+fn unread(path: &str) -> bool {
+    gm_notes(path) || format!("/{path}").contains("/tests/hooks/fixtures/") || found(&EXEMPT, path)
+}
+
 // PROCESS: HOUSE_STYLE_CORRECTED.outside_left
 fn outside(path: &str) -> bool {
     path.starts_with("/tmp/") || path.contains("/.claude/projects/")
 }
 
-// The body of each heredoc whose file lands outside the project, held whole: a reply recorded there is a quotation.
+// The body of each heredoc held whole: one whose file lands outside the project, since a reply recorded there is a quotation, and one
+// that writes a file the guard leaves unread, beside another write that it corrects.
 // PROCESS: HOUSE_STYLE_CORRECTED.names_left
-fn outside_heredocs(cmd: &str) -> Vec<Held> {
+fn held_heredocs(cmd: &str) -> Vec<Held> {
     let mut out = Vec::new();
     for m in HEREDOC_TO.captures_iter(cmd).map_while(Result::ok) {
         let named = |a: &str, b: &str| m.name(a).or_else(|| m.name(b)).map_or("", |g| g.as_str());
         let (path, tag) = (named("p1", "p2"), named("t1", "t2"));
-        if !outside(path) {
+        if !outside(path) && !unread(path) {
             continue;
         }
         let from = m.get(0).map_or(0, |g| g.end());
@@ -421,13 +487,12 @@ fn outside_heredocs(cmd: &str) -> Vec<Held> {
 // PROCESS: HOUSE_STYLE_CORRECTED.names_left
 // PROCESS: HOUSE_STYLE_CORRECTED.fix_warned
 fn held_ranges(cmd: &str) -> Vec<Held> {
-    let mut held = outside_heredocs(cmd);
+    let mut held = held_heredocs(cmd);
     for (a, b) in split_segments(cmd) {
-        let seg = &cmd[a..b];
-        let program = head(seg);
-        if program == "sed" || found(&SED_EXEC, seg) {
+        let words = command_words(&cmd[a..b]);
+        if runs(&words, "sed") {
             held.push((a, b, Kind::Warn));
-        } else if SEARCHERS.split('|').any(|s| s == program) {
+        } else if searches(&words) {
             held.push((a, b, Kind::Mention));
         }
     }
@@ -570,6 +635,28 @@ fn lands_outside(cmd: &str, is_bash: bool, start: Option<&str>, path: &str) -> b
     !judged.is_empty() && judged.iter().all(|p| p.as_deref().is_some_and(outside))
 }
 
+// The files a command writes, by which it is exempt or not: those the walk places, and those it may write by their names. A Python program's files are the ones the command names, since the walk
+// places it only where the shell stands; so are those of a write the walk cannot resolve, and of a command with none it knows. A
+// `git` or a `make` run beside a write names no file of its own and is passed over.
+// PROCESS: HOUSE_STYLE_CORRECTED.rule_files_exempt
+fn written(cmd: &str, start: Option<&str>, names: &[String]) -> (Vec<String>, Vec<String>) {
+    let home = std::env::var("HOME").unwrap_or_default();
+    let targets = walk_judged(cmd, start, &home, &home).targets;
+    let (mut files, mut by_name) = (Vec::new(), targets.is_empty());
+    for t in targets {
+        let program = program_of(&t.head);
+        if !t.redirect && ["git", "make"].contains(&program) {
+            continue;
+        }
+        match t.path {
+            Some(path) if t.redirect || !program.starts_with("python") => files.push(path),
+            _ => by_name = true,
+        }
+    }
+    let maybe = if by_name { names.to_vec() } else { Vec::new() };
+    (files, maybe)
+}
+
 // PROCESS: HOUSE_STYLE_CORRECTED.bash_corrected
 fn bash_report(input: &Value, cmd: &str, hits: &[String], gm: bool) -> Report {
     let (new_cmd, notes, warned) = if gm {
@@ -656,18 +743,20 @@ pub(crate) fn report(event: &Event) -> Report {
             .map(|k| field(input, k))
             .collect::<String>()
     };
-    if body.is_empty()
-        || path.contains("/host-l7r-repo")
-        || path.ends_with("l7r.md")
-        || path.contains("gm-request.md")
-    {
+    if body.is_empty() {
         return Report::Silent;
     }
     let start = Some(field(&event.input, "cwd")).filter(|c| !c.is_empty());
-    if lands_outside(cmd, is_bash, start, &path)
-        || format!("/{path}").contains("/tests/hooks/fixtures/")
-        || found(&EXEMPT, &path)
-    {
+    if lands_outside(cmd, is_bash, start, &path) {
+        return Report::Silent;
+    }
+    let (placed, maybe) = if is_bash {
+        written(cmd, start, &names)
+    } else {
+        (vec![path.clone()], Vec::new())
+    };
+    let files = placed.iter().chain(&maybe);
+    if files.clone().any(|f| unread(f)) && files.clone().all(|f| unread(f) || outside(f)) {
         return Report::Silent;
     }
     let body = sub_all(&SOURCE_BLOCK, &body, &|_| " ".to_owned());
@@ -677,7 +766,9 @@ pub(crate) fn report(event: &Event) -> Report {
     if hits.is_empty() {
         return Report::Silent;
     }
-    let gm = found(&GM_REQUEST, &path) || path.contains("gm-request.md");
+    let gm_in = |files: &[String]| files.iter().any(|f| found(&GM_REQUEST, f) || gm_notes(f));
+    // a command that only names the GM's writing mostly reads it, so it counts only where the command holds a word to correct
+    let gm = gm_in(&placed) || (gm_in(&maybe) && !plan(cmd, &SPAN).1.is_empty());
     if is_bash {
         return bash_report(input, cmd, &hits, gm);
     }

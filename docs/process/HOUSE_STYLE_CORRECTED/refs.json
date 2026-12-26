@@ -107,6 +107,10 @@
     },
     {
       "file": "rust/guard/shared/hooks/src/guards/house_style_hooks.rs",
+      "citation": "// PROCESS: HOUSE_STYLE_CORRECTED.hyphens_only"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/house_style_hooks.rs",
       "citation": "// PROCESS: HOUSE_STYLE_CORRECTED.names_left"
     },
     {
@@ -136,6 +140,14 @@
     {
       "file": "rust/guard/shared/hooks/src/guards/house_style_hooks.rs",
       "citation": "// PROCESS: HOUSE_STYLE_CORRECTED.quotations_held"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/house_style_hooks.rs",
+      "citation": "// PROCESS: HOUSE_STYLE_CORRECTED.rule_files_exempt"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/house_style_hooks.rs",
+      "citation": "// PROCESS: HOUSE_STYLE_CORRECTED.rule_files_exempt"
     },
     {
       "file": "rust/guard/shared/hooks/src/guards/house_style_hooks.rs",

@@ -64,6 +64,7 @@ fn a_command_is_corrected_where_it_writes_and_left_where_it_names() {
         format!("echo 'the token `{WORD}` is named' >> a.md"),
         format!("python3 - <<'PY'\nWORDS = {{'{WORD}', 'beta'}}\nPY"),
         format!("python3 - <<'PY'\nparts = re.split(r'a {EM} b', t)\nPY"),
+        format!("python3 - <<'PY'\ns = s.replace(a, '\u{300c}his own,{EM} an {WORD}')\nPY"),
     ] {
         assert!(run(&named).1.is_empty(), "{named}");
     }
@@ -122,6 +123,15 @@ fn a_heredoc_landing_outside_the_project_is_held_whole() {
         let body = |word: &str| format!("cat > a.md <<{opener}\nit\ngrep the {word}\n{end}");
         assert_eq!(run(&body(WORD)).0, body(WORD_FIXED));
     }
+    // ...a home typed with its `~` too
+    let home = c.replace("/tmp/r.txt", "~/.claude/projects/p/memory/a.md");
+    assert_eq!(
+        run(&home).0,
+        home.replace(
+            &format!("echo the {WORD}"),
+            &format!("echo the {WORD_FIXED}")
+        )
+    );
     let unclosed = format!("cat <<'EOF' > /tmp/r.txt\nthe {WORD}");
     assert!(run(&unclosed).1.is_empty());
     let project = format!("cat > /repo/a.md <<'EOF'\nthe {WORD}\nEOF");
@@ -328,6 +338,7 @@ fn a_held_shape_is_built_only_for_a_command_that_could_hold_it() {
         "'\u{2013}'",
         "a/b.md",
         "'x'",
+        "\u{300c}x",
     ];
     for (shape, text) in super::HELD_SHAPES.iter().zip(holding) {
         assert!(shape.on("echo x").is_none(), "{text}");
@@ -588,4 +599,132 @@ fn a_notebook_cell_is_corrected_as_an_edit_is() {
         Some(format!("the {WORD_FIXED} - `{WORD}`"))
     );
     assert_eq!(report(&cell("/tmp/a.ipynb", WORD)), Report::Silent);
+}
+
+// Catches a dash at a line's edge joining its line to the next, in a text and in a command, where the next line would run as the
+// first one's words.
+#[test]
+fn a_dash_at_a_line_s_edge_keeps_the_line_break() {
+    // Asserts HOUSE_STYLE_CORRECTED.hyphens_only.
+    for (typed, wanted) in [
+        ("one \u{2014}\ntwo", "one -\ntwo"),
+        ("one\u{2014} \r\ntwo", "one -\r\ntwo"),
+        ("one\n\u{2014} two", "one\n- two"),
+        ("one\n    \u{2013}two", "one\n    - two"),
+        ("one\n\u{2014}\ntwo", "one\n-\ntwo"),
+        ("one \u{2014} two\u{2013}three", "one - two - three"),
+        ("\u{2014} two", " - two"),
+    ] {
+        assert_eq!(super::americanize(typed), wanted, "{typed:?}");
+    }
+    assert_eq!(
+        run(&format!("echo done {EM}\ntouch a.md")).0,
+        "echo done -\ntouch a.md"
+    );
+}
+
+// Catches a search or a `sed` behind a program's own options read as another program, so that its words are corrected with the write
+// beside it. Each holds two words, since a one-word string is held by its shape whatever runs it.
+#[test]
+fn a_search_and_a_sed_are_held_whatever_options_stand_before_them() {
+    // Asserts HOUSE_STYLE_CORRECTED.names_left.
+    // Asserts HOUSE_STYLE_CORRECTED.fix_warned.
+    let write = format!("echo the {WORD} >> b.md");
+    let fixed = format!("echo the {WORD_FIXED} >> b.md");
+    for search in [
+        "git -C /diagram grep -n",
+        "git -c 'a.b=c d' --no-pager grep",
+        "git --git-dir /x/.git grep",
+        "ls | xargs -n 1 grep",
+        "ls | xargs --max-args 1 -I {} grep",
+        "timeout 5 nice -n 5 rg",
+        "find . -type f -exec grep",
+        "if ! grep",
+        "(cd x; grep",
+        "{ grep",
+        "(grep",
+        "grep -n \\\n ",
+        "echo x; for f in a; do ugrep",
+    ] {
+        let cmd = format!("{search} \"the {WORD}\" a.md; {write}");
+        let (got, _, warned) = run(&cmd);
+        assert_eq!(got, format!("{search} \"the {WORD}\" a.md; {fixed}"));
+        assert!(warned.is_empty(), "{search}");
+    }
+    let inner = format!("n=$(git -C /diagram grep -c \"the {WORD}\" a.md); {write}");
+    assert_eq!(run(&inner).0, inner.replace(&write, &fixed));
+    for sed in [
+        "ls | xargs -n 1 sed -i",
+        "ls | xargs -d '\\n' -P 4 sed -i",
+        "find . -execdir /usr/bin/sed -i",
+        "sudo -u x sed -i",
+    ] {
+        let cmd = format!("{sed} \"s/the {WORD} of/the hue of/\" a.md");
+        assert_eq!(run(&cmd), (cmd.clone(), vec![], vec![WORD.to_owned()]));
+    }
+    // ...and another program behind the same options is corrected
+    let other = format!("ls | xargs -n 1 echo \"the {WORD}\"");
+    assert_eq!(run(&other).1.len(), 1);
+}
+
+// Catches the exemption asked of a file the command only names: a rule file read beside a write to the project let the write pass,
+// and a rule file written whose name the reader of names did not know was corrected.
+#[test]
+fn a_command_is_exempt_by_the_file_it_writes() {
+    // Asserts HOUSE_STYLE_CORRECTED.rule_files_exempt.
+    // Asserts HOUSE_STYLE_CORRECTED.bash_corrected.
+    let rules = "rust/gate/crates/checks/src/checks/house_style_delta.rs";
+    let of = |cmd: &str| report(&bash(cmd));
+    for corrected in [
+        format!("echo the {WORD} >> docs/a.md; cat /diagram/CLAUDE.md"),
+        format!("echo the {WORD} >> docs/a.md; cat /host-l7r-repo/x.md"),
+        format!("python3 - <<'PY'\na = open('CLAUDE.md').read()\nopen('docs/a.md', 'w').write('the {WORD}')\nPY"),
+        format!("python3 - <<'PY'\na = open('CLAUDE.md').read()\nopen('research/a.html', 'w').write('the {WORD}')\nPY"),
+        format!("git commit -m 'the {WORD} in CLAUDE.md'"),
+        format!("echo the {WORD} >> docs/a.md; cat specs/100-x/request.md"),
+    ] {
+        assert!(matches!(of(&corrected), Report::Corrected(..)), "{corrected}");
+    }
+    // ...and whatever kind of text file the program writes beside the rule file it reads
+    for written in ["a/x.mk", "Makefile", "docs/a.svg", "a.jinja"] {
+        let program = format!("python3 - <<'PY'\na = open('CLAUDE.md').read()\nopen('{written}', 'w').write('the {WORD}')\nPY");
+        assert!(matches!(of(&program), Report::Corrected(..)), "{written}");
+    }
+    for unread in [
+        format!("python3 - <<'PY'\nos.mkdir('x'); y = math.log(2)\nopen('CLAUDE.md', 'w').write('the {WORD}')\nPY"),
+        format!("cat > {rules} <<'EOF'\nthe {WORD}\nEOF"),
+        format!("echo the {WORD} >> CLAUDE.md; cat docs/a.md; git add -A; make quick"),
+        format!("echo the {WORD} | tee CLAUDE.md > /tmp/a.txt"),
+        format!("python3 - <<'PY'\nopen('{rules}', 'w').write('the {WORD}')\nPY"),
+        format!("echo the {WORD} >> /host-l7r-repo/x.md"),
+        format!("echo the {WORD} >> tests/hooks/fixtures/a.txt"),
+        format!("printf 'the {WORD}' CLAUDE.md"),
+    ] {
+        assert_eq!(of(&unread), Report::Silent, "{unread}");
+    }
+    // a rule file's heredoc beside a write to the project: the one held, the other corrected
+    let both = format!("cat > {rules} <<'EOF'\nthe {WORD}\nEOF\necho the {WORD} >> docs/a.md");
+    let got = updated(&of(&both), "command");
+    assert_eq!(
+        got,
+        Some(both.replace(
+            &format!("echo the {WORD}"),
+            &format!("echo the {WORD_FIXED}")
+        ))
+    );
+    // a program that names the GM's notes may be writing them, so its words stand, with a notice; a search there draws none
+    for (read, write) in [
+        ("docs/a.md", "/host-l7r-repo/l7r.md"),
+        ("notes/l7r.md", "docs/a.md"),
+    ] {
+        let program = format!("python3 - <<'PY'\na = open('{read}').read()\nopen('{write}', 'w').write('the {WORD}')\nPY");
+        assert!(matches!(of(&program), Report::Warned(_)), "{program}");
+    }
+    let search = format!(
+        "grep -niE 'people|{WORD}' /host-l7r-repo/a.md; grep -n 'x|{WORD}' docs/a.md | cut -c1-9"
+    );
+    assert_eq!(of(&search), Report::Silent);
+    // the GM's writing beside a write to the project is reported, never corrected
+    let mixed = format!("echo the {WORD} | tee docs/a.md notes/l7r.md");
+    assert!(matches!(of(&mixed), Report::Warned(_)));
 }

@@ -18,7 +18,7 @@ mod search;
 pub use edit::{edit_reason, edit_texts};
 pub use made::edited_file;
 use search::drop_mentions;
-pub use search::drop_search_segments;
+pub use search::{drop_search_segments, program_at, runs, searches, SEARCHERS};
 
 const REASON_WORDS: usize = 2;
 const REASON_CHARS: usize = 8;
