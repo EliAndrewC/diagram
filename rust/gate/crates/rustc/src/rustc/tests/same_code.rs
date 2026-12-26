@@ -1,5 +1,5 @@
 // A file whose comments alone changed keeps the time of its last compile in a builder's tree, and in any other one that holds its very
-// bytes again.
+// bytes again; one put back at the time it was saved is compiled.
 
 use std::fs::File;
 use std::path::{Path, PathBuf};
@@ -75,7 +75,7 @@ impl Pool {
         self.root.join("rust/a/src/lib.rs")
     }
 
-    // The file written `secs` ago: its time.
+    // The file put in place with a time `secs` ago, as `tar` or `cp -p` does: its time.
     fn put(&self, text: &str, secs: u64) -> SystemTime {
         std::fs::write(self.lib(), text).unwrap();
         assert!(give(&self.lib(), ago(secs)));
@@ -91,9 +91,19 @@ impl Pool {
         let found = std::cell::Cell::new(None);
         around(&self.world, cmd, &|| {
             found.set(Some(self.at()));
+            // a build outlasts a tick of the file system's clock, by which the record closes
+            std::thread::sleep(Duration::from_millis(20));
             reply(0)
         });
         found.get().unwrap()
+    }
+
+    // A run of `cmd` that compiles the file: its new time.
+    fn anew(&self, cmd: &str) -> SystemTime {
+        let began = SystemTime::now();
+        let found = self.run(cmd);
+        assert!(found >= began, "{cmd}: an old time");
+        found
     }
 
     // A unit cargo began at `at`, in the profile `dir`.
@@ -116,14 +126,14 @@ fn a_change_of_comments_keeps_the_time_and_one_of_code_does_not() {
         pool.put(text, 50);
         assert_eq!(pool.run("test"), first, "{text}");
     }
-    let other = pool.put(OTHER, 40);
-    assert_eq!(pool.run("check"), other);
+    pool.put(OTHER, 40);
+    let other = pool.anew("check");
     // a comment of code git holds no copy of
     pool.put("// said\nfn g() {}\n", 35);
     assert_eq!(pool.run("test"), other);
     // the code of before is a change again, though the tree held it once
-    let back = pool.put(CODE, 30);
-    assert_eq!(pool.run("test"), back);
+    pool.put(CODE, 30);
+    pool.anew("test");
 }
 
 // Catches an old time given over a build of other code that no run recorded: a launcher's, a killed run's, or one still at work.
@@ -132,26 +142,26 @@ fn a_change_of_comments_keeps_the_time_and_one_of_code_does_not() {
 fn a_build_since_the_last_run_leaves_every_time_new() {
     let pool = Pool::new();
     pool.run("test");
-    let new = pool.put(REWORDED, 50);
+    pool.put(REWORDED, 50);
     pool.unit(
         "cover-joined/target/debug",
         SystemTime::now() + Duration::from_secs(9),
     );
-    assert_eq!(pool.run("test"), new);
+    pool.anew("test");
 
     let pool = Pool::new();
     pool.run("test");
-    let new = pool.put(REWORDED, 50);
+    pool.put(REWORDED, 50);
     std::fs::create_dir_all(pool.world.target.join("tool")).unwrap();
     let lock = File::create(pool.world.target.join("tool/.cargo-lock")).unwrap();
     assert!(asked(&lock, LOCK_EX | LOCK_NB).unwrap());
-    assert_eq!(pool.run("test"), new);
+    pool.anew("test");
     // the record that run closed beside a cargo at work vouches for no time either
     // let go by name: a child another test forks just now holds a copy of the handle, and a drop alone leaves the lock to it
     assert!(asked(&lock, LOCK_UN).unwrap());
     drop(lock);
-    let newer = pool.put(CODE, 40);
-    assert_eq!(pool.run("test"), newer);
+    pool.put(CODE, 40);
+    let newer = pool.anew("test");
     // and the next one's does
     pool.put(REWORDED, 30);
     assert_eq!(pool.run("test"), newer);
@@ -163,11 +173,12 @@ fn a_build_since_the_last_run_leaves_every_time_new() {
 fn an_edit_during_a_run_is_recorded_as_it_stands() {
     let pool = Pool::new();
     around(&pool.world, "test", &|| {
-        pool.put(OTHER, 20);
+        std::fs::write(pool.lib(), OTHER).unwrap();
+        std::thread::sleep(Duration::from_millis(20));
         reply(0)
     });
-    let back = pool.put(CODE, 10);
-    assert_eq!(pool.run("test"), back);
+    pool.put(CODE, 10);
+    pool.anew("test");
 }
 
 // Catches an edit made between the reading of a file and its old time, left standing under that time.
@@ -214,9 +225,8 @@ fn a_file_held_as_text_is_compiled_at_any_change() {
         let pool = Pool::new();
         std::fs::write(pool.root.join("rust/a/src/b.rs"), by).unwrap();
         let first = pool.run("test");
-        let new = pool.put(REWORDED, 50);
-        let found = pool.run("test");
-        assert_eq!(found, if held { new } else { first }, "{by}");
+        pool.put(REWORDED, 50);
+        assert_eq!(pool.run("test") != first, held, "{by}");
     }
 }
 
@@ -246,11 +256,11 @@ fn in_any_other_tree_the_same_bytes_alone_keep_their_time() {
         pool.put(CODE, 50);
         assert_eq!(pool.run(cmd), first, "{cmd}");
     }
-    let reworded = pool.put(REWORDED, 40);
-    assert_eq!(pool.run("test"), reworded);
+    pool.put(REWORDED, 40);
+    pool.anew("test");
     // what a run compiled since is what counts, though the tree held this text before
-    let back = pool.put(CODE, 30);
-    assert_eq!(pool.run("test"), back);
+    pool.put(CODE, 30);
+    pool.anew("test");
     // a red run there has no line of an older text to speak of
     assert_eq!(around(&pool.world, "test", &|| reply(1)).stderr, "");
 }
@@ -285,15 +295,80 @@ fn in_any_other_tree_a_file_compiled_in_as_text_keeps_its_time_as_well() {
 fn in_any_other_tree_a_build_since_and_a_fresh_run_leave_the_new_time() {
     let pool = Pool::lanes();
     pool.run("test");
-    let new = pool.put(CODE, 50);
+    pool.put(CODE, 50);
     pool.unit("tool/release", SystemTime::now() + Duration::from_secs(9));
-    assert_eq!(pool.run("test"), new);
+    pool.anew("test");
 
     let mut pool = Pool::lanes();
     pool.run("test");
-    let new = pool.put(CODE, 50);
+    pool.put(CODE, 50);
     pool.world.no_reuse = true;
-    assert_eq!(pool.run("test"), new);
+    pool.anew("test");
+}
+
+// Catches a file put back at the time it was saved and taken for the text last compiled: its text the record's or not, a Rust file, a new
+// one, or one a crate compiles in as text; and, once compiled, compiled again at each run.
+// Asserts BUILDER_TREES_FROM_POOL.put_back_file_compiled.
+#[test]
+fn a_file_put_back_at_an_old_time_is_compiled_once() {
+    for pool in [Pool::new(), Pool::lanes()] {
+        let files = ["rust/a/src/a.json", "rust/a/src/b.rs"].map(|f| pool.root.join(f));
+        std::fs::write(&files[0], "one\n").unwrap();
+        fakes::commit(&pool.root, "two");
+        // nothing is known of a tree no run has looked at
+        let first = pool.at();
+        assert_eq!(pool.run("test"), first);
+        // before the time last compiled at, and after it
+        for secs in [500, 5] {
+            pool.put(&format!("fn f{secs}() {{}}\n"), secs);
+            for f in &files {
+                std::fs::write(f, format!("{secs}\n")).unwrap();
+                assert!(give(f, ago(secs)));
+            }
+            let began = SystemTime::now();
+            let found = pool.anew("test");
+            assert!(files.iter().all(|f| time(f).unwrap() >= began));
+            assert_eq!(pool.run("test"), found);
+        }
+    }
+}
+
+// Catches a file put back while a run went on recorded as the text its builds read, which no later run would compile.
+// Asserts BUILDER_TREES_FROM_POOL.put_back_file_compiled.
+#[test]
+fn a_file_put_back_during_a_run_is_compiled_by_the_next() {
+    for pool in [Pool::new(), Pool::lanes()] {
+        let held = pool.root.join("rust/a/src/a.json");
+        std::fs::write(&held, "one\n").unwrap();
+        fakes::commit(&pool.root, "two");
+        pool.run("test");
+        around(&pool.world, "test", &|| {
+            pool.put(OTHER, 20);
+            std::fs::write(&held, "two\n").unwrap();
+            assert!(give(&held, ago(20)));
+            reply(0)
+        });
+        let began = SystemTime::now();
+        pool.anew("test");
+        assert!(time(&held).unwrap() >= began);
+    }
+}
+
+// Catches a file as it was written made new at each run, and so compiled again over a launcher's build of it; and one put back where the
+// record cannot say when it closed.
+// Asserts BUILDER_TREES_FROM_POOL.put_back_file_compiled.
+#[test]
+fn a_file_at_the_time_of_its_writing_keeps_it() {
+    for pool in [Pool::new(), Pool::lanes()] {
+        // a unit begun after the record closes leaves it with no time
+        pool.unit("debug", SystemTime::now() + Duration::from_secs(9));
+        pool.run("test");
+        std::fs::write(pool.lib(), OTHER).unwrap();
+        let written = pool.at();
+        assert_eq!(pool.run("test"), written);
+        pool.put(CODE, 50);
+        pool.anew("test");
+    }
 }
 
 // Catches a launcher that runs a program of other code: its stamp, written since the record, is newer than a file given its old time,

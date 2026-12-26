@@ -92,3 +92,6 @@ commands make, hand out and remove the trees, and a guard refuses the hand forms
   that was 9.3 of promotion's 191 build minutes. The same bytes make the same program and hold the same lines, so the GM's allowance for those
   trees stands: a comment changed there still compiles. The launchers' stamps written since the last run are removed first, in a builder's
   tree too: one would vouch for a kept program over a file given its older time.
+- **`put_back_file_compiled`: a text put back at the time it was saved looks built.** On 2026-12-26 a file put back so stayed red on the text it
+  had replaced, through `make builder-checks`, a touch and a fresh run, until an edit: cargo saw a time older than its build, and the record
+  then vouched for a text nothing had compiled. The file system's own time of a file's last change, which no command sets, tells such a time.

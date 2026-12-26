@@ -16,16 +16,22 @@
 //
 // EVERY OTHER TREE GIVES AN OLD TIME TO THE SAME BYTES ALONE (S1277), a comment's change compiling there as ever: promotion takes its tree
 // from one batch to `origin/main` and on to the next, and git writes each file on the way, so a file that comes back as it was built has
-// a new time and compiles every crate above it. There the record holds the files compiled in as text too, which the same bytes cannot
+// a new time and compiles every crate above it. The files compiled in as text are among them, which the same bytes cannot
 // mislead. Whose a tree is, `builder_pool::read` says.
 //
 // A LAUNCHER'S STAMP written since the record says its kept program matches sources no newer than it (`scripts/hooks/lib/tool-source.sh`).
 // A file given an older time would be believed to match, so those stamps go first, and the launcher compares again.
-// PROCESS: BUILDER_TREES_FROM_POOL.comments_compile_nothing, BUILDER_TREES_FROM_POOL.same_bytes_keep_time
+//
+// A FILE PUT BACK WITH THE TIME IT WAS SAVED AT (`tar`, `cp -p`, `mv`) IS GIVEN A NEW ONE (S1874). It stands under a time from before the
+// last build, so cargo would take the crate as built and test the text that is gone; and the record, written as that run closed, would
+// then vouch for the text no build had read, against a touch and a fresh run alike. So before anything is built, in every tree, a file
+// that is not the one the record knows and whose time is no time of its writing (`set_back`) is made new.
+// PROCESS: BUILDER_TREES_FROM_POOL.comments_compile_nothing, BUILDER_TREES_FROM_POOL.same_bytes_keep_time, BUILDER_TREES_FROM_POOL.put_back_file_compiled
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::fs::{metadata, read_dir, read_to_string, File};
+use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -47,6 +53,10 @@ const MADE: [&str; 5] = ["deps", "incremental", "build", "examples", "l7r-alone"
 // How far below the build directory a profile stands at the most: `cover-joined/target/debug`.
 // PROCESS: NONE
 const DEEP: usize = 3;
+// How long after its writing a file's time may be set, or its name given, and still be the time it was written: an editor writes a file
+// beside the old one and renames it. No build ends and a file comes back within it.
+// PROCESS: GUESS
+const WRITING: Duration = Duration::from_secs(1);
 // How many files a red run names before it counts the rest.
 // PROCESS: GUESS
 const NAMED: usize = 5;
@@ -81,18 +91,20 @@ struct Seen {
     code: Option<String>,
 }
 
-// Which files of a tree a record holds, and by what one may have its old time back.
+// By what a file may have its old time back.
 #[derive(Clone, Copy, PartialEq)]
 enum Whose {
-    // A builder's: its Rust files, by their code.
+    // A builder's: a Rust file, by its code.
     Builder,
-    // Any other: all its crates are made of, by their bytes.
+    // Any other: whatever its crates are made of, by its bytes.
     Other,
 }
 
 // What the last run found of a tree's files, and when it closed: never, where a cargo was at work as it did.
 #[derive(Default)]
 struct Record {
+    // Whether a run wrote one here.
+    kept: bool,
     closed: Option<SystemTime>,
     files: BTreeMap<String, Seen>,
 }
@@ -124,6 +136,7 @@ impl Record {
             Some((w.next()?.to_owned(), Seen { at, id, code }))
         };
         Self {
+            kept: !text.is_empty(),
             closed: closed.and_then(|(s, n)| read(s, n)),
             files: lines.filter_map(entry).collect(),
         }
@@ -131,8 +144,8 @@ impl Record {
 
     // The files of `root` as they stand once a run in it has ended, written to `file`. What is known of a file whose time is the same is
     // kept, whatever its comments say by now: that is the text its builds read. A file written while this read it, or since it began,
-    // is left out, and so compiles.
-    fn close(&self, root: &Path, target: &Path, file: &Path, whose: Whose) -> Option<()> {
+    // is left out, and so compiles; one put back meanwhile is named with nothing known of it.
+    fn close(&self, root: &Path, target: &Path, file: &Path) -> Option<()> {
         let new = file.with_extension(format!("new-{}", std::process::id()));
         // the file system's own clock, which the units' times are read by
         std::fs::write(&new, "").ok()?;
@@ -147,11 +160,14 @@ impl Record {
         let held = indexed(root);
         let ids = content_ids(root);
         let mut before = sources(root);
-        if whose == Whose::Other {
-            before.extend(beside(root, &ids));
-        }
+        before.extend(beside(root, &ids));
         for (path, at) in before {
             let known = self.files.get(&path).filter(|s| s.at == at);
+            if known.is_none() && self.kept && set_back(&root.join(&path), at) {
+                // no file stands at this time, nor has one this id: the next run finds it moved, and its text not the one known
+                let _ = writeln!(text, "0 0  {UNSAID} {path}");
+                continue;
+            }
             // a file git does not list has no id, and its code is read
             let id = known.map(|s| &s.id).or_else(|| ids.get(&path));
             let code = match known {
@@ -339,6 +355,38 @@ fn put_back(root: &Path, target: &Path, record: &Record) {
     }
 }
 
+// Whether the file at `path` was given the time `at` well after `at`: the system's own time of the file's last change, which no command
+// can set, says so.
+fn set_back(path: &Path, at: SystemTime) -> bool {
+    metadata(path).is_ok_and(|m| {
+        let changed = Duration::new(
+            m.ctime().unsigned_abs(),
+            u32::try_from(m.ctime_nsec()).unwrap_or(0),
+        );
+        UNIX_EPOCH + changed >= at + WRITING
+    })
+}
+
+// Each file of `root` that is not as `record` knows it, and stands at a time from before the last builds, made new. A file written since,
+// at the time of its writing, is left: cargo sees it, and a build of it may stand.
+fn renew(root: &Path, record: &Record) {
+    if !record.kept {
+        return;
+    }
+    let mut paths: BTreeSet<String> = record.files.keys().cloned().collect();
+    paths.extend(sources(root).into_iter().map(|(path, _)| path));
+    for path in paths {
+        let file = root.join(&path);
+        let old = time(&file).is_some_and(|at| {
+            let known = record.files.get(&path).is_some_and(|s| s.at == at);
+            !known && (record.closed.is_some_and(|c| at < c) || set_back(&file, at))
+        });
+        if old {
+            give(&file, SystemTime::now());
+        }
+    }
+}
+
 // The file at `path`, just read as `text`, given its old time `at`. An edit made between the reading and the time would stand under an old
 // one, so a file that holds another text by then is given a new time.
 pub(in crate::rustc) fn give_back(path: &Path, at: SystemTime, text: &str) {
@@ -412,11 +460,12 @@ pub(in crate::rustc) fn around(world: &World, cmd: &str, go: &dyn Fn() -> Reply)
         (Whose::Other, _) if world.no_reuse => {}
         (Whose::Other, _) => put_back_same(root, &world.target, &record),
     }
+    renew(root, &record);
     let mut reply = go();
     if reply.code != 0 && takes == Takes::Code && whose == Whose::Builder {
         reply.stderr.push_str(&lines_said(&record.old(root)));
     }
-    let _ = record.close(root, &world.target, &file, whose);
+    let _ = record.close(root, &world.target, &file);
     reply
 }
 

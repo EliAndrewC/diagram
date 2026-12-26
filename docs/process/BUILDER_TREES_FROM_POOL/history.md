@@ -227,3 +227,10 @@
 - **Rejected**: ended at its hand-in: it writes its report after it.
 - **Taken**: `made_beside_busy`. The price is a first build of about three minutes in at most `tree-spare` trees, each kept warm after.
 - **Reopens**: a tree so made dropped and made again within a day (a GUESS), or builds slower with the spare trees all at work.
+
+## A file put back with its old time: made new, or its text compared (2026-12-26, standalone S1874)
+
+- **Rejected**: its text against the record's: an ordinary edit differs too, and would compile again after a launcher's build.
+- **Taken**: `put_back_file_compiled`, by the time: older than the record's close, or a second (a GUESS) before the system's own time of its change.
+  Not seen: a file put back at the very time the record knows, after a build no run recorded.
+- **Reopens**: a tree found testing a text that is gone, or crates compiled for files a handout only gave their times back.
