@@ -46,6 +46,10 @@
       "why": "which batches and changes the command can take at all, the live runner, and the log; not the ruling it needs"
     },
     {
+      "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/asked/tests.rs",
+      "why": "how the run carries out an ask already made, once a change; that only a ruling makes one is make lane-eject's (rust/gate/crates/lane_batch/src/eject_ask/tests.rs)"
+    },
+    {
       "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/recheck/step/tests.rs",
       "why": "how the tree is put back after a failed checkout"
     },

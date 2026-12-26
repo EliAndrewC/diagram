@@ -91,7 +91,6 @@
     {"tests": "rust/gate/crates/land_run/src/tests/unfinished.rs", "why": "the landing's own gate steps and carries; landing_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/land_run/src/tests/layout.rs", "why": "the landing's own gate steps and carries; landing_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/land_run/src/tests/rolled.rs", "why": "the landing's own gate steps and carries; landing_ticks_nothing is cited where a test asserts it"},
-    {"tests": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot.rs", "why": "the lane runner's batch mechanics (forming, gating, ejecting, fix-ups, resumes); the card is cited for the ticks a landing does not write, asserted where a test cites landing_ticks_nothing"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests.rs", "why": "the promotion's snapshot mechanics (freeze, bisect, eject, the review hold); promotion_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/base_lint.rs", "why": "the promotion's snapshot mechanics (freeze, bisect, eject, the review hold); promotion_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/carry.rs", "why": "the promotion's snapshot mechanics (freeze, bisect, eject, the review hold); promotion_ticks_nothing is cited where a test asserts it"},

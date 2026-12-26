@@ -179,6 +179,12 @@ fn a_placed_red_holds_its_change_out_fixed_on_top_and_staging_keeps_it() {
     let staging_before = tip(&w, "refs/heads/staging");
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
+    // `develop` frozen as one batch of its changes in the chain's order, `staging`'s later one not among them
+    let formed = &of(&w, "batch")[0];
+    assert_eq!(
+        (&formed["mode"], &formed["snapshot"], &formed["changes"]),
+        (&json!(MODE), &json!(two), &json!([one, two]))
+    );
     let ejects = of(&w, "eject");
     assert_eq!(ejects.len(), 1);
     assert_eq!(ejects[0]["change"], json!(two));
@@ -194,6 +200,12 @@ fn a_placed_red_holds_its_change_out_fixed_on_top_and_staging_keeps_it() {
     assert_eq!(landed[0]["landed"], json!([one]));
     assert_eq!(landed[0]["ejected"], json!([two]));
     assert_eq!(w.origin_holds("a.txt"), "a");
+    // the landing ticks nothing, main is held by `staging` after it, and of the done refs the landed change's alone is gone
+    assert!(w
+        .origin_holds("specs/461-x/tasks.md")
+        .starts_with("- [ ] T01 one\n- [ ] T02 two\n"));
+    assert!(w.holds_main("refs/heads/staging"));
+    assert!(!w.refs().contains("461-T01") && w.refs().contains("461-T02"));
     git(&w.clone, &["fetch", "-q", "origin"]);
     assert!(!tree_holds(&w, "origin/main", "lib/two/x.rs"));
     // staging moved forward only, the change's code still on it for the fix on top

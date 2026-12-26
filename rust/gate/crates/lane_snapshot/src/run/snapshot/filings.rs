@@ -1,4 +1,4 @@
-// A `develop` ahead of main by commits none of which is a hand-in. The snapshot's changes are hand-ins ([`super::of_snapshot`]), so
+// A `develop` ahead of main by commits none of which is a hand-in. The snapshot's changes are hand-ins ([`super::in_chain`]), so
 // a `develop` that holds only `make file-staged` commits, takings of main and session entries forms no snapshot batch, and without
 // this step the runner would go idle with main left behind. Where the snapshot holds no change for main:
 //

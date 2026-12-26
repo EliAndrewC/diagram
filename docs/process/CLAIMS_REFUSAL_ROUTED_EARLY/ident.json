@@ -92,10 +92,6 @@
       "why": "the snapshot batch's other steps; which change an owed claim holds out is asserted in snapshot/claims_owed/tests.rs"
     },
     {
-      "tests": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot.rs",
-      "why": "the snapshot batch's other steps; which change an owed claim holds out is asserted in snapshot/claims_owed/tests.rs"
-    },
-    {
       "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed/tests.rs::a_row_names_three_claims_and_counts_the_rest",
       "why": "how a held change's row is worded, not what is held"
     },

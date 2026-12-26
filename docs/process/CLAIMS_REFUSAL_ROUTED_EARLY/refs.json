@@ -282,10 +282,6 @@
       "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/tests.rs"
     },
     {
-      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
-      "name": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot.rs"
-    },
-    {
       "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/measurements/results/2026-12-25T07-38-00Z/told.tsv",
       "name": "503 T15"
     },

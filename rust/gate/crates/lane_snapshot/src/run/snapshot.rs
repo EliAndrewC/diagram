@@ -57,15 +57,14 @@
 // forms until `develop` or `origin/main` moves.
 
 use std::collections::BTreeMap;
-use std::ops::ControlFlow;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use l7r_gate_land_base::branches::{self, short, DEVELOP};
 use l7r_gate_land_carry::take_main::take_main;
 use l7r_text::builder_pool::Base;
 use serde_json::{json, Value};
 
-use super::{bring, ended_batch, fixup, git, land, named, outrun, spec_of, Asked, Attempt, Lane};
+use super::{bring, ended_batch, fixup, git, land, named, outrun, spec_of, Asked, Lane};
 
 mod alone;
 mod asked;
@@ -80,12 +79,15 @@ mod pending;
 mod recheck;
 pub(crate) mod red;
 pub(crate) mod review;
+mod rounds;
 mod rows_again;
 pub(crate) mod spent;
 mod stalled;
 use crate::lines::{MODE, REVIEW_ONLY};
 use crate::log::{self, Batch, HandIn};
+use crate::run::seam::Action;
 use crate::{batch, repairs};
+use rounds::{Do, End, Fin, Got, Rounds};
 
 // The seconds a hold may go on ending batches before it is filed as one `integrate` repair, `why` `hold`, so that a held chain is
 // never silent. The value is a guess.
@@ -155,20 +157,15 @@ fn holds(dir: &Path, tip: &str, sha: &str) -> bool {
     git(dir, &["merge-base", "--is-ancestor", sha, tip]).0 == Some(0)
 }
 
-// The snapshot's changes (step 1 of the opening comment): `hand_ins` between `origin/main` and `d` in chain order, less those
-// `on_main`, ejected by `lane` or superseded among `all`.
-fn of_snapshot(
-    dir: &Path,
-    d: &str,
+// The snapshot's changes (step 1 of the opening comment): `hand_ins` that `chain` holds, the commits between `origin/main` and the
+// snapshot in chain order, less those `on_main`, ejected by `lane` or superseded among `all`.
+fn in_chain(
+    chain: &[String],
     hand_ins: &[HandIn],
     all: &[HandIn],
     on_main: &std::collections::BTreeSet<String>,
     lane: &[Value],
 ) -> Vec<HandIn> {
-    let chain = rev_list(
-        dir,
-        &["--topo-order", "--reverse", &format!("origin/main..{d}")],
-    );
     let commits = hand_ins.iter().map(|h| h.commit.clone()).collect();
     let kept = l7r_lane::lane_log::less_ejected(commits, lane);
     let mut out: Vec<(usize, HandIn)> = hand_ins
@@ -181,15 +178,18 @@ fn of_snapshot(
     out.into_iter().map(|(_, h)| h).collect()
 }
 
+// The commits between `origin/main` and `d`, in chain order.
+fn span(dir: &Path, d: &str) -> Vec<String> {
+    let span = format!("origin/main..{d}");
+    rev_list(dir, &["--topo-order", "--reverse", &span])
+}
+
 // The commits between `origin/main` and `d`, in chain order, that an integrate repair's hand-in kept: a `done` line with
 // `repair_of`, `base` `staged` and no `handed_in`. With no `handed_in` such a commit is no change of the batch, and its hand-in
 // asked no first pass (`hand_in::integrate`) because this review reads its list of decisions. So the review has to be told of it
 // here.
 fn review_only(common: &Path, dir: &Path, d: &str) -> Vec<String> {
-    repairs_in(&crate::log::pool(common), || {
-        let span = format!("origin/main..{d}");
-        rev_list(dir, &["--topo-order", "--reverse", &span])
-    })
+    repairs_in(&crate::log::pool(common), || span(dir, d))
 }
 
 // [`review_only`] over the pool's log `pool`, the span's commits given by `chain`, which is asked only where the log holds such a
@@ -334,6 +334,37 @@ fn no_tip(hand_ins: &[HandIn], asked: &mut Asked) -> bool {
     false
 }
 
+// What may bar a batch, each asked by a function of the caller's: the quiet rule ([`quiet`]), a taking of main in flight
+// ([`main_in_flight`]), whether the runner's build is behind the tree's tool, and the check that ended the last batch on files no
+// change holds, asked of this tip first, or the new batch would end on it too.
+struct Bars<Q, T, O, A> {
+    quiet: Q,
+    taking: T,
+    outrun: O,
+    answered: A,
+}
+
+// Why no batch forms, by the first of `b` that bars it; those after it are not asked. None where a batch forms.
+fn barred(
+    b: Bars<
+        impl FnOnce() -> Option<String>,
+        impl FnOnce() -> Result<Option<String>, String>,
+        impl FnOnce() -> Result<bool, String>,
+        impl FnOnce() -> Result<Option<String>, String>,
+    >,
+) -> Result<Option<String>, String> {
+    if let Some(why) = (b.quiet)() {
+        return Ok(Some(why));
+    }
+    if let Some(why) = (b.taking)()? {
+        return Ok(Some(why));
+    }
+    if (b.outrun)()? {
+        return Ok(Some(super::MOVED.to_owned()));
+    }
+    (b.answered)()
+}
+
 // The step under the staged setting, under the caller's lock of the lane's tree (`super::step`): `develop`'s snapshot formed and
 // run where it holds a change for main; true where a batch ran.
 //
@@ -352,28 +383,26 @@ pub(super) fn step(
     };
     let read = log::read(l.common);
     let lane: &[Value] = &read;
-    let changes = of_snapshot(&coordinator, &d, hand_ins, all, on_main, lane);
+    let changes = in_chain(&span(&coordinator, &d), hand_ins, all, on_main, lane);
     // no change for main: a develop ahead of it by its own commits alone still has to reach it
     if changes.is_empty() {
         return filings::step(l, &d, lane, asked.current);
     }
-    if let Some(why) = quiet(l, lane, &d) {
-        asked.decline(why);
-        return Ok(false);
-    }
-    // a taking of main that has held the step past its bound is said, and a repair is filed where none was ([`stalled`])
-    if let Some(why) = main_in_flight(l.common, &coordinator, &d) {
-        stalled::step(l, &coordinator, &d, &why)?;
-        asked.decline(why);
-        return Ok(false);
-    }
     let id = batch::next_id(lane);
-    if outrun(l, &id, asked.current)? {
-        asked.decline(super::MOVED);
-        return Ok(false);
-    }
-    // the check that ended the last batch on files no change holds is asked of this tip first, or the new batch would end on it too
-    if let Some(why) = super::unowned::answered::waits(l, lane, &d, &changes)? {
+    let why = barred(Bars {
+        quiet: || quiet(l, lane, &d),
+        taking: || {
+            let why = main_in_flight(l.common, &coordinator, &d);
+            // a taking of main that has held the step past its bound is said, and a repair is filed where none was ([`stalled`])
+            if let Some(why) = &why {
+                stalled::step(l, &coordinator, &d, why)?;
+            }
+            Ok(why)
+        },
+        outrun: || outrun(l, &id, asked.current),
+        answered: || super::unowned::answered::waits(l, lane, &d, &changes),
+    })?;
+    if let Some(why) = why {
         asked.decline(why);
         return Ok(false);
     }
@@ -454,221 +483,127 @@ fn drop_fixup(l: &Lane, id: &str, fix: &mut fixup::Fix, dropped: bool) -> Result
     Ok(())
 }
 
-// What `todo` comes to before an attempt, `on_main` the changes of it that `origin/main` holds by now, main having moved by another
-// route while the batch was open. Those are moved to `landed` with no gate. A batch whose every change is so ends at once, its
-// `candidate` never formed and never gated, so that it ejects nothing; else `candidate` is formed over the rest, and the batch ends
-// with its line where it gives one.
-fn readied(
-    (todo, landed): (&mut Vec<HandIn>, &mut Vec<String>),
-    on_main: &std::collections::BTreeSet<String>,
-    candidate: impl FnOnce(&[HandIn]) -> Result<Option<String>, String>,
-) -> Result<ControlFlow<Option<String>>, String> {
-    let (held, rest): (Vec<HandIn>, Vec<HandIn>) =
-        todo.drain(..).partition(|h| on_main.contains(&h.commit));
-    *todo = rest;
-    landed.extend(held.into_iter().map(|h| h.commit));
-    if todo.is_empty() {
-        return Ok(ControlFlow::Break(None));
-    }
-    let line = candidate(todo)?;
-    Ok(line.map_or(ControlFlow::Continue(()), |x| ControlFlow::Break(Some(x))))
-}
-
 // Steps 1 to 3 over the snapshot `d` of batch `id`'s `changes`, each attempt on the candidate as its ref stands (formed at `d`
-// where it has none). A hold holds its changes out (b) or ends the batch (c); a red is read by [`red`].
-#[expect(
-    clippy::too_many_lines,
-    reason = "the batch's one loop: each attempt's outcome read in place, its state carried round (464 T02, T10, T12)"
-)]
+// where it has none). What each call comes to is read by [`rounds`], which says the next.
 fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
     let earlier = log::batches(&log::read(l.common))
         .into_iter()
         .rev()
         .find(|x| x.id == id)
         .map_or(Vec::new(), |x| x.lines);
-    let mut runs = earlier.iter().filter(|x| x["event"] == "run").count();
-    let mut push_failures = earlier
+    let runs = earlier.iter().filter(|x| x["event"] == "run").count();
+    let push_failures = earlier
         .iter()
         .filter(|x| x["event"] == "push" && x["failed"] == true)
         .count();
-    let mut fix = fixup::Fix::read(l, id);
+    let fix = fixup::Fix::read(l, id);
     // the commit is recorded as it arrives, while the candidate holds it, since a revert or a hold-out may move the ref before a
     // later run reads it
     fix.on_candidate(l, id)?;
-    let (mut todo, d, mut hold) = (changes.to_vec(), d.to_owned(), None::<Held>);
-    let mut landed: Vec<String> = Vec::new();
-    let (mut said, mut unowned): (Option<String>, bool) = (None, false);
-    // the findings a spent fix-up left that no ejection takes out ([`spent`]): the batch's end files them
-    let mut stuck: Option<Vec<(String, l7r_gate_reviews::reviews::tier_review::Class)>> = None;
-    let mut tree = l.coordinator_tree();
-    // the last attempt was refused, its changes ejected or held out: its rows are asked again before the next attempt
-    let mut refused = false;
-    while !todo.is_empty() && said.is_none() {
-        tree = bring(l, id)?;
-        let on_main = log::landed_on(&tree, "HEAD", &todo, &log::read(l.common));
-        let form = |rest: &[HandIn]| candidate(l, id, &tree, &d, rest);
-        if let ControlFlow::Break(line) = readied((&mut todo, &mut landed), &on_main, form)? {
-            said = line;
-            break;
+    let mut on = On {
+        l,
+        id,
+        d,
+        tree: l.coordinator_tree(),
+        fix,
+    };
+    let mut r = Rounds::new(changes, runs, push_failures);
+    let mut next = r.round();
+    let fin = loop {
+        match next {
+            Action::Do(a) => next = act(&mut on, &mut r, a).map(|got| r.took(got))?,
+            Action::End(fin) => break fin,
         }
-        let set: Vec<&HandIn> = todo.iter().collect();
-        let s = red::Snap {
-            id,
-            d: &d,
-            tree: &tree,
-        };
-        // a change asked ejected by hand goes before the gate, and the candidate is formed again without it
-        if let Some(out) = asked::eject(l, &s, &set)? {
-            drop_fixup(l, id, &mut fix, out.dropped)?;
-            todo.retain(|h| !out.gone.contains(&h.commit));
-            continue;
-        }
-        // a change whose tick waits for a fix pending elsewhere, or that still owes a claims check, is held out before an attempt
-        // is spent on it
-        if let Some((waiting, new)) = before_gate(l, id, &tree, &set)? {
-            held_out(
-                l,
-                id,
-                &tree,
-                (&mut todo, &mut fix, &mut hold),
-                &waiting,
-                new,
-            )?;
-            continue;
-        }
-        // once the first changes are out, the refusal's rows may name more: they are asked again here until they name none, so that
-        // an attempt is not spent on each
-        if std::mem::take(&mut refused) {
-            match rows_again::eject(l, &s, &set, (runs, fix.commit.as_deref()))? {
-                rows_again::Again::Clear => {}
-                rows_again::Again::Ejected(out) => {
-                    drop_fixup(l, id, &mut fix, out.dropped)?;
-                    todo.retain(|h| !out.gone.contains(&h.commit));
-                    said = out.end;
-                    refused = true;
-                    continue;
-                }
-                rows_again::Again::Waits(waiting, new) => {
-                    let batch = (&mut todo, &mut fix, &mut hold);
-                    held_out(l, id, &tree, batch, &waiting, new)?;
-                    refused = true;
-                    continue;
-                }
-            }
-        }
-        // a review still owed holds the batch open before its gate; a red one is handled as a red of the gate
-        let attempt = match review::ask(l, &s, &set, &fix, runs + 1)? {
-            review::Ask::Owed => return Ok(()),
-            review::Ask::Spent(found) => {
-                stuck = Some(found);
-                break;
-            }
-            review::Ask::Land(took) => {
-                runs += 1;
-                land(l, id, &tree, &set, (runs, false), took)?
-            }
-            review::Ask::Red(r) => {
-                runs += 1;
-                *r
-            }
-        };
-        let out = match attempt {
-            // `Again`: the ledger's row refused before the push. `Waited`: the tree's lock refused the gate, and its holder has
-            // been waited out. Either way the candidate is formed again, on main taken anew.
-            Attempt::Again | Attempt::Waited => continue,
-            Attempt::Pushed => red::Out {
-                landed: todo.iter().map(|h| h.commit.clone()).collect(),
-                ..red::Out::default()
-            },
-            Attempt::PushFailed { line, attempt } => {
-                push_failures += 1;
-                if push_failures < 2 {
-                    continue;
-                }
-                red::Out {
-                    end: Some(red::push_failed(l, &s, &set, &line, &attempt)?),
-                    ..red::Out::default()
-                }
-            }
-            // only the changes the hold names and those built on them go out; the rest run again in this batch
-            Attempt::Held {
-                waiting,
-                rows,
-                commands,
-                attempt,
-            } => {
-                let new = Held {
-                    rows,
-                    commands,
-                    changes: Vec::new(),
-                    attempt,
-                };
-                refused = true;
-                held_out(
-                    l,
-                    id,
-                    &tree,
-                    (&mut todo, &mut fix, &mut hold),
-                    &waiting,
-                    new,
-                )?;
-                continue;
-            }
-            Attempt::Refused(r, named) => {
-                refused = true;
-                red::bisect::rows::refused(l, &s, &set, &r, &named, fix.commit.as_deref())?
-            }
-            // a row on files no change holds: the batch ends, to form again on develop's next snapshot
-            Attempt::Unowned(line) => {
-                (said, unowned) = (line, true);
-                break;
-            }
-            Attempt::Red(r) => {
-                let run = red::step::Run {
-                    fix: &mut fix,
-                    runs: &mut runs,
-                };
-                match red::step::red(l, &s, &set, r, run)? {
-                    red::step::Fin::Again => continue,
-                    red::step::Fin::Wait => return Ok(()),
-                    red::step::Fin::Said(line) => {
-                        said = Some(line);
-                        break;
-                    }
-                    red::step::Fin::Out(out) => out,
-                }
-            }
-        };
-        drop_fixup(l, id, &mut fix, out.dropped)?;
-        landed.extend(out.landed.iter().cloned());
-        todo.retain(|h| !out.landed.contains(&h.commit) && !out.gone.contains(&h.commit));
-        if out.end.is_some() {
-            said = out.end;
-            break;
-        }
+    };
+    // none where the batch stays open, for its review or its fix-up
+    fin.map_or(Ok(()), |fin| ended(l, (id, d, &on.tree), changes, r, fin))
+}
+
+// What [`act`] acts on: the batch, its snapshot, the tree last brought and its fix-up.
+struct On<'a> {
+    l: &'a Lane<'a>,
+    id: &'a str,
+    d: &'a str,
+    tree: PathBuf,
+    fix: fixup::Fix,
+}
+
+// One call of a round and what it returned. It decides nothing of its own: which call comes next is [`Rounds::took`]'s.
+fn act(on: &mut On, r: &mut Rounds, a: Do) -> Result<Got, String> {
+    let (l, id, d) = (on.l, on.id, on.d);
+    if matches!(a, Do::Bring) {
+        on.tree = bring(l, id)?;
+        let held = log::landed_on(&on.tree, "HEAD", &r.todo, &log::read(l.common));
+        return Ok(Got::OnMain(held));
     }
-    if !landed.is_empty() {
-        let _ = git(&tree, &["reset", "-q", "--hard"]);
-        after_push(l, id, &tree)?;
+    let (tree, fix) = (on.tree.as_path(), &mut on.fix);
+    let set: Vec<&HandIn> = r.todo.iter().collect();
+    let s = red::Snap { id, d, tree };
+    Ok(match a {
+        Do::Bring | Do::Form => Got::Formed(candidate(l, id, tree, d, &r.todo)?),
+        Do::Asked => {
+            let out = asked::eject(l, &s, &set)?;
+            drop_fixup(l, id, fix, out.as_ref().is_some_and(|o| o.dropped))?;
+            Got::Asked(out)
+        }
+        Do::Waits => Got::Waits(before_gate(l, id, tree, &set)?),
+        Do::HoldOut(held) => {
+            let made = out::hold_out(l, id, tree, &held, fix.commit.as_deref())?;
+            drop_fixup(l, id, fix, made.dropped)?;
+            Got::HeldOut(made.built_on)
+        }
+        Do::RowsAgain => {
+            let again = rows_again::eject(l, &s, &set, (r.runs, fix.commit.as_deref()))?;
+            if let rows_again::Again::Ejected(out) = &again {
+                drop_fixup(l, id, fix, out.dropped)?;
+            }
+            Got::RowsAgain(again)
+        }
+        Do::Review => Got::Review(review::ask(l, &s, &set, fix, r.runs + 1)?),
+        Do::Land(took) => Got::Attempt(land(l, id, tree, &set, (r.runs, false), took)?),
+        Do::Refused(red, named) => {
+            let out = red::bisect::rows::refused(l, &s, &set, &red, &named, fix.commit.as_deref())?;
+            drop_fixup(l, id, fix, out.dropped)?;
+            Got::Refused(out)
+        }
+        Do::Red(red) => {
+            let runs = &mut r.runs;
+            let fin = red::step::red(l, &s, &set, red, red::step::Run { fix, runs })?;
+            if let red::step::Fin::Out(out) = &fin {
+                drop_fixup(l, id, &mut on.fix, out.dropped)?;
+            }
+            Got::Red(fin)
+        }
+        Do::PushFailed(line, attempt) => {
+            Got::PushFiled(red::push_failed(l, &s, &set, &line, &attempt)?)
+        }
+    })
+}
+
+// The end of batch `id`, over the snapshot `d` in `tree`: main taken into `staging` where the batch landed anything, its fix-up
+// closed, and the lines that [`Rounds::end`] says it writes.
+fn ended(
+    l: &Lane,
+    (id, d, tree): (&str, &str, &Path),
+    changes: &[HandIn],
+    mut r: Rounds,
+    fin: Fin,
+) -> Result<(), String> {
+    if !r.landed.is_empty() {
+        let _ = git(tree, &["reset", "-q", "--hard"]);
+        after_push(l, id, tree)?;
     }
     fixup::ended(l, id);
-    if let Some(found) = &stuck {
-        said = Some(spent::filed(l, id, (&d, &tree), changes, found)?);
-    }
-    match hold {
-        Some(h) if landed.is_empty() && said.is_none() && !unowned => {
-            ended_by_hold(l, id, &d, &tree, &h, runs)
-        }
-        // the same files refused again: only the `landed` line, since the first refusal was already said
-        _ if unowned && said.is_none() && landed.is_empty() => {
-            super::unowned::quiet_end(l, id, runs)
-        }
-        _ => {
-            ended_batch(l, id, changes, &landed, said, runs, None)?;
+    let end = r.end(fin, |found| spent::filed(l, id, (d, tree), changes, found))?;
+    match end {
+        End::Hold(h) => ended_by_hold(l, id, d, tree, &h, r.runs),
+        End::Quiet => super::unowned::quiet_end(l, id, r.runs),
+        End::Batch(said, hold) => {
+            ended_batch(l, id, changes, &r.landed, said, r.runs, None)?;
             // the changes a hold-out left are said once
             hold.map_or(Ok(()), |h| {
                 let line = out::said(
-                    (id, !landed.is_empty()),
+                    (id, !r.landed.is_empty()),
                     &h.changes,
                     &h.rows,
                     &land_said(&h.commands),
@@ -678,24 +613,6 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
             })
         }
     }
-}
-
-// The changes of `todo` at `waiting` held out of batch `id`'s candidate in `tree` with those built on them ([`out`]). `new` holds
-// the hold's rows, commands and attempt, folded into `hold` with the held changes first, so that a hold that ends the batch names a
-// change it holds and not one built on it.
-fn held_out(
-    l: &Lane,
-    id: &str,
-    tree: &Path,
-    (todo, fix, hold): (&mut Vec<HandIn>, &mut fixup::Fix, &mut Option<Held>),
-    waiting: &[usize],
-    new: Held,
-) -> Result<(), String> {
-    let stopped: Vec<String> = waiting.iter().map(|&i| todo[i].commit.clone()).collect();
-    let made = out::hold_out(l, id, tree, &stopped, fix.commit.as_deref())?;
-    drop_fixup(l, id, fix, made.dropped)?;
-    left_out(todo, hold, &stopped, &made.built_on, new);
-    Ok(())
 }
 
 // The changes at `stopped` and those `built_on` them moved from `todo` to `hold`, the `stopped` ones first; its rows, commands and

@@ -71,9 +71,14 @@ fn came_to(
     what: Ejected,
     asked: &Asked,
 ) -> Result<Out, String> {
+    let ejection = ejection_of(b);
+    came_to_by(b, &ejection, trips, what, asked)
+}
+
+// [`came_to`]'s ejection.
+fn ejection_of(b: &Bare) -> Ejection {
     let h = &hand_ins("a")[0];
-    b.handed_in(h, &[]);
-    let ejection = Ejection {
+    Ejection {
         branch: STAGING.to_owned(),
         change: h.commit.clone(),
         feature: "461-x".to_owned(),
@@ -86,7 +91,19 @@ fn came_to(
         record_red: Vec::new(),
         hold: None,
         repair: None,
-    };
+    }
+}
+
+// [`came_to`] of the ejection given.
+fn came_to_by(
+    b: &Bare,
+    ejection: &Ejection,
+    trips: &[tripwire::Trip],
+    what: Ejected,
+    asked: &Asked,
+) -> Result<Out, String> {
+    let h = &hand_ins("a")[0];
+    b.handed_in(h, &[]);
     let hold = |held: &[String]| {
         asked.held.borrow_mut().push(held.to_vec());
         Ok(HeldOut {
@@ -103,7 +120,7 @@ fn came_to(
         hold: &hold,
         ask: &ask,
     };
-    ejected_as(&b.lane(), &snap(b), h, &ejection, trips, what, &acts)
+    ejected_as(&b.lane(), &snap(b), h, ejection, trips, what, &acts)
 }
 
 // A change fixed on top is held out of the candidate, the owed line naming its repair, and the batch does not end.
@@ -131,6 +148,27 @@ fn a_change_fixed_on_top_is_held_out_and_the_batch_goes_on() {
     ] {
         assert!(said.contains(words), "{said}");
     }
+}
+
+// A change ejected on the round arbiter's ruling is held out as a red one is, its owed line naming the ruling and its words and no red.
+#[test]
+fn a_change_asked_ejected_is_said_by_its_ruling_and_never_as_a_red() {
+    let b = bare("lane-eject-ruled");
+    let ruled = Ejection {
+        why: ARBITER.to_owned(),
+        units: strings(&["continue: Eject it."]),
+        attempt: "ask:lane-1-record-gate".to_owned(),
+        ..ejection_of(&b)
+    };
+    let what = Ejected::Cannot {
+        repair: "r7".to_owned(),
+        stops: strings(&["develop holds it"]),
+    };
+    let out = came_to_by(&b, &ruled, &[], what, &Asked::default()).unwrap();
+    assert_eq!(out.gone, [sha("a"), sha("c")]);
+    let said = b.lines()[0]["line"].to_string();
+    let by = "asked ejected on the round arbiter's ruling ask:lane-1-record-gate (continue: Eject it.) on 461-x T01";
+    assert!(said.contains(by) && !said.contains("red in"), "{said}");
 }
 
 // A change pinned red before asks the round arbiter and files no repair; its stop is the change's, marked open, so the batch never

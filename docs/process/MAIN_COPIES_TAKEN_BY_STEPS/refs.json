@@ -126,10 +126,6 @@
     },
     {
       "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/ident.json",
-      "name": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot.rs"
-    },
-    {
-      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/ident.json",
       "name": "rust/guard/shared/queue/src/builder_queue/repairs/tests/staged.rs"
     },
     {

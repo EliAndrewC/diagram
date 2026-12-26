@@ -110,14 +110,6 @@
       "why": "how a hold-out makes the candidate again, its picks and its own reverts, and not what leaves with a held change"
     },
     {
-      "tests": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot/held_out.rs::a_second_filing_hold_in_the_same_run_holds_its_change_out_beside_the_first_s",
-      "why": "how a hold-out makes the candidate again, its picks and its own reverts, and not what leaves with a held change"
-    },
-    {
-      "tests": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot/held_out.rs::a_red_after_a_hold_out_is_bisected_over_the_picked_commits_and_ejects_its_change",
-      "why": "how a hold-out makes the candidate again, its picks and its own reverts, and not what leaves with a held change"
-    },
-    {
       "tests": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot/held_out.rs::a_hold_out_keeps_the_chain_before_the_held_change_and_what_its_merges_bring",
       "why": "how a hold-out makes the candidate again, its picks and its own reverts, and not what leaves with a held change"
     }

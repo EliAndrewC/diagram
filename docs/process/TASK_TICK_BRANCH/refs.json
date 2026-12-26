@@ -218,7 +218,6 @@
     "rust/gate/crates/lane_snapshot/src/run/snapshot/pending.rs",
     "rust/gate/crates/lane_snapshot/src/run/tests.rs",
     "rust/gate/crates/lane_snapshot/src/run/tests/fixup/e2e.rs",
-    "rust/gate/crates/lane_snapshot/src/run/tests/snapshot.rs",
     "rust/gate/crates/lane_snapshot/src/run/tests/world.rs",
     "rust/gate/crates/lane_tier/src/snapshot.rs",
     "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
@@ -466,10 +465,6 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/pending/tests.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -1247,10 +1242,6 @@
     },
     {
       "file": "rust/gate/crates/lane_snapshot/src/run/tests/fixup/e2e.rs",
-      "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
-    },
-    {
-      "file": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot.rs",
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
     },
     {

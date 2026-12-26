@@ -320,39 +320,54 @@ fn a_hand_in_s_base_is_its_done_line_s() {
     assert!(!read.contains_key("c-T03"));
 }
 
-// The changes main took while the batch waited are landed with no gate and the rest goes on, its candidate formed over it alone.
+// The snapshot's changes are the hand-ins its chain holds, in the chain's order and not the log's. Left out are one that main holds,
+// one ejected, one a later hand-in of its task superseded, and one that is not in the chain.
 #[test]
-fn a_batch_one_of_whose_changes_reached_main_goes_on_with_the_rest() {
-    let (mut todo, mut landed) = (hand_ins("abc"), vec![sha("e")]);
-    let formed = |line: Option<&str>| {
-        let line = line.map(str::to_owned);
-        move |rest: &[HandIn]| {
-            assert_eq!(
-                rest,
-                [&hand_ins("abc")[0..1], &hand_ins("abc")[2..]].concat()
-            );
-            Ok(line)
-        }
+fn a_snapshot_s_changes_are_the_chain_s_hand_ins_less_those_landed_ejected_or_superseded() {
+    // `b` is T02's first hand-in and `f` its second
+    let mut all = hand_ins("abcde");
+    let mut again = hand_ins("ab").remove(1);
+    again.commit = sha("f");
+    again.at = "2026-11-28T00:00:09Z".to_owned();
+    all.push(again);
+    // `x` is a filing, no hand-in's; `e` is not in the chain
+    let chain = ["d", "x", "f", "c", "b", "a"].map(sha);
+    let on_main = [sha("c")].into();
+    let of = |lane: &[Value]| -> Vec<String> {
+        let changes = in_chain(&chain, &all, &all, &on_main, lane);
+        changes.into_iter().map(|h| h.commit).collect()
     };
-    let on = [sha("b")].into();
-    let goes = readied((&mut todo, &mut landed), &on, formed(None));
-    assert_eq!(goes, Ok(ControlFlow::Continue(())));
-    assert_eq!(landed, [sha("e"), sha("b")]);
-    // a candidate that cannot be formed ends the batch with its line
-    let ends = readied((&mut todo, &mut landed), &on, formed(Some("unmerged")));
-    assert_eq!(ends, Ok(ControlFlow::Break(Some("unmerged".to_owned()))));
-    assert_eq!(landed, [sha("e"), sha("b")]);
+    assert_eq!(of(&[]), [sha("d"), sha("f"), sha("a")]);
+    let eject = json!({"event": "eject", "change": sha("d"), "repair": "r1"});
+    assert_eq!(of(&[eject]), [sha("f"), sha("a")]);
 }
 
-// Main holding every change ends the batch at once: no candidate is formed, so none is gated and nothing is ejected.
+// The first thing that bars a batch declines it, and nothing past it is asked: a runner behind its tree's tool forms none, the last
+// row's check unasked. With no bar the batch forms.
 #[test]
-fn a_batch_whose_every_change_reached_main_ends_at_once_with_no_candidate() {
-    let (mut todo, mut landed) = (hand_ins("ab"), Vec::new());
-    let on = [sha("a"), sha("b")].into();
-    let never = |_: &[HandIn]| Err("a candidate was formed".to_owned());
-    let ends = readied((&mut todo, &mut landed), &on, never);
-    assert_eq!(ends, Ok(ControlFlow::Break(None)));
-    assert_eq!(landed, [sha("a"), sha("b")]);
+fn a_batch_is_barred_by_the_first_thing_that_bars_it_and_no_later_one_is_asked() {
+    let asks = std::cell::RefCell::new(Vec::new());
+    let walk = |at: &str| {
+        let bars = |name: &'static str| {
+            asks.borrow_mut().push(name);
+            name == at
+        };
+        let why = |name: &'static str| bars(name).then(|| name.to_owned());
+        let got = barred(Bars {
+            quiet: || why("quiet"),
+            taking: || Ok(why("taking")),
+            outrun: || Ok(bars("outrun")),
+            answered: || Ok(why("answered")),
+        });
+        (got.unwrap(), asks.take())
+    };
+    let every = ["quiet", "taking", "outrun", "answered"];
+    let moved = crate::run::MOVED;
+    for (n, says) in ["quiet", "taking", moved, "answered"].iter().enumerate() {
+        let want = (Some((*says).to_owned()), every[..=n].to_vec());
+        assert_eq!(walk(every[n]), want);
+    }
+    assert_eq!(walk("nothing"), (None, every.to_vec()));
 }
 
 // A batch taken up again runs the tip it froze, whatever `develop` holds by now: a new snapshot would void the review it waited for.
@@ -440,4 +455,27 @@ fn a_fix_up_a_hold_out_drops_is_voided_and_its_finding_is_red_again() {
     drop_fixup(&l, ID, &mut fix, true).unwrap();
     assert!(matches!(state(), State::Red(open) if open[0].0 == "f1"));
     assert!(fix.spent && fix.commit.is_none());
+}
+
+// The call for a push that failed again files its one repair, over the batch's changes.
+#[test]
+fn a_push_that_failed_again_is_filed_as_one_repair_of_the_batch_s_changes() {
+    let b = bare("lane-rounds-push");
+    let l = b.lane();
+    let mut r = Rounds::new(&hand_ins("ab"), 2, 1);
+    let mut on = On {
+        l: &l,
+        id: ID,
+        d: D,
+        tree: b.tree.clone(),
+        fix: fixup::Fix::read(&l, ID),
+    };
+    let call = Do::PushFailed("rejected".to_owned(), "at".to_owned());
+    let Got::PushFiled(line) = act(&mut on, &mut r, call).unwrap() else {
+        panic!("the repair's line")
+    };
+    assert!(line.contains("its push failed twice (rejected)"), "{line}");
+    let entries = b.entries();
+    assert_eq!(entries.len(), 1);
+    assert_eq!(entries[0]["tasks"], json!(["T01", "T02"]));
 }
