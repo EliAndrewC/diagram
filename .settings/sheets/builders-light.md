@@ -26,8 +26,10 @@ How the five are read together, and what a kind put first changes: [CLAUDE.md](C
 | 25 | 0.5 | 11 / 21 | 4.9 / 6.2 | 2.9% | 52% | 84 |
 | 15 | 5.5 | 8 / 15 | 4.0 / 7.3 | 1.9% | 42% | 58 |
 
-A light tree's own processes hold 0.08 GiB at the middle and 0.2 to 0.25 at the 90th percentile, so ten more places are one or two GiB. The
-count of processors each takes was in no sample before 529 T10, and F529.T13 writes it here once there are; the reason of the set to 15 says that at 20 "the writers took a third of the processor".
+A light tree at work uses 0.60 of a processor, of 22, and holds 0.09 GiB at the middle and 0.13 at the 90th percentile (observed 2026-12-26,
+method: `docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-26/529-t13-documentation-takes/results.md`; 10 tasks, 0.27 to 0.82 of a processor by task).
+So ten more at work take about 6 processors, a quarter of the machine, and one or two GiB: reckoned, as no more than two were at work in
+those hours. At 15 places 8 were at the middle, about 5 processors. Whether compiled tasks fell by it no hours show yet.
 
 ## Span
 

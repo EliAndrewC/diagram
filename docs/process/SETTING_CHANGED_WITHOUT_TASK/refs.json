@@ -121,6 +121,7 @@
   "named_by": [
     ".settings/CLAUDE.md",
     ".settings/sheets/CLAUDE.md",
+    ".settings/sheets/builders-light.md",
     ".settings/sheets/general.md",
     ".tooling/logs/review-ledger/2026-12-148.md",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
@@ -265,6 +266,14 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "529 T13"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "529 T16"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "530 T10"
     },
     {
@@ -314,6 +323,58 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-26/529-t10-first-sheets/results.md",
       "name": "529 T10"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-26/529-t13-documentation-takes/results.md",
+      "name": "docs/settings/sheets/builders-light.md"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-26/529-t13-documentation-takes/results.md",
+      "name": "529 T10"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-26/529-t13-documentation-takes/results.md",
+      "name": "529 T13"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-26/529-t13-documentation-takes/takes.txt",
+      "name": "S1516"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-26/529-t13-documentation-takes/takes.txt",
+      "name": "S1589"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-26/529-t13-documentation-takes/takes.txt",
+      "name": "S1923"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-26/529-t13-documentation-takes/takes.txt",
+      "name": "S1956"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-26/529-t13-documentation-takes/takes.txt",
+      "name": "S2003"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-26/529-t13-documentation-takes/takes.txt",
+      "name": "S2023"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-26/529-t13-documentation-takes/takes.txt",
+      "name": "S2031"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-26/529-t13-documentation-takes/takes.txt",
+      "name": "529 T04"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-26/529-t13-documentation-takes/takes.txt",
+      "name": "529 T08"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-26/529-t13-documentation-takes/takes.txt",
+      "name": "529 T13"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-26/s1861-how-sure/results.md",

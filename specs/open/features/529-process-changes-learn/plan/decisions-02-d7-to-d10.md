@@ -1,46 +1,6 @@
 <!-- Part 2 of feature 529-process-changes-learn's plan.md, its head's oldest decisions, whole and in order (477 T384); plan.md lists every part -->
 
-### D7 The trial before anything is refused (T04; FR-016)
-
-- Each case is a scratch copy of the tree as it stood before the work: S153 (before 328a151204), 464 T123 (before caf63fab8d), S1509 (before
-  d8d6c490d8), RN-070, one entry drawn by a seed that is written down first, and two first attempts. 464 T123 and RN-070 get today's
-  histories, cut as FR-016 says. An agent gets the block, the copy and the case in a sentence. S1509's is caught only where the answer brings
-  out both faults: the wake left standing, and the figure that could not see its own failure.
-- Then `spec-fidelity` gets the five repeats answered "first attempt", and one of them answered "no rule". Each runs its search in the case's
-  own scratch copy, whose histories end where the case does, with today's `make rule-history` pointed at that copy.
-- That is 13 agents at the least (7 and 6), and a fresh one for each case replayed again, the two first attempts among them. A builder is
-  refused agents that are no defined check (`SPLIT_OK`), so this plan asks for these by name.
-- Passing is SC-003 and SC-004 as written. A miss changes the page or the criterion and that case runs again. Where the page changed, the two
-  first attempts run again as well: a block made stricter to catch a miss could begin to call first attempts repeats. After three rounds
-  (GUESS) with a miss still standing the task is set down with what failed, and T05 does not start.
-
-### D8 The looks and the daily run (T06, T07; FR-012 to FR-014)
-
-- **The trigger**: kind `looks`, with the task, the rule, and three figures of the `figure` trigger's fields and the value before; a
-  figure no command gives says who reads it and how. The use count also says by which look it is to be judged, the third if it does not.
-  The change's own commit writes it in the `ident.json` of the first rule it names. So a change taken out again takes its looks with it,
-  with no code for that.
-- **When**: the start is the `promoted` line of the lane's log whose `develop` first holds the change, not the commit's own date, which can
-  be hours before. Tasks are counted by `landed.rs`.
-- **Who takes them**: the coordinator's watchdog, or its stand-in when no session runs. CHOICE over the lane's runner, which is not up on a
-  quiet day, when FR-012's latest time matters most. Every ten minutes (GUESS) it asks what is due and starts the looks as a process of
-  their own, so that a slow command never holds up the watch.
-- **What is written**: a line a look in the decision's `measurements/looks.jsonl`. `measurements.jsonl`, whose last line starts a
-  landings count again, is left alone. All looks due together are one commit, filed onto `staging` as the tier review's own findings are.
-  The third look's commit takes the trigger out.
-- **A miss** files one task by the same door, with `rule: changes ...`, and undoes nothing. The tool settles the harm by two things alone: the
-  figure's mark, made before the work began, and how far past its line it stands. Ongoing damage is put first by `make prioritize`'s list and
-  wakes the session with one line; any other miss is filed in an ordinary place, said to nobody.
-- **The hand fixes** have the same trigger and the same looks. `make hand-fix` (D5) writes it. When a first look comes due with a block
-  unjudged, the watchdog starts one headless `spec-fidelity` on every such block due by then, by D6's criterion. The start of a run is what
-  batches them.
-- **The daily run**: once a UTC day at most, where a look has come due since the last run, the watchdog starts one headless `spec-fidelity` on
-  a bundle of every change with such a look. CHOICE: no new agent, since its verdicts and tools fit. It writes at most one missing question a
-  change, with a command; the tool runs that command and files only what shows a fault.
-- T06 was built before T05 (D9). It wrote the triggers of S1572, S1836, S1839, S1844, S1867 and S1906, of the builder count, and of T02.
-  Other changes that landed before it have none. A change that lands before T05 writes its own, as question 4 of the tooling checklist says,
-  and nothing refuses one without it until T05 (D5).
-
+<!-- plan-archive: T04 to T07 moved to plan-done.md, 2026-12-26 (feature 375 FR-044) -->
 ### D9 The order, and when the tasks are filed
 
 - T01 waits on S1090, which changes the same filing code. S1089 and S1103 are on `staging` already, so no wait is written for them. Each of

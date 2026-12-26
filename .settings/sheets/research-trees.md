@@ -20,7 +20,7 @@ How the five are read together, and what a kind put first changes: [CLAUDE.md](C
 The research tasks counted are the sessions that the lane's runner started on a named task. One started by hand is in no log: add it by hand,
 and say so.
 
-**What it takes from compiled work**: not measured until samples taken since 529 T10 cover hours with research in them; F529.T13 writes it here then. A session compiles
+**What it takes from compiled work**: not measured until samples taken since 529 T10 cover hours with research in them; F529.T16 writes it here then. A session compiles
 nothing, as a documentation builder does, so the processor is the first to look at (GUESS, from `builders-light.md`). One archive search holds
 about 1.3 GB while it runs (`make tiers`, the row of the archive searches), which a documentation builder does not.
 

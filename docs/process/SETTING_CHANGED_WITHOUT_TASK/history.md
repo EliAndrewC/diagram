@@ -154,3 +154,12 @@
   a day of moves leaves room for: most looks will say CANNOT TELL.
 - **Reopens**: looks that go untaken because the runner stood still for a day; a series by turns reckoned by hand a second time; or, on
   2027-01-26, fewer than 9 in 10 trials with both sets of figures.
+
+## What a documentation tree takes, in processors (2026-12-26, 529 T13)
+
+- **Weighed**: whether the sheet of the documentation places can say what a place takes from compiled work, once samples hold each tree's processor time.
+- **Rejected**: a loss of compiled work read off the hours with none, one or two such trees at work: other compiled tasks ran in each.
+- **Rejected**: the research half read from processes seen in the pages trees: no session ran in them, and 529 T16 waits for one.
+- **Taken**: 0.60 of a processor for each tree at work, on the sheet. No setting moves and no rule changes.
+- **Measurements**: `measurements/2026-12-26/529-t13-documentation-takes/results.md`.
+- **Reopens**: a trial with eight or more documentation trees at work whose use for each is far from it.
