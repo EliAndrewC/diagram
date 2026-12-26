@@ -16,7 +16,7 @@ Which copy a call runs is `HOOK_AND_GUARD_BRANCH`'s to say; this is when one is 
   all the same is counted by `make tool-builds` and said by the coordinator's watchdog; one its builder gave a reason for is counted
   apart, with its task and reason, and not said.
 - `hung_build_cut`: a build of the guard that is still wanted is ended only where it hangs: its cargo has written no file for
-  10 minutes (a GUESS). The next call builds again.
+  10 minutes (a GUESS), told by looks 15 s apart and not by the clock. The next call builds again.
 - `build_ends_with_run`: a build of the guard made for a run of the hook suites ends two minutes (a GUESS) after that run is gone, waiting or
   compiling, unless a run made again, or any other call, has asked for it.
 - `hook_never_compiles`: a gate query made inside a hook runs the binary there is, stale or not. With none, that check is skipped.

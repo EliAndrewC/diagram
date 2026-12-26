@@ -25,7 +25,8 @@ Each tree compiled its own tools, so the machine spent its compiler on programs 
   in no command. A suite told to judge the tree's own code, `L7R_SUITE_BUILD=own`, and `bench` are held to it too: with the tool unchanged they
   would try only a library, and a suite so run stamps nothing, so promotion judges it.
 - **`hung_build_cut`**: the clock runs only while cargo does, on its compiler token, so a build that waits for a kept build, a slot or a
-  token is not taken for a hung one. A file written is the sign of work. No other tool's build has such a limit; why this one is the guard's
+  token is not taken for a hung one. Looks are counted because a machine that stood still for a while did not look: by the clock, that
+  while would count as a hang. A file written is the sign of work. No other tool's build has such a limit; why this one is the guard's
   alone is not recorded.
 - **`build_ends_with_run`**: such a build is wanted by its run alone, and left behind it holds a place in the compiler line and then a token.
   Two minutes, because a builder's `make` is cut after about three and asked again: ended at once, each call would start at the back of the

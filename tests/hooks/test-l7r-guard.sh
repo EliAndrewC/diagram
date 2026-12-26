@@ -51,8 +51,7 @@ hold() { local n=0; [ -n "${HOLD:-}" ] || { sleep "$1"; return; }; until [ -e "$
 [ "$BUILD" = slowbroken ] && { hold "${SLOW_SECS:-1}"; echo "error[E0308]: mismatched types" >&2; exit 101; }
 # slowok: a build that outlasts a short limit, its last line written as it ends
 [ "$BUILD" = slowok ] && { hold "${SLOW_SECS:-1}"; echo "Finished late" >&2; }
-# steady: a build slower than a hung one's limit that writes as it goes; hung: one that holds its token and writes nothing (60 s at most)
-[ "$BUILD" = steady ] && { mkdir -p "$CARGO_TARGET_DIR/tool/deps"; for i in $(seq 20); do sleep 0.2; echo "$i" > "$CARGO_TARGET_DIR/tool/deps/part-$i"; done; }
+# hung: one that holds its token and writes nothing (60 s at most)
 [ "$BUILD" = hung ] && { echo $$ > "$CALLS.pid"; sleep 60; }
 # BUILD=link*: rust-lld's undefined hidden symbol while the stale rlib is there (linkalways: whatever is there); linkslow's rebuild sleeps
 case $BUILD in link*)
@@ -401,11 +400,31 @@ sleep 2.5  # past the limit, the token still held
 check "hung limit: a build waiting for its token is still there past the limit, cargo not started" "$(building "$W/target" && echo waiting):$(calls)" "waiting:0"
 let_go; settle
 check "hung limit: the wait not counted, the build made once its token came" "$(run broken v28b 2>/dev/null):$(calls)" "v28 PreToolUse:1"
-# ...a build that writes as it goes runs past the limit (4 s of work, a 2 s limit). Catches: a limit on the build's whole length
-touch_sources; L7R_GUARD_BUILD_SECS=0.3 L7R_GUARD_DETACHED_SECS=2 run steady v29 > /dev/null 2>&1; settle
-check "hung limit: a slow build that writes files is not cut" "$(run broken v29b 2>/dev/null)" "v29 PreToolUse"
+# ...THE WATCHERS THEMSELVES, ON VALUES (S1799): the script's own functions with a stood-in `sleep`, `kill` and clock, the files real. A
+# real build of 4 s against a 2 s limit stood here and went red at load (2026-12-25): its 0.2 s writes came up to 2.8 s apart
+watcher() { sed -n "/^looks() {/p; /^$1() {/,/^}/p" "$T/scripts/hooks/l7r-guard.sh"; }
+# watched <hung_watch|run_watch> <looks in all> <looks that see life> [<look a 900 s stall falls on>]: `cut at <look>` or `not cut`, a 600 s limit
+watched() (
+  TARGET="$W/watched" OUT=tool LOG="$W/watched/log" L7R_GUARD_RUN_GONE_SECS=600; rm -rf "$TARGET"; mkdir -p "$TARGET/tool"; touch -d '-1 hour' "$TARGET/tool"
+  end=$2 life=" $3 " stall=${4:-0} look=0; unset EPOCHREALTIME; EPOCHREALTIME=1000; . <(watcher "$1")
+  sleep() {
+    look=$((look+1)); EPOCHREALTIME=$((EPOCHREALTIME+${1%.*})); echo 7.7 > "$TARGET/guard.run"
+    [ ! -e "$TARGET/tool/part" ] || { rm "$TARGET/tool/part"; touch -d '-1 hour' "$TARGET/tool"; }
+    [ "$look" -le "$end" ] || { echo "not cut"; exit; }
+    case $life in *" $look "*) touch -d '+1 hour' "$TARGET/tool/part"; alive=7.7 ;; *) alive= ;; esac
+    [ "$look" != "$stall" ] || EPOCHREALTIME=$((EPOCHREALTIME+900))
+  }
+  kill() { [ "$1" = -0 ] || echo "cut at $look"; }; pkill() { echo "cut at $look"; }; ps() { echo $$; }; run_id() { echo "$alive"; }
+  "$1" 7 600 "$TARGET/cut"
+)
+# Catches: a limit on the build's whole length; a watcher that never cuts, or cuts early; one that takes a stall of the machine for a hang
+check "hung limit: a slow build that writes files is not cut" "$(watched hung_watch 90 "39 78")" "not cut"
+check "hung limit: a build is cut at its limit of looks that saw no write, 40 of 15 s" "$(watched hung_watch 50 "3")" "cut at 43"
+check "hung limit: a stall of the machine is one look, not the limit" "$(watched hung_watch 30 "3" 10)" "not cut"
+check "its run: a build is ended at its limit of looks that saw no run, 120 of 5 s" "$(watched run_watch 130 "3")" "cut at 123"
+check "its run: a stall of the machine is one look, not the limit" "$(watched run_watch 30 "3" 10)" "not cut"
 # ...one that writes nothing is ended, its cargo with it, said, and not stamped failed: the next call builds again
-touch_sources; rm -f "$CALLS.pid"; L7R_GUARD_BUILD_SECS=0.3 L7R_GUARD_DETACHED_SECS=1 run hung v30 > /dev/null 2>&1; settle
+touch_sources; rm -f "$CALLS.pid" "$W/target/guard.failed"; L7R_GUARD_BUILD_SECS=0.3 L7R_GUARD_DETACHED_SECS=1 run hung v30 > /dev/null 2>&1; settle
 hung=$(cat "$CALLS.pid" 2>/dev/null)
 [ -n "$hung" ] && ! kill -0 "$hung" 2>/dev/null && ok || bad "hung limit: the hung cargo ended [$hung]"
 grep -q "the build was cut: it wrote no file for 1 s" "$W/target/build.log" && ok || bad "hung limit: said [$(cat "$W/target/build.log")]"

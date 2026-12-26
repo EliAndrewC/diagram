@@ -277,18 +277,26 @@ cargo_run() {
   return "$rc"
 }
 
+# looks <seconds> <longest>: a watcher's pace over that time - the seconds between two looks, a twentieth of it but no longer than
+# <longest>, and how many looks make it up. A WATCHER COUNTS LOOKS, NOT THE CLOCK (GUARD_EDIT_OK: S1799 - a hung build is cut later,
+# never sooner; no guard weakened): each look is at least its pace after the one before, so a build is cut no sooner than the time asked
+# after the last look that saw it write (`run_watch`: at most one look sooner, its first gone look counted), and a stretch in which the
+# machine stood still is one look, not the whole limit. WHY: by the clock, one such stretch cuts a build that was writing (2.2 s between
+# two looks of 0.1 s, 2.8 s between two writes of 0.2 s, at load 130, 2026-12-25)
+looks() { awk -v s="$1" -v m="$2" 'BEGIN { t = s / 20; t = (t > m) ? m : (t < 0.1) ? 0.1 : t; print t, int(s / t + 0.999) }'; }
+
 # hung_watch <pid> <seconds> <cut>: ends <pid> once nothing under the profile's directory was written for that long, <cut> made first
 hung_watch() {
-  local pid=$1 secs=$2 cut=$3 mark="$TARGET/guard.progress" tick since f
+  local pid=$1 secs=$2 cut=$3 mark="$TARGET/guard.progress" tick most quiet=0 f
   # the lock, the slot and the token are the build's: a copy held here, or by a `sleep` left over, would keep them past its end
   for f in /proc/"$BASHPID"/fd/*; do f=${f##*/}; case $f in 0|1|2|255) ;; *) eval "exec $f>&-" ;; esac; done
   # PROCESS: GUESS - a look twenty times in the limit, 15 s apart at most
-  tick=$(awk -v s="$secs" 'BEGIN { t = s / 20; print (t > 15) ? 15 : (t < 0.1) ? 0.1 : t }')
-  touch "$mark"; since=$EPOCHREALTIME
+  read -r tick most <<< "$(looks "$secs" 15)"
+  touch "$mark"
   while sleep "$tick"; kill -0 "$pid" 2>/dev/null; do
     if [ -n "$(find "$TARGET/$OUT" -newer "$mark" -print -quit 2>/dev/null)" ]; then
-      touch "$mark"; since=$EPOCHREALTIME
-    elif awk -v s="$secs" -v a="${since/,/.}" -v b="${EPOCHREALTIME/,/.}" 'BEGIN { exit !(b - a >= s) }'; then
+      touch "$mark"; quiet=0
+    elif quiet=$((quiet+1)); [ "$quiet" -ge "$most" ]; then
       : > "$cut"; kill -TERM "$pid" 2>/dev/null; return 0
     fi
   done
@@ -316,16 +324,15 @@ run_named() {
 # run_watch: in a build's own session alone, whose every process it ends (cargo too, which `timeout` puts in a group of its own)
 run_watch() {
   # PROCESS: GUESS - two minutes, the time in which a call made again takes the build over
-  local secs=${L7R_GUARD_RUN_GONE_SECS:-120} tick since= run f
+  local secs=${L7R_GUARD_RUN_GONE_SECS:-120} tick most gone=0 run f
   for f in /proc/"$BASHPID"/fd/*; do f=${f##*/}; case $f in 0|1|2|255) ;; *) eval "exec $f>&-" ;; esac; done
   [ "$(ps -o sid= -p $$ | tr -d ' ')" = "$$" ] || return 0
-  tick=$(awk -v s="$secs" 'BEGIN { t = s / 20; print (t > 5) ? 5 : (t < 0.1) ? 0.1 : t }')
+  read -r tick most <<< "$(looks "$secs" 5)"
   while sleep "$tick"; do
     [ -e "$TARGET/guard.run" ] || return 0
     run=; read -r run 2>/dev/null < "$TARGET/guard.run"
-    if [ -n "$run" ] && [ "$(run_id "$run")" = "$run" ]; then since=; continue; fi
-    since=${since:-$EPOCHREALTIME}
-    awk -v s="$secs" -v a="${since/,/.}" -v b="${EPOCHREALTIME/,/.}" 'BEGIN { exit !(b - a >= s) }' || continue
+    if [ -n "$run" ] && [ "$(run_id "$run")" = "$run" ]; then gone=0; continue; fi
+    gone=$((gone+1)); [ "$gone" -ge "$most" ] || continue
     echo "l7r-guard: the build was ended: the run it was made for has been gone for $secs s (527 T01); the next call builds again" >> "$LOG"
     pkill -TERM -s "$$"; return 0
   done

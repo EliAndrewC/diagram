@@ -165,3 +165,12 @@
 - **Taken**: `unchanged_tool_not_built`: the build's row holds the reason, and `make tool-builds` gives those builds a table by day, task and
   reason. The row is written by the kept gate, since the old one a builder's tree still held filed it under no task.
 - **Reopens**: many such builds in a day, or a reason that names no need of the tree's own tool.
+
+## A build's stillness is counted in looks (2026-12-25, S1799)
+
+- **Weighed**: the time since the last file written, read from the clock, as it was; a longer limit in the test that went red; or the looks
+  that saw nothing written. At load 130 a watcher that looks every 0.1 s went 2.2 s between two looks, and a build that writes every 0.2 s
+  went 2.8 s between two writes (observed 2026-12-25, method: 252 runs of the suite's slow build, the times of its files and of the looks).
+- **Rejected**: the longer limit: a paused machine outlasts any.
+- **Taken**: `hung_build_cut` counts looks; the watch of `build_ends_with_run` does too. Both limits are unchanged.
+- **Reopens**: a build cut while it worked, or a hung one kept long past its limit because each look was slow.
