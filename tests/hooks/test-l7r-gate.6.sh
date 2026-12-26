@@ -641,5 +641,30 @@ is "a closing test module added to a file on the list: the same program" "same" 
 echo more >> "$L/rust/gate/crates/plan/lib.rs"
 is "a file on the list edited beside it: moved" "moved" "$(quiet39)"
 
+# TWO RUNS OF ONE TREE AT ONCE (S1319): a whole second run goes by just as the first moves its new file into place (`mv` stands in for that
+# moment). With one name for both the first's mv found none and said so, or the build's stamp took the later run's start.
+twice() { # <body>: run, its errors printed, the libs sourced, `mv` running the body's `run` once more before its first move
+  rm -rf "$TMP/twice"
+  bash -c 'for f in build-slot tool-source; do . "$1/scripts/hooks/lib/$f.sh"; done; L=$2 T=$3 TOOLS=$L7R_TOOLS_DIR; mkdir -p "$T"
+    mv() { if [ -z "${IN:-}" ]; then ( IN=1; run ); IN=1; fi; command mv "$@"; }
+    eval "$4"' _ "$C" "$L" "$TMP/twice" "$1" 2>&1
+}
+btree; good=$(cat "$TOOLS/good/commit")
+is "two runs at once keep the tree's match: both pass, one commit in the stamp, no file left" "ran $good s" \
+  "$(twice 'run() { tools_same "$L" l7r-gate "$T/s" "$L/rust/gate"; }; run; echo ran $(cat "$T/s") $(ls -A "$T")')"
+is "...a builder's tree's match beside its edit" "ran $good $good s" \
+  "$(twice 'run() { tools_beside "$L" l7r-gate "$T/s" "$L/rust/gate/crates/plan" -- "$L/rust/gate"; }; run; echo ran $(cat "$T/s") $(ls -A "$T")')"
+is "...a source edited after the first build began, before the second: newer than the first's stamp" "newer" \
+  "$(twice 'IN=1; build_slot_began "$T/b" "$L"; sleep 0.03; : > "$T/edit"; sleep 0.03; ( build_slot_began "$T/b" "$L" ); build_slot_ended "$T/b" 0
+    if [ "$T/edit" -nt "$T/b" ]; then echo newer; else echo older; fi')"
+btree; mkdir -p "$L/rust/gate/crates/checks/src"; echo '"new-check"' > "$L/rust/gate/crates/checks/src/words.rs"
+MV="$TMP/mv-shim"; mkdir -p "$MV"; cat > "$MV/mv" <<EOF
+#!/usr/bin/env bash
+case "\$*" in *cheap/l7r-gate.new*) [ -n "\${IN:-}" ] || IN=1 "$L/scripts/gates/l7r-gate.sh" check new-check > "$TMP/second" 2> /dev/null ;; esac
+exec $(command -v mv) "\$@"
+EOF
+chmod +x "$MV/mv"
+is "...a builder's cheap build put in place: both run it" "cheap check new-check, cheap check new-check" "$(PATH="$MV:$PATH" lgate check new-check), $(cat "$TMP/second")"
+
 [ "$FAILED" -eq 0 ] && echo "test-l7r-gate.6.sh: all passed"
 exit "$FAILED"

@@ -707,7 +707,7 @@ elif stale; then
   if [ -n "$CHEAP" ]; then
     built=$TARGET/debug/${BIN##*/}
     [ ! -e "$built.d" ] || cp "$built.d" "$BIN.d"
-    cp "$built" "$BIN.new" && mv -f "$BIN.new" "$BIN" || exit 1
+    cp "$built" "$BIN.new.$$" && mv -f "$BIN.new.$$" "$BIN" || exit 1
   fi
   # NEVER LEFT INSTRUMENTED (T247): a binary that carries LLVM's profile counters (`__llvm_prf_cnts`, a section only an instrumented build
   # has: 0 of the 19 tool binaries in every clone's target, 2026-11-25) is removed, not run, whatever put the flag in - read here, at a

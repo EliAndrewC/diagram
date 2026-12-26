@@ -159,18 +159,20 @@ build_slot_said() {
 # hundredth of a second early, so a source written in the same tick of the file clock reads newer. What <tree>'s manifests say goes beside
 # it. Where that differs from the last green build's, that build's record goes now: this build, red or killed, may leave cargo's state at the
 # new manifests, and the old ones put back would read as nothing moved
+# (each build of the tree under a name of its own, S1319: with one name the first to end kept the start of one begun after it, and an edit
+# made between the two read as built)
 build_slot_began() {
   local us=$((${EPOCHREALTIME/[.,]/} - 10000))
-  mkdir -p "${1%/*}" 2>/dev/null && : > "$1.new" 2>/dev/null && touch -d "@$((us / 1000000)).$(printf %06d $((us % 1000000)))" "$1.new"
-  build_slot_said "$1.new" "$2"
-  cmp -s "$1.new.said" "$1.said" || rm -f "$1.said"
+  mkdir -p "${1%/*}" 2>/dev/null && : > "$1.new.$BASHPID" 2>/dev/null && touch -d "@$((us / 1000000)).$(printf %06d $((us % 1000000)))" "$1.new.$BASHPID"
+  build_slot_said "$1.new.$BASHPID" "$2"
+  cmp -s "$1.new.$BASHPID.said" "$1.said" || rm -f "$1.said"
   return 0
 }
 build_slot_ended() {
   if [ "$2" -eq 0 ]; then
-    mv -f "$1.new.said" "$1.said" 2>/dev/null
-    mv -f "$1.new" "$1" 2>/dev/null
-  else rm -f "$1.new" "$1.new.said"; fi
+    mv -f "$1.new.$BASHPID.said" "$1.said" 2>/dev/null
+    mv -f "$1.new.$BASHPID" "$1" 2>/dev/null
+  else rm -f "$1.new.$BASHPID" "$1.new.$BASHPID.said"; fi
   return 0
 }
 

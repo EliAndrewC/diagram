@@ -31,8 +31,8 @@ tree() (
 )
 
 keep() {
-  { cat "$dir/builder-green" 2>/dev/null || true; echo "$1"; } | tail -n "$KEEP" > "$dir/builder-green.new"
-  mv "$dir/builder-green.new" "$dir/builder-green"
+  { cat "$dir/builder-green" 2>/dev/null || true; echo "$1"; } | tail -n "$KEEP" > "$dir/builder-green.new.$$"
+  mv "$dir/builder-green.new.$$" "$dir/builder-green"
 }
 
 case ${1:-} in

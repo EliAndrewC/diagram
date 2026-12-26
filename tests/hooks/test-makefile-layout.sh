@@ -259,6 +259,12 @@ rm -f "$GREEN"; steps code '1 check md-size'
 ok "a red keeps no green" '[ "$RC" != 0 ] && [ ! -e "$GREEN" ]'
 steps code ''
 ok "a green is kept with its tree and its crates" '[ "$RC" = 0 ] && [ "$(cat "$GREEN")" = "$(cd "$Q" && scripts/gates/builder-green.sh tree) rust/gate" ]'
+# S1319: a second run records its green just as the first moves its own into place. Would catch one name for both, the first's mv finding none.
+MV="$T/mv-shim"; mkdir -p "$MV"
+printf '#!/usr/bin/env bash\n[ -n "${IN:-}" ] || IN=1 scripts/gates/builder-green.sh record "$BEGAN" two\nexec %s "$@"\n' "$(command -v mv)" > "$MV/mv"; chmod +x "$MV/mv"
+rm -f "$GREEN"; BEGAN=$(cd "$Q" && scripts/gates/builder-green.sh tree)
+OUT=$(cd "$Q" && BEGAN=$BEGAN PATH="$MV:$PATH" scripts/gates/builder-green.sh record "$BEGAN" one 2>&1); RC=$?
+ok "two greens recorded at once: neither fails" '[ "$RC" = 0 ] && [ -z "$OUT" ] && [ "$(tail -1 "$GREEN")" = "$BEGAN one" ]'
 # S1831: a plan section written while the tests run. Would catch a green of the code lost for it, and one kept over code that moved.
 # Asserts CHECK_RUN_AT_LATEST_STAGE.documents_moved_keep_green.
 AGAIN="check spec-lint,check md-size,check process-idents,check comment-form"; mkdir -p "$Q/specs"

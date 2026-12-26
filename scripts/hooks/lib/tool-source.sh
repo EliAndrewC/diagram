@@ -387,31 +387,33 @@ tools_same_kept() {
 # (15-18 and 15-17 ms, 1,560 tracked files, 2026-11-29), paid only where the tree's own build is stale - where it would else build - and
 # only for a kept build `tools_may` names;
 # a match is kept in <stamp> (the sha), so a later call pays one `find -newer` of the paths (about 11 ms) while nothing moved.
+# The new stamp is written under a name of this process's own and moved into place: two runs of one tree sharing one name had the second's mv
+# find none, "cannot stat .tools-same.l7r-gate.checks.new", and its command fail (S1319; `tools_beside` the same).
 tools_same() {
-  local tree=$1 name=$2 stamp=$3 sha
+  local tree=$1 name=$2 stamp=$3 new=$3.new.$BASHPID sha
   shift 3
   tools_same_kept "$tree" "$name" "$stamp" "$@" && return 0
   tools_first "$TOOLS/on"; [ -n "$TOOLS_LINE" ] || return 1
   # the stamp's time is taken BEFORE the compare, so an edit made during it is newer than the stamp
-  mkdir -p "${stamp%/*}" 2>/dev/null && : > "$stamp.new" 2>/dev/null || return 1
+  mkdir -p "${stamp%/*}" 2>/dev/null && : > "$new" 2>/dev/null || return 1
   # no commit holds an untracked file, so with one no build is looked at
   if [ -z "$(git -C "$tree" ls-files -o --exclude-standard -- "$@" 2>/dev/null)" ]; then
     # the good build first, then the kept ones newest first: the newest of builds alike in these sources answers
     tools_may "$tree" "$name" "$TOOLS/good" "$(git -C "$tree" diff --name-only --no-renames HEAD -- "$@" 2>/dev/null)" "$@"
     for sha in "${TOOLS_MAY[@]}"; do
       git -C "$tree" diff --quiet "$sha" -- "$@" 2>/dev/null || continue
-      printf '%s\n' "$sha" >> "$stamp.new"; mv -f "$stamp.new" "$stamp"
+      printf '%s\n' "$sha" >> "$new"; mv -f "$new" "$stamp"
       TOOLS_BIN=$TOOLS/good.$sha/$name; return 0
     done
     # none holds them exactly: the good build, then HEAD's own, where the tree differs from it in no program (`tools_quiet`)
     tools_first "$TOOLS/good/commit"
     for sha in "$TOOLS_LINE" "$(git -C "$tree" rev-parse HEAD 2>/dev/null)"; do
       [ -n "$sha" ] && [ -x "$TOOLS/good.$sha/$name" ] && tools_quiet "$tree" "$TOOLS/good.$sha/compiled" "$sha" "" "$@" || continue
-      printf '%s\n' "$sha" >> "$stamp.new"; mv -f "$stamp.new" "$stamp"
+      printf '%s\n' "$sha" >> "$new"; mv -f "$new" "$stamp"
       TOOLS_BIN=$TOOLS/good.$sha/$name; return 0
     done
   fi
-  rm -f "$stamp.new" "$stamp"
+  rm -f "$new" "$stamp"
   return 1
 }
 
@@ -727,7 +729,7 @@ tools_beside_kept() {
 # `kept_why`, which `make tool-builds` classes by. WHY: 25 of 2026-12-19/20's 33 such builds (D 9, 1,529 s; E 16, 2,063 s) built
 # though the build log held a kept build of their HEAD among the newest 8, and no log said which of these asks had failed.
 tools_beside() {
-  local tree=$1 name=$2 stamp=$3 own=() sha head
+  local tree=$1 name=$2 stamp=$3 new=$3.new.$BASHPID own=() sha head
   shift 3
   while [ "$1" != -- ]; do own+=("$1"); shift; done
   shift
@@ -738,7 +740,7 @@ tools_beside() {
     || git -C "$tree" merge-base --is-ancestor HEAD refs/heads/staging 2>/dev/null; } || return 1
   # the stamp's time is taken BEFORE the compare, so an edit made during it is newer than the stamp
   TOOLS_BESIDE_WHY="stamp unwritable"
-  mkdir -p "${stamp%/*}" 2>/dev/null && : > "$stamp.new" 2>/dev/null || return 1
+  mkdir -p "${stamp%/*}" 2>/dev/null && : > "$new" 2>/dev/null || return 1
   TOOLS_BESIDE_WHY="own paths edited"
   if tools_unedited "$tree" HEAD "${own[@]}"; then
     TOOLS_BESIDE_WHY="no kept build held HEAD's paths"
@@ -753,14 +755,14 @@ tools_beside() {
       TOOLS_OLDER=$head; tools_beside_take "$sha" "$head" "$head"; return 0
     done
   fi
-  rm -f "$stamp.new" "$stamp"
+  rm -f "$new" "$stamp"
   return 1
 }
 
 # tools_beside_take <sha> <head> [<older>]: `tools_beside`'s answer - the stamp names the kept build, the HEAD it was matched at and,
 # for an older commit's build, that HEAD again
 tools_beside_take() {
-  printf '%s\n%s\n%s\n' "$1" "$2" "${3:-}" >> "$stamp.new"; mv -f "$stamp.new" "$stamp"
+  printf '%s\n%s\n%s\n' "$1" "$2" "${3:-}" >> "$new"; mv -f "$new" "$stamp"
   TOOLS_BIN=$TOOLS/good.$1/$name
 }
 
