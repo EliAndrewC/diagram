@@ -20,6 +20,7 @@ pub(super) mod alone;
 mod code;
 mod forget;
 pub(super) mod joined;
+pub(super) mod outside;
 pub(super) mod part;
 mod reach;
 mod readers;
@@ -655,6 +656,8 @@ pub(super) struct Kept {
     pub(super) ids: BTreeMap<String, String>,
     // Each Rust file's code id, and the id of what each manifest says (`kept/said.rs`), for the checks a comment cannot change.
     pub(super) code: BTreeMap<String, String>,
+    // What the workspace's manifest and lock say beyond its own crates (`kept/outside.rs`), for the checks a comment cannot change.
+    pub(super) outside: BTreeMap<&'static str, String>,
     // Each Rust file's interface id, what a dependent's lint reads of it.
     pub(super) interface: BTreeMap<String, String>,
     // The files each Rust file compiles in.
@@ -692,8 +695,17 @@ impl Kept {
                 BTreeSet::new(),
             )
         };
+        let outside = outside::FILES
+            .into_iter()
+            .filter(|_| BY_CODE.contains(&cmd))
+            .filter_map(|p| {
+                let text = std::fs::read_to_string(world.root.join(p)).ok()?;
+                Some((p, outside::id(p, &text)?))
+            })
+            .collect();
         Kept {
             reads,
+            outside,
             git_dir,
             comment_lints: comment_lints(&world.root, &ids),
             code,

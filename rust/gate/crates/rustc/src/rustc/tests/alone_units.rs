@@ -9,6 +9,7 @@ use l7r_os::tempdir::TempDir;
 
 use super::alone::{fixture, lane_of, put, since, A_BUILDS_FROM_B};
 use super::fakes::{passes, says};
+use super::outside::{files, ONE, SERDE, TWO};
 use super::phases::phases;
 use super::pool::comes_to;
 use super::slot::{quick, quiet};
@@ -257,10 +258,8 @@ fn a_crate_with_no_standing_key_of_its_own_is_told_by_its_family_s_builds() {
     assert!(!told(&world, &a).alone() && !told(&world, &c).alone());
     assert_eq!(build(&world, &a), 0);
     assert!(told(&world, &c).alone());
-    // rewritten at the same content: the same
+    // rewritten at the same content, it says the same, and cargo asks it no time
     std::fs::write(root.join("rust/Cargo.lock"), "moved\n").unwrap();
-    assert!(!told(&world, &c).alone());
-    assert_eq!(build(&world, &a), 0);
     assert!(told(&world, &c).alone());
 }
 
@@ -380,4 +379,26 @@ fn an_outside_crate_a_dependency_names_is_kept_for_the_family() {
     let own = A_BUILDS_FROM_B.replace("../b", "../../b");
     put(&root, "rust/a/c/Cargo.toml", &format!("{own}{outside}"));
     assert!(told(&world, &c).alone(), "{:?}", last_tell(&root));
+}
+
+// Catches a build told wide, and so sent to wait for a wide slot, for a crate it does not build from; and one told alone where an
+// outside package moved, or a source compiles the lock in.
+#[test]
+fn a_crate_added_tells_no_build_of_another_wide() {
+    let (root, a, _) = siblings();
+    let dir = scratch("outside-told");
+    let world = lane_of(&root, passes, &dir);
+    let alone = || told(&world, &a).alone();
+    files(&root, "\"a\"", &[ONE, SERDE]);
+    assert_eq!(build(&world, &a), 0);
+    files(&root, "\"a\", \"two\"", &[ONE, SERDE, TWO]);
+    assert!(alone());
+    files(&root, "\"a\"", &[ONE, &SERDE.replace("1.0.1", "1.0.2")]);
+    assert!(!alone());
+    let compiled_in = "pub const LOCK: &str = include_str!(\"../../Cargo.lock\");\n";
+    std::fs::write(root.join("rust/b/src/lib.rs"), compiled_in).unwrap();
+    files(&root, "\"a\"", &[ONE, SERDE]);
+    assert_eq!(build(&world, &a), 0);
+    files(&root, "\"a\"", &[ONE, SERDE, TWO]);
+    assert!(!alone());
 }

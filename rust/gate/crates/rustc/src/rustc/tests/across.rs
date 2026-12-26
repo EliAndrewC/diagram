@@ -244,6 +244,8 @@ fn an_untouched_keep_reads_a_lock_change_for_the_crates_it_reaches() {
     assert_eq!(answer(&world, "test", &[], false).code, 0);
     let moved = format!("{}{of_b}{out}", entry("a", on_out));
     let sha = fix_up(&root, "rust/Cargo.lock", &moved);
+    // as a's program now holds the package
+    test_binary(&world.target.join("exe"), "a on out");
     let across = format!("{sha} lane-1-1 test:untouched");
     let world = told(world, &[(ACROSS, across.as_str())]);
     let kept = answer(&world, "test", &[], false).stdout;

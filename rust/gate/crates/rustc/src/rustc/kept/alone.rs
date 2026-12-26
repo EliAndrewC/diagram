@@ -17,7 +17,9 @@
 //
 // A manifest and `.cargo/config.toml` are keyed by what they say and asked no time: cargo judges them by that, so a comment written in
 // one compiles nothing (`said.rs`, and the one time a lint keeps). Such a file put back after a build of other words that failed may be
-// told alone where cargo compiles more: that costs a place in the lane, never a compile past the count.
+// told alone where cargo compiles more: that costs a place in the lane, never a compile past the count. The workspace's manifest and
+// its lock are keyed by what they say beyond the workspace's own crates (`outside.rs`), so a crate added or split tells no build of
+// another wide; the lock is asked no time either.
 //
 // Where both hold, cargo finds every dependency's unit fresh. Anything else - a dependency edited or rewritten, a manifest, the
 // first build in a target directory, a fresh run or one outside a repository, which ask no binary key - is a wide slot.
@@ -204,11 +206,12 @@ impl<'a> Tree<'a> {
         let mut newest = SystemTime::UNIX_EPOCH;
         let unasked = SystemTime::now() + std::time::Duration::from_secs(86400);
         for (path, id) in all {
-            let said = self
-                .kept
-                .code
-                .get(path)
-                .filter(|_| !whole && said::read_so(path));
+            // the workspace's two files by what they say beyond its crates (`outside.rs`), but whole where a source compiles one in
+            let named = files.iter().any(|(p, _)| *p == path);
+            let said = self.kept.outside.get(path).filter(|_| named).or_else(|| {
+                let code = self.kept.code.get(path);
+                code.filter(|_| !whole && said::read_so(path))
+            });
             let _ = writeln!(text, "{path} {}", said.map_or(id, String::as_str));
             if !id.is_empty() && (said.is_none() || said::timed(self.cmd, path)) {
                 newest = newest.max(modified(&self.root.join(path)).unwrap_or(unasked));

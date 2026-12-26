@@ -208,7 +208,7 @@ impl Lock {
 
 // A manifest's entries, `(table, key)` to its value, comments left out. None where a line of it is neither a table's header nor a
 // key's value.
-fn items(text: &str) -> Option<BTreeMap<(String, String), String>> {
+pub(in crate::rustc) fn items(text: &str) -> Option<BTreeMap<(String, String), String>> {
     let mut found: BTreeMap<(String, String), String> = BTreeMap::new();
     let (mut table, mut open) = (String::new(), None::<((String, String), i32)>);
     for line in text.lines() {
@@ -233,6 +233,11 @@ fn items(text: &str) -> Option<BTreeMap<(String, String), String>> {
     open.is_none().then_some(found)
 }
 
+// Is this entry of the workspace's manifest a list of its crates?
+pub(in crate::rustc) fn member_line(table: &str, key: &str) -> bool {
+    table == "workspace" && ["members", "exclude", "default-members"].contains(&key)
+}
+
 // The packages whose shared entry or profile override differs between two manifests; none where something of every crate's does.
 fn named(
     was: &BTreeMap<(String, String), String>,
@@ -242,7 +247,7 @@ fn named(
     let keys: BTreeSet<_> = was.keys().chain(now.keys()).collect();
     for at in keys.into_iter().filter(|k| was.get(*k) != now.get(*k)) {
         let (table, key) = (at.0.as_str(), at.1.as_str());
-        if table == "workspace" && ["members", "exclude", "default-members"].contains(&key) {
+        if member_line(table, key) {
             continue;
         }
         if table == SHARED && !key.is_empty() {

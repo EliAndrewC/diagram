@@ -216,6 +216,7 @@
     "rust/gate/crates/rustc/src/rustc/tests/fmtfile.rs",
     "rust/gate/crates/rustc/src/rustc/tests/kept.rs",
     "rust/gate/crates/rustc/src/rustc/tests/kept/e2e.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/outside.rs",
     "rust/gate/crates/rustc/src/rustc/tests/side/e2e.rs",
     "rust/gate/crates/rustc_base/src/lib.rs",
     "rust/gate/crates/rustc_base/src/tests.rs",
@@ -987,6 +988,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/kept/e2e.rs",
+      "rule": "COVERAGE_FLOOR_FULL.clean_result_stands"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/outside.rs",
       "rule": "COVERAGE_FLOOR_FULL.clean_result_stands"
     },
     {

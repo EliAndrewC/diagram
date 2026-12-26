@@ -34,7 +34,7 @@ use super::kept::{declared_reads, git_z, rel_dir, under, Kept};
 use super::World;
 
 mod shift;
-pub(super) use shift::Shift;
+pub(super) use shift::{items, member_line, Shift};
 
 // PROCESS: CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion, CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation
 // The command-line flag; its value is the revision whose merge base with HEAD the delta is taken from.

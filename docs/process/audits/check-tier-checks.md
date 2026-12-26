@@ -80,3 +80,13 @@ usual 9 to 14 (`lane.jsonl`); check-3510 (another split) and check-3551 (one com
 and their shared settings are the same at both. The pick replayed over the three snapshots in
 clones, 2026-12-22, the map crates counted: 11 of 78 crates tested for check-3583 and 6 linted, 22 of 77 for check-3510, 22 of 77 for
 check-3551. What would reopen it: a red at develop-to-main in a crate the run's `yet not for the ... crate(s) left out` line names, whose cause is the manifest or the lock.
+
+**A CRATE'S ENTRY IN THE LOCK RUNS NO TEST OVER A STANDING BINARY (2026-12-26, S1113):** 74 of the 87 commits that changed
+`rust/Cargo.toml` or `rust/Cargo.lock` from 2026-12-16 to 26 changed our own crates' entries alone, and each moved every crate's kept
+keys. The two keys asked beside cargo's build, the binary's and the telling of a short build, now read the two files without those
+entries (`rustc`'s `kept/outside.rs`). TURNED DOWN: a digest of the two files for each crate in a check's first key. It would save the
+build that compiles nothing (0.4 to 0.6 s a crate at the median, event log, 2026-12-23 to 26), but develop-to-main's answer (461 T188)
+would then rest on the same reading that already picks the crates at the promotion; with the first key whole, cargo is asked of every
+crate. Tried on three crates with a crate added before each run: 3 test runs and 4 builds told wide on
+the old keys, none on the new; the seconds, at a load of 30 to 80, CANNOT TELL. What would reopen it: a red under `FRESH=1` in a crate whose kept result stood over such a change, or those
+empty builds coming to a minute of a landing.

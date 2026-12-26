@@ -43,6 +43,9 @@ pub(super) fn keyed(
         let read = declared.iter().any(|d| under(path, d));
         let rust = crate::checks::has_ext(path, "rs");
         if (with_reads && read) || (!read && !rust) || (!rust && mine) {
+            // the binaries say what the workspace's own crates are; a declared read is read whole
+            let said = kept.outside.get(path).filter(|_| !read);
+            let id = said.map_or(id, String::as_str);
             hash.extend(format!("{path} {id}\n").into_bytes());
         }
     }
