@@ -474,7 +474,7 @@ fn the_answers_and_the_command_line() {
         input: json!({"tool_name": "Agent", "cwd": "/no/such/place", "tool_input": {"subagent_type": "spec-fidelity", "prompt": "MODE 1"}}),
     };
     assert!(decide(&outside, &Session::from_input(&outside.input)).is_empty());
-    let map = d.join(".clones/.session-clones");
+    let map = d.join(".tooling/session-claims");
     std::fs::create_dir_all(&map).unwrap();
     std::fs::write(map.join("s-rr"), d.to_string_lossy().as_bytes()).unwrap();
     let main = d.to_string_lossy().into_owned();

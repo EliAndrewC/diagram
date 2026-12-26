@@ -16,6 +16,7 @@ pub mod py_text;
 pub mod pyjson;
 pub mod regex;
 pub mod room;
+pub mod session_claims;
 pub mod settings_dir;
 pub mod shape;
 pub mod spelled;

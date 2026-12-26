@@ -44,8 +44,8 @@ FMAIN=$TMP/main
 git init -q "$FMAIN"
 git -C "$FMAIN" config user.email t@t; git -C "$FMAIN" config user.name t
 echo m0 > "$FMAIN/f"; git -C "$FMAIN" add f; git -C "$FMAIN" commit -qm m0
-mkdir -p "$FMAIN/.clones/.session-clones"
-MAPDIR=$FMAIN/.clones/.session-clones
+mkdir -p "$FMAIN/.tooling/session-claims"
+MAPDIR=$FMAIN/.tooling/session-claims
 SESS=$TMP/sessions; mkdir -p "$SESS"
 
 mkclone() { git clone -q "$FMAIN" "$FMAIN/.clones/$1"; }   # a clone at main's current tip
@@ -314,14 +314,14 @@ FMAIN4=$TMP/main4
 git init -q "$FMAIN4"
 git -C "$FMAIN4" config user.email t@t; git -C "$FMAIN4" config user.name t
 echo m0 > "$FMAIN4/f"; git -C "$FMAIN4" add f; git -C "$FMAIN4" commit -qm m0
-mkdir -p "$FMAIN4/.clones/.session-clones"
+mkdir -p "$FMAIN4/.tooling/session-claims"
 git clone -q "$FMAIN4" "$FMAIN4/.clones/fjclone"
 FJC=$FMAIN4/.clones/fjclone
 git -C "$FJC" config user.email t@t; git -C "$FJC" config user.name t
 mkdir -p "$FJC/.tooling"
 echo '{"feature_directory":"specs/999-peer"}' > "$FJC/.tooling/feature.json"
 git -C "$FJC" add -f .tooling/feature.json; git -C "$FJC" commit -qm "track the pointer"
-printf '%s' "$FJC" > "$FMAIN4/.clones/.session-clones/sid-fj"
+printf '%s' "$FJC" > "$FMAIN4/.tooling/session-claims/sid-fj"
 
 OUT=$(printf '{"session_id":"sid-fj"}' \
       | CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1); RC=$?
@@ -337,7 +337,7 @@ git clone -q "$FMAIN4" "$FMAIN4/.clones/runclone"
 RUNC=$FMAIN4/.clones/runclone
 echo '*' >> "$RUNC/.git/info/exclude"   # the script leaves the clone clean
 mkdir -p "$RUNC/scripts"; printf '#!/usr/bin/env bash\ntouch "%s"\n' "$TMP/prompt-synced" > "$RUNC/scripts/sync-with-main.sh"; chmod +x "$RUNC/scripts/sync-with-main.sh"
-printf '%s' "$RUNC" > "$FMAIN4/.clones/.session-clones/sid-run"
+printf '%s' "$RUNC" > "$FMAIN4/.tooling/session-claims/sid-run"
 echo m1 > "$FMAIN4/f"; git -C "$FMAIN4" commit -qam m1   # main moves past the clone
 BEFORE=$(git -C "$RUNC" rev-parse HEAD)
 OUT=$(printf '{"session_id":"sid-run"}' \
@@ -384,7 +384,7 @@ case $OUT in *"feature.json is TRACKED"*) printf 'FAIL  warning repeated (should
 
 # and it must stay SILENT once the pointer is properly untracked, or it is a permanent false alarm
 git -C "$FJC" rm -q --cached .tooling/feature.json; git -C "$FJC" commit -qm untrack
-rm -f "$FMAIN4/.clones/.session-clones/sid-fj.feature-json-notice"
+rm -f "$FMAIN4/.tooling/session-claims/sid-fj.feature-json-notice"
 OUT=$(printf '{"session_id":"sid-fj"}' \
       | CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
 case $OUT in *"feature.json is TRACKED"*) printf 'FAIL  warning fires on an UNTRACKED pointer\n      out: %s\n' "$OUT"; FAILED=1 ;;
@@ -444,8 +444,8 @@ printf '.clones/\n' > "$BM/main/.gitignore"; echo one > "$BM/main/f"
 git -C "$BM/main" add -A; git -C "$BM/main" commit -qm one; git -C "$BM/main" push -q origin HEAD:main
 git clone -q "$BM/remote.git" "$BM/main/.clones/work" 2>/dev/null
 git -C "$BM/main/.clones/work" config user.email t@t; git -C "$BM/main/.clones/work" config user.name t
-mkdir -p "$BM/main/.clones/.session-clones"
-printf '%s' "$BM/main/.clones/work" > "$BM/main/.clones/.session-clones/sid-bm"
+mkdir -p "$BM/main/.tooling/session-claims"
+printf '%s' "$BM/main/.clones/work" > "$BM/main/.tooling/session-claims/sid-bm"
 mkdir -p "$BM/main/l7r/diagram"
 echo x > "$BM/main/l7r/diagram/mod.py"
 git -C "$BM/main" add -A; git -C "$BM/main" commit -qm engine

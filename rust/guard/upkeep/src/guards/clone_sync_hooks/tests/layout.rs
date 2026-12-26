@@ -117,7 +117,7 @@ fn an_edit_in_the_coordinators_tree_is_claimed_and_its_stale_base_fast_forwarded
     );
     let main = git(&w.main, &["rev-parse", "HEAD"]).out;
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]).out, main);
-    let claimed = std::fs::read_to_string(w.main.join(".clones/.session-clones/s")).unwrap();
+    let claimed = std::fs::read_to_string(w.main.join(".tooling/session-claims/s")).unwrap();
     assert_eq!(claimed, tree.to_string_lossy());
     // the tree's root itself, and a pool tree beside it, are no edit of the coordinator's tree
     assert!(w.edit("s", "", &tree.join("")).is_empty());

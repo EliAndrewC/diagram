@@ -20,6 +20,7 @@ use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_os::tool::{ask, ask_gate_built, within, Said};
 use l7r_text::layout::{Layout, Shape};
+use l7r_text::session_claims;
 
 #[cfg(test)]
 use claims::GITS;
@@ -74,8 +75,9 @@ impl Ctx<'_> {
             .map_or("", |t| field(t, k))
     }
 
+    // where a claim is written; one is read through `session_claims::file`, which finds a claim made before the map moved
     fn mapdir(&self) -> PathBuf {
-        self.main.join(".clones/.session-clones")
+        session_claims::dir(&self.main)
     }
 
     fn block(&self, rule: &str, detail: &Path) {
@@ -491,7 +493,7 @@ fn claimed(cx: &Ctx) -> Option<PathBuf> {
         let tree = l.coordinator();
         return stands_in(cx, &tree).then_some(tree);
     }
-    std::fs::read_to_string(cx.mapdir().join(sid))
+    std::fs::read_to_string(session_claims::file(&cx.main, sid))
         .ok()
         .map(PathBuf::from)
 }
@@ -551,7 +553,7 @@ fn prompt(cx: &Ctx) -> Vec<String> {
         return Vec::new();
     }
     let mut lines = Vec::new();
-    let notice = cx.mapdir().join(format!("{sid}.feature-json-notice"));
+    let notice = session_claims::file(&cx.main, &format!("{sid}.feature-json-notice"));
     let listed = git(&clone, &["ls-files", "--", ".tooling/feature.json"]).out;
     let tracked = listed.lines().next();
     if let Some(pointer) = tracked.filter(|_| !notice.exists()) {
@@ -596,7 +598,7 @@ fn hold_line(cx: &Ctx, clone: &Path, git_dir: &Path) -> Option<String> {
 
 // The notice for a session whose name gives no clone, said once a session.
 fn unnamed(cx: &Ctx, sid: &str) -> Vec<String> {
-    let notice = cx.mapdir().join(format!("{sid}.name-notice"));
+    let notice = session_claims::file(&cx.main, &format!("{sid}.name-notice"));
     if notice.exists() {
         return Vec::new();
     }

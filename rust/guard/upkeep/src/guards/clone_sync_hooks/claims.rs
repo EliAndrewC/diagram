@@ -213,7 +213,7 @@ pub(super) fn live_claim(
     if sid.is_empty() {
         return None;
     }
-    let (map, want) = (cx.mapdir(), clone.to_string_lossy());
+    let want = clone.to_string_lossy();
     let mut asked: Vec<String> = Vec::new();
     let ids = listed().0.iter().flat_map(|(_, d)| ids(d));
     ids.into_iter().find(|other| {
@@ -226,7 +226,10 @@ pub(super) fn live_claim(
         fresh && sid_is_live(other, listed()) && {
             #[cfg(test)]
             CLAIMS_READ.with(|n| n.set(n.get() + 1));
-            std::fs::read_to_string(map.join(other)).ok().as_deref() == Some(want.as_ref())
+            std::fs::read_to_string(l7r_text::session_claims::file(&cx.main, other))
+                .ok()
+                .as_deref()
+                == Some(want.as_ref())
         }
     })
 }

@@ -183,7 +183,7 @@ impl Session {
             if self.id.is_empty() {
                 return MapEntry::Absent;
             }
-            let map = self.main().join(".clones/.session-clones").join(&self.id);
+            let map = l7r_text::session_claims::file(self.main(), &self.id);
             if !map.is_file() {
                 return MapEntry::Absent;
             }

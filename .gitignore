@@ -74,6 +74,8 @@ research/.site-*/
 # the download list's numbers, and the sources a research search has shown already
 .tooling/download-ids.jsonl
 .tooling/search-seen
+# the session claim map (503 T53): one file a session, naming the tree it works in, in the main checkout's .tooling/, never committed
+.tooling/session-claims
 
 # the maps' generation cache (rust/gate/crates/pool/src/cache.rs)
 .gencache/

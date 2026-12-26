@@ -116,7 +116,7 @@ fn queue_of(c: &Ctx, items: &[String]) -> Vec<Value> {
 #[test]
 fn a_queue_continues_retries_plans_and_stops_on_a_refusal() {
     let w = world("work-queue");
-    let mapdir = Path::new(checkout(&w.root)).join(".clones/.session-clones");
+    let mapdir = Path::new(checkout(&w.root)).join(".tooling/session-claims");
     put(&mapdir.join("own-sid"), &w.root);
     let esc = escape_log::Env {
         var: &unset_var,
@@ -527,9 +527,9 @@ fn a_raise_ends_the_queue_without_all_done() {
 fn the_dispatcher_and_each_session_s_environment() {
     let d = l7r_gate_core::ci::fixtures::scratch("work-dispatcher");
     let root = tree(&d);
-    // the pages tree is `<checkout>/.worktrees/<role>`, and the claim map stays the checkout's `.clones/.session-clones`, where the
+    // the pages tree is `<checkout>/.worktrees/<role>`, and the claim map stays the checkout's `.tooling/session-claims`, where the
     // guard's `Session::clone_dir` reads it
-    let mapdir = Path::new(checkout(&root)).join(".clones/.session-clones");
+    let mapdir = Path::new(checkout(&root)).join(".tooling/session-claims");
     put(&mapdir.join("old"), &format!("{root}\n"));
     std::thread::sleep(std::time::Duration::from_millis(20));
     put(&mapdir.join(".newer"), &root);
@@ -538,6 +538,12 @@ fn the_dispatcher_and_each_session_s_environment() {
     assert_eq!(dispatcher(&root, ""), ".newer");
     assert_eq!(dispatcher(&format!("{root}/"), "old"), "old");
     assert_eq!(dispatcher(&root, "elsewhere"), ".newer");
+    // a claim written before the map moved (503 T53) counts while the session has written none since
+    let before = Path::new(checkout(&root)).join(".clones/.session-clones");
+    put(&before.join("alive"), &root);
+    put(&before.join("elsewhere"), &root);
+    assert_eq!(dispatcher(&root, "alive"), "alive");
+    assert_ne!(dispatcher(&root, "elsewhere"), "elsewhere");
     // a path in no repository has no claim map
     assert_eq!(dispatcher("/no/clones/here", "x"), "");
     let parent = [("TMUX", "t"), ("TMUX_PANE", "%1"), ("A", "1")]

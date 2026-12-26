@@ -52,7 +52,8 @@ pub(crate) struct Paths {
     pub sessions: PathBuf,
     pub projects: PathBuf,
     pub state: PathBuf,
-    pub clones: PathBuf,
+    // the directory `STALL_CLONES_MAP` names in place of the mirror's session claim map
+    pub clones: Option<PathBuf>,
     pub mirror: PathBuf,
     pub proc: PathBuf,
     pub tmux: Vec<String>,
@@ -78,7 +79,7 @@ impl Paths {
             sessions: under("STALL_SESSIONS_DIR", ".claude/sessions"),
             projects: under("STALL_PROJECTS_DIR", ".claude/projects"),
             state: under("STALL_STATE_DIR", ".claude/stall-watchdog"),
-            clones: or("STALL_CLONES_MAP", "/diagram/.clones/.session-clones"),
+            clones: set("STALL_CLONES_MAP").map(PathBuf::from),
             mirror: or("STALL_MIRROR", "/diagram"),
             proc: or("STALL_PROC", "/proc"),
             tmux: set("STALL_TMUX")
@@ -240,11 +241,15 @@ fn real(p: &Path) -> PathBuf {
     std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf())
 }
 
-// The working tree the session works in: its claim in the session-clone map, else its cwd's - never the mirror.
+// The working tree the session works in: its claim in the session claim map, else its cwd's - never the mirror.
 // PROCESS: `STALLED_SESSION_MARKED.stall_shape`
 pub(crate) fn clone_of(p: &Paths, entry: &Value) -> String {
-    let claimed =
-        std::fs::read_to_string(p.clones.join(text(entry, "sessionId"))).unwrap_or_default();
+    let sid = text(entry, "sessionId");
+    let claim = p.clones.as_ref().map_or_else(
+        || l7r_text::session_claims::file(&p.mirror, &sid),
+        |d| d.join(&sid),
+    );
+    let claimed = std::fs::read_to_string(claim).unwrap_or_default();
     let claimed = claimed.trim();
     let cwd = Some(text(entry, "cwd"))
         .filter(|c| !c.is_empty())

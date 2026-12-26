@@ -21,9 +21,9 @@ fn session(main: &Path, sessions: &Path, transcript: &str, id: &str) -> Session 
 #[test]
 fn the_claim_map_answers_first_and_is_read_once() {
     let d = scratch("map");
-    std::fs::create_dir_all(d.join(".clones/.session-clones")).unwrap();
+    std::fs::create_dir_all(d.join(".tooling/session-claims")).unwrap();
     std::fs::write(
-        d.join(".clones/.session-clones/sid-1"),
+        d.join(".tooling/session-claims/sid-1"),
         format!("{}/.clones/my-work\n", d.display()),
     )
     .unwrap();
@@ -145,7 +145,7 @@ fn the_gms_messages_are_read_once_and_the_rename_a_line_at_a_time() {
 #[test]
 fn the_logs_name_is_the_last_line_of_the_claim_maps_text() {
     let d = scratch("map-text");
-    let map = d.join(".clones/.session-clones");
+    let map = d.join(".tooling/session-claims");
     std::fs::create_dir_all(&map).unwrap();
     let named = |text: &[u8]| {
         std::fs::write(map.join("sid"), text).unwrap();
@@ -176,7 +176,7 @@ fn the_logs_name_is_the_last_line_of_the_claim_maps_text() {
 fn a_map_that_cannot_be_read_names_nothing() {
     use std::os::unix::fs::PermissionsExt as _;
     let d = scratch("map-locked");
-    let map = d.join(".clones/.session-clones");
+    let map = d.join(".tooling/session-claims");
     std::fs::create_dir_all(&map).unwrap();
     std::fs::write(map.join("sid"), "/m/.clones/x\n").unwrap();
     std::fs::set_permissions(map.join("sid"), std::fs::Permissions::from_mode(0o000)).unwrap();
@@ -466,9 +466,9 @@ fn the_new_layout_s_mirror_is_the_checkout_and_its_clone_the_registry_s_coordina
     }
 
     // a claim map naming another clone: it answers while the registry names no coordinator
-    std::fs::create_dir_all(checkout.join(".clones/.session-clones")).unwrap();
+    std::fs::create_dir_all(checkout.join(".tooling/session-claims")).unwrap();
     std::fs::write(
-        checkout.join(".clones/.session-clones/sid-l"),
+        checkout.join(".tooling/session-claims/sid-l"),
         format!("{}/.clones/old-name\n", checkout.display()),
     )
     .unwrap();
@@ -505,9 +505,9 @@ fn the_new_layout_names_the_coordinator_s_tree_in_the_guard_log() {
     std::fs::create_dir_all(&common).unwrap();
     let coord = checkout.join(".worktrees/coordinator");
     worktree(&common, &coord, "coordinator");
-    std::fs::create_dir_all(checkout.join(".clones/.session-clones")).unwrap();
+    std::fs::create_dir_all(checkout.join(".tooling/session-claims")).unwrap();
     std::fs::write(
-        checkout.join(".clones/.session-clones/sid-l"),
+        checkout.join(".tooling/session-claims/sid-l"),
         format!("{}/.clones/old-name\n", checkout.display()),
     )
     .unwrap();

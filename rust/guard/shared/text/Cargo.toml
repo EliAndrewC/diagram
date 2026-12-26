@@ -47,3 +47,7 @@ missing_panics_doc = "allow"
 # two pedantic lints allowed (477 T680, the workspace's lints in rust/Cargo.toml say why)
 similar_names = "allow"
 case_sensitive_file_extension_comparisons = "allow"
+
+# the claim map's test reads the shell reader that spells its paths
+[package.metadata.l7r]
+reads = ["scripts/hooks/lib/failed-open-log.sh"]

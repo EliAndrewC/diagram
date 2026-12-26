@@ -29,7 +29,7 @@ fn world(tag: &str) -> World {
         &mirror,
         &root.join("sessions"),
         &root.join("projects/p"),
-        &root.join("map"),
+        &mirror.join(l7r_text::session_claims::DIR),
         &root.join("tree/scripts/hooks"),
     ] {
         std::fs::create_dir_all(d).unwrap();
@@ -62,7 +62,6 @@ fn world(tag: &str) -> World {
     p.sessions = r.join("sessions");
     p.projects = r.join("projects");
     p.state = r.join("state");
-    p.clones = r.join("map");
     p.mirror = r.join("mirror");
     World { root, clone, p }
 }
@@ -76,7 +75,7 @@ impl World {
         }
         std::fs::write(self.p.sessions.join(format!("{sid}.json")), e.to_string()).unwrap();
         std::fs::write(
-            self.p.clones.join(sid),
+            self.p.mirror.join(l7r_text::session_claims::DIR).join(sid),
             self.clone.to_string_lossy().as_bytes(),
         )
         .unwrap();
@@ -207,8 +206,21 @@ fn the_clone_is_the_claim_else_the_cwds_and_never_the_mirror() {
     assert_eq!(clone_of(&w.p, &json!({"sessionId": "none"})), "");
     let m = json!({"sessionId": "none", "cwd": w.p.mirror.to_string_lossy()});
     assert_eq!(clone_of(&w.p, &m), "");
-    std::fs::write(w.p.clones.join("c"), "/claimed\n").unwrap();
+    std::fs::write(
+        w.p.mirror.join(l7r_text::session_claims::DIR).join("c"),
+        "/claimed\n",
+    )
+    .unwrap();
     assert_eq!(clone_of(&w.p, &json!({"sessionId": "c"})), "/claimed");
+    // a claim written before the map moved (503 T53), then a map the setting names
+    let old = w.p.mirror.join(l7r_text::session_claims::OLD_DIR);
+    std::fs::create_dir_all(&old).unwrap();
+    std::fs::write(old.join("o"), "/before").unwrap();
+    assert_eq!(clone_of(&w.p, &json!({"sessionId": "o"})), "/before");
+    let mut set = w.p;
+    set.clones = Some(old);
+    assert_eq!(clone_of(&set, &json!({"sessionId": "o"})), "/before");
+    assert_eq!(clone_of(&set, &json!({"sessionId": "c"})), "");
 }
 
 // Asserts STALLED_SESSION_MARKED.stall_shape.
@@ -323,7 +335,11 @@ fn a_stall_lands_on_its_own_pane_else_its_hosts() {
     );
     let bg = json!({"sessionId": "b", "jobId": "job", "pid": "78"});
     assert_eq!(host_pane(&w.p, &bg, &regs, &c), ("%8".to_owned(), false));
-    std::fs::write(w.p.clones.join("near"), &c).unwrap();
+    std::fs::write(
+        w.p.mirror.join(l7r_text::session_claims::DIR).join("near"),
+        &c,
+    )
+    .unwrap();
     let near = json!({"sessionId": "near", "kind": "interactive", "tmux": "@1.%7"});
     let lone = json!({"sessionId": "l"});
     assert_eq!(
@@ -355,7 +371,7 @@ fn what_is_not_a_stall() {
     std::fs::write(w.root.join("projects/p/s.jsonl"), format!("{ask_rec}\n")).unwrap();
     assert!(judge(&w.p, &e, now() + 7200.0).is_none());
     std::fs::write(w.root.join("projects/p/s.jsonl"), "{}\n").unwrap();
-    std::fs::remove_file(w.p.clones.join("s")).unwrap();
+    std::fs::remove_file(w.p.mirror.join(l7r_text::session_claims::DIR).join("s")).unwrap();
     assert!(judge(&w.p, &json!({"sessionId": "s", "cwd": "/"}), now() + 7200.0).is_none());
     std::fs::create_dir_all(w.root.join("projects/p/q/subagents")).unwrap();
     std::fs::write(w.root.join("projects/p/q/subagents/agent-1.jsonl"), "").unwrap();
@@ -583,7 +599,7 @@ fn a_long_make_with_no_pane_is_logged_and_a_dry_run_only_says_so() {
         std::fs::read_to_string(w.p.state.join("s.long-run")).unwrap(),
         "7"
     );
-    std::fs::remove_file(w.p.clones.join("s")).unwrap();
+    std::fs::remove_file(w.p.mirror.join(l7r_text::session_claims::DIR).join("s")).unwrap();
     std::fs::remove_file(w.p.state.join("s.long-run")).unwrap();
     assert!(run_pass(&w.p, now()).is_empty());
 }
@@ -817,7 +833,7 @@ fn a_headless_session_is_never_marked_on_the_pane_it_inherited() {
     let sdk = json!({"sessionId": "b", "entrypoint": "sdk-cli", "tmux": "0:@0.%0"});
     assert_eq!(host_pane(&w.p, &sdk, &[], &c), (String::new(), false));
     // nor is its inherited pane a host's for another session of its tree
-    std::fs::write(w.p.clones.join("b"), &c).unwrap();
+    std::fs::write(w.p.mirror.join(l7r_text::session_claims::DIR).join("b"), &c).unwrap();
     let near = json!({"sessionId": "b", "kind": "interactive", "entrypoint": "sdk-cli", "tmux": "0:@0.%0"});
     let lone = json!({"sessionId": "l"});
     assert_eq!(host_pane(&w.p, &lone, &[near], &c), (String::new(), false));

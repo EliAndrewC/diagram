@@ -224,7 +224,7 @@ impl World {
 
     // Session `sid`'s claim of `clone` in the claim map, which the live-claim backstop reads.
     fn claim(&self, sid: &str, clone: &Path) {
-        let map = self.main.join(".clones/.session-clones");
+        let map = self.main.join(".tooling/session-claims");
         std::fs::create_dir_all(&map).unwrap();
         std::fs::write(map.join(sid), clone.to_string_lossy().as_bytes()).unwrap();
     }
@@ -327,7 +327,7 @@ fn an_edit_outside_the_tree_or_into_a_dirty_one_is_let_through() {
         .is_empty());
     std::fs::write(w.clone.join("wip.txt"), "x").unwrap();
     assert!(w.edit("s", &me, &w.clone.join("a.txt")).is_empty());
-    let claimed = std::fs::read_to_string(w.main.join(".clones/.session-clones/s")).unwrap();
+    let claimed = std::fs::read_to_string(w.main.join(".tooling/session-claims/s")).unwrap();
     assert_eq!(claimed, w.clone.to_string_lossy());
 }
 
@@ -514,7 +514,7 @@ fn a_clean_trees_edit_lists_the_sessions_directory_once() {
         .unwrap();
     }
     w.claim("elsewhere", &w.main.join(".worktrees/b1"));
-    let map = w.main.join(".clones/.session-clones");
+    let map = w.main.join(".tooling/session-claims");
     std::fs::write(map.join("e1"), "").unwrap();
     std::fs::write(map.join("e2"), "").unwrap();
     let (listed, got) = edit_listings(&w, &me);

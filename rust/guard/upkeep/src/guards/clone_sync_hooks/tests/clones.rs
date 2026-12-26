@@ -132,6 +132,25 @@ fn a_pool_tree_of_a_clone_is_no_sessions_tree() {
     assert!(!super::super::home(&w.main.join(".clones/ghost")));
 }
 
+// A session alive when the claim map moved (503 T53): its claim and the notices said to it, at the old place, still stand, and its next edit
+// writes the claim at the new one. Catches a claim lost at the move.
+#[test]
+fn a_claim_written_before_the_map_moved_is_found_and_carried_over() {
+    let w = World::clones("carried");
+    let old = w.main.join(l7r_text::session_claims::OLD_DIR);
+    std::fs::create_dir_all(&old).unwrap();
+    std::fs::write(old.join("told.name-notice"), "").unwrap();
+    assert!(w.prompt("told", "").is_empty());
+    assert!(!w.prompt("s", "").is_empty());
+    std::fs::write(old.join("t"), w.clone.to_string_lossy().as_bytes()).unwrap();
+    assert!(w.prompt("t", "").is_empty());
+    assert!(w
+        .edit("t", &w.titled("mine"), &w.clone.join("a.txt"))
+        .is_empty());
+    let new = std::fs::read_to_string(l7r_text::session_claims::dir(&w.main).join("t")).unwrap();
+    assert_eq!(new, w.clone.to_string_lossy());
+}
+
 // The clone is judged against main alone: its sync-in takes main, never `develop`.
 #[test]
 fn a_clone_is_not_judged_against_develop() {

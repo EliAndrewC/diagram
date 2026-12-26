@@ -40,7 +40,7 @@ use crate::{py_path, raised, reply, text};
 use l7r_gate_core::Reply;
 
 // The sheet a cwd in no repository reads, unless `L7R_CLAIMS_SHEET` names another; a tree reads its layout's.
-pub const SHEET: &str = "/diagram/.clones/RESEARCH-CLAIMS.md";
+pub const SHEET: &str = "/diagram/.worktrees/RESEARCH-CLAIMS.md";
 
 // The sheet: `L7R_CLAIMS_SHEET` where it is set (an empty value is the directory `.`), else the layout's sheet seen from `cwd`
 // (`l7r_text::layout::claims_sheet`: the main checkout's, or [`SHEET`] outside any repository).

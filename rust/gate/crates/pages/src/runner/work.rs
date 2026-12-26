@@ -59,19 +59,13 @@ pub fn to_its_end(cmd: &mut Command) -> std::io::Result<ExitStatus> {
 #[must_use]
 pub fn dispatcher(root: &str, own: &str) -> String {
     let root = root.trim_end_matches('/');
-    // the claim map is the main checkout's `.clones/.session-clones`, where the guard's `Session::clone_dir` reads it
+    // the session claim map is the main checkout's, where the guard's `Session::clone_dir` reads it
     let Some(layout) = l7r_text::layout::Layout::of(Path::new(root)) else {
         return String::new();
     };
-    let mapdir = layout
-        .main_checkout()
-        .join(l7r_text::layout::CLONES)
-        .join(".session-clones");
-    let claims: Vec<(String, f64)> = std::fs::read_dir(&mapdir)
-        .map(|d| d.filter_map(Result::ok).collect::<Vec<_>>())
-        .unwrap_or_default()
-        .iter()
-        .map(|e| (e.file_name().to_string_lossy().into_owned(), e.path()))
+    let claims: Vec<(String, f64)> = l7r_text::session_claims::files(&layout.main_checkout())
+        .into_iter()
+        .filter_map(|p| Some((p.file_name()?.to_string_lossy().into_owned(), p)))
         // a hidden name is taken too
         .filter(|(_, p)| p.is_file() && l7r_text::py_text::strip(&read_lossy(p)) == root)
         .map(|(n, p)| {

@@ -566,11 +566,11 @@ fn a_turn_may_not_end_with_a_dropped_dispatch() {
 #[test]
 fn the_clone_is_the_sessions_else_the_cwds_tree() {
     let d = l7r_os::tempdir::TempDir::new("guard-pair-root");
-    std::fs::create_dir_all(d.join(".clones/.session-clones")).unwrap();
+    std::fs::create_dir_all(d.join(".tooling/session-claims")).unwrap();
     std::fs::create_dir_all(d.join(".clones/mine/.git")).unwrap();
     std::fs::create_dir_all(d.join(".git")).unwrap();
     std::fs::write(
-        d.join(".clones/.session-clones/sid"),
+        d.join(".tooling/session-claims/sid"),
         d.join(".clones/mine").to_string_lossy().as_bytes(),
     )
     .unwrap();

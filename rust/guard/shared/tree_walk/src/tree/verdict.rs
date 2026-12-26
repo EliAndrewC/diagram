@@ -220,7 +220,7 @@ pub fn explain(v: &Verdict, main: &str) -> String {
         }
         "clone-unresolved" => {
             lines.push("It would have been moved to your clone, but this session's clone cannot be resolved: no claim".to_owned());
-            lines.push("under .clones/.session-clones, no /rename record in the transcript, no sessions entry. Ask the".to_owned());
+            lines.push("under .tooling/session-claims, no /rename record in the transcript, no sessions entry. Ask the".to_owned());
             lines.push("GM to /rename the session, then work in .clones/<kebab-name>.".to_owned());
         }
         "clone-missing" => {

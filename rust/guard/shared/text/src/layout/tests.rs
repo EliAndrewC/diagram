@@ -337,7 +337,7 @@ fn the_claims_sheet_stands_where_the_trees_stand_in_either_shape() {
     // no repository above: the fixed sheet
     assert_eq!(
         claims_sheet(Path::new("/no/such/tree")),
-        PathBuf::from("/diagram/.clones/RESEARCH-CLAIMS.md")
+        PathBuf::from("/diagram/.worktrees/RESEARCH-CLAIMS.md")
     );
 }
 

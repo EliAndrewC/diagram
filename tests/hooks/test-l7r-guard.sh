@@ -168,23 +168,27 @@ got=$(sed -E 's/"utc": "[0-9TZ:-]+"/"utc": "<utc>"/' "$W"/log/*.json 2>/dev/null
 check "none built, no gate: the Python's entry, byte for byte" "$got" "$want"
 rm -f "$T/scripts/hooks/lib/failed-open-log.sh" "$W"/log/*.json
 # ...its session name read from the claim map under the MAIN CHECKOUT, the layout resolver's answer (463 T070): a session in the develop
-# branch layout's `<checkout>/.worktrees/coordinator` finds `<checkout>/.clones/.session-clones/<sid>` (the claim map's place until
-# 476's R0) - asked of `l7r-gate.sh layout main-checkout` where the gate answers, and cut at `/.worktrees/` in shell where it has no binary
+# branch layout's `<checkout>/.worktrees/coordinator` finds `<checkout>/.tooling/session-claims/<sid>` - asked of `l7r-gate.sh layout main-checkout` where the gate answers, and cut at `/.worktrees/` in shell where it has no binary
 fo_name() { ( INPUT=$(printf '{"session_id": "s1", "cwd": "%s"}' "$1"); . "$ROOT/scripts/hooks/lib/failed-open-log.sh"; _fo_name "$2" ); }
 FO=$W/fo; mkdir -p "$FO/co" "$FO/gate/scripts/gates" "$FO/none"
 git -C "$FO/co" init -q && git -C "$FO/co" -c user.email=t@t -c user.name=T commit -q --allow-empty -m base \
   && git -C "$FO/co" worktree add -q --detach "$FO/co/.worktrees/coordinator"
 printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}]}\n' "$FO/co/.worktrees/coordinator" > "$FO/co/.git/builder-pool.json"
-mkdir -p "$FO/co/.clones/.session-clones"
-printf '/w/the-layout-session\n' > "$FO/co/.clones/.session-clones/s1"
+mkdir -p "$FO/co/.tooling/session-claims"
+printf '/w/the-layout-session\n' > "$FO/co/.tooling/session-claims/s1"
 # the stub gate notes the build switches it was asked under, then answers from a fresh gate (this run's, not a stale binary's)
 printf '#!/usr/bin/env bash\necho "${L7R_GATE_STALE_OK:-}${L7R_GATE_NO_BUILD:-}" > "%s/asked"\nexec env -u L7R_GATE_STALE_OK -u L7R_GATE_NO_BUILD "%s" "$@"\n' "$FO" "$ROOT/scripts/gates/l7r-gate.sh" > "$FO/gate/scripts/gates/l7r-gate.sh"; chmod +x "$FO/gate/scripts/gates/l7r-gate.sh"
 check "failed-open, the new layout, the gate answering: the checkout's claim map" "$(fo_name "$FO/co/.worktrees/coordinator" "$FO/gate")" the-layout-session
 check "failed-open, the new layout, no gate: the checkout's claim map" "$(fo_name "$FO/co/.worktrees/coordinator" "$FO/none")" the-layout-session
+# a claim written before the map left .clones (503 T53) is found while the new place has none for the session, and only then
+mkdir -p "$FO/co/.clones/.session-clones"; printf '/w/the-old-place\n' > "$FO/co/.clones/.session-clones/s1"
+check "failed-open, claims at both places: the new one" "$(fo_name "$FO/co/.worktrees/coordinator" "$FO/none")" the-layout-session
+rm "$FO/co/.tooling/session-claims/s1"
+check "failed-open, a claim at the old place alone: found" "$(fo_name "$FO/co/.worktrees/coordinator" "$FO/none")" the-old-place
 # the resolver is asked, not cut around: a coordinator's tree outside .worktrees/, named so by its registry, reads its checkout's claim
 # map, as `Session::main` does (the shell's cut would read the tree's own)
 mkdir -p "$FO/r" && git -C "$FO/r" init -q && git -C "$FO/r" -c user.email=t@t -c user.name=T commit -q --allow-empty -m base \
-  && git -C "$FO/r" worktree add -q --detach "$FO/rwt" && mkdir -p "$FO/r/.clones/.session-clones" && printf '/w/the-repo-session\n' > "$FO/r/.clones/.session-clones/s1"
+  && git -C "$FO/r" worktree add -q --detach "$FO/rwt" && mkdir -p "$FO/r/.tooling/session-claims" && printf '/w/the-repo-session\n' > "$FO/r/.tooling/session-claims/s1"
 printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}]}\n' "$FO/rwt" > "$FO/r/.git/builder-pool.json"
 check "failed-open, a coordinator's tree outside .worktrees/: the resolver's main checkout" "$(fo_name "$FO/rwt" "$FO/gate")" the-repo-session
 check "failed-open: the gate asked never to build, inside a hook" "$(cat "$FO/asked" 2>/dev/null)" 11

@@ -254,6 +254,7 @@ key	verdict	chars	guard	kind	by	over	head
 69bc4a02c5753daa	BASELINE	752	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this search over lNr prints lines of <path> - the old
 69ff0db9767cf825	BASELINE	713	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this search over lNr prints lines of <path> - the old
 6a6b3bd8f4d799e5	PASS	659	conflict-marker-hooks	refuse	a8813ce23088ac10d		BLOCKED: this would stage or commit a file that still carries a
+6aab49915d6bcfa8	PASS	1010	main-tree-hooks	refuse	name alone, from 3daa302a595c7285, 1010 characters: .clones/.session-clones -> .tooling/session-claims		BLOCKED: your shell is standing in <path>, inside <path> - the MIRROR
 6bb788353600fd5e	PASS	831	feature-approval-hooks	refuse	ae8117787125e7c4f		BLOCKED: this would add a feature with open work the GM has
 6be467b25b533c38	PASS	128	agent-model-hooks	refuse	a693f9ee083246741		BLOCKED: this `builder` agent names `opus`, but its file pins no model
 6c5295019f087304	PASS	829	feature-approval-hooks	refuse	ae8117787125e7c4f		BLOCKED: this would add a feature with open work the GM has

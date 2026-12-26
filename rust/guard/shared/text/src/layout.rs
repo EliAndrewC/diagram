@@ -50,11 +50,11 @@ pub const PARKED_PENDING: &str = "layout-parked-pending";
 pub const CLAIMS_SHEET: &str = "RESEARCH-CLAIMS.md";
 
 // The research claims sheet seen from `at` (any path in any tree): [`Layout::claims_sheet`], or, with no repository above, the
-// fixed path `/diagram/.clones/RESEARCH-CLAIMS.md`.
+// fixed path `/diagram/.worktrees/RESEARCH-CLAIMS.md`.
 #[must_use]
 pub fn claims_sheet(at: &Path) -> PathBuf {
     Layout::of(at).map_or_else(
-        || Path::new("/diagram").join(CLONES).join(CLAIMS_SHEET),
+        || Path::new("/diagram").join(WORKTREES).join(CLAIMS_SHEET),
         |l| l.claims_sheet(),
     )
 }

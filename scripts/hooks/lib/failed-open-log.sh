@@ -39,7 +39,7 @@ _fo_kebab() {
 
 # _fo_name <tree>: the name `guard_log` recorded from `clone-resolve.sh resolve` for $INPUT - or nothing
 _fo_name() {
-  local tree=$1 sid tp cwd top main sdir f out line title found='' name='' source='' crash=''
+  local tree=$1 sid tp cwd top main claim sdir f out line title found='' name='' source='' crash=''
   # the three string fields as the resolver's Python read them: a string, else ""; a NUL dropped; input not JSON reads none
   [[ "$INPUT" == $'\xef\xbb\xbf'* ]] && return 0
   { IFS= read -r -d '' sid; IFS= read -r -d '' tp; IFS= read -r -d '' cwd; } < <(printf '%s' "$INPUT" | jq -j -s 'def s: if type == "string" then gsub("\u0000"; "") else "" end;
@@ -59,8 +59,11 @@ _fo_name() {
   esac
   main=${CLONE_MAIN:-$main}
   sdir=${CLONE_SESSIONS_DIR:-${HOME:-/home/agent}/.claude/sessions}
-  if [ -f "$main/.clones/.session-clones/$sid" ]; then
-    out=$(cat "$main/.clones/.session-clones/$sid" 2>/dev/null | tail -1)
+  # the session claim map, then where it stood until 503 T53: the paths of `l7r_text::session_claims`, whose test reads these lines
+  claim=$main/.tooling/session-claims/$sid
+  [ -e "$claim" ] || claim=$main/.clones/.session-clones/$sid
+  if [ -f "$claim" ]; then
+    out=$(cat "$claim" 2>/dev/null | tail -1)
     printf '%s' "${out##*/}"
     return 0
   fi
