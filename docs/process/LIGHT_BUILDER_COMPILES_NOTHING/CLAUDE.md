@@ -12,8 +12,8 @@ A light tree is a pool tree named `light<N>`, which has no build cache. Which ta
   behind goes with it (a `mod` line, a `use` name, a call's argument, an array's length), but no code is added or rewritten, and none may
   still name a file that is gone; promotion tests it. Any other change turns the task back: its work is kept as one commit at `refs/l7r/keep/<feature>-<tasks>-light`, the tree is freed, and the task goes to a
   Rust builder, whose tree starts with that work. Instead of writing code there, run `make builder-done` with the work as it stands; so
-  too for a measurement that needs a build. With nothing to keep, the report's `RUNNER: a Rust builder takes it` does the same: the runner
-  frees the tree, and starts a lane repair or a fix-up again at once.
+  too for a measurement that needs a build. With nothing to keep, or documents alone while the task still needs code, which a hand-in would
+  take for the finished task, the report's `RUNNER: a Rust builder takes it` does the same: the runner keeps the work, frees the tree, and starts a lane repair or a fix-up again at once.
 - `conversion_not_turned_back`: a process-decision conversion, or a bundle holding one, that changes more is refused with nothing
   done, its tree still held. Instead: take the code change out, file it with `make task-add` as a task of its own, and hand in the rest.
 
