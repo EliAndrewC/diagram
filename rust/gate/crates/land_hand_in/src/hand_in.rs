@@ -583,6 +583,10 @@ pub(super) fn run_named(
     };
     // what its tasks' CLEAR plan sections name as built here is ticked with them, as `ALSO=`'s tasks are
     section_built::named(&mut f);
+    // a task of another feature that no tick here could close is refused before anything is done
+    if let Some(refusal) = also_elsewhere::refused(&f) {
+        return refusal;
+    }
     closing::named(&mut f);
     stepped(&f, "found", began, 0);
     // a make task-add still writing in the tree is waited for, and none begins to until this run ends, so none is taken half checked
@@ -933,6 +937,7 @@ fn settled(f: &Found, began: SystemTime, reply: Reply) -> Reply {
 }
 
 mod already_built;
+mod also_elsewhere;
 use already_built::{built, Close};
 mod based;
 mod claims_owed;

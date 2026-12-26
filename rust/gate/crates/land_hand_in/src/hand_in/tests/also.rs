@@ -104,3 +104,90 @@ fn an_also_word_that_is_no_task_id_is_refused_with_nothing_done() {
     has(&said.stderr, "ALSO names \"115\", no task id");
     assert_eq!(git(&root, &["for-each-ref", "refs/l7r/"]), "");
 }
+
+// Feature 902's box T87 as `text`, its unfilled plan stub beside it where `stub`, and T01's tree at that commit, T01 and T87 briefed
+// at review tier `tier`.
+fn elsewhere(
+    tag: &str,
+    text: &str,
+    stub: bool,
+    tier: &str,
+) -> (super::TempDir, std::path::PathBuf) {
+    let (dir, root, t01) = pool(tag);
+    let plan = l7r_gate_plan::plan::template::stubs("T87")[1].clone();
+    let plan = if stub { plan } else { String::new() };
+    let files = [
+        (
+            "specs/open/features/902-y/tasks.md",
+            format!("# Tasks\n\n{text}- [ ] T88 last\n"),
+        ),
+        (
+            "specs/open/features/902-y/plan.md",
+            format!("# Plan\n\n{plan}"),
+        ),
+    ];
+    let files = files.each_ref().map(|(at, text)| (*at, text.as_str()));
+    super::commit(&root, "another feature", &files);
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    super::handed_out(&root, &t01);
+    let brief = serde_json::json!({"utc": "2026-12-25T00:00:00Z", "event": "brief", "detail": "902 T87", "tier": tier});
+    std::fs::write(root.join(".git/builder-pool.log"), format!("{brief}\n")).unwrap();
+    put(&t01, "rust/a.rs", "fn a() {}\n");
+    (dir, t01)
+}
+
+// It would catch a task of another feature let through to a tick that can only refuse it, after the whole apply, and a refusal that names
+// no way out (526 T18's ALSO=511:T87); and one refused that its tick would close: ticked already, with no stub, briefed past the
+// builder's tier, or of no feature there is.
+#[test]
+fn another_feature_s_task_with_an_unfilled_stub_is_refused_before_anything_is_done() {
+    const REFUSED: &str = "ALSO= names a task of another feature";
+    let open = "- [ ] T87 a fault\n";
+    let hand = |t01: &Path, also: &str| {
+        let msg = l7r_gate_task_brief::builder_done::also("9001 T01: the work", also).unwrap();
+        handed(t01, &msg, Base::Staged)
+    };
+    let (_dir, t01) = elsewhere("also-elsewhere", open, true, "builder");
+    let said = hand(&t01, "902:T87");
+    assert_eq!((said.code, said.stdout.as_str()), (2, ""));
+    has(&said.stderr, REFUSED);
+    has(
+        &said.stderr,
+        "\n  make task-withdraw F=902 T=T87 WHY=\"built in full by 9001 T01\"\n",
+    );
+    assert_eq!(git(&t01, &["for-each-ref", "refs/l7r/"]), "");
+    // a task of the hand-in's own feature, and one of no feature there is, are not this refusal's
+    for also in ["T03", "777:T01"] {
+        let said = hand(&t01, also);
+        assert!(!said.stderr.contains(REFUSED), "{}", said.stderr);
+    }
+    let closable = [
+        ("- [x] T87 a fault\n", true, "builder"),
+        (open, false, "builder"),
+        (open, true, "develop-to-main"),
+    ];
+    for (n, (text, stub, tier)) in closable.into_iter().enumerate() {
+        let (_dir, t01) = elsewhere(&format!("also-closable-{n}"), text, stub, tier);
+        let said = hand(&t01, "902:T87");
+        assert!(!said.stderr.contains(REFUSED), "{n}: {}", said.stderr);
+    }
+}
+
+// A build half ticks nothing, so what it names is left to its closing half.
+#[test]
+fn a_build_half_naming_another_feature_s_task_is_not_refused_for_it() {
+    let (_dir, t01) = elsewhere("also-half", "- [ ] T87 a fault\n", true, "builder");
+    let log = l7r_text::layout::common_dir(&t01)
+        .unwrap()
+        .join("builder-pool.log");
+    let was = std::fs::read_to_string(&log).unwrap();
+    let brief = serde_json::json!({"utc": "2026-12-25T00:00:01Z", "event": "brief", "tree": t01, "detail": "9001 T01", "kind": "build-half"});
+    std::fs::write(&log, format!("{was}{brief}\n")).unwrap();
+    let msg = l7r_gate_task_brief::builder_done::also("9001 T01: the work", "902:T87").unwrap();
+    let said = handed(&t01, &msg, Base::Staged);
+    assert!(
+        !said.stderr.contains("ALSO= names a task"),
+        "{}",
+        said.stderr
+    );
+}

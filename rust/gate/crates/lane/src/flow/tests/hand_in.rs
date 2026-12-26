@@ -505,3 +505,50 @@ fn a_half_kept_under_its_task_s_old_name_is_superseded_by_the_hand_in() {
     let kept: Vec<&str> = refs.iter().map(|r| r.refname.as_str()).collect();
     assert!(!kept.is_empty() && !kept.contains(&old), "{kept:?}");
 }
+
+// T01's work is also the whole of another feature's task, whose plan section is its unfilled stub: `ALSO=` of it is refused at once, and
+// what the refusal names closes it: withdrawn in T01's own tree, its box goes onto `staging` in the hand-in's one commit (526 T18, 511 T87).
+#[test]
+fn another_feature_s_task_built_here_is_withdrawn_in_the_hand_in_s_commit() {
+    let w = World::new("flow-also-elsewhere");
+    let other = "specs/open/features/901-y";
+    let plan = l7r_gate_plan::plan::template::stubs("T07")[1].clone();
+    put(
+        &w.root,
+        &format!("{other}/plan.md"),
+        &format!("# Plan\n\n{plan}"),
+    );
+    let tasks = "# Tasks\n\n- [ ] T07 the same fault\n- [ ] T08 another\n";
+    put(&w.root, &format!("{other}/tasks.md"), tasks);
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "another feature"]);
+    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+    // T07 alone was briefed at review tier `builder`, so T01's own section is not asked
+    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let lines = std::fs::read_to_string(&log).unwrap_or_default();
+    let brief = serde_json::json!({"utc": "2026-12-25T00:00:00Z", "event": "brief", "detail": "901 T07", "tier": "builder"});
+    std::fs::write(&log, format!("{lines}{brief}\n")).unwrap();
+    let was = w.tip(STAGING);
+    put(&w.tree, super::WORK, "the flow's work\n");
+    let args = ["T01".to_owned(), super::FEATURE.to_owned()];
+    let var = |name: &str| match name {
+        "MSG" => super::MSG.to_owned(),
+        "ALSO" => "901:T07".to_owned(),
+        _ => String::new(),
+    };
+    let said = l7r_gate_land::hand_in_with(&args, &w.tree, &var);
+    assert_eq!(said.code, 2, "{}\n{}", said.stdout, said.stderr);
+    let way = "make task-withdraw F=901 T=T07 WHY=\"built in full by 900 T01\"";
+    assert!(said.stderr.contains(way), "{}", said.stderr);
+    assert_eq!(w.tip(STAGING), was);
+    let args = ["901".to_owned(), "T07".to_owned()];
+    let closed = l7r_gate_task_add::task_withdraw::cli(&args, &w.tree, "built in full by 900 T01");
+    assert_eq!(closed.code, 0, "{}\n{}", closed.stdout, closed.stderr);
+    handed(&w.hand_in());
+    let tip = w.tip(STAGING);
+    let all = l7r_records::features::tasks::all_text_at(&w.root, &tip, "901");
+    let ticked = |t: &str| l7r_records::features::tasks::archived(&all, t);
+    assert!(ticked("T07") && !ticked("T08"), "{all}");
+    assert!(w.ticked_at(&tip, "T01"));
+}

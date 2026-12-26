@@ -30,6 +30,10 @@
       "citation": "// PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging"
     },
     {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/also_elsewhere.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.tick_in_hand_in"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/committed.rs",
       "citation": "// PROCESS: TASK_TICK_BRANCH.tick_in_hand_in"
     },
@@ -188,6 +192,7 @@
     "rust/gate/crates/land_filing/src/file_staged/tests/tick.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/tick_lookups.rs",
     "rust/gate/crates/land_filing/src/file_staged/tick.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/also_elsewhere.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/committed.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/completes.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/completes/tests.rs",
@@ -1093,6 +1098,10 @@
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tick.rs",
       "rule": "TASK_TICK_BRANCH.tick_filed_to_staging"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/also_elsewhere.rs",
+      "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/committed.rs",
