@@ -133,7 +133,9 @@ pub fn round_number(clone: &Path, unit: &str, key: &str) -> usize {
     let top = clone.to_string_lossy();
     let mut args = vec!["-C", &top, "log", "-1", "--format=%ct"];
     args.extend([l7r_os::work_base::of(clone), "--"]);
-    let paths = l7r_records::features::task_diff::landed_in(&f);
+    let paths = l7r_records::features::task_diff::landed_in(
+        &l7r_records::features::lookup::pointed(clone, &f),
+    );
     args.extend(paths.iter().map(String::as_str));
     let landed = ask(clone, "git", &args, "")
         .out

@@ -440,7 +440,9 @@ pub fn round_counter(root: &Path, unit: &str) -> Vec<String> {
         .map(|a| a.iter().map(py_str).collect())
         .unwrap_or_default();
     let branch = l7r_os::work_base::of(root);
-    let paths = l7r_records::features::task_diff::landed_in(&feature);
+    let paths = l7r_records::features::task_diff::landed_in(
+        &l7r_records::features::lookup::pointed(root, &feature),
+    );
     let mut args = vec!["log", "-1", "--format=%ct", branch, "--"];
     args.extend(paths.iter().map(String::as_str));
     let landed: i64 = strip(&g(root, &args)).parse().unwrap_or(0);

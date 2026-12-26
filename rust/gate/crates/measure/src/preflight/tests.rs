@@ -302,6 +302,22 @@ fn a_change_the_gate_does_not_see_does_not_move_the_tree() {
     )));
 }
 
+// A pointer kept from before its feature's directory moved: the records are looked for where the feature stands now.
+// Asserts GATE_PREFLIGHT_FIRST.unseen_changes.
+#[test]
+fn the_active_records_are_the_moved_feature_s() {
+    let root = repo("pf-moved");
+    std::fs::create_dir_all(root.join("specs/open/features/405-x")).unwrap();
+    std::fs::create_dir(root.join(".tooling")).unwrap();
+    std::fs::write(
+        root.join(".tooling/feature.json"),
+        "{\"feature_directory\": \"specs/405-x/\"}",
+    )
+    .unwrap();
+    let records = super::active_records(&root);
+    assert!(records.contains("specs/open/features/405-x/found.jsonl"));
+}
+
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn the_guards_question_about_a_write_is_answered() {

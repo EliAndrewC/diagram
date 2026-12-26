@@ -26,6 +26,10 @@
       "citation": "// PROCESS: FEATURE_NAMED_BY_NUMBER.one_lookup"
     },
     {
+      "file": "rust/guard/shared/records/src/features/lookup.rs",
+      "citation": "// PROCESS: FEATURE_NAMED_BY_NUMBER.one_lookup"
+    },
+    {
       "file": "rust/guard/shared/records/src/features/shelf.rs",
       "citation": "// PROCESS: FEATURE_NAMED_BY_NUMBER.folder_follows_state"
     },
@@ -78,6 +82,10 @@
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
       "name": "docs/process/audits/spec-paths-check.md"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
+      "name": "S1183"
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
@@ -134,6 +142,10 @@
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
       "name": "rust/guard/shared/records/src/features/shelf.rs"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
+      "name": "S1183"
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",

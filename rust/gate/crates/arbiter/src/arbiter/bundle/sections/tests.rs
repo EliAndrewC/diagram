@@ -260,6 +260,12 @@ fn the_round_counters() {
         counted.contains("Rounds counted after it: 1 of the 3 kept - u@99999999999")
             && counted.contains("Z (the feature's tasks.md")
     );
+    // a pointer kept from before the feature's directory moved: its landing is looked for where the feature stands now
+    let old = json!({"specs/500-f": {"u": ["u@0", "u@99999999999"]}}).to_string();
+    put(&root, ".git/review-rounds.json", &old);
+    let pointer = json!({"feature_directory": "specs/500-f"}).to_string();
+    put(&root, ".tooling/feature.json", &pointer);
+    assert!(round_counter(&root, "u")[0].contains("1 of the 2 kept - u@99999999999"));
     // a standalone task's rounds are set back by a finished one's file, the home having no tasks.md
     let home = "specs/open/standalone-tasks";
     let pointer = json!({ "feature_directory": home }).to_string();

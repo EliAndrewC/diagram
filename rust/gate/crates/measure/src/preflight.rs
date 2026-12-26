@@ -125,12 +125,11 @@ fn active_records(root: &Path) -> BTreeSet<String> {
     let dir = parsed
         .as_ref()
         .and_then(|v| v["feature_directory"].as_str())
-        .unwrap_or("")
-        .trim_end_matches('/')
-        .to_owned();
+        .unwrap_or("");
     if dir.is_empty() {
         return BTreeSet::new();
     }
+    let dir = l7r_records::features::lookup::pointed(root, dir);
     FEATURE_RECORDS
         .iter()
         .map(|n| format!("{dir}/{n}"))

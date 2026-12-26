@@ -28,11 +28,8 @@ fn review_of(dir: &Path) -> Value {
 pub(super) fn active_task(root: &Path) -> (Option<PathBuf>, String) {
     let parsed: Value =
         serde_json::from_str(&read(&l7r_os::tooling_home::pointer(root))).unwrap_or(Value::Null);
-    let named = parsed["feature_directory"]
-        .as_str()
-        .unwrap_or("")
-        .trim_end_matches('/');
-    let dir = root.join(named);
+    let named = parsed["feature_directory"].as_str().unwrap_or("");
+    let dir = root.join(lookup::pointed(root, named));
     if named.is_empty() || !l7r_records::features::spec_dir::has_tasks(&dir) {
         return (None, String::new());
     }

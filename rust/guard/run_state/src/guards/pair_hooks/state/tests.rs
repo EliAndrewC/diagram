@@ -270,3 +270,33 @@ fn a_finished_standalone_task_sets_the_rounds_back_and_a_filed_one_does_not() {
     commit("S1 finished");
     assert_eq!(round_number(&dir, "u", "next"), 2);
 }
+
+// Catches the rounds counted on past a landing where the pointer was kept from before its feature's directory moved: the landing is
+// looked for where the feature stands now, the rounds under the pointer's own words.
+#[test]
+fn a_landing_sets_the_rounds_back_under_a_pointer_kept_from_before_the_move() {
+    let dir = l7r_os::tempdir::TempDir::new("guard-state-rounds-moved");
+    let git = |args: &[&str]| {
+        let mut all = vec!["-C", dir.to_str().unwrap()];
+        all.extend(["-c", "user.name=t", "-c", "user.email=t@t"]);
+        all.extend(args);
+        assert!(l7r_os::tool::ask(&dir, "git", &all, "").ok(), "{args:?}");
+    };
+    let file = |rel: &str, text: &str| {
+        let at = dir.join(rel);
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        std::fs::write(at, text).unwrap();
+    };
+    git(&["init", "-q", "-b", "main"]);
+    file(
+        ".tooling/feature.json",
+        "{\"feature_directory\": \"specs/500-f\"}",
+    );
+    let rounds = json!({"specs/500-f": {"u": ["old@50", "new@99999999999"]}}).to_string();
+    file(".git/review-rounds.json", &rounds);
+    file("specs/open/features/500-f/tasks.md", "x");
+    git(&["add", "specs"]);
+    git(&["commit", "-qm", "landed"]);
+    git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    assert_eq!(round_number(&dir, "u", "next"), 2);
+}

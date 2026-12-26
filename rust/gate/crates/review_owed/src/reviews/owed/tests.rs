@@ -516,6 +516,26 @@ fn the_active_features_are_the_open_pointer_and_the_touched_unlanded_ones() {
     assert_eq!(owed_slugs(&r).len(), 2);
 }
 
+// A pointer kept from before its feature's directory moved still declares: the feature's files are untracked, so the delta names none
+// of them and the pointer alone finds it.
+// Asserts REVIEW_OWED_ON_OCCASION.occasion_declared.
+#[test]
+fn a_pointer_kept_from_before_the_move_still_declares() {
+    let r = repo("active-moved");
+    hamlet(&r, "m", &["well"]);
+    commit(&r, "map");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
+    feature(&r, "901-x", "- [ ] T1\n\n## Occasions\n\n- gm-fix: m\n");
+    let point = |at: &str| {
+        let text = format!("{{\"feature_directory\": \"{at}\"}}");
+        put(&r, ".tooling/feature.json", &text);
+        owed_slugs(&r)
+    };
+    assert_eq!(point("specs/777-gone"), Vec::<String>::new());
+    assert_eq!(point("specs/open/features/901-x"), ["fix-check--m"]);
+    assert_eq!(point("specs/901-x/"), ["fix-check--m"]);
+}
+
 // Asserts REVIEW_OWED_ON_OCCASION.occasion_declared.
 #[test]
 fn a_tweak_declares_in_its_commit_message() {

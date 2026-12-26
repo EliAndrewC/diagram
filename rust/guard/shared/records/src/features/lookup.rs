@@ -366,6 +366,15 @@ pub fn dir_at(root: &Path, kept: &str) -> PathBuf {
     }
 }
 
+// The path from `root` of the feature directory `kept`, `.tooling/feature.json`'s words, as the push reads it (`l7r-gate find`): where its
+// feature stands now, else as written, its trailing slashes dropped.
+// PROCESS: FEATURE_NAMED_BY_NUMBER.one_lookup
+#[must_use]
+pub fn pointed(root: &Path, kept: &str) -> String {
+    let kept = kept.trim_end_matches('/');
+    path(At::Tree(root), kept).unwrap_or_else(|_| kept.to_owned())
+}
+
 // The root of the tree feature directory `d` stands in, and `d`'s path from it; nothing is read.
 #[must_use]
 pub fn place_of(d: &Path) -> (PathBuf, String) {

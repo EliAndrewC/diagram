@@ -3,6 +3,7 @@
   "summary": "A feature or a task is referred to by its number, never by its path, so that it can stand in the folder of its state",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S1183", "rule": "one_lookup", "figures": {"works": {"by_hand": "the session: the l7r-lane/attempts logs holding the push's 'REFUSED: feature' with 'has a task IN PROGRESS' for any feature but the tests' 140-x, 0 of 6,335 on 2026-12-26, above 0 is a miss"}, "unbroken": {"by_hand": "the session: the same logs holding the first pass's 'has a task IN PROGRESS and the push lands' for a feature with no started task, 0 on 2026-12-26, above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: the calls git grep 'lookup::pointed(' -- rust lists, 6 on 2026-12-26, below 6 is a miss"}}},
     {
       "kind": "event",
       "case": "the one move of the features into the open and closed folders (498 T13); or 2 of the last 50 landed tasks refused for a line the check should have left (a GUESS); or more than half of them in a batch red by it (a GUESS, a bound from above)"

@@ -74,3 +74,11 @@
   decision's are.
 - **Taken**: `left_as_written` covers them: they are the same runs' files, moved, and a script of one opens the path it names.
 - **Reopens**: a saved script run again and found to open a path its feature has left.
+
+## The feature pointer's readers ask the lookup too (2026-12-26, S1183)
+
+- **Weighed**: a further attempt after 498 T01, T02, T03, T04 and T05, not enough because a plain bug: each moved other paths onto the
+  lookup, or the push's reading of `.tooling/feature.json` alone, and six readers went on joining the pointer's path as written.
+- **Rejected**: the landing's first pass mended alone: five other readers held the same fault, each shown by a test red on the old code.
+- **Taken**: `one_lookup` as it stands; the six ask `lookup::pointed`. No tool refuses a reader written later that joins the path itself.
+- **Reopens**: a reader of the pointer found to join its path as written.

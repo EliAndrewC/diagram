@@ -633,6 +633,13 @@ fn a_directory_s_name_or_a_kept_path_finds_it_after_the_move() {
         lines.join("specs/open/features/498-tasks")
     );
     assert_eq!(dir_at(&lines, "specs/777-x"), lines.join("specs/777-x"));
+    // the pointer's path: found by its feature even where the old directory was left behind, as written where nothing answers
+    std::fs::create_dir_all(moved.join("specs/498-tasks")).unwrap();
+    let here = "specs/open/features/498-tasks";
+    assert_eq!(pointed(&moved, "specs/498-tasks/"), here);
+    assert_eq!(pointed(&moved, here), here);
+    assert_eq!(pointed(&moved, "specs/777-x/"), "specs/777-x");
+    assert_eq!(pointed(&moved, ""), "");
     for (d, root, rel) in [
         ("/r/specs/1-a", "/r", "specs/1-a"),
         (

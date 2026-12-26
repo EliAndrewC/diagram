@@ -130,10 +130,9 @@ fn active_features(
             v.get("feature_directory")
                 .map(crate::record::bundle::py_str)
         })
-        .unwrap_or_default()
-        .trim_end_matches('/')
-        .to_owned();
+        .unwrap_or_default();
     if !pointer.is_empty() {
+        let pointer = l7r_records::features::lookup::pointed(root, &pointer);
         let tasks = root.join(&pointer).join("tasks.md");
         if tasks.is_file() && found_box(&boxes_strict(&root.join(&pointer))) {
             found.insert(pointer);

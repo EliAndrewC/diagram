@@ -34,6 +34,13 @@ fn a_check_waits_for_its_task_s_decisions() {
     assert_eq!(active_task(&root), (None, String::new()));
     activate(&root);
     assert_eq!(active_task(&root), (Some(dir.clone()), "T05".to_owned()));
+    // a pointer kept from before the feature's directory moved names it still
+    std::fs::write(
+        root.join(".tooling/feature.json"),
+        "{\"feature_directory\": \"specs/375-x\"}",
+    )
+    .unwrap();
+    assert_eq!(active_task(&root), (Some(dir.clone()), "T05".to_owned()));
     assert!(decision_refusal(&root)
         .contains("T05: its plan section carries no current CLEAR verdict - run `make decide F="));
     record(

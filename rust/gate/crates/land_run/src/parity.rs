@@ -6,7 +6,7 @@
 // The in-progress rule asks each directory what the push asks it, through the same readers: `open-features --holding` (the
 // landing's in-process `holding`; an error is read as held, as the push does), then `open-features --closed-by-status`
 // (`l7r_records::features::closed_by_status`; an error is read as not closed), the pointer read by `json-field`
-// (`l7r_gate_core::logs::json_field`). Only the loop over the directories is a copy of the shell's. The landed features are left
+// (`l7r_gate_core::logs::json_field`) and found by `find` (`l7r_records::features::lookup::pointed`). Only the loop over the directories is a copy of the shell's. The landed features are left
 // to `hold`, which asks them with the landing's ready ruling. The push lets one feature in progress through where the delta holds
 // that feature's own `specs/` directory alone; this rule refuses it without asking for that case.
 //
@@ -140,18 +140,19 @@ then cherry-pick into it any unpushed commits that record does not list (git -C 
         Ok(out)
     }
 
-    // `.tooling/feature.json`'s `feature_directory`, its trailing slashes dropped, '' for none - as the push's `json-field` reads it.
+    // `.tooling/feature.json`'s `feature_directory`, '' for none - as the push reads it: its `json-field`, then its
+    // `find`, so a pointer kept from before its feature's directory moved is read where the feature stands now.
     fn pointer(&self) -> String {
         let file = l7r_os::tooling_home::pointer(&self.root);
         let got = l7r_gate_core::logs::json_field(&[
             file.to_string_lossy().into_owned(),
             "feature_directory".to_owned(),
         ]);
-        let dir = strip(&got.stdout).trim_end_matches('/');
+        let dir = strip(&got.stdout);
         if dir == "-" {
             String::new()
         } else {
-            dir.to_owned()
+            l7r_records::features::lookup::pointed(&self.root, dir)
         }
     }
 }

@@ -248,6 +248,22 @@ fn the_feature_pointer_naming_a_feature_in_progress_is_refused() {
     // an empty pointer (`json-field`'s `-`) names none
     fx.in_delta(pointer, "{\"feature_directory\": \"\"}\n");
     assert_eq!(first_pass(&fx, &["T1"]), Vec::<String>::new());
+    // a pointer kept from before its feature's directory moved is read where the feature stands now, as the push's `find` reads it
+    // (S1183): read as written it names no tasks, and the refusal came only at the push, after the gate
+    let point = |at: &str| {
+        let text = format!("{{\"feature_directory\": \"{at}\"}}\n");
+        fx.in_delta(pointer, &text);
+        first_pass(&fx, &["T1"])
+    };
+    let stops = point("specs/450-y/");
+    assert_eq!(stops.len(), 1, "{stops:?}");
+    has(
+        &stops[0],
+        "specs/open/features/450-y has a task IN PROGRESS",
+    );
+    // the landed feature's old path is left to its own hold; one that stands nowhere names no tasks
+    assert_eq!(point("specs/449-x"), Vec::<String>::new());
+    assert_eq!(point("specs/777-gone"), Vec::<String>::new());
 }
 
 // A landing ruled ready beside the active task is told so to the push in `L7R_LAND_READY`, which exempts the landed feature's
