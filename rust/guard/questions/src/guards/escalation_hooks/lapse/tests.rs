@@ -353,7 +353,10 @@ fn the_turn_is_read_back_to_the_message_before() {
     ]);
     let tr = d.join("tr.jsonl").to_string_lossy().into_owned();
     let words = asked_by_gm(&tr, "fine");
-    let want = ("how is it?\nand b9?".to_owned(), "an answer".to_owned());
+    let gm = |at: &str, said: &str| (at.to_owned(), said.to_owned());
+    let first = asked_by_gm(&tr, "fine").unwrap().0[0].0.clone();
+    let own = vec![gm(&first, "how is it?"), gm("Z", "and b9?")];
+    let want = (own, "an answer".to_owned());
     assert_eq!(words, Some(want));
     assert_eq!(asked_by_gm(&tr, "written again"), None);
 }

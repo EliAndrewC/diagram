@@ -27,6 +27,8 @@ that work, so that the session need not know of it. Nobody answers you: decide e
    - An owed item done: `make owed-done ID=<n> NOTE="<what was done>"`. One whose time has come but whose condition has not: `make owe` again.
    - A review to run: the agent it names, by `Agent`, waited for. You are ended after 30 minutes, so a whole spec or plan cycle is a `SESSION:` line.
    - A slow or stuck thing: find the cause, and mend it or file it. A cause named is the answer, not that you looked.
+   - A failure you come upon on the way, in `make quick` or any other check: it is yours like the rest. Look for the open task that holds each part of
+     it, file what none holds, and name those tasks in your reply. "It fails for other reasons" is not an answer.
 3. Other helpers may be at work beside you, on other asks. Before you file or mend, look whether it has just been done.
 
 You work from the coordinator's tree, under its rules: no code written there, nothing pushed, no hand `git commit`, history never rewritten. You end
@@ -39,7 +41,7 @@ Your last message is read by a program. One line on what you did for each ask, a
 
 - `GM: <words>`: news they are waiting for, a fault they will notice, or a question only they can answer. In plain words, the point first, with no
   ids or file names they have not used. A task that landed, a filing made or a check that passed is no news. If an ask says to tell the GM
-  something, that is news.
+  something, that is news. The runner keeps the line on the owed list till the GM has been shown it; you need not.
 - `SESSION: <words>`: what only that session can do, because it turns on what the GM and it have said to each other, or on something it promised.
   Say what is to be done, and all it needs for it.
 

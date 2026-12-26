@@ -29,7 +29,7 @@ use l7r_os::log;
 use l7r_base::state::field;
 pub(crate) use l7r_lane::owed_due::due;
 use l7r_lane::owed_due::stamp;
-use l7r_lane::owed_due::{named, AtWork};
+use l7r_lane::owed_due::{locked, named, AtWork, GM_NEWS};
 use l7r_lane::wait_for;
 use l7r_lane_facts::wait_cond;
 use l7r_records::features::{task_file, task_view};
@@ -122,6 +122,20 @@ pub(super) fn write_rows(path: &Path, rows: &[Value]) -> bool {
     std::fs::write(&tmp, text).is_ok() && std::fs::rename(tmp, path).is_ok()
 }
 
+// Changes the owed list as it stands on the disk now: what `by` answers, and whether the list was written.
+fn change<T>(clone: &Path, by: impl FnOnce(&mut Vec<Value>) -> T) -> (T, bool) {
+    locked(&dir(clone), || {
+        let mut items = list(clone);
+        let said = by(&mut items);
+        (said, write_rows(&owed_file(clone), &items))
+    })
+}
+
+// Whether `row` is news for the GM, which only a message shown to them closes ([`news`]).
+fn is_news(row: &Value) -> bool {
+    !field(row, GM_NEWS).is_empty()
+}
+
 // The owed list, every item, in order.
 pub(crate) fn list(clone: &Path) -> Vec<Value> {
     rows(&owed_file(clone))
@@ -151,6 +165,9 @@ fn secs(row: &Value, key: &str) -> u64 {
 
 fn shown(id: usize, row: &Value) -> String {
     let (note, when, utc) = (field(row, "note"), field(row, "when"), field(row, "utc"));
+    if is_news(row) {
+        return format!("#{id} {note} (since {utc}: {})", news::HOW);
+    }
     format!("#{id} {note} (when: {when}; owed {utc})")
 }
 
@@ -171,12 +188,12 @@ fn running(transcript: &str) -> Vec<String> {
 // item would be named. Which conditions hold is `reads`' to say, so that a Stop waits for no git run and no log.
 // PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
 pub(crate) fn remind(clone: &Path, now: u64, transcript: &str, reads: &Reads) -> Vec<String> {
-    let mut items = list(clone);
+    let items = list(clone);
     let hold = hold_minutes() * 60;
     let capped = capped(clone);
-    let mut late = Vec::new();
+    let mut late: Vec<usize> = Vec::new();
     let mut at_work: Option<AtWork> = None;
-    for (i, row) in items.iter_mut().enumerate() {
+    for (i, row) in items.iter().enumerate() {
         let last = secs(row, "at").max(secs(row, "reminded"));
         if field(row, "state") != "open"
             || now < last + hold
@@ -189,16 +206,21 @@ pub(crate) fn remind(clone: &Path, now: u64, transcript: &str, reads: &Reads) ->
         if work.takes(i + 1, field(row, "note")) {
             continue;
         }
-        late.push(shown(i + 1, row));
-        row["reminded"] = json!(now);
-        if let Some(utc) = &capped {
-            row[CAP_NAMED] = json!(utc);
-        }
+        late.push(i);
     }
     if !late.is_empty() {
-        write_rows(&owed_file(clone), &items);
+        change(clone, |items| {
+            for &i in &late {
+                if let Some(row) = items.get_mut(i) {
+                    row["reminded"] = json!(now);
+                    if let Some(utc) = &capped {
+                        row[CAP_NAMED] = json!(utc);
+                    }
+                }
+            }
+        });
     }
-    late
+    late.iter().map(|&i| shown(i + 1, &items[i])).collect()
 }
 
 // The soft cap's pause: while `make pool-pause SOFT_CAP=1` stands, a due item is named once - at a Stop or a prompt, whichever
@@ -220,13 +242,13 @@ fn named_under(row: &Value, capped: Option<&str>) -> bool {
 
 // The rows `ids` marked named under the soft cap's pause made at `utc`.
 fn mark_named(clone: &Path, ids: &[usize], utc: &str) {
-    let mut items = list(clone);
-    for id in ids {
-        if let Some(row) = items.get_mut(id - 1) {
-            row[CAP_NAMED] = json!(utc);
+    change(clone, |items| {
+        for id in ids {
+            if let Some(row) = items.get_mut(id - 1) {
+                row[CAP_NAMED] = json!(utc);
+            }
         }
-    }
-    write_rows(&owed_file(clone), &items);
+    });
 }
 
 fn open_rows(clone: &Path) -> Vec<(usize, Value)> {
@@ -396,12 +418,14 @@ pub(crate) fn note(clone: &Path, reads: &Reads) -> Option<String> {
     }
     let now = now();
     let capped = capped(clone);
-    let dated: Vec<&(usize, Value)> = open
+    let mut dated: Vec<&(usize, Value)> = open
         .iter()
         .filter(|(_, r)| !named_under(r, capped.as_deref()))
         .filter(|(id, r)| due(r, now) || reads.held.contains(id))
         .filter(|(id, _)| !reads.taken.contains(id))
         .collect();
+    // what the GM waits to hear is not counted among the rest
+    dated.sort_by_key(|(_, r)| !is_news(r));
     if let Some(utc) = capped.as_deref().filter(|_| !dated.is_empty()) {
         let ids: Vec<usize> = dated.iter().map(|(id, _)| *id).collect();
         mark_named(clone, &ids, utc);
@@ -532,13 +556,15 @@ fn owe(clone: &Path, (what, note): (&str, &str), when: &str, why: &str) -> Reply
         Err(e) => return no(&format!("make owe: WHEN={when} cannot be read: {e}")),
         Ok(read) => read.flatten(),
     };
-    let (mut items, at) = (list(clone), now());
-    items.push(json!({"utc": stamp(at), "at": at, "note": note, "when": when, "state": "open", "reminded": 0}));
-    if !write_rows(&owed_file(clone), &items) {
+    let at = now();
+    let (id, written) = change(clone, |items| {
+        items.push(json!({"utc": stamp(at), "at": at, "note": note, "when": when, "state": "open", "reminded": 0}));
+        items.len()
+    });
+    if !written {
         return no("make owe: the owed list could not be written");
     }
     record("owed", "owed", note, when);
-    let id = items.len();
     let next = holds.map_or_else(
         || format!("close it with: make owed-done ID={id}"),
         |evidence| {
@@ -559,23 +585,39 @@ fn open_list(clone: &Path) -> Reply {
 }
 
 fn done(clone: &Path, id: &str, note: &str) -> Reply {
-    let mut items = list(clone);
     let at = id.parse::<usize>().ok().and_then(|n| n.checked_sub(1));
-    let Some(row) = at
-        .and_then(|i| items.get_mut(i))
-        .filter(|r| field(r, "state") == "open")
-    else {
-        return no(&format!(
-            "make owed-done: no open item ID={id}; `make owed` lists them"
-        ));
-    };
+    let (closed, _) = change(clone, |items| {
+        let row = at
+            .and_then(|i| items.get_mut(i))
+            .filter(|r| field(r, "state") == "open")
+            .ok_or_else(|| {
+                format!("make owed-done: no open item ID={id}; `make owed` lists them")
+            })?;
+        // PROCESS: GM_ESCALATIONS_FILTERED.gm_news_kept
+        if is_news(row) {
+            return Err(format!(
+                "make owed-done: #{id} is news the GM has not been told, and no command closes it:\n  {}\nTo close it, {}.",
+                field(row, GM_NEWS),
+                news::HOW
+            ));
+        }
+        Ok(close(row, note))
+    });
+    match closed {
+        Ok(what) => {
+            record("owed", "done", &what, note);
+            ok(format!("closed #{id}: {what}"))
+        }
+        Err(why) => no(&why),
+    }
+}
+
+// Closes `row` for `note`: what it was.
+fn close(row: &mut Value, note: &str) -> String {
     row["state"] = json!("done");
     row["done"] = json!(stamp(now()));
     row["done_note"] = json!(note);
-    let closed = format!("closed #{id}: {}", field(row, "note"));
-    record("owed", "done", field(row, "note"), note);
-    write_rows(&owed_file(clone), &items);
-    ok(closed)
+    field(row, "note").to_owned()
 }
 
 // PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled
@@ -848,6 +890,7 @@ fn cli_by(args: &[String], pace: Pace) -> Option<Reply> {
 
 mod built_inside;
 mod filing;
+pub(crate) mod news;
 #[cfg(test)]
 mod queue_tests;
 pub(crate) mod reads;

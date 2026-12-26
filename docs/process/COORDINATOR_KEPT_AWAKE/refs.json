@@ -1669,7 +1669,15 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/CLAUDE.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.desk_answers_first"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/CLAUDE.md",
       "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "rule": "COORDINATOR_KEPT_AWAKE.desk_answers_first"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",

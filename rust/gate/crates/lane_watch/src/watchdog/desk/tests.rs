@@ -261,3 +261,43 @@ fn the_helper_is_started_by_the_runner_s_program_or_not_at_all() {
     }
     assert_eq!(said(), format!("look {AGENT}\n"));
 }
+
+// Would catch a helper's news for the GM known to the session alone, which may let it go; and news lost, or kept twice, by a runner that ended
+// before it had taken the helper's record away.
+// Asserts COORDINATOR_KEPT_AWAKE.desk_answers_first.
+// Asserts GM_ESCALATIONS_FILTERED.gm_news_kept.
+#[test]
+fn news_for_the_gm_is_on_the_owed_list_before_the_session_is_woken() {
+    let w = World::new("desk-news-kept");
+    let common = w.dir.path();
+    let run = || {
+        let r = json!({"pid": 0, "t": 1.0, "log": w.log(0).to_string_lossy(), "asks": "a"});
+        super::put(common, 1.0, super::RUN, &r.to_string()).unwrap();
+    };
+    let owed =
+        || std::fs::read_to_string(common.join(l7r_lane::owed_due::FILE)).unwrap_or_default();
+    std::fs::write(
+        w.log(0),
+        "Done.\nSESSION: stop it\nGM: keep the split?\n- **GM:** the map is up",
+    )
+    .unwrap();
+    run();
+    // the list cannot be written: nothing is taken for told, and the record stays for the next step
+    std::fs::create_dir(common.join(l7r_lane::owed_due::FILE)).unwrap();
+    let d = Desk {
+        common,
+        proc: common,
+        start: &|_| Err(String::new()),
+    };
+    assert!(step(&d, 2.0, Vec::new()).is_err());
+    std::fs::remove_dir(common.join(l7r_lane::owed_due::FILE)).unwrap();
+    assert_eq!(w.step(3.0, Vec::new()).len(), 1);
+    let first = owed();
+    assert_eq!(first.lines().count(), 2, "{first}");
+    assert!(
+        first.contains(r#""gm":"keep the split?""#) && first.contains(r#""gm":"the map is up""#)
+    );
+    run();
+    let _ = w.step(4.0, Vec::new());
+    assert_eq!(owed(), first);
+}

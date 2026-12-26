@@ -3,16 +3,57 @@
 // asks the same rule, at its start and each poll: the Stop rule names a due item only at a Stop, so one that comes due while the
 // coordinator is stopped would wait for its next prompt.
 
+use std::io::Write as _;
 use std::path::Path;
 
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use l7r_base::state::field;
 use l7r_os::iso::gm_utc_offset_hours;
 use l7r_os::log::civil;
+use l7r_os::os_lock;
 
 // The owed list's file, in the git common directory.
 pub const FILE: &str = "l7r-owed.jsonl";
+const LOCK: &str = "l7r-owed.lock";
+// The field of an item that is news for the GM: the words a helper gave for them. The Stop closes such an item once a message shown to them
+// holds it, and nothing else does (the escalation guard's `owed/news.rs`).
+// PROCESS: `GM_ESCALATIONS_FILTERED.gm_news_kept`
+pub const GM_NEWS: &str = "gm";
+
+// Runs `f` with the list under `common` locked, so that a writer that rewrites it whole drops no line another adds meanwhile. Never within
+// another `f`. A lock that cannot be made holds nobody up.
+pub fn locked<T>(common: &Path, f: impl FnOnce() -> T) -> T {
+    let lock = std::fs::File::create(common.join(LOCK));
+    // let go with its file, at the end of this function
+    let _held = lock.inspect(|l| {
+        let _ = os_lock::asked(l, os_lock::LOCK_EX);
+    });
+    f()
+}
+
+// Writes `news`, a helper's words for the GM, on the list at `now` as due at once; news that stands there open in the same words is not
+// written twice, so a runner cut short may write it again.
+//
+// # Errors
+// The list cannot be written.
+// PROCESS: `GM_ESCALATIONS_FILTERED.gm_news_kept`
+pub fn keep_news(common: &Path, now: u64, news: &str) -> Result<(), String> {
+    locked(common, || {
+        if open(common).iter().any(|(_, r)| field(r, GM_NEWS) == news) {
+            return Ok(());
+        }
+        let utc = stamp(now);
+        let row = json!({"utc": utc, "at": now, "note": format!("news for the GM: {news}"), "when": utc, "state": "open", "reminded": 0, (GM_NEWS): news});
+        let path = common.join(FILE);
+        std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&path)
+            .and_then(|mut f| f.write_all(format!("{row}\n").as_bytes()))
+            .map_err(|e| format!("{}: {e}", path.display()))
+    })
+}
 
 // `secs` since the epoch as the list's stamp, `YYYY-MM-DDTHH:MM:SSZ`.
 #[must_use]
@@ -53,7 +94,7 @@ pub fn due(row: &Value, now: u64) -> bool {
 // names it - `#<id> <note> (when: <when>)`; none where the list cannot be read. A line that does not parse keeps its number.
 #[must_use]
 pub fn due_open(common: &Path, now: u64) -> Vec<(usize, String)> {
-    open(common)
+    waking(common)
         .into_iter()
         .filter(|(_, r)| due(r, now))
         .map(|(id, r)| (id, said(id, &r)))
@@ -66,7 +107,7 @@ const PROC: &str = "/proc";
 // a waiting `make lane-wait` or watchdog wakes the session for.
 #[must_use]
 pub fn due_idle(common: &Path, now: u64, briefs: &dyn Fn() -> Vec<String>) -> Vec<(usize, String)> {
-    let mut out = open(common);
+    let mut out = waking(common);
     out.retain(|(_, r)| due(r, now));
     drop_worked_on(common, &mut out, briefs);
     out.into_iter().map(|(id, r)| (id, said(id, &r))).collect()
@@ -137,6 +178,14 @@ fn open(common: &Path) -> Vec<(usize, Value)> {
         .collect()
 }
 
+// The open items that may wake the session or go to its helper: all but news for the GM, which woke it as it came, and which a helper could
+// only hand back.
+fn waking(common: &Path) -> Vec<(usize, Value)> {
+    let mut out = open(common);
+    out.retain(|(_, r)| field(r, GM_NEWS).is_empty());
+    out
+}
+
 // An item as its line.
 fn said(id: usize, r: &Value) -> String {
     format!("#{id} {} (when: {})", field(r, "note"), field(r, "when"))
@@ -162,7 +211,7 @@ pub fn held_open(
     briefs: &dyn Fn() -> Vec<String>,
 ) -> Vec<(usize, String)> {
     let mut evidence = std::collections::BTreeMap::new();
-    let mut due_now: Vec<(usize, Value)> = open(common)
+    let mut due_now: Vec<(usize, Value)> = waking(common)
         .into_iter()
         .filter(|(id, r)| {
             let why = due_or_held(common, r, now);

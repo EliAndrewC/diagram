@@ -16,7 +16,8 @@
 // GM says is read in `heard.rs`, with the Stop's rule on calling an open one done; a number is run and judged in `number.rs`.
 //
 // A row's other fields: `utc`, `words` (the GM's), `called` (the words it goes by), `gone` (what they would see were it gone), `since` (when
-// its state began), `why` (what last moved it), `moments` (each time they said it, `checked` once its numbers were run at it), `numbers`,
+// its state began), `why` (what last moved it), `moments` (each message of
+// theirs that said it, by its own time, `checked` once its numbers were run at it), `numbers`,
 // `wrong` (the numbers that failed), `trial` (no stretch they did not mind is on record), `sources`, `live` (from when the fixes count) and `told`.
 
 use std::collections::BTreeMap;
@@ -32,10 +33,12 @@ use super::miss;
 use super::owed::{dir, no, now, ok, record, rows, write_rows};
 
 pub(super) mod heard;
+pub(super) mod moment;
 mod number;
 mod tick;
 
 const RULE: &str = "complaint-open";
+const UNWRITTEN: &str = "the record of the GM's complaints could not be written";
 
 fn file(clone: &Path) -> PathBuf {
     dir(clone).join("l7r-complaints.jsonl")
@@ -84,7 +87,7 @@ fn change(clone: &Path, id: usize, by: impl FnOnce(&mut Value)) -> Result<(), St
     if write_rows(&file(clone), &all) {
         return Ok(());
     }
-    Err("the record of the GM's complaints could not be written".to_owned())
+    Err(UNWRITTEN.to_owned())
 }
 
 fn unsaid(common: &Path) -> PathBuf {
@@ -151,12 +154,39 @@ impl Given {
     }
 }
 
+// Whether `row` has the message of `moment` already, whose words are then put in place of those it had: one message is one moment. A time
+// that ends on the minute was given by hand, and is the message's of that minute.
+fn corrected(row: &mut Value, moment: &Value) -> bool {
+    let utc = field(moment, "utc");
+    let same = |old: &str| {
+        old == utc || (old.ends_with(":00Z") && old.get(..16).is_some_and(|m| utc.starts_with(m)))
+    };
+    let mut all = list(row, "moments").to_vec();
+    let Some(i) = all.iter().position(|m| same(field(m, "utc"))) else {
+        return false;
+    };
+    for key in ["utc", "words"] {
+        all[i][key] = moment[key].clone();
+        // the row goes by the words that opened it
+        if i == 0 {
+            row[key] = moment[key].clone();
+        }
+    }
+    row["moments"] = json!(all);
+    true
+}
+
 // Opens a row for `words`, or adds them to `same`, the row whose complaint they say again. That one's number had passed: it was wrong.
 // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 fn raise(clone: &Path, same: Option<usize>, new: &Value) -> Result<usize, String> {
     let moment = json!({"utc": new["utc"], "words": new["words"], "checked": false});
     let mut all = rows(&file(clone));
     if let Some((id, row)) = same.and_then(|id| Some((id, all.get_mut(id.checked_sub(1)?)?))) {
+        if corrected(row, &moment) {
+            return write_rows(&file(clone), &all)
+                .then_some(id)
+                .ok_or_else(|| UNWRITTEN.to_owned());
+        }
         push(row, "moments", moment);
         if shut(row) || is(row, "proving") {
             wrong(
@@ -166,7 +196,7 @@ fn raise(clone: &Path, same: Option<usize>, new: &Value) -> Result<usize, String
         }
         return write_rows(&file(clone), &all)
             .then_some(id)
-            .ok_or_else(|| "the record of the GM's complaints could not be written".to_owned());
+            .ok_or_else(|| UNWRITTEN.to_owned());
     }
     let mut row = new.clone();
     push(&mut row, "moments", moment);
@@ -178,24 +208,26 @@ fn raise(clone: &Path, same: Option<usize>, new: &Value) -> Result<usize, String
     all.push(row);
     write_rows(&file(clone), &all)
         .then_some(all.len())
-        .ok_or_else(|| "the record of the GM's complaints could not be written".to_owned())
+        .ok_or_else(|| UNWRITTEN.to_owned())
 }
 
 // `make complaint`: one opened, or said again, by hand.
 fn opened(clone: &Path, given: &Given) -> Result<String, String> {
     let at = match given.get("AT") {
-        "" => stamp(now()),
-        at if l7r_os::iso::parse(at).is_some() => at.to_owned(),
+        "" => None,
+        at if l7r_os::iso::parse(at).is_some() => Some(at),
         at => return Err(format!("AT=\"{at}\" is no time, as 2026-12-26T04:22:00Z")),
     };
     let words = given.words("WORDS")?;
+    let moment = || moment::of(&dir(clone), at, words);
     if !given.get("ID").is_empty() {
         let any = [
             "open", "numbered", "tried", "fixing", "proving", "closed", "dropped",
         ];
         let (id, _) = given.row(clone, &any)?;
-        raise(clone, Some(id), &json!({"utc": at, "words": words}))?;
-        return Ok(format!("#{id} is raised again"));
+        let utc = moment()?;
+        raise(clone, Some(id), &json!({"utc": utc, "words": words}))?;
+        return Ok(format!("#{id} holds what the GM wrote at {utc}"));
     }
     let (gone, called) = (given.words("GONE")?, given.get("CALLED"));
     if called.is_empty() {
@@ -204,7 +236,7 @@ fn opened(clone: &Path, given: &Given) -> Result<String, String> {
                 .to_owned(),
         );
     }
-    let new = json!({"utc": at, "words": words, "gone": gone, "called": called});
+    let new = json!({"utc": moment()?, "words": words, "gone": gone, "called": called});
     raise(clone, None, &new).map(|id| format!("complaint #{id} is open"))
 }
 

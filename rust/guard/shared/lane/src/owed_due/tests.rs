@@ -2,7 +2,10 @@
 
 use serde_json::json;
 
-use super::{due, due_open, gm_utc_offset_hours, stamp, AtWork, FILE};
+use super::{
+    due, due_idle, due_open, gm_utc_offset_hours, held_open, keep_news, locked, open_ids, stamp,
+    AtWork, FILE,
+};
 use l7r_os::tempdir::TempDir;
 
 #[test]
@@ -130,4 +133,45 @@ fn an_agent_s_item_waits_for_it() {
     assert_eq!(super::due_idle(t.path(), 700, &briefs), left);
     assert_eq!(due_open(t.path(), 700).len(), 2);
     assert!(super::due_idle(t.path(), 1, &|| unreachable!()).is_empty());
+}
+
+// Would catch news for the GM written twice by a runner cut short, or waking the session, or handed to a helper, who can only hand it back.
+// Asserts GM_ESCALATIONS_FILTERED.gm_news_kept.
+#[test]
+fn news_for_the_gm_stands_on_the_list_once_and_wakes_nobody_again() {
+    let d = TempDir::new("owed-news");
+    for (at, news) in [(100, "it is live"), (160, "it is live"), (160, "keep it?")] {
+        keep_news(&d, at, news).unwrap();
+    }
+    assert_eq!(open_ids(&d), [1, 2]);
+    let text = std::fs::read_to_string(d.join(FILE)).unwrap();
+    let first: serde_json::Value = serde_json::from_str(text.lines().next().unwrap()).unwrap();
+    let want = json!({"utc": "1970-01-01T00:01:40Z", "at": 100, "note": "news for the GM: it is live", "when": "1970-01-01T00:01:40Z", "state": "open", "reminded": 0, "gm": "it is live"});
+    assert!(first == want && due(&first, 100));
+    assert!(due_open(&d, 9_999).is_empty());
+    assert!(due_idle(&d, 9_999, &Vec::new).is_empty());
+    assert!(held_open(&d, 9_999, &Vec::new).is_empty());
+    let nowhere = d.join("none");
+    assert!(keep_news(&nowhere, 1, "x").unwrap_err().contains(FILE));
+}
+
+// Would catch a line dropped by a writer that rewrites the list from an older reading of it.
+// Asserts GM_ESCALATIONS_FILTERED.gm_news_kept.
+#[test]
+fn writers_at_once_lose_no_line() {
+    let d = TempDir::new("owed-locked");
+    let at = d.join(FILE);
+    std::thread::scope(|s| {
+        s.spawn(|| (0..50).for_each(|n| keep_news(&d, n, &format!("news {n}")).unwrap()));
+        s.spawn(|| {
+            for _ in 0..50 {
+                locked(&d, || {
+                    let text = std::fs::read_to_string(&at).unwrap_or_default();
+                    std::thread::yield_now();
+                    std::fs::write(&at, text).unwrap();
+                });
+            }
+        });
+    });
+    assert_eq!(open_ids(&d).len(), 50);
 }

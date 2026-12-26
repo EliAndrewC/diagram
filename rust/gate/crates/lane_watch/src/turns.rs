@@ -40,7 +40,7 @@ use crate::watchdog::reply;
 pub mod screen;
 
 // The counts' file and the lock of its writers, in the lane's directory.
-pub const FILE: &str = "turns.json";
+pub use l7r_lane_facts::turns::FILE;
 const LOCK: &str = "turns.lock";
 
 // The turns a day may take before the status line says so. 2026-12-18 to 12-22 took 233 to 286 by this count, and the two days the GM

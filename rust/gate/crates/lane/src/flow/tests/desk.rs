@@ -11,6 +11,7 @@ use super::World;
 use crate::dispatch::PROGRAM;
 
 // Asserts COORDINATOR_KEPT_AWAKE.desk_answers_first.
+// Asserts GM_ESCALATIONS_FILTERED.gm_news_kept.
 #[test]
 fn a_word_to_the_session_is_answered_by_a_helper_whose_news_alone_wakes_it() {
     let w = World::new("flow-desk");
@@ -44,6 +45,9 @@ fn a_word_to_the_session_is_answered_by_a_helper_whose_news_alone_wakes_it() {
     }
     assert_eq!(woke.len(), 1);
     assert_eq!(woke[0].line, "watchdog: news for the GM: it is live");
+    // and it stands on the owed list, which no wake that is let go takes it from
+    let owed = std::fs::read_to_string(w.common.join(l7r_lane::owed_due::FILE)).unwrap();
+    assert!(owed.contains(r#""state":"open""#) && owed.contains(r#""gm":"it is live""#));
     told(&w.common);
     let after = step(&d, l7r_gate_lane_base::hold::now(), Vec::new()).unwrap();
     assert!(after.is_empty());

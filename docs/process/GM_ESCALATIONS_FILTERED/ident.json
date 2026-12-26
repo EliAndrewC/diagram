@@ -20,7 +20,11 @@
     {"name": "LEFT", "value": 172800, "date": "2026-12-26", "measurement": null, "at": "rust/guard/questions/src/guards/escalation_hooks/complaint/tick.rs:LEFT"},
     {"name": "WEEK", "value": 604800, "date": "2026-12-26", "measurement": null, "at": "rust/guard/questions/src/guards/escalation_hooks/complaint/tick.rs:WEEK"},
     {"name": "TICK_S", "value": 3600, "date": "2026-12-26", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/run/complaints.rs:TICK_S"},
-    {"name": "AGAIN_S", "value": 21600, "date": "2026-12-26", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/run/complaints.rs:AGAIN_S"}
+    {"name": "AGAIN_S", "value": 21600, "date": "2026-12-26", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/run/complaints.rs:AGAIN_S"},
+    {"name": "PART", "value": 3, "date": "2026-12-26", "measurement": null, "at": "rust/guard/questions/src/guards/escalation_hooks/owed/news.rs:PART"},
+    {"name": "NEAR_S", "value": 60, "date": "2026-12-26", "measurement": null, "at": "rust/guard/questions/src/guards/escalation_hooks/complaint/moment.rs:NEAR_S"},
+    {"name": "SHOWN", "value": 300, "date": "2026-12-26", "measurement": null, "at": "rust/guard/questions/src/guards/escalation_hooks/complaint/moment.rs:SHOWN"},
+    {"name": "KEPT_CHARS", "value": 300, "date": "2026-12-26", "measurement": null, "at": "rust/guard/questions/src/guards/escalation_hooks/complaint/heard.rs:KEPT_CHARS"}
   ],
   "triggers": [
     {"kind": "event", "case": "an item sent to the GM that he calls no problem, or `ESCALATION_OK` (make guard-log GUARD=escalation EVENT=escaped) in the span of more than 10% of the last 50 landed tasks (a GUESS; a bound, each escape taken as a task)"}
@@ -31,6 +35,7 @@
     {"kind": "tool", "what": "rust/guard/questions/src/guards/escalation_hooks/lapse.rs cites it: the message that admits a lapse and names nothing that mends it, read from l7r-guard --idle-check"},
     {"kind": "tool", "what": "rust/guard/questions/src/guards/escalation_hooks/miss.rs cites it: the GM's own words read for a correction, the record of them, the command that answers one, and (miss/day.rs) the day's close and its page"},
     {"kind": "tool", "what": "rust/guard/questions/src/guards/escalation_hooks/complaint.rs cites it: the record of the GM's complaints and its commands, the read that opens one (complaint/heard.rs), the number run and tried (complaint/number.rs) and the hour's tick (complaint/tick.rs)"},
+    {"kind": "tool", "what": "rust/guard/questions/src/guards/escalation_hooks/owed/news.rs cites it: a helper's news for the GM on the owed list, closed at the Stop that told it; rust/gate/crates/lane_watch/src/watchdog/desk.rs writes it there"},
     {"kind": "tool", "what": "rust/gate/crates/lane_dispatch/src/dispatch/run/complaints.rs cites it: the two agents started, and the tick"},
     {"kind": "tool", "what": "rust/gate/crates/lane_watch/src/turns/screen.rs cites it: the turns that drew a line with no news in it"},
     {"kind": "tool", "what": "rust/gate/crates/lane_dispatch/src/dispatch/run/misses.rs cites it: the daily helper started, and a row two days old filed with none"},
@@ -47,6 +52,8 @@
     {"tests": "rust/guard/questions/src/guards/escalation_hooks/owed/tests.rs", "why": "the owed list's commands, clock and replay, and the arbiter's owed triggers"},
     {"tests": "rust/guard/shared/records/src/ledger/tests.rs", "why": "the ledger table's parser and its lint, CHECK_PASS_OWES_LEDGER_ROW's"},
     {"tests": "tests/hooks/test-escalation-hooks.sh", "why": "the suite's own seams, and the sections on a kept question, an hour range, work under way, a landing, a GM-held task and a filing, no rule of this card"},
-    {"tests": "rust/guard/questions/src/guards/escalation_hooks/promise/carried/tests.rs::a_filing_is_found_detached_or_in_a_script", "why": "a filing under way, COORDINATOR_KEPT_AWAKE.wait_for_conditions'; no rule of this card"}
+    {"tests": "rust/guard/questions/src/guards/escalation_hooks/promise/carried/tests.rs::a_filing_is_found_detached_or_in_a_script", "why": "a filing under way, COORDINATOR_KEPT_AWAKE.wait_for_conditions'; no rule of this card"},
+    {"tests": "rust/gate/crates/lane_watch/src/watchdog/desk/tests.rs", "why": "the desk's helpers, asks and wakes, COORDINATOR_KEPT_AWAKE.desk_answers_first's"},
+    {"tests": "rust/guard/shared/lane/src/owed_due/tests.rs", "why": "when an owed item is due and what work takes it on, COORDINATOR_KEPT_AWAKE's"}
   ]
 }

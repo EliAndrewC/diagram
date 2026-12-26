@@ -13,7 +13,7 @@ use l7r_os::testkit;
 use serde_json::{json, Value};
 
 use super::heard::{heard, stop};
-use super::{cli, file, is, list, rows, said};
+use super::{change, cli, file, is, list, rows, said};
 use crate::guards::escalation_hooks::lapse::FAILED;
 
 const SAID: &str = "2026-12-25T12:00:00Z";
@@ -36,7 +36,42 @@ fn world() -> TempDir {
     let task = "---\nid: S7\ntitle: fewer wakes\ntype: Local\n---\n";
     std::fs::write(open.join("S7.md"), task).unwrap();
     commit(&d);
+    let gm = [
+        ("2026-12-25T11:00:00.100Z", "the map is slow"),
+        ("2026-12-25T12:00:00.000Z", "still super chatty"),
+        (
+            "2026-12-25T19:59:18.250Z",
+            "Okay.  It\u{2019}s the fifth\ntime I ask, you know",
+        ),
+        ("2026-12-25T20:00:42.000Z", "and the map?"),
+        ("2026-12-25T21:00:00.000Z", "and the sixth time"),
+        (SAID_ALSO, "still so chatty, again and again, and again now"),
+    ];
+    wrote(&d, &gm);
     d
+}
+
+const SAID_ALSO: &str = "2026-12-26T04:22:25.927Z";
+
+// The session's transcript, with what the GM wrote and when, one of its own between, and the count that names it.
+fn wrote(d: &Path, gm: &[(&str, &str)]) {
+    let mut lines = String::new();
+    for (at, words) in gm {
+        lines += &format!(
+            "{}\n",
+            json!({"type": "assistant", "timestamp": at, "message": {"content": "a \"human\" word"}})
+        );
+        lines += &format!(
+            "{}\n",
+            json!({"type": "user", "timestamp": at, "origin": {"kind": "human"}, "message": {"content": words}})
+        );
+    }
+    let tr = d.join(".git/tr.jsonl");
+    std::fs::write(&tr, lines).unwrap();
+    let lane = l7r_text::names::lane_dir(&d.join(".git"));
+    std::fs::create_dir_all(&lane).unwrap();
+    let count = json!({"files": {"/no/such.jsonl": 0, (tr.to_string_lossy()): 9}});
+    std::fs::write(lane.join("turns.json"), count.to_string()).unwrap();
 }
 
 fn git(d: &Path, args: &[&str]) {
@@ -311,7 +346,10 @@ fn a_stretch_they_did_not_mind_must_pass() {
 fn raised_again_it_fails_its_own_test() {
     let again = ["ID=1", "WORDS=fifth time I ask", "AT=2026-12-25T20:00:00Z"];
     let d = at("proving");
-    assert_eq!(right(&d, "complaint", again), "#1 is raised again\n");
+    assert_eq!(
+        right(&d, "complaint", again),
+        "#1 holds what the GM wrote at 2026-12-25T19:59:18Z\n"
+    );
     assert!(is(&row(&d), "open") && list(&row(&d), "wrong").len() == 1);
     // its fixes not in yet, the number says the same as they do
     let d = at("fixing");
@@ -321,15 +359,16 @@ fn raised_again_it_fails_its_own_test() {
     right(&d, "complaint-tick", []);
     assert_eq!(
         *asked.borrow(),
-        ["screen-turns SINCE=2026-12-25T18:00:00Z UNTIL=2026-12-25T20:00:00Z"]
+        ["screen-turns SINCE=2026-12-25T17:59:18Z UNTIL=2026-12-25T19:59:18Z"]
     );
     assert!(is(&row(&d), "fixing"));
     // and here it calls good what they complained of
-    right(&d, "complaint", again);
+    let sixth = ["ID=1", "WORDS=the sixth time", "AT=2026-12-25T21:00:00Z"];
+    right(&d, "complaint", sixth);
     number(Some(1.0), 9);
     right(&d, "complaint-tick", []);
     assert!(
-        is(&row(&d), "open") && field(&row(&d), "why").contains("raised it again at 2026-12-25T20")
+        is(&row(&d), "open") && field(&row(&d), "why").contains("raised it again at 2026-12-25T21")
     );
 }
 
@@ -492,7 +531,12 @@ fn a_record_that_cannot_be_written_is_said() {
     wrong(&d, "complaint", new, "could not be written");
     let held = answers(vec![complains("none"), complains("none")]);
     assert_eq!(
-        heard(&d, "chatty", "", &held),
+        heard(
+            &d,
+            &[(SAID_ALSO.to_owned(), "chatty".to_owned())],
+            "",
+            &held
+        ),
         Err("the record of the GM's complaints could not be written")
     );
 }
@@ -513,7 +557,9 @@ fn answers(all: Vec<Value>) -> impl Fn(&str, &str, &str) -> Option<Value> {
 fn the_gm_s_words_open_a_row_where_two_reads_agree() {
     let d = world();
     let pass = json!({"verdict": "PASS"});
-    let hear = |all: Vec<Value>| heard(&d, "still super chatty", "Landed.", &answers(all));
+    let gm = |at: &str, said: &str| [(at.to_owned(), said.to_owned())];
+    let first = gm("2026-12-26T04:22:25Z", "Hm. Still super chatty!");
+    let hear = |all: Vec<Value>| heard(&d, &first, "Landed.", &answers(all));
     assert_eq!(hear(vec![pass.clone()]), Ok(()));
     assert_eq!(hear(vec![complains("none"), pass]), Ok(()));
     assert_eq!(hear(vec![]), Err(FAILED));
@@ -527,12 +573,32 @@ fn the_gm_s_words_open_a_row_where_two_reads_agree() {
         given.clone_into(&mut known.borrow_mut());
         Some(complains("#1"))
     };
-    heard(&d, "again!", "Fixed.", &read).unwrap();
+    // the read copied the words on record, which are not what they wrote this time
+    heard(&d, &gm("2026-12-26T05:00:09Z", " again! "), "Fixed.", &read).unwrap();
     assert!(known
         .borrow()
         .contains("ON RECORD:\n#1 \"still super chatty\"\n\n"));
     let all = rows(&file(&d));
-    assert_eq!((all.len(), list(&all[0], "moments").len()), (1, 2));
+    assert_eq!(all.len(), 1);
+    assert_eq!(field(&all[0], "utc"), "2026-12-26T04:22:25Z");
+    let moments: Vec<(&str, &str)> = list(&all[0], "moments")
+        .iter()
+        .map(|m| (field(m, "utc"), field(m, "words")))
+        .collect();
+    let want = [
+        ("2026-12-26T04:22:25Z", "still super chatty"),
+        ("2026-12-26T05:00:09Z", "again!"),
+    ];
+    assert_eq!(moments, want);
+    assert_eq!(
+        heard(
+            &d,
+            &[],
+            "",
+            &answers(vec![complains("#1"), complains("#1")])
+        ),
+        Err(FAILED)
+    );
 }
 
 // Would catch the session calling done what the GM still sees, and a message held for saying that it is not done, or of another thing.
@@ -574,4 +640,75 @@ fn an_open_complaint_is_not_called_done() {
         ["ID=1", "VERDICT=DROPPED", "WHY=the GM said so"],
     );
     assert!(said("The chatter is fixed.").is_empty());
+}
+
+// Would catch words of one day set down at another's time, as the first complaint's first moment was: the numbers are then tried at an hour that
+// those words did not complain of.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_moment_is_a_message_of_the_gm_s_at_its_own_time() {
+    let d = world();
+    let new =
+        |words: &'static str, at: &'static str| [words, "CALLED=chatty", "GONE=no more lines", at];
+    let chatty = "WORDS=still super chatty";
+    let why = "is not what the GM wrote at AT=2026-12-25T20:00:00Z. They wrote:\n  2026-12-25T20:00:42Z: \"and the map?\"\n  2026-12-25T19:59:18Z: \"Okay. It's the fifth time I ask, you know\"";
+    wrong(&d, "complaint", new(chatty, "AT=2026-12-25T20:00:00Z"), why);
+    wrong(
+        &d,
+        "complaint",
+        new(chatty, "AT=2026-12-25T23:00:00Z"),
+        "wrote nothing within a minute",
+    );
+    wrong(
+        &d,
+        "complaint",
+        new("WORDS=never said so", ""),
+        "no message of the GM's holds",
+    );
+    wrong(
+        &d,
+        "complaint",
+        new("WORDS=[...] [...]", ""),
+        "no message of the GM's holds",
+    );
+    assert!(rows(&file(&d)).is_empty());
+    right(&d, "complaint", new("WORDS=It's the fifth [...] I ask", ""));
+    assert_eq!(field(&row(&d), "utc"), "2026-12-25T19:59:18Z");
+}
+
+// Would catch the wrong words staying on record beside the right ones, or a number's tries at that moment forgotten.
+// Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+#[test]
+fn a_moment_given_wrong_words_is_put_right_by_its_own_message() {
+    let d = at("proving");
+    change(&d, 1, |row| {
+        let wrong =
+            json!({"utc": "2026-12-25T19:59:00Z", "words": "of another day", "checked": true});
+        row["utc"] = wrong["utc"].clone();
+        row["words"] = wrong["words"].clone();
+        let later = list(row, "moments")[0].clone();
+        row["moments"] = json!([wrong, later]);
+    })
+    .unwrap();
+    right(
+        &d,
+        "complaint",
+        [
+            "ID=1",
+            "WORDS=the fifth time I ask",
+            "AT=2026-12-25T19:59:00Z",
+        ],
+    );
+    let row = row(&d);
+    let want =
+        json!({"utc": "2026-12-25T19:59:18Z", "words": "the fifth time I ask", "checked": true});
+    assert_eq!(
+        (list(&row, "moments").len(), &row["moments"][0]),
+        (2, &want)
+    );
+    assert_eq!((&row["utc"], &row["words"]), (&want["utc"], &want["words"]));
+    assert!(is(&row, "proving"));
+    std::fs::create_dir(file(&d).with_extension("jsonl.tmp")).unwrap();
+    let again = ["ID=1", "WORDS=the fifth time I ask"];
+    wrong(&d, "complaint", again, "could not be written");
 }

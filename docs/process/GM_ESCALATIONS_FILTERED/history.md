@@ -1,14 +1,3 @@
-## The rules named (2026-12-24, 522 T07)
-
-- **Weighed**: the card stating what the code does, against what was decided, where the two differ.
-- **Taken**: the decision stands on the card, and two faults of the code are filed: `review_filtered`'s escape taken with no reason (516
-  T47), and `question_filtered` and `offer_significant` not read while a review is armed (522 T93). The pass by a kept
-  id, which no ruling allows, is filed too, to be ruled or taken out (523 T39). Two behaviors of the same Stop that no decision records,
-  a held task named once its waits have landed and work said to be under way with nothing running, are filed for an owner (522 T94).
-- **Reopens**: either fault, or the pass by a kept id, ruled to be the intended behavior.
-- **Measurements**:
-  - `measurements/results/2026-12-24T08-04-11Z/`: the guard's firings since 2026-12-01.
-
 ## Where the code and the text disagreed at the close-out (522 T07, drift run 1)
 
 - **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `escalation_hooks.rs` (522 T93): `stop` calls `ask_unfiltered` only where `armed.is_empty()`: with a review armed, out, already refused for, or just found disposed no question or offer is read. `ask_unfiltered` in `escalation_hooks.rs` (523 T44): the OFFER UNFILTERED refusal says only to dispatch the filter and names no significance test. `pretool` in `escalation_hooks.rs` (523 T44): `prompt.contains("ESCALATION_OK")` disarms on the bare token, with no reason, and on a prompt that only mentions it. `stop` in `escalation_hooks.rs` (523 T44): the state holds one armed review, and `arm` overwrites it, so with two reviews dispatched the first is never held for: it returns while the second is out and the Stop passes, and the second's disposed rows disarm both.
@@ -200,3 +189,15 @@
   - `measurements/results/2026-12-26T06-00-00Z/results.md`: turns an hour that drew a line answers not done on all ten times the chattiness was called
     done; 31 of 231 messages held as complaints, and each of the 11 said again of the chattiness joined to its first.
 - **Reopens**: 1 of the first 5 closed raised again, or none closed by 2027-01-08 (each a GUESS; `docs/process/audits/complaints.md`).
+
+## News for the GM stays till they are shown it (2026-12-26, S1897)
+
+- **Weighed**: a helper's question for the GM came at 08:02Z while they slept. The session answered "NOT NEEDED ... I'll cover it in the morning
+  report", and nothing held it after. Also the first complaint's first moment, 2026-12-24T14:21Z with words of 2026-12-26T04:22Z.
+- **Rejected**: the session told to write it down, the step it had just left out; `make owed-done` with a reason, since "not needed" is one; the
+  list of questions to the GM, whose rows owe `escalation-check` and wait for an answer, where most news wants none; the news' whole text asked
+  for, since the session may rightly say it shorter.
+- **Rejected**: a third of the words alone: the facts of that question, told without it, held 13 of its 21 words (the plan's reviewer).
+- **Rejected**: the item waking the session or going to a helper as other due ones do: a helper could only hand it back.
+- **Taken**: `gm_news_kept`, an owed item of its own kind; and in `complaint_proved`, a moment read from the transcript.
+- **Reopens**: news closed that the GM says they were not told, or told to them twice (a third of the words is a GUESS).

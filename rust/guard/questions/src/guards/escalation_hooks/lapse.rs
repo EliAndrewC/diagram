@@ -70,7 +70,7 @@ fn text_of(content: &Value) -> String {
 }
 
 // The words of a human's prompt in `rec`, typed or queued while the session worked; None for any other record.
-fn human(rec: &Value) -> Option<String> {
+pub(super) fn human(rec: &Value) -> Option<String> {
     let (from, words) = if field(rec, "type") == "user" {
         (rec, rec.pointer("/message/content")?)
     } else {
@@ -81,13 +81,14 @@ fn human(rec: &Value) -> Option<String> {
     (kind == Some("human")).then(|| text_of(words))
 }
 
-// What the GM wrote in the turn that `said` ends, oldest first, and the message he was answering; None where he
+// What the GM wrote in the turn that `said` ends, oldest first, each message with its time, and the message he was answering; None where he
 // wrote nothing in it. The turn is read back from the
 // transcript's end to the final message before `said`, so a message written again after a refused Stop is not read a second time.
-fn asked_by_gm(transcript: &str, said: &str) -> Option<(String, String)> {
+fn asked_by_gm(transcript: &str, said: &str) -> Option<(Vec<(String, String)>, String)> {
     let (mut words, mut before) = (Vec::new(), String::new());
     let _ = backward(transcript, &mut |rec| {
-        words.extend(human(rec).filter(|w| !w.trim().is_empty()));
+        let own = human(rec).filter(|w| !w.trim().is_empty());
+        words.extend(own.map(|w| (complaint::moment::utc(rec), w)));
         let stop = rec.pointer("/message/stop_reason").and_then(Value::as_str);
         let text = rec
             .pointer("/message/content")
@@ -101,7 +102,7 @@ fn asked_by_gm(transcript: &str, said: &str) -> Option<(String, String)> {
         ended
     });
     words.reverse();
-    (!words.is_empty()).then(|| (words.join("\n"), before))
+    (!words.is_empty()).then_some((words, before))
 }
 
 // Whether `line` is an `..._OK` line, written for another check and not for the GM.
@@ -252,7 +253,9 @@ pub fn unmended(input: &Value) -> Option<String> {
     if id.is_empty() || message.is_empty() {
         return None;
     }
-    let (gm, before) = asked_by_gm(field(input, "transcript_path"), said)?;
+    let (wrote, before) = asked_by_gm(field(input, "transcript_path"), said)?;
+    let texts: Vec<&str> = wrote.iter().map(|(_, w)| w.as_str()).collect();
+    let gm = texts.join("\n");
     let clone = top_of(Path::new(field(input, "cwd")))?;
     if !taken(&clone, id, &message_key(input)) {
         return None;
@@ -278,7 +281,7 @@ pub fn unmended(input: &Value) -> Option<String> {
     if let Err(why) = miss::heard(&clone, &gm, &before, &claude) {
         fire("failed-open", why, UNNAMED);
     }
-    if let Err(why) = complaint::heard::heard(&clone, &gm, &before, &claude) {
+    if let Err(why) = complaint::heard::heard(&clone, &wrote, &before, &claude) {
         fire("failed-open", why, COMPLAINT);
     }
     (!told.is_empty()).then(|| told.join("\n\n"))

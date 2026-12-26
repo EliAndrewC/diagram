@@ -16,7 +16,7 @@ use l7r_gate_core::Reply;
 use l7r_lane_facts::shown;
 use serde_json::Value;
 
-use super::{cause, commands, kept, text, theirs, wrote};
+use super::{cause, commands, text, theirs, wrote};
 use crate::watchdog::reply;
 
 // The causes whose own notice is a line on the screen.
@@ -106,13 +106,6 @@ fn window(transcript: &Path, since: &str, until: &str) -> std::io::Result<Vec<Tu
     Ok(seen.turns)
 }
 
-// The transcripts the session's turns are counted from.
-fn transcripts(common: &Path) -> Vec<PathBuf> {
-    let state = kept(common);
-    let files = state["files"].as_object().into_iter().flatten();
-    files.map(|(at, _)| PathBuf::from(at)).collect()
-}
-
 // `make screen-turns SINCE=<utc> [UNTIL=<utc>]`, `now` where the second is left out.
 #[must_use]
 pub fn cli(common: &Path, (since, until): (&str, &str), now: &str) -> Reply {
@@ -130,7 +123,10 @@ pub fn cli(common: &Path, (since, until): (&str, &str), now: &str) -> Reply {
     let (from, to) = (since.trim_end_matches('Z'), until.trim_end_matches('Z'));
     let mut turns = Vec::new();
     // a transcript the harness has deleted holds no turn of the window
-    for at in transcripts(common).iter().filter(|t| t.exists()) {
+    for at in l7r_lane_facts::turns::transcripts(common)
+        .iter()
+        .filter(|t| t.exists())
+    {
         match window(at, from, to) {
             Ok(more) => turns.extend(more),
             Err(e) => return refused(format!("{} could not be read: {e}", at.display())),

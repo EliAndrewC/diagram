@@ -814,6 +814,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
             e
         });
         let event = blank.as_ref().unwrap_or(event);
+        part("news", || owed::news::said(event, &clone, quiet));
         let mut answers = part("filter", || stop(event, session, &clone));
         answers.extend(part("gm-ready", || gm_ready::stop(event, session, &clone)));
         answers.extend(part("complaint", || {

@@ -7,7 +7,8 @@
 // - Nothing waits on another ask's helper: each step starts one ([`AGENT`], `.claude/agents/session-desk.md`) with all that came since the
 //   last, up to [`MOST`] at work together, each with a file that names it and its asks ([`RUN`]). Past that many the session is woken.
 // - Its final message is its report ([`news`]). A line that opens [`GM`] or [`SESSION`] wakes the session with its words; a report with
-//   neither wakes nobody. Either way the watchdog's log keeps it, as an [`EVENT`] line. What is to wake it stands in a file ([`TOLD`]) until
+//   neither wakes nobody. News for the GM is on the owed list before the session is woken with it
+//   (`l7r_lane::owed_due::keep_news`), since a session that thinks it can wait would else be the only one to know of it. Either way the watchdog's log keeps it, as an [`EVENT`] line. What is to wake it stands in a file ([`TOLD`]) until
 //   the wake's own line is written ([`told`]).
 // - An ask no helper answered wakes the session as it stands: none could be started, or it died, said nothing or passed [`BOUND_S`].
 //
@@ -19,6 +20,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_core::Reply;
 use l7r_lane::lane_wake::watchdog as state;
+use l7r_lane::owed_due;
 use l7r_lane_facts::agent::lives;
 use l7r_os::signal::{send, Target, SIGTERM};
 use serde_json::{json, Value};
@@ -165,6 +167,16 @@ fn ended(common: &Path, now: f64, r: &Value, over: bool) -> Result<(), String> {
     } else {
         news(&said)
     };
+    // before the wake: a runner that ends between the two reads the report again
+    // PROCESS: `GM_ESCALATIONS_FILTERED.gm_news_kept`
+    for words in lines.iter().filter_map(|l| l.strip_prefix(state::NEWS)) {
+        #[allow(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "a clock's seconds, never negative"
+        )]
+        owed_due::keep_news(common, now as u64, words.trim())?;
+    }
     if !lines.is_empty() {
         put(common, now, TOLD, &lines.join("\n"))?;
     }
