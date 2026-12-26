@@ -99,6 +99,19 @@
 - **Rejected**: naming them: a log line for each session open past the bound, of a process meant to last as long as the session.
 - **Reopens**: one of them found left behind by a session that had ended.
 
+## 2026-12-26: the wait on `make watchdog` is no stall either (S1177)
+
+- **Weighed**: a further attempt after 461 T12, 461 T47, 468 T137, 477 T397 and 477 T398, not enough because the rule was too loose:
+  each named single commands, in two places. `make watchdog` became the session's one wake-up (477 T548) and stood in the long-make
+  check alone, not in this exemption. The exemption also asked for the landing runner's command line
+  alone, which the check tier's (staging to develop) does not have.
+  On 2026-12-26 the coordinating session's watchdog ran beside that runner alone, and neither was matched.
+- **Taken**: `own_lane_wait_exempt` passes a session's own `make watchdog` too, and either tier's runner counts as the lane's. The lane's
+  waits are one list, `LANE_WAITS`, which `own_lane_wait_exempt` and `long_make_told` both read.
+- **Rejected**: the watchdog with no live runner: the exemption still ends with the runner, as decided on 2026-11-27.
+  `make wait-for` in the exemption: it is no wait on the lane, and wakes the session for its one condition alone.
+- **Reopens**: a session that waited on its watchdog and had in truth stopped.
+
 ## Where the code and the text disagreed at the close-out (526 T49, drift run 1)
 
 - **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `unfinished` in `pass.rs` (526 T61): decided: "a HEAD the mirror's `main` does not hold". `long_run` in `pass.rs` (527 T38): decided: "a `make` running over 30 minutes in a session's clone, whatever the session is doing, is told to that session the same way, once per make".

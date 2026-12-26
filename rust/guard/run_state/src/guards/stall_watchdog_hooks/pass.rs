@@ -348,12 +348,15 @@ pub(crate) fn runs_queue(argv: &[String], log: &str) -> bool {
         if is_gate(exe) && verb == "page-session" && work == "--work" && at == log)
 }
 
-// Is `argv` the landing lane's runner of the git common directory `common`? Exactly its own command line, `<dir>/l7r-gate lane
-// --work <common>` (the gate's `lane` crate, `runner::argv`), never a process that merely names the directory.
+// Is `argv` a runner of the lane of the git common directory `common`, either tier's? Exactly its own command line, `<dir>/l7r-gate
+// lane --work <common>` (the gate's `lane_base` crate, `locks::argv`) or `<dir>/l7r-gate lane --work --tier check <common>` (its
+// `check_lock::argv`), never a process that merely names the directory.
 pub(crate) fn runs_lane(argv: &[String], common: &Path) -> bool {
     let argv = argv.strip_suffix(&[String::new()]).unwrap_or(argv);
-    matches!(argv, [exe, verb, work, at]
-        if is_gate(exe) && verb == "lane" && work == "--work" && real(Path::new(at)) == real(common))
+    matches!(argv, [exe, words @ .., at]
+        if is_gate(exe)
+            && (words == ["lane", "--work"] || words == ["lane", "--work", "--tier", "check"])
+            && real(Path::new(at)) == real(common))
 }
 
 // Is `argv` the landing lane's wake-up, exactly `<dir>/l7r-gate lane wait`?
@@ -361,6 +364,24 @@ pub(crate) fn runs_lane(argv: &[String], common: &Path) -> bool {
 pub fn waits_on_lane(argv: &[String]) -> bool {
     let argv = argv.strip_suffix(&[String::new()]).unwrap_or(argv);
     matches!(argv, [exe, verb, wait] if is_gate(exe) && verb == "lane" && wait == "wait")
+}
+
+// The coordinator's waits on its lane, long and silent by design: each one's make target, and the word `l7r-gate lane` runs it by. The
+// stall's exemption ([`lane_works`]) and the long-make check ([`long_run`]) both read this list, so a new wait is named here once
+// (S1177: named apart, `make watchdog` was in the one and not in the other).
+const LANE_WAITS: [(&str, &str); 2] = [("lane-wait", "wait"), ("watchdog", "watchdog")];
+
+// Is `argv` one of the [`LANE_WAITS`] as the gate runs it, exactly `<dir>/l7r-gate lane <word>`?
+fn waits_by_design(argv: &[String]) -> bool {
+    let argv = argv.strip_suffix(&[String::new()]).unwrap_or(argv);
+    matches!(argv, [exe, verb, word]
+        if is_gate(exe) && verb == "lane" && LANE_WAITS.iter().any(|(_, w)| w == word))
+}
+
+// Is `argv`, a make's, one of the [`LANE_WAITS`] by its one target?
+fn wait_make(argv: &[String]) -> bool {
+    let targets = make_targets(argv.get(1..).unwrap_or_default());
+    LANE_WAITS.iter().any(|(target, _)| targets == [*target])
 }
 
 // Is `argv` (a make's, its trailing NUL's empty word kept or not) `make lane-wait` - its one target `lane-wait`, past its flags and
@@ -422,9 +443,10 @@ pub fn make_targets(rest: &[String]) -> Vec<&str> {
 }
 
 // Does the session whose process is `session` wait on `clone`'s landing lane by design? The coordinator ends its turn on a
-// backgrounded `make lane-wait` while a batch runs, so its silence is not a stall. Both hold: the clone's runner lives (its exact argv,
-// [`runs_lane`]); and a `l7r-gate lane wait` THIS session started (a descendant of its registry pid, [`descends`]) runs with its
-// working directory in the clone. Another session of the clone, whose process the wait does not descend from, is judged as any other.
+// `make watchdog`, its one wake-up, or on a `make lane-wait`, so its silence is not a stall. Both hold: a runner of the clone's lane
+// lives (its exact argv, [`runs_lane`]); and a `l7r-gate lane watchdog` or `lane wait` THIS session started (a descendant of its
+// registry pid, [`descends`]) runs with its working directory in the clone. Another session of the clone, whose process the wait does
+// not descend from, is judged as any other, and the stand-in [`lane_watch`] starts is no session's.
 // The exemption ends with the wait or the runner.
 // PROCESS: `STALLED_SESSION_MARKED.own_lane_wait_exempt`
 pub(crate) fn lane_works(p: &Paths, clone: &str, session: Option<u64>) -> bool {
@@ -442,7 +464,7 @@ pub(crate) fn lane_works(p: &Paths, clone: &str, session: Option<u64>) -> bool {
                 .split(|c| *c == 0)
                 .map(|a| String::from_utf8_lossy(a).into_owned())
                 .collect();
-            waits_on_lane(&argv)
+            waits_by_design(&argv)
                 && std::fs::read_link(d.join("cwd")).is_ok_and(|c| c.starts_with(clone))
                 && descends(p, d, session)
         })
@@ -760,7 +782,7 @@ fn long_run(p: &Paths, clone: &str, now: f64) -> Option<LongRun> {
         .iter()
         .filter_map(|d| make_in(d, clone, boot, now))
         .filter(|r| r.seconds >= whole(p.long_run))
-        .filter(|r| !lane_wait_make(&r.argv) && !watchdog_make(&r.argv) && !waiter_make(&r.argv))
+        .filter(|r| !wait_make(&r.argv) && !waiter_make(&r.argv))
         .max_by_key(|r| r.seconds)
 }
 

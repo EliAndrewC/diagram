@@ -29,7 +29,8 @@ pub fn holder(common: &Path) -> Option<u32> {
     l7r_lane_facts::runner::holder_at(&lock_path(common))
 }
 
-// The tier's runner's command line: the lane's with `--tier check` after `--work`.
+// The tier's runner's command line: the lane's with `--tier check` after `--work`. The stall watchdog matches
+// it exactly, as it does the lane's (`locks::argv`), so a change here is a change there.
 #[must_use]
 pub fn argv(exe: &Path, common: &Path) -> Vec<String> {
     vec![

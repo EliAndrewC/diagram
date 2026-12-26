@@ -8,7 +8,8 @@ No rule here refuses anything, so none has an escape.
   waiting on the GM, and has unfinished work in its working tree: uncommitted changes, a HEAD that `main` does not hold, or a
   live make.
 - `retry_wait_exempt`: a page-session queue's own session is no stall while the queue is in a current usage-limit retry wait.
-- `own_lane_wait_exempt`: a session whose own `make lane-wait` runs while the lane's runner lives is no stall.
+- `own_lane_wait_exempt`: a session whose own `make watchdog` or `make lane-wait` runs while a runner of the
+  lane lives, either tier's, is no stall.
 - `tab_marked`: a stalled session's tab is retitled `⚠ STALLED <idle> - <name>` at each pass, the bell rung once a stall.
 - `nudged_in_own_pane`: one nudge a stall is typed, in the session's own pane alone, and only when its input line is empty.
   Nudged, say in one line that you wait on the GM and stop, or check your background work and carry on.

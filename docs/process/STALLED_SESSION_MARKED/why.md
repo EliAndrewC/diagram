@@ -24,7 +24,9 @@ Nothing inside a session can report that the session has stopped, so the watch s
 - **`own_lane_wait_exempt`: the coordinating session ends its turn on that wait by design.** A nudge would wake it for nothing, at
   540,000 to 966,000 tokens a wake (measured 2026-11-27). It stops at the session that started the wait, told by the process's
   parents, since only that session is known to be waiting. It ends with the wait or the runner. It covers
-  `make lane-wait` alone; no source says whether a session idle on `make watchdog` or `make wait-for` should pass too.
+  `make watchdog`, the session's one wake-up, which takes the lane wait's own steps and wakes the session when something is owed, and
+  `make lane-wait`. `make wait-for` is left out: it waits on one condition that may never
+  come and wakes the session for nothing else owed, and a coordinating session that uses it has its watchdog beside it.
 - **`tab_marked`: the tab is where the GM looks.** The title is written again at each pass because the idle time moves. The bell
   rings once, since a repeated bell says nothing new. A session's next event restores its own title. A stall is known by the time of the
   last write, so activity followed by another silent hour is a new stall, with its own bell and nudge.

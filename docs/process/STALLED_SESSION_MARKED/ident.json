@@ -9,6 +9,7 @@
     {"name": "STALL_LEAK_AGE", "value": 21600, "date": "2026-12-17", "measurement": null, "at": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/leaked.rs:LEAK_AGE"}
   ],
   "triggers": [
+    {"kind": "looks", "task": "S1177", "rule": "own_lane_wait_exempt", "figures": {"works": {"by_hand": "the session: 'stalled' lines of ~/.claude/stall-watchdog/log that name the coordinating session while its own make watchdog and a runner of the lane ran; above 0 is a miss"}, "unbroken": {"by_hand": "the session: times the coordinating session was found stopped with work owed, its watchdog running and saying nothing; above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: silences of the coordinating session of an hour or more with its watchdog running, by its transcript's times; below 1 the exemption was not needed"}}},
     {"kind": "event", "case": "a stall found by hand that the loop did not mark"},
     {"kind": "event", "case": "in the span of the last 50 landed tasks, more than 10% told of a long make that needed nothing, each telling taken as a task of its own: a bound from above, since the log names no task (a GUESS)"}
   ],

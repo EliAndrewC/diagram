@@ -139,6 +139,10 @@
   "names": [
     {
       "file": "docs/process/STALLED_SESSION_MARKED/history.md",
+      "name": "S1177"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/history.md",
       "name": "449 T067"
     },
     {
@@ -168,6 +172,10 @@
     {
       "file": "docs/process/STALLED_SESSION_MARKED/history.md",
       "name": "477 T509"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/history.md",
+      "name": "477 T548"
     },
     {
       "file": "docs/process/STALLED_SESSION_MARKED/history.md",
@@ -212,6 +220,10 @@
     {
       "file": "docs/process/STALLED_SESSION_MARKED/ident.json",
       "name": "rust/guard/run_state/src/guards/stall_watchdog_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/ident.json",
+      "name": "S1177"
     },
     {
       "file": "docs/process/STALLED_SESSION_MARKED/measurements.jsonl",

@@ -652,9 +652,31 @@ fn the_session_waiting_on_its_clone_s_live_lane_runner_is_exempt_and_nothing_els
     std::fs::write(waits.join("cmdline"), "/x/l7r-gate-lane\0lane\0wait\0").unwrap();
     assert!(lane_works(&w.p, &c, Some(me)));
     std::fs::write(waits.join("cmdline"), "/x/l7r-gate\0lane\0wait\0").unwrap();
-    std::fs::write(at.join("cmdline"), argv).unwrap();
+    std::fs::write(at.join("cmdline"), &argv).unwrap();
     assert!(lane_works(&w.p, &c, Some(me)));
     assert!(judge(&w.p, &e, t).is_none());
+    // the session's `make watchdog`, its one wake-up now, by either program; and the check tier's runner, alone alive
+    let check = format!(
+        "/x/l7r-gate\0lane\0--work\0--tier\0check\0{}\0",
+        common.display()
+    );
+    for (watch, runner) in [
+        ("/x/l7r-gate\0lane\0watchdog\0", &argv),
+        ("/x/l7r-gate-lane\0lane\0watchdog\0", &argv),
+        ("/x/l7r-gate\0lane\0watchdog\0", &check),
+        ("/x/l7r-gate\0lane\0wait\0", &check),
+    ] {
+        std::fs::write(waits.join("cmdline"), watch).unwrap();
+        std::fs::write(at.join("cmdline"), runner).unwrap();
+        assert!(lane_works(&w.p, &c, Some(me)), "{watch} {runner}");
+        assert!(judge(&w.p, &e, t).is_none());
+        assert!(judge(&w.p, &other, t).is_some());
+    }
+    // the check tier's runner of another clone
+    let away = "/x/l7r-gate\0lane\0--work\0--tier\0check\0/elsewhere/.git\0";
+    std::fs::write(at.join("cmdline"), away).unwrap();
+    assert!(!lane_works(&w.p, &c, Some(me)));
+    std::fs::write(at.join("cmdline"), &argv).unwrap();
     // the other session of the clone, and an entry with no pid, are judged while the coordinator waits
     assert!(judge(&w.p, &other, t).is_some());
     assert!(!lane_works(&w.p, &c, None));
@@ -673,6 +695,8 @@ fn the_session_waiting_on_its_clone_s_live_lane_runner_is_exempt_and_nothing_els
         ("/x/l7r-gate\0lane\0wait\0", Path::new("/elsewhere")),
         ("/x/l7r-gate\0lane\0wait\0more\0", w.clone.as_path()),
         ("/x/l7r-gate\0lane\0status\0", w.clone.as_path()),
+        ("/x/l7r-gate\0lane\0watchdog\0", Path::new("/elsewhere")),
+        ("/x/l7r-gate\0lane\0watchdog\0stop\0", w.clone.as_path()),
     ] {
         std::fs::write(waits.join("cmdline"), wait).unwrap();
         std::fs::remove_file(waits.join("cwd")).unwrap();
