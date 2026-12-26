@@ -26,6 +26,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
+use super::build_on::holds_one;
 use super::{dones, held_by, Done};
 
 // The branch a staged hand-in moves: the land crate's `branches::STAGING`, which this crate cannot name because land builds on it.
@@ -200,7 +201,7 @@ pub fn off_staging_of(clone: &Path, read: Result<Vec<Done>, String>) -> String {
                 "  {name} {short} (the lane's repair {r}) - waits on its batch, which carries it: make lane"
             )
             }
-        } else if !lost(&ahead, &all, d, &pool) {
+        } else if !lost(clone, &ahead, &all, d, &pool) {
             shown -= 1;
             Ok(())
         } else if let Some(task) = last
@@ -305,16 +306,16 @@ impl Ahead {
 // A held tree can stand detached in the middle of its hand-in, so its branch may look abandoned when it is not. A merge is left out
 // because the content of a merge that takes main in reaches `staging` through the hand-in. A git that cannot answer reads as lost,
 // so that the notice is given and not dropped.
-fn lost(ahead: &Ahead, all: &[Done], d: &Done, pool: &[l7r_text::builder_pool::Tree]) -> bool {
-    let held = all.iter().filter(|o| o.refname == d.refname).any(|o| {
-        let (f, t) = o.name.rsplit_once('-').unwrap_or_default();
-        pool.iter().any(|h| {
-            h.tasks
-                .iter()
-                .any(|x| *x == format!("{f}:{t}") || (h.feature == f && x == t))
-        })
-    });
-    if held {
+fn lost(
+    clone: &Path,
+    ahead: &Ahead,
+    all: &[Done],
+    d: &Done,
+    pool: &[l7r_text::builder_pool::Tree],
+) -> bool {
+    let of_ref = all.iter().filter(|o| o.refname == d.refname);
+    let names: Vec<String> = of_ref.map(|o| o.name.clone()).collect();
+    if pool.iter().any(|h| holds_one(clone, h, &names)) {
         return false;
     }
     ahead.work(&d.sha)

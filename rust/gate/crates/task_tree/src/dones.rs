@@ -5,8 +5,9 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use l7r_gate_task_base::held::{git, held_by, keys_since, REFS};
+use l7r_records::features::moved::resolve_name;
 
-use crate::builder_tree::Pool;
+use crate::builder_tree::{feature_key, Pool};
 
 // The pool log's event for a done commit that a handout applied onto its tree uncommitted.
 const BUILDS_ON: &str = "builds-on";
@@ -29,7 +30,7 @@ impl Done {
 
 // Every done commit the clone keeps a done ref or a task branch for, one [`Done`] for each name the ref stands for, or why they
 // could not be read ([`dones_of`]). It asks git itself rather than through `task_refs::read`, which does not give the author's time
-// and subject, so that one `for-each-ref` answers all of it.
+// and subject, so that one `for-each-ref` answers all of it. A moved task's old name is read as the one it has now, as there.
 pub fn dones(clone: &Path) -> Result<Vec<Done>, String> {
     // the worktree a task branch is checked out in, for `task_refs::checked_out`: such a branch is passed over
     let format =
@@ -72,13 +73,21 @@ pub fn dones_of(
             l7r_lane_facts::ref_names::names(refname)
                 .into_iter()
                 .map(|name| Done {
-                    name,
+                    name: resolve_name(clone, &name),
                     refname: refname.to_owned(),
                     sha: sha.to_owned(),
                     key: key.to_owned(),
                 })
         })
         .collect())
+}
+
+// The name a [`Done`] of `task` of `feature` has: the task's own feature and id, where it stands now by the task map under `clone`. Whoever
+// compares a task with a `Done` asks this, since the task may be asked, held or logged under the name it had before a move.
+#[must_use]
+pub fn name_now(clone: &Path, feature: &str, task: &str) -> String {
+    let written = l7r_lane::lane_log::ref_name(&feature_key(feature), task);
+    resolve_name(clone, &written)
 }
 
 // Those of `dones` the clone's HEAD does not hold, compared by the author's time and the subject, which a cherry-pick keeps: one

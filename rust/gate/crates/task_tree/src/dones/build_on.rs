@@ -6,10 +6,11 @@ use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
+use l7r_text::builder_pool::Tree;
 use serde_json::json;
 
-use super::{carry_command, dones, git, lost, rest, uncarried, Done, BUILDS_ON};
-use crate::builder_tree::{self, feature_key, text, Env, Pool};
+use super::{carry_command, dones, git, lost, name_now, rest, uncarried, Done, BUILDS_ON};
+use crate::builder_tree::{self, text, Env, Pool};
 
 // The done commit of one of `tasks` that is not yet carried, in a refusal's words: its ref, its commit and the carry to run first.
 #[must_use]
@@ -34,9 +35,9 @@ pub fn waits_in(
 ) -> Option<String> {
     let names: Vec<String> = tasks
         .iter()
-        .map(|t| l7r_lane::lane_log::ref_name(feature, t))
+        .map(|t| name_now(&p.clone, feature, t))
         .collect();
-    let bases = held_bases(p, tasks, feature);
+    let bases = held_bases(p, &names);
     let waits = waiting
         .iter()
         .find(|d| names.contains(&d.name) && !on.contains(&d.sha) && !at_base(d, &bases))?;
@@ -65,14 +66,20 @@ pub fn ejected_by(p: &Pool, repair: Option<&str>) -> Vec<String> {
         .unwrap_or_default()
 }
 
-// The bases the registry records for the trees `tasks` of `feature` hold (`builder_pool::started`).
-fn held_bases(p: &Pool, tasks: &[String], feature: &str) -> Vec<String> {
+// The bases the registry records for the trees held for a task of `names` ([`name_now`]) (`builder_pool::started`).
+fn held_bases(p: &Pool, names: &[String]) -> Vec<String> {
     l7r_text::builder_pool::read_all(&p.common)
         .iter()
-        .filter(|t| builder_tree::holds(t, tasks, feature))
+        .filter(|t| holds_one(&p.clone, t, names))
         .filter_map(|t| l7r_text::builder_pool::started(&p.common, &t.tree))
         .map(|s| s.base)
         .collect()
+}
+
+// Whether `tree` is held for a task whose name now ([`name_now`]) is one of `names`; a tree reserved for no task is not.
+pub(super) fn holds_one(clone: &Path, tree: &Tree, names: &[String]) -> bool {
+    let named = |t: &String| names.contains(&name_now(clone, &tree.feature, t));
+    !tree.reserved() && tree.tasks.iter().any(named)
 }
 
 // Whether `d` is a task branch standing at one of `bases`, the starts of its tasks' holds. It then holds nothing of its tasks' own,
@@ -95,8 +102,7 @@ pub fn to_carry(
     feature: &str,
     tasks: &[String],
 ) -> Result<Vec<(String, Vec<String>)>, String> {
-    let key = feature_key(feature);
-    let names: Vec<String> = tasks.iter().map(|t| format!("{key}-{t}")).collect();
+    let names: Vec<String> = tasks.iter().map(|t| name_now(tree, feature, t)).collect();
     let dones = dones(tree)?;
     let mut open: BTreeMap<(u64, String), Vec<String>> = BTreeMap::new();
     for d in uncarried(tree, &dones) {

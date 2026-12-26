@@ -26,7 +26,7 @@ use l7r_text::builder_pool::{self, Tree};
 use l7r_text::layout::Layout;
 
 use super::{git, keep, log_in, pin, pool, release, some, Env, Pool, LOG};
-use crate::dones::{apply_one, builds_on, built_on, rest};
+use crate::dones::{apply_one, builds_on, built_on, name_now, rest};
 
 // The event of the pool's log's line for a task that waits on another, its work kept.
 pub const WAIT_BACK: &str = "wait-back";
@@ -77,14 +77,14 @@ pub fn given(
     let ours = |t: &Tree| {
         t.tree == tree && t.feature == feature && t.tasks.iter().any(|x| tasks.contains(x))
     };
+    let clone = Layout::from_common(common).coordinator();
     let Some(held) = builder_pool::read(common).into_iter().find(ours) else {
-        if !is_back(common, tree, (feature, tasks)) {
+        if !is_back((&clone, common), tree, (feature, tasks)) {
             let line = line_of(BACK, tree, feature, tasks, now);
             named(common, (feature, tasks), &line);
         }
         return Ok(());
     };
-    let clone = Layout::from_common(common).coordinator();
     let p = pool(&clone).map_err(|e| e.to_string())?;
     let mut env = Env::at(&clone);
     now.clone_into(&mut env.now);
@@ -102,7 +102,7 @@ pub(super) fn stepped(p: &Pool, held: &Tree, env: &Env) -> Result<(), String> {
         }
     }
     let ours = (held.feature.as_str(), held.tasks.as_slice());
-    if is_back(&p.common, tree, ours) {
+    if is_back((&p.clone, &p.common), tree, ours) {
         // cut before its release: only the freeing is left
     } else if !tree.is_dir() || clean(tree, &since) {
         let line = line_of(BACK, tree, ours.0, ours.1, &env.now);
@@ -123,9 +123,9 @@ pub(super) fn stepped(p: &Pool, held: &Tree, env: &Env) -> Result<(), String> {
 // Whether the last line of each of `tasks` of `feature` gives it back from `tree`: a turned-back hand-in's, or that of a step cut before
 // its release. The work is then kept, and what stands in the tree is what a cut cleaning left: a second line would hide the first's
 // commit from the next handout.
-fn is_back(common: &Path, tree: &Path, (feature, tasks): (&str, &[String])) -> bool {
+fn is_back(at: (&Path, &Path), tree: &Path, (feature, tasks): (&str, &[String])) -> bool {
     tasks.iter().all(|t| {
-        last_of(common, std::slice::from_ref(t), feature)
+        last_of(at, std::slice::from_ref(t), feature)
             .is_some_and(|l| l["event"] == BACK && l["tree"] == json!(tree))
     })
 }
@@ -212,11 +212,12 @@ fn keeps(l: &Value) -> bool {
 
 // The last line that [`keeps`] the work of one of `tasks` of `feature`, and its commit; none where the task was handed in since.
 fn back_of(p: &Pool, tasks: &[String], feature: &str) -> Option<Value> {
-    last_of(&p.common, tasks, feature).filter(|l| keeps(l) && l["commit"].is_string())
+    last_of((&p.clone, &p.common), tasks, feature).filter(|l| keeps(l) && l["commit"].is_string())
 }
 
-// The last line under `common` that [`keeps`] the work of one of `tasks` of `feature` or says it handed in.
-fn last_of(common: &Path, tasks: &[String], feature: &str) -> Option<Value> {
+// The last line under `common` that [`keeps`] the work of one of `tasks` of `feature` or says it handed in, a task
+// moved since read by its name now, by the task map under `clone`.
+fn last_of((clone, common): (&Path, &Path), tasks: &[String], feature: &str) -> Option<Value> {
     let log = std::fs::read_to_string(common.join(LOG)).unwrap_or_default();
     let names = |l: &Value| -> Vec<String> {
         if keeps(l) {
@@ -224,30 +225,19 @@ fn last_of(common: &Path, tasks: &[String], feature: &str) -> Option<Value> {
             let ts = l["tasks"].as_array().into_iter().flatten();
             return ts
                 .filter_map(Value::as_str)
-                .map(|t| format!("{key}:{t}"))
+                .map(|t| name_now(clone, key, t))
                 .collect();
         }
         let detail = l["detail"].as_str().unwrap_or_default();
         let (key, ts) = detail.split_once(' ').unwrap_or_default();
-        ts.split(',').map(|t| whole(key, t)).collect()
+        ts.split(',').map(|t| name_now(clone, key, t)).collect()
     };
+    let ours: Vec<String> = tasks.iter().map(|t| name_now(clone, feature, t)).collect();
     log.lines()
         .rev()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .filter(|l| keeps(l) || l["event"] == "done")
-        .find(|l| {
-            let named = names(l);
-            tasks.iter().any(|t| named.contains(&whole(feature, t)))
-        })
-}
-
-// A task's name with its feature, `<feature>:<task>`.
-fn whole(feature: &str, task: &str) -> String {
-    if task.contains(':') {
-        task.to_owned()
-    } else {
-        format!("{feature}:{task}")
-    }
+        .find(|l| names(l).iter().any(|n| ours.contains(n)))
 }
 
 // The kept work of `tasks` ([`back_of`]) applied onto `tree`, held for `holder`, uncommitted, then each change of a repair's `keep=pick:...`
@@ -314,14 +304,4 @@ pub fn applied(
         rest::write(tree, &new)
     };
     Some(Ok(format!("{said}, IN CONFLICT - left unmerged for the builder: {} (resolve each, `git add` it)\n{rest}", left.join(" "))))
-}
-
-#[cfg(test)]
-mod tests {
-    // Catches a task already named with its feature prefixed a second time.
-    #[test]
-    fn a_task_named_with_its_feature_is_kept_whole() {
-        assert_eq!(super::whole("9001", "T01"), "9001:T01");
-        assert_eq!(super::whole("9001", "9002:T01"), "9002:T01");
-    }
 }

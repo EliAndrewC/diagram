@@ -13,8 +13,16 @@ use crate::world::{common_of, env, words};
 
 // The fixture's coordinator's tree in the new layout, `*.profraw` ignored, its environment, and the tree `tasks` took.
 pub(super) fn held(tag: &str, tasks: &str) -> (Told, PathBuf, Env, PathBuf) {
+    held_with(tag, tasks, "")
+}
+
+// [`held`], the task map's text being `map`: written before the take, since a process reads the map once.
+pub(super) fn held_with(tag: &str, tasks: &str, map: &str) -> (Told, PathBuf, Env, PathBuf) {
     let (dir, root) = layout_world(tag);
     commit(&root, ".gitignore", "*.profraw\n");
+    if !map.is_empty() {
+        commit(&root, "specs/task-map.tsv", map);
+    }
     let e = env(&dir);
     let took = builder_tree::run(&words(&["take", tasks, "9001"]), &root, &e);
     let tree = PathBuf::from(took.stdout.trim());
@@ -397,4 +405,26 @@ fn an_ended_batch_s_fix_up_the_lane_carried_onto_staging_is_held_by_its_carried_
     git(&root, &["update-ref", "refs/heads/staging", &not_it]);
     assert!(super::super::off_staging(&root)
         .contains("its batch lane-254 has ended, so none carries it"));
+}
+
+// Catches a moved task's kept work not named by the task it is now, or called lost while a tree is held under the old name.
+#[test]
+fn a_moved_task_s_kept_work_is_its_present_task_s_and_a_tree_under_the_old_name_holds_it() {
+    let (_dir, root, e, tree) =
+        held_with("done-off-moved", "T77", "9001 T77\t9001 T02\t2026-12-25\n");
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    put(&tree, "scripts/g.py", "t = 1\n");
+    git(&tree, &["add", "-A"]);
+    git(&tree, &["commit", "-qm", "9001 T77 WIP: kept"]);
+    let kept = git(&tree, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", "refs/heads/task/9001-T77", &kept]);
+    assert_eq!(super::super::off_staging(&root), "");
+    git(&tree, &["checkout", "-q", "--detach", "HEAD~1"]);
+    let freed = builder_tree::run(&words(&["release", "T77", "9001"]), &root, &e);
+    assert_eq!(freed.code, 0, "{}", freed.stderr);
+    let said = super::super::off_staging(&root);
+    assert!(
+        said.contains("the next handout of 9001 T02, still open"),
+        "{said}"
+    );
 }

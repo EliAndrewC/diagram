@@ -7,7 +7,7 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 
-use super::whole::held;
+use super::whole::{held, held_with};
 use crate::builder_tree::{self, Env};
 use crate::told::{carrying, layout_world};
 use crate::world::{common_of, pool_of, words};
@@ -190,7 +190,7 @@ fn the_commits_a_landing_carries_are_its_tasks_uncarried_ones_once_and_oldest_fi
 // it), or a bare take handed it.
 #[test]
 fn a_brief_s_take_over_its_task_s_own_done_commit_in_conflict_keeps_the_conflict_in_the_tree() {
-    let (dir, root, mut e, b1) = held("tree-done-own-conflict", "T01");
+    let (_dir, root, mut e, b1) = held("tree-done-own-conflict", "T01");
     e.apply = carrying();
     put(&b1, "scripts/n.py", "n = 1\n");
     let first = handed(&root, &e, &b1, "T01", "9001 T01: the build half");
@@ -346,4 +346,67 @@ fn a_conflict_kept_at_the_first_commit_names_the_later_one_in_the_rest() {
     assert!(args.ends_with(&stacked), "{args}");
     let staged = "A  scripts/m.py\nA  scripts/n.py";
     assert_eq!(git(&b1, &["status", "--porcelain"]), staged);
+}
+
+// Catches a moved task's done commit missed by its present name, or by the old one still asked, a ref of each name not both carried,
+// and a bundle's task of another feature missed.
+#[test]
+fn a_moved_task_s_done_commits_are_found_by_either_name() {
+    let (_dir, root) = layout_world("tree-done-moved");
+    put(
+        &root,
+        "specs/task-map.tsv",
+        "9001 T01\t9001 T02\t2026-12-25\n9001 T07\tS12\t2026-12-25\n",
+    );
+    git(&root, &["checkout", "-q", "-b", "side"]);
+    let at = |rel: &str, when: u64, refname: &str| {
+        put(&root, rel, "x\n");
+        git(&root, &["add", rel]);
+        git(&root, &["commit", "-qm", rel, &format!("--date=@{when}")]);
+        let sha = git(&root, &["rev-parse", "HEAD"]);
+        git(&root, &["update-ref", refname, &sha]);
+        (sha, vec![refname.to_owned()])
+    };
+    let old = at("o.txt", 1_600_000_000, "refs/heads/task/9001-T01");
+    let new = at("n.txt", 1_700_000_000, "refs/l7r/done/9001-T02");
+    let alone = at("a.txt", 1_700_000_001, "refs/l7r/done/9001-T07");
+    let other = at("b.txt", 1_700_000_002, "refs/l7r/done/9002-T05");
+    git(&root, &["checkout", "-q", "-"]);
+    let carried = |feature: &str, task: &str| {
+        crate::dones::to_carry(&root, feature, &[task.to_owned()]).unwrap()
+    };
+    let both = vec![old, new];
+    assert_eq!(carried("specs/9001-x", "T02"), both);
+    assert_eq!(carried("specs/9001-x", "T01"), both);
+    assert_eq!(carried("standalone-tasks", "S12"), [alone]);
+    assert_eq!(carried("specs/9001-x", "9002:T05"), [other]);
+    let p = crate::builder_tree::pool(&root).unwrap();
+    let dones = crate::dones::dones(&root).unwrap();
+    for task in ["T01", "T02"] {
+        let w = crate::dones::waits(&p, &dones, &[task.to_owned()], "9001", &[]).unwrap();
+        assert!(w.contains("is done and not yet carried"), "{w}");
+    }
+}
+
+// Catches a task branch at the start of a tree held under the task's old name read as a done commit that waits.
+#[test]
+fn the_start_of_a_tree_held_under_a_moved_task_s_old_name_is_no_done_commit() {
+    let (_dir, root, _e, tree) = held_with(
+        "tree-done-moved-base",
+        "T01",
+        "9001 T01\t9001 T02\t2026-12-25\n",
+    );
+    let p = crate::builder_tree::pool(&root).unwrap();
+    git(&tree, &["commit", "-q", "--allow-empty", "-m", "the start"]);
+    let base = git(&tree, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", "refs/heads/task/9001-T01", &base]);
+    let started = l7r_text::builder_pool::Started {
+        start: "develop".to_owned(),
+        base,
+    };
+    l7r_text::builder_pool::set_started(&common_of(&root), &tree, &started).unwrap();
+    let dones = crate::dones::dones(&root).unwrap();
+    let t02 = ["T02".to_owned()];
+    assert_eq!(dones[0].name, "9001-T02");
+    assert_eq!(crate::dones::waits(&p, &dones, &t02, "9001", &[]), None);
 }

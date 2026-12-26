@@ -73,6 +73,31 @@ fn a_bundle_is_light_where_every_task_is_and_none_was_turned_back() {
     assert!(!read().takes("497", &ids(&["T2"])));
 }
 
+// Catches a task turned back and moved since taken for a light builder's again, by its new name or its old.
+#[test]
+fn a_task_moved_since_it_was_turned_back_is_no_light_builder_s() {
+    let dir = TempDir::new("queue-light-moved");
+    crate::testkit::no_repository(dir.path());
+    let common = dir.join(".git");
+    let spec = dir.join("specs/497-x");
+    std::fs::create_dir_all(&common).unwrap();
+    std::fs::create_dir_all(&spec).unwrap();
+    let lines = "# Tasks\n\n- [ ] T1 [kind: docs/tooling] a\n- [ ] T2 [kind: docs/tooling] b\n- [ ] T3 [kind: docs/tooling] c\n";
+    std::fs::write(spec.join("tasks.md"), lines).unwrap();
+    std::fs::write(
+        dir.join("specs/task-map.tsv"),
+        "497 T1\t497 T2\t2026-12-25\n",
+    )
+    .unwrap();
+    std::fs::write(
+        common.join(l7r_text::names::POOL_LOG),
+        "{\"event\": \"light-back\", \"feature\": \"497\", \"tasks\": [\"T1\"]}\n",
+    )
+    .unwrap();
+    let takes = |t: &str| Lights::at(dir.path(), &common, 2).takes("497", &ids(&[t]));
+    assert_eq!(["T1", "T2", "T3"].map(takes), [false, false, true]);
+}
+
 // A conversion's tag or its close-out's makes a conversion, whatever the kind tag, in a bundle or a repair's name of another feature
 // too, at a count of 0.
 #[test]

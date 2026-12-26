@@ -15,13 +15,19 @@ const KEPT: &str = "refs/l7r/keep/9001-T01-light";
 
 // A world whose light task T01 holds light1 with a document and code changed, one of its edits committed there, then turned back.
 fn back(tag: &str) -> (Told, PathBuf, Env, l7r_gate_core::Reply) {
+    back_with(tag, "")
+}
+
+// [`back`], the task map's text being `map`: written before the take, since a process reads the map once.
+fn back_with(tag: &str, map: &str) -> (Told, PathBuf, Env, l7r_gate_core::Reply) {
     let (dir, root) = layout_world(tag);
     let p = pool(&root).unwrap();
     put(
         &p.clone,
         "specs/9001-x/tasks.md",
-        "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n",
+        "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n- [ ] T02 [kind: docs/tooling] a guide\n",
     );
+    put(&p.clone, "specs/task-map.tsv", map);
     let mut e = Env {
         develop: false,
         staged: false,
@@ -394,4 +400,17 @@ fn a_spanning_repair_cut_between_its_lines_has_each_written() {
         (&said[2]["feature"], &said[2]["tasks"]),
         (&json!("9002"), &json!(["T05"]))
     );
+}
+
+// Catches a task moved since a light builder was turned back from it (495 T04, now S1012, on 2026-12-25) handed a light tree again, or a
+// tree without its work.
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
+#[test]
+fn a_task_moved_since_it_was_turned_back_is_handed_a_rust_tree_with_its_work() {
+    let (_dir, root, e, _) = back_with("pool-back-moved", "9001 T01\t9001 T02\t2026-12-25\n");
+    let r = run(&words(&["take", "T02", "9001"]), &root, &e);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let tree = PathBuf::from(r.stdout.trim());
+    assert!(tree.ends_with("b1"), "{}", tree.display());
+    assert!(tree.join("rust/new.rs").is_file(), "{}", r.stderr);
 }

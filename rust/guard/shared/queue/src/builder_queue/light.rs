@@ -143,16 +143,18 @@ impl Lights {
         lines.get(task).cloned()
     }
 
+    // Whether `task` of feature `key`, or the task it was before a move, was turned back.
     fn back(&self, key: &str, task: &str) -> bool {
         let lines = self.back.get_or_init(|| {
             l7r_lane::lane_log::kept::pool_lines(&self.common, &["\"light-back\""])
         });
-        lines.iter().any(|l| {
-            l["event"] == BACK
-                && l["feature"] == key
-                && l["tasks"]
-                    .as_array()
-                    .is_some_and(|ts| ts.iter().any(|t| t == task))
+        // either may be named as it was before a move
+        let now = |f: &str, t: &str| l7r_records::features::moved::resolve(&self.clone, f, t);
+        let ours = now(key, task);
+        lines.iter().filter(|l| l["event"] == BACK).any(|l| {
+            let feature = l["feature"].as_str().unwrap_or_default();
+            let mut named = l["tasks"].as_array().into_iter().flatten();
+            named.any(|t| now(feature, t.as_str().unwrap_or_default()) == ours)
         })
     }
 }

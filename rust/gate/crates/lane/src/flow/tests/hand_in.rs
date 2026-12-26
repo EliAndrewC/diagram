@@ -456,3 +456,26 @@ fn a_hand_in_runs_its_world_s_tools_whatever_tree_the_process_names() {
     let asked = std::fs::read_to_string(&called).unwrap_or_default();
     assert_eq!(asked, "");
 }
+
+// The half's commit kept under the name its task had before a move, its handout having built on it: the hand-in, under the name the
+// task has now, takes that ref away. Left standing, the next handout would apply the half's work a second time.
+#[test]
+fn a_half_kept_under_its_task_s_old_name_is_superseded_by_the_hand_in() {
+    let w = World::new("flow-halves-moved");
+    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
+    put(
+        &clone,
+        "specs/task-map.tsv",
+        "900 T05\t900 T01\t2026-12-25\n",
+    );
+    let made = ["commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", "the half"];
+    let half = git(&w.root, &made);
+    let old = "refs/l7r/done/900-T05";
+    git(&w.root, &["update-ref", old, &half]);
+    let on = serde_json::json!({"utc": "2026-12-25T18:01:00Z", "event": "builds-on", "tree": w.tree, "detail": "900 T01", "commit": half});
+    l7r_gate_task_tree::builder_tree::log_in(&w.common, &on);
+    handed(&w.hand_in());
+    let refs = l7r_lane::task_refs::read(&w.root).unwrap();
+    let kept: Vec<&str> = refs.iter().map(|r| r.refname.as_str()).collect();
+    assert!(!kept.is_empty() && !kept.contains(&old), "{kept:?}");
+}

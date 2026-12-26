@@ -31,7 +31,6 @@
   "untested_by_design": [
     {"tests": "rust/gate/crates/comments/src/comment_form/tests.rs", "why": "how a Rust comment is found, read and rewritten, and which files open a comment with what, the lexer's own corners"},
     {"tests": "rust/gate/crates/lane/src/flow/tests/light.rs", "why": "which light task the runner offers next and how it is briefed, MEASURED_MAX_BUILDERS's and BUILDER_SCHEDULING_POLICY's to say"},
-    {"tests": "rust/gate/crates/task_tree/src/builder_tree/back.rs", "why": "how a task's name is split from its feature's in the pool log's lines, plumbing no card rule states"},
     {"tests": "rust/gate/crates/task_tree/src/builder_tree/tests/back.rs", "why": "the work of a task that waits on another, kept the same way by the same file, no light tree's"},
     {"tests": "tests/hooks/test-builder-confine-hooks.sh", "why": "the same guard's other refusals: where a builder writes, how it reads a plan or a large file, how it waits for a review"}
   ]

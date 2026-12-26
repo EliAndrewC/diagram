@@ -324,6 +324,26 @@ fn another_tasks_done_keeps_the_ref_of_a_commit_that_waits_and_deletes_a_carried
     assert_eq!(deleted, [two, T02].map(|r| format!("delete {r} {OLD}")));
 }
 
+// Catches a commit the handout built on left waiting on a ref the hand-in does not write over (a moved task's old name, a task branch
+// beside a done ref), which the next handout would apply again; and one deleted that stands for a task not handed in here.
+#[test]
+fn a_ref_built_on_and_not_written_over_goes_unless_it_stands_for_another_task() {
+    let w = world("done-built-on-ref", "T01");
+    let (own, two) = ("refs/heads/task/9001-T01", "refs/heads/task/9001-T01+T02");
+    w.change("??", "scripts/o.py", "o = 1\n");
+    for r in [T01, own, two] {
+        w.waits(r, OLD, "9001 T01: the build half");
+    }
+    w.log("builds-on", "9001 T01", &json!({"commit": OLD}));
+    assert_eq!(w.done("T01", "9001 T01: the closing half").code, 0);
+    let refs = [
+        format!("update-ref {T01} {SHA}"),
+        format!("delete {own} {OLD}"),
+    ];
+    assert_eq!(w.acts()[2..4], refs);
+    assert!(!w.acts().contains(&format!("delete {two} {OLD}")));
+}
+
 #[test]
 fn a_commit_git_refuses_leaves_nothing_staged_and_the_tree_held() {
     let w = world("done-hook", "T01");

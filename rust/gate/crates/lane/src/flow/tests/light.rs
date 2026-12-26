@@ -131,6 +131,33 @@ fn a_light_task_turned_back_is_offered_to_the_rust_builders() {
     assert_eq!(picked(), Some((vec!["T09".to_owned()], false)));
 }
 
+// The same task moved since it was turned back: the log names it as it was, and it is still a Rust builder's.
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
+#[test]
+fn a_light_task_turned_back_and_then_moved_is_not_offered_to_a_light_builder() {
+    let w = world(
+        "flow-light-back-moved",
+        "- [ ] T09 [kind: docs/tooling] a guide\n",
+    );
+    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
+    let map = "900 T08\t900 T09\t2026-12-25\n";
+    l7r_gate_core::ci::fixtures::put(&clone, "specs/task-map.tsv", map);
+    let names = [("900 T09".to_owned(), None)];
+    let run = ("the run", "2026-12-19T18:00:00Z");
+    l7r_lane::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();
+    let offered = || {
+        let said = l7r_gate_lane_dispatch::offer::free_verdict_at(&w.common, &|_| false, 2, false);
+        matches!(said, Some(Verdict::Idle(_)))
+    };
+    assert!(offered());
+    let line = "{\"event\": \"light-back\", \"feature\": \"900\", \"tasks\": [\"T08\"], \"commit\": \"x\", \"ref\": \"y\"}\n";
+    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let was = std::fs::read_to_string(&log).unwrap_or_default();
+    std::fs::write(&log, was + line).unwrap();
+    // 900 T01 holds the pool's one Rust tree, so nothing is offered
+    assert!(!offered());
+}
+
 // A light builder's deletion that goes red is ejected as any change is, and counted apart: one `deletion-red` line with the reason its
 // message gave, which outlives the revert. A red change that said no such thing adds none.
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.

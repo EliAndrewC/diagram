@@ -204,10 +204,6 @@
     },
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
-      "name": "rust/gate/crates/task_tree/src/builder_tree/back.rs"
-    },
-    {
-      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
       "name": "rust/gate/crates/task_tree/src/builder_tree/tests/back.rs"
     },
     {

@@ -53,8 +53,8 @@ use crate::builder_tree::{self, every_path, refused, text, Env, Pool};
 use crate::reply;
 use l7r_gate_task_base::held::{git, REFS};
 use l7r_gate_task_tree::dones::{
-    briefs, build_on, built_on, carry_command, dones, entry_of, kind_of, off_staging, pool_log,
-    rest, uncarried, whole, Done,
+    briefs, build_on, built_on, carry_command, dones, entry_of, kind_of, name_now, off_staging,
+    pool_log, rest, uncarried, whole, Done,
 };
 
 const USAGE: &str = "usage: make builder-done T=<task(s)> F=<n> MSG=\"<the commit's subject>\" [GUARD=\"<guard-edit reason>\"]\n";
@@ -521,6 +521,7 @@ impl Found {
         let began = SystemTime::now();
         self.spend();
         let kept = self.keep_refs(sha);
+        self.supersede(&kept);
         self.part("refs", began);
         let began = SystemTime::now();
         builder_tree::log_line(p, &self.done_line(sha, handed_in, env));
@@ -565,6 +566,33 @@ impl Found {
             .collect();
         // nor under a tree that stands on it, or holds its tasks, at the delete: a tree that was detached at the read may be back on it
         for (refname, sha) in spent {
+            (self.doors.delete)(&self.p.clone, refname, sha);
+        }
+    }
+
+    // The refs of the commits this tree's handout built on, deleted where `kept`, the refs just written, leaves them standing: a moved
+    // task's old name, a task branch beside a done ref. The new commit holds their work, which the task's next handout would else
+    // apply again. A ref that also stands for a task not handed in here is kept.
+    fn supersede(&self, kept: &[String]) {
+        let on = built_on(&self.p, &self.tree, &self.holder());
+        let ours = self.tasks.iter().chain(&self.also);
+        let ours: BTreeSet<String> = ours
+            .map(|t| name_now(&self.p.clone, &self.feature, t))
+            .collect();
+        let others: BTreeSet<&str> = self
+            .dones
+            .iter()
+            .filter(|d| !ours.contains(&d.name))
+            .map(|d| d.refname.as_str())
+            .collect();
+        let old: BTreeSet<(&str, &str)> = self
+            .dones
+            .iter()
+            .filter(|d| on.contains(&d.sha) && !kept.contains(&d.refname))
+            .map(|d| (d.refname.as_str(), d.sha.as_str()))
+            .filter(|(r, _)| !others.contains(r))
+            .collect();
+        for (refname, sha) in old {
             (self.doors.delete)(&self.p.clone, refname, sha);
         }
     }
