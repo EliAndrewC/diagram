@@ -23,6 +23,9 @@ A builder's worktree comes from the standing pool alone, so its cache is warm, a
 - `comments_compile_nothing`: as a run of the crates' checks begins, a Rust file changed in plain comments or spacing alone has its time of
   the last run back, so nothing is compiled for it; a red run names such files, whose line numbers may be off. A doc comment still compiles,
   as does any file for the coverage run and the lint. To compile them: `make rust-test CRATE=<dir> FRESH=1 REASON="<why>"`.
+- `same_bytes_keep_time`: in every tree the pool gives no builder - promotion's, validation's, a session's - a file that holds again the very
+  bytes the last run of the checks found has its time of then back, so a checkout away and back compiles nothing. A changed comment compiles
+  there; anything built since, or a run with `FRESH=1`, leaves every new time.
 
 - `made_beside_busy`: a take that finds each free tree's launched builder still alive makes one more tree, up to the pool's cap; at the cap it
   is refused and the runner's next pass asks again. A repair's take is held to that cap here too.

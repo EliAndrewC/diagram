@@ -39,7 +39,7 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/kept/same_code.rs",
-      "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.comments_compile_nothing"
+      "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.comments_compile_nothing, BUILDER_TREES_FROM_POOL.same_bytes_keep_time"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
@@ -255,11 +255,19 @@
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "S1277"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "name": "S1507"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "name": "S1815"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "S1867"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
@@ -688,8 +696,16 @@
       "rule": "BUILDER_TREES_FROM_POOL.comments_compile_nothing"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/same_code.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.same_bytes_keep_time"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/tests/same_code.rs",
       "rule": "BUILDER_TREES_FROM_POOL.comments_compile_nothing"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/same_code.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.same_bytes_keep_time"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief.rs",

@@ -206,6 +206,19 @@
 - **Rejected**: the same at promotion and validation: the GM asked it of the builders, and those trees' lines must be true.
 - **Reopens**: a builder's tree found running a program its sources do not make, or a red run's line number that misled a builder.
 
+## Promotion's detour over main: the old time given back in one place, or at each checkout (2026-12-26, standalone S1277)
+
+- **Weighed**: where a file that comes back as it was built has its old time back, outside the builders' trees: at each checkout, as
+  `built_times_kept` does, or as a run of the checks begins, as `comments_compile_nothing` does.
+- **Rejected**: at each checkout: the lane moves its trees in some thirty places, and one passed over would lose the gain unseen.
+- **Taken**: `same_bytes_keep_time`, by S1507's record, in every tree not a builder's; by bytes, not by code, since those trees' lines must be
+  true. It holds the files compiled in as text too (`built_in.json`, the Makefile), 7 of the 30 files that set such a rebuild off.
+- **Taken**: `comments_compile_nothing` removes the launchers' stamps written since the record, which it had left: a test showed one standing.
+- **Rejected**: one `test-env` setting in the same change, for the shared crates the guard's and the gate's tests compile in a copy each: it
+  changes how every program reads its environment (S1867).
+- **Reopens**: a tree found running a program its sources do not make, or promotion's rebuilds of one content above 2% of its build minutes (a
+  GUESS) over a day of the event log's `units`.
+
 ## A free tree whose builder still lives: waited for, or another made (2026-12-26, S1815)
 
 - **Weighed**: a take refused until the builder ends, against one more tree made under the cap, against the builder ended at its hand-in.

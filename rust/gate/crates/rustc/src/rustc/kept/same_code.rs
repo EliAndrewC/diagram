@@ -14,8 +14,14 @@
 // by giving each file that stands at an old time under other text a new one, as `FRESH=1` does. A panic in such a file names the line of the last
 // compile, so a red run says which files those are.
 //
-// Promotion and validation compile as ever: their trees are no builder's (`builder_pool::read`).
-// PROCESS: BUILDER_TREES_FROM_POOL.comments_compile_nothing
+// EVERY OTHER TREE GIVES AN OLD TIME TO THE SAME BYTES ALONE (S1277), a comment's change compiling there as ever: promotion takes its tree
+// from one batch to `origin/main` and on to the next, and git writes each file on the way, so a file that comes back as it was built has
+// a new time and compiles every crate above it. There the record holds the files compiled in as text too, which the same bytes cannot
+// mislead. Whose a tree is, `builder_pool::read` says.
+//
+// A LAUNCHER'S STAMP written since the record says its kept program matches sources no newer than it (`scripts/hooks/lib/tool-source.sh`).
+// A file given an older time would be believed to match, so those stamps go first, and the launcher compares again.
+// PROCESS: BUILDER_TREES_FROM_POOL.comments_compile_nothing, BUILDER_TREES_FROM_POOL.same_bytes_keep_time
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -75,6 +81,15 @@ struct Seen {
     code: Option<String>,
 }
 
+// Which files of a tree a record holds, and by what one may have its old time back.
+#[derive(Clone, Copy, PartialEq)]
+enum Whose {
+    // A builder's: its Rust files, by their code.
+    Builder,
+    // Any other: all its crates are made of, by their bytes.
+    Other,
+}
+
 // What the last run found of a tree's files, and when it closed: never, where a cargo was at work as it did.
 #[derive(Default)]
 struct Record {
@@ -117,7 +132,7 @@ impl Record {
     // The files of `root` as they stand once a run in it has ended, written to `file`. What is known of a file whose time is the same is
     // kept, whatever its comments say by now: that is the text its builds read. A file written while this read it, or since it began,
     // is left out, and so compiles.
-    fn close(&self, root: &Path, target: &Path, file: &Path) -> Option<()> {
+    fn close(&self, root: &Path, target: &Path, file: &Path, whose: Whose) -> Option<()> {
         let new = file.with_extension(format!("new-{}", std::process::id()));
         // the file system's own clock, which the units' times are read by
         std::fs::write(&new, "").ok()?;
@@ -129,9 +144,12 @@ impl Record {
             said(closed)
         };
         text.push('\n');
-        let before = sources(root);
         let held = indexed(root);
         let ids = content_ids(root);
+        let mut before = sources(root);
+        if whose == Whose::Other {
+            before.extend(beside(root, &ids));
+        }
         for (path, at) in before {
             let known = self.files.get(&path).filter(|s| s.at == at);
             // a file git does not list has no id, and its code is read
@@ -199,7 +217,7 @@ fn blobs(root: &Path, ids: &[&str]) -> Vec<Option<String>> {
     ids.iter().map(|_| next()).collect()
 }
 
-// The ids git's index gives the tree's Rust files.
+// The ids git's index gives the tree's files.
 fn indexed(root: &Path) -> BTreeMap<String, String> {
     let entry = |line: String| {
         let (meta, path) = line.split_once('\t')?;
@@ -218,6 +236,21 @@ fn sources(root: &Path) -> Vec<(String, SystemTime)> {
         Some((rel, time(&p)?))
     };
     found.into_iter().filter_map(named).collect()
+}
+
+// The files that are no Rust source and that a crate may compile in, with their times: what git lists under `rust/`, and what a string
+// of a compiling-in macro names outside it, as the Makefile.
+fn beside(root: &Path, ids: &BTreeMap<String, String>) -> Vec<(String, SystemTime)> {
+    let named = Texts::of(root).named;
+    let rust = |p: &str| {
+        Path::new(p)
+            .extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("rs"))
+    };
+    ids.keys()
+        .filter(|p| !rust(p) && (p.starts_with("rust/") || named.contains(*p)))
+        .filter_map(|p| Some((p.clone(), time(&root.join(p))?)))
+        .collect()
 }
 
 // Whether a unit was begun under `target` since `since`, or a cargo is at work there.
@@ -247,6 +280,43 @@ pub(in crate::rustc) fn give(path: &Path, at: SystemTime) -> bool {
     open.and_then(|f| f.set_modified(at)).is_ok()
 }
 
+// The launchers' stamps under `target` written since `since`, removed: whether none is left.
+fn stamps_gone(target: &Path, since: SystemTime, deep: usize) -> bool {
+    let all = read_dir(target).into_iter().flatten().flatten();
+    all.into_iter().all(|e| {
+        let (path, name) = (e.path(), e.file_name().to_string_lossy().into_owned());
+        if path.is_dir() {
+            let walked = deep < DEEP && name != ".fingerprint" && !MADE.contains(&name.as_str());
+            return !walked || stamps_gone(&path, since, deep + 1);
+        }
+        let stamp = name.starts_with(".tools-") || name.starts_with(".suite.");
+        !stamp || time(&path).is_some_and(|t| t < since) || std::fs::remove_file(&path).is_ok()
+    })
+}
+
+// The files of `root` that hold again the very bytes the record knows, each given its time of then.
+fn put_back_same(root: &Path, target: &Path, record: &Record) {
+    let Some(closed) = record.closed else { return };
+    let moved = |(path, seen): (&String, &Seen)| {
+        let now = time(&root.join(path))?;
+        (seen.at != now && !seen.id.is_empty()).then(|| path.clone())
+    };
+    let found: Vec<String> = record.files.iter().filter_map(moved).collect();
+    if found.is_empty() || built_since(target, closed) || !stamps_gone(target, closed, 0) {
+        return;
+    }
+    // read before git is asked, so that an edit made meanwhile is seen by one or the other
+    let read = |p: &String| Some((p.clone(), read_to_string(root.join(p)).ok()?));
+    let texts: Vec<(String, String)> = found.iter().filter_map(read).collect();
+    let ids = content_ids(root);
+    for (path, text) in texts {
+        let seen = &record.files[&path];
+        if ids.get(&path) == Some(&seen.id) {
+            give_back(&root.join(&path), seen.at, &text);
+        }
+    }
+}
+
 // The files of `root` that hold again the code the record knows, each given its time of then.
 fn put_back(root: &Path, target: &Path, record: &Record) {
     let Some(closed) = record.closed else { return };
@@ -255,7 +325,7 @@ fn put_back(root: &Path, target: &Path, record: &Record) {
         (seen.at != now).then_some(path)
     };
     let mut found: Vec<String> = sources(root).into_iter().filter_map(moved).collect();
-    if found.is_empty() || built_since(target, closed) {
+    if found.is_empty() || built_since(target, closed) || !stamps_gone(target, closed, 0) {
         return;
     }
     let texts = Texts::of(root);
@@ -315,34 +385,38 @@ impl Texts {
     }
 }
 
-// `go`, a run of `cmd` in `world`, between the two looks a builder's tree is given; in any other tree, `go` alone.
+// Whose the tree at `root` is; none where it is no git tree, which has no record.
+fn whose(root: &Path) -> Option<Whose> {
+    let common = layout::common_dir(root)?;
+    let real = root.canonicalize().ok()?;
+    let mut trees = builder_pool::read(&common).into_iter();
+    let ours = trees.any(|t| t.tree == real || t.tree == root);
+    Some(if ours { Whose::Builder } else { Whose::Other })
+}
+
+// `go`, a run of `cmd` in `world`, between the two looks its tree is given.
 pub(in crate::rustc) fn around(world: &World, cmd: &str, go: &dyn Fn() -> Reply) -> Reply {
     let root: &Path = &world.root;
-    let ours = || {
-        let common = layout::common_dir(root)?;
-        let real = root.canonicalize().ok()?;
-        let mut trees = builder_pool::read(&common).into_iter();
-        trees
-            .any(|t| t.tree == real || t.tree == root)
-            .then_some(())
-    };
-    let Some(takes) = takes(cmd, world.no_reuse).filter(|_| ours().is_some()) else {
+    let (Some(takes), Some(whose)) = (takes(cmd, world.no_reuse), whose(root)) else {
         return go();
     };
     let file = layout::own_git_dir(root).join(RECORD);
     let record = Record::of(&file);
-    if takes == Takes::Code {
-        put_back(root, &world.target, &record);
-    } else {
-        for path in record.old(root) {
-            give(&root.join(path), SystemTime::now());
+    match (whose, takes) {
+        (Whose::Builder, Takes::Code) => put_back(root, &world.target, &record),
+        (Whose::Builder, Takes::Text) => {
+            for path in record.old(root) {
+                give(&root.join(path), SystemTime::now());
+            }
         }
+        (Whose::Other, _) if world.no_reuse => {}
+        (Whose::Other, _) => put_back_same(root, &world.target, &record),
     }
     let mut reply = go();
-    if reply.code != 0 && takes == Takes::Code {
+    if reply.code != 0 && takes == Takes::Code && whose == Whose::Builder {
         reply.stderr.push_str(&lines_said(&record.old(root)));
     }
-    let _ = record.close(root, &world.target, &file);
+    let _ = record.close(root, &world.target, &file, whose);
     reply
 }
 

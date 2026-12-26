@@ -87,3 +87,8 @@ commands make, hand out and remove the trees, and a guard refuses the hand forms
   not make shows as a cargo unit begun since, and then no old time is given. Two kinds of reader need the text as it is and get it: a macro,
   through doc comments, `line!()` or `include_str!`, and a check that maps lines, the coverage run and the lint. A panic's line number may be
   off until the next real compile, an accepted limit that a red run states. Promotion and validation compile as before, as the GM allowed.
+- **`same_bytes_keep_time`: promotion's tree goes from one batch to `origin/main` and on to the next.** Git writes each file that differs on the
+  way, so one that comes back as it was built has a new time, and one of `l7r_text` compiles some 70 crates. Over 6.7 hours to 2026-12-26 05:23Z
+  that was 9.3 of promotion's 191 build minutes. The same bytes make the same program and hold the same lines, so the GM's allowance for those
+  trees stands: a comment changed there still compiles. The launchers' stamps written since the last run are removed first, in a builder's
+  tree too: one would vouch for a kept program over a file given its older time.
