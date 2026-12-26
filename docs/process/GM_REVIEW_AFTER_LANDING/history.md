@@ -175,3 +175,12 @@
 - **Taken**: `box_follows_rows`, a new box with no row refused and every such box ticked at the feature's end; and `review_recorded`, whose
   `ROW=` on the last waiting row ticks the box. That settles what "One row reviewed alone" says would reopen it.
 - **Reopens**: a box the check refuses that did have something for him.
+
+## His words on an overturned row, and a line that does not parse (2026-12-26, S1196)
+
+- **Weighed**: `OVERTURN=` dropping `WORDS=`, with the words given first by `ROW=`, against keeping them on the row it marks; and a line
+  that does not parse left out when a review writes the file, against kept in its place.
+- **Rejected**: the two commands, which lose his words whenever the first is forgotten; and a refusal of a file with such a line, which
+  would hold his review of every other row.
+- **Taken**: `review_recorded`, both kept.
+- **Reopens**: a line that does not parse found to hold a row he should have read, since no listing shows it.

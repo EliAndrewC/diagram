@@ -34,7 +34,6 @@ Work lands before the GM reviews it, and what waits for him reaches one queue th
 - `decisions_listed_first`: `make gm-review` lists his kept questions, each with its level and when it was last said to him, then the
   owed ones, then the rows he may read.
 - `review_recorded`: `make gm-reviewed F=` marks the rows reviewed and ticks the box; `ROW=` marks one row alone, and on the last
-  that waits does as `F=` does; `WORDS=` keeps his words.
-  It closes no question.
-  With `OVERTURN=` they are dropped: give `ROW=<row> WORDS=` first, then the overturn.
+  that waits does as `F=` does; `WORDS=` keeps his words
+  on each row it marks, an overturned one too. A line of the file that does not parse is kept as it stands. It closes no question.
 - `overturn_moves_row`: `make gm-reviewed F= OVERTURN=<row> TO=<feature>` turns a row into an open row of another, open feature.

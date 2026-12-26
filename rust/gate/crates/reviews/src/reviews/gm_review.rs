@@ -116,10 +116,26 @@ fn line(row: &Value) -> String {
     dumps(row, None, false) + "\n"
 }
 
+// Writes `rs`, which are [`rows`]' own, changed, each back on its line. A line that does not parse stays as it is, in its place: it is a
+// row cut short or mistyped, and nothing else holds it.
 fn write_rows(d: &Path, rs: &[Value]) -> R<()> {
     let f = d.join(ROWS);
-    let done = std::fs::write(&f, rs.iter().map(line).collect::<String>());
-    wrote(&f, done)
+    let was = if f.is_file() {
+        read_text(&f)?
+    } else {
+        String::new()
+    };
+    let mut rs = rs.iter();
+    let mut text = String::new();
+    for l in crate::record::py_lines(&was) {
+        if serde_json::from_str::<Value>(l).is_ok() {
+            text.extend(rs.next().map(line));
+        } else {
+            text.push_str(l);
+            text.push('\n');
+        }
+    }
+    wrote(&f, std::fs::write(&f, text))
 }
 
 // Whether the row `r` waits for the GM to read it: it has no `reviewed`, and is no old question, which the one list has.
@@ -200,6 +216,15 @@ fn merged(r: &Value, extra: &[(&str, Value)]) -> R<Value> {
         m.insert((*k).to_owned(), v.clone());
     }
     Ok(Value::Object(m))
+}
+
+// What marks one row reviewed today: the day, and the GM's words where the command brings them.
+fn marks(ctx: &Ctx) -> Vec<(&'static str, Value)> {
+    let mut out = vec![("reviewed", json!(today()))];
+    if !ctx.words.is_empty() {
+        out.push(("gm_words", json!(ctx.words)));
+    }
+    out
 }
 
 // Records a finding as accepted with a reason: the work goes on, and the GM may overturn it after landing.
@@ -312,13 +337,9 @@ fn reviewed(ctx: &Ctx, d: &Path, overturn: Option<(i128, &Path)>) -> R<Vec<Strin
         wrote(&f, done)?;
         msgs.push(format!("row {o} overturned - an open row of {}", name(to)));
         // the overturned row alone is reviewed: the rest of the feature's rows still wait on the GM, who has not spoken of them
-        rs[at] = merged(
-            r,
-            &[
-                ("reviewed", json!(today)),
-                ("overturned_to", json!(name(to))),
-            ],
-        )?;
+        let mut extra = marks(ctx);
+        extra.push(("overturned_to", json!(name(to))));
+        rs[at] = merged(r, &extra)?;
         write_rows(d, &rs)?;
         if any_open(&rs)? {
             return Ok(msgs);
@@ -411,11 +432,7 @@ fn reviewed_row(ctx: &Ctx, d: &Path, row: i128) -> R<String> {
             name(d)
         ));
     }
-    let mut extra = vec![("reviewed", json!(today()))];
-    if !ctx.words.is_empty() {
-        extra.push(("gm_words", json!(ctx.words)));
-    }
-    rs[at] = merged(&rs[at], &extra)?;
+    rs[at] = merged(&rs[at], &marks(ctx))?;
     write_rows(d, &rs)?;
     Ok(format!(
         "row {row} of {} reviewed; {others} still wait on the GM",

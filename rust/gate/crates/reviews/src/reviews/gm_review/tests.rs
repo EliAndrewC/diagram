@@ -434,6 +434,69 @@ fn the_gm_reviews_a_feature_and_his_box_is_ticked() {
     assert_eq!(found[1]["finding"], json!("overturned by the GM: the fix"));
 }
 
+// Catches the GM's words left off the row he overturns, whether other rows still wait or it was the last one, and words the row
+// already had lost where the overturn brings none.
+// Asserts GM_REVIEW_AFTER_LANDING.review_recorded.
+#[test]
+fn an_overturned_row_keeps_the_gms_words() {
+    let d = dir("gm-overturn-words");
+    let at = "specs/open/features/530-x/gm-review.jsonl";
+    put(
+        &d,
+        at,
+        &jl(&[
+            json!({"kind": "accepted", "why": "first"}),
+            json!({"kind": "accepted", "why": "second", "gm_words": "said before now"}),
+            json!({"kind": "accepted", "why": "third"}),
+        ]),
+    );
+    put(&d, "specs/open/features/531-to/x", "");
+    for (row, words) in [
+        ("0", "build it after all"),
+        ("1", ""),
+        ("2", "this one too"),
+    ] {
+        let got = run_with(&d, &["reviewed", "530", row, "531"], words, 100, nothing);
+        assert_eq!((got.code, got.stderr.as_str()), (0, ""));
+    }
+    let rs = written(&d, at);
+    let kept: Vec<&Value> = rs.iter().map(|r| &r["gm_words"]).collect();
+    assert_eq!(
+        kept,
+        ["build it after all", "said before now", "this one too"]
+    );
+    assert!(rs.iter().all(|r| r["overturned_to"] == json!("531-to")));
+}
+
+// Catches a line that does not parse dropped, or moved, when a review writes the file again: by each of the three commands that do.
+// Asserts GM_REVIEW_AFTER_LANDING.review_recorded.
+#[test]
+fn a_line_that_does_not_parse_outlives_every_review() {
+    let d = dir("gm-broken-line");
+    let at = "specs/open/features/530-x/gm-review.jsonl";
+    let bad = "{\"kind\": \"accepted\", \"why\": \"cut sh";
+    let row = |why: &str| json!({"kind": "accepted", "why": why}).to_string();
+    let text = format!("{}\n{bad}\n{}\n{}\n{bad}", row("a"), row("b"), row("c"));
+    put(&d, "specs/open/features/531-to/x", "");
+    for (words, marked) in [
+        (&["reviewed-row", "530", "1"][..], [false, true, false]),
+        (&["reviewed", "530", "1", "531"], [false, true, false]),
+        (&["reviewed", "530"], [true, true, true]),
+    ] {
+        put(&d, at, &text);
+        let got = run(&d, words);
+        assert_eq!((got.code, got.stderr.as_str()), (0, ""));
+        let now = read(&d, at);
+        let lines: Vec<&str> = now.lines().collect();
+        assert_eq!((lines.len(), lines[1], lines[4]), (5, bad, bad), "{now}");
+        for ((i, why), marked) in [(0, "a"), (2, "b"), (3, "c")].into_iter().zip(marked) {
+            let r: Value = serde_json::from_str(lines[i]).unwrap();
+            assert_eq!(r["why"], json!(why));
+            assert_eq!(r.get("reviewed").is_some(), marked, "{now}");
+        }
+    }
+}
+
 // Catches an overturned row written where no open feature carries it: the row's own feature, a closed one, or `specs/` itself.
 // Asserts GM_REVIEW_AFTER_LANDING.overturn_moves_row.
 #[test]
