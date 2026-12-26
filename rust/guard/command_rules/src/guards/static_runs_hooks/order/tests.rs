@@ -377,11 +377,7 @@ fn a_plan_or_document_edit_is_not_code_and_no_edit_says_nothing() {
         assert!(!code_path(p, ROOT), "{p}");
         assert!(decide_said(&[edit("2026-11-21T10:00:00.000Z", "a1", p)], "a1").is_none());
     }
-    for p in [
-        "/c/Makefile",
-        "/c/scripts/gates/closing-checks.sh",
-        "/c/rust/guard/src/x.rs",
-    ] {
+    for p in ["/c/Makefile", "/c/rust/guard/src/x.rs"] {
         assert!(code_path(p, ROOT), "{p}");
     }
 }

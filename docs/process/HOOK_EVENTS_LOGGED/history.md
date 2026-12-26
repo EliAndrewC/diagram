@@ -231,3 +231,9 @@
 - **Measurements**: one day's lines, and the guard's firings since 2026-11-23.
   - `2026-12-24T09-45-00Z`: 173,379 hook lines of 2026-12-23, every event of the card among them, 90,657 (52%) marked `fallback`,
     `writes` on no line but a Bash call's end; no firing of the guard.
+
+## 2026-12-25: a deleted target no longer corrects a builder's task (503 T105)
+
+- **Taken**: `correction_followed` reads a builder's own `make decide` and `make task-start`; `make closing-checks` is deleted, its script last run on 2026-11-30.
+- **Rejected**: keeping the name in the lists: no call can bear it.
+- **Reopens**: another target whose `T=` names the task that the builder itself works on.

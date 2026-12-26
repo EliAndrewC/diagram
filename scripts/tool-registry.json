@@ -125,10 +125,6 @@
       "kind": "check",
       "what": "l7r-gate record check record|glossary|<name> --inputs ... -- <command> (memo_check.py, ported by feature 449 T148) - a refusing check; each run recorded passed or refused"
     },
-    "closing-checks": {
-      "kind": "check",
-      "what": "scripts/gates/closing-checks.sh - make static, make hooks-test and make quick at once, one combined result (451 T55)"
-    },
     "static-run": {
       "kind": "check",
       "what": "scripts/gates/static-run.sh - make static's steps run side by side, every red named together (468 T17)"

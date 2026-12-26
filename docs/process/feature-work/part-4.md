@@ -13,7 +13,7 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
   review rounds count once. Its ONE plan section is `### Ta, Tb, Tc (bundle)` (the alone-off table) and `### Ta, Tb, Tc Approach
   (checklist part A)` (every item a member is asked, answered per task where they differ), with each member's own template headings, which
   `make task-add` wrote, deleted - `make decide` refuses a member whose section stands apart, or a `T=` that is not the heading's
-  list. `make closing-checks T=Ta,Tb,Tc F=` judges the members' files together as one task's, another task's red still apart;
+  list.
   `make decide F= T=Ta,Tb,Tc` prints one MODE 4 dispatch judging every task in it; its one verdict, recorded under the first task,
   is written under each member, so the tick, the push, `plan decided` and the builder-stop guard read it as each task's; the hand-in,
   `make builder-done F= T=Ta,Tb,Tc MSG=`, ticks them all, and the lane lands them.

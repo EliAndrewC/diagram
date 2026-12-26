@@ -40,7 +40,7 @@ ROOT=${STATIC_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null)}
 [ -n "$ROOT" ] || { echo "static-run.sh: not in a git tree - run it as make static from the clone or a pool tree" >&2; exit 2; }
 G=${STATIC_GATE:-$ROOT/scripts/gates/l7r-gate.sh}
 GUARD=${STATIC_GUARD:-$ROOT/scripts/hooks/l7r-guard.sh}
-# each run is recorded in the usage log as the check `static-run`, passed or refused, as closing-checks.sh records its own
+# each run is recorded in the usage log as the check `static-run`, passed or refused
 record() { "$G" log usage --tool static-run --kind check --outcome "$1" >/dev/null 2>&1 || true; }
 
 # the steps, in make static's old order: a label (the words the gate log is searched by) and its command

@@ -2,7 +2,7 @@
 // the disk is named and cleared before it is full.
 //
 // The modes of `--scratch-sweep` here:
-// - `floor`: `make done`, `make land` and `make closing-checks` refuse first when the cache's disk has less free than the floor,
+// - `floor`: `make done` and `make land` refuse first when the cache's disk has less free than the floor,
 //   naming the free space, the largest build directories, what `make cache-clean` would free and the scratch worktrees to remove.
 // - `cache` / `cache-dry`: `make cache-clean`, the cache's share of the sweep alone, idle past `L7R_CACHE_IDLE_HOURS` (not three
 //   days). While any cargo, rustc or clippy process runs it takes only what no build elsewhere can be reading.

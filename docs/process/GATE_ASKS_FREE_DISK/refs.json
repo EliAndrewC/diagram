@@ -11,10 +11,6 @@
     },
     {
       "file": "Makefile",
-      "citation": "# PROCESS: GATE_ASKS_FREE_DISK.asked_first"
-    },
-    {
-      "file": "Makefile",
       "citation": "# PROCESS: GATE_ASKS_FREE_DISK.asked_first, GATE_ASKS_FREE_DISK.floor_waits_for_guard"
     },
     {
@@ -32,6 +28,10 @@
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
       "citation": "// PROCESS: GATE_ASKS_FREE_DISK.asked_first"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
+      "citation": "// PROCESS: GATE_ASKS_FREE_DISK.asked_first, GATE_ASKS_FREE_DISK.unread_disk_passes"
     },
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
@@ -92,6 +92,10 @@
     {
       "file": "docs/process/GATE_ASKS_FREE_DISK/history.md",
       "name": "500 T60"
+    },
+    {
+      "file": "docs/process/GATE_ASKS_FREE_DISK/history.md",
+      "name": "503 T105"
     },
     {
       "file": "docs/process/GATE_ASKS_FREE_DISK/ident.json",

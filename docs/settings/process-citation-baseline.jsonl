@@ -367,7 +367,6 @@
 {"file":"rust/guard/src/guards/stall_watchdog_hooks/pass.rs","name":"asking_gm.TAIL","kind":"rust","init":"262_144"}
 {"file":"scripts/container/setup-dev-env.sh","name":"CHECK_ONLY","kind":"knob","init":"0"}
 {"file":"scripts/container/setup-dev-env.sh","name":"ENSURE","kind":"knob","init":"0"}
-{"file":"scripts/gates/closing-checks.sh","name":"CLOSING_CHECKS_KEEP_MIN","kind":"default","init":"360"}
 {"file":"scripts/gates/static-run.sh","name":"STATIC_FAILED_KEEP","kind":"default","init":"50"}
 {"file":"scripts/gates/static-run.sh","name":"STATIC_FINDINGS","kind":"default","init":"3"}
 {"file":"scripts/gates/verify_wait.sh","name":"VERIFY_WAIT_S","kind":"default","init":"5400"}

@@ -200,7 +200,7 @@ failed_builder() {
 # L7R_GUARD_DETACHED_SECS (600 s, a GUESS knob) while its cargo runs (`cargo_run`, below).
 #
 # A NEVER-BUILT GUARD BEFORE A MAKE STEP (451 T286): hooks run the mirror's copy of this script, so a tree's own binary is first built
-# by its own `make` - the disk floor of `make closing-checks`, `make done` and `make land` (`DISK_FLOOR`) - and with none ever built that
+# by its own `make` - the disk floor of `make done` and `make land` (`DISK_FLOOR`) - and with none ever built that
 # call's only answer is exit 1: a fresh tree's first closing checks died there twice at load 56 (2026-11-26), the cold build past 45 s.
 # L7R_GUARD_COLD_SECS, which only such a caller sets (no hook entry: its harness timeout is the bound above), gives a call with NO good
 # binary that bound in seconds for the whole of it - waiting for another call's build, then building - so it builds instead of dying.

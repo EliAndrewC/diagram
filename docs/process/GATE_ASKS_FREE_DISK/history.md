@@ -34,3 +34,9 @@
   - `measurements/results/2026-12-25T19-13-27Z/` - of 5,947 gate logs kept since 2026-12-02, 9 refused at the floor, in three batches of 2026-12-17 and
     2026-12-19, none since; `DISK_OK` never taken in the guard log, which begins 2026-11-25; none of the 5,947 ran out of space; 85.9 GB free.
 - **Reopens**: one of the three takes over the floor's figure, its refusal and its escape together.
+
+## 2026-12-25: two targets ask, not three (503 T105)
+
+- **Taken**: `asked_first` holds for `make done` and `make land`; `make closing-checks` is deleted, its script last run on 2026-11-30.
+- **Rejected**: asking the floor of `make builder-checks` in its place: nobody has asked for it, and nothing was measured.
+- **Reopens**: a new target that runs the whole gate.

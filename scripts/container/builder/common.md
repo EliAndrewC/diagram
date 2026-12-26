@@ -109,7 +109,7 @@ kind that changes source stops at the FIRST TIER's checks.
   the changed modules' tests; it counts as no crate's green, and `make builder-checks` runs each crate's tests that reach your change at the end (489 T80).
   Nothing edited since a run, do not run it again (489 T61): grep the output you have. The same `builder-checks`, `crate-checks` or
   `rust-test` on the same code prints its last output, not a new run (489 T86); a flaky test: `LAST_RUN_OK="<reason>"` runs it.
-  NOT `make closing-checks`, `make static` or `make hooks-test`: the full gate runs once over the batch in the lane's tree (`make
+  NOT `make static` or `make hooks-test`: the full gate runs once over the batch in the lane's tree (`make
   land`). A BUILDER AIMS AT 100% COVERAGE AND NEVER RUNS IT (489 T69; the GM 2026-12-18: "builders are instructed to write unit
   tests with the intention of achieving 100% coverage, but we do not actually run our tests with coverage enabled"): best effort,
   every line you add driven by a test you wrote; the landing tier alone measures it. `BUILDER_COVER=1` is the opt-in no brief
@@ -136,7 +136,7 @@ kind that changes source stops at the FIRST TIER's checks.
   s idle, median 116 s. HELD BY A GUARD (468 T263, `builder_confine_hooks/background.rs`): a background `make
   crate-checks`, `lint-fix`, `builder-checks` or `rust-test` is rewritten to the foreground at 600000 ms at every review tier,
   because a background call gives no turn-long wait and is stopped at 10 minutes all the same. A background run stands only for
-  the closing run (`closing-checks`, `static`, `hooks-test`) beside a plan section, at review-tier `builder`; past it a builder
+  the closing run (`static`, `hooks-test`) beside a plan section, at review-tier `builder`; past it a builder
   has none, and `static_runs_hooks/order.rs`'s foreground refusal (451 T55) does not hold it.
 <!-- PROCESS: GUARD_MESSAGE_TERSE.review_owed -->
 - A CHANGED GUARD'S MESSAGES ARE CHECKED IN THE FIRST TIER (470 T09): `make guard-messages SUITE=<guard>` runs that guard's suite

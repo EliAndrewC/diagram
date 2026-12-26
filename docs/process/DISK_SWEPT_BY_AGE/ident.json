@@ -55,6 +55,7 @@
     {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::names: $want", "why": "the floor of free space, which is GATE_ASKS_FREE_DISK's"},
     {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::above the floor: silent, exit 0", "why": "the floor of free space, which is GATE_ASKS_FREE_DISK's"},
     {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::make $target refused at the floor", "why": "the floor of free space, which is GATE_ASKS_FREE_DISK's"},
+    {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::with no DISK_OK the line asks the floor", "why": "the floor of free space, which is GATE_ASKS_FREE_DISK's"},
     {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::DISK_OK takes the escape in place of the floor", "why": "the floor of free space, which is GATE_ASKS_FREE_DISK's"}
   ]
 }

@@ -15,7 +15,7 @@
 //
 // And the first of these its task:
 //
-// - the `T=` of a `tick`, `task-start`, `decide`, `land` or `closing-checks` command;
+// - the `T=` of a `tick`, `task-start`, `decide` or `land` command;
 // - for an Agent call with a description, the `T<n>` of that description, else of its prompt's first line (with no description,
 //   that first line is asked only after the next two);
 // - the agent's correction ([`renumbered`]), else the `T<n>` its brief names;
@@ -30,7 +30,7 @@
 //
 // - the coordinator's `SendMessage` to the agent. A message that only names another task is no correction, as most that name one
 //   are not, so only `T<new>, not T<old>` counts, with `T<old>` the task the agent is filed under now ([`CORRECTION`]);
-// - the `T=` of the builder's own `make closing-checks`, `make decide` or `make task-start`. It comes late in a builder's run, so
+// - the `T=` of the builder's own `make decide` or `make task-start`. It comes late in a builder's run, so
 //   it is for a correction that was worded otherwise, and files only the lines after it.
 //
 // Lines written before the correction stay as filed.
@@ -75,7 +75,7 @@ pattern!(
 );
 
 // The make targets whose `T=` names the task that a builder itself works on.
-const OWN_STEPS: [&str; 3] = ["closing-checks", "decide", "task-start"];
+const OWN_STEPS: [&str; 2] = ["decide", "task-start"];
 
 // The feature that a dispatch's brief names: the number before a task id, where it names one feature directory; else a number
 // standing alone that names one, of which this clone has started a task. The second is held to started features because the numbers

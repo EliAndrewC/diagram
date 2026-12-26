@@ -190,7 +190,7 @@ fn a_message_that_only_names_a_task_corrects_nothing() {
     assert_eq!(task_of(&b, "a40"), json!("T40"));
 }
 
-// A builder's own closing step names its task: `make closing-checks T=`, `make decide T=` and `make task-start T=` file that call's
+// A builder's own closing step names its task: `make decide T=` and `make task-start T=` file that call's
 // line and every later one, however the shell runs them. A `T=` inside a heredoc's body, or another target's, does not.
 // Asserts HOOK_EVENTS_LOGGED.correction_followed.
 #[test]
@@ -206,7 +206,6 @@ fn a_builders_own_closing_step_files_its_later_lines() {
         written(&b, &p)["task"].clone()
     };
     for not_own in [
-        "cat > /tmp/x.rs <<'EOF'\nmake closing-checks T=T101 F=451\nEOF",
         "make rust-test T=T101",
         "make decide F=451",
         "make decide F=451 T=T100",
@@ -214,14 +213,6 @@ fn a_builders_own_closing_step_files_its_later_lines() {
         assert_eq!(bash(Some("a30ac"), not_own), json!("T100"), "{not_own}");
         assert_eq!(task_of(&b, "a30ac"), json!("T100"), "{not_own}");
     }
-    assert_eq!(
-        bash(
-            Some("a30ac"),
-            "(make closing-checks T=T101 F=451 > /tmp/t101/closing-1.log 2>&1; echo \"rc=$?\" >> /tmp/t101/closing-1.log)"
-        ),
-        json!("T101")
-    );
-    assert_eq!(task_of(&b, "a30ac"), json!("T101"));
     assert_eq!(
         bash(Some("a30ac"), "make decide F=451 T=T101"),
         json!("T101")
@@ -246,12 +237,6 @@ fn a_builders_own_closing_step_files_its_later_lines() {
     );
     assert_eq!(bash(Some("a2829"), "make decide F=451 T=T29"), json!("T29"));
     assert_eq!(task_of(&b, "a2829"), json!("T28"));
-    // the main session's closing checks name their task on their own line, and keep no correction for anyone
-    assert_eq!(
-        bash(None, "make closing-checks T=T104 F=451"),
-        json!("T104")
-    );
-    assert_eq!(task_of(&b, "a451"), json!("T26"));
 }
 
 // A correction file that does not hold a task, or one in a session with no plain id, is no correction.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Tests for scratch-sweep-hooks: the disk floor and the cache's cleanup (feature 451 T158; rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs): make done,
-# make land and make closing-checks refuse first below the free-space floor, naming the free space, the largest build directories, what
+# Tests for scratch-sweep-hooks: the disk floor and the cache's cleanup (feature 451 T158; rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs): make done and
+# make land refuse first below the free-space floor, naming the free space, the largest build directories, what
 # make cache-clean frees and the command; DISK_OK="<reason>" is the escape, recorded; make cache-clean takes a dead tree's idle build
 # directory, never a live tree's, while a build runs elsewhere too (473 T03).
 # Run: tests/hooks/test-scratch-sweep-hooks.sh   (exit 0 = all green). It was test-disk-floor.sh, on no roster, until 496 T31.
@@ -46,9 +46,9 @@ done
 out=$(L7R_DISK_FLOOR_GB=0 "$GUARD" --scratch-sweep floor </dev/null 2>&1); rc=$?
 [ "$rc" = 0 ] && [ -z "$out" ] && ok "above the floor: silent, exit 0" || no "above the floor" "exit $rc: $out"
 
-echo "2. make done, make land and make closing-checks stop at the floor before anything else runs"
+echo "2. make done and make land stop at the floor before anything else runs"
 # Asserts GATE_ASKS_FREE_DISK.asked_first.
-for target in "done" "land F=451 T=T0" "closing-checks T=T0"; do
+for target in "done" "land F=451 T=T0"; do
   # asked of the recipe first: a target that lost its floor is named here, never run
   awk -v t="${target%% *}:" '$1 == t { r = 1; next } !/^\t/ { r = 0 } r && /^\t\$\(DISK_FLOOR\)$/ { f = 1 } END { exit !f }' "$ROOT/Makefile" \
     || { no "make $target refused at the floor" "its recipe has no \$(DISK_FLOOR) line"; continue; }
@@ -59,8 +59,11 @@ for target in "done" "land F=451 T=T0" "closing-checks T=T0"; do
     *) no "make $target refused at the floor" "exit $rc: $(printf '%s' "$out" | head -5)" ;;
   esac
 done
-out=$(make -C "$ROOT" --no-print-directory -n closing-checks T=T0 DISK_OK="the disk is checked by hand" </dev/null 2>&1)
-# (a dry run of closing-checks, not of done: make runs a recipe line naming $(MAKE) even under -n)
+# (the line both recipes open with, on a target of its own and dry: make runs a recipe line naming $(MAKE) even under -n, as done's do)
+floor_line() { make -C "$ROOT" --no-print-directory -n --eval 'floor-line: ; $(DISK_FLOOR)' floor-line "$@" </dev/null 2>&1; }
+out=$(floor_line)
+case $out in *"--scratch-sweep floor"*) ok "with no DISK_OK the line asks the floor" ;; *) no "with no DISK_OK the line asks the floor" "$(printf '%s' "$out" | head -5)" ;; esac
+out=$(floor_line DISK_OK="the disk is checked by hand")
 case $out in
   *"DISK_OK"*) case $out in *"--scratch-sweep floor"*) no "DISK_OK skips the floor" "$out" ;; *) ok "DISK_OK takes the escape in place of the floor" ;; esac ;;
   *) no "DISK_OK takes the escape" "$(printf '%s' "$out" | head -5)" ;;

@@ -9,7 +9,7 @@ Every hook event is a line of the feature's event log, so where a feature's time
   name; else of the tree the call's working directory stands in.
 - `own_task_filed`: a line goes to the feature and task its own words name. `feature.json` is asked last, and the line is then marked
   `fallback`. A task start over 72 h old (`STALE_START_S`, a GUESS) names no feature.
-- `correction_followed`: a builder whom the main session's `SendMessage` tells `T<new>, not T<old>`, or whose own `make closing-checks`,
+- `correction_followed`: a builder whom the main session's `SendMessage` tells `T<new>, not T<old>`, or whose own
   `make decide` or `make task-start` names another task, files its later lines under the new one.
 - `writes_named`: the end of a Bash call names, in `writes`, the files its command wrote.
 - `program_writes_named`: for a Python program run from a heredoc or `-c`, those are the files its string literals write, each a file

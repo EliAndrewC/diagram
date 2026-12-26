@@ -843,7 +843,6 @@
         "builder-brief",
         "builder-checks",
         "builder-done",
-        "closing-checks",
         "comment-form-fix",
         "crate-checks",
         "decide",

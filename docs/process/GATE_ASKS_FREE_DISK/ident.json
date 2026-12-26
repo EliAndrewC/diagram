@@ -10,7 +10,7 @@
     {"kind": "event", "case": "a gate that passed the floor failed for want of disk space, or the build cache's disk was replaced by one of another size"}
   ],
   "enforcement": [
-    {"kind": "tool", "what": "DISK_FLOOR, the first line of make done, make land and make closing-checks, runs the guard's --scratch-sweep floor; the lane's runner answers its refusal"}
+    {"kind": "tool", "what": "DISK_FLOOR, the first line of make done and make land, runs the guard's --scratch-sweep floor; the lane's runner answers its refusal"}
   ],
   "self_assessment": [
     {"kind": "tool", "what": "measurements/floor-refusals.sh counts the lane's gates refused at the floor, by batch, the escapes taken and the space free, recorded under measurements/results/"}

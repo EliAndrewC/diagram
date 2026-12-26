@@ -17,7 +17,7 @@ check() { if eval "$2"; then pass=$((pass + 1)); else fail=$((fail + 1)); echo "
 D=$(mktemp -d)
 trap 'rm -rf "$D"' EXIT
 A="$D/a"; B="$D/b"
-GATES="review-gate entry-gate claims-gate cohort-gate plan-gate closing-checks static-run review-tree l7r-gate"
+GATES="review-gate entry-gate claims-gate cohort-gate plan-gate static-run review-tree l7r-gate"
 OTHERS="sync-with-main land-tooling state-sync"
 mkdir -p "$A/scripts/hooks" "$A/scripts/gates" "$A/tests/hooks" "$A/docs/settings" "$A/docs/records"
 git -C "$A" init -q -b main
@@ -69,14 +69,14 @@ for k in $(printf '%s\n' "$out" | sed -n 's/^GUARD MESSAGE .*, key \([0-9a-f]\{1
 done
 git -C "$A" add -A; git -C "$A" -c user.name=t -c user.email=t@t commit -qm base
 out=$(mk "$A" hooks-test)
-check "reviewed, the main tree's run is green and skips every suite" 'case $out in *"0 guard suites green, 16 unchanged"*) true ;; *) echo "$out"; false ;; esac'
+check "reviewed, the main tree's run is green and skips every suite" 'case $out in *"0 guard suites green, 15 unchanged"*) true ;; *) echo "$out"; false ;; esac'
 count=$(mk "$A" guard-messages | sed -n 's/^guard-messages: \([0-9]*\) wordings, each reviewed.*/\1/p')
 check "its store holds every wording" '[ "${count:-0}" -ge 14 ]'
 
 # A FRESH TREE STILL SKIPS EVERY SUITE (the shared stamps, commit d7456c4c8d), and its store is filled all the same
 git -C "$A" worktree add -q --detach "$B" HEAD
 out=$(mk "$B" hooks-test)
-check "a fresh worktree of the same content runs no suite" 'case $out in *"0 guard suites green, 16 unchanged"*) true ;; *) echo "$out"; false ;; esac'
+check "a fresh worktree of the same content runs no suite" 'case $out in *"0 guard suites green, 15 unchanged"*) true ;; *) echo "$out"; false ;; esac'
 check "... none at all" '[ -z "$(ls "$B" | grep "^runs-")" ]'
 check "... and its own store holds every wording" '[ "$(mk "$B" guard-messages | sed -n "s/^guard-messages: \([0-9]*\) wordings, each reviewed.*/\1/p")" = "$count" ]'
 
@@ -259,7 +259,7 @@ mv "$D/ss-store" "$M/state-sync.sh.jsonl"; mv "$D/ss-keyed" "$R/state-sync.sh@$s
 f0=$(runs "$A" fx-hooks); s0=$(runs "$A" state-sync)
 out=$(mk "$A" hooks-test HOOKS_OWN=HEAD)
 check "the tier runs a changed suite whose only green stamp is from outside the tier" '[ "$(runs "$A" fx-hooks)" = $((f0 + 1)) ] || { echo "$out"; false; }'
-check "... while a suite whose hook did not change, which it never runs, still stands on that stamp (464 T65's hooks stamp)" '[ "$(runs "$A" state-sync)" = "$s0" ] && case $out in *" 1 guard suites green, 15 unchanged since"*) true ;; *) echo "$out"; false ;; esac'
+check "... while a suite whose hook did not change, which it never runs, still stands on that stamp (464 T65's hooks stamp)" '[ "$(runs "$A" state-sync)" = "$s0" ] && case $out in *" 1 guard suites green, 14 unchanged since"*) true ;; *) echo "$out"; false ;; esac'
 out=$(mk "$A" hooks-test HOOKS_OWN=HEAD)
 check "... and holds it on its own green at that key" '[ "$(runs "$A" fx-hooks)" = $((f0 + 1)) ] || { echo "$out"; false; }'
 # 499 T04: A SUITE THE TIER NAMES RUNS THOUGH ITS HOOK DID NOT CHANGE. check-3378 (2026-12-20) was red in sync-with-main.sh's suite
@@ -276,7 +276,7 @@ mk "$A" hooks-test > /dev/null
 check "... which every other run counts as green too" '[ "$(runs "$A" fx-hooks)" = $((f0 + 1)) ]'
 # Asserts HOOK_SUITES_RUN_BY_CHANGE.affected_alone.
 # 477 T182: `make hooks-test SUITE=<guard>` RUNS THAT ONE SUITE. hooks-test took no SUITE=, so 484 T28's builder, briefed to run it,
-# got "0 guard suites green, 16 unchanged" and nothing run; now it runs that guard's suite (every shard) even at a stamped key, and no other.
+# got "0 guard suites green, 15 unchanged" and nothing run; now it runs that guard's suite (every shard) even at a stamped key, and no other.
 out=$(mk "$A" hooks-test SUITE=fx-hooks)
 check "hooks-test SUITE= runs that suite, green at its stamped key or not" '[ "$(runs "$A" fx-hooks)" = $((f0 + 2)) ] && case $out in *"hooks-test: test-fx-hooks.sh green"*) true ;; *) echo "$out"; false ;; esac'
 check "... and no other" '[ "$(runs "$A" state-sync)" = "$s0" ]'

@@ -89,12 +89,6 @@ The machinery in one picture, with the GM's rulings and the measurements: `docs/
 - **The task time breakdown** is `make task-time [SINCE=24h]`: each landed task's minutes and blocking minutes by category and make
   target, with percentages; every place that gathers timings feeds it (451 T243). `SINCE=last` runs from where the last report so
   asked ended; it opens with the window's table and a line a task, a batch landing (the second tier) booked to no task (451 T298).
-<!-- PROCESS: STATIC_RUNS_PER_TASK.closing_order_told -->
-<!-- PROCESS: STATIC_RUNS_PER_TASK.foreground_closing_refused -->
-- **A task's closing step, in order** (451 T55): the code done, `make closing-checks T=<task>` (static, hooks-test and quick at once;
-  T= judges that task's files and crates, another task's red in the same tree reported apart, 451 T86) with `run_in_background`; the
-  plan section and `make decide` written while it runs; `make quick` again if the section moved after it started.
-  `make decide` is told this order and a foreground closing check refused (`static_runs_hooks/order.rs`, `FOREGROUND_OK=`).
 - **Work budgets** (feature 443): each stage's counted operations (`make work-budget`, the record `docs/generated/work-budget.md`) against a
   budget derived on paper (`.tooling/templates/derivation.md`, judged by the `work-budget` agent; `docs/process/work-budget-rubric.md`); a
   first budget needs its SOUND, a change the GM's words (`make budget-change`) - but a budget is an estimate (444 FR-022, the GM

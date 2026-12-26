@@ -1,6 +1,6 @@
 // `l7r-gate closing-split <root> <events dir> <git common dir> <F=> <T=> <run dir> <SPECIFY_FEATURE>` - the caller's files and another
-// task's, for `make closing-checks T=<task>`. The rules are told in the header of the script, `scripts/gates/closing-checks.sh`; this is
-// their one copy in code.
+// task's. Its caller, `make closing-checks`, is deleted (503 T105), and S1767 deletes the command. What stays is what `own_split.rs`
+// uses, [`claims`] first: the one copy of the rule that says which task an uncommitted file belongs to.
 //
 // It writes `<run dir>/caller-files` (a path a line) and `<run dir>/others` (`<path>\t<task>@<feature> ...`), then, unless refused,
 // `feature` and `judged`. It prints the split, or a refusal, on stdout, which the script keeps as `split.txt`. Exit 0: split. Exit 3:

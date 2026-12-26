@@ -1,5 +1,4 @@
-// A bundle end to end: three small tasks started as one (`make task-start T=T1,T2,T3`), their files judged as one task's by the
-// closing checks (`scripts/gates/closing-checks.sh`, its make a stub: in [`e2e`], on git itself), their one section decided in one MODE 4 dispatch, its one
+// A bundle end to end: three small tasks started as one (`make task-start T=T1,T2,T3`), their one section decided in one MODE 4 dispatch, its one
 // verdict recorded, and the three landed by one landing into the fixture's scratch origin, none ticked - a landing before the
 // verdict refused on the bundle's blocks.
 
@@ -13,8 +12,6 @@ use crate::Reply;
 const BOXES: &str = "# Tasks\n\n- [ ] T1 one\n      verify: \n- [ ] T2 two\n      verify: \n- [ ] T3 three\n      verify: \n- [ ] T4 four\n";
 const TEMPLATES: &str = "# Plan\n\nThe fixture's plan.\n\n### T1 (<why>)\n\n- one\n\n### T2 (<why>)\n\n- two\n\n### T3 (<why>)\n\n- three\n\n### T4 the next\n\n- four\n";
 const BUNDLE: &str = "# Plan\n\nThe fixture's plan.\n\n### T1, T2, T3 (bundle)\n\n- **Approach**: three small fixes in one pass.\n\n### T1, T2, T3 Approach (checklist part A)\n\n1. **The goal.** T1: one; T2: two; T3: three.\n6. **The exits.** Green: landed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.\n\n### T4 the next\n\n- four\n";
-
-mod e2e;
 
 fn plan(root: &Path, words: &[&str]) -> Reply {
     let owned: Vec<String> = words.iter().map(|s| (*s).to_owned()).collect();

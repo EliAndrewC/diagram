@@ -401,10 +401,6 @@
       "name": "rust/gate/crates/land"
     },
     {
-      "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/land-test-time/results.md",
-      "name": "scripts/gates/closing-checks.sh"
-    },
-    {
       "file": "docs/process/COMPILER_RUNS_SUPERVISED/measurements/2026-11-27/land-test-time/runs.sh",
       "name": "451 T455"
     },

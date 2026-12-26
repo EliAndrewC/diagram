@@ -9,9 +9,8 @@
 // Nor is `comment-form-fix`, whose `rust base` prints a commit, or `guard-messages`, whose suite runs there on develop's kept guard
 // (`tests/hooks/guard-shim.sh`).
 // PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there
-pub const BUILDS: [&str; 31] = [
+pub const BUILDS: [&str; 30] = [
     "building-programs",
-    "closing-checks",
     "cohort",
     "compound",
     "counters-inert",

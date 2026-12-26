@@ -1,6 +1,6 @@
 A gate asks for free disk before it starts, and does not start where the build cache's disk is short.
 
-- `asked_first`: `make done`, `make land` and `make closing-checks` read the free space of the build cache's disk before anything else
+- `asked_first`: `make done` and `make land` read the free space of the build cache's disk before anything else
   and are refused below 15 GB (`L7R_DISK_FLOOR_GB`, a GUESS). No other target asks.
 - `dead_builds_first`: below the floor, the builds no tree can use are removed and the space read again before a refusal.
 - `refusal_says_what_to_clear`: the refusal names the space free, the largest build directories, what `make cache-clean` would free
