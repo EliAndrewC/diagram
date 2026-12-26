@@ -31,7 +31,7 @@ A place is one compiler running at once (a `token` in the code). A build starts 
   holder with a live directory is never touched.
 - `limit_lowers_places`: a memory limit lowered to 8 GiB leaves 4 places and one wide slot of two (the setting `build-wide`), for builds
   that start afterwards. The session tells the GM and does nothing else.
-- `builders_yield_cpu`: a run in a builder's tree lowers its CPU priority (`L7R_BUILDER_NICE`, 10, a GUESS); a critical one keeps its own.
+- `builders_yield_cpu`: a run in a builder's tree lowers its CPU priority (`L7R_BUILDER_NICE`, 15, on trial); a critical one keeps its own.
 - `coordinator_waits_ahead`: a tool build in the coordinator's tree that waits for a counted slot has the next one freed.
 
 **Back-outs**, no escape: a word in a file under `~/.cache/l7r-build-slots/`, each with its case in `why.md`.

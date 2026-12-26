@@ -3,16 +3,13 @@
 
 use std::cell::RefCell;
 use std::path::Path;
-use std::process::{Child, Command, Stdio};
-use std::time::Duration;
+use std::process::{Child, Command};
 
 use l7r_os::tempdir::TempDir;
 use l7r_text::env::Rooted;
 use serde_json::json;
 
-use crate::rustc::nice::{
-    answer, at_start, group, group_nice, lower, of, proc_of, to_stderr, DEFAULT, KNOB,
-};
+use crate::rustc::nice::{answer, at_start, lower, of, to_stderr, DEFAULT, KNOB};
 use crate::rustc::slot::critical::MARK;
 
 // A checkout whose builders' pool holds it for a task, or names it free.
@@ -43,31 +40,6 @@ fn nice_of(pid: u32) -> i32 {
 
 fn sleeper() -> Child {
     Command::new("sleep").arg("30").spawn().unwrap()
-}
-
-// A session of its own whose leader is `program`: a shell blocked on its own builtin `read` (no child to leave behind), or `sleep`.
-fn session(shell: bool) -> Child {
-    let mut cmd = Command::new("setsid");
-    if shell {
-        cmd.args(["bash", "-c", "read -r -t 30 x; true"]);
-    } else {
-        cmd.args(["sleep", "30"]);
-    }
-    let child = cmd.stdin(Stdio::piped()).spawn().unwrap();
-    // looked at only once it leads its own session under its own name: before its exec it stands in the test's
-    let name = if shell { "bash" } else { "sleep" };
-    let stat = format!("/proc/{}/stat", child.id());
-    let led = || {
-        let line = std::fs::read_to_string(&stat).unwrap_or_default();
-        let own = format!("{} ({name}) S ", child.id());
-        line.starts_with(&own) && line.split(' ').nth(5) == Some(&child.id().to_string())
-    };
-    assert!(l7r_base::poll::until(
-        Duration::from_secs(5),
-        Duration::from_millis(1),
-        led
-    ));
-    child
 }
 
 fn ended(mut child: Child) {
@@ -124,38 +96,13 @@ fn a_run_is_made_nicer_never_less_nice_and_a_refusal_is_said() {
     assert!(said.borrow().is_empty());
 }
 
-// Catches: a shell-led session's group left at 0, where the scheduler shares the cores between sessions first; a group lowered whose
-// leader is no shell (the agent's own process, whose group holds the coordinating session); a group lowered back
-// Asserts COMPILER_PLACES_SHARED.builders_yield_cpu.
-#[test]
-fn a_shell_led_sessions_group_is_made_nicer_and_no_other_is() {
-    // a new session's group starts at its creator's niceness, so each figure is read from where it starts. This is the one test that writes a
-    // group: the kernel takes one such write a tenth of a second from the whole machine, so two of them would wait for each other
-    let held = pool_tree(true);
-    let shell = session(true);
-    let start = group_nice(shell.id()).unwrap();
-    let n = (start + 2).min(19);
-    let root = Rooted::with(held.path(), &[(KNOB, &n.to_string())]);
-    let reply = answer(&root, &words(&[&shell.id().to_string()]));
-    assert_eq!((reply.code, reply.stderr.as_str()), (0, ""));
-    assert_eq!(group_nice(shell.id()), Some(n));
-    assert!(group(shell.id(), n - 1));
-    assert_eq!(group_nice(shell.id()), Some(n));
-    ended(shell);
-    let other = session(false);
-    let start = group_nice(other.id()).unwrap();
-    assert!(group(other.id(), (start + 2).min(19)));
-    assert_eq!(group_nice(other.id()), Some(start));
-    ended(other);
-}
-
 // Catches: the shell's tool build of a builder's tree not lowered by the step, and a pid it cannot use taken
 // Asserts COMPILER_PLACES_SHARED.builders_yield_cpu.
 #[test]
 fn the_step_lowers_the_launcher_it_names() {
     let held = pool_tree(true);
     let root = Rooted::with(held.path(), &[]);
-    let other = session(false);
+    let other = sleeper();
     let pid = other.id().to_string();
     let was = nice_of(other.id());
     let reply = answer(&root, &words(&[&pid]));
@@ -169,10 +116,8 @@ fn the_step_lowers_the_launcher_it_names() {
     assert!(gone.stderr.contains("refused"), "{}", gone.stderr);
 }
 
-// `0` is this process, and a line with nothing to say prints nothing.
+// A line with nothing to say prints nothing.
 #[test]
-fn this_process_is_named_self() {
-    assert_eq!(proc_of(0), "/proc/self");
-    assert_eq!(proc_of(7), "/proc/7");
+fn an_empty_line_prints_nothing() {
     to_stderr("");
 }

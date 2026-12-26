@@ -46,7 +46,18 @@
   `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-24/501-t40-builder-nice/results.md`).
 - **Taken**: `builders_yield_cpu`.
 - **Reopens**: promotion's builds no faster against the builders' at like load over a day, or the builders' build seconds rising by more
-  than promotion's fall. 522 T48 measures it as it tries 15 and takes out the lever that does nothing.
+  than promotion's fall.
+
+## The CPU, at 15 (2026-12-26, S1329)
+
+- **Weighed**: 10 kept, or 15 on trial, for `builders_yield_cpu`; and the niceness of a session's autogroup kept beside the process's, or
+  taken out.
+- **Rejected**: 10: it gives promotion 3 times a builder's share of a core, where 9 was intended.
+- **Rejected**: the autogroup's niceness: in the container it changes nothing, two processes on one core sharing it evenly with it and
+  without.
+- **Taken**: `builders_yield_cpu` at 15, by the process's niceness alone, which gives 9.3 times
+  (`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-26/standalone-s1329-niceness-share/results.md`).
+- **Reopens**: the builders' build seconds rising by more than promotion's fall, at like load over a day: then back to 10. S1954 measures it.
 
 ## The critical two kept back, then one lent as a first place (2026-12-23 and 2026-12-24, 511 T14, 511 T60)
 

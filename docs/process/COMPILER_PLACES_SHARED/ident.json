@@ -46,9 +46,9 @@
     },
     {
       "name": "DEFAULT",
-      "value": 10,
-      "date": "2026-12-21",
-      "measurement": 6,
+      "value": 15,
+      "date": "2026-12-26",
+      "measurement": 7,
       "at": "rust/gate/crates/rustc/src/rustc/nice.rs:DEFAULT"
     },
     {
@@ -99,8 +99,8 @@
       "why": "the words of a waiter's notice"
     },
     {
-      "tests": "rust/gate/crates/rustc/src/rustc/tests/nice.rs::this_process_is_named_self",
-      "why": "a seam: how a process names itself under /proc"
+      "tests": "rust/gate/crates/rustc/src/rustc/tests/nice.rs::an_empty_line_prints_nothing",
+      "why": "a seam: where a run's words are printed"
     },
     {
       "tests": "rust/gate/crates/rustc/src/rustc/tests/overflow.rs::a_wait_on_both_names_every_holder_of_each_and_the_lane_s_knob",

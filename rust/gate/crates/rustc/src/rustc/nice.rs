@@ -9,18 +9,14 @@
 // run on the critical path in a builder's tree keeps its priority: one marked `L7R_BUILD_CRITICAL`, or one of a repair that promotion
 // waits for (`slot/critical.rs`'s `reader`).
 //
-// TWO LEVERS, BOTH SET. (1) The process's niceness (`setpriority(2)`). (2) Its SESSION'S AUTOGROUP's niceness
-// (`/proc/<pid>/autogroup`): with the kernel's `sched_autogroup_enabled` on, as on this host, the scheduler shares the cores between
-// sessions first, and a process's niceness weighs only against its own session's. Every Bash call and every detached runner is a
-// session of its own, so the first lever alone would do nothing between them. The group is set only where the session's leader is a
-// shell, a Bash call's, and never where it is the agent's own process, whose group holds the coordinating session too. Each is set to
-// the knob's niceness where it stands below it. Without privilege a niceness only rises, so a run started nicer keeps its own.
+// THE LEVER is the process's niceness (`setpriority(2)`), set to the knob's where it stands below it. Without privilege a niceness only
+// rises, so a run started nicer keeps its own. A session's autogroup niceness (`/proc/<pid>/autogroup`) is left alone: the kernel shares
+// the cores by autogroup only among processes of the root control group, and a container's are in a group of its own, so it changes
+// nothing here (`docs/process/audits/builder-cpu-priority.md`).
 //
-// THE ARITHMETIC (the scheduler's weights, 1024 at niceness 0, 335 at 5, 110 at 10): the host's processes run at niceness 5 and their
-// autogroups at 0. At 10 a builder's group weighs 110 to a lane runner's 1024, so eight builders' groups weigh 880 against one
-// runner's. A group takes no more than its runnable threads can use, so an idle lane leaves a builder all it had. MEASURED since: in the
-// container the second lever does nothing, so ten gives promotion about three times a builder's share of a core, not nine
-// (`docs/process/audits/builder-cpu-priority.md`).
+// THE ARITHMETIC (the scheduler's weights: 335 at niceness 5, 110 at 10, 36 at 15): the host's processes run at niceness 5, promotion's
+// among them, so at 15 a builder's thread weighs about a ninth of promotion's where both want a core. A process takes no more than its
+// threads can use, so an idle lane leaves a builder all it had.
 
 use std::path::Path;
 
@@ -32,23 +28,14 @@ use crate::Reply;
 // The niceness a builder's run takes; `0` lowers nothing.
 pub(in crate::rustc) const KNOB: &str = "L7R_BUILDER_NICE";
 // PROCESS: COMPILER_PLACES_SHARED.builders_yield_cpu
-// THE NICENESS (UNRESEARCHED, a knob): ten is five past the host's processes' 5, and makes a builder's group about a ninth of a lane
-// runner's by the arithmetic above. What would judge it is how long a promotion takes with the pool full, with it and without.
-pub(in crate::rustc) const DEFAULT: i32 = 10;
+// THE NICENESS (a knob, on trial): fifteen gives promotion 9.3 times a builder's share of a core, measured, where ten gave 3. It goes back
+// to ten where the builders' builds slow by more than promotion's speed up at like load (the audit page's threshold).
+pub(in crate::rustc) const DEFAULT: i32 = 15;
 // The most a niceness can be (`setpriority(2)`).
 // PROCESS: NONE
 const MOST: i32 = 19;
 // `l7r-rust nice <pid> [<command>]`: the launcher of a builder's tool build lowered as a run of `<command>` would be.
 pub(in crate::rustc) const STEP: &str = "nice";
-// How often an autogroup write is asked, and how long apart: the wait is just past the kernel's tenth of a second, and the count a
-// guess that eight builders' writes at once are all taken within the tries.
-// PROCESS: GUESS
-const TRIES: u32 = 10;
-// PROCESS: GUESS
-const AGAIN: std::time::Duration = std::time::Duration::from_millis(110);
-// The session leaders whose group is lowered: a Bash call's shell.
-// PROCESS: NONE
-const SHELLS: [&str; 3] = ["bash", "sh", "dash"];
 
 // The niceness a run in `root` takes: the knob's in a builder's tree off the critical path, none anywhere else or at `0`.
 pub(in crate::rustc) fn of(root: &Rooted) -> Option<i32> {
@@ -89,60 +76,14 @@ pub(in crate::rustc) fn to_stderr(said: &str) {
     eprint!("{said}");
 }
 
-// `/proc`'s name for `pid`: `self` for `0`.
-pub(in crate::rustc) fn proc_of(pid: u32) -> String {
-    if pid == 0 {
-        "/proc/self".to_owned()
-    } else {
-        format!("/proc/{pid}")
-    }
-}
-
-// Whether `pid`'s session leader is a shell: its session id, the stat line's fourth field past the command, names a shell's process.
-fn shell_led(pid: u32) -> bool {
-    let stat = std::fs::read_to_string(format!("{}/stat", proc_of(pid))).unwrap_or_default();
-    let session = stat
-        .rfind(')')
-        .and_then(|at| stat[at + 1..].split_whitespace().nth(3).map(str::to_owned));
-    session
-        .and_then(|sid| std::fs::read_to_string(format!("/proc/{sid}/comm")).ok())
-        .is_some_and(|comm| SHELLS.contains(&comm.trim()))
-}
-
-// The autogroup niceness of `pid`'s session, from `/autogroup-<n> nice <k>`; none where it cannot be read.
-pub(in crate::rustc) fn group_nice(pid: u32) -> Option<i32> {
-    let line = std::fs::read_to_string(format!("{}/autogroup", proc_of(pid))).ok()?;
-    line.split_whitespace().last()?.parse().ok()
-}
-
-// `pid`'s session's autogroup made `n` nice where its leader is a shell and it stands below that: false only where that write was
-// refused. The kernel takes one such write a tenth of a second machine-wide from an unprivileged caller and answers EAGAIN to the rest
-// (`proc_sched_autogroup_set_nice`), so a write that met another is asked again, [`TRIES`] in all.
-pub(in crate::rustc) fn group(pid: u32, n: i32) -> bool {
-    if !shell_led(pid) || group_nice(pid).is_none_or(|k| k >= n) {
-        return true;
-    }
-    let file = format!("{}/autogroup", proc_of(pid));
-    (0..TRIES).any(|i| {
-        // the first write waits for nothing
-        std::thread::sleep(AGAIN * u32::from(i > 0));
-        std::fs::write(&file, n.to_string()).is_ok()
-    })
-}
-
 // `make`'s run in `root`, the process `pid` (`0` this one), lowered at its start to the niceness [`of`] gives; said where the kernel
 // refused it.
 pub(in crate::rustc) fn at_start(root: &Rooted, pid: u32, say: &dyn Fn(&str)) {
     let Some(n) = of(root) else {
         return;
     };
-    for (done, what) in [
-        (lower(pid, n), "process"),
-        (group(pid, n), "session's group"),
-    ] {
-        if !done {
-            say(&format!("rust-checks: this builder's run kept its CPU priority: its {what}'s niceness {n} refused (501 T37)\n"));
-        }
+    if !lower(pid, n) {
+        say(&format!("rust-checks: this builder's run kept its CPU priority: its process's niceness {n} refused (501 T37)\n"));
     }
 }
 

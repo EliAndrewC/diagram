@@ -416,6 +416,10 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "S1329"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "S1716"
     },
     {
@@ -425,6 +429,10 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "S1862"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "S1954"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
@@ -509,10 +517,6 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "519 T13"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "522 T48"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
@@ -3889,6 +3893,14 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-26/standalone-s1276-arrival-order-after/results.md",
       "name": "511 T81"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-26/standalone-s1329-niceness-share/results.md",
+      "name": "S1329"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-26/standalone-s1329-niceness-share/results.md",
+      "name": "S1954"
     }
   ],
   "rules": [
