@@ -25072,12 +25072,12 @@
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/main.rs::main#the binary": {
-  "body": "11b8ccf348c17bfc",
+  "body": "ca9b921f890625f9",
   "claim": "the binary - NONE: prints the command's reply",
-  "code": "f62d72bff5b65219",
-  "core": "9bed5e138e2bbe79",
+  "code": "33b171e72d81a2fb",
+  "core": "f0c58a2fd7609dab",
   "date": "2026-12-26",
-  "note": "prints the reply and exits with its code",
+  "note": "plumbing only: startup call, arguments and tree path read, reply written, exit code returned",
   "pages": {},
   "research": "",
   "rests": [],
