@@ -36,25 +36,36 @@ pub enum Heal {
     Wake,
 }
 
+// Whether the lane's line `l` is the move `m`.
+pub(super) fn is(l: &Value, m: &str) -> bool {
+    l["event"] == crate::moves::MOVE && l["move"] == m
+}
+
+// When the lane's line `l` was written, in epoch seconds.
+pub(super) fn at(l: &Value) -> Option<f64> {
+    l["utc"].as_str().and_then(l7r_os::iso::parse)
+}
+
+// Whether the lane's line `d` sent a run-list builder into `t` for the task it is held by.
+pub(super) fn sent(d: &Value, t: &Tree) -> bool {
+    let holder = t.holder();
+    // a repair's dispatch names its task `<holder> (repair <id>)`
+    let named = d["task"].as_str().is_some_and(|x| {
+        x == holder
+            || x.strip_prefix(holder.as_str())
+                .is_some_and(|r| r.starts_with(" (repair "))
+    });
+    is(d, DISPATCHED) && named && d[FIELD] == t.tree.display().to_string().as_str()
+}
+
 // The end of the run-list builder in `t` at or after its hold's `since`, from the lane's log `lines`: its dispatch's time, its
 // report's path and whether the end owed the session. The last one where there are several.
 #[must_use]
 pub fn ended_in(lines: &[Value], t: &Tree) -> Option<(f64, String, bool)> {
     let since = l7r_os::iso::parse(&t.since)?;
-    let (holder, tree) = (t.holder(), t.tree.display().to_string());
-    let is = |l: &Value, m: &str| l["event"] == crate::moves::MOVE && l["move"] == m;
-    let at = |l: &Value| l["utc"].as_str().and_then(l7r_os::iso::parse);
-    // a repair's dispatch names its task `<holder> (repair <id>)`
-    let named = |d: &Value| {
-        d["task"].as_str().is_some_and(|x| {
-            x == holder
-                || x.strip_prefix(holder.as_str())
-                    .is_some_and(|r| r.starts_with(" (repair "))
-        })
-    };
     lines
         .iter()
-        .filter(|d| is(d, DISPATCHED) && named(d) && d[FIELD] == tree.as_str())
+        .filter(|d| sent(d, t))
         .filter_map(|d| {
             let end = lines
                 .iter()

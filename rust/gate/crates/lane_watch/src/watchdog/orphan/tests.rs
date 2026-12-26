@@ -5,9 +5,9 @@ use std::path::{Path, PathBuf};
 
 use l7r_os::tempdir::TempDir;
 use l7r_text::builder_pool::Tree;
-use serde_json::json;
+use serde_json::{json, Value};
 
-use super::{named, on_hold, orphaned, said, standing};
+use super::{named, on_hold, orphaned, said, standing, unread};
 
 fn held(tree: &str, since: &str) -> Tree {
     Tree {
@@ -195,4 +195,40 @@ fn a_question_for_the_session_stands_until_the_tree_is_briefed_again() {
     assert_eq!(super::asked(common, &again, &b4), None);
     std::fs::write(&file, "STATE: stopped\nFOR THE SESSION: nothing owed\n").unwrap();
     assert_eq!(super::asked(common, &pool, &b4), None);
+}
+
+// Catches a tree called abandoned in the minutes between its builder's end and the runner's reading of it (503 T101, 2026-12-25), and
+// one left unsaid once the runner has had its time.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn an_end_the_runner_has_yet_to_read_is_told_by_its_builder_s_last_sign() {
+    let secs = |s: &str| l7r_os::iso::parse(s).unwrap();
+    let out = "/agents/run-477-T531.log";
+    let mv = |utc: &str, name: &str| json!({"utc": utc, "event": "move", "move": name, "task": "477 T531", "agent_log": out, "builder": "/w/b1"});
+    // sent just before the hold's `since`
+    let sent = [mv("2026-12-14T18:36:57Z", "run-dispatch")];
+    let held = Tree {
+        tree: std::path::PathBuf::from("/w/b1"),
+        feature: "477".to_owned(),
+        tasks: vec!["T531".to_owned()],
+        since: "2026-12-14T18:37:06Z".to_owned(),
+    };
+    let none = |_: &str| None;
+    let asked = |lines: &[Value], at: &str, written: &dyn Fn(&str) -> Option<f64>| {
+        unread(lines, &held, (secs(at), 600.0), written)
+    };
+    // just sent, its process perhaps not up yet
+    assert!(asked(&sent, "2026-12-14T18:38:00Z", &none));
+    // long at work, then its last words written, or ended by the runner
+    let late = "2026-12-14T18:59:00Z";
+    assert!(!asked(&sent, late, &none));
+    let wrote = |p: &str| (p == out).then(|| secs("2026-12-14T18:58:30Z"));
+    assert!(asked(&sent, late, &wrote));
+    assert!(!asked(&sent, "2026-12-14T19:10:00Z", &wrote));
+    let reaped = [sent[0].clone(), mv("2026-12-14T18:58:00Z", "reap")];
+    assert!(asked(&reaped, late, &none));
+    // its end read, or a tree the runner sent no builder into
+    let ran = [sent[0].clone(), mv("2026-12-14T18:59:41Z", "run-ended")];
+    assert!(!asked(&ran, "2026-12-14T19:00:00Z", &wrote));
+    assert!(!asked(&[], late, &wrote));
 }

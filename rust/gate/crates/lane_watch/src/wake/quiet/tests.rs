@@ -7,12 +7,12 @@ use std::path::Path;
 use crate::real::described;
 use l7r_gate_task_tree::told;
 use l7r_lane::lane_wake::heartbeat::HEARTBEAT_S;
-use l7r_lane::tiers::{set, By, RUN_DISPATCH};
+use l7r_lane::tiers::{set, By, RUN_DISPATCH, VALIDATION};
 use serde_json::{json, Value};
 
 use super::super::tests::{tick, HOLD_S};
 use super::super::{wait, Wait, FIXUP_STALL_S, SETTLE_S, STALL_S, STOPPED};
-use super::{alive, builds, on, owes, wakes, Quiet};
+use super::{alive, builds, on, owes, searched, searches, unvalidated, wakes, Quiet};
 use crate::log;
 
 const RED: &str = "lane: batch lane-437 red again in what one pass fixes (rust/guard lint) - appended to its one fix-up (repair r483) while the runner's builder works on it";
@@ -35,6 +35,13 @@ fn yes() -> bool {
 fn no() -> bool {
     false
 }
+
+// The lane at work, its search going on and validation stopped: every line the quiet wait may hold is held.
+const QUIET: Quiet<'static> = Quiet {
+    alive: &yes,
+    searches: &yes,
+    unvalidated: &yes,
+};
 
 fn owed(common: &Path, fields: &Value) {
     log::append(common, "2026-12-13T03:00:00Z", "owed", fields).unwrap();
@@ -76,7 +83,10 @@ fn run(
         offer: None,
         drained,
         promotion: None,
-        quiet: Some(Quiet { alive: &alive }),
+        quiet: Some(Quiet {
+            alive: &alive,
+            ..QUIET
+        }),
     };
     (wait(&w).unwrap(), sleeps.get())
 }
@@ -184,6 +194,9 @@ fn the_lane_drained_wakes_no_quiet_wait() {
 // Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn each_why_is_read_as_the_quiet_wait_reads_it() {
+    fn q(alive: &dyn Fn() -> bool) -> Quiet<'_> {
+        Quiet { alive, ..QUIET }
+    }
     // a batch silent past its bound wakes whether a runner lives or not
     for why in [
         "run",
@@ -197,35 +210,35 @@ fn each_why_is_read_as_the_quiet_wait_reads_it() {
         "fixup-unbuilt",
         "declines",
     ] {
-        assert!(wakes(&json!({"why": why}), &yes), "{why}");
+        assert!(wakes(&json!({"why": why}), &q(&yes)), "{why}");
     }
-    assert!(wakes(&json!({}), &yes));
-    assert!(!wakes(&json!({"why": "heartbeat"}), &yes));
-    assert!(wakes(&json!({"why": "heartbeat"}), &no));
+    assert!(wakes(&json!({}), &q(&yes)));
+    assert!(!wakes(&json!({"why": "heartbeat"}), &q(&yes)));
+    assert!(wakes(&json!({"why": "heartbeat"}), &q(&no)));
     // work a builder takes: held, whatever the lane does
     for l in [
         json!({"why": "check-red", "repair": "r479"}),
         json!({"batch": "lane-426", "repair": "r465"}),
         json!({"appended": ["rust/guard lint"]}),
     ] {
-        assert!(!wakes(&l, &no), "{l}");
+        assert!(!wakes(&l, &q(&no)), "{l}");
     }
-    assert!(wakes(&json!({STOPPED: true, "repair": "r1"}), &yes));
+    assert!(wakes(&json!({STOPPED: true, "repair": "r1"}), &q(&yes)));
     // the lane's liveness asked only where a stall is held
     let asked = Cell::new(0);
     let working = || {
         asked.set(asked.get() + 1);
         true
     };
-    let q = Quiet { alive: &working };
+    let working = q(&working);
     assert!(!owes(
         &[json!({"repair": "r1"}), json!({"appended": []})],
-        &q
+        &working
     ));
     assert_eq!(asked.get(), 0);
     assert!(!owes(
         &[json!({"why": "heartbeat"}), json!({"why": "heartbeat"})],
-        &q
+        &working
     ));
     assert_eq!(asked.get(), 1);
 }
@@ -322,4 +335,102 @@ fn a_repair_builder_the_runner_started_is_the_lane_at_work_while_it_lives() {
     assert!(!alive(&common, &|| builds(&common, &proc)));
     live(4343, "check-9-r8");
     assert!(alive(&common, &|| builds(&common, &proc)));
+}
+
+// The line said as the search for a red's cause starts, `id` its snapshot's.
+fn unnamed(id: &str) -> Value {
+    json!({"event": "owed", "tier": "check", "id": id, "why": "check-red", "unnamed": true, "line": "searching"})
+}
+
+// Catches a red said while the runner still searches for its cause, and one left unsaid once no runner is left to search.
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
+#[test]
+fn a_red_being_searched_wakes_only_with_no_runner_left_to_search() {
+    let l = unnamed("check-1");
+    assert!(!wakes(&l, &QUIET));
+    let gone = Quiet {
+        searches: &no,
+        ..QUIET
+    };
+    assert!(wakes(&l, &gone));
+    // the runner's own error is said whatever the line
+    let mut stopped = l;
+    stopped[STOPPED] = json!(true);
+    assert!(wakes(&stopped, &QUIET));
+}
+
+// Catches a wake for a search already over, whose end has a line of its own.
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
+#[test]
+fn a_search_is_over_at_its_end_and_not_at_its_steps_or_another_s() {
+    let l = unnamed("check-1");
+    let line = |event: &str, id: &str| json!({"event": event, "tier": "check", "id": id});
+    for event in ["snapshot", "moved", "kept", "stop", "owed"] {
+        assert!(searched(&l, &[line(event, "check-1")]), "{event}");
+    }
+    let mains = json!({"event": "stop"});
+    let going = [
+        line("run", "check-1"),
+        line("owed", "check-0"),
+        mains.clone(),
+    ];
+    assert!(!searched(&l, &going));
+    assert!(!searched(&mains, &[line("stop", "check-1")]));
+}
+
+// The same through the wait: with no runner alive the line of a search going on ends it at once, and one whose search ended is
+// passed over, so that the next line is what wakes.
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
+#[test]
+fn a_dead_runner_s_search_ends_the_wait_and_an_ended_one_does_not() {
+    let t = told::dir("lane-wake-quiet-search");
+    let common = t.path().join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    owed(&common, &unnamed("check-1"));
+    let unread = super::super::unread_owed(&common);
+    assert_eq!(unread.len(), 1);
+    assert!(!searches(&common));
+    let mended = json!({"tier": "check", "id": "check-1", "info": true, "line": "mended"});
+    owed(&common, &mended);
+    assert!(super::super::unread_owed(&common).is_empty());
+}
+
+// Catches a claims check asked of the session while validation is stopped and nothing waits for it, and one left unsaid once it is on.
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
+#[test]
+fn owed_claims_wake_only_while_validation_is_on() {
+    let l = json!({"handed_in": "abc", "claims": ["a.rs::b#c"], "line": "owing a claims check"});
+    assert!(!wakes(&l, &QUIET));
+    let on = Quiet {
+        unvalidated: &no,
+        ..QUIET
+    };
+    assert!(wakes(&l, &on));
+    let t = told::dir("lane-wake-quiet-claims");
+    t.real_locks();
+    let common = t.path().join("repo/.git");
+    std::fs::create_dir_all(&common).unwrap();
+    assert!(!unvalidated(&common));
+    // by the switch
+    let turn = |to: &str| {
+        let by = By {
+            why: "main can wait",
+            who: "test",
+            utc: "2026-12-25T00:00:00Z",
+        };
+        set(&t.path().join("repo"), VALIDATION, to, by).unwrap();
+    };
+    turn("off");
+    assert!(unvalidated(&common));
+    turn("on");
+    assert!(!unvalidated(&common));
+    // by a hold of the lane, while no runner is left finishing its batch
+    let hold = l7r_lane::lane_hold::path(&common);
+    std::fs::create_dir_all(hold.parent().unwrap()).unwrap();
+    let held = json!({"utc": "2026-12-22T19:24:04Z", "reason": "the GM", "who": "t"});
+    std::fs::write(&hold, held.to_string()).unwrap();
+    assert!(unvalidated(&common));
+    let runner = l7r_os::tool::flock_within(&crate::locks::lock_path(&common), 5.0);
+    assert!(!unvalidated(&common));
+    l7r_os::tool::flock_released(&runner.unwrap().unwrap());
 }

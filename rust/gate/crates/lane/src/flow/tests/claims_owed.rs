@@ -5,6 +5,7 @@
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_lane_snapshot::run::claims_held;
+use l7r_gate_lane_watch::wake::quiet::{self, Quiet};
 use l7r_lane::lane_log::HandIn;
 
 use super::{handed, World, FEATURE, STAGING};
@@ -33,7 +34,19 @@ fn a_hand_in_owing_a_claims_check_says_so_at_once_and_is_held_before_the_gate_un
     handed(&said);
     let told = "hand-in: NOTICE (a flag, not a refusal - the work is handed in): 1 claim(s) it changed owe a check (owed (new): rust/phases/src/lib.rs::reach#reach); the lane's owed line tells the session now";
     assert!(said.stdout.contains(told), "{}", said.stdout);
-    // the line owes the session an action, so the wait and the prompt show it at once
+    // the line as written is one the quiet wait holds while validation is stopped, and wakes for while it is on
+    let lines = crate::log::read(&w.common);
+    let l = lines.iter().rfind(|l| l["claims"].is_array()).unwrap();
+    let wakes = |stopped: bool| {
+        let q = Quiet {
+            alive: &|| true,
+            searches: &|| true,
+            unvalidated: &|| stopped,
+        };
+        quiet::wakes(l, &q)
+    };
+    assert!(wakes(false) && !wakes(true));
+    // it owes the session an action, so the prompt shows it at once
     let owed = l7r_lane::lane_wake::take_unread_split(&w.common);
     let line = owed
         .iter()

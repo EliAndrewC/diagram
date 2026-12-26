@@ -324,7 +324,8 @@ impl Live<'_> {
 
     // The builder trees held `ceiling` seconds or more at `now` whose builder is gone ([`super::orphan`]), less those said by a
     // wake line within the hour and those that the end of their run-list builder already told ([`super::heal::Heal::Said`]) and
-    // those `make pool-hold` keeps waiting ([`super::orphan::on_hold`]). None with no transcript, since a
+    // those `make pool-hold` keeps waiting ([`super::orphan::on_hold`]). Nor is one whose builder's end a live runner has still to read
+    // ([`super::orphan::unread`]); with no runner alive it is said at once. None with no transcript, since a
     // builder the session briefed could not then be told from one that is gone.
     #[must_use]
     pub fn orphans(
@@ -346,8 +347,10 @@ impl Live<'_> {
         let (lines, pool) = (self.ends(), self.pool());
         let on_hold = l7r_lane::pool_hold::read_at_work(self.common);
         let written = |p: &str| crate::dispatch::reap::written(p);
+        let runner = crate::wake::quiet::alive(self.common, &|| false);
         gone.into_iter()
             .filter(|t| !super::orphan::on_hold(&on_hold, &pool, t))
+            .filter(|t| !(runner && super::orphan::unread(&lines, t, (now, ceiling), &written)))
             .filter(|t| {
                 super::heal::heal((&lines, &pool), t, &super::heal::clean, &written)
                     != super::heal::Heal::Said
@@ -383,10 +386,11 @@ impl Live<'_> {
             .collect()
     }
 
-    // The lane log's dispatches and their ends, which [`super::heal::ended_in`] reads.
+    // The lane log's dispatches, the runner's own ending of them and their ends, which [`super::heal::ended_in`] reads.
     fn ends(&self) -> Vec<Value> {
+        use crate::dispatch::reap::REAP;
         use crate::dispatch::run::{DISPATCHED, ENDED};
-        let of = [DISPATCHED, ENDED].map(|m| format!("\"{m}\""));
+        let of = [DISPATCHED, REAP, ENDED].map(|m| format!("\"{m}\""));
         let of = of.each_ref().map(String::as_str);
         crate::log::holding(&crate::log::path(self.common), &of)
     }

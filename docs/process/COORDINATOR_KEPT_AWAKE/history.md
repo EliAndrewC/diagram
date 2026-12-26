@@ -1,3 +1,13 @@
+## A line that something already answers: said at once, or once nothing does (2026-12-25, S1793)
+
+- **Weighed**: claims owed under stopped validation, a red still searched and an end the runner has not read, each said when written, or
+  held while its reason to wait lasts.
+- **Rejected**: said when written: 4 wakes in two hours on 2026-12-25 asked nothing, and each of the 26 searches so far had its end said by
+  a line of its own or a stop. The start of a search had been said since 489 T99, for a search that might take an hour; the longest took 19 minutes.
+- **Rejected**: marked `info` when written: validation turned on, or a runner dead mid-search, would then wake nobody.
+- **Taken**: `woken_only_to_act` and `watchdog_idle_wake`, as they now stand.
+- **Reopens**: a claims round, a red or a dead builder that waited on the session with no wake.
+
 ## A step taken whatever STATE says (2026-12-25, S1785)
 
 - **Weighed**: every step of a report taken on the step's words alone, or the one that gives a light builder's task to a Rust builder.
@@ -209,10 +219,3 @@
 - **Rejected**: the folds: a second copy of the ranking or the status line could disagree with the first.
 - **Taken**: `l7r-gate lane watchdog ask <what>`. A read that fails 3 times in a row (GUESS) is a finding, hourly.
 - **Reopens**: the watchdog over 60 MB in `mem-samples`, or a `read-failed` wake over a child that would have answered.
-
-## A promotion's red already dealt with (2026-12-16 and 2026-12-21, 477 T617, 501 T07; placed by S88)
-
-- **Weighed**: a red said until something is ejected or a repair filed, or not said once a task or a ruling names it or a later snapshot runs.
-- **Rejected**: the first alone: check-3479's went on waking the session after its repair and its ruling were on record (501 T07).
-- **Taken**: `lane_stall_said`, with that limit; its other two clocks are 477 T617's.
-- **Reopens**: a red nobody dealt with, unsaid because a task or ruling only mentioned its snapshot.

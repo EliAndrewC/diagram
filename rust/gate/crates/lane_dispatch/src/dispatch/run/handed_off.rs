@@ -1,7 +1,7 @@
 // THE END OF A BUILDER THAT LEFT A HANDOFF to the one after it, as at its context cap: that builder, or the reviewer of its restart,
 // reads the handoff, so nothing is the session's to do and the end stands in the log alone ([`super::ended`] marks it shown). Said
-// before as "it wrote no report", it read as a loss. One taken on that left neither a report nor a handoff is a loss, and wakes: its
-// work is known by the tree's changes alone. The last resume spent with no reviewer started wakes by `resume::Again`'s own words.
+// before as "it wrote no report", it read as a loss. One taken on that left neither a report nor a handoff says so in
+// the log and wakes no one either: the next builder is told to read the tree's changes, and a third such end is reviewed. The last resume spent with no reviewer started wakes by `resume::Again`'s own words.
 
 use std::path::{Path, PathBuf};
 

@@ -7,7 +7,8 @@ The coordinating session never ends a turn with work owed and nothing set to wak
 - `woken_only_to_act`: the lane's wait ends only on a line that asks something of the session, or one of an unknown kind. A line marked
   `info`, naming a repair the runner's builder takes, or telling of a builder's report whose FOR THE SESSION holds `NOTE:` items alone or
   of a priority that waits on a task still open, goes in no
-  wake and no prompt: it stands in the lane's log. No escape.
+  wake and no prompt: it stands in the lane's log. Held till it asks something: claims owed while validation is stopped, and a red
+  whose cause a live runner still searches. No escape.
 - `runner_takes_step`: an item of that field opening `RUNNER:` and naming a tick, a tree's release or a light tree's task that needs a Rust
   builder is done by the runner at the builder's end; one it could not do wakes the session, with why. The last of these is
   taken whatever the report's STATE says, for a task, a repair or a fix-up; the others only where STATE says the builder is done. A light task
@@ -32,7 +33,7 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   runs but a watcher, and no open owed item it names would wake it. `UNDERWAY_OK: <why>` passes where something else will.
 - `watchdog_idle_wake`: `make watchdog`, started at session start and each Stop, checks each minute, and wakes the session on a finding
   once idle a minute (GUESS), on the lane's owed lines at once. Its findings: what the Stop rules hold a stop over, a tree held 10
-  minutes (GUESS) with no live builder, a read of its own failing, and four faults of the status line, which neither the pool's pause
+  minutes (GUESS) with no live builder, whose end no live runner has yet to read, a read of its own failing, and four faults of the status line, which neither the pool's pause
   nor a `make lane-hold` silences. `make watchdog-stop REASON=` stops it; no escape.
 - `progress_judged`: the watchdog also says a promotion check or validation batch that has run 3 times (GUESS) the median of its
   tier's last ten (GUESS) green runs and at least 30 minutes (GUESS), a flag under `slow_run_answered`; and, then hourly, `develop` or

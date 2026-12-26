@@ -359,6 +359,7 @@ fn the_live_orphan_reader_reads_the_pool_the_proc_and_the_session_s_briefs() {
 #[test]
 fn a_tree_whose_run_builder_ended_owing_since_its_hold_is_said_by_its_end_not_again() {
     let t = told::dir("lane-watchdog-orphan-ended");
+    t.real_locks();
     let common = t.path().join("repo/.git");
     std::fs::create_dir_all(l7r_text::names::lane_dir(&common)).unwrap();
     let proc = t.path().join("proc");
@@ -386,6 +387,15 @@ fn a_tree_whose_run_builder_ended_owing_since_its_hold_is_said_by_its_end_not_ag
         "builder": tree.display().to_string(), "report": t.path().join("477-T440.md").display().to_string()});
     log("2026-12-13T13:56:58Z", dispatch);
     assert_eq!(live.orphans(late, 600.0, &proc).len(), 1);
+    // ended by the runner a minute ago: a live runner has its end still to read, and with none alive no one will
+    log(
+        "2026-12-13T14:39:00Z",
+        json!({"move": crate::dispatch::reap::REAP, "agent_log": out}),
+    );
+    assert_eq!(live.orphans(late, 600.0, &proc).len(), 1);
+    let runner = l7r_os::tool::flock_within(&crate::locks::lock_path(&common), 5.0);
+    assert!(live.orphans(late, 600.0, &proc).is_empty());
+    l7r_os::tool::flock_released(&runner.unwrap().unwrap());
     log(
         "2026-12-13T14:20:00Z",
         json!({"move": crate::dispatch::run::ENDED, "task": "477 T440", "agent_log": out, "owes": true}),

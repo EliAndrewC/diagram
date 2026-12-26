@@ -6,12 +6,16 @@
 // It is a finding because nothing else would tell of it: a tree still held reads as work under way, so whatever waits behind that
 // task or repair, promotion included, would stand with no one working it. It is said once for a hold and then hourly, from the
 // tree and `since` in the watchdog's own wake lines ([`said`]). A hold that `make pool-hold` keeps waiting ([`on_hold`]) is none: its
-// builder ended on purpose.
+// builder ended on purpose. Nor is one whose builder has just ended, while a live runner has still to read its end ([`unread`]).
 
 use std::path::Path;
 
 use l7r_lane::pool_hold::{holding, Held};
 use l7r_text::builder_pool::Tree;
+
+use super::heal::{at, is, sent};
+use crate::dispatch::reap::REAP;
+use crate::dispatch::run::ENDED;
 
 // GUESS knob (`LANE_WATCHDOG_ORPHAN_S`): how long a tree must have been held before a hold with no live builder is said. Ten
 // minutes is well past the seconds between `make builder-brief` taking a tree and its builder's launch, and is unmeasured.
@@ -61,6 +65,35 @@ pub fn on_hold(held: &[Held], pool: &[serde_json::Value], t: &Tree) -> bool {
     t.tasks
         .iter()
         .all(|x| holding(held, x).is_some() || holding(held, &format!("{key} {x}")).is_some())
+}
+
+// Whether the last run-list builder sent into `t` is one whose end the lane's log `lines` does not hold yet, though it was at work within
+// `bound` seconds of `now`: sent, ended by the runner (a `reap` move) or writing its output, by `written`, a file's last write. The
+// runner reads an end on its next sweep, up to some minutes on, and then says what is owed or briefs the task again, so till then the
+// tree is no orphan. The hold's age cannot tell this, since it counts from the first builder's start.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
+#[must_use]
+pub fn unread(
+    lines: &[serde_json::Value],
+    t: &Tree,
+    (now, bound): (f64, f64),
+    written: &dyn Fn(&str) -> Option<f64>,
+) -> bool {
+    let Some(d) = lines.iter().rfind(|d| sent(d, t)) else {
+        return false;
+    };
+    let out = &d["agent_log"];
+    let its = |l: &&serde_json::Value, m: &str| is(l, m) && l["agent_log"] == *out;
+    if lines.iter().any(|l| its(&l, ENDED)) {
+        return false;
+    }
+    lines
+        .iter()
+        .filter(|l| its(l, REAP))
+        .chain([d])
+        .filter_map(at)
+        .chain(out.as_str().and_then(written))
+        .any(|s| now - s < bound)
 }
 
 // The two halves of the test for a live builder: a process standing in the tree, and a running agent's brief naming it. A release

@@ -384,9 +384,18 @@ fn unread_owed(common: &Path) -> Vec<serde_json::Value> {
     let Some((unread, _)) = l7r_lane::lane_wake::past_mark(&d) else {
         return Vec::new();
     };
-    String::from_utf8_lossy(&unread)
+    let lines: Vec<serde_json::Value> = String::from_utf8_lossy(&unread)
         .lines()
-        .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
+        .filter_map(|l| serde_json::from_str(l).ok())
+        .collect();
+    let mut after = lines.as_slice();
+    lines
+        .iter()
+        // a search for a red's cause that is over asks nothing: its end has a line of its own
+        .filter(|l| {
+            after = &after[1..];
+            !quiet::searched(l, after)
+        })
         // a line that owes nothing, or one the runner gave to an agent of its own, asks nothing of the session, so it neither keeps
         // appended reds waiting ([`settling`]) nor ends a quiet wait
         .filter(|l| {
@@ -395,6 +404,7 @@ fn unread_owed(common: &Path) -> Vec<serde_json::Value> {
                 && l[INFO] != true
                 && l[l7r_lane::lane_wake::agent::MOVED] != true
         })
+        .cloned()
         .collect()
 }
 
@@ -631,6 +641,8 @@ pub fn live<R>(
     let idle_lane = || drained::idle(common, reads.pick);
     let origin = l7r_lane::lane_wake::serves_hand_ins(&l7r_lane_facts::knobs::hand_in_base(common));
     let working = || quiet::alive(common, reads.builds);
+    let searches = || quiet::searches(common);
+    let unvalidated = || quiet::unvalidated(common);
     let w = Wait {
         common,
         poll_s,
@@ -654,7 +666,11 @@ pub fn live<R>(
             unheld_s,
             unheld: reads.unheld,
         }),
-        quiet: quiet::on(common).then_some(quiet::Quiet { alive: &working }),
+        quiet: quiet::on(common).then_some(quiet::Quiet {
+            alive: &working,
+            searches: &searches,
+            unvalidated: &unvalidated,
+        }),
     };
     Ok(f(&w))
 }

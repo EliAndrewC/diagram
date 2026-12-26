@@ -273,11 +273,13 @@ fn a_builder_that_left_no_report_or_handoff_is_briefed_again_on_its_tree_s_chang
     assert!(std::fs::read_to_string(&out).unwrap().contains(
         "it left no report or handoff: read the tree's changes (git status, git diff) first"
     ));
-    // the one end taken on that wakes, and it says which
-    let w = woke(&h.common);
-    assert_eq!(w.len(), 1, "{w:?}");
+    // its next builder has it, so its end wakes no one, and the log says that it left neither
+    assert!(woke(&h.common).is_empty());
     let lost = "ended - it wrote no report and no handoff; the runner briefed it again";
-    assert!(w[0].contains(lost), "{}", w[0]);
+    let lines = log::read(&h.common);
+    let said = |l: &&Value| l["line"].as_str().is_some_and(|s| s.contains(lost));
+    let end = lines.iter().find(said).unwrap();
+    assert_eq!(end["info"], true);
 }
 
 // A repair's builder is briefed again under the repair's turn, so that the path that filed it does not dispatch it meanwhile. The

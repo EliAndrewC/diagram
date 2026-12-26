@@ -560,7 +560,7 @@ pub fn ended(
         if let resume::Again::Started(_, kept) = &again {
             report.clone_from(kept);
         }
-        // the handoff of one a builder or a reviewer took on; one that left neither that nor a report is still said
+        // the handoff of one a builder or a reviewer took on
         let at = restart::At { common, env, now };
         let left = rebriefed.then(|| handed_off::left(at, d)).flatten();
         let lost = rebriefed && left.is_none() && text.is_none();
@@ -596,7 +596,7 @@ pub fn ended(
             ),
         };
         let mut fields = json!({"why": WHY, "task": name, "line": line});
-        if stalled.is_none() && (owed.is_none() || rebriefed && !lost) {
+        if stalled.is_none() && (owed.is_none() || rebriefed) {
             fields[INFO] = json!(true);
             // its successor reads the handoff, so the end is marked as shown too
             if left.is_some() {
