@@ -197,6 +197,7 @@ fn a_standalone_task_s_old_id_is_followed_into_its_feature() {
 
 // Walked back from where a task stands, its old names are those that following every line of the map gives, in the map's order: through a
 // chain, a line a later one replaces, and a ring.
+// Asserts FEATURE_TASK_CAP.old_reference_followed.
 #[test]
 fn the_old_names_are_those_every_line_followed_gives() {
     let text = [

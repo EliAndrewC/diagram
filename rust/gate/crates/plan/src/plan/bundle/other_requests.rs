@@ -27,13 +27,7 @@ pub(super) fn other_requests(
     spec_dir: &Path,
     texts: &[&str],
 ) -> Vec<(String, Option<(String, String)>)> {
-    let ours: String = spec_dir
-        .file_name()
-        .unwrap_or_default()
-        .to_string_lossy()
-        .chars()
-        .take(3)
-        .collect();
+    let ours = super::number_of(spec_dir);
     let mut numbers: Vec<String> = Vec::new();
     for text in texts {
         for c in CITED.captures_iter(text).map_while(Result::ok) {

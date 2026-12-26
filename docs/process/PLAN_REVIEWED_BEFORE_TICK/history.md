@@ -221,3 +221,14 @@
   build halves were kept so since 2026-11-29; what the wait guarded is held by the closing half's own hand-in and tick, which owe the section.
 - **Taken**: `build_half_later`: the hand-in moves `staging`, ticks nothing and writes `Leaves open: <task>` into its message.
 - **Reopens**: a build half promoted alone that breaks what the closing half was to mend.
+
+## The day the bundles are searched for a cited task told NOT FOUND (2026-12-26, S1766)
+
+- **Weighed**: looking again whether a bundle still says NOT FOUND of a standalone task's decision that the task's file holds, on a set
+  day, against at this decision's next assessment.
+- **Rejected**: the next assessment: the one trigger here was an event, which no tool ever says is due, and the bundles in `/tmp` are
+  swept, so a look at no set time may find none to read.
+- **Taken**: a `date` trigger, 2026-12-29. The look: `grep -l 'names no feature or task' /tmp/l7r-check/plan-*/spec-cited.md`, which
+  named 1 of 95 bundles of standalone tasks (measured 2026-12-26, that search) and should name none built after S1766 landed. The date
+  is taken out once it is done.
+- **Reopens**: a bundle that search names.

@@ -7,9 +7,11 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use super::super::super::sections::{re, task_sections};
-use super::super::{paragraphs, plans_of, read, HEADING};
-use super::{dir_of, moved_to, not_found};
+use super::super::super::sections::re;
+use super::super::{paragraphs, read, HEADING};
+use super::{
+    dir_of, key_for, moved_to, no_section, not_found, section_name, section_of, whose_name,
+};
 
 // `[<feature> ]T<n>'s Decision <k>` or `Decisions <k> and <m>`: the feature group 1, the task 2, the numbers 3.
 static TASK_DECISION: LazyLock<Regex> = LazyLock::new(|| {
@@ -39,7 +41,7 @@ pub(super) fn carried(spec_dir: &Path, own_no: &str, bodies: &[&str]) -> Vec<Str
     };
     for body in bodies {
         for c in TASK_DECISION.captures_iter(body).map_while(Result::ok) {
-            let no = c.get(1).map_or(own_no, |m| m.as_str());
+            let no = key_for(c.get(1).map_or(own_no, |m| m.as_str()), &c[2]);
             for k in NUMBER.find_iter(&c[3]).map_while(Result::ok) {
                 push(task_decision(spec_dir, no, &c[2], k.as_str()));
             }
@@ -56,8 +58,8 @@ pub(super) fn carried(spec_dir: &Path, own_no: &str, bodies: &[&str]) -> Vec<Str
     out
 }
 
-// Decision `k` of `task`'s `**Decisions**` list in feature `no`'s plans (to the list's next heading, so its Approach checklist's same
-// number is never read).
+// Decision `k` of `task`'s `**Decisions**` list in feature `no`'s plans or the task's own file (to the list's next heading, so its
+// Approach checklist's same number is never read).
 fn task_decision(spec_dir: &Path, no: &str, task: &str, k: &str) -> String {
     let rid = format!("{task}'s Decision {k}");
     // A moved task's list is read where it stands now.
@@ -74,11 +76,8 @@ fn task_decision(spec_dir: &Path, no: &str, task: &str, k: &str) -> String {
         .unwrap_or_default()
         .to_string_lossy()
         .into_owned();
-    let Some(section) = task_sections(&plans_of(&dir)).remove(task) else {
-        return not_found(
-            &rid,
-            &format!("feature {name} has no {task} section in its plan.md or plan-done.md"),
-        );
+    let Some(section) = section_of(&dir, task) else {
+        return not_found(&rid, &no_section(&name, task));
     };
     let list = section.find("**Decisions**").map_or("", |at| {
         let rest = &section[at..];
@@ -89,7 +88,8 @@ fn task_decision(spec_dir: &Path, no: &str, task: &str, k: &str) -> String {
             .map_or(rest.len(), |h| h.start());
         &rest[..end]
     });
-    let header = format!("<!-- feature {no} {task}, Decision {k} -->\n");
+    let whose = whose_name(&format!("{no} {task}"));
+    let header = format!("<!-- {whose}, Decision {k} -->\n");
     paragraphs(list, &NUMBERED)
         .get(k)
         .and_then(|v| v.as_str())
@@ -97,7 +97,7 @@ fn task_decision(spec_dir: &Path, no: &str, task: &str, k: &str) -> String {
             || {
                 not_found(
                     &rid,
-                    &format!("{task}'s section in feature {name} lists no decision {k}"),
+                    &format!("{} lists no decision {k}", section_name(&name, task)),
                 )
             },
             |text| header + text,

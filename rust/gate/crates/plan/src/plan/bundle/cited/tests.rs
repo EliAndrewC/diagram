@@ -361,3 +361,61 @@ fn a_requirement_in_a_part_of_the_spec_is_carried() {
     assert!(index.contains("FR-012") && !index.contains("FR-011"));
     assert!(!read(&bundle("FR-013.\n"), "request.md").contains("> one"));
 }
+
+// A standalone task's decision is read from its own file, open or closed, whether a standalone task or a feature cites it and whatever
+// form names it. Catches the key cut from the home's name, `sta`, which told S1752's reviewer that S1711's D12b was NOT FOUND.
+#[test]
+fn a_standalone_task_s_decision_is_read_from_its_own_file() {
+    let root = repo();
+    let home = root.join("specs/open/standalone-tasks");
+    let closed = root.join("specs/closed/standalone-tasks");
+    let feature = root.join("specs/open/features/451-y");
+    for d in [&home, &closed, &feature.join("tasks/closed")] {
+        std::fs::create_dir_all(d).unwrap();
+    }
+    let file = |at: &Path, id: &str, text: &str| {
+        let whole = format!("---\nid: {id}\ntitle: a bath\ntype: Review\n---\n\n{text}");
+        std::fs::write(at.join(format!("{id}.md")), whole).unwrap();
+    };
+    let decisions =
+        "- **D3. The well stays.** x\n\n- **Decisions**:\n\n1. **The roof is thatch.** y\n";
+    file(&closed, "S11", &format!("### S11 (a bath)\n\n{decisions}\n## Rulings\n\nThe finding left (D12b) stands.\nAnother line.\n"));
+    file(&home, "S12", "### S12 (a well)\n\n- **D4. Of S12.** z\n");
+    file(&home, "S13", "Why.\n");
+    file(
+        &feature.join("tasks/closed"),
+        "F451.T60",
+        "### T60 (a gate)\n\n- **D5. The gate is barred.** w\n",
+    );
+    std::fs::write(feature.join("plan.md"), "# Plan\n").unwrap();
+    std::fs::write(feature.join("request.md"), "> words\n").unwrap();
+    let body = "S11's D3, S11-D3, S11's D12b, S11's D9, S11's Decision 1, S11's Decision 7, S12-D4, S99's D1, T9's D2, T9's Decision 2; 451 T60's D5.\n";
+    let out = scratch("out-standalone");
+    for (dir, own) in [(&home, "S2"), (&feature, "T61")] {
+        let block = format!("### {own} (x)\n\n2. **The constraints.** {body}");
+        let m = build(dir, &out, own, &under(&[(own, &block)]), &[], "h").unwrap();
+        let cited = read(m.parent().unwrap(), "spec-cited.md");
+        for text in [
+            "<!-- S11 -->\n- **D3. The well stays.**",
+            "<!-- S11 -->\n- **D12b**: S11's section writes no decision of that id; its lines that name it:\n\nThe finding left (D12b) stands.\n",
+            "- **D9**: NOT FOUND - S11's section holds no D9;",
+            "<!-- S11, Decision 1 -->\n1. **The roof is thatch.**",
+            "NOT FOUND - S11's section lists no decision 7;",
+            "<!-- S12 -->\n- **D4. Of S12.**",
+            "- **D1**: NOT FOUND - no standalone task S99 has a section",
+            "<!-- feature 451 T60 -->\n- **D5. The gate is barred.**",
+        ] {
+            assert!(cited.contains(text), "{own}: {text}\n{cited}");
+        }
+        let astray = cited.contains("Another line") || cited.contains("`sta`");
+        assert!(!astray, "{cited}");
+        assert_eq!(cited.matches("The well stays").count(), 1, "{cited}");
+        // a task named with no number is the reviewed feature's, and the standalone tasks have no such task
+        let bare = if own == "S2" {
+            "no standalone task T9 has"
+        } else {
+            "feature 451-y has no T9 section"
+        };
+        assert_eq!(cited.matches(bare).count(), 2, "{cited}");
+    }
+}

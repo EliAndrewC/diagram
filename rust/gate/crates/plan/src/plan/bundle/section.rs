@@ -111,7 +111,7 @@ pub(super) fn ours(
     under: &[(String, String)],
     owners: &[(Vec<String>, BTreeSet<String>)],
 ) -> Vec<(String, String)> {
-    let own_no: String = feature.chars().take(3).collect();
+    let own_no = l7r_text::names::key_of(feature);
     under
         .iter()
         .zip(owners)

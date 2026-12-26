@@ -103,7 +103,7 @@ pub struct More<'a> {
     pub date: &'a str,
 }
 
-// One attempt's line, its keys in the log's order. A feature not given is the first three characters of `SPECIFY_FEATURE`, a
+// One attempt's line, its keys in the log's order. A feature not given is the key `SPECIFY_FEATURE`'s name opens with, a
 // date not given today's.
 //
 // # Errors
@@ -126,7 +126,7 @@ pub fn line(
         ));
     }
     let feature = if more.feature.is_empty() {
-        consulted::var("SPECIFY_FEATURE").chars().take(3).collect()
+        l7r_text::names::key_of(&consulted::var("SPECIFY_FEATURE"))
     } else {
         more.feature.to_owned()
     };

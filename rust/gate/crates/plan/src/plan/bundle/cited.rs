@@ -6,6 +6,8 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
+use l7r_records::features::lookup::is_home;
+use l7r_text::names::{key_for, key_of, STANDALONE};
 use serde_json::{Map, Value};
 
 use super::super::sections::{leading_tasks, re, task_sections};
@@ -74,13 +76,11 @@ fn lookup(dir: &Path, rid: &str) -> Option<String> {
     }
 }
 
-// `rid` as `task`'s section in a feature's directory writes it (plan.md, then plan-done.md and its archive), or the line saying where it is
-// not: never the feature's plan-level decision of that name. An archived section is read from the parts the archive's index names for
-// `task`: the tick moves every ticked task's section, so a cited task is mostly an archived one, and a feature's whole archive can be
-// megabytes.
-fn in_task(dir: &Path, task: &str, rid: &str) -> String {
-    use l7r_records::features::archive;
-    let name = dir.file_name().unwrap_or_default().to_string_lossy();
+// `task`'s own section in the feature's directory `dir`, or in the standalone tasks' home: from plan.md, then plan-done.md and its archive,
+// then the task's own file, open or closed. An archived section is read from the parts the archive's index names for `task`: the tick moves
+// every ticked task's section, so a cited task is mostly an archived one, and a feature's whole archive can be megabytes.
+fn section_of(dir: &Path, task: &str) -> Option<String> {
+    use l7r_records::features::{archive, task_view};
     // `task_sections` gives a task with no heading of its own the first heading that mentions it: in plan.md that is another task's
     // section while the task's own stands archived, so a section counts only where its heading leads with the task (as show.rs's)
     let own = |text: &str| {
@@ -95,31 +95,75 @@ fn in_task(dir: &Path, task: &str, rid: &str) -> String {
             .contains(&task)
         })
     };
-    let found = own(&read(&dir.join("plan.md"))).or_else(|| {
-        own(&archive::task_text(
-            &archive::files(dir),
-            archive::PLAN_DONE,
-            task,
-        ))
-    });
-    let Some(section) = found else {
-        return not_found(
-            rid,
-            &format!("feature {name} has no {task} section in its plan.md or plan-done.md"),
-        );
+    own(&read(&dir.join("plan.md")))
+        .or_else(|| {
+            own(&archive::task_text(
+                &archive::files(dir),
+                archive::PLAN_DONE,
+                task,
+            ))
+        })
+        .or_else(|| {
+            let files = task_view::of_dir(dir);
+            let section = task_view::section(task_view::holding(&files, task)?);
+            (!section.is_empty()).then_some(section)
+        })
+}
+
+// Why `section_of` found nothing for `task` of the feature named `name`.
+fn no_section(name: &str, task: &str) -> String {
+    if is_home(name) {
+        return format!("no standalone task {task} has a section in a file of its own; a feature's task is cited with its number, `451 T9`");
+    }
+    format!("feature {name} has no {task} section in its plan.md or plan-done.md, nor in a file of its own")
+}
+
+// `task`'s section in the feature named `name`, as a line for the reviewer says it: a standalone task's by its id alone.
+fn section_name(name: &str, task: &str) -> String {
+    if is_home(name) {
+        format!("{task}'s section")
+    } else {
+        format!("{task}'s section in feature {name}")
+    }
+}
+
+// `rid` as `task`'s section in a feature's directory writes it, or the line saying where it is not: never the feature's plan-level decision
+// of that name. An id the section only names, or the task's own file outside it, as a ruling names a review's finding, is
+// given by the lines that name it, under a line saying so.
+fn in_task(dir: &Path, task: &str, rid: &str) -> String {
+    let name = dir.file_name().unwrap_or_default().to_string_lossy();
+    let Some(section) = section_of(dir, task) else {
+        return not_found(rid, &no_section(&name, task));
     };
-    paragraphs(&section, &SECTION_DECISION)
+    if let Some(text) = paragraphs(&section, &SECTION_DECISION)
         .get(rid)
         .and_then(Value::as_str)
-        .map_or_else(
-            || {
-                not_found(
-                    rid,
-                    &format!("{task}'s section in feature {name} holds no {rid}"),
-                )
-            },
-            str::to_owned,
-        )
+    {
+        return text.to_owned();
+    }
+    // the rulings that close a task's file are no part of its section
+    let whole =
+        l7r_records::features::task_view::file_of(dir, task).map_or(section, |(p, _)| read(&p));
+    let naming: Vec<&str> = whole
+        .lines()
+        .filter(|l| ids_in(l).iter().any(|i| i == rid))
+        .collect();
+    if naming.is_empty() {
+        let place = section_name(&name, task);
+        return not_found(rid, &format!("{place} holds no {rid}"));
+    }
+    format!(
+        "- **{rid}**: {task}'s section writes no decision of that id; its lines that name it:\n\n{}\n",
+        naming.join("\n")
+    )
+}
+
+// What a line for the reviewer calls `whose`, `451`, `451 T274` or `standalone S12`: a standalone task by its id, since it has no feature.
+fn whose_name(whose: &str) -> String {
+    match whose.split_once(' ') {
+        Some((STANDALONE, task)) => task.to_owned(),
+        _ => format!("feature {whose}"),
+    }
 }
 
 // Feature `no`'s one directory in the tree `spec_dir` stands in, in either specs layout, or why there is none.
@@ -158,7 +202,7 @@ fn foreign(spec_dir: &Path, others: &[(String, String)]) -> Vec<String> {
                 )
             }),
         };
-        out.push(format!("<!-- feature {whose} -->\n{text}"));
+        out.push(format!("<!-- {} -->\n{text}", whose_name(whose)));
     }
     out
 }
@@ -199,14 +243,16 @@ fn clause_feature(after: &str) -> Option<&str> {
 
 impl Named {
     // The ids in `text` read as feature `no`'s: this feature's kept in the text, to be carried; another's taken out of it. A decision a
-    // `task` names is that task's section's, whichever feature's, so it is taken out as another's under `<no> <task>`.
+    // `task` names is that task's section's, whichever feature's, so it is taken out as another's under `<no> <task>`, a standalone
+    // task's under `standalone <task>` whatever feature is reviewed.
     fn claim(&mut self, no: &str, own_no: &str, task: Option<&str>, text: &str) -> String {
         let (tasked, ids): (Vec<String>, Vec<String>) = ids_in(text)
             .into_iter()
             .partition(|i| task.is_some() && i.starts_with('D'));
         if let Some(t) = task.filter(|_| !tasked.is_empty()) {
+            let key = key_for(no, t);
             self.others
-                .extend(tasked.into_iter().map(|i| (format!("{no} {t}"), i)));
+                .extend(tasked.into_iter().map(|i| (format!("{key} {t}"), i)));
             return self.claim(no, own_no, None, &ids.join(", "));
         }
         if no == own_no {
@@ -248,7 +294,7 @@ pub(super) fn named(body: &str, own_no: &str, owners: &[String]) -> Named {
     // since `expand_ranges` drops every label, and the citation would be lost with it.
     let own = own_tasks(body);
     for c in LABEL.captures_iter(body).map_while(Result::ok) {
-        let no = c.get(1).map_or(own_no, |m| m.as_str());
+        let no = key_for(c.get(1).map_or(own_no, |m| m.as_str()), &c[2]);
         if no == own_no && own.contains(&c[2]) {
             continue;
         }
@@ -329,7 +375,7 @@ pub(super) fn cited_text(
     items: &Map<String, Value>,
     decisions: &Map<String, Value>,
 ) -> (Vec<String>, Vec<String>) {
-    let own_no: String = feature.chars().take(3).collect();
+    let own_no = key_of(feature);
     // What a line for the reviewer calls it: its number, or the standalone tasks' home by its name, which has none.
     let shown = if feature.starts_with(|c: char| c.is_ascii_digit()) {
         own_no.as_str()
@@ -370,7 +416,7 @@ pub(super) fn cited_text(
         let numbered = others
             .iter()
             .filter(|(_, i)| i == id)
-            .map(|(no, _)| format!("feature {no}'s"));
+            .map(|(no, _)| format!("{}'s", whose_name(no)));
         let by_name = sources
             .iter()
             .filter(|(_, i)| i == id)

@@ -47,6 +47,10 @@ fn a_line_is_made_and_written() {
     set("L7R_ATTEMPTS_ROOT", "");
     let bad = line("u", &json!("q"), "s", "maybe", &More::default()).unwrap_err();
     assert_eq!(bad.message, "outcome 'maybe' is not one of found, partial, not-found, not-applicable, unreadable, unknown");
+    // the standalone tasks have a key of their own, never the first letters of their directory's name
+    set("SPECIFY_FEATURE", "standalone-tasks");
+    let alone = line("u", &json!("q"), "s", "found", &More::default()).unwrap();
+    assert_eq!(alone["feature"], "standalone");
     set("SPECIFY_FEATURE", "3125-x");
     let x = line(
         "https://www.a.org/",
@@ -57,7 +61,7 @@ fn a_line_is_made_and_written() {
     )
     .unwrap();
     assert_eq!(x["question"], "unknown");
-    assert_eq!(x["feature"], "312");
+    assert_eq!(x["feature"], "3125");
     assert_eq!(x["date"], today());
     assert_eq!(
         x.as_object().unwrap().keys().collect::<Vec<_>>(),
