@@ -137,3 +137,19 @@
   (`test_record_apart`). The two self-tests built into the tools moved to a `selftest.rs` each.
 - **Rejected**: asking the tools' comments alone: a refusal's text or a usage line names a question to a reader as a comment does.
 - **Reopens**: a test's true line refused because neither its path nor a module's margin says it is a test.
+
+## A page of the built site refused, and a source's file looked up (2026-12-26, S1401, filed as 524 T72)
+
+- **Weighed**: a further attempt after 301, not enough because its check skipped every path under the site's directory, and its self-test
+  expected a built page to pass (found by drift run 1). And whether a source's own file is a pointer to look
+  up, which the rule did not say and no check asked.
+- **Taken**: such a page is refused, save in the build's code, its tests and a short list of documents that say where the site is built
+  (`source_named`).
+- **Taken**: a file under `research/sources/` is a source's own, as 301 counts a registry entry a fragment, and is looked up; the refusal
+  names where an entry of the same key stands now (`source_named`, `pointer_resolves`).
+- **Taken**: the 65 pointers left behind when the registry was split into folders were rewritten to today's paths, and the logs, the
+  review ledger among them, are not asked (`records_not_asked`).
+- **Rejected**: refusing the site's directory too: documents must say where the site is, and a directory is no page.
+- **Measurements**: none kept; the check run over the tree on 2026-12-26 named 566 lines before the lists and the rewriting, 454 of them in
+  one page the old engine's build left.
+- **Reopens**: an entry moved in the registry turns batches red by the pointers it leaves in closed features.

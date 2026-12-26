@@ -22,7 +22,7 @@ Sections not named below came back with nothing in any class.
 
 **DEFECT (sentence does not read, L88)** - "it is why a minka carries such a large loft (dark is this page's word; the gassho houses worked theirs for silkworms)". The word "dark" appears nowhere in the sentence the parenthetical annotates.
 
-**VOCABULARY - `gassho`** (L88, same sentence). Not in the glossary under any variant. DEFINITION DRAFTED FROM THE RECORD (`research/sources/010-works-cited/2870-gassho-jawiki.html`, this page's own registry entry): "Gassho-zukuri: the steep thatched farmhouse roof of the Sho river valleys, which yields a king-post-free loft of two to four levels - used for silkworms as well as against snow."
+**VOCABULARY - `gassho`** (L88, same sentence). Not in the glossary under any variant. DEFINITION DRAFTED FROM THE RECORD (`research/sources/010-works-cited/00000/2870-gassho-jawiki.html`, its registry entry): "Gassho-zukuri: the steep thatched farmhouse roof of the Sho river valleys, which yields a king-post-free loft of two to four levels - used for silkworms as well as against snow."
 
 **VOCABULARY - `king post`** (in the quoted note this sentence rests on, `citations/homesteads.html` fn-148: "Building in the gassho manner produces a broad space in the roof loft free of king posts"). DEFINITION: "King post: the upright timber running from the tie beam to the ridge; a roof framed without one leaves its loft clear."
 

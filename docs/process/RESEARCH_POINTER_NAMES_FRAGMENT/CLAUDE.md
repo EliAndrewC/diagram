@@ -1,9 +1,11 @@
 A pointer to the research names the file it is kept in, never a page built from it, and every pointer resolves
 
 - `source_named`: a pointer to the research - in a code comment, a doc, a spec or a modal's `Entry:` - names a question's file,
-  `research/questions/NNNN-<heading id>.html` (or its `.drawing.html`), or a section, `research/contents.json#<section>`; never a
-  built page, save in the build's own code and its tests.
-- `pointer_resolves`: `l7r-gate check research-pointers` refuses a pointer whose question file or section is not there. No escape.
+  `research/questions/NNNN-<heading id>.html` (or its `.drawing.html`), a section, `research/contents.json#<section>`, or a source's own
+  file under `research/sources/`; never a built page, save in the build's own code, its tests and the documents that say where the site
+  is built.
+- `pointer_resolves`: `l7r-gate check research-pointers` refuses a pointer whose question file, section or source file is not
+  there. No escape.
 - `retired_refused`: a form the record has left - a page directory, an old page's name, a page and its number, `PAGE=`/`SECTION=` - is
   refused, its replacement named.
 - `root_read`: only a path from the repository's root is read as a pointer.

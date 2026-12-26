@@ -11,7 +11,7 @@ Your dispatch asked for step 4's RESTATES and step 5's TAGS, which my contract d
 
 "From the Chinese side" and "one island of the setting's Chinese half" also contradict its own tag (region=east-asia-other): Taiwan is an analog. Tags all RIGHT.
 
-    EDIT .claude/skills/diagram/research/sources/010-works-cited/6540-aburana-zhwiki.html
+    EDIT research/sources/010-works-cited/00000/6540-aburana-zhwiki.html
     <<<
     It gives the rotation this record needs from the Chinese side - rape sown into the paddy after the year's rice is off, so the two never stand together. Its limits are that its worked case is Taiwan, one island of the setting's Chinese half.
     ===
@@ -26,7 +26,7 @@ Your dispatch asked for step 4's RESTATES and step 5's TAGS, which my contract d
 
 Tags RIGHT.
 
-    EDIT .claude/skills/diagram/research/sources/010-works-cited/2480-alfred-weber-enwiki.html
+    EDIT research/sources/010-works-cited/00000/2480-alfred-weber-enwiki.html
     <<<
     It gives the rule by which heavy, cheap goods are made near their market, which this page applies to storage jars. The application to ceramics is this page's own.
     ===
@@ -35,7 +35,7 @@ Tags RIGHT.
 
 `back-lane-enwiki` - en.wikipedia stub of three sentences, about planned medieval English villages, resting on Slater 2004 on Hertfordshire street towns. We use it for the field-ward back lane. Verdict: APPLICABLE-WITH-LIMITS. What it is: ACCURATE. Limits: MISSING, and RESTATES. The fragment "The English planned village, stated as such." only repeats region=europe. It leaves out the single paper behind the claim, and that nothing attests such a lane in East Asian villages. Tags RIGHT.
 
-    EDIT .claude/skills/diagram/research/sources/010-works-cited/2760-back-lane-enwiki.html
+    EDIT research/sources/010-works-cited/00000/2760-back-lane-enwiki.html
     <<<
     The English planned village, stated as such.
     ===
@@ -50,14 +50,14 @@ What it is: INACCURATE in two places:
 
 Limits: MISSING. "No comparable published measurements of Japanese ... terrace risers could be read on a public page" is not so. A public Japanese page gives Japan's tallest terrace stone wall: 8.5 m at Warabino, Saga. A search summary, not opened, gives an average of 3-5 m there. So Nepal's 0.8-1.5 m earthen riser is a low bound, not the height of an East Asian stone wall. Also, the "automatically compiled" parts are AI-generated narrative sections; the figures come from the reprinted WOCAT record.
 
-    EDIT .claude/skills/diagram/research/sources/010-works-cited/0400-bench-terrace-riser.html
+    EDIT research/sources/010-works-cited/00000/0400-bench-terrace-riser.html
     <<<
     risers 0.8 to 1.5 m high at slopes of 80 to 160 percent, stone-faced where stone is available,
     ===
     risers 0.8 to 1.5 m high, their faces sloping at 80 to 160 percent on hillsides of 30 to 60 percent, earthen and compacted, protected by planted grasses, with stones worked in where available,
     >>>
 
-    EDIT .claude/skills/diagram/research/sources/010-works-cited/0400-bench-terrace-riser.html
+    EDIT research/sources/010-works-cited/00000/0400-bench-terrace-riser.html
     <<<
     these are Himalayan terraces in Nepal standing in for East Asian ones because no comparable published measurements of Japanese or Chinese terrace risers could be read on a public page; and parts of its text are automatically compiled, so we use it for the geometry of the structure and not for the details of how it is farmed.
     ===
@@ -66,7 +66,7 @@ Limits: MISSING. "No comparable published measurements of Japanese ... terrace r
 
 `endorheic-basin-enwiki` - en.wikipedia article on closed drainage basins at the scale of a region. We use it for the closed basin as a desert form. Verdict: APPLICABLE-WITH-LIMITS. What it is: ACCURATE. Limits: MISSING, because none is stated. "Characteristically a desert arrangement" is stronger than the article, which says such basins "can occur in any climate" and names Mexico City at 850 mm of rain a year. The article also says nothing of moats: going from basin to moat is a change of scale, and that step is the page's own. Tags RIGHT.
 
-    EDIT .claude/skills/diagram/research/sources/010-works-cited/3010-endorheic-basin-enwiki.html
+    EDIT research/sources/010-works-cited/00000/3010-endorheic-basin-enwiki.html
     <<<
     It states that a closed water body is characteristically a desert arrangement, which is why a terminal moat with no outlet belongs to an arid site and not to rice country.
     ===
@@ -79,14 +79,14 @@ Limits: MISSING. "No comparable published measurements of Japanese ... terrace r
 - The 40 ha is also an area the paddies lie in ("約40ヘクタールに約1,500枚"), so about 270 m² is gross too, not net.
 - The page says parts are farmed by local farmers, not only by preservation groups.
 
-    EDIT .claude/skills/diagram/research/sources/010-works-cited/14390-chikuma-obasute.html
+    EDIT research/sources/010-works-cited/10000/14390-chikuma-obasute.html
     <<<
     kept by preservation groups under a paddy-rental scheme.
     ===
     part kept by volunteer preservation groups and a paddy-owner rental scheme and the rest farmed by local farmers.
     >>>
 
-    EDIT .claude/skills/diagram/research/sources/010-works-cited/14390-chikuma-obasute.html
+    EDIT research/sources/010-works-cited/10000/14390-chikuma-obasute.html
     <<<
     So the 75 ha takes in walls, banks and other ground that is not paddy, and an average paddy size worked out from it is gross, not net: about 420 square meters against about 270.
     ===
@@ -99,7 +99,7 @@ Limits: MISSING. "No comparable published measurements of Japanese ... terrace r
 
 Tag `period=modern-preindustrial` is WRONG. The article covers mechanized farm machinery from the 1860s on, most of it from the 20th century, so a "preindustrial" period misdescribes it. region=elsewhere,europe is RIGHT (it mentions a Pilter baler shown in Paris), and kind is RIGHT.
 
-    EDIT .claude/skills/diagram/research/sources/010-works-cited/18900-baler-enwiki.html
+    EDIT research/sources/010-works-cited/10000/18900-baler-enwiki.html
     <<<
     It is a modern encyclopedia article on farm machinery, written from the North American record;
     ===
@@ -134,7 +134,7 @@ All ten bundles were present and every entry was judged from its bundle. One lim
 
 `farrier-enwiki` - English Wikipedia article (a reference work) / undated "traditionally" claim, cited to a modern horse-care book / Western Europe, UK and US / used for the farrier's forge with a yard - APPLICABLE-WITH-LIMITS - `What it is:` ACCURATE - limits MISSING one. The article is entirely Western. Iron hot-shoeing was not practised in pre-Meiji Japan: Edo-period horses wore straw sandals (umagutsu), and the Meiji army brought in shoeing from 1873 (the NDL reference desk, the Ota Memorial Museum and ja.wikipedia's 蹄鉄 article). So the shoeing yard fits only the Chinese side of the setting. Also, the sentence has no date: it sets "traditionally" against late-twentieth-century travelling farriers. Tags RIGHT (period=premodern holds only through the medieval history section).
 
-    EDIT .claude/skills/diagram/research/sources/010-works-cited/2490-farrier-enwiki.html
+    EDIT research/sources/010-works-cited/00000/2490-farrier-enwiki.html
     <<<
     It carries no size.
     ===
@@ -147,14 +147,14 @@ All ten bundles were present and every entry was judged from its bundle. One lim
 
 Tag RIGHT.
 
-    EDIT .claude/skills/diagram/research/sources/010-works-cited/14450-katsushika-renkon.html
+    EDIT research/sources/010-works-cited/10000/14450-katsushika-renkon.html
     <<<
     Its dates are all modern, after the Edo period this setting models. The 1872 survey
     ===
     The 1872 survey
     >>>
 
-    EDIT .claude/skills/diagram/research/sources/010-works-cited/14450-katsushika-renkon.html
+    EDIT research/sources/010-works-cited/10000/14450-katsushika-renkon.html
     <<<
     The growing spread fast only after the 1923 earthquake, into the 1930s, as a crop for the Tokyo market.
     ===
@@ -167,14 +167,14 @@ Tag RIGHT.
 
 Tag RIGHT.
 
-    EDIT .claude/skills/diagram/research/sources/010-works-cited/9530-jinja-mamoru-tamagaki.html
+    EDIT research/sources/010-works-cited/00000/9530-jinja-mamoru-tamagaki.html
     <<<
     A blog series on note.com about keeping shrines, explaining the tamagaki and saying the older fences were wooden rails or hedges and stone ones spread later.
     ===
     A single post (16 August 2026) in the note.com blog 神社経営研究 〜神社を守るということ〜, by Ebisu Takeshi, a small-business consultant who advises shrines. It is about the stone tamagaki as a roll of donors' names, and says in passing that the older fences were wooden rails or hedges and stone ones spread later.
     >>>
 
-    EDIT .claude/skills/diagram/research/sources/010-works-cited/9530-jinja-mamoru-tamagaki.html
+    EDIT research/sources/010-works-cited/00000/9530-jinja-mamoru-tamagaki.html
     <<<
     Its limits: no dates or sources for the change, so it gives the order and no chronology.
     ===
@@ -185,7 +185,7 @@ Tag RIGHT.
 
 `jawiki-seki` - Japanese Wikipedia, citing Takahashi's 1990 river-engineering textbook / weirs in general, mostly modern - APPLICABLE-WITH-LIMITS - `What it is:` ACCURATE - limits OVERSTATED. The write-up says the article has "nothing on what a village weir was built of before modern times". It does: the fixed weir is a simple dam of piled stone or concrete, "built since long ago". It also describes the temporary 投渡堰, logs and brush laid on fixed posts that wash away in a flood. The limit the write-up does leave out is the modern legal basis: the 15 m line between weir and dam comes from the 1964 River Act. Tag RIGHT.
 
-    EDIT .claude/skills/diagram/research/sources/010-works-cited/0600-jawiki-seki.html
+    EDIT research/sources/010-works-cited/00000/0600-jawiki-seki.html
     <<<
     with nothing on what a village weir was built of before modern times or where a canal leaves it, so those rest on other sources.
     ===
@@ -196,7 +196,7 @@ Tag RIGHT.
 
 `isis-dykepond` - "it is southern China, not Japan" repeats region=china. Tags RIGHT.
 
-    EDIT .claude/skills/diagram/research/sources/010-works-cited/5150-isis-dykepond.html
+    EDIT research/sources/010-works-cited/00000/5150-isis-dykepond.html
     <<<
     is far older; and it is southern China, not Japan.
     ===
@@ -205,7 +205,7 @@ Tag RIGHT.
 
 `jikata-monjo-kotobank` - "It is Japanese only." repeats the region=japan label, or the citation's "(in Japanese)". Tags RIGHT.
 
-    EDIT .claude/skills/diagram/research/sources/010-works-cited/13830-jikata-monjo-kotobank.html
+    EDIT research/sources/010-works-cited/10000/13830-jikata-monjo-kotobank.html
     <<<
     so they could be saved from fire. It is Japanese only.
     ===
@@ -241,14 +241,14 @@ My copy of the contract doesn't define step 4 (RESTATES) or step 5 (TAGS), and t
 - `What it is:` is INACCURATE. The article has no agricultural-history section. Its sections are Geology, Climate and environment, and Sustainable development (background and restoration projects).
 - The limits leave one out. The figure sits in the article's table of recent climate and environmental *changes*. It comes from one cited study (ref [9]), in a cell headed "Uniform distribution" that contradicts its own number. It is a modern measurement, loosely summarized. The tag period=timeless is still right for the use.
 
-EDIT `.claude/skills/diagram/research/sources/010-works-cited/6610-loess-plateau-enwiki.html`
+EDIT `research/sources/010-works-cited/00000/6610-loess-plateau-enwiki.html`
 <<<
 its erosion, its agricultural history and its climate
 ===
 its erosion, its climate and its modern restoration projects
 >>>
 
-EDIT `.claude/skills/diagram/research/sources/010-works-cited/6610-loess-plateau-enwiki.html`
+EDIT `research/sources/010-works-cited/00000/6610-loess-plateau-enwiki.html`
 <<<
 It covers one region of northern China, not the whole of the country our setting draws on.
 ===
@@ -259,7 +259,7 @@ It covers one region of northern China, semi-arid in the north and sub-humid in 
 - The limits leave one out: all 24 groves lie in one district around one mountain, so the band comes from a single locality.
 - The trimmed text also still restates the region and period labels ("it is Korean", "as they survive today"). The edit below keeps the parts that belong to this source: why a Korean survey stands in, and that only the surviving groves were measured.
 
-EDIT `.claude/skills/diagram/research/sources/010-works-cited/8090-kweon-youn-2021.html`
+EDIT `research/sources/010-works-cited/00000/8090-kweon-youn-2021.html`
 <<<
 Two honest limits: it is Korean, standing in for Japan and China because no comparable open survey of Japanese or Chinese village groves could be read; and it measures groves as they survive today, which records what has lasted rather than what was originally planted.
 ===
@@ -268,7 +268,7 @@ No comparable open survey of Japanese or Chinese village groves could be read, s
 
 `kichijoji-enwiki`: an English Wikipedia article. The part we use describes the resettlement of 1657 on long strip lots. The verdict is APPLICABLE-WITH-LIMITS, and `What it is:` is ACCURATE. One limit is understated: "lightly sourced" is too mild. The History section has no citation at all, and the article carries a banner saying it needs more citations.
 
-EDIT `.claude/skills/diagram/research/sources/010-works-cited/6270-kichijoji-enwiki.html`
+EDIT `research/sources/010-works-cited/00000/6270-kichijoji-enwiki.html`
 <<<
 Its limits are that it is lightly sourced on the point we use;
 ===
@@ -279,7 +279,7 @@ Its limits are that the history section we use carries no citation at all, in an
 
 `kotobank-tanagari`: APPLICABLE-WITH-LIMITS. `What it is:` is ACCURATE (I checked the Yoshida entry, the ~70% figure and the 20-30% / 50-60% regional shares). Its last sentence only restates region=japan.
 
-EDIT `.claude/skills/diagram/research/sources/010-works-cited/13160-kotobank-tanagari.html`
+EDIT `research/sources/010-works-cited/10000/13160-kotobank-tanagari.html`
 <<<
  It describes Japan only: it carries the tenant share for the setting's Japanese-modeled towns and says nothing about a Chinese-modeled town.
 ===
@@ -288,7 +288,7 @@ EDIT `.claude/skills/diagram/research/sources/010-works-cited/13160-kotobank-tan
 
 `l5r-fandom-seido`: APPLICABLE-WITH-LIMITS, for what the published game's setting says. `What it is:` is ACCURATE (the page cites p. 143 for both claims). "It is fiction, not evidence about any real place ... cannot back up a historical claim" restates period=fiction. The edit keeps only the limit that belongs to this source.
 
-EDIT `.claude/skills/diagram/research/sources/010-works-cited/12140-l5r-fandom-seido.html`
+EDIT `research/sources/010-works-cited/10000/12140-l5r-fandom-seido.html`
 <<<
 It is fiction, not evidence about any real place: it can say what the game's setting holds, never how common shrines were in real Chinese or Japanese villages, and it cannot back up a historical claim.
 ===
@@ -297,7 +297,7 @@ Its line that no village was without a shrine cannot say how common shrines were
 
 `l5r-fandom-shinden-tcg`: APPLICABLE-WITH-LIMITS. `What it is:` is ACCURATE (the pp. 176-178 reference closes the paragraph). "a fan summary of a fictional game's setting" restates kind=popular and period=fiction.
 
-EDIT `.claude/skills/diagram/research/sources/010-works-cited/12150-l5r-fandom-shinden-tcg.html`
+EDIT `research/sources/010-works-cited/10000/12150-l5r-fandom-shinden-tcg.html`
 <<<
 It is a fan summary of a fictional game's setting and says nothing about how temples in historical China or Japan were staffed;
 ===
@@ -334,7 +334,7 @@ My contract has no step 4 RESTATES or step 5 TAGS, and the bundle has no definit
 - The narrow-swift sentence has no citation.
 - Every example and reference is English or European: Redbournbury, Vitruvius, Godmanchester, and a popular book, *The Industrial Revolution Explained*. Nothing in it covers an East Asian mill or an irrigation sluice.
 
-    EDIT .claude/skills/diagram/research/sources/010-works-cited/3060-mill-race-enwiki.html
+    EDIT research/sources/010-works-cited/00000/3060-mill-race-enwiki.html
     <<<
     the distinction this page draws between the ponded reach above a sluice and the race below it.
     ===
@@ -348,7 +348,7 @@ My contract has no step 4 RESTATES or step 5 TAGS, and the bundle has no definit
   - An excavated bund shows the height that survived, not the height it had in use.
   - "Varies little across the rice-growing world" is this record's own reasoning, not the page's, and it is weak: bunds in historical Japan stood well above 10 cm.
 
-    EDIT .claude/skills/diagram/research/sources/010-works-cited/6160-paddy-field-enwiki.html
+    EDIT research/sources/010-works-cited/00000/6160-paddy-field-enwiki.html
     <<<
     Its limits are of place: the example is Korean and very early rather than Japanese, cited because it is a readable public statement of a bund height and because a bund's height is set by how deep a flooded plot is held, which varies little across the rice-growing world.
     ===
@@ -359,7 +359,7 @@ My contract has no step 4 RESTATES or step 5 TAGS, and the bundle has no definit
 
 `meadow-enwiki`: English Wikipedia article. Verdict: APPLICABLE-WITH-LIMITS. Tags timeless/general/reference: RIGHT. `What it is:` ACCURATE. Limits otherwise HONEST, and the page confirms the transitional-meadow passage. "The process is ecological and holds anywhere" says only what timeless/general say.
 
-    EDIT .claude/skills/diagram/research/sources/010-works-cited/9240-meadow-enwiki.html
+    EDIT research/sources/010-works-cited/00000/9240-meadow-enwiki.html
     <<<
     The process is ecological and holds anywhere, but the page's examples are European and North American;
     ===
@@ -370,7 +370,7 @@ My contract has no step 4 RESTATES or step 5 TAGS, and the bundle has no definit
 
 `michie-siberian-overland`: Verdict: APPLICABLE-WITH-LIMITS. Tags premodern/china/primary: RIGHT. Limits HONEST; "our dormitory", the Peking inn yard and the Nankow inn are all confirmed in the excerpt. The problem is the closing clause "one line of the text misprints the year as 1861". Every 1861 I could find is a real date for something else: the Yangtze surveys "found inapplicable in 1861", foreign steamers on the Yangtze "In 1861", and the earlier state of Tientsin compared with "Now in 1863". None gives the journey's year. This rests on the excerpt plus one web-fetch summary of the full text, which may have been cut short, so drop the clause unless the session can point to the line.
 
-    EDIT .claude/skills/diagram/research/sources/010-works-cited/19480-michie-siberian-overland.html
+    EDIT research/sources/010-works-cited/10000/19480-michie-siberian-overland.html
     <<<
     it gives no plan and no size, and one line of the text misprints the year as 1861.
     ===
@@ -406,13 +406,13 @@ No bundle was missing. I could not judge the Ritter and Park PDFs against the so
 - TAG WRONG: `premodern`. Every dated bridge on the page is from 1804-1854.
 - A closer public source probably exists: Shaoxing's stone towpath (古纤道) on the Zhejiang East Canal. Its stone towpath is bridged over openings to side channels. The record has not read it.
 ```
-EDIT .claude/skills/diagram/research/sources/010-works-cited/1640-roving-bridge-enwiki.html
+EDIT research/sources/010-works-cited/00000/1640-roving-bridge-enwiki.html
 <<<
 Its limits are large: it speaks of junctions and side arms rather than field drains.
 ===
 Its limits are large: it speaks of canal junctions and side arms rather than field drains meeting a river, and its bridges are those of the English canal age (1804-1854), several of them cast iron from an ironworks, crossed by a towing horse rather than by human trackers.
 >>>
-EDIT .claude/skills/diagram/research/sources/010-works-cited/1640-roving-bridge-enwiki.html
+EDIT research/sources/010-works-cited/00000/1640-roving-bridge-enwiki.html
 <<<
 <!-- tags: period=modern-preindustrial,premodern; region=europe; kind=reference -->
 ===
@@ -423,7 +423,7 @@ EDIT .claude/skills/diagram/research/sources/010-works-cited/1640-roving-bridge-
 `shoinzukuri-jawiki` - Japanese Wikipedia article / late medieval to Edo, Japan / elite residences / encyclopedia (it carries an insufficient-citations banner dated 2024-05, which confirms the write-up). We use it for the garden lying south of the formal rooms. APPLICABLE-WITH-LIMITS. `What it is:` ACCURATE. Tag RIGHT.
 - Limits MISSING: social class. The write-up applies the rule to "every compound we draw". The article calls this the style of the warrior household; its examples are temples and palaces. It says that before Meiji, commoners took only some of its elements, and only a headman-class house receiving the intendant (代官).
 ```
-EDIT .claude/skills/diagram/research/sources/010-works-cited/6590-shoinzukuri-jawiki.html
+EDIT research/sources/010-works-cited/00000/6590-shoinzukuri-jawiki.html
 <<<
 and that it is silent about the north service side, so the kitchen and the servants' quarters rest on other sources.
 ===
@@ -438,13 +438,13 @@ that it is silent about the north service side, so the kitchen and the servants'
 - RESTATES: "a general article" repeats `kind=reference`.
 - TAG WRONG: `period=premodern` alone. The article's general description and many of its examples are 20th century (Zuiderzee polders 1930-1968, Bangladesh 1960s, Hachirōgata 1964).
 ```
-EDIT .claude/skills/diagram/research/sources/010-works-cited/3430-polder-enwiki.html
+EDIT research/sources/010-works-cited/00000/3430-polder-enwiki.html
 <<<
 a general article, Netherlands-weighted but carrying the Chinese case (Kunshan's polders, the Yangtze delta's built from the tenth to thirteenth centuries); its drainage sentence presumes pumps, so only the sluice half is premodern.
 ===
 Netherlands-weighted and spanning medieval to twentieth-century reclamation, but carrying the Chinese case (Kunshan's polders, the Jiangnan polders built mostly from the tenth to thirteenth centuries); its drainage sentence does not say what drives the pumps, and only hand-, foot- or ox-driven pumps and the tidal sluice belong to our setting.
 >>>
-EDIT .claude/skills/diagram/research/sources/010-works-cited/3430-polder-enwiki.html
+EDIT research/sources/010-works-cited/00000/3430-polder-enwiki.html
 <<<
 <!-- tags: period=premodern; region=europe,china; kind=reference -->
 ===
@@ -456,13 +456,13 @@ EDIT .claude/skills/diagram/research/sources/010-works-cited/3430-polder-enwiki.
 - `What it is:` INACCURATE: it gives no authors, journal, date or method. Also, "the authors trace" should say they cite earlier work for the dating ("It is believed... [3-5]").
 - OVERSTATED: "nor its Ryukyuan siting rules are those of ... imperial China". The paper credits the siting to feng shui, which descends from Chinese practice. The line also partly restates `region=east-asia-other`.
 ```
-EDIT .claude/skills/diagram/research/sources/010-works-cited/6250-pmc7898781-fukugi.html
+EDIT research/sources/010-works-cited/00000/6250-pmc7898781-fukugi.html
 <<<
 A research paper available through PubMed Central, "Distribution and utilization of homestead windbreak Fukugi trees", a survey of the fukugi trees planted in strips around houses in the villages of Okinawa, which the authors trace to
 ===
 A peer-reviewed ethnobotanical study by Bixia Chen and Hikaru Akamine of the University of the Ryukyus, "Distribution and utilization of homestead windbreak Fukugi (Garcinia subelliptica Merr.) trees: an ethnobotanical approach", Journal of Ethnobiology and Ethnomedicine 17:11 (2021), read through PubMed Central: field measurements of large trees and interviews with village elders on the fukugi trees planted in strips around houses in the villages of Okinawa, which the authors, citing earlier work, trace to
 >>>
-EDIT .claude/skills/diagram/research/sources/010-works-cited/6250-pmc7898781-fukugi.html
+EDIT research/sources/010-works-cited/00000/6250-pmc7898781-fukugi.html
 <<<
 Okinawa is subtropical, and neither its tree species nor its Ryukyuan siting rules are those of the main Japanese islands or of imperial China, so we take the form and not the species or the spacing;
 ===
@@ -478,19 +478,19 @@ Okinawa is subtropical and the fukugi a tropical evergreen, so we take the form 
 - RESTATES: "not premodern".
 - TAG WRONG: the 1964 and 2006 entries are present-day.
 ```
-EDIT .claude/skills/diagram/research/sources/010-works-cited/9560-sano-shrine-gazetteer.html
+EDIT research/sources/010-works-cited/00000/9560-sano-shrine-gazetteer.html
 <<<
 two prefectural shrine records for the Sano district
 ===
 two prefecture-wide shrine records for the Sano district
 >>>
-EDIT .claude/skills/diagram/research/sources/010-works-cited/9560-sano-shrine-gazetteer.html
+EDIT research/sources/010-works-cited/00000/9560-sano-shrine-gazetteer.html
 <<<
 an amateur transcription of records of 1902 and 1964, not premodern;
 ===
 an amateur transcription of records of 1902 and 1964 (the site also quotes the 2006 edition of the later record, so a later figure must be checked for which edition it is);
 >>>
-EDIT .claude/skills/diagram/research/sources/010-works-cited/9560-sano-shrine-gazetteer.html
+EDIT research/sources/010-works-cited/00000/9560-sano-shrine-gazetteer.html
 <<<
 <!-- tags: period=modern-preindustrial; region=japan; kind=primary -->
 ===
@@ -502,13 +502,13 @@ EDIT .claude/skills/diagram/research/sources/010-works-cited/9560-sano-shrine-ga
 - TAG WRONG: `kind=popular`. The page is the shrine's own blog, written by its priest (権禰宜), so the kind is institutional.
 - RESTATES: "a twentieth-century fence". The page also gives a sharper limit: 12 neighborhoods and more than 50 donors are carved on the posts.
 ```
-EDIT .claude/skills/diagram/research/sources/010-works-cited/9510-shirahata-jinja-tamagaki.html
+EDIT research/sources/010-works-cited/00000/9510-shirahata-jinja-tamagaki.html
 <<<
 a town shrine with many donor neighborhoods, not a hamlet's, and a twentieth-century fence;
 ===
 a town shrine whose fence names twelve donor neighborhoods and over fifty donors, not a hamlet's;
 >>>
-EDIT .claude/skills/diagram/research/sources/010-works-cited/9510-shirahata-jinja-tamagaki.html
+EDIT research/sources/010-works-cited/00000/9510-shirahata-jinja-tamagaki.html
 <<<
 <!-- tags: period=modern-preindustrial; region=japan; kind=popular -->
 ===
@@ -520,13 +520,13 @@ EDIT .claude/skills/diagram/research/sources/010-works-cited/9510-shirahata-jinj
 - RESTATES: "it is Korean rather than Japanese or Chinese". Keep the reason it stands in, which the GM asked for.
 - TAG WRONG, by inconsistency: `pmc7898781-fukugi` tags the same kind of evidence (surviving premodern plantings, measured today) `premodern,present-day`, and this entry is `present-day` alone. The two should agree.
 ```
-EDIT .claude/skills/diagram/research/sources/010-works-cited/8080-park-2013-maeulsup.html
+EDIT research/sources/010-works-cited/00000/8080-park-2013-maeulsup.html
 <<<
 it is Korean rather than Japanese or Chinese, cited because no comparable public survey of Japanese village groves could be read;
 ===
 no comparable public survey of Japanese or Chinese village groves could be read, which is why a Korean one stands in;
 >>>
-EDIT .claude/skills/diagram/research/sources/010-works-cited/8080-park-2013-maeulsup.html
+EDIT research/sources/010-works-cited/00000/8080-park-2013-maeulsup.html
 <<<
 <!-- tags: period=present-day; region=korea; kind=scholarship -->
 ===
@@ -565,7 +565,7 @@ source-applicability: 10 keys. 0 APPLICABLE, 10 APPLICABLE-WITH-LIMITS, 0 NOT-AP
 - MISSING: the bulletin ties how far shelter reaches to the windbreak's density. Its words: "60 to 80% density... a fairly small area like a farmstead"; "40 to 60% density can protect a large area like a crop field". A village grove or hedge has no known density, so 30H is a bound, not a measure.
 - RESTATES: "place and era... modern American... about Utah" repeats what period=timeless and region=elsewhere already say. "Tractors and center-pivot country" is not in the bulletin.
 
-EDIT .claude/skills/diagram/research/sources/010-works-cited/6470-usu-windbreak.html
+EDIT research/sources/010-works-cited/00000/6470-usu-windbreak.html
 <<<
 The limits are place and era: this is a modern American agricultural extension document about Utah, written for tractors and center-pivot country, so what we take from it is the physics of air flowing over a barrier, which does not change with century or continent, and never its planting recommendations or species.
 ===
@@ -582,28 +582,28 @@ What we take from it is the physics of air flowing over a barrier, never its pla
   - "the manual's and two more" is followed by three limits.
   - "southern Indian husbandry... stands in for East Asian practice" repeats region=elsewhere.
 
-EDIT .claude/skills/diagram/research/sources/010-works-cited/8230-tnau-cattle-housing.html
+EDIT research/sources/010-works-cited/00000/8230-tnau-cattle-housing.html
 <<<
 for adult cattle, 3.5 square meters under cover and 7.0 square meters of open area, with a manger 60 to 75 cm.
 ===
 for cows, 3.5 square meters under cover and 7.0 square meters of open area (bulls 12.0 and 24.0), with a manger 60 to 75 cm for adult cattle.
 >>>
 
-EDIT .claude/skills/diagram/research/sources/010-works-cited/8230-tnau-cattle-housing.html
+EDIT research/sources/010-works-cited/00000/8230-tnau-cattle-housing.html
 <<<
 Its limits are the manual's and two more.
 ===
 Its limits are the manual's and more.
 >>>
 
-EDIT .claude/skills/diagram/research/sources/010-works-cited/8230-tnau-cattle-housing.html
+EDIT research/sources/010-works-cited/00000/8230-tnau-cattle-housing.html
 <<<
 The page is also unsigned and carries no references, so no figure on it can be traced back to a study.
 ===
 The page names no author and credits only Tamil Nadu Veterinary and Animal Science University, so no figure on it can be traced back to a study.
 >>>
 
-EDIT .claude/skills/diagram/research/sources/010-works-cited/8230-tnau-cattle-housing.html
+EDIT research/sources/010-works-cited/00000/8230-tnau-cattle-housing.html
 <<<
 written for southern Indian husbandry, so it stands in for East Asian practice on the strength of the animal rather than the place.
 ===
@@ -612,14 +612,14 @@ and it stands in on the strength of the animal rather than the place.
 
 `wakan-kotobank`: Kotobank, a set of Japanese encyclopedia entries on the Joseon-era Japan House. APPLICABLE-WITH-LIMITS. Tags are RIGHT. RESTATES: "tertiary summary, a set of short encyclopedia entries" repeats kind=reference, and "a Korean (Joseon) and Japanese one, standing in" repeats region=korea,japan. The facts it gives are confirmed on the page (the East House offices, the West House lodgings, the adjoining banquet hall).
 
-EDIT .claude/skills/diagram/research/sources/010-works-cited/9912-wakan-kotobank.html
+EDIT research/sources/010-works-cited/00000/9912-wakan-kotobank.html
 <<<
 It is a tertiary summary, a set of short encyclopedia entries: good for which halls there were
 ===
 It is good for which halls there were
 >>>
 
-EDIT .claude/skills/diagram/research/sources/010-works-cited/9912-wakan-kotobank.html
+EDIT research/sources/010-works-cited/00000/9912-wakan-kotobank.html
 <<<
 The institution is a Korean (Joseon) and Japanese one, standing in for the setting's own frontier practice; the frontier is a sea crossing
 ===
@@ -628,7 +628,7 @@ The frontier is a sea crossing
 
 `tabiiro-takayama-jinya`: travel listing, MAPPLE copy. APPLICABLE-WITH-LIMITS. Tags are RIGHT. RESTATES: "commercial travel listing" repeats kind=popular. "MAPPLE's guidebook copy, not a survey" is specific to this source and stays.
 
-EDIT .claude/skills/diagram/research/sources/010-works-cited/16010-tabiiro-takayama-jinya.html
+EDIT 010-works-cited/16010-tabiiro-takayama-jinya.html (dropped from the registry since)
 <<<
 It is a commercial travel listing (its text is MAPPLE's guidebook copy), not a survey, and gives
 ===
@@ -640,7 +640,7 @@ Its text is MAPPLE's guidebook copy, not a survey, and it gives
 - RESTATES: "a Chinese monastery" repeats region=japan.
 - The page also says the monks' birthplaces and postings often lay far beyond Edo, which matters for the village-temple caveat.
 
-EDIT .claude/skills/diagram/research/sources/010-works-cited/14520-tokyo-archives-jiin.html
+EDIT research/sources/010-works-cited/10000/14520-tokyo-archives-jiin.html
 <<<
 and of the temples of the city of Edo, a capital with some 2,500 temples in 1872; a village temple, and a Chinese monastery, may have been staffed otherwise.
 ===

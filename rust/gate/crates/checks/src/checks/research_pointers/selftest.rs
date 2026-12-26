@@ -7,7 +7,12 @@ use super::{exempt, line_problems, Forms, Mapping, MAPPING};
 pub(super) type Row = (&'static str, bool, bool, bool, &'static str);
 
 pub(super) const SELFTEST: &[Row] = &[
-    ("see research/questions/0412-reservoir-ponds-tameike.html, research/contents.json#water and research/sources/ and research/site/q/x.html", false, false, false, ""),
+    ("see research/questions/0412-reservoir-ponds-tameike.html, research/contents.json#water and research/sources/ and research/site/", false, false, false, ""),
+    ("built as research/site/q/x.html.", false, false, false, "`research/site/q/x.html` - a page of the built site"),
+    ("research/site/all.html", false, false, false, "a page of the built site"),
+    ("research/site/q/<heading id>.html, /r/research/site/q/x.html", false, false, false, ""),
+    ("research/site/q/x.html", true, false, false, ""),
+    ("research/sources/010-works-cited/00000/0010-a.html", false, false, false, "no such source file"),
     ("research/questions/0499-gone.html", false, false, false, "no such question file"),
     ("it was research/questions/0499-gone.html.", false, false, false, "`research/questions/0499-gone.html` - no such question file"),
     ("see research/questions/0412-reservoir-ponds-tameike.html. Then research/questions/0499-gone.html.bak", false, false, false, ""),

@@ -2,16 +2,16 @@ The record's pages are built from one file a question and are never committed, s
 a session that follows it finds no text. The file is where the research is kept, so the pointer goes there.
 
 **`source_named`** - A section stands for a whole topic where no one question does; it is an entry of `research/contents.json` and has no
-file of its own. The build's own code and its tests may name a built page, since the build must name the pages it writes. The rule covers
+file of its own. The build's own code and its tests may name a built page, since the build must name the pages it writes, and so may the few
+documents that say where the site is built (`SITE_NAMED` in `research_pointers.rs`). The rule covers
 all other tracked files, since a reader follows a link from any of them. A pointer to a built page is refused, and there is no escape. What
-to do: name the question's file or the section the page was built from. The check falls short of the rule in one
-place: a path into the built site, `research/site/`, passes, though it is a built page. That is a fault of the code, filed. The check
-does not look up a source's own file under `research/sources/` either; the rule names questions and sections alone, and the same task asks
-about it.
+to do: name the question's file, the section or the source the page was built from. The site's directory, `research/site/`, may be named
+anywhere, and so may a page's pattern, `<heading id>.html`: neither is a page to follow.
 
 **`pointer_resolves`** - A question renamed or renumbered by hand strands every pointer to it, and nothing else would say so. A pointer that
 does not resolve is wrong whatever its reason, so there is no escape. What to do: find the question by a glob on its heading id under
-`research/questions/` and name its file in full. A name shortened with dots is read as a file and refused. A page not landed yet is named
+`research/questions/` and name its file in full. A name shortened with dots is read as a file and refused. A source whose file moved in the registry is found by its key, the name
+after the number, and the refusal prints where it is now. A page not landed yet is named
 by its number in words, except in the files `records_not_asked` leaves out. A name that ends its sentence is read
 without the full stop, and a name under `research/questions/` with no four-digit number is looked up too, and so refused; one holding a
 brace, a `$` or a backslash is a template in code and names no file.
@@ -38,7 +38,7 @@ using it for any other reason is out of date; the files whose test data is the r
 list (`REFUSAL_DATA`).
 
 **`records_not_asked`** - A reader follows a link in a document; these are no such documents. The words kept are the GM's (a `request.md` or
-its parts, a source block, a quotation of him), a reviewer's recorded verdict (the claims index's notes among them), commands kept as they ran, and the log of source reads,
+its parts, a source block, a quotation of him), a reviewer's recorded verdict (the claims index's notes and the review ledger's rows among them), commands kept as they ran, and the log of source reads,
 `research/source-attempts.jsonl`, which quotes word for word what each read sought, old question numbers among them, so none of it is a
 pointer; to mend a pointer there would change what was said. A README is the GM's to change, so its wrong links are offered to him.
 The mapping of old names lists retired forms because that is its job. A brief or an arbiter's ruling is written while a page is still in its

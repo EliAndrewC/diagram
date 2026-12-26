@@ -3,6 +3,7 @@
   "summary": "A pointer to the research names the file it is kept in, never a page built from it, and every pointer resolves",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S1401", "rule": "source_named", "figures": {"works": {"by_hand": "the session: tracked lines outside SITE_NAMED, the listed tests and the files not asked that name a page under research/site/, by git grep; 0 on 2026-12-26 after the change, above 0 is a miss"}, "unbroken": {"by_hand": "the session: batches since the task landed red by this check on a line that says where the site is built or on a source entry the registry moved; above 0 is a miss"}, "used": {"by_hand": "the session: refusals since the task landed that say a page of the built site or no such source file, in the lane attempt logs; 0 so far, and no line to miss while so few pointers are written"}}},
     {
       "kind": "event",
       "case": "whole batches red by the check on a line that is no wrong pointer, above 5 of the last 50 landed tasks (10%, a GUESS, an upper bound, each batch taken as a task of its own); or a pointer found stranded that the check passed"

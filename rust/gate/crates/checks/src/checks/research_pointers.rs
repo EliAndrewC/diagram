@@ -1,7 +1,7 @@
 // PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.source_named
 //
 // Pointers to the research resolve, and none is of a retired form. A pointer names a question's file or a section of
-// `research/contents.json`, never a built page. Only a line that can hold a pointer is asked. A run is recorded by `usage_log` under
+// `research/contents.json`, or a source's own file under `research/sources/`, never a built page. Only a line that can hold a pointer is asked. A run is recorded by `usage_log` under
 // `USAGE_LOG_TOOL`.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -33,6 +33,8 @@ const CURRENT_DIRS: &[&str] = &[
 ];
 // PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.records_not_asked
 const VERBATIM: &[&str] = &[
+    // the review ledger's rows and the other logs, each as its writer left it
+    ".tooling/logs/",
     "tests/hooks/fixtures/",
     "research/source-attempts.jsonl",
     // each claim's last verdict, its reviewer's note quoting the pointer it was about
@@ -49,6 +51,9 @@ const REFUSAL_DATA: &[&str] = &[
     "rust/gate/crates/checks/src/checks/research_pointers/tests.rs",
     "rust/gate/crates/checks/src/checks/research_pointers/selftest.rs",
     "rust/gate/crates/checks/src/checks/research_pointers.rs",
+    // these tests' made-up `research/a.html` stands for any page of the record's directory
+    "rust/guard/shared/hooks/src/guards/house_style_hooks/tests.rs",
+    "rust/guard/shared/text/src/map_data/tests.rs",
 ];
 // Where the tests that name a record of their own stand. A directory here allows the tests under it alone (`test_lines`), a file all of
 // itself.
@@ -90,9 +95,38 @@ const FIXTURES: &[&str] = &[
     "rust/gate/crates/registry/src/conditions/tests.rs",
     "rust/gate/crates/trials/src/measure/work_budget_bundle/tests.rs",
     "rust/building_maps/src/types/tests.rs",
+    // the source registry's tools: their tests name entries of a scratch registry
+    "rust/gate/crates/uncited/src/",
+    "rust/gate/crates/core/src/kit_tests.rs",
+    "rust/gate/crates/comments/src/comment_form/only/tests.rs",
+    "rust/guard/shared/records/src/attempts/tests.rs",
+    // the site build's tests, their scratch record and the pages they expect
+    "rust/gate/crates/research/src/",
+    "rust/gate/crates/research/src/fixture.rs",
+    "rust/gate/crates/research/src/record/site/cases.json",
+    "rust/guard/tree_rules/src/guards/record_edit_gate/tests.rs",
+    // the lane's and the tick's tests commit a question of their own in a scratch repository
+    "rust/gate/crates/lane/src/flow/tests/shelved.rs",
+    "rust/gate/crates/task_tick/src/tick/tests/gm_box.rs",
     // test modules whose names do not say so
     "rust/gate/crates/claims/src/claims/ports/flow.rs",
     "rust/guard/shared/check_rounds/src/checks/handle/hold_writes.rs",
+];
+// What a refusal of a built page says, by which a file that may name one is passed over.
+const SITE_PAGE: &str = "a page of the built site";
+// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.source_named
+// Where a page of the built site may be named: the build's own code and its tests, and the documents that say where the site is built.
+const SITE_NAMED: &[&str] = &[
+    "rust/gate/crates/research/src/",
+    "scripts/make/maps.mk",
+    "docs/guidance/research/research-record-rules/part-1.md",
+    // the feature that made the site, and the one that wrote its home page's opening
+    "specs/closed/features/301-record-site/",
+    "specs/closed/features/424-record-intro-maps-money/spec.md",
+    // a page the build made, kept as it was, with its links into the site
+    "docs/generated/placement-stages-frozen/",
+    // this rule's own history, which quotes the page the check once passed
+    "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
 ];
 const EXEMPT_EXT: [&str; 5] = [".png", ".webp", ".jpg", ".pdf", ".gz"];
 
@@ -111,6 +145,8 @@ struct Forms {
     old_page: Regex,
     source_block: Regex,
     quoted: Regex,
+    site_page: Regex,
+    source: Regex,
 }
 
 // Built once a process, since a filing asks them of several trees and each is slow to build.
@@ -135,6 +171,8 @@ impl Forms {
             ),
             source_block: pattern(r"(?s)<!-- SOURCE: GM NOTES.*?<!-- END SOURCE -->"),
             quoted: pattern(r#"(?s)\*"[^"]*?"\*"#),
+            site_page: pattern(r#"^research/site/[^\s"'`)\]<>,;|#*{}$\\]+?\.html(?![\w-]|\.\w)"#),
+            source: pattern(r#"^research/sources/([^\s"'`)\]<>,;|#*{}$\\]+?\.html)(?![\w-]|\.\w)"#),
         }
     }
 }
@@ -196,6 +234,8 @@ struct Mapping {
     pages: BTreeMap<String, String>,
     numbers: BTreeMap<String, String>,
     questions: BTreeSet<String>,
+    // every file of the source registry, its path under `research/sources/`
+    sources: BTreeSet<String>,
     sections: BTreeSet<String>,
     heads: BTreeSet<String>,
     // The lengths of `heads`, longest first, so that the longest name wins.
@@ -212,6 +252,24 @@ fn table(data: &Value, key: &str) -> BTreeMap<String, String> {
         .flatten()
         .map(|(k, v)| (k.clone(), v.as_str().unwrap_or_default().to_owned()))
         .collect()
+}
+
+// The pages under a directory of the registry, each by its path from the registry's root, which `under` opens.
+fn walk_sources(dir: &Path, under: &str, into: &mut BTreeSet<String>) {
+    for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let name = format!("{under}{}", entry.file_name().to_string_lossy());
+        if entry.path().is_dir() {
+            walk_sources(&entry.path(), &format!("{name}/"), into);
+        } else if super::has_ext(&name, "html") {
+            into.insert(name);
+        }
+    }
+}
+
+// A registry file's key: its name without the number before it, which changes where the entry moves to another part.
+fn source_key(path: &str) -> &str {
+    let name = path.rsplit('/').next().unwrap_or(path);
+    name.split_once('-').map_or(name, |(_, key)| key)
 }
 
 fn walk_sections(list: &Value, into: &mut BTreeSet<String>) {
@@ -303,6 +361,8 @@ impl Mapping {
             .map(|e| e.file_name().to_string_lossy().into_owned())
             .filter(|n| super::has_ext(n, "html"))
             .collect();
+        let mut sources = BTreeSet::new();
+        walk_sources(&record.join("sources"), "", &mut sources);
         let contents: Value = serde_json::from_str(
             &std::fs::read_to_string(record.join("contents.json")).unwrap_or_default(),
         )
@@ -332,6 +392,7 @@ impl Mapping {
             pages,
             numbers,
             questions,
+            sources,
             sections,
         }
     }
@@ -352,6 +413,35 @@ impl Mapping {
             .get(key)
             .or_else(|| self.numbers.get(&format!("rendering/{key}")))
     }
+}
+
+// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.source_named
+// The pages of the built site a line names.
+fn site_pages(forms: &Forms, text: &str) -> Vec<String> {
+    at_research(&forms.site_page, text)
+        .iter()
+        .map(|c| format!("`{}` - {SITE_PAGE}, never committed; name its question, `research/questions/NNNN-<slug>.html`, its section, `research/contents.json#<section>`, or its source, `research/sources/`", group(c, 0)))
+        .collect()
+}
+
+// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves
+// The source files a line names that are not in the registry, each with the file that holds its key now.
+fn lost_sources(forms: &Forms, text: &str, mapping: &Mapping) -> Vec<String> {
+    at_research(&forms.source, text)
+        .iter()
+        .map(|c| group(c, 1))
+        .filter(|s| !mapping.sources.contains(*s))
+        .map(|s| {
+            let now = mapping
+                .sources
+                .iter()
+                .find(|have| source_key(have) == source_key(s));
+            let tail = now.map_or_else(String::new, |n| {
+                format!("; it is now `research/sources/{n}`")
+            });
+            format!("`research/sources/{s}` - no such source file{tail}")
+        })
+        .collect()
 }
 
 // The question files and sections one line names; whether each exists is asked of the record as it stands.
@@ -565,6 +655,7 @@ fn file_problems(root: &Path, path: &str, forms: &Forms, mapping: &Mapping) -> V
     };
     let (tests, refusal_data) = (test_lines(path, &text), REFUSAL_DATA.contains(&path));
     let landed_spec = path.starts_with("specs/");
+    let site_named = SITE_NAMED.iter().any(|p| path.starts_with(p));
     let mut bad = Vec::new();
     for (at, line) in py_lines(&text).enumerate() {
         if line.contains("research/")
@@ -573,7 +664,12 @@ fn file_problems(root: &Path, path: &str, forms: &Forms, mapping: &Mapping) -> V
         {
             let fixture = tests.iter().any(|t| t.contains(&at));
             let found = line_problems(forms, line, mapping, fixture, refusal_data, landed_spec);
-            bad.extend(found.into_iter().map(|p| format!("{path}:{}: {p}", at + 1)));
+            bad.extend(
+                found
+                    .into_iter()
+                    .filter(|p| !site_named || !p.contains(SITE_PAGE))
+                    .map(|p| format!("{path}:{}: {p}", at + 1)),
+            );
         }
     }
     bad
@@ -634,10 +730,15 @@ fn line_problems(
     landed_spec: bool,
 ) -> Vec<String> {
     let (questions, sections) = refs(forms, line);
-    resolved(&questions, &sections, mapping, fixture)
-        .into_iter()
-        .chain(retired(forms, line, mapping, refusal_data, landed_spec))
-        .collect()
+    let mut found = resolved(&questions, &sections, mapping, fixture);
+    if !fixture {
+        found.extend(lost_sources(forms, line, mapping));
+    }
+    if !fixture && !refusal_data {
+        found.extend(site_pages(forms, line));
+    }
+    found.extend(retired(forms, line, mapping, refusal_data, landed_spec));
+    found
 }
 
 // `l7r-gate check research-pointers [ROOT]`.

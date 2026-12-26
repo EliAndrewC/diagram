@@ -350,3 +350,77 @@ fn a_tool_s_own_code_beside_the_tests_is_asked() {
         ]
     );
 }
+
+// A built page is refused wherever a reader would follow it, its place alone and a template not; the build and its tests name one.
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.source_named.
+#[test]
+fn a_page_of_the_built_site_is_refused_outside_the_build() {
+    let dir = repo("site");
+    record(&dir);
+    let page = "see research/site/q/a.html.\n";
+    for named in [
+        "rust/gate/crates/research/src/record/site.rs",
+        "rust/gate/crates/owed/src/record/leaves/tests.rs",
+        "tests/hooks/a.sh",
+        "docs/guidance/research/research-record-rules/part-1.md",
+        "docs/generated/placement-stages-frozen/a.html",
+    ] {
+        put(&dir, named, page);
+    }
+    let place = "built in research/site/, a page research/site/q/<heading id>.html\n";
+    put(&dir, "docs/a.md", place);
+    commit(&dir);
+    assert_eq!(run(&dir).stderr, "");
+    put(
+        &dir,
+        "docs/b.md",
+        &format!("{page}research/site/all.html\n"),
+    );
+    // a file that may name a built page is still asked every other pointer
+    let part = "docs/guidance/research/research-record-rules/part-1.md";
+    put(
+        &dir,
+        part,
+        &format!("{page}research/questions/0499-gone.html\n"),
+    );
+    commit(&dir);
+    let refused = run(&dir).stderr;
+    for want in [
+        "docs/b.md:1: `research/site/q/a.html` - a page of the built site",
+        "docs/b.md:2: `research/site/all.html` - a page of the built site",
+        "part-1.md:2: `research/questions/0499-gone.html` - no such question file",
+    ] {
+        assert!(refused.contains(want), "{refused}");
+    }
+    assert_eq!(refused.lines().count(), 4, "{refused}");
+}
+
+// A source's file is looked up as a question's is, and one that moved is named where it stands now.
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves.
+// Asserts RESEARCH_POINTER_NAMES_FRAGMENT.records_not_asked.
+#[test]
+fn a_source_file_is_looked_up_in_the_registry() {
+    let dir = repo("sources");
+    record(&dir);
+    let entry = "research/sources/010-works-cited/00000/0010-fei-1939.html";
+    put(&dir, entry, "x");
+    put(&dir, "research/sources/010-works-cited.html", "x");
+    let good = format!("{entry}. research/sources/010-works-cited.html research/sources/<file>.html research/sources/*/*fei.html\n");
+    put(&dir, "docs/a.md", &good);
+    let gone = "research/sources/040-uncited-works/0020-gone.html\n";
+    put(&dir, "rust/gate/crates/uncited/src/cli/tests.rs", gone);
+    put(&dir, ".tooling/logs/review-ledger/a.md", gone);
+    commit(&dir);
+    assert_eq!(run(&dir).stderr, "");
+    let moved = "research/sources/040-uncited-works/0300-fei-1939.html\n";
+    put(&dir, "docs/b.md", &format!("{moved}{gone}"));
+    commit(&dir);
+    let refused = run(&dir).stderr;
+    let now = format!(
+        "docs/b.md:1: `{}` - no such source file; it is now `{entry}`\n",
+        moved.trim()
+    );
+    assert!(refused.contains(&now), "{refused}");
+    let lost = format!("docs/b.md:2: `{}` - no such source file\n", gone.trim());
+    assert!(refused.contains(&lost), "{refused}");
+}

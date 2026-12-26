@@ -31,6 +31,10 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
       "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.records_not_asked"
     },
     {
@@ -48,6 +52,14 @@
     {
       "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
       "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.root_read"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.source_named"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
+      "citation": "// PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.source_named"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/research_pointers.rs",
@@ -134,6 +146,10 @@
     },
     {
       "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/CLAUDE.md",
+      "name": "research/sources"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/CLAUDE.md",
       "name": "specs/open/features"
     },
     {
@@ -146,11 +162,19 @@
     },
     {
       "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
+      "name": "research/sources"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
       "name": "research/to-download"
     },
     {
       "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
       "name": "rust/gate/crates/research/src"
+    },
+    {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
+      "name": "S1401"
     },
     {
       "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/history.md",
@@ -249,6 +273,10 @@
       "name": "rust/gate/crates/record/src/record/fragment_move/tests.rs"
     },
     {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/ident.json",
+      "name": "S1401"
+    },
+    {
       "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/measurements/results/2026-12-24T16-28-38Z/commands.txt",
       "name": "research/questions"
     },
@@ -275,10 +303,6 @@
     {
       "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/why.md",
       "name": "research/source-attempts.jsonl"
-    },
-    {
-      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/why.md",
-      "name": "research/sources"
     },
     {
       "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/why.md",
