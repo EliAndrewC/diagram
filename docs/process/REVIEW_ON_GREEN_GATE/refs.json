@@ -179,8 +179,6 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/reviews/part-1.md",
-    "docs/records/review-ledger/2026-12-132.md",
-    "docs/records/review-ledger/2026-12-133.md",
     "rust/gate/crates/checks/src/checks/documents/settlement_review_contract.rs",
     "rust/gate/crates/review_owed/src/reviews/prereq.rs",
     "rust/gate/crates/review_owed/src/reviews/prereq/scoped.rs",

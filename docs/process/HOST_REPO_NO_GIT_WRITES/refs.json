@@ -77,8 +77,6 @@
     "docs/process/worktrees/part-2.md",
     "docs/process/worktrees/part-3.md",
     "docs/process/worktrees/part-5.md",
-    "docs/records/review-ledger/2026-12-123.md",
-    "docs/records/review-ledger/2026-12-124.md",
     "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
     "rust/guard/tree_rules/src/guards/repo_safety_hooks/host.rs",
     "rust/guard/tree_rules/src/guards/repo_safety_hooks/host/tests.rs",

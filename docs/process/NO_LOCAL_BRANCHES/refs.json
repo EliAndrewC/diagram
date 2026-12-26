@@ -68,8 +68,6 @@
     "docs/process/claims-index.json",
     "docs/process/feature-work/part-3.md",
     "docs/process/worktrees/part-4.md",
-    "docs/records/review-ledger/2026-12-127.md",
-    "docs/records/review-ledger/2026-12-128.md",
     "rust/guard/tree_rules/src/guards/no_branch_hooks.rs",
     "rust/guard/tree_rules/src/guards/no_branch_hooks/made.rs",
     "rust/guard/tree_rules/src/guards/no_branch_hooks/made/tests.rs",

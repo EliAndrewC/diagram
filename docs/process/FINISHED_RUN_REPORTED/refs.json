@@ -75,7 +75,6 @@
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/refs.json",
     "docs/process/audits/citation-trials/522-T02.md",
     "docs/process/claims-index.json",
-    "docs/records/review-ledger/2026-12-119.md",
     "rust/gate/crates/core/src/logs.rs",
     "rust/gate/crates/core/src/logs/tests.rs",
     "rust/guard/run_state/src/guards/finished_run_hooks.rs",

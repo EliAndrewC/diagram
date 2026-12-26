@@ -35,10 +35,6 @@
     {
       "file": "docs/process/SOURCE_JUDGED_BEFORE_USE/ident.json",
       "name": "rust/gate/crates/research/src/record/site.rs"
-    },
-    {
-      "file": "docs/process/SOURCE_JUDGED_BEFORE_USE/measurements/results/2026-12-26T12-50-31Z/commands.txt",
-      "name": "docs/records/review-ledger"
     }
   ],
   "rules": [

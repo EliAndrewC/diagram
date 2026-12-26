@@ -121,8 +121,6 @@
     "docs/process/claims-index.json",
     "docs/process/efficiency-tooling/part-4.md",
     "docs/process/worktrees/part-1.md",
-    "docs/records/review-ledger/2026-12-125.md",
-    "docs/records/review-ledger/2026-12-126.md",
     "rust/gate/crates/pages/src/research_claims.rs",
     "rust/gate/crates/pages/src/research_claims/moving.rs",
     "rust/gate/crates/pages/src/research_claims/moving/tests.rs",

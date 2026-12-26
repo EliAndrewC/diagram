@@ -286,8 +286,6 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/reviewer-notes/part-16.md",
-    "docs/records/review-ledger/2026-12-148.md",
-    "docs/records/review-ledger/2026-12-60.md",
     "rust/gate/crates/ci/src/ci/switches.rs",
     "rust/gate/crates/comments/src/comment_form/only/tests.rs",
     "rust/gate/crates/lane/src/flow/tests/category.rs",
@@ -1153,10 +1151,6 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements.jsonl",
       "name": "461 T248"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/landed.py",
-      "name": "docs/records/review-ledger"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/results.md",

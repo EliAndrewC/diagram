@@ -93,7 +93,6 @@
     "docs/process/claims-index.json",
     "docs/process/worktrees/part-2.md",
     "docs/process/worktrees/part-4.md",
-    "docs/records/review-ledger/2026-12-142.md",
     "rust/guard/shared/tree_walk/src/tree.rs",
     "rust/guard/shared/tree_walk/src/tree/bind.rs",
     "rust/guard/shared/tree_walk/src/tree/class.rs",

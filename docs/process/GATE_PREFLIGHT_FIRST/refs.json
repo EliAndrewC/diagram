@@ -146,9 +146,6 @@
     "docs/process/conversion-sites.md",
     "docs/process/procedures/process-decision-conversion.md",
     "docs/process/question-lists/checks.md",
-    "docs/records/review-ledger/2026-12-148.md",
-    "docs/records/review-ledger/2026-12-55.md",
-    "docs/records/review-ledger/2026-12-58.md",
     "rust/gate/crates/checks/src/checks/documents/derived_quick.rs",
     "rust/gate/crates/lane/src/flow/tests/order.rs",
     "rust/gate/crates/lane_base/src/attribute/alike.rs",
@@ -175,10 +172,6 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "docs/records"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
-      "name": "docs/records/review-ledger"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",

@@ -77,8 +77,6 @@
     "docs/process/efficiency-tooling/part-2.md",
     "docs/process/worktrees/part-2.md",
     "docs/process/worktrees/part-3.md",
-    "docs/records/review-ledger/2026-12-127.md",
-    "docs/records/review-ledger/2026-12-128.md",
     "rust/gate/crates/ci/src/ci/features.rs",
     "rust/gate/crates/ci/src/ci/features/tests.rs",
     "rust/gate/crates/ci/src/ci/gated.rs",

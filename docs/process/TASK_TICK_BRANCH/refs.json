@@ -181,8 +181,6 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/worktrees/part-5.md",
-    "docs/records/review-ledger/2026-12-146.md",
-    "docs/records/review-ledger/2026-12-59.md",
     "rust/gate/crates/land/src/verbs.rs",
     "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.base",
     "rust/gate/crates/land_carry/src/carry/union.rs",

@@ -98,8 +98,6 @@
     "docs/process/audits/guards-gm-words.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
-    "docs/records/review-ledger/2026-12-120.md",
-    "docs/records/review-ledger/2026-12-121.md",
     "rust/guard/shared/base/src/escape/edit.rs",
     "rust/guard/shared/base/src/escape/made.rs",
     "rust/guard/shared/tree_walk/src/tree/written.rs",

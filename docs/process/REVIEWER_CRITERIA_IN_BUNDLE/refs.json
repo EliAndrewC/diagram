@@ -33,7 +33,6 @@
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/process-idents/part-1.md",
-    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/lane_dispatch/src/review.rs",
     "rust/gate/crates/lane_dispatch/src/review/tests/criteria.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/criteria.rs",

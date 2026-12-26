@@ -53,7 +53,6 @@
     "docs/process/measurement/part-3.md",
     "docs/process/process-idents/part-1.md",
     "docs/records/CLAUDE.md",
-    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/land_hand_in/src/hand_in/committed.rs",
     "rust/guard/shared/text/src/measurements.rs",
     "scripts/gates/callgrind.sh"

@@ -74,7 +74,6 @@
     "docs/process/audits/review-tier.md",
     "docs/process/claims-blocks.json",
     "docs/process/reviewer-notes/part-8.md",
-    "docs/records/review-ledger/2026-12-59.md",
     "rust/gate/crates/core/src/change_kind.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/red/tests.rs",
     "rust/gate/crates/measure_session/CLAUDE.md",

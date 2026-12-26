@@ -136,7 +136,6 @@
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
-    "docs/records/review-ledger/2026-12-148.md",
     "rust/gate/crates/lane/src/flow/tests/again.rs",
     "rust/gate/crates/lane/src/flow/tests/rows_again.rs",
     "rust/gate/crates/lane/src/flow/tests/stood_before.rs",

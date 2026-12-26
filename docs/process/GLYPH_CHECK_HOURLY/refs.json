@@ -156,9 +156,6 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/reviews/part-1.md",
-    "docs/records/review-ledger/2026-12-119.md",
-    "docs/records/review-ledger/2026-12-120.md",
-    "docs/records/review-ledger/2026-12-148.md",
     "rust/gate/crates/review_owed/src/reviews/glyph.rs",
     "rust/gate/crates/review_owed/src/reviews/glyph/tests.rs",
     "rust/gate/crates/review_owed/src/reviews/owed.rs",
@@ -175,10 +172,6 @@
     "tests/hooks/test-review-gate.sh"
   ],
   "names": [
-    {
-      "file": "docs/process/GLYPH_CHECK_HOURLY/history.md",
-      "name": "docs/records/review-ledger/2026-10-17.md"
-    },
     {
       "file": "docs/process/GLYPH_CHECK_HOURLY/history.md",
       "name": "375 T56"
@@ -250,10 +243,6 @@
     {
       "file": "docs/process/GLYPH_CHECK_HOURLY/ident.json",
       "name": "tests/hooks/test-pair-hooks.sh"
-    },
-    {
-      "file": "docs/process/GLYPH_CHECK_HOURLY/measurements/results/2026-12-24T07-10-22Z/commands.txt",
-      "name": "docs/records/review-ledger"
     }
   ],
   "rules": [

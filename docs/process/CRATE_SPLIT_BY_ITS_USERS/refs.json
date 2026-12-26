@@ -96,7 +96,6 @@
     "docs/process/audits/build-slot/part-8.md",
     "docs/process/audits/declined-rust-compile-levers.md",
     "docs/process/audits/shared-crate-cuts.md",
-    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/CLAUDE.md",
     "rust/gate/crates/comments/Cargo.toml",
     "rust/gate/crates/memory/Cargo.toml",

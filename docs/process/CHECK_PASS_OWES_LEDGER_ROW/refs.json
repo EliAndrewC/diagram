@@ -154,10 +154,6 @@
     "docs/process/audits/filing-ledger-wait.md",
     "docs/process/claims-index.json",
     "docs/process/reviews/part-1.md",
-    "docs/records/review-ledger/2026-12-147.md",
-    "docs/records/review-ledger/2026-12-149.md",
-    "docs/records/review-ledger/2026-12-82.md",
-    "docs/records/review-ledger/2026-12-83.md",
     "rust/gate/crates/checks/src/checks/ledger_readers.rs",
     "rust/gate/crates/checks/src/checks/ledger_readers/tests.rs",
     "rust/gate/crates/cohort/src/push.rs",
@@ -456,19 +452,11 @@
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/results/2026-12-22T23-18-52Z/firings.txt",
-      "name": "docs/records/review-ledger"
-    },
-    {
-      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/results/2026-12-22T23-18-52Z/firings.txt",
       "name": "449 T244"
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/results/2026-12-22T23-18-52Z/firings.txt",
       "name": "451 T141"
-    },
-    {
-      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/results/2026-12-22T23-18-52Z/measure.sh",
-      "name": "docs/records/review-ledger"
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/why.md",

@@ -59,7 +59,6 @@
     "docs/process/REVIEWER_NOTE_NEVER_LOST/CLAUDE.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/reviewer-notes.md",
-    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/checks/src/checks/gm_attributions.rs",
     "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs",
     "rust/gate/crates/core/src/quoted.rs",
@@ -362,26 +361,6 @@
       "name": "docs/process/worktrees/part-4.md"
     },
     {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
-      "name": "docs/records/review-ledger/2026-11-47.md"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
-      "name": "docs/records/review-ledger/2026-11-48.md"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
-      "name": "docs/records/review-ledger/2026-11-8.md"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
-      "name": "docs/records/review-ledger/2026-11-9.md"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
-      "name": "docs/records/review-ledger/2026-12-106.md"
-    },
-    {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/commands.txt",
       "name": "527 T79"
     },
@@ -408,26 +387,6 @@
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/counts.tsv",
       "name": "docs/process/process-decisions/part-9.md"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/counts.tsv",
-      "name": "docs/records/review-ledger/2026-11-47.md"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/counts.tsv",
-      "name": "docs/records/review-ledger/2026-11-48.md"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/counts.tsv",
-      "name": "docs/records/review-ledger/2026-11-8.md"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/counts.tsv",
-      "name": "docs/records/review-ledger/2026-11-9.md"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/counts.tsv",
-      "name": "docs/records/review-ledger/2026-12-106.md"
     },
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/why.md",

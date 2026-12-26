@@ -8,7 +8,7 @@ Part 3 of [reviewer-notes.md](../reviewer-notes.md), which lists every part; spl
 The GM's words: `F503/rulings-2026-11-27/part-2.md`, "RN-010: His ninth message (2026-11-27, the afternoon after): the reviewer TUNES ITS OWN DEPTH AND FREQUENCY - and a long run of constant tweaks is a red flag to escalate", from "I haven't looked into what you're actually talking about".
 
 What the session knows today that bears on it (2026-11-27; a starting point, not a design): the review agents' own yield is
-partly measured - `make review-cost` and `docs/records/review-ledger/` give each pass's cost, `make tool-yield` how often a check changed
+partly measured - `make review-cost` and `.tooling/logs/review-ledger/` give each pass's cost, `make tool-yield` how often a check changed
 something - but nothing tunes a check's frequency from its yield, and nothing counts how many process changes a window made or
 reversed. The reversal tripwire (a block an earlier version had and a later dropped coming back, root CLAUDE.md) is the nearest
 thing to "changes it then has to back out", per plan section, not across the process. The case that prompted the message: the

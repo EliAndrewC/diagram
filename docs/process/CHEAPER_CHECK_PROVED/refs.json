@@ -23,10 +23,6 @@
     {
       "file": "docs/process/CHEAPER_CHECK_PROVED/ident.json",
       "name": ".claude/agents/record-format.md"
-    },
-    {
-      "file": "docs/process/CHEAPER_CHECK_PROVED/measurements/results/2026-12-26T12-50-31Z/commands.txt",
-      "name": "docs/records/review-ledger"
     }
   ],
   "rules": [

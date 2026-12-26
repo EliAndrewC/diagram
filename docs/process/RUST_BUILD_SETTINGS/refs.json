@@ -78,7 +78,6 @@
     "docs/process/process-decisions/part-1.md",
     "docs/process/process-decisions/part-2.md",
     "docs/process/process-decisions/part-7.md",
-    "docs/records/review-ledger/2026-12-146.md",
     "rust/Cargo.toml",
     "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs",
     "rust/gate/crates/checks/src/checks/guard_deps/outside_sets.rs",

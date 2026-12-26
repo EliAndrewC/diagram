@@ -180,8 +180,6 @@
     "docs/process/feature-work/part-3.md",
     "docs/process/feature-work/part-4.md",
     "docs/process/process-decisions/part-7.md",
-    "docs/records/review-ledger/2026-12-116.md",
-    "docs/records/review-ledger/2026-12-117.md",
     "research/editing-the-record.md",
     "rust/gate/crates/arbiter/src/checks_door.rs",
     "rust/gate/crates/arbiter/src/checks_door/tests.rs",

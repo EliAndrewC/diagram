@@ -107,9 +107,6 @@
     "docs/process/audits/citation-trials/523-T10.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
-    "docs/records/review-ledger/2026-12-127.md",
-    "docs/records/review-ledger/2026-12-128.md",
-    "docs/records/review-ledger/2026-12-147.md",
     "map-data/interactive/modals/page-moved.md",
     "research/editing-the-record.md",
     "research/record-checks.md",
@@ -256,10 +253,6 @@
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/ident.json",
       "name": "scripts/gates/entry-gate.sh"
-    },
-    {
-      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/measurements/results/2026-12-24T12-52-25Z/commands.txt",
-      "name": "docs/records/review-ledger"
     },
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/measurements/results/2026-12-24T12-52-25Z/commands.txt",

@@ -82,7 +82,6 @@
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/process-decisions/part-7.md",
-    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/land_carry/src/eject_revert.rs",
     "rust/gate/crates/land_carry/src/eject_revert/develop.rs",
     "rust/gate/crates/land_carry/src/eject_revert/put_back.rs",

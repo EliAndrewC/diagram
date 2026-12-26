@@ -146,7 +146,6 @@
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/refs.json",
     "docs/process/audits/citation-trials/522-T61.md",
     "docs/process/claims-index.json",
-    "docs/records/review-ledger/2026-12-121.md",
     "rust/gate/crates/pages/src/runner.rs",
     "rust/gate/crates/pages/src/runner/retry.rs",
     "rust/gate/crates/pages/src/runner/retry/tests.rs",

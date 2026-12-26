@@ -341,7 +341,6 @@
     "docs/process/procedures/process-decision-conversion.md",
     "docs/process/procedures/verdict-apply.md",
     "docs/process/process-format.md",
-    "docs/records/review-ledger/2026-12-148.md",
     "rust/gate/crates/claims/src/claims/process.rs",
     "rust/gate/crates/claims/src/claims/process/tests/converted.rs",
     "rust/gate/crates/claims/src/claims/process/tests/ident.rs",
@@ -1385,10 +1384,6 @@
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/COVERAGE_FLOOR_FULL.md",
       "name": ".tooling/templates/plan-template.md"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/COVERAGE_FLOOR_FULL.md",
-      "name": "docs/records/review-ledger/2026-12-50.md"
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/COVERAGE_FLOOR_FULL.md",

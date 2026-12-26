@@ -74,7 +74,6 @@
     "docs/process/coverage-sources/part-2.md",
     "docs/process/coverage.jsonl",
     "docs/process/process-decisions/part-7.md",
-    "docs/records/review-ledger/2026-12-129.md",
     "rust/gate/crates/plan/src/plan.rs",
     "rust/gate/crates/plan/src/plan/show.rs",
     "rust/gate/crates/plan/src/plan/split/tests.rs",

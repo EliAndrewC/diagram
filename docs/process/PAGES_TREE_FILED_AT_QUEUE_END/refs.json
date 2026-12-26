@@ -72,7 +72,6 @@
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/FILING_REPLAYED_NEVER_MERGED/refs.json",
     "docs/process/HEADLESS_SESSION_RESUMED/refs.json",
-    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/core/src/page_queue.rs",
     "rust/gate/crates/core/src/page_queue/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged.rs",
@@ -155,10 +154,6 @@
     {
       "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/ident.json",
       "name": "rust/gate/crates/pages/src/runner/work/tests.rs"
-    },
-    {
-      "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/measurements/queue-stops.sh",
-      "name": "docs/records/review-ledger"
     },
     {
       "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/measurements/queue-stops.sh",

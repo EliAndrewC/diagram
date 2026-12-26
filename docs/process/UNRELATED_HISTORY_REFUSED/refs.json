@@ -46,7 +46,6 @@
     "docs/process/UNLANDED_WORK_BACKED_UP/refs.json",
     "docs/process/audits/citation-trials/526-T55.md",
     "docs/process/claims-index.json",
-    "docs/records/review-ledger/2026-12-145.md",
     "rust/gate/crates/land_run/src/cheap.rs",
     "rust/gate/crates/land_run/src/cheap/tests.rs",
     "rust/gate/crates/land_run/src/cheap/tests/push_parity.rs",

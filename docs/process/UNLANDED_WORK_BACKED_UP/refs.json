@@ -130,7 +130,6 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/worktrees/part-3.md",
-    "docs/records/review-ledger/2026-12-145.md",
     "rust/gate/crates/land_base/src/backup.rs",
     "rust/gate/crates/land_base/src/backup/tests.rs",
     "rust/gate/crates/land_base/src/backup/tests/e2e.rs",

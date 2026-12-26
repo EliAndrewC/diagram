@@ -172,8 +172,6 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/feature-work/part-3.md",
-    "docs/records/review-ledger/2026-12-118.md",
-    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/claims/src/claims/impl_check.rs",
     "rust/gate/crates/claims/src/claims/impl_check/tests.rs",
     "rust/gate/crates/cohort/src/close_check.rs",

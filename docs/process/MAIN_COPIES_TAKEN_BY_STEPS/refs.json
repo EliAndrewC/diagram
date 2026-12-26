@@ -57,7 +57,6 @@
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/VALIDATION_STOPS_APART/refs.json",
     "docs/process/audits/main-copies-by-steps.md",
-    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/land_carry/src/take_main.rs",
     "rust/gate/crates/land_carry/src/take_main/copies.rs",
     "rust/gate/crates/land_carry/src/take_main/tests/copies.rs",
@@ -240,10 +239,6 @@
     {
       "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/replay_tool.txt",
       "name": "docs/process/GATE_PREFLIGHT_FIRST/refs.json"
-    },
-    {
-      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/replay_tool.txt",
-      "name": "docs/records/review-ledger/2026-12-25.md"
     },
     {
       "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/replay_tool.txt",

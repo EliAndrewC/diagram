@@ -180,7 +180,6 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/process-format.md",
-    "docs/records/review-ledger/2026-12-59.md",
     "rust/gate/crates/record/src/record/stale_terms.rs",
     "rust/gate/crates/record/src/record/stale_terms/tests.rs",
     "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",

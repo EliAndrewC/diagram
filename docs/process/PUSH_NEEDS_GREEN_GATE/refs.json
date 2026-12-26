@@ -134,8 +134,6 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/iteration-loop.md",
-    "docs/records/review-ledger/2026-12-131.md",
-    "docs/records/review-ledger/2026-12-132.md",
     "map-data/interactive/CLAUDE.md",
     "rust/gate/crates/checks/src/checks/run_plausible.rs",
     "rust/gate/crates/checks/src/checks/run_plausible/history.rs",

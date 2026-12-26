@@ -146,8 +146,6 @@
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/refs.json",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
-    "docs/records/review-ledger/2026-12-61.md",
-    "docs/records/review-ledger/2026-12-62.md",
     "rust/guard/run_state/src/guards/finished_run_hooks.rs",
     "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
     "rust/guard/run_state/src/guards/finished_run_hooks/runs/tests.rs",

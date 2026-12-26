@@ -92,8 +92,6 @@
     "docs/process/claims-index.json",
     "docs/process/feature-work/part-3.md",
     "docs/process/feature-work/part-4.md",
-    "docs/records/review-ledger/2026-12-144.md",
-    "docs/records/review-ledger/2026-12-148.md",
     "rust/gate/crates/task_tick/src/task_start/bundle.rs",
     "rust/gate/crates/task_tick/src/task_start/bundle/tests.rs",
     "rust/guard/command_rules/src/guards/static_runs_hooks.rs",

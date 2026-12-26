@@ -124,7 +124,6 @@
     "docs/process/worktrees/part-2.md",
     "docs/process/worktrees/part-3.md",
     "docs/process/worktrees/part-5.md",
-    "docs/records/review-ledger/2026-12-121.md",
     "rust/gate/crates/land_base/src/unfinished.rs",
     "rust/gate/crates/land_base/src/unfinished/tests/e2e.rs",
     "rust/gate/crates/land_carry/src/carry/tests/overlap.rs",

@@ -80,7 +80,6 @@
     "docs/process/process-format.md",
     "docs/process/process-idents/part-2.md",
     "docs/process/question-lists/speed-ups.md",
-    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/checks/src/checks/audit_register/measured.rs",
     "rust/gate/crates/checks/src/checks/audit_register/tests/measurement.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/process_exits.rs",

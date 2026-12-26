@@ -54,7 +54,7 @@ that task, and done where the task's hand-in ticks it (451 T182, 486 T16); a lan
 ## Review subagents
 
 <!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->
-**Review checks run on their OCCASION, in the background, never per task (GM 2026-08-26; feature 294, GM 2026-10-01)** - the GM looking at the map is the faster reviewer of a change that moves things under rules already judged; a check runs when what it judges is new or changed (an element new to a map, a glyph redrawn or re-placed, a map new to the pool, a declared occasion). Doctrine and the ledger in [`docs/process/reviews.md`](../reviews.md). Every pass is a row in [`review-ledger/`](../../records/review-ledger/) - verdict, what it caught that the author missed, and what it missed that the GM then saw - so "is it pulling its weight" is a total, not an impression.
+**Review checks run on their OCCASION, in the background, never per task (GM 2026-08-26; feature 294, GM 2026-10-01)** - the GM looking at the map is the faster reviewer of a change that moves things under rules already judged; a check runs when what it judges is new or changed (an element new to a map, a glyph redrawn or re-placed, a map new to the pool, a declared occasion). Doctrine and the ledger in [`docs/process/reviews.md`](../reviews.md). Every pass is a row in [`review-ledger/`](../../../.tooling/logs/review-ledger/) - verdict, what it caught that the author missed, and what it missed that the GM then saw - so "is it pulling its weight" is a total, not an impression.
 
 <!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.judgment_on_opus -->
 <!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial -->

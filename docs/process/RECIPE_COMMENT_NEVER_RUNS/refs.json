@@ -62,7 +62,6 @@
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/audits/citation-trials/523-T88.md",
     "docs/process/claims-index.json",
-    "docs/records/review-ledger/2026-12-131.md",
     "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
     "rust/guard/command_rules/src/guards/guard_file_hooks/recipe.rs",
     "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",

@@ -19,7 +19,7 @@ that assessment must weigh, with a breakdown by task, and the tooling it needs b
 The GM's words: `F503/rulings-2026-11-27/part-1.md`, "RN-006: His fifth message (2026-11-27, the morning after): TOKEN COST is as important as throughput", from "Sure - something I didn't emphasize in my discussion".
 
 What the session knows today of where token cost is and is not recorded (2026-11-27; a starting point for the feature, not a
-design): `make review-cost` and `docs/records/review-ledger/` record each review pass's tokens in and out (cached and not); a builder's
+design): `make review-cost` and `.tooling/logs/review-ledger/` record each review pass's tokens in and out (cached and not); a builder's
 own report carries `subagent_tokens` at its end, but nothing books it to a task; 451's request (item 4) notes an agent's token cost
 is "Not logged today"; `make task-time` books minutes by category, never tokens. 451 T499 (in flight) measures one slice: how
 many bytes of the plan builders read into context.

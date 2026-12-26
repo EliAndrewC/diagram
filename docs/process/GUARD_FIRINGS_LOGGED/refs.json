@@ -114,8 +114,6 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/efficiency-tooling/part-1.md",
-    "docs/records/review-ledger/2026-12-121.md",
-    "docs/records/review-ledger/2026-12-148.md",
     "rust/gate/crates/checks/src/checks/documents/typed_costs.rs",
     "rust/gate/crates/core/src/logs/guard.rs",
     "rust/gate/crates/core/src/logs/guard/tests.rs",

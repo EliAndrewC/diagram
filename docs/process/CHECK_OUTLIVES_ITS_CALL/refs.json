@@ -95,7 +95,6 @@
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/audits/build-slot.md",
     "docs/process/audits/last-run-output.md",
-    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/lane/src/flow/tests/cut_call.rs",
     "rust/gate/crates/lane/src/flow/tests/last_check.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/resume/last_check.rs",

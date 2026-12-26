@@ -90,8 +90,6 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/reviews/part-1.md",
-    "docs/records/review-ledger/2026-12-131.md",
-    "docs/records/review-ledger/2026-12-132.md",
     "rust/gate/crates/review_owed/src/reviews/owed.rs",
     "rust/gate/crates/review_owed/src/reviews/owed/deferred.rs",
     "rust/gate/crates/review_owed/src/reviews/owed/deferred/tests.rs",
