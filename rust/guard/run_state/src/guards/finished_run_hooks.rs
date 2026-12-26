@@ -12,6 +12,7 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
+use memchr::memmem;
 use serde_json::{json, Value};
 
 use l7r_base::state::field;
@@ -352,31 +353,48 @@ const SINCE_SLACK: std::time::Duration = std::time::Duration::from_secs(5);
 // most 0.31 MB of that log.
 const LATE: std::time::Duration = std::time::Duration::from_secs(600);
 
-// Whether an event log's line opens with a stamp (`{"t":"YYYY-MM-DDTHH:MM:SS`) before the second `floor`.
-fn stamped_before(line: &str, floor: &str) -> bool {
-    let stamp = line.strip_prefix(r#"{"t":""#).and_then(|l| l.get(..19));
-    stamp.is_some_and(|s| s < floor.get(..19).unwrap_or(floor))
+// The same for a `Phase` line, a make step's record. A log that no session is assigned holds little else (98,543 of the last 98,594 lines
+// of `_unassigned.jsonl`, 35 MB, on 2026-12-26), so without a bound of its own that log is read back for days.
+// PROCESS: GUESS - a knob: over the 2,166 s by which the latest `Phase` line of the 14 logs last written stood behind an earlier line
+// in the three days to 2026-12-26.
+const LATE_PHASE: std::time::Duration = std::time::Duration::from_secs(3600);
+
+// How a `Phase` line opens, and the name of its stamp, which stands after its step's two times.
+const PHASE: &[u8] = br#"{"ev":"Phase""#;
+const STAMP: &str = r#""t":""#;
+
+// How a line of any other kind opens: with its stamp.
+const OPENS: &[u8] = br#"{"t":""#;
+
+// Whether `stamp` opens with a time (`YYYY-MM-DDTHH:MM:SS`) before the second `floor`.
+fn before_second(stamp: &[u8], floor: &str) -> bool {
+    let second = stamp.get(..19);
+    second.is_some_and(|s| s < floor.get(..19).unwrap_or(floor).as_bytes())
 }
 
 // Who launched a background task, from the event log's line for its launch: the line's `by` (None for a session's own call) and its
 // `sid`, or None for a launch no log names. `event_log_hooks` writes a backgrounded call's `PostToolUse` with the task's id as `bg`
 // and, for a subagent's call, the hook payload's `agent_id` as `by`. The clone's logs are read newest first, a line at a time, and
-// only a line naming the id is parsed.
+// only a line naming the id is parsed. The others are looked at as bytes: ten minutes of a busy day's logs are some megabytes.
 //
 // A log last written before the run began is not read. The launch line is written after the run's output file is made, so only a
 // log written since `since` (that file's birth), less [`SINCE_SLACK`], can hold it, and each is read from its end back to the first
-// `PostToolUse` line stamped more than [`LATE`] before that birth. A launch no log names, as a foreground run's, would otherwise have
-// whole logs read at a turn's end, five of 50 to 117 MB written in one day (2026-12-26). With no `since` every log is read whole.
+// `PostToolUse` line stamped more than [`LATE`] before that birth, or `Phase` line more than [`LATE_PHASE`] before it. A launch no log
+// names, as a foreground run's, would otherwise have whole logs read at a turn's end, five of 50 to 117 MB written in one day
+// (2026-12-26). With no `since` every log is read whole.
 fn launch_of(
     logs: &Path,
     id: &str,
     since: Option<std::time::SystemTime>,
 ) -> Option<(Option<String>, String)> {
-    let floor = since
-        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-        .map(|d| l7r_os::iso::utc(d.saturating_sub(LATE).as_secs()));
+    let born = since.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok());
+    let before = |late| born.map(|d| l7r_os::iso::utc(d.saturating_sub(late).as_secs()));
+    let (floor, phase_floor) = (before(LATE), before(LATE_PHASE));
     let since = since.map_or(std::time::UNIX_EPOCH, |t| t - SINCE_SLACK);
     let needle = format!("\"bg\":\"{id}\"");
+    let needle = memmem::Finder::new(&needle);
+    let post = memmem::Finder::new(r#""ev":"PostToolUse""#);
+    let stamp = memmem::Finder::new(STAMP);
     let mut files: Vec<(std::time::SystemTime, PathBuf)> = std::fs::read_dir(logs)
         .into_iter()
         .flatten()
@@ -398,16 +416,21 @@ fn launch_of(
     let row = files.into_iter().find_map(|(_, file)| {
         let mut found = None;
         let _ = l7r_base::transcript::backward::lines(&file, &mut |raw| {
-            let line = String::from_utf8_lossy(raw);
-            if !line.contains(r#""ev":"PostToolUse""#) {
-                return false;
-            }
-            if line.contains(&needle) {
-                found = serde_json::from_str::<Value>(&line)
+            if needle.find(raw).is_some() {
+                found = serde_json::from_slice::<Value>(raw)
                     .ok()
                     .filter(|row| row["ev"] == "PostToolUse");
             }
-            found.is_some() || floor.as_ref().is_some_and(|f| stamped_before(&line, f))
+            let early = |floor: &Option<String>, at: usize| {
+                floor.as_ref().is_some_and(|f| before_second(&raw[at..], f))
+            };
+            let past = if raw.starts_with(PHASE) {
+                let at = stamp.find(raw);
+                at.is_some_and(|at| early(&phase_floor, at + STAMP.len()))
+            } else {
+                raw.starts_with(OPENS) && early(&floor, OPENS.len()) && post.find(raw).is_some()
+            };
+            found.is_some() || past
         });
         found
     })?;

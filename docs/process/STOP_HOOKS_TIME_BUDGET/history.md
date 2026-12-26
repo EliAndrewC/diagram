@@ -204,3 +204,13 @@
 - **Measurements**: five runs at load 42: 0.127 to 0.269 s, 0.11 to 0.15 of them computing. A guard that slept one second first was red at
   1.210 s, and a program that decided nothing was red for leaving no row.
 - **Reopens**: the test under the second while live Stops of the same guard pass it for a reason its small world does not hold.
+
+## A Stop's processor time and memory (2026-12-26, S1909)
+
+- **Weighed**: the patterns made cheaper to build, or built for fewer lines. For the hold, an index of the lines or a kept state.
+- **Rejected**: patterns rewritten: what they match would change, and the word check alone takes nearly every build away.
+- **Taken**: under `stop_under_a_second`: a word check that asks for the verb; the awaiting batches kept by the log's growth; a `Phase` line
+  an hour old (`LATE_PHASE`, a GUESS) ends the search for a run's launch.
+- **Measurements**: the Stop's processor time fell from 0.36 to 0.20 s and its memory from 26.3 to 19.2 MB, medians by turns.
+  - `measurements/results/2026-12-26T15-10-00Z/` - the whole Stop by turns, and its parts alone, old, S1475's and new.
+- **Reopens**: the Stop's processor time past 0.4 s on the same world (a GUESS), or a promise that no word check let through.

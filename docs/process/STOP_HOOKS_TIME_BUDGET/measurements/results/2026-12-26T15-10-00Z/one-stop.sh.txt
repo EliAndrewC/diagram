@@ -1,0 +1,7 @@
+# standalone-s1909-stop.sh <world> <guard dir hash> : one Stop; prints wall user sys maxrss-KB, then its rows
+W=$1; G=$(ls -d $HOME/.cache/l7r-tools/good.$2* 2>/dev/null)/l7r-guard; [ $2 != new ] || G=/diagram/.git/l7r-tmp-kept/builders/standalone-s1909-bin/new
+rm -f $W/log/stop-timing.tsv
+cd $W/c && env -u L7R_LANE_AGENT -u CLAUDE_CODE_AGENT -u CLAUDE_CODE_CHILD_SESSION -u L7R_GATE_STARTED -u L7R_GATE_FRESH -u L7R_GATE_BUILD -u CLAUDE_JOB_DIR HOME=$W/log GUARD_LOG_DIR=$W/log L7R_EVENTS_DIR=$W/c/.git/l7r-events MEASURE_STATE_DIR=$W/log L7R_SELF_CHECK=1 POOL_IDLE_ROOT=$W/c POOL_IDLE_PROC=/proc \
+ /usr/bin/time -f "$2 wall %e user %U sys %S rssKB %M majflt %F exit %x" "$G" ${3:-Stop} < $W/in.json > $W/out.txt 2> $W/err.txt
+tail -1 $W/err.txt
+[ -z "$ROWS" ] || awk -F'\t' '$4>=0.01{print "   "$3,$4}' $W/log/stop-timing.tsv

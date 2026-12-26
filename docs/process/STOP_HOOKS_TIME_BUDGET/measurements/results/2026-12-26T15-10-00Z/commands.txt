@@ -1,0 +1,11 @@
+# 2026-12-26, 14:26Z to 15:15Z, 22 processors, load 45 to 60.
+# The world: a shared clone of /diagram as the coordinator's tree, its .git given copies of the lane's directory, the pool's and event logs and
+# the owed list; the coordinating session's transcript (377 MB) copied beside it with an empty directory of its name; the lane's hold standing
+# and the watchdog's lock held (flock).
+# whole-stop.txt: one-stop.sh.txt <world> <the tools' kept build>, /usr/bin/time's wall, user, system and largest resident size; a git
+# run's processor time is in it, the reading the Stop starts beside itself is not (timed apart, `--escalation prompt-reads`).
+# `new` was built with the guard's crates at opt-level 3; it lacks the bound on `Phase` lines, which came after it.
+# parts.txt: probe.rs.txt was a test module of rust/guard/run_state's finished_run_hooks, taken out again, l7r_lane, l7r_base, l7r_text and that
+# crate built at opt-level 3. Processor time is /proc/thread-self/schedstat's, the peak VmHWM's after a reset by /proc/self/clear_refs.
+make rust-test CRATE=rust/guard/run_state ONLY="s1909_probe"
+# launch-bytes.py.txt: the last two rows of parts.txt. The prompt-reads rows: `l7r-guard --escalation prompt-reads <world> <transcript>` under /usr/bin/time.

@@ -11,7 +11,12 @@ pub(crate) fn said(text: &str, words: &[&str]) -> bool {
         let mut runs = text.as_bytes().windows(w.len());
         runs.any(|r| r.eq_ignore_ascii_case(w.as_bytes()))
     };
-    words.iter().any(holds) || text.contains(['\u{17f}', '\u{212a}'])
+    words.iter().any(holds) || folds(text)
+}
+
+// Whether `text` holds one of the two letters beyond ASCII that `(?i)` folds onto an ASCII one.
+fn folds(text: &str) -> bool {
+    text.contains(['\u{17f}', '\u{212a}'])
 }
 
 // Whether `text` could open a list's item: a bullet or a digit first.
@@ -47,4 +52,22 @@ pub(crate) fn trigger(text: &str) -> bool {
 // Whether `text` holds `I'll` or `I will`.
 pub(crate) fn will(text: &str) -> bool {
     said(text, &["i'll", "i will"])
+}
+
+// Whether one of the `most` words after one of `heads` in `text` starts with one of `next`, whatever blanks stand between the words (all
+// given in lowercase ASCII, a head's own words one blank apart).
+pub(crate) fn follows(text: &str, heads: &[&str], most: usize, next: &[&str]) -> bool {
+    let words: Vec<&str> = text.split_whitespace().collect();
+    let one = words.join(" ").to_ascii_lowercase();
+    let near = |after: &str| {
+        let mut each = after.split(' ').skip(1).take(most);
+        each.any(|word| next.iter().any(|n| word.starts_with(n)))
+    };
+    let mut after = heads.iter().flat_map(|h| one.split(h).skip(1));
+    after.any(near) || folds(text)
+}
+
+// [`follows`] of `I'll` and `I will`, an `also` or a `then` between it and the word or not.
+pub(crate) fn will_do(text: &str, next: &[&str]) -> bool {
+    follows(text, &["i'll", "i will"], 2, next)
 }

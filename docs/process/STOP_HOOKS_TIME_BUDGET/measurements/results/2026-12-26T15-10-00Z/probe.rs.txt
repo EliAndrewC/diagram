@@ -1,0 +1,186 @@
+use std::collections::BTreeMap; use std::io::{self, Read, Seek, SeekFrom};
+use serde_json::Value; use l7r_lane::lane_log::{batches, lines_of, BatchState, REVIEW_FIELD}; use l7r_lane::lane_log::kept::lines_kept; use l7r_text::names::lane_dir; use l7r_base::state::field;
+use super::{LATE, SINCE_SLACK};
+const MOST_ASKED: usize = 8;
+use std::path::{Path, PathBuf};
+include!("/tmp/standalone-s1909-common.rs");
+fn old(logs: &Path, id: &str, since: std::time::SystemTime) -> bool {
+    use std::io::BufRead as _;
+    let needle = format!("\"bg\":\"{id}\"");
+    let mut files: Vec<(std::time::SystemTime, PathBuf)> = std::fs::read_dir(logs).unwrap().filter_map(Result::ok).map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|x| x == "jsonl")).map(|p| (p.metadata().unwrap().modified().unwrap(), p)).filter(|(a, _)| *a >= since).collect();
+    files.sort_unstable(); files.reverse();
+    files.into_iter().any(|(_, f)| std::io::BufReader::new(std::fs::File::open(f).unwrap()).lines().map_while(Result::ok).any(|l| l.contains(&needle) && l.contains("PostToolUse")))
+}
+#[test]
+fn s1909_probe() {
+    let names = ["nothing", "hold-new", "hold-mid", "hold-old", "launch-new-2", "launch-mid-2", "launch-old-2", "launch-new-60", "launch-mid-60", "launch-old-60", "launch-new-600", "launch-mid-600", "launch-old-600"];
+    let Some(n) = each("s1909_probe", &names) else { return };
+    let common = Path::new("/diagram/.git/l7r-tmp-kept/builders/standalone-s1909-w/c/.git");
+    let r = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
+    let now = l7r_os::iso::now();
+    if let Some(age) = n.strip_prefix("launch-") {
+        let (which, min) = age.split_once('-').unwrap();
+        let logs = Path::new("/diagram/.git/l7r-events");
+        let since = std::time::SystemTime::now() - std::time::Duration::from_secs(60 * min.parse::<u64>().unwrap());
+        if which == "mid" { one(&n, || mid_launch(logs, "bnosuchid", Some(since)).is_some()) } else if which == "new" { one(&n, || super::launch_of(logs, "bnosuchid", Some(since)).is_some()) } else { one(&n, || old(logs, "bnosuchid", since)) }
+    } else if n == "hold-new" {
+        one(&n, || (l7r_lane::lane_hold::standing_in(&r, now).is_some(), l7r_lane::lane_wake::owed::may_owe(common)));
+    } else if n == "hold-mid" {
+        one(&n, || (l7r_lane::lane_hold::standing_in(&r, now).is_some(), mid_owe(common)));
+    } else if n == "hold-old" {
+        one(&n, || { let s = l7r_lane::lane_hold::standing_in(&r, now).unwrap(); (s.waiting(), l7r_lane::lane_wake::owed::dispatch_owed_in(&r).is_some()) });
+    } else { one(&n, || ()) }
+}
+fn mid_lines_of(
+    mut from: impl Read + Seek,
+    chunk: u64,
+    most: u64,
+    visit: &mut dyn FnMut(&[u8]) -> bool,
+) -> io::Result<u64> {
+    let size = from.seek(SeekFrom::End(0))?;
+    let mut pos = size;
+    // the line whose start is not read yet, its last piece first
+    let mut held: Vec<Vec<u8>> = Vec::new();
+    while pos > 0 && size - pos < most {
+        let step = chunk.min(pos);
+        pos -= step;
+        from.seek(SeekFrom::Start(pos))?;
+        let mut piece = vec![0; usize::try_from(step).unwrap_or(0)];
+        from.read_exact(&mut piece)?;
+        while let Some(i) = memchr::memrchr(b'\n', &piece) {
+            held.push(piece[i + 1..].to_vec());
+            piece.truncate(i);
+            if given(&mut held, visit) {
+                return Ok(size - pos);
+            }
+        }
+        held.push(piece);
+    }
+    if pos == 0 {
+        given(&mut held, visit);
+    }
+    Ok(size - pos)
+}
+
+// The line `held` holds in pieces, joined, taken out of it and handed to `visit`: whether the reader has what it asks. An empty line is
+// not handed over.
+fn given(held: &mut Vec<Vec<u8>>, visit: &mut dyn FnMut(&[u8]) -> bool) -> bool {
+    held.reverse();
+    let line = held.concat();
+    held.clear();
+    !line.is_empty() && visit(&line)
+}
+
+fn mid_stamped(line: &str, floor: &str) -> bool {
+    let stamp = line.strip_prefix(r#"{"t":""#).and_then(|l| l.get(..19));
+    stamp.is_some_and(|s| s < floor.get(..19).unwrap_or(floor))
+}
+fn mid_launch(
+    logs: &Path,
+    id: &str,
+    since: Option<std::time::SystemTime>,
+) -> Option<(Option<String>, String)> {
+    let floor = since
+        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+        .map(|d| l7r_os::iso::utc(d.saturating_sub(LATE).as_secs()));
+    let since = since.map_or(std::time::UNIX_EPOCH, |t| t - SINCE_SLACK);
+    let needle = format!("\"bg\":\"{id}\"");
+    let mut files: Vec<(std::time::SystemTime, PathBuf)> = std::fs::read_dir(logs)
+        .into_iter()
+        .flatten()
+        .filter_map(Result::ok)
+        .map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|x| x == "jsonl"))
+        .map(|p| {
+            (
+                p.metadata()
+                    .and_then(|m| m.modified())
+                    .unwrap_or(std::time::UNIX_EPOCH),
+                p,
+            )
+        })
+        .filter(|(at, _)| *at >= since)
+        .collect();
+    files.sort_unstable();
+    files.reverse();
+    let row = files.into_iter().find_map(|(_, file)| {
+        let mut found = None;
+        let _ = mid_lines_of(std::fs::File::open(&file).unwrap(), 1 << 20, u64::MAX, &mut |raw| {
+            let line = String::from_utf8_lossy(raw);
+            if !line.contains(r#""ev":"PostToolUse""#) {
+                return false;
+            }
+            if line.contains(&needle) {
+                found = serde_json::from_str::<Value>(&line)
+                    .ok()
+                    .filter(|row| row["ev"] == "PostToolUse");
+            }
+            found.is_some() || floor.as_ref().is_some_and(|f| mid_stamped(&line, f))
+        });
+        found
+    })?;
+    let by = row.get("by").and_then(Value::as_str).map(str::to_owned);
+    Some((by, field(&row, "sid").to_owned()))
+}
+
+fn mid_owe(common: &Path) -> bool {
+    let log = l7r_lane::lane_log::write::path(common);
+    let mut asked: BTreeMap<String, Value> = BTreeMap::new();
+    for l in lines_kept(&log, common, &[&format!("\"{REVIEW_FIELD}\"")]) {
+        if l["event"] == "owed" && l[REVIEW_FIELD].is_string() {
+            asked.insert(l["batch"].as_str().unwrap_or_default().to_owned(), l);
+        }
+    }
+    let findings = lines_of(&lane_dir(common).join(l7r_lane::lane_wake::owed::FINDINGS));
+    asked.retain(|b, l| {
+        l["moved"] != true && !replied_in(&findings, b, l["fixup"].as_str())
+    });
+    if asked.is_empty() || asked.len() > MOST_ASKED {
+        return !asked.is_empty();
+    }
+    let ids: Vec<String> = asked.keys().map(|b| format!("\"{b}\"")).collect();
+    let text = l7r_base::kept_file::text_kept(&log, common, &["\"batch\""]);
+    let own: Vec<Value> = text
+        .lines()
+        .filter(|l| ids.iter().any(|b| l.contains(b.as_str())))
+        .filter_map(|l| serde_json::from_str(l).ok())
+        .collect();
+    batches(&own)
+        .iter()
+        .any(|b| b.state == BatchState::Reviewing)
+}
+
+fn replied_in(findings: &[Value], batch: &str, fixup: Option<&str>) -> bool {
+    let mut own = findings.iter().filter(|l| l["batch"] == batch);
+    match fixup {
+        Some(c) => {
+            own.any(|l| l["commit"] == c && (l["event"] == "fixed" || l["event"] == "voided"))
+        }
+        None => own.any(|l| l["event"] == "reviewed"),
+    }
+}
+
+fn status(k: &str) -> u64 {
+    std::fs::read_to_string("/proc/self/status").unwrap().lines().find(|l| l.starts_with(k)).unwrap().split_whitespace().nth(1).unwrap().parse().unwrap()
+}
+fn ran() -> u64 {
+    std::fs::read_to_string("/proc/thread-self/schedstat").unwrap().split(' ').next().unwrap().parse().unwrap()
+}
+// one reading in a process of its own: its wall and processor ms, and the KB its peak stands over what the process held before it
+fn one<T: std::fmt::Debug>(name: &str, f: impl FnOnce() -> T) {
+    std::fs::write("/proc/self/clear_refs", "5").unwrap();
+    let (rss, cpu, t) = (status("VmRSS"), ran(), std::time::Instant::now());
+    let r = f();
+    let (wall, used) = (t.elapsed().as_secs_f64() * 1e3, (ran() - cpu) as f64 / 1e6);
+    let said = format!("{name}\twall {wall:.1} ms\tcpu {used:.1} ms\tpeak +{} KB\t{r:?}\n", status("VmHWM").saturating_sub(rss));
+    use std::io::Write as _;
+    std::fs::OpenOptions::new().create(true).append(true).open("/tmp/standalone-s1909-probe.txt").unwrap().write_all(said.as_bytes()).unwrap();
+}
+fn each(test: &str, names: &[&str]) -> Option<String> {
+    if let Ok(n) = std::env::var("S1909") { return Some(n); }
+    for _ in 0..7 { for n in names {
+        assert!(std::process::Command::new(std::env::current_exe().unwrap()).args([test, "--test-threads=1"]).env("S1909", n).status().unwrap().success());
+    } }
+    None
+}

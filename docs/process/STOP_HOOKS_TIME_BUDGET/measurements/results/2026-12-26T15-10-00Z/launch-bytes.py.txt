@@ -1,0 +1,28 @@
+import glob,os,time
+now=time.time()
+def u(s): return time.strftime("%Y-%m-%dT%H:%M:%S",time.gmtime(s))
+for ago in (2,60,600):
+    born=now-60*ago; floor=u(born-600); pf=u(born-3600); tot=0; rows=[]; nl=0
+    for f in glob.glob("/diagram/.git/l7r-events/*.jsonl"):
+        if os.path.getmtime(f)<born-5: continue
+        n=0
+        for l in reversed(open(f,"rb").read().split(b"\n")):
+            n+=len(l)+1; nl+=1
+            if l.startswith(b'{"ev":"Phase"'):
+                i=l.find(b'"t":"')
+                if i>=0 and l[i+5:i+24].decode()<pf: break
+            elif l[:6]==b'{"t":"' and b'"ev":"PostToolUse"' in l and l[6:25].decode()<floor: break
+        tot+=n; rows.append((n,os.path.basename(f)))
+    print(ago,"min: files",len(rows),"MB",round(tot/1e6,2),"lines",nl,sorted(rows,reverse=True)[:3])
+# plain read of 40 MB of a cached log, 1 MB steps, looking for one newline a line by memchr-speed bytes.find of an absent id
+f="/diagram/.git/l7r-events/standalone-tasks.jsonl"
+for mb in (2,6,40):
+    c=[]
+    for _ in range(7):
+        t=time.process_time(); fd=open(f,"rb",buffering=0); fd.seek(-mb*1000000,2); k=0
+        while True:
+            b=fd.read(1<<20)
+            if not b: break
+            k+=b.count(b"\n"); b.find(b'"bg":"bnosuchid"')
+        c.append((time.process_time()-t)*1000)
+    print(mb,"MB read, its lines counted and the id sought:",round(sorted(c)[3],1),"ms")

@@ -947,3 +947,26 @@ fn each_branch_of_a_promise_passes_its_word_check() {
         &["no guarantee", "not a guarantee", "without guarantee"],
     );
 }
+
+// The word check of a promise's patterns names every verb the patterns do: a verb added to `verbs!` alone would never be read.
+#[test]
+fn each_verb_of_the_patterns_passes_the_word_check() {
+    let bids = super::ITEM_BIDS.on("- file").unwrap().as_str().to_owned();
+    let listed = bids.split("(?:file").nth(1).unwrap();
+    let mut depth = 0;
+    let named = listed
+        .chars()
+        .filter(|c| {
+            depth += i32::from(*c == '(') - i32::from(*c == ')');
+            *c == '|' && depth == 0
+        })
+        .count();
+    assert_eq!(named + 1, super::VERBS.len());
+    for verb in super::VERBS {
+        let item = match verb {
+            "bring" => "- I'll also bring it in line".to_owned(),
+            _ => format!("- I will  then {verb} it"),
+        };
+        assert!(super::ITEM_DOES.is_match(&item), "{item}");
+    }
+}

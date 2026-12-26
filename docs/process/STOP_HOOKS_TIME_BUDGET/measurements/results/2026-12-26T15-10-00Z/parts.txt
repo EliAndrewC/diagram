@@ -1,0 +1,30 @@
+# median of 7, a process a reading; new: this task's, mid: S1475's, old: before both; processor ms with least and most; peak over what the process held
+nothing          n=7 wall      0.0 ms  cpu      0.0 (0.0-0.0)  peak +   0.00 MB  ()
+hold-new         n=7 wall      1.3 ms  cpu      0.6 (0.4-1.5)  peak +   1.88 MB  (true, false)
+hold-mid         n=7 wall    180.6 ms  cpu     50.5 (32.5-56.6)  peak +   9.83 MB  (true, false)
+hold-old         n=7 wall    278.1 ms  cpu    168.6 (140.1-185.6)  peak +  69.10 MB  (1993, false)
+launch-new-2     n=7 wall      5.2 ms  cpu      4.3 (2.4-5.5)  peak +   2.25 MB  false
+launch-mid-2     n=7 wall    139.4 ms  cpu    108.2 (87.2-114.9)  peak +   4.02 MB  false
+launch-old-2     n=7 wall    695.2 ms  cpu    417.5 (337.1-522.9)  peak +   1.36 MB  false
+launch-new-60    n=7 wall     10.6 ms  cpu     10.1 (7.8-13.4)  peak +   3.27 MB  false
+launch-mid-60    n=7 wall    109.9 ms  cpu    104.0 (90.4-139.0)  peak +   4.05 MB  false
+launch-old-60    n=7 wall    572.5 ms  cpu    444.8 (393.9-540.1)  peak +   1.19 MB  false
+launch-new-600   n=7 wall     53.6 ms  cpu     48.5 (45.2-68.7)  peak +   3.29 MB  false
+launch-mid-600   n=7 wall    229.8 ms  cpu    206.0 (101.8-247.0)  peak +   4.16 MB  false
+launch-old-600   n=7 wall   2052.9 ms  cpu   1215.5 (984.4-1307.6)  peak +   1.78 MB  false
+# promise.rs turn() on this transcript: 110.8 ms of processor for 52,593 bytes; its three patterns alone to build: 42.0, 54.9 and 26.3 ms
+# the messages of the transcript that build a pattern, old check and new:
+lines 29342 messages 6607; messages that build DEFERRED old 721 new 121, STANDING old 1281 new 118; lines matching 84 13; matches lost []
+# what launch_of must look at, by a script over the live event logs at 15:25Z: the bytes of each log from its end to the line that ends the reading
+run begun 2 min ago: 4 logs, 1.45 MB, 2433 lines; 60 min: 5 logs, 6.35 MB, 11681 lines; 600 min: 14 logs, 42.83 MB, 73294 lines
+# a bare reading of the end of one log in steps of 1 MB, its lines counted and the id sought, in Python, processor ms, median of 7: 2 MB 3.2, 6 MB 9.3, 40 MB 65.9
+# the same comparison for the under-way patterns, over the same transcript: messages whose lines pass the new check, lines matching, the pattern's build
+[
+    "WORKING: messages building 409 lines matching 139 build 32.043925ms",
+    "REPORTS: messages building 101 lines matching 43 build 27.899025ms",
+    "LANDS: messages building 315 lines matching 261 build 2.797436ms",
+    "L_I_DO: messages building 1505 lines matching 1739 build 457.625µs",
+    "PRONOUN: messages building 2515 lines matching 25 build 3.912193ms",
+    "L_SENTENCE: messages building 6607 lines matching 22171 build 1.11881ms",
+]
+lost []

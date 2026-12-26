@@ -253,9 +253,9 @@ fn a_dispatch_before_the_owed_line_is_an_earlier_ask_s() {
     assert!(super::dispatched(&t, BUNDLE, SINCE));
 }
 
-// The cheap look says a dispatch may be owed wherever the whole reading names one, and says none for a batch that has moved on, one
-// whose runner dispatched its own agent, and one whose reply is recorded; a batch left under review behind a later one costs only the
-// whole reading, which answers none.
+// The cheap look says a dispatch may be owed wherever the whole reading names one, and says none for a batch that has moved on or is
+// formed again, one whose runner dispatched its own agent, and one whose reply is recorded; a line that moves nothing on, as `beside`,
+// leaves it owed. A batch left under review behind a later one costs only the whole reading, which answers none.
 // Asserts COORDINATOR_KEPT_AWAKE.owed_dispatch_stop.
 #[test]
 fn the_cheap_look_passes_every_dispatch_the_whole_reading_names() {
@@ -286,15 +286,36 @@ fn the_cheap_look_passes_every_dispatch_the_whole_reading_names() {
         both(&[one.to_vec(), vec![batch("464-2")]].concat()),
         (true, false)
     );
-    // too many unanswered to look each up: the whole reading is asked, though each has moved on
-    let many: Vec<String> = (0..9)
-        .flat_map(|i| {
-            let b = format!("465-{i}");
-            [batch(&b), review(&b), event(&b, "taken")]
-        })
-        .collect();
-    assert_eq!(both(&many), (true, false));
-    assert_eq!(both(&many[..24]), (false, false));
+    assert_eq!(
+        both(&[one.to_vec(), vec![event("464-1", "beside")]].concat()),
+        (true, true)
+    );
+    assert_eq!(
+        both(&[one.to_vec(), vec![batch("464-1")]].concat()),
+        (false, false)
+    );
     put(&lane.join(FINDINGS), &[event("464-1", "reviewed")]);
     assert_eq!(both(&one), (false, false));
+}
+
+// What awaits its review is kept by the log's growth: a second look reads the lines written since the first alone, and answers by them.
+// A look that parsed the whole log again would add its length to every Stop under a hold.
+// Asserts COORDINATOR_KEPT_AWAKE.owed_dispatch_stop.
+#[test]
+fn the_cheap_look_reads_only_what_the_log_gained() {
+    let d = TempDir::new("s1909-may-owe");
+    let common = d.path();
+    let lane = l7r_text::names::lane_dir(common);
+    std::fs::create_dir_all(&lane).unwrap();
+    let log = lane.join(l7r_text::names::LANE_LOG);
+    let owed = json!({"event": "owed", "batch": "464-1", "review": BUNDLE, "line": "l"});
+    put(&log, &[owed.to_string()]);
+    assert!(may_owe(common));
+    // the first line's bytes changed where no look reads them again: the kept answer stands
+    let taken = json!({"event": "taken", "batch": "464-1"}).to_string();
+    let first = owed.to_string().replace("owed", "gone");
+    put(&log, std::slice::from_ref(&first));
+    assert!(may_owe(common));
+    put(&log, &[first, taken]);
+    assert!(!may_owe(common));
 }

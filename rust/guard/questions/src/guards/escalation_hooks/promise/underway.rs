@@ -30,16 +30,38 @@ use l7r_os::session::Session;
 use l7r_text::regex::Lazy;
 use l7r_text::shape::shlex;
 
+// The verbs of work, without their `ing`, as [`WORKING`] and its word check read them.
+const WORK: [&str; 18] = [
+    "check",
+    "runn",
+    "investigat",
+    "look",
+    "work",
+    "do",
+    "measur",
+    "test",
+    "fix",
+    "build",
+    "writ",
+    "read",
+    "verify",
+    "review",
+    "digg",
+    "trac",
+    "compar",
+    "go",
+];
 // `I'm <a verb of work>` said of the present, the word of time before the verb, after it or before the `I`; `still` only before it
 // (`I'm running the old lane-wait, which still wakes on every ...` says it of another thing).
+// PROCESS: `COORDINATOR_KEPT_AWAKE.under_way_said_held`
 static WORKING: Lazy = Lazy::new(
     |t| {
-        said(t, &["i'm", "i am"])
-            && said(t, &["ing"])
-            && said(t, &["now", "currently", "still", "at the moment"])
+        // at most `right at the moment` between
+        said(t, &["now", "currently", "still", "at the moment"])
+            && words::follows(t, &["i'm", "i am"], 5, &WORK)
     },
     || {
-        let verb = r"(?:check|runn|investigat|look|work|do|measur|test|fix|build|writ|read|verify|review|digg|trac|compar|go)ing\b";
+        let verb = format!(r"(?:{})ing\b", WORK.join("|"));
         let now = r"\b(?:now|currently|still|at the moment)\b";
         let am = r"\bI(?:'m| am)\s+";
         re(&format!(
@@ -48,11 +70,16 @@ static WORKING: Lazy = Lazy::new(
     },
 );
 // `I'll report ... once <X>`, its trigger on either side, or `I ... and will report ... once <X>`.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.under_way_said_held`
 static REPORTS: Lazy = Lazy::new(
     |t| {
         words::trigger(t)
-            && said(t, &["i'll", "will"])
-            && said(t, &["report", "tell", "let", "update", "back", "follow"])
+            && words::follows(
+                t,
+                &["i'll", "will"],
+                3,
+                &["report", "tell", "let", "update", "get", "come", "follow"],
+            )
     },
     || {
         let says = r"(?:(?!not\b)\w+\s+){0,2}?(?:report|tell\s+you|let\s+you\s+know|update\s+you|(?:get|come)\s+back|follow\s+up)\b";

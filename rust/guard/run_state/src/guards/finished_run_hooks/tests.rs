@@ -760,6 +760,26 @@ fn a_log_is_read_back_only_to_the_run_s_beginning() {
     assert!(found(&row(599, "PostToolUse", "")));
     assert!(found(&row(5000, "PreToolUse", ",\"bg\":\"k1\"")));
     assert!(!found(&row(700, "PostToolUse", "")));
+    // a `Phase` line names its stamp after its step's times, and stops the reading only an hour back
+    let phase = |ago: u64| {
+        let (t0, t) = (l7r_os::iso::utc(secs - 9000), l7r_os::iso::utc(secs - ago));
+        format!("{{\"ev\":\"Phase\",\"t0\":\"{t0}\",\"t\":\"{t}\"}}\n")
+    };
+    assert!(found(&phase(3500)));
+    assert!(!found(&phase(3700)));
+    assert!(found("{\"ev\":\"Phase\"}\n{\"t\":\"2026\"}\n"));
+    // a line that is no text, an early one of another kind among them, is passed over; one naming the id that does not parse is no launch
+    std::fs::write(
+        dir.join("451-x.jsonl"),
+        [
+            launch.as_bytes(),
+            b"\xff\n{\"bg\":\"k1\"\n",
+            row(5000, "Stop", "").as_bytes(),
+        ]
+        .concat(),
+    )
+    .unwrap();
+    assert!(super::launch_of(dir.path(), "k1", Some(born)).is_some());
 }
 
 mod detached;

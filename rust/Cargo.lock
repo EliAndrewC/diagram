@@ -2300,6 +2300,7 @@ dependencies = [
  "l7r_set_down",
  "l7r_text",
  "l7r_tree_walk",
+ "memchr",
  "serde",
  "serde_json",
 ]

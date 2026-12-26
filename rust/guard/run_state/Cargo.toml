@@ -31,6 +31,8 @@ serde = "1"
 # `float_roundtrip`: the workspace's set (feature 449 T139, `rust/Cargo.toml`)
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 fancy-regex = "0.14"
+# an event log's lines searched as bytes (S1909); already built here as `l7r_base`'s dependency
+memchr = "2"
 
 # ONE FEATURE SET (feature 451 T325): `testkit` is named here on the os crate, so every test build has the one library
 # (`checks`' `guard_deps/feature_sets.rs`)

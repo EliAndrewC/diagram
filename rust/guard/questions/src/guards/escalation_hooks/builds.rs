@@ -207,9 +207,12 @@ const CHILD: &str = "L7R_QUESTIONS_BUILDS_OF";
 
 // Each final message and the patterns a Stop builds for it, by [`name`]: none for one that holds no trigger word, not even one that
 // says `I` or carries a figure; the ones its words reach for the others.
-const BUILDS: [(&str, &[&str]); 5] = [
+const BUILDS: [(&str, &[&str]); 7] = [
     ("The batch landed; the lane is quiet.", &[]),
     ("Both suites pass, 214 tests, and I read each red.", &[]),
+    // no bookkeeping verb after the `I'll`, and no `I won't` beside the `whenever`
+    ("I'll have the check-in ready when you're back.", &[]),
+    ("I've noted it; I'll be here, raise it whenever suits.", &[]),
     ("I'll tag it once that is in.", &["DEFERRED"]),
     (
         "It asks nothing.\n- a\n- b\nSay if it helps.",

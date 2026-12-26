@@ -41,24 +41,29 @@ pub fn lines_of(
         from.seek(SeekFrom::Start(pos))?;
         let mut piece = vec![0; usize::try_from(step).unwrap_or(0)];
         from.read_exact(&mut piece)?;
-        while let Some(i) = memchr::memrchr(b'\n', &piece) {
-            held.push(piece[i + 1..].to_vec());
-            piece.truncate(i);
-            if given(&mut held, visit) {
+        let mut end = piece.len();
+        while let Some(i) = memchr::memrchr(b'\n', &piece[..end]) {
+            if given(&mut held, &piece[i + 1..end], visit) {
                 return Ok(size - pos);
             }
+            end = i;
         }
+        piece.truncate(end);
         held.push(piece);
     }
     if pos == 0 {
-        given(&mut held, visit);
+        given(&mut held, &[], visit);
     }
     Ok(size - pos)
 }
 
-// The line `held` holds in pieces, joined, taken out of it and handed to `visit`: whether the reader has what it asks. An empty line is
-// not handed over.
-fn given(held: &mut Vec<Vec<u8>>, visit: &mut dyn FnMut(&[u8]) -> bool) -> bool {
+// The line that opens with `first` and goes on in `held`'s pieces, joined, taken out of it and handed to `visit`: whether the reader has
+// what it asks. An empty line is not handed over. One that lies whole in `first`, as nearly every line does, is handed over uncopied.
+fn given(held: &mut Vec<Vec<u8>>, first: &[u8], visit: &mut dyn FnMut(&[u8]) -> bool) -> bool {
+    if held.is_empty() {
+        return !first.is_empty() && visit(first);
+    }
+    held.push(first.to_vec());
     held.reverse();
     let line = held.concat();
     held.clear();

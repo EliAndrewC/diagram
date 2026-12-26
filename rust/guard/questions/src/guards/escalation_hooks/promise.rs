@@ -53,6 +53,12 @@ macro_rules! verbs {
         r"(?:file|tag|add|record|write(?!\s+(?:the\s+|that\s+|those\s+|its\s+)?(?:(?:ledger\s+)?rows?|task\s+list|tasks|plan)\b(?!\s+section))|note|update|document|amend|fix|log|raise|rename|remove|delete|bring(?=\s+(?:\S+\s+){1,5}?in(?:to)?\s+line\b))\b"
     };
 }
+// The first word of each verb of `verbs!`, for the word check: a pattern of theirs takes some 30 to 60 ms of processor to build, so none
+// is built for an `I'll` that names no such verb (`I'll have it ready when you're back`).
+const VERBS: [&str; 16] = [
+    "file", "tag", "add", "record", "write", "note", "update", "document", "amend", "fix", "log",
+    "raise", "rename", "remove", "delete", "bring",
+];
 // `I'll <a bookkeeping verb>`.
 const I_DO: &str = concat!(r"\bI(?:'ll| will)\s+(?:also\s+|then\s+)?", verbs!());
 // A heading that puts its list off with no `I'll` and no trigger word (`**Still to do:**` over `- File the T82 bundle gap.`).
@@ -66,7 +72,7 @@ const STANDS: &str =
     r"\b(?:from now on|starting now|going forward|from here on|in (?:the )?future|henceforth)\b";
 
 static DEFERRED: Lazy = Lazy::new(
-    |t| words::will(t) && words::trigger(t),
+    |t| words::will_do(t, &VERBS) && words::trigger(t),
     || {
         re(&format!(
             "(?i)(?:{I_DO}{GAP}{TRIGGER}|{TRIGGER}{GAP}{I_DO})"
@@ -87,7 +93,7 @@ static ON_THE_GM: Lazy = Lazy::new(
 );
 // A list item that opens `I'll <verb>`, deferred by its list's lead-in (`- I'll file the deadlock` under `**When it lands:**`).
 static ITEM_DOES: Lazy = Lazy::new(
-    |t| words::item(t) && words::will(t),
+    |t| words::item(t) && words::will_do(t, &VERBS),
     || re(&format!(r"(?i)^(?:[-*]|\d+[.)])\s+[*_]*{I_DO}")),
 );
 // A list item that opens with the bare verb (`- File the T82 bundle gap.`), read only under a to-do heading: under a trigger's
@@ -117,7 +123,8 @@ const CEASE: &str = concat!(
     r"|\bI\s+(?:won't|will\s+not)\b(?:(?![.!?;:](?:\s|$)).)*?\b(?:again|anymore|any\s+more|any\s+longer|ever)\b",
     r"(?!(?:(?![.!?;:](?:\s|$)).)*?\b(?:until|till|unless|before|while)\b)"
 );
-// Whether `text` could match [`STANDING`]: the session's `I` beside a word that stands, or a `won't` or `not` beside a word of repeating.
+// Whether `text` could match [`STANDING`], a branch of the pattern a line: the session's `I` beside a phrase that stands; `I'll ...
+// always`; `what I'll change`; `I'll` and what ceases or keeps to a behavior; `I won't` beside a word of repeating.
 fn could_stand(text: &str) -> bool {
     let stands = [
         "from now on",
@@ -126,16 +133,20 @@ fn could_stand(text: &str) -> bool {
         "from here on",
         "future",
         "henceforth",
-        "always",
-        "what i'll",
-        "what i will",
-        "stop",
-        "longer",
-        "never",
-        "sure",
     ];
-    let again = || said(text, &["won't", "not"]) && said(text, &["again", "more", "ever"]);
-    (said(text, &stands) || again()) && words::first_person(text)
+    let changes = || said(text, &["what i'll", "what i will"]);
+    let ceases = || {
+        words::will_do(text, &["stop", "never"])
+            || (words::will_do(text, &["no"]) && said(text, &["longer"]))
+            || (words::will_do(text, &["make", "be"]) && said(text, &["sure"]))
+    };
+    let wont = || words::will_do(text, &["not"]) || words::follows(text, &["i"], 1, &["won't"]);
+    let again = || said(text, &["again", "any", "ever"]) && wont();
+    (said(text, &stands) && words::first_person(text))
+        || (words::will(text) && said(text, &["always"]))
+        || changes()
+        || ceases()
+        || again()
 }
 // A command that files: a task or a feature.
 static FILING: Lazy = Lazy::new(
