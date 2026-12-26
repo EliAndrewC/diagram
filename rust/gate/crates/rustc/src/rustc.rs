@@ -419,30 +419,6 @@ fn owed_of<'a>(asked: &[(&'a PathBuf, Option<(Verdict, bool)>)]) -> Vec<&'a Path
         .collect()
 }
 
-// The caller's files: a file that lists, one path a line from the tree's root, the files of the task whose `make closing-checks` runs
-// this check, which are the tree's uncommitted files less those that only another task's edits name (`closing-checks.sh`). Where two
-// builders share a tree, a closing run would otherwise go red on the other's half-done files. Only that script sets it, so
-// `make static`, `make done` and a landing judge every crate.
-const CALLER: &str = "L7R_RUST_CALLER";
-
-// Is a red crate the caller's? It is where its key reads one of the caller's files: its own, one of a crate it builds from, one its
-// tests read or compile in, or for the dead check one of its family's. It is also where that cannot be told: no caller is named, the
-// listing is unreadable, or the check has no kept key.
-fn caller_reads(world: &World, cmd: &str, manifest: &Path, inputs: Option<&Kept>) -> bool {
-    let Some(listing) = world.root.opt(CALLER).filter(|v| !v.is_empty()) else {
-        return true;
-    };
-    // outside a repository the tree's ids are empty: no key can say what it reads
-    let (Ok(text), Some(kept)) = (
-        std::fs::read_to_string(listing),
-        inputs.filter(|k| !k.ids.is_empty()),
-    ) else {
-        return true;
-    };
-    let files: BTreeSet<String> = text.lines().map(str::to_owned).collect();
-    kept.reads_any(&world.root, cmd, manifest, &files)
-}
-
 // A green test run's line for its crate: the first binary's summary, or a filtered run's count. A filter that ran no test is made its
 // crate's failure (`only.rs`).
 fn test_line(only: &[String], cmd: &str, shown: &str, done: &mut Ran, stdout: &mut String) {
@@ -482,12 +458,11 @@ fn unread(world: &World, reads: Option<Reads>, found: &[PathBuf]) -> Option<Repl
     kept::readers_refused(&world.root, found)
 }
 
-// What a run has said so far, and its crates red, red on another task's files alone, and left to the coverage run after it.
+// What a run has said so far, and its crates red and left to the coverage run after it.
 struct Said {
     stdout: String,
     stderr: String,
     bad: usize,
-    apart: usize,
     left: usize,
 }
 
@@ -544,14 +519,12 @@ impl Said {
             return;
         }
         kept::after_red(world, cmd, manifest, inputs);
-        let said = if caller_reads(world, cmd, manifest, inputs) {
-            self.bad += 1;
-            format!("rust-checks: {cmd} FAILED on {shown}")
-        } else {
-            self.apart += 1;
-            format!("rust-checks: APART {cmd} red on {shown} - another task's: its {cmd} key reads none of this task's files ({CALLER}, 451 T86), so not counted")
-        };
-        let _ = writeln!(self.stderr, "{said}\n{}{}", done.stdout, done.stderr);
+        self.bad += 1;
+        let _ = writeln!(
+            self.stderr,
+            "rust-checks: {cmd} FAILED on {shown}\n{}{}",
+            done.stdout, done.stderr
+        );
     }
 }
 
@@ -654,7 +627,6 @@ fn finished(
         stdout,
         stderr: String::new(),
         bad: 0,
-        apart: 0,
         left: 0,
     };
     for (manifest, ask) in std::mem::take(&mut built.asked) {
@@ -684,16 +656,15 @@ fn finished(
             .unwrap_or_else(|| stepped(world, cmd, manifest, formatting_check, lane, inputs));
         said.ended(world, at, (verdict, done), (inputs, formatting_check));
     }
-    let counts = (part.found.len() - said.left, said.bad, said.apart);
+    let counts = (part.found.len() - said.left, said.bad);
     summed(world, cmd, counts, said.stdout, said.stderr)
 }
 
-// The run's closing lines: red with the fix where a counted crate failed, else the clean count, a crate red on another task's
-// files alone reported apart.
+// The run's closing lines: red with the fix where a crate failed, else the clean count.
 fn summed(
     world: &World,
     cmd: &str,
-    (found, bad, apart): (usize, usize, usize),
+    (found, bad): (usize, usize),
     mut stdout: String,
     mut stderr: String,
 ) -> Reply {
@@ -709,11 +680,7 @@ fn summed(
             code: 1,
         };
     }
-    let clean = found - apart;
-    let _ = match apart {
-        0 => writeln!(stdout, "rust-checks: {cmd} clean on {clean} crate(s)"),
-        _ => writeln!(stdout, "rust-checks: {cmd} clean on {clean} crate(s) of this task's; {apart} red on another task's files alone, reported apart"),
-    };
+    let _ = writeln!(stdout, "rust-checks: {cmd} clean on {found} crate(s)");
     stdout.push_str(&only::noted(world));
     Reply {
         stdout,

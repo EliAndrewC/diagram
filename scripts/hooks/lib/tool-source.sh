@@ -784,7 +784,7 @@ tools_crate_of() {
     arbiter|checks-close) c=arbiter ;;
     reviews|gm-review) c=reviews ;;
     claims|impl-check|tunables|research-backlog) c=claims ;;
-    tick|task-*|set-down|phase-read|builder-*|queue|queue-add|closing-split|own-split|pool-hold|pool-pause|pool-resume) c=task ;;
+    tick|task-*|set-down|phase-read|builder-*|queue|queue-add|own-split|pool-hold|pool-pause|pool-resume) c=task ;;
     land|backup-push) c=land ;;
     page-session|brief-load|coord|research-claims) c=pages ;;
     claim|patch) c=author ;;

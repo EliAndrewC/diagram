@@ -1,6 +1,5 @@
 // `l7r-gate own-split <root> <events dir> <feature> <tasks>` - a bundle's own uncommitted files, for `make verify T=<task(s)>`'s review
-// commit (`scripts/gates/review-tree.sh` step 2). Which task a file belongs to is read as the closing checks read it ([`claims`]), so the
-// rule has one copy.
+// commit (`scripts/gates/review-tree.sh` step 2). Which task a file belongs to is `claims.rs`'s rule.
 //
 // It prints a line a file:
 //
@@ -21,12 +20,13 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
-use std::path::Path;
 
 use l7r_records::features::archive::{plan_parts, tasks_parts};
 
-use crate::closing_split::{claims, dirty_of, now, read_clone, World};
 use crate::{reply, Reply};
+use claims::{claims, dirty_of, now, read_clone, World};
+
+mod claims;
 
 const USAGE: &str = "usage: l7r-gate own-split <root> <events dir> <feature> <tasks>\n";
 // The files that hold every task's sections, under the feature's `specs/` directory.
@@ -96,12 +96,7 @@ pub fn cli(args: &[String]) -> Reply {
     };
     let world = World {
         root,
-        common: Path::new(""),
         feature,
-        exported: "",
-        task: tasks,
-        pool: Vec::new(),
-        marks: Vec::new(),
         dirty: dirty_of(&status),
         log: &log,
         events,

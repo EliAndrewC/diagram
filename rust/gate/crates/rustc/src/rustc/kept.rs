@@ -338,7 +338,7 @@ pub(super) fn verdict_key_with(
 }
 
 // The files a check's key of a crate reads (the paths [`verdict_key_with`] hashes): the crate's inputs, the files its Rust files compile
-// in for a test or coverage key, and for the dead check its whole family. [`Kept::reads_any`] asks it of the caller's files.
+// in for a test or coverage key, and for the dead check its whole family. [`Kept::reads_any`] asks it of a fix-up's files.
 fn key_inputs<'a>(
     root: &Path,
     manifest: &Path,
@@ -709,8 +709,8 @@ impl Kept {
         }
     }
 
-    // Does `cmd`'s key of `manifest` read any of `files`? The kept key's own inputs ([`key_inputs`]), so a crate that builds on a
-    // caller's crate, or whose tests read a caller's file, is the caller's too.
+    // Does `cmd`'s key of `manifest` read any of `files`? The kept key's own inputs ([`key_inputs`]), so a crate that builds on
+    // one of theirs, or whose tests read one of them, reads them too.
     pub(super) fn reads_any(
         &self,
         root: &Path,

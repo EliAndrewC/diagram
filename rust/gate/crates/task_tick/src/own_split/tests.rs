@@ -1,12 +1,9 @@
 // `l7r-gate own-split`: a bundle's own uncommitted files, a file no task's line names, a sectioned file and another task's, from a world,
 // and its command line over a real repository.
 
-use std::path::Path;
-
 use l7r_gate_core::ci::fixtures::put;
 
-use super::{cli, split};
-use crate::closing_split::World;
+use super::{cli, split, World};
 use crate::tests::{held_repo, root_of};
 
 const NOW: &str = "2026-11-27T10:00:00Z";
@@ -50,12 +47,7 @@ fn the_bundle_s_own_files_are_named_apart_from_another_task_s_and_no_task_s() {
     .concat();
     let w = World {
         root: "/c",
-        common: Path::new(""),
         feature: "461",
-        exported: "",
-        task: "T1,T3",
-        pool: Vec::new(),
-        marks: Vec::new(),
         dirty: dirty.iter().map(|s| (*s).to_owned()).collect(),
         log: "",
         events: vec![
@@ -99,6 +91,10 @@ fn the_command_reads_the_clone_and_prints_its_split() {
         .replace(NOW, &crate::utc_text(crate::now_secs()))
         .replace("/c/", &format!("{top}/"));
     put(&events, "9001-x.jsonl", &line);
+    // a dot file and a file of another kind are no event log
+    let made = line.replace("mine.md", "made.md");
+    put(&events, ".9001-x.jsonl", &made);
+    put(&events, "9001-x.txt", &made);
     let ev = events.to_string_lossy().into_owned();
     let got = cli(&words(&[&top, &ev, "9001", "T5"]));
     assert_eq!(

@@ -10,9 +10,7 @@ use l7r_gate_core::Reply;
 use l7r_gate_task_add::{task_add, task_tag, task_withdraw};
 use l7r_gate_task_base::paperwork_tree;
 use l7r_gate_task_brief::{builder_brief, builder_done, builder_queue, feature_rank, pool_hold};
-use l7r_gate_task_tick::{
-    closing_split, own_split, phase_sources, set_down, task_start, task_unstart, tick,
-};
+use l7r_gate_task_tick::{own_split, phase_sources, set_down, task_start, task_unstart, tick};
 use l7r_gate_task_tree::builder_tree;
 
 // `l7r-gate <verb> <args>` for a task verb, from `cwd`; a verb no other arm names is `phase-read`.
@@ -22,7 +20,6 @@ pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
         "builder-brief" => builder_brief::cli(args, cwd),
         "builder-done" => builder_done::cli(args, cwd),
         "builder-tree" => builder_tree::cli(args, cwd),
-        "closing-split" => closing_split::cli(args),
         "own-split" => own_split::cli(args),
         // a paperwork dispatch's own tree, made off staging's tip and dropped when it reports
         "paperwork-tree" => paperwork_tree::cli(args, cwd),

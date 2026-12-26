@@ -16,6 +16,6 @@ A file's head comment says how it works and why. Under `src/`:
 | `task_unstart.rs` | `make task-unstart` |
 | `set_down.rs` | `make set-down` |
 | `phase_sources.rs`, `phase_sources/glob.rs` | `make phase-read`, and the old code held from a task that rebuilds it |
-| `closing_split.rs`, `own_split.rs` | which uncommitted files are the task's own, for `make verify` |
+| `own_split.rs`, `own_split/claims.rs` | which uncommitted files are the task's own, for `make verify` |
 
 Whether a plan section and its review are in order is the `plan` crate's question; `tick/refusal.rs` asks it.

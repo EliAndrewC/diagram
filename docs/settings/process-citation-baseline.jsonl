@@ -306,7 +306,6 @@
 {"file":"rust/guard/shared/src/guards/event_log_hooks/dispatches.rs","name":"TAIL","kind":"rust","init":"64 * 1024"}
 {"file":"rust/guard/shared/src/guards/event_log_hooks/fields.rs","name":"REPLY_WAIT","kind":"rust","init":"Duration::from_millis(1000)"}
 {"file":"rust/guard/shared/src/guards/event_log_hooks/fields.rs","name":"REPLY_POLL","kind":"rust","init":"Duration::from_millis(5)"}
-{"file":"rust/guard/shared/src/guards/event_log_hooks/reversal/index.rs","name":"store.SEQ","kind":"rust","init":"AtomicU64::new(0)"}
 {"file":"rust/guard/shared/src/guards/set_down_hooks.rs","name":"DAY_MICROS","kind":"rust","init":"86_400 * 1_000_000"}
 {"file":"rust/guard/shared/src/guards/set_down_hooks/builders.rs","name":"SPAN","kind":"rust","init":"200"}
 {"file":"rust/guard/shared/src/guards/set_down_hooks/idle.rs","name":"MONITOR_SECS","kind":"rust","init":"1_800"}

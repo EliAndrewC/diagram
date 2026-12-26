@@ -561,10 +561,6 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/knobs.txt",
-      "name": "rust/gate/crates/task_tick/src/closing_split.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/out/knobs.txt",
       "name": "rust/gate/crates/tree/src/stamp.rs"
     },
     {

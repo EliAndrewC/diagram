@@ -126,7 +126,7 @@ gate_program() {
     lane|lane-step) GATE_AREA=lane ;;
     land|tick|backup-push|meets-staging) GATE_AREA=land ;;
     task-start|task-unstart|task-withdraw|task-move|specs-move|task-add|task-tag|set-down|phase-read|open-tasks) GATE_AREA=task ;;
-    builder-tree|builder-brief|builder-done|queue|queue-add|builder-next|closing-split|own-split) GATE_AREA=task ;;
+    builder-tree|builder-brief|builder-done|queue|queue-add|builder-next|own-split) GATE_AREA=task ;;
     pool-hold|feature-rank|pool-pause|pool-resume|pool-run|prioritize|paperwork-tree) GATE_AREA=task ;;
     stamp|delta|ci|cohort|switches|github-token|plan|rust|push-gate|push-checks|lock|own-make|state) GATE_AREA=rest ;;
     coverage-exempt|content-ids|log|escape|json-field|record|registry|arbiter|checks-close|gm-review) GATE_AREA=rest ;;

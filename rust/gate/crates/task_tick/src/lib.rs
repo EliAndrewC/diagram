@@ -1,6 +1,5 @@
 // The tick, the starts and the wording-only check: see `Cargo.toml`.
 
-pub mod closing_split;
 pub mod own_split;
 pub mod phase_sources;
 mod plan_hold;

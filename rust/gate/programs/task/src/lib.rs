@@ -31,7 +31,6 @@ pub const VERBS: &[&str] = &[
     "queue",
     "queue-add",
     "builder-next",
-    "closing-split",
     "own-split",
     "pool-hold",
     "open-tasks",
