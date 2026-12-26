@@ -22,7 +22,8 @@ A make target that gets slower fails at its ceiling, and its baseline moves only
 - `finished_tasks_looked_at`: every four hours the lane's runner holds what the tasks finished since the last look took against what each
   one's change needed, by the logs they left, building nothing. The limits, `docs/settings/pace.json`, come from what the work should take.
   Promotion is held in the same look by the changes it carried, never by the length of a run: its compile minutes a change with Rust in it, and
-  how long a change waits from `staging` to `develop`, with the tasks landed an hour beside them. A
+  how long a change waits from `staging` to `develop`, with the tasks landed an hour beside them. So
+  are the crates whose tests take over twice their week's time, the machine's load taken out, by the logs of promotion's own runs. A
   figure past its limit goes to one reader, whose answer is a note in an open task, a new task put first, or a landing taken out by one. A Speed-up names the figure it is to lower as
   it is filed (`FIGURE=`, or `none:` and why); a day of looks after it closed, that reader is told where the figure has not fallen, and files it anew.
 - `turns_counted_in_two`: in that look the session's needless wakes and its right ones are counted apart and held to one limit together,

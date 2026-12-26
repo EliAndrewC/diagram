@@ -5,8 +5,8 @@
 // It builds nothing and starts no builder (the GM, 2026-12-26, of a standard change timed over and over: "That sounds really heavy ... we
 // might overfit to that same 4-line change"). It reads what is written down already: the log of finished tasks ([`finished`]), their commits
 // and the crates' manifests ([`crates`]), the build lines ([`lines`]) and the session's turns ([`turns`]). Each task's figures ([`figures`])
-// are held to the limits of `docs/settings/pace.json` ([`limits`]), and so are the turns and promotion's two ([`promotion`]), which are of no task
-// but of the whole look ([`whole`]).
+// are held to the limits of `docs/settings/pace.json` ([`limits`]), and so are the turns, promotion's two ([`promotion`])
+// and the crates whose tests grew slow ([`slower`]), which are of no task but of the whole look ([`whole`]).
 //
 // A look is a row of `l7r-lane/pace.jsonl`. Where a figure is past its limit the row names it, and a page for one reader is written ([`page`]);
 // the lane's runner (`lane_dispatch`'s `dispatch/run/pace.rs`) starts that reader, `.claude/agents/pace-look.md`, and hands its last message to
@@ -34,6 +34,7 @@ pub mod lines;
 pub mod mends;
 pub mod page;
 pub mod promotion;
+pub mod slower;
 pub mod turns;
 pub mod usual;
 
@@ -99,13 +100,20 @@ pub fn page_of(common: &Path, utc: &str) -> PathBuf {
 }
 
 // The figures of the whole look, which no task has.
-const WHOLE: [&str; 3] = [turns::NAME, promotion::COMPILE, promotion::WAIT];
+const WHOLE: [&str; 4] = [
+    turns::NAME,
+    promotion::COMPILE,
+    promotion::WAIT,
+    slower::NAME,
+];
 
 // The figure `name` of the whole look `row`, where it is one and the look has it.
 #[must_use]
 pub fn whole(row: &Value, name: &str) -> Option<f64> {
     if name == turns::NAME {
         row["turns"]["rate"].as_f64()
+    } else if name == slower::NAME {
+        row["tests"]["slower"].as_f64()
     } else {
         row["promotion"][name].as_f64()
     }
@@ -183,6 +191,7 @@ fn look(
     let talk = turns::read(&place.make, &place.tree, (&from.0, &from.1));
     let (promoted, gone) =
         promotion::read(&place.common, (&read, &closings), (since, now), &mut spent);
+    let tests = slower::read(&place.common, (since, now));
     let totals = totals(&tasks, limits);
     let worked = read.iter().any(|l| l.from >= since && l.in_pool());
     // each input is there, or quiet - read, with nothing in it for these hours -, or gone
@@ -201,10 +210,14 @@ fn look(
             "the tasks' commits (on staging, by the task files they closed or their subjects)",
             !tasks.is_empty() && tasks.iter().all(|t| t["commit"] == ""),
         ),
+        (
+            "promotion's test times (l7r-lane/attempts/check-*.log)",
+            tests.is_null() && promoted["code"].as_u64() > Some(0),
+        ),
     ];
     let lacks = lacks.iter().filter(|(_, l)| *l).map(|(n, _)| *n);
     let lacks: Vec<&str> = lacks.chain(gone).collect();
-    let mut row = json!({"utc": from.1, "since": from.0, "tasks": tasks, "totals": totals, "turns": talk, "promotion": promoted, "lacks": lacks});
+    let mut row = json!({"utc": from.1, "since": from.0, "tasks": tasks, "totals": totals, "turns": talk, "promotion": promoted, "tests": tests, "lacks": lacks});
     row["past"] = json!(past_in(&row, limits));
     Ok((row, spent))
 }

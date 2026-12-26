@@ -47,7 +47,7 @@
     "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
-    "docs/process/TARGET_TIME_RATCHETED/history.md",
+    "docs/process/TARGET_TIME_RATCHETED/history/01.md",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/why.md",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/refs.json",

@@ -70,6 +70,14 @@
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/slower.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/slower.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
       "file": "rust/gate/crates/pace/src/pace/turns.rs",
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.turns_counted_in_two"
     },
@@ -185,7 +193,9 @@
     "rust/gate/crates/pace/src/pace/mends.rs",
     "rust/gate/crates/pace/src/pace/page.rs",
     "rust/gate/crates/pace/src/pace/promotion.rs",
+    "rust/gate/crates/pace/src/pace/slower.rs",
     "rust/gate/crates/pace/src/pace/tests.rs",
+    "rust/gate/crates/pace/src/pace/tests/slower_tests.rs",
     "rust/gate/crates/pace/src/pace/turns.rs",
     "rust/gate/crates/pace/src/pace/usual.rs",
     "rust/gate/crates/task_add/src/task_add/figure.rs",
@@ -208,27 +218,11 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "docs/process/STALE_TERMS_SEARCHED"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "docs/process/efficiency-tooling.md"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "docs/process/performance-checklist.md"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "docs/settings/ratchets.json"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S90"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S968"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -284,27 +278,7 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "449 T70"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "449 T75"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "449 T78"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "481 T12"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "516 T42"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "516 T84"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -312,18 +286,74 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "526 T68"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "526 T71"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "527 T53"
     },
     {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/01.md",
+      "name": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/01.md",
+      "name": "docs/process/STALE_TERMS_SEARCHED"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/01.md",
+      "name": "docs/process/efficiency-tooling.md"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/01.md",
+      "name": "docs/process/performance-checklist.md"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/01.md",
+      "name": "docs/settings/ratchets.json"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/01.md",
+      "name": "444 T39"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/01.md",
+      "name": "449 T70"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/01.md",
+      "name": "449 T75"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/01.md",
+      "name": "449 T78"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/01.md",
+      "name": "481 T12"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/01.md",
+      "name": "516 T42"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/01.md",
+      "name": "516 T84"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/01.md",
+      "name": "526 T51"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/01.md",
+      "name": "526 T68"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/01.md",
+      "name": "526 T71"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/01.md",
+      "name": "527 T53"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/01.md",
       "name": "527 T59"
     },
     {
@@ -349,6 +379,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
       "name": "rust/gate/crates/tree/src/measure/ratchet.rs"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "S968"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
@@ -501,12 +535,20 @@
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/slower.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
       "file": "rust/gate/crates/pace/src/pace/tests.rs",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
       "file": "rust/gate/crates/pace/src/pace/tests.rs",
       "rule": "TARGET_TIME_RATCHETED.turns_counted_in_two"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/tests/slower_tests.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
       "file": "rust/gate/crates/pace/src/pace/turns.rs",

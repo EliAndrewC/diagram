@@ -106,5 +106,12 @@
     "needs": "about 5",
     "limit": 15,
     "reason": "a change meets a run half done and then has its own, and a run takes 3.3 minutes at the median (measured 2026-12-26, 480 runs, S1957); three times that lets a red run and the search after it pass (a GUESS)"
+  },
+  {
+    "name": "crates-tests-slower",
+    "says": "Crates whose whole tests, in the fastest of promotion's runs of these hours and with the machine's load taken out, took over twice their median of the week before and 60 seconds or more",
+    "needs": "none",
+    "limit": 0,
+    "reason": "no crate's tests need double in a week. The two bars are S968's (GUESSES), replayed over the 132 looks of 2026-12-02 to 2026-12-26: they name the reviews crate (9.8 s to 484.5 s) at each of 15 looks from the day it began, and another crate at 3 (measured 2026-12-26, promotion's kept logs)"
   }
 ]

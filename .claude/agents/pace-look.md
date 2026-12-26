@@ -38,6 +38,10 @@ already, so a longer run that carried more is not on the page. In question 1, re
 `run`, `eject` and `moved` of `/diagram/.git/l7r-lane/lane.jsonl` for their hours; in question 2, ask whether one red run or one crate held most of it.
 Few changes with Rust in them make a change dear with nothing wrong: say so as a chance where the minutes themselves did not rise.
 
+One is of the crates' tests: `crates-tests-slower` counts those whose tests take over twice their week's time. Ask of each the page marks SLOWER which
+landing began it (question 4, over that crate's files) and which test holds the time: the page names the slowest where the run did, else
+`l7r-lane/attempts/check-*.log`. A test that waits in real time is the cause to file, and so is work repeated for every test.
+
 A figure that worsens down the line is first divided by what came in: a longer promotion that holds more changes is no finding. Call no change
 good for one stage before you have looked at the whole way, from a task's start to `develop`, and at the finished tasks an hour, which the page gives beside
 promotion's figures. Never answer one of those with builders made slower or fewer changes let through.

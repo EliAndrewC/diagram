@@ -12,7 +12,12 @@ use super::figures::{
     AFTER_RED, EACH, IDLE, KNOWN, MOVED, OPTIMIZED, PAPER, REDS, TOOLS, TURNS, TWICE, WAIT,
 };
 use super::promotion::{COMPILE, WAIT as TO_DEVELOP};
-use super::{cli, finished, git, keep, limits, line, lines, page_of, rows, run, turns, Place};
+use super::{
+    cli, finished, git, keep, limits, line, lines, page_of, rows, run, slower, turns, Place,
+};
+
+mod slower_tests;
+use slower_tests::{attempt, tested};
 
 struct World {
     t: TempDir,
@@ -36,6 +41,7 @@ const LIMITS: &[(&str, f64)] = &[
     (turns::NAME, 2.0),
     (COMPILE, 1.4),
     (TO_DEVELOP, 15.0),
+    (slower::NAME, 0.0),
 ];
 
 fn time(utc: &str) -> f64 {
@@ -944,6 +950,7 @@ fn promotion_is_judged_by_the_changes_it_carried_and_not_by_its_length() {
     w.lane(at, "revert", &json!({"reverted": bad, "to": back}));
     w.lane(at, "run", &json!({"moved": false}));
     w.moves("2026-12-26T09:10:00Z", &first, &back);
+    attempt(&w, "check-1", at, &[tested("guard", 1.0)]);
     let units = json!({"units": [text], "make": "check-tier", "t0": "2026-12-26T09:01:00.000Z", "t1": "2026-12-26T09:07:00.000Z"});
     w.line(("", "check"), "build", 0, &units);
     // two still wait, one landed after the look

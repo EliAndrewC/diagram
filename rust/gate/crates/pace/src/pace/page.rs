@@ -11,7 +11,7 @@ use serde_json::Value;
 use super::answers::is_id;
 use super::figures::{Of, Spent, EACH};
 use super::limits::Limit;
-use super::{git, mends, promotion, turns};
+use super::{git, mends, promotion, slower, turns};
 
 // The tasks, and the crates, named under a figure, the most first; how many more there are is said.
 // PROCESS: GUESS
@@ -146,6 +146,7 @@ fn figure(common: &Path, seen: (&Value, &Spent), l: &Limit, before: &[Value]) ->
     out += &match name {
         turns::NAME => of_turns(&row["turns"]),
         promotion::COMPILE | promotion::WAIT => of_promotion(seen, name, before),
+        slower::NAME => slower::page(&row["tests"]),
         _ => of_tasks(seen, name),
     };
     let then = |r: &Value| mends::of(r, name).map(|(sum, n)| format!("{:.1}", sum / n));
@@ -159,6 +160,7 @@ fn figure(common: &Path, seen: (&Value, &Spent), l: &Limit, before: &[Value]) ->
         turns::NAME => "An hour",
         promotion::COMPILE | promotion::WAIT => "A change",
         EACH => "A task, over those that have it",
+        slower::NAME => "A look",
         _ => "A task, over all that finished",
     };
     let was = if was.is_empty() {
