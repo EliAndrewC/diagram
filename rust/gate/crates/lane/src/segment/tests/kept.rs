@@ -30,7 +30,8 @@ fn keep(root: &Path, text: &str, age: Duration) {
         .unwrap();
 }
 
-// A stand-in for this binary: its refresh writes `line` as the kept line and adds a line to a mark, one a run.
+// A stand-in for this binary: its refresh writes `line` as the kept line, adds a line to `ran`, one a run, and lays `refreshed` last. A wait
+// is for `refreshed`, never `ran`: the shell makes `ran` before it writes the line there, so a reader can find it empty.
 fn refresher(dir: &Path, root: &Path, line: &str) -> std::path::PathBuf {
     let exe = dir.join("l7r-gate");
     let kept = kept_file(root);
@@ -38,7 +39,7 @@ fn refresher(dir: &Path, root: &Path, line: &str) -> std::path::PathBuf {
     l7r_gate_core::write_executable(
         &exe,
         &format!(
-            "#!/bin/sh\n[ \"$*\" = 'lane segment --refresh' ] || exit 9\nprintf '{line}\\n' > '{}'\necho ran >> '{}/ran'\n",
+            "#!/bin/sh\n[ \"$*\" = 'lane segment --refresh' ] || exit 9\nprintf '{line}\\n' > '{0}'\necho ran >> '{1}/ran'\ntouch '{1}/refreshed'\n",
             kept.display(),
             dir.display()
         ),
@@ -97,11 +98,13 @@ fn a_fresh_line_is_shown_with_no_refresh_and_an_older_one_at_once_with_one_besid
     assert_eq!(ask(&["segment", "--cached"], root).stdout, "old\n");
     keep(root, "old\n", Duration::from_secs(30));
     assert_eq!(kept::cached(root, &exe, Instant::now()).stdout, "old\n");
-    let ran = bin.path().join("ran");
-    assert!(appears(&ran));
+    assert!(appears(&bin.path().join("refreshed")));
     assert_eq!(std::fs::read_to_string(kept_file(root)).unwrap(), "new\n");
     // the older line's refresh alone: a fresh one's, started before it, would have left its own line here
-    assert_eq!(std::fs::read_to_string(&ran).unwrap(), "ran\n");
+    assert_eq!(
+        std::fs::read_to_string(bin.path().join("ran")).unwrap(),
+        "ran\n"
+    );
 }
 
 // Asserts STATUS_SEGMENT_KEPT.waits_when_empty.
