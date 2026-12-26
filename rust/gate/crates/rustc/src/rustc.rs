@@ -50,6 +50,7 @@ mod shared;
 mod side;
 mod slot;
 mod stale;
+mod standing;
 mod start;
 mod target_lock;
 mod times;
@@ -570,9 +571,12 @@ fn answer_wide(
     let inputs = inputs.as_ref();
     // under `--own`, only the crates whose own files changed, not those built on them (`changed.rs`)
     let found = match changed::pick(world, cmd, inputs, found) {
-        Ok((picked, line)) => {
-            stdout.push_str(&line);
-            picked
+        Ok(picked) => {
+            stdout.push_str(&picked.line);
+            // a crate tested only for a file it reads is tried on the program that stands (`standing.rs`)
+            let (left, said) = standing::passed(world, picked.found, &picked.reading, inputs);
+            stdout.push_str(&said);
+            left
         }
         Err(why) => {
             return Reply {

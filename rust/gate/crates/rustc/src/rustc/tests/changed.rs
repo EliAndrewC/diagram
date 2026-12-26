@@ -105,12 +105,12 @@ fn a_declared_read_a_workspace_manifest_and_an_uncommitted_file_each_pick_their_
     std::fs::write(root.join("scripts/x.sh"), "two\n").unwrap();
     assert_eq!(answer(&world, "test", &[], false).code, 0);
     assert_eq!(ran(&world, 0), ["b"]);
-    // an untracked file of a's own: a too (b's green on this tree stands)
+    // an untracked file of a's own: a too, and b, whose read is still moved, on the program that stands (`standing.rs`)
     std::fs::write(root.join("rust/a/src/new.rs"), "pub fn new() {}\n").unwrap();
     let before = calls(&world).len();
     let done = answer(&world, "test", &[], false);
     assert!(done.stdout.contains(": 2 of 2 crate(s)"), "{}", done.stdout);
-    assert_eq!(ran(&world, before), ["a"]);
+    assert_eq!(ran(&world, before), ["a", "b"]);
     // the workspace's lockfile is every crate's own input
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "more"]);

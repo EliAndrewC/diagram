@@ -9,13 +9,14 @@ use std::path::Path;
 use super::super::phase;
 use super::{kept_path, Kept, World};
 
-// Every kept file a test run or a coverage run stands on: the crate's by its key, its binaries', and a filtered run's.
-const GREENS: [&str; 8] = [
+// Every kept file a test run or a coverage run stands on: the crate's by its key, its binaries', its programs that stand, and a filtered run's.
+const GREENS: [&str; 9] = [
     "test",
     "test-counters",
     "cover",
     "binary",
     "whole-binary",
+    super::program::PROGRAM,
     "cover-binary",
     "part",
     "parted",

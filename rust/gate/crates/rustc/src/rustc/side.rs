@@ -19,10 +19,14 @@ use super::kept::Verdict;
 use super::once::{self, Built, Part};
 use super::{again, alive, family, leak_checked, own, run_seen, tests_tmp, Ran, World};
 
-// One owed crate's built test binaries and its tree-reading tests (`Verdict`'s `exes` and `readers`).
-type Binaries<'a> = (&'a [String], &'a [String]);
-// A crate's test run as the workers are given it: its manifest, and what `Binaries` borrows.
-type Job = (PathBuf, Vec<String>, Vec<String>);
+// A crate's test run as the workers are given it: its manifest, its built test binaries and its tree-reading tests (`Verdict`'s `exes`
+// and `readers`), and whether the binaries are those that stand from an earlier run and may be old (`standing.rs`).
+pub(super) struct Job {
+    pub(super) manifest: PathBuf,
+    pub(super) exes: Vec<String>,
+    pub(super) readers: Vec<String>,
+    pub(super) standing: bool,
+}
 // What `family_by_family` gives: the tests' part, its runs with it, and the part compiled beside it, where there is one.
 type Tested<'a> = (Built<'a>, Option<Built<'a>>);
 
@@ -42,31 +46,48 @@ pub(super) fn tests_beside<T>(
     count: usize,
     go: impl FnOnce(&dyn Fn(&[(&PathBuf, Option<(Verdict, bool)>)])) -> T,
 ) -> (T, BTreeMap<PathBuf, Ran>) {
+    beside(world, count, |start| {
+        go(&|asked| {
+            for (manifest, ask) in asked {
+                if let Some((verdict, false)) = ask {
+                    if !verdict.exes.is_empty() {
+                        start(Job {
+                            manifest: (*manifest).clone(),
+                            exes: verdict.exes.clone(),
+                            readers: verdict.readers.clone(),
+                            standing: false,
+                        });
+                    }
+                }
+            }
+        })
+    })
+}
+
+// The test runs `go` starts, by manifest, as [`tests_beside`] says.
+pub(super) fn beside<T>(
+    world: &World,
+    count: usize,
+    go: impl FnOnce(&dyn Fn(Job)) -> T,
+) -> (T, BTreeMap<PathBuf, Ran>) {
     let (jobs, queue) = mpsc::channel::<Job>();
     let queue = Mutex::new(queue.into_iter());
     let done = Mutex::new(BTreeMap::new());
     let went = std::thread::scope(|s| {
         for _ in 0..side_by_side(count) {
             s.spawn(|| {
-                while let Some((manifest, exes, readers)) = next(&queue) {
-                    let ran = run_built(world, &manifest, (&exes, &readers));
+                while let Some(job) = next(&queue) {
+                    let ran = run_built(world, &job);
                     done.lock()
                         .unwrap_or_else(PoisonError::into_inner)
-                        .insert(manifest, ran);
+                        .insert(job.manifest, ran);
                 }
             });
         }
         // moved in, so it is dropped when `go` ends or panics: the workers stop at the queue's end
         let jobs = jobs;
-        go(&|asked| {
-            for (manifest, ask) in asked {
-                if let Some((verdict, false)) = ask {
-                    if !verdict.exes.is_empty() {
-                        let (exes, readers) = (verdict.exes.clone(), verdict.readers.clone());
-                        let _ = jobs.send(((*manifest).clone(), exes, readers));
-                    }
-                }
-            }
+        go(&|job| {
+            let _ = jobs.send(job);
         })
     });
     let done = done.into_inner().unwrap_or_else(PoisonError::into_inner);
@@ -117,7 +138,10 @@ pub(super) fn family_by_family<'a>(
 // crate's run. In promotion a program's failed tests are run again at once (`again.rs`), and the crate's later programs run whatever
 // comes of it, so that no batch goes on with a program of its own never run.
 // PROCESS: CODE_COMMENT_SAYS_WHY.no_doctest
-fn run_built(world: &World, manifest: &Path, (exes, readers): Binaries) -> Ran {
+fn run_built(world: &World, job: &Job) -> Ran {
+    let (manifest, exes, readers) = (job.manifest.as_path(), &job.exes, &job.readers);
+    // a red of a program that may be old is no failure yet: its tests are not run again, nor is its output kept
+    let again = again::asked(world) && !job.standing;
     let dir = manifest.parent().unwrap_or(Path::new("."));
     let began = std::time::SystemTime::now();
     // each binary watched: a run past its bound is recorded while alive, and the first record is named on the line (`alive.rs`)
@@ -169,7 +193,7 @@ fn run_built(world: &World, manifest: &Path, (exes, readers): Binaries) -> Ran {
             };
             // what a program of promotion's leaves is its own failure's or its own red, told apart from the next program's
             let mut got = None;
-            let mut ran = if again::asked(world) {
+            let mut ran = if again {
                 leak_checked(&world.tmpfs, manifest, |tmp| {
                     let (ran, past) = program(tmp, &words);
                     got = past;
@@ -182,13 +206,15 @@ fn run_built(world: &World, manifest: &Path, (exes, readers): Binaries) -> Ran {
             };
             let (stdout, tests) = alive::split(&ran.stdout);
             ran.stdout = stdout;
-            let ran = again::once(world, manifest, ran, |names| {
-                let mut ran = leak_checked(&world.tmpfs, manifest, |tmp| {
-                    program(tmp, &[&own(&alive::TIMES)[..], names].concat()).0
+            if again {
+                ran = again::once(world, manifest, ran, |names| {
+                    let mut ran = leak_checked(&world.tmpfs, manifest, |tmp| {
+                        program(tmp, &[&own(&alive::TIMES)[..], names].concat()).0
+                    });
+                    ran.stdout = alive::split(&ran.stdout).0;
+                    ran
                 });
-                ran.stdout = alive::split(&ran.stdout).0;
-                ran
-            });
+            }
             all.stderr.push_str(&ran.stderr);
             // a run past its bound names its slowest tests in full after its `SLOW` line
             if let Some(at) = &got {
@@ -199,7 +225,7 @@ fn run_built(world: &World, manifest: &Path, (exes, readers): Binaries) -> Ran {
             all.stdout.push_str(&ran.stdout);
             if ran.code != 0 {
                 all.code = ran.code;
-                if !again::asked(world) {
+                if !again {
                     return all;
                 }
             }
@@ -207,10 +233,13 @@ fn run_built(world: &World, manifest: &Path, (exes, readers): Binaries) -> Ran {
         all
     });
     // a red run's output kept and named (`failed.rs`)
-    let failed = super::failed::keep(world, manifest, &mut ran);
+    let old = job.standing && ran.code != 0;
+    let failed = (!old)
+        .then(|| super::failed::keep(world, manifest, &mut ran))
+        .flatten();
     super::phase::wrote_alive(
         world,
-        "test",
+        if old { "test-standing" } else { "test" },
         &[manifest],
         (began, ran.code),
         (caught.as_deref(), failed.as_deref()),

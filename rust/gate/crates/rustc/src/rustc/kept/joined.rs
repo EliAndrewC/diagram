@@ -165,6 +165,7 @@ impl Verdict {
             left: false,
             whole: readers::Whole::default(),
             readers: Vec::new(),
+            program: None,
         };
         let (Some(k), Some(key), false) = (k, verdict.key.as_deref(), world.no_reuse) else {
             return (verdict, Some(false));

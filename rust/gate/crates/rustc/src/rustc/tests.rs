@@ -73,6 +73,7 @@ mod side;
 mod slot;
 mod specs;
 mod stale;
+mod standing;
 mod start;
 mod stay;
 mod stood;

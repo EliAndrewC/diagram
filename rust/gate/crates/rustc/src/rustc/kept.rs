@@ -22,6 +22,7 @@ mod forget;
 pub(super) mod joined;
 pub(super) mod outside;
 pub(super) mod part;
+pub(super) mod program;
 mod reach;
 mod readers;
 mod run_key;
@@ -770,6 +771,8 @@ pub(super) struct Verdict {
     whole: readers::Whole,
     // The readers to run alone: the binaries passed whole and only the declared reads moved since. None runs the whole crate.
     pub(super) readers: Vec<String>,
+    // What a green whole run writes of its programs, for promotion to run them unbuilt (`kept/program.rs`).
+    program: program::Record,
 }
 
 impl Verdict {
@@ -790,6 +793,9 @@ impl Verdict {
         let named = binary_key(world, cmd, manifest, k, &verdict.told, &mut verdict.built);
         if let Some((binary, whole, exes)) = named {
             verdict.binary = Some(binary);
+            verdict.program = (cmd == "test")
+                .then(|| program::record(world, manifest, k, &exes))
+                .flatten();
             verdict.exes = exes;
             (verdict.whole, verdict.readers) = readers::Whole::ask(&k.git_dir, manifest, whole);
         }
@@ -804,6 +810,7 @@ impl Verdict {
             verdict.stood = time_of(line);
             let (at, kept) = (verdict.at.as_deref(), verdict.kept.clone());
             keep_line(at, kept, verdict.key.clone(), verdict.stood);
+            program::keep(verdict.program.take());
             return (verdict, true);
         }
         (verdict, false)
@@ -853,6 +860,7 @@ impl Verdict {
             Some(now()),
         );
         self.whole.keep();
+        program::keep(self.program);
     }
 }
 

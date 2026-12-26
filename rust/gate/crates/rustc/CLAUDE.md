@@ -12,6 +12,7 @@
 | `rustc/kept.rs`, `kept/` | a check that ran again though nothing moved, or did not run when it should: the keys of a kept result (`kept/readers.rs` the tests that read the tree, `kept/run_key.rs` a built binary's, `kept/code.rs` a file less its comments) |
 | `rustc/kept/same_code.rs` | a change of comments that a builder's tree compiles, a checkout away and back that any other tree compiles for, or a program in either that is not its sources' |
 | `rustc/changed.rs`, `reaching.rs`, `kept/reach.rs`, `only.rs` | which crates or tests a change makes run: a changed crate's own (`changed/shift.rs`: what a change of the workspace's manifest or lock reaches), the tests that reach the change, a filter by hand |
+| `rustc/standing.rs`, `kept/program.rs` | a promotion's crate tested without a build, only a file its tests read having moved; when its last program stands |
 | `rustc/comments.rs`, `light.rs` | a change of comments alone, which compiles nothing; a light tree, where nothing may |
 | `rustc/start.rs` | the commit a tree's change is read from |
 | `rustc/lint.rs`, `lint/` | the lint's passes; `make lint-fix` and what it rewrites (`fix.rs`, `rewrite.rs`, `joined.rs`); several at once (`wide.rs`) |

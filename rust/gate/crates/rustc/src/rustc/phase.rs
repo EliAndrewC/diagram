@@ -9,6 +9,8 @@
 // - `link-heal`: a test build whose link was healed (`stale.rs`), its drop and its second build. It lies inside its `build` line's span
 //   and is booked to no category, so its seconds stay the build's and its lines are there to count.
 // - `slot-tell`: a build's telling (`kept/alone.rs`), a wide one's `wide` field its reasons. Booked to no category.
+// - `test-standing`: a red run of a crate's tests on a program that may be old (`standing.rs`), the crate then built and tested. Booked
+//   to no category, and charged to no change.
 // - `slot-small`: a build that took the small lane (`slot.rs`), its span its wait for the lane, its code 2 where the lane was held and
 //   it took a free wide slot instead. Booked to no category.
 //

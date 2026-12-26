@@ -113,3 +113,14 @@
   there. The GM asked that a finished setting go (503's FR-023).
 - **Rejected**: `full` kept beside it, the default, which kept only what the kind of red keeps.
 - **Reopens**: a red at a later gate in a crate or suite that a second run had kept.
+
+## Promotion compiles no crate for a file its tests read (2026-12-26, S1943)
+
+- **Weighed**: a crate built because a file its tests read had moved, or its reading tests run on the test program that stands.
+- **Taken**: the second, in `tree_readers_apart`. Of the 4,640 crates promotion's builds tested in two days, 2,188 had no source of their
+  own moved, and they took 27 to 31% of the compiling, at most 200 minutes a day
+  (`specs/open/standalone-tasks/measurements/2026-12-26/standalone-s1934-tier-builds/results.md`).
+- **Rejected**: their green kept as the crate's. The program may be behind in a crate below, and a kept green would hide that later.
+- **Rejected**: `readers` named for the two programs that declare the whole tree: each has one test, so naming it runs no less.
+- **Reopens**: a red at the landing's gate in a test that promotion had passed on a standing program, in more than 1 of the last 50 landed
+  batches (a GUESS), or a day in which more than a tenth of such runs go red and are built after all (a GUESS; the `test-standing` lines).

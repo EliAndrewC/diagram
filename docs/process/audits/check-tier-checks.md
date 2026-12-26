@@ -95,5 +95,5 @@ empty builds coming to a minute of a landing.
 718 changes with Rust in them, so 3.6 and 2.2 minutes a change. ADOPTED, filed as S1943: a crate tested only because a file its tests read moved is
 compiled no more where its test binary stands (2,188 of 4,640 crates tested, 27 to 31% of the compiling, at most 200 minutes a day). TURNED DOWN: more memory or more
 cuts of the shared crates - promotion's compilers held 1.21 GiB at most in the time watched, and the cuts were measured before (`shared-crate-cuts.md`). What would change
-that: minutes a change back over 3.6, or a kill for memory while promotion compiles. Looked at again when S1943 lands, by its own before and after
+that: minutes a change back over 3.6, or a kill for memory while promotion compiles. S1943 is built (2026-12-26). Looked at again on 2027-01-05, by `reads.py`'s before and after
 (`specs/open/standalone-tasks/measurements/2026-12-26/standalone-s1934-tier-builds/results.md`).

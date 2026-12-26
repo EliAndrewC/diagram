@@ -166,15 +166,28 @@ fn owns_but(
         })
 }
 
-// The crates of `found` that a `--own` run tests or lints, and its line saying which; `found` whole where the run names no revision.
+// What a `--own` run tests or lints.
+#[derive(Default)]
+pub(super) struct Picked {
+    pub(super) found: Vec<PathBuf>,
+    // Those of `found` picked for a file their tests declare they read, no file of their own having moved (`standing.rs`).
+    pub(super) reading: Vec<PathBuf>,
+    // The line saying which were picked.
+    pub(super) line: String,
+}
+
+// The crates of `found` that a `--own` run tests or lints; `found` whole where the run names no revision.
 pub(super) fn pick(
     world: &World,
     cmd: &str,
     kept: Option<&Kept>,
     found: Vec<PathBuf>,
-) -> Result<(Vec<PathBuf>, String), String> {
+) -> Result<Picked, String> {
     let Some(rev) = world.own.as_deref() else {
-        return Ok((found, String::new()));
+        return Ok(Picked {
+            found,
+            ..Picked::default()
+        });
     };
     let knob = knob(cmd);
     let Some(kept) = kept.filter(|k| !k.ids.is_empty()) else {
@@ -192,6 +205,12 @@ pub(super) fn pick(
     let (picked, left): (Vec<PathBuf>, Vec<PathBuf>) = found
         .into_iter()
         .partition(|m| owns_but(kept, (&world.root, cmd), m, (&files, &shift), &quiet));
+    // a lint's own inputs are a test's less the declared reads
+    let reading = picked
+        .iter()
+        .filter(|m| !owns_but(kept, (&world.root, "lint"), m, (&files, &shift), &quiet))
+        .cloned()
+        .collect();
     let shown =
         |of: &[PathBuf]| -> Vec<String> { of.iter().map(|m| super::shown(world, m)).collect() };
     let names = shown(&picked);
@@ -214,5 +233,9 @@ pub(super) fn pick(
             shown(&left).join(", ")
         );
     }
-    Ok((picked, line))
+    Ok(Picked {
+        found: picked,
+        reading,
+        line,
+    })
 }
