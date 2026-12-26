@@ -184,6 +184,10 @@
       "name": "rust/guard/shared/records/src/features/task_view"
     },
     {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/looks.jsonl",
+      "name": "S1183"
+    },
+    {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/results/2026-12-25T07-30-00Z/commands.txt",
       "name": "specs/closed/features"
     },
