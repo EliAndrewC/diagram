@@ -316,8 +316,7 @@ fn ticked(
     let env = |k: &str| std::env::var(k).ok();
     let mut out = String::new();
     for Built { task, why, .. } in tasks {
-        let mut ask = tick::Ask::with_env(&root, &dir, task, why, &env);
-        ask.tree = tree.to_path_buf();
+        let ask = tick::Ask::with_env(&root, &dir, task, why, &env);
         let r = tick::tick(&ask, false, false);
         if r.code != 0 {
             return Err(format!("builder-done: refused - nothing done: {task} is {place}, and its tick refused:\n{}{}", r.stdout, r.stderr));
