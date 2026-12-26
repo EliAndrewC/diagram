@@ -27,3 +27,12 @@ The session's proposal, in its own words (489#8), which his yes answers: retire 
 > I don't need to sign off on the speckit deletions, I trust you to handle them based on the plan you've outlined.
 
 (the GM, 2026-12-19, 01:15Z. As the session reads it: this replaces the proposal's "after the GM has seen the list". The inventory, the second reader and the list stay, as the plan he trusts has them; the session rules on the list in his place, and no task waits on his answer.)
+
+## 2026-12-25, 9:27 PM Eastern: close these features out first
+
+> Ok, looking at open features:
+> 459 looks invalid - should that still even exist? I don't think we want more than one orchestrator, ever
+> 496 looks done - we got rid of spec kit, didn't we?  What's even left?
+> same for 498 and 503 - I thought those were done or close to it.
+>
+> I'd like to prioritize closing out those features, since every open feature represents some amount of cognitive overhead for me to keep track of.  Any reason we can't finish their work soon?  Like witin the next hour or two?

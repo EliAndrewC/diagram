@@ -124,3 +124,12 @@ The move (T13) was held until he had reviewed the types of work (495 T43); he ha
 12:57 PM ET, on the old task lists still standing in features:
 
 > I actually don't care that much about the the old closed features or anything like that. The closed ones if those stay in the old format, I don't care. I mean, whatever, whatever's easier is fine, 'cause legacy stuff doesn't... honestly probably shouldn't be updated every time we make a change, 'cause that's a little crazy. And if that means that we can't use all of our tools for all time to look at all features, that's okay, 'cause we can look at old features by hand in the cases where we absolutely need to. And whatever. I don't think that that'll be a big deal either way.
+
+## 2026-12-25, 9:27 PM Eastern: close these features out first
+
+> Ok, looking at open features:
+> 459 looks invalid - should that still even exist? I don't think we want more than one orchestrator, ever
+> 496 looks done - we got rid of spec kit, didn't we?  What's even left?
+> same for 498 and 503 - I thought those were done or close to it.
+>
+> I'd like to prioritize closing out those features, since every open feature represents some amount of cognitive overhead for me to keep track of.  Any reason we can't finish their work soon?  Like witin the next hour or two?
