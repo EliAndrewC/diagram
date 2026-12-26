@@ -341,6 +341,15 @@ take_develop() {
   echo "sync-with-main: the coordinator's tree took develop's tip $(git rev-parse --short "$dev")"
 }
 
+# THE STALE STUBS DROPPED AFTER EACH MERGE, NOT ONCE AFTER BOTH (S1241): `land --pull-stubs` reads HEAD's own merge against <before>, so
+# asked once after main and then develop had merged, it was handed a HEAD that was no parent of the merge and dropped nothing. Each
+# merge is asked with the HEAD it began from; one that moved nothing asks nothing.
+drop_stubs() { # <HEAD before the merge>
+  [ "$(git rev-parse HEAD)" != "$1" ] || return 0
+  step pull-stubs
+  ( cd "$ROOT" && built_only_env && eval "$PULL_STUBS" "$1" ) || :
+}
+
 sync_in() { # [--hook]
   # BOUNDED AND BACKGROUND, AND NO LOCK AT ALL WHEN THE MIRROR IS AT THE TIP (feature 442): a sync-in run by hand took the mirror
   # lock unbounded and rendered in the foreground, and after a landing it waited ~3 min behind that landing's own render-sync
@@ -399,10 +408,11 @@ sync_in() { # [--hook]
     git -c merge.directoryRenames=true -c merge.union.driver="$UNION_BY_ROW" -c merge.tasks.driver="$TASKS_BY_BLOCK" \
       "${from[@]}" || ( cd "$ROOT" && built_only_env && eval "$MERGE_ARCHIVE" )
   fi
+  drop_stubs "$pre"
   step take-develop
+  pre=$(git rev-parse HEAD)
   take_develop
-  step pull-stubs
-  ( cd "$ROOT" && built_only_env && eval "$PULL_STUBS" "$pre" ) || :
+  drop_stubs "$pre"
   step pool-index
   clone_index_refresh
   # No render pull-in anymore (GM 2026-07-22): its old rationale was that a clone's stale renders

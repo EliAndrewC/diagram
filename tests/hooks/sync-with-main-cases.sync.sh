@@ -480,13 +480,14 @@ s=$(date +%s); OUT=$(timeout 15 git ls-remote ssh://git@192.0.2.1/t11.git 2>&1);
 expect_out "no fixture may reach the network"
 }
 
+# the stub as `make task-add` writes it: the plan crate's TEMPLATE, its literals joined
+stub() { python3 -c 'import re,sys; s=open(sys.argv[1]).read(); b=s[s.index("pub const TEMPLATE: &str = concat!("):]; b=b[:b.index("\"#);")+3]; print("".join(a or q for a,q in re.findall(r"r#\"(.*?)\"#|\"([^\"]*)\"", b[b.index("(")+1:], re.S)).replace("{T}", sys.argv[2]), end="")' "$HERE/../../rust/gate/crates/plan/src/plan/template.rs" "$1"; }
+
 case_41() {  # 468 T74: not yet measured
 echo "41. both pulls of main drop a closed task's stale stub: the clone filed the task with its stub, main withdrew it (468 T74)"
 # red first (2026-12-02): plan.md merged as text, so both pulls kept the clone's unfilled stub of T67 beside main's withdrawal of it
 D=$(topology stubs)
 c="$D/main/.worktrees/c"
-# the stub as `make task-add` writes it: the plan crate's TEMPLATE, its literals joined
-stub() { python3 -c 'import re,sys; s=open(sys.argv[1]).read(); b=s[s.index("pub const TEMPLATE: &str = concat!("):]; b=b[:b.index("\"#);")+3]; print("".join(a or q for a,q in re.findall(r"r#\"(.*?)\"#|\"([^\"]*)\"", b[b.index("(")+1:], re.S)).replace("{T}", sys.argv[2]), end="")' "$HERE/../../rust/gate/crates/plan/src/plan/template.rs" "$1"; }
 ( cd "$D/seed" && git pull -q "$D/github.git" main && mkdir -p specs/open/features/468-x && printf '# plan\n\n### T66 six\n\nFilled.\n\n' > specs/open/features/468-x/plan.md \
   && printf -- '- [ ] T66 six\n' > specs/open/features/468-x/tasks.md && git add -A && git commit -qm feature && git push -q "$D/github.git" HEAD:main )
 OUT=$(syncmain "$D" sync-in); check "sync-in takes the feature" 0 $?
@@ -505,6 +506,42 @@ grep -q 'T67' "$c/specs/open/features/468-x/plan.md" && no_ "sync-in's pull kept
   && git commit -qam "withdraw T68" && git push -q "$D/github.git" HEAD:main )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "the push over the clone's stub (3: it merged into a file it touched)" 3 $?
 p=$(git -C "$D/github.git" show main:specs/open/features/468-x/plan.md) && seen p -q 'T68' && no_ "the push's pull kept T68's stale stub on GitHub main" || yes_
+}
+
+case_50() {  # S1241: not yet measured
+echo "50. the coordinator's sync-in drops a stale stub at each of its two merges, main's and then develop's (S1241)"
+# red before S1241: the drop ran once, after both merges, against the HEAD before the first, so with develop merged last it named no
+# parent of HEAD and nothing was dropped
+D=$(topology stubs-twice)
+local M c dev f=specs/open/features/468-x; M="$D/main"; c="$M/.worktrees/c"; dev="$M/.worktrees/dev"
+( cd "$D/seed" && git pull -q "$D/github.git" main && mkdir -p $f && printf '# plan\n\n### T66 six\n\nFilled.\n\n' > $f/plan.md \
+  && printf -- '- [ ] T66 six\n' > $f/tasks.md && git add -A && git commit -qm feature && git push -q "$D/github.git" HEAD:main )
+OUT=$(syncmain "$D" sync-in); check "sync-in takes the feature" 0 $?
+git -C "$M" worktree add -q --detach "$dev" "$(git -C "$c" rev-parse HEAD)"
+withdraws() { printf -- "- [x] $1 it Withdrawn 2026-12-02: a duplicate\n" >> $f/tasks-done.md && git add -A && git commit -qm "withdraw $1"; }
+files() { printf -- "- [ ] $1 it\n" >> $f/tasks.md && stub "$1" >> $f/plan.md && git commit -qam "file $1" && grep -q "^### $1 (" $f/plan.md; }
+develops() { git -C "$M" update-ref refs/heads/develop "$(git -C "$dev" rev-parse HEAD)"; }
+dropped() { # <task> <what>
+  check "$2" 0 "$3"
+  expect_out "the pull's stale stubs of closed tasks dropped - $f/plan.md ($1)"
+  expect_out "took develop's tip"
+  grep -q "$1" "$c/$f/plan.md" && no_ "$2: $1's stale stub was kept" || yes_
+  [ -z "$(git -C "$c" status --porcelain -- specs)" ] && yes_ || no_ "$2: left uncommitted: $(git -C "$c" status --porcelain)"
+}
+# main's merge brings the withdrawal, develop's merge comes after it
+( cd "$c" && files T67 ) && ( cd "$D/seed" && withdraws T67 && git push -q "$D/github.git" HEAD:main ) \
+  && ( cd "$dev" && echo one > dv && git add dv && git commit -qm one ) && develops && yes_ || no_ "the fixture of T67"
+OUT=$(syncmain "$D" sync-in); dropped T67 "main withdrew it, develop merged after" $?
+# develop's merge brings it, main's merge comes before
+git -C "$dev" checkout -q --detach "$(git -C "$c" rev-parse HEAD)"
+( cd "$c" && files T68 ) && ( cd "$D/seed" && echo two > g2 && git add g2 && git commit -qm two && git push -q "$D/github.git" HEAD:main ) \
+  && ( cd "$dev" && withdraws T68 ) && develops && yes_ || no_ "the fixture of T68"
+OUT=$(syncmain "$D" sync-in); dropped T68 "develop withdrew it, main merged before" $?
+# main fast-forwards the tree and holds the stub itself, develop's merge brings the withdrawal
+git -C "$dev" checkout -q --detach "$(git -C "$c" rev-parse HEAD)"
+( cd "$D/seed" && git pull -q --ff-only "$c" HEAD && files T69 && git push -q "$D/github.git" HEAD:main ) \
+  && ( cd "$dev" && withdraws T69 ) && develops && yes_ || no_ "the fixture of T69"
+OUT=$(syncmain "$D" sync-in); dropped T69 "main fast-forwarded, develop withdrew it" $?
 }
 
 case_42() {  # 463 T100: not yet measured
