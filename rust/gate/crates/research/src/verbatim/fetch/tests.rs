@@ -4,8 +4,8 @@ use std::io::{BufRead, BufReader, Write};
 use std::net::TcpListener;
 
 use super::{
-    charset_of, idna, is_pdf, last_status, name_for, quote, quoted_url, urlsplit, Curl, Got, Pages,
-    Response, Transport,
+    charset_of, idna, is_pdf, is_plain, last_status, name_for, quote, quoted_url, urlsplit, Curl,
+    Got, Pages, Response, Transport,
 };
 
 #[test]
@@ -264,4 +264,38 @@ fn curl_fetches_and_names_a_status() {
         "HTTPError: HTTP Error 302: The HTTP server returned a redirect error that would lead to an infinite loop.\nThe last 30x error message was:\nFound"
     );
     looping.join().unwrap();
+}
+
+// Catches a plain-text page read as HTML: the lines from a scan's stray `<` to the next `>` lost, or an `&amp;` it prints turned to `&`.
+// The lines are Doolittle 1865, volume 2, as https://archive.org/download/sociallifeofchin02dool_1/sociallifeofchin02dool_1_djvu.txt
+// serves them, cut between the `<` and the `>`.
+#[test]
+fn a_plain_text_book_keeps_what_follows_a_stray_angle_bracket() {
+    let book = "coming  but  little  <below  their \nknees \u{2014} in  fact,  often  tucked \n\
+                gling.  When  the  cue  or  braid  ^>f  hair  is  not &amp; <p>";
+    let html = "<p>a &lt;below b</p>";
+    let answer = |url: &str, ctype: &str, body: &str| {
+        let body = body.as_bytes().to_vec();
+        (url.to_owned(), Ok((ctype.to_owned(), body)))
+    };
+    let canned = Canned(
+        vec![
+            answer("http://a.org/b", "text/plain; charset=utf-8", book),
+            answer("http://a.org/h", "text/html; charset=utf-8", html),
+            answer("http://a.org/none", "", html),
+        ],
+        std::rc::Rc::default(),
+    );
+    let mut pages = Pages::new(None, Box::new(canned));
+    assert_eq!(
+        pages.get("http://a.org/b").unwrap().text,
+        "coming but little <below their knees \u{2014} in fact, often tucked \
+         gling. When the cue or braid ^>f hair is not &amp; <p>"
+    );
+    assert_eq!(pages.get("http://a.org/h").unwrap().text, "a <below b");
+    assert_eq!(pages.get("http://a.org/none").unwrap().text, "a <below b");
+    assert!(is_plain(" Text/CSV"));
+    for markup in ["text/xml", "application/xhtml+xml", "application/json"] {
+        assert!(!is_plain(markup), "{markup}");
+    }
 }

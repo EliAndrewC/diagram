@@ -16,7 +16,7 @@ use std::process::Command;
 use l7r_text::py_text::strip;
 use unicode_normalization::UnicodeNormalization as _;
 
-use super::{decode, visible_text};
+use super::{decode, squeeze, visible_text};
 
 // What a fetch came to: `FETCHED` with its text, or a state and why.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -322,6 +322,15 @@ pub fn quoted_url(url: &str) -> Result<String, String> {
     Ok(out)
 }
 
+// Text that is no markup, by its type (`text/plain`, `text/csv`): a `<` in it is a character of the page. Read as HTML, a scan's stray
+// `<below` opens a tag that takes every line up to the next `>`, 1,886 of them in one archive.org book. A page that names no type is
+// read as HTML.
+#[must_use]
+pub fn is_plain(content_type: &str) -> bool {
+    let kind = content_type.trim().to_lowercase();
+    kind.starts_with("text/") && !kind.contains("html") && !kind.contains("xml")
+}
+
 // A PDF by its type, or by a path ending in `.pdf` or `/_pdf`.
 #[must_use]
 pub fn is_pdf(url: &str, content_type: &str) -> bool {
@@ -536,6 +545,7 @@ impl Pages {
             return Ok(got);
         }
         Ok(match decode(&raw, &declared) {
+            Some(text) if is_plain(&ctype) => Got::fetched(squeeze(&text)),
             Some(text) => Got::fetched(visible_text(&text)),
             None => Got::state(
                 "NOT-CHECKED",
