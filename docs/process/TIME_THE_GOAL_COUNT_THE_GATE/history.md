@@ -58,3 +58,15 @@
 - **Rejected**: the count for a change of any size: a larger one may add work that its own count does not see.
 - **Rejected**: a refusal in the tooling: nothing refuses a timing made or left out, and a check would cost each small change another answer.
 - **Reopens**: a change so spared whose step is filed again as slow, or found to do more of something its count left out.
+
+## A shortfall judged by a bar, or told apart (2026-12-26, S1965)
+
+- **Weighed**: whether a speed-up that brings less than expected is judged by whether it pays, or its shortfall is first explained. The shared
+  compile cache (S1527) served 1.1% of compiles by a bug (S1572), then 1,573 of 4,668, 34%, from 2026-12-26T03:10Z to 15:05Z (`hits` and
+  `misses` of the `shared-build` lines in `.git/l7r-events/*.jsonl`, S1527's own left out). S1572 and S1811 set it against its 19% break-even alone. S1947
+  finishes it.
+- **Taken**: `shortfall_told_apart`, at the GM's word of that day: the parts asked for, each part's count, then the estimate.
+- **Rejected**: the old line, a look only where less than half of what was expected came: it was a GUESS, and his words name no share.
+- **Rejected**: a question of its own: it is question 8's look, prepared in question 5, and tasks already filed hold the numbers.
+- **Rejected**: a refusal in the tooling: whether a part was built is a judgment no tool here makes; the hand-in asks only for the answer.
+- **Reopens**: a speed-up accepted as a wrong estimate and later found with a bug or a part never built.

@@ -90,6 +90,7 @@ whose types name both Map and Speed-up is map work, and answers two more, 10 and
 - **SETTLED BY**: three numbers written down before the work: the time saved each time, how many times a day it would apply, counted
   over a recent ordinary day, and what the work costs to build and keep. Each says measured or guess. Where it will be timed, also the
   smallest saving that would matter, and how many runs show it against the times' known scatter (`make how-sure`).
+  Where the GM said how it is to work, also his words, quoted and laid out as parts, each with the count that will show that part at work.
 - **DEEPER WHEN**: it would apply to fewer than one case in ten (GUESS) or save under a second each time (GUESS), or the count comes
   from a quiet day. Then count a busy day as well. A small saving is not turned down for its size alone: weigh it against its cost,
   and if it is not taken, list it with its figure (question 9).
@@ -126,7 +127,7 @@ another step, at another time, or under another name.
 - **It would have caught**: the second and the third, which were measured and not taken up.
 - **From**: RN-006, RN-007, RN-082, RN-124; declined: split-reproduction, escalation-sonnet.
 
-<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.small_change_counted -->
+<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.small_change_counted, TIME_THE_GOAL_COUNT_THE_GATE.shortfall_told_apart -->
 
 ## 8. Did the whole get faster?
 
@@ -137,14 +138,19 @@ another step, at another time, or under another name.
   timed**: the whole from question 1, before and after, beside what question 5 expected. For each side: the size of the work and how much
   else was running. Then the word of `make how-sure` on the two lists of times (`LESS=1`); CANNOT TELL is never written as no
   difference. Run old and new by turns where you can, and the old one twice, to see how much it varies by itself.
-- **DEEPER WHEN**: the step got faster and the whole did not, the gain is no larger than the old way's own variation, or less than half
-  of what was expected came (GUESS). Then find what the time went to. If that cannot be found, say the gain was not shown. A timing
+- **DEEPER WHEN**: the step got faster and the whole did not, the gain is no larger than the old way's own variation, or less came than
+  question 5 expected. Then find what the time went to, in this order. First each part of what was asked for, against the words: one never
+  built is built, or filed. Then each part's count: one built and not at work is a bug, mended or filed. Only with both whole was the
+  estimate wrong: that is fine, and is accepted in writing (question 9). If none of this can be told, say the gain was not shown. A timing
   is evidence and never refuses a landing. A small change is timed after all where no count falls, as when the same work is run side by
   side, where the count is of calls inside one program, or where someone is to be told the seconds it saved.
 - **What happened**: after several fixes a batch still took 48 minutes. The repair builder was the slow part, and the fixes were to
   the re-run. And a change of nine lines (S1728) was done in about 25 minutes, its test having counted 12 listings and 12 reads fall to 1
-  and 6. It then took an hour more to build and run the whole program old and new, which changed nothing (S1831).
-- **It would have caught**: the first of those fixes, and so the choice of the next; and the hour.
+  and 6. It then took an hour more to build and run the whole program old and new, which changed nothing (S1831). And with the shared
+  compile cache (S1527) each builder was to recompile only what it changed. It served 1.1%, by a bug, then about a third. It was asked
+  only whether that beat the 19% where it pays, never why it was not near all: nothing put the current libraries in, and only a task's
+  first build read it.
+- **It would have caught**: the first of those fixes, and so the choice of the next; the hour; and the cache's two missing parts.
 - **From**: RN-005, RN-009, RN-090, RN-108, RN-147, RN-150, RN-153, RN-165, RN-206; declined: rust-compile-levers, build-levers; the
   performance checklist's fifth question.
 

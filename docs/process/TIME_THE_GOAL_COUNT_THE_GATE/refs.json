@@ -43,7 +43,7 @@
     },
     {
       "file": "docs/process/question-lists/speed-ups.md",
-      "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.small_change_counted -->"
+      "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.small_change_counted, TIME_THE_GOAL_COUNT_THE_GATE.shortfall_told_apart -->"
     },
     {
       "file": "docs/process/question-lists/task-handling.md",
@@ -133,11 +133,19 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S1527"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "S1528"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "S1546"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S1572"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
@@ -153,7 +161,19 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S1811"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "S1837"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S1947"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S1965"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
@@ -232,6 +252,10 @@
     {
       "file": "docs/process/question-lists/speed-ups.md",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered"
+    },
+    {
+      "file": "docs/process/question-lists/speed-ups.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.shortfall_told_apart"
     },
     {
       "file": "docs/process/question-lists/speed-ups.md",

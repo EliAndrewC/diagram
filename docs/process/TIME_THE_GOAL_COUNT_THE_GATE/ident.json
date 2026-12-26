@@ -13,6 +13,10 @@
     {
       "kind": "event",
       "case": "a speed change landed that lowered the count and not the time"
+    },
+    {
+      "kind": "event",
+      "case": "a speed-up accepted as a wrong estimate and later found with a bug or a part never built"
     }
   ],
   "enforcement": [

@@ -25,6 +25,9 @@ A speed change aims at time, and the count of work is what refuses
 - `should_take_worked_out`: whoever makes something faster, reports a cost, or makes a tool that reads logs or transcripts works out first
   what the work should take in time, memory and processor time, from what it must read, keep and print, never from the old figure. Done, they say how
   many times above that it stands and what accounts for the rest. Ten times or more above, or a rest nobody can account for, is not finished.
+- `shortfall_told_apart`: a speed-up that brings less than was expected is not accepted until whoever looks has asked, in this order, whether each
+  part of what was asked for was built, whether each part's own count shows it at work, and only then whether the estimate was wrong, which
+  is accepted in writing. The parts and their counts are laid out before the work (`speed-ups.md`, questions 5 and 8).
 - `checklist_answered`: whoever plans a task whose goal is speed answers `docs/process/question-lists/speed-ups.md` in the task's plan
   section, where `make task-add` writes its questions for `PERF=1` or `TYPE="Speed-up"`. A task filed with the older performance checklist
   answers that one instead, never both. A task handed in with one of the list's questions unanswered is refused
