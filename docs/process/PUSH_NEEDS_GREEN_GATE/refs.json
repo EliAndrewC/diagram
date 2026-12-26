@@ -306,6 +306,10 @@
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
+      "name": "l7r/diagram/interactive/assets"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
       "name": "rust/gate/crates/checks/src/checks/run_plausible/history.rs"
     },
     {

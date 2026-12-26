@@ -418,6 +418,10 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "docs/settings/switches.json"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "S1716"
     },
     {

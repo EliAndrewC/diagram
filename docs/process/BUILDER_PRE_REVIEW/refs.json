@@ -95,6 +95,10 @@
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/history.md",
+      "name": "docs/settings/switches.json"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/history.md",
       "name": "S897"
     },
     {
@@ -148,6 +152,10 @@
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/history.md",
       "name": "500 T94"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
+      "name": "docs/settings/switches.json"
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",

@@ -211,6 +211,10 @@
     {
       "file": "docs/process/TESTS_WRITTEN_WITH_CODE/why.md",
       "name": "docs/process/feature-work.md"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/why.md",
+      "name": "l7r/diagram/CLAUDE.md"
     }
   ],
   "rules": [

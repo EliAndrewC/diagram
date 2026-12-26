@@ -86,12 +86,32 @@
   ],
   "names": [
     {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
+      "name": "docs/settings/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
+      "name": "docs/settings/knobs.json"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
+      "name": "docs/settings/sheets"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
+      "name": "docs/settings/switches.json"
+    },
+    {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "docs/process/audits/build-slot/part-8.md"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "docs/records/measurements/2026-12-23/519-t23-shared-crate-cuts/results.md"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "docs/settings/sheets/general.md"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
@@ -160,6 +180,10 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
       "name": "rust/guard/shared/lane_facts/src/knobs/tests.rs"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/results/2026-12-25T05-24-00Z/commands.txt",
+      "name": "docs/settings/knobs.json"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/results/2026-12-25T05-24-00Z/commands.txt",

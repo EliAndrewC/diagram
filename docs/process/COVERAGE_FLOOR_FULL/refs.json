@@ -230,6 +230,10 @@
   ],
   "names": [
     {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/CLAUDE.md",
+      "name": "docs/settings/coverage-exempt.json"
+    },
+    {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "rust/mode_a"
     },

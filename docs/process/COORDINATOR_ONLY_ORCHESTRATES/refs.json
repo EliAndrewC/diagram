@@ -537,6 +537,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "docs/settings/status-line.jinja"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "name": "S1780"
     },
     {
@@ -1582,6 +1586,10 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
       "name": "docs/records/measurements/2026-12-25/standalone-s1780-by-hand/results.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+      "name": "docs/settings/status-line.jinja"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",

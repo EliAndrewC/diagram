@@ -68,6 +68,10 @@
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/CLAUDE.md",
+      "name": "docs/settings/sheets/general.md"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/CLAUDE.md",
       "name": "scripts/container/builder/fix.md"
     },
     {
@@ -113,6 +117,10 @@
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
       "name": "docs/process/question-lists/checks.md"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
+      "name": "docs/settings/sheets/general.md"
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",

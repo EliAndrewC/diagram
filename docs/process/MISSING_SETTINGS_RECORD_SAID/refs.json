@@ -126,6 +126,18 @@
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
+      "name": "docs/settings/builder-policy.txt"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
+      "name": "docs/settings/step-back.json"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
+      "name": "docs/settings/switches.json"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
       "name": "rust/gate/crates/ci/src/ci/switches.rs"
     },
     {

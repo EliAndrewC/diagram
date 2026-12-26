@@ -210,6 +210,10 @@
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/CLAUDE.md",
+      "name": "docs/settings/ledger-readers.jsonl"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/CLAUDE.md",
       "name": "rust/guard/shared/records/src/ledger.rs"
     },
     {

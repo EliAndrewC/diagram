@@ -20,7 +20,12 @@
     "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/history.md",
     "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/refs.json"
   ],
-  "names": [],
+  "names": [
+    {
+      "file": "docs/process/RENDERS_DERIVED_NOT_TRACKED/why.md",
+      "name": "l7r/diagram/buildings/types.json"
+    }
+  ],
   "rules": [
     {
       "file": "Makefile",

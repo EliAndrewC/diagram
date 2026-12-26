@@ -116,6 +116,10 @@
   ],
   "names": [
     {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/CLAUDE.md",
+      "name": "docs/settings/status-line.jinja"
+    },
+    {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
       "name": "S153"
     },
@@ -189,6 +193,10 @@
     },
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/ident.json",
+      "name": "docs/settings/status-line.jinja"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/ident.json",
       "name": "rust/gate/crates/lane/src/lane/tests"
     },
     {
@@ -225,7 +233,15 @@
     },
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/measurements/CLAUDE.md",
+      "name": "docs/settings/status-line.jinja"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/measurements/CLAUDE.md",
       "name": "502 T02"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/measurements/results/2026-12-25T07-03-46Z/commands.txt",
+      "name": "docs/settings/status-line.jinja"
     }
   ],
   "rules": [

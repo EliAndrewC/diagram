@@ -20,6 +20,10 @@
       "name": "docs/process/map-work-checklist.md"
     },
     {
+      "file": "docs/process/DRAWN_INK_HAS_A_KIND/CLAUDE.md",
+      "name": "l7r/diagram/interactive/CLAUDE.md"
+    },
+    {
       "file": "docs/process/DRAWN_INK_HAS_A_KIND/ident.json",
       "name": "docs/process/map-work-checklist.md"
     },
@@ -30,6 +34,10 @@
     {
       "file": "docs/process/DRAWN_INK_HAS_A_KIND/ident.json",
       "name": "rust/phases/src/driver/tests.rs"
+    },
+    {
+      "file": "docs/process/DRAWN_INK_HAS_A_KIND/measurements/results/2026-12-23T18-22-17Z/commands.txt",
+      "name": "l7r/diagram/interactive/assets/modals"
     }
   ],
   "rules": [

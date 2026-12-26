@@ -106,6 +106,10 @@
     },
     {
       "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/CLAUDE.md",
+      "name": "docs/settings/switches.json"
+    },
+    {
+      "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/CLAUDE.md",
       "name": "scripts/gates/review-gate.sh"
     },
     {

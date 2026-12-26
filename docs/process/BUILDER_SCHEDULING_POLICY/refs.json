@@ -355,6 +355,10 @@
   "names": [
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
+      "name": "docs/settings/builder-policy.txt"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
       "name": "511 T04"
     },
     {
@@ -364,6 +368,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "docs/process/audits/declined-pool-idle-ranking-parts.md"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "docs/settings/builder-policy.txt"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",

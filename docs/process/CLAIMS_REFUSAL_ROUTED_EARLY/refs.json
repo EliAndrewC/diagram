@@ -312,6 +312,10 @@
     {
       "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/why.md",
       "name": "docs/process/RESEARCH_CLAIMS_CHECKED"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/why.md",
+      "name": "docs/settings/claims-ports.json"
     }
   ],
   "rules": [

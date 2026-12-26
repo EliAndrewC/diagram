@@ -32,6 +32,10 @@
     },
     {
       "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/history.md",
+      "name": "l7r/diagram/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/history.md",
       "name": "503 T04"
     },
     {
@@ -49,6 +53,14 @@
     {
       "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/measurements/results/2026-12-25T06-37-10Z/commands.txt",
       "name": "rust/gate/crates"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "l7r/diagram/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
+      "name": "l7r/diagram/interactive/CLAUDE.md"
     },
     {
       "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
