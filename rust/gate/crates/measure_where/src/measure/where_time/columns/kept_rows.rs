@@ -5,13 +5,18 @@
 // WHY. A week's report read about 9 GB of transcripts anew each time, 87 of its 217 s of processor time (2026-12-25), and all but the last
 // hours of them had not changed since the report before.
 //
-// The rows are kept in the session's own directory, `<sid>/l7r-kept-rows/<transcript's name>`, and go with it; a session with no such
+// The rows are kept in the session's own directory, `<sid>/l7r-kept-rows/<stamp>/<transcript's name>`, and go with it; a session with no such
 // directory has no agent's transcript and is read whole. No row is cut to a report's window here: each report cuts its own.
 //
 // Kept rows are read again only by the code that wrote them: their stamp is of the source of everything that decides a row ([`SOURCES`]).
+// Two builds of different stamps report in turn while trees run builds of different commits, so each stamp has its own directory and the
+// last two are kept ([`kept_dir`]). In one file a transcript, each build's report wrote over the other's rows and read all of them whole
+// again: 6,000 of 9,200 within an hour on 2026-12-26 (S1806).
 
-use std::path::Path;
+use std::fs::{self, File};
+use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
+use std::time::SystemTime;
 
 use l7r_base::transcript::grown::{self, Kept};
 use l7r_event_log::guards::event_log_hooks::session_names;
@@ -297,20 +302,48 @@ fn uses_of(content: Option<&Value>) -> Uses {
         .collect()
 }
 
+// Where the rows under `stamp` are kept in the directory `session`, made if it is not there. Making it takes away every other stamp's rows
+// but the last used ones', and the files of before S1865, which stood beside the directories: 48 MB a stamp for nine days (2026-12-26).
+fn kept_dir(session: &Path, stamp: &str) -> PathBuf {
+    let all = session.join("l7r-kept-rows");
+    let own = all.join(stamp);
+    if let Ok(dir) = File::open(&own) {
+        // a report that finds nothing new writes nothing, and has used them all the same
+        let _ = dir.set_modified(SystemTime::now());
+        return own;
+    }
+    let entries = fs::read_dir(&all).into_iter().flatten().flatten();
+    let (mut stamps, files): (Vec<_>, Vec<_>) = entries.map(|e| e.path()).partition(|p| p.is_dir());
+    // another report of this stamp may have made its own since
+    stamps.retain(|p| *p != own);
+    stamps.sort_by_key(|p| p.metadata().and_then(|m| m.modified()).ok());
+    stamps.pop();
+    for p in stamps {
+        let _ = fs::remove_dir_all(p);
+    }
+    for p in files {
+        let _ = fs::remove_file(p);
+    }
+    let _ = fs::create_dir_all(&own);
+    own
+}
+
 // The rows of the transcript at `path`, a file of the session whose directory is `session`: those kept there, and those of the bytes added
 // since. None where it cannot be read. A file that is no transcript keeps nothing.
 pub fn of_file(path: &Path, session: &Path, main: bool) -> Option<Rows> {
+    under(&STAMP, path, session, main)
+}
+
+// [`of_file`] for the code of `stamp`.
+fn under(stamp: &str, path: &Path, session: &Path, main: bool) -> Option<Rows> {
     let kept = stem(path)
         .filter(|_| session.is_dir())
-        .map(|s| session.join("l7r-kept-rows").join(s));
-    if let Some(dir) = kept.as_deref().and_then(Path::parent) {
-        let _ = std::fs::create_dir_all(dir);
-    }
+        .map(|s| kept_dir(session, stamp).join(s));
     let reads = reads(path, main);
     let step = &mut |rows: &mut Rows, block: &[u8]| {
         rows.read(&String::from_utf8_lossy(block), reads);
     };
-    let (rows, _read) = grown::folded_once(path, kept.as_deref(), &STAMP, step).ok()?;
+    let (rows, _read) = grown::folded_once(path, kept.as_deref(), stamp, step).ok()?;
     #[cfg(test)]
     super::READS.with(|r| *r.borrow_mut().entry(path.to_path_buf()).or_default() += _read);
     Some(rows)

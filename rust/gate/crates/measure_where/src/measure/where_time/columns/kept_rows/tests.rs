@@ -172,7 +172,7 @@ fn a_second_report_reads_only_what_was_added() {
     let (grown, n, m) = ask();
     assert_eq!((n, m, grown.calls["a"]), (0, more.len() as u64, 2));
     // rows under another code's stamp are read afresh; a file that is no transcript keeps none
-    let kept = d.join("p/s/l7r-kept-rows/agent-a");
+    let kept = d.join("p/s/l7r-kept-rows").join(&*STAMP).join("agent-a");
     let text = std::fs::read_to_string(&kept).unwrap();
     std::fs::write(&kept, text.replacen(STAMP.as_str(), "other", 1)).unwrap();
     let (fresh, _, m) = ask();
@@ -181,11 +181,52 @@ fn a_second_report_reads_only_what_was_added() {
         (std::fs::metadata(&agent).unwrap().len(), 2)
     );
     assert_eq!(
-        std::fs::read_dir(d.join("p/s/l7r-kept-rows"))
-            .unwrap()
-            .count(),
+        std::fs::read_dir(kept.parent().unwrap()).unwrap().count(),
         2
     );
+}
+
+// Red if a build's report wrote over the rows of the other build that reports in turn with it, if a third stamp took the last used rows and not
+// the older, or if the older and the files kept before there were directories stayed for good.
+#[test]
+fn the_rows_of_the_last_two_stamps_are_kept_apart() {
+    let d = crate::checks::scratch("where-kept-stamps");
+    let (path, session) = (d.join("s.jsonl"), d.join("s"));
+    let all = session.join("l7r-kept-rows");
+    std::fs::create_dir_all(&all).unwrap();
+    std::fs::write(all.join("s"), "before").unwrap();
+    std::fs::write(&path, every_kind() + "\n").unwrap();
+    let whole = std::fs::metadata(&path).unwrap().len();
+    let read = |stamp: &str| {
+        READS.with(|r| r.borrow_mut().clear());
+        assert!(under(stamp, &path, &session, true).is_some());
+        READS.with(|r| r.borrow()[&path])
+    };
+    // each stamp's directory last used at the second given, so that the order is no matter of the clock's step
+    let used = |stamp: &str, sec: u64| {
+        let at = SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(sec);
+        File::open(all.join(stamp))
+            .unwrap()
+            .set_modified(at)
+            .unwrap();
+    };
+    let kept = || {
+        let mut names: Vec<_> = std::fs::read_dir(&all)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .collect();
+        names.sort();
+        names
+    };
+    assert_eq!((read("a"), read("b")), (whole, whole));
+    assert_eq!((read("a"), read("b"), read("a")), (0, 0, 0));
+    assert_eq!(kept(), ["a", "b"]);
+    // "a" was made first and used last: its use alone, with nothing read, keeps it
+    used("a", 1);
+    used("b", 2);
+    assert_eq!((read("a"), read("c")), (0, whole));
+    assert_eq!(kept(), ["a", "c"]);
+    assert_eq!((read("a"), read("c"), read("b")), (0, 0, whole));
 }
 
 // Red if a report's window were cut into the kept rows: a report of an earlier window would then miss them.
