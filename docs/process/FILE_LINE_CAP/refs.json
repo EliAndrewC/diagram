@@ -206,6 +206,10 @@
     },
     {
       "file": "docs/process/FILE_LINE_CAP/why.md",
+      "name": "pool/legacy"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/why.md",
       "name": "scripts/make"
     }
   ],

@@ -55,11 +55,7 @@ fn a_rust_only_change_starts_none_of_the_python_checks() {
     alone("scripts/a.py", [false, true, false, false]);
     alone("tests/a.py", [true, true, false, false]);
     alone("pool/a.py", [true, true, false, false]);
-    // the frozen maps' scripts are no function-cap's, in either of their places
-    alone(
-        "legacy-hand-authored-pool/a.py",
-        [true, false, false, false],
-    );
+    // the frozen maps' scripts are no function-cap's
     alone("pool/legacy/a.py", [true, false, false, false]);
     alone("l7r/a.py", [true, true, false, false]);
     alone("l7r/diagram/interactive/a.py", [true, true, false, false]);

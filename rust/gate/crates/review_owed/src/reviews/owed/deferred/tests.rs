@@ -276,11 +276,7 @@ fn a_pool_hamlet_the_port_moved_owes_its_settlement_review_at_the_throw_back() {
     let r = repo("moved");
     hamlet(&r, "m", &["farmhouse"]);
     hamlet(&r, "n", &["pond"]);
-    put(
-        &r,
-        "legacy-hand-authored-pool/hamlets/old/old.spec.json",
-        "{}",
-    );
+    put(&r, "pool/legacy/hamlets/old/old.spec.json", "{}");
     port(&r, "rust-only");
     commit(&r, "base");
     gits(&r, "git update-ref refs/remotes/origin/main HEAD");

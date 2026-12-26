@@ -184,9 +184,9 @@ fn each_check_is_asked_its_own_question() {
 fn the_stale_renders_are_the_live_maps_the_cache_does_not_serve() {
     let root = dir("snapshot-stale");
     map(&root, "pool", "a", &[]);
-    sheet(&root, "legacy-hand-authored-pool", "s", &[]);
-    sheet(&root, "legacy-hand-authored-pool", "w", &[]);
-    put(&root, "legacy-hand-authored-pool/compounds/w/w.png", "png");
+    sheet(&root, "pool/legacy", "s", &[]);
+    sheet(&root, "pool/legacy", "w", &[]);
+    put(&root, "pool/legacy/compounds/w/w.png", "png");
     sheet(&root, "pool", "t", &[]);
     let (a, s, t, w, none) = (
         unit("x", "a", "a"),
@@ -200,7 +200,7 @@ fn the_stale_renders_are_the_live_maps_the_cache_does_not_serve() {
         stale_renders(&root, &[&a, &s, &t, &w, &none, &gone, &a]),
         [
             "pool/hamlets/a",
-            "sheet:legacy-hand-authored-pool/compounds/s/s.svg",
+            "sheet:pool/legacy/compounds/s/s.svg",
             "pool/compounds/t"
         ]
     );

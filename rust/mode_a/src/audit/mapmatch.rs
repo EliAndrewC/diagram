@@ -785,7 +785,7 @@ mod tests {
     #[test]
     fn a_place_is_recorded_only_under_the_keys_its_map_fills() {
         let tree = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let village = "legacy-hand-authored-pool/villages/hoshigaoka/hoshigaoka.json";
+        let village = "pool/legacy/villages/hoshigaoka/hoshigaoka.json";
         let asked = [
             super::maps_recording("hoshigaoka-shrine", "country-shrines", &tree).unwrap(),
             super::maps_recording("hoshigaoka-x", "magistracies", &tree).unwrap(),

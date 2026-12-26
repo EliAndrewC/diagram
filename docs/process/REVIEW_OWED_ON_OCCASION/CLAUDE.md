@@ -7,7 +7,7 @@ A map or sheet review is owed only when what it judges is new or changed, and th
   the pool, an element is new only where no map or sheet standing at the base draws it.
 - `occasion_declared`: what a delta cannot show, the feature declares, a line each under `## Occasions` in its `tasks.md`; a tweak
   with no feature, as `Occasion: <kind>: <argument>` in its commit message.
-- `hand_drawn_exempt`: a hand-drawn map in `legacy-hand-authored-pool/` owes none; a hand-drawn sheet does.
+- `hand_drawn_exempt`: a hand-drawn map in `pool/legacy/` owes none; a hand-drawn sheet does.
 
 - `map_handed_back_first`: a map or sheet is handed back when its gate is green, and an owed review runs in the background after it. A
   finding becomes a follow-up task; it does not hold the drawing back from the GM, though the push still waits for the verdict.

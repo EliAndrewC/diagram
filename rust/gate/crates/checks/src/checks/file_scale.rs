@@ -34,17 +34,10 @@ const RECORD_EXTS: [&str; 10] = [
 ];
 // A path with one of these parts is not read. `WORKTREES` is the directory that holds the project's other trees, each another copy of the
 // files and never this one's.
-const SKIP_PARTS: [&str; 6] = [
-    "legacy-hand-authored-pool",
-    WORKTREES,
-    "specs",
-    ".git",
-    "__pycache__",
-    "node_modules",
-];
+const SKIP_PARTS: [&str; 5] = [WORKTREES, "specs", ".git", "__pycache__", "node_modules"];
 // PROCESS: FILE_LINE_CAP.crowded_directory_refused
 const MAX_DIR_FILES: usize = 5000;
-// The frozen maps' folder inside the pool, skipped as `legacy-hand-authored-pool` is.
+// The frozen maps' folder inside the pool, whose scripts are not read.
 const SKIP_FROZEN: &str = "pool/legacy/";
 const DIR_SKIP_PARTS: [&str; 3] = [WORKTREES, ".git", "node_modules"];
 // PROCESS: FILE_LINE_CAP.split_into_directory

@@ -11,7 +11,7 @@ use super::super::{cli_by, Reply};
 const U: &str = "building-review--s";
 // The sheet owed, as `.git/owed` says it.
 const OWED: &str = "building-review s s\n";
-const SVG: &str = "legacy-hand-authored-pool/compounds/s/s.svg";
+const SVG: &str = "pool/legacy/compounds/s/s.svg";
 
 fn run_in(root: &Path, a: &[&str]) -> Reply {
     let mut all: Vec<String> = a.iter().map(|s| (*s).to_owned()).collect();
@@ -76,7 +76,7 @@ fn fixed(r: &Path, ids: &str) -> Reply {
 #[test]
 fn a_nitpick_fixed_on_the_sheet_is_carried_by_a_clean_change_scoped_round() {
     let r = bare("scoped");
-    sheet(&r, "legacy-hand-authored-pool", "s", &["gate"]);
+    sheet(&r, "pool/legacy", "s", &["gate"]);
     put(&r, ".git/owed", OWED);
     put(
         &r,
@@ -140,7 +140,7 @@ fn a_nitpick_fixed_on_the_sheet_is_carried_by_a_clean_change_scoped_round() {
 #[test]
 fn an_error_fix_or_an_unclean_scoped_round_owes_the_full_round() {
     let r = bare("scoped-refused");
-    sheet(&r, "legacy-hand-authored-pool", "s", &["gate"]);
+    sheet(&r, "pool/legacy", "s", &["gate"]);
     put(&r, ".git/owed", OWED);
     put(
         &r,
@@ -215,7 +215,7 @@ fn an_error_fix_or_an_unclean_scoped_round_owes_the_full_round() {
     );
 }
 
-const NOTES: &str = "legacy-hand-authored-pool/compounds/s/s.notes.md";
+const NOTES: &str = "pool/legacy/compounds/s/s.notes.md";
 
 // A sheet no delta owes, whose review's nitpick is fixed in the notes alone, and whose reviewed copy was not kept. `reviews owed` (so
 // `make verify` and `reviews snapshot`) and the push's review gate owe nothing, since a notes edit is no occasion, so `make review-fixed`
@@ -224,7 +224,7 @@ const NOTES: &str = "legacy-hand-authored-pool/compounds/s/s.notes.md";
 #[test]
 fn a_notes_fix_on_a_sheet_no_delta_owes_is_owed_no_round_by_any_tool() {
     let r = bare("scoped-unowed");
-    sheet(&r, "legacy-hand-authored-pool", "s", &["gate"]);
+    sheet(&r, "pool/legacy", "s", &["gate"]);
     put(&r, ".git/owed", OWED);
     put(&r, NOTES, "# s\n\nThe study at the west end.\n");
     put(
@@ -285,7 +285,7 @@ fn a_notes_fix_on_a_sheet_no_delta_owes_is_owed_no_round_by_any_tool() {
 #[test]
 fn a_verdict_written_before_its_sheet_was_kept_is_paired_from_git_history() {
     let r = bare("scoped-history");
-    sheet(&r, "legacy-hand-authored-pool", "s", &["gate"]);
+    sheet(&r, "pool/legacy", "s", &["gate"]);
     put(&r, ".git/owed", OWED);
     put(&r, NOTES, "# s\n\nThe study at the west end.\n");
     // committed, but main has not landed it: the sheet is new to the pool, so owed

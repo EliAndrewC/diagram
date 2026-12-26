@@ -32,6 +32,10 @@
       "name": "docs/process/approach-checklist.md"
     },
     {
+      "file": "docs/process/NEW_RULE_LANDS_IN_GENERATOR/CLAUDE.md",
+      "name": "pool/legacy"
+    },
+    {
       "file": "docs/process/NEW_RULE_LANDS_IN_GENERATOR/history.md",
       "name": "docs/guidance/maps/migration-plan/part-1.md"
     },
@@ -42,6 +46,10 @@
     {
       "file": "docs/process/NEW_RULE_LANDS_IN_GENERATOR/ident.json",
       "name": "docs/process/approach-checklist.md"
+    },
+    {
+      "file": "docs/process/NEW_RULE_LANDS_IN_GENERATOR/measurements/CLAUDE.md",
+      "name": "pool/legacy"
     }
   ],
   "rules": [

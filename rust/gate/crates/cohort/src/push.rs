@@ -54,10 +54,7 @@ pub fn judges(gate: &str) -> Option<(&'static [&'static str], &'static str)> {
             ],
             "research record or pop-up",
         )),
-        "cohort" => Some((
-            &["l7r/", "map-data/", "pool/", "legacy-hand-authored-pool/"],
-            "engine code",
-        )),
+        "cohort" => Some((&["l7r/", "map-data/", "pool/"], "engine code")),
         _ => None,
     }
 }

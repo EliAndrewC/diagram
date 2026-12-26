@@ -48,7 +48,6 @@ fn every_path_kind_is_pinned() {
         // a pool sheet's notes, which the pool sweep reads: a hand sheet's typed counts and map declaration, a hamlet's census block
         "pool/magistracies/ubame-magistracy/ubame-magistracy.notes.md",
         "pool/hamlets/i/i.notes.md",
-        "legacy-hand-authored-pool/villages/x/x.json",
         "pool/legacy/villages/x/x.json",
         "rust/phases/src/field.rs",
         "rust/phases/Cargo.toml",
@@ -66,7 +65,6 @@ fn every_path_kind_is_pinned() {
         "l7r/diagram/ci/dispatch.py",
         "tests/pipeline/t.py",
         // the frozen maps' notes are documentation: no sweep reads them
-        "legacy-hand-authored-pool/hamlets/honda/honda.notes.md",
         "pool/legacy/hamlets/honda/honda.notes.md",
         "pool/legacy/hamlets/honda/honda.svg",
         "pool/hamlets/i/i.md",

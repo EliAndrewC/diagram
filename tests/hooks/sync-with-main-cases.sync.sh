@@ -34,7 +34,7 @@ case_03() {  # 1 s measured 2026-10-11
 echo "2b. sync-in refreshes the CLONE's pool index only when it is stale"
 D=$(topology b2)
 mkdir -p "$D/main/.worktrees/c/pool/hamlets/x"
-printf 'pool-index:\n\t@echo built >> pool/index.html\npool-index-if-stale:\n\t@if [ ! -f pool/index.html ] || [ -n "$$(find pool legacy-hand-authored-pool -newer pool/index.html \\( -name "*.json" -o -name "*.png" -o -name "*.notes.md" \\) -print -quit 2>/dev/null)" ]; then $(MAKE) --no-print-directory pool-index; fi\n' > "$D/main/.worktrees/c/Makefile"
+printf 'pool-index:\n\t@echo built >> pool/index.html\npool-index-if-stale:\n\t@if [ ! -f pool/index.html ] || [ -n "$$(find pool -newer pool/index.html \\( -name "*.json" -o -name "*.png" -o -name "*.notes.md" \\) -print -quit 2>/dev/null)" ]; then $(MAKE) --no-print-directory pool-index; fi\n' > "$D/main/.worktrees/c/Makefile"
 IDX="$D/main/.worktrees/c/pool/index.html"
 OUT=$(syncmain "$D" sync-in); check "sync-in with no index" 0 $?
 [ "$(cat "$IDX" 2>/dev/null)" = "built" ] && PASS=$((PASS+1)) || { echo "FAIL  missing index was not built"; FAIL=$((FAIL+1)); }

@@ -56,8 +56,7 @@ fn a_dotted_compile_a_mention_in_specs_and_another_kind_of_file_are_not_readers(
         "import ast\n",
     );
     put(&dir, "scripts/z.txt", "import ast\n");
-    // nor is a frozen map's script, in either of its places
-    put(&dir, "legacy-hand-authored-pool/a.py", "import ast\n");
+    // nor is a frozen map's script
     put(&dir, "pool/legacy/a.py", "import ast\n");
     commit(&dir);
     assert_eq!(say(&dir), Vec::<String>::new());

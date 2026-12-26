@@ -120,10 +120,7 @@ fn reads(check: &str, path: &str) -> bool {
     let under = |trees: &[&str]| trees.iter().any(|t| path.starts_with(t));
     let own = |name: &str| path == format!("scripts/gates/check-{name}.py");
     match check {
-        "duplicate-defs" => {
-            own(check)
-                || (python && under(&["l7r/", "tests/", "pool/", "legacy-hand-authored-pool/"]))
-        }
+        "duplicate-defs" => own(check) || (python && under(&["l7r/", "tests/", "pool/"])),
         "function-cap" => {
             own(check)
                 || path == "pyproject.toml"

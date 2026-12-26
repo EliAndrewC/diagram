@@ -163,7 +163,6 @@ fn a_drawing_is_drawn_from_its_engines_sources_and_specs_alone() {
         "rust/guard/src/guards/pool_idle_hooks.rs",
         "scripts/gates/review-gate.sh",
         "l7r/diagram/knobs.json",
-        "legacy-hand-authored-pool/hamlets/h/h.json",
         "pool/legacy/hamlets/h/h.json",
         "map-data/knobs.json",
         "specs/462-efficiency-backlog/tasks.md",

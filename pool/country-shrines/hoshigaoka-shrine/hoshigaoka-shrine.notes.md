@@ -1,13 +1,13 @@
 # Design notes: Hoshigaoka Country Shrine
 
-**Subject**: the shrine of Hoshigaoka village district - the seat of the district's country monk - Otsuki, of the Order of Bishamon, whose record is the Obsidian Portal character of that name - who lives here, keeps the district's registers, and performs the villagers' rites. Hoshigaoka is the reference village of the water-first family (`legacy-hand-authored-pool/villages/hoshigaoka/`), whose district names the GM dictated on 2026-08-29; on its village map the shrine stands apart from the houses at the south-east water-mouth entrance on the grazing back-slope, and this sheet is that place at 3 px = 1 ft. The exemplar of the country-shrine program (feature 254), drawn to the village map (feature 257).
+**Subject**: the shrine of Hoshigaoka village district - the seat of the district's country monk - Otsuki, of the Order of Bishamon, whose record is the Obsidian Portal character of that name - who lives here, keeps the district's registers, and performs the villagers' rites. Hoshigaoka is the reference village of the water-first family (`pool/legacy/villages/hoshigaoka/`), whose district names the GM dictated on 2026-08-29; on its village map the shrine stands apart from the houses at the south-east water-mouth entrance on the grazing back-slope, and this sheet is that place at 3 px = 1 ft. The exemplar of the country-shrine program (feature 254), drawn to the village map (feature 257).
 
 **Program type**: Country shrine (a village district's shrine) - see `docs/guidance/maps/building-programs.md`.
 
 **Form**: one roof
 **Grove form**: behind and sides
 
-**On map**: legacy-hand-authored-pool/villages/hoshigaoka/hoshigaoka.json - religious at (392, 1074) = hall
+**On map**: pool/legacy/villages/hoshigaoka/hoshigaoka.json - religious at (392, 1074) = hall
 
 **The sheet matches the village map** (the GM, 2026-09-20: "we should make the diagram view match what is shown on the larger map of Hoshigaoka"). The hall's center is the map's shrine at map (392, 1074); 6 sheet px make one map px. Feature 268 (the GM, 2026-09-27) redrew both together: the map was edited by hand - "Add grove to map ... a grove around the shrine, plus the sacred tree and a stone basin by the approach" - and its seven arches moved to the 12 ft pitch ("All maps, ~10-13 ft"); the sheet draws the same trees, one for one (the map's `village_groves` entry of role `shrine` records each sheet tree's center as a clump), and `matches_map` holds it in both directions. The frame is cropped to the ink like any sheet's (the GM: "whatever kind of cropping we are doing is not working very well on this map").
 

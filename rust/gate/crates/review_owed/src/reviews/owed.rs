@@ -63,11 +63,8 @@ static DATA_KIND: LazyLock<Regex> = LazyLock::new(|| re(r#"data-kind="([^"]+)""#
 //
 // The Rust engines' code is not listed. A change to it that redraws an element owes that element's glyph-check, read from the change
 // (`redrawn`), and needs no declaration; one that redraws no element is refused undeclared as these paths are (`redrawn::placed`).
-static CODE: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"^(l7r/(?!diagram/ci/).+\.py|(pool|legacy-hand-authored-pool)/.+\.(spec\.json|compound\.json|svg))$",
-    )
-});
+static CODE: LazyLock<Regex> =
+    LazyLock::new(|| re(r"^(l7r/(?!diagram/ci/).+\.py|pool/.+\.(spec\.json|compound\.json|svg))$"));
 
 pub(super) fn found(re: &Regex, text: &str) -> bool {
     re.is_match(text).unwrap_or(false)

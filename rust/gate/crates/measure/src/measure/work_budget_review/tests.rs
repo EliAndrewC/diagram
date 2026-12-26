@@ -55,7 +55,7 @@ fn world(
     .unwrap();
     let quote = |t: &str| t.replace('\t', "\\t").replace('\n', "\\n");
     let script = format!(
-        "#!/bin/sh\n[ \"$1 $2 $3\" = \"rust hamlet --crate\" ] && [ \"$HAMLET_FEATURES\" = counters ] || exit 9\necho \"$HAMLET_ARGS\" >> \"$0.calls\"\ncase \"$HAMLET_ARGS\" in\n  '--budget') printf '{}' ;;\n  '--budget polder') printf '{}' ;;\n  *-counts*) [ \"$HAMLET_BIN $HAMLET_DEV\" = 'l7r-mode-a 1' ] || exit 8; {totals} ;;\n  'counts pool') [ \"$HAMLET_BIN $HAMLET_DEV ${{4##*/rust/}}\" = 'l7r-pool 1 gate/crates/pool' ] || exit 6; echo '{{\"total\": 30}}' ;;\n  'counts legacy-hand-authored-pool') echo '{{\"total\": 12}}' ;;\n  *) exit 7 ;;\nesac\n",
+        "#!/bin/sh\n[ \"$1 $2 $3\" = \"rust hamlet --crate\" ] && [ \"$HAMLET_FEATURES\" = counters ] || exit 9\necho \"$HAMLET_ARGS\" >> \"$0.calls\"\ncase \"$HAMLET_ARGS\" in\n  '--budget') printf '{}' ;;\n  '--budget polder') printf '{}' ;;\n  *-counts*) [ \"$HAMLET_BIN $HAMLET_DEV\" = 'l7r-mode-a 1' ] || exit 8; {totals} ;;\n  'counts pool') [ \"$HAMLET_BIN $HAMLET_DEV ${{4##*/rust/}}\" = 'l7r-pool 1 gate/crates/pool' ] || exit 6; echo '{{\"total\": 30}}' ;;\n  'counts pool/legacy') echo '{{\"total\": 12}}' ;;\n  *) exit 7 ;;\nesac\n",
         quote(comb),
         quote(polder)
     );
@@ -83,7 +83,7 @@ fn table() -> Value {
         "sheet_stages": {
             "placer": {"status": "budgeted", "sheets": {"hand": {"budget": 100.0}, "made": {"budget": 50.0}}},
             "compound": {"status": "budgeted", "sheets": {"made": {"budget": 40.0}}},
-            "pipeline": {"status": "budgeted", "sheets": {"pool": {"budget": 20.0}, "legacy-hand-authored-pool": {"budget": 12.0}}}
+            "pipeline": {"status": "budgeted", "sheets": {"pool": {"budget": 20.0}, "pool/legacy": {"budget": 12.0}}}
         }
     })
 }
@@ -148,7 +148,9 @@ fn every_held_stage_within_passes_printing_its_counts_and_what_it_could_not_coun
     assert!(out.contains("  placer: hand 90 (0.90x its budget 100); made 40 (0.80x its budget 50)"));
     assert!(out.contains("  compound: made 30 (0.75x its budget 40)"));
     // The pipeline has a counter, `l7r-pool counts <tree>`, so it is held on each pool tree and never printed as UNCOUNTED.
-    assert!(out.contains("  pipeline: pool 30 (1.50x its budget 20); legacy-hand-authored-pool 12 (1.00x its budget 12)\n"));
+    assert!(out.contains(
+        "  pipeline: pool 30 (1.50x its budget 20); pool/legacy 12 (1.00x its budget 12)\n"
+    ));
     assert!(!out.contains("UNCOUNTED"));
     assert!(!out.contains("seat"), "a stage only budgeted is not held");
     // the counts are kept: the same code is not counted again, and a move of what a run reads re-counts that run alone
@@ -341,7 +343,7 @@ fn the_pipeline_is_held_per_tree_and_recounted_when_a_folder_gains_a_render() {
     assert!(got
         .stderr
         .contains("pipeline on pool: 30 counted operations, past twice its budget (20)"));
-    assert!(got.stderr.contains("pipeline on pool-typo: no count - no pool tree is named pool-typo (the trees are pool and legacy-hand-authored-pool;"));
+    assert!(got.stderr.contains("pipeline on pool-typo: no count - no pool tree is named pool-typo (the trees are pool and pool/legacy;"));
     assert!(got
         .stderr
         .contains("  UNCOUNTED render: budgeted per sheet (1), but nothing counts it"));
@@ -356,30 +358,28 @@ fn the_pipeline_is_held_per_tree_and_recounted_when_a_folder_gains_a_render() {
     assert_eq!(counted(&root), 2);
 }
 
-// A frozen map edited is counted again only where the group's reads name the frozen maps, in either of their places.
+// A frozen map edited is counted again only where the group's reads name the frozen maps.
 #[test]
 fn a_frozen_map_moves_the_counts_of_its_own_readers_alone() {
-    for at in ["legacy-hand-authored-pool", "pool/legacy"] {
-        let root = world(
-            "wbr-frozen",
-            &table(),
-            &comb(110),
-            &polder(),
-            &totals(1, 1, 1),
-        );
-        let recounted = |group: &str| {
-            let reads = super::group_reads(group);
-            !super::kept_or_run(&root, group, reads, "", || Ok(String::new()))
-                .unwrap()
-                .1
-        };
-        assert!(recounted("pipeline") && recounted("mode-a"));
-        let dir = root.join(at).join("hamlets/h");
-        std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(dir.join("h.json"), "{}").unwrap();
-        assert!(recounted("pipeline"), "{at}");
-        assert!(!recounted("mode-a"), "{at}");
-    }
+    let root = world(
+        "wbr-frozen",
+        &table(),
+        &comb(110),
+        &polder(),
+        &totals(1, 1, 1),
+    );
+    let recounted = |group: &str| {
+        let reads = super::group_reads(group);
+        !super::kept_or_run(&root, group, reads, "", || Ok(String::new()))
+            .unwrap()
+            .1
+    };
+    assert!(recounted("pipeline") && recounted("mode-a"));
+    let dir = root.join("pool/legacy/hamlets/h");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("h.json"), "{}").unwrap();
+    assert!(recounted("pipeline"));
+    assert!(!recounted("mode-a"));
 }
 
 #[test]

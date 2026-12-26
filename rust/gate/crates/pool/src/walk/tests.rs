@@ -31,10 +31,10 @@ pub(crate) fn fixture(tag: &str) -> l7r_os::tempdir::TempDir {
         "pool/magistracies/h/h.png",
         "pool/magistracies/stray.txt",
         "pool/towns/u/u.svg",
-        "legacy-hand-authored-pool/villages/v/v.json",
-        "legacy-hand-authored-pool/villages/v/v.notes.md",
-        "legacy-hand-authored-pool/villages/v/sub/CLAUDE.md",
-        "legacy-hand-authored-pool/villages/w/w.svg",
+        "pool/legacy/villages/v/v.json",
+        "pool/legacy/villages/v/v.notes.md",
+        "pool/legacy/villages/v/sub/CLAUDE.md",
+        "pool/legacy/villages/w/w.svg",
     ] {
         put(&root, rel, "x");
     }
@@ -61,14 +61,8 @@ fn every_folder_is_classified_by_precedence_and_the_rest_reported() {
             ("pool/magistracies/c".to_owned(), Kind::Compound),
             ("pool/magistracies/h".to_owned(), Kind::HandSheet),
             ("pool/towns/u".to_owned(), Kind::Report),
-            (
-                "legacy-hand-authored-pool/villages/v".to_owned(),
-                Kind::Frozen
-            ),
-            (
-                "legacy-hand-authored-pool/villages/w".to_owned(),
-                Kind::Report
-            ),
+            ("pool/legacy/villages/v".to_owned(), Kind::Frozen),
+            ("pool/legacy/villages/w".to_owned(), Kind::Report),
         ]
     );
     assert_eq!(
@@ -81,7 +75,7 @@ fn every_folder_is_classified_by_precedence_and_the_rest_reported() {
     assert!(
         w.reports[1].contains("pool/towns/u") && w.reports[1].contains("move it out of the pool")
     );
-    assert!(w.reports[2].starts_with("legacy-hand-authored-pool/villages/w:"));
+    assert!(w.reports[2].starts_with("pool/legacy/villages/w:"));
     let tags: Vec<&str> = [
         Kind::Hamlet,
         Kind::Compound,
@@ -105,7 +99,7 @@ fn every_folder_is_classified_by_precedence_and_the_rest_reported() {
 #[test]
 fn a_folder_is_found_by_name_and_its_files_asked_of_its_listing() {
     let root = fixture("find");
-    put(&root, "legacy-hand-authored-pool/villages/h/h.json", "x");
+    put(&root, "pool/legacy/villages/h/h.json", "x");
     let w = walk(&root);
     let h = w.folder("h").unwrap();
     assert_eq!((h.tree, h.tier.as_str()), (LIVE, "magistracies"));
@@ -117,34 +111,22 @@ fn a_folder_is_found_by_name_and_its_files_asked_of_its_listing() {
     assert_eq!(w.in_tree(LIVE).count(), 5);
 }
 
-// The frozen maps moved to `pool/legacy/`, with a link at their old path or with nothing there, give the same maps of the same kinds and
-// the same reports, and `legacy` is no tier. While the old folder is a folder still, it is the one walked.
+// The frozen maps' folder stands inside the live pool's and is no tier of it; `make map` takes a frozen map by that path, and the folder's
+// old path names no map.
 // Asserts LEGACY_MAPS_FROZEN.tree_decides.
 #[test]
-fn the_frozen_maps_are_the_same_maps_once_moved_into_the_pool() {
-    let root = fixture("moved");
-    let before = walk(&root);
-    let old = root.join(LEGACY);
-    let moved = root.join("pool/legacy");
-    std::fs::create_dir_all(moved.join("villages/early")).unwrap();
-    assert_eq!(kinds(&walk(&root)), kinds(&before));
-    std::fs::remove_dir_all(&moved).unwrap();
-    std::fs::rename(&old, &moved).unwrap();
-    for linked in [false, true] {
-        if linked {
-            std::os::unix::fs::symlink("pool/legacy", &old).unwrap();
-        }
-        let w = walk(&root);
-        assert_eq!(kinds(&w), kinds(&before));
-        assert_eq!(w.reports, before.reports);
-        assert!(w.maps.iter().all(|m| m.tier != "legacy"));
-        assert_eq!(w.folder("v").unwrap().dir, moved.join("villages/v"));
-        // `make map` takes the new path, and the old one where the link stands
-        let named =
-            |target: &str| crate::map::resolve(&root, &w, target).is_ok_and(|m| m.name == "v");
-        assert!(named("pool/legacy/villages/v"));
-        assert_eq!(named("legacy-hand-authored-pool/villages/v"), linked);
-    }
+fn the_frozen_maps_folder_is_no_tier_of_the_live_pool() {
+    let root = fixture("frozen");
+    let w = walk(&root);
+    assert!(w.maps.iter().all(|m| m.tier != "legacy"));
+    assert_eq!(
+        w.folder("v").unwrap().dir,
+        root.join("pool/legacy/villages/v")
+    );
+    let named = |target: &str| crate::map::resolve(&root, &w, target).map(|m| m.name.clone());
+    assert_eq!(named("pool/legacy/villages/v").unwrap(), "v");
+    let refused = named("legacy-hand-authored-pool/villages/v").unwrap_err();
+    assert!(refused.contains("no pool map is named legacy-hand-authored-pool/villages/v"));
 }
 
 // No declaration, or one that is not a list, declares no tier and is reported: an svg is then told no hand sheet. A tree that is not

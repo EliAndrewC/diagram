@@ -84,7 +84,6 @@ fn a_justified_file_passes_and_a_bare_or_buried_marker_does_not() {
 fn the_excluded_trees_are_not_scanned() {
     let dir = repo("skip");
     for rel in [
-        "legacy-hand-authored-pool/a.rs",
         "pool/legacy/a.rs",
         ".worktrees/b1/f.rs",
         "specs/c.rs",

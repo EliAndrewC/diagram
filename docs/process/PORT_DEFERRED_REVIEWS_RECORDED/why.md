@@ -20,7 +20,7 @@ longer holds the new element, so a review set aside and written nowhere is owed 
     `REVIEW_OWED_ON_OCCASION.drawn_first`.
 - **`moved_hamlets_recorded`: no delta shows this debt**, since a `settlement-review` is detected only for a map new to the pool.
   - It takes every live hamlet, not those a push touched, because all of them are drawn by the ported stages alone. The hand-drawn
-    hamlets of `legacy-hand-authored-pool/` are left out: no engine draws them, so the port moved none.
+    hamlets of `pool/legacy/` are left out: no engine draws them, so the port moved none.
   - A limit: were the switch set back to rust-only after the reviews were done, each push would owe every live hamlet again, moved or
     not. That is accepted while the switch only goes forward.
 - **`rename_carries_rows`: a row is keyed by its hamlet's name**, so a rename would drop it. A rename is git's own detection over the

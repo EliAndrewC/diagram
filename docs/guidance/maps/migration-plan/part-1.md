@@ -113,7 +113,7 @@ carried the three archetypes the Python generator had built, and no other. Each 
 
 Generated so far: Inashiro, Kashikawa, Mizuguchi, Sawada, Kuwabata - each in its own folder under
 `pool/hamlets/`; the eight hand-authored hamlets (Akagahara, Enokida, Honda, Ikegami, Moritono,
-Shimizu, Tanada, Yatsuda) are in `legacy-hand-authored-pool/hamlets/`. `meta.generated_by` still marks
+Shimizu, Tanada, Yatsuda) are in `pool/legacy/hamlets/`. `meta.generated_by` still marks
 a scripted map, but the tree says it first.
 
 ### Above hamlet
@@ -123,7 +123,7 @@ a scripted map, but the tree says it first.
 | Village | 2 ft/px | NOT STARTED | Hoshigaoka, Ueda, Kikuta, Hikari-no-Sato | headman, shrine, tax-free plots, a second field |
 | Town | 1 ft/px | NOT STARTED | Hoshizora, Hirameki, Ubame | market, road frontage, crafts row, inn |
 | Provincial city | 3 ft/px | NOT STARTED | Tango, Minami, Nagahara | wall circuit, wards, garrison, temple complexes, districts |
-| Capital | 3 ft/px | NOT STARTED | Shiro Daika (`legacy-hand-authored-pool/capitals/shiro-daika/`, hand pass dropped 2026-10-07) | castle, great houses, the capital's own street grammar |
+| Capital | 3 ft/px | NOT STARTED | Shiro Daika (`pool/legacy/capitals/shiro-daika/`, hand pass dropped 2026-10-07) | castle, great houses, the capital's own street grammar |
 
 **The exemplars carry forms the GM's rule of 2026-09-28 eliminates** (anything attested only in modern times; feature
 280). They are not redrawn: a converted tier must NOT copy them. The forms owed, by map, are in
@@ -173,7 +173,7 @@ document is deliberately NOT a feature: it outlives all of them.
    conversion may regenerate or overwrite a frozen map's artifacts (`git status` stays clean apart
    from the maps you meant to change). When the conversion of a TIER lands, its legacy exemplars
    stay frozen as exhibits. And when a legacy MAP is itself converted (superseded by a scripted
-   version), **move its folder into `pool/`** (`git mv legacy-hand-authored-pool/<tier>/<map>
+   version), **move its folder into `pool/<tier>/`** (`git mv pool/legacy/<tier>/<map>
    pool/<tier>/<map>`): the ignore rules are per-tree patterns (feature 161), so the move alone makes
    its renders derived and ignored - there is no `.gitignore` line to add or delete.
 5. **`make done` is green** - the static checks, the Rust crates at 100% coverage, the guard suites (pytest left with the Python tests, feature 449 T213).

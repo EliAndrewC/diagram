@@ -150,7 +150,7 @@ names, since no test sees a folder that such a list misses.
   review ledger, measurements, logs), `settings/` (tools' inputs), `generated/`, `gm-rulings.md` (rulings of the GM no spec records).
 - `l7r/` - under `l7r/diagram/`, the engine's data: the building types, the map page's script, styles and pop-up texts.
 - `pool/` - the live maps, each its spec and notes: when you draw, render or review a map.
-- `legacy-hand-authored-pool/` - the frozen hand-authored maps: only to compare with an old one.
+- `pool/legacy/` - the frozen hand-authored maps: only to compare with an old one.
 - `research/` - the research record the rendering decisions cite: before any rendering decision.
 - `rust/` - the Rust code. The engine: `phases/` (settlement maps), `mode_a/` (building and compound maps),
   `parked/` (stages set aside, resumed only on the word of the GM). The tooling: `gate/` (`l7r-gate`, the checks and tools),

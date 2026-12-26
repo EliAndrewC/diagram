@@ -21,7 +21,7 @@ use crate::codeid::{self, stated, Cache};
 //   which is why the ending alone is enough to name the tracked sheets.
 // - A pool map's `.notes.md` counts, although documentation as a rule needs no gate, because the pool sweep reads it: a hand sheet's
 //   typed counts and `**On map**:` declaration, a hamlet's census block (`rust/mode_a/src/census/pool_check.rs`). The notes of the
-//   frozen maps (`legacy-hand-authored-pool/`, or `pool/legacy/`) stay documentation: the pool sweep does not read them, and none
+//   frozen maps (`pool/legacy/`) stay documentation: the pool sweep does not read them, and none
 //   carries a census block.
 // - `l7r/diagram/buildings/types.json`, or `map-data/buildings/types.json` once the folder has moved, counts because the
 //   building-map engine draws every compound from it and the pool walk tells each sheet's tier by it. What only the page reads
@@ -30,14 +30,13 @@ use crate::codeid::{self, stated, Cache};
 // - A frozen map's `.json` counts as a live map's does, so that freezing a map does not change the route an edit of it takes.
 //
 // `tests/` is left out on purpose: it holds what exercises the engine, and none of the engine.
-pub(crate) const ENGINE_DIRS: [(&str, &[&str]); 6] = [
+pub(crate) const ENGINE_DIRS: [(&str, &[&str]); 5] = [
     ("l7r/", &["/buildings/types.json"]),
     ("map-data/", &["/buildings/types.json"]),
     ("rust/", &[".rs", "Cargo.toml", "Cargo.lock"]),
     // before `pool/`: the first prefix that fits decides
     ("pool/legacy/", &[".json"]),
     ("pool/", &[".json", ".svg", ".notes.md"]),
-    ("legacy-hand-authored-pool/", &[".json"]),
 ];
 
 // A directory under `l7r/` for tooling that decides about the gate, which is not engine because the engine does not use it. It holds no

@@ -8,7 +8,7 @@ is a check with the remedy in its message, and the remedy is a shape that lets a
   left to promotion, so a builder first meets it in `make quick` or after the hand-in. Nothing opens it but `reason_in_file`.
 - `every_language_read`: reading a whole file for one part costs the same in any language. A document and data stop outside it:
   pages and Markdown have size checks of their own; for data no source gives a reason. `specs/` is a record of past work, which no
-  session loads as code; the hand-made maps under `legacy-hand-authored-pool/` are frozen and must stay untouched; another
+  session loads as code; the hand-made maps under `pool/legacy/` are frozen and must stay untouched; another
   worktree's files are for that tree to answer for. A language is recognized from a fixed list of extensions, and a
   script with any other extension, or none, by its `#!` line. So a file in a language not on the list passes unread only where it
   has no `#!` line, until its extension is added. A document or data that opens with `#!` is still not read: a script saved as

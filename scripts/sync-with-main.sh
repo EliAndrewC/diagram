@@ -92,10 +92,9 @@ SYNC_FETCH_SECS=${SYNC_FETCH_SECS:-10}
 RENDER_RUNNING=$MAIN/.worktrees/.render-sync.running   # the runner's own lock: one background render-sync at a time
 RENDER_LOG=$MAIN/.worktrees/.render-sync.log
 RENDER_STATUS=$MAIN/.worktrees/.render-sync.status     # "ok <when> at <tip>" or "FAILED <when> exit <rc> at <tip>"
-POOL=pool
-# The FROZEN tree is checked alongside it: render-sync must never rewrite an exhibit, and the
+# The FROZEN maps in its `legacy/` are checked with it: render-sync must never rewrite an exhibit, and the
 # dirty-pool warning below is what would say so (feature 161).
-LEGACY_POOL=legacy-hand-authored-pool
+POOL=pool
 
 case "$ROOT" in
   "$MAIN") die "this is MAIN, not a tree - the procedure runs from a tree under $MAIN/.worktrees/ (docs/process/worktrees.md)" ;;
@@ -696,7 +695,7 @@ render_sync() {
   # clean. If any tracked pool file is left dirty, something wrote a source - surface it loudly (it would
   # also block the next session's updateInstead push), but do not auto-revert: the GM decides.
   local dirty
-  dirty=$(git -C "$MAIN" status --porcelain -- "$POOL" "$LEGACY_POOL" | grep -E '^[ MARC]M ' || true)
+  dirty=$(git -C "$MAIN" status --porcelain -- "$POOL" | grep -E '^[ MARC]M ' || true)
   if [ -n "$dirty" ]; then
     echo "sync-with-main: WARNING - regen left tracked pool files dirty in main (a generator is nondeterministic):" >&2
     printf '%s\n' "$dirty" >&2

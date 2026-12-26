@@ -388,12 +388,8 @@ fn every_live_map_and_a_summary() {
     hamlet(&tree, "hamlets/sawada", "{\"board\": 76.4}");
     hamlet(&main, "hamlets/inashiro", "{}");
     hamlet(&tree, "hamlets/inashiro", "{}");
-    std::fs::create_dir_all(tree.join("legacy-hand-authored-pool/hamlets/old")).unwrap();
-    put(
-        &tree,
-        "legacy-hand-authored-pool/hamlets/old/old.json",
-        "{}",
-    );
+    std::fs::create_dir_all(tree.join("pool/legacy/hamlets/old")).unwrap();
+    put(&tree, "pool/legacy/hamlets/old/old.json", "{}");
     let got = cli(&[], &tree);
     assert_eq!(
         got.stdout,
@@ -403,8 +399,8 @@ fn every_live_map_and_a_summary() {
          maps-moved: 1 moved, 1 unchanged, 1 not compared, against the mirror's drawing of HEAD\n"
     );
     assert_eq!(
-        only(&tree, "legacy-hand-authored-pool/hamlets/old"),
-        "NOT COMPARED: legacy-hand-authored-pool/hamlets/old - a frozen exhibit, never drawn again\n"
+        only(&tree, "pool/legacy/hamlets/old"),
+        "NOT COMPARED: pool/legacy/hamlets/old - a frozen exhibit, never drawn again\n"
     );
     let got = cli(&words(&["--only", "nosuch"]), &tree);
     assert_eq!(got.code, 2);

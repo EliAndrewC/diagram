@@ -23,7 +23,7 @@ category of thing"*. `l7r-gate reviews owed` (`rust/gate/crates/review_owed/src/
 | `size-audit` | a sized kind new to a sheet (detected; on a sheet new to the pool, as for `glyph-check`); a new program (declared) | that kind's real size, then a band the registry holds |
 
 **A hand-drawn map awaiting conversion owes nothing.** The GM, 2026-10-01, `F294/request.md`, "The GM's ruling on the hand-drawn sheets (2026-10-01, asked through `escalation-check` under plan D8)". A settlement map in
-`legacy-hand-authored-pool/` is skipped by every occasion (`Folder::exempt` in `rust/gate/crates/review_owed/src/reviews/owed.rs`); the sheet of a building or compound keeps its review wherever it
+`pool/legacy/` is skipped by every occasion (`Folder::exempt` in `rust/gate/crates/review_owed/src/reviews/owed.rs`); the sheet of a building or compound keeps its review wherever it
 lives.
 
 <!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->

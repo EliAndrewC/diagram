@@ -113,7 +113,7 @@ const PIPELINE_READS: [&str; 13] = [
     "rust/Cargo.toml",
     "rust/Cargo.lock",
     "pool/",
-    "legacy-hand-authored-pool/",
+    "pool/legacy/",
     "l7r/diagram/",
     "map-data/",
     "rust/mode_a/",
@@ -162,7 +162,7 @@ fn kept_or_run(
 ) -> Result<(String, bool), String> {
     // a `.py` under the reads is read by no counting run, so it stays out of the key; so does a frozen map in `pool/legacy/`, which
     // `pool/` reaches, where the reads do not name the frozen maps
-    let frozen = reads.contains(&"legacy-hand-authored-pool/");
+    let frozen = reads.contains(&"pool/legacy/");
     let key = worktree_key(root, reads, &|p| {
         Path::new(p).extension().is_none_or(|e| e != "py")
             && (frozen || !p.starts_with("pool/legacy/"))

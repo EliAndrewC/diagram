@@ -16,14 +16,7 @@ const INVENTORY: &str = "docs/guidance/engine/rust-tooling.md";
 // continuation.
 const PROVEN: &str = "docs/guidance/engine/rust-tooling/proven.md";
 // What holds records and texts, no tool.
-const SKIP: [&str; 6] = [
-    "specs/",
-    "research/",
-    "dev/",
-    "docs/",
-    "pool/",
-    "legacy-hand-authored-pool/",
-];
+const SKIP: [&str; 5] = ["specs/", "research/", "dev/", "docs/", "pool/"];
 const PROVEN_FATES: [&str; 4] = ["one for one", "partial", "rewritten", "replaced"];
 
 fn pattern(text: &str) -> Regex {

@@ -20,7 +20,6 @@
   ],
   "named_by": [
     "docs/process/map-work-checklist.md",
-    "l7r/diagram/CLAUDE.md",
     "map-data/CLAUDE.md",
     "rust/gate/crates/pool/src/maps.rs",
     "rust/gate/crates/pool/src/maps/tests.rs"

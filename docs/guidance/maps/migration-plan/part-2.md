@@ -59,7 +59,7 @@ Ordered by value per unit of effort, not by tier.
    tiers share a stage library - is **ANSWERED**, see below.
 6. **Town, then provincial city.**
 7. **Capital** - last, scripted like every other tier (the GM, 2026-10-07: Shiro Daika's hand pass is
-   dropped; `legacy-hand-authored-pool/capitals/shiro-daika` stays as an exhibit, in the legacy pool since 2026-10-08). Its design inputs are `F344`,
+   dropped; `pool/legacy/capitals/shiro-daika` stays as an exhibit, in the legacy pool since 2026-10-08). Its design inputs are `F344`,
    "Fabric-first generation".
 
 ### The architecture question, ANSWERED (GM 2026-08-17, feature 119)

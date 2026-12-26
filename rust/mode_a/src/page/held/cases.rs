@@ -326,8 +326,8 @@ fn hamlet_cases(hamlet_keys: &[String], sheet_keys: &[String]) -> Vec<Value> {
     ]));
     for l in LEGACY {
         let name = l.rsplit('/').next().unwrap_or(l);
-        let m = format!("legacy-hand-authored-pool/{l}/{name}.json");
-        let notes = file(&format!("legacy-hand-authored-pool/{l}/{name}.notes.md"));
+        let m = format!("pool/legacy/{l}/{name}.json");
+        let notes = file(&format!("pool/legacy/{l}/{name}.notes.md"));
         out.push(json!([
             "place_card",
             meta(&m),

@@ -11,7 +11,7 @@
 #      Nothing compelled that review to happen.
 #
 #   2. A MAP OR SHEET IS REVIEWED BEFORE IT SHIPS, on its occasion (docs/process/reviews/part-1.md): a settlement map outside
-#      legacy-hand-authored-pool/, and every building or compound map. One that only moved owes nothing. On 2026-07-27 three
+#      pool/legacy/, and every building or compound map. One that only moved owes nothing. On 2026-07-27 three
 #      provincial-city maps went out unreviewed and nothing warned.
 #
 # HOW IT DECIDES, and it is deliberately coarse. This checks that the RECORD exists, not that the

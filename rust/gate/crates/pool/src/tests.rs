@@ -65,7 +65,7 @@ fn list_prints_every_folder_and_a_wrong_word_the_usage() {
     assert_eq!(code, 0);
     assert_eq!(out.lines().count(), 7);
     assert!(out.starts_with("pool\thamlets\ta\thamlet\n"));
-    assert!(out.contains("legacy-hand-authored-pool\tvillages\tv\tfrozen\n"));
+    assert!(out.contains("pool/legacy\tvillages\tv\tfrozen\n"));
     assert_eq!(err.lines().count(), 3);
     let (_, err, code) = run(&root, &["nonsense"]);
     assert_eq!((err.starts_with("usage: pool index"), code), (true, 2));
@@ -76,13 +76,13 @@ fn list_prints_every_folder_and_a_wrong_word_the_usage() {
 #[test]
 fn counts_prints_a_trees_work_and_writes_nothing() {
     let root = fixture("cli-counts");
-    let (out, _, code) = run(&root, &["counts", "legacy-hand-authored-pool"]);
+    let (out, _, code) = run(&root, &["counts", "pool/legacy"]);
     assert_eq!(code, 0);
     let line: serde_json::Value = serde_json::from_str(out.trim()).unwrap();
     // 4 listings, 7 names, 4 entries matched, 2 kinds, 1 tier, 2 rows
     assert_eq!(line["total"], 20);
     assert_eq!(line["index_row"], 2);
-    assert_eq!(line["tree"], "legacy-hand-authored-pool");
+    assert_eq!(line["tree"], "pool/legacy");
     assert!(!root.join("pool/index.html").exists());
     let (_, err, code) = run(&root, &["counts", "nowhere"]);
     assert_eq!(code, 2);

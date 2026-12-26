@@ -67,7 +67,7 @@ fn the_base_is_the_merge_base_else_head_else_nothing() {
     put(&empty, "l7r/diagram/x.py", "x\n");
     assert!(check_declared(&empty).is_some());
     // (a frozen exhibit, a map the pool holds that owes no review of its own)
-    map(&empty, "legacy-hand-authored-pool", "m", &[]);
+    map(&empty, "pool/legacy", "m", &[]);
     feature(&empty, "900-x", "- [ ] T1\n\n## Occasions\n\n- gm-fix: m\n");
     assert_eq!(owed_slugs(&empty), ["fix-check--m"]);
     let r = repo("base");
@@ -120,8 +120,8 @@ fn new_maps_and_sheets_are_occasions_and_their_elements_too() {
     put(&r, "pool/compounds/genonly/genonly.compound.json", "{}");
     put(&r, "pool/hamlets/empty/readme.txt", "x");
     // a legacy hand-drawn map owes nothing; a legacy sheet keeps its review
-    map(&r, "legacy-hand-authored-pool", "handmap", &["tannery"]);
-    sheet(&r, "legacy-hand-authored-pool", "oldhall", &["altar"]);
+    map(&r, "pool/legacy", "handmap", &["tannery"]);
+    sheet(&r, "pool/legacy", "oldhall", &["altar"]);
     assert_eq!(
         owed_slugs(&r),
         [
@@ -294,11 +294,7 @@ fn a_compound_drawing_not_current_is_a_problem_not_a_stale_legend() {
           drawing older than the change hides more): glyph-check--bell--c, size-audit--bell"]
     );
     // a legacy compound is frozen, never drawn by the cache: what it has is read as it stands (here no `.svg`, so no legend), no problem
-    put(
-        &r,
-        "legacy-hand-authored-pool/compounds/old/old.compound.json",
-        "{}",
-    );
+    put(&r, "pool/legacy/compounds/old/old.compound.json", "{}");
     let (_, units, problems) = all_owed(&r);
     assert_eq!(
         (slugs(&units), problems.len()),
@@ -306,20 +302,18 @@ fn a_compound_drawing_not_current_is_a_problem_not_a_stale_legend() {
     );
 }
 
-// A frozen sheet or spec is drawing code in either of its places; its notes and manifest are not.
+// A frozen sheet or spec is drawing code; its notes and manifest are not.
 #[test]
-fn a_frozen_maps_drawing_is_drawing_code_in_either_place() {
-    for at in ["legacy-hand-authored-pool", "pool/legacy"] {
-        for (file, is) in [
-            ("s.svg", true),
-            ("s.spec.json", true),
-            ("s.compound.json", true),
-            ("s.json", false),
-            ("s.notes.md", false),
-        ] {
-            let path = format!("{at}/compounds/s/{file}");
-            assert_eq!(super::found(&super::CODE, &path), is, "{path}");
-        }
+fn a_frozen_maps_drawing_is_drawing_code() {
+    for (file, is) in [
+        ("s.svg", true),
+        ("s.spec.json", true),
+        ("s.compound.json", true),
+        ("s.json", false),
+        ("s.notes.md", false),
+    ] {
+        let path = format!("pool/legacy/compounds/s/{file}");
+        assert_eq!(super::found(&super::CODE, &path), is, "{path}");
     }
 }
 
@@ -681,7 +675,7 @@ fn the_command_line_names_the_maps_whose_drawing_is_not_current() {
     let r = repo("cli-undrawn");
     hamlet(&r, "m", &["well"]);
     sheet(&r, "pool", "hall", &["engawa"]);
-    sheet(&r, "legacy-hand-authored-pool", "oldhall", &["altar"]);
+    sheet(&r, "pool/legacy", "oldhall", &["altar"]);
     let out = |extra: &[&str]| cli_in(&r, extra);
     assert_eq!(out(&["--undrawn"]).stdout, "");
     // the hamlet edited and not redrawn; a compound whose program the cache never drew
@@ -752,7 +746,7 @@ fn the_glyph_hour_keeps_the_due_units_only() {
 fn a_folder_of_one_name_in_both_trees_keeps_its_first_place() {
     let r = repo("twice");
     sheet(&r, "pool", "s", &["a"]);
-    sheet(&r, "legacy-hand-authored-pool", "s", &["b"]);
+    sheet(&r, "pool/legacy", "s", &["b"]);
     hamlet(&r, "z", &["b"]);
     let tree = Tree::read(&r);
     assert_eq!(tree.legends.get("s").unwrap(), &["b".to_owned()].into());

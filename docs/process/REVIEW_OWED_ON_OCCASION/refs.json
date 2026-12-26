@@ -376,6 +376,10 @@
   "names": [
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/CLAUDE.md",
+      "name": "pool/legacy"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/CLAUDE.md",
       "name": "rust/guard/run_state/src/guards/pair_hooks/dropped.rs"
     },
     {

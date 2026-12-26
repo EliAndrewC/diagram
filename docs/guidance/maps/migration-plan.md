@@ -19,11 +19,11 @@ with one folder per map, so a frozen exhibit and a live scripted map never sit s
 | tree | holds | regenerated | renders |
 |---|---|---|---|
 | `pool/` | the scripted hamlets + the hand-drawn Mode A sheets | every run | derived, gitignored |
-| `legacy-hand-authored-pool/` | the frozen hand-authored Mode B maps | **never** | not tracked (feature 178); the mirror's copies are the exhibit |
+| `pool/legacy/` | the frozen hand-authored Mode B maps | **never** | not tracked (feature 178); the mirror's copies are the exhibit |
 
 `pool/villages/`, `pool/towns/` and `pool/provincial-cities/` no longer exist - every map they held
 was frozen. **A CONVERSION NOW MOVES A MAP BETWEEN TREES**: `git mv` its folder from
-`legacy-hand-authored-pool/<tier>/<map>/` to `pool/<tier>/<map>/`, and its renders become derived
+`pool/legacy/<tier>/<map>/` to `pool/<tier>/<map>/`, and its renders become derived
 and ignored automatically - there is no ignore line to add or delete either way, because the rules
 are per-tree patterns. See section 5, criterion 4.
 

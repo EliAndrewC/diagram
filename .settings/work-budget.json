@@ -425,7 +425,7 @@
      "budget": 1894.0,
      "items": 11.0
     },
-    "legacy-hand-authored-pool": {
+    "pool/legacy": {
      "budget": 170.0,
      "items": 19.0
     }

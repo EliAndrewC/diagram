@@ -264,7 +264,7 @@ fn a_review_is_recorded_only_at_its_engine_key() {
 fn a_verdict_at_an_older_key_is_carried_while_its_sheet_hashes_as_reviewed() {
     let r = bare("carried");
     put(&r, ".git/owed", SHEET);
-    sheet(&r, "legacy-hand-authored-pool", "s", &["gate"]);
+    sheet(&r, "pool/legacy", "s", &["gate"]);
     let v = ".git/review-verdicts/building-review--s.json";
     let reviewed = content_key(&r, "s");
     let at = |verdict: &str, key: &str, content: &str| {
@@ -306,11 +306,7 @@ fn a_verdict_at_an_older_key_is_carried_while_its_sheet_hashes_as_reviewed() {
     assert_eq!(both("K1"), (1, 1));
     // the sheet moved
     at("PASS", "K0", &reviewed);
-    put(
-        &r,
-        "legacy-hand-authored-pool/compounds/s/s.notes.md",
-        "notes moved\n",
-    );
+    put(&r, "pool/legacy/compounds/s/s.notes.md", "notes moved\n");
     assert_eq!(both("K1"), (1, 1));
     assert_eq!(
         run_in(&r, &["answered", "--unit", "nope", "--key", "K1"]).code,
@@ -347,14 +343,10 @@ fn the_content_key_is_the_sheets_drawing_and_notes() {
     put(&r, ".git/owed", SHEET);
     assert_eq!(content_key(&r, ""), "");
     assert_eq!(content_key(&r, "s"), "");
-    sheet(&r, "legacy-hand-authored-pool", "s", &["gate"]);
+    sheet(&r, "pool/legacy", "s", &["gate"]);
     let first = content_key(&r, "s");
     assert_eq!(first.len(), 16);
-    put(
-        &r,
-        "legacy-hand-authored-pool/compounds/s/s.notes.md",
-        "notes\n",
-    );
+    put(&r, "pool/legacy/compounds/s/s.notes.md", "notes\n");
     assert_ne!(content_key(&r, "s"), first);
     assert_eq!(
         run_in(&r, &["content-key", "--map", "building-review--s"])

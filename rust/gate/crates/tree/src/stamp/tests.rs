@@ -143,7 +143,6 @@ fn a_pool_only_change_owes_make_done_at_the_push() {
         ("pool/t/m/m.compound.json", "{\"a\": 1}\n"),
         ("pool/t/m/m.svg", "<svg/>\n"),
         ("pool/t/m/m.notes.md", "notes\n"),
-        ("legacy-hand-authored-pool/x/x.json", "{}\n"),
         ("pool/legacy/x/x.json", "{}\n"),
         ("pool/legacy/x/x.notes.md", "notes\n"),
     ] {
@@ -161,21 +160,19 @@ fn a_pool_only_change_owes_make_done_at_the_push() {
     );
     assert_eq!(
         call(&dir, &["--list", "diagram"]).stdout,
-        "legacy-hand-authored-pool/x/x.json\npool/legacy/x/x.json\npool/t/m/m.compound.json\npool/t/m/m.notes.md\npool/t/m/m.svg\n"
+        "pool/legacy/x/x.json\npool/t/m/m.compound.json\npool/t/m/m.notes.md\npool/t/m/m.svg\n"
     );
 }
 
-// A frozen map's notes are documentation at either of its places, and owe no gate.
+// A frozen map's notes are documentation, and owe no gate.
 // Asserts PUSH_NEEDS_GREEN_GATE.ungated_owes_nothing.
 #[test]
-fn a_frozen_maps_notes_owe_no_gate_in_either_place() {
+fn a_frozen_maps_notes_owe_no_gate() {
     let dir = repo("frozen-notes");
     put(&dir, "docs/a.md", "a\n");
     commit(&dir);
     git(&dir, &["branch", "base"]);
-    for at in ["legacy-hand-authored-pool", "pool/legacy"] {
-        put(&dir, &format!("{at}/hamlets/h/h.notes.md"), "notes\n");
-    }
+    put(&dir, "pool/legacy/hamlets/h/h.notes.md", "notes\n");
     commit(&dir);
     let said = call(&dir, &["--check", "base"]);
     assert!(!said.stderr.contains("diagram:"), "{}", said.stderr);

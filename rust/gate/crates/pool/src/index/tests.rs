@@ -31,7 +31,7 @@ fn every_map_has_a_row_linking_what_its_folder_holds() {
     assert!(html.contains("<span class=\"name\">a</span> <span class=\"kind\">hamlet</span> <span class=\"links\"><span class=\"muted\">no rendered page</span> &middot; <a href=\"hamlets/a/a.driver.svg\">driver drawing</a> &middot; <a href=\"hamlets/a/a.notes.md\">notes</a></span>"));
     // the frozen exhibits link out of pool/
     assert!(html.contains(
-        "<span class=\"kind\">frozen exhibit</span> <span class=\"links\"><span class=\"muted\">no rendered page</span> &middot; <a href=\"../legacy-hand-authored-pool/villages/v/v.notes.md\">notes</a></span>"
+        "<span class=\"kind\">frozen exhibit</span> <span class=\"links\"><span class=\"muted\">no rendered page</span> &middot; <a href=\"legacy/villages/v/v.notes.md\">notes</a></span>"
     ));
     assert!(html.contains("<span class=\"name\">u</span> <span class=\"kind\">unclassified</span>"));
     assert!(html.ends_with("</ul>\n</main>\n</body>\n</html>\n"));
@@ -84,8 +84,8 @@ fn the_index_is_written_only_when_it_differs() {
     assert!(std::fs::read_to_string(root.join(INDEX))
         .unwrap()
         .contains("href=\"magistracies/c/c.html\""));
-    // no temporary file is left
-    assert_eq!(std::fs::read_dir(root.join("pool")).unwrap().count(), 5);
+    // no temporary file is left beside the four folders, the index and the CLAUDE.md
+    assert_eq!(std::fs::read_dir(root.join("pool")).unwrap().count(), 6);
 }
 
 // A page that cannot be written (no pool/), or not renamed into place, is an error, and leaves no temporary file.

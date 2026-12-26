@@ -40,7 +40,7 @@ fn the_command_says_each_maps_verdict() {
     let opts = f.opts();
     let (out, err, code) = cli(&f.root, &["s", "v"], &mut f.stand, opts.clone());
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
-    assert!(out.starts_with("REGENERATED  pool/magistracies/s - no cache entry\nFROZEN       legacy-hand-authored-pool/villages/v - a frozen"), "{out}");
+    assert!(out.starts_with("REGENERATED  pool/magistracies/s - no cache entry\nFROZEN       pool/legacy/villages/v - a frozen"), "{out}");
     let (out, _, code) = cli(&f.root, &["--all"], &mut f.stand, opts.clone());
     assert_eq!(code, 0);
     assert!(

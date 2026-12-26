@@ -44,12 +44,11 @@ fn escape(text: &str) -> String {
 
 // The path of a map's file from `pool/`, where the index stands.
 fn href(map: &Map, suffix: &str) -> String {
-    let inner = format!("{}/{}/{}{suffix}", map.tier, map.name, map.name);
-    if map.tree == LIVE {
-        inner
-    } else {
-        format!("../{}/{inner}", map.tree)
-    }
+    let folder = map.rel();
+    let inside = folder
+        .strip_prefix(LIVE)
+        .map_or(folder.as_str(), |f| f.trim_start_matches('/'));
+    format!("{inside}/{}{suffix}", map.name)
 }
 
 // Whether the map's folder holds a file of its own by that suffix. A hamlet's drawing is `<map>.driver.svg`; a `.png`, `.html` or `.svg`

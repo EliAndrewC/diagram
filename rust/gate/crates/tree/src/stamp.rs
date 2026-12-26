@@ -59,7 +59,6 @@ const AREAS: [Area; 4] = [
             "pool/*.json",
             "pool/*.svg",
             "pool/*.notes.md",
-            "legacy-hand-authored-pool/*.json",
         ],
         raw: false,
         skip_only: false,
@@ -196,7 +195,7 @@ fn exclusions(area: &Area, root: &Path) -> Vec<&'static str> {
 }
 
 // A frozen map's notes and drawing in `pool/legacy/`, which the patterns of `pool/` reach and `delta::is_engine` does not name: they
-// are documentation, as they are in `legacy-hand-authored-pool/`.
+// are documentation.
 fn frozen_record(path: &str) -> bool {
     path.starts_with("pool/legacy/") && !path.ends_with(".json")
 }

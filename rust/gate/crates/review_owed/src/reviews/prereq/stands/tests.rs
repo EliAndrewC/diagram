@@ -11,7 +11,7 @@ use super::super::content_key;
 #[test]
 fn a_carried_verdict_with_only_minor_findings_stands_and_a_fixed_error_owes_its_round() {
     let r = bare("stands");
-    sheet(&r, "legacy-hand-authored-pool", "s", &["gate"]);
+    sheet(&r, "pool/legacy", "s", &["gate"]);
     put(&r, ".git/owed", "building-review s s\n");
     let reviewed = content_key(&r, "s");
     let v = ".git/review-verdicts/building-review--s.json";

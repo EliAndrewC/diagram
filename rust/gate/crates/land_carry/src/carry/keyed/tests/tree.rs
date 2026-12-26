@@ -14,7 +14,7 @@ fn root() -> PathBuf {
 
 // The places whose files need no rule, each with why. A place that a tool rewrites whole is named by file and not by directory, so
 // that a new file beside it is asked for its rule.
-const NO_RULE_NEEDED: [(&str, &str); 16] = [
+const NO_RULE_NEEDED: [(&str, &str); 15] = [
     (
         "docs/generated/placement-stages-frozen/",
         "nothing rebuilds it",
@@ -52,7 +52,6 @@ const NO_RULE_NEEDED: [(&str, &str); 16] = [
         "pool/",
         "a map's own roll: two rolls merge into none, so it is rolled again",
     ),
-    ("legacy-hand-authored-pool", "a link to pool/legacy/"),
     (
         "rust/",
         "a crate's own table or a test's fixture, written by hand",

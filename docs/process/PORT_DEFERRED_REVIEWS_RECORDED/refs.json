@@ -179,6 +179,10 @@
     {
       "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/measurements/results/2026-12-24T14-49-33Z/counts.tsv",
       "name": "pool/hamlets"
+    },
+    {
+      "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/why.md",
+      "name": "pool/legacy"
     }
   ],
   "rules": [

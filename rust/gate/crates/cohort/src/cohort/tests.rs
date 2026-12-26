@@ -156,16 +156,14 @@ fn a_missing_cohort_names_the_pool_maps_the_gate_regenerated() {
     assert!(check(&r).0[0].contains("uncommitted pool maps (pool/hamlets/x/x.json)"));
 }
 
-// A frozen map edited, in either of its places, leaves the engine the same.
+// A frozen map edited leaves the engine the same.
 // Asserts NO_KNOWN_REGRESSION_LANDS.cohort_required.
 #[test]
 fn a_frozen_map_edited_is_the_same_engine() {
     let (root, _, _) = work("frozen", None);
     let before = git(&root, &["rev-parse", "HEAD"]);
-    for at in ["legacy-hand-authored-pool", "pool/legacy"] {
-        commit(&root, &format!("{at}/hamlets/h/h.json"), "{}");
-        assert!(Repo::new(&root).same_by_key(&before, "HEAD"), "{at}");
-    }
+    commit(&root, "pool/legacy/hamlets/h/h.json", "{}");
+    assert!(Repo::new(&root).same_by_key(&before, "HEAD"));
     commit(&root, "pool/hamlets/h/h.json", "{}");
     assert!(!Repo::new(&root).same_by_key(&before, "HEAD"));
 }
@@ -778,7 +776,6 @@ fn the_landing_engine_is_the_old_codeid_list() {
         "rust/gate/CLAUDE.md",
         "pool/a.py",
         "pool/a.md",
-        "legacy-hand-authored-pool/hamlets/h/h.notes.md",
         "pool/legacy/hamlets/h/h.notes.md",
         "pool/legacy/hamlets/h/h.json",
         "xl7r/a.py",

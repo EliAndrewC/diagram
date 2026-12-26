@@ -234,12 +234,9 @@ fn the_map_record_rule_finds_the_sheets_it_is_for() {
     let found =
         |stem: &str, tier: &str| crate::audit::mapmatch::maps_recording(stem, tier, &tree).unwrap();
     let shrine = found("hoshigaoka-shrine", "country-shrines");
-    assert_eq!(
-        shrine,
-        ["legacy-hand-authored-pool/villages/hoshigaoka/hoshigaoka.json"]
-    );
+    assert_eq!(shrine, ["pool/legacy/villages/hoshigaoka/hoshigaoka.json"]);
     let ubame = found("ubame-magistracy", "magistracies");
-    assert_eq!(ubame, ["legacy-hand-authored-pool/towns/ubame/ubame.json"]);
+    assert_eq!(ubame, ["pool/legacy/towns/ubame/ubame.json"]);
     let none = [
         found("ochiba-magistracy", "magistracies"),
         found("hayakawa-magistracy", "magistracies"),

@@ -27,7 +27,7 @@ history, and nothing here is Python.
 | [`tools/`](tools/CLAUDE.md) | which command answers which question about a map | a map came out wrong and you need to ask why, or a number needs measuring |
 | [`tests/`](../tests/CLAUDE.md) | the guard suites, and the fixtures the Rust tests read | you need a fixture or a guard's suite |
 
-`pool/` holds the live maps (its `CLAUDE.md` says what each folder has); `legacy-hand-authored-pool/` the frozen hand-drawn exhibits.
+`pool/` holds the live maps (its `CLAUDE.md` says what each folder has); `pool/legacy/` the frozen hand-drawn exhibits.
 
 ## The dev docs (load the one your task is in)
 
