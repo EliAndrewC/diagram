@@ -108,7 +108,7 @@ pub(super) fn refusal(rel: &str, clone: &Path) -> String {
          ({}).\n\
          Stop and report this to the session, which briefs a builder with  make builder-brief T=<task> F=<feature> KIND=fix  (a pool \
          tree of its own).\n\
-         Not a builder: the session re-dispatches with a prompt line  BUILDER_BRIEF_OK: <why, two words or more>  (recorded)\n",
+         Not a builder: the session re-dispatches with a prompt line  BUILDER_BRIEF_OK: <why: 2+ words, 8+ characters>  (recorded)\n",
         clone.display()
     )
 }

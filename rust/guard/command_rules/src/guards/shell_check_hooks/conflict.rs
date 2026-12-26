@@ -131,7 +131,7 @@ pub(super) fn cut_conflict(cmd: &str) -> Option<String> {
             .or_else(|| carries[held.unwrap_or(i)..].iter().find_map(|c| *c));
         if let (Some(verb), Some(cut)) = (fed, cutter(w)) {
             if !segs[i + 1..].iter().any(|(later, _)| checks(later)) {
-                return Some(format!("BLOCKED: a `git {verb}` piped into `{cut}` can hide its CONFLICT lines, and the pipe's exit status is `{cut}`'s. Run it unpiped or into a log file, then `git diff --name-only --diff-filter=U` (that check after the {verb} in the same command passes). Escape: `<your command>  # SHELL_CHECK_OK: <reason, 2+ words>`"));
+                return Some(format!("BLOCKED: a `git {verb}` piped into `{cut}` can hide its CONFLICT lines, and the pipe's exit status is `{cut}`'s. Run it unpiped or into a log file, then `git diff --name-only --diff-filter=U` (that check after the {verb} in the same command passes). Escape: `<your command>  # SHELL_CHECK_OK: <reason: 2+ words, 8+ characters>`"));
             }
         }
         let sent_away = w.iter().any(|word| to_file(word));

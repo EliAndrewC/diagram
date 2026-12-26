@@ -64,7 +64,7 @@ fn the_main_sessions_read_of_a_scratchpad_file_is_refused_naming_cat() {
     let head = format!("BLOCKED: a Read of {file}");
     assert!(text.starts_with(&head), "{text}");
     assert!(text.contains(&format!("cat {file}")), "{text}");
-    let escape = "SCRATCH_READ_OK=\"<why, two words or more>\" true";
+    let escape = "SCRATCH_READ_OK=\"<why: 2+ words, 8+ characters>\" true";
     assert!(text.contains(escape), "{text}");
 }
 

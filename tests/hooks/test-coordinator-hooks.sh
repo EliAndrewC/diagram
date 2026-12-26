@@ -34,7 +34,7 @@ echo "1. COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes THE MAIN SESSION'S W
 check "Edit of spec.md"                  blocked "$(edit_ev "$C/specs/open/features/461-lane/spec.md")" 'subagent_type: "spec-cycle", run_in_background: true, prompt: "TREE='
 check "Edit of plan.md"                  blocked "$(edit_ev "$C/specs/open/features/461-lane/plan.md")" 'BLOCKED: specs/open/features/461-lane/plan.md'
 check "Write of a new feature's spec.md" blocked "$(edit_ev "$C/specs/open/features/463-new/spec.md" Write)" 'FEATURE=463'
-check "the Edit refusal names the permit" blocked "$(edit_ev "$C/specs/open/features/461-lane/spec.md")" 'COORDINATOR_EDIT_OK="<why, two words or more>" true'
+check "the Edit refusal names the permit" blocked "$(edit_ev "$C/specs/open/features/461-lane/spec.md")" 'COORDINATOR_EDIT_OK="<why: 2+ words, 8+ characters>" true'
 check "sed -i on plan.md"                blocked "$(bash_ev "sed -i 's/a/b/' specs/open/features/461-lane/plan.md")" 'before the command'
 check "a heredoc append to spec.md"      blocked "$(bash_ev $'cat >> specs/open/features/461-lane/spec.md <<\'EOF\'\n## Amendment\nEOF')" 'spec-cycle'
 check "a python edit of plan.md"         blocked "$(bash_ev $'python3 - <<\'PY\'\np=\'specs/open/features/461-lane/plan.md\'\ns=open(p).read()\nopen(p,\'w\').write(s)\nPY')" 'specs/open/features/461-lane/plan.md'
@@ -54,7 +54,7 @@ check "a python edit of a rust file"     blocked "$(bash_ev $'python3 - <<\'PY\'
 echo
 echo "3. COORDINATOR_ONLY_ORCHESTRATES.carries make carry IN THE CLONE"
 # Asserts COORDINATOR_ONLY_ORCHESTRATES.carries.
-check "make carry"                       blocked "$(bash_ev 'make carry FROM=/x COMMIT=abc')" 'CARRY_HERE_OK="<why, two words or more>" make carry'
+check "make carry"                       blocked "$(bash_ev 'make carry FROM=/x COMMIT=abc')" 'CARRY_HERE_OK="<why: 2+ words, 8+ characters>" make carry'
 check "make -C <clone> carry from a tree" blocked "$(bash_ev "make -C $C carry FROM=/x" "$T")" 'BLOCKED: make carry'
 check "make carry in a pool tree"        ok "$(bash_ev "cd $T && make carry FROM=/x")"
 check "a mention of carry"               ok "$(bash_ev 'grep -n carry Makefile')"
@@ -192,7 +192,7 @@ chain "a request.md note quoting the permit command" ok "$(bash_ev $'cat >> spec
 chain "a search for the permit command"    ok "$(bash_ev 'grep -rn "COORDINATOR_EDIT_OK=\"two words here\" true" specs')"
 chain "an echo of it in quotes"            ok "$(bash_ev "echo 'COORDINATOR_EDIT_OK=\"two words here\" true'")"
 if [ -s "$PERMIT" ]; then echo "  FAIL    a mention opened a permit"; FAIL=$((FAIL+1)); else echo "  ok      no mention opened a permit"; PASS=$((PASS+1)); fi
-chain "so the Edit is still refused"       blocked "$(edit_ev "$C/specs/open/features/461-lane/spec.md")" 'COORDINATOR_EDIT_OK="<why, two words or more>" true'
+chain "so the Edit is still refused"       blocked "$(edit_ev "$C/specs/open/features/461-lane/spec.md")" 'COORDINATOR_EDIT_OK="<why: 2+ words, 8+ characters>" true'
 # the permit command as the refusal prints it: through make-only, shell-check and the rest, and the permit open after it
 L7R_PERMIT_NOW=9000 chain "the permit command"             ok "$(bash_ev 'COORDINATOR_EDIT_OK="a conflict to repair" true')"
 L7R_PERMIT_NOW=9001 chain "the permit: an Edit of spec.md"  ok "$(edit_ev "$C/specs/open/features/461-lane/spec.md")"
@@ -233,7 +233,7 @@ SPERMIT="$C/.git/l7r-scratch-read-permit.json"; rm -f "$SPERMIT"
 check "a Read of a scratchpad file"        blocked "$(read_ev "$PAD/handover-12-03.md")" "BLOCKED: a Read of $PAD/handover-12-03.md"
 check "it names the Bash read"             blocked "$(read_ev "$PAD/handover-12-03.md")" "cat $PAD/handover-12-03.md"
 check "a part read names its lines"        blocked "$(read_ev "$PAD/b.txt" | jq -c '.tool_input += {offset: 40, limit: 20}')" "sed -n '40,59p' $PAD/b.txt"
-check "it names the escape"                blocked "$(read_ev "$PAD/x.md")" 'SCRATCH_READ_OK="<why, two words or more>" true'
+check "it names the escape"                blocked "$(read_ev "$PAD/x.md")" 'SCRATCH_READ_OK="<why: 2+ words, 8+ characters>" true'
 check "a builder reads its brief"          ok "$(read_ev "$PAD/briefs/470-T1.txt" a5dd43c87068bca07)"
 check "a Read of the clone's tasks.md"     ok "$(read_ev "$C/specs/open/features/461-lane/tasks.md")"
 check "a Read of a task's output"          ok "$(read_ev /tmp/claude-1000/-diagram/c6fd72d1/tasks/b1.output)"

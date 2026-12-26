@@ -53,12 +53,12 @@ that holds the file:
 - a test program `make rust-test` built: `ls -t ~/.cache/l7r-cargo-target/<tree>/debug/deps/<crate>-* | grep -v '[.]d$' | head -1`, <tree> the worktree's name
 - a project file: `find /diagram/.worktrees/<tree> -name '<name>'`
 - folder unknown: `find / -maxdepth {SHALLOW}` passes; go down from there.
-Escape: `<your command>  # SHELL_CHECK_OK: <reason, 2+ words>`"
+Escape: `<your command>  # SHELL_CHECK_OK: <reason: 2+ words, 8+ characters>`"
     )
 }
 
 const KILL_REFUSAL: &str = "BLOCKED: this shell runs `find` as `bfs`, so a `pkill -f` of `find ...` stops nothing. List them with \
-`pgrep -af '^bfs '`, then `kill <pid>` your own. Escape: `<your command>  # SHELL_CHECK_OK: <reason, 2+ words>`";
+`pgrep -af '^bfs '`, then `kill <pid>` your own. Escape: `<your command>  # SHELL_CHECK_OK: <reason: 2+ words, 8+ characters>`";
 
 // A command's options, each with its value or "", and its operands.
 #[derive(Default)]

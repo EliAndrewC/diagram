@@ -676,12 +676,12 @@ fn every_refusal_spells_its_escape_whole() {
     }
     l7r_text::env::unset("HOME");
     let unread = run(&shapes[4]);
-    let whole = format!("NO_BRANCH_OK=\"<why, two words or more>\" git update-ref refs/heads/staging <commit id> {tip}");
+    let whole = format!("NO_BRANCH_OK=\"<why: 2+ words, 8+ characters>\" git update-ref refs/heads/staging <commit id> {tip}");
     assert!(refused(&unread, &whole), "{unread:?}");
     l7r_text::env::set("HOME", dir.path().join("home"));
     let norepo = run(&shapes[8]);
     l7r_text::env::unset("HOME");
-    let whole = "NO_BRANCH_OK=\"<why, two words or more>\" git -C /the/clone update-ref refs/heads/staging <new> <old>";
+    let whole = "NO_BRANCH_OK=\"<why: 2+ words, 8+ characters>\" git -C /the/clone update-ref refs/heads/staging <new> <old>";
     assert!(refused(&norepo, whole), "{norepo:?}");
 }
 
@@ -695,7 +695,7 @@ fn a_hand_made_task_branch_is_refused_naming_make_builder_tree() {
         "a task/ branch is made by",
         "`make builder-tree T=<task>` (when hand-in-ref=branch), not by hand",
     );
-    let escape = "NO_BRANCH_OK=\"<why, two words or more>\"";
+    let escape = "NO_BRANCH_OK=\"<why: 2+ words, 8+ characters>\"";
     for cmd in [
         "git checkout -b task/463-T157",
         "git checkout -B task/463-T157 HEAD",

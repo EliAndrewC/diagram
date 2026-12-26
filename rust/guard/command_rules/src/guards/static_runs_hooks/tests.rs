@@ -150,7 +150,7 @@ fn the_third_run_since_the_first_start_is_refused_naming_the_crates_checks() {
     for want in [
         "T06 of 451-x has run `make static` 2 times",
         "make crate-checks CRATE=\"rust/guard rust/gate/crates/land\"\n",
-        "STATIC_OK=\"<reason, two words or more>\"",
+        "STATIC_OK=\"<reason: 2+ words, 8+ characters>\"",
     ] {
         assert!(text.contains(want), "{want} in {text}");
     }

@@ -154,7 +154,7 @@ fn refusal(c: &Config, free: u64, now: SystemTime) -> String {
     out.extend(trees(c, now));
     out.push(
         "Free space (make cache-clean; a scratch worktree by the command above), then run this again. Past the floor knowingly: \
-         DISK_OK=\"<reason>\", recorded."
+         DISK_OK=\"<reason: 2+ words, 8+ characters>\", recorded."
             .to_owned(),
     );
     out.join("\n") + "\n"

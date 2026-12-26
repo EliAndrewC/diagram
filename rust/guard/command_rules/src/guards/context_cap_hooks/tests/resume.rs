@@ -187,9 +187,8 @@ fn a_resumes_refusal_names_the_fresh_dispatch_and_the_handoff() {
     assert!(text.contains("310000 tokens, past the cap of 300000"));
     assert!(text.contains(&named.display().to_string()), "{text}");
     assert!(text.contains("not written yet"), "{text}");
-    assert!(
-        text.contains("CONTEXT_OK=\"<reason>\" (two words or more) in the SendMessage's summary")
-    );
+    assert!(text
+        .contains("CONTEXT_OK=\"<reason: 2+ words, 8+ characters>\" in the SendMessage's summary"));
     assert!(text.contains(&format!("make context-ok AID={AID} WHY=")));
     // The refusal says what a resumed builder may still run, at each edge of its wrap-up band.
     let edges =

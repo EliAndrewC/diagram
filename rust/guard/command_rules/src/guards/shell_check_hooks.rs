@@ -440,10 +440,10 @@ fn coauthor_problem(cmd: &str, base: &Path) -> Option<String> {
 // (rule, message) for the first rule `cmd` breaks, or None.
 pub(crate) fn verdict(cmd: &str, base: &Path) -> Option<(&'static str, String)> {
     if let Some(err) = parse_error(cmd) {
-        return Some(("parse", format!("the command does not parse:\n\n{err}\n\nBash refuses it before it runs, so this round trip buys nothing. Fix the quoting - a message or a document goes in a quoted heredoc (`<<'EOF'`), where nothing in it is shell grammar.")));
+        return Some(("parse", format!("the command does not parse:\n\n{err}\n\nFix what bash names; a message or a document goes in a quoted heredoc (`<<'EOF'`), where nothing in it is shell grammar.")));
     }
     if let Some(bad) = backtick_problem(cmd) {
-        return Some(("executing-backtick", format!("{bad}.\n\nInside double quotes, and in an unquoted `<<EOF` body, backticks are COMMAND SUBSTITUTION: bash runs what is between them and puts the output in their place, so the text you meant to write is corrupted and something runs that you did not ask for. Write a code span in single quotes or in a quoted heredoc (`<<'EOF'`); write a deliberate substitution as `$(...)`, which is what this project uses everywhere.")));
+        return Some(("executing-backtick", format!("{bad}.\n\nInside double quotes, and in an unquoted `<<EOF` body, backticks are COMMAND SUBSTITUTION: bash runs what is between them and puts the output in their place, so the text you meant to write is corrupted and something runs that you did not ask for. Write a code span in single quotes or in a quoted heredoc (`<<'EOF'`); write a deliberate substitution as `$(...)`.")));
     }
     commit_rules(cmd, base)
         .or_else(|| conflict::cut_conflict(cmd).map(|bad| ("cut-conflict", bad)))
@@ -458,10 +458,10 @@ pub(crate) fn verdict(cmd: &str, base: &Path) -> Option<(&'static str, String)> 
 // words too: `git commit -m one -m two` and `git commit -F <file>` hold no other character.
 fn commit_rules(cmd: &str, base: &Path) -> Option<(&'static str, String)> {
     if let Some(bad) = commit_dash_m_problem(cmd) {
-        return Some(("commit-dash-m", format!("{bad}.\n\nUse the heredoc form, whose body is literal:\n\n    git commit -F - <<'EOF'\n    <your message, quotes and newlines and all>\n    EOF\n\nThe delimiter is QUOTED (`<<'EOF'`, not `<<EOF`) so nothing in the message is expanded or executed. This is a refusal rather than a rewrite because the broken form parses cleanly into the WRONG message.")));
+        return Some(("commit-dash-m", format!("{bad}.\n\nUse the heredoc form, whose body is literal:\n\n    git commit -F - <<'EOF'\n    <your message, quotes and newlines and all>\n    EOF")));
     }
     if let Some(bad) = coauthor_problem(cmd, base) {
-        return Some(("coauthor-address", format!("{bad}.\n\nThe co-author address is <{CO_AUTHOR_ADDRESS}>. A placeholder address reached main once through an `||` fallback and the history cannot be rewritten to take it out. Other trailers (`Claude-Session:`) are fine.")));
+        return Some(("coauthor-address", format!("{bad}.\n\nThe co-author address is <{CO_AUTHOR_ADDRESS}>. Other trailers (`Claude-Session:`) are fine.")));
     }
     None
 }
@@ -479,9 +479,9 @@ fn whole(cmd: &str, base: &Path) -> Option<(&'static str, String)> {
 // PROCESS: SHELL_COMMAND_CHECKED_FIRST.executing_backtick
 // PROCESS: SHELL_COMMAND_CHECKED_FIRST.commit_dash_m
 // PROCESS: SHELL_COMMAND_CHECKED_FIRST.coauthor_address
-fn refusal(rule: &str, message: &str) -> String {
+fn refusal(message: &str) -> String {
     format!(
-        "BLOCKED: {message}\n\nThis is caught here because it is cheap here: the same mistake found by running the\ncommand costs a failed command, a model turn reading the failure, and a second attempt.\n(rust/guard/command_rules/src/guards/shell_check_hooks.rs, rule \"{rule}\"; feature 236, the GM: \"reject it early\")\n\nIf this fired on correct work, that is a defect in the guard worth fixing rather than\nworking around - the escape is SHELL_CHECK_OK with a reason, and it is recorded:\n\n    <your command>  # SHELL_CHECK_OK: <why this case is legitimate>"
+        "BLOCKED: {message}\n\nRefused correct work? That is a guard defect to fix. Escape (recorded):\n\n    <your command>  # SHELL_CHECK_OK: <why this case is legitimate: 2+ words, 8+ characters>"
     )
 }
 
@@ -561,7 +561,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: PathBuf) -> Vec<Answ
     ) {
         return vec![Answer::Refuse(message)];
     }
-    vec![Answer::Refuse(refusal(rule, &message))]
+    vec![Answer::Refuse(refusal(&message))]
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {

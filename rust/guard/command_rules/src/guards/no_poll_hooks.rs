@@ -38,7 +38,6 @@ use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_os::log::fire;
 use l7r_os::session::Session;
 use l7r_os::tool::ask;
-use l7r_text::regex::Lazy;
 use l7r_text::shape::{strip_heredocs, strip_quotes};
 use pace::{longest_wait_sleep, slow_poll};
 
@@ -294,6 +293,7 @@ fn detach(cx: &Ctx) -> Option<Vec<Answer>> {
     }
 }
 
+// PROCESS: NO_POLLING.untracked_runs
 fn detach_refusal(rule: &str) -> String {
     if rule == "leaking-tail" {
         return leak::REFUSAL.to_owned();
@@ -304,10 +304,10 @@ fn detach_refusal(rule: &str) -> String {
         _ => "a make or cargo job is put in the background with a lone `&` and no `wait` covers it, so the call returns while it runs and nothing tracks its end",
     };
     format!(
-        "BLOCKED (no-poll): {what} (feature 451 FR-008: T225's `make static &` sat untracked, research R4).\n\nDo this instead: run it \
+        "BLOCKED (no-poll): {what}.\n\nDo this instead: run it \
 as the Bash call itself with run_in_background: true; its completion notice wakes you.\nA job kept in the call passes when a `wait` \
-after it covers it - in the same shell, unconditional, not itself backgrounded, and bare,\n`wait $!` with no other `&` between, or \
-`wait %N` naming the job - since the call then returns only when the run ends.\nEscape: DETACH_OK=\"<reason>\" in the command.\n"
+after it covers it - in the same shell, unconditional, not itself backgrounded - and is a bare `wait`,\n`wait $!` with no other `&` \
+between, or `wait %N` naming the job.\nEscape: DETACH_OK=\"<reason: 2+ words, 8+ characters>\" in the command.\n"
     )
 }
 
@@ -355,7 +355,7 @@ fn block(cx: &Ctx, reason: &str, rule: &str) -> Vec<Answer> {
     vec![Answer::Refuse(format!(
         "BLOCKED (no-poll): {reason}\n\nDo this instead: run the work as a Bash call with run_in_background: true and act \
 on its completion notification.\nFor EXTERNAL state the harness cannot see (a port, a remote queue), put POLL_OK=\"<what you are \
-waiting for, two words or more>\" in the command."
+waiting for: 2+ words, 8+ characters>\" in the command."
     ))]
 }
 
@@ -412,10 +412,10 @@ fn bracket_self_match(cx: &Ctx, rule: &str, context: &str) -> Option<Vec<Answer>
 fn periodic_refusal(cron: &str, prompt: &str) -> String {
     format!(
         "BLOCKED (no-poll): a periodic report kept as a backgrounded watcher loses its schedule when its exit lands while\nthe session \
-cannot run (2026-09-30: twice across a usage-limit window, about two hours of reports each). A cron\nkeeps the schedule by \
+cannot run. A cron keeps the schedule by \
 itself:\n\n  CronCreate(cron=\"{cron}\", recurring=true, prompt=\"{prompt}\")\n\nPut in the prompt what one report checks. (It fires \
 while the session is idle and lasts 7 days.) A wait for an\nevent - a file, a finished queue - stays a backgrounded watcher. Escape: \
-CRON_OK=\"<reason>\".\n"
+CRON_OK=\"<reason: 2+ words, 8+ characters>\".\n"
     )
 }
 

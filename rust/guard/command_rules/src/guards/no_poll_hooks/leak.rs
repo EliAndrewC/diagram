@@ -92,7 +92,7 @@ background job: it runs on after this command, one more for each pass of a loop.
 - to pause inside a loop this guard allows: `sleep 5`, or `read -t 5 <> <(:)`, which is held to the same rules as `sleep`\n\
 - to wait for a process: `timeout 170 tail --pid=<pid> -f /dev/null`\n\
 - to wait for work of your own: run it as a Bash call with run_in_background: true; its completion notice wakes you.\n\
-Escape: DETACH_OK=\"<reason>\" in the command.\n";
+Escape: DETACH_OK=\"<reason: 2+ words, 8+ characters>\" in the command.\n";
 
 #[cfg(test)]
 mod tests;

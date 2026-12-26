@@ -520,7 +520,7 @@ fn said(triggers: &[String], batch_root: Option<&Path>, list_root: Option<&Path>
         String::new()
     };
     format!(
-        "a tripwire is owed its ruling first{list}: make arbiter-bundle TRIGGER=\"{t}\", dispatch `round-arbiter` on the MANIFEST it prints, then make arbiter-ruled TRIGGER=\"{t}\" FILE=<its JSON> AS=round-arbiter. Several units at their cap together (a batch of pop-ups or pages)? `make arbiter-bundle BATCH=1` puts your feature's owed round triggers to ONE ruling. Escape (only if `round-arbiter` is missing from the agent list): ARBITER_OK=\"<reason, two words or more>\" on the gate or in the check's prompt - logged."
+        "a tripwire is owed its ruling first{list}: make arbiter-bundle TRIGGER=\"{t}\", dispatch `round-arbiter` on the MANIFEST it prints, then make arbiter-ruled TRIGGER=\"{t}\" FILE=<its JSON> AS=round-arbiter. Several units at their cap together (a batch of pop-ups or pages)? `make arbiter-bundle BATCH=1` puts your feature's owed round triggers to ONE ruling. Escape (only if `round-arbiter` is missing from the agent list): ARBITER_OK=\"<reason: 2+ words, 8+ characters>\" on the gate or in the check's prompt - logged."
     )
 }
 

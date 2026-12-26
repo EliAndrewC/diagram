@@ -235,7 +235,7 @@ fn gate_red(cx: &Ctx, atype: &str, ptext: &str, unit: &str) -> Option<Answer> {
          say - two building-reviews (687 s and 558 s) were thrown away so on 2026-11-22. Fix the gate first:\n\n    \
          make review-paired-gate UNIT={unit}   # green, running or red: this unit's own gate (451 T164)\n    \
          make verify T=<task(s)>   # the gate, in the review tree; dispatch once it is green or running\n\n\
-         A read with no verdict wanted: GATE_RED_OK=\"<why>\" in the dispatch prompt.\n"
+         A read with no verdict wanted: GATE_RED_OK=\"<why: 2+ words, 8+ characters>\" in the dispatch prompt.\n"
     )))
 }
 
@@ -259,7 +259,7 @@ fn decided(cx: &Ctx, atype: &str, ptext: &str) -> Option<Answer> {
         .to_owned();
     cx.log("blocked", atype, "decide-first");
     Some(Answer::Refuse(format!(
-        "\nBLOCKED: {atype} on {on}: {why}\n(or DECIDE_OK=\"<reason>\" in the prompt; the pair-hooks guard, rust/guard/run_state/src/guards/pair_hooks/review.rs, feature 375)\n"
+        "\nBLOCKED: {atype} on {on}: {why}\n(or DECIDE_OK=\"<reason: 2+ words, 8+ characters>\" in the prompt)\n"
     )))
 }
 
@@ -321,7 +321,7 @@ fn glyph(cx: &Ctx, atype: &str, ptext: &str, named: &[String]) -> Result<bool, A
             cx.log("blocked", &format!("{atype}:{m}"), "glyph-not-due");
             return Err(Answer::Refuse(format!(
                 "\nBLOCKED: {}\nOwed glyph units wait for the hour and go out together; `make verify` names them and when they come due.\n\
-                 A check that must run now: GLYPH_DUE_OK=\"<why>\" in the dispatch prompt.\n",
+                 A check that must run now: GLYPH_DUE_OK=\"<why: 2+ words, 8+ characters>\" in the dispatch prompt.\n",
                 early.out
             )));
         }
@@ -434,7 +434,7 @@ pub fn prereq_refusal(atype: &str, problems: &str, git_dir: &Path) -> String {
     format!(
         "\nBLOCKED: this {atype} would spend its round on work that has not been verified.\n\
          A review round costs minutes; each item below costs seconds to fix (feature 240):\n\n{listed}\n\
-         Deliberately reviewing a map left in this state? Put REVIEW_PREREQ_OK=\"<why>\" in the dispatch prompt.\n"
+         Deliberately reviewing a map left in this state? Put REVIEW_PREREQ_OK=\"<why: 2+ words, 8+ characters>\" in the dispatch prompt.\n"
     )
 }
 

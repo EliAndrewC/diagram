@@ -132,7 +132,7 @@ canonical list is research/to-download/.\n\n  \
 - a source only the GM can fetch:   make download-add FILE=<draft.md>   (entries headed \"### NEW. <the work>\",\n                                       appended at the end)\n  \
 - the GM said \"ingest\":             make downloads-ingest\n  \
 - the GM said \"sync\":               make downloads-sync   (refused while the copy holds marks not ingested)\n\n\
-The one escape is a repair the GM asks for in their own words: DOWNLOAD_COPY_OK with a reason that quotes it."
+The one escape is a repair the GM asks for in their own words: DOWNLOAD_COPY_OK with a reason (2+ words, 8+ characters) that quotes it."
             .to_owned(),
     )]
 }

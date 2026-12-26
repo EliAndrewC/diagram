@@ -118,7 +118,7 @@ run "sed -i '/^[<=>]\\{7\\}/d' tracked.md && git add tracked.md && git commit -m
 [ "$RC" -eq 2 ] && ok "...but with a commit in it, blocked: a resolution that failed would be history" || no "a commit beside its resolution passed" "(rc=$RC)"
 run "sed -n 1,9p tracked.md; git add tracked.md"
 [ "$RC" -eq 2 ] && ok "...and a command that only reads the file is blocked" || no "a read passed as a resolution" "(rc=$RC)"
-seen OUT -q "two words and eight characters or more" && ok "...and the floor of the command's own reason" || no "the command's reason is given no floor"
+seen OUT -q "2+ words, 8+ characters" && seen OUT -q "(same floor)" && ok "...and the floor of the command's own reason" || no "the command's reason is given no floor"
 seen OUT -q "start one of its first 40 lines with" && ok "...told where a file declares that it must show a conflict" || no "the file's own declaration is not named"
 
 run "git add tracked.md && sed -i '/^[<=>]\\{7\\}/d' tracked.md"

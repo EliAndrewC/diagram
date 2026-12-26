@@ -159,7 +159,7 @@ fn judge_edit(event: &Event, session: &Session, here: Option<&Path>) -> Vec<Answ
     vec![Answer::Refuse(format!(
         "BLOCKED: this edit names a file of the mirror, {path}. Main is the integration point, never a workspace.\n\
 Edit it in your tree: {}{rest}\n\
-A write the mirror itself must have goes through Bash, with MAIN_TREE_OK=\"<reason, two words or more>\" in the command.",
+A write the mirror itself must have goes through Bash, with MAIN_TREE_OK=\"<reason: 2+ words, 8+ characters>\" in the command.",
         tree.display()
     ))]
 }

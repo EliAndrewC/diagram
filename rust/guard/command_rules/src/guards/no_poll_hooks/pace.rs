@@ -224,9 +224,14 @@ fn slow_refusal(longest: f64, form: &str) -> String {
         "sleeps for a length the guard cannot read (a variable the command does not set, an arithmetic, a substitution)"
             .to_owned()
     };
+    // A loop of one sleep waits for an event, and loses nothing by a shorter one. A second sleep may time how long a file stays
+    // unchanged, which the shorter form would cut.
+    let quiet = if form.matches("sleep ").count() > 1 {
+        ". It ends sooner than yours: where a sleep timed how long\nsomething must stay unchanged, first add a count of unchanged checks up to that time"
+    } else {
+        ""
+    };
     format!(
-        "BLOCKED (no-poll): this wait {pace}, from the main session - over POLL_CHECK_S, {POLL_CHECK_S} s (feature 451 FR-008: the main session's waits checked every 420 to 600 s, so an agent gone idle sat unnoticed for \
-minutes, research R5).\n\nDo this instead: the same loop with every sleep at {POLL_CHECK_S} s or less:\n\n  {form}\n\nA subagent's \
-wait is not held to this. Escape: SLOW_POLL_OK=\"<reason>\" in the command.\n"
+        "BLOCKED (no-poll): this main-session wait {pace}.\n\nDo this instead: the same loop with every sleep at {POLL_CHECK_S} s or less{quiet}:\n\n  {form}\n\nEscape: SLOW_POLL_OK=\"<reason: 2+ words, 8+ characters>\" in the command.\n"
     )
 }

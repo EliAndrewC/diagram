@@ -107,7 +107,7 @@ fn the_sessions_model_is_asked_for_by_the_prompts_line_never_by_name() {
         "SESSION_MODEL:",
         "the guard reads a SESSION_MODEL: line of the prompt",
         "SESSION_MODEL=\"judges the plan\"",
-        "SESSION_MODEL: <what it judges or builds, two words or more>",
+        "SESSION_MODEL: <what it judges or builds: 2+ words, 8+ characters>",
     ] {
         assert!(refused(
             &send("", unmarked),

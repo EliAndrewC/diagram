@@ -133,7 +133,7 @@ fn a_filing_is_run_as_a_quiet_job_unless_its_result_is_needed() {
     assert!(named, "{line}");
     assert!(told(&first)
         .unwrap()
-        .contains("WAKE_OK=\"<why, two words or more>\""));
+        .contains("WAKE_OK=\"<why: 2+ words, 8+ characters>\""));
     let again = sent("make -s task-add TITLE=x", false);
     assert!(rewritten(&again).is_some() && told(&again).is_none());
     // kept as it was sent

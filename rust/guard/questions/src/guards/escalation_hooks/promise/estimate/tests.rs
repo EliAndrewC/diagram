@@ -65,7 +65,8 @@ fn an_unlisted_estimate_is_held() {
         assert!(quoted, "{got}");
         let unfiled = got.contains("no task box covers") && got.contains("placeholder task");
         assert!(unfiled, "{got}");
-        assert!(got.contains("ESTIMATE_OK: <reason>"), "{got}");
+        let form = "ESTIMATE_OK: <reason: 2+ words, 8+ characters>";
+        assert!(got.contains(form), "{got}");
     }
 }
 

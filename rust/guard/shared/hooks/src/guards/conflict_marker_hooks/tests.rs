@@ -449,6 +449,8 @@ fn a_file_declares_itself_in_its_own_comment_form() {
         ("/* CONFLICT_MARKERS_OK: shows one */", Some("shows one")),
         ("-- CONFLICT_MARKERS_OK: shows one", Some("shows one")),
         ("<!-- CONFLICT_MARKERS_OK: shows -->", None),
+        // two words under eight characters are no reason
+        ("<!-- CONFLICT_MARKERS_OK: a b -->", None),
         ("/* CONFLICT_MARKERS_OK: shows */", None),
         ("<!-- CONFLICT_MARKERS_OK: <reason> -->", None),
         ("<!-- say CONFLICT_MARKERS_OK: shows one -->", None),
@@ -605,7 +607,11 @@ fn the_refusal_states_each_reasons_floor() {
     let at = r.as_str();
     std::fs::write(format!("{at}/a.md"), triple()).unwrap();
     let got = run("git add a.md", at);
-    assert!(refused(&got, "two words and eight characters or more"));
+    assert!(refused(
+        &got,
+        "CONFLICT_MARKERS_OK: <reason: 2+ words, 8+ characters>`"
+    ));
+    assert!(refused(&got, "(same floor)"));
     assert!(!refused(&got, "Either reason"));
 }
 

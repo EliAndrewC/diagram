@@ -452,7 +452,7 @@ git -C <clone> commit -m \"<feature>: ...\" -- <the directory of the feature>/\n
             "Your ledger rows alone (another cycle's rows in the tree stay its own):\n  \
 make ledger-owed WRITE=\"<...>\" AGENT=\"<ids>\" COMMIT=\"{f} <task>: its ledger rows\"\n\
 Rows already written without COMMIT=: if `git -C {repo} status --short -- {LEDGER}` shows only yours (a new month file among them), add and commit it whole:\n  \
-git -C {repo} add -- {LEDGER} && {TOKEN}=\"<reason>\" git -C {repo} commit -m '{f} <task>: its ledger rows' -- {LEDGER}\n",
+git -C {repo} add -- {LEDGER} && {TOKEN}=\"<reason: 2+ words, 8+ characters>\" git -C {repo} commit -m '{f} <task>: its ledger rows' -- {LEDGER}\n",
             repo = c.repo,
             f = feature.unwrap_or("<feature>"),
         )
@@ -464,7 +464,7 @@ git -C {repo} add -- {LEDGER} && {TOKEN}=\"<reason>\" git -C {repo} commit -m '{
 Outside {}:\n{listed}{more}\n\n\
 {own}{ledger}\
 A path you staged by mistake:  git -C {} restore --staged -- <path>\n\
-To commit as it stands: {TOKEN}=\"<reason, two words or more>\" in the command.\n",
+To commit as it stands: {TOKEN}=\"<reason: 2+ words, 8+ characters>\" in the command.\n",
         feature.map_or_else(
             || "any one feature's directory".to_owned(),
             |f| format!("feature {f}'s directory")

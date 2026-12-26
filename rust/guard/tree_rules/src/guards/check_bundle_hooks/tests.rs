@@ -88,7 +88,7 @@ fn a_dispatch_into_the_repository_is_refused_with_its_command() {
     ));
     assert!(refused(
         &call(&event("Agent", at, "translation-check", q), &d, &d),
-        "CHECK_BUNDLE_OK=\"<why, 2+ words>\" in the prompt.\n(check-bundle-hooks)\n"
+        "CHECK_BUNDLE_OK=\"<why: 2+ words, 8+ characters>\" in the prompt.\n(check-bundle-hooks)\n"
     ));
     assert!(refused(
         &call(&event("Agent", at, "source-applicability", s), &d, &d),
@@ -173,7 +173,7 @@ fn a_bundle_is_held_to_what_it_owes() {
     ));
     assert!(refused(
         &call(&event("Agent", at, "quote-check", &read(&owes)), &d, &d),
-        "CHECK_NOT_OWED_OK=\"<why, 2+ words>\"\nin the prompt.\n(check-bundle-hooks)\n"
+        "CHECK_NOT_OWED_OK=\"<why: 2+ words, 8+ characters>\"\nin the prompt.\n(check-bundle-hooks)\n"
     ));
     assert!(refused(
         &call(&event("Agent", at, "record-format", &read(&old)), &d, &d),

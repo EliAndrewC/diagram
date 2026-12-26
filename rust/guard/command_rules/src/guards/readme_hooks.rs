@@ -674,7 +674,7 @@ A README is not loaded into context; a directory CLAUDE.md is, whenever work hap
 - a CLAUDE.md in the directory it governs (a rule needed while working there), or\n  \
 - a topic doc referenced from a CLAUDE.md (long content).\n\n\
 READMEs are written by the GM, not by sessions. Only escape: when the GM delegated this edit in their\n\
-own words, add README_OK to the command with a reason (two or more words) quoting their authorization."
+own words, add README_OK to the command with a reason (2+ words, 8+ characters) quoting their authorization."
     ))]
 }
 

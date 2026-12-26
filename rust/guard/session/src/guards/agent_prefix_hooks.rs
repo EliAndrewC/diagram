@@ -13,10 +13,8 @@
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
-use std::sync::LazyLock;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use fancy_regex::Regex;
 use serde_json::{json, Value};
 
 use crate::guards::workflow_hooks::WAVE_JOBS;
@@ -51,10 +49,6 @@ const KEEP: usize = 30;
 // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.fourth_launch_refused
 const WAVE_N: usize = 3;
 const WAVE_S: f64 = 10.0;
-
-fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
-}
 
 // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_ok_with_reason
 const WAVE_ESCAPE: &str = "WAVE_OK";

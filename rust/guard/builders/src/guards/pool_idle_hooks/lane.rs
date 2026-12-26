@@ -256,10 +256,10 @@ pub(crate) fn lane_refusal(lane: &Lane) -> Option<String> {
     match lane {
         Lane::Quiet | Lane::Escaped(_) => None,
         Lane::NoReason => Some(format!(
-            "pool-idle: {LANE_TOKEN} with no reason. Start a line with: {LANE_TOKEN}: <why nothing need wake this session, two words or more>\n"
+            "pool-idle: {LANE_TOKEN} with no reason. Start a line with: {LANE_TOKEN}: <why nothing need wake this session: 2+ words, 8+ characters>\n"
         )),
         Lane::Held { why, clone } => Some(format!(
-            "pool-idle: {why} on the lane, and no watchdog of this clone runs, so nothing wakes this session when the lane owes it a line. Start it before this turn ends, with run_in_background: true:\n  make -C {} watchdog\nOr start a line of your final message with: {LANE_TOKEN}: <why not, two words or more>\n",
+            "pool-idle: {why} on the lane, and no watchdog of this clone runs, so nothing wakes this session when the lane owes it a line. Start it before this turn ends, with run_in_background: true:\n  make -C {} watchdog\nOr start a line of your final message with: {LANE_TOKEN}: <why not: 2+ words, 8+ characters>\n",
             clone.display()
         )),
         Lane::Owed(owed) => Some(format!(
@@ -274,7 +274,7 @@ pub(crate) fn lane_refusal(lane: &Lane) -> Option<String> {
             Some(format!(
                 // The watchdog alone is named: it takes the wait's steps too, so a lane-wait beside it would only wake the
                 // session twice.
-                "pool-idle: the owed list holds open item(s) {} (make owed names them), and nothing will wake this session (no watchdog, agent or background task). Start the watchdog now, which wakes it when it sits idle over work, with run_in_background: true:\n  make -C {} watchdog\nOr start a line of your final message with: {LANE_TOKEN}: <why nothing need wake this session, two words or more>\n",
+                "pool-idle: the owed list holds open item(s) {} (make owed names them), and nothing will wake this session (no watchdog, agent or background task). Start the watchdog now, which wakes it when it sits idle over work, with run_in_background: true:\n  make -C {} watchdog\nOr start a line of your final message with: {LANE_TOKEN}: <why nothing need wake this session: 2+ words, 8+ characters>\n",
                 ids.join(", "),
                 clone.display()
             ))

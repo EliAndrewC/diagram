@@ -742,7 +742,7 @@ pub fn blocked_text(msg: &str) -> String {
     if msg.contains(&format!("{escape}=")) {
         format!("BLOCKED: {msg}\n")
     } else {
-        format!("BLOCKED: {msg}\n(escape {escape}=\"<reason>\" in the prompt or the edit)\n")
+        format!("BLOCKED: {msg}\n(escape {escape}=\"<reason: 2+ words, 8+ characters>\" in the prompt or the edit)\n")
     }
 }
 

@@ -184,7 +184,7 @@ fn a_scripts_agent_calls_name_their_model_as_the_rules_say() {
     .starts_with("MODEL "));
     // The refusal's own placeholder pasted back decides nothing; a prompt that says `model: opus` names no model.
     assert!(script(
-        "agent('SESSION_MODEL: <what it judges or builds, two words or more>', {agentType: 'Plan'})",
+        "agent('SESSION_MODEL: <what it judges or builds: 2+ words, 8+ characters>', {agentType: 'Plan'})",
         &d,
         &ctx
     )

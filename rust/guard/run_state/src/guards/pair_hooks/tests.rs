@@ -261,7 +261,10 @@ fn a_glyph_unit_waits_for_its_hour_unless_glyph_due_ok_says_why() {
     let early = glyph("glyph-early", "check g1");
     early.set("early", "");
     let why = refusal(&early.judge());
-    assert!(why.contains("BLOCKED: not due: g1") && why.contains("GLYPH_DUE_OK=\"<why>\""));
+    assert!(
+        why.contains("BLOCKED: not due: g1")
+            && why.contains("GLYPH_DUE_OK=\"<why: 2+ words, 8+ characters>\"")
+    );
     let due = glyph("glyph-due", "check g1");
     assert!(due.judge().is_empty() && due.has("glyph-g1"));
 }

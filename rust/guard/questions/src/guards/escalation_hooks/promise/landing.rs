@@ -230,7 +230,7 @@ pub(crate) fn rule(
         .iter()
         .map(|c| format!("  make owe NOTE=\"<the step>\" WHEN=\"{c}\""))
         .collect();
-    Some(format!("A STEP WAITS ON A LANDING, NOTHING WAKES YOU FOR IT: your final message puts your next step off until a task lands, and no owed item or wait reads that landing:\n{}\nRun (the watchdog wakes this session at the landing):\n{}\nNo step of yours waits on it? A line of the final message starting `LANDING_OK: <reason>` (two words or more).", lines.join("\n"), each.join("\n")))
+    Some(format!("A STEP WAITS ON A LANDING, NOTHING WAKES YOU FOR IT: your final message puts your next step off until a task lands, and no owed item or wait reads that landing:\n{}\nRun (the watchdog wakes this session at the landing):\n{}\nNo step of yours waits on it? A line of the final message starting `LANDING_OK: <reason: 2+ words, 8+ characters>`.", lines.join("\n"), each.join("\n")))
 }
 
 #[cfg(test)]

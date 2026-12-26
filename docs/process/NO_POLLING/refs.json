@@ -51,6 +51,10 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/no_poll_hooks.rs",
+      "citation": "// PROCESS: NO_POLLING.untracked_runs"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/no_poll_hooks.rs",
       "citation": "// PROCESS: `NO_POLLING.busy_waits`"
     },
     {

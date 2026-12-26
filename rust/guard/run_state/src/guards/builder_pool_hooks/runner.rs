@@ -35,7 +35,7 @@ use super::whole::targets;
 pub(super) const KILL: &str = "BLOCKED (builder-pool): don't kill the lane's runner by hand. A plain kill can leave its make land gate running in the lane's tree.
 
 Run: make lane-stop NOW=1 TIER=lane (validation's runner) or TIER=check (promotion's); without NOW=1 it stops after its batch or check in flight.
-Otherwise append `# LANE_KILL_OK: <reason, two words or more>`.";
+Otherwise append `# LANE_KILL_OK: <reason: 2+ words, 8+ characters>`.";
 
 // PROCESS: LANE_STOPPED_BY_COMMAND.gate_pattern
 // The refusal of a pattern reaching the gate process `(pid, line, _)`, its command line cut to [`SHOWN`] characters.
@@ -45,7 +45,7 @@ fn gate_refusal((pid, line, _): &Live) -> String {
         "BLOCKED (builder-pool): this pattern also matches the lane's running gate (pid {pid}: {}), which the kill would end.
 
 Kill your own process by its pid: `pgrep -af <pattern>` lists the matches.
-Otherwise append `# LANE_KILL_OK: <reason, two words or more>`.",
+Otherwise append `# LANE_KILL_OK: <reason: 2+ words, 8+ characters>`.",
         line.trim_end()
     )
 }

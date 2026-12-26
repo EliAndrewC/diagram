@@ -166,7 +166,11 @@ fn a_review_arms_the_filter_disarms_and_the_refusal_comes_once() {
     assert!(stop(&d).is_empty());
     assert!(agent("escalation-check", "draft", &d).is_empty());
     assert_eq!(armed(&d), "");
-    agent("building-review", "go", &d);
+    // a bare token, or one with too short a reason, escapes nothing
+    for bare in ["x ESCALATION_OK", "x ESCALATION_OK=\"no\""] {
+        agent("building-review", bare, &d);
+        assert_eq!(armed(&d), "building-review", "{bare}");
+    }
     assert!(agent("size-audit", "x ESCALATION_OK=\"nothing relayed here\"", &d).is_empty());
     assert_eq!(armed(&d), "");
     assert!(agent("quote-check", "x", &d).is_empty());

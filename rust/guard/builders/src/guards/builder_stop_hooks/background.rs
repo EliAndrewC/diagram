@@ -117,6 +117,6 @@ pub(super) fn refusal(live: &[Live]) -> String {
     format!(
         "builder-stop: your own background work still runs: {runs}. Stopping now only wakes the coordinating session for nothing. \
          Wait for it in the foreground - {waits} as a Bash call (timeout 600000), repeated until it returns before {WAIT_S} s - then \
-         read its result and finish. End one that is hung or no longer needed: {kills}.\nAn agent that must stop with it running ends its final message with {TOKEN}=\"<reason, two words or more>\".\n"
+         read its result and finish. End one that is hung or no longer needed: {kills}.\nAn agent that must stop with it running ends its final message with {TOKEN}=\"<reason: 2+ words, 8+ characters>\".\n"
     )
 }

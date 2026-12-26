@@ -380,7 +380,7 @@ fn cadence(at: &Path, s: &Seams, log: &dyn Fn(&str, &str)) -> Option<Answer> {
          - claims: `make claims-owed` / `make claims-bundle` / impl-drift as you go - they are not the gate\n \
          - then ONE `make done` for the whole batch (feature 328: once per 4-5 waves, or before anything lands)\n\n\
          A run after a RED gate is not refused (that is fixing what it found). Re-issuing this command goes through.\n\
-         (Escape: MEASURE_OK=\"<why>\" in the command - a batch close, or a measurement a record needs.)\n",
+         (Escape: MEASURE_OK=\"<why: 2+ words, 8+ characters>\" in the command - a batch close, or a measurement a record needs.)\n",
         age / 60
     )))
 }

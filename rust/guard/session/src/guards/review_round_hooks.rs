@@ -395,7 +395,7 @@ pub fn stale_refusal(feature: &str, rendered: &str) -> String {
     // The check runs before a round because a later round costs nearly what a first reading does, and what it most often finds is
     // text left saying the old thing. The message leaves that reason out, since its reader has only to act.
     format!(
-        "\nBLOCKED: feature {feature} still carries the OLD value of something this change moved.\n{rendered}\n\nNothing was dispatched and no round was counted. Either:\n  - fix the lines above (and anything else the change made untrue), then dispatch again; or\n  - if they are NOT stale, dispatch again with {STALE_TOKEN}=\"<why they stand, two words or more>\" in the prompt.\n"
+        "\nBLOCKED: feature {feature} still carries the OLD value of something this change moved.\n{rendered}\n\nNothing was dispatched and no round was counted. Either:\n  - fix the lines above (and anything else the change made untrue), then dispatch again; or\n  - if they are NOT stale, dispatch again with {STALE_TOKEN}=\"<why they stand: 2+ words, 8+ characters>\" in the prompt.\n"
     )
 }
 
@@ -710,7 +710,7 @@ fn later_round(
     let mut updated = ti.clone();
     updated["prompt"] = json!(new_prompt);
     updated["subagent_type"] = json!(TWIN);
-    let context = format!("review-round: this dispatch was rewritten into MODE 3 round {round_no} of feature {feature} and ROUTED to `{TWIN}`: the previous round's verdict and the feature directory's diff since then were prepended, and the reviewer is told to read those plus grep hits only. For a deliberate full re-read, dispatch again with {TOKEN}=\"<reason, two words or more>\" in the prompt.");
+    let context = format!("review-round: this dispatch was rewritten into MODE 3 round {round_no} of feature {feature} and ROUTED to `{TWIN}`: the previous round's verdict and the feature directory's diff since then were prepended, and the reviewer is told to read those plus grep hits only. For a deliberate full re-read, dispatch again with {TOKEN}=\"<reason: 2+ words, 8+ characters>\" in the prompt.");
     let rule = search.rule(&note);
     let mut answer = vec![Answer::Rewrite(updated), Answer::Notice(context)];
     answer.extend(search.notice(feature));

@@ -267,7 +267,7 @@ fn decide_shell(event: &Event, session: &Session, cmd: &str) -> Vec<Answer> {
                 &what,
                 tempting,
                 way,
-                &format!("{TOKEN}=\"<the GM's instruction>\" before the command."),
+                &format!("{TOKEN}=\"<the GM's instruction: 2+ words, 8+ characters>\" before the command."),
             ))]
         }
     }
@@ -321,7 +321,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         &what,
         TEMPTING,
         "To edit your own text beside a block, keep the block byte for byte.",
-        &format!("{TOKEN}: <the GM's instruction> in the new text."),
+        &format!("{TOKEN}: <the GM's instruction: 2+ words, 8+ characters> in the new text."),
     ))]
 }
 

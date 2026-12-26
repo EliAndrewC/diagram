@@ -331,23 +331,20 @@ fn refused(got: &[Answer], words: &str) -> bool {
 // Asserts SHELL_COMMAND_CHECKED_FIRST.message_moved.
 #[test]
 fn the_answers() {
-    assert!(refused(&run("if true; then"), "rule \"parse\""));
-    assert!(refused(
-        &run("echo \"a `b`\""),
-        "rule \"executing-backtick\""
-    ));
+    assert!(refused(&run("if true; then"), "the command does not parse"));
+    assert!(refused(&run("echo \"a `b`\""), "COMMAND SUBSTITUTION"));
     assert!(refused(
         &run("git commit -m \"a \"b\" c\""),
-        "rule \"commit-dash-m\""
+        "Use the heredoc form"
     ));
     assert!(refused(
         &run("git commit -m 'x' --trailer 'Co-authored-by: A <a@b.c>'"),
-        "rule \"coauthor-address\""
+        "The co-author address is"
     ));
     // the cut-conflict rule's message is whole, without the wrapper of the other rules
     let cut = run("git merge x | tail -3");
     assert!(refused(&cut, "BLOCKED: a `git merge` piped into `tail`"));
-    assert!(!refused(&cut, "rule \""));
+    assert!(!refused(&cut, "Refused correct work?"));
     assert!(run("echo fine").is_empty());
     assert!(run("").is_empty());
     assert!(run("echo \"a `b`\"  # SHELL_CHECK_OK: quoting a transcript verbatim").is_empty());
@@ -370,12 +367,12 @@ fn the_answers() {
     // a sed -i script opening on a variable, refused whole under its own rule
     let edited = run("sed -i \"${n}s/a/b/\" f");
     assert!(refused(&edited, "BLOCKED: `sed -i` with the script"));
-    assert!(!refused(&edited, "rule \""));
+    assert!(!refused(&edited, "Refused correct work?"));
     // a search of the whole container, refused whole under its own rule: of plain words alone, and with a quote
     for walk in ["find / -name x", "find / -name 'x*'"] {
         let walked = run(walk);
         assert!(refused(&walked, "BLOCKED: this `find` walks the whole"));
-        assert!(!refused(&walked, "rule \""));
+        assert!(!refused(&walked, "Refused correct work?"));
     }
     assert!(run("find / -name x  # SHELL_CHECK_OK: the file may be anywhere").is_empty());
     let e = Event {
@@ -490,19 +487,22 @@ fn a_commit_of_plain_words_is_judged() {
     let dir = l7r_os::tempdir::TempDir::new("guard-shell-plain");
     let msg = dir.join("msg");
     std::fs::write(&msg, "x\n\nCo-Authored-By: A <a@b.c>\n").unwrap();
-    for (cmd, rule) in [
-        ("git commit -m one -m two".to_owned(), "commit-dash-m"),
+    for (cmd, says) in [
+        (
+            "git commit -m one -m two".to_owned(),
+            "Use the heredoc form",
+        ),
         (
             format!("git commit -F {}", msg.display()),
-            "coauthor-address",
+            "The co-author address is",
         ),
         (
             "git commit --trailer Co-authored-by:x@y.z".to_owned(),
-            "coauthor-address",
+            "The co-author address is",
         ),
     ] {
         assert!(super::plain_words(&cmd), "{cmd}");
-        assert!(refused(&run(&cmd), &format!("rule \"{rule}\"")), "{cmd}");
+        assert!(refused(&run(&cmd), says), "{cmd}");
     }
     assert!(run("git commit -m one").is_empty());
 }

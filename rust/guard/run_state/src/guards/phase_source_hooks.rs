@@ -442,7 +442,7 @@ Search without them:  {}\n\
         "{head}\n\n{write_from}\n\n\
 The GM, 2026-10-30: \"we are not trying to re-implement the same algorithms, because the old algorithms were\n\
 computationally inefficient.\" To replace the stage's thin Python function or delete the old module, open that one\n\
-file for ten minutes:  make phase-read FILE={file} WHY=\"<why>\"   (a shell read: PHASE_SOURCE_OK=\"<why>\")"
+file for ten minutes:  make phase-read FILE={file} WHY=\"<why: 2+ words, 8+ characters>\"   (a shell read: PHASE_SOURCE_OK=\"<why: 2+ words, 8+ characters>\")"
     ))]
 }
 

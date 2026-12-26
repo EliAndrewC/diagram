@@ -175,7 +175,7 @@ fn the_refusal_names_the_landing_tier() {
     for words in [
         "BLOCKED (builder-brief): a note under 451 T334's block asks its builder for a coverage run:\n  prove 100% coverage\n",
         "A builder runs no coverage; the landing tier measures it and its failures go to the batch's fix-up.\n\nDrop the line from the notes. Batch-gate coverage repair: make builder-brief T=T334 F=451 KIND=fix REPAIR=r<n>",
-        "COVERAGE_ASK_OK: <reason, two words or more>",
+        "COVERAGE_ASK_OK: <reason: 2+ words, 8+ characters>",
     ] {
         assert!(text.contains(words), "{text}");
     }

@@ -136,7 +136,7 @@ pub(super) fn refusal(kind: &str) -> String {
         "\nBLOCKED: a code builder does not dispatch {kind}; the claims round is the coordinating session's.\n\n\
 Your brief's STOP POINT: stop there, with no claims command either. Report what you\n\
 built and measured and the exact paths to commit.\n\n\
-Escape: {TOKEN}=\"<reason, two words or more>\" in the prompt, recorded in the guard log.\n"
+Escape: {TOKEN}=\"<reason: 2+ words, 8+ characters>\" in the prompt, recorded in the guard log.\n"
     )
 }
 
@@ -145,7 +145,7 @@ pub(super) fn spawn_refusal(kind: &str) -> String {
         "\nBLOCKED: a builder does not fork or spawn a sub-agent ({kind}).\n\n\
 Run the work here: one `make builder-checks CRATE=\"<crates>\"` takes every crate. A defined check (the plan review,\n\
 message-check) is still yours to dispatch.\n\n\
-Escape: {TOKEN}=\"<reason, two words or more>\" in the prompt, recorded in the guard log.\n"
+Escape: {TOKEN}=\"<reason: 2+ words, 8+ characters>\" in the prompt, recorded in the guard log.\n"
     )
 }
 

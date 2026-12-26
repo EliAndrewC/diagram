@@ -167,7 +167,7 @@ fn said(tree: &Path, id: &str) -> Option<String> {
     (!runs.is_empty()).then(|| {
         format!(
             "last-run: not run again - nothing changed since the last run of the same command, so you were given its output:\n  {}\nFor \
-             another detail, grep that file. To truly run it again (a flaky test): {TOKEN}=\"<reason>\" in the command.",
+             another detail, grep that file. To truly run it again (a flaky test): {TOKEN}=\"<reason: 2+ words, 8+ characters>\" in the command.",
             runs.join("\n  ")
         )
     })

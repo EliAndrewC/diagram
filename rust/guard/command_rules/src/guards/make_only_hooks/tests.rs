@@ -357,8 +357,8 @@ fn the_guard_file_refusal_says_its_route_once() {
     let got = run("sed -i s/a/b/ Makefile", &d);
     for kept in [
         "BLOCKED: a GUARD FILE written from a shell command.",
-        "make guard-edit FILE=<the guard file> WHY=\"<reason>\", then the Edit tool",
-        "<command>  # GUARD_EDIT_OK: <reason, 2+ words>",
+        "make guard-edit FILE=<the guard file> WHY=\"<reason: 2+ words, 8+ characters>\", then the Edit tool",
+        "<command>  # GUARD_EDIT_OK: <reason: 2+ words, 8+ characters>",
         "a marker INSIDE the text written does not count. The Makefile and scripts/make/ take the first alone.",
         "docs/settings/work-budget.json takes the comment alone, and never for a figure",
         "`make budget-change PHASE=<stage> TO=<ops> WORDS=\"<the GM's words>\"` (a first budget: `make budget-set`, its arguments in `make help`)",
@@ -556,7 +556,7 @@ fn an_edit_s_comment_passes_no_run_beside_it() {
     let d = world("named");
     assert!(refused(
         &run("cargo test", &d),
-        "# GUARD_EDIT_OK: bare-cargo <reason, 2+ words>"
+        "# GUARD_EDIT_OK: bare-cargo <reason: 2+ words, 8+ characters>"
     ));
     assert!(run(
         "cargo test # GUARD_EDIT_OK: bare-cargo it is a scratch crate",

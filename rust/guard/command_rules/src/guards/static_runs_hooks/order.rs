@@ -328,7 +328,7 @@ foreground beside 158 min of writing that needs no check's result.\n\n\
 Do this instead: the same call with run_in_background: true; its completion notice wakes you. Once the code is done,\n\
 `{run}` runs make static, make hooks-test and make quick at once with one combined result: start it with\n\
 run_in_background: true, then write the plan section and run `make decide` while it runs.\n\n\
-Escape: {TOKEN}=\"<reason>\" in the command, recorded in the guard log - for a run whose result your very next step needs, with\n\
+Escape: {TOKEN}=\"<reason: 2+ words, 8+ characters>\" in the command, recorded in the guard log - for a run whose result your very next step needs, with\n\
 nothing to do beside it. (STATIC_OK is the run count's escape, not this one's.)\n"
     )
 }

@@ -147,7 +147,7 @@ pub(crate) fn rule(
         &event.input,
         session,
     );
-    Some(format!("AN HOUR RANGE, NO LIST OF WHAT REMAINS: your final message gives an hour range for work left:\n{}\nList the remaining pieces as two or more bullets in the final message, under it or a `What remains:` lead-in - each plan step no task box covers yet among them (a placeholder task that only files later tasks does not cover them).\nThe range is not of work left? A line of the final message starting `ESTIMATE_OK: <reason>` (two words or more).", shown.join("\n")))
+    Some(format!("AN HOUR RANGE, NO LIST OF WHAT REMAINS: your final message gives an hour range for work left:\n{}\nList the remaining pieces as two or more bullets in the final message, under it or a `What remains:` lead-in - each plan step no task box covers yet among them (a placeholder task that only files later tasks does not cover them).\nThe range is not of work left? A line of the final message starting `ESTIMATE_OK: <reason: 2+ words, 8+ characters>`.", shown.join("\n")))
 }
 
 #[cfg(test)]

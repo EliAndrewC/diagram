@@ -45,7 +45,7 @@ expect_block general-purpose "$BRIEF" 'has no BUILDER-BRIEF line'
 expect_block claude "$BRIEF" 'make builder-brief T=T334 F=451'
 # --- blocked: the marker and the escape only MENTIONED, as this task's own brief did
 # Asserts BUILDER_BRIEF_FROM_TOOLING.block_required.
-expect_block '' "$BRIEF The block opens \`BUILDER-BRIEF <feature> <task> KIND=<kind> JOBS=<n> TREE=<path>\`; escape BUILDER_BRIEF_OK=\"<reason of two words or more>\" in the prompt." 'has no BUILDER-BRIEF line'
+expect_block '' "$BRIEF The block opens \`BUILDER-BRIEF <feature> <task> KIND=<kind> JOBS=<n> TREE=<path>\`; escape BUILDER_BRIEF_OK=\"<reason: 2+ words, 8+ characters>\" in the prompt." 'has no BUILDER-BRIEF line'
 # --- blocked: a marker the pool does not bear out, an unknown kind, too many jobs
 # Asserts BUILDER_BRIEF_FROM_TOOLING.marker_borne_out.
 expect_block '' "$M KIND=fix JOBS=1 TREE=$D/b2"$'\n'"Work in $D/b2." 'is not held by 451 T334 in the pool (held by free)'

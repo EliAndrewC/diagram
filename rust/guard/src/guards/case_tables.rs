@@ -315,13 +315,12 @@ fn the_r6_corpus_replayed() {
     );
     let data: Value = serde_json::from_str(&std::fs::read_to_string(file).unwrap()).unwrap();
     let (expected, rows) = (&data["expected"], data["commands"].as_array().unwrap());
-    let rule = l7r_text::regex::build(r#"rule "([a-z-]+)""#).unwrap();
     // Each of the 239 commands goes through the guard and its real `bash -O extglob -n`, eight at a time: one after another they
     // take 0.39 s, the bash starts being the whole of it, where a test may take a tenth of a second. It is not declared as the one
     // end-to-end test that a crate may have over that limit: it replays a recorded corpus, not the live tree, and it is not the only
     // test that drives the real bash - `shell_check_cases` and the parse tests of `shell_check_hooks` do too.
     let chunk = rows.len().div_ceil(8);
-    let refused: Vec<(&Value, String)> = std::thread::scope(|s| {
+    let refused: Vec<(&Value, &str)> = std::thread::scope(|s| {
         let lanes: Vec<_> = rows
             .chunks(chunk)
             .map(|lane| {
@@ -331,17 +330,7 @@ fn the_r6_corpus_replayed() {
                             let reply =
                                 drive("shell-check-hooks", &cmd(row["command"].as_str().unwrap()));
                             (reply.code != 0).then(|| {
-                                // the heredoc-prompt rule's whole message names no rule
-                                let named =
-                                    rule.captures(&reply.stderr).ok().flatten().map_or_else(
-                                        || HEREDOC_PROMPT.to_owned(),
-                                        |c| c.get(1).unwrap().as_str().to_owned(),
-                                    );
-                                assert!(
-                                    named != HEREDOC_PROMPT || reply.stderr.contains("`$$(`"),
-                                    "{}",
-                                    reply.stderr
-                                );
+                                let named = rule_of(&reply.stderr);
                                 (row, named)
                             })
                         })
@@ -354,7 +343,7 @@ fn the_r6_corpus_replayed() {
     let by_rule = |name: &str| {
         refused
             .iter()
-            .filter(|(_, r)| r == name)
+            .filter(|(_, r)| *r == name)
             .map(|(row, _)| *row)
             .collect::<Vec<&Value>>()
     };
@@ -394,6 +383,19 @@ fn the_r6_corpus_replayed() {
 
 // The rule `shell_check_hooks/prompt.rs` refuses by.
 const HEREDOC_PROMPT: &str = "heredoc-prompt";
+
+// The rule a refusal is of, by the words only its message holds: the message itself names no rule.
+fn rule_of(refusal: &str) -> &'static str {
+    let words = [
+        ("does not parse", "parse"),
+        ("COMMAND SUBSTITUTION", "executing-backtick"),
+        ("Use the heredoc form", "commit-dash-m"),
+        ("The co-author address is", "coauthor-address"),
+        ("`$$(`", HEREDOC_PROMPT),
+    ];
+    let found = words.iter().find(|(said, _)| refusal.contains(said));
+    found.expect(refusal).1
+}
 
 // One make-only row of the refusal corpus, which holds every such refusal found in two weeks of transcripts, with the verdict expected
 // of it.

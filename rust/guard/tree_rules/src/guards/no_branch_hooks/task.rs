@@ -9,7 +9,7 @@ const PREFIX: &str = "task/";
 // written.
 pub const REFUSAL: &str = "BLOCKED (no-branch): a task/ branch is made by `make builder-tree T=<task>` (when hand-in-ref=branch), not \
 by hand; for a tree of your own, ask the session for a handout.
-Escape: put NO_BRANCH_OK=\"<why, two words or more>\" in the command.";
+Escape: put NO_BRANCH_OK=\"<why: 2+ words, 8+ characters>\" in the command.";
 
 // Is `branch`, a bare name, a handout's?
 #[must_use]

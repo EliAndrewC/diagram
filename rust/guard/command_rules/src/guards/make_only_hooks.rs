@@ -378,7 +378,7 @@ fn mask_quotes(text: &str) -> Vec<(usize, usize)> {
 }
 
 fn block(rule: &str, reason: &str, instead: &str) -> String {
-    format!("BLOCKED: {reason}\n\nRun this instead:  {instead}\n\nIf this fired on correct work, it is a bug in the hook: end the command with  # GUARD_EDIT_OK: {rule} <reason, 2+ words>  (keep the name).")
+    format!("BLOCKED: {reason}\n\nRun this instead:  {instead}\n\nIf this fired on correct work, it is a bug in the hook: end the command with  # GUARD_EDIT_OK: {rule} <reason: 2+ words, 8+ characters>  (keep the name).")
 }
 
 fn rewrite(input: &Value, command: &str, context: String) -> Vec<Answer> {
@@ -388,7 +388,7 @@ fn rewrite(input: &Value, command: &str, context: String) -> Vec<Answer> {
 }
 
 // PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only
-const MAKEFILE_COMMENT: &str = "BLOCKED: a shell write of the Makefile or a scripts/make/ file, which no GUARD_EDIT_OK comment passes.\n\nRun this instead:  make guard-edit FILE=<that file> WHY=\"<reason>\", then the Edit tool; run the rest of the command, if any, without that write.";
+const MAKEFILE_COMMENT: &str = "BLOCKED: a shell write of the Makefile or a scripts/make/ file, which no GUARD_EDIT_OK comment passes.\n\nRun this instead:  make guard-edit FILE=<that file> WHY=\"<reason: 2+ words, 8+ characters>\", then the Edit tool; run the rest of the command, if any, without that write.";
 
 // What this guard needs from outside the call.
 pub(crate) struct Ctx {
@@ -469,7 +469,7 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
         // twice. A marker inside the text being written does not count because a guard file's text may already hold one.
         "guard-write" => {
             fire("blocked", &verdict);
-            vec![Answer::Refuse(String::from("BLOCKED: a GUARD FILE written from a shell command.\n\nRun this instead:  make guard-edit FILE=<the guard file> WHY=\"<reason>\", then the Edit tool; or the same command ending in a trailing comment:  <command>  # GUARD_EDIT_OK: <reason, 2+ words>  - a marker INSIDE the text written does not count. The Makefile and scripts/make/ take the first alone. docs/settings/work-budget.json takes the comment alone, and never for a figure: that is written by `make budget-change PHASE=<stage> TO=<ops> WORDS=\"<the GM's words>\"` (a first budget: `make budget-set`, its arguments in `make help`)"))]
+            vec![Answer::Refuse(String::from("BLOCKED: a GUARD FILE written from a shell command.\n\nRun this instead:  make guard-edit FILE=<the guard file> WHY=\"<reason: 2+ words, 8+ characters>\", then the Edit tool; or the same command ending in a trailing comment:  <command>  # GUARD_EDIT_OK: <reason: 2+ words, 8+ characters>  - a marker INSIDE the text written does not count. The Makefile and scripts/make/ take the first alone. docs/settings/work-budget.json takes the comment alone, and never for a figure: that is written by `make budget-change PHASE=<stage> TO=<ops> WORDS=\"<the GM's words>\"` (a first budget: `make budget-set`, its arguments in `make help`)"))]
         }
         _ => Vec::new(),
     }

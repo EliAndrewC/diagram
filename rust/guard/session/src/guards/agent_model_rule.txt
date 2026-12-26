@@ -4,7 +4,7 @@ Re-send the SAME dispatch with its model decided, by what you are asking the age
         model: "sonnet"
   - for anything that judges or builds - does this support that, is this right, what is missing, write
     the code - NO `model`, and a line of its own in the prompt (not the first, which names the task):
-        SESSION_MODEL: <what it judges or builds, two words or more>
+        SESSION_MODEL: <what it judges or builds: 2+ words, 8+ characters>
     It then runs on the session's model.
 
 (haiku only for a plain page description, never a table, number or quotation.)

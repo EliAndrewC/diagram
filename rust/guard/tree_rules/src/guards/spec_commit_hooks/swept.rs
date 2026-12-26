@@ -455,7 +455,7 @@ pub(crate) fn refusal(
     format!(
         "\nBLOCKED: this git {verb} {what}.\n\
 {listed}\n\n{alone}\
-To {verb} as it stands: {TOKEN}=\"<reason, two words or more>\" in the command.\n"
+To {verb} as it stands: {TOKEN}=\"<reason: 2+ words, 8+ characters>\" in the command.\n"
     )
 }
 

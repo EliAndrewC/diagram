@@ -163,7 +163,7 @@ fn decide_first(
         session,
     );
     Some(Answer::Refuse(format!(
-        "\nBLOCKED: {line}\n(or DECIDE_OK=\"<reason, two words or more>\" in the prompt)\n"
+        "\nBLOCKED: {line}\n(or DECIDE_OK=\"<reason: 2+ words, 8+ characters>\" in the prompt)\n"
     )))
 }
 
@@ -212,7 +212,7 @@ fn not_owed_refusal(
         session,
     );
     vec![Answer::Refuse(format!(
-        "\nBLOCKED: `{atype}` is not owed on this bundle.\n\nIts MANIFEST ({mp}) owes: {owes}\nFor a check the GM asked for, or a backfill: CHECK_NOT_OWED_OK=\"<why, 2+ words>\"\nin the prompt.\n(check-bundle-hooks)\n"
+        "\nBLOCKED: `{atype}` is not owed on this bundle.\n\nIts MANIFEST ({mp}) owes: {owes}\nFor a check the GM asked for, or a backfill: CHECK_NOT_OWED_OK=\"<why: 2+ words, 8+ characters>\"\nin the prompt.\n(check-bundle-hooks)\n"
     ))]
 }
 
@@ -277,7 +277,7 @@ fn repository_refusal(
     );
     let listed: String = cmds.iter().map(|c| ["    ", c, "\n"].concat()).collect();
     vec![Answer::Refuse(format!(
-        "\nBLOCKED: this `{atype}` dispatch points the agent at files IN the repository.\n\nReading one attaches every CLAUDE.md above it. Copy what it reads out first:\n\n{listed}\nthen re-send the dispatch naming the MANIFEST.md it prints (and nothing under /diagram).\nA file the bundle lacks: EXTRA=\"<path> ...\" on the same command. A check that truly cannot be\nbundled: CHECK_BUNDLE_OK=\"<why, 2+ words>\" in the prompt.\n(check-bundle-hooks)\n"
+        "\nBLOCKED: this `{atype}` dispatch points the agent at files IN the repository.\n\nReading one attaches every CLAUDE.md above it. Copy what it reads out first:\n\n{listed}\nthen re-send the dispatch naming the MANIFEST.md it prints (and nothing under /diagram).\nA file the bundle lacks: EXTRA=\"<path> ...\" on the same command. A check that truly cannot be\nbundled: CHECK_BUNDLE_OK=\"<why: 2+ words, 8+ characters>\" in the prompt.\n(check-bundle-hooks)\n"
     ))]
 }
 

@@ -76,7 +76,7 @@ fn a_busy_wait_and_a_disguised_sleep_are_refused() {
     for kept in [
         "BLOCKED (no-poll): this is a busy-wait loop (a loop containing `sleep`).\n\nDo this instead: ",
         "run the work as a Bash call with run_in_background: true and act on its completion notification.",
-        "put POLL_OK=\"<what you are waiting for, two words or more>\" in the command.",
+        "put POLL_OK=\"<what you are waiting for: 2+ words, 8+ characters>\" in the command.",
     ] {
         assert!(busy.contains(kept), "{kept}: {busy}");
     }
@@ -436,11 +436,21 @@ fn slow_refusal(a: &[Answer]) -> bool {
     r.contains("SLOW_POLL_OK") && r.contains("every sleep at 60 s or less")
 }
 
+// A form of two sleeps may cut the time a file must stay unchanged, and says so; a form of one sleep loses nothing.
+// Asserts NO_POLLING.slow_waits.
+#[test]
+fn a_slow_wait_of_two_sleeps_is_told_what_the_form_cuts() {
+    let told = |c: &str| refused(&run(c)).contains("must stay unchanged");
+    assert!(!told("until grep -q DONE /tmp/a.log; do sleep 480; done"));
+    assert!(told(R5));
+}
+
 // The command the slow-poll refusal offers in its place.
 fn offered(a: &[Answer]) -> String {
     let r = refused(a);
-    r.split_once("60 s or less:\n\n  ")
-        .and_then(|(_, rest)| rest.split_once("\n\nA subagent"))
+    r.split_once("every sleep at 60 s or less")
+        .and_then(|(_, rest)| rest.split_once(":\n\n  "))
+        .and_then(|(_, rest)| rest.split_once("\n\nEscape"))
         .map_or_else(String::new, |(form, _)| form.to_owned())
 }
 
@@ -478,7 +488,7 @@ fn a_main_session_wait_slower_than_its_check_is_refused() {
         .collect();
     assert_eq!(missed, Vec::<(&str, bool)>::new(), "not refused");
     let r = refused(&run(R5));
-    assert!(r.contains("420 s") && r.contains("POLL_CHECK_S"), "{r}");
+    assert!(r.contains("420 s") && r.contains("60 s or less"), "{r}");
     assert!(offered(&run(R5)).contains("then sleep 60; m="), "{r}");
 }
 

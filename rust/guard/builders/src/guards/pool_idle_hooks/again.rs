@@ -100,11 +100,11 @@ const WATCHDOG: &str = "watchdog";
 fn refusal(which: &str) -> String {
     if which == WATCHDOG {
         return format!(
-            "pool-idle: the watchdog of this clone runs and steps the lane's wait itself, so a make lane-wait beside it wakes this session twice. Start none. To start one anyway: {LANE_TOKEN}=\"<why, two words or more>\" before the command.\n"
+            "pool-idle: the watchdog of this clone runs and steps the lane's wait itself, so a make lane-wait beside it wakes this session twice. Start none. To start one anyway: {LANE_TOKEN}=\"<why: 2+ words, 8+ characters>\" before the command.\n"
         );
     }
     format!(
-        "pool-idle: a make lane-wait of this clone already runs ({which}) and wakes this session when the lane owes it a line. Start none. To start one anyway: {LANE_TOKEN}=\"<why, two words or more>\" before the command.\n"
+        "pool-idle: a make lane-wait of this clone already runs ({which}) and wakes this session when the lane owes it a line. Start none. To start one anyway: {LANE_TOKEN}=\"<why: 2+ words, 8+ characters>\" before the command.\n"
     )
 }
 

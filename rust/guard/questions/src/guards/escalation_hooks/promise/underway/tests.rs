@@ -96,7 +96,7 @@ fn a_promise_of_work_with_nothing_running_is_held() {
         "run_in_background",
         "make owe NOTE=",
         "what is left",
-        "UNDERWAY_OK: <reason>",
+        "UNDERWAY_OK: <reason: 2+ words, 8+ characters>",
     ] {
         assert!(got[0].contains(words), "{words}: {}", got[0]);
     }

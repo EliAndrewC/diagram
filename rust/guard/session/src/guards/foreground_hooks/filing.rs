@@ -188,7 +188,7 @@ pub(super) fn answer(
 
 // What the session is told of its filing run apart, once until a compaction forgets it.
 const QUIET: &str = "foreground: this filing runs as a quiet job: its failure wakes you, its good end does not, so do not wait for it. \
-For a later filing whose result you need next, put WAKE_OK=\"<why, two words or more>\" in its command.";
+For a later filing whose result you need next, put WAKE_OK=\"<why: 2+ words, 8+ characters>\" in its command.";
 
 // `text` in single quotes, for the shell.
 fn quoted(text: &str) -> String {

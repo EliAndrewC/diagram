@@ -123,7 +123,7 @@ pub fn refusal(p: &Push) -> String {
     format!(
         "BLOCKED (no-branch): only the lane moves main while hand-in-base is staged. File onto staging instead, in {}:\n  \
          make file-staged MSG=\"<the commit's subject>\" [FILES=\"<new paths>\"]\n\
-         To push by hand anyway (a repair the GM asked for), put {TOKEN}=\"<why, two words or more>\" in the command.",
+         To push by hand anyway (a repair the GM asked for), put {TOKEN}=\"<why: 2+ words, 8+ characters>\" in the command.",
         p.repo
     )
 }

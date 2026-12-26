@@ -95,7 +95,7 @@ fn escaped(event: &Event, text: &str) -> Escape {
     // the bare token's refusal is this guard's own, short and naming where the reason goes
     match escape {
         Escape::Refused(_) => Escape::Refused(format!(
-            "BLOCKED: {TOKEN} with no reason given. Put one, two words or more, in the {place}:\n  {TOKEN}: <why this runs while research is deferred>\n"
+            "BLOCKED: {TOKEN} with no reason given. Put one (2+ words, 8+ characters) in the {place}:\n  {TOKEN}: <why this runs while research is deferred>\n"
         )),
         other => other,
     }
@@ -187,7 +187,7 @@ An internet search for new sources waits.\n"
         return format!(
             "\nBLOCKED: {what} - the research switch's record is MISSING, so whether the GM deferred research cannot be read.\n\
 {}.\n\n\
-{documents}To run this one anyway: RESEARCH_OK=\"<why, two words or more>\" in the {place}.\n",
+{documents}To run this one anyway: RESEARCH_OK=\"<why: 2+ words, 8+ characters>\" in the {place}.\n",
             switch.why
         );
     }
@@ -201,7 +201,7 @@ An internet search for new sources waits.\n"
 {documents}Instead: draw the decision as a best guess labeled UNRESEARCHED; make research-backlog lists it for later.\n\
 A physical task's boxes take `deferred: UNRESEARCHED` on their line.\n\
 To reopen, once the GM turns to research: make research-open REASON=\"<the GM's words>\".\n\
-To run this one anyway: RESEARCH_OK=\"<why, two words or more>\" in the {place}.\n",
+To run this one anyway: RESEARCH_OK=\"<why: 2+ words, 8+ characters>\" in the {place}.\n",
         switch.utc,
         switch.why,
     )

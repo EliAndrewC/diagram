@@ -25,7 +25,7 @@ pub fn text(started: &str, passed: &[&str], why: &str) -> String {
 // The escape as a refusal of `started` before `pick` asks for it.
 #[must_use]
 pub fn form(started: &str, pick: &str) -> String {
-    let why = "<why that pick cannot run now, two words or more>";
+    let why = "<why that pick cannot run now: 2+ words, 8+ characters>";
     format!("SCHED_OK=\"{}\"", text(started, &[pick], why))
 }
 
@@ -91,7 +91,7 @@ mod tests {
         ));
         assert!(!check("the log is torn", "511 T40", None));
         let asked =
-            "SCHED_OK=\"1 T1 past 2 T2: <why that pick cannot run now, two words or more>\"";
+            "SCHED_OK=\"1 T1 past 2 T2: <why that pick cannot run now: 2+ words, 8+ characters>\"";
         assert_eq!(form("1 T1", "2 T2"), asked);
     }
 

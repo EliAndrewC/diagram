@@ -399,7 +399,7 @@ pub fn tree_refusal(trees: &[(String, Vec<String>)]) -> String {
         .collect();
     format!(
         "BLOCKED (discard): this worktree removal would delete UNCOMMITTED work (unrecoverable) - modified and untracked files:\n{}\n\n\
-To discard instead: put DISCARD_OK=\"<why, two words or more>\" in the command.",
+To discard instead: put DISCARD_OK=\"<why: 2+ words, 8+ characters>\" in the command.",
         each.join("\n")
     )
 }

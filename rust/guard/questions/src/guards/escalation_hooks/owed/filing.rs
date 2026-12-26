@@ -66,7 +66,7 @@ pub(super) fn refused(text: &str, when: &str, why: &str) -> Option<String> {
         ""
     };
     Some(format!(
-        "make owe: a filing waits on nothing, a running check, gate or landing included. Run it now:\n{}\nthen owe what is left, if anything.{tick}\nIt truly waits? The same make owe with {TOKEN}=\"<on what>\" (two words or more).",
+        "make owe: a filing waits on nothing, a running check, gate or landing included. Run it now:\n{}\nthen owe what is left, if anything.{tick}\nIt truly waits? The same make owe with {TOKEN}=\"<on what: 2+ words, 8+ characters>\".",
         run.join("\n")
     ))
 }

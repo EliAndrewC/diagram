@@ -184,7 +184,7 @@ pub(crate) fn rule(
         &event.input,
         session,
     );
-    Some(format!("WORK SAID TO BE UNDER WAY, NOTHING RUNNING: your final message says you are on it, and no agent or background task of this session runs:\n{shown}\nDo one before the turn ends:\n  - start it: do it now, dispatch an agent, or run it with run_in_background: true\n  - register its wake: make owe NOTE=\"<what>\" WHEN=\"<its trigger>\", its #<id> on that line\n  - reword the line as what is left, not as under way\nSomething else will wake you? Start a line: UNDERWAY_OK: <reason>"))
+    Some(format!("WORK SAID TO BE UNDER WAY, NOTHING RUNNING: your final message says you are on it, and no agent or background task of this session runs:\n{shown}\nDo one before the turn ends:\n  - start it: do it now, dispatch an agent, or run it with run_in_background: true\n  - register its wake: make owe NOTE=\"<what>\" WHEN=\"<its trigger>\", its #<id> on that line\n  - reword the line as what is left, not as under way\nSomething else will wake you? Start a line: UNDERWAY_OK: <reason: 2+ words, 8+ characters>"))
 }
 
 #[cfg(test)]

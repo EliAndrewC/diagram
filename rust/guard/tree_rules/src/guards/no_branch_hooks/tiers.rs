@@ -223,6 +223,6 @@ pub fn refusal(hit: &Hit) -> String {
         "BLOCKED (no-branch): `{shown}` {did} `{b}`. staging and develop are tool-owned:\n\
          never checked out, moved only by git update-ref <ref> <new> <old>.\n\n\
          {route}{filing}\n\n\
-         To repair one by hand, put NO_BRANCH_OK=\"<why, two words or more>\" in the command."
+         To repair one by hand, put NO_BRANCH_OK=\"<why: 2+ words, 8+ characters>\" in the command."
     )
 }

@@ -105,7 +105,7 @@ A change to gm-assistant: hand the wording over on an issue:
     };
     format!(
         "BLOCKED (repo-safety): `git {sub}` writes in {place}: {what}
-{remote}Misread, and it writes nothing there? HOST_GIT_OK=\"<what was misread>\" before the command."
+{remote}Misread, and it writes nothing there? HOST_GIT_OK=\"<what was misread: 2+ words, 8+ characters>\" before the command."
     )
 }
 

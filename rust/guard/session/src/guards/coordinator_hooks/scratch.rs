@@ -82,7 +82,7 @@ pub(super) fn read(
     vec![Answer::Refuse(format!(
         "BLOCKED: a Read of {file} - a scratchpad file the Read tool read comes back whole after every compaction.\n\
          Read it through Bash, which is not re-attached:  {}   (a search: grep -n <pattern> <file>)\n\
-         Only where the Read tool is needed (an image):  {TOKEN}=\"<why, two words or more>\" true  then read within {} minutes\n",
+         Only where the Read tool is needed (an image):  {TOKEN}=\"<why: 2+ words, 8+ characters>\" true  then read within {} minutes\n",
         compliant(file, input),
         PERMIT_SECONDS / 60.0
     ))]

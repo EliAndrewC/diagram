@@ -232,7 +232,7 @@ fn a_record_missing_from_a_tree_of_this_project_refuses_research_naming_it() {
     assert!(refused(&a, "switches.json is missing: deleted (git -C"));
     assert!(refused(
         &a,
-        "RESEARCH_OK=\"<why, two words or more>\" in the prompt"
+        "RESEARCH_OK=\"<why: 2+ words, 8+ characters>\" in the prompt"
     ));
     let b = run(&dir, "Bash", &bash("make page-session BRIEF=b"));
     assert!(refused(&b, "BLOCKED: make page-session"));

@@ -494,7 +494,7 @@ fn refusal(why: &str, feature: &str, _task: &str) -> String {
     let review = format!(", then dispatch the MODE 4 review it prints (subagent_type spec-fidelity, in the background; its notification wakes you), fix its findings, and file each deferral with `make task-add F={feature} TITLE=\"...\"`");
     let said = why.replacen(NO_CLEAR_TAIL, &review, 1);
     format!(
-        "builder-stop: {said}\nA builder that cannot finish ends its final message with {TOKEN}=\"<reason>\"; past the context cap it needs none - write the handoff and stop.\n"
+        "builder-stop: {said}\nA builder that cannot finish ends its final message with {TOKEN}=\"<reason: 2+ words, 8+ characters>\"; past the context cap it needs none - write the handoff and stop.\n"
     )
 }
 

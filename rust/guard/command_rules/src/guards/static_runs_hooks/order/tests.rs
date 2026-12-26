@@ -428,7 +428,7 @@ fn a_foreground_closing_check_is_refused_naming_the_background_and_nothing_else_
             "BLOCKED",
             "run_in_background: true",
             "`make closing-checks T=T55 F=451` runs make static",
-            "FOREGROUND_OK=\"<reason>\"",
+            "FOREGROUND_OK=\"<reason: 2+ words, 8+ characters>\"",
             "recorded",
         ] {
             assert!(text.contains(want), "{want} in {text}");

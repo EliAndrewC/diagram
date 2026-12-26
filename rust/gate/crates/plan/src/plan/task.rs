@@ -82,7 +82,7 @@ pub(super) fn decision_refusal(root: &Path) -> String {
         let number = name.split('-').next().unwrap_or("");
         return format!("{name} {task}: its plan section carries no current CLEAR verdict - run `make decide F={number} T={task}` and dispatch the MODE 4 review it prints yourself, then fix what it finds");
     }
-    owed(&dir).map_or(String::new(), |(rule, reason)| format!("{name} {task}: the plan has no section for this task and its plan-stage review is not current and CLEAR ({rule}) - decide first (feature 375 FR-003a): {reason}"))
+    owed(&dir).map_or(String::new(), |(rule, reason)| format!("{name} {task}: the plan has no section for this task and its plan-stage review is not current and CLEAR ({rule}): {reason}"))
 }
 
 // PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held

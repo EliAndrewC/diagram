@@ -272,7 +272,10 @@ fn a_shell_write_is_refused_and_its_escape_needs_a_reason() {
     let write = "sed -i s/sky/sea/ doc.md";
     let said = bash(write);
     assert!(refused(&said, "a shell write to doc.md, which holds"));
-    assert!(refused(&said, "SOURCE_EDIT_OK=\"<the GM's instruction>\""));
+    assert!(refused(
+        &said,
+        "SOURCE_EDIT_OK=\"<the GM's instruction: 2+ words, 8+ characters>\""
+    ));
     let escaped = format!("SOURCE_EDIT_OK=\"the GM asked for sea\" {write}");
     assert!(bash(&escaped).is_empty());
     let bare = format!("{write}  # SOURCE_EDIT_OK");

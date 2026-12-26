@@ -231,7 +231,7 @@ fn the_escape_is_a_line_of_its_own_with_a_reason() {
         ("BUILDER_BRIEF_OK:", Said::NoReason),
         ("BUILDER_BRIEF_OK: short", Said::NoReason),
         (
-            "BUILDER_BRIEF_OK: <reason, two words or more>",
+            "BUILDER_BRIEF_OK: <reason: 2+ words, 8+ characters>",
             Said::NoReason,
         ),
     ] {
@@ -239,7 +239,7 @@ fn the_escape_is_a_line_of_its_own_with_a_reason() {
     }
     // quoted in a sentence, as a brief about this guard may do: not taken
     let quoted = format!(
-        "{named} The escape is `BUILDER_BRIEF_OK=\"<reason of two words or more>\"` in the prompt."
+        "{named} The escape is `BUILDER_BRIEF_OK=\"<reason: 2+ words, 8+ characters>\"` in the prompt."
     );
     assert!(matches!(said(&quoted), Said::NoMarker(..)));
     // checked before the marker's refusals, and never for a dispatch that is no builder's
@@ -277,7 +277,7 @@ fn each_refusal_prints_the_command_that_makes_the_brief() {
         let (text, named) = refusal(&said).unwrap();
         assert_eq!(named, rule);
         assert!(text.starts_with("BLOCKED (builder-brief): ") && text.contains(&words), "{text}");
-        assert_eq!(text.contains("BUILDER_BRIEF_OK: <reason, two words or more>"), rule != "BUILDER_BRIEF_OK-no-reason");
+        assert_eq!(text.contains("BUILDER_BRIEF_OK: <reason: 2+ words, 8+ characters>"), rule != "BUILDER_BRIEF_OK-no-reason");
     }
 }
 

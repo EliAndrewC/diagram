@@ -300,7 +300,7 @@ pub(crate) fn rule(
             format!("  {key} {id}: rank it - make task-tag F={key} T={id} TAG=blocking (its box in {file}) - or brief it: make builder-brief T={id} F={key} KIND=fix")
         })
         .collect();
-    Some(format!("A KNOWN DEFECT, DEFERRED: the final message puts off an open defect of the lane or the tools:\n{}\nA crucial one is escalated, not left to the queue (the GM 2026-11-30: \"you should be able to escalate those fixes to bypass the normal processes when necessary\"):\n{}\n[blocking] ranks it above every class and lands its hand-in by the direct route. Not blocking? A line of the final message starting `DEFER_OK: <why it is not blocking>`.", lines.join("\n"), each.join("\n")))
+    Some(format!("A KNOWN DEFECT, DEFERRED: the final message puts off an open defect of the lane or the tools:\n{}\nA crucial one is escalated, not left to the queue (the GM 2026-11-30: \"you should be able to escalate those fixes to bypass the normal processes when necessary\"):\n{}\n[blocking] ranks it above every class and lands its hand-in by the direct route. Not blocking? A line of the final message starting `DEFER_OK: <why it is not blocking: 2+ words, 8+ characters>`.", lines.join("\n"), each.join("\n")))
 }
 
 #[cfg(test)]

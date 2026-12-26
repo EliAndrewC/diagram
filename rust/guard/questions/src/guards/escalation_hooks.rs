@@ -26,6 +26,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use fancy_regex::Regex;
 use serde_json::{Map, Value};
 
+use l7r_base::escape::{enough, reason};
 use l7r_base::state::field;
 use l7r_hooks::protocol::timing::part;
 use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
@@ -59,7 +60,7 @@ pub const GUARD: Guard = Guard {
 const REVIEW_AGENTS: [&str; 3] = ["settlement-review", "building-review", "size-audit"];
 const FILTER: &str = "escalation-check";
 
-const TOLD_AT_DISPATCH: &str = "A review is running, so its findings will need the escalation-check filter before any of them reach the GM: dispatch `escalation-check` with your DRAFT writeup as the prompt, and it returns keep/cut/rewrite per item with the norms it could not verify. The GM asked for this after three findings reached them that no project norm supported (2026-09-12). If you will relay nothing, say so with ESCALATION_OK=\"<reason>\".";
+const TOLD_AT_DISPATCH: &str = "A review is running, so its findings will need the escalation-check filter before any of them reach the GM: dispatch `escalation-check` with your DRAFT writeup as the prompt, and it returns keep/cut/rewrite per item with the norms it could not verify. The GM asked for this after three findings reached them that no project norm supported (2026-09-12). If you will relay nothing, say so with ESCALATION_OK=\"<reason: 2+ words, 8+ characters>\".";
 
 fn re(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
@@ -674,8 +675,16 @@ fn pretool(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
         return Vec::new();
     }
     // PROCESS: GUARD_ESCAPE_STATES_REASON.prompt_excepted
-    if prompt.contains("ESCALATION_OK") {
-        fire("escaped", "escalation-ok");
+    let why = reason(prompt, "ESCALATION_OK");
+    if enough(&why) {
+        log::fire(
+            "escalation",
+            "escaped",
+            &why,
+            "escalation-ok",
+            &event.input,
+            session,
+        );
         disarm(clone);
         return Vec::new();
     }
@@ -746,7 +755,7 @@ fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
         return Vec::new();
     }
     write_fields(clone, &[("told", key)]);
-    refuse_stop(event, session, "findings-unfiltered", format!("FINDINGS UNFILTERED: {armed} returned and no escalation-check has read what you are about to tell the GM.\nDispatch `escalation-check` with your draft as the prompt - it cuts the items that name no norm,\nthe ones the record already answers, and your own process narrative (\"a bug, then I fixed it\").\nRelaying nothing from this review? Write its ledger row with every finding disposed (fixed, verified, accepted,\nfiled as a row - feature 375), or re-dispatch with ESCALATION_OK=\"<reason>\"."))
+    refuse_stop(event, session, "findings-unfiltered", format!("FINDINGS UNFILTERED: {armed} returned and no escalation-check has read what you are about to tell the GM.\nDispatch `escalation-check` with your draft as the prompt - it cuts the items that name no norm,\nthe ones the record already answers, and your own process narrative (\"a bug, then I fixed it\").\nRelaying nothing from this review? Write its ledger row with every finding disposed (fixed, verified, accepted,\nfiled as a row - feature 375), or re-dispatch with ESCALATION_OK=\"<reason: 2+ words, 8+ characters>\"."))
 }
 
 // The field of a Stop's input that holds the turn's final message.

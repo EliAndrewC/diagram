@@ -190,7 +190,7 @@ pub(crate) fn judge(event: &Event, session: &Session, tree: &Path) -> Vec<Answer
             session,
         );
         return vec![Answer::Refuse(format!(
-            "\nBLOCKED: this `{kind}` agent would not run on the session's model - only {} inherit it.\n  - to read, fetch, translate or extract, re-send it with\n        model: \"sonnet\"\n  - for anything that judges or builds, dispatch `general-purpose` instead, with NO `model` and a prompt\n    line of its own (not the first):\n        {MARKER}: <what it judges or builds, two words or more>\n",
+            "\nBLOCKED: this `{kind}` agent would not run on the session's model - only {} inherit it.\n  - to read, fetch, translate or extract, re-send it with\n        model: \"sonnet\"\n  - for anything that judges or builds, dispatch `general-purpose` instead, with NO `model` and a prompt\n    line of its own (not the first):\n        {MARKER}: <what it judges or builds: 2+ words, 8+ characters>\n",
             inheriting()
         ))];
     }

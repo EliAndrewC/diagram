@@ -136,7 +136,7 @@ fn refusal(batch: &str, work: &str, hold: &Held) -> String {
         }
     };
     format!(
-        "pool-idle: {why}. Dispatch none. To dispatch one anyway: a prompt line {TOKEN}: <why, two words or more>.\n"
+        "pool-idle: {why}. Dispatch none. To dispatch one anyway: a prompt line {TOKEN}: <why: 2+ words, 8+ characters>.\n"
     )
 }
 

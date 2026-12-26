@@ -403,7 +403,7 @@ pub(super) fn empty_apply(common: &Path, r: &Repair) -> Option<String> {
     }
     let shorts: Vec<&str> = r.changes.iter().map(|c| c.get(..10).unwrap_or(c)).collect();
     Some(format!(
-        "its handout's apply is empty: staging already holds {} - close it with make repair-moot R={} REASON=\"<why it is moot, two words or more>\"",
+        "its handout's apply is empty: staging already holds {} - close it with make repair-moot R={} REASON=\"<why it is moot: 2+ words, 8+ characters>\"",
         shorts.join(", "),
         r.id
     ))

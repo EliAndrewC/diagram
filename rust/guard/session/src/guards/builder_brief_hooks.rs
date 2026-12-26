@@ -375,7 +375,7 @@ fn or<'a>(word: &'a str, placeholder: &'a str) -> &'a str {
     }
 }
 
-const OUT: &str = "Not a builder, or the block cannot fit this case? A prompt line: BUILDER_BRIEF_OK: <reason, two words or more>";
+const OUT: &str = "Not a builder, or the block cannot fit this case? A prompt line: BUILDER_BRIEF_OK: <reason: 2+ words, 8+ characters>";
 const ALL: &str = "fix|measurement|build-half|closing-half";
 
 // The command that makes the brief.
@@ -392,7 +392,7 @@ pub(crate) fn refusal(said: &Said) -> Option<(String, &'static str)> {
     Some(match said {
         Said::Pass | Said::Escaped(_) | Said::CoverageOk(_) => return None,
         Said::NoReason => (
-            format!("BLOCKED (builder-brief): {TOKEN} with no reason. Give one on its line: {TOKEN}: <why this dispatch needs no builder's block, two words or more>"),
+            format!("BLOCKED (builder-brief): {TOKEN} with no reason. Give one on its line: {TOKEN}: <why this dispatch needs no builder's block: 2+ words, 8+ characters>"),
             "BUILDER_BRIEF_OK-no-reason",
         ),
         Said::NoMarker(task, feature) => (
@@ -429,7 +429,7 @@ pub(crate) fn refusal(said: &Said) -> Option<(String, &'static str)> {
             "build-on-commit",
         ),
         Said::Fresh(m) => (
-            format!("BLOCKED (builder-brief): this SendMessage sends {} {}'s brief to a builder that has reported, and builder-reuse is\nfresh (make tiers): each task goes to a new builder.\n\nDispatch the block as a new Agent call's prompt ({} printed it).\nNot a brief for that builder? A message line: {TOKEN}: <reason, two words or more>", m.feature, m.task, made(&m.task, &m.feature, &m.kind)),
+            format!("BLOCKED (builder-brief): this SendMessage sends {} {}'s brief to a builder that has reported, and builder-reuse is\nfresh (make tiers): each task goes to a new builder.\n\nDispatch the block as a new Agent call's prompt ({} printed it).\nNot a brief for that builder? A message line: {TOKEN}: <reason: 2+ words, 8+ characters>", m.feature, m.task, made(&m.task, &m.feature, &m.kind)),
             "fresh-reuse",
         ),
         Said::Type(m, kind) => (

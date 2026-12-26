@@ -690,7 +690,7 @@ Long contexts slow model calls, so the task goes on in a fresh builder:\n\n\
   1. Write the handoff file - what is done, what is left, the files touched and the next command - with the Write tool,\n\
      the one call this guard lets through:\n\n       {path}{split}\n\n\
   2. Stop, and reply with that path; the main session dispatches a fresh builder from it.\n\n\
-Escape: {TOKEN}=\"<reason>\" (two words or more) in a Bash command, recorded in the guard log.\n"
+Escape: {TOKEN}=\"<reason: 2+ words, 8+ characters>\" in a Bash command, recorded in the guard log.\n"
     )
 }
 
@@ -713,7 +713,7 @@ ls, wc, sort, tr, date, and sed or awk that write no file; cd and export; an Edi
 the one plan review `make decide` or `make plan-delta` prints (spec-fidelity, its prompt opening MODE 4: PLAN REVIEW);\n\
 and the handoff's Write:\n\n       {path}\n\n\
 Code or a fix still owed goes in the handoff, for a fresh builder. Past {ceiling} only the handoff's Write is let through.\n\n\
-Escape: {TOKEN}=\"<reason>\" (two words or more) in a Bash command, recorded in the guard log.\n"
+Escape: {TOKEN}=\"<reason: 2+ words, 8+ characters>\" in a Bash command, recorded in the guard log.\n"
     )
 }
 
@@ -735,16 +735,16 @@ fn resume_refusal(agent: &str, stale: &Stale, cap: u64, handoff: &Path) -> Strin
         String::new()
     } else {
         format!(
-            "\n     The file is not written yet: to have it written, resume {agent} once with {TOKEN}=\"<reason>\" in the\n     \
+            "\n     The file is not written yet: to have it written, resume {agent} once with {TOKEN}=\"<reason: 2+ words, 8+ characters>\" in the\n     \
 SendMessage's summary, telling it to write that file and stop (its cap lets that Write through at any size).\n"
         )
     };
     format!(
         "\nBLOCKED: resuming builder {agent}: {why}.\n\n\
 Dispatch a fresh builder (the Agent tool) with {brief}:\n\n       {path}\n{written}\n\
-Escape: {TOKEN}=\"<reason>\" (two words or more) in the SendMessage's summary.\n\
+Escape: {TOKEN}=\"<reason: 2+ words, 8+ characters>\" in the SendMessage's summary.\n\
 Even resumed, a builder past the cap may run only its stop point's steps and its handoff up to {ceiling} tokens,\n\
-and only its handoff past that, unless the session grants it an hour: make context-ok AID={agent} WHY=\"<reason>\"\n",
+and only its handoff past that, unless the session grants it an hour: make context-ok AID={agent} WHY=\"<reason: 2+ words, 8+ characters>\"\n",
         ceiling = ceiling_of(cap)
     )
 }

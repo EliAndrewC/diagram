@@ -188,7 +188,7 @@ pub(super) fn asked(text: &str) -> Asked {
 // The refusal of `line`, a note that asks the builder of `m`'s task for a coverage run.
 pub(super) fn told(m: &Marker, line: &str) -> String {
     format!(
-        "BLOCKED (builder-brief): a note under {} {}'s block asks its builder for a coverage run:\n  {line}\nA builder runs no coverage; the landing tier measures it and its failures go to the batch's fix-up.\n\nDrop the line from the notes. Batch-gate coverage repair: {} REPAIR=r<n> (as make builder-next prints it).\nAsked all the same? A notes line: COVERAGE_ASK_OK: <reason, two words or more>",
+        "BLOCKED (builder-brief): a note under {} {}'s block asks its builder for a coverage run:\n  {line}\nA builder runs no coverage; the landing tier measures it and its failures go to the batch's fix-up.\n\nDrop the line from the notes. Batch-gate coverage repair: {} REPAIR=r<n> (as make builder-next prints it).\nAsked all the same? A notes line: COVERAGE_ASK_OK: <reason: 2+ words, 8+ characters>",
         m.feature,
         m.task,
         made(&m.task, &m.feature, "fix")

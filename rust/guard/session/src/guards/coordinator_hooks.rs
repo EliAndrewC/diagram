@@ -573,7 +573,7 @@ pub(crate) fn judge(
             vec![Answer::Refuse(format!(
                 "BLOCKED: {kind} in the coordinating session's clone ({}). A carry is a builder's hand-in \
                  (make builder-done) or the landing lane's, not the coordinator's{sync}.\n\
-                 Only where neither can:  {CARRY_TOKEN}=\"<why, two words or more>\" {kind} ...  (recorded)\n",
+                 Only where neither can:  {CARRY_TOKEN}=\"<why: 2+ words, 8+ characters>\" {kind} ...  (recorded)\n",
                 clone.display()
             ))]
         }
@@ -626,10 +626,12 @@ pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> Strin
 pub(crate) fn escape(shell: bool) -> String {
     let own = "truly the coordinator's (a file a merge left conflicted passes without it)";
     if shell {
-        format!("A write {own}:  {EDIT_TOKEN}=\"<why, two words or more>\" before the command")
+        format!(
+            "A write {own}:  {EDIT_TOKEN}=\"<why: 2+ words, 8+ characters>\" before the command"
+        )
     } else {
         format!(
-            "An edit {own}: run  {EDIT_TOKEN}=\"<why, two words or more>\" true  then edit within {} minutes",
+            "An edit {own}: run  {EDIT_TOKEN}=\"<why: 2+ words, 8+ characters>\" true  then edit within {} minutes",
             PERMIT_SECONDS / 60.0
         )
     }

@@ -336,7 +336,7 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
                 "\nBLOCKED: the review ledger's measured table has a row short of a cell.\n{bad}\n\n\
 Each row needs CHECK, CLASS (geometric | judgment | paperwork | nothing), whether the author missed it, and WALL\n\
 and TOKENS from:\n\n    make review-cost AGENT=<the agent id>\n\n\
-A row that genuinely cannot carry a cell: LEDGER_LINT_OK=\"<reason>\" in the command.\n"
+A row that genuinely cannot carry a cell: LEDGER_LINT_OK=\"<reason: 2+ words, 8+ characters>\" in the command.\n"
             ))];
         }
     }

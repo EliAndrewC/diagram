@@ -71,7 +71,7 @@ fn the_refusal_names_what_to_write_and_its_escape() {
         "`read -t 5 <> <(:)`",
         "`timeout 170 tail --pid=<pid> -f /dev/null`",
         "run_in_background: true",
-        "Escape: DETACH_OK=\"<reason>\"",
+        "Escape: DETACH_OK=\"<reason: 2+ words, 8+ characters>\"",
     ] {
         assert!(said.contains(kept), "{kept}: {said}");
     }

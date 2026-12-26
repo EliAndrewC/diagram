@@ -373,7 +373,7 @@ P="**What I'll change, starting now:**
 - A spec or plan amendment goes to an agent."
 rc=0; final_stop "$P" || rc=$?
 [ "$rc" -eq 2 ] && grep -q "STANDING PROMISE, NOT RULED" "$HOOK_ERR" && grep -q "What I'll change, starting now" "$HOOK_ERR" && ok "a standing change is held, its line quoted" || no "a standing change passed" "(rc=$rc) $(cat "$HOOK_ERR")"
-grep -q "MODE: PROMISE" "$HOOK_ERR" && grep -q "make promise-ruled RULING=" "$HOOK_ERR" && grep -q "PROMISE_OK: <reason>" "$HOOK_ERR" && ok "...naming the mode, the command and the escape" || no "the refusal" "$(cat "$HOOK_ERR")"
+grep -q "MODE: PROMISE" "$HOOK_ERR" && grep -q "make promise-ruled RULING=" "$HOOK_ERR" && grep -q "PROMISE_OK: <reason: 2+ words, 8+ characters>" "$HOOK_ERR" && ok "...naming the mode, the command and the escape" || no "the refusal" "$(cat "$HOOK_ERR")"
 out=$(owe_cmd promise-ruled "$FIX" EXTEND "amendments go to an agent" "set_down_hooks.rs")
 rc=0; final_stop "$P" || rc=$?
 [ "$rc" -eq 2 ] && grep -q "STANDING PROMISE, RULED WITHOUT ITS CHECK" "$HOOK_ERR" && ok "a ruling with no escalation-check dispatched this turn is not the filter's, and the refusal names the missing dispatch (477 T559)" || no "a hand ruling passed, or was called not ruled" "(rc=$rc) $out $(cat "$HOOK_ERR")"
@@ -421,7 +421,7 @@ echo "16. an HOUR RANGE for the work left is held unless the remaining pieces ar
 : > "$TR"; turn_starts "1970-02-04T18:00:00.000Z"
 rc=0; final_stop "463 is about 6 to 12 hours from done." || rc=$?
 [ "$rc" -eq 2 ] && grep -q "AN HOUR RANGE, NO LIST OF WHAT REMAINS" "$HOOK_ERR" && grep -q "6 to 12 hours from done" "$HOOK_ERR" && ok "an hour range for the work left with no list is held, its line quoted" || no "an unlisted estimate passed" "(rc=$rc) $(cat "$HOOK_ERR")"
-grep -q "no task box covers" "$HOOK_ERR" && grep -q "ESTIMATE_OK: <reason>" "$HOOK_ERR" && ok "...naming the unfiled steps and the escape" || no "the refusal" "$(cat "$HOOK_ERR")"
+grep -q "no task box covers" "$HOOK_ERR" && grep -q "ESTIMATE_OK: <reason: 2+ words, 8+ characters>" "$HOOK_ERR" && ok "...naming the unfiled steps and the escape" || no "the refusal" "$(cat "$HOOK_ERR")"
 rc=0; final_stop "Roughly 6-12 hours of work remaining:
 - step 9's last unit (T150)
 - step 11, ~68 units no task box covers yet" || rc=$?

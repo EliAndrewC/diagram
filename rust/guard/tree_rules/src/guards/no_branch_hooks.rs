@@ -34,7 +34,7 @@ Instead:
   - Feature work: export SPECIFY_FEATURE=NNN-slug.
 
 If you really need a branch (a throwaway bisect, recovering another session's work), put
-NO_BRANCH_OK in the command with a reason of two words or more.";
+NO_BRANCH_OK in the command with a reason (2+ words, 8+ characters).";
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let cmd = event

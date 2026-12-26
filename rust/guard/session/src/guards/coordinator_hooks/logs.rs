@@ -120,6 +120,6 @@ pub(super) fn refusal(token: &str) -> String {
          Brief one:  make builder-brief T=<task> F=<feature> KIND=measurement   or read it with an agent:  Agent(model: \"sonnet\", \
          run_in_background: true, prompt: \"<the log, what to report>\")\n\
          A one-line read stays free:  tail -n 50 <log>   or   grep <word> <log> | tail -5\n\
-         Truly the coordinator's:  {token}=\"<why, two words or more>\" before the command\n"
+         Truly the coordinator's:  {token}=\"<why: 2+ words, 8+ characters>\" before the command\n"
     )
 }

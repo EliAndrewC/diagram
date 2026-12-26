@@ -84,6 +84,16 @@ fn the_escape_needs_a_reason() {
         at(&d, "m", &format!("Three. AGENT_PREFIX_OK\n{shared}"), 300.0),
         Said::Repeat(_)
     ));
+    // two words under eight characters are no reason
+    assert!(matches!(
+        at(
+            &d,
+            "m",
+            &format!("Four. AGENT_PREFIX_OK: a b\n{shared}"),
+            400.0
+        ),
+        Said::Repeat(_)
+    ));
 }
 
 // Asserts AGENT_WAVE_THROUGH_WORKFLOW.fourth_launch_refused.
@@ -114,6 +124,11 @@ fn a_fourth_launch_within_the_window_is_a_wave() {
         verdict(&event("quote-check", "as a unit"), &d, 103.0, true),
         Said::Pass
     );
+    // two words under eight characters are no reason
+    assert!(matches!(
+        at(&d, "quote-check", "go WAVE_OK: a b", 103.2),
+        Said::Wave(_)
+    ));
     assert_eq!(
         at(&d, "quote-check", "go WAVE_OK: a seeded batch", 103.5),
         Said::Pass

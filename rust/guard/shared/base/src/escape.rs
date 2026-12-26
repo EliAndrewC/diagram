@@ -30,8 +30,9 @@ static QUOTED_REASON: LazyLock<Regex> = LazyLock::new(|| {
     l7r_text::regex::build(r#"^\s*(["'])(.*?)\1"#).expect("the quoted reason pattern")
 });
 
-static STATED: LazyLock<Regex> =
-    LazyLock::new(|| l7r_text::regex::build(r"^(\s*[:=]|\s|$)(.*)").expect("the stated pattern"));
+static STATED: LazyLock<Regex> = LazyLock::new(|| {
+    l7r_text::regex::build(r"^([^\S\n]*[:=]|[^\S\n]|$)(.*)").expect("the stated pattern")
+});
 
 // Each place `token` stands in `text` by its whole name: `REVIEW_GATE_OK` is no `GATE_OK`.
 fn named<'t>(text: &'t str, token: &'t str) -> impl Iterator<Item = usize> + 't {
@@ -52,7 +53,8 @@ pub fn reason(text: &str, token: &str) -> String {
         .unwrap_or_default()
 }
 
-// The reason that `after`, the text after a token, opens with; None where the token is followed by no separator.
+// The reason that `after`, the text after a token, opens with; None where the token is followed by no separator, or by the end of its
+// line: the next line is no reason of a bare token.
 fn stated(after: &str) -> Option<String> {
     let found = STATED.captures(after).ok().flatten()?;
     let group = |n: usize| found.get(n).map_or("", |g| g.as_str());
@@ -214,6 +216,9 @@ mod tests {
         assert_eq!(reason("PAIR_OK=because make x", "PAIR_OK"), "because");
         assert_eq!(reason("make x MEASURE_OK", "MEASURE_OK"), "");
         assert_eq!(reason("make x", "MEASURE_OK"), "");
+        // the line after a bare token is no reason of it
+        assert_eq!(reason("Go. X_OK\nJudge the shed's page.", "X_OK"), "");
+        assert_eq!(reason("Go. X_OK\n: Judge the page", "X_OK"), "");
     }
 
     // Asserts GUARD_ESCAPE_STATES_REASON.reason_floor.

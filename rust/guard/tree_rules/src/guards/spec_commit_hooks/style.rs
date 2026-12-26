@@ -112,7 +112,7 @@ pub(crate) fn refusal(agent: &str, hits: &[Hit]) -> String {
 {listed}{more}\n\n\
 Fix each, `git add`, recommit. Only a quotation keeps a source's spelling: put the source's own words in quotes (\"...\" in a \
 prose file, a code span, 「」).\n\
-To commit as it stands: {}=\"<reason, two words or more>\" in the command.\n",
+To commit as it stands: {}=\"<reason: 2+ words, 8+ characters>\" in the command.\n",
         super::TOKEN
     )
 }

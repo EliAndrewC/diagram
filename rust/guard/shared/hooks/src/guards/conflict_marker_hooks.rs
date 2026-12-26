@@ -17,7 +17,7 @@ use std::sync::LazyLock;
 use fancy_regex::{Captures, Regex};
 
 use crate::protocol::{Answer, Event, Guard};
-use l7r_base::escape::{escape_or_refuse, Escape};
+use l7r_base::escape::{enough, escape_or_refuse, Escape};
 use l7r_base::listed::capped;
 use l7r_base::state::field;
 use l7r_os::log;
@@ -49,7 +49,7 @@ static VARIABLE: LazyLock<Regex> = LazyLock::new(|| {
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-// A real file-level exemption stands at the start of its line and gives two words of reason or more, not a `<placeholder>`: a
+// A real file-level exemption stands at the start of its line and gives a reason of two words and eight characters, not a `<placeholder>`: a
 // line that only mentions the marker declares nothing.
 pub(crate) fn declares_exemption(line: &str) -> bool {
     exemption_reason(line).is_some()
@@ -65,7 +65,7 @@ pub fn exemption_reason(line: &str) -> Option<String> {
     let said = start.strip_prefix(EXEMPT)?;
     // a comment's closer is no word of the reason
     let reason = said.trim_end_matches("-->").trim_end_matches("*/").trim();
-    (!reason.starts_with('<') && reason.split_whitespace().count() >= 2).then(|| reason.to_owned())
+    (!reason.starts_with('<') && enough(reason)).then(|| reason.to_owned())
 }
 
 // Whether two of a conflict's three markers stand in their order, at column 0, in a file that claims no exemption. Two are enough
@@ -795,8 +795,8 @@ pub(crate) fn judge(event: &Event, session: &Session, base: &str) -> Vec<Answer>
     vec![Answer::Refuse(format!(
         "\nBLOCKED: this would stage or commit a file that still carries a merge conflict:\n{listed}\n\n\
 Files are read before the command runs. Resolve, add and commit in three separate commands.\n\n\
-To keep a tracked file's markers, start one of its first 40 lines with `CONFLICT_MARKERS_OK: <reason>`, two words or more.\n\
-CONFLICT_MARKERS_OK=\"<reason>\" in the command, two words and eight characters or more, passes this command alone, for a\n\
+To keep a tracked file's markers, start one of its first 40 lines with `CONFLICT_MARKERS_OK: <reason: 2+ words, 8+ characters>`.\n\
+CONFLICT_MARKERS_OK=\"<reason>\" in the command (same floor) passes this command alone, for a\n\
 scratch repository: the push still refuses the file.\n"
     ))]
 }

@@ -73,5 +73,5 @@ pub fn refusal(which: &str) -> String {
     } else {
         "rust/gate but its core crate"
     };
-    format!("BLOCKED: L7R_{which}_OWN_BUILD compiles this tree's own tool, and this task has not changed the tool's code ({code}).\n\nRun this instead:  the same command without the setting (develop's kept build runs) | make rust-test CRATE=<dir> (a changed library's own tests)\n\nIf this fired on correct work:  {ESCAPE}=\"<reason, 2+ words>\" before the command.")
+    format!("BLOCKED: L7R_{which}_OWN_BUILD compiles this tree's own tool, and this task has not changed the tool's code ({code}).\n\nRun this instead:  the same command without the setting (develop's kept build runs) | make rust-test CRATE=<dir> (a changed library's own tests)\n\nIf this fired on correct work:  {ESCAPE}=\"<reason: 2+ words, 8+ characters>\" before the command.")
 }

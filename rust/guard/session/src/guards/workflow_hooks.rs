@@ -685,7 +685,7 @@ const PASSED: &str = "check-wave: every unit passed the Agent guards. When this 
 // for a call whose type is in `INHERITS` (any other is `PINNED`), so it names no types. It ends without a full stop, because
 // `MODEL` adds whose model the call then runs on, which the line that `NAMED` puts before it already says of a model named
 // literally.
-const MODEL_RULE: &str = "Read, fetch, translate or extract: model: \"sonnet\". Judge or build: NO model and\n`SESSION_MODEL: <what it judges or builds, two words or more>` inside the call (prompt or comment)";
+const MODEL_RULE: &str = "Read, fetch, translate or extract: model: \"sonnet\". Judge or build: NO model and\n`SESSION_MODEL: <what it judges or builds: 2+ words, 8+ characters>` inside the call (prompt or comment)";
 
 fn bold(line: &str) -> String {
     format!("\nBLOCKED: {line}\n")
@@ -714,7 +714,7 @@ fn refusal(got: &str) -> String {
             } else {
                 format!("an agent() call of type `{typ}` would not run on the session's model: {call}")
             };
-            format!("{}Only {} inherit it. To read, fetch, translate or extract, name model: \"sonnet\"; for anything that judges or\nbuilds, agentType: \"general-purpose\" with NO model and `SESSION_MODEL: <what it judges or builds, two words or more>`\ninside the call - in its prompt or a comment.\n", bold(&head), inheriting())
+            format!("{}Only {} inherit it. To read, fetch, translate or extract, name model: \"sonnet\"; for anything that judges or\nbuilds, agentType: \"general-purpose\" with NO model and `SESSION_MODEL: <what it judges or builds: 2+ words, 8+ characters>`\ninside the call - in its prompt or a comment.\n", bold(&head), inheriting())
         }
         "SESSION" => {
             let (typ, rest) = rest.split_once(' ').unwrap_or((rest, ""));

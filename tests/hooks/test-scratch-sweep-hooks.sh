@@ -41,7 +41,7 @@ echo "1. below the floor the guard refuses, naming the space, the targets and th
 # Asserts GATE_ASKS_FREE_DISK.refusal_says_what_to_clear.
 out=$(L7R_DISK_FLOOR_GB=1000000000 "$GUARD" --scratch-sweep floor </dev/null 2>&1); rc=$?
 [ "$rc" = 1 ] && ok "refused (exit 1)" || no "refused" "exit $rc: $out"
-for want in "REFUSED: " "below the 1000000000.0 GB floor" "live-clone  (a live tree's" "gone-trial  (no live tree's" "make cache-clean frees" 'DISK_OK="<reason>"'; do
+for want in "REFUSED: " "below the 1000000000.0 GB floor" "live-clone  (a live tree's" "gone-trial  (no live tree's" "make cache-clean frees" 'DISK_OK="<reason: 2+ words, 8+ characters>"'; do
   case $out in *"$want"*) ok "names: $want" ;; *) no "names: $want" "$out" ;; esac
 done
 out=$(L7R_DISK_FLOOR_GB=0 "$GUARD" --scratch-sweep floor </dev/null 2>&1); rc=$?

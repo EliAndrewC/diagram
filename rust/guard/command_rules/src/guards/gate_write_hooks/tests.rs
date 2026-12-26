@@ -139,7 +139,7 @@ fn the_refusal_names_the_escape_and_its_bar_and_nothing_spare() {
     let refusal = w.bash("git add -A");
     assert!(refused(
         &refusal,
-        "`make verify-wait`, run_in_background, then make the change.\n(escape: GATE_WRITE_OK=\"<reason>\", two words or more)"
+        "`make verify-wait`, run_in_background, then make the change.\n(escape: GATE_WRITE_OK=\"<reason: 2+ words, 8+ characters>\")"
     ));
     assert!(!refused(&refusal, "its exit is the notification") && !refused(&refusal, "plan D13"));
 }

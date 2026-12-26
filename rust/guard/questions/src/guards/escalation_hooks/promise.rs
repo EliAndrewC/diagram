@@ -420,7 +420,7 @@ fn gate(
         }
         Some(_) => {
             fire("blocked", "no reason", &format!("{token}-no-reason"));
-            return Gate::Refuse(format!("{token} WITH NO REASON: say why in two words or more, on the same line: `{token}: <reason>`."));
+            return Gate::Refuse(format!("{token} WITH NO REASON: say why on the same line: `{token}: <reason: 2+ words, 8+ characters>`."));
         }
         None => {}
     }
@@ -591,15 +591,15 @@ fn promise_rule(
         if owed::now() < at + wait * 60 {
             return None;
         }
-        return block("check-not-back", format!("STANDING PROMISE, ITS CHECK NOT BACK: escalation-check, dispatched over {wait} minutes ago, has returned no ruling on:\n{open}\nDispatch it again (`MODE: PROMISE`, each line) and record each ruling: make promise-ruled RULING=<its ruling> PROMISE=\"<its words>\" NAMED=\"<the guard or the task>\"\nNo standing change in it? A line of the final message starting `PROMISE_OK: <reason>`."));
+        return block("check-not-back", format!("STANDING PROMISE, ITS CHECK NOT BACK: escalation-check, dispatched over {wait} minutes ago, has returned no ruling on:\n{open}\nDispatch it again (`MODE: PROMISE`, each line) and record each ruling: make promise-ruled RULING=<its ruling> PROMISE=\"<its words>\" NAMED=\"<the guard or the task>\"\nNo standing change in it? A line of the final message starting `PROMISE_OK: <reason: 2+ words, 8+ characters>`."));
     }
     // a ruling recorded with no dispatch is named as such: told only that it is not ruled, the session would record the ruling again in
     // other words, and the hold reads no wording at all
     if !ruled.is_empty() && !filtered {
-        return block("ruled-unchecked", format!("STANDING PROMISE, RULED WITHOUT ITS CHECK: a ruling was recorded without an `escalation-check` dispatch; only the check's ruling counts (re-recording changes nothing):\n{open}\nDispatch `escalation-check` with `MODE: PROMISE` and each promise line above - a Stop passes while it is out - then record the ruling it returns:\n  make promise-ruled RULING=ALREADY-ENFORCED|EXTEND|FILE|NOT-ENFORCED PROMISE=\"<its words>\" NAMED=\"<the guard or the task>\"\nNo standing change in it? A line of the final message starting `PROMISE_OK: <reason of two words or more>`."));
+        return block("ruled-unchecked", format!("STANDING PROMISE, RULED WITHOUT ITS CHECK: a ruling was recorded without an `escalation-check` dispatch; only the check's ruling counts (re-recording changes nothing):\n{open}\nDispatch `escalation-check` with `MODE: PROMISE` and each promise line above - a Stop passes while it is out - then record the ruling it returns:\n  make promise-ruled RULING=ALREADY-ENFORCED|EXTEND|FILE|NOT-ENFORCED PROMISE=\"<its words>\" NAMED=\"<the guard or the task>\"\nNo standing change in it? A line of the final message starting `PROMISE_OK: <reason: 2+ words, 8+ characters>`."));
     }
     if ruled.is_empty() || !filtered {
-        return block("promise-unruled", format!("STANDING PROMISE, NOT RULED: you promised a change in how you work, and escalation-check's ruling on it is not recorded:\n{open}\nDispatch `escalation-check` with `MODE: PROMISE` and each line - a Stop passes while it is out - then record each ruling it returns:\n  make promise-ruled RULING=ALREADY-ENFORCED|EXTEND|FILE|NOT-ENFORCED PROMISE=\"<its words>\" NAMED=\"<the guard or the task>\"\nNo standing change in it? A line of the final message starting `PROMISE_OK: <reason>`."));
+        return block("promise-unruled", format!("STANDING PROMISE, NOT RULED: you promised a change in how you work, and escalation-check's ruling on it is not recorded:\n{open}\nDispatch `escalation-check` with `MODE: PROMISE` and each line - a Stop passes while it is out - then record each ruling it returns:\n  make promise-ruled RULING=ALREADY-ENFORCED|EXTEND|FILE|NOT-ENFORCED PROMISE=\"<its words>\" NAMED=\"<the guard or the task>\"\nNo standing change in it? A line of the final message starting `PROMISE_OK: <reason: 2+ words, 8+ characters>`."));
     }
     let plain = matches_any(&INTENTION, message) && matches_any(&NO_GUARANTEE, message);
     let loose: Vec<String> = ruled

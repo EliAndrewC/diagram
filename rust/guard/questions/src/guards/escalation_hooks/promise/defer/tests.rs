@@ -50,7 +50,8 @@ fn a_deferred_open_defect_is_held() {
         let got = stop(&d, last).unwrap();
         assert!(got.starts_with("A KNOWN DEFECT, DEFERRED:"), "{got}");
         assert!(got.contains("[blocking]"), "{got}");
-        assert!(got.contains("DEFER_OK: <why it is not blocking>"), "{got}");
+        let form = "DEFER_OK: <why it is not blocking: 2+ words, 8+ characters>";
+        assert!(got.contains(form), "{got}");
         assert!(got.contains("make builder-brief T="), "{got}");
     }
     let got = stop(&d, "T58 should be fixed soon.").unwrap();

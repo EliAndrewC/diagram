@@ -121,7 +121,7 @@ fn the_main_sessions_edit_of_a_spec_a_plan_or_code_is_refused_naming_its_route()
     assert!(refused(&spec, " FEATURE=461 WHAT=<what to draft> HEADING="));
     assert!(refused(
         &spec,
-        "COORDINATOR_EDIT_OK=\"<why, two words or more>\" true  then edit within 10 minutes"
+        "COORDINATOR_EDIT_OK=\"<why: 2+ words, 8+ characters>\" true  then edit within 10 minutes"
     ));
     assert!(refused(
         &edit(&clone, "specs/open/features/461-lane/plan.md"),
@@ -244,7 +244,7 @@ fn a_shell_write_is_judged_by_the_same_rule_as_an_edit() {
     ));
     assert!(refused(
         &plan,
-        "COORDINATOR_EDIT_OK=\"<why, two words or more>\" before the command"
+        "COORDINATOR_EDIT_OK=\"<why: 2+ words, 8+ characters>\" before the command"
     ));
     let heredoc = "cat >> specs/open/features/461-lane/spec.md <<'EOF'\n## Amendment 3\nEOF";
     assert!(refused(&bash(&clone, heredoc), "spec-cycle"));
@@ -360,7 +360,7 @@ fn make_carry_in_the_clone_needs_its_recorded_reason() {
     ));
     assert!(refused(
         &carry,
-        "CARRY_HERE_OK=\"<why, two words or more>\" make carry"
+        "CARRY_HERE_OK=\"<why: 2+ words, 8+ characters>\" make carry"
     ));
     let named = format!("make -C {} carry FROM=/x", clone.display());
     assert!(refused(&bash_at(&clone, &tree, &named, 0.0), "make carry"));
@@ -622,7 +622,7 @@ fn a_git_merge_or_cherry_pick_in_the_clone_is_a_carry() {
     ));
     assert!(refused(
         &merge,
-        "CARRY_HERE_OK=\"<why, two words or more>\" git merge"
+        "CARRY_HERE_OK=\"<why: 2+ words, 8+ characters>\" git merge"
     ));
     assert!(refused(&merge, "scripts/sync-with-main.sh sync-in"));
     let pick = format!("git -C {} cherry-pick -n 76e0e224f6", clone.display());
@@ -745,7 +745,7 @@ fn a_script_over_the_lanes_logs_goes_to_a_measurement_or_a_read_agent() {
             "BLOCKED: a script over the lane's logs",
             "make builder-brief T=<task> F=<feature> KIND=measurement",
             "model: \"sonnet\"",
-            "COORDINATOR_EDIT_OK=\"<why, two words or more>\" before the command",
+            "COORDINATOR_EDIT_OK=\"<why: 2+ words, 8+ characters>\" before the command",
         ];
         let missing: Vec<&str> = named.into_iter().filter(|w| !refused(&got, w)).collect();
         assert!(missing.is_empty(), "{cmd}: {missing:?}");
@@ -811,7 +811,7 @@ fn a_shell_write_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder(
     ));
     assert!(refused(
         &got,
-        "COORDINATOR_EDIT_OK=\"<why, two words or more>\" before the command"
+        "COORDINATOR_EDIT_OK=\"<why: 2+ words, 8+ characters>\" before the command"
     ));
     for (cmd, rel) in [
         ("echo x >> docs/guards.md", "docs/guards.md"),

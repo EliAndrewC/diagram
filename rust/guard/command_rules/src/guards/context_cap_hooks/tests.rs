@@ -527,7 +527,7 @@ fn the_bands_answers_and_records() {
         "MODE 4: PLAN REVIEW",
         &handoff.display().to_string(),
         "for a fresh builder",
-        "CONTEXT_OK=\"<reason>\"",
+        "CONTEXT_OK=\"<reason: 2+ words, 8+ characters>\"",
     ];
     let missing: Vec<&str> = kept.into_iter().filter(|k| !text.contains(k)).collect();
     assert_eq!(missing, Vec::<&str>::new(), "{text}");
@@ -648,13 +648,14 @@ fn the_answers_and_their_records() {
     assert!(text.contains(&handoff.display().to_string()));
     assert!(text.contains("350000 tokens, past the cap of 300000"));
     assert!(
-        text.contains("Stop, and reply with that path") && text.contains("CONTEXT_OK=\"<reason>\"")
+        text.contains("Stop, and reply with that path")
+            && text.contains("CONTEXT_OK=\"<reason: 2+ words, 8+ characters>\"")
     );
     // The reason is one clause.
     assert!(text.contains("Long contexts slow model calls, so the task goes on in a fresh builder:\n\n1. Write the handoff file"), "{text}");
     let kept = [
         "Stop, and reply with that path; the main session dispatches a fresh builder from it.",
-        "Escape: CONTEXT_OK=\"<reason>\" (two words or more) in a Bash command",
+        "Escape: CONTEXT_OK=\"<reason: 2+ words, 8+ characters>\" in a Bash command",
     ];
     let missing: Vec<&str> = kept.into_iter().filter(|k| !text.contains(k)).collect();
     assert_eq!(missing, Vec::<&str>::new(), "{text}");

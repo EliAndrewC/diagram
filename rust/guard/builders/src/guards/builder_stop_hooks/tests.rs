@@ -124,7 +124,7 @@ fn a_builder_whose_section_is_not_decided_is_held_and_told_the_review() {
             && reason.matches("make decide").count() == 1
             && reason.matches("MODE 4 review").count() == 1
             && reason.contains("- run `make decide F=451 T=T84`, then dispatch the MODE 4 review it prints (subagent_type spec-fidelity, in the background; its notification wakes you), fix its findings, and file each deferral with `make task-add F=451 TITLE=\"...\"`\nA builder that cannot finish")
-            && reason.contains("STOP_OK=\"<reason>\"; past the context cap it needs none - write the handoff and stop.")
+            && reason.contains("STOP_OK=\"<reason: 2+ words, 8+ characters>\"; past the context cap it needs none - write the handoff and stop.")
             && !reason.contains("(recorded)")
             && detail.starts_with("451 T84: 451-x T84: its plan section")));
     // the builder's own defined agent is held as an ad-hoc builder is
@@ -491,7 +491,7 @@ fn a_builder_with_a_live_background_shell_is_held_until_it_ends() {
     let held = decide();
     let pid = child.0.id();
     assert!(
-        matches!(&held[..], [Answer::StopBlock(r)] if r.contains("b83live") && r.contains(&format!("tail --pid={pid}")) && r.contains("BACKGROUND_STOP_OK=\"<reason, two words or more>\"")),
+        matches!(&held[..], [Answer::StopBlock(r)] if r.contains("b83live") && r.contains(&format!("tail --pid={pid}")) && r.contains("BACKGROUND_STOP_OK=\"<reason: 2+ words, 8+ characters>\"")),
     );
     child.0.kill().unwrap();
     child.0.wait().unwrap();
@@ -569,7 +569,7 @@ fn the_background_rule_reads_its_launches_waits_and_exits() {
     assert!(matches!(&held, Said::Running(r, d) if d == "451 T84: ba bb"
             && r.starts_with("builder-stop: your own background work still runs: ba (pid 100), bb (pid 200).")
             && r.contains("`timeout 170 tail --pid=100 -f /dev/null`, then `timeout 170 tail --pid=200 -f /dev/null` as a Bash call")
-            && r.ends_with("BACKGROUND_STOP_OK=\"<reason, two words or more>\".\n")),);
+            && r.ends_with("BACKGROUND_STOP_OK=\"<reason: 2+ words, 8+ characters>\".\n")),);
     assert_eq!(
         at("BACKGROUND_STOP_OK=\"the GM asked to stop\""),
         Said::Passed(

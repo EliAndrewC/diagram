@@ -579,7 +579,7 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
         "BLOCKED (gate-write): {what} while this tree's `make done` runs.\n\
 A write during the run voids its verdict and costs a full gate rerun.\n\
 Wait for it: `make verify-wait`, run_in_background, then make the change.\n\
-(escape: GATE_WRITE_OK=\"<reason>\", two words or more)"
+(escape: GATE_WRITE_OK=\"<reason: 2+ words, 8+ characters>\")"
     ))]
 }
 
