@@ -26,6 +26,10 @@
       "citation": "<!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.readable_page -->"
     },
     {
+      "file": "rust/gate/crates/research/src/citations.rs",
+      "citation": "// PROCESS: CITATION_QUOTES_ITS_SOURCE.form_refused_at_build"
+    },
+    {
       "file": "rust/gate/crates/research/src/record/rules.rs",
       "citation": "// PROCESS: CITATION_QUOTES_ITS_SOURCE.form_refused_at_build"
     },
@@ -49,6 +53,8 @@
     "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/refs.json",
     "docs/process/SOURCE_JUDGED_BEFORE_USE/history.md",
     "docs/process/SOURCE_JUDGED_BEFORE_USE/refs.json",
+    "rust/gate/crates/research/src/citations.rs",
+    "rust/gate/crates/research/src/citations/tests.rs",
     "rust/gate/crates/research/src/record/rules.rs",
     "rust/gate/crates/research/src/record/rules/tests.rs"
   ],
@@ -64,6 +70,10 @@
     {
       "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/history.md",
       "name": "docs/guidance/research/research-record-rules/part-2.md"
+    },
+    {
+      "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/history.md",
+      "name": "S1256"
     },
     {
       "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/history.md",
@@ -87,11 +97,23 @@
     },
     {
       "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/ident.json",
+      "name": "research/questions"
+    },
+    {
+      "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/ident.json",
+      "name": "rust/gate/crates/research/src/citations/tests.rs"
+    },
+    {
+      "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/ident.json",
       "name": "rust/gate/crates/research/src/record/rules.rs"
     },
     {
       "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/ident.json",
       "name": "rust/gate/crates/research/src/record/rules/tests.rs"
+    },
+    {
+      "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/ident.json",
+      "name": "S1256"
     }
   ],
   "rules": [
@@ -121,6 +143,14 @@
     },
     {
       "file": "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/ident.json",
+      "rule": "CITATION_QUOTES_ITS_SOURCE.form_refused_at_build"
+    },
+    {
+      "file": "rust/gate/crates/research/src/citations.rs",
+      "rule": "CITATION_QUOTES_ITS_SOURCE.form_refused_at_build"
+    },
+    {
+      "file": "rust/gate/crates/research/src/citations/tests.rs",
       "rule": "CITATION_QUOTES_ITS_SOURCE.form_refused_at_build"
     },
     {

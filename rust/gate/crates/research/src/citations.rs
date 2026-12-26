@@ -59,11 +59,15 @@ static REASON_SPLIT: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 // The registry keys the notes cite, once each, in order of first citation - the order in which the works block lists them within a section.
+// A key only a comment names is not cited.
 #[must_use]
 pub fn cited_keys<'a>(bodies: impl IntoIterator<Item = &'a str>) -> Vec<String> {
     let mut keys: Vec<String> = Vec::new();
     for body in bodies {
-        for c in KEY_LINK.captures_iter(body).map_while(Result::ok) {
+        for c in KEY_LINK
+            .captures_iter(&drop_all(&COMMENT, body))
+            .map_while(Result::ok)
+        {
             if !keys.iter().any(|k| k == &c[1]) {
                 keys.push(c[1].to_owned());
             }
@@ -152,6 +156,7 @@ fn matches(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
 }
 
+// PROCESS: CITATION_QUOTES_ITS_SOURCE.form_refused_at_build
 // `citation`, `absence`, `grounds`, or what is wrong with the note; None for a note of no form. A citation links its key to an http(s)
 // page, or to the registry where the key is canon; an absence or grounds note carries no key and no link.
 #[must_use]
@@ -191,8 +196,8 @@ pub fn footnote_form(body: &str, canon: &std::collections::BTreeSet<String>) -> 
         }
         return Some("absence".to_owned());
     }
-    let key = KEY_LINK.captures(&body).ok().flatten()?;
-    let target = HREF_OF_KEY.captures(&body).ok().flatten()?[1].to_owned();
+    let key = KEY_LINK.captures(&shown).ok().flatten()?;
+    let target = HREF_OF_KEY.captures(&shown).ok().flatten()?[1].to_owned();
     if target.starts_with("http://") || target.starts_with("https://") {
         return Some("citation".to_owned());
     }

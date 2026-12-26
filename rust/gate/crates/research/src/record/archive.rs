@@ -306,6 +306,21 @@ pub fn covered(row: &Value, today: &str) -> Result<bool> {
     Ok(iso_day(today)? - iso_day(&first10(captured))? <= PENDING_DAYS)
 }
 
+// What a row that [`covered`] refuses holds, in the refusal's words.
+fn uncovered_state(row: &Value) -> String {
+    if error_page(row) {
+        return "only the site's error page archived".to_owned();
+    }
+    match row.get("outcome") {
+        None => "a manifest row with no outcome".to_owned(),
+        Some(o) if o == "pending-upload" => format!(
+            "its upload pending since {}",
+            row.get("captured").map_or_else(String::new, first10)
+        ),
+        Some(o) => format!("a manifest row of unknown outcome {o}"),
+    }
+}
+
 // One refusal per cited URL with no covering row, each naming the command that archives it; a record with no `archive/` has nothing to hold
 // it to.
 //
@@ -328,18 +343,7 @@ pub fn refusals(research_dir: &Path, today: Option<&str>) -> Result<Vec<String>>
             continue;
         }
         let place = who.place();
-        let state = row.map_or_else(
-            || "no archived copy".to_owned(),
-            |r| {
-                if error_page(r) {
-                    return "only the site's error page archived".to_owned();
-                }
-                format!(
-                    "its upload pending since {}",
-                    r.get("captured").map_or_else(String::new, first10)
-                )
-            },
-        );
+        let state = row.map_or_else(|| "no archived copy".to_owned(), uncovered_state);
         out.push(format!(
             "archive: {url} ({place}) has {state} - `make archive URL='{url}'` archives it (feature 309)"
         ));

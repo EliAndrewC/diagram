@@ -37,6 +37,15 @@
 - **Rejected**: `RECORD_CHECKS_OWED_BY_WORDS`: it says when an agent's check is owed, and the build reads every note each time.
 - **Reopens**: a note that keeps every rule here refused by the build, or one that breaks a rule here built.
 
+## A key only a comment links (2026-12-26, S1256)
+
+- **Weighed**: a further attempt after 496 T26, not enough because a plain bug: the build looked for a note's linked key in its HTML
+  comments too, so a note of no form whose comment held one passed as a citation.
+- **Taken**: `form_refused_at_build`, its words unchanged: the key is looked for in what the note shows. No note in the record was of this
+  kind that day.
+- **Rejected**: comments dropped from every reading of a note: an absence note's search and a settled note's dates stand in one.
+- **Reopens**: a note refused though it shows its linked key, or one passed that shows none.
+
 ## What a note without a source may say (2026-09-12, 235; placed 2026-12-26, S1900)
 
 - **Weighed**: our own decisions counted among the notes that lack a source, against a form of their own.

@@ -5,6 +5,22 @@
     {
       "kind": "event",
       "case": "a reader finding a quotation that is not on its page, or that does not say what it is cited for"
+    },
+    {
+      "kind": "looks",
+      "task": "S1256",
+      "rule": "form_refused_at_build",
+      "figures": {
+        "works": {
+          "by_hand": "the session: notes under research/questions that link a key only inside an HTML comment and that `make record CHECK=1` does not refuse, 0 on 2026-12-26, above 0 is a miss"
+        },
+        "unbroken": {
+          "by_hand": "the session: notes that show a linked key and that `make record CHECK=1` refuses as no citation, 0 on 2026-12-26, above 0 is a miss"
+        },
+        "used": {
+          "by_hand": "the session: the cited column of the TOTAL line of `make footnote-census`, the notes the classifier read as citations, 14,758 on 2026-12-26, below 14,000 is a miss (GUESS)"
+        }
+      }
     }
   ],
   "enforcement": [
@@ -36,6 +52,10 @@
     {
       "tests": "rust/gate/crates/research/src/record/rules/tests.rs::an_intro_opens_the_question_once_and_cites_nothing",
       "why": "how a page reads: the same file refuses an intro of the wrong shape"
+    },
+    {
+      "tests": "rust/gate/crates/research/src/citations/tests.rs::the_keys_in_order_of_first_citation",
+      "why": "the works listed at a page's foot: the same file finds which works a page cites, and in what order"
     }
   ]
 }

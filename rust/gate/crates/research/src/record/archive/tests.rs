@@ -157,3 +157,30 @@ fn a_row_covers_its_url_and_names_its_copy() {
         [("a".to_owned(), "body")]
     );
 }
+
+// Catches a row refused for its outcome being told as a pending upload, which it is not.
+#[test]
+fn a_row_of_no_known_outcome_is_not_called_pending() {
+    let dir = record();
+    let uid = url_id("https://e.org/a");
+    for (row, state) in [
+        (
+            json!({"captured": "2026-11-01"}),
+            "a manifest row with no outcome",
+        ),
+        (
+            json!({"outcome": "weird", "captured": "2026-11-01"}),
+            "a manifest row of unknown outcome \"weird\"",
+        ),
+    ] {
+        put(
+            &dir,
+            &format!("archive/{}/{uid}.json", &uid[..2]),
+            &row.to_string(),
+        );
+        assert_eq!(
+            refusals(&dir, Some("2026-11-02")).unwrap()[0],
+            format!("archive: https://e.org/a (work-src-a) has {state} - `make archive URL='https://e.org/a'` archives it (feature 309)")
+        );
+    }
+}
