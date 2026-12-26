@@ -434,7 +434,7 @@ fn every_ticked_id_is_read_once() {
 // The ids reserved for a feature, one file in the common directory for every tree of the clone; none outside git.
 #[test]
 fn a_feature_s_reserved_ids_are_its_own_lines_of_the_common_file() {
-    let tmp = TempDir::new("guard-speckit-reserved");
+    let tmp = TempDir::new("guard-features-reserved");
     let root = std::fs::canonicalize(tmp.path()).unwrap();
     let d = root.join("specs/9-x");
     std::fs::create_dir_all(&d).unwrap();
@@ -453,7 +453,7 @@ fn a_feature_s_reserved_ids_are_its_own_lines_of_the_common_file() {
 // The task map and a feature's directory as the rev holds them, never the working tree's.
 #[test]
 fn a_rev_s_task_map_and_spec_directories_are_the_rev_s() {
-    let tmp = TempDir::new("guard-speckit-moves");
+    let tmp = TempDir::new("guard-features-moves");
     let root = tmp.path().to_path_buf();
     git_at(&root, &["init", "-q", "-b", "main"]);
     put(&root, "specs/9-x/tasks.md", "- [ ] T1 a\n");
@@ -476,7 +476,7 @@ fn a_rev_s_task_map_and_spec_directories_are_the_rev_s() {
 // A task is ticked on a rev where its own box is, or its successor's where the rev's map moved it, or where its closed feature is gone.
 #[test]
 fn every_task_is_ticked_only_where_each_box_or_its_successor_s_is() {
-    let tmp = TempDir::new("guard-speckit-all-ticked");
+    let tmp = TempDir::new("guard-features-all-ticked");
     let root = tmp.path().to_path_buf();
     git_at(&root, &["init", "-q", "-b", "main"]);
     put(&root, "specs/9-x/tasks.md", "- [x] T1 a\n- [ ] T2 b\n");

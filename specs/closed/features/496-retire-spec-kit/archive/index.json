@@ -72,7 +72,8 @@
         "plan-done/020-T23-T23.md"
       ],
       "T30": [
-        "plan-done/021-T30-T30.md"
+        "plan-done/021-T30-T30.md",
+        "plan-done/030-T30-T30.md"
       ],
       "T12": [
         "plan-done/022-T12-T12.md",
@@ -261,7 +262,8 @@
       "plan-done/026-T20-T20.md",
       "plan-done/027-T20-T26.md",
       "plan-done/028-T42-T42.md",
-      "plan-done/029-T12-T20.md"
+      "plan-done/029-T12-T20.md",
+      "plan-done/030-T30-T30.md"
     ],
     "tasks-done.md": [
       "tasks-done/001-T01-T06.md",
