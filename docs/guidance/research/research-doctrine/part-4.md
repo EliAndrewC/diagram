@@ -77,7 +77,7 @@ auto-loads when a session edits the record; the archive and the download list ar
   section its `Entry:` names. It is written PER ENTRY and BUILT into the site a reader opens
   (features 258, 301, 303): a question is one stem in one flat directory, `research/questions/NNNN-<heading id>.html`
   with how our maps draw it beside it as `.drawing.html`, each page's footnotes in the `.notes.html` beside it; a
-  source is `research/sources/NNNN-<key>.html`, tagged (period of its evidence, region, kind) from `research/source-tags.json`
+  source is `research/sources/010-works-cited/<range>/NNNN-<key>.html`, tagged (period of its evidence, region, kind) from `research/source-tags.json`
   and grouped by `research/source-sections.json` (feature 305). Each question carries TAGS (subjects - the first primary - settings,
   one level) from `research/tags.json`, and `research/contents.json` declares the sections, their order and the tag
   rule each takes: a question lives in the first section that takes it, ordered by level then number, so regrouping

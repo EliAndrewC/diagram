@@ -18,7 +18,7 @@ Under `assets/` here:
 | `choices.json` | the title card's choices: what was chosen for this settlement, each value a pop-up |
 | `place.json` | the title card's words for a tier, and what the card rests on |
 | `page-text.json` | the broad kinds that keep the arrow cursor (`plain_cursor`); what was ruled not highlighted, by whom, and what was later let back in |
-| `glossary/NNNN-<term>.json`, one file a term | you add or mend a term: each use of it in a pop-up or on a research page gets a tooltip. `make glossary` assembles `glossary.json`: never open that one or edit it by hand, grep `research/assets/glossary-variants.txt` |
+| `glossary/<range>/NNNN-<term>.json`, one file a term, the range its number's ten thousand | you add or mend a term: each use of it in a pop-up or on a research page gets a tooltip. `make glossary` assembles `glossary.json`: never open that one or edit it by hand, grep `research/assets/glossary-variants.txt` |
 | `page.css`, `page.js` | the look and the behavior, written into each page. The highlight color is a rendering decision: `--hl` in `page.css` |
 
 This prose is data and not code so that a change of wording is not a change of the engine.

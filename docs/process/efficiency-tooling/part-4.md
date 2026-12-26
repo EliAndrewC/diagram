@@ -9,7 +9,7 @@ and the measurement said the claim was wrong by 114,727 bytes: `record-format` j
 asking whether a word is already defined, a question that needs every term's NAME and never a
 definition (`F259/research.md` R1).
 
-So `interactive/assets/glossary/NNNN-<term>.json`, 720 of them at about 154 bytes each, assembled by
+So `interactive/assets/glossary/<range>/NNNN-<term>.json`, 720 of them at about 154 bytes each, assembled by
 `make glossary` into the `glossary.json` the engine reads and the `glossary.js` the record's pages
 load - both unchanged, byte for byte, at the split's landing. What a check reads instead of 144,524
 bytes:
@@ -17,7 +17,7 @@ bytes:
 | the question | what answers it | bytes |
 |---|---|---|
 | does this WORD have a definition, under any term? | `research/assets/glossary-variants.txt`, derived | 22,564 |
-| is this word itself a TERM? | a filename glob, `glossary/*-<word>.json` - never the whole listing, which had grown to ~30,000 bytes by 2026-10-02 | one line |
+| is this word itself a TERM? | a filename glob, `glossary/*/*-<word>.json` - never the whole listing, which had grown to ~30,000 bytes by 2026-10-02 | one line |
 | what does one term say? | that term's own file | ~154 |
 
 **The index is not a convenience.** A grep over the term files answers with candidates, not the

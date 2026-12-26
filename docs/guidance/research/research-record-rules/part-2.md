@@ -11,7 +11,7 @@ research file is never bare. Write it as a link, and the target follows from the
 - a document we READ - the citation line carries a URL and no not-read marker - links to that URL, the FIRST
   one on the line: `` [`wang-ochiai-2022`](https://doi.org/10.1080/13467581.2021.1972810) ``;
 - a document we did NOT read - the line says `SUMMARY-ONLY` or `URL: none`, or records its URL as `unfetched`
-  with no `READ` beside it - links to its registry entry, `` [`ma-2024-desire-paths`](../../../../research/sources/010-works-cited/6140-ma-2024-desire-paths.html) ``
+  with no `READ` beside it - links to its registry entry, `` [`ma-2024-desire-paths`](../../../../research/sources/010-works-cited/00000/6140-ma-2024-desire-paths.html) ``
   (`../SOURCES.md#...` from `cities/`), because the entry is where "we could not read it" is said, and a link
   to the page would present an unread source as a read one.
 

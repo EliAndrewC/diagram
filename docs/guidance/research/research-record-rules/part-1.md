@@ -24,15 +24,16 @@ one run of a judging agent is not a stable oracle (feature 256).
 
 ## The glossary is one file per word (feature 259)
 
-`l7r/diagram/interactive/assets/glossary/NNNN-<term>.json`, one term each, about 154 bytes. The
+`l7r/diagram/interactive/assets/glossary/<range>/NNNN-<term>.json`, one term each, about 154 bytes, in the folder of its
+number's ten thousand (`20000/20700-lined canal.json`; `make reserve` files it there). The
 assembled `assets/glossary.json` and the derived `research/assets/glossary.js` are written by
 `make glossary` and never hand-edited; `research/assets/glossary-variants.txt` is the derived index -
 one tab-separated line per variant, and the term that owns it.
 
     grep -i '^towpath' research/assets/glossary-variants.txt   is this word defined, and by which term
-    ls l7r/diagram/interactive/assets/glossary/*-towpath.json   is it a term itself (the filenames are the terms)
+    ls l7r/diagram/interactive/assets/glossary/*/*-towpath.json   is it a term itself (the filenames are the terms)
 
-Never list the whole folder: 2,202 names is about 30 KB of context, and every answer above is one line.
+Never list the whole folder: about 4,000 names is over 60 KB of context, and every answer above is one line.
 
 A word in prose is usually a VARIANT, and only the index maps it to its term - a grep over the term
 files answers with candidates, because a definition may mention a word another term owns. Adding a term
@@ -45,7 +46,7 @@ The GM, 2026-09-20, `F258/request.md`, "The first message - the design question"
 
 | what you want | where it is |
 |---|---|
-| a source's registry entry | `research/sources/NNNN-<key>.html` - one file, about 1.2 KB |
+| a source's registry entry | `research/sources/010-works-cited/<range>/NNNN-<key>.html`, the range its number's ten thousand (`40000`) - one file, about 1.2 KB |
 | a question | `research/questions/NNNN-<heading id>.html`, how our maps draw it beside it as `.drawing.html` (feature 303) |
 | a page's footnotes | `<its file>.notes.html`, beside it |
 | its tags, the sections | the marker after its heading; `research/tags.json`, `research/contents.json` (feature 303) |
@@ -53,11 +54,11 @@ The GM, 2026-09-20, `F258/request.md`, "The first message - the design question"
 
 **Finding one, without reading a page.** There is no index to consult and none to keep in step:
 
-    ls research/sources/*/*fei-1939*            a source, by its key
+    find research/sources -name '*-fei-1939*'   a source, by its key
     grep -rl "dike-pond" research/contents.json#water        a question, by something it says
     ls research/contents.json#water                          a page's questions, in order
 
-Do not `ls research/sources/` bare - it is 2,127 entries. Do not open a built page to edit it: the guard will
+Do not list all of `research/sources/` - it is over 5,000 entries. Do not open a built page to edit it: the guard will
 re-aim an Edit at the one fragment holding its text, and refuse where none or several do.
 
 **Editing.** Open the fragment, edit it, run `make record` at the repository root. The gate and the push

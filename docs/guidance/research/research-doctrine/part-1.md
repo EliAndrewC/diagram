@@ -126,7 +126,7 @@ that entered a checking agent's context** - a median of 68% over seventeen recor
 entry (`F258/research.md` R2, R3).
 
 So a question is `research/questions/NNNN-<heading id>.html` (feature 303), its footnotes are the `.notes.html` beside it,
-a source is `research/sources/NNNN-<key>.html`, and `make record` writes the pages a reader opens. The
+a source is `research/sources/010-works-cited/<range>/NNNN-<key>.html`, and `make record` writes the pages a reader opens. The
 operative rules - how to find an entry without reading a page, how to add a question or a footnote, what
 to hand a check - are in `research/CLAUDE.md`.
 

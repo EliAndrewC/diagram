@@ -24,12 +24,12 @@ Why each is the rule, in the GM's words: [`research-record-rules.md`](../docs/gu
 | how our maps draw it | the same stem's `.drawing.html`, with `.drawing.notes.html` and `.drawing.originals.html` |
 | a question's tags | the comment under its heading, `<!-- tags: subject=a,b; setting=countryside,town; level=detail -->`; the values are in `tags.json` |
 | the sections and their order | `contents.json`: a section takes questions by a rule over their tags |
-| a cited source's registry entry | `sources/010-works-cited/NNNN-<key>.html`; one read, kept and not cited, `sources/040-uncited-works/` |
+| a cited source's registry entry | `sources/010-works-cited/<range>/NNNN-<key>.html`, the range its number's ten thousand (`20000`); one read, kept and not cited, `sources/040-uncited-works/` |
 | a source's tags, and how lists of works are grouped | `source-tags.json`, `source-sections.json` |
 | two sections a reader could confuse | `confusables.json` |
 | the copy of a cited page | its row in `archive/`; the copy itself is in a private repository (`downloads.md`) |
 | the download list | `to-download/`, its `part-NNN.md` files read in order |
-| a glossary term | `l7r/diagram/interactive/assets/glossary/NNNN-<term>.json`; `research/assets/glossary-variants.txt` maps a word to its term |
+| a glossary term | `l7r/diagram/interactive/assets/glossary/<range>/NNNN-<term>.json`, filed the same way; `research/assets/glossary-variants.txt` maps a word to its term |
 | how a record page looks and behaves | `research/assets/`: `record.css`, `record.js`, `site.css`, `site.js`, `theme.js` |
 | the money conversions | `research/assets/money-conversions.json`, copied from gm-assistant by `make money-conversions`; `money-eras-awaiting.json` beside it, the eras it still lacks |
 | the page a reader opens | `site/`, built by `make record`: never committed, never edited |
