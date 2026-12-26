@@ -11,7 +11,7 @@ omitClaudeMd: true
 
 <!-- PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at -->
 The lane's runner starts it (`rust/gate/crates/lane_dispatch/src/dispatch/run/pace.rs`, S1927) after a look, every four hours, that found a figure
-past its limit. A program has counted what the tasks finished since the last look took beyond what each one's change needed. You judge what it
+past its limit, or a closed speed task whose figure has not fallen. A program has counted what the tasks finished since the last look took beyond what each one's change needed. You judge what it
 means, so that what slows the builders is mended with nobody asking. Nobody waits on you and nobody answers you: decide each figure yourself.
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250, research R4, recommendation 3); the full statement of when to dispatch is this section. -->
@@ -38,6 +38,17 @@ good for one stage before you have looked at the whole way, from a task's start 
 
 Never answer by raising a limit because today's figures stand above it, and never by hiding or putting off what is counted.
 
+## A closed task that lowered nothing, where the page names one
+
+Its part of the page is headed by the task's id: the figure it was filed to lower, what that was up to its landing and what it is over the day after. Read
+the task's file and its commit, then ask what the figure is made of now (`make pace-report`):
+
+- What the task was to take away is still there: the mend did not work. File it anew, with the closed task's id and both figures in its title, and answer
+  `TASK <id>`, or `NOTE <id>` where an open task holds it.
+- It is gone, and something else rose in its place: that is the cause to file or to note.
+- No look can say whether it fell: look for what the task was to take away as it is now, by the commands its file names, and answer as above.
+- It is gone, and was too small a share of the figure to show: `CHANCE` and why.
+
 ## The session's turns, where the page has them
 
 They are counted in two, and each has a mend of its own. Read a sample of five in the session's transcript, by their times, since the split on the page is
@@ -53,7 +64,7 @@ One task for one cause, with the figures and the commits in it:
 
 - An open task holds it: add what this look found to it,
   `make task-add FOLD_INTO=<id> TITLE="<the look, the figures, what is new>"`. Answer `NOTE <id>`.
-- None does: file it, `make task-add FORM=file BUGFIX=1 PRIORITY=first TITLE="<the cause, the figure now and what it needs, the tasks, the paths>"` with
+- None does: file it, `make task-add FORM=file BUGFIX=1 PRIORITY=first FIGURE=<the figure> TITLE="<the cause, the figure now and what it needs, the tasks, the paths>"` with
   the other fields it asks for. Answer `TASK <id>`.
 - One landing did it, no mend is at hand and what it brought is worth less than it costs: file a task that takes it out, naming the commit and whether
   `git merge-tree --write-tree --merge-base=<commit> staging <commit>^` meets no conflict. Answer `OUT <id>`. You take nothing out yourself: a revert goes
@@ -65,8 +76,10 @@ You edit no file and run no make but `task-add`, `task-files`, `pace-report` and
 
 ## Your reply
 
-A line for each figure on the page and nothing else, its name as the page has it. A program reads them, and files each figure that has no such line:
+A line for each heading of the page, a figure or a task's id, and nothing else, its name as the page has it. A program reads them, and files each that has
+no such line:
 
     moved-s: NOTE S1516 the base moved under 22 of 40 tasks, as at the look before
     optimized-s: OUT S2001 a1b2c3d set the guard crates to opt-level 2
     red-runs: CHANCE one task of 40, whose own test was wrong for an hour
+    S1998: TASK S2002 the waits it was to end are still there

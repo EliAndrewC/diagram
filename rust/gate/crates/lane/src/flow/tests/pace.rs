@@ -13,7 +13,19 @@ use crate::log;
 // Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
 #[test]
 fn a_look_goes_from_its_start_to_its_answers_and_wakes_nobody() {
-    let w = World::new("flow-pace");
+    looked("flow-pace", "moved-s");
+}
+
+// Would catch a closed speed task that lowered nothing left with no reader because no figure is past its limit.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_look_that_names_a_closed_speed_task_alone_goes_the_same_way() {
+    looked("flow-pace-mend", "S1");
+}
+
+// A look whose row names `past` alone, taken to its answers.
+fn looked(tag: &str, past: &str) {
+    let w = World::new(tag);
     let now = utc_now();
     let by = By {
         why: "the flow of S1927",
@@ -22,7 +34,7 @@ fn a_look_goes_from_its_start_to_its_answers_and_wakes_nobody() {
     };
     set(&w.coordinator, RUN_DISPATCH, "runner", by).unwrap();
     let (stub, shell) = (w.root.join("stub"), w.root.join("shell"));
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\necho 'moved-s: NOTE S1'\n");
+    l7r_gate_core::write_executable(&stub, "#!/bin/sh\necho 'the answers'\n");
     // the coordinator's shell, in which `make pace` leaves its row
     let rows = l7r_text::names::lane_dir(&w.common).join("pace.jsonl");
     let id = serde_json::json!({"id": "check-1"});
@@ -35,7 +47,7 @@ fn a_look_goes_from_its_start_to_its_answers_and_wakes_nobody() {
     .unwrap();
     std::fs::create_dir_all(rows.parent().unwrap()).unwrap();
     let script = format!(
-        "#!/bin/sh\ncase \"$2\" in *'make -s pace '*) echo '{{\"utc\":\"{now}\",\"past\":{{\"moved-s\":1}}}}' > '{}';; esac\n",
+        "#!/bin/sh\ncase \"$2\" in *'make -s pace '*) echo '{{\"utc\":\"{now}\",\"past\":{{\"{past}\":1}}}}' > '{}';; esac\n",
         rows.display()
     );
     l7r_gate_core::write_executable(&shell, &script);

@@ -9,7 +9,8 @@
 //
 // A look is a row of `l7r-lane/pace.jsonl`. Where a figure is past its limit the row names it, and a page for one reader is written ([`page`]);
 // the lane's runner (`lane_dispatch`'s `dispatch/run/pace.rs`) starts that reader, `.claude/agents/pace-look.md`, and hands its last message to
-// `make pace-answered` ([`answers`]). A look with nothing past starts nobody.
+// `make pace-answered` ([`answers`]). A closed speed task whose figure has not fallen is named beside them ([`mends`]). A look with nothing to name
+// starts nobody.
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 
 use std::collections::BTreeMap;
@@ -29,6 +30,7 @@ pub mod figures;
 pub mod finished;
 pub mod limits;
 pub mod lines;
+pub mod mends;
 pub mod page;
 pub mod turns;
 
@@ -218,7 +220,8 @@ fn run(place: &Place, now: f64) -> Result<String, String> {
         .and_then(l7r_os::iso::parse)
         .unwrap_or(now - FIRST_S)
         .min(now);
-    let (row, spent) = look(place, &limits, (since, now))?;
+    let (mut row, spent) = look(place, &limits, (since, now))?;
+    mends::judge(&place.common, &mut row, &limits, &before)?;
     let at = row["utc"].as_str().unwrap_or_default().to_owned();
     if row["past"].as_object().is_some_and(|p| !p.is_empty()) {
         let text = page::text(&place.common, (&row, &spent), &limits, &before);
@@ -257,6 +260,9 @@ fn line(row: &Value) -> String {
     }
     if let Some(rate) = row["turns"]["rate"].as_f64() {
         let _ = write!(out, "  {} {rate:.1}", turns::NAME);
+    }
+    for task in row["mends"].as_object().into_iter().flatten() {
+        let _ = write!(out, "  {}", mends::said(row, task.0));
     }
     for l in row["lacks"].as_array().into_iter().flatten() {
         let _ = write!(out, "  without {}", l.as_str().unwrap_or_default());

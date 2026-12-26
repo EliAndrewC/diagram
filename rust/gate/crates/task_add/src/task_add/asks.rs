@@ -19,7 +19,7 @@ use crate::{reply, Reply};
 
 // The fields a filing gives in the environment, in the order the line has them: the name on the make line, the variable, and what an empty
 // place says goes there ("" for one that is never asked for).
-pub(super) const FIELDS: [(&str, &str, &str); 25] = [
+pub(super) const FIELDS: [(&str, &str, &str); 26] = [
     ("KIND", "TASK_KIND", "<kind>/<domain>"),
     ("PRIORITY", "TASK_PRIORITY", "<first, last: reason, or no>"),
     ("BLOCKING", "TASK_BLOCKING", "<1 or 0>"),
@@ -41,6 +41,11 @@ pub(super) const FIELDS: [(&str, &str, &str); 25] = [
         "TOKENS",
         "TASK_TOKENS",
         "<no:why, or out with Token-efficiency in TYPE>",
+    ),
+    (
+        "FIGURE",
+        "TASK_FIGURE",
+        "<a name in docs/settings/pace.json, or none:why; out if no speed-up>",
     ),
     ("RULE", "TASK_RULE", ""),
     ("BENEFIT", "TASK_BENEFIT", "<n min/day, source>"),

@@ -1,5 +1,6 @@
 // THE PAGE A LOOK'S READER JUDGES BY (`l7r-lane/pace-<utc>.md`): of each figure past its limit, the tasks past it, the crates its seconds went to
-// with cargo's own reasons, the looks before, and what was last answered. Nothing within its limit is on it.
+// with cargo's own reasons, the looks before, and what was last answered; and of each closed speed task whose figure has not fallen, what the figure
+// was and is. Nothing else is on it.
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 
 use std::fmt::Write as _;
@@ -10,7 +11,7 @@ use serde_json::Value;
 use super::answers::is_id;
 use super::figures::{Of, Spent};
 use super::limits::Limit;
-use super::{git, turns};
+use super::{git, mends, turns};
 
 // The tasks, and the crates, named under a figure, the most first; how many more there are is said.
 // PROCESS: GUESS
@@ -19,31 +20,18 @@ const NAMED: usize = 10;
 // PROCESS: GUESS
 const BEFORE: usize = 12;
 
-// Whether the task that the answer `said` names is closed: its file stands under `specs/closed` on `develop`.
+// Whether the task that the answer `said` names is closed: its file stands in a `closed` folder of `specs` on `develop`, a feature's own while the
+// feature is open.
 fn closed(common: &Path, said: &str) -> bool {
     let mut words = said.split(|c: char| !(c.is_ascii_alphanumeric() || c == '.'));
     let Some(id) = words.find(|w| is_id(w)) else {
         return false;
     };
-    let files = git(
-        common,
-        &[
-            "ls-tree",
-            "-r",
-            "--name-only",
-            "develop",
-            "--",
-            "specs/closed",
-        ],
-    );
+    let words = ["ls-tree", "-r", "--name-only", "develop", "--", "specs"];
+    let files = git(common, &words);
     let file = format!("/{id}.md");
-    files.is_ok_and(|f| f.lines().any(|l| l.ends_with(&file)))
-}
-
-// The sum of `figure` in the look `row` a task finished.
-fn a_task(row: &Value, figure: &str) -> Option<f64> {
-    let n = u32::try_from(row["tasks"].as_array()?.len()).ok()?;
-    Some(row["totals"][figure].as_f64()? / f64::from(n))
+    let is = |l: &str| l.contains("/closed/") && l.ends_with(&file);
+    files.is_ok_and(|f| f.lines().any(is))
 }
 
 fn of_crate((name, of): (&String, &Of)) -> String {
@@ -112,14 +100,7 @@ fn figure(common: &Path, (row, spent): (&Value, &Spent), l: &Limit, before: &[Va
             let _ = writeln!(out, "{}", of_crate(c));
         }
     }
-    let then = |r: &Value| {
-        let was = if name == turns::NAME {
-            r["turns"]["rate"].as_f64()
-        } else {
-            a_task(r, name)
-        };
-        was.map(|v| format!("{v:.1}"))
-    };
+    let then = |r: &Value| mends::of(r, name).map(|(sum, n)| format!("{:.1}", sum / n));
     let looks: Vec<&Value> = before.iter().filter(|r| r["utc"].is_string()).collect();
     let was: Vec<String> = looks[looks.len().saturating_sub(BEFORE)..]
         .iter()
@@ -166,12 +147,15 @@ pub fn text(
     let word = |k: &str| row[k].as_str().unwrap_or_default();
     let n = row["tasks"].as_array().map_or(0, Vec::len);
     let mut out = format!(
-        "# The look of {}\n\n{n} tasks finished since {}. Past a limit:\n",
+        "# The look of {}\n\n{n} tasks finished since {}. Past a limit, or not lowered by the task that was to lower it:\n",
         word("utc"),
         word("since")
     );
     for l in limits.iter().filter(|l| !row["past"][&l.name].is_null()) {
         out += &figure(common, (row, spent), l, before);
+    }
+    for (task, _) in row["mends"].as_object().into_iter().flatten() {
+        let _ = writeln!(out, "\n## {task}\n\n{}.", mends::said(row, task));
     }
     out
 }

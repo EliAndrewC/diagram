@@ -65,6 +65,8 @@ its own" in [`process-decisions/part-11.md`](../process-decisions/part-11.md).
 
 **Is it a speed-up?** Work that makes something faster or cheaper has the type Speed-up beside its others. Where the title or the benefit
 speaks of time, processor or memory and the types lack it, `make task-add` writes nothing until told: the type, or `SPEEDUP=no:"<why>"`.
+<!-- PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at -->
+A Speed-up names the figure it is to lower: `FIGURE=`, a name in `docs/settings/pace.json`, or `none:"<why no figure counts it>"`.
 
 **Is it there to save tokens?** Work that lets a session or an agent spend fewer has the type Token-efficiency beside its others. Where the
 title or the benefit speaks of tokens or context and the types lack it, the same is asked: the type, or `TOKENS=no:"<why>"`. A feature whose

@@ -131,3 +131,14 @@
 - **Rejected**: a limit set from recent runs, for the reason of 2026-08-30, and a revert made by the program, which would be the one change on `develop`
   that no test had seen.
 - **Reopens**: thirty days of looks in which no figure fell after a task that a look had named landed (a GUESS).
+
+## 2026-12-26: a speed-up held to the figure it was to lower (S1939)
+
+- **Weighed**: how a speed-up that sped nothing up is seen, where no look had named its task. S1927's title, part 6, asked for it: the
+  session's list under the GM's words of that day, that things get better on their own.
+- **Taken**: `finished_tasks_looked_at` asks a Speed-up for `FIGURE=` at its filing, and a look judges it once: six looks after it closed against the twelve
+  up to its landing, fallen where under nine tenths (each a GUESS). One whose
+  figure is gone, or that a week of looks went by without, is named as one that no look can judge.
+- **Rejected**: judging it at every look, which would name one task every four hours for good.
+- **Rejected**: the closed task's file opened again. A new task that names it keeps what landed as it landed.
+- **Reopens**: of the first ten tasks named, eight answered as chance (a GUESS).

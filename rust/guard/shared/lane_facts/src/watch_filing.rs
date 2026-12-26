@@ -101,6 +101,7 @@ impl Filing {
                     "TASK_LANDS_CODE",
                     "the launcher or the rule the build went past",
                 ),
+                ("TASK_FIGURE", ""),
             ]
         } else {
             [
@@ -108,6 +109,10 @@ impl Filing {
                 ("TASK_TYPE", "Hook, Speed-up"),
                 ("TASK_SORT", "changed"),
                 ("TASK_LANDS_CODE", "the hook, or what it waits for"),
+                (
+                    "TASK_FIGURE",
+                    "none: no figure of the look counts a hook's own time",
+                ),
             ]
         };
         let all = [

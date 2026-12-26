@@ -37,4 +37,4 @@ A new task is a file of its own, named by its id alone, with a header that tools
 - `line_still_read`: a task that is still a line of `tasks.md`, in work from before the one move, is worked as a line, and every reader
   takes both forms. Nothing files one: `FORM=line` is refused, and so is a `FOLD_INTO=` note under a line.
 
-The refusals have no escape: give the filing its `F=` or `FORM=file`, its whole `TYPE=`, its `SPEEDUP=`, its `TOKENS=`, its `LANDS_CODE=` or its `DOCS_MINUTES=`, or mend the words it names.
+The refusals have no escape: give the filing its `F=` or `FORM=file`, its whole `TYPE=`, its `SPEEDUP=`, its `TOKENS=`, a Speed-up's `FIGURE=`, its `LANDS_CODE=` or its `DOCS_MINUTES=`, or mend the words it names.

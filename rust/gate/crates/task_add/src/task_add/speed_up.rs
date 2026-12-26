@@ -33,6 +33,8 @@ pub(super) struct Ask {
     log: &'static str,
     asks: &'static str,
     not: &'static str,
+    // what a yes gives beside the type
+    with: &'static str,
     example: &'static str,
 }
 
@@ -44,6 +46,7 @@ pub(super) static SPEED_UP: Ask = Ask {
     log: "speed-up",
     asks: "does it make something faster or cheaper?",
     not: "it is no speed-up",
+    with: " and FIGURE=",
     example: "making a hook faster is both Hook and Speed-up",
 };
 
@@ -55,6 +58,7 @@ pub(super) static TOKENS: Ask = Ask {
     log: "tokens",
     asks: "is it there so that a session or an agent spends fewer tokens?",
     not: "it saves no tokens",
+    with: "",
     example: "making its message shorter is both Hook and Token-efficiency",
 };
 
@@ -162,6 +166,7 @@ pub(super) fn asked(
         field,
         asks,
         not,
+        with,
         example,
         ..
     } = ask;
@@ -171,7 +176,7 @@ pub(super) fn asked(
         format!(" ({field}=\"{}\" is not that: no, a colon, and a reason of two words and eight characters)", given.trim())
     };
     Err(format!(
-        "its line says \"{}\": {asks} Yes: TYPE=\"{types}, {of}\". No: {field}=no:\"<why {not}>\"{short}. A task can be of several types: \"{example}\" ({PAGE})",
+        "its line says \"{}\": {asks} Yes: TYPE=\"{types}, {of}\"{with}. No: {field}=no:\"<why {not}>\"{short}. A task can be of several types: \"{example}\" ({PAGE})",
         word.as_str().trim()
     ))
 }
