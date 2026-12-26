@@ -399,6 +399,10 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "S1339"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "S1550"
     },
     {
@@ -1168,6 +1172,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "S1223"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "S1339"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",

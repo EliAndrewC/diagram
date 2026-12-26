@@ -226,3 +226,15 @@
   tags, since a task's own file is read with its fields first. `rank_order` is unchanged.
 - **Rejected**: the pattern widened alone: the next form of a line would again reach one reader and not the other.
 - **Reopens**: a moved task found ranked below its class.
+
+## A fix whose steps say "measure first" is no measurement (2026-12-26, S1339)
+
+- **Weighed**: the kind tag settling the whole reading of a line as a measurement, or only the words `measure first` and `first measure`,
+  which were looked for anywhere in it.
+- **Taken**: those words alone, in the one reader, `l7r_lane_facts::builder_brief::measurement`: a line with a kind tag is not a measurement
+  for holding them. `rank_order` is unchanged.
+- **Rejected**: the tag settling an opening `measure` too: a measurement carries the kind of the change it leads to, so it would be ranked
+  and briefed as a fix.
+- **Measurements**: of 2,373 archived task lines with a kind tag, 8 hold the words, each as a first step of other work; 15 open on
+  `measure`, 12 of them tagged `local`, `speed` or `mechanism` (2026-12-26, `git grep` of the box lines under `specs/`, each match read).
+- **Reopens**: a measurement tagged with a kind that is briefed as a fix because only those words said what it was.

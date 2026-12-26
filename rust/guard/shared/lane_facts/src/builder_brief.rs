@@ -213,9 +213,12 @@ pub fn named_targets(line: &str) -> impl Iterator<Item = &str> {
 // How many things a task's line measures, where the line implies a measurement; none where it does not. It lets the scheduling policy offer
 // such a task as `KIND=measurement` with its `MEASURES=`, without which the brief is refused. A measurement is a `[measure]` or
 // `[measurement]` tag, an opening verb (`measure`, `re-measure` or `trace`, the first word past the id's tags and parentheses), or `first
-// measure` / `measure first` anywhere. Kept simple, as [`mechanism`] is: a line that cites a measurement (`measured by`) or quotes one is
+// measure` / `measure first` anywhere in a line with no kind tag. Kept simple, as [`mechanism`] is: a line that cites a measurement (`measured by`) or quotes one is
 // none. The count is that of the question words in the line (`which`, `whether`, `what`, `how`), at least one: a GUESS that the session
 // corrects where it knows better.
+// A kind tag settles those two words: a fix's steps hold them as readily, and read as a measurement the fix went to a light tree, which
+// compiles nothing. It does not settle the opening verb, since a measurement carries the kind of the change it leads to: a line tagged
+// `local` or `speed` that opens on `measure` is one.
 #[must_use]
 pub fn measurement(line: &str) -> Option<usize> {
     let (tags, rest) = past_tags(line)?;
@@ -229,7 +232,8 @@ pub fn measurement(line: &str) -> Option<usize> {
     };
     let opening = rest.split_whitespace().next().map(word).unwrap_or_default();
     let lower = line.to_lowercase();
-    let first = lower.contains("first measure") || lower.contains("measure first");
+    let first = l7r_os::change_kind::of(line).is_none()
+        && (lower.contains("first measure") || lower.contains("measure first"));
     if !(tagged || first || ["measure", "re-measure", "trace"].contains(&opening.as_str())) {
         return None;
     }
@@ -483,6 +487,12 @@ mod tests {
             ("- [ ] T266 HTML comments count toward a cap: measure what the cap protects", None),
             ("- [ ] T1 [perf] (unclosed trace", None),
             ("- [ ] T1", None),
+            // the kind tag settles the two words, whatever the kind, and neither the opening verb nor the measurement's own tag
+            ("- [ ] T47 [kind: speed/tooling] a check outlives its call. Measure first how long each waits", None),
+            ("- [ ] T616 [kind: local/tooling] commits outnumber hand-ins: measure first whether they cost anything", None),
+            ("- [ ] T704 [kind: structural/tooling] split the crate; first measure its peak", None),
+            ("- [ ] T98 [kind: local/tooling] measure why builders meet the cap", Some(1)),
+            ("- [ ] T99 [measurement] [kind: speed/tooling] the waits, by which tree", Some(1)),
             // a ticked box reads as an open one
             ("- [x] T503 measure the plan bytes", Some(1)),
         ] {

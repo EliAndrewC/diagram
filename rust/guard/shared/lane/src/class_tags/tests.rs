@@ -40,6 +40,10 @@ fn a_measurement_is_its_tag_or_a_line_read_as_one() {
     assert!(measurement("measure which tier runs hold the crate"));
     assert!(!measurement("names a [measurement] tag in its prose"));
     assert!(!measurement("[bugfix] the runner stops"));
+    // a fix's step, not a measurement
+    assert!(!measurement(
+        "[kind: speed/tooling] a check outlives its call. Measure first how long each waits"
+    ));
 }
 
 // A moved task's line keeps its old reference right after its id, before its tags (`(moved from 477 T241)`, or an earlier move's
