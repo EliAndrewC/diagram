@@ -21,7 +21,7 @@ fn procedure_is_written_beside_the_kind_and_a_name_with_neither_file_nor_list_is
     let add = |title: &str, env: &[(&str, &str)]| {
         super::cli_no_priority(&words(&["9001"]), &root, title, &env_of(env))
     };
-    let tasks = || std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    let tasks = || super::listed(&root);
     // neither a file nor the list: refused, nothing written, both named
     let r = add(
         "the gate refuses",
@@ -125,12 +125,12 @@ fn a_conversion_names_its_one_ident_in_backticks_at_filing() {
             ]),
         )
     };
-    let tasks = || std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    let tasks = || super::listed(&root);
     // a bare ident whose directory stands: wrapped, a code span's text left alone
     let r = add("convert NO_POLLING to the format, `make quick NO_POLLING` GM-clean");
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
-        tasks().contains("[procedure: process-decision-conversion] convert `NO_POLLING` to the format, `make quick NO_POLLING` GM-clean\n"),
+        tasks().contains("[procedure: process-decision-conversion] [touches: docs/process/NO_POLLING] convert `NO_POLLING` to the format, `make quick NO_POLLING` GM-clean\n"),
         "{}",
         tasks()
     );
@@ -167,13 +167,12 @@ fn a_conversion_names_its_one_ident_in_backticks_at_filing() {
     assert!(!tasks().contains("T04"), "{}", tasks());
 }
 
-// A conversion's filing writes its queue entry with the `files=` its opening check reads: the ident's directory alone, since the
-// rest of the scope is built at the brief and a list of the citing files would be stale by then. The entry names the line's
-// procedure. From a tree that is not the clone, whose queue every reader reads, the entry is not written and its command is said.
+// A conversion's filing says in its own file what it changes, the ident's directory alone, since the rest of the scope is built at the brief
+// and a list of the citing files would be stale by then. It writes no queue entry, and what it waits on stands in the file too.
 // Asserts PROCEDURE_BY_TASK_KIND.queued_at_filing.
 #[test]
-fn a_conversion_s_filing_queues_it_with_its_files() {
-    let (_dir, root) = quick_repo("task-add-conversion-queue");
+fn a_conversion_s_file_names_its_directory_and_no_queue_entry_is_written() {
+    let (_dir, root) = quick_repo("task-add-conversion-touches");
     put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
     put(&root, "specs/9001-x/plan.md", "");
     put(
@@ -181,70 +180,27 @@ fn a_conversion_s_filing_queues_it_with_its_files() {
         "docs/process/procedures/process-decision-conversion.md",
         "## Opening check\n\nreplaces: plan review\n\n- a\n\n## Working checklist\n\n- b\n  - Pitfall: c\n\n## Close-out\n\n- make procedure-close\n",
     );
-    put(
-        &root,
-        "docs/process/NO_POLLING/what.md",
-        "<!-- PROCESS: NO_POLLING -->\n",
-    );
-    put(
-        &root,
-        "rust/cites.rs",
-        "// PROCESS: GATE_FIRST, NO_POLLING\n",
-    );
-    put(&root, "rust/other.rs", "// PROCESS: NO_POLLING_TOO\n");
-    put(
-        &root,
-        "scripts/prose.md",
-        "NO_POLLING, named but not cited\n",
-    );
+    put(&root, "docs/process/NO_POLLING/what.md", "x\n");
     landed(&root);
     let env = env_of(&[
         ("TASK_KIND", "docs/tooling"),
         ("TASK_PROCEDURE", "process-decision-conversion"),
+        ("TASK_WAITS", "F9001.T01"),
+        ("TASK_FILES", "rust/a"),
     ]);
     let r = super::cli_no_priority(&words(&["9001"]), &root, "convert `NO_POLLING`", &env);
     assert_eq!(r.code, 0, "{}", r.stderr);
-    let queue = std::fs::read_to_string(root.join("specs/9001-x/queue.txt")).unwrap_or_default();
-    assert!(
-        queue.contains("\nT02 fix crates=- files=docs/process/NO_POLLING procedure=process-decision-conversion\n"),
-        "{queue}"
-    );
-    assert!(
-        r.stdout.contains("task-add: T02 queued - queue-add: "),
-        "{}",
-        r.stdout
-    );
-    // a task that runs no conversion: no entry
-    let r = super::cli_no_priority(
-        &words(&["9001"]),
-        &root,
-        "x",
-        &env_of(&[
-            ("TASK_KIND", "docs/tooling"),
-            ("TASK_FIGURES", "none asked"),
-            ("TASK_POPULATION", "one page"),
-            ("TASK_BEFORE", "nothing waits"),
-        ]),
-    );
-    assert_eq!(r.code, 0, "{}", r.stderr);
-    let queue = std::fs::read_to_string(root.join("specs/9001-x/queue.txt")).unwrap();
-    assert!(!queue.contains("T03"), "{queue}");
-    // from a pool tree: the box kept, the entry's command said for the clone
-    let b1 = super::tree(&root, "b1");
-    let r = super::cli_no_priority(&words(&["9001"]), &b1, "convert `NO_POLLING` again", &env);
-    assert_eq!(r.code, 0, "{}", r.stderr);
-    assert!(
-        r.stderr
-            .contains("task-add: T04 not queued - queue-add: refused - run it in the clone"),
-        "{}",
-        r.stderr
-    );
-    assert!(
-        r.stderr
-            .contains("make queue-add F=9001 T=T04 KIND=fix FILES=\"docs/process/NO_POLLING\""),
-        "{}",
-        r.stderr
-    );
+    let own = root.join("specs/9001-x/tasks/F9001.T02.md");
+    let text = std::fs::read_to_string(own).unwrap();
+    for field in [
+        "touches: docs/process/NO_POLLING rust/a\n",
+        "waits-on: F9001.T01\n",
+        "procedure: process-decision-conversion\n",
+    ] {
+        assert!(text.contains(field), "{field}: {text}");
+    }
+    assert!(!root.join("specs/9001-x/queue.txt").exists());
+    assert!(!r.stdout.contains("queue"), "{}", r.stdout);
 }
 
 // A verdict-apply step is no task: the close-out cycle dispatches the `verdict-apply` agent on a format verdict, nothing filed or
@@ -260,7 +216,7 @@ fn a_verdict_apply_filing_is_refused_as_no_task() {
         "## Opening check\n\nreplaces: plan review\n\n- a\n\n## Working checklist\n\n- b\n\n## Close-out\n\n- make procedure-close\n",
     );
     landed(&root);
-    let tasks = || std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    let tasks = || super::listed(&root);
     for (title, given) in [
         ("apply it", "verdict-apply"),
         ("[procedure: verdict-apply] apply it", ""),
@@ -274,107 +230,4 @@ fn a_verdict_apply_filing_is_refused_as_no_task() {
         assert!(r.stderr.contains("procedure verdict-apply is no task's: the close-out cycle dispatches the verdict-apply agent"), "{}", r.stderr);
         assert!(!tasks().contains("T02"), "{}", tasks());
     }
-}
-
-// `make task-add WAITS=` writes a conversion's queue entry waiting on the tasks named; without the waits it would be queued ready
-// while they are open. A filing that queues nothing says WAITS= went unused.
-// Asserts PROCEDURE_BY_TASK_KIND.queued_at_filing.
-#[test]
-fn a_conversion_s_filing_queues_it_with_its_waits() {
-    let (_dir, root) = quick_repo("task-add-conversion-waits");
-    put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
-    put(&root, "specs/9001-x/plan.md", "");
-    put(
-        &root,
-        "docs/process/procedures/process-decision-conversion.md",
-        "## Opening check\n\nreplaces: plan review\n\n- a\n\n## Working checklist\n\n- b\n  - Pitfall: c\n\n## Close-out\n\n- make procedure-close\n",
-    );
-    put(&root, "docs/process/NO_POLLING/what.md", "x\n");
-    landed(&root);
-    let env = env_of(&[
-        ("TASK_KIND", "docs/tooling"),
-        ("TASK_PROCEDURE", "process-decision-conversion"),
-        ("TASK_WAITS", "T01"),
-    ]);
-    let r = super::cli_no_priority(&words(&["9001"]), &root, "convert `NO_POLLING`", &env);
-    assert_eq!(r.code, 0, "{}", r.stderr);
-    let queue = std::fs::read_to_string(root.join("specs/9001-x/queue.txt")).unwrap_or_default();
-    assert!(
-        queue.contains("\nT02 fix crates=- files=docs/process/NO_POLLING procedure=process-decision-conversion waits=T01\n"),
-        "{queue}"
-    );
-    // a filing that queues nothing: WAITS= said unused, the box kept
-    let r = super::cli_no_priority(
-        &words(&["9001"]),
-        &root,
-        "x",
-        &env_of(&[
-            ("TASK_KIND", "docs/tooling"),
-            ("TASK_WAITS", "T01"),
-            ("TASK_FIGURES", "none asked"),
-            ("TASK_POPULATION", "one page"),
-            ("TASK_BEFORE", "nothing waits"),
-        ]),
-    );
-    assert_eq!(r.code, 0, "{}", r.stderr);
-    assert!(
-        r.stderr.contains("task-add: WAITS=T01 unused - T03 is no conversion, the one filing task-add queues: make queue-add F=9001 T=T03 KIND=<kind> WAITS=\"T01\" queues it waiting"),
-        "{}",
-        r.stderr
-    );
-}
-
-// The queue line a conversion's filing writes is part of the filing's own text, so that the coordinator's commit of its box takes
-// it: the whole file where the filing made it, its line alone where the queue stood. Left out, it would stand uncommitted in the
-// coordinator's tree and keep that tree behind `staging`.
-// Asserts PROCEDURE_BY_TASK_KIND.queued_at_filing.
-#[test]
-fn a_conversion_s_queue_line_is_in_what_its_filing_wrote() {
-    let (_dir, root) = quick_repo("task-add-conversion-wrote");
-    put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
-    put(&root, "specs/9001-x/plan.md", "");
-    put(
-        &root,
-        "docs/process/procedures/process-decision-conversion.md",
-        "## Opening check\n\nreplaces: plan review\n\n- a\n\n## Working checklist\n\n- b\n  - Pitfall: c\n\n## Close-out\n\n- make procedure-close\n",
-    );
-    put(
-        &root,
-        "docs/process/NO_POLLING/what.md",
-        "<!-- PROCESS: NO_POLLING -->\n",
-    );
-    landed(&root);
-    let env = env_of(&[
-        ("TASK_PRIORITY", "no"),
-        ("TASK_RESEARCH", "rendering"),
-        ("TASK_KIND", "docs/tooling"),
-        ("TASK_PROCEDURE", "process-decision-conversion"),
-    ]);
-    let queue = root.join("specs/9001-x/queue.txt");
-    let filed = |title: &str| {
-        let mut wrote = super::super::wrote::Wrote::default();
-        let r = super::super::cli_into(
-            &words(&["9001", "--form", "line"]),
-            &root,
-            title,
-            &env,
-            &mut wrote,
-            true,
-        );
-        assert_eq!(r.code, 0, "{}", r.stderr);
-        let put: Vec<String> = wrote
-            .inserted
-            .iter()
-            .filter(|(p, _)| p.ends_with("queue.txt"))
-            .map(|(_, t)| t.clone())
-            .collect();
-        put
-    };
-    let first = filed("convert `NO_POLLING`");
-    assert_eq!(first, [std::fs::read_to_string(&queue).unwrap()]);
-    let second = filed("convert `NO_POLLING` once more");
-    assert_eq!(
-        second,
-        ["T03 fix crates=- files=docs/process/NO_POLLING procedure=process-decision-conversion\n"]
-    );
 }

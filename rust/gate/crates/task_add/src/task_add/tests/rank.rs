@@ -30,7 +30,7 @@ fn world(
     let add = move |w: &[&str], title: &str, env: &[(&str, &str)]| {
         super::cli_no_priority(&words(w), &at, title, &env_of(env))
     };
-    let tasks = move || std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    let tasks = move || super::listed(&root);
     (dir, add, tasks)
 }
 

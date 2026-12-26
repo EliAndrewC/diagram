@@ -384,19 +384,30 @@ fn keep_both_takes_only_list_lines_both_sides_added() {
     );
 }
 
-// Files a task as a line in `tree` by the filing `make task-add FORM=line` runs, commits it and returns what was printed. It is the form that is asked for
-// no kind and no priority, which `make task-add` reads from the environment (511 T22).
-fn filed(tree: &Path, title: &str) -> String {
-    let words = ["451", "--form", "line"].map(str::to_owned);
-    let (said, _) = l7r_gate_task_add::task_add::cli_wrote(&words, tree, title);
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    git(tree, &["add", "-A"]);
-    git(tree, &["commit", "-qm", title]);
-    said.stdout
+// Task `id` put in `tree` as a line at the end of tasks.md and a section at the end of plan.md, committed: a task filed before each was a
+// file of its own, as work from before the move still brings one.
+fn as_a_line(tree: &Path, id: &str, title: &str) {
+    let d = tree.join("specs/451-x");
+    let section = l7r_gate_plan::plan::template::section_for(title).replace("{T}", id);
+    let line = format!("- [ ] {id} {title}\n      research: rendering\n");
+    for (file, text) in [
+        ("tasks.md", line),
+        ("plan.md", format!("{}\n\n", section.trim_end())),
+    ] {
+        let was = std::fs::read_to_string(d.join(file)).unwrap();
+        // one blank line before the section, whatever the plan ended in
+        let gap = if file == "plan.md" && !was.ends_with("\n\n") {
+            "\n"
+        } else {
+            ""
+        };
+        std::fs::write(d.join(file), was + gap + &text).unwrap();
+    }
+    git(tree, &["commit", "-qam", title]);
 }
 
-// Two builders' trees each file a task they found with `make task-add FORM=line`. The reservation that both read gives them two ids, and each
-// appends its box to the end of tasks.md and its section stub to the end of plan.md, so the second of the two carries conflicts in
+// Two builders' trees each hold a task they filed as a line. Each has
+// its box at the end of tasks.md and its section stub at the end of plan.md, so the second of the two carries conflicts in
 // both files. This test catches a carry that stops on plan.md, and one that drops the second box's research line because the first box
 // already holds the same words.
 #[test]
@@ -426,17 +437,10 @@ fn two_trees_filed_tasks_are_carried_with_both_boxes_and_both_stubs() {
             tree
         })
         .collect();
-    has(
-        &filed(&trees[0], "[kind: mechanism/tooling] the first tree's find"),
-        "T10 filed",
-    );
-    has(
-        &filed(
-            &trees[1],
-            "[kind: mechanism/tooling] the second tree's find",
-        ),
-        "T11 filed",
-    );
+    for (tree, id, whose) in [(&trees[0], "T10", "first"), (&trees[1], "T11", "second")] {
+        let title = format!("[kind: mechanism/tooling] the {whose} tree's find");
+        as_a_line(tree, id, &title);
+    }
     let (code, out, err) = carried_by_every_rule(&root, &trees[0]);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     let (code, out, err) = carried_by_every_rule(&root, &trees[1]);

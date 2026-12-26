@@ -11,12 +11,12 @@ use super::own_file::{file, STANDALONE};
 use super::{archived_first, bytes, cli, common_of, landed, tree, words};
 
 // A fixture's `make quick`: an EARLY check, red where `early-red` exists, as a linter's failure reads; a LINT, its recipe line
-// continued, red on each `FR-4nn` of the feature's tasks.md, as spec-lint reads a bare id that another feature defines; a check
+// continued, red on each `FR-4nn` of the feature's tasks.md and its tasks' own files, as spec-lint reads a bare id that another feature defines; a check
 // that reads no specs/ file and leaves a file when it runs, since such a check is run all the same; the closing `printf` and the
 // stamp, each leaving a file if it runs.
 const QUICK_MAKEFILE: &str = "quick:\n\t@sh early.sh\n\t@sh lint.sh \\\n\t  specs/9001-x/tasks.md\n\t@touch ruffed # python3 -m ruff check l7r/\n\t@printf 'clean\\n' > printed\n\t@touch stamped # state write green-local quick\n";
 const EARLY: &str = "[ -f early-red ] || exit 0\necho 'l7r/a.py:3:1: F401 unused import'\nexit 1\n";
-const LINT: &str = "grep -n 'FR-4[0-9][0-9]' \"$1\" | sed 's/^\\([0-9]*\\):.*\\(FR-4[0-9][0-9]\\).*/specs\\/9001-x\\/tasks.md:\\1: cites \\2, which spec.md does not define/' | grep . && exit 1\nexit 0\n";
+const LINT: &str = "for f in \"$1\" \"${1%.md}\"/*.md; do [ -f \"$f\" ] && grep -nH 'FR-4[0-9][0-9]' \"$f\"; done | sed 's/^\\([^:]*:[0-9]*\\):.*\\(FR-4[0-9][0-9]\\).*/\\1: cites \\2, which spec.md does not define/' | grep . && exit 1\nexit 0\n";
 
 // [`super::quick_repo`] on disk and in the real git, its quick the Makefile and scripts above.
 fn quick_repo(tag: &str) -> (TempDir, PathBuf) {
@@ -28,7 +28,7 @@ fn quick_repo(tag: &str) -> (TempDir, PathBuf) {
 }
 
 // A task line citing a bare requirement id that another feature defines would fail `make quick` at the landing, so it is withdrawn
-// and refused at its filing, both files as they were (a plan.md that did not exist does not exist after). A clean line stays. The
+// and refused at its filing, its file gone. A clean line stays. The
 // stamp and the closing line never run, and every other line does, the one that reads no specs/ file too: a list of lines to skip
 // would go stale (the one exception, the building programs check, is in `tests/programs.rs`).
 #[test]
@@ -45,7 +45,7 @@ fn a_line_quick_refuses_is_withdrawn_and_a_clean_line_stays() {
     assert!(
         refused
             .stderr
-            .contains("sh lint.sh specs/9001-x/tasks.md: specs/9001-x/tasks.md:"),
+            .contains("sh lint.sh specs/9001-x/tasks.md: specs/9001-x/tasks/F9001.T10.md:"),
         "{}",
         refused.stderr
     );
@@ -57,26 +57,19 @@ fn a_line_quick_refuses_is_withdrawn_and_a_clean_line_stays() {
     let kept = cli(&words(&["9001"]), &root, "a clean line");
     assert_eq!(kept.code, 0, "{}", kept.stderr);
     assert!(kept.stdout.contains("make quick's checks over it: clean"));
-    assert!(std::fs::read_to_string(root.join("specs/9001-x/tasks.md"))
-        .unwrap()
-        .contains("- [ ] T10 a clean line\n"));
+    assert!(super::listed(&root).contains("- [ ] T10 a clean line\n"));
     for never in ["printed", "stamped"] {
         assert!(!root.join(never).exists(), "{never} ran");
     }
     assert!(root.join("ruffed").exists(), "the ruff line did not run");
-    std::fs::remove_file(root.join("specs/9001-x/plan.md")).unwrap();
-    let before = bytes(&root);
-    assert_eq!(cli(&words(&["9001"]), &root, "FR-405 too").code, 2);
-    assert_eq!(bytes(&root), before);
-    assert!(before.1.is_none());
 }
 
 // Two `make task-add` of one feature at once, its quick red already and slow. The second starts a tenth of a second into the
 // first's run of quick, which takes three tenths: both are kept, the second under the next id. The second waits on the feature's
-// filing lock until the first's end; without it, each could write over the other's box and section.
+// filing lock until the first's end; without it, each could take the other's id.
 // Asserts TASK_ID_FROM_ONE_WRITER.one_filing_at_a_time.
 #[test]
-fn two_filings_at_once_keep_both_boxes_and_both_sections() {
+fn two_filings_at_once_are_both_kept_under_two_ids() {
     let (_dir, root) = quick_repo("task-add-two-at-once");
     put(&root, "Makefile", "quick:\n\t@sh slow.sh\n");
     put(
@@ -109,7 +102,7 @@ fn two_filings_at_once_keep_both_boxes_and_both_sections() {
 }
 
 // Two trees of one checkout filing AT ONCE, the second starting while the first holds the filing lock through its slow quick, take
-// two ids, and each writes its box and its section into its own tree only: the lock and the reservations are both in the git common
+// two ids, and each writes its file into its own tree only: the lock and the reservations are both in the git common
 // directory.
 // Asserts TASK_ID_FROM_ONE_WRITER.one_filing_at_a_time, TASK_ID_FROM_ONE_WRITER.reserved_before_written.
 #[test]
@@ -137,6 +130,22 @@ fn two_worktrees_filing_at_once_take_two_ids_each_in_its_own_tree() {
     assert_eq!(own_lines(&other, "T11", "the second tree's"), (1, 1));
     assert_eq!(own_lines(&root, "T11", "the second tree's"), (0, 0));
     assert_eq!(own_lines(&other, "T10", "the first tree's"), (0, 0));
+}
+
+// Would catch a filing whose half-checked file a hand-in could take: a new task's, or a note's. The hand-in takes the same lock.
+#[test]
+fn a_filing_and_a_note_hold_the_tree_s_lock_while_their_checks_run() {
+    let (_dir, root) = quick_repo("task-add-tree-lock");
+    put(&root, "Makefile", "quick:\n\t@sh asks.sh\n");
+    let asks = "at=$(git rev-parse --absolute-git-dir)/l7r-filing.lock\nflock -n \"$at\" true && echo free >> asked || echo held >> asked\n";
+    put(&root, "asks.sh", asks);
+    assert_eq!(cli(&words(&["9001"]), &root, "a find").code, 0);
+    let env = crate::tests::env_of(&[("TASK_FOLD_INTO", "T10")]);
+    let note = super::super::cli_with(&words(&["9001"]), &root, "a note", &env);
+    assert_eq!(note.code, 0, "{}", note.stderr);
+    let asked = std::fs::read_to_string(root.join("asked")).unwrap();
+    assert_eq!(asked, "held\nheld\n");
+    crate::task_add::in_flight::hold(&root).unwrap().unwrap();
 }
 
 // Two trees filing at once, tasks of each kind, and an id that stands only on `staging`.

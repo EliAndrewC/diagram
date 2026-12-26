@@ -15,7 +15,7 @@ fn regresses_is_written_after_the_leading_tags_and_a_bad_form_is_refused() {
     let add = |w: &[&str], title: &str, env: &[(&str, &str)]| {
         super::super::cli_with(&words(w), &root, title, &env_of(env))
     };
-    let tasks = || std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    let tasks = || super::listed(&root);
     // a form that names no commit and no task: refused, nothing written, the form named
     let r = add(
         &["9001", "--bugfix"],

@@ -13,8 +13,8 @@ pub struct Moved {
     pub after: Option<String>,
 }
 
-// What a filing wrote: each text it put into a file (its box, its section, a conversion's queue entry), and each whole file, which
-// is a task filed as a file of its own. A refused filing's text may still stand here, so a caller reads the reply's code first.
+// What a filing wrote: each whole file, which is a task's own, filed or with a note put in it, and each text put into a
+// file, which no filing does any more (F498.T44 takes `inserted` out). A refused filing's text may still stand here, so a caller reads the reply's code first.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct Wrote {
     pub inserted: Vec<(PathBuf, String)>,

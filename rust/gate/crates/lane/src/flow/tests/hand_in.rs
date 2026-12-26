@@ -111,6 +111,11 @@ fn a_task_filed_in_a_builder_s_tree_is_a_file_its_hand_in_carries() {
     let bare = l7r_gate_task_add::task_add::cli(&words, &w.tree, title);
     let places = bare.stderr.matches("='<").count();
     assert!(bare.code == 2 && places > 4, "{}", bare.stderr);
+    // and so does one that asks for the line of a list a task once was
+    let line = [FEATURE, "--form", "line"].map(str::to_owned);
+    let (line, _) = l7r_gate_task_add::task_add::cli_wrote(&line, &w.tree, title);
+    let said = line.stderr.contains("FORM=line is no form");
+    assert!(line.code == 2 && said, "{}", line.stderr);
     let after = git(&w.tree, &["status", "--porcelain", "-uall"]);
     assert_eq!(after, before);
     let (said, _) = l7r_gate_task_add::task_add::cli_wrote(&words, &w.tree, title);

@@ -1,7 +1,6 @@
 A new task is a file of its own, named by its id alone, with a header that tools read
 
-- `one_file_a_task`: `make task-add` files each new task, whoever files it, as one file unless `FORM=line`, and changes no other tracked
-  file. A feature's is `F498.T06.md` in its feature's `tasks/`; a standalone one's is `S123.md`. The name is the id and never changes; the
+- `one_file_a_task`: `make task-add` files each new task, whoever files it, as one file, and changes no other tracked file. A feature's is `F498.T06.md` in its feature's `tasks/`; a standalone one's is `S123.md`. The name is the id and never changes; the
   title stands inside. What a line, a plan section and a queue entry held stands in the one file.
 - `standalone_task`: general work that belongs to no feature may be a standalone task, `S123`: no spec, no task cap, never a feature to
   close. It is asked for by `F=standalone`, or by `FORM=file` with no `F=`; with none, the filing is refused.
@@ -13,7 +12,7 @@ A new task is a file of its own, named by its id alone, with a header that tools
   Speed-up (`speed_up_asked`) and Token-efficiency (`tokens_asked`). An open file with none, or
   with an unknown one, is malformed. A finished task owes none.
 - `speed_up_asked`: a filing whose title or benefit speaks of seconds, minutes, slow, faster, processor, memory, MB or GB, and whose types
-  lack Speed-up, is refused until it says which it is: the type added to `TYPE=`, or `SPEEDUP=no:"<why>"`. A line of `tasks.md`, a
+  lack Speed-up, is refused until it says which it is: the type added to `TYPE=`, or `SPEEDUP=no:"<why>"`. A
   `FOLD_INTO=` note and a tier review's finding are not asked.
 - `tokens_asked`: the same of one whose title or benefit speaks of tokens, context or the prompt cache, and whose types lack
   Token-efficiency: the type added, or `TOKENS=no:"<why>"`. A place at the compiler and a guard's escape, named so, are no such tokens.
@@ -35,7 +34,7 @@ A new task is a file of its own, named by its id alone, with a header that tools
   task is. Told apart: a fault of the tree, a full feature, a malformed file and a red `make quick`.
 - `malformed_reported`: a file that breaks the header's form stays in every list, tagged malformed with each fault. Mend the file. The
   filing writes none: one that would be malformed is refused.
-- `line_still_read`: a task that is already a line of `tasks.md` is worked as a line until the one move turns it into a file. Every reader
-  takes both forms. `FORM=line` still files a line; no case calls for it, and it goes after the move.
+- `line_still_read`: a task that is still a line of `tasks.md`, in work from before the one move, is worked as a line, and every reader
+  takes both forms. Nothing files one: `FORM=line` is refused, and so is a `FOLD_INTO=` note under a line.
 
 The refusals have no escape: give the filing its `F=` or `FORM=file`, its whole `TYPE=`, its `SPEEDUP=`, its `TOKENS=`, its `LANDS_CODE=` or its `DOCS_MINUTES=`, or mend the words it names.

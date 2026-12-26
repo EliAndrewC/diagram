@@ -50,3 +50,11 @@
 - **Rejected**: a task of its own: two builders would look for one cause.
 - **Taken**: `note_adds_no_task`, now with `FOLD_INTO=S<n>` and no `F=`.
 - **Reopens**: a note under a standalone task that its builder did not see.
+
+## A note under a line is refused (2026-12-25, 498 T36)
+
+- **Weighed**: a note still written under a task that is a line of `tasks.md`, or into a task's own file alone.
+- **Rejected**: under a line: every open task is a file since 498 T13, and nothing is to write lines once their readers go (498 T36's plan
+  section).
+- **Taken**: `note_adds_no_task`, the note in the task's file.
+- **Reopens**: nothing foreseen.

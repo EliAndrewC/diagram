@@ -1,13 +1,13 @@
-// What a filing wrote, held to `make quick`: kept where the checks are no redder for it, else taken out and refused. A box with its
-// section and a task's own file are each a [`Put`], so that both are judged by one rule.
+// What a filing wrote, held to `make quick`: kept where the checks are no redder for it, else taken out and refused. A task's
+// file and a note in one are each a [`Put`], so that both are judged by one rule.
 
 use std::fmt::Write as _;
 use std::path::Path;
 
-use super::{quick, record, release, Filing, Placed};
+use super::{quick, record};
 use crate::{reply, Reply};
 
-// What a filing put into the tree, as [`checked`] takes it out and puts it back: a box with its section, or a task's own file.
+// What a filing put into the tree, as [`checked`] takes it out and puts it back: a task's file, or a note in one.
 pub(super) trait Put {
     // The id it took, and its feature or its task as the guard log names it.
     fn tid(&self) -> &str;
@@ -19,38 +19,6 @@ pub(super) trait Put {
     // What was taken out, as the refusal says it, and the words that name it on the command that files it again.
     fn withdrawn(&self) -> &'static str;
     fn again(&self) -> String;
-}
-
-impl Put for (&Filing<'_>, &Placed) {
-    fn tid(&self) -> &str {
-        &self.0.tid
-    }
-
-    fn logged(&self) -> String {
-        let name = self.0.d.file_name().unwrap_or_default().to_string_lossy();
-        format!("{name} {}", self.0.tid)
-    }
-
-    fn take_out(&self) -> Result<(), String> {
-        self.0.take_out(self.1)
-    }
-
-    fn put_back(&self) -> Result<(), String> {
-        self.0.put_in().map(drop)
-    }
-
-    fn release(&self) {
-        release(self.0.d, &self.0.tid);
-    }
-
-    fn withdrawn(&self) -> &'static str {
-        "its box and section taken out of tasks.md and plan.md"
-    }
-
-    fn again(&self) -> String {
-        let name = self.0.d.file_name().unwrap_or_default().to_string_lossy();
-        format!("F={}", name.split('-').next().unwrap_or_default())
-    }
 }
 
 // Quick's checks over what a filing wrote. On a red the filing is taken out and the red checks run again without it: a failure they

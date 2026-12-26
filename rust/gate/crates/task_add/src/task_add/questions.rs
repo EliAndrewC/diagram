@@ -67,26 +67,6 @@ fn taken<'g>(
     Ok(of.into_iter().map(sorts).collect())
 }
 
-// The questions a `PERF=1` filing as a line has written after its section, `{T}` for the id: the Speed-up list's, whether it is map work
-// read from the words of `line`. "" where it gives no `PERF=1` (`performance`), and where `text` carries them.
-//
-// # Errors
-// The page that cannot be read.
-pub(super) fn speed(
-    (root, performance): (&Path, bool),
-    line: &str,
-    text: &str,
-) -> Result<String, String> {
-    let shown = work_type::of(line);
-    let trial = performance && trial_wanted(root);
-    let wanted = lists(SPEED)
-        .into_iter()
-        .filter(|l| performance && !l.carried(text));
-    wanted
-        .map(|l| l.attached(root, (&shown, &[]), trial))
-        .collect()
-}
-
 // What a filing of the types `types` and the text `text` has of its question lists; `performance` is whether it gave `PERF=1`, `need` is whether `make task-add` itself files.
 //
 // # Errors

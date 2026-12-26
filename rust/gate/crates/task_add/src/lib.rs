@@ -15,7 +15,7 @@ use l7r_gate_task_base::{
     write_file,
 };
 use l7r_gate_task_base::{insert, open_tasks, paperwork_tree};
-use l7r_gate_task_brief::{builder_brief, builder_queue};
+use l7r_gate_task_brief::builder_brief;
 use l7r_gate_task_tick::{task_start, tick};
 use l7r_gate_task_tree::builder_tree;
 #[cfg(test)]

@@ -145,8 +145,6 @@ fn the_line_holds_all_that_was_given() {
     let (_dir, root) = laid("asks-line");
     let args = [
         "9001",
-        "--form",
-        "line",
         "--performance",
         "--bugfix",
         "--detection",
@@ -160,20 +158,20 @@ fn the_line_holds_all_that_was_given() {
     let said = by_hand(&root, &args, "a hook's $HOME\n`x` \"y\"", &env);
     assert_eq!(
         last(&said),
-        r#"make task-add F='9001' FORM='line' KIND='local/tooling' PRIORITY='<first, last: reason, or no>' BLOCKING='1' RESEARCH='physical' LANDS_CODE='<what code, or none>' DOCS_MINUTES='<whole minutes>' BENEFIT_OK='nobody has counted it' PERF='1' BUGFIX='1' DETECTION='1' TITLE='a hook'\''s $$HOME `x` "y"'"#
+        r#"make task-add F='9001' KIND='local/tooling' PRIORITY='<first, last: reason, or no>' BLOCKING='1' RESEARCH='physical' LANDS_CODE='<what code, or none>' DOCS_MINUTES='<whole minutes>' BENEFIT_OK='nobody has counted it' PERF='1' BUGFIX='1' DETECTION='1' TITLE='a hook'\''s $$HOME `x` "y"'"#
     );
 }
 
-// Would catch: a line of tasks.md, or a kind that is asked other fields, still told one at a time; and a line printed for a program, or
+// Would catch: a kind that is asked other fields still told one at a time; and a line printed for a program, or
 // where nothing is missing.
 // Asserts TASK_IS_ITS_OWN_FILE.refused_in_one.
 #[test]
-fn a_line_a_docs_task_and_a_speed_up_are_told_all_too() {
+fn a_docs_task_and_a_speed_up_are_told_all_too() {
     let (_dir, root) = laid("asks-forms");
-    let line = ["9001", "--form", "line"];
-    let docs = by_hand(&root, &line, "a page", &[("TASK_KIND", "docs/tooling")]);
-    assert_eq!(last(&docs), "make task-add F='9001' FORM='line' KIND='docs/tooling' PRIORITY='<first, last: reason, or no>' RESEARCH='<sources, physical or rendering>' FIGURES='<each figure and its method>' POPULATION='<what is counted>' BEFORE='<what it must run before>' TITLE='a page'");
-    let speed = by_hand(&root, &line, "a page", &[("TASK_KIND", "speed/tooling")]);
+    let nine = ["9001"];
+    let docs = by_hand(&root, &nine, "a page", &[("TASK_KIND", "docs/tooling")]);
+    assert_eq!(last(&docs), "make task-add F='9001' KIND='docs/tooling' PRIORITY='<first, last: reason, or no>' RESEARCH='<sources, physical or rendering>' FIGURES='<each figure and its method>' POPULATION='<what is counted>' BEFORE='<what it must run before>' TITLE='a page'");
+    let speed = by_hand(&root, &nine, "a page", &[("TASK_KIND", "speed/tooling")]);
     for place in ["BLOCKING='<", "BENEFIT='<", "LANDS_CODE='<"] {
         assert!(last(&speed).contains(place), "{}", speed.stderr);
     }
@@ -187,7 +185,7 @@ fn a_line_a_docs_task_and_a_speed_up_are_told_all_too() {
     ];
     let twice = [&twice[..], &checked].concat();
     let title = "[regresses: T01] a page";
-    let wrong = by_hand(&root, &line, title, &twice);
+    let wrong = by_hand(&root, &nine, title, &twice);
     assert!(
         wrong.stderr.contains("REGRESSES= given, and"),
         "{}",
@@ -200,8 +198,8 @@ fn a_line_a_docs_task_and_a_speed_up_are_told_all_too() {
     );
     // a program's filing
     let none = env_of(&[]);
-    let nine = words(&["9002"]);
-    let (carried, _) = super::super::cli_wrote_with(&nine, &root, "a find", &none);
+    let two = words(&["9002"]);
+    let (carried, _) = super::super::cli_wrote_with(&two, &root, "a find", &none);
     assert_eq!(carried.code, 2);
     assert!(
         !carried.stderr.contains("Run it again"),

@@ -1,6 +1,5 @@
-// `check md-size` holds a feature's plan.md that is over the bar to the size in its baseline row, so a filing that added a plan
-// stub to one would be refused by quick's run of the check. Past review-tier `builder` a builder writes no plan section and the
-// stub would never be filled, so the filing writes none there; at `builder` it does.
+// Past review-tier `builder` a builder writes no plan section and a stub would never be filled, so a filing writes none there; at
+// `builder` it does. Neither adds to plan.md, which `check md-size` may hold at its size.
 
 use std::path::Path;
 
@@ -13,7 +12,7 @@ use crate::tests::{at_tier, env_of};
 // A plan.md held at its size, as `check md-size` holds a baselined file to its row: quick's stand-in fails once it grows.
 fn held(at: &Path, row: usize) -> (i32, String) {
     let read = |file: &str| std::fs::read_to_string(at.join("specs/9001-x").join(file)).unwrap();
-    if read("tasks.md").contains("red finding") {
+    if super::listed(at).contains("red finding") {
         return (1, "red\n".to_owned());
     }
     if read("plan.md").len() <= row {
@@ -24,7 +23,7 @@ fn held(at: &Path, row: usize) -> (i32, String) {
 }
 
 #[test]
-fn a_filing_past_the_builder_s_review_tier_writes_no_plan_stub_so_a_plan_at_its_row_takes_it() {
+fn a_filing_writes_a_stub_at_the_builder_s_review_tier_alone_and_never_in_plan_md() {
     let (_dir, root) = quick_repo("task-add-md-size");
     // a plan.md with no finished task's section
     let plan = "# Plan\n\n## Notes\n";
@@ -37,17 +36,18 @@ fn a_filing_past_the_builder_s_review_tier_writes_no_plan_stub_so_a_plan_at_its_
     at_tier(&root, "develop-to-main");
     let said = add("a finding at its row");
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(said.stdout.contains("task-add: T02 filed in specs/9001-x/tasks.md - no plan section: review-tier develop-to-main, where a builder writes none (484 T56)\n"), "{}", said.stdout);
-    assert_eq!(
-        std::fs::read_to_string(root.join("specs/9001-x/plan.md")).unwrap(),
-        plan
-    );
-    let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
     assert!(
-        tasks.contains("- [ ] T02 a finding at its row\n"),
-        "{tasks}"
+        said.stdout
+            .contains("task-add: T02 filed in specs/9001-x/tasks/F9001.T02.md\n"),
+        "{}",
+        said.stdout
     );
-    // a red filing withdrawn there takes out its box alone, plan.md never written
+    let own = |id: &str| {
+        let at = root.join(format!("specs/9001-x/tasks/F9001.{id}.md"));
+        std::fs::read_to_string(at).unwrap_or_default()
+    };
+    assert!(own("T02").contains("title: a finding at its row\n"));
+    assert!(!own("T02").contains("### T02"), "{}", own("T02"));
     let withdrawn = add("a red finding");
     assert_eq!(withdrawn.code, 2, "{}", withdrawn.stdout);
     assert!(
@@ -55,25 +55,12 @@ fn a_filing_past_the_builder_s_review_tier_writes_no_plan_stub_so_a_plan_at_its_
         "{}",
         withdrawn.stderr
     );
-    assert_eq!(
-        std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap(),
-        tasks
-    );
-    assert_eq!(
-        std::fs::read_to_string(root.join("specs/9001-x/plan.md")).unwrap(),
-        plan
-    );
-    // at review-tier `builder` the stub is written, and the held plan refuses it
+    assert_eq!(own("T03"), "");
+    // at review-tier `builder` the stub is written, into the task's file
     at_tier(&root, "builder");
-    let refused = add("a finding at builder");
-    assert_eq!(refused.code, 2, "{}", refused.stdout);
-    assert!(
-        refused.stderr.contains("T03 withdrawn"),
-        "{}",
-        refused.stderr
-    );
-    assert_eq!(
-        std::fs::read_to_string(root.join("specs/9001-x/plan.md")).unwrap(),
-        plan
-    );
+    let said = add("a finding at builder");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(own("T03").contains("### T03 (<why:"), "{}", own("T03"));
+    let kept = std::fs::read_to_string(root.join("specs/9001-x/plan.md")).unwrap();
+    assert_eq!(kept, plan);
 }

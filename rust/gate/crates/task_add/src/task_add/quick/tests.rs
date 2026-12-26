@@ -65,8 +65,8 @@ fn quick_ok_without_a_reason_is_refused_and_with_one_is_taken_and_recorded() {
     let census = quiet_census();
     let (_dir, root) = quick_repo("task-add-quick-ok");
     let words = vec!["9001".to_owned()];
-    let tasks = root.join("specs/9001-x/tasks.md");
-    let before = std::fs::read(&tasks).unwrap();
+    let tasks = || crate::task_add::tests::listed(&root);
+    let before = tasks();
     let short = cli_with(
         &words,
         &root,
@@ -75,17 +75,14 @@ fn quick_ok_without_a_reason_is_refused_and_with_one_is_taken_and_recorded() {
     );
     assert_eq!(short.code, 2);
     assert!(short.stderr.contains("QUICK_OK needs a REASON"));
-    assert_eq!(std::fs::read(&tasks).unwrap(), before);
+    assert_eq!(tasks(), before);
     let why = "the id is defined by a spec landing next";
     let taken = cli_with(&words, &root, "cite FR-404", &env_of(&[("QUICK_OK", why)]));
     assert_eq!(taken.code, 0, "{}", taken.stderr);
-    assert!(taken
-        .stderr
-        .contains("QUICK_OK taken (recorded) - T10 kept"));
+    let said = "QUICK_OK taken (recorded) - F9001.T10 kept";
+    assert!(taken.stderr.contains(said), "{}", taken.stderr);
     assert!(taken.stderr.contains("cites FR-404"));
-    assert!(std::fs::read_to_string(&tasks)
-        .unwrap()
-        .contains("- [ ] T10 cite FR-404\n"));
+    assert!(tasks().contains("- [ ] T10 cite FR-404\n"));
     let logged = std::fs::read_dir(&census).unwrap().flatten().any(|e| {
         std::fs::read_to_string(e.path())
             .unwrap_or_default()
@@ -100,25 +97,23 @@ fn make_that_cannot_start_lists_nothing() {
     assert!(none.unwrap_err().starts_with("make -n quick: "));
 }
 
-// A filing that cannot be taken out raises: a check leaves the feature's directory read-only, so the plan.md task-add made cannot be
-// removed.
+// A filing that cannot be taken out raises: a check leaves the feature's folder of tasks read-only, so the new file cannot be removed.
 #[test]
-fn a_file_that_cannot_be_put_back_raises() {
+fn a_file_that_cannot_be_taken_out_raises() {
     let (_dir, root) = quick_repo("task-add-quick-raise");
-    let d = root.join("specs/9001-x");
+    let tasks = root.join("specs/9001-x/tasks");
     let mode = |d: &std::path::Path, m: u32| {
         let to = std::os::unix::fs::PermissionsExt::from_mode(m);
         std::fs::set_permissions(d, to).unwrap();
     };
     one_check("read-only", move |at| {
-        mode(&at.join("specs/9001-x"), 0o555);
+        mode(&at.join("specs/9001-x/tasks"), 0o555);
         (1, String::new())
     });
-    std::fs::remove_file(d.join("plan.md")).unwrap();
     let raised = cli_with(&["9001".to_owned()], &root, "a line", &env_of(&[]));
-    mode(&d, 0o755);
+    mode(&tasks, 0o755);
     assert_eq!(raised.code, 1, "{}", raised.stderr);
-    assert!(raised.stderr.contains("plan.md"), "{}", raised.stderr);
+    assert!(raised.stderr.contains("F9001.T10.md"), "{}", raised.stderr);
 }
 
 // A test's escapes go to the crate's scratch log, never the real guard log, where each run would leave rows for tasks that do not exist.

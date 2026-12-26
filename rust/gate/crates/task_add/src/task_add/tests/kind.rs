@@ -15,7 +15,7 @@ fn kind_is_written_after_the_leading_tags_and_a_bad_form_is_refused() {
     let add = |w: &[&str], title: &str, env: &[(&str, &str)]| {
         super::super::cli_with(&words(w), &root, title, &env_of(env))
     };
-    let tasks = || std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    let tasks = || super::listed(&root);
     // a form naming no kind: refused, nothing written, the form named
     let r = add(
         &["9001"],
@@ -66,11 +66,11 @@ fn kind_is_written_after_the_leading_tags_and_a_bad_form_is_refused() {
     );
     // Asserts TASK_APPROACH_ANSWERED.tooling_asked_less.
     // the section it writes asks tooling work its own items of the approach checklist, map work every one
-    let plan = std::fs::read_to_string(root.join("specs/9001-x/plan.md")).unwrap();
+    let plan = super::sections(&root);
     assert!(plan.contains("\n9. **Done, measured.**") && !plan.contains("**The search smell.**"));
     let r = add(&["9001"], "the wells", &[("TASK_KIND", "local/map")]);
     assert_eq!(r.code, 0, "{}", r.stderr);
-    let plan = std::fs::read_to_string(root.join("specs/9001-x/plan.md")).unwrap();
+    let plan = super::sections(&root);
     assert_eq!(plan.matches("**The search smell.**").count(), 1);
 }
 
@@ -83,7 +83,7 @@ fn make_task_add_s_own_filing_asks_every_box_its_kind() {
     let add = |title: &str, env: &[(&str, &str)]| {
         super::cli_no_priority(&words(&["9001"]), &root, title, &env_of(env))
     };
-    let tasks = || std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    let tasks = || super::listed(&root);
     // none given: refused, nothing written, the form named
     let r = add("a slip", &[]);
     assert_eq!(r.code, 2);
@@ -111,8 +111,8 @@ fn make_task_add_s_own_filing_asks_every_box_its_kind() {
         "{}",
         tasks()
     );
-    // a note under another box has no line of its own: no kind asked
-    let r = add("a note", &[("TASK_FOLD_INTO", "T01")]);
+    // a note under another task has no file of its own: no kind asked
+    let r = add("a note", &[("TASK_FOLD_INTO", "T02")]);
     assert!(
         !r.stderr.contains("the kind of change it makes"),
         "{}",

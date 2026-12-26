@@ -20,7 +20,9 @@ struct World {
 impl World {
     fn new(name: &str) -> Self {
         let (dir, root) = quick_repo(name);
-        put(&root, "specs/9001-x/tasks.md", "- [ ] T01 an open one\n");
+        put(&root, "specs/9001-x/tasks.md", "# Tasks\n");
+        let own = "---\nid: F9001.T01\ntitle: an open one\nresearch: rendering\n---\n";
+        put(&root, "specs/9001-x/tasks/F9001.T01.md", own);
         put(&root, "specs/9001-x/plan.md", "");
         landed(&root);
         Self { _dir: dir, root }
@@ -52,7 +54,7 @@ impl World {
     fn refused(&self, r: &Reply, word: &str) {
         assert_eq!(r.code, 2, "{}", r.stdout);
         assert!(r.stderr.contains(word), "{}", r.stderr);
-        let tasks = std::fs::read_to_string(self.root.join("specs/9001-x/tasks.md")).unwrap();
+        let tasks = super::listed(&self.root);
         assert!(!tasks.contains("T02"), "{tasks}");
         assert!(self.list().is_empty());
     }

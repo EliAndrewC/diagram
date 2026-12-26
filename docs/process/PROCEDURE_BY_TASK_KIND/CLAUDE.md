@@ -15,6 +15,7 @@ A kind of task whose steps are known runs its own written procedure in place of 
   it is refused.
 - `ident_held_at_filing`: `make task-add` holds a conversion's line to that one ident as it files it. A single bare ident is put in
   backticks; anything else is refused, nothing written.
-- `queued_at_filing`: the filing also queues the conversion, naming the ident's directory alone.
+- `queued_at_filing`: the filing also tells the scheduler what the conversion changes: the ident's directory alone, in the `touches` of
+  the task's file. It writes no queue entry.
 
 No escape. Instead: mend what the refusal names, or file the task again without the tag, or split it, and the default runs.

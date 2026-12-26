@@ -21,7 +21,9 @@ const SETTING: (&str, &str) = ("TASK_FILES", ".settings/knobs.json");
 // What filing `title` with `env` says, each other question of a filing answered, and the tasks it leaves.
 fn filed(title: &str, env: &[(&str, &str)]) -> (crate::Reply, String) {
     let (_dir, root) = quick_repo("task-add-compiler");
-    put(&root, "specs/9001-x/tasks.md", "- [ ] T01 open\n");
+    put(&root, "specs/9001-x/tasks.md", "# Tasks\n");
+    let own = "---\nid: F9001.T01\ntitle: open\nresearch: rendering\n---\n";
+    put(&root, "specs/9001-x/tasks/F9001.T01.md", own);
     put(&root, "specs/9001-x/plan.md", "");
     landed(&root);
     let others = [
@@ -33,10 +35,15 @@ fn filed(title: &str, env: &[(&str, &str)]) -> (crate::Reply, String) {
         ("TASK_BEFORE", "nothing waits"),
     ];
     let env = [&others, env].concat();
-    let words = words(&["9001", "--form", "line"]);
+    let words = words(&["9001"]);
     let said = super::super::cli_kind_with(&words, &root, title, &env_of(&env));
-    let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
-    (said, tasks)
+    // the line without its `touches`, which is `FILES=` as given
+    let tasks = super::listed(&root);
+    let line = tasks.split_once("[touches: ").map(|(before, rest)| {
+        let after = rest.split_once("] ").unwrap().1;
+        format!("{before}{after}")
+    });
+    (said, line.unwrap_or(tasks))
 }
 
 // Would catch a task of documents filed for a builder that compiles.
@@ -125,6 +132,7 @@ fn a_task_with_code_keeps_its_kind_and_a_disagreement_is_said() {
         let silent = !notes.iter().any(|n| said.stderr.contains(n));
         assert_eq!(note.is_empty(), silent, "{title} {env:?}: {}", said.stderr);
     }
-    let (said, tasks) = filed("a note", &[("TASK_FOLD_INTO", "T01")]);
-    assert!(tasks.contains("a note"), "{}{tasks}", said.stderr);
+    let (said, _) = filed("a note", &[("TASK_FOLD_INTO", "T01")]);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(said.stdout.contains("folded into T01"), "{}", said.stdout);
 }

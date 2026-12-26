@@ -70,7 +70,7 @@ fn a_filing_naming_an_open_task_s_files_is_told_that_task_and_filed() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(!said.stdout.contains("open T0"), "{}", said.stdout);
     // each filed: three open boxes beside the fixture's three
-    let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    let tasks = super::super::tests::listed(&root);
     assert_eq!(tasks.matches("- [ ] T").count(), 6, "{tasks}");
 }
 
@@ -100,133 +100,38 @@ fn a_refused_filing_or_one_naming_no_path_is_said_as_before_and_a_long_list_is_c
     assert!(ok, "{l}");
 }
 
-// `FOLD_INTO=` writes the finding as a note under the open task's box, after the box's own lines, and files no box, no plan section and
-// no id. It is refused, nothing written, where the task it names is no open box of the feature.
-// Asserts SMALL_FILING_TOLD_TO_FOLD.note_adds_no_task.
+// A note takes no SECTION= and no RESEARCH=physical, and a task's file gone while quick ran is raised, not made again.
 #[test]
-fn fold_into_writes_a_note_under_the_open_task_s_box_and_files_no_box() {
-    let (_dir, root) = quick_repo("task-add-fold-into");
-    let tasks = "- [x] T01 done\n- [ ] T02 the tick's wording\n      research: rendering\n- [ ] T03 a lane step\n- [ ] GM review (make gm-reviewed F=9001)\n";
-    put(&root, "specs/9001-x/tasks.md", tasks);
+fn a_note_takes_no_section_and_a_file_gone_while_quick_ran_is_said() {
+    let (_dir, root) = quick_repo("task-add-fold-gone");
+    let own = "specs/9001-x/tasks/F9001.T02.md";
+    put(&root, own, "---\nid: F9001.T02\ntitle: two\n---\n");
+    put(&root, "section.md", "x\n");
     landed(&root);
-    let path = root.join("specs/9001-x/tasks.md");
-    let plan = std::fs::read(root.join("specs/9001-x/plan.md")).ok();
-    let fold = |title: &str, into: &str| {
-        super::super::cli_with(
-            &words(&["9001"]),
-            &root,
-            title,
-            &env_of(&[("TASK_FOLD_INTO", into)]),
-        )
+    let fold = |args: &[&str]| {
+        let env = env_of(&[("TASK_FOLD_INTO", "T02")]);
+        super::super::cli_with(&words(args), &root, "a note", &env)
     };
-    let said = fold("the tick's note drops a quote", "T02");
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(said.stdout.contains("folded into T02"), "{}", said.stdout);
-    // the ticked box stays where it stands: only the writer onto `staging` archives
-    let open = tasks.to_owned();
-    let want = open.replace(
-        "rendering\n",
-        "rendering\n      folded in: the tick's note drops a quote\n",
+    let (sectioned, physical) = (
+        &["9001", "--section", "section.md"],
+        &["9001", "--physical"],
     );
-    assert_eq!(std::fs::read_to_string(&path).unwrap(), want);
-    assert_eq!(std::fs::read(root.join("specs/9001-x/plan.md")).ok(), plan);
-    // a ticked task, an unknown one, and a word that is no task id: refused, nothing written
-    for into in ["T01", "T09", "2"] {
-        let said = fold("another finding", into);
-        assert_eq!(said.code, 2, "{into}: {}", said.stdout);
-        assert!(said.stderr.contains("nothing written"), "{}", said.stderr);
-    }
-    assert_eq!(std::fs::read_to_string(&path).unwrap(), want);
-}
-
-// A note goes through `make quick`'s checks as a box does: withdrawn and refused where they newly fail on it, kept under `QUICK_OK` or
-// where they were red before it. And where the file's last line has no line end, the note still goes on a line of its own.
-#[test]
-fn a_folded_note_is_checked_as_a_box_is() {
-    let (_dir, root) = quick_repo("task-add-fold-quick");
-    let path = root.join("specs/9001-x/tasks.md");
-    put(&root, "specs/9001-x/tasks.md", "- [ ] T02 two");
-    landed(&root);
-    let fold = |title: &str, env: &[(&str, &str)]| {
-        let mut env = env.to_vec();
-        env.push(("TASK_FOLD_INTO", "T02"));
-        super::super::cli_with(&words(&["9001"]), &root, title, &env_of(&env))
-    };
-    let said = fold("cite FR-404 bare", &[]);
-    assert_eq!(said.code, 2, "{}", said.stdout);
-    assert!(
-        said.stderr.contains("the note under T02 withdrawn"),
-        "{}",
-        said.stderr
-    );
-    assert_eq!(std::fs::read_to_string(&path).unwrap(), "- [ ] T02 two");
-    let said = fold(
-        "cite FR-405 bare",
-        &[("QUICK_OK", "the bare id is the finding")],
-    );
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(said.stderr.contains("QUICK_OK taken"), "{}", said.stderr);
-    let said = fold("a clean one", &[]);
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(
-        said.stderr
-            .contains("already red, and not by the note under T02"),
-        "{}",
-        said.stderr
-    );
-    assert_eq!(
-        std::fs::read_to_string(&path).unwrap(),
-        "- [ ] T02 two\n      folded in: cite FR-405 bare\n      folded in: a clean one\n"
-    );
-    // a note has no plan section and no research boxes
-    let said = super::super::cli_with(
-        &words(&["9001", "--physical"]),
-        &root,
-        "x",
-        &env_of(&[("TASK_FOLD_INTO", "T02")]),
-    );
-    assert!(
-        said.code == 2 && said.stderr.contains("takes no SECTION="),
-        "{}",
-        said.stderr
-    );
-    // a tasks.md that cannot be read is raised
-    std::fs::write(&path, b"- [ ] T02 \xff\n").unwrap();
-    let said = fold("y", &[]);
-    assert_ne!(said.code, 0);
-    assert!(said.stderr.contains("tasks.md"), "{}", said.stderr);
-}
-
-// A note that another writer took out while quick ran is raised, not lost silently; one whose box went meanwhile is not put back, and
-// that is said.
-#[test]
-fn a_note_or_a_box_gone_while_quick_ran_is_said() {
-    let without = |text: &str, word: &str| {
-        let left = text.lines().filter(|l| !l.contains(word));
-        left.map(|l| format!("{l}\n")).collect::<String>()
-    };
-    for (gone, said_) in [("folded in", "cannot be taken out"), ("T02", "box is gone")] {
-        let (_dir, root) = quick_repo("task-add-fold-gone");
-        // the note goes in the run with it, the box in the run without it
-        one_check("edit", move |at| {
-            let path = at.join("specs/9001-x/tasks.md");
-            let text = std::fs::read_to_string(&path).unwrap();
-            if gone == "folded in" || !text.contains("folded in") {
-                std::fs::write(&path, without(&text, gone)).unwrap();
-            }
-            (1, "red\n".to_owned())
-        });
-        put(&root, "specs/9001-x/tasks.md", "- [ ] T02 two\n");
-        landed(&root);
-        let said = super::super::cli_with(
-            &words(&["9001"]),
-            &root,
-            "a note",
-            &env_of(&[("TASK_FOLD_INTO", "T02")]),
+    for args in [&sectioned[..], &physical[..]] {
+        let said = fold(args);
+        let why = "takes no SECTION= and no RESEARCH=physical";
+        assert!(
+            said.code == 2 && said.stderr.contains(why),
+            "{}",
+            said.stderr
         );
-        assert_ne!(said.code, 0);
-        assert!(said.stderr.contains(said_), "{}", said.stderr);
     }
+    one_check("gone", move |at| {
+        std::fs::remove_file(at.join(own)).unwrap();
+        (1, "red\n".to_owned())
+    });
+    let said = fold(&["9001"]);
+    assert_eq!(said.code, 1, "{}", said.stderr);
+    assert!(said.stderr.contains("F9001.T02.md"), "{}", said.stderr);
 }
 
 // Where the task is a file of its own the note goes into that file's text, before what a plan review judges; a red `make quick` takes it
@@ -253,12 +158,17 @@ fn a_finding_is_folded_into_a_task_s_own_file() {
     let noted = own("T02").replace("Why.", "      folded in: a quote\n\nWhy.");
     assert_eq!(read("tasks/F9001.T02.md"), noted);
     assert_eq!(read("tasks.md"), "- [ ] T01 one\n");
-    let said = fold("late", "T03", &[]);
-    assert!(
-        said.stderr.contains("T03 is no open box"),
-        "{}",
-        said.stderr
-    );
+    // a finished task, an unknown one, and one that is still a line
+    for into in ["T03", "T09", "T01"] {
+        let said = fold("late", into, &[]);
+        let why = format!("{into} is no open task of 9001-x");
+        assert!(
+            said.code == 2 && said.stderr.contains(&why),
+            "{}",
+            said.stderr
+        );
+    }
+    assert_eq!(read("tasks.md"), "- [ ] T01 one\n");
     let said = fold("lost", "T04", &[]);
     assert!(
         said.stderr.contains("its first line is not"),
@@ -287,7 +197,7 @@ fn a_finding_is_folded_into_a_task_s_own_file() {
 }
 
 // A standalone task takes a note with no feature named, and what a kept note wrote is named, so that the lane commits it from the
-// coordinator's tree: a file changed whole, or the text put under a box.
+// coordinator's tree: a file changed whole.
 // Asserts SMALL_FILING_TOLD_TO_FOLD.note_adds_no_task.
 #[test]
 fn a_standalone_task_takes_a_note_and_what_a_note_wrote_is_named() {
@@ -316,11 +226,6 @@ fn a_standalone_task_takes_a_note_and_what_a_note_wrote_is_named() {
         assert!(wrote.inserted.is_empty());
         had = now;
     }
-    let (said, wrote) = fold(&["9001"], "T01");
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    let (path, text) = &wrote.inserted[0];
-    assert_eq!(path, &root.join("specs/9001-x/tasks.md"));
-    assert!(text.contains("folded in: a quote"), "{text}");
     // no such task open, no id, and a feature's task with no feature named: nothing written and nothing named
     for (of, into, why) in [
         (&[][..], "S9", "S9 is no open standalone task"),

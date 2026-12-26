@@ -21,7 +21,7 @@ fn a_waits_clause_no_tool_can_read_is_refused_with_the_forms_and_a_list_is_filed
         let env = [("TASK_KIND", "local/tooling")];
         super::super::cli_with(&words(&["9001"]), &root, title, &env_of(&env))
     };
-    let tasks = || std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    let tasks = || super::listed(&root);
     let r = add("(waits: T01 and then T02) the third");
     assert_eq!(r.code, 2, "{}{}", r.stdout, r.stderr);
     for said in [
@@ -96,7 +96,7 @@ fn a_wait_until_a_time_is_filed_and_one_past_or_on_a_performance_task_is_refused
         &env_of(&[("TASK_KIND", "local/tooling")]),
     );
     assert_eq!(filed.code, 0, "{}", filed.stderr);
-    let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    let tasks = super::listed(&root);
     let line = format!("- [ ] T02 [kind: local/tooling] {far}\n");
     assert!(tasks.contains(&line), "{tasks}");
 }

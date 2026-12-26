@@ -169,7 +169,7 @@ impl<'a> Asks<'a> {
             put("F", HOME);
         } else if let Some(feature) = args
             .iter()
-            .find(|a| !["--form", "file", "line"].contains(&a.as_str()))
+            .find(|a| !["--form", "file"].contains(&a.as_str()))
         {
             put("F", feature);
         }

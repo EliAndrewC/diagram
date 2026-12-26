@@ -50,7 +50,7 @@ const NO_RULE_NEEDED: [(&str, &str); 14] = [
         "pool/",
         "a map's own roll: two rolls merge into none, so it is rolled again",
     ),
-    ("legacy-hand-authored-pool/", "drawn by hand"),
+    ("legacy-hand-authored-pool", "a link to pool/legacy/"),
     (
         "rust/",
         "a crate's own table or a test's fixture, written by hand",

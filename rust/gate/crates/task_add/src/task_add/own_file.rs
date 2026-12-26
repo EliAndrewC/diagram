@@ -2,7 +2,7 @@
 // standalone one by `F=standalone`, or by `FORM=file` with no `F=` (`S123`), so that a forgotten `F=` files none. It adds one file and changes no other tracked one. The file is written
 // by `l7r_records::features::task_file` and read back by it first, so that none is filed malformed.
 //
-// WHERE EACH THING GOES. The title's leading tags, which the same rules ask for as on a line ([`super::marked`]), become fields: `[kind:
+// WHERE EACH THING GOES. The title's leading tags, which [`super::marked`] asks for, become fields: `[kind:
 // speed/tooling]` is `kind: speed/tooling`, `[bugfix]` is `bugfix: yes`. `TYPE=`, `WAITS=` (each task by its id, `S118` or `F123.T118`)
 // and `FILES=` are `type`, `waits-on` and `touches`; a feature's title may give its waits as a line does, `(waits: T07 lands)`, which goes
 // to `waits-on`; the research line is `research`. From the features' new layout on a filing must give its
@@ -11,14 +11,13 @@
 // id (`plan_text::leading_tasks`), so one opening `F498.T06` would be in no task's section (T34). A SECTION= file may open with a header of
 // its own, whose fields are added, `{T}` there the whole id.
 //
-// AS A LINE IS FILED, SO IS A FILE. The id is taken under the feature's filing lock and in its reservations, so the two forms never give
-// one id; `make quick` runs over the file; and its end is a line's: a held pool tree's hand-in takes it, a released tree's is committed
-// and filed onto `staging`, and the coordinator's is named in [`super::wrote::Wrote`] for the lane to commit. It keeps no in-flight
-// mark: the tree's lock is held from before the file is written until it is kept or gone, so a hand-in meanwhile waits and never takes
-// it half checked.
+// ITS END. The id is taken under the feature's filing lock and in its reservations, past those of the lines there still are; `make quick`
+// runs over the file; a held pool tree's hand-in takes it, a released tree's is committed and filed onto `staging`, and the coordinator's
+// is named in [`super::wrote::Wrote`] for the lane to commit. The tree's lock is held from before the file is written until it is kept or
+// gone, so a hand-in meanwhile waits and never takes it half checked ([`super::in_flight`]).
 //
-// It gets what a line gets at its end: the hint of a task it could fold into, the hold or the run list's place of a filing, and its place on
-// the priority's list. A conversion's queue entry is not written: `touches` names the ident's directory in its place, before `FILES=`.
+// It is told of a task it could fold into, held or put on the run list, and given its place on the priority's list. A conversion's
+// `touches` names the ident's directory, before `FILES=`.
 // PROCESS: TASK_IS_ITS_OWN_FILE.one_file_a_task
 // PROCESS: TASK_IS_ITS_OWN_FILE.standalone_task
 
@@ -49,27 +48,30 @@ pub(super) fn refusal(why: &str) -> Reply {
     )
 }
 
-// The form a filing takes, with its words less `--form`: a file of its own, or a line of tasks.md.
+// What a filing writes, with its words less `--form`: a task's own file, or a note under another task. `Homeless` names neither a feature,
+// nor a task to go under, nor `FORM=file`.
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum Form {
     File(Vec<String>),
-    Line(Vec<String>),
+    Note(Vec<String>),
+    Homeless,
 }
 
-// The form `words` ask for. With no `--form` a feature's task is a file; a `FOLD_INTO=` note and a filing that names no feature go on as
-// a line's, which writes the one where its task stands and answers the other with the usage. Refused for a form there is none of.
+// What `words` ask for. Refused for a form there is none of.
 pub(super) fn form(words: &[String], env: Env) -> Result<Form, Reply> {
     let Some(at) = words.iter().position(|w| w == "--form") else {
-        let to_file = !noted(env) && !flags(words, "").2.is_empty();
-        let form = if to_file { Form::File } else { Form::Line };
-        return Ok(form(words.to_vec()));
+        return Ok(if noted(env) {
+            Form::Note(words.to_vec())
+        } else if flags(words, "").2.is_empty() {
+            Form::Homeless
+        } else {
+            Form::File(words.to_vec())
+        });
     };
-    let rest = || [&words[..at], &words[at + 2..]].concat();
     match words.get(at + 1).map(String::as_str) {
-        Some("file") => Ok(Form::File(rest())),
-        Some("line") => Ok(Form::Line(rest())),
+        Some("file") => Ok(Form::File([&words[..at], &words[at + 2..]].concat())),
         given => Err(refusal(&format!(
-            "FORM={} is no form: a task is filed as a file of its own, and FORM=line files a line of the feature's tasks.md (498 T33)",
+            "FORM={} is no form: every task is filed as a file of its own, so a feature's is asked for by F= alone and a standalone one by FORM=file with no F= (498 T36)",
             given.unwrap_or_default()
         ))),
     }

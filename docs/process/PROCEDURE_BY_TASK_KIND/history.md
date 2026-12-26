@@ -69,3 +69,11 @@
   - `measurements/results/2026-12-25T07-09-02Z/` - 113 conversions and 73 close-outs tagged, and no task of any other
     procedure; opening checks refused 3 tasks' briefs, none since 2026-12-18.
 - **Reopens**: a rule of the procedures found in the code that this card does not hold.
+
+## A conversion's file in place of its queue entry (2026-12-25, 498 T36)
+
+- **Weighed**: the queue entry written still for a conversion filed as a line, or no such entry.
+- **Rejected**: the entry: no task is filed as a line any more, and a task's file says in `touches` what its entry said (498 T36's plan
+  section).
+- **Taken**: `queued_at_filing`, by the file alone.
+- **Reopens**: a conversion offered beside a task that changes the same directory.

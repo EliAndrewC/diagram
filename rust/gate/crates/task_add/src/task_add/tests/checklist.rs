@@ -19,7 +19,9 @@ const BLOCK: &str = "### T02 Filing checklist (in place of the plan review)\n\n1
 // What filing `title` with `env` says, and the tasks and plan it leaves; `section` a file to file it with, "" for none.
 fn filed(title: &str, env: &[(&str, &str)], section: &str) -> (crate::Reply, String, String) {
     let (_dir, root) = quick_repo("task-add-checklist");
-    put(&root, "specs/9001-x/tasks.md", "- [ ] T01 open\n");
+    put(&root, "specs/9001-x/tasks.md", "# Tasks\n");
+    let own = "---\nid: F9001.T01\ntitle: open\nresearch: rendering\n---\n";
+    put(&root, "specs/9001-x/tasks/F9001.T01.md", own);
     put(&root, "specs/9001-x/plan.md", "");
     let with = format!("### {{T}} (x)\n\n- y\n\n{}", BLOCK.replace("T02", "{T}"));
     put(&root, "with.md", &with);
@@ -35,8 +37,7 @@ fn filed(title: &str, env: &[(&str, &str)], section: &str) -> (crate::Reply, Str
         args.extend(["--section", section]);
     }
     let said = super::cli_no_priority(&words(&args), &root, title, &env_of(env));
-    let read = |f: &str| std::fs::read_to_string(root.join("specs/9001-x").join(f)).unwrap();
-    (said, read("tasks.md"), read("plan.md"))
+    (said, super::listed(&root), super::sections(&root))
 }
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
@@ -49,7 +50,10 @@ fn a_measurement_and_a_docs_task_are_asked_the_checklist_as_they_are_filed() {
         assert!(said.stderr.contains("nothing written"), "{}", said.stderr);
         assert!(said.stderr.contains("give BEFORE=\"<"), "{}", said.stderr);
         assert!(!said.stderr.contains("FIGURES=\"<"), "{}", said.stderr);
-        assert!(!tasks.contains("T02") && plan.is_empty(), "{tasks}{plan}");
+        assert!(
+            !tasks.contains("T02") && !plan.contains("T02"),
+            "{tasks}{plan}"
+        );
         let (said, tasks, plan) = filed(title, &ANSWERS, "");
         assert_eq!(said.code, 0, "{title}: {}", said.stderr);
         assert!(tasks.contains("- [ ] T02 "), "{tasks}");

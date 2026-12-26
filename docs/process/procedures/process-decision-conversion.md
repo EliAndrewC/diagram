@@ -35,8 +35,8 @@ the check would then refuse (485 T155, `builder_brief/procedure.rs`); `make proc
     refuses a diff that reaches past the scope, built again at the task's commits (`make procedure-close`, plan D6), and
     `make builder-done` asks the same of the work first, naming each file out of scope (495 T60).
   <!-- PROCESS: PROCEDURE_BY_TASK_KIND.queued_at_filing -->
-  - `make task-add PROCEDURE=process-decision-conversion` queues the task when it files it (485 T18), `files=` the ident's directory
-    alone; filed outside the coordinator's tree, it prints the `make queue-add` to run there.
+  - `make task-add PROCEDURE=process-decision-conversion` writes what the task changes into its file, `touches:` the ident's
+    directory alone, by which the scheduler keeps another task on it from running beside it.
 - Before the first edit the builder reads `docs/process/process-format.md` whole: its checked rules, judged rules, stopping
   rule, source notes and capture rules.
 

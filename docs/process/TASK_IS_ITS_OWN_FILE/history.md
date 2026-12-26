@@ -143,3 +143,11 @@
   tokens, so none has the tag.
 - **Reopens**: read on 2027-01-08 with `speed_up_asked`, from the `tokens:` rows of `make guard-log GUARD=task-add`: of the tasks asked and
   then answered, fewer than 1 in 10 filed with the type (a GUESS). Then narrow the words, or take the question out.
+
+## No form files a line (2026-12-25, 498 T36)
+
+- **Weighed**: `FORM=line` kept until nothing reads a line, or taken out once the one move was made.
+- **Rejected**: kept: every open task is a file since 498 T13, so no filing needs a line, and one filed so would be lost once the readers of
+  lines go (498 T36's plan section).
+- **Taken**: `one_file_a_task` with no exception, and `line_still_read`, now of work from before the move alone.
+- **Reopens**: nothing foreseen.

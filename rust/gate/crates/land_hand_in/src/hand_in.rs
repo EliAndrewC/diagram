@@ -585,9 +585,9 @@ pub(super) fn run_named(
     section_built::named(&mut f);
     closing::named(&mut f);
     stepped(&f, "found", began, 0);
-    // the text of a make task-add still running in the tree is set aside for the whole run, named, and put back at its end
-    let aside = match l7r_gate_task_add::task_add::in_flight::left_out(f.tree()) {
-        Ok(aside) => aside,
+    // a make task-add still writing in the tree is waited for, and none begins to until this run ends, so none is taken half checked
+    let filings = match l7r_gate_task_add::task_add::in_flight::hold(f.tree()) {
+        Ok(held) => held,
         Err(why) => return said(format!("hand-in: refused - nothing done: {why}\n"), 2),
     };
     // a builder's scratch files are set aside for the whole run, said, and put back at its end
@@ -623,8 +623,8 @@ pub(super) fn run_named(
         handed(&f, base, first, (named, work.as_deref()))
     };
     let mut done = done.unwrap_or_else(|why| said(format!("hand-in: {why}\n"), 2));
-    let told = aside.said() + &scratch.said();
-    drop(aside);
+    let told = scratch.said();
+    drop(filings);
     drop(scratch);
     if done.code == 0 {
         done.stdout.insert_str(0, &told);

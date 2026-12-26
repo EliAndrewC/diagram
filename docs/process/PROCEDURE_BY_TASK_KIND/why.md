@@ -35,11 +35,7 @@ decision's files, a plan review judges a plan that holds no choice, and what sho
 - `ident_held_at_filing`: the brief would refuse a bad line long after whoever filed it has gone. A bare ident is put in backticks only
   where one alone has a directory, since between two only the filer knows which is meant; words inside a code span are a command's, and
   are not searched.
-- `queued_at_filing`: the entry tells the scheduler what the conversion changes, so that no other task listing it is offered beside it. It
-  names the directory alone because the
-  scheduler holds a task behind any other that lists the same file: naming each file that cites the ident would hold the conversion
-  behind every task touching one. Only the queue in the coordinator's tree is read, so a line written in another tree would do nothing;
-  a filing there prints the `make queue-add` to run instead.
-  - A task that is a file of its own, as every standalone task is, gets no entry: that file holds what a queue entry held
-    (`docs/process/TASK_IS_ITS_OWN_FILE/`). The filing writes the ident's directory in its header's `touches`, which the scheduler reads
-    as it reads an entry's files.
+- `queued_at_filing`: `touches` tells the scheduler what the conversion changes, so that no other task naming it is offered beside it. It
+  names the directory alone because the scheduler holds a task behind any other that names the same file: naming each file that cites the
+  ident would hold the conversion behind every task touching one.
+  - A queue entry said this while a task was a line. The task's own file holds it now (`docs/process/TASK_IS_ITS_OWN_FILE/`).

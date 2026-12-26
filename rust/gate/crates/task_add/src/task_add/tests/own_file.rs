@@ -172,10 +172,11 @@ fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
         "{}",
         changed(&root)
     );
-    // a line filed after it takes the next id, and a file after the line the one past that
-    let line = super::cli(&super::words(&["9001"]), &root, "a line's");
+    // one filed after it without `FORM=` is a file as well, under the next id, and one after that the id past it
+    let line = super::cli(&super::words(&["9001"]), &root, "a second");
     assert!(
-        line.stdout.contains("T11 filed in specs/9001-x/tasks.md"),
+        line.stdout
+            .contains("T11 filed in specs/9001-x/tasks/F9001.T11.md"),
         "{}",
         line.stdout
     );
@@ -269,30 +270,28 @@ fn a_filing_whose_words_cannot_stand_is_refused_with_nothing_written() {
     refused(&root, &[], "t", &docs, "with its filing checklist");
     assert_eq!(changed(&root), before);
     for (words, why) in [
-        (&["--form", "box"][..], "FORM=box is no form"),
+        (&["9001", "--form", "line"][..], "FORM=line is no form"),
         (&["--form"], "FORM= is no form"),
     ] {
         let said = super::cli(&super::words(words), &root, "t");
         assert!(said.stderr.contains(why), "{}", said.stderr);
+        assert_eq!(changed(&root), before);
     }
 }
 
-// With no `FORM=` a feature's task is a file, whichever caller files it; a note is written where its task stands; a filing that names no
-// feature is refused with the usage, no standalone task made of it; and `FORM=line` still writes a line.
+// With no `FORM=` a feature's task is a file, whichever caller files it; a filing that names no feature is refused with the usage, no
+// standalone task made of it; and a note under a task that is still a line is refused, the list unchanged.
 #[test]
-fn a_feature_s_task_is_a_file_unless_a_line_is_asked_for() {
-    // Asserts TASK_IS_ITS_OWN_FILE.one_file_a_task, TASK_IS_ITS_OWN_FILE.standalone_task and TASK_IS_ITS_OWN_FILE.line_still_read.
+fn a_feature_s_task_is_a_file_and_nothing_writes_a_line() {
+    // Asserts TASK_IS_ITS_OWN_FILE.one_file_a_task and TASK_IS_ITS_OWN_FILE.standalone_task.
     let (_dir, root) = world("own-file-default");
     let none = env_of(&[]);
     let nine = super::words(&["9001"]);
     let asked = |w: &[&str], env| form(&super::words(w), env).unwrap();
     assert_eq!(asked(&["9001"], &none), Form::File(nine.clone()));
-    assert_eq!(
-        asked(&["9001", "--form", "line"], &none),
-        Form::Line(nine.clone())
-    );
+    assert_eq!(asked(&["--performance"], &none), Form::Homeless);
     let fold = env_of(&[("TASK_FOLD_INTO", "T01")]);
-    assert_eq!(asked(&["9001"], &fold), Form::Line(nine.clone()));
+    assert_eq!(asked(&["9001"], &fold), Form::Note(nine.clone()));
     let (said, wrote) = super::super::cli_wrote_with(&nine, &root, "a carried find", &none);
     let named = "task-add: T10 filed in specs/9001-x/tasks/F9001.T10.md\n";
     assert!(said.stdout.contains(named), "{}", said.stderr);
@@ -302,11 +301,14 @@ fn a_feature_s_task_is_a_file_unless_a_line_is_asked_for() {
     let bare = super::words(&["--performance"]);
     let (usage, _) = super::super::cli_wrote_with(&bare, &root, "no feature named", &none);
     assert!(usage.stderr.starts_with("usage: "), "{}", usage.stderr);
-    assert_eq!(changed(&root), before);
     let (said, _) = super::super::cli_wrote_with(&nine, &root, "a note", &fold);
-    assert!(said.stdout.contains("folded into T01"), "{}", said.stderr);
-    let list = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
-    assert_eq!(list, "- [ ] T01 one\n      folded in: a note\n");
+    let why = "FOLD_INTO=T01 is no open task of 9001-x";
+    assert!(
+        said.code == 2 && said.stderr.contains(why),
+        "{}",
+        said.stderr
+    );
+    assert_eq!(changed(&root), before);
 }
 
 #[test]
@@ -573,7 +575,7 @@ fn a_filing_s_research_words_are_its_field_as_a_file_and_as_a_line() {
     let env = |k: &str| (k == "TASK_RESEARCH").then(|| "sources".to_owned());
     let said = super::super::cli_with(&super::words(&["9001"]), &root, "a search", &env);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    let tasks = super::listed(&root);
     assert!(
         tasks.contains("a search\n      research: sources\n"),
         "{tasks}"

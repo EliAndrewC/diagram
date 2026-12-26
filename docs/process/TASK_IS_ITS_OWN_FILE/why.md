@@ -47,5 +47,6 @@ Tasks that share a list and a plan file conflict when two are filed at once, tho
   nothing unless the documentation is long enough to keep that builder from other work.
 - `malformed_reported`: a task dropped from a list because its file does not read is work nobody knows is open.
   - A known field given twice is malformed, since no tool could tell which value was meant.
-- `line_still_read`: the open tasks were lines when the default changed, and they are to move once, by a script, at a quiet moment. Until
-  then a tool that read one form alone would miss half the work.
+- `line_still_read`: the open tasks moved once, by a script, but a tree or a commit from before the move can still bring a line
+  in, and a tool that read one form alone would lose it. Nothing writes one any more, since it would stand where the readers of lines are
+  to stop looking.

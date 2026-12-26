@@ -2,7 +2,7 @@
 // find, made while the report is written, comes AFTER the hand-in: left uncommitted there, the task could not be briefed, and the tree
 // would refuse its next handout until someone carried the box out by hand.
 //
-// So `make task-add` in a pool tree that no task holds commits the feature's task and plan files there, and no other path, and files
+// So `make task-add` in a pool tree that no task holds commits the task's file there, and no other path, and files
 // that commit onto `staging` as `make file-staged` does, through the land crate's `land --file-onto-staging`. That is run as a
 // program, since the land crate builds on this one. At a `hand-in-base` other than `staged` no branch would carry the commit, so the
 // filing is refused before anything is written. A held tree's filing is left to its hand-in.
@@ -77,34 +77,6 @@ pub(super) fn refusal(r: &Released, root: &Path, number: &str) -> Option<Reply> 
             2,
         )
     })
-}
-
-// The filing `tid` of `d` committed in the tree `root` and filed onto `staging`; `said` is the filing's own reply.
-pub(super) fn file(
-    root: &Path,
-    (d, r): (&Path, &Released),
-    tid: &str,
-    said: Reply,
-    env: Env,
-) -> Reply {
-    let name = d.file_name().unwrap_or_default().to_string_lossy();
-    let number = name.split('-').next().unwrap_or_default();
-    // a path that neither stands nor is tracked is left out, since `git add` would refuse it
-    let paths: Vec<String> = [
-        "tasks.md",
-        "plan.md",
-        "tasks-done.md",
-        "plan-done.md",
-        "archive",
-        // the open plan's and tasks' rolled-over parts
-        l7r_records::features::archive::plan_parts::DIR,
-        l7r_records::features::archive::tasks_parts::DIR,
-    ]
-    .iter()
-    .map(|f| d.join(f).to_string_lossy().into_owned())
-    .filter(|p| Path::new(p).exists() || !git(root, &["ls-files", "--", p]).1.is_empty())
-    .collect();
-    commit(root, r, (&format!("{number} {tid}"), &paths), said, env)
 }
 
 // The filing `named` (`498 T06`, or the id of a task's own file) committed in the tree `root`, its `paths` alone, and filed onto

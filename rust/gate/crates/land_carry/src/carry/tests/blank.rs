@@ -1,14 +1,14 @@
-// One blank line between plan sections, whoever writes them. `make task-add`, which adds a section at a plan's end, and the by-section
-// merge ([`super::super::sections`]) must leave the same bytes. Where one of them writes a blank line more than the other, every later
+// One blank line between plan sections, whoever writes them. A section at a plan's end, as work from before each task was a file still
+// brings one, and the by-section merge ([`super::super::sections`]) must leave the same bytes. Where one of them has a blank line more than the other, every later
 // carry of `staging` into the coordinator's tree conflicts on that one empty line.
 
 use super::super::sections;
-use super::{at_builder, commit, filed, git, layout};
+use super::{as_a_line, at_builder, commit, git, layout};
 use crate::held::{asked, repo, QUICK};
 
 const PLAN: &str = "specs/451-x/plan.md";
 
-// The plan ends as task-add leaves it, in its last section and a blank line. The clone files a task by the real `make task-add` while
+// The plan ends in its last section and a blank line. The clone holds a task as a line and a section at the plan's end while
 // `staging` fills in the last section. `staging` then takes the clone's filing by section in a commit of its own, not a merge with
 // the clone's, as it takes a hand-in's. The clone's later merge of `staging` must be clean, and its plan the one `staging` holds.
 #[test]
@@ -34,7 +34,7 @@ fn a_filed_section_merged_by_section_then_merged_back_is_clean() {
             &clone.to_string_lossy(),
         ],
     );
-    filed(&clone, "[kind: mechanism/tooling] the clone's find");
+    as_a_line(&clone, "T10", "[kind: mechanism/tooling] the clone's find");
     let ours = base.replace("Its words.", "Its filled words.");
     commit(&root, "staging fills T9", &[(PLAN, &ours)]);
     let theirs = std::fs::read_to_string(clone.join(PLAN)).unwrap();

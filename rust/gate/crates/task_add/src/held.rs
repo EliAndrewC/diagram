@@ -72,18 +72,29 @@ pub fn described() {
     });
 }
 
-// `lint.sh`: red on each line of the feature's tasks.md that cites an `FR-4nn`, the last one of the line named.
+// `lint.sh`: red on each line of the feature's tasks.md and its tasks' own files that cites an `FR-4nn`, the last one of the line named.
 pub fn lint(at: &Path) -> (i32, String) {
-    let tasks = std::fs::read(at.join("specs/9001-x/tasks.md")).unwrap();
-    let tasks = String::from_utf8_lossy(&tasks);
-    let cited = tasks.lines().enumerate().filter_map(|(n, line)| {
-        let id = cites(line)?;
-        let n = n + 1;
-        Some(format!(
-            "specs/9001-x/tasks.md:{n}: cites {id}, which spec.md does not define\n"
-        ))
-    });
-    let said: String = cited.collect();
+    let list = "specs/9001-x/tasks.md";
+    let own = std::fs::read_dir(at.join("specs/9001-x/tasks"));
+    let mut own: Vec<String> = own
+        .into_iter()
+        .flatten()
+        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .filter(|name| name.ends_with(".md"))
+        .map(|name| format!("specs/9001-x/tasks/{name}"))
+        .collect();
+    own.sort();
+    own.insert(0, list.to_owned());
+    let mut said = String::new();
+    for rel in own {
+        let text = std::fs::read(at.join(&rel)).unwrap();
+        for (n, line) in String::from_utf8_lossy(&text).lines().enumerate() {
+            if let Some(id) = cites(line) {
+                let n = n + 1;
+                said += &format!("{rel}:{n}: cites {id}, which spec.md does not define\n");
+            }
+        }
+    }
     (i32::from(!said.is_empty()), said)
 }
 

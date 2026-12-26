@@ -10,7 +10,6 @@
 // is said on stderr. Any other line is refused with what it needs. A bare ident is searched for outside code spans alone, since a
 // span's text is a command's.
 
-use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_records::procedure::{find, of, tagged, OPEN};
@@ -153,8 +152,9 @@ fn wrapped(line: &str, id: &str) -> String {
     out
 }
 
-// The directory of the ident that a conversion's `line` names, none for any other task: what its queue entry names, or its own file's
-// `touches`.
+// The directory of the ident that a conversion's `line` names, none for any other task: its own file's `touches`, by
+// which the scheduler knows what it changes. The files that cite the ident are left for the brief to list, since a list made here is
+// stale by then and would hold the conversion behind every task that touches one of them.
 // PROCESS: PROCEDURE_BY_TASK_KIND.queued_at_filing
 pub(super) fn touched(line: &str) -> Option<String> {
     let conversion = matches!(of(line), Some(Ok(name)) if name == CONVERSION);
@@ -162,45 +162,4 @@ pub(super) fn touched(line: &str) -> Option<String> {
         [id] if conversion => Some(format!("docs/process/{id}")),
         _ => None,
     }
-}
-
-// A CONVERSION IS QUEUED AS IT IS FILED: `said`, a kept filing of box `tid` with `line`, with the conversion's queue entry written by
-// `make queue-add`'s own code. The entry names the ident's directory alone. The files that cite the ident are left for the brief to
-// list, since a list made here is stale by then and would hold the conversion behind every task that touches one of them. Only the
-// queue in the coordinator's tree is read, so from any other tree the entry is not written, and the command that writes it is said.
-//
-// The text put into the queue goes into `wrote`, so that the coordinator's commit of the box takes it too: left uncommitted, it would
-// keep that tree from taking `staging`'s changes. `waits` (`make task-add WAITS=`) is the entry's `waits=`.
-// PROCESS: PROCEDURE_BY_TASK_KIND.queued_at_filing
-pub(super) fn queued(
-    (root, d, feature): (&Path, &Path, &str),
-    (tid, waits): (&str, &str),
-    line: &str,
-    (mut said, wrote): (Reply, &mut super::wrote::Wrote),
-) -> Reply {
-    let (Some(dir), 0) = (touched(line), said.code) else {
-        // a filing that queues nothing says that its `WAITS=` went unused, and how to queue the task waiting
-        if said.code == 0 && !waits.trim().is_empty() {
-            let _ = writeln!(said.stderr, "task-add: WAITS={waits} unused - {tid} is no conversion, the one filing task-add queues: make queue-add F={feature} T={tid} KIND=<kind> WAITS=\"{waits}\" queues it waiting");
-        }
-        return said;
-    };
-    let args: Vec<String> = [tid, feature, "fix", "", "", "", &dir, waits, "", ""]
-        .map(str::to_owned)
-        .into();
-    let queue = d.join(l7r_text::names::QUEUE_FILE);
-    let before = std::fs::read_to_string(&queue).unwrap_or_default();
-    let r = crate::builder_queue::run("queue-add", &args, root, "", 0);
-    let after = std::fs::read_to_string(&queue).unwrap_or_default();
-    if after != before {
-        let put = after.strip_prefix(before.as_str()).unwrap_or(&after);
-        wrote.inserted.push((queue, put.to_owned()));
-    }
-    if r.code == 0 {
-        let _ = write!(said.stdout, "task-add: {tid} queued - {}", r.stdout);
-    } else {
-        let why = r.stderr.lines().next().unwrap_or_default();
-        let _ = writeln!(said.stderr, "task-add: {tid} not queued - {why}\n  make queue-add F={feature} T={tid} KIND=fix FILES=\"{dir}\"{}", if waits.trim().is_empty() { String::new() } else { format!(" WAITS=\"{waits}\"") });
-    }
-    said
 }

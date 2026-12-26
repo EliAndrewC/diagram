@@ -32,7 +32,7 @@ fn add(root: &std::path::Path, title: &str) -> crate::Reply {
 }
 
 fn tasks(root: &std::path::Path) -> String {
-    std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap()
+    super::listed(&root)
 }
 
 // Asserts FEATURE_TASK_CAP.task_cap.

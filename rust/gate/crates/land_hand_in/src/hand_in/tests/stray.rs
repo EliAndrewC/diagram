@@ -1,78 +1,29 @@
-// A `make task-add` still running in the builder's tree while `make builder-done` runs would have its box and section swept into the
-// task's hand-in. The filing's own mark in the tree's git directory (`l7r_gate_task_add::task_add::in_flight`) names its text, so the
-// hand-in commits the task's work without it, says so, and puts it back in the tree uncommitted. A mark whose writer is gone is stale,
-// and its text is carried as that of a filing that ended.
+// A `make task-add` still running in the builder's tree while `make builder-done` runs holds the tree's lock
+// (`l7r_gate_task_add::task_add::in_flight`), so the hand-in waits for its end and carries what it kept, never a file half checked.
 
 use super::{done, handed, landed, pool};
 use l7r_gate_core::ci::fixtures::{git, put};
 
-const BOX: &str = "- [ ] T50 a find filed while the hand-in ran\n      research: rendering\n";
-const SECTION: &str = "### T50 (<why: a stub>)\n\n";
-
-// The tree's tasks.md and plan.md with the filing's text in, and its mark written for `pid`.
-fn filing(tree: &std::path::Path, pid: u32) {
-    let tasks = std::fs::read_to_string(tree.join("specs/451-x/tasks.md")).unwrap();
-    put(tree, "specs/451-x/tasks.md", &format!("{tasks}{BOX}"));
-    put(tree, "specs/451-x/plan.md", SECTION);
-    let dir = std::path::PathBuf::from(git(tree, &["rev-parse", "--absolute-git-dir"]))
-        .join("l7r-filing");
-    let mark = serde_json::json!({"pid": pid, "spec": "specs/451-x", "tid": "T50", "box": BOX, "section": SECTION});
-    std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("451-x-T50.json"), mark.to_string()).unwrap();
-}
-
+// Would catch a hand-in that commits the tree while a filing is still writing in it.
 #[test]
-fn a_filing_still_running_is_left_out_of_the_hand_in_named_and_put_back() {
+fn a_hand_in_waits_for_a_filing_that_runs_and_carries_what_it_kept() {
     let (_dir, root, tree) = pool("hand-in-stray");
+    super::world::real_locks();
     put(&tree, "rust/held.rs", "fn held() {}\n");
-    filing(&tree, std::process::id());
-    let said = super::handed(&tree, "clone", &super::clear);
-    landed(&said);
-    assert_eq!(done(&root).1, "rust/held.rs", "{}", said.stdout);
-    assert!(
-        said.stdout.contains("left out of the hand-in: 451-x T50's box in specs/451-x/tasks.md and its section in specs/451-x/plan.md")
-            && said.stdout.contains("a make task-add still running in this tree"),
-        "{}",
-        said.stdout
-    );
-    // the running filing's text is in the tree again, for its own end to keep or take out
-    let tasks = std::fs::read_to_string(tree.join("specs/451-x/tasks.md")).unwrap();
-    assert!(tasks.ends_with(BOX), "{tasks}");
-    assert_eq!(
-        std::fs::read_to_string(tree.join("specs/451-x/plan.md")).unwrap(),
-        SECTION
-    );
-}
-
-#[test]
-fn a_filing_whose_writer_is_gone_is_carried_as_one_that_ended() {
-    let (_dir, root, tree) = pool("hand-in-stray-stale");
-    put(&tree, "rust/held.rs", "fn held() {}\n");
-    filing(&tree, u32::MAX);
+    let own = "specs/451-x/tasks/F451.T50.md";
+    let at = tree.clone();
+    let filing = l7r_gate_task_add::task_add::in_flight::hold(&tree).unwrap();
+    assert!(filing.is_some());
+    // the filing's last act before it lets the lock go
+    let ends = std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        put(&at, own, "---\nid: F451.T50\ntitle: a find\n---\n");
+        drop(filing);
+    });
     let said = handed(&tree, "clone", &super::clear);
+    ends.join().unwrap();
     landed(&said);
-    assert!(!said.stdout.contains("left out"), "{}", said.stdout);
-    assert_eq!(
-        done(&root).1,
-        "rust/held.rs\nspecs/451-x/plan.md\nspecs/451-x/tasks.md"
-    );
-}
-
-#[test]
-fn a_hand_in_whose_only_change_is_a_running_filing_has_nothing_to_commit() {
-    let (_dir, root, tree) = pool("hand-in-stray-only");
-    filing(&tree, std::process::id());
-    let said = handed(&tree, "clone", &super::clear);
-    assert_eq!(said.code, 2, "{}", said.stdout);
-    assert!(
-        said.stderr.contains("left out of the hand-in"),
-        "{}",
-        said.stderr
-    );
-    assert!(!super::holds(&root, super::DONE));
-    assert!(std::fs::read_to_string(tree.join("specs/451-x/tasks.md"))
-        .unwrap()
-        .ends_with(BOX));
+    assert_eq!(done(&root).1, format!("rust/held.rs\n{own}"));
 }
 
 // The filings' lock that cannot be taken (a directory stands at its path): the hand-in refuses and does nothing.

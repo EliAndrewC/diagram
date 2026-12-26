@@ -1,8 +1,5 @@
-// A filing writes into plan.md and tasks.md alone: no archive move, no roll-over into numbered parts. Only the writer onto
-// `staging` (`make file-staged`, the hand-in's commit) rolls over and archives, after its merge, so that a part is never made on
-// two sides.
-
-use std::fmt::Write as _;
+// A filing writes its task's file alone: no archive move. Only the writer onto `staging` (`make file-staged`, the hand-in's commit)
+// archives, after its merge.
 
 use l7r_gate_core::ci::fixtures::put;
 
@@ -25,7 +22,7 @@ fn a_filing_leaves_the_ticked_boxes_and_finished_sections_for_the_writer_s_archi
     landed(&root);
     at_tier(&root, "builder");
     let (said, wrote) = super::super::cli_wrote_with(
-        &words(&["9001", "--form", "line"]),
+        &words(&["9001"]),
         &root,
         "a finding beside a finished task",
         &env_of(&[]),
@@ -33,67 +30,9 @@ fn a_filing_leaves_the_ticked_boxes_and_finished_sections_for_the_writer_s_archi
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
     assert!(!said.stdout.contains("archived"), "{}", said.stdout);
     let d = root.join("specs/9001-x");
-    let tasks = std::fs::read_to_string(d.join("tasks.md")).unwrap();
-    assert!(tasks.starts_with("- [x] T01 done\n"), "{tasks}");
-    let now = std::fs::read_to_string(d.join("plan.md")).unwrap();
-    assert!(now.starts_with(plan.trim_end()), "{now}");
+    let read = |file: &str| std::fs::read_to_string(d.join(file)).unwrap();
+    assert_eq!(read("tasks.md"), "- [x] T01 done\n- [ ] T02 open\n");
+    assert_eq!(read("plan.md"), plan);
     assert!(!d.join("tasks-done.md").exists() && !d.join("plan-done.md").exists());
-    assert!(wrote.moved.is_empty(), "{wrote:?}");
-}
-
-// A section and a box that carry plan.md or tasks.md past the md-size bar go into them all the same, and the writer onto `staging`
-// rolls them over after its merge. Rolled over by the filing, each side would name the new part for itself, and the next merge
-// would add two.
-#[test]
-fn a_filing_past_the_bar_writes_into_plan_md_and_tasks_md_and_makes_no_part() {
-    let (_dir, root) = quick_repo("task-add-one-writer-roll");
-    let tasks: String = std::iter::once("# Tasks\n\n## Tasks\n\n".to_owned())
-        .chain((2..=40).map(|n| {
-            format!(
-                "- [ ] T{n:02} open {}\n      research: rendering\n",
-                "a finding's words ".repeat(26)
-            )
-        }))
-        .collect();
-    assert!(
-        tasks.len() > 19_700 && tasks.len() < 20_000,
-        "{}",
-        tasks.len()
-    );
-    put(&root, "specs/9001-x/tasks.md", &tasks);
-    let plan: String = std::iter::once("# Plan\n\n".to_owned())
-        .chain((2..=8).map(|n| {
-            format!(
-                "### T{n:02} (an open section)\n\n{}\n",
-                "An open section's line, its task not yet built.\n".repeat(54)
-            )
-        }))
-        .collect();
-    assert!(plan.len() > 17_000 && plan.len() < 20_000, "{}", plan.len());
-    put(&root, "specs/9001-x/plan.md", &plan);
-    landed(&root);
-    at_tier(&root, "builder");
-    let title = "a finding near the bar, its title long enough to carry the box past it";
-    let (said, wrote) = super::super::cli_wrote_with(
-        &words(&["9001", "--form", "line"]),
-        &root,
-        title,
-        &env_of(&[]),
-    );
-    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
-    assert!(!said.stdout.contains("rolled over"), "{}", said.stdout);
-    let d = root.join("specs/9001-x");
-    let (now_plan, now_tasks) = (
-        std::fs::read_to_string(d.join("plan.md")).unwrap(),
-        std::fs::read_to_string(d.join("tasks.md")).unwrap(),
-    );
-    assert!(now_plan.len() > 20_000 && now_plan.starts_with(plan.trim_end()));
-    let mut boxed = String::new();
-    let _ = write!(boxed, "- [ ] T41 {title}");
-    assert!(
-        now_tasks.len() > 20_000 && now_tasks.contains(&boxed),
-        "{now_tasks}"
-    );
-    assert!(!d.join("plan").exists() && !d.join("tasks").exists());
-    assert!(wrote.moved.is_empty(), "{wrote:?}");
+    assert_eq!(wrote.moved.len(), 1, "{wrote:?}");
 }

@@ -1,8 +1,7 @@
-// Tests of `l7r-gate task-add`: the next id, the box before the GM's, the section before the close, the template and its
-// questions of performance work, and each refusal and raise.
+// Tests of `l7r-gate task-add`: the next id, the file it writes, the template and its questions of performance work, and each refusal and
+// raise.
 
 use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_plan::plan::template::TEMPLATE;
 use l7r_gate_task_tree::told::Told;
 
 use super::{lacks_red_exit, next_id};
@@ -16,7 +15,7 @@ fn cli(words: &[String], cwd: &std::path::Path, title: &str) -> crate::Reply {
     super::cli_with(words, cwd, title, &env_of(&[]))
 }
 
-// [`super::cli_kind_with`] of a line, its `PRIORITY=no` given where `env` names none: what each asks beside it is asked of a filing that
+// [`super::cli_kind_with`], its `PRIORITY=no` given where `env` names none: what each asks beside it is asked of a filing that
 // says it.
 fn cli_no_priority(
     words: &[String],
@@ -25,8 +24,7 @@ fn cli_no_priority(
     env: crate::tick::Env,
 ) -> crate::Reply {
     let said = answered(title, env);
-    let words = [words, &["--form".to_owned(), "line".to_owned()]].concat();
-    super::cli_kind_with(&words, cwd, title, &said)
+    super::cli_kind_with(words, cwd, title, &said)
 }
 
 // `env`, a filing of `title`, with what a test that asks of something else leaves out: no priority, and code to land with no part of it
@@ -58,18 +56,22 @@ pub(super) fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
 }
 
-// `tasks` with the box [`super::add_box`] puts in.
-fn add_box(tasks: &str, tid: &str, title: &str, physical: bool) -> String {
-    super::add_box(tasks, tid, title, physical).applied(tasks)
+// Feature 9001's open tasks in the tree `root` as a list's lines, each task's own file among them, a `touches` that names nothing left out.
+pub(super) fn listed(root: &std::path::Path) -> String {
+    let lines = l7r_records::features::task_view::open_tasks(&root.join("specs/9001-x"));
+    lines.replace("[touches: none] ", "")
 }
 
-// `plan` with the section [`super::add_section`] puts in.
-fn add_section(plan: &str, tid: &str, section: &str) -> String {
-    super::add_section(plan, tid, section).applied(plan)
+// Feature 9001's plan.md in the tree `root` with the text of each open task's own file after it.
+pub(super) fn sections(root: &std::path::Path) -> String {
+    use l7r_records::features::task_view::{of_dir, with_sections};
+    let d = root.join("specs/9001-x");
+    let plan = std::fs::read_to_string(d.join("plan.md")).unwrap_or_default();
+    with_sections(plan, &of_dir(&d), true)
 }
 
 #[test]
-fn a_task_takes_the_next_id_and_its_box_and_section_land_in_place() {
+fn a_task_takes_the_next_id_and_its_file_holds_its_title_and_its_section() {
     let (_dir, root) = quick_repo("task-add");
     let d = root.join("specs/9001-x");
     put(
@@ -101,15 +103,20 @@ fn a_task_takes_the_next_id_and_its_box_and_section_land_in_place() {
     );
     assert_eq!(said.code, 0, "{}", said.stderr);
     // the ticked T01 is left for the writer onto staging to archive
-    assert_eq!(said.stdout, "task-add: T08 filed in specs/9001-x/tasks.md, its section in specs/9001-x/plan.md (the template: fill each <...>)\ntask-add: make quick's checks over it: clean (3 run)\n");
-    let tasks = std::fs::read_to_string(d.join("tasks.md")).unwrap();
-    assert!(tasks.contains("- [ ] T08 [perf] [benefit: 3 min/day, GUESS] the next thing\n      research: physical\n      - [ ] research pass  - [ ] source-reader confirmed"));
-    assert!(tasks.find("T08").unwrap() < tasks.find("GM review").unwrap());
-    let plan = std::fs::read_to_string(d.join("plan.md")).unwrap();
-    assert!(
-        plan.starts_with("## T03 a section\n\n### T08 (<why:")
-            && plan.ends_with("\n\n## T04 - the close\n")
-    );
+    assert_eq!(said.stdout, "task-add: T08 filed in specs/9001-x/tasks/F9001.T08.md\ntask-add: make quick's checks over it: clean (3 run)\n");
+    // the lists stay as they were, the ticked T01 left for the writer onto staging to archive
+    let bare = bytes(&root);
+    assert!(String::from_utf8(bare.0)
+        .unwrap()
+        .starts_with("- [x] T01 done\n"));
+    assert_eq!(bare.1.unwrap(), b"## T03 a section\n\n## T04 - the close\n");
+    let tasks = listed(&root);
+    let line = "- [ ] T08 [perf] [benefit: 3 min/day, GUESS] [questions: Aim, Speed-up] the next thing\n      research: physical\n";
+    assert!(tasks.contains(line), "{tasks}");
+    let plan = sections(&root);
+    let own = std::fs::read_to_string(d.join("tasks/F9001.T08.md")).unwrap();
+    assert!(own.contains("      - [ ] research pass  - [ ] source-reader confirmed"));
+    assert!(plan.contains("### T08 (<why:"), "{plan}");
     assert!(plan.contains("### T08 Questions: Speed-up, other work ("));
     // a title that names no kind is asked every item of the approach checklist
     assert!(plan.contains("\n7. **The search smell.**"));
@@ -126,18 +133,15 @@ fn a_task_takes_the_next_id_and_its_box_and_section_land_in_place() {
         own.stderr.contains("checklist item 6 routes no red exit")
             && !own.stdout.contains("template")
     );
-    assert!(std::fs::read_to_string(d.join("plan.md"))
-        .unwrap()
-        .contains("### T09 Approach\n\n6. **The exits.** Green: done.\n\n## T04"));
+    assert!(sections(&root).contains("### T09 Approach\n\n6. **The exits.** Green: done.\n"));
     // a title over several lines (a carried finding's list) is filed as one line, its box whole
-    let listed = cli(
+    let joined = cli(
         &words(&["9001"]),
         &root,
         "rows in:\n- 06:5 a.rs;\n\n  - 06:7 b.rs.\n",
     );
-    assert_eq!(listed.code, 0, "{}", listed.stderr);
-    assert!(std::fs::read_to_string(d.join("tasks.md"))
-        .unwrap()
+    assert_eq!(joined.code, 0, "{}", joined.stderr);
+    assert!(listed(&root)
         .contains("- [ ] T10 rows in: - 06:5 a.rs; - 06:7 b.rs.\n      research: rendering\n"));
 }
 
@@ -179,30 +183,6 @@ fn a_split_archive_s_ids_are_read_from_its_index_here_and_on_the_refs() {
     std::fs::remove_dir_all(d.join("archive")).unwrap();
     // the refs' index, the tree holding none
     assert_eq!(next_id(&d).unwrap(), "T21");
-}
-
-#[test]
-fn the_box_and_the_section_go_at_the_end_with_no_anchor() {
-    assert_eq!(
-        add_box("- [ ] T01 a", "T02", "b", false),
-        "- [ ] T01 a\n- [ ] T02 b\n      research: rendering\n"
-    );
-    assert_eq!(
-        add_box("", "T01", "b", false),
-        "\n- [ ] T01 b\n      research: rendering\n"
-    );
-    assert_eq!(
-        add_section("# plan", "T02", "### {T}\n\n\n"),
-        "# plan\n\n### T02\n\n"
-    );
-    assert_eq!(add_section("", "T02", "x"), "x\n\n");
-    // one blank line before it whatever the plan ends with, the form the by-section merge writes
-    assert_eq!(add_section("a\n", "T02", "x"), "a\n\nx\n\n");
-    assert_eq!(add_section("a\n\n", "T02", "x"), "a\n\nx\n\n");
-    // Asserts PLAN_LINTED_BEFORE_REVIEW.red_exit_routed.
-    assert!(
-        !lacks_red_exit(TEMPLATE) && lacks_red_exit("### {T} Approach\n\n6. **The exits.** none\n")
-    );
 }
 
 // Asserts PLAN_LINTED_BEFORE_REVIEW.red_exit_routed: `make task-add` reads item 6 as `make decide` and `make plan-delta` do - the
@@ -251,65 +231,33 @@ fn each_refusal_and_raise() {
         (missing.code, missing.stderr.as_str()),
         (2, "task-add: SECTION=nope.md is not a file\n")
     );
-    // a feature with no plan gets one; files that are not UTF-8 raise, the warning printed first
-    std::fs::remove_file(d.join("plan.md")).ok();
-    assert_eq!(cli(&words(&["9001"]), &root, "t").code, 0);
-    assert!(d.join("plan.md").is_file());
+    // a SECTION= file that is not UTF-8 raises
     put(&root, "bad.md", "x");
     std::fs::write(root.join("bad.md"), [0xff]).unwrap();
-    assert_eq!(
-        cli(&words(&["9001", "--section", "bad.md"]), &root, "t").code,
-        1
-    );
-    put(
-        &root,
-        "ok.md",
-        "### {T} Approach\n\n6. **The exits.** Green: done.\n",
-    );
-    std::fs::write(d.join("plan.md"), [0xff]).unwrap();
-    let raised = cli(&words(&["9001", "--section", "ok.md"]), &root, "t");
-    assert!(
-        raised.code == 1
-            && raised
-                .stderr
-                .starts_with("task-add: SECTION=ok.md's checklist item 6")
-    );
+    let bad = ["9001", "--section", "bad.md"];
+    assert_eq!(cli(&words(&bad), &root, "t").code, 1);
+    // so does an archive the id is read from
     std::fs::write(d.join("plan-done.md"), [0xff]).unwrap();
     assert_eq!(cli(&words(&["9001"]), &root, "t").code, 1);
     std::fs::remove_file(d.join("plan-done.md")).unwrap();
-    std::fs::write(d.join("plan.md"), "").unwrap();
-    // a feature named by an absolute path is outside the root: the box is written, then naming the file under the root raises
-    let outside = l7r_gate_core::ci::fixtures::scratch("task-add-outside");
-    put(&outside, "tasks.md", "- [ ] T01 a\n");
-    let far = cli(&words(&[outside.to_str().unwrap()]), &root, "t");
-    assert_eq!(far.code, 1);
-    assert!(std::fs::read_to_string(outside.join("tasks.md"))
-        .unwrap()
-        .contains("T02 t"));
-    // a tasks.md that cannot be written
-    let mode = |file: &str, m: u32| {
+    // a folder that takes no new file
+    let mode = |m: u32| {
         let to = std::os::unix::fs::PermissionsExt::from_mode(m);
-        std::fs::set_permissions(d.join(file), to).unwrap();
+        std::fs::set_permissions(d.join("tasks"), to).unwrap();
     };
-    mode("tasks.md", 0o444);
+    mode(0o555);
     let blocked = cli(&words(&["9001"]), &root, "t");
-    mode("tasks.md", 0o644);
-    assert_eq!(blocked.code, 1);
-    std::fs::write(d.join("plan.md"), "").unwrap();
-    mode("plan.md", 0o444);
-    let blocked = cli(&words(&["9001"]), &root, "t");
-    mode("plan.md", 0o644);
-    assert_eq!(blocked.code, 1);
+    mode(0o755);
+    assert_eq!(blocked.code, 1, "{}", blocked.stderr);
     std::fs::write(d.join("tasks.md"), [0xff]).unwrap();
     assert_eq!(cli(&words(&["9001"]), &root, "t").code, 1);
     assert_eq!(crate::task_add::cli(&words(&[]), &root, "").code, 2);
 }
 
 // Files past a megabyte. At `fancy_regex`'s default limit a word-boundary pattern's search errs past a million steps, about one a
-// character: a scan for the id that skipped the error without advancing would spin, and a failed search for an anchor would put the
-// box after the GM's and the section after the close. The id is read to the end, bounded here so that the test cannot spin.
+// character: a scan for the id that skipped the error without advancing would spin. The id is read to the end, bounded here so that the test cannot spin.
 #[test]
-fn the_next_id_and_the_anchors_are_read_past_a_megabyte() {
+fn the_next_id_is_read_past_a_megabyte() {
     let (dir, d) = crate::held::inited("task-add-past-limit");
     std::fs::write(d.join("tasks.md"), "- [ ] T01 a\n").unwrap();
     let filler = "plain words of a finished section\n".repeat(40_000);
@@ -328,37 +276,27 @@ fn the_next_id_and_the_anchors_are_read_past_a_megabyte() {
         .recv_timeout(std::time::Duration::from_secs(20))
         .expect("the id's scan spun past its bound");
     assert_eq!(id.unwrap(), "T42");
-    let done = "- [x] T01 a\n".repeat(100_000);
-    assert!(
-        add_box(&format!("{done}- [ ] GM review\n"), "T02", "b", false)
-            .ends_with("- [ ] T02 b\n      research: rendering\n- [ ] GM review\n")
-    );
-    assert!(
-        add_section(&format!("{filler}## T03 - the close\n"), "T02", "x")
-            .ends_with("x\n\n## T03 - the close\n")
-    );
 }
 
 // A task filed with `PERF=1` and one with a `[perf]` title are read as performance work by the one reader the set-down guard and `make
-// task-start` share, by their line alone; a plain task is not. `PERF=1` filed as a line gets the Speed-up list too, once, and is refused
+// task-start` share, by their line alone; a plain task is not. `PERF=1` gets the Speed-up list too, once, and is refused
 // where its page cannot be read.
 #[test]
 fn perf_1_and_a_perf_title_each_file_a_task_the_reader_calls_performance_work() {
     use l7r_queue::builder_queue::perf::performance;
     let (_dir, root) = quick_repo("task-add-perf");
-    let d = root.join("specs/9001-x");
     put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
     put(&root, "specs/9001-x/plan.md", "");
     landed(&root);
     let gate = "[benefit: 1 min/day, GUESS] a faster gate";
     let unread = cli(&words(&["9001", "--performance"]), &root, gate);
-    assert_eq!(unread.code, 1, "{}", unread.stderr);
+    assert_eq!(unread.code, 2, "{}", unread.stderr);
     let page = "docs/process/question-lists/aim.md: ";
     assert!(unread.stderr.contains(page), "{}", unread.stderr);
     own_file::put_lists(&root);
     landed(&root);
     let title_of = |id: &str| {
-        let tasks = std::fs::read_to_string(d.join("tasks.md")).unwrap();
+        let tasks = listed(&root);
         let line = tasks
             .lines()
             .find(|l| l.starts_with(&format!("- [ ] {id} ")))
@@ -385,7 +323,7 @@ fn perf_1_and_a_perf_title_each_file_a_task_the_reader_calls_performance_work() 
         0
     );
     assert_eq!(cli(&words(&["9001"]), &root, "a plain task").code, 0);
-    let plan = std::fs::read_to_string(d.join("plan.md")).unwrap();
+    let plan = sections(&root);
     assert_eq!(
         title_of("T03"),
         "[perf] [benefit: 1 min/day, GUESS] a faster loop"
@@ -412,7 +350,7 @@ fn perf_1_and_a_perf_title_each_file_a_task_the_reader_calls_performance_work() 
     );
     let had = words(&["9001", "--performance", "--section", "had.md"]);
     assert_eq!(cli(&had, &root, gate).code, 0);
-    let plan = std::fs::read_to_string(d.join("plan.md")).unwrap();
+    let plan = sections(&root);
     assert_eq!(plan.matches("Questions: Speed-up").count(), 2);
 }
 
@@ -422,14 +360,13 @@ fn perf_1_and_a_perf_title_each_file_a_task_the_reader_calls_performance_work() 
 fn bugfix_1_tags_the_box_the_policy_reads_as_a_process_bugfix() {
     use l7r_queue::builder_queue::policy::bugfix;
     let (_dir, root) = quick_repo("task-add-bugfix");
-    let d = root.join("specs/9001-x");
     put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
     landed(&root);
     let fix = |title: &str| cli(&words(&["9001", "--bugfix"]), &root, title).code;
     assert_eq!(fix("the lane drops a superseded change"), 0);
     assert_eq!(fix("[bugfix] tagged by its author"), 0);
     assert_eq!(cli(&words(&["9001"]), &root, "a plain task").code, 0);
-    let tasks = std::fs::read_to_string(d.join("tasks.md")).unwrap();
+    let tasks = listed(&root);
     // each box's title after its id, in filing order (the ids are the fixture's next free ones)
     let titles: Vec<&str> = tasks
         .lines()
@@ -456,7 +393,6 @@ fn bugfix_1_tags_the_box_the_policy_reads_as_a_process_bugfix() {
 fn blocking_1_tags_the_box_the_policy_ranks_above_every_class() {
     use l7r_queue::builder_queue::policy::{blocking, bugfix};
     let (_dir, root) = quick_repo("task-add-blocking");
-    let d = root.join("specs/9001-x");
     put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
     landed(&root);
     let file = |flags: &[&str], title: &str| {
@@ -467,7 +403,7 @@ fn blocking_1_tags_the_box_the_policy_ranks_above_every_class() {
     assert_eq!(file(&["--blocking"], "the runner stops the wrong lane"), 0);
     assert_eq!(file(&["--blocking", "--bugfix"], "both classes"), 0);
     assert_eq!(file(&["--blocking"], "[blocking] tagged by its author"), 0);
-    let tasks = std::fs::read_to_string(d.join("tasks.md")).unwrap();
+    let tasks = listed(&root);
     let titles: Vec<&str> = tasks
         .lines()
         .filter_map(|l| l.strip_prefix("- [ ] "))
@@ -507,17 +443,26 @@ pub(super) fn tree(root: &std::path::Path, role: &str) -> std::path::PathBuf {
     at
 }
 
-fn bytes(root: &std::path::Path) -> (Vec<u8>, Option<Vec<u8>>) {
+// Feature 9001's tasks.md, its plan.md, and its tasks' own files by their names and texts.
+type Held = (Vec<u8>, Option<Vec<u8>>, Vec<(String, String)>);
+
+fn bytes(root: &std::path::Path) -> Held {
     let d = root.join("specs/9001-x");
+    let own = l7r_records::features::task_view::of_dir(&d);
+    let text = |f| {
+        let at = l7r_records::features::task_view::on_disk(&d, f);
+        std::fs::read_to_string(at).unwrap()
+    };
     (
         std::fs::read(d.join("tasks.md")).unwrap(),
         std::fs::read(d.join("plan.md")).ok(),
+        own.iter().map(|f| (f.id().to_owned(), text(f))).collect(),
     )
 }
 
 // [`bytes`] once the fixture's ticked T09, its box and its plan section, is archived, so that a test compares files holding no
 // finished task.
-fn archived_first(root: &std::path::Path) -> (Vec<u8>, Option<Vec<u8>>) {
+fn archived_first(root: &std::path::Path) -> Held {
     let d = root.join("specs/9001-x");
     assert_eq!(l7r_gate_plan::plan::archive_finished(&d), ["T09"]);
     assert_eq!(l7r_records::features::tasks::archive(&d).unwrap(), ["T09"]);
@@ -538,8 +483,8 @@ fn an_earlier_red_check_does_not_hide_the_line_s_own() {
     assert_eq!(bytes(&root), before);
 }
 
-// A red that was there before the line is not its fault: the finding sits below the box task-add writes, its line number shifted by
-// the box, and is the same finding once line numbers are masked - the line is kept and the red reported as already there.
+// A red that was there before the line is not its fault: the finding is in another
+// task's line, and the same finding with the filing and without it - the task is kept and the red reported as already there.
 #[test]
 fn a_red_already_there_keeps_the_line() {
     let (_dir, root) = quick_repo("task-add-quick-already");
@@ -552,9 +497,8 @@ fn a_red_already_there_keeps_the_line() {
     assert_eq!(kept.code, 0, "{}", kept.stderr);
     assert!(kept.stderr.contains("already red"), "{}", kept.stderr);
     assert!(kept.stderr.contains("cites FR-401"));
-    let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
-    assert!(tasks
-        .contains("- [ ] T10 a clean line\n      research: rendering\n- [ ] GM review (FR-401)\n"));
+    let tasks = listed(&root);
+    assert!(tasks.contains("- [ ] T10 a clean line\n      research: rendering\n"));
 }
 
 // A tree whose `make quick` cannot be listed files nothing.

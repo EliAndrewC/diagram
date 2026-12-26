@@ -6,22 +6,23 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::put;
 
-use super::super::{next_id, Insert};
+use super::super::next_id;
 use super::{archived_first, bytes, cli, common_of, landed, quick_repo, tree, words};
 use crate::held::{inited, lint, one_check};
 
-// Each filing's own text read back: its box in tasks.md and its section's heading in plan.md, by its id.
+// Each filing's own text read back: its line and its section's heading, by its id.
 pub(super) fn own_lines(root: &std::path::Path, tid: &str, title: &str) -> (usize, usize) {
-    let d = root.join("specs/9001-x");
-    let tasks = std::fs::read_to_string(d.join("tasks.md")).unwrap();
-    let plan = std::fs::read_to_string(d.join("plan.md")).unwrap_or_default();
     (
-        tasks.matches(&format!("- [ ] {tid} {title}\n")).count(),
-        plan.matches(&format!("### {tid} (")).count(),
+        super::listed(root)
+            .matches(&format!("- [ ] {tid} {title}\n"))
+            .count(),
+        super::sections(root)
+            .matches(&format!("### {tid} ("))
+            .count(),
     )
 }
 
-// The other writer of [`a_refused_line_is_withdrawn_and_another_writer_s_lines_stay`] and its red-already twin: each run of quick
+// The other writer of [`a_refused_filing_is_withdrawn_and_another_writer_s_lines_stay`] and its red-already twin: each run of quick
 // appends its own line to tasks.md and to plan.md, numbered by the run, as a session's edit landing while quick runs would.
 fn other_writer() -> impl Fn(&Path) {
     let runs = Cell::new(0);
@@ -49,18 +50,18 @@ fn appended(at: &Path, file: &str, text: &[u8]) {
     std::fs::write(&path, was).unwrap();
 }
 
-// A line quick refuses is withdrawn by taking out its own box and section, never by writing back the files as they were before it,
-// which would throw away the lines another writer added while quick ran. The other writer writes from the red check, which the run
-// without the line asks again.
+// A filing quick refuses is withdrawn by removing its own file, never by writing back the feature's files as they were before it, which
+// would throw away the lines another writer added while quick ran. The other writer writes from the red check, which the run without the
+// filing asks again.
 #[test]
-fn a_refused_line_is_withdrawn_and_another_writer_s_lines_stay() {
+fn a_refused_filing_is_withdrawn_and_another_writer_s_lines_stay() {
     let (_dir, root) = quick_repo("task-add-withdrawn-other");
     let other = other_writer();
     one_check("other", move |at| {
         other(at);
         lint(at)
     });
-    let (tasks, plan) = archived_first(&root);
+    let (tasks, plan, own) = archived_first(&root);
     let refused = cli(&words(&["9001"]), &root, "cite FR-404 bare");
     assert_eq!(refused.code, 2, "{}", refused.stderr);
     assert!(
@@ -68,26 +69,12 @@ fn a_refused_line_is_withdrawn_and_another_writer_s_lines_stay() {
         "{}",
         refused.stderr
     );
-    let d = root.join("specs/9001-x");
     let mut want_tasks = String::from_utf8(tasks).unwrap();
     want_tasks += "- another writer's line 1\n- another writer's line 2\n";
     let mut want_plan = String::from_utf8(plan.unwrap()).unwrap();
     want_plan += "## another writer's section 1\n## another writer's section 2\n";
-    assert_eq!(
-        std::fs::read_to_string(d.join("tasks.md")).unwrap(),
-        want_tasks
-    );
-    assert_eq!(
-        std::fs::read_to_string(d.join("plan.md")).unwrap(),
-        want_plan
-    );
-    // a plan.md the filing made is kept when another writer put lines in it, holding only theirs
-    std::fs::remove_file(d.join("plan.md")).unwrap();
-    assert_eq!(cli(&words(&["9001"]), &root, "FR-405 too").code, 2);
-    assert_eq!(
-        std::fs::read_to_string(d.join("plan.md")).unwrap(),
-        "## another writer's section 3\n## another writer's section 4\n"
-    );
+    let want = (want_tasks.into_bytes(), Some(want_plan.into_bytes()), own);
+    assert_eq!(bytes(&root), want);
 }
 
 // A red already there keeps the line, and no copy of the files is written back, which would throw away another writer's edit made
@@ -104,9 +91,8 @@ fn a_red_already_there_keeps_another_writer_s_lines_made_while_quick_ran() {
     assert_eq!(kept.code, 0, "{}", kept.stderr);
     assert!(kept.stderr.contains("already red"), "{}", kept.stderr);
     assert_eq!(own_lines(&root, "T10", "a clean line"), (1, 1));
-    let d = root.join("specs/9001-x");
-    let tasks = std::fs::read_to_string(d.join("tasks.md")).unwrap();
-    let plan = std::fs::read_to_string(d.join("plan.md")).unwrap();
+    let tasks = super::listed(&root);
+    let plan = super::sections(&root);
     for n in [1, 2] {
         let (line, section) = (
             format!("- another writer's line {n}\n"),
@@ -115,24 +101,6 @@ fn a_red_already_there_keeps_another_writer_s_lines_made_while_quick_ran() {
         assert!(tasks.contains(&line), "{line} lost");
         assert!(plan.contains(&section), "{section} lost");
     }
-}
-
-// A withdrawal takes out the copy nearest where the text went - another writer's edit above it moves it - and none when no copy is
-// left; a text that occurs twice loses only that one.
-#[test]
-fn a_withdrawal_takes_out_the_copy_nearest_where_it_went() {
-    let put_in = Insert {
-        at: 4,
-        text: "box\n".to_owned(),
-    };
-    assert_eq!(put_in.applied("one\ntwo\n"), "one\nbox\ntwo\n");
-    assert_eq!(put_in.withdrawn("one\nbox\ntwo\n").unwrap(), "one\ntwo\n");
-    // an edit above moved it five bytes on; a same-text line near the end is another's
-    assert_eq!(
-        put_in.withdrawn("zero\none\nbox\ntwo\nbox\n").unwrap(),
-        "zero\none\ntwo\nbox\n"
-    );
-    assert_eq!(put_in.withdrawn("one\ntwo\n"), None);
 }
 
 // The lock path of the fixture's feature: `task-add-9001-x.lock` in the git common directory.
@@ -177,50 +145,31 @@ fn a_filing_that_cannot_take_the_lock_writes_nothing() {
     assert_eq!(bytes(&root), before);
 }
 
-// A box something else took out, or a plan.md it left unreadable, while quick ran: the withdrawal cannot take its own text out of
-// it, and raises naming the file, writing nothing over it.
+// A task's file that something else edited, or removed, while quick ran: the withdrawal raises naming it, and throws no edit away.
 #[test]
-fn a_withdrawal_whose_own_text_is_gone_raises() {
+fn a_withdrawal_of_a_file_another_edited_or_removed_raises() {
     let (_dir, root) = quick_repo("task-add-own-gone");
-    one_check("gone", |at| {
-        let path = at.join("specs/9001-x/tasks.md");
-        let tasks = std::fs::read_to_string(&path).unwrap();
-        let left = tasks.lines().filter(|l| !l.starts_with("- [ ] T10 "));
-        std::fs::write(&path, left.collect::<Vec<_>>().join("\n") + "\n").unwrap();
+    let own = "specs/9001-x/tasks/F9001.T10.md";
+    one_check("edited", move |at| {
+        let text = std::fs::read_to_string(at.join(own)).unwrap();
+        std::fs::write(at.join(own), text + "another writer's line\n").unwrap();
         (1, String::new())
     });
-    let gone = cli(&words(&["9001"]), &root, "a line");
-    assert_eq!(gone.code, 1, "{}", gone.stderr);
-    assert!(
-        gone.stderr.contains("T10's box is no longer in")
-            && gone.stderr.contains("tasks.md as it was written"),
-        "{}",
-        gone.stderr
-    );
-    // the section is taken out all the same
-    assert_eq!(own_lines(&root, "T10", "a line"), (0, 0));
-    one_check("unreadable", |at| {
-        appended(at, "plan.md", &[0xff]);
-        (1, String::new())
-    });
-    let unreadable = cli(&words(&["9001"]), &root, "a line");
-    assert_eq!(unreadable.code, 1, "{}", unreadable.stderr);
-    assert!(
-        unreadable.stderr.contains("UnicodeDecodeError") && unreadable.stderr.contains("plan.md"),
-        "{}",
-        unreadable.stderr
-    );
-    // a plan.md something else removed while quick ran
-    std::fs::write(root.join("specs/9001-x/plan.md"), "").unwrap();
-    // gone at the first run, so that the run without the filing finds none to remove
-    one_check("removed", |at| {
-        let _ = std::fs::remove_file(at.join("specs/9001-x/plan.md"));
+    let edited = cli(&words(&["9001"]), &root, "a line");
+    assert_eq!(edited.code, 1, "{}", edited.stderr);
+    let why = "something else edited F9001.T10 while make quick's checks ran";
+    assert!(edited.stderr.contains(why), "{}", edited.stderr);
+    let left = std::fs::read_to_string(root.join(own)).unwrap();
+    assert!(left.ends_with("another writer's line\n"), "{left}");
+    let next = "specs/9001-x/tasks/F9001.T11.md";
+    one_check("removed", move |at| {
+        let _ = std::fs::remove_file(at.join(next));
         (1, String::new())
     });
     let removed = cli(&words(&["9001"]), &root, "a line");
     assert_eq!(removed.code, 1, "{}", removed.stderr);
     assert!(
-        removed.stderr.contains("plan.md: No such file"),
+        removed.stderr.contains("F9001.T11.md: No such file"),
         "{}",
         removed.stderr
     );
@@ -260,11 +209,11 @@ fn two_worktrees_never_take_one_id() {
     let second = cli(&words(&["9001"]), &other, "the second tree's");
     assert!(second.stdout.contains("T11 filed"), "{}", second.stdout);
     // the reservation of a filing withdrawn is given back, and one main holds counts though no file of this tree has it
-    super::super::release(&root.join("specs/9001-x"), "T11");
+    super::super::id::release(&root.join("specs/9001-x"), "T11");
     assert_eq!(next_id(&root.join("specs/9001-x")).unwrap(), "T11");
     std::fs::remove_file(common_of(&root).join(super::super::RESERVED)).unwrap();
-    crate::git(&root, &["commit", "-qam", "the first tree's filing"]);
-    crate::git(&other, &["checkout", "-q", "--", "specs"]);
+    landed(&root);
+    std::fs::remove_file(other.join("specs/9001-x/tasks/F9001.T11.md")).unwrap();
     assert_eq!(next_id(&other.join("specs/9001-x")).unwrap(), "T11");
 }
 
@@ -297,10 +246,10 @@ fn a_worktree_git_cannot_answer_for_locks_and_reserves_in_the_common_directory()
 fn a_tree_outside_git_reserves_nothing_and_an_unwritable_reservation_is_named() {
     let (_dir, root) = quick_repo("task-add-unwritable");
     let outside = l7r_gate_core::ci::fixtures::scratch("task-add-no-git");
-    assert_eq!(super::super::reserve(&outside, "T1"), Ok(()));
-    super::super::release(&outside, "T1");
+    assert_eq!(super::super::id::reserve(&outside, "T1"), Ok(()));
+    super::super::id::release(&outside, "T1");
     std::fs::create_dir_all(common_of(&root).join(super::super::RESERVED)).unwrap();
-    let refused = super::super::reserve(&root.join("specs/9001-x"), "T1").unwrap_err();
+    let refused = super::super::id::reserve(&root.join("specs/9001-x"), "T1").unwrap_err();
     assert!(refused.contains(super::super::RESERVED), "{refused}");
 }
 

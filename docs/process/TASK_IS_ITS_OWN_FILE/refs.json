@@ -219,7 +219,15 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "498 T13"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "498 T33"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "498 T36"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
@@ -1730,10 +1738,6 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.header_fields_read"
-    },
-    {
-      "file": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
-      "rule": "TASK_IS_ITS_OWN_FILE.line_still_read"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
