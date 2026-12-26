@@ -58,6 +58,10 @@
       "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.push_escape"
     },
     {
+      "file": "rust/gate/crates/land_run/src/cheap.rs",
+      "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.push_escape"
+    },
+    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/closes.rs",
       "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks"
     },
@@ -224,7 +228,8 @@
     "rust/guard/shared/records/src/features/archive/report.rs",
     "rust/guard/shared/records/src/features/archive/report/tests.rs",
     "rust/guard/shared/records/src/features/tests.rs",
-    "scripts/sync-with-main.sh"
+    "scripts/sync-with-main.sh",
+    "tests/hooks/sync-with-main-cases.land.sh"
   ],
   "names": [
     {
@@ -246,6 +251,10 @@
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
       "name": "S1181"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
+      "name": "S1343"
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
@@ -438,6 +447,10 @@
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
       "name": "S1181"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
+      "name": "S1343"
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/measurements.jsonl",
@@ -795,6 +808,10 @@
     },
     {
       "file": "scripts/sync-with-main.sh",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.push_escape"
+    },
+    {
+      "file": "tests/hooks/sync-with-main-cases.land.sh",
       "rule": "FEATURE_CLOSES_WITH_REPORT.push_escape"
     }
   ]

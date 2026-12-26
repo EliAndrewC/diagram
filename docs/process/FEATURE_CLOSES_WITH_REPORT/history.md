@@ -134,3 +134,11 @@
 - **Rejected**: the closed folder alone: a feature that finishes is moved there before the push asks, so nothing would be refused.
 - **Rejected**: the folder a feature stood in at the push's base: it asks git at every route, and lets off each later closed feature too.
 - **Reopens**: a feature numbered below 375 is reopened, or one closed since is let off.
+
+## A `CLOSE_OK` whose reason is too short is refused in words (2026-12-26, S1343)
+
+- **Weighed**: a short reason ignored, as it was, against one refused as `GATE_STAMP_OK` and `LEDGER_ROWS_OK` are at the same push.
+- **Taken**: `push_escape` refuses it at the push, which records it (`CLOSE_OK-no-reason`), and in the first
+  pass of `make land` and of a hand-in, so that it is met before the gate.
+- **Rejected**: a warning alone: the push would go on under an escape its writer believes was taken.
+- **Reopens**: a push refused for a short `CLOSE_OK` where no feature was closing.

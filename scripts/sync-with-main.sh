@@ -578,7 +578,12 @@ push_cmd() {
   # escape, as the two above) - a touched feature that reads closed carries its report and the measurements other specs
   # carried to it; a genuinely exempt case passes CLOSE_OK="<reason>", recorded
   # PROCESS: FEATURE_CLOSES_WITH_REPORT.push_escape
-  if [ -n "${CLOSE_OK:-}" ] && "$ROOT/scripts/gates/l7r-gate.sh" escape reason-ok <<<"$CLOSE_OK" >/dev/null 2>&1; then
+  if [ -n "${CLOSE_OK:-}" ]; then
+    # GUARD_EDIT_OK: S1343 - a reason under the floor is refused in words, as the two above; it was ignored without one
+    if ! "$ROOT/scripts/gates/l7r-gate.sh" escape reason-ok <<<"$CLOSE_OK" >/dev/null; then
+      guard_log sync-with-main blocked "$CLOSE_OK" CLOSE_OK-no-reason
+      die "CLOSE_OK needs a REASON, not just a value: two words and eight characters, saying why this feature closes without what closing owes"
+    fi
     guard_log sync-with-main escaped "$CLOSE_OK" close-ok
     skip+=(--skip closing)
   fi

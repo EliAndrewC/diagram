@@ -20,7 +20,7 @@ No route closes a feature without its report and the measurements other specs ca
 - `earlier_closed_exempt`: a feature that closed before the report existed is not asked: it stands in `specs/closed/features/`, its number is below 375 and
   it has no `report.md`. The folder alone lets nothing off, since a feature that closes now is moved there before the push asks.
 - `push_escape`: `CLOSE_OK="<reason>"` on the push or on `make land` skips the check there; the push records it. The reason is
-  two words or more and eight characters. The tick, `make gm-reviewed` and promotion have no escape.
+  two words or more and eight characters: both refuse a shorter one, so state it in full or leave `CLOSE_OK` out. The tick, `make gm-reviewed` and promotion have no escape.
 - `large_report_cut`: a report past 20,000 bytes is written as an index and parts under `report/`; a section past `INLINE`
   (16,384 bytes, a GUESS) moves to parts. Nothing is refused, so there is no escape.
 - `follow_up_held`: an implementation check owed (`RESEARCH_CLAIMS_CHECKED.closes_checked`) is no reason once an open standalone task

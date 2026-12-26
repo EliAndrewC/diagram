@@ -279,6 +279,7 @@ impl Land {
             stops.push(stale);
         }
         self.gate_refusals(Some(base), "", None, &mut stops)?;
+        stops.extend(self.short_close_ok());
         let pushed = self.push_refusal(d, "")?;
         if !pushed.is_empty() {
             stops.push(pushed);
@@ -381,6 +382,7 @@ impl Land {
             }
         }
         self.gate_refusals(base.as_deref(), &ticks, deferred, &mut stops)?;
+        stops.extend(self.short_close_ok());
         let pushed = self.pass_step("push-checks", || self.push_refusal(d, &ticks))?;
         if !pushed.is_empty() {
             stops.push(pushed);
@@ -531,6 +533,15 @@ impl Land {
             }
         }
         Ok(())
+    }
+
+    // The refusal of a `CLOSE_OK` whose reason is under the floor, as the push refuses it: such a one skips nothing, and unsaid it
+    // read as taken.
+    // PROCESS: FEATURE_CLOSES_WITH_REPORT.push_escape
+    fn short_close_ok(&self) -> Option<String> {
+        let given = self.root.var("CLOSE_OK");
+        let short = !given.is_empty() && !l7r_base::escape::enough(strip(&given));
+        short.then(|| "CLOSE_OK needs a REASON, not just a value: two words and eight characters, saying why this feature closes without what closing owes".to_owned())
     }
 
     // The push's own table, asked before the gate so that no row of it is first met after a whole gate run. It is one call of the

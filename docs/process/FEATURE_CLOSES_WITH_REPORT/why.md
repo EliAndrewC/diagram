@@ -41,9 +41,8 @@ below 375 was open, and every closed one below it with no report had closed befo
 `push_escape`: the escape is for the genuinely exempt, and no source names such a case, nor says why the push has an escape and the
 tick and the review have none. `make land` asks the push's rows before its gate, so it skips the same one. The reason's two words
 and eight characters are the floor `docs/process/GUARD_ESCAPE_STATES_REASON/` sets for every guard's escape, reasoned from
-examples and not measured: it shuts out a bare token and `GATE_OK: ok`, and admits `CI is down`. A reason below it skips nothing
-and is not recorded as an escape: the push and `make land` ask the check as if `CLOSE_OK` were not given, and do not say that
-the reason was too short.
+examples and not measured: it shuts out a bare token and `GATE_OK: ok`, and admits `CI is down`. A reason below it skips nothing:
+the push and `make land` refuse it and say why, since one ignored in silence reads as an escape that was taken.
 
 `large_report_cut`: a session that opens a large report whole spends its context on it. 20,000 bytes is the bar every Markdown
 file of the repository is held to, which the check `md-size` refuses past. A section is cut between its table's rows, never inside

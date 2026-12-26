@@ -549,6 +549,22 @@ fn the_push_s_table_and_the_record_gate_are_asked_in_the_first_pass() {
         .cheap_refusals(&d, &tasks(&["T1"]), NOTE, &crate::Pass::Landing, None)
         .unwrap();
     assert!(fx.log().contains("--skip ledger-owed --skip closing\n"));
+    // one under the floor skips nothing and is said, at a landing and at a hand-in, beside what the rows refuse
+    let asked = fx.log().matches("--skip closing").count();
+    for short in ["exempt", " "] {
+        fx.land.root = l7r_text::env::Rooted::with(fx.root.clone(), &[("CLOSE_OK", short)]);
+        let landing = fx
+            .land
+            .cheap_refusals(&d, &tasks(&["T1"]), NOTE, &crate::Pass::Landing, None)
+            .unwrap();
+        let hand_in = fx.land.delta_wide(&d, "HEAD").unwrap();
+        for stops in [landing, hand_in] {
+            assert_eq!(stops.len(), 3, "{stops:?}");
+            has(&stops[1], "CLOSE_OK needs a REASON");
+            has(&stops[2], "a Rust file is past the bar");
+        }
+    }
+    assert_eq!(fx.log().matches("--skip closing").count(), asked);
     // the rows left to the push are rows of its table, and only the gate's own stamp and the ledger's
     let listed =
         l7r_gate_cohort::push::checks_cli(&["--list".to_owned()], &fx.root, true, |_| None).stdout;

@@ -373,7 +373,10 @@ D=$(topology lo)
 printf '%s\n' '{"date": "2026-10-10", "check": "glyph-check", "subject": "copse", "agent": "a1", "wall": "80 s", "tokens": "244k in (199k cached) / 7.8k out"}' > "$(common "$D/main/.worktrees/c")/check-passes.jsonl"
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: a logged pass with no row -> refused" 1 $?
 expect_out "| 2026-10-10 | glyph-check | copse | ? |"
-OUT=$(LEDGER_ROWS_OK="a fixture's escape with its reason" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "the escape with a reason lands" 0 $?
+# Asserts FEATURE_CLOSES_WITH_REPORT.push_escape.
+OUT=$(LEDGER_ROWS_OK="a fixture's escape with its reason" CLOSE_OK="exempt" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: a CLOSE_OK under the reason floor -> refused, not ignored" 1 $?
+expect_out "CLOSE_OK needs a REASON"
+OUT=$(LEDGER_ROWS_OK="a fixture's escape with its reason" CLOSE_OK="its report is carried" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "both escapes with a reason land" 0 $?
 ( cd "$D/main/.worktrees/c" && printf '| 2026-10-10 | glyph-check | copse | PASS | caught nothing | nothing | - | nothing | 80 s | 244k in (199k cached) / 7.8k out |\n' >> .tooling/logs/review-ledger/2026-10.md && echo more > note.md && git add -A && git commit -qm "the row" )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: the pass with its row lands" 0 $?
 }
