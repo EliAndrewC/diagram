@@ -17,10 +17,10 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+use l7r_lane_facts::runner::holds;
 use serde_json::{json, Value};
 
 use crate::dispatch::builder::descendants_outside;
-use crate::locks::holds;
 use crate::log;
 
 // How long a wait stands before it is said, so that the short waits of ordinary work are not.

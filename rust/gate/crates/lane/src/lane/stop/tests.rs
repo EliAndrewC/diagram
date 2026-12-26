@@ -31,7 +31,9 @@ pub(crate) fn fake(common: &Path, lock: &str) {
         .status()
         .unwrap();
     let path = common.join(log::DIR).join(lock);
-    assert!(crate::locks::within(5.0, || crate::locks::holder_at(&path).is_some()));
+    assert!(crate::locks::within(5.0, || {
+        l7r_lane_facts::runner::holder_at(&path).is_some()
+    }));
 }
 
 fn last_line(s: &str) -> &str {

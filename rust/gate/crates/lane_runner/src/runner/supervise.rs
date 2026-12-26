@@ -39,11 +39,11 @@ use std::io::{Seek as _, Write as _};
 use std::path::Path;
 
 use l7r_gate_core::Reply;
+use l7r_lane_facts::runner::holder_at;
 use l7r_os::tool::flock_within;
 use serde_json::{json, Value};
 
 use super::{reply, Clock, HELD, START_WAIT_S};
-use crate::locks::holder_at;
 use crate::log;
 use crate::supervised::{lock_path, Which, GAVE_UP, RESTART};
 

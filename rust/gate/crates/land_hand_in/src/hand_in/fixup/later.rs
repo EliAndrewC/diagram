@@ -70,17 +70,11 @@ fn log_ended(at: &str) -> bool {
     })
 }
 
-// Whether `pid`, the runner that started an attempt, still runs the lane: it lives and holds the lane's lock, the pid the lock file
-// names. Another runner holding the lock, one restarted after the first was killed mid-gate, is no sign the attempt runs: no line
+// Whether `pid`, the runner that started an attempt, still runs the lane: the lock file names it and it holds the lock itself. Another runner holding the lock, one restarted after the first was killed mid-gate, is no sign the attempt runs: no line
 // of its own will ever end it.
 fn own_runner_lives(common: &Path, pid: u64) -> bool {
-    let named =
-        std::fs::read_to_string(l7r_text::names::lane_dir(common).join(runner::RUNNER_LOCK))
-            .ok()
-            .and_then(|t| t.trim().parse::<u64>().ok());
-    named == Some(pid)
-        && Path::new(&format!("/proc/{pid}")).exists()
-        && runner::runner_lives(common)
+    let lock = l7r_text::names::lane_dir(common).join(runner::RUNNER_LOCK);
+    runner::holder_at(&lock).is_some_and(|holder| u64::from(holder) == pid)
 }
 
 // The pid of the lane runner that started the gate of `r`'s last early `fixup` line: the last lane `start` line before it in the

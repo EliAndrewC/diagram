@@ -1,6 +1,6 @@
 // A runner lives while its lock is held, and only then.
 
-use super::{lock_held, runner_lives, RUNNER_LOCK};
+use super::{holder_at, holds, lock_held, runner_lives, RUNNER_LOCK};
 use l7r_os::tempdir::TempDir;
 use l7r_os::tool::flock;
 use l7r_text::names::lane_dir;
@@ -18,4 +18,26 @@ fn a_runner_lives_while_its_lock_is_held() {
     assert!(runner_lives(t.path()) && !lock_held(t.path(), "other.lock"));
     assert!(flock(&lock, "-u"));
     assert!(!runner_lives(t.path()));
+}
+
+// What it would catch: the last runner's pid, still in the file while a new runner holds the lock, read as the live one's.
+#[test]
+fn the_holder_is_the_pid_the_file_names_only_where_that_process_holds_the_lock() {
+    let t = TempDir::new("runner-holder");
+    let file = t.path().join(RUNNER_LOCK);
+    let me = std::process::id();
+    assert!(holder_at(&file).is_none() && !holds(me, &file), "no file");
+    let lock = std::fs::File::create(&file).unwrap();
+    std::fs::write(&file, format!("{me}\n")).unwrap();
+    assert_eq!(holder_at(&file), None, "a file no one holds");
+    assert!(flock(&lock, "-x"));
+    assert_eq!(holder_at(&file), Some(me));
+    for other in [
+        std::os::unix::process::parent_id().to_string(),
+        "nobody".to_owned(),
+    ] {
+        std::fs::write(&file, other).unwrap();
+        assert_eq!(holder_at(&file), None);
+    }
+    assert!(flock(&lock, "-u"));
 }

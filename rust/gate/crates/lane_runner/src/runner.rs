@@ -134,7 +134,7 @@ fn adopt_at(path: &Path, env: &dyn Fn(&str) -> Option<String>) -> Option<std::fs
     let want = std::fs::metadata(path).ok()?;
     let got = std::fs::metadata(format!("/proc/self/fd/{fd}")).ok()?;
     if (want.dev(), want.ino()) != (got.dev(), got.ino())
-        || !crate::locks::holds(std::process::id(), path)
+        || !l7r_lane_facts::runner::holds(std::process::id(), path)
     {
         return None;
     }

@@ -4,6 +4,8 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
+use l7r_lane_facts::runner::holder_at;
+
 use crate::log;
 use crate::probe::free;
 
@@ -64,56 +66,10 @@ pub fn held_at(lock: &Path) -> bool {
     std::fs::File::open(lock).is_ok_and(|f| !free(&f))
 }
 
-// The live runner's pid: the lock held, and the pid written there only where that process holds the lock itself ([`holds`]). The
-// second test is needed because a runner takes the lock before it writes its pid (writing first could overwrite a live runner's),
-// so for an instant the file still names the last runner. Read alone, it would have a stop signal that dead pid's group, which
-// another process may have by now. In that instant this is `None`.
+// The live runner's pid, only where that process holds the lock itself ([`l7r_lane_facts::runner::holder_at`]).
 #[must_use]
 pub fn holder(common: &Path) -> Option<u32> {
     holder_at(&lock_path(common))
-}
-
-// [`holder`] of the lock file `path` (the lane's, or the correctness tier's).
-#[must_use]
-pub fn holder_at(path: &Path) -> Option<u32> {
-    if !held_at(path) {
-        return None;
-    }
-    std::fs::read_to_string(path)
-        .ok()?
-        .trim()
-        .parse()
-        .ok()
-        .filter(|pid| holds(*pid, path))
-}
-
-// Whether process `pid` holds the `flock` on `lock`: one of its descriptors is that file (by device and inode) and the kernel's
-// `/proc/<pid>/fdinfo/<fd>` lists a `FLOCK` lock on it - which the kernel shows only on the open file holding the lock, never on
-// another open of the same file. A dead pid, a zombie (its descriptors closed) or a pid reused by another process holds none.
-#[must_use]
-pub fn holds(pid: u32, lock: &Path) -> bool {
-    use std::os::unix::fs::MetadataExt as _;
-    let proc = PathBuf::from(format!("/proc/{pid}"));
-    std::fs::metadata(lock).is_ok_and(|want| {
-        std::fs::read_dir(proc.join("fd"))
-            .into_iter()
-            .flatten()
-            .flatten()
-            .filter(|fd| {
-                std::fs::metadata(fd.path())
-                    .is_ok_and(|m| (m.dev(), m.ino()) == (want.dev(), want.ino()))
-            })
-            .any(|fd| {
-                std::fs::read_to_string(proc.join("fdinfo").join(fd.file_name()))
-                    .is_ok_and(|info| flocked(&info))
-            })
-    })
-}
-
-// A descriptor's `fdinfo` lists a `FLOCK` lock held on its open file.
-fn flocked(info: &str) -> bool {
-    info.lines()
-        .any(|l| l.starts_with("lock:") && l.contains("FLOCK"))
 }
 
 // The runner's command line. The stall watchdog matches it exactly

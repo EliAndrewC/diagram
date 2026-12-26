@@ -69,7 +69,7 @@ pub(super) fn stop(common: &Path, now: bool, one: Option<Which>, wait_s: f64) ->
     let mut said: Vec<String> = Vec::new();
     for w in BOTH {
         let lock = w.runner_lock(common);
-        let was = crate::locks::holder_at(&lock);
+        let was = l7r_lane_facts::runner::holder_at(&lock);
         if one.is_some_and(|o| o != w) {
             if let Some(pid) = was {
                 said.push(format!("{} left running (pid {pid})", w.said()));

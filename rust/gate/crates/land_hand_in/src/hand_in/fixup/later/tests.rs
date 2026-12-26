@@ -3,7 +3,7 @@
 use l7r_lane_facts::runner;
 use l7r_queue::builder_queue::repairs::Repair;
 
-use super::held;
+use super::{held, own_runner_lives};
 
 // Two reds appended to repair r1, one before the brief at 01:00 and one after: only the later is named; a git directory that
 // cannot hold the shown file is an error naming it.
@@ -226,5 +226,30 @@ fn a_runner_restarted_mid_gate_does_not_hold_the_fix_up_of_the_gate_it_orphaned(
     write(&[&early, &start(me)]);
     std::fs::write(&attempt, "phase: static\n").unwrap();
     assert_eq!(held(&common, &git_dir, &r, None).unwrap(), None);
+    drop(lock);
+}
+
+// What it would catch: a dead runner's pid, still in the lock file and by now another process's, taken for the attempt's own runner
+// in the instant between a new runner's taking of the lock and its writing of its pid.
+#[test]
+fn a_pid_in_the_lock_file_that_does_not_hold_the_lock_is_no_runner_of_the_attempt() {
+    let d = l7r_os::tempdir::TempDir::new("land-fixup-reused-pid");
+    let common = d.path().join("common");
+    std::fs::create_dir_all(l7r_text::names::lane_dir(&common)).unwrap();
+    let path = l7r_text::names::lane_dir(&common).join(runner::RUNNER_LOCK);
+    let lock = std::fs::File::create(&path).unwrap();
+    assert!(l7r_os::tool::flock(&lock, "-x"));
+    let mut other = std::process::Command::new("sleep")
+        .arg("30")
+        .spawn()
+        .unwrap();
+    std::fs::write(&path, other.id().to_string()).unwrap();
+    let reused = own_runner_lives(&common, u64::from(other.id()));
+    other.kill().unwrap();
+    other.wait().unwrap();
+    assert!(!reused);
+    let me = u64::from(std::process::id());
+    std::fs::write(&path, me.to_string()).unwrap();
+    assert!(own_runner_lives(&common, me) && !own_runner_lives(&common, me + 1));
     drop(lock);
 }

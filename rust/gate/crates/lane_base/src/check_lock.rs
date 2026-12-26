@@ -26,7 +26,7 @@ pub fn stop_path(common: &Path) -> PathBuf {
 // The tier's live runner's pid.
 #[must_use]
 pub fn holder(common: &Path) -> Option<u32> {
-    crate::locks::holder_at(&lock_path(common))
+    l7r_lane_facts::runner::holder_at(&lock_path(common))
 }
 
 // The tier's runner's command line: the lane's with `--tier check` after `--work`.

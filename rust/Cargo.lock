@@ -1183,6 +1183,7 @@ dependencies = [
  "l7r_gate_rustc_base",
  "l7r_gate_task_base",
  "l7r_lane",
+ "l7r_lane_facts",
  "l7r_os",
  "l7r_paths",
  "l7r_queue",

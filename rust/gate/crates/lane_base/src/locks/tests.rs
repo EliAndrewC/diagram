@@ -32,9 +32,9 @@ fn the_holder_is_the_pid_the_file_names_only_where_that_process_holds_the_lock()
     let path = lock_path(common);
     assert!(path.ends_with("l7r-lane/lane.lock"));
     assert!(stop_path(common).ends_with("l7r-lane/stop-request"));
-    // no file: free, and held by no process
+    // no file: free, and no runner's
     assert!(!held(common));
-    assert!(!holds(std::process::id(), &path));
+    assert_eq!(holder(common), None);
     let held_lock = locked(&path);
     assert!(held(common));
     assert_eq!(holder(common), Some(std::process::id()));

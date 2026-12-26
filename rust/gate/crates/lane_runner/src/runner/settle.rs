@@ -2,7 +2,9 @@
 
 use std::path::Path;
 
-use crate::locks::{held_at, holder_at, within};
+use l7r_lane_facts::runner::holder_at;
+
+use crate::locks::{held_at, within};
 
 // GUESS: how many seconds a stop waits for a runner whose lock is held but whose pid is not yet in the file. The gap is the writing
 // of a pid or an `exec`, milliseconds on an unloaded machine.

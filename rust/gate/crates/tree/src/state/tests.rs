@@ -322,11 +322,20 @@ mod lane {
         other.wait().unwrap();
         std::fs::write(&lock, "nobody\n").unwrap();
         assert!(owed_after_two_reds(&land, "b2", me));
-        // held by this run's parent, or by this run itself: the runner started it
+        // a runner that has taken the lock and not yet written its pid: the file still names the last runner, whose pid another process
+        // has by now - here this run's own parent, which holds no lock
         std::fs::write(&lock, format!("{}\n", std::os::unix::process::parent_id())).unwrap();
-        assert!(!owed_after_two_reds(&land, "b2", me));
+        assert!(owed_after_two_reds(&land, "b2", me));
+        // held by this run itself, or by the parent of the run: the runner started it
         std::fs::write(&lock, format!("{me}\n")).unwrap();
         assert!(!owed_after_two_reds(&land, "b2", me));
+        let mut run = std::process::Command::new("sleep")
+            .arg("30")
+            .spawn()
+            .unwrap();
+        assert!(!owed_after_two_reds(&land, "b2", run.id()));
+        run.kill().unwrap();
+        run.wait().unwrap();
         // started by the runner but in another tree, the coordinator's: not the lane's run
         assert!(owed_after_two_reds(&coordinator, "b2", me));
     }

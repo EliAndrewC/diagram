@@ -254,16 +254,11 @@ fn batch_open(common: &Path, batch: &str) -> bool {
     open
 }
 
-// Whether `me` was started by the lane's runner: the lane's lock is held, and the pid in its file is `me` or an ancestor of it, found
-// through `/proc/<pid>/stat`. The pid is trusted only while the lock is held.
+// Whether `me` was started by the lane's runner: the pid in the lane's lock file is `me` or an ancestor of it, found through
+// `/proc/<pid>/stat`. The pid is trusted only where that process holds the lock itself.
 fn runner_started(common: &Path, me: u32) -> bool {
-    let lock = common.join("l7r-lane/lane.lock");
-    // the probe shared with the guards
-    let held = l7r_lane_facts::runner::runner_lives(common);
-    let holder = std::fs::read_to_string(&lock)
-        .ok()
-        .and_then(|t| t.trim().parse::<u32>().ok());
-    let Some(holder) = holder.filter(|_| held) else {
+    use l7r_lane_facts::runner::{holder_at, RUNNER_LOCK};
+    let Some(holder) = holder_at(&l7r_text::names::lane_dir(common).join(RUNNER_LOCK)) else {
         return false;
     };
     let mut pid = me;

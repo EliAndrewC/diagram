@@ -1,7 +1,7 @@
 // What a reader below the lane asks of its runner: whether one lives, by the lock it holds, and which `stop` lines of its log hold a
 // change and not the batch.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use l7r_os::tool::flock;
 use l7r_text::names::lane_dir;
@@ -25,6 +25,49 @@ pub fn lock_held(common: &Path, name: &str) -> bool {
         let _ = free && flock(&f, "-u");
         !free
     })
+}
+
+// The live runner's pid that the lock file `path` (the lane's, or the correctness tier's) names: only where that process holds the
+// lock itself ([`holds`]). The lock being held is not enough, because a runner takes the lock before it writes its pid (writing first
+// could overwrite a live runner's), so for an instant the file still names the last runner. Read alone, it would have a stop signal
+// that dead pid's group, or take another process that has the pid by now for the runner. In that instant this is `None`.
+#[must_use]
+pub fn holder_at(path: &Path) -> Option<u32> {
+    std::fs::read_to_string(path)
+        .ok()?
+        .trim()
+        .parse()
+        .ok()
+        .filter(|pid| holds(*pid, path))
+}
+
+// Whether process `pid` holds the `flock` on `lock`: one of its descriptors is that file (by device and inode) and the kernel's
+// `/proc/<pid>/fdinfo/<fd>` lists a `FLOCK` lock on it - which the kernel shows only on the open file holding the lock, never on
+// another open of the same file. A dead pid, a zombie (its descriptors closed) or a pid reused by another process holds none.
+#[must_use]
+pub fn holds(pid: u32, lock: &Path) -> bool {
+    use std::os::unix::fs::MetadataExt as _;
+    let proc = PathBuf::from(format!("/proc/{pid}"));
+    std::fs::metadata(lock).is_ok_and(|want| {
+        std::fs::read_dir(proc.join("fd"))
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter(|fd| {
+                std::fs::metadata(fd.path())
+                    .is_ok_and(|m| (m.dev(), m.ino()) == (want.dev(), want.ino()))
+            })
+            .any(|fd| {
+                std::fs::read_to_string(proc.join("fdinfo").join(fd.file_name()))
+                    .is_ok_and(|info| flocked(&info))
+            })
+    })
+}
+
+// A descriptor's `fdinfo` lists a `FLOCK` lock held on its open file.
+fn flocked(info: &str) -> bool {
+    info.lines()
+        .any(|l| l.starts_with("lock:") && l.contains("FLOCK"))
 }
 
 // The `stop` line's field, `true`, that marks a stop which holds a change and not its batch: a change of a snapshot batch that the round
