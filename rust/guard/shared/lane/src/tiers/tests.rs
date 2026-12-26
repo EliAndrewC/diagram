@@ -56,7 +56,6 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             "origin",
             "rust-changed lint-changed hooks-changed",
             "0",
-            "full",
             "0",
             "develop-to-main",
             "4",
@@ -265,11 +264,11 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
     let knobs = Knobs::of(t.path()).unwrap().names().count();
     assert_eq!(lines.len(), 1 + 2 * knobs);
     assert_eq!(
-        lines[13],
+        lines[11],
         "  review-tier        develop-to-main        (default)"
     );
     assert_eq!(
-        lines[21],
+        lines[19],
         "  builder-reuse      fresh                  (default)"
     );
     assert_eq!(
