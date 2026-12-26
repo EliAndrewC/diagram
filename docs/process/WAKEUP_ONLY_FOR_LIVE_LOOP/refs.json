@@ -35,6 +35,10 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/wakeup_hooks.rs",
+      "citation": "// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.reminder_never_named"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/wakeup_hooks.rs",
       "citation": "// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.stale_blocks_turn_end"
     },
     {
@@ -70,6 +74,10 @@
     "tests/hooks/test-wakeup-hooks.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/WAKEUP_ONLY_FOR_LIVE_LOOP/history.md",
+      "name": "S1438"
+    },
     {
       "file": "docs/process/WAKEUP_ONLY_FOR_LIVE_LOOP/history.md",
       "name": "263 T03"
@@ -113,6 +121,10 @@
     {
       "file": "docs/process/WAKEUP_ONLY_FOR_LIVE_LOOP/ident.json",
       "name": "tests/hooks/test-wakeup-hooks.sh"
+    },
+    {
+      "file": "docs/process/WAKEUP_ONLY_FOR_LIVE_LOOP/ident.json",
+      "name": "S1438"
     }
   ],
   "rules": [

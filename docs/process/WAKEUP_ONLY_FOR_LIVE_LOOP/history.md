@@ -69,3 +69,14 @@
 - **Measurements**:
   - `measurements/results/2026-12-24T20-55-00Z`: 304 refusals from 2026-11-24 to 2026-12-23, all `unreadable` and none naming a session,
     300 of them on 2026-12-07; no refusal of a call outside a loop and no turn end held.
+
+## 2026-12-26: a refused call's prompt is no wakeup (S1438)
+
+- **Weighed**: the fault 526 T56 filed: the guard kept a `ScheduleWakeup` prompt when the call was made, before its result said whether
+  it ran. The same was true of the two loop events, the `loop` skill and `stop: true`.
+- **Taken**: `reminder_never_named` stands as decided, and the code now keeps it: a call counts once its result is no error. In
+  `live_loop_read` a refused skill call starts no loop and a refused stop ends none. What an older guard kept of a transcript is not
+  taken, since it holds refused prompts.
+- **Rejected**: dropping the prompt when a refusal follows: an earlier call that ran in the same words would be forgotten with it.
+- **Reopens**: a session refused a `ScheduleWakeup` sets the same fallback through `CronCreate`, unasked by the GM, and it stays
+  pending after its work landed.

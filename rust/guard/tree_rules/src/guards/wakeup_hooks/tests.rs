@@ -10,7 +10,7 @@ const WAKE: &str = "Continue feature 262.";
 const LOOP: &str = "/loop check the deploy";
 
 fn tool(name: &str, input: &Value) -> Value {
-    json!({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": name, "input": input}]}})
+    json!({"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "toolu_1", "name": name, "input": input}]}})
 }
 
 fn loop_command() -> Value {
@@ -21,12 +21,30 @@ fn wake(prompt: &str) -> Value {
     tool("ScheduleWakeup", &json!({"prompt": prompt}))
 }
 
+// The result of the call `tool` makes: that it ran, or a guard's refusal, which the harness writes as an error.
+fn result(refused: bool) -> Value {
+    json!({"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "toolu_1", "is_error": refused, "content": "said"}]}})
+}
+
+// A row as the transcript's ended lines, a call followed by the result that says it ran.
+fn ran(row: &Value) -> String {
+    if row["message"]["content"][0]["type"] == "tool_use" {
+        format!("{row}\n{}\n", result(false))
+    } else {
+        format!("{row}\n")
+    }
+}
+
+fn append(tr: &str, text: &str) {
+    let mut f = std::fs::OpenOptions::new().append(true).open(tr).unwrap();
+    std::io::Write::write_all(&mut f, text.as_bytes()).unwrap();
+}
+
 fn transcript(tag: &str, rows: &[Value]) -> l7r_os::tempdir::Held<String> {
     l7r_os::log::quiet();
     let dir = l7r_os::tempdir::TempDir::new(&format!("guard-wakeup-{tag}"));
     let path = dir.join("transcript.jsonl");
-    let lines: Vec<String> = rows.iter().map(ToString::to_string).collect();
-    std::fs::write(&path, lines.join("\n") + "\n").unwrap();
+    std::fs::write(&path, rows.iter().map(ran).collect::<String>()).unwrap();
     let held = path.to_string_lossy().into_owned();
     dir.hold(held)
 }
@@ -207,17 +225,15 @@ fn a_turn_end_reads_only_what_the_transcript_gained() {
     let before = bytes();
     assert!(refused(&turn_end(&tr, &crons), "CronDelete e1f0"));
     assert_eq!(bytes() - before, 0);
-    let more = wake("Later.").to_string() + "\n";
-    let mut f = std::fs::OpenOptions::new().append(true).open(&*tr).unwrap();
-    std::io::Write::write_all(&mut f, more.as_bytes()).unwrap();
+    let more = ran(&wake("Later."));
+    append(&tr, &more);
     let got = turn_end(&tr, &crons);
     assert!(refused(&got, "CronDelete a2b3") && refused(&got, "CronDelete e1f0"));
     assert_eq!(bytes() - before, more.len());
     // a loop started since makes its own wakeup no stale one; a transcript replaced by a shorter one is read again from its start
-    let looping = loop_command().to_string() + "\n" + &wake(LOOP).to_string() + "\n";
-    std::io::Write::write_all(&mut f, looping.as_bytes()).unwrap();
+    append(&tr, &(ran(&loop_command()) + &ran(&wake(LOOP))));
     assert!(turn_end(&tr, &json!([cron("c4d5", LOOP)])).is_empty());
-    std::fs::write(&*tr, wake(LOOP).to_string() + "\n").unwrap();
+    std::fs::write(&*tr, ran(&wake(LOOP))).unwrap();
     assert!(refused(
         &turn_end(&tr, &json!([cron("c4d5", LOOP)])),
         "CronDelete c4d5"
@@ -231,16 +247,68 @@ fn an_unended_line_is_read_unkept_and_another_inode_read_whole() {
     // Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.turn_end_reads_gain.
     let tr = transcript("unended", &[]);
     let crons = json!([cron("e1f0", WAKE), cron("a2b3", "Later.")]);
-    std::fs::write(&*tr, wake(WAKE).to_string()).unwrap();
+    let text = ran(&wake(WAKE));
+    let (called, unended) = text.trim_end().split_once('\n').unwrap();
+    std::fs::write(&*tr, format!("{called}\n{unended}")).unwrap();
     assert!(refused(&turn_end(&tr, &crons), "CronDelete e1f0"));
     let bytes = || super::BYTES.with(std::cell::Cell::get);
     let before = bytes();
     assert!(refused(&turn_end(&tr, &crons), "CronDelete e1f0"));
-    assert_eq!(bytes() - before, wake(WAKE).to_string().len());
+    assert_eq!(bytes() - before, unended.len());
     let other = format!("{}.new", &*tr);
-    let longer = wake("Later.").to_string() + "\n" + &wake("Later.").to_string() + "\n";
+    let longer = ran(&wake("Later.")).repeat(2);
     std::fs::write(&other, longer).unwrap();
     std::fs::rename(&other, &*tr).unwrap();
     let got = turn_end(&tr, &crons);
     assert!(refused(&got, "CronDelete a2b3") && !refused(&got, "e1f0"));
+}
+
+// A refused call set no wakeup, so a `CronCreate` reminder in its words holds no turn end, whether the refusal is read with the call
+// or by a later read; the same words in a call that ran are a wakeup.
+#[test]
+fn a_refused_calls_prompt_is_no_wakeup() {
+    // Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.reminder_never_named.
+    // Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.turn_end_reads_gain.
+    let crons = json!([cron("rem", WAKE)]);
+    let tr = transcript("refused", &[]);
+    append(&tr, &format!("{}\n{}\n", wake(WAKE), result(true)));
+    assert!(turn_end(&tr, &crons).is_empty());
+    append(&tr, &format!("{}\n", wake(WAKE)));
+    assert!(turn_end(&tr, &crons).is_empty());
+    append(&tr, &format!("{}\n", result(true)));
+    assert!(turn_end(&tr, &crons).is_empty());
+    append(&tr, &format!("{}\n", wake(WAKE)));
+    assert!(turn_end(&tr, &crons).is_empty());
+    append(&tr, &format!("{}\n", result(false)));
+    assert!(refused(&turn_end(&tr, &crons), "CronDelete rem"));
+}
+
+// A refused skill call starts no loop, and a refused stop ends none.
+#[test]
+fn a_refused_call_changes_no_loop() {
+    // Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.live_loop_read.
+    let tr = transcript("refused-loop", &[]);
+    let skill = tool("Skill", &json!({"skill": "loop"}));
+    append(&tr, &format!("{skill}\n{}\n", result(true)));
+    let own = json!({"prompt": LOOP});
+    assert!(refused(&call(&tr, &own), "outside /loop"));
+    let stop = tool("ScheduleWakeup", &json!({"stop": true}));
+    append(&tr, &(ran(&skill) + &format!("{stop}\n{}\n", result(true))));
+    assert!(call(&tr, &own).is_empty());
+}
+
+// What an older guard kept of a transcript counted a refused call's prompt, so it is not taken: the transcript is read from its start.
+#[test]
+fn a_record_that_counted_refused_calls_is_read_again() {
+    // Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.reminder_never_named.
+    let tr = transcript("older", &[]);
+    append(&tr, &format!("{}\n{}\n", wake(WAKE), result(true)));
+    let crons = json!([cron("rem", WAKE)]);
+    assert!(turn_end(&tr, &crons).is_empty());
+    let keep = super::kept_path(&tr);
+    let mut kept: Value = serde_json::from_str(&std::fs::read_to_string(&keep).unwrap()).unwrap();
+    kept["prompts"] = json!([WAKE]);
+    kept.as_object_mut().unwrap().remove("waiting");
+    std::fs::write(&keep, kept.to_string()).unwrap();
+    assert!(turn_end(&tr, &crons).is_empty());
 }

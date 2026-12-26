@@ -26,9 +26,8 @@ holds the turn end for one that came to exist some other way: before the guard, 
   a cron's id, schedule, recurrence and prompt, and not the tool that made it. A session that goes on in the background has a transcript
   of its own, and that one is read; a wakeup set in another transcript is therefore not recognized.
 - `reminder_never_named`: a reminder is the GM's own request. Its prompt matches no `ScheduleWakeup` call, which is what keeps it out.
-  The code falls short in one case: it takes the prompt of every `ScheduleWakeup` call, a refused one too, so a reminder made by
-  `CronCreate` with the words of a call the guard had just refused is named as a wakeup and holds every turn end. Until that is mended,
-  give the reminder other words.
+  Only a call whose result is no error counts: a refused one set no wakeup, and its refusal sends the session to `CronCreate`, where
+  the same words are a reminder.
 - `turn_end_reads_gain`: the transcript of a long session runs to hundreds of megabytes, and read whole it held the turn end for
   seconds. Only a pending cron can be a stale wakeup, so with none there is nothing to read; and a transcript only grows, so what its
   ended lines said is kept, with the place they end, in `wakeup-seen/` of the guard log's directory. A transcript that is another file, or shorter than

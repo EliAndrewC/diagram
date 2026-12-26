@@ -11,7 +11,7 @@ use std::fs::File;
 use std::io::{self, BufRead, BufReader, Seek, SeekFrom};
 use std::os::unix::fs::MetadataExt;
 
-use serde_json::Value;
+use serde_json::{Map, Value};
 
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
@@ -28,11 +28,13 @@ pub const GUARD: Guard = Guard {
 
 const SENTINEL: &str = "<<autonomous-loop-dynamic>>";
 
-// What the transcript says: every `ScheduleWakeup` prompt, and whether a loop is live.
+// What the transcript says: the prompt of every `ScheduleWakeup` that ran, whether a loop is live, and the calls that can change
+// either and have no result yet, by their id.
 #[derive(Default)]
 struct Seen {
     prompts: HashSet<String>,
     live: bool,
+    waiting: Map<String, Value>,
 }
 
 // A loop's own wakeup: its prompt is the loop input prefixed with `/loop `, or the autonomous sentinel.
@@ -46,14 +48,29 @@ fn set(v: Option<&Value>) -> bool {
     v.is_some_and(|x| !x.is_null() && *x != Value::Bool(false))
 }
 
-// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.live_loop_read
+// A call counts only once its result says it ran: a refused `ScheduleWakeup` set no wakeup, and its refusal sends the session to
+// `CronCreate`, where the same words are a reminder. A refused stop ends no loop, and a refused skill starts none.
+// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.reminder_never_named
 fn absorb_block(b: &Value, seen: &mut Seen) {
-    if field(b, "type") != "tool_use" {
-        return;
+    match (field(b, "type"), field(b, "name")) {
+        ("tool_use", "ScheduleWakeup" | "Skill") => {
+            seen.waiting.insert(field(b, "id").to_owned(), b.clone());
+        }
+        ("tool_result", _) => {
+            let call = seen.waiting.remove(field(b, "tool_use_id"));
+            if let Some(call) = call.filter(|_| !set(b.get("is_error"))) {
+                absorb_ran(&call, seen);
+            }
+        }
+        _ => {}
     }
+}
+
+// PROCESS: WAKEUP_ONLY_FOR_LIVE_LOOP.live_loop_read
+fn absorb_ran(call: &Value, seen: &mut Seen) {
     let null = Value::Null;
-    let inp = b.get("input").unwrap_or(&null);
-    match field(b, "name") {
+    let inp = call.get("input").unwrap_or(&null);
+    match field(call, "name") {
         "ScheduleWakeup" if set(inp.get("stop")) => seen.live = false,
         "ScheduleWakeup" if !field(inp, "prompt").is_empty() => {
             seen.prompts.insert(field(inp, "prompt").to_owned());
@@ -140,9 +157,10 @@ fn read(path: &str) -> io::Result<Seen> {
     Ok(seen)
 }
 
-// One transcript line taken into `seen`: only a line that can name a wakeup or a loop is parsed.
+// One transcript line taken into `seen`: only a line that can name a wakeup or a loop, or the result of a waiting call, is parsed.
 fn absorb_line(line: &str, seen: &mut Seen) -> io::Result<()> {
-    if !line.contains("/loop") && !line.contains("ScheduleWakeup") && !line.contains("\"loop\"") {
+    let names = ["/loop", "ScheduleWakeup", "\"loop\""];
+    if !names.iter().any(|n| line.contains(n)) && !seen.waiting.keys().any(|id| line.contains(id)) {
         return Ok(());
     }
     match serde_json::from_str::<Value>(line) {
@@ -162,7 +180,7 @@ fn kept_path(path: &str) -> std::path::PathBuf {
 }
 
 // What was kept of the transcript at `path` (its inode `ino`): what its ended lines said and the offset they end at, or None where
-// none was kept for this file.
+// none was kept for this file. A record with no `waiting` was kept when a refused call's prompt counted, so it is not taken.
 fn load(keep: &std::path::Path, path: &str, ino: u64) -> Option<(Seen, u64)> {
     let v: Value = serde_json::from_str(&std::fs::read_to_string(keep).ok()?).ok()?;
     if field(&v, "path") != path || v.get("ino").and_then(Value::as_u64) != Some(ino) {
@@ -177,6 +195,7 @@ fn load(keep: &std::path::Path, path: &str, ino: u64) -> Option<(Seen, u64)> {
             .map(str::to_owned)
             .collect(),
         live: v.get("live")?.as_bool()?,
+        waiting: v.get("waiting")?.as_object()?.clone(),
     };
     Some((seen, v.get("offset")?.as_u64()?))
 }
@@ -185,7 +204,7 @@ fn load(keep: &std::path::Path, path: &str, ino: u64) -> Option<(Seen, u64)> {
 fn save(keep: &std::path::Path, path: &str, ino: u64, offset: u64, seen: &Seen) {
     let mut prompts: Vec<&String> = seen.prompts.iter().collect();
     prompts.sort();
-    let text = serde_json::json!({"path": path, "ino": ino, "offset": offset, "live": seen.live, "prompts": prompts});
+    let text = serde_json::json!({"path": path, "ino": ino, "offset": offset, "live": seen.live, "prompts": prompts, "waiting": seen.waiting});
     let Some(dir) = keep.parent() else { return };
     let _ = std::fs::create_dir_all(dir);
     let _ = l7r_os::file_swap::put(keep, text.to_string().as_bytes());

@@ -21,9 +21,10 @@ WAKE_PROMPT="Continue feature 262: integrate the prose fixes."
 REMINDER_PROMPT="Remind the GM to look at the Ochiba page."
 LOOP_PROMPT="/loop check the deploy"
 
-transcript() { # transcript <file> <events...> -> a JSONL transcript; events: loopcmd | loopskill | stop | wake:<prompt> | reminder
+transcript() { # transcript <file> <events...> -> a JSONL transcript; events: loopcmd | loopskill | stop | wake:<prompt> | refused:<prompt> | reminder
   local path=$1 e; shift
-  tool() { jq -nc --arg n "$1" --argjson i "$2" '{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "name": $n, "input": $i}]}}'; }
+  tool() { jq -nc --arg n "$1" --argjson i "$2" '{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_1", "name": $n, "input": $i}]}}'
+    jq -nc --argjson e "${3:-false}" '{"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "toolu_1", "is_error": $e, "content": "said"}]}}'; }
   { jq -nc '{"type": "user", "message": {"role": "user", "content": "please build the thing"}}'
     for e in "$@"; do
       case "$e" in
@@ -31,6 +32,7 @@ transcript() { # transcript <file> <events...> -> a JSONL transcript; events: lo
         loopskill) tool Skill '{"skill": "loop", "args": "check the deploy"}' ;;
         stop) tool ScheduleWakeup '{"stop": true}' ;;
         wake:*) tool ScheduleWakeup "$(jq -nc --arg p "${e#wake:}" '{"delaySeconds": 1500, "reason": "r", "prompt": $p}')" ;;
+        refused:*) tool ScheduleWakeup "$(jq -nc --arg p "${e#refused:}" '{"delaySeconds": 1500, "reason": "r", "prompt": $p}')" true ;;
         reminder) tool CronCreate '{"cron": "17 9 24 12 *", "prompt": "Remind the GM to look at the Ochiba page.", "recurring": false}' ;;
       esac
     done
@@ -52,6 +54,7 @@ transcript "$T/plain.jsonl" "wake:$WAKE_PROMPT" reminder
 transcript "$T/live.jsonl" loopcmd "wake:$LOOP_PROMPT"
 transcript "$T/liveskill.jsonl" loopskill "wake:$LOOP_PROMPT"
 transcript "$T/stopped.jsonl" loopcmd "wake:$LOOP_PROMPT" stop "wake:$WAKE_PROMPT"
+transcript "$T/refused.jsonl" "refused:$REMINDER_PROMPT" reminder
 transcript "$T/none.jsonl"
 
 echo "1. layer 1 - a ScheduleWakeup outside a live /loop is refused before it exists"
@@ -102,6 +105,8 @@ stop_call s2 "$T/plain.jsonl" "[$(cron 43582eac "$WAKE_PROMPT")]"; rc=$?
 [ "$rc" -eq 2 ] && ok "...and at EVERY turn end while it stays pending - no once-only valve" || no "the second turn end let it through" "(rc=$rc)"
 stop_call s3 "$T/plain.jsonl" "[$(cron 106428e0 "$REMINDER_PROMPT")]"; rc=$?
 [ "$rc" -eq 0 ] && ok "a CronCreate reminder never blocks" || no "a reminder the GM asked for was blocked" "(rc=$rc)"
+stop_call s9 "$T/refused.jsonl" "[$(cron 106428e0 "$REMINDER_PROMPT")]"; rc=$?
+[ "$rc" -eq 0 ] && ok "...nor one in the words of a ScheduleWakeup call that was refused" || no "a reminder was taken for the refused call's wakeup" "(rc=$rc)"
 stop_call s4 "$T/plain.jsonl" "[$(cron 106428e0 "$REMINDER_PROMPT"),$(cron e1f0ebb6 "$WAKE_PROMPT")]"; rc=$?
 [ "$rc" -eq 2 ] && grep -q "CronDelete e1f0ebb6" "$HOOK_ERR" && ! grep -q "106428e0" "$HOOK_ERR" && ok "with both pending, only the wakeup is named" || no "the mixed case named the wrong cron" "(rc=$rc)"
 stop_call s5 "$T/live.jsonl" "[$(cron 0ec9c84c "$LOOP_PROMPT")]"; rc=$?
