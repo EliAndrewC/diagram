@@ -54,14 +54,10 @@ fn a_chain_behind_queued_work_is_queued_whole_and_one_behind_a_held_task_is_not(
     list(&clone, &all, &["462 T10", "462 T01"]);
     assert_eq!(now(&clone), ["462 T40"]);
     // So is every one behind a task whose own line waits until a time still ahead, and none once it has come
-    let tasks = clone.join("specs/open/features/462-efficiency-backlog/tasks.md");
-    let text = std::fs::read_to_string(&tasks).unwrap();
+    let tasks = clone.join("specs/open/features/462-efficiency-backlog");
     list(&clone, &["462 T01", "462 T02"], &[]);
     for (time, queued) in [("2999-01-01T00:00Z", 0), ("2026-01-01T00:00Z", 2)] {
-        put(
-            &tasks,
-            &text.replace("T01 first", &format!("T01 (waits: {time}) first")),
-        );
+        l7r_os::testkit::tasks::add(&tasks, format!("- [ ] T01 (waits: {time}) first\n"));
         assert_eq!(now(&clone).len(), queued, "{time}");
     }
 }
@@ -155,11 +151,11 @@ fn work_handed_in_is_queued_no_more_and_clears_a_wait_with_its_rests() {
 #[test]
 fn a_feature_staging_alone_holds_is_read_there() {
     let (_dir, clone) = handed_in("queued-staged", "- [ ] T01 one\n", &[]);
-    put(
-        &clone.join("specs/open/features/9002-new/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/9002-new"),
         "- [ ] T01 new\n- [ ] T02 after T01\n",
     );
-    git(&clone, &["add", "specs/open/features/9002-new/tasks.md"]);
+    git(&clone, &["add", "specs/open/features/9002-new"]);
     commit(&clone, "9002 filed onto staging");
     git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
     std::fs::remove_dir_all(clone.join("specs/open/features/9002-new")).unwrap();

@@ -663,7 +663,7 @@ fn a_gm_held_task_whose_waits_landed_is_named_once() {
             .concat()
             + "- [x] T42 lists\n"
     };
-    std::fs::write(d.join("specs/open/features/432-x/tasks.md"), tasks("T43")).unwrap();
+    l7r_os::testkit::tasks::put(&d.join("specs/open/features/432-x"), tasks("T43"));
     let q = json!({"kind": "question", "status": "kept", "question": "the lists are ready for his review (432 T43, 432 T44)"});
     std::fs::write(
         d.join("specs/open/features/432-x/gm-review.jsonl"),
@@ -678,11 +678,7 @@ fn a_gm_held_task_whose_waits_landed_is_named_once() {
     assert!(listed && command, "{got:?}");
     assert!(stop_with(&input, &d).is_empty());
     // a second task ready: named by the final message, it is told without a refusal
-    std::fs::write(
-        d.join("specs/open/features/432-x/tasks.md"),
-        tasks("T43 T44"),
-    )
-    .unwrap();
+    l7r_os::testkit::tasks::put(&d.join("specs/open/features/432-x"), tasks("T43 T44"));
     let named =
         json!({"session_id": "t", "last_assistant_message": "432 T44 is yours now", "cwd": d});
     assert!(stop_with(&named, &d).is_empty());
@@ -734,7 +730,7 @@ fn a_gm_held_task_is_read_in_the_coordinator_s_tree() {
     let mut answered = open.clone();
     answered["reviewed"] = json!("2026-12-22");
     let ask = |at: &Path, row: &serde_json::Value| {
-        std::fs::write(at.join("specs/open/features/432-x/tasks.md"), task).unwrap();
+        l7r_os::testkit::tasks::put(&at.join("specs/open/features/432-x"), task);
         std::fs::write(
             at.join("specs/open/features/432-x/gm-review.jsonl"),
             format!("{row}\n"),

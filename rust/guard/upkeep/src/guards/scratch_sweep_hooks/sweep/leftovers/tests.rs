@@ -447,7 +447,7 @@ fn another_feature_s_start_holds_the_number_while_its_task_is_open_whatever_its_
         ("451-time", "- [ ] T170 ours\n"),
     ] {
         std::fs::create_dir_all(specs.join(dir)).unwrap();
-        std::fs::write(specs.join(dir).join("tasks.md"), text).unwrap();
+        l7r_os::testkit::tasks::put(&specs.join(dir), text);
     }
     let starts = git.join("task-starts.jsonl");
     std::fs::write(
@@ -480,29 +480,24 @@ fn every_open_number_of_another_feature_holds_whether_started_or_not() {
     let git = base.join("clone/.git");
     std::fs::create_dir_all(&git).unwrap();
     let specs = base.join("clone/specs/open/features");
-    for (dir, file, text) in [
-        // 451: its moved boxes ticked in tasks-done.md, one open of its own
+    for (dir, text) in [
+        // 451: its moved tasks ticked, one open of its own
         (
             "451-time",
-            "tasks-done.md",
-            "- [x] T22 Withdrawn 2026-11-27: moved to 462 as 451 T22\n- [x] T40 landed\n",
+            "- [x] T22 Withdrawn 2026-11-27: moved to 462 as 451 T22\n- [x] T40 landed\n- [ ] T537 open\n",
         ),
-        ("451-time", "tasks.md", "- [ ] T537 open\n"),
         // 462: a moved task keeps its 451 id, open here
         (
             "462-backlog",
-            "tasks.md",
             "- [ ] T22 (451 T22) moved\n- [X] T23 done\n",
         ),
-        // 461: open, never started; an old feature's bold zero-padded id; a box with no id
+        // 461: open, never started; an old feature's bold zero-padded id, a line; a box with no id
         (
             "461-lane",
-            "tasks.md",
-            "- [ ] T50 open\n  - [ ] **T007** old form\n- [ ] GM review\n- [x] T60 done\n",
+            "  - [ ] **T007** old form\n- [ ] GM review\n- [ ] T50 open\n- [x] T60 done\n",
         ),
     ] {
-        std::fs::create_dir_all(specs.join(dir)).unwrap();
-        std::fs::write(specs.join(dir).join(file), text).unwrap();
+        l7r_os::testkit::tasks::put(&specs.join(dir), text);
     }
     // no start at all: task-starts.jsonl holds nothing
     let starts = git.join("task-starts.jsonl");
@@ -657,7 +652,7 @@ fn in_the_develop_branch_layout_the_open_boxes_are_the_coordinator_s() {
     ] {
         let dir = tree.join("specs/open/features/417-seeds");
         std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(dir.join("tasks.md"), text).unwrap();
+        l7r_os::testkit::tasks::put(&dir, text);
     }
     let starts = git.join("task-starts.jsonl");
     std::fs::write(&starts, "").unwrap();
@@ -681,7 +676,7 @@ fn an_open_number_of_a_moved_feature_holds() {
         ("451-time", "- [ ] T170 ours\n"),
     ] {
         std::fs::create_dir_all(homes.join(dir)).unwrap();
-        std::fs::write(homes.join(dir).join("tasks.md"), text).unwrap();
+        l7r_os::testkit::tasks::put(&homes.join(dir), text);
     }
     let starts = git.join("task-starts.jsonl");
     let start = r#"{"feature": "417-seeds", "task": "T164", "utc": "2000-01-01T00:00:00Z"}"#;

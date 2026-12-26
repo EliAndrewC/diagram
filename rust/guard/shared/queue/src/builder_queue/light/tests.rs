@@ -45,11 +45,7 @@ fn a_bundle_is_light_where_every_task_is_and_none_was_turned_back() {
     let spec = dir.join("specs/open/features/497-x");
     std::fs::create_dir_all(&common).unwrap();
     std::fs::create_dir_all(&spec).unwrap();
-    std::fs::write(
-        spec.join("tasks.md"),
-        "# Tasks\n\n- [ ] T1 [kind: docs/tooling] a\n- [ ] T2 [kind: docs/tooling] b\n- [ ] T3 [kind: local/tooling] c\n",
-    )
-    .unwrap();
+    l7r_os::testkit::tasks::put(&spec, "# Tasks\n\n- [ ] T1 [kind: docs/tooling] a\n- [ ] T2 [kind: docs/tooling] b\n- [ ] T3 [kind: local/tooling] c\n");
     let read = || Lights::new(dir.path(), &common);
     assert!(read().takes("497", &ids(&["T1", "T2"])));
     // at a light count of 0 no task is light
@@ -83,7 +79,7 @@ fn a_task_moved_since_it_was_turned_back_is_no_light_builder_s() {
     std::fs::create_dir_all(&common).unwrap();
     std::fs::create_dir_all(&spec).unwrap();
     let lines = "# Tasks\n\n- [ ] T1 [kind: docs/tooling] a\n- [ ] T2 [kind: docs/tooling] b\n- [ ] T3 [kind: docs/tooling] c\n";
-    std::fs::write(spec.join("tasks.md"), lines).unwrap();
+    l7r_os::testkit::tasks::put(&spec, lines);
     std::fs::write(
         dir.join("specs/task-map.tsv"),
         "497 T1\t497 T2\t2026-12-25\n",
@@ -106,7 +102,7 @@ fn a_conversion_is_told_by_its_procedure_tag_at_any_count() {
     crate::testkit::no_repository(dir.path());
     let spec = dir.path().join("specs/open/features/9001-x");
     std::fs::create_dir_all(&spec).unwrap();
-    std::fs::write(spec.join("tasks.md"), "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n- [ ] T02 [kind: docs/tooling] [procedure: process-decision-conversion] convert `X`\n- [ ] T03 [procedure: close-out] the close-out of 9001 T02\n").unwrap();
+    l7r_os::testkit::tasks::put(&spec, "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n- [ ] T02 [kind: docs/tooling] [procedure: process-decision-conversion] convert `X`\n- [ ] T03 [procedure: close-out] the close-out of 9001 T02\n");
     let lights = Lights::at(dir.path(), dir.path(), 0);
     let asks = |key: &str, t: &[&str]| {
         let t: Vec<String> = t.iter().map(|t| (*t).to_owned()).collect();
@@ -124,7 +120,7 @@ fn a_task_staging_alone_holds_is_read_there() {
     let dir = TempDir::new("queue-light-staged");
     let spec = dir.join("specs/open/features/497-x");
     std::fs::create_dir_all(&spec).unwrap();
-    std::fs::write(spec.join("tasks.md"), "- [ ] T1 [kind: docs/tooling] a\n").unwrap();
+    l7r_os::testkit::tasks::put(&spec, "- [ ] T1 [kind: docs/tooling] a\n");
     let git = |args: &[&str]| crate::testkit::git(dir.path(), args);
     git(&["init", "-q"]);
     git(&["add", "-A"]);

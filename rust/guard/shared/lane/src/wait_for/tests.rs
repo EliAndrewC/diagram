@@ -339,29 +339,26 @@ mod e2e {
 
     // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
     #[test]
-    fn a_task_line_holds_once_develop_has_every_one_open_or_ticked_in_any_part() {
+    fn a_task_line_holds_once_develop_has_every_one_open_or_finished() {
         let t = TempDir::new("wait-for-on-develop");
         let (tree, common) = real(&t);
         let first = commit(
             &tree,
-            &[(
-                "specs/open/features/483-x/tasks.md",
-                "# tasks\n- [ ] T38 one\n",
-            )],
+            &[("specs/open/features/483-x/tasks/F483.T38.md", "one\n")],
             "one",
         );
         set(&tree, "refs/heads/develop", &first);
         let cond = parse("on-develop:483 T38 T39").unwrap().unwrap();
         assert_eq!(holds(&common, &cond).unwrap(), None);
-        // T39 in a part, ticked; an id that only begins with T39 or stands indented is not it
+        // T39 finished; an id that only begins with T3 is not it
         let second = commit(
             &tree,
             &[
                 (
-                    "specs/open/features/483-x/tasks/01-t39.md",
-                    "- [x] T39 two\n",
+                    "specs/open/features/483-x/tasks/closed/F483.T39.md",
+                    "two\n",
                 ),
-                ("specs/open/features/484-y/tasks.md", "- [ ] T40 x\n"),
+                ("specs/open/features/484-y/tasks/F484.T40.md", "x\n"),
             ],
             "two",
         );
@@ -370,7 +367,7 @@ mod e2e {
         let said = holds(&common, &cond).unwrap().unwrap();
         assert!(said.starts_with("483 T38, T39 on develop (at "), "{said}");
         assert_eq!(holds(&common, &other).unwrap(), None);
-        // another feature's line is not this one's
+        // another feature's task is not this one's
         assert_eq!(
             holds(&common, &parse("on-develop:483 T40").unwrap().unwrap()).unwrap(),
             None
@@ -387,14 +384,17 @@ mod e2e {
         assert!(e.contains("develop's task lines cannot be read"), "{e}");
     }
 
-    // A task's line is found in a feature of the new layout, open or closed.
+    // A task is found in an open feature and in a closed one.
     // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
     #[test]
-    fn a_task_line_is_found_on_develop_in_the_new_layout() {
+    fn a_task_is_found_on_develop_in_an_open_or_closed_feature() {
         let t = TempDir::new("wait-for-on-develop-moved");
         let (tree, common) = real(&t);
-        let open = ("specs/open/features/483-x/tasks.md", "- [ ] T38 one\n");
-        let closed = ("specs/closed/features/484-y/tasks.md", "- [x] T40 x\n");
+        let open = ("specs/open/features/483-x/tasks/F483.T38.md", "one\n");
+        let closed = (
+            "specs/closed/features/484-y/tasks/closed/F484.T40.md",
+            "x\n",
+        );
         let sha = commit(&tree, &[open, closed], "moved");
         set(&tree, "refs/heads/develop", &sha);
         let held = |cond: &str| holds(&common, &parse(cond).unwrap().unwrap()).unwrap();

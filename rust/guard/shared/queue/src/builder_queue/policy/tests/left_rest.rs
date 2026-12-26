@@ -9,8 +9,8 @@ use super::*;
 pub(super) fn handed_in(tag: &str, tasks: &str, messages: &[(&str, &str)]) -> (TempDir, PathBuf) {
     let (dir, clone) = world(tag, &format!("462 all{WORDS}\n"));
     answered(&clone);
-    put(
-        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/462-efficiency-backlog"),
         tasks,
     );
     commit(&clone, "the start");

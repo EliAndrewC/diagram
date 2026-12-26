@@ -208,16 +208,20 @@ pub fn wait(clone: &Path, key: &str, task: &str) -> String {
         .unwrap_or_default();
     let range = format!("{DEVELOP}..{STAGING}");
     let added = format!("^- \\[.\\] {task} ");
-    let files = l7r_records::features::spec_dir::places(&dir, l7r_records::features::tasks::OPEN);
     let mut args = vec!["log", "--format=%H%x09%s"];
-    // a task that is a file of its own was added by the commit that added the file
+    // a task that is a file of its own was added by the commit that added the file, wherever its feature stood then
     let own = l7r_records::features::task_view::of_named(clone, STAGING, &dir);
-    if let Some(file) = l7r_records::features::task_view::holding(&own, task) {
-        args.extend(["--diff-filter=A", &range, "--", &file.path]);
+    let file = l7r_records::features::task_view::holding(&own, task).map(|f| f.path.as_str());
+    let in_dir = format!("/{dir}/");
+    let rel = file.and_then(|f| f.split_once(&in_dir));
+    let rel = rel.map_or(l7r_records::features::tasks::OPEN, |(_, rel)| rel);
+    let files = l7r_records::features::spec_dir::places(&dir, rel);
+    if file.is_some() {
+        args.extend(["--diff-filter=A", &range, "--"]);
     } else {
         args.extend(["-G", &added, &range, "--"]);
-        args.extend(files.iter().map(String::as_str));
     }
+    args.extend(files.iter().map(String::as_str));
     let log = git_ok(clone, &args).unwrap_or_default();
     // the oldest commit of the range touching the line: the one that added it
     let by = log

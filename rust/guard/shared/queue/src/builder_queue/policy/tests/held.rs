@@ -15,14 +15,8 @@ fn an_unlisted_task_whose_paths_a_held_tree_touches_is_held_back() {
         &clone.join("specs/open/features/9101-open/spec.md"),
         &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
     );
-    put(
-        &clone.join("specs/open/features/9101-open/tasks.md"),
-        "- [ ] T12 [bugfix] the walk, rust/guard/shared/records/src/tree/walk.rs\n- [ ] T13 [bugfix] the shell walk (rust/guard/shared/records/src/tree*)\n- [ ] T14 [bugfix] a doc, docs/guards.md\n- [ ] T15 plain work naming no path\n- [ ] T16 the brief's tree, rust/gate/crates/task/src/builder_tree.rs\n- [ ] T17 a sibling crate, rust/guard/shared2/src/x.rs\n",
-    );
-    put(
-        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
-        "- [ ] T533 a command, rust/gate/crates/task/src/a.rs\n- [ ] T301 the shared crates, rust/guard/shared/\n",
-    );
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/9101-open"), "- [ ] T12 [bugfix] [touches: rust/guard/shared/records/src/tree/walk.rs] the walk\n- [ ] T13 [bugfix] [touches: rust/guard/shared/records/src/tree*] the shell walk\n- [ ] T14 [bugfix] [touches: docs/guards.md] a doc\n- [ ] T15 plain work naming no path\n- [ ] T16 [touches: rust/gate/crates/task/src/builder_tree.rs] the brief's tree\n- [ ] T17 [touches: rust/guard/shared2/src/x.rs] a sibling crate\n");
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/462-efficiency-backlog"), "- [ ] T533 [touches: rust/gate/crates/task/src/a.rs] a command\n- [ ] T301 [touches: rust/guard/shared/] the shared crates\n");
     let at = |b: &str| {
         clone
             .join(".worktrees")
@@ -182,10 +176,7 @@ fn two_tasks_of_one_kind_that_share_no_path_do_not_overlap() {
         &clone.join("specs/open/features/9101-open/spec.md"),
         &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
     );
-    put(
-        &clone.join("specs/open/features/9101-open/tasks.md"),
-        "- [ ] T12 [kind: docs/tooling] a guide, docs/a.md\n- [ ] T34 [kind: docs/tooling] another, docs/b.md\n- [ ] T35 [kind: docs/tooling] the first again, docs/a.md\n",
-    );
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/9101-open"), "- [ ] T12 [kind: docs/tooling] [touches: docs/a.md] a guide\n- [ ] T34 [kind: docs/tooling] [touches: docs/b.md] another\n- [ ] T35 [kind: docs/tooling] [touches: docs/a.md] the first again\n");
     let b1 = clone.join(".worktrees/b1").to_string_lossy().into_owned();
     l7r_text::builder_pool::write(&clone.join(".git"), &[tree(&b1, "9101", &["T12"])]).unwrap();
     let all = names(&ranked(&clone, "").work);
@@ -337,10 +328,7 @@ fn an_unlisted_task_naming_its_crate_by_a_rust_name_is_held_back() {
         &clone.join("specs/open/features/9101-open/spec.md"),
         &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
     );
-    put(
-        &clone.join("specs/open/features/9101-open/tasks.md"),
-        "- [ ] T14 (462 T134) shared::tree's walk reads the `<` and `>` of a test\n- [ ] T37 shared::tree's nesting quote scan (tree/quoted.rs nested_spans)\n- [ ] T15 plain work naming no path\n",
-    );
+    put(&clone.join("specs/open/features/9101-open/tasks.md"), "- [ ] T14 (462 T134) shared::tree's walk reads the `<` and `>` of a test\n- [ ] T37 shared::tree's nesting quote scan (tree/quoted.rs nested_spans)\n- [ ] T15 plain work naming no path\n");
     let at = |b: &str| {
         clone
             .join(".worktrees")
@@ -367,10 +355,7 @@ fn a_held_tree_whose_line_names_nothing_is_read_by_its_brief_s_crates() {
         &clone.join("specs/open/features/9101-open/spec.md"),
         &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
     );
-    put(
-        &clone.join("specs/open/features/9101-open/tasks.md"),
-        "- [ ] T12 [bugfix] the walk, rust/guard/shared/records/src/tree/walk.rs\n- [ ] T14 a doc, docs/guards.md\n- [ ] T15 plain work naming no path\n",
-    );
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/9101-open"), "- [ ] T12 [bugfix] [touches: rust/guard/shared/records/src/tree/walk.rs] the walk\n- [ ] T14 [touches: docs/guards.md] a doc\n- [ ] T15 plain work naming no path\n");
     let common = clone.join(".git");
     let b1 = clone.join(".worktrees/b1");
     l7r_text::builder_pool::write(&common, &[tree(&b1.to_string_lossy(), "9101", &["T15"])])
@@ -406,11 +391,8 @@ fn an_unlisted_blocking_or_detection_task_is_never_held_back_by_a_path_its_line_
         &clone.join("specs/open/features/9101-open/spec.md"),
         &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
     );
-    let cites = "rust/gate/crates/measure_lane/src/measure/slot_tell/contents.rs:72 follows captures_iter with .flatten(), which regex_scans.rs refuses";
-    put(
-        &clone.join("specs/open/features/9101-open/tasks.md"),
-        &format!("- [ ] T24 slow tests - documents::item_labels, md_links - read the repository\n- [ ] T49 [blocking] {cites}\n- [ ] T50 [detection] {cites}\n- [ ] T51 [bugfix] {cites}\n"),
-    );
+    let cites = "[touches: rust/gate/crates/measure_lane/src/measure/slot_tell/contents.rs, rust/gate/crates/checks/src/checks/documents/regex_scans.rs] a scan";
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/9101-open"), &format!("- [ ] T24 [touches: rust/gate/crates/checks/src/checks/documents/item_labels.rs] slow tests\n- [ ] T49 [blocking] {cites}\n- [ ] T50 [detection] {cites}\n- [ ] T51 [bugfix] {cites}\n"));
     let at = clone.join(".worktrees/b2").to_string_lossy().into_owned();
     l7r_text::builder_pool::write(&clone.join(".git"), &[tree(&at, "9101", &["T24"])]).unwrap();
     let r = ranked(&clone, "");
@@ -475,10 +457,7 @@ fn offered_beside(folder: &str) -> Vec<String> {
         &clone.join("specs/open/features/9101-open/spec.md"),
         &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
     );
-    put(
-        &clone.join("specs/open/features/9101-open/tasks.md"),
-        &format!("- [ ] T12 the work, {folder}/deep/inner/src/a.rs\n- [ ] T13 no other caller (git grep over {folder})\n- [ ] T14 the leaf, {folder}/src/main.rs\n- [ ] T15 the same crate, {folder}/deep/inner/src/b.rs\n- [ ] T16 [touches: {folder}] a search\n"),
-    );
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/9101-open"), &format!("- [ ] T12 [touches: {folder}/deep/inner/src/a.rs] the work\n- [ ] T13 no other caller (git grep over {folder})\n- [ ] T14 [touches: {folder}/src/main.rs] the leaf\n- [ ] T15 [touches: {folder}/deep/inner/src/b.rs] the same crate\n- [ ] T16 [touches: {folder}] a search\n"));
     let b1 = clone.join(".worktrees/b1").to_string_lossy().into_owned();
     l7r_text::builder_pool::write(&clone.join(".git"), &[tree(&b1, "9101", &["T12"])]).unwrap();
     names(&ranked(&clone, "").work)

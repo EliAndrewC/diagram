@@ -71,9 +71,12 @@ fn every_reader_answers_alike_wherever_the_features_stand() {
     let spec = |f: &str, name: &str, text: &str| {
         put(&clone.join("specs/open/features").join(f).join(name), text)
     };
+    let tasks = |f: &str, list: &str| {
+        l7r_os::testkit::tasks::put(&clone.join("specs/open/features").join(f), list);
+    };
     let done = "**Status**: Done 2026-12-04\n\n## Review history\n\n- round 1: FAITHFUL.\n";
     spec("469-done", "spec.md", done);
-    spec("469-done", "tasks.md", "- [x] T1 a\n- [ ] T2 left behind\n");
+    tasks("469-done", "- [x] T1 a\n- [ ] T2 left behind\n");
     spec("461-landing-lane", "tasks-done.md", "- [x] T01 archived\n");
     let row = |q: &str, from: &str| {
         format!("{{\"kind\": \"question\", \"status\": \"kept\", \"question\": \"{q}\"{from}}}\n")
@@ -81,13 +84,13 @@ fn every_reader_answers_alike_wherever_the_features_stand() {
     let from = ", \"moved_from\": {\"feature\": \"300-old\", \"row\": 0}";
     let rows = row("shall T1 go?", "") + &row("the old one?", from);
     spec("470-gm", "gm-review.jsonl", &rows);
-    spec("470-gm", "tasks.md", "- [ ] T1 waits on him\n");
+    tasks("470-gm", "- [ ] T1 waits on him\n");
     let ruling = "{\"trigger\": \"ask:set-down-470-x\", \"ruling\": \"accept\", \"what\": \"set 470 down\", \"utc\": \"2026-12-01T00:00:00Z\"}\n";
     spec("470-gm", "arbiter.jsonl", ruling);
     committed(&clone, "the features");
     // filed after 469's close: named, where T2 is the close's own
     let late = "- [x] T1 a\n- [ ] T2 left behind\n- [ ] T3 filed late\n";
-    spec("469-done", "tasks.md", late);
+    tasks("469-done", late);
     committed(&clone, "a late filing");
     for at in ["clone", "staged"] {
         let set = format!("{{\"hand-in-base\": {{\"state\": \"{at}\"}}}}\n");
@@ -127,9 +130,8 @@ fn a_line_not_on_develop_names_the_commit_that_filed_it_before_its_feature_moved
     let (_dir, clone) = world("moved-wait", "");
     committed(&clone, "the features");
     git(&clone, &["update-ref", "refs/heads/develop", "HEAD"]);
-    let tasks = clone.join("specs/open/features/461-landing-lane/tasks.md");
-    let had = std::fs::read_to_string(&tasks).unwrap();
-    put(&tasks, &format!("{had}- [ ] T90 filed\n"));
+    let tasks = clone.join("specs/open/features/461-landing-lane");
+    l7r_os::testkit::tasks::add(&tasks, "- [ ] T90 filed\n");
     committed(&clone, "file-staged: T90");
     let filed = git(&clone, &["rev-parse", "--short=10", "HEAD"]);
     moved(&clone, "461-landing-lane");

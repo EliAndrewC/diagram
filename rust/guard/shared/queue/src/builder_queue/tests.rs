@@ -32,13 +32,13 @@ fn world(tag: &str, open: &str, pool: &str) -> (TempDir, PathBuf) {
     let clone = dir.join("c");
     std::fs::create_dir_all(&clone).unwrap();
     git(&clone, &["init", "-q"]);
-    put(
-        &clone.join("specs/open/features/451-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/451-x"),
         &format!("- [x] T1 landed\n  - [X] T2 landed, indented\n{open}T4 no box\n- [x]\n"),
     );
     put(&clone.join("specs/open/features/451-x/spec.md"), OPEN_SPEC);
-    put(
-        &clone.join("specs/open/features/9-none/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/9-none"),
         "- [ ] T1 its feature has no spec\n",
     );
     let done = clone.join("specs/open/features/451-x/tasks-done.md");

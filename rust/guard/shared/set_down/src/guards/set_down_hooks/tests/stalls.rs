@@ -756,14 +756,13 @@ fn only_a_builder_of_a_task_in_progress_now_is_named() {
     waiting_builder(&tr, 2_500);
     assert_eq!(named_in(&tr, &c), ["a676"], "started, nothing holds it");
     // its line waits on an open task's landing
-    let tasks = c.join("specs/open/features/385-x/tasks.md");
-    std::fs::write(
+    let tasks = c.join("specs/open/features/385-x");
+    l7r_os::testkit::tasks::put(
         &tasks,
         "- [x] T01 done\n- [ ] T02 (waits: T03 lands) the next thing\n- [ ] T03 later\n",
-    )
-    .unwrap();
+    );
     assert!(named_in(&tr, &c).is_empty(), "T51's shape: it waits on T03");
-    std::fs::write(&tasks, super::TASKS).unwrap();
+    l7r_os::testkit::tasks::put(&tasks, super::TASKS);
     // its feature set down after the task's start (T02 started 2026-10-18T23:00:00Z)
     let downs = common(&c).join("set-downs.jsonl");
     std::fs::write(

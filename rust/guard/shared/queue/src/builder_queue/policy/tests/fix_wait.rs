@@ -21,8 +21,8 @@ fn a_task_whose_hand_in_its_feature_s_open_tooling_fix_refuses_is_passed_over() 
         &clone.join("specs/open/features/9102-fixed/spec.md"),
         &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
     );
-    put(
-        &clone.join("specs/open/features/9102-fixed/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/9102-fixed"),
         "- [ ] T1 plain work\n- [ ] T2 the round arbiter's fix (ask:x-stuck)\n",
     );
     let open =
@@ -79,12 +79,12 @@ fn a_tooling_fix_being_worked_passes_over_the_ruling_s_task_alone() {
             &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
         );
     }
-    put(
-        &clone.join("specs/open/features/9102-ruled/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/9102-ruled"),
         "- [ ] T92 ruled on\n- [ ] T94 no part in it\n",
     );
-    put(
-        &clone.join("specs/open/features/9103-fixes/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/9103-fixes"),
         "- [ ] T21 the close-out's rule (ask:t92-row)\n",
     );
     put(

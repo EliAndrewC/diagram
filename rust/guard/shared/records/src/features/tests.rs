@@ -160,9 +160,8 @@ fn a_feature_whose_one_open_box_is_the_gm_review_with_no_row_to_review_is_closed
             "every task ticked; no GM row to review".to_owned(),
         )
     };
-    put(
+    l7r_os::testkit::tasks::put(
         &d,
-        "tasks.md",
         "- [x] T01 a\n- [ ] GM review (make gm-reviewed F=431) [lands-open]\n",
     );
     // no gm-review.jsonl at all
@@ -171,12 +170,12 @@ fn a_feature_whose_one_open_box_is_the_gm_review_with_no_row_to_review_is_closed
     put(&d, "gm-review.jsonl", "{\"row\": 1, \"reviewed\": 1}\n\n");
     assert_eq!(pending(&d), want());
     // the ticked tasks archived, the GM's box left in tasks.md
-    put(&d, "tasks.md", "- [ ] GM review (make gm-reviewed F=431)\n");
+    l7r_os::testkit::tasks::put(&d, "- [ ] GM review (make gm-reviewed F=431)\n");
     put(&d, "tasks-done.md", "# done\n\n- [x] T01 a\n");
     assert_eq!(pending(&d), want());
     // the box twice is no more to do than the box once
     let twice = "- [ ] GM review (make gm-reviewed F=431)\n- [ ] GM review\n";
-    put(&d, "tasks.md", twice);
+    l7r_os::testkit::tasks::put(&d, twice);
     assert_eq!(pending(&d), want());
     assert_eq!(
         gm_boxes_ticked(twice),
@@ -197,14 +196,13 @@ fn a_feature_whose_one_open_box_is_the_gm_review_with_no_row_to_review_is_closed
     );
     std::fs::remove_file(d.join("gm-review.jsonl")).unwrap();
     // a task beside the GM's box is still work
-    put(
+    l7r_os::testkit::tasks::put(
         &d,
-        "tasks.md",
         "- [ ] T02 b\n- [ ] GM review (make gm-reviewed F=431)\n",
     );
     assert_eq!(state(&d).unwrap(), "in progress");
     // one open box that is not the GM's, no row: in progress
-    put(&d, "tasks.md", "- [ ] T02 b\n");
+    l7r_os::testkit::tasks::put(&d, "- [ ] T02 b\n");
     assert_eq!(state(&d).unwrap(), "in progress");
     assert!(gm_box_open("- [ ] GM review\n"));
     assert!(!gm_box_open(
@@ -222,7 +220,7 @@ fn a_feature_with_no_task_but_the_gms_box_stays_filed() {
     put(&d, "gm-review.jsonl", "{\"row\": 1}\n");
     for mark in [" ", "x", "X"] {
         let text = format!("# Tasks\n\n- [{mark}] GM review (make gm-reviewed F=432)\n");
-        put(&d, "tasks.md", &text);
+        l7r_os::testkit::tasks::put(&d, &text);
         assert!(gm_box_alone(&text) && gm_box_alone(&text.repeat(2)));
         assert_eq!(state(&d).unwrap(), "filed");
     }
@@ -255,9 +253,8 @@ fn a_feature_whose_one_open_box_is_the_gm_review_reads_closed_only_when_its_clos
         (f.state, f.why)
     };
     let said = |state: &str, why: &str| (state.to_owned(), why.to_owned());
-    put(
+    l7r_os::testkit::tasks::put(
         &d,
-        "tasks.md",
         "- [x] T01 a\n- [ ] GM review (make gm-reviewed F=385) [lands-open]\n",
     );
     // the check passes: closed
@@ -305,9 +302,9 @@ fn a_feature_whose_one_open_box_is_the_gm_review_reads_closed_only_when_its_clos
         )
     );
     // every task ticked, or an unreviewed row: the check is not this rule's to ask
-    put(&d, "tasks.md", "- [x] T01 a\n- [x] GM review\n");
+    l7r_os::testkit::tasks::put(&d, "- [x] T01 a\n- [x] GM review\n");
     assert_eq!(read(&d), said("closed", "every task ticked"));
-    put(&d, "tasks.md", "- [x] T01 a\n- [ ] GM review\n");
+    l7r_os::testkit::tasks::put(&d, "- [x] T01 a\n- [ ] GM review\n");
     put(&d, "gm-review.jsonl", "{\"row\": 1}\n");
     assert_eq!(read(&d).0, "done - GM review pending");
 }
@@ -318,22 +315,18 @@ fn the_state_rule_reads_the_status_line_and_the_column_zero_boxes() {
     let d = at.join("specs/open/features/9-x");
     std::fs::create_dir_all(&d).unwrap();
     assert_eq!(state(&d).unwrap(), "filed");
-    put(&d, "tasks.md", "- [ ] T9001 a\n  - [x] nested\n");
+    l7r_os::testkit::tasks::put(&d, "- [ ] T9001 a\n  - [x] nested\n");
     assert_eq!(state(&d).unwrap(), "planned");
-    put(
-        &d,
-        "tasks.md",
-        "- [X] T9001 a\n- [ ] T9002 b\n- [ ] T9003 c\n",
-    );
+    l7r_os::testkit::tasks::put(&d, "- [X] T9001 a\n- [ ] T9002 b\n- [ ] T9003 c\n");
     assert_eq!(state(&d).unwrap(), "in progress");
-    put(&d, "tasks.md", "- [x] T9001 a\n");
+    l7r_os::testkit::tasks::put(&d, "- [x] T9001 a\n");
     assert_eq!(state(&d).unwrap(), "closed");
-    put(&d, "tasks.md", "- [x] T9001 a\n- [ ] T9002 b\n");
+    l7r_os::testkit::tasks::put(&d, "- [x] T9001 a\n- [ ] T9002 b\n");
     assert_eq!(state(&d).unwrap(), "in progress");
     put(&d, "gm-review.jsonl", "{\"reviewed\": 1}\n\n{\"row\": 1}\n");
     // a row waits for the GM, but the one open box is a work task: only with his box as the one open is his review what is left
     assert_eq!(state(&d).unwrap(), "in progress");
-    put(&d, "tasks.md", "- [x] T9001 a\n- [ ] GM review\n");
+    l7r_os::testkit::tasks::put(&d, "- [x] T9001 a\n- [ ] GM review\n");
     let f = feature(&d, &vocab()).unwrap();
     assert_eq!(
         (f.state.as_str(), f.why.as_str()),
@@ -478,7 +471,7 @@ fn a_ruling_that_names_the_feature_itself_exempts_its_hold() {
     let (_d, at) = repo("holding-told");
     let d = at.join("specs/open/features/007-x");
     std::fs::create_dir_all(&d).unwrap();
-    put(&d, "tasks.md", "- [ ] T7701 the open one\n");
+    l7r_os::testkit::tasks::put(&d, "- [ ] T7701 the open one\n");
     git(&at, &["add", "-A"]);
     commit_all(&at, "base");
     git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
@@ -502,18 +495,19 @@ fn this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_ca
     let d = at.join("specs/open/features/007-x");
     std::fs::create_dir_all(&d).unwrap();
     assert!(holding(&d).unwrap().is_empty());
-    put(
+    l7r_os::testkit::tasks::put(
         &d,
-        "tasks.md",
-        "- [ ] T7701 the open one\n- [x] T7702 ticked\n  some text\n  - [ ] a pass under it\n- [x] T7703 ticked\n\n  - [ ] after a blank\n- [x] T7704 last\n  - [x] done under it\n- [ ] T7707 the other tree's\n",
+        "- [ ] T7701 the open one\n- [ ] T7707 the other tree's\n",
     );
+    // ticked tasks that are lines, whose boxes under them a tick left open: a task's own file is open or finished whole
+    put(&d, "tasks.md", "- [x] T7702 ticked\n  some text\n  - [ ] a pass under it\n- [x] T7703 ticked\n\n  - [ ] after a blank\n- [x] T7704 last\n  - [x] done under it\n");
     git(&at, &["add", "-A"]);
     commit_all(&at, "base");
     git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     // THIS TREE'S started task holds its push though the delta holds none of its files
     mark(&at, &at, "007-x", "T7701", "2026-11-25T10:00:00Z");
     assert_eq!(active_task(&d).unwrap(), "T7701");
-    let own = ["T7701 the open one  <- the active task (make task-start), open: hand it in with make builder-done F=7 T=T7701"];
+    let own = ["T7701 [touches: none] the open one  <- the active task (make task-start), open: hand it in with make builder-done F=7 T=T7701"];
     assert_eq!(holding(&d).unwrap(), own);
     put(&at, "a.rs", "fn a() {}\n");
     git(&at, &["add", "-A"]);
@@ -582,7 +576,7 @@ fn this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_ca
     edited(&at, &other, "007-x", "T7707", "b.rs");
     assert_eq!(
         holding(&d).unwrap(),
-        ["T7707 the other tree's  <- started (make task-start), its edit of b.rs in this push: hand it in with make builder-done F=7 T=T7707"]
+        ["T7707 [touches: none] the other tree's  <- started (make task-start), its edit of b.rs in this push: hand it in with make builder-done F=7 T=T7707"]
     );
     // once that worktree is removed its mark holds nothing - nor once its path is a plain directory again, a tree of this
     // repository no more
@@ -603,11 +597,12 @@ fn this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_ca
     assert_eq!(holding(&d).unwrap().len(), 1);
     std::fs::remove_file(bare).unwrap();
     let e = at.join("specs/open/features/000-y");
-    put(&e, "tasks.md", "- [ ] T7705 x\n");
+    l7r_os::testkit::tasks::put(&e, "- [ ] T7705 x\n");
     mark(&at, &at, "000-y", "T7705", "2026-11-25T13:00:00Z");
     edited(&at, &at, "000-y", "T7705", "b.rs");
     assert!(holding(&e).unwrap()[0].ends_with("F=0 T=T7705"));
     let n = at.join("specs/draft-y");
+    // a directory with no number can hold no task file, so its task is a line
     put(&n, "tasks.md", "- [ ] T7706 x\n");
     mark(&at, &at, "draft-y", "T7706", "2026-11-25T13:00:00Z");
     edited(&at, &at, "draft-y", "T7706", "b.rs");
@@ -624,8 +619,8 @@ fn a_landings_ticks_exempt_no_other_features_started_task_of_the_same_id() {
         at.join("specs/open/features/007-x"),
         at.join("specs/open/features/008-y"),
     );
-    put(&seven, "tasks.md", "- [ ] T7708 seven's\n");
-    put(&eight, "tasks.md", "- [ ] T7708 eight's\n");
+    l7r_os::testkit::tasks::put(&seven, "- [ ] T7708 seven's\n");
+    l7r_os::testkit::tasks::put(&eight, "- [ ] T7708 eight's\n");
     git(&at, &["add", "-A"]);
     commit_all(&at, "base");
     git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
@@ -703,7 +698,7 @@ fn every_feature_directory_is_read_in_name_order() {
     let (_d, at) = repo("features");
     assert!(features(&at.join("specs")).unwrap().is_empty());
     put(&at, "specs/open/features/2-b/spec.md", "# B\n");
-    put(&at, "specs/open/features/1-a/tasks.md", "- [ ] T1 x\n");
+    l7r_os::testkit::tasks::put(&at.join("specs/open/features/1-a"), "- [ ] T1 x\n");
     put(&at, "specs/README", "a file\n");
     let names: Vec<String> = features(&at.join("specs"))
         .unwrap()
@@ -726,7 +721,7 @@ fn a_broken_vocabulary_above_the_directory_fails_its_state() {
     // `state` reads the vocabulary first and fails on a broken one
     let (_d, at) = repo("state-vocab");
     let d = at.join("specs/open/features/9-x");
-    put(&d, "tasks.md", "- [x] T9001 a\n");
+    l7r_os::testkit::tasks::put(&d, "- [x] T9001 a\n");
     assert_eq!(state(&d).unwrap(), "closed");
     put(&at, VOCAB_AT, "not json");
     assert!(state(&d).unwrap_err().contains("JSONDecodeError"));
@@ -738,13 +733,13 @@ fn a_broken_vocabulary_above_the_directory_fails_its_state() {
 #[test]
 fn the_hold_outside_a_repository_and_without_a_delta_is_none() {
     let outside = TempDir::new("guard-features-no-repo");
-    put(&outside, "specs/open/features/7-x/tasks.md", "- [ ] T1 x\n");
+    l7r_os::testkit::tasks::put(&outside.join("specs/open/features/7-x"), "- [ ] T1 x\n");
     assert!(holding(&outside.join("specs/open/features/7-x"))
         .unwrap()
         .is_empty());
     let (_d, at) = repo("hold-no-delta");
     let d = at.join("specs/open/features/7-x");
-    put(&at, "specs/open/features/7-x/tasks.md", "- [ ] T1 x\n");
+    l7r_os::testkit::tasks::put(&at.join("specs/open/features/7-x"), "- [ ] T1 x\n");
     let other = at.join("other");
     // a worktree that still stands: a mark of a tree gone would hold nothing before the delta is asked
     let id = ["-c", "user.email=t@t", "-c", "user.name=t"];
@@ -840,7 +835,7 @@ fn another_tree_s_edit_holds_past_develop_and_not_on_it() {
     let (_d, at) = repo("holding-landing");
     let d = at.join("specs/open/features/007-x");
     std::fs::create_dir_all(&d).unwrap();
-    put(&d, "tasks.md", "- [ ] T7709 another tree's\n");
+    l7r_os::testkit::tasks::put(&d, "- [ ] T7709 another tree's\n");
     git(&at, &["add", "-A"]);
     commit_all(&at, "base");
     git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);

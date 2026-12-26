@@ -19,10 +19,7 @@ pub(super) fn done(detail: &str, sha: &str) -> String {
 #[test]
 fn the_2026_11_29_case_a_task_whose_hand_in_is_on_origin_main_is_passed_over_and_owed_its_tick() {
     let (_dir, clone) = world("on-main", &format!("461 all{WORDS}\n462 all{WORDS}\n"));
-    put(
-        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
-        "- [ ] T533 disk\n- [ ] T301 disk\n- [ ] T550 [perf] faster, no line\n- [ ] T594 [bugfix] built, on main, its box open\n",
-    );
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/462-efficiency-backlog"), "- [ ] T533 disk\n- [ ] T301 disk\n- [ ] T550 [perf] faster, no line\n- [ ] T594 [bugfix] built, on main, its box open\n");
     let head = git(&clone, &["rev-parse", "HEAD"]);
     // T82's hand-in built T81 inside it, by the `Built here:` line that `make decide` holds
     let built = commit(
@@ -58,8 +55,8 @@ fn the_2026_11_29_case_a_task_whose_hand_in_is_on_origin_main_is_passed_over_and
 #[test]
 fn the_tasks_owed_their_tick_are_named_with_the_form_read() {
     let (_dir, clone) = world("owed", &format!("461 all{WORDS}\n"));
-    put(
-        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/462-efficiency-backlog"),
         "- [ ] T550 [perf] faster\n- [ ] T594 [bugfix] built, on main\n",
     );
     let x = git(&clone, &["rev-parse", "HEAD"]);
@@ -144,8 +141,8 @@ fn prose_quoting_closes_or_and_names_no_task_built_inside_the_hand_in() {
 #[test]
 fn an_ejected_hand_in_reverted_onto_origin_main_is_not_owed_its_tick() {
     let (_dir, clone) = world("ejected", &format!("462 all{WORDS}\n"));
-    put(
-        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/462-efficiency-backlog"),
         "- [ ] T570 [bugfix] handed in, ejected by a revert\n",
     );
     let failed = commit(&clone, "462 T570: the hand-in the lane ejected");
@@ -178,10 +175,7 @@ fn an_ejected_hand_in_reverted_onto_origin_main_is_not_owed_its_tick() {
 fn the_2026_11_30_case_a_hand_in_on_develop_is_owed_its_tick_and_one_on_staging_alone_its_promotion(
 ) {
     let (_dir, clone) = world("staged", &format!("461 all{WORDS}\n462 all{WORDS}\n"));
-    put(
-        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
-        "- [ ] T582 [bugfix] on develop\n- [ ] T604 [bugfix] on staging\n- [ ] T611 [bugfix] on main\n- [ ] T700 [bugfix] in no branch\n",
-    );
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/462-efficiency-backlog"), "- [ ] T582 [bugfix] on develop\n- [ ] T604 [bugfix] on staging\n- [ ] T611 [bugfix] on main\n- [ ] T700 [bugfix] in no branch\n");
     let main = commit(&clone, "462 T611: landed");
     git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     let develop = commit(
@@ -194,10 +188,7 @@ fn the_2026_11_30_case_a_hand_in_on_develop_is_owed_its_tick_and_one_on_staging_
     git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
     let nowhere = commit(&clone, "462 T700: handed in nowhere yet");
     git(&clone, &["update-ref", "refs/heads/staging", &staging]);
-    put(
-        &clone.join("specs/open/features/461-landing-lane/tasks.md"),
-        "- [ ] T207 [bugfix] on develop\n- [ ] T210 [bugfix] built inside T207\n- [ ] T300 [bugfix] real work\n",
-    );
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/461-landing-lane"), "- [ ] T207 [bugfix] on develop\n- [ ] T210 [bugfix] built inside T207\n- [ ] T300 [bugfix] real work\n");
     put(
         &clone.join(".git/builder-pool.log"),
         &[
@@ -332,10 +323,7 @@ fn a_spanning_repair_on_main_owes_the_other_feature_s_task_its_tick() {
 #[test]
 fn the_2026_12_02_case_a_hand_in_whose_eject_was_answered_moot_is_owed_its_promotion() {
     let (_dir, clone) = world("mooted", &format!("462 all{WORDS}\n"));
-    put(
-        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
-        "- [ ] T702 [bugfix] on staging, its eject answered moot\n- [ ] T703 [bugfix] on staging, ejected, not moot\n",
-    );
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/462-efficiency-backlog"), "- [ ] T702 [bugfix] on staging, its eject answered moot\n- [ ] T703 [bugfix] on staging, ejected, not moot\n");
     git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     let mooted = commit(&clone, "462 T702: on staging");
     let ejected = commit(&clone, "462 T703: on staging");
@@ -372,10 +360,7 @@ fn the_2026_12_02_case_a_hand_in_whose_eject_was_answered_moot_is_owed_its_promo
 #[test]
 fn the_2026_12_05_case_a_moot_answers_its_batch_s_landed_ejected_list_too() {
     let (_dir, clone) = world("mooted-landed", &format!("462 all{WORDS}\n"));
-    put(
-        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
-        "- [ ] T149 [bugfix] on main, its eject answered moot\n- [ ] T150 [bugfix] ejected beside it, not moot\n",
-    );
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/462-efficiency-backlog"), "- [ ] T149 [bugfix] on main, its eject answered moot\n- [ ] T150 [bugfix] ejected beside it, not moot\n");
     let mooted = commit(&clone, "462 T149: on main, unreverted");
     let ejected = commit(&clone, "462 T150: ejected beside it");
     git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
@@ -411,8 +396,8 @@ fn the_2026_12_05_case_a_moot_answers_its_batch_s_landed_ejected_list_too() {
 #[test]
 fn the_one_reader_reads_the_pool_s_log_itself_as_the_ranking_does() {
     let (_dir, clone) = world("owed-read", &format!("462 all{WORDS}\n"));
-    put(
-        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/462-efficiency-backlog"),
         "- [ ] T594 [bugfix] built, on main\n",
     );
     let x = git(&clone, &["rev-parse", "HEAD"]);
@@ -676,8 +661,8 @@ fn a_spanning_fix_up_s_bare_id_ticked_in_one_feature_and_open_in_another_owes_no
         &clone.join("specs/open/features/481-x/tasks-done.md"),
         "# Done\n\n- [x] T40 built by the fix-up, ticked by hand\n- [x] T41 built by the fix-up\n",
     );
-    put(
-        &clone.join("specs/open/features/477-lane-builder-followups/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/477-lane-builder-followups"),
         "- [ ] T40 open, unbuilt\n- [ ] T42 open, built by the fix-up\n",
     );
     git(&clone, &["add", "specs"]);
@@ -707,10 +692,7 @@ fn a_spanning_fix_up_s_bare_id_ticked_in_one_feature_and_open_in_another_owes_no
 #[test]
 fn the_2026_12_09_case_a_task_left_open_with_its_rest_filed_waits_on_that_rest() {
     let (_dir, clone) = world("left-open", &format!("461 all{WORDS}\n462 all{WORDS}\n"));
-    put(
-        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
-        "- [ ] T250 [bugfix] its LANDING= half built\n- [ ] T254 [bugfix] its hand-in half\n- [ ] T122 [bugfix] readers\n- [x] T246 [bugfix] the rest, built\n- [ ] T260 [bugfix] its ARISEN form\n- [ ] T262 [bugfix] its rest\n- [ ] T270 [bugfix] on no branch\n- [ ] T271 [bugfix] its rest\n- [ ] T272 [bugfix] its rest filed in 461\n",
-    );
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/462-efficiency-backlog"), "- [ ] T250 [bugfix] its LANDING= half built\n- [ ] T254 [bugfix] its hand-in half\n- [ ] T122 [bugfix] readers\n- [x] T246 [bugfix] the rest, built\n- [ ] T260 [bugfix] its ARISEN form\n- [ ] T262 [bugfix] its rest\n- [ ] T270 [bugfix] on no branch\n- [ ] T271 [bugfix] its rest\n- [ ] T272 [bugfix] its rest filed in 461\n");
     git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     let left = commit(
         &clone,
@@ -914,8 +896,8 @@ fn the_2026_12_09_case_a_task_left_open_is_owed_its_tick_once_its_rest_is_closed
 #[test]
 fn an_open_box_whose_id_is_archived_ticked_is_owed_no_tick() {
     let (_dir, clone) = world("owed-archived", &format!("462 all{WORDS}\n"));
-    put(
-        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/462-efficiency-backlog"),
         "- [ ] T594 [bugfix] built, on main, archived\n- [ ] T595 [bugfix] built, on main\n",
     );
     put(

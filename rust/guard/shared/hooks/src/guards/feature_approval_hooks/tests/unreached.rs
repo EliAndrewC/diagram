@@ -74,11 +74,9 @@ fn a_blank_review_row_waits_for_nothing_and_an_old_quote_approves_no_reopening()
     );
     spec(&at, "300-closed", &quoted("Filed"));
     spec(&at, "307-tasks", "**Status**: In progress\n");
-    let file = |name: &str, text: &str| {
-        std::fs::write(format!("{at}/specs/open/features/307-tasks/{name}"), text).unwrap();
-    };
-    file("tasks.md", "- [x] T01 a\n");
-    file("gm-review.jsonl", "\n  \n");
+    let feature = std::path::Path::new(&at).join("specs/open/features/307-tasks");
+    l7r_os::testkit::tasks::put(&feature, "- [x] T01 a\n");
+    std::fs::write(feature.join("gm-review.jsonl"), "\n  \n").unwrap();
     commit(&at, "reopened on the old words");
     assert!(refused(
         &run_push(&at, &tr),
@@ -86,7 +84,7 @@ fn a_blank_review_row_waits_for_nothing_and_an_old_quote_approves_no_reopening()
     ));
     let state = |dir| at_rev(&at, "HEAD", dir).unwrap().state;
     let blank = state("307-tasks").to_owned();
-    file("gm-review.jsonl", "");
+    std::fs::write(feature.join("gm-review.jsonl"), "").unwrap();
     commit(&at, "no rows");
     assert_eq!(blank, state("307-tasks"));
 }

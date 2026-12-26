@@ -23,7 +23,7 @@ pub const WHY: &str = "its feature's spec Status closes it (Done, Superseded by 
 #[must_use]
 pub fn passed(clone: &Path, r: &Ranking) -> Vec<Passed> {
     let mut dirs = l7r_records::features::spec_dir::all(clone);
-    dirs.retain(|d| d.join("tasks.md").is_file());
+    dirs.retain(|d| l7r_records::features::spec_dir::has_tasks(d));
     dirs.reverse();
     // each Status from the task index, which reads a spec only where its feature moved
     let facts = super::super::task_index::spec_facts(&dirs);

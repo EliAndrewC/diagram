@@ -529,16 +529,10 @@ fn a_landing_takes_its_tasks_scratch_worlds_in_the_landing_session_s_scratchpad(
         ),
     )
     .unwrap();
-    put(
-        &base,
-        &base.join("clone/specs/open/features/417-all-seeds-pass/tasks.md"),
-        0,
-    );
-    std::fs::write(
-        base.join("clone/specs/open/features/417-all-seeds-pass/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &base.join("clone/specs/open/features/417-all-seeds-pass"),
         "- [ ] T163 open\n",
-    )
-    .unwrap();
+    );
     let s = starts.display().to_string();
     let out = with(
         &args(&["landed", "451", &s, "T158,T160,T163"]),

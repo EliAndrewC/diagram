@@ -151,6 +151,7 @@
     "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
     "rust/gate/crates/task_add/src/task_add/tests/questions.rs",
     "rust/gate/crates/task_add/src/task_add/tests/speed_up.rs",
+    "rust/guard/shared/os/src/testkit/tasks.rs",
     "rust/guard/shared/records/src/features/lookup.rs",
     "rust/guard/shared/records/src/features/task_file.rs",
     "rust/guard/shared/records/src/features/task_file/tests.rs",

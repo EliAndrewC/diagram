@@ -25,10 +25,7 @@ fn a_condition_holds_until_its_question_is_answered_its_batch_landed_or_its_feat
         &clone.join("specs/open/features/449-a/spec.md"),
         "**Status**: Open\n",
     );
-    put(
-        &clone.join("specs/open/features/449-a/tasks.md"),
-        "- [ ] T1 x\n",
-    );
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/449-a"), "- [ ] T1 x\n");
     assert_eq!(on("GM:449#0").as_deref(), Some("the GM (question 449#0)"));
     assert_eq!(on("GM:449#3"), None);
     assert_eq!(on("F449").as_deref(), Some("feature 449"));

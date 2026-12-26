@@ -171,8 +171,8 @@ fn a_repair_whose_tasks_origin_main_all_ticks_is_closed() {
     git(checkout, &["config", "user.email", "t@t"]);
     git(checkout, &["config", "user.name", "t"]);
     let spec = checkout.join("specs/open/features/461-landing-lane");
-    put(
-        &spec.join("tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &spec,
         "- [x] T13 one\n- [x] T14 two\n- [ ] T15 three\n- [ ] T16 four\n",
     );
     put(
@@ -209,11 +209,12 @@ fn a_repair_whose_tasks_origin_main_all_ticks_is_closed() {
     );
     assert_eq!(ids(&open(&common)), ["r2", "r3", "r5"]);
     // ticked on the checkout's own HEAD alone: still open
-    put(
-        &spec.join("tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &spec,
         "- [x] T13 one\n- [x] T14 two\n- [x] T15 three\n- [x] T16 four\n",
     );
-    git(checkout, &["commit", "-qam", "ticked here"]);
+    git(checkout, &["add", "-A"]);
+    git(checkout, &["commit", "-qm", "ticked here"]);
     assert_eq!(ids(&open(&common)), ["r2", "r3", "r5"]);
     git(
         checkout,
@@ -468,10 +469,7 @@ pub(super) fn coordinator_with_task(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let (dir, common) = world(tag);
     let coord = coordinator(&common);
     l7r_os::testkit::worktree(&common, &coord, "coordinator");
-    put(
-        &coord.join("specs/open/features/451-x/tasks.md"),
-        "- [ ] T3 open\n",
-    );
+    l7r_os::testkit::tasks::put(&coord.join("specs/open/features/451-x"), "- [ ] T3 open\n");
     put(
         &coord.join("specs/open/features/451-x/spec.md"),
         crate::testkit::OPEN_SPEC,
@@ -509,8 +507,8 @@ fn a_free_tree_is_idle_over_an_open_repair_where_the_policy_ranks_it() {
     assert_eq!(idle(&clone, 3), Verdict::Idle(want.clone()));
     assert_eq!(l7r_lane::pool_hold::clear(&common, &[]), ["461 T13"]);
     // with no task open, the repair still
-    put(
-        &clone.join("specs/open/features/451-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/451-x"),
         "- [x] T3 landed\n",
     );
     let want = Idle {
@@ -708,14 +706,11 @@ fn a_repair_spanning_features_names_another_feature_s_task_with_its_feature() {
     git(checkout, &["init", "-q", "-b", "main"]);
     git(checkout, &["config", "user.email", "t@t"]);
     git(checkout, &["config", "user.name", "t"]);
-    put(
-        &checkout.join("specs/open/features/462-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &checkout.join("specs/open/features/462-x"),
         "- [x] T621 a\n- [x] T82 b\n",
     );
-    put(
-        &checkout.join("specs/open/features/464-y/tasks.md"),
-        "- [ ] T82 c\n",
-    );
+    l7r_os::testkit::tasks::put(&checkout.join("specs/open/features/464-y"), "- [ ] T82 c\n");
     git(checkout, &["add", "specs"]);
     git(checkout, &["commit", "-qm", "ticks"]);
     git(
@@ -723,11 +718,9 @@ fn a_repair_spanning_features_names_another_feature_s_task_with_its_feature() {
         &["update-ref", "refs/remotes/origin/main", "HEAD"],
     );
     assert_eq!(ids(&open(&common)), ["r9"]);
-    put(
-        &checkout.join("specs/open/features/464-y/tasks.md"),
-        "- [x] T82 c\n",
-    );
-    git(checkout, &["commit", "-qam", "ticked"]);
+    l7r_os::testkit::tasks::put(&checkout.join("specs/open/features/464-y"), "- [x] T82 c\n");
+    git(checkout, &["add", "-A"]);
+    git(checkout, &["commit", "-qm", "ticked"]);
     git(
         checkout,
         &["update-ref", "refs/remotes/origin/main", "HEAD"],
@@ -865,10 +858,7 @@ fn an_empty_apply_repair_moot_would_refuse_stays_offered() {
     let adds = sha(&checkout, "HEAD");
     // deletions only (a record file's added line counts for nothing)
     put(&checkout.join("rust/b.rs"), "fn b() {\n}\n");
-    put(
-        &checkout.join("specs/open/features/463-x/tasks.md"),
-        "- [ ] T44\n",
-    );
+    l7r_os::testkit::tasks::put(&checkout.join("specs/open/features/463-x"), "- [ ] T44\n");
     git(&checkout, &["add", "-A"]);
     git(&checkout, &["commit", "-qm", "the deletion"]);
     let deletes = sha(&checkout, "HEAD");

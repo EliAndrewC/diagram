@@ -20,11 +20,10 @@ fn world(tag: &str, allow: &Value) -> l7r_os::tempdir::Held<String> {
     assert!(ask(std::path::Path::new("/"), "git", &["init", "-q", &at], "").ok());
     std::fs::write(format!("{at}/{OLD}"), "x\n").unwrap();
     std::fs::write(format!("{at}/map-data/new/fresh.py"), "x\n").unwrap();
-    std::fs::write(
-        format!("{at}/specs/open/features/444-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        std::path::Path::new(&format!("{at}/specs/open/features/444-x")),
         "- [ ] T9 rebuild\n- [x] T90 other\n",
-    )
-    .unwrap();
+    );
     let state =
         json!({"feature": "444-x", "task": "T9", "phase": "water", "files": [OLD], "allow": allow});
     std::fs::write(format!("{at}/.git/phase-sources.json"), state.to_string()).unwrap();
@@ -106,13 +105,12 @@ fn an_allowance_and_a_closed_task_release_the_file() {
         "old code"
     ));
     let closed = world("closed", &json!([]));
-    std::fs::write(
-        format!("{closed}/specs/open/features/444-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        std::path::Path::new(&format!("{closed}/specs/open/features/444-x")),
         "- [x] T9 rebuild\n- [ ] T90 other\n",
-    )
-    .unwrap();
+    );
     assert!(run("Read", &json!({"file_path": OLD}), &closed).is_empty());
-    std::fs::remove_file(format!("{closed}/specs/open/features/444-x/tasks.md")).unwrap();
+    std::fs::remove_dir_all(format!("{closed}/specs/open/features/444-x/tasks")).unwrap();
     assert!(run("Read", &json!({"file_path": OLD}), &closed).is_empty());
 }
 
@@ -835,11 +833,10 @@ fn a_tree_of_the_new_layout_reads_the_checkout_s_hold() {
     std::fs::create_dir_all(tree.join("map-data/old")).unwrap();
     std::fs::create_dir_all(tree.join("specs/open/features/444-x")).unwrap();
     std::fs::write(tree.join(OLD), "x\n").unwrap();
-    std::fs::write(
-        tree.join("specs/open/features/444-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &tree.join("specs/open/features/444-x"),
         "- [ ] T9 rebuild\n",
-    )
-    .unwrap();
+    );
     let state =
         json!({"feature": "444-x", "task": "T9", "phase": "water", "files": [OLD], "allow": []});
     let hold = checkout.join(".git/phase-sources.json");

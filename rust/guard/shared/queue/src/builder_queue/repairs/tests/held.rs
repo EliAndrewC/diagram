@@ -204,8 +204,8 @@ fn an_arbiter_s_repair_of_another_ruling_waits_on_the_open_fix_the_fix_s_own_wor
         &checkout.join("specs/open/features/461-landing-lane/arbiter.jsonl"),
         "{\"trigger\": \"ask:x-stuck\", \"fix\": \"open\", \"tooling_fix\": \"end the attempt\"}\n",
     );
-    put(
-        &checkout.join("specs/open/features/461-landing-lane/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &checkout.join("specs/open/features/461-landing-lane"),
         "- [ ] T20 a\n- [ ] T21 b\n- [ ] T22 the round arbiter's fix for ask:x-stuck.\n",
     );
     git(checkout, &["add", "-A"]);

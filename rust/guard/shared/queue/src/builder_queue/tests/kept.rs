@@ -81,8 +81,8 @@ fn a_ranking_over_a_file_just_written_is_not_kept() {
 #[test]
 fn a_ranking_that_read_an_event_log_is_kept_till_a_landing_or_the_day_s_end() {
     let (_dir, clone) = world("kept-lands", OPEN, POOL);
-    put(
-        &clone.join("specs/open/features/451-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/451-x"),
         "- [ ] T3 (waits: a full day after T4 lands) the day\n- [x] T4 landed\n",
     );
     let common = clone.join(".git");
@@ -141,10 +141,7 @@ fn a_runner_keeps_its_ranking_in_memory_and_leaves_the_file_alone() {
     };
     assert_eq!((ranked(), ranked()), (1, 0));
     assert!(!file.exists());
-    put(
-        &clone.join("specs/open/features/451-x/tasks.md"),
-        "- [ ] T4 new\n",
-    );
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/451-x"), "- [ ] T4 new\n");
     assert_eq!(ranked(), 1, "a task file changed");
 }
 
@@ -172,10 +169,7 @@ fn a_runner_s_walk_is_kept_while_its_ranking_and_its_ground_stand() {
     assert_eq!((walk("a", false), walk("a", false)), (1, 1), "no ranking");
     assert_eq!((walk("a", true), walk("a", true)), (1, 0), "kept");
     assert_eq!((walk("b", true), walk("b", true)), (1, 0), "its ground");
-    put(
-        &clone.join("specs/open/features/451-x/tasks.md"),
-        "- [ ] T4 new\n",
-    );
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/451-x"), "- [ ] T4 new\n");
     assert_eq!((walk("b", true), walk("b", true)), (1, 1), "just written");
     age(&clone);
     assert_eq!(
@@ -193,8 +187,8 @@ fn a_runner_s_walk_is_kept_while_its_ranking_and_its_ground_stand() {
 #[test]
 fn a_first_event_log_moves_a_ranking_that_found_none() {
     let (_dir, clone) = world("kept-first-land", OPEN, POOL);
-    put(
-        &clone.join("specs/open/features/451-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/451-x"),
         "- [ ] T3 (waits: a full day after T4 lands) the day\n- [x] T4 landed\n",
     );
     let common = clone.join(".git");
@@ -323,12 +317,12 @@ fn a_change_to_any_input_moves_the_print() {
         change();
         assert!(!print.still(&clone, &common, t), "{what}: moved");
     };
-    moved("a tasks.md, its size kept", &|| {
-        let p = clone.join("specs/open/features/451-x/tasks.md");
-        let text = std::fs::read_to_string(&p)
-            .unwrap()
-            .replace("T3 open", "T3 OPEN");
-        put(&p, &text);
+    moved("a task's file, its size kept", &|| {
+        let feature = clone.join("specs/open/features/451-x");
+        let p = l7r_os::testkit::tasks::path(&feature, "T3", true);
+        let text = std::fs::read_to_string(&p).unwrap();
+        assert!(text.contains("title: open\n"), "{text}");
+        put(&p, &text.replace("title: open\n", "title: OPEN\n"));
     });
     moved("a spec", &|| {
         put(&clone.join("specs/open/features/451-x/spec.md"), "s\n");
@@ -349,10 +343,7 @@ fn a_change_to_any_input_moves_the_print() {
         );
     });
     moved("a feature made", &|| {
-        put(
-            &clone.join("specs/open/features/452-y/tasks.md"),
-            "- [ ] T1 new\n",
-        );
+        l7r_os::testkit::tasks::put(&clone.join("specs/open/features/452-y"), "- [ ] T1 new\n");
     });
     // a feature under `specs/open/features/`, two levels deeper: its files and its plan parts are printed the same
     let new = clone.join("specs/open/features/453-z");
@@ -475,8 +466,8 @@ fn a_ranking_under_a_hold_or_a_line_until_a_time_is_kept_only_till_then() {
     };
     assert_eq!(lapses(), None);
     let (held, lined) = (32_472_144_000, 32_472_144_060);
-    put(
-        &clone.join("specs/open/features/451-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/451-x"),
         "- [ ] T3 (waits: 2999-01-01T00:01Z) the cap\n",
     );
     assert_eq!(lapses(), Some(lined));

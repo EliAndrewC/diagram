@@ -12,8 +12,8 @@ fn feature(clone: &Path, name: &str, status: &str, review: &str) {
         &clone.join(format!("specs/open/features/{name}/spec.md")),
         &format!("# A feature\n\n**Status**: {status}\n\n{review}"),
     );
-    put(
-        &clone.join(format!("specs/open/features/{name}/tasks.md")),
+    l7r_os::testkit::tasks::put(
+        &clone.join(format!("specs/open/features/{name}")),
         "- [x] T1 landed\n- [ ] T2 [bugfix] a defect\n- [ ] T3 plain work\n",
     );
 }

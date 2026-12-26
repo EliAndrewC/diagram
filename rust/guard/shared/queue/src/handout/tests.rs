@@ -174,8 +174,8 @@ fn the_task_that_builds_its_feature_s_open_tooling_fix_passes_the_count() {
     let git = |args: &[&str]| crate::testkit::git(&clone, args);
     std::fs::create_dir_all(&clone).unwrap();
     git(&["init", "-q"]);
-    put(
-        &clone.join("specs/open/features/451-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/451-x"),
         "- [ ] T3 plain work\n- [ ] T5 the round arbiter's fix (ask:x-stuck).\n",
     );
     put(
@@ -223,10 +223,7 @@ fn a_light_pick_meets_the_light_count_alone() {
     let common = clone.join(".git");
     std::fs::create_dir_all(&common).unwrap();
     crate::builder_queue::light::record(&common, 1);
-    put(
-        &clone.join("specs/open/features/451-x/tasks.md"),
-        "- [ ] T3 [kind: docs/tooling] a guide\n- [ ] T4 [kind: local/tooling] code\n- [ ] T9 [kind: docs/tooling] a guide sent back\n",
-    );
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/451-x"), "- [ ] T3 [kind: docs/tooling] a guide\n- [ ] T4 [kind: local/tooling] code\n- [ ] T9 [kind: docs/tooling] a guide sent back\n");
     let held = [Tree {
         tree: clone.join(".worktrees/light1"),
         feature: "451".to_owned(),

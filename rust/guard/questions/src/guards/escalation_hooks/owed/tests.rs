@@ -543,7 +543,7 @@ fn the_prompt_leaves_out_a_trigger_whose_task_is_ticked_on_staging() {
     };
     let dir = d.join("specs/open/features/500-next");
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("tasks.md"), "- [x] T1 a\n- [ ] T2 b\n").unwrap();
+    l7r_os::testkit::tasks::put(&dir, "- [x] T1 a\n- [ ] T2 b\n");
     git(&["init", "-q"]);
     git(&["add", "specs"]);
     git(&["-c", "commit.gpgsign=false", "commit", "-qm", "c"]);

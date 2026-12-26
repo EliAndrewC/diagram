@@ -24,11 +24,7 @@ pub(super) fn git(t: &TempDir, words: &[&str]) -> String {
 pub(super) fn tree(home: &str, mark: &str) -> TempDir {
     let t = TempDir::new("shelf");
     put(&t, &format!("{home}/spec.md"), "# X\n\n**Status**: Open\n");
-    put(
-        &t,
-        &format!("{home}/tasks.md"),
-        &format!("- [{mark}] T01 a task\n"),
-    );
+    l7r_os::testkit::tasks::put(&t.join(&home), &format!("- [{mark}] T01 a task\n"));
     git(&t, &["init", "-q", "-b", "main"]);
     git(&t, &["add", "."]);
     git(
@@ -55,7 +51,7 @@ pub(super) fn staged(t: &TempDir) -> String {
 fn a_feature_moves_to_closed_with_its_last_tick_and_back_when_a_task_is_open_again() {
     // Asserts FEATURE_NAMED_BY_NUMBER.folder_follows_state.
     let t = tree(OPEN, " ");
-    let tasks = format!("{OPEN}/tasks.md");
+    let tasks = format!("{OPEN}/tasks/F498.T01.md");
     let baseline = archive::size_row::BASELINE;
     let rows = |home: &str| {
         format!("{{\"file\":\"{home}/plan.md\",\"bytes\":3}}\n{{\"file\":\"specs/open/features/498-xy/a.md\",\"bytes\":4}}\n")
@@ -68,7 +64,7 @@ fn a_feature_moves_to_closed_with_its_last_tick_and_back_when_a_task_is_open_aga
     let covered = || std::fs::read_to_string(t.path().join(COVERAGE)).unwrap();
     let held = || std::fs::read_to_string(t.path().join(baseline)).unwrap();
     assert_eq!(settle(t.path(), [tasks.as_str()]), Ok(Vec::new()));
-    put(&t, &tasks, "- [x] T01 a task\n");
+    l7r_os::testkit::tasks::put(&t.join(OPEN), "- [x] T01 a task\n");
     let said = format!("{NAME} is closed, so moved to specs/closed/features/");
     assert_eq!(settle_uncommitted(t.path()), Ok(vec![said]));
     assert!(!t.path().join(OPEN).exists());
@@ -81,8 +77,8 @@ fn a_feature_moves_to_closed_with_its_last_tick_and_back_when_a_task_is_open_aga
     for home in [OPEN, CLOSED] {
         assert!(now.contains(&format!("{home}/spec.md")), "{now}");
     }
-    let tasks = format!("{CLOSED}/tasks.md");
-    put(&t, &tasks, "- [x] T01 a task\n- [ ] T02 another\n");
+    let tasks = format!("{CLOSED}/tasks/F498.T02.md");
+    l7r_os::testkit::tasks::put(&t.join(CLOSED), "- [x] T01 a task\n- [ ] T02 another\n");
     let said = format!("{NAME} is open, so moved to specs/open/features/");
     assert_eq!(settle(t.path(), [tasks.as_str()]), Ok(vec![said]));
     assert!(t.path().join(OPEN).join("spec.md").is_file());
@@ -92,7 +88,7 @@ fn a_feature_moves_to_closed_with_its_last_tick_and_back_when_a_task_is_open_aga
     // a line that is no row stays as it is
     let odd = format!("not a row: {OPEN}/plan.md\n");
     put(&t, baseline, &odd);
-    put(&t, &format!("{OPEN}/tasks.md"), "- [x] T01 a task\n");
+    l7r_os::testkit::tasks::put(&t.join(OPEN), "- [x] T01 a task\n");
     assert_eq!(settle_uncommitted(t.path()).unwrap().len(), 1);
     assert_eq!(held(), odd);
 }
@@ -105,7 +101,7 @@ fn a_status_that_closes_the_feature_moves_it() {
     let spec = format!("{OPEN}/spec.md");
     put(&t, &spec, "# X\n\n**Status**: Withdrawn - no need\n");
     assert_eq!(settle(t.path(), [spec.as_str()]).unwrap().len(), 1);
-    assert!(t.path().join(CLOSED).join("tasks.md").is_file());
+    assert!(t.path().join(CLOSED).join("tasks/F498.T01.md").is_file());
 }
 
 // Nothing is moved in the flat layout, for a path of no feature, a standalone task's, or a feature the change took away.
@@ -114,13 +110,16 @@ fn what_has_no_folder_to_change_stays() {
     // Asserts FEATURE_NAMED_BY_NUMBER.folder_follows_state.
     let t = tree("specs/498-x", "x");
     let changed = [
-        "specs/498-x/tasks.md",
+        "specs/498-x/tasks/closed/F498.T01.md",
         "docs/a.md",
         "specs/open/standalone-tasks/S2.md",
         "specs/open/features/499-gone/spec.md",
     ];
     assert_eq!(settle(t.path(), changed), Ok(Vec::new()));
-    assert!(t.path().join("specs/498-x/tasks.md").is_file());
+    assert!(t
+        .path()
+        .join("specs/498-x/tasks/closed/F498.T01.md")
+        .is_file());
     assert_eq!(staged(&t), "");
 }
 
@@ -129,7 +128,7 @@ fn what_has_no_folder_to_change_stays() {
 fn a_feature_in_both_folders_and_a_move_git_refuses_are_said() {
     // Asserts FEATURE_NAMED_BY_NUMBER.folder_follows_state.
     let t = tree(OPEN, "x");
-    let tasks = format!("{OPEN}/tasks.md");
+    let tasks = format!("{OPEN}/tasks/F498.T01.md");
     put(&t, &format!("{CLOSED}/spec.md"), "# X\n");
     let why = settle(t.path(), [tasks.as_str()]).unwrap_err();
     assert_eq!(

@@ -11,10 +11,7 @@ fn feature(clone: &Path, name: &str, status: &str) {
             "# A feature\n\n**Status**: {status}\n\n## Review history\n\n- round 1: FAITHFUL.\n"
         ),
     );
-    put(
-        &clone.join(format!("specs/open/features/{name}/tasks.md")),
-        "- [x] T1 landed\n- [ ] T2 [bugfix] filed after the close\n- [ ] T3 filed too\n- [ ] T4 held\n- [ ] T5 named\n- [ ] GM review (make gm-reviewed)\n",
-    );
+    l7r_os::testkit::tasks::put(&clone.join(format!("specs/open/features/{name}")), "- [x] T1 landed\n- [ ] T2 [bugfix] filed after the close\n- [ ] T3 filed too\n- [ ] T4 held\n- [ ] T5 named\n- [ ] GM review (make gm-reviewed)\n");
 }
 
 #[test]
@@ -94,13 +91,11 @@ fn only_a_box_filed_after_the_close_is_named() {
         "Done 2026-12-04 - every task ticked or moved",
     );
     commit(&clone);
-    let tasks = clone.join("specs/open/features/9134-late/tasks.md");
-    let text = std::fs::read_to_string(&tasks).unwrap();
-    put(&tasks, &format!("{text}- [ ] T6 filed after the close\n"));
+    let tasks = clone.join("specs/open/features/9134-late");
+    l7r_os::testkit::tasks::add(&tasks, "- [ ] T6 filed after the close\n");
     commit(&clone);
     // filed after the close, not yet committed: no commit dates it before the close
-    let text = std::fs::read_to_string(&tasks).unwrap();
-    put(&tasks, &format!("{text}- [ ] T7 filed, uncommitted\n"));
+    l7r_os::testkit::tasks::add(&tasks, "- [ ] T7 filed, uncommitted\n");
     feature(&clone, "9135-unsaid", "Withdrawn 2026-12-05");
     let r = ranked(&clone, "");
     let names: Vec<String> = policy_closed::passed(&clone, &r)
@@ -152,9 +147,9 @@ fn a_close_is_kept_until_its_feature_moves_on_staging() {
         "Done 2026-12-04 - every task ticked or moved",
     );
     commit(&clone);
-    let tasks = clone.join("specs/open/features/9137-kept/tasks.md");
-    let text = std::fs::read_to_string(&tasks).unwrap();
-    put(&tasks, &format!("{text}- [ ] T6 filed after the close\n"));
+    let tasks = clone.join("specs/open/features/9137-kept");
+    let add_t6 = || l7r_os::testkit::tasks::add(&tasks, "- [ ] T6 filed after the close\n");
+    add_t6();
     commit(&clone);
     staging();
     let r = ranked(&clone, "");
@@ -170,15 +165,15 @@ fn a_close_is_kept_until_its_feature_moves_on_staging() {
     assert_eq!(first, ["9137 T6"]);
     let (again, kept) = read();
     assert_eq!(again, first);
-    // the second reading saves three git calls: the log, and the close's reads of the feature's tasks.md and of its task files
-    assert_eq!(walked, kept + 3, "{walked} {kept}");
+    // the second reading saves four git calls: the log, and the close's reads of the feature's tasks.md, of its task files' names and of
+    // their texts
+    assert_eq!(walked, kept + 4, "{walked} {kept}");
     // reopened, then closed again with T6 held: its new close holds T6, so nothing is named
-    let with_t6 = std::fs::read_to_string(&tasks).unwrap();
     feature(&clone, "9137-kept", "Open");
-    put(&tasks, &with_t6);
+    add_t6();
     commit(&clone);
     feature(&clone, "9137-kept", "Done 2026-12-17 - T6 left behind");
-    put(&tasks, &with_t6);
+    add_t6();
     commit(&clone);
     staging();
     let (closed, _) = read();

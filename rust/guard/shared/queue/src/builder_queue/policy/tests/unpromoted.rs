@@ -6,18 +6,18 @@ use super::*;
 
 use crate::testkit::git;
 
-const TASKS: &str = "specs/open/features/461-landing-lane/tasks.md";
+const FEATURE: &str = "specs/open/features/461-landing-lane";
 
-// The clone's specs committed and `develop` there, then `lines` appended to 461's tasks.md in a commit of `subject`, `staging`
-// moved onto it; the tiers at `hand-in-base` `staged` and `start-base` `start`.
+// The clone's specs committed and `develop` there, then each task of `filings` filed in 461 in a commit of its subject, `staging`
+// moved onto them; the tiers at `hand-in-base` `staged` and `start-base` `start`.
 fn tiers(clone: &Path, start: &str, filings: &[(&str, &str)]) {
     git(clone, &["add", "-A"]);
     git(clone, &["commit", "-q", "-m", "the record"]);
     git(clone, &["update-ref", "refs/heads/develop", "HEAD"]);
     for (subject, line) in filings {
-        let had = std::fs::read_to_string(clone.join(TASKS)).unwrap();
-        put(&clone.join(TASKS), &format!("{had}{line}\n"));
-        git(clone, &["commit", "-q", "-am", subject]);
+        l7r_os::testkit::tasks::add(&clone.join(FEATURE), line);
+        git(clone, &["add", "-A"]);
+        git(clone, &["commit", "-q", "-m", subject]);
     }
     git(clone, &["update-ref", "refs/heads/staging", "HEAD"]);
     put(
@@ -227,11 +227,18 @@ fn a_task_naming_a_target_only_staging_holds_waits_for_its_promotion_then_is_a_f
         Some(format!("its line names `make file-pages`, on staging, not yet on develop, where its tree would start - put there by {put_by} (file-staged: the clone's Makefile); it waits for the correctness tier to promote staging (477 T155)"))
     );
     let named = format!("- [ ] T93 make file-pages again ({put_by})");
-    let had = std::fs::read_to_string(clone.join(TASKS)).unwrap();
-    put(&clone.join(TASKS), &format!("{had}{named}\n"));
+    l7r_os::testkit::tasks::add(&clone.join(FEATURE), &named);
+    git(&clone, &["add", FEATURE]);
     git(
         &clone,
-        &["commit", "-q", "-m", "file-staged: T93 filed", "--", TASKS],
+        &[
+            "commit",
+            "-q",
+            "-m",
+            "file-staged: T93 filed",
+            "--",
+            FEATURE,
+        ],
     );
     git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
     assert_eq!(

@@ -722,7 +722,7 @@ impl Fixture {
     }
 
     fn tasks(&self, text: &str) {
-        std::fs::write(self.tree().join("specs/open/features/451-x/tasks.md"), text).unwrap();
+        l7r_os::testkit::tasks::put(&self.tree().join("specs/open/features/451-x"), text);
     }
 
     // The main session's `SendMessage` to `to`, with `summary`.

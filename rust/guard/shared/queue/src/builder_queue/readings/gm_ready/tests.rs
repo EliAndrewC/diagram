@@ -24,9 +24,9 @@ fn a_gm_held_task_whose_waits_landed_is_ready_for_him() {
     let decision = json!({"kind": "decision", "status": "kept", "question": "T43 T46"});
     let log = format!("{decision}\n{question}\n");
     std::fs::write(f.join("gm-review.jsonl"), &log).unwrap();
-    std::fs::write(f.join("tasks.md"), tasks(" ")).unwrap();
+    l7r_os::testkit::tasks::put(&f, tasks(" "));
     assert_eq!(ready_for_gm(&d).unwrap(), Vec::new());
-    std::fs::write(f.join("tasks.md"), tasks("x")).unwrap();
+    l7r_os::testkit::tasks::put(&f, tasks("x"));
     let want = Ready {
         feature: "385".to_owned(),
         id: "T43".to_owned(),

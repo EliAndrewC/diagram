@@ -24,7 +24,7 @@ fn fix(root: &Path) -> Fix<'_> {
 fn tasks(root: &Path, feature: &str, text: &str) {
     let d = root.join("specs/open/features").join(feature);
     std::fs::create_dir_all(&d).unwrap();
-    std::fs::write(d.join("tasks.md"), text).unwrap();
+    l7r_os::testkit::tasks::put(&d, text);
 }
 
 // 490, the ruling's feature, and 495, whose T21 cites the ruling.

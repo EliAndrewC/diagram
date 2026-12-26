@@ -17,7 +17,7 @@ fn world(lines: &str, made: &[(&str, &str)]) -> (TempDir, PathBuf) {
     std::fs::create_dir_all(&clone).unwrap();
     l7r_text::env::set("L7R_TOOLS_DIR", dir.join("tools"));
     git(&clone, &["init", "-q"]);
-    put(&clone.join("specs/open/features/461-lane/tasks.md"), lines);
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/461-lane"), lines);
     super::super::light::record(&clone.join(".git"), 2);
     git(&clone, &["add", "-A"]);
     git(&clone, &["commit", "-q", "-m", "the record"]);

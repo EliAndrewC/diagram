@@ -134,11 +134,10 @@ fn a_set_down_ruling_that_holds_new_work_is_read_as_a_hold() {
 fn a_held_feature_is_never_named_by_the_idle_check() {
     let (_dir, c, tr) = world("held", "no");
     l7r_text::env::set("L7R_EVENTS_DIR", c.join("no-events"));
-    std::fs::write(
-        c.join("specs/open/features/385-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &c.join("specs/open/features/385-x"),
         "- [ ] T02 the next thing\n- [ ] T03 later\n- [ ] T04 a fourth\n",
-    )
-    .unwrap();
+    );
     assert!(said(&c, &tr).is_some_and(|t| t.contains("open task(s) and nothing is running")));
     agent(&tr, "a1", 1, "385 T02: the next thing");
     assert_eq!(
@@ -182,11 +181,11 @@ fn a_task_a_ruling_holds_by_name_is_never_the_idle_check_s_next() {
         "a hold of named tasks holds no feature"
     );
     let write =
-        |tasks: &str| std::fs::write(c.join("specs/open/features/385-x/tasks.md"), tasks).unwrap();
+        |tasks: &str| l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), tasks);
     write("- [ ] T150 [perf] the first piece\n- [ ] T154 the fifth piece\n- [ ] T158 the last piece\n- [ ] T171 the ways-out count\n");
     let text = said(&c, &tr).unwrap();
     assert!(
-        text.contains("start the next (T171 the ways-out count: make task-start F=385 T=T171)"),
+        text.contains("start the next (T171 [touches: none] the ways-out count: make task-start F=385 T=T171)"),
         "{text}"
     );
     assert!(text.contains("4 open task(s)"), "{text}");

@@ -7,10 +7,7 @@ use super::*;
 #[test]
 fn performance_work_ranks_by_its_benefit_and_an_unestimated_task_after_every_estimated_one() {
     let (_dir, clone) = world("benefit", "");
-    put(
-        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
-        "- [ ] T533 disk\n- [ ] T550 [perf] faster, no estimate\n- [ ] T551 [perf] [benefit: 0.5 min/day, GUESS] a claims-walk pass\n- [ ] T552 [perf] [benefit: 30 turns/day, docs/process/NO_POLLING/measurements/x.md] the session's turns\n- [ ] T553 [perf] [benefit: 45 min/day, docs/process/NO_POLLING/measurements/y.md] a lane stall\n- [ ] T554 [perf] [benefit: <n> min/day, <source>] a title that only quotes the form\n",
-    );
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/462-efficiency-backlog"), "- [ ] T533 disk\n- [ ] T550 [perf] faster, no estimate\n- [ ] T551 [perf] [benefit: 0.5 min/day, GUESS] a claims-walk pass\n- [ ] T552 [perf] [benefit: 30 turns/day, docs/process/NO_POLLING/measurements/x.md] the session's turns\n- [ ] T553 [perf] [benefit: 45 min/day, docs/process/NO_POLLING/measurements/y.md] a lane stall\n- [ ] T554 [perf] [benefit: <n> min/day, <source>] a title that only quotes the form\n");
     let r = ranked(&clone, "");
     let perf: Vec<String> = r
         .work
@@ -127,10 +124,7 @@ fn the_rank_says_the_benefit_and_a_lesser_estimate_departs() {
     // the departure test, from the clone's boxes
     let (_dir, clone) = world("benefit-departs", "");
     answered(&clone);
-    put(
-        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
-        "- [ ] T560 [perf] [benefit: 1 min/day, GUESS] a pass\n- [ ] T561 [perf] [benefit: 40 min/day, GUESS] a stall\n- [ ] T562 [perf] unestimated\n",
-    );
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/462-efficiency-backlog"), "- [ ] T560 [perf] [benefit: 1 min/day, GUESS] a pass\n- [ ] T561 [perf] [benefit: 40 min/day, GUESS] a stall\n- [ ] T562 [perf] unestimated\n");
     let ranking = ranked(&clone, "");
     assert_eq!(ranking.work[0].work.name(), "462 T561");
     let asked = |t: &str| {

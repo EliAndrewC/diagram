@@ -30,10 +30,7 @@ fn clone(tmp: &TempDir) -> std::path::PathBuf {
             &clone.join("specs/open/features").join(f).join("spec.md"),
             spec,
         );
-        put(
-            &clone.join("specs/open/features").join(f).join("tasks.md"),
-            "- [ ] T1 one\n",
-        );
+        l7r_os::testkit::tasks::put(&clone.join("specs/open/features").join(f), "- [ ] T1 one\n");
     }
     put(
         &clone.join("docs/settings/switches.json"),
@@ -70,18 +67,12 @@ fn a_moved_or_new_feature_is_read_again_and_the_rest_kept() {
     let _ = read(&clone);
     put(&clone.join("specs/open/features/2-done/spec.md"), OPEN);
     put(&clone.join("specs/open/features/4-new/spec.md"), OPEN);
-    put(
-        &clone.join("specs/open/features/4-new/tasks.md"),
-        "- [ ] T1 one\n",
-    );
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/4-new"), "- [ ] T1 one\n");
     git(&clone, &["add", "-A"]);
     git(&clone, &["commit", "-q", "-m", "two"]);
     git(&clone, &["branch", "-f", "staging"]);
     put(&clone.join("specs/open/features/5-local/spec.md"), OPEN);
-    put(
-        &clone.join("specs/open/features/5-local/tasks.md"),
-        "- [ ] T1 one\n",
-    );
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/5-local"), "- [ ] T1 one\n");
     let all = ["1-open", "2-done", "4-new"].map(str::to_owned).to_vec();
     assert_eq!(read(&clone), (2, all.clone()));
     assert_eq!(read(&clone), (0, all));

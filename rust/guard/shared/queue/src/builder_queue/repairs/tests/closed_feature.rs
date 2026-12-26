@@ -8,12 +8,16 @@
 use super::{git, ids, put, world};
 use crate::builder_queue::repairs::open;
 
-// The world's checkout committed as `origin/main` with `files` (path, text) and nothing else under `specs/`.
+// The world's checkout committed as `origin/main` with `files` (a feature's directory and its tasks, or a file and its text) and nothing else under `specs/`.
 fn main_holds(common: &std::path::Path, files: &[(&str, &str)]) {
     let checkout = common.parent().unwrap();
     let _ = std::fs::remove_dir_all(checkout.join("specs"));
     for (path, text) in files {
-        put(&checkout.join(path), text);
+        if path.contains("/features/") {
+            l7r_os::testkit::tasks::put(&checkout.join(path), text);
+        } else {
+            put(&checkout.join(path), text);
+        }
     }
     git(checkout, &["add", "-A", "specs"]);
     git(checkout, &["commit", "-qm", "main", "--allow-empty"]);
@@ -35,7 +39,7 @@ fn a_closed_feature_s_landed_repair_stays_closed_once_its_directory_is_removed()
     main_holds(
         &common,
         &[(
-            "specs/open/features/461-landing-lane/tasks.md",
+            "specs/open/features/461-landing-lane",
             "- [x] T13 one\n- [x] T14 two\n- [x] T16 four\n",
         )],
     );
@@ -43,7 +47,7 @@ fn a_closed_feature_s_landed_repair_stays_closed_once_its_directory_is_removed()
     // a feature no move names whose directory `origin/main` lacks (not landed there yet) is not closed: its entries stay open
     main_holds(
         &common,
-        &[("specs/open/features/489-next/tasks.md", "- [ ] T07 x\n")],
+        &[("specs/open/features/489-next", "- [ ] T07 x\n")],
     );
     assert_eq!(ids(&open(&common)), ["r1", "r2", "r3"]);
     // the close: T16 was moved into 489 as T08 and ticked there, T13 and T14 left (ticked, so never moved), 461's directory removed
@@ -53,7 +57,7 @@ fn a_closed_feature_s_landed_repair_stays_closed_once_its_directory_is_removed()
         &[
             ("specs/task-map.tsv", map),
             (
-                "specs/open/features/489-next/tasks.md",
+                "specs/open/features/489-next",
                 "- [ ] T07 x\n- [x] T08 four\n",
             ),
         ],
@@ -65,7 +69,7 @@ fn a_closed_feature_s_landed_repair_stays_closed_once_its_directory_is_removed()
         &[
             ("specs/task-map.tsv", map),
             (
-                "specs/open/features/489-next/tasks.md",
+                "specs/open/features/489-next",
                 "- [ ] T07 x\n- [ ] T08 four\n",
             ),
         ],
@@ -77,11 +81,11 @@ fn a_closed_feature_s_landed_repair_stays_closed_once_its_directory_is_removed()
         &[
             ("specs/task-map.tsv", map),
             (
-                "specs/open/features/461-landing-lane/tasks.md",
+                "specs/open/features/461-landing-lane",
                 "- [x] T13 one\n- [ ] T14 two\n",
             ),
             (
-                "specs/open/features/489-next/tasks.md",
+                "specs/open/features/489-next",
                 "- [ ] T07 x\n- [x] T08 four\n",
             ),
         ],
@@ -89,14 +93,11 @@ fn a_closed_feature_s_landed_repair_stays_closed_once_its_directory_is_removed()
     assert_eq!(ids(&open(&common)), ["r2"]);
     // where `develop` stands its ticks alone are read, whatever main holds
     let tasks = "- [x] T13 one\n- [x] T14 two\n- [x] T16 four\n";
-    main_holds(
-        &common,
-        &[("specs/open/features/461-landing-lane/tasks.md", tasks)],
-    );
+    main_holds(&common, &[("specs/open/features/461-landing-lane", tasks)]);
     git(checkout, &["update-ref", "refs/heads/develop", "HEAD"]);
     main_holds(
         &common,
-        &[("specs/open/features/489-next/tasks.md", "- [ ] T07 x\n")],
+        &[("specs/open/features/489-next", "- [ ] T07 x\n")],
     );
     assert_eq!(ids(&open(&common)), Vec::<&str>::new());
 }

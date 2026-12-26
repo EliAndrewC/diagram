@@ -81,11 +81,7 @@ fn the_open_task_test_reads_once_a_call_and_its_number_alone() {
     use super::super::stalls::{in_progress, Reads};
     let (_dir, c, _tr) = world("kept-progress", "no");
     std::fs::create_dir_all(c.join("specs/open/features/999-y")).unwrap();
-    std::fs::write(
-        c.join("specs/open/features/999-y/tasks.md"),
-        "- [ ] T01 other\n",
-    )
-    .unwrap();
+    l7r_os::testkit::tasks::put(&c.join("specs/open/features/999-y"), "- [ ] T01 other\n");
     let ids = ["T02".to_owned()];
     let mut reads = Reads::default();
     assert!(in_progress(&c, "385", &ids, &mut reads));

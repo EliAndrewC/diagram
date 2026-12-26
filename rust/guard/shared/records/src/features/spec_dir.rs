@@ -159,10 +159,11 @@ pub fn all_at(tree: &Path, rev: &str) -> Vec<String> {
         .unwrap_or_default()
 }
 
-// Whether the feature directory `d` keeps tasks: a feature's `tasks.md`, or the standalone tasks' home, which has none.
+// Whether the feature directory `d` keeps tasks: its `tasks/`, whose files they are, a `tasks.md`, or the standalone tasks' home, which
+// has neither.
 #[must_use]
 pub fn has_tasks(d: &Path) -> bool {
-    lookup::is_home_dir(d) || d.join(tasks::OPEN).is_file()
+    lookup::is_home_dir(d) || d.join(tasks::DIR).is_dir() || d.join(tasks::OPEN).is_file()
 }
 
 // Whether the feature directory `d` keeps plan sections: a feature's `plan.md`, or the standalone tasks' home, whose sections stand in

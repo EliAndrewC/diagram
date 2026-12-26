@@ -779,11 +779,7 @@ pub fn holding_for(d: &Path, ticks: &str, landed: &str) -> Result<Vec<String>, S
     if started.is_empty() {
         return Ok(Vec::new());
     }
-    // read for its error alone: a tasks.md that cannot be read is an error, never an empty hold; `open_text` gives it with
-    // its rolled-over parts. The standalone tasks' home has none: its tasks' files are its list
-    if !lookup::is_home_dir(d) {
-        read_text(&d.join("tasks.md"))?;
-    }
+    // a tasks.md that cannot be read is an error, never an empty hold
     let text = tasks::open_text(d)?;
     let open: Vec<(String, String)> = started
         .iter()

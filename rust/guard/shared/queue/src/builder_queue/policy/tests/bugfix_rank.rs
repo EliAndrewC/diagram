@@ -14,12 +14,12 @@ const T143: &str = "- [ ] T143 [bugfix] the no-branch guard's nine refusal messa
 fn the_2026_11_30_case_a_bugfix_outranks_a_perf_task_of_half_a_minute_a_day() {
     let (_dir, clone) = world("bugfix-rank", "");
     answered(&clone);
-    put(
-        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/462-efficiency-backlog"),
         &format!("- [ ] T533 disk\n{T614}"),
     );
-    put(
-        &clone.join("specs/open/features/464-develop-to-main-tier/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/464-develop-to-main-tier"),
         &format!("- [x] T01 landed\n{T143}"),
     );
     put(
@@ -128,12 +128,12 @@ fn a_bugfix_line_naming_a_stopped_lane_runner_or_landing_ranks_as_blocking() {
     // from the clone's boxes: the pick, classed blocking, over perf work of any benefit
     let (_dir, clone) = world("bugfix-stopped", "");
     answered(&clone);
-    put(
-        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/462-efficiency-backlog"),
         "- [ ] T533 disk\n- [ ] T561 [perf] [benefit: 40 min/day, GUESS] a stall\n",
     );
-    put(
-        &clone.join("specs/open/features/464-develop-to-main-tier/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/464-develop-to-main-tier"),
         &format!("- [x] T01 landed\n- [ ] T150 {stalled}\n"),
     );
     put(

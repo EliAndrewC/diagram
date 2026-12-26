@@ -14,8 +14,8 @@ fn the_one_reader_puts_an_unlisted_measurement_box_first() {
     assert!(parse(&record).is_ok(), "{:?}", parse(&record));
     let (_dir, clone) = world("measurement", &record);
     answered(&clone);
-    put(
-        &clone.join("specs/open/features/461-landing-lane/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/461-landing-lane"),
         "- [ ] T82 [bugfix] phase 3, a defect\n- [ ] T84 [measurement] the runs a day, by kind\n",
     );
     let r = ranked(&clone, "");

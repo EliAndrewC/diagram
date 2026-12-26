@@ -10,7 +10,7 @@ use l7r_hooks::protocol::{Answer, Event};
 use l7r_os::session::Session;
 use l7r_text::builder_pool::{self, Tree, COORDINATOR};
 
-const TASKS: &str = "specs/open/features/494-x/tasks.md";
+const FEATURE: &str = "specs/open/features/494-x";
 const SWITCHES: &str = "docs/settings/switches.json";
 const KEPT: &str = "refs/worktree/l7r-file-staged-kept";
 
@@ -32,7 +32,7 @@ fn world(tag: &str, base: &str) -> l7r_os::tempdir::Held<PathBuf> {
     let main = d.canonicalize().unwrap().join("diagram");
     std::fs::create_dir_all(&main).unwrap();
     git(&main, &["init", "-q", "-b", "main"]);
-    write(&main, TASKS, "- [ ] T01 one\n");
+    l7r_os::testkit::tasks::put(&main.join(FEATURE), "- [ ] T01 one\n");
     let set = json!({"hand-in-base": {"state": base}});
     write(&main, SWITCHES, &set.to_string());
     git(&main, &["add", "-A"]);
@@ -59,7 +59,8 @@ fn checkout(d: &Path) -> PathBuf {
 }
 
 fn commit(d: &Path, text: &str, subject: &str) {
-    write(d, TASKS, text);
+    l7r_os::testkit::tasks::put(&d.join(FEATURE), text);
+    git(d, &["add", FEATURE]);
     git(d, &["commit", "-q", "-am", subject]);
 }
 
@@ -111,13 +112,13 @@ fn the_coordinator_s_unfiled_edits_hold_the_stop() {
     let set = json!({"hand-in-base": {"state": "staged"}, "x": 1});
     write(&d, SWITCHES, &set.to_string());
     assert_eq!(idle(&d), "");
-    write(&d, TASKS, "- [ ] T01 one, corrected\n");
+    l7r_os::testkit::tasks::put(&d.join(FEATURE), "- [ ] T01 one, corrected\n");
     let got = idle(&d);
-    assert!(got.contains(TASKS) && !got.contains(SWITCHES), "{got}");
+    assert!(got.contains(FEATURE) && !got.contains(SWITCHES), "{got}");
     assert!(got.contains("make file-staged MSG="), "{got}");
     // staged is unfiled all the same
-    git(&d, &["add", TASKS]);
-    assert!(idle(&d).contains(TASKS));
+    git(&d, &["add", FEATURE]);
+    assert!(idle(&d).contains(FEATURE));
 }
 
 // A commit a filing held back is kept by ref until what it owes is paid; one made after it is not.
@@ -267,13 +268,13 @@ fn a_running_agent_passes_its_own_work_alone() {
         &["rm", "-q", "-f", "specs/open/features/494-x/notes.md"],
     );
     // the same for an edit, and the cycle's ledger rows pass
-    write(&d, TASKS, "- [ ] T02 two, corrected\n");
+    l7r_os::testkit::tasks::put(&d.join(FEATURE), "- [ ] T02 two, corrected\n");
     write(&d, ".tooling/logs/review-ledger/2026-12.md", "| a row |\n");
     git(&d, &["add", "docs"]);
     assert_eq!(stop(&d, "Done.", &mine), "");
-    assert!(stop(&d, "Done.", &other).contains(TASKS));
+    assert!(stop(&d, "Done.", &other).contains(FEATURE));
     // the coordinator's own filing beside it is held, whole where one commit mixes the two
-    write(&d, "specs/open/features/495-y/tasks.md", "- [ ] T01 one\n");
+    l7r_os::testkit::tasks::put(&d.join("specs/open/features/495-y"), "- [ ] T01 one\n");
     git(&d, &["add", "specs"]);
     git(&d, &["commit", "-q", "-am", "495 T01: filed"]);
     let got = stop(&d, "Done.", &mine);
@@ -291,7 +292,11 @@ fn a_running_agent_passes_its_own_work_alone() {
 // Writes `text` at `rel` on `staging` in the checkout `main`, committed as `subject`.
 fn on_staging(main: &Path, rel: &str, text: &str, subject: &str) {
     git(main, &["checkout", "-q", "staging"]);
-    write(main, rel, text);
+    if rel == FEATURE {
+        l7r_os::testkit::tasks::put(&main.join(rel), text);
+    } else {
+        write(main, rel, text);
+    }
     git(main, &["add", rel]);
     git(main, &["commit", "-q", "-m", subject]);
 }
@@ -306,13 +311,13 @@ fn a_commit_replayed_beside_another_box_is_filed_by_content() {
     let main = checkout(&d);
     on_staging(
         &main,
-        TASKS,
+        FEATURE,
         "- [ ] T01 one\n- [ ] T09 nine\n",
         "another box",
     );
     assert!(idle(&d).contains("494 T02: its line"));
     let replayed = "- [ ] T01 one\n- [ ] T09 nine\n- [ ] T02 two\n";
-    on_staging(&main, TASKS, replayed, "494 T02: its line, replayed");
+    on_staging(&main, FEATURE, replayed, "494 T02: its line, replayed");
     assert_eq!(idle(&d), "");
     // a removal staging does not hold
     commit(&d, "- [ ] T02 two\n", "494 T01 withdrawn");
@@ -330,7 +335,7 @@ fn a_commit_replayed_beside_another_box_is_filed_by_content() {
     git(&d, &["commit", "-q", "-m", "a removal and a new file"]);
     on_staging(
         &main,
-        TASKS,
+        FEATURE,
         "- [ ] T09 nine\n- [ ] T02 two\n",
         "494 T01 withdrawn, replayed",
     );

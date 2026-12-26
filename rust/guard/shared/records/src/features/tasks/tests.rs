@@ -69,11 +69,7 @@ fn all_text_at_reads_the_revs_parts_in_order_then_its_tails() {
     let root = tmp.path().to_path_buf();
     git_at(&root, &["init", "-q", "-b", "main"]);
     let spec = "specs/open/features/9-scratch";
-    put(
-        &root,
-        &format!("{spec}/tasks.md"),
-        "# Tasks\n\n- [ ] T5 open\n",
-    );
+    l7r_os::testkit::tasks::put(&root.join(&spec), "# Tasks\n\n- [ ] T5 open\n");
     put(
         &root,
         &format!("{spec}/tasks-done.md"),
@@ -94,8 +90,8 @@ fn all_text_at_reads_the_revs_parts_in_order_then_its_tails() {
         &format!("{spec}/archive/1-T1-T2.md"),
         "# part 1\n\n- [x] T1 first\n- [x] T2 second\n",
     );
-    put(&root, "specs/open/features/10-a/tasks.md", "- [ ] T1 a\n");
-    put(&root, "specs/open/features/10-b/tasks.md", "- [ ] T1 b\n");
+    l7r_os::testkit::tasks::put(&root.join("specs/open/features/10-a"), "- [ ] T1 a\n");
+    l7r_os::testkit::tasks::put(&root.join("specs/open/features/10-b"), "- [ ] T1 b\n");
     for args in [
         &["add", "-A"][..],
         &[
@@ -114,14 +110,10 @@ fn all_text_at_reads_the_revs_parts_in_order_then_its_tails() {
         git_at(&root, args);
     }
     // the working tree moves on: the rev's text is read, never the tree's
-    put(
-        &root,
-        &format!("{spec}/tasks.md"),
-        "# Tasks\n\n- [ ] T6 later\n",
-    );
+    l7r_os::testkit::tasks::put(&root.join(&spec), "# Tasks\n\n- [ ] T6 later\n");
     assert_eq!(
         all_text_at(&root, "HEAD", "9"),
-        "# Tasks\n\n- [ ] T5 open\n- [x] T3 third\n- [x] T1 first\n- [x] T2 second\n- [x] T4 the tail\n"
+        "# Tasks\n\n- [ ] T5 [touches: none] open\n- [x] T3 third\n- [x] T1 first\n- [x] T2 second\n- [x] T4 the tail\n"
     );
     assert_eq!(all_text_at(&root, "no-such-rev", "9"), "");
     assert_eq!(all_text_at(&root, "HEAD", "11"), "");
@@ -134,11 +126,7 @@ fn all_text_at_reads_the_revs_parts_in_order_then_its_tails() {
     );
     assert_eq!(done_text_at(&root, "HEAD", "11-none"), "");
     // the features read together answer as each read alone does, a second feature with parts of its own beside the first
-    put(
-        &root,
-        "specs/open/features/12-more/tasks.md",
-        "- [ ] T9 more\n",
-    );
+    l7r_os::testkit::tasks::put(&root.join("specs/open/features/12-more"), "- [ ] T9 more\n");
     put(
         &root,
         "specs/open/features/12-more/archive/index.json",
@@ -171,7 +159,10 @@ fn all_text_at_reads_the_revs_parts_in_order_then_its_tails() {
     for k in keys {
         assert_eq!(texts.get(k), all_text_at(&root, "HEAD", k), "{k}");
     }
-    assert_eq!(texts.get("12"), "- [ ] T9 more\n- [x] T8 eighth\n");
+    assert_eq!(
+        texts.get("12"),
+        "- [ ] T9 [touches: none] more\n- [x] T8 eighth\n"
+    );
     assert_eq!(super::TextsAt::new(&root, "no-such-rev").get("12"), "");
 }
 
@@ -321,7 +312,7 @@ fn a_rev_s_task_map_and_spec_directories_are_the_rev_s() {
     let tmp = TempDir::new("guard-features-moves");
     let root = tmp.path().to_path_buf();
     git_at(&root, &["init", "-q", "-b", "main"]);
-    put(&root, "specs/open/features/9-x/tasks.md", "- [ ] T1 a\n");
+    l7r_os::testkit::tasks::put(&root.join("specs/open/features/9-x"), "- [ ] T1 a\n");
     let map = super::super::moved::MAP;
     put(&root, map, "9 T1\t10 T2\t2026-12-18\n");
     git_at(&root, &["add", "-A"]);
@@ -344,9 +335,8 @@ fn every_task_is_ticked_only_where_each_box_or_its_successor_s_is() {
     let tmp = TempDir::new("guard-features-all-ticked");
     let root = tmp.path().to_path_buf();
     git_at(&root, &["init", "-q", "-b", "main"]);
-    put(
-        &root,
-        "specs/open/features/9-x/tasks.md",
+    l7r_os::testkit::tasks::put(
+        &root.join("specs/open/features/9-x"),
         "- [x] T1 a\n- [ ] T2 b\n",
     );
     let moved = "8 T1\t9 T1\t2026-12-18\n8 T2\t9 T2\t2026-12-18\nS5\t9 T1\t2026-12-25\n8 T4\tS6\t2026-12-25\n";

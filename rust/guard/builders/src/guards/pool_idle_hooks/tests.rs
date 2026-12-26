@@ -22,8 +22,8 @@ const OPEN_SPEC: &str = "**Status**: Open\n\n## Review history\n\n- round 1: FAI
 fn world(tag: &str, spec: &str) -> (TempDir, PathBuf) {
     let dir = TempDir::new(&format!("guard-pool-idle-{tag}"));
     let clone = dir.join("c");
-    put(
-        &clone.join("specs/open/features/451-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/451-x"),
         "- [ ] T3 rust/guard\n",
     );
     put(&clone.join("specs/open/features/451-x/spec.md"), spec);

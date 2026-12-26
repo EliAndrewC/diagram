@@ -16,8 +16,8 @@ fn a_ranking_reads_each_open_line_a_few_times_however_many_tasks_stand() {
         out + &format!("- [ ] T{} plain work\n", i + 1000)
     });
     let tasks = format!("{boxes}- [ ] T9 held\n- [ ] T8 lands before T9\n");
-    put(
-        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/462-efficiency-backlog"),
         &tasks,
     );
     BOX_LINES_READ.set(0);

@@ -6,7 +6,7 @@ use l7r_os::tempdir::TempDir;
 
 fn mk(root: &Path, rel: &str) {
     std::fs::create_dir_all(root.join(rel)).unwrap();
-    std::fs::write(root.join(rel).join("tasks.md"), "- [ ] T1 a\n").unwrap();
+    std::fs::write(root.join(rel).join("plan.md"), "a plan\n").unwrap();
 }
 
 fn git(root: &Path, args: &[&str]) {
@@ -171,12 +171,12 @@ fn a_file_is_read_and_a_path_worded_wherever_its_feature_stands() {
     let name = ["-c", "user.name=t", "-c", "user.email=t@t"];
     git(root, &[&name[..], &["commit", "-qm", "a"]].concat());
     let rels = [
-        "open/features/451-x/tasks.md",
-        "closed/features/498-y/tasks.md",
+        "open/features/451-x/plan.md",
         "closed/features/498-y/plan.md",
+        "closed/features/498-y/spec.md",
     ];
     let read = blobs(root, "HEAD", &rels);
-    let text = Some("- [ ] T1 a\n".to_owned());
+    let text = Some("a plan\n".to_owned());
     assert_eq!(rels.map(|r| read[r].clone()), [text.clone(), text, None]);
     assert_eq!(
         places("498-y", "spec.md"),
@@ -245,6 +245,11 @@ fn the_standalone_tasks_home_is_found_as_a_feature_and_listed_as_none() {
     assert_eq!(all_at(root, "HEAD"), ["specs/open/features/451-x"]);
     let home = root.join(HOME);
     assert!(has_tasks(&home) && has_plan(&home));
+    // a feature whose tasks are files alone, with no tasks.md
+    let filed = root.join("specs/open/features/452-filed");
+    assert!(!has_tasks(&filed));
+    l7r_os::testkit::tasks::put(&filed, "- [ ] T1 a\n");
+    assert!(has_tasks(&filed));
     let bare = root.join("specs/open/features/451-none");
     assert!(!has_tasks(&bare) && !has_plan(&bare));
     assert_eq!(
@@ -324,10 +329,10 @@ fn the_wanted_files_of_a_feature_are_read_at_a_revision() {
     std::fs::write(dir.join("spec.md"), "a spec\n").unwrap();
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "two features"]);
-    std::fs::write(dir.join("tasks.md"), "changed since\n").unwrap();
+    std::fs::write(dir.join("plan.md"), "changed since\n").unwrap();
     let read = |home: &str| texts_at(root, "HEAD", home, &|p| p != "spec.md");
     let got = read("specs/open/features/498-y");
-    let want = [("tasks.md", "- [ ] T1 a\n"), ("plan/01.md", "a part\n")];
+    let want = [("plan.md", "a plan\n"), ("plan/01.md", "a part\n")];
     let want = want.map(|(p, text)| (p.to_owned(), text.to_owned()));
     assert_eq!(got, HashMap::from(want));
     assert_eq!(read("specs/closed/features/498-y"), HashMap::new());

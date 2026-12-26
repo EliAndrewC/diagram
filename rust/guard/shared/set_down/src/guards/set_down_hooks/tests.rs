@@ -67,7 +67,7 @@ fn world(tag: &str, closed: &str) -> (l7r_os::tempdir::TempDir, PathBuf, PathBuf
     };
     l7r_text::builder_pool::write(&common(&c), &[entry]).unwrap();
     std::fs::create_dir_all(c.join("specs/open/features/385-x")).unwrap();
-    std::fs::write(c.join("specs/open/features/385-x/tasks.md"), TASKS).unwrap();
+    l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), TASKS);
     std::fs::write(common(&c).join("task-starts.jsonl"), START).unwrap();
     let status = if closed == "yes" {
         "Done (2026-10-19)"
@@ -99,7 +99,7 @@ fn an_open_task_with_nothing_running_is_refused_naming_the_next_step() {
     let (_dir, c, tr) = world("refuse", "no");
     let text = said(&c, &tr).unwrap();
     assert!(text.contains("feature 385-x has 2 open task(s)"));
-    assert!(text.contains("(T02 the next thing: make task-start F=385 T=T02)"));
+    assert!(text.contains("(T02 [touches: none] the next thing: make task-start F=385 T=T02)"));
     assert!(text.contains("make set-down F=385 WHY="));
 }
 
@@ -334,11 +334,10 @@ fn a_set_down_since_the_start_or_a_closing_status_lets_it_end() {
 #[test]
 fn no_feature_begun_or_only_the_gms_box_passes() {
     let (_dir, c, tr) = world("none", "no");
-    std::fs::write(
-        c.join("specs/open/features/385-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &c.join("specs/open/features/385-x"),
         "- [x] T02 done\n- [ ] GM review (make gm-reviewed F=385)\n",
-    )
-    .unwrap();
+    );
     assert_eq!(said(&c, &tr), None);
     std::fs::write(common(&c).join("task-starts.jsonl"), "{\"utc\": \"x\"}\n").unwrap();
     assert_eq!(said(&c, &tr), None);
@@ -382,7 +381,7 @@ fn a_read_error_lets_the_turn_end_recorded() {
     let session = Session::from_input(&e.input);
     assert!(verdict(&c, "", false).is_err());
     assert!(judge(&e, &session, Some(c.to_string_lossy().into_owned())).is_empty());
-    std::fs::write(c.join("specs/open/features/385-x/tasks.md"), TASKS).unwrap();
+    l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), TASKS);
     std::fs::write(common(&c).join("task-starts.jsonl"), [0xff_u8]).unwrap();
     assert!(verdict(&c, "", false).is_err());
     assert!(verdict(Path::new("/no/such/place"), "", false).is_err());
@@ -420,7 +419,7 @@ fn the_root_is_the_seam_else_the_work_tree() {
 // A second feature started in the clone: its tasks, its start, its status.
 fn second(c: &Path, tasks: &str, utc: &str, status: &str) {
     std::fs::create_dir_all(c.join("specs/open/features/386-y")).unwrap();
-    std::fs::write(c.join("specs/open/features/386-y/tasks.md"), tasks).unwrap();
+    l7r_os::testkit::tasks::put(&c.join("specs/open/features/386-y"), tasks);
     std::fs::write(
         c.join("specs/open/features/386-y/spec.md"),
         format!("# F\n\n**Status**: {status}\n"),
@@ -452,15 +451,15 @@ fn next(c: &Path, prefer: &str) -> Option<OpenTask> {
 #[test]
 fn the_stop_names_an_open_performance_task_before_any_other() {
     let (_dir, c, tr) = world("perf", "no");
-    std::fs::write(
-        c.join("specs/open/features/385-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &c.join("specs/open/features/385-x"),
         "- [ ] T02 the next thing\n- [ ] T03 [perf] the faster gate\n",
-    )
-    .unwrap();
+    );
     let text = said(&c, &tr).unwrap();
-    let named = text.contains("[perf] the faster gate: make task-start F=385 T=T03)");
+    let named =
+        text.contains("[perf] [touches: none] the faster gate: make task-start F=385 T=T03)");
     assert!(named, "{text}");
-    assert!(!text.contains("T02 the next thing"), "{text}");
+    assert!(!text.contains("(T02 "), "{text}");
     // the performance checklist that `PERF=1` writes marks T02, the first in the list
     std::fs::write(
         c.join("specs/open/features/385-x/plan.md"),
@@ -488,7 +487,11 @@ fn another_active_feature_s_performance_task_is_named_until_it_is_set_down_or_cl
     assert!(named, "{text}");
     assert_eq!(
         next(&c, "385-x"),
-        Some(open("386-y", "T04", "[perf] split the suite"))
+        Some(open(
+            "386-y",
+            "T04",
+            "[perf] [touches: none] split the suite"
+        ))
     );
     // a feature that a ruling holds offers none, preferred or not: the policy ranks the work a free builder could take, and a
     // hold holds new work
@@ -502,16 +505,15 @@ fn another_active_feature_s_performance_task_is_named_until_it_is_set_down_or_cl
     assert_eq!(next(&c, "386-y"), None);
     std::fs::remove_file(c.join("specs/open/features/386-y/arbiter.jsonl")).unwrap();
     // the feature preferred first, then the most recent start
-    std::fs::write(
-        c.join("specs/open/features/385-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &c.join("specs/open/features/385-x"),
         "- [ ] T02 [perf] mine first\n",
-    )
-    .unwrap();
+    );
     assert_eq!(
         next(&c, "385-x"),
-        Some(open("385-x", "T02", "[perf] mine first"))
+        Some(open("385-x", "T02", "[perf] [touches: none] mine first"))
     );
-    std::fs::write(c.join("specs/open/features/385-x/tasks.md"), TASKS).unwrap();
+    l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), TASKS);
     // set down since its own last start: not active
     std::fs::write(
         git.join("set-downs.jsonl"),
@@ -525,7 +527,11 @@ fn another_active_feature_s_performance_task_is_named_until_it_is_set_down_or_cl
     // ...but the feature being started counts whatever was set down (its start resets it)
     assert_eq!(
         next(&c, "386-y"),
-        Some(open("386-y", "T04", "[perf] split the suite"))
+        Some(open(
+            "386-y",
+            "T04",
+            "[perf] [touches: none] split the suite"
+        ))
     );
     // closed by its status line: not active, even preferred
     std::fs::remove_file(git.join("set-downs.jsonl")).unwrap();
@@ -559,11 +565,7 @@ fn the_policy_pick_s_read_errors_are_errors_the_stop_says() {
     let (_dir, c, tr) = world("perf-error", "no");
     let git = common(&c);
     let pick = || policy_pick(&git, "385-x");
-    std::fs::write(
-        c.join("specs/open/features/385-x/tasks.md"),
-        "- [ ] T02 [perf] x\n",
-    )
-    .unwrap();
+    l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), "- [ ] T02 [perf] x\n");
     assert!(next(&c, "385-x").is_some());
     std::fs::write(c.join("specs/open/features/385-x/plan.md"), [0xff_u8]).unwrap();
     assert!(pick().is_err());
@@ -571,16 +573,12 @@ fn the_policy_pick_s_read_errors_are_errors_the_stop_says() {
     let ok = text.contains("start the next (the scheduling policy's pick could not be read: ");
     assert!(ok, "{text}");
     assert!(text.contains("plan.md: "), "{text}");
-    let named = text.contains("; T02 [perf] x: make task-start F=385 T=T02)");
+    let named = text.contains("; T02 [perf] [touches: none] x: make task-start F=385 T=T02)");
     assert!(named, "{text}");
     std::fs::remove_file(c.join("specs/open/features/385-x/plan.md")).unwrap();
     std::fs::write(c.join("specs/open/features/385-x/tasks.md"), [0xff_u8]).unwrap();
     assert!(pick().is_err());
-    std::fs::write(
-        c.join("specs/open/features/385-x/tasks.md"),
-        "- [ ] T02 [perf] x\n",
-    )
-    .unwrap();
+    l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), "- [ ] T02 [perf] x\n");
     std::fs::write(git.join("set-downs.jsonl"), [0xff_u8]).unwrap();
     assert!(pick().is_err());
     assert!(policy_departure(&git, "385-x", &[]).is_err());
@@ -635,25 +633,21 @@ fn the_next_named_skips_a_task_whose_wait_is_not_met() {
     )
     .unwrap();
     let tasks = |seventh: &str, sixth: &str| {
-        format!("- [ ] T04 [perf] (waits: a full day after T11-T13 land) the measured day\n- [{sixth}] T06 [perf] (waits: T07 lands) the seventh's follow-up\n- [ ] T09 a line that quotes a (waits: 2999-01-01) clause in its prose\n- [{seventh}] T07 the landing T06 waits on, which lands before T08\n- [{sixth}] T08 [perf] held by the seventh's line\n- [x] T11 eleven\n- [x] T12 twelve\n- [x] T13 thirteen\n")
+        format!("- [ ] T04 [perf] (waits: a full day after T11-T13 land) the measured day\n- [{sixth}] T06 [perf] (waits: T07 lands) the seventh's follow-up\n- [ ] T05 a line that quotes a (waits: 2999-01-01) clause in its prose\n- [{seventh}] T07 the landing T06 waits on, which lands before T08\n- [{sixth}] T08 [perf] held by the seventh's line\n- [x] T11 eleven\n- [x] T12 twelve\n- [x] T13 thirteen\n")
     };
     let named = |seventh: &str, sixth: &str, id: &str| {
-        std::fs::write(
-            c.join("specs/open/features/385-x/tasks.md"),
-            tasks(seventh, sixth),
-        )
-        .unwrap();
+        l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), tasks(seventh, sixth));
         let text = said(&c, &tr).unwrap();
         let ok = text.contains(&format!("start the next ({id} "));
         assert!(ok, "{id}: {text}");
     };
     // every performance task waits, and a clause quoted in the prose is no wait
-    named(" ", " ", "T09");
+    named(" ", " ", "T05");
     // the seventh landed: its follow-up and the task its line held are free, performance work first
     named("x", " ", "T06");
     // a full day after the latest landing of T11-T13 (T12's, 08:00:27.560Z): not met 0.56 s short of it, met at it
     l7r_text::env::set("L7R_WAITS_NOW", "2026-11-22T08:00:27Z");
-    named("x", "x", "T09");
+    named("x", "x", "T05");
     l7r_text::env::set("L7R_WAITS_NOW", "2026-11-22T08:00:27.560Z");
     named("x", "x", "T04");
     l7r_text::env::unset("L7R_WAITS_NOW");
@@ -666,19 +660,14 @@ fn the_next_named_skips_a_task_whose_wait_is_not_met() {
 fn nothing_running_names_the_first_task_that_can_start() {
     let (_dir, c, tr) = world("waits-none", "no");
     l7r_text::env::unset("L7R_WAITS_NOW");
-    std::fs::write(
-        c.join("specs/open/features/385-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &c.join("specs/open/features/385-x"),
         "- [ ] T02 (waits: T03 lands) the third's follow-up\n- [ ] T03 later\n",
-    )
-    .unwrap();
+    );
     let text = said(&c, &tr).unwrap();
-    let named = text.contains("(T03 later: make task-start F=385 T=T03)");
+    let named = text.contains("(T03 [touches: none] later: make task-start F=385 T=T03)");
     assert!(named, "{text}");
-    std::fs::write(
-        c.join("specs/open/features/385-x/tasks.md"),
-        "- [ ] T02 (waits: T03 lands) the third's follow-up\n- [ ] T03 (waits: T02 lands) the second's follow-up\n",
-    )
-    .unwrap();
+    l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), "- [ ] T02 (waits: T03 lands) the third's follow-up\n- [ ] T03 (waits: T02 lands) the second's follow-up\n");
     let text = said(&c, &tr).unwrap();
     let none = text.contains("2 open task(s) and nothing is running - none can start yet, each waiting on a day or a landing - set it down: make set-down F=385 WHY=");
     assert!(none, "{text}");
@@ -695,15 +684,16 @@ fn a_parked_stage_s_task_is_never_the_next_and_only_those_left_name_the_ruling()
     let tasks = |rest: &str| {
         format!("- [ ] T02 phase: homesteads - every household\n- [ ] T03 [perf] phase: homesteads - faster{rest}\n- [ ] GM review (make gm-reviewed F=385)\n")
     };
-    std::fs::write(
-        c.join("specs/open/features/385-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &c.join("specs/open/features/385-x"),
         tasks("\n- [ ] T04 the port switch"),
-    )
-    .unwrap();
+    );
     let text = said(&c, &tr).unwrap();
-    let ok1 = text.contains("start the next (T04 the port switch: make task-start F=385 T=T04)");
+    let ok1 = text.contains(
+        "start the next (T04 [touches: none] the port switch: make task-start F=385 T=T04)",
+    );
     assert!(ok1, "{text}");
-    std::fs::write(c.join("specs/open/features/385-x/tasks.md"), tasks("")).unwrap();
+    l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), tasks(""));
     let text = said(&c, &tr).unwrap();
     let ok2 = text.contains("every one a parked hamlet stage the GM stops before");
     assert!(ok2, "{text}");
@@ -794,13 +784,12 @@ mod stalls;
 #[test]
 fn the_stop_names_the_scheduling_policy_s_class_pick_a_bugfix_too() {
     let (_dir, c, tr) = world("sched-bugfix", "no");
-    std::fs::write(
-        c.join("specs/open/features/385-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &c.join("specs/open/features/385-x"),
         "- [ ] T02 the next thing\n- [ ] T03 [bugfix] the wrong count\n",
-    )
-    .unwrap();
+    );
     let text = said(&c, &tr).unwrap();
-    let named = text.contains("start the next (T03 [bugfix] the wrong count: ");
+    let named = text.contains("start the next (T03 [bugfix] [touches: none] the wrong count: ");
     assert!(named, "{text}");
     assert!(text.contains("make task-start F=385 T=T03)"), "{text}");
 }

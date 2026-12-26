@@ -92,7 +92,7 @@ pub(super) fn dir_of(clone: &Path, key: &str) -> Option<PathBuf> {
     dirs.iter()
         .filter(|(k, _)| k == key)
         .map(|(_, d)| d)
-        .find(|d| d.join("tasks.md").is_file())
+        .find(|d| l7r_records::features::spec_dir::has_tasks(d))
         .cloned()
 }
 

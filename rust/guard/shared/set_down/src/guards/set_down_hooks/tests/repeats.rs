@@ -49,11 +49,10 @@ fn an_unchanged_idle_block_is_said_once_until_it_changes_or_a_check_passes_witho
     assert_eq!(stop(&c, &tr, json!({})), first);
     assert_eq!(stop(&c, &tr, json!({})), first);
     // changed: in full
-    std::fs::write(
-        c.join("specs/open/features/385-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &c.join("specs/open/features/385-x"),
         "- [x] T02 the next thing\n- [ ] T03 later\n",
-    )
-    .unwrap();
+    );
     let changed = stop(&c, &tr, me.clone());
     assert!(changed.contains("has 1 open task(s)") && changed.contains("make set-down"));
     assert_eq!(stop(&c, &tr, me.clone()), "");

@@ -37,7 +37,7 @@ fn filed(root: &Path, parent: &str, tasks: &str) -> String {
     let head = git(root, &["rev-parse", "HEAD"]);
     git(root, &["checkout", "-q", "--detach", parent]);
     std::fs::create_dir_all(root.join("specs/open/features/9001-x")).unwrap();
-    std::fs::write(root.join("specs/open/features/9001-x/tasks.md"), tasks).unwrap();
+    l7r_os::testkit::tasks::put(&root.join("specs/open/features/9001-x"), tasks);
     git(root, &["add", "-A"]);
     git(root, &["commit", "-q", "-m", "filed"]);
     let sha = git(root, &["rev-parse", "HEAD"]);

@@ -17,13 +17,10 @@ fn a_tick_only_task_is_offered_with_the_session_s_make_tick_never_a_brief() {
         &clone.join("specs/open/features/9201-ticks/spec.md"),
         FAITHFUL,
     );
-    put(
-        &clone.join("specs/open/features/9201-ticks/tasks.md"),
-        "- [ ] T1 [kind: local/tooling] (waits: none) the owed ticks of hand-ins made before T05, ticked by make tick\n\
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/9201-ticks"), "- [ ] T1 [kind: local/tooling] (waits: none) the owed ticks of hand-ins made before T05, ticked by make tick\n\
          - [ ] T2 [tick] 477 T421, its work on origin/main\n\
          - [ ] T3 tick 9201 T9 once its rest closes\n\
-         - [ ] T4 plain work that names make tick in passing\n",
-    );
+         - [ ] T4 plain work that names make tick in passing\n");
     let r = ranked(&clone, "");
     let command = |name: &str| {
         r.work

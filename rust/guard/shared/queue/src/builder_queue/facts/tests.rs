@@ -103,18 +103,21 @@ fn reads_spec_answers_as_spec_text_and_once_a_ranking() {
         clone.join("specs/open/features/1-a"),
         clone.join("specs/open/features/2-b"),
     );
-    put(&a.join("tasks.md"), "- [ ] T1 one\n");
+    l7r_os::testkit::tasks::put(&a, "- [ ] T1 one\n");
     put(&a.join("plan.md"), "### T1\n");
-    put(&b.join("tasks.md"), "- [ ] T2 two\n");
+    l7r_os::testkit::tasks::put(&b, "- [ ] T2 two\n");
     git(&clone, &["add", "-A"]);
     git(&clone, &["commit", "-q", "-m", "one"]);
     git(&clone, &["branch", "staging"]);
-    put(&a.join("tasks.md"), "- [ ] T1 one, in the clone\n");
+    l7r_os::testkit::tasks::put(&a, "- [ ] T1 one, in the clone\n");
     // not staged: the clone's own files, preload reading nothing
     let reads = super::Reads::of(&clone, &clone.join(".git"));
     reads.preload(&[a.clone(), b.clone()]);
     assert_eq!(reads.spec(&a, "tasks.md"), spec_text(&a, "tasks.md"));
-    assert_eq!(reads.spec(&a, "tasks.md"), "- [ ] T1 one, in the clone\n");
+    assert_eq!(
+        reads.spec(&a, "tasks.md"),
+        "- [ ] T1 [touches: none] one, in the clone\n"
+    );
     put(
         &clone.join("docs/settings/switches.json"),
         "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
@@ -134,19 +137,22 @@ fn reads_spec_answers_as_spec_text_and_once_a_ranking() {
     ] {
         assert_eq!(reads.spec(d, n), spec_text(d, n), "{n}");
     }
-    assert_eq!(reads.spec(&a, "tasks.md"), "- [ ] T1 one\n");
+    assert_eq!(reads.spec(&a, "tasks.md"), "- [ ] T1 [touches: none] one\n");
     assert_eq!(
         reads.spec(&clone.join("specs/open/features/3-none"), "tasks.md"),
         ""
     );
     // read once: staging moved under a ranking still answers its first read; a fresh ranking reads the move
-    put(&a.join("tasks.md"), "- [ ] T1 moved\n");
+    l7r_os::testkit::tasks::put(&a, "- [ ] T1 moved\n");
     git(&clone, &["add", "-A"]);
     git(&clone, &["commit", "-q", "-m", "two"]);
     git(&clone, &["branch", "-f", "staging"]);
-    assert_eq!(reads.spec(&a, "tasks.md"), "- [ ] T1 one\n");
+    assert_eq!(reads.spec(&a, "tasks.md"), "- [ ] T1 [touches: none] one\n");
     let fresh = super::Reads::of(&clone, &clone.join(".git"));
-    assert_eq!(fresh.spec(&a, "tasks.md"), "- [ ] T1 moved\n");
+    assert_eq!(
+        fresh.spec(&a, "tasks.md"),
+        "- [ ] T1 [touches: none] moved\n"
+    );
 }
 
 // A ranking's preload reads each feature's archived tasks at `staged` with its tasks.md and plan.md - the flat file and the archive's
@@ -163,16 +169,16 @@ fn preload_reads_the_archived_tasks_so_done_starts_no_git() {
         clone.join("specs/open/features/2-b"),
         clone.join("specs/open/features/3-c"),
     );
-    put(&a.join("tasks.md"), "- [ ] T2 two\n");
+    l7r_os::testkit::tasks::put(&a, "- [ ] T2 two\n");
     put(&a.join("tasks-done.md"), "- [x] T1 one\n");
-    put(&b.join("tasks.md"), "- [ ] T9 nine\n");
+    l7r_os::testkit::tasks::put(&b, "- [ ] T9 nine\n");
     put(
         &b.join("archive/index.json"),
         "{\"parts\": {\"tasks-done.md\": [\"tasks-done-01.md\"]}}\n",
     );
     put(&b.join("archive/tasks-done-01.md"), "- [x] T7 seven\n");
     put(&b.join("tasks-done.md"), "- [x] T8 eight\n");
-    put(&c.join("tasks.md"), "- [ ] T1 none archived\n");
+    l7r_os::testkit::tasks::put(&c, "- [ ] T1 none archived\n");
     git(&clone, &["add", "-A"]);
     git(&clone, &["commit", "-q", "-m", "one"]);
     git(&clone, &["branch", "staging"]);
@@ -188,9 +194,9 @@ fn preload_reads_the_archived_tasks_so_done_starts_no_git() {
     let before = asked();
     reads.preload(&dirs);
     let preloaded = asked();
-    // the lists and the plans, the archives, and one listing of every feature's task files (498 T07)
+    // the lists and the plans, the archives, and one listing of every feature's task files with one read of them (498 T07)
     let calls = preloaded - before;
-    assert!((1..=3).contains(&calls), "{calls}");
+    assert!((1..=4).contains(&calls), "{calls}");
     let got: Vec<String> = dirs.iter().map(|d| reads.done(d)).collect();
     assert_eq!(got, want);
     // Reads::done started no git after the preload
@@ -211,19 +217,19 @@ fn a_task_that_is_a_file_is_read_with_its_feature_s_lists() {
         clone.join("specs/open/features/2-b"),
     );
     let own = |id: &str| format!("---\nid: {id}\ntitle: own\ntype: Lane\n---\n\nWhy.\n");
-    put(&a.join("tasks.md"), "- [ ] T1 one\n");
+    l7r_os::testkit::tasks::put(&a, "- [ ] T1 one\n");
     put(&a.join("plan.md"), "# P\n");
     put(&a.join("tasks/F1.T2.md"), &own("F1.T2"));
     put(&a.join("tasks/closed/F1.T3.md"), &own("F1.T3"));
-    put(&b.join("tasks.md"), "- [ ] T1 plain\n");
+    l7r_os::testkit::tasks::put(&b, "- [ ] T1 plain\n");
     git(&clone, &["add", "-A"]);
     git(&clone, &["commit", "-q", "-m", "one"]);
     for r in ["staging", "develop"] {
         git(&clone, &["branch", r]);
     }
-    let tasks = "- [ ] T1 one\n- [ ] T2 [touches: none] own\n";
+    let tasks = "- [ ] T1 [touches: none] one\n- [ ] T2 [touches: none] own\n";
     let plan = "# P\n\n### T2 (own)\n\nWhy.\n";
-    let both = [tasks, "- [ ] T1 plain\n"];
+    let both = [tasks, "- [ ] T1 [touches: none] plain\n"];
     for staged in [false, true] {
         if staged {
             put(
@@ -231,7 +237,9 @@ fn a_task_that_is_a_file_is_read_with_its_feature_s_lists() {
                 "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
             );
             // the clone's own files gone: `staging`'s are read
-            std::fs::remove_dir_all(a.join("tasks")).unwrap();
+            for d in [&a, &b] {
+                std::fs::remove_dir_all(d.join("tasks")).unwrap();
+            }
         }
         assert_eq!(spec_text(&a, "tasks.md"), tasks, "{staged}");
         assert_eq!(spec_text(&a, "plan.md"), plan, "{staged}");

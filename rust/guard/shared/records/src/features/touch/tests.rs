@@ -66,7 +66,7 @@ fn a_delta_of_only_sectioned_files_judges_nothing() {
     git(&dir, &["commit", "-q", "--allow-empty", "-m", "base"]);
     git(&dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     std::fs::create_dir_all(dir.join("specs/open/features/9-x")).unwrap();
-    std::fs::write(dir.join("specs/open/features/9-x/tasks.md"), "- [ ] T1 x\n").unwrap();
+    std::fs::write(dir.join("specs/open/features/9-x/plan.md"), "### T1 x\n").unwrap();
     git(&dir, &["add", "-A"]);
     git(&dir, &["commit", "-q", "-m", "a task"]);
     let delta = delta_of(&dir, "specs/open/features/9-x").unwrap();

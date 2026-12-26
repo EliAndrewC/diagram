@@ -110,14 +110,11 @@ mod tests {
         };
         let own = |t: &str| title("500", t, "SOME_RULE");
         put("open/features/500-x/spec.md", "**Successors**: 503, 504\n");
-        put(
-            "open/features/500-x/tasks.md",
-            &format!("- [ ] T7 {}\n", own("T1")),
-        );
-        put(
-            "open/features/504-y/tasks.md",
-            &format!("- [ ] T3 {}\n", own("T2")),
-        );
+        let tasks = |name: &str, list: String| {
+            l7r_os::testkit::tasks::put(&dir.join("specs/open/features").join(name), list)
+        };
+        tasks("500-x", format!("- [ ] T7 {}\n", own("T1")));
+        tasks("504-y", format!("- [ ] T3 {}\n", own("T2")));
         let open = |t: &str| open_task(&dir, "500", t);
         assert_eq!(open("T1"), Some(("500".into(), "T7".into())));
         assert_eq!(open("T2"), Some(("504".into(), "T3".into())));
@@ -140,9 +137,9 @@ mod tests {
         put("open/features/511-b/spec.md", "**Successors**: 516\n");
         put("open/features/516-c/spec.md", "**Successors**: 502, 519\n");
         let own = title("502", "T61", "SOME_RULE");
-        put(
-            "open/features/519-d/tasks.md",
-            &format!("- [ ] T39 {own}\n"),
+        l7r_os::testkit::tasks::put(
+            &dir.join("specs/open/features/519-d"),
+            format!("- [ ] T39 {own}\n"),
         );
         assert_eq!(keys(&dir, "502"), ["502", "511", "516", "519"]);
         assert_eq!(

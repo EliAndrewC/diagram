@@ -291,12 +291,9 @@ fn world(tag: &str, policy: &str) -> (TempDir, PathBuf) {
     let clone = dir.join("c");
     std::fs::create_dir_all(&clone).unwrap();
     crate::testkit::git(&clone, &["init", "-q"]);
-    put(
-        &clone.join("specs/open/features/461-landing-lane/tasks.md"),
-        "- [x] T09 landed\n- [ ] T76 held by a tree\n- [ ] T81 phase 3, its policy\n- [ ] T82 [bugfix] phase 3, a defect\n- [ ] T83 built, its carry owed\n- [ ] GM the GM's box\n",
-    );
-    put(
-        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/461-landing-lane"), "- [x] T09 landed\n- [ ] T76 held by a tree\n- [ ] T81 phase 3, its policy\n- [ ] T82 [bugfix] phase 3, a defect\n- [ ] T83 built, its carry owed\n- [ ] GM the GM's box\n");
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/462-efficiency-backlog"),
         "- [ ] T533 disk\n- [ ] T301 disk\n- [ ] T550 [perf] faster\n",
     );
     put(
@@ -347,12 +344,9 @@ pub(super) fn sweep_world() -> (TempDir, PathBuf) {
     let (dir, clone) = world("sweep", &format!("462 all{WORDS}\n"));
     answered(&clone);
     let of = clone.join("specs/open/features/462-efficiency-backlog");
-    put(
-        &of.join("tasks.md"),
-        "- [ ] T1 rust/guard/shared/lane/src/a.rs\n- [ ] T2 rust/guard/shared/lane/src/b.rs\n- [ ] T3 rust/guard/shared/text/src/c.rs\n- [ ] T4 one, docs/a.md\n- [ ] T5 two, docs/a.md\n",
-    );
-    put(
-        &clone.join("specs/open/features/461-landing-lane/tasks.md"),
+    l7r_os::testkit::tasks::put(&of, "- [ ] T1 [touches: rust/guard/shared/lane/src/a.rs] one\n- [ ] T2 [touches: rust/guard/shared/lane/src/b.rs] its sibling\n- [ ] T3 [touches: rust/guard/shared/text/src/c.rs] another\n- [ ] T4 [touches: docs/a.md] one\n- [ ] T5 [touches: docs/a.md] two\n");
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/461-landing-lane"),
         "- [x] T09 landed\n",
     );
     (dir, clone)
@@ -384,8 +378,8 @@ fn the_one_reader_ranks_the_clone_s_work_by_its_record() {
             "462 T550 Unlisted(2) make builder-brief T=T550 F=462 KIND=fix",
             "461 T82 Unlisted(2) make builder-brief T=T82 F=461 KIND=fix",
             "461 T81 Unlisted(1) make builder-brief T=T81 F=461 KIND=fix",
-            "462 T533 Unlisted(0) make builder-brief T=T533 F=462 KIND=fix",
-            "462 T301 Unlisted(1) make builder-brief T=T301 F=462 KIND=fix",
+            "462 T301 Unlisted(0) make builder-brief T=T301 F=462 KIND=fix",
+            "462 T533 Unlisted(1) make builder-brief T=T533 F=462 KIND=fix",
         ]
     );
     // the record absent: the default, the caller's own queue next after the classes - 461's unlisted T81 is no longer put
@@ -397,7 +391,7 @@ fn the_one_reader_ranks_the_clone_s_work_by_its_record() {
     assert!(r.read.absent);
     assert_eq!(
         names(&r.work),
-        vec!["462 T301", "462 T550", "461 T82", "462 T533", "462 T301"]
+        vec!["462 T301", "462 T550", "461 T82", "462 T301", "462 T533"]
     );
     assert_eq!(r.work[2].class, Some(Class::Bugfix));
     // a feature set down offers no unlisted bugfix (the active walk's test)
@@ -414,8 +408,8 @@ fn the_one_reader_ranks_the_clone_s_work_by_its_record() {
 #[test]
 fn a_repair_is_classed_by_its_own_task_s_box() {
     let (_dir, clone) = world("repair-class", "");
-    put(
-        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/462-efficiency-backlog"),
         "- [ ] T533 disk\n- [ ] T301 [perf] disk, faster\n",
     );
     put(
@@ -466,8 +460,8 @@ fn a_repair_is_classed_by_its_own_task_s_box() {
 fn a_floor_not_met_names_its_unlisted_tasks_and_a_mechanism_is_listed_build_half() {
     let (_dir, clone) = world("floor", &format!("461 floor 2{WORDS}\n"));
     answered(&clone);
-    put(
-        &clone.join("specs/open/features/461-landing-lane/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/461-landing-lane"),
         "- [x] T09 landed\n- [ ] T81 a new guard, its policy\n",
     );
     let r = ranked(&clone, "");
@@ -490,10 +484,7 @@ fn a_floor_not_met_names_its_unlisted_tasks_and_a_mechanism_is_listed_build_half
 #[test]
 fn an_unlisted_measurement_is_offered_as_a_measurement_with_its_things_measured() {
     let (_dir, clone) = world("measure", &format!("461 floor 2{WORDS}\n"));
-    put(
-        &clone.join("specs/open/features/461-landing-lane/tasks.md"),
-        "- [x] T09 landed\n- [ ] T81 trace the builds: which ran, whether each takes a slot, and what a fifth tree adds\n- [ ] T82 the same builds' slot, fixed\n",
-    );
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/461-landing-lane"), "- [x] T09 landed\n- [ ] T81 trace the builds: which ran, whether each takes a slot, and what a fifth tree adds\n- [ ] T82 the same builds' slot, fixed\n");
     let r = ranked(&clone, "");
     let of = |t: &str| r.work.iter().find(|w| w.work.name() == format!("461 {t}"));
     assert_eq!(
@@ -510,10 +501,7 @@ fn an_unlisted_measurement_is_offered_as_a_measurement_with_its_things_measured(
 #[test]
 fn an_unlisted_task_that_cannot_start_is_never_the_pick() {
     let (_dir, clone) = world("waits", &format!("461 all{WORDS}\n"));
-    put(
-        &clone.join("specs/open/features/461-landing-lane/tasks.md"),
-        "- [ ] T81 can start\n- [ ] T84 (waits: T81 lands) its wait\n- [ ] T85 after T81, its order\n- [ ] T86 it lands before T87\n- [ ] T87 waits on T86's landing\n- [ ] T88 a question for the GM\n- [ ] T89 a ruling holds it\n- [ ] T90 [perf] (waits: T81 lands) a class task waits too\n",
-    );
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/461-landing-lane"), "- [ ] T81 can start\n- [ ] T84 (waits: T81 lands) its wait\n- [ ] T85 after T81, its order\n- [ ] T86 it lands before T87\n- [ ] T87 waits on T86's landing\n- [ ] T88 a question for the GM\n- [ ] T89 a ruling holds it\n- [ ] T90 [perf] (waits: T81 lands) a class task waits too\n");
     put(
         &clone.join("specs/open/features/461-landing-lane/gm-review.jsonl"),
         "{\"kind\": \"question\", \"status\": \"owed\", \"question\": \"may it go? (T88)\"}\n",
@@ -549,10 +537,7 @@ fn an_unlisted_task_that_cannot_start_is_never_the_pick() {
 fn a_wait_clause_naming_several_tasks_holds_until_the_last_lands() {
     let (_dir, clone) = world("waits-several", &format!("461 all{WORDS}\n"));
     let offered = |t37: &str, t38: &str, t39: &str| -> Vec<String> {
-        put(
-            &clone.join("specs/open/features/461-landing-lane/tasks.md"),
-            &format!("- [{t37}] T37 the types\n- [{t38}] T38 (waits: T37 lands) one\n- [{t39}] T39 (waits: T37 lands) two\n- [ ] T40 [kind: docs/tooling] (waits: T38, T39 land) both\n- [ ] T41 (waits: T37 and T39 land) by a word\n- [ ] T42 (waits: T37-T38, T40, and T41 land) a range among them\n"),
-        );
+        l7r_os::testkit::tasks::put(&clone.join("specs/open/features/461-landing-lane"), &format!("- [{t37}] T37 the types\n- [{t38}] T38 (waits: T37 lands) one\n- [{t39}] T39 (waits: T37 lands) two\n- [ ] T40 [kind: docs/tooling] (waits: T38, T39 land) both\n- [ ] T41 (waits: T37 and T39 land) by a word\n- [ ] T42 (waits: T37-T38, T40, and T41 land) a range among them\n"));
         let r = ranked(&clone, "");
         let ours = r
             .work
@@ -579,12 +564,9 @@ fn idle_of(v: crate::builder_queue::Verdict) -> Option<crate::builder_queue::Idl
 // The world of the case above with no class work: 461 given every builder, its phase 3 tasks unlisted, 462's disk tasks open.
 fn case(tag: &str) -> (TempDir, PathBuf) {
     let (dir, clone) = world(tag, &format!("461 all{WORDS}\n"));
-    put(
-        &clone.join("specs/open/features/461-landing-lane/tasks.md"),
-        "- [x] T09 landed\n- [ ] T76 held by a tree\n- [ ] T81 phase 3, its policy\n- [ ] T82 phase 3, its wiring\n",
-    );
-    put(
-        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/461-landing-lane"), "- [x] T09 landed\n- [ ] T76 held by a tree\n- [ ] T81 phase 3, its policy\n- [ ] T82 phase 3, its wiring\n");
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/462-efficiency-backlog"),
         "- [ ] T533 disk\n- [ ] T301 disk\n",
     );
     std::fs::create_dir_all(clone.join(".worktrees/b1")).unwrap();
@@ -598,7 +580,7 @@ fn the_2026_11_28_case_the_stop_guard_names_461_s_phase_3_work_before_462_s_disk
     answered(&clone);
     let i = idle_of(crate::builder_queue::idle(&clone, 3)).unwrap();
     let first: Vec<&str> = i.unlisted.iter().map(|u| u.tasks.as_str()).collect();
-    assert_eq!(first, ["461 T81", "461 T82", "462 T533", "462 T301"]);
+    assert_eq!(first, ["461 T81", "461 T82", "462 T301", "462 T533"]);
     // the first unlisted task is the pick, offered by its brief
     assert_eq!(
         i.unlisted[0].command,
@@ -612,7 +594,7 @@ fn the_2026_11_28_case_the_stop_guard_names_461_s_phase_3_work_before_462_s_disk
     let (above, pick) = handout(&all);
     let pick = pick.map(|p| p.work.name());
     let above: Vec<String> = above.iter().map(|w| w.work.name()).collect();
-    let rest = ["461 T82", "462 T533", "462 T301"].map(str::to_owned);
+    let rest = ["461 T82", "462 T301", "462 T533"].map(str::to_owned);
     assert_eq!((above, pick), (rest.to_vec(), Some("461 T81".to_owned())));
     let (above, pick) = handout(&all[2..]);
     assert_eq!(
@@ -647,8 +629,8 @@ fn a_departure_is_work_ranked_below_the_pick_by_class_or_form_and_never_by_a_tie
     assert_eq!(departs(&r, "461", &["T81"]), None);
     // a class task outranks a feature's form: a perf box of 462 is no departure from 461's `all`, and 461's work departs from it
     record(&clone, &format!("461 all{WORDS}\n"));
-    put(
-        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/462-efficiency-backlog"),
         "- [ ] T533 [perf] disk, faster\n- [ ] T301 [bugfix] disk\n- [ ] T534 [perf] more disk\n",
     );
     let r = ranked(&clone, "");
@@ -817,8 +799,8 @@ fn the_one_reader_names_an_unlisted_blocking_task_first() {
         &format!("class perf{WORDS}\nclass bugfix{WORDS}\n"),
     );
     answered(&clone);
-    put(
-        &clone.join("specs/open/features/464-develop-to-main-tier/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/464-develop-to-main-tier"),
         "- [x] T01 landed\n- [ ] T113 [bugfix] [blocking] a red review stops the runner\n",
     );
     put(

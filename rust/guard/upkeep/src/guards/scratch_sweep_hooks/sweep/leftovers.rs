@@ -341,7 +341,7 @@ pub(super) fn open_elsewhere(starts: &Path, feature: &str, numbers: &[u64]) -> V
     let unreadable = |f: &str| {
         dirs.iter()
             .find(|(_, name)| id(name) == id(f))
-            .is_none_or(|(d, _)| !d.join("tasks.md").is_file())
+            .is_none_or(|(d, _)| !l7r_records::features::spec_dir::has_tasks(d))
     };
     numbers
         .iter()

@@ -36,7 +36,7 @@ mod e2e {
         git(d, &["init", "-q", "-b", "main"]);
         write(d, ".gitignore", "*.log\n");
         write(d, "specs/open/features/491-x/arbiter.jsonl", "{}\n");
-        write(d, "specs/open/features/491-x/tasks.md", "- [ ] T01\n");
+        write(d, "specs/open/features/491-x/tasks/F491.T01.md", "one\n");
         git(d, &["add", "-A"]);
         git(d, &["commit", "-q", "-m", "base"]);
         git(d, &["checkout", "-q", "-b", "staging"]);
@@ -58,8 +58,8 @@ mod e2e {
         write(d, "specs/open/features/500-y/request.md", "the words\n");
         write(
             d,
-            "specs/open/features/491-x/tasks.md",
-            "- [ ] T01, edited\n",
+            "specs/open/features/491-x/tasks/F491.T01.md",
+            "one, edited\n",
         );
         write(d, "run.log", "x\n");
         write(d, "notes.md", "x\n");

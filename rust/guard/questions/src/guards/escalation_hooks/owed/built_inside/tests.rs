@@ -9,10 +9,14 @@ fn git(at: &str, args: &[&str]) {
     assert!(run(at, args).ok(), "{args:?}");
 }
 
-// `files` committed and each of `refs` moved there.
+// `files` committed, a feature's directory with its tasks among them, and each of `refs` moved there.
 fn commit(at: &str, files: &[(&str, &str)], refs: &[&str]) {
     for (rel, text) in files {
         let path = Path::new(at).join(rel);
+        if *rel == OPEN {
+            l7r_os::testkit::tasks::put(&path, text);
+            continue;
+        }
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(path, text).unwrap();
     }
@@ -29,7 +33,7 @@ fn owed(at: &str) -> String {
 
 const STAGING: &str = "refs/heads/staging";
 const DEVELOP: &str = "refs/heads/develop";
-const OPEN: &str = "specs/open/features/496-x/tasks.md";
+const OPEN: &str = "specs/open/features/496-x";
 const DONE: &str = "specs/open/features/496-x/tasks-done.md";
 const T31: &str = "# Plan\n\n### T31 (the host)\n\nBuilt here: T25 - the same suites\nBuilt here: T26 - ticked since\n\n### T32 (a later task)\n\nIt says Built here: T27 - mid-line.\n";
 

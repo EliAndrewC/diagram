@@ -86,7 +86,7 @@ pub fn features(clone: &Path) -> Vec<String> {
 fn read_features(clone: &Path) -> Vec<String> {
     let dirs: Vec<_> = l7r_records::features::spec_dir::all(clone)
         .into_iter()
-        .filter(|d| d.join("tasks.md").is_file())
+        .filter(|d| l7r_records::features::spec_dir::has_tasks(d))
         .collect();
     // the task index reads only the specs that moved since it kept them, and those in one git call
     let facts = super::task_index::spec_facts(&dirs);

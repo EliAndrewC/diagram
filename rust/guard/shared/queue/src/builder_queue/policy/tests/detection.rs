@@ -71,8 +71,8 @@ fn a_priority_the_gm_set_stands_before_a_detection_task() {
 fn the_one_reader_puts_an_unlisted_detection_box_first() {
     let (_dir, clone) = world("detection", "");
     answered(&clone);
-    put(
-        &clone.join("specs/open/features/477-lane-builder-followups/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/477-lane-builder-followups"),
         "- [ ] T613 [detection] [kind: local/tooling] the pool-idle Stop misses a run list done\n",
     );
     put(

@@ -317,11 +317,10 @@ mod tests {
         let c = d.join("c");
         std::fs::create_dir_all(c.join("specs/open/features/385-x")).unwrap();
         assert!(l7r_os::testkit::git::run(&c.to_string_lossy(), &["init", "-q"]).ok());
-        std::fs::write(
-            c.join("specs/open/features/385-x/tasks.md"),
+        l7r_os::testkit::tasks::put(
+            &c.join("specs/open/features/385-x"),
             "- [ ] T02 the next thing\n",
-        )
-        .unwrap();
+        );
         std::fs::write(
             c.join("specs/open/features/385-x/spec.md"),
             "# F\n\n**Status**: Draft\n",

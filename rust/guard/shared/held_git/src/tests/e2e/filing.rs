@@ -15,8 +15,8 @@ const SCRIPT: &[Step] = &[
     Write("a/one.md", "RULE_ONE here\nnot RULE_ONES\n"),
     Write("a/deep/two.md", "say (RULE_TWO)\n"),
     Write(
-        "specs/open/features/7-x/tasks.md",
-        "- [ ] T1 one RULE_ONE\n",
+        "specs/open/features/7-x/tasks/F7.T1.md",
+        "---\nid: F7.T1\ntitle: one RULE_ONE\n---\n",
     ),
     Write("specs/open/features/7-x/spec.md", "# Spec\n"),
     Write(".gitignore", "kept\n"),
@@ -49,8 +49,8 @@ const SCRIPT: &[Step] = &[
     Git("add -A"),
     Git("commit -qm theirs"),
     Write(
-        "specs/open/features/7-x/tasks.md",
-        "- [x] T1 one RULE_ONE\n",
+        "specs/open/features/7-x/tasks/F7.T1.md",
+        "---\nid: F7.T1\ntitle: one RULE_ONE\nverify: DONE.\n---\n",
     ),
     Git("commit -qam ticked"),
     Git("show --format= --name-only HEAD"),

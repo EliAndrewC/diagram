@@ -17,10 +17,7 @@ fn an_open_performance_task_is_named_first_with_the_command_that_briefs_it() {
     let common = clone.join(".git");
     put(&common.join("task-starts.jsonl"), STARTED);
     put(&clone.join("Makefile"), "land:\n");
-    put(
-        &clone.join("specs/open/features/451-x/tasks.md"),
-        "- [x] T3 landed\n- [ ] T6 [perf] trace the faster gate\n- [ ] T7 [perf] a new command for the pool\n- [ ] T8 the slow one\n",
-    );
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/451-x"), "- [x] T3 landed\n- [ ] T6 [perf] trace the faster gate\n- [ ] T7 [perf] a new command for the pool\n- [ ] T8 the slow one\n");
     // T6's line implies a measurement, so its brief names KIND=measurement MEASURES=
     let names = |prefer: &str| -> Vec<String> {
         unlisted(&clone, &common, prefer)
@@ -87,21 +84,19 @@ fn at_staged_the_queue_reads_staging_s_tasks_as_the_brief_does_and_the_clone_s_o
     std::fs::create_dir_all(&clone).unwrap();
     git(&clone, &["init", "-q"]);
     let dir = clone.join("specs/open/features/451-x");
-    put(&dir.join("tasks.md"), "- [ ] T1 promoted\n");
+    l7r_os::testkit::tasks::put(&dir, "- [ ] T1 promoted\n");
     put(&dir.join("plan.md"), "### T1\n");
     git(&clone, &["add", "-A"]);
     git(&clone, &["commit", "-q", "-m", "one"]);
     git(&clone, &["update-ref", "refs/heads/develop", "HEAD"]);
-    put(
-        &dir.join("tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &dir,
         "- [x] T1 promoted\n- [ ] T2 [bugfix] filed onto staging, not promoted\n",
     );
-    git(&clone, &["commit", "-q", "-am", "filed"]);
+    git(&clone, &["add", "-A"]);
+    git(&clone, &["commit", "-q", "-m", "filed"]);
     git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
-    put(
-        &dir.join("tasks.md"),
-        "- [x] T1 promoted\n- [ ] T2 [bugfix] filed onto staging, not promoted\n- [ ] T3 [bugfix] only in the clone\n",
-    );
+    l7r_os::testkit::tasks::put(&dir, "- [x] T1 promoted\n- [ ] T2 [bugfix] filed onto staging, not promoted\n- [ ] T3 [bugfix] only in the clone\n");
     // no record: the clone's own file
     let none = std::collections::BTreeMap::new();
     assert!(policy::asked(&clone, "451", &["T3".to_owned()], &none).bugfix);
@@ -120,7 +115,7 @@ fn at_staged_the_queue_reads_staging_s_tasks_as_the_brief_does_and_the_clone_s_o
     );
     assert_eq!(
         facts::spec_text(&dir, "tasks.md"),
-        "- [x] T1 promoted\n- [ ] T2 [bugfix] filed onto staging, not promoted\n"
+        "- [ ] T2 [bugfix] [touches: none] filed onto staging, not promoted\n"
     );
     assert_eq!(facts::spec_text(&dir, "plan.md"), "### T1\n");
     assert!(facts_in(&dir, &Reads::of(&clone, &common))
@@ -156,8 +151,8 @@ fn in_the_new_layout_the_coordinator_s_tree_reads_the_pool_of_the_checkout() {
         ],
     );
     assert!(coord.join(".git").is_file());
-    put(
-        &coord.join("specs/open/features/451-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &coord.join("specs/open/features/451-x"),
         "- [x] T1 landed\n- [ ] T3 open\n",
     );
     put(&coord.join("specs/open/features/451-x/spec.md"), OPEN_SPEC);
@@ -198,8 +193,8 @@ fn in_the_new_layout_the_coordinator_s_tree_reads_the_pool_of_the_checkout() {
 #[test]
 fn a_task_held_for_the_gm_s_go_is_passed_over_and_the_next_picks_are_named() {
     let (dir, clone) = world("pool-hold", OPEN, POOL);
-    put(
-        &clone.join("specs/open/features/451-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/451-x"),
         "- [ ] T3 open\n- [ ] T6 open\n- [ ] T7 open\n- [ ] T8 open\n",
     );
     let common = clone.join(".git");
@@ -265,8 +260,8 @@ fn a_task_held_for_the_gm_s_go_is_passed_over_and_the_next_picks_are_named() {
 #[test]
 fn a_task_a_reviewer_note_holds_is_passed_over() {
     let (_dir, clone) = world("reviewer-hold", OPEN, POOL);
-    put(
-        &clone.join("specs/open/features/451-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/451-x"),
         "- [ ] T3 open\n- [ ] T6 open\n- [ ] T7 open\n",
     );
     put(
@@ -297,15 +292,15 @@ fn a_task_a_reviewer_note_holds_is_passed_over() {
     }
 }
 
-// A held task whose box is ticked - in `tasks.md`, or archived in `tasks-done.md` - is lifted from the hold at the next
+// A held task whose box is ticked - in its own file, or archived in `tasks-done.md` - is lifted from the hold at the next
 // ranking, or it would stand held though done; an open task, a lane repair's id and a feature the clone lacks stay held.
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_ticked_task_s_hold_is_lifted_at_the_next_ranking() {
     let (_dir, clone) = world("pool-hold-ticked", OPEN, POOL);
-    put(
-        &clone.join("specs/open/features/451-x/tasks.md"),
-        "- [ ] T3 open\n  - [x] T4 done\n- [X] T9 done\n",
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/451-x"),
+        "- [ ] T3 open\n- [x] T4 done\n- [X] T9 done\n",
     );
     put(
         &clone.join("specs/open/features/451-x/tasks-done.md"),
@@ -365,8 +360,8 @@ fn a_ticked_task_s_hold_is_lifted_at_the_next_ranking() {
 #[test]
 fn a_pool_idle_stop_parses_each_log_once_and_keeps_no_sched_ok() {
     let (_dir, clone) = world("stop-reads", OPEN, POOL);
-    put(
-        &clone.join("specs/open/features/451-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/451-x"),
         "- [ ] T3 open\n- [ ] T6 open\n",
     );
     let common = clone.join(".git");
@@ -407,8 +402,8 @@ fn a_pool_idle_stop_parses_each_log_once_and_keeps_no_sched_ok() {
 #[test]
 fn the_walk_names_the_first_pick_its_question_clears() {
     let (_dir, clone) = world("walk", OPEN, POOL);
-    put(
-        &clone.join("specs/open/features/451-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/451-x"),
         "- [ ] T3 open\n- [ ] T6 open\n",
     );
     let read = l7r_lane::lane_wake::Reading::new(clone.join(".git"));
@@ -440,8 +435,8 @@ fn the_walk_names_the_first_pick_its_question_clears() {
         (Vec::new(), Some("T3 refused".to_owned()))
     );
     // nothing to hand out: quiet, nothing asked
-    put(
-        &clone.join("specs/open/features/451-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/451-x"),
         "- [x] T3 landed\n",
     );
     let w = idle_walk_in(&clone, 3, "", &read, refuse(&["T3"]));
@@ -468,8 +463,8 @@ fn the_walk_over_no_work_asks_nothing_and_names_no_pick() {
 #[test]
 fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
     let (_dir, clone) = world("walk-light", OPEN, POOL);
-    put(
-        &clone.join("specs/open/features/451-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/451-x"),
         "- [ ] T3 [kind: local/tooling] code\n- [ ] T6 [kind: docs/tooling] a guide\n",
     );
     let common = clone.join(".git");
@@ -537,8 +532,8 @@ fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
     assert_eq!(named(&[busy(&b2)], 1), (quiet.clone(), quiet.clone()));
     let (session, _) = named(&[busy(&b2), free(&b1)], 1);
     assert_eq!(session, quiet);
-    put(
-        &clone.join("specs/open/features/451-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/451-x"),
         "- [x] T3 [kind: local/tooling] code\n- [ ] T6 [kind: docs/tooling] a guide\n",
     );
     assert_eq!(named(&[free(&b1)], 3).0, light("b1"));
@@ -549,8 +544,8 @@ fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
 #[test]
 fn a_light_task_s_owed_repair_is_walked_past_the_light_count() {
     let (_dir, clone) = world("walk-light-repair", OPEN, POOL);
-    put(
-        &clone.join("specs/open/features/451-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &clone.join("specs/open/features/451-x"),
         "- [ ] T3 [kind: docs/tooling] a guide\n- [ ] T9 [kind: docs/tooling] a guide sent back\n",
     );
     let common = clone.join(".git");

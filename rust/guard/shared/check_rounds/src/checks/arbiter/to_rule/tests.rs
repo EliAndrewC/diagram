@@ -17,7 +17,7 @@ fn git(root: &Path, args: &[&str]) {
 fn branch(root: &Path, branch: &str, tasks: &str) {
     let dir = root.join("specs/open/features/500-next");
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("tasks.md"), tasks).unwrap();
+    l7r_os::testkit::tasks::put(&dir, tasks);
     git(root, &["add", "-A"]);
     git(root, &["-c", "commit.gpgsign=false", "commit", "-qm", "c"]);
     git(root, &["branch", "-f", branch]);

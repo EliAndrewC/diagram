@@ -355,7 +355,7 @@ fn overflowed(tag: &str, n: usize, spec_477: &str) -> (l7r_os::tempdir::TempDir,
         })
     };
     let d = format!("{}/specs/open/features/477-long", made.1);
-    std::fs::write(format!("{d}/tasks.md"), boxes(n / 2 + 1, n)).unwrap();
+    l7r_os::testkit::tasks::put(std::path::Path::new(&d), boxes(n / 2 + 1, n));
     std::fs::write(format!("{d}/tasks-done.md"), boxes(1, n / 2)).unwrap();
     made
 }
@@ -500,11 +500,10 @@ const SUPERSEDED: (&str, &str) = ("300-closed", "**Status:** Superseded by 400\n
 #[test]
 fn a_task_hidden_under_a_closed_status_and_the_gm_review_box() {
     let (_dir, at, tr) = based("hidden", &[SUPERSEDED]);
-    std::fs::write(
-        format!("{at}/specs/open/features/300-closed/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        std::path::Path::new(&format!("{at}/specs/open/features/300-closed")),
         "- [ ] T05 hidden\n",
-    )
-    .unwrap();
+    );
     commit(&at, "hide");
     let got = run_push(&at, &tr);
     assert!(
@@ -547,18 +546,17 @@ fn the_gm_review_box_under_a_closed_status_passes_a_push() {
 fn a_first_task_beside_the_gms_box_reopens_nothing() {
     let (_dir, at, tr) = based("alone", &[]);
     spec(&at, "308-new", "**Status**: Filed\n");
-    let file = |name: &str, text: &str| {
-        std::fs::write(format!("{at}/specs/open/features/308-new/{name}"), text).unwrap();
-    };
+    let feature = Path::new(&at).join("specs/open/features/308-new");
+    let file = |name: &str, text: &str| std::fs::write(feature.join(name), text).unwrap();
     for (mark, row) in [(" ", "{\"row\": 1}\n"), ("x", "{\"reviewed\": 1}\n")] {
         let boxed = format!("- [{mark}] GM review (make gm-reviewed F=308)\n");
-        file("tasks.md", &boxed);
+        l7r_os::testkit::tasks::put(&feature, &boxed);
         file("gm-review.jsonl", row);
         git(&at, &["add", "."]);
         git(&at, &["commit", "-q", "-m", "a row"]);
         git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
         assert_eq!(super::at_rev(&at, "HEAD", "308-new").unwrap().state, "open");
-        file("tasks.md", &format!("- [ ] T01 a\n{boxed}"));
+        l7r_os::testkit::tasks::put(&feature, format!("- [ ] T01 a\n{boxed}"));
         commit(&at, "a task");
         assert!(run_push(&at, &tr).is_empty());
     }
@@ -615,14 +613,13 @@ fn a_push_behind_a_wrapper_is_refused_as_a_plain_one_is() {
 fn a_task_added_beside_an_unreviewed_row_lands_the_feature_open() {
     let (_dir, at, tr) = repo("row-waits");
     spec(&at, "307-tasks", "**Status**: In progress\n");
-    let file = |name: &str, text: &str| {
-        std::fs::write(format!("{at}/specs/open/features/307-tasks/{name}"), text).unwrap();
-    };
-    file("tasks.md", "- [x] T01 a\n");
+    let feature = Path::new(&at).join("specs/open/features/307-tasks");
+    let file = |name: &str, text: &str| std::fs::write(feature.join(name), text).unwrap();
+    l7r_os::testkit::tasks::put(&feature, "- [x] T01 a\n");
     file("gm-review.jsonl", "{\"row\": 1}\n");
     commit(&at, "base");
     git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    file("tasks.md", "- [x] T01 a\n- [ ] T02 new\n");
+    l7r_os::testkit::tasks::put(&feature, "- [x] T01 a\n- [ ] T02 new\n");
     commit(&at, "a task");
     assert_eq!(
         super::at_rev(&at, "HEAD", "307-tasks").unwrap().state,
@@ -639,11 +636,10 @@ fn a_task_added_beside_an_unreviewed_row_lands_the_feature_open() {
 fn a_feature_one_gm_box_from_done_stays_settled() {
     let (_dir, at, tr) = repo("pending");
     spec(&at, "305-pending", "**Status**: Filed\n");
-    std::fs::write(
-        format!("{at}/specs/open/features/305-pending/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        std::path::Path::new(&format!("{at}/specs/open/features/305-pending")),
         "- [x] T01 a\n- [ ] GM review (make gm-reviewed F=305)\n",
-    )
-    .unwrap();
+    );
     std::fs::write(
         format!("{at}/specs/open/features/305-pending/gm-review.jsonl"),
         "{\"row\": 1}\n{\"reviewed\": 1}\n\n",
@@ -652,11 +648,10 @@ fn a_feature_one_gm_box_from_done_stays_settled() {
     git(&at, &["add", "."]);
     git(&at, &["commit", "-q", "-m", "base"]);
     git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    std::fs::write(
-        format!("{at}/specs/open/features/305-pending/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        std::path::Path::new(&format!("{at}/specs/open/features/305-pending")),
         "- [x] T01 a\n- [ ] T02 b\n- [ ] GM review (make gm-reviewed F=305)\n",
-    )
-    .unwrap();
+    );
     commit(&at, "a task");
     // its one open box was the GM's, so the refusal says to take the task out again
     let got = run_push(&at, &tr);
@@ -688,11 +683,10 @@ fn a_feature_whose_one_open_box_is_the_gm_review_closes_as_its_rows_are_reviewed
     let (_dir, at, tr) = repo("gm-box");
     launcher(&at); // its close check passes
     spec(&at, "305-pending", "**Status**: Filed\n");
-    std::fs::write(
-        format!("{at}/specs/open/features/305-pending/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        std::path::Path::new(&format!("{at}/specs/open/features/305-pending")),
         "- [x] T01 a\n- [ ] GM review (make gm-reviewed F=305) [lands-open]\n",
-    )
-    .unwrap();
+    );
     std::fs::write(
         format!("{at}/specs/open/features/305-pending/gm-review.jsonl"),
         "{\"row\": 1}\n",
@@ -729,20 +723,18 @@ fn a_feature_closed_by_every_task_and_one_removed() {
     let (_dir, at, tr) = repo("gone");
     spec(&at, "306-gone", "**Status**: Done\n");
     spec(&at, "307-tasks", "**Status**: In progress\n");
-    std::fs::write(
-        format!("{at}/specs/open/features/307-tasks/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        std::path::Path::new(&format!("{at}/specs/open/features/307-tasks")),
         "- [x] T01 a\n",
-    )
-    .unwrap();
+    );
     git(&at, &["add", "."]);
     git(&at, &["commit", "-q", "-m", "base"]);
     git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     std::fs::remove_dir_all(format!("{at}/specs/open/features/306-gone")).unwrap();
-    std::fs::write(
-        format!("{at}/specs/open/features/307-tasks/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        std::path::Path::new(&format!("{at}/specs/open/features/307-tasks")),
         "- [x] T01 a\n- [ ] T02 new\n",
-    )
-    .unwrap();
+    );
     commit(&at, "gone");
     assert!(refused(
         &run_push(&at, &tr),
@@ -770,15 +762,15 @@ fn a_feature_whose_ticked_tasks_were_archived_reads_as_it_did() {
     // tasks-done.md is read beside tasks.md at the revision, so archiving closes nothing and reopens nothing
     let (_dir, at, _tr) = repo("archived");
     let d = format!("{at}/specs/open/features/376-older");
-    std::fs::write(format!("{d}/tasks.md"), "- [x] T1 a\n- [ ] T2 b\n").unwrap();
+    l7r_os::testkit::tasks::put(std::path::Path::new(&d), "- [x] T1 a\n- [ ] T2 b\n");
     commit(&at, "two tasks");
     let before = super::at_rev(&at, "HEAD", "376-older").unwrap();
-    std::fs::write(format!("{d}/tasks.md"), "- [ ] T2 b\n").unwrap();
+    l7r_os::testkit::tasks::put(std::path::Path::new(&d), "- [ ] T2 b\n");
     std::fs::write(format!("{d}/tasks-done.md"), "# h\n\n- [x] T1 a\n").unwrap();
     commit(&at, "archived");
     let after = super::at_rev(&at, "HEAD", "376-older").unwrap();
     assert_eq!((before.state, before.open), (after.state, after.open));
-    std::fs::write(format!("{d}/tasks.md"), "# t\n").unwrap();
+    l7r_os::testkit::tasks::put(std::path::Path::new(&d), "# t\n");
     std::fs::write(format!("{d}/tasks-done.md"), "- [x] T1 a\n- [x] T2 b\n").unwrap();
     commit(&at, "all archived");
     assert_eq!(
@@ -818,11 +810,10 @@ fn a_gm_box_feature_owing_its_close_check_reads_open_so_a_task_added_reopens_not
     launcher(&at);
     for f in ["385-owes", "386-passes", "387-pending"] {
         spec(&at, f, "**Status**: In progress\n");
-        std::fs::write(
-            format!("{at}/specs/open/features/{f}/tasks.md"),
+        l7r_os::testkit::tasks::put(
+            std::path::Path::new(&format!("{at}/specs/open/features/{f}")),
             "- [x] T01 a\n- [ ] GM review (make gm-reviewed F=385)\n",
-        )
-        .unwrap();
+        );
     }
     std::fs::write(
         format!("{at}/specs/open/features/385-owes/close-owed"),
@@ -841,11 +832,10 @@ fn a_gm_box_feature_owing_its_close_check_reads_open_so_a_task_added_reopens_not
     let state = |dir: &str| super::at_rev(&at, "HEAD", dir).unwrap().state;
     assert_eq!((state("385-owes"), state("386-passes")), ("open", "closed"));
     for f in ["385-owes", "386-passes", "387-pending"] {
-        std::fs::write(
-            format!("{at}/specs/open/features/{f}/tasks.md"),
+        l7r_os::testkit::tasks::put(
+            std::path::Path::new(&format!("{at}/specs/open/features/{f}")),
             "- [x] T01 a\n- [ ] T02 new\n- [ ] GM review (make gm-reviewed F=385)\n",
-        )
-        .unwrap();
+        );
     }
     commit(&at, "a task added to each");
     let got = run_push(&at, &tr);
@@ -930,12 +920,11 @@ fn a_close_check_the_launcher_never_answers_reads_the_feature_closed() {
     std::fs::create_dir_all(&d).unwrap();
     std::fs::write(format!("{d}/l7r-gate.sh"), "exit 0\n").unwrap();
     spec(&at, "431-quiet", "**Status**: In progress\n");
-    let tasks = format!("{at}/specs/open/features/431-quiet/tasks.md");
-    std::fs::write(
-        &tasks,
+    let feature = Path::new(&at).join("specs/open/features/431-quiet");
+    l7r_os::testkit::tasks::put(
+        &feature,
         "- [x] T01 a\n- [ ] GM review (make gm-reviewed F=431)\n",
-    )
-    .unwrap();
+    );
     git(&at, &["add", "."]);
     git(&at, &["commit", "-q", "-m", "base"]);
     git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
@@ -943,11 +932,10 @@ fn a_close_check_the_launcher_never_answers_reads_the_feature_closed() {
         super::at_rev(&at, "HEAD", "431-quiet").unwrap().state,
         "closed"
     );
-    std::fs::write(
-        &tasks,
+    l7r_os::testkit::tasks::put(
+        &feature,
         "- [x] T01 a\n- [ ] T02 new\n- [ ] GM review (make gm-reviewed F=431)\n",
-    )
-    .unwrap();
+    );
     commit(&at, "a task added");
     let got = run_push(&at, &tr);
     assert!(refused(

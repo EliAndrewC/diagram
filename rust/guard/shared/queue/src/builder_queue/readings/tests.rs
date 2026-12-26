@@ -60,7 +60,7 @@ fn world(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
     };
     l7r_text::builder_pool::write(&common(&c), &[entry]).unwrap();
     std::fs::create_dir_all(c.join("specs/open/features/385-x")).unwrap();
-    std::fs::write(c.join("specs/open/features/385-x/tasks.md"), TASKS).unwrap();
+    l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), TASKS);
     std::fs::write(common(&c).join("task-starts.jsonl"), START).unwrap();
     std::fs::write(
         c.join("specs/open/features/385-x/spec.md"),
@@ -73,7 +73,7 @@ fn world(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
 // A second feature started in the clone: its tasks, its start, its status.
 fn second(c: &Path, tasks: &str, utc: &str, status: &str) {
     std::fs::create_dir_all(c.join("specs/open/features/386-y")).unwrap();
-    std::fs::write(c.join("specs/open/features/386-y/tasks.md"), tasks).unwrap();
+    l7r_os::testkit::tasks::put(&c.join("specs/open/features/386-y"), tasks);
     std::fs::write(
         c.join("specs/open/features/386-y/spec.md"),
         format!("# F\n\n**Status**: {status}\n"),
@@ -140,11 +140,7 @@ fn performance_work_is_its_tag_after_the_id_or_the_checklist_perf_1_writes() {
 fn every_open_performance_task_of_every_active_feature_is_listed() {
     let (_dir, c) = world("perf-all");
     let git = common(&c);
-    std::fs::write(
-        c.join("specs/open/features/385-x/tasks.md"),
-        "- [ ] T02 [perf] (waits: a full day after T03 lands) the close\n- [ ] T03 later\n- [ ] T05 [perf] phase: homesteads, parked\n- [ ] T06 the checklist one\n",
-    )
-    .unwrap();
+    l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), "- [ ] T02 [perf] (waits: a full day after T03 lands) the close\n- [ ] T03 later\n- [ ] T05 [perf] phase: homesteads, parked\n- [ ] T06 the checklist one\n");
     std::fs::write(
         c.join("specs/open/features/385-x/plan.md"),
         "## a\n### T06 Performance checklist (prompts)\ntext ### T03 Performance checklist\n",
@@ -179,11 +175,7 @@ fn every_open_performance_task_of_every_active_feature_is_listed() {
     assert_eq!(ids("386-y"), vec!["386-y T04", "385-x T02", "385-x T06"]);
     // no plan, and a feature with no open box
     std::fs::remove_file(c.join("specs/open/features/385-x/plan.md")).unwrap();
-    std::fs::write(
-        c.join("specs/open/features/385-x/tasks.md"),
-        "- [x] T01 done\n",
-    )
-    .unwrap();
+    l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), "- [x] T01 done\n");
     assert!(ids("").is_empty());
     assert!(ids("999-gone").is_empty());
     std::fs::write(git.join("task-starts.jsonl"), [0xff_u8]).unwrap();
@@ -200,7 +192,7 @@ fn task_start_s_performance_picker_skips_a_waiting_task() {
     l7r_text::env::set("L7R_EVENTS_DIR", c.join("events"));
     l7r_text::env::unset("L7R_WAITS_NOW");
     let write =
-        |tasks: &str| std::fs::write(c.join("specs/open/features/385-x/tasks.md"), tasks).unwrap();
+        |tasks: &str| l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), tasks);
     let picked = || next(&c, "385-x").map(|t| t.id);
     let tasks = |second: &str| {
         format!("- [{second}] T02 the next thing\n- [ ] T04 [perf] (waits: T02 lands) the second's follow-up\n- [ ] T05 [P] [perf] (waits: T01-T03 land) a range with one open\n- [ ] T06 [perf] a faster gate after T02\n- [ ] T08 [perf] a faster check\n")
@@ -247,7 +239,7 @@ fn the_stop_s_pick_is_a_start_the_policy_takes_and_a_classless_start_departs_fro
     let (_dir, c) = world("sched-one");
     let git = common(&c);
     let boxes = "- [ ] T02 the next thing\n- [ ] T03 [bugfix] the wrong count\n- [ ] T04 [bugfix] another\n";
-    std::fs::write(c.join("specs/open/features/385-x/tasks.md"), boxes).unwrap();
+    l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), boxes);
     let ask = |ids: &[&str]| -> Vec<String> { ids.iter().map(|t| (*t).to_owned()).collect() };
     let p = policy_pick(&git, "385-x").unwrap().unwrap();
     assert_eq!(
@@ -260,11 +252,10 @@ fn the_stop_s_pick_is_a_start_the_policy_takes_and_a_classless_start_departs_fro
     // a bundle is asked by each member: one of no class beside a class task departs
     assert_eq!(departs(&ask(&["T02", "T04"])), Some(p.clone()));
     assert_eq!(departs(&ask(&["T02"])), Some(p));
-    std::fs::write(
-        c.join("specs/open/features/385-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &c.join("specs/open/features/385-x"),
         "- [ ] T02 the next thing\n",
-    )
-    .unwrap();
+    );
     assert_eq!(departs(&ask(&["T02"])), None);
 }
 
@@ -282,7 +273,7 @@ fn the_policy_pick_reads_a_feature_s_landings_once_for_every_wait() {
     let boxes = format!(
         "- [x] T01 done\n- [ ] T04 [perf] {day} a\n- [ ] T05 [perf] {day} b\n- [ ] T06 [perf] c\n"
     );
-    std::fs::write(c.join("specs/open/features/385-x/tasks.md"), boxes).unwrap();
+    l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), boxes);
     assert_eq!(next(&c, "385-x").map(|t| t.id).as_deref(), Some("T06"));
     l7r_text::env::unset("L7R_WAITS_NOW");
     l7r_text::env::unset("L7R_EVENTS_DIR");
@@ -294,20 +285,22 @@ fn the_policy_pick_reads_a_feature_s_landings_once_for_every_wait() {
 fn the_policy_pick_reads_the_coordinator_s_tree() {
     let (_dir, c) = world("layout");
     let boxes = "- [ ] T02 the next thing\n- [ ] T03 [bugfix] the wrong count\n";
-    std::fs::write(c.join("specs/open/features/385-x/tasks.md"), boxes).unwrap();
+    l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), boxes);
     // the main checkout's own specs/ is main's, with nothing open
     let m = c.parent().unwrap().parent().unwrap();
     std::fs::create_dir_all(m.join("specs/open/features/385-x")).unwrap();
-    std::fs::write(
-        m.join("specs/open/features/385-x/tasks.md"),
+    l7r_os::testkit::tasks::put(
+        &m.join("specs/open/features/385-x"),
         "- [x] T02 the next thing\n",
-    )
-    .unwrap();
+    );
     let common = common(&c);
     let pick = policy_pick(&common, "385-x").unwrap().unwrap();
     assert_eq!(
         (pick.tasks.join(","), pick.title),
-        ("T03".to_owned(), "[bugfix] the wrong count".to_owned())
+        (
+            "T03".to_owned(),
+            "[bugfix] [touches: none] the wrong count".to_owned()
+        )
     );
     let departs = super::policy_departure(&common, "385-x", &["T02".to_owned()]).unwrap();
     assert_eq!(departs.map(|p| p.tasks.join(",")).as_deref(), Some("T03"));
@@ -376,8 +369,8 @@ fn a_wait_outside_the_feature_holds_a_task_until_it_is_met() {
         "specs/open/features/900-other/spec.md",
         "# X\n\n**Status**: Open\n",
     );
-    put(
-        "specs/open/features/900-other/tasks.md",
+    l7r_os::testkit::tasks::put(
+        &c.join("specs/open/features/900-other"),
         "- [ ] T01 open\n- [x] T02 done\n",
     );
     put(
@@ -411,7 +404,7 @@ fn a_features_open_boxes_are_read_once_a_ranking() {
     let d = l7r_os::tempdir::TempDir::new("queue-readings-boxes");
     let feature = d.join("specs/open/features/385-x");
     std::fs::create_dir_all(&feature).unwrap();
-    let write = |text: &str| std::fs::write(feature.join("tasks.md"), text).unwrap();
+    let write = |text: &str| l7r_os::testkit::tasks::put(&feature, text);
     let open = || {
         super::active(d.path(), &[], "385-x", "", false)
             .unwrap()

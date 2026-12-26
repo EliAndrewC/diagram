@@ -57,10 +57,7 @@ fn an_unlisted_task_whose_brief_the_sizing_refuses_is_set_aside_and_the_next_is_
     let (_dir, clone) = world("sized-unlisted", "");
     answered(&clone);
     let asks = "which, what, how, whether";
-    put(
-        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
-        &format!("- [ ] T98 [measure] {asks}, which, what, how\n- [ ] T99 the next\n- [ ] T100 [measure] {asks}\n- [ ] T101 [tick] the owed ticks\n"),
-    );
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/462-efficiency-backlog"), &format!("- [ ] T98 [measure] {asks}, which, what, how\n- [ ] T99 the next\n- [ ] T100 [measure] {asks}\n- [ ] T101 [tick] the owed ticks\n"));
     let list = ["T98", "T99", "T100", "T101"].map(|t| (format!("462 {t}"), None));
     let set = ("the run", "2026-12-20T15:36:00Z");
     l7r_lane::pool_hold::run::set(&clone.join(".git"), &list, set, (false, 2, 10)).unwrap();

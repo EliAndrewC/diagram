@@ -33,15 +33,13 @@ fn ids(at: &Path, named: &str) -> String {
 #[test]
 fn the_open_lines_are_those_named_and_those_the_conversion_found() {
     let d = TempDir::new("found-by-lines");
-    put(&d, "open/features/485-x/tasks.md", "- [ ] T65 [bugfix] the old lane tree\n- [x] T66 done\n- [ ] T70 not filed\n- [ ] T136 [procedure: process-decision-conversion] by 485 T136\n- [ ] T655 longer\n- [ ] T77 the text stands (process-drift in T136's close-out): x\n- [ ] T78 found by 485 T13\n- [ ] T79 by T1360\n- [ ] T140 [kind: docs/tooling] [procedure: close-out] found by 485 T136\n");
-    put(
-        &d,
-        "open/features/486-y/tasks.md",
+    l7r_os::testkit::tasks::put(&d.join("specs/open/features/485-x"), "- [ ] T65 [bugfix] the old lane tree\n- [x] T66 done\n- [ ] T70 not filed\n- [ ] T136 [procedure: process-decision-conversion] by 485 T136\n- [ ] T655 longer\n- [ ] T77 the text stands (process-drift in T136's close-out): x\n- [ ] T78 found by 485 T13\n- [ ] T79 by T1360\n- [ ] T140 [kind: docs/tooling] [procedure: close-out] found by 485 T136\n");
+    l7r_os::testkit::tasks::put(
+        &d.join("specs/open/features/486-y"),
         "- [ ] T3 another\n- [ ] T4 found by T136\n",
     );
-    put(
-        &d,
-        "open/features/487-z/tasks.md",
+    l7r_os::testkit::tasks::put(
+        &d.join("specs/open/features/487-z"),
         "- [ ] T12 the session's\n",
     );
     // a feature at its cap has its filings in its successor, or in that one's (522 T92: 522 T41 and T89 one fault); their ring ends
@@ -51,8 +49,8 @@ fn the_open_lines_are_those_named_and_those_the_conversion_found() {
         "open/features/488-a/spec.md",
         "**Successors**: 489, 485\n",
     );
-    put(&d, "open/features/488-a/tasks.md", "- [ ] T41 a form in 485 T136's report\n- [x] T42 of 485 T136, done\n- [ ] T43 found by T136\n- [ ] T44 found by 485 T13\n");
-    put(&d, "open/features/489-b/tasks.md", "- [ ] T5 a form 485 T136 left\n- [ ] T6 [procedure: close-out] the close-out of 485 T136\n");
+    l7r_os::testkit::tasks::put(&d.join("specs/open/features/488-a"), "- [ ] T41 a form in 485 T136's report\n- [x] T42 of 485 T136, done\n- [ ] T43 found by T136\n- [ ] T44 found by 485 T13\n");
+    l7r_os::testkit::tasks::put(&d.join("specs/open/features/489-b"), "- [ ] T5 a form 485 T136 left\n- [ ] T6 [procedure: close-out] the close-out of 485 T136\n");
     let named = "487 T12,T65,486 T3,T66,490 T1,485,no task";
     assert_eq!(
         ids(&d, named),
@@ -60,7 +58,10 @@ fn the_open_lines_are_those_named_and_those_the_conversion_found() {
     );
     let said = open(&d, ("485", "T136"), "T65").unwrap();
     let first = said.lines().next();
-    assert_eq!(first, Some("485 T65 [bugfix] the old lane tree"));
+    assert_eq!(
+        first,
+        Some("485 T65 [bugfix] [touches: none] the old lane tree")
+    );
     // none named and none found: nothing
     assert_eq!(open(&d, ("487", "T1"), ""), Ok(String::new()));
 }
@@ -108,7 +109,10 @@ fn a_feature_or_a_list_that_cannot_be_read_is_an_error() {
     assert_eq!(none, Err("no feature 485 in this tree".to_owned()));
     put(&d, "open/features/485-x/spec.md", "**Successors**: 488\n");
     put(&d, "open/features/486-y/spec.md", "");
-    put(&d, "open/features/486-y/tasks.md", "- [ ] T1 x\n");
+    l7r_os::testkit::tasks::put(
+        &d.join("specs/open/features/486-y"),
+        "- [ ] T1 x\n- [ ] GM review\n",
+    );
     let shut = std::os::unix::fs::PermissionsExt::from_mode(0o000);
     std::fs::set_permissions(d.join("specs/open/features/486-y/tasks.md"), shut).unwrap();
     assert!(open(&d, ("485", "T136"), "486 T1").is_err());

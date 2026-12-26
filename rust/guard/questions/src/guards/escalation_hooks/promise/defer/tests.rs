@@ -18,7 +18,7 @@ fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
         ("specs/open/features/462-other", "- [ ] T7 [bugfix] [kind: local/map] a road\n- [ ] T8 [kind: local/tooling] a new tool\n- [ ] T9 [bugfix] of no kind\n"),
     ] {
         std::fs::create_dir_all(d.join(dir)).unwrap();
-        std::fs::write(d.join(dir).join("tasks.md"), tasks).unwrap();
+        l7r_os::testkit::tasks::put(&d.join(dir), tasks);
     }
     let pool = json!({"trees": [{"tree": d.join(".clones/p1"), "feature": "461-landing-lane", "tasks": ["T95"], "since": "x"}]});
     std::fs::write(d.join(".git/builder-pool.json"), pool.to_string()).unwrap();
@@ -55,7 +55,7 @@ fn a_deferred_open_defect_is_held() {
     }
     let got = stop(&d, "T58 should be fixed soon.").unwrap();
     assert!(got.contains("461 T58") && got.contains("464 T58"), "{got}");
-    assert!(got.contains("specs/open/features/464-tiers/tasks.md"),);
+    assert!(got.contains("specs/open/features/464-tiers/tasks/F464.T58.md"));
     // the rank is a command, never a hand edit of the box
     let both = got.contains("make task-tag F=461 T=T58 TAG=blocking")
         && got.contains("make task-tag F=464 T=T58 TAG=blocking");
@@ -144,16 +144,11 @@ fn a_task_built_and_on_main_or_staging_is_not_deferred() {
     git(&d, &["init", "-q", "-b", "main"]);
     std::fs::create_dir_all(d.join("specs/open/features/461-landing-lane")).unwrap();
     std::fs::create_dir_all(d.join("specs/open/features/464-tiers")).unwrap();
-    std::fs::write(
-        d.join("specs/open/features/461-landing-lane/tasks.md"),
-        "- [ ] T237 [bugfix] [kind: local/tooling] on main\n- [ ] T92 [bugfix] [kind: local/tooling] a done ref on staging\n- [ ] T58 [bugfix] [kind: local/tooling] built, on no branch\n- [ ] T59 [bugfix] [kind: local/tooling] never built\n",
-    )
-    .unwrap();
-    std::fs::write(
-        d.join("specs/open/features/464-tiers/tasks.md"),
+    l7r_os::testkit::tasks::put(&d.join("specs/open/features/461-landing-lane"), "- [ ] T237 [bugfix] [kind: local/tooling] on main\n- [ ] T92 [bugfix] [kind: local/tooling] a done ref on staging\n- [ ] T58 [bugfix] [kind: local/tooling] built, on no branch\n- [ ] T59 [bugfix] [kind: local/tooling] never built\n");
+    l7r_os::testkit::tasks::put(
+        &d.join("specs/open/features/464-tiers"),
         "- [ ] T124 [bugfix] [kind: local/tooling] on staging\n",
-    )
-    .unwrap();
+    );
     let on_main = commit(&d, "461 T237: the fix");
     git(&d, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     let on_staging = commit(&d, "464 T124: the fix");
@@ -196,11 +191,7 @@ fn in_the_develop_branch_layout_the_registry_and_log_are_the_checkout_s() {
     let (checkout, coord) = l7r_os::testkit::held_linked_worktree(&base);
     let common = checkout.join(".git");
     std::fs::create_dir_all(coord.join("specs/open/features/461-landing-lane")).unwrap();
-    std::fs::write(
-        coord.join("specs/open/features/461-landing-lane/tasks.md"),
-        "- [ ] T58 [bugfix] [kind: local/tooling] a lane bug\n- [ ] T95 [bugfix] [kind: local/tooling] briefed\n- [ ] T237 [bugfix] [kind: local/tooling] on main\n",
-    )
-    .unwrap();
+    l7r_os::testkit::tasks::put(&coord.join("specs/open/features/461-landing-lane"), "- [ ] T58 [bugfix] [kind: local/tooling] a lane bug\n- [ ] T95 [bugfix] [kind: local/tooling] briefed\n- [ ] T237 [bugfix] [kind: local/tooling] on main\n");
     let tree = |path: PathBuf, task: &str| l7r_text::builder_pool::Tree {
         tree: path,
         feature: "461-landing-lane".to_owned(),
@@ -238,16 +229,11 @@ fn a_task_kept_on_its_task_branch_on_staging_is_not_deferred() {
     git(&d, &["init", "-q", "-b", "main"]);
     std::fs::create_dir_all(d.join("specs/open/features/461-landing-lane")).unwrap();
     std::fs::create_dir_all(d.join("specs/open/features/464-tiers")).unwrap();
-    std::fs::write(
-        d.join("specs/open/features/461-landing-lane/tasks.md"),
-        "- [ ] T92 [bugfix] [kind: local/tooling] on a branch on staging\n- [ ] T93 [bugfix] [kind: local/tooling] beside it\n- [ ] T58 [bugfix] [kind: local/tooling] on a branch off staging\n",
-    )
-    .unwrap();
-    std::fs::write(
-        d.join("specs/open/features/464-tiers/tasks.md"),
+    l7r_os::testkit::tasks::put(&d.join("specs/open/features/461-landing-lane"), "- [ ] T92 [bugfix] [kind: local/tooling] on a branch on staging\n- [ ] T93 [bugfix] [kind: local/tooling] beside it\n- [ ] T58 [bugfix] [kind: local/tooling] on a branch off staging\n");
+    l7r_os::testkit::tasks::put(
+        &d.join("specs/open/features/464-tiers"),
         "- [ ] T124 [bugfix] [kind: local/tooling] beside it\n",
-    )
-    .unwrap();
+    );
     let kept = commit(&d, "461 T92, T93, 464 T124: the fix");
     git(&d, &["update-ref", "refs/heads/staging", "HEAD"]);
     git(
@@ -363,11 +349,7 @@ fn a_defect_of_any_open_feature_is_held() {
     file(&d, own, "F527.T04", "a fault", TOOLS);
     let closed = d.join("specs/closed/features/470-over");
     std::fs::create_dir_all(&closed).unwrap();
-    std::fs::write(
-        closed.join("tasks.md"),
-        "- [ ] T4 [bugfix] [kind: local/tooling] left\n",
-    )
-    .unwrap();
+    l7r_os::testkit::tasks::put(&closed, "- [ ] T4 [bugfix] [kind: local/tooling] left\n");
     for id in ["527 T04", "F527.T04", "527 T4", "T4"] {
         let got = stop(&d, &format!("It waits until {id} lands.")).unwrap();
         let named = got.contains("make task-tag F=527 T=T04") && got.contains(own);
