@@ -57,3 +57,7 @@ shown a message of one period. S1532 is the further attempt.
 - S1509, the chattiness fix under way when this was written, is the worked example: its attempts before it are accounted for as these words ask.
 - A decision comes due again today by a date, by landings or by a figure (`docs/process/process-idents/part-2.md`); a trigger of kind `event` is
   never due, and it is the only one `COORDINATOR_KEPT_AWAKE` has.
+
+## 2026-12-26, 8:26 AM ET: the feature put first, and what it is to be used for
+
+"And it sounds like 529 is pretty crucial for today's work, so let's prioritize it as a way to make sure we get this right.  Ill be gone for most of the day starting mid to late morning, so I'll check in before I leave, probably around 10am, and then hopefully you can proceed with both trying to get builder times under control, chattiness under control, and builder slots and compile slots optimized, using 529 as the framework for doing so."
