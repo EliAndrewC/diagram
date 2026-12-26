@@ -8,6 +8,8 @@
 //   everything under `specs/` and the review ledger's month files, is put back as the tip has it ([`kept`]): the revert takes back
 //   the code and not the record of what was done. The exception is a record file that a first-pass red was placed on
 //   ([`Ejection::record_red`]), which is reverted with the code.
+// - The decisions' `refs.json` lists are written again as the kept record leaves them ([`lists`]), in the same commit: a ledger file that
+//   stays may name a decision whose list the revert took back.
 // - A revert may stop on a path that a later hand-in of the chain also changed. That hand-in is then reverted with it, the newest one
 //   that touches a stopping path first ([`stops`]), one at a time until the reverts apply. A merge that took main is never reverted
 //   with it.
@@ -63,9 +65,11 @@ use serde_json::{json, Value};
 use super::branches::{self, short, Swap};
 use super::carry::apply::{apply, Applied};
 use super::carry::ledger::NO_UNION;
+use super::carry::refs_ident;
 use super::take_main::TAKE_TRIES;
 use super::unfinished::{git, lines, refusals};
 use develop::develop_holds;
+use lists::lists;
 use recorded::recorded;
 use untick::Untick;
 
@@ -402,7 +406,8 @@ fn foreign(
     let by = short(change);
     let mut out = Vec::new();
     for p in names(&["--cached", tip])? {
-        if own.contains(&p) {
+        // a list is written from the tree as it stands ([`lists`]), and is no hand-in's own work
+        if own.contains(&p) || refs_ident(&p).is_some() {
             continue;
         }
         let mut whose = Vec::new();
@@ -436,6 +441,20 @@ fn reverted_by(tree: &Path, tip: &str, change: &str) -> Result<Option<String>, S
         &["log", "--first-parent", "-F", &grep, "--format=%H", &range],
     )?;
     Ok(lines(&out).into_iter().next())
+}
+
+// Why the revert of `change` staged nothing, with the tree put back at `tip`: a change with code was taken out by an earlier ejection, and
+// one of the record and the generated lists alone is the error.
+fn emptied(tree: &Path, tip: &str, change: &str) -> Result<Unmade, String> {
+    back_to(tree, tip)?;
+    let code = |p: &String| !of_record(p) && refs_ident(p).is_none();
+    if touched(tree, change)?.iter().any(code) {
+        return Ok(Unmade::Settled(reverted_by(tree, tip, change)?));
+    }
+    Err(format!(
+        "{} changes nothing outside the record - nothing to revert",
+        short(change)
+    ))
 }
 
 // Makes the revert and commits it on `tip`, or says why it was not made, with the tree back at `tip`.
@@ -490,16 +509,9 @@ fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
         }
     }
     kept(tree, tip, &e.record_red)?;
+    lists(tree, tip)?;
     if git(tree, &["diff", "--cached", "--quiet", tip])?.0 == 0 {
-        back_to(tree, tip)?;
-        // a change with code whose revert stages nothing was taken out by an earlier ejection
-        if touched(tree, &e.change)?.iter().any(|p| !of_record(p)) {
-            return Ok(Err(Unmade::Settled(reverted_by(tree, tip, &e.change)?)));
-        }
-        return Err(format!(
-            "{} changes nothing outside the record - nothing to revert",
-            short(&e.change)
-        ));
+        return emptied(tree, tip, &e.change).map(Err);
     }
     let other = foreign(tree, tip, &e.change, &taken)?;
     if !other.is_empty() {
@@ -508,6 +520,8 @@ fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
     }
     // a tick made in the change or after it is taken back with the work
     let undone = untick::untick(tree, tip, e).or_else(|why| back_to(tree, tip).and(Err(why)))?;
+    // the tick's files moved back may be named by a decision
+    lists(tree, tip)?;
     with.sort_unstable();
     let withs: Vec<String> = with.iter().map(|i| later[*i].clone()).collect();
     let named: Vec<String> = withs.iter().map(|s| short(s)).collect();
@@ -620,6 +634,7 @@ fn carried_back(
         back_to(tree, &tip)?;
         let stops = match stopped(apply(tree, sha, false)?) {
             Ok(None) => {
+                lists(tree, &tip)?;
                 must(tree, &["-c", "core.editor=true", "commit", "-q", "-C", sha])?;
                 let moved_to = branches::tip(tree, "HEAD")?.unwrap_or_default();
                 between();
@@ -903,6 +918,7 @@ fn between() {
 fn between() {}
 
 mod develop;
+mod lists;
 mod recorded;
 mod untick;
 

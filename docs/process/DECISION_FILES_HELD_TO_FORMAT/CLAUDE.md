@@ -15,8 +15,8 @@ The format is `docs/process/process-format.md`, each standard named once there a
   <IDENT>.<rule>.`, or is listed in that decision's `untested_by_design` with why, or is counted by a baseline that only shrinks.
   `check process-idents` refuses any other, and a rule named in a test on any other line.
 - `touched_lists_alone`: `refs.json`, a decision's generated list of what cites it, is written again by `make builder-checks`,
-  the hand-in and the filings only for the decisions their change touches, and for those whose lists that moves in turn.
-  `check process-idents` refuses a stale list. Instead of a hand edit: `make process-refs IDENT=<IDENT>`.
+  the hand-in, the filings and the revert of an ejected hand-in, only for the decisions their change touches and those whose lists
+  that moves in turn. `check process-idents` refuses a stale list. Instead of a hand edit: `make process-refs IDENT=<IDENT>`.
 - `specs_left_out`: that list takes nothing from a file under `specs/`. A path there that the decision itself names stays.
 
 No rule here has an escape.

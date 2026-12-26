@@ -151,3 +151,12 @@
 - **Taken**: the index is not asked for its names of rules. The citation is asked where it stands, and a changed one is owed a new verdict.
 - **Rejected**: taking the rows out by hand, since that file is never written by hand; keeping the old name for a rule that says something else.
 - **Reopens**: a row whose old name misled a reader after the next claims round.
+
+## An ejected hand-in's lists written again (2026-12-26, S1951)
+
+- **Weighed**: an eject's revert keeps the review ledger and took the lists back with the work, so a ledger file the hand-in newly made could
+  name a decision whose list no longer held it. None of the 57 such reverts on `staging` that moved a list left it so; it was shown by a test.
+- **Taken**: `touched_lists_alone` names that revert. It writes the touched lists in its own commit, and again in the commit of each later
+  hand-in it carries back.
+- **Rejected**: keeping the lists as the tip has them, as the ledger is kept: they would go on naming the code that was taken out.
+- **Reopens**: `check process-idents` naming a stale list on `staging` after an eject.

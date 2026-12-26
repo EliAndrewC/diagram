@@ -187,7 +187,7 @@ const PAGE: &str = "docs/generated/make-targets.html";
 
 // The ident whose generated `docs/process/<IDENT>/refs.json` `path` is, where it is one. After a conflict it is regenerated from the
 // merged tree and never merged: `main` and `staging` each commit their own, so taking main conflicts in it.
-fn refs_ident(path: &str) -> Option<&str> {
+pub(super) fn refs_ident(path: &str) -> Option<&str> {
     use l7r_gate_process_checks::checks::process_idents::DIR;
     path.strip_prefix(DIR)?
         .strip_prefix('/')?

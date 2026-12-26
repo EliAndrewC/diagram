@@ -86,6 +86,7 @@
     "rust/gate/crates/land_carry/src/eject_revert/tests/comment_form.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/develop_holds.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/foreign.rs",
+    "rust/gate/crates/land_carry/src/eject_revert/tests/lists.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/moved.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/settled.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/task_branch.rs",
@@ -257,6 +258,14 @@
     {
       "file": "rust/gate/crates/land_carry/src/eject_revert/tests/foreign.rs",
       "rule": "RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/eject_revert/tests/lists.rs",
+      "rule": "RED_CHANGE_TAKEN_OFF_STAGING.ejected_by_revert"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/eject_revert/tests/lists.rs",
+      "rule": "RED_CHANGE_TAKEN_OFF_STAGING.later_work_carried_back"
     },
     {
       "file": "rust/gate/crates/land_carry/src/eject_revert/tests/moved.rs",

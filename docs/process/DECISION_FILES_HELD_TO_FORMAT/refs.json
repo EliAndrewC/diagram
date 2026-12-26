@@ -50,6 +50,10 @@
       "citation": "<!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule -->"
     },
     {
+      "file": "rust/gate/crates/land_carry/src/eject_revert/lists.rs",
+      "citation": "// PROCESS: DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone"
+    },
+    {
       "file": "rust/gate/crates/land_filing/src/process_refs.rs",
       "citation": "// PROCESS: DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone"
     },
@@ -118,9 +122,12 @@
     "docs/process/process-format.md",
     "docs/process/process-idents/part-1.md",
     "docs/records/review-ledger/2026-12-147.md",
+    "rust/gate/crates/land_carry/src/eject_revert/lists.rs",
+    "rust/gate/crates/land_carry/src/eject_revert/tests/lists.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/refs.rs",
     "rust/gate/crates/land_filing/src/process_refs.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/generated.rs",
+    "rust/gate/crates/lane/src/flow/tests/eject_lists.rs",
     "rust/gate/crates/lane/src/flow/tests/hand_in_green.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/format.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/later.rs",
@@ -155,6 +162,10 @@
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
       "name": "S1582"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
+      "name": "S1951"
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
@@ -419,6 +430,14 @@
       "rule": "DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule"
     },
     {
+      "file": "rust/gate/crates/land_carry/src/eject_revert/lists.rs",
+      "rule": "DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/eject_revert/tests/lists.rs",
+      "rule": "DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone"
+    },
+    {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/refs.rs",
       "rule": "DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone"
     },
@@ -428,6 +447,10 @@
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/generated.rs",
+      "rule": "DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/eject_lists.rs",
       "rule": "DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone"
     },
     {
