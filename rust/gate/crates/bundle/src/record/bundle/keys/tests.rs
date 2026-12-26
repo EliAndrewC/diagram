@@ -135,8 +135,8 @@ fn a_source_bundle_whole_for_a_question() {
     assert!(!root.join("out/w/tags.md").exists());
 }
 
-// A source-pages helper that fails has its words warned, and the bundle is still written; below, a key whose write-up has no pointer
-// bundles too.
+// A source-pages helper that fails has its words warned and fails the bundle with its code, one key's or several's, and none is left: an
+// agent handed it would look for a page that was never saved. Below, a key whose write-up has no pointer still bundles.
 #[test]
 fn a_source_bundle_whose_helper_fails() {
     let root = key_record_edited("bundle-key-fails");
@@ -159,6 +159,43 @@ fn a_source_bundle_whose_helper_fails() {
         ],
     );
     assert!(failed.stderr.contains("pointer | file | state"));
+    assert!(failed.stderr.contains("key-b's page was not saved"));
+    assert_eq!(failed.code, 2);
+    assert!(!root.join("out/f").exists());
+    let several = [
+        "--keys",
+        "key-b",
+        "--not-owed-ok",
+        "a batch asked",
+        "--out",
+        &format!("{o}/s"),
+    ];
+    assert_eq!(bundle(&root, &several).code, 2);
+    assert!(!root.join("out/s").exists());
+}
+
+// A page already judged for the question is read again on a reason, which the bundle's own command takes and hands on.
+#[test]
+fn a_source_bundle_hands_on_its_reason_to_read_again() {
+    let root = key_record_edited("bundle-key-reread");
+    let out = root.join("out").to_string_lossy().into_owned();
+    put(
+        &root,
+        "stub-answer.json",
+        r#"{"code": 2, "unless": "the page was rewritten", "text": "already read"}"#,
+    );
+    let ask = [
+        "--key",
+        "key-b",
+        "--whole",
+        "--question",
+        "0094",
+        "--out",
+        &out,
+    ];
+    assert_eq!(bundle(&root, &ask).code, 2);
+    let again = [&ask[..], &["--reread", "the page was rewritten"]].concat();
+    assert_eq!(bundle(&root, &again).code, 0);
 }
 
 #[test]

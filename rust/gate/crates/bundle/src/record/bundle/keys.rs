@@ -18,7 +18,8 @@ use super::check::{
 use super::earlier::dispatches;
 use super::owed::{self as bo};
 use super::{
-    copy, default_root, head, py_path, py_str, relative, shown, slug, write, Run, MANIFEST,
+    copy, default_root, head, py_path, py_str, relative, remove_tree, shown, slug, write, Run,
+    MANIFEST,
 };
 use crate::difflib::unified_diff;
 use crate::record::leaves::fragments_for;
@@ -391,15 +392,16 @@ fn since_last_round(root: &Path, rows: &[Unit]) -> Result<String, Fail> {
     Ok(format!("\n## What each owed note changed since its last source-reader round (read the added lines first)\n\n{}", parts.join("\n")))
 }
 
-// One key's copies in `out` - its entry, and its page saved under `pages` - as a MANIFEST's rows.
+// One key's copies in `out` - its entry, and its page saved under `pages` - as a MANIFEST's rows; the exit code, its reason said and `out`
+// removed, where the page could not be saved, since the MANIFEST would name a page that is not there.
 fn key_rows(
     run: &mut Run,
     root: &Path,
     (key, entry): (&str, &Path),
     out: &Path,
-    (whole, question): (bool, &str),
+    (whole, question, reread): (bool, &str, &str),
     pages: &str,
-) -> Result<Rows, Fail> {
+) -> Result<Result<Rows, i32>, Fail> {
     let mut rows = vec![(
         copy(entry, out, Some(&format!("sources/{key}.html")))?,
         relative(entry, root),
@@ -407,7 +409,7 @@ fn key_rows(
     )];
     let url = url_of(&read_text(entry)?);
     if url.is_empty() {
-        return Ok(rows);
+        return Ok(Ok(rows));
     }
     let saved = shown(&out.join(pages));
     let (code, text) = if whole {
@@ -422,6 +424,8 @@ fn key_rows(
             },
             "--sought".to_owned(),
             format!("source-reader: the passage behind a new claim on {key}"),
+            "--reread".to_owned(),
+            reread.to_owned(),
         ];
         let got = run_script("source_pages", &args, root)?;
         let ledger = ledger_part(&got.1).to_owned();
@@ -451,8 +455,11 @@ fn key_rows(
     };
     if code != 0 {
         run.warn(&text);
+        run.warn(&format!("check-bundle: {key}'s page was not saved, so no bundle is made - mend what is named above and run the same command (a page already judged: WHOLE=1 with REREAD=\"<why>\")"));
+        remove_tree(out)?;
+        return Ok(Err(code));
     }
-    Ok(rows)
+    Ok(Ok(rows))
 }
 
 // The source tags and what each label tells the reader, by which `source-applicability` judges a registered source's tags and whether its
@@ -473,7 +480,7 @@ pub fn key_bundle(
     root: &Path,
     key: &str,
     out: &Path,
-    read: (bool, &str),
+    read: (bool, &str, &str),
     owed: &str,
     rows_owed: &[Unit],
     images: &[String],
@@ -486,7 +493,10 @@ pub fn key_bundle(
         return Ok(2);
     };
     fresh(out)?;
-    let mut rows = key_rows(run, root, (key, &entry), out, read, "pages")?;
+    let mut rows = match key_rows(run, root, (key, &entry), out, read, "pages")? {
+        Ok(rows) => rows,
+        Err(code) => return Ok(code),
+    };
     if !read.0 {
         rows.push(tags_row(root, out)?);
     }
@@ -543,14 +553,11 @@ pub fn keys_bundle(
     fresh(&out)?;
     let mut rows = vec![tags_row(root, &out)?];
     for (key, entry) in keys.iter().zip(&entries) {
-        rows.extend(key_rows(
-            run,
-            root,
-            (key, entry),
-            &out,
-            (false, ""),
-            &format!("pages/{key}"),
-        )?);
+        let (read, pages) = ((false, "", ""), format!("pages/{key}"));
+        match key_rows(run, root, (key, entry), &out, read, &pages)? {
+            Ok(got) => rows.extend(got),
+            Err(code) => return Ok(code),
+        }
     }
     let text = manifest(
         root,

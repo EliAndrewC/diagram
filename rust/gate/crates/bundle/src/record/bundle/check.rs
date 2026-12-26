@@ -35,8 +35,8 @@ const UNCITED: &str = "research/sources/040-uncited-works";
 pub const VARIANTS: &str = "research/assets/glossary-variants.txt";
 // The style guide `record-style` judges against.
 pub const STYLE: &str = "research/STYLE.md";
-// A quote-check bundled for a question's whole notes, none of them named or owed by itself, is split into BATCHES of at most this many
-// bytes, one agent each; a longer note is a batch by itself. Nine notes files in ten were under 8,600 bytes when it was set, so most
+// A quote-check's notes - the owed ones, those named, or a question's whole file - are split into BATCHES of at most this many bytes, one
+// agent each; a longer note is a batch by itself. Nine notes files in ten were under 8,600 bytes when it was set, so most
 // questions take one agent.
 pub const NOTES_BUDGET: usize = 12_000;
 
@@ -215,14 +215,27 @@ fn inline(out: &Path, rows: &[(String, String, String)]) -> Result<String, Fail>
     Ok(parts.join("\n"))
 }
 
+// May `out` be emptied for a new bundle? It holds a MANIFEST, or nothing but the bundles of a split or a batch, `batch-<n>` or `<nn>-<name>`,
+// which have no MANIFEST above them where they were split or stopped part way. A directory of other bundles, as the default root is, may not.
+#[must_use]
+pub fn is_bundle(out: &Path) -> bool {
+    let part = |e: &std::fs::DirEntry| {
+        let name = e.file_name().to_string_lossy().into_owned();
+        let numbered = name.strip_prefix("batch-").unwrap_or(&name);
+        numbered.starts_with(|c: char| c.is_ascii_digit()) && e.path().join(MANIFEST).is_file()
+    };
+    out.join(MANIFEST).is_file()
+        || std::fs::read_dir(out).is_ok_and(|mut held| held.all(|e| e.is_ok_and(|e| part(&e))))
+}
+
 // An empty bundle directory. An existing one is cleared only if it is a bundle, so that a wrong OUT deletes nothing.
 //
 // # Errors
 //
 // Where what it reads, writes or runs fails: the error says which and why.
 pub fn fresh(out: &Path) -> Result<(), Fail> {
-    if out.exists() && std::fs::read_dir(out).map_err(fail)?.next().is_some() {
-        if !out.join(MANIFEST).is_file() {
+    if out.exists() {
+        if !is_bundle(out) {
             return Err(format!(
                 "check-bundle: {} exists and is not a bundle - choose another OUT",
                 shown(out)
@@ -470,6 +483,8 @@ pub fn entry_bundle(run: &mut Run, root: &Path, e: &Entry<'_>) -> Result<i32, Fa
     let (mut rows, mut keys): (Rows, Vec<String>) = (Vec::new(), Vec::new());
     copies(root, e, &fragments, &mut rows, &mut keys)?;
     if let Some(code) = super::parts::helper_parts(run, root, e, &mut rows, &keys)? {
+        // no bundle is left, so that the same command runs again once what failed is mended
+        remove_tree(&e.out)?;
         return Ok(code);
     }
     let out = &e.out;
@@ -541,10 +556,8 @@ pub fn report_lines(full_text: &str) -> Vec<String> {
         .collect()
 }
 
-// A split bundle's closing word: each batch's MANIFEST. A top-level one is removed, so that none left by an earlier bundle is dispatched
-// in place of the batches.
+// A split bundle's closing word: each batch's MANIFEST.
 fn batched_manifests(out: &Path, nums: &[usize]) -> String {
-    let _ = std::fs::remove_file(out.join(MANIFEST));
     let mut lines = vec![format!("check-bundle: {} batches - dispatch each MANIFEST below, one agent each (there is no top-level one):", nums.len())];
     lines.extend(nums.iter().map(|i| {
         format!(
@@ -555,8 +568,9 @@ fn batched_manifests(out: &Path, nums: &[usize]) -> String {
     lines.join("\n")
 }
 
-// The question's note keys in runs of at most `NOTES_BUDGET` bytes each, in note order, a longer note alone in its run.
-fn note_batches(root: &Path, q: &str) -> Result<Vec<Vec<String>>, Fail> {
+// The question's note keys, those of `wanted` alone where it names any, in runs of at most `NOTES_BUDGET` bytes each, in note order, a
+// longer note alone in its run.
+fn note_batches(root: &Path, q: &str, wanted: &HashSet<String>) -> Result<Vec<Vec<String>>, Fail> {
     let (mut batches, mut size): (Vec<Vec<String>>, usize) = (vec![Vec::new()], 0);
     for rel in fragments_for(q, root) {
         if !rel.ends_with(".notes.html") {
@@ -564,13 +578,17 @@ fn note_batches(root: &Path, q: &str) -> Result<Vec<Vec<String>>, Fail> {
         }
         let text = read_text(&root.join(&rel))?;
         for c in NOTE_LI.captures_iter(&text).map_while(Result::ok) {
+            let key = c.get(1).map_or("", |g| g.as_str());
+            if !wanted.is_empty() && !wanted.contains(key) {
+                continue;
+            }
             let n = c.get(0).map_or(0, |g| g.as_str().len());
             if batches.last().is_some_and(|b| !b.is_empty()) && size + n > NOTES_BUDGET {
                 batches.push(Vec::new());
                 size = 0;
             }
             if let Some(last) = batches.last_mut() {
-                last.push(c.get(1).map_or("", |g| g.as_str()).to_owned());
+                last.push(key.to_owned());
             }
             size += n;
         }
@@ -578,12 +596,13 @@ fn note_batches(root: &Path, q: &str) -> Result<Vec<Vec<String>>, Fail> {
     Ok(batches.into_iter().filter(|b| !b.is_empty()).collect())
 }
 
-fn specs() -> [Spec; 15] {
+fn specs() -> [Spec; 16] {
     [
         Spec::value("--key"),
         Spec::value("--keys"),
         Spec::flag("--whole"),
         Spec::value("--question"),
+        Spec::value("--reread"),
         Spec::value("--out"),
         Spec::list("--extra"),
         Spec::value("--notes"),
@@ -666,7 +685,7 @@ fn source_main(run: &mut Run, root: &Path, p: &Parsed) -> Result<Option<i32>, Fa
                 not_owed_ok
             },
         );
-        let read = (whole, p.text("--question", ""));
+        let read = (whole, p.text("--question", ""), p.text("--reread", ""));
         return super::keys::key_bundle(
             run,
             root,
@@ -705,6 +724,8 @@ fn batched<'a>(
     entry: &dyn Fn(PathBuf, HashSet<String>, String, bool) -> Entry<'a>,
     not_owed_ok: &str,
 ) -> Result<i32, Fail> {
+    // an earlier bundle goes whole, so that its MANIFEST is not dispatched in place of the batches
+    fresh(out)?;
     run.say(&format!(
         "check-bundle: the notes are over {} bytes - {} quote-check bundles, one agent each:",
         super::thousands(NOTES_BUDGET),
@@ -766,10 +787,14 @@ fn main(run: &mut Run, root: &Path, p: &Parsed) -> Result<i32, Fail> {
         run.warn(&format!("check-bundle: Q={} names no question - name one by its number, e.g. make check-bundle Q=0041", super::py_repr(q)));
         return Ok(2);
     }
-    let (rows, checks, refusal) = bo::owed_for_question(root, q, for_, not_owed_ok, None)?;
+    let (mut rows, checks, refusal) = bo::owed_for_question(root, q, for_, not_owed_ok, None)?;
     if !refusal.is_empty() {
         run.warn(&format!("check-bundle: REFUSED - {refusal}"));
         return Ok(3);
+    }
+    // a bundle of named notes answers for those alone, never for an owed note it does not hold
+    if !wanted.is_empty() {
+        rows.retain(|u| bo::answered_by(u, &wanted));
     }
     if for_ == "quote-check" && wanted.is_empty() && not_owed_ok.is_empty() {
         wanted = bo::owed_notes(&rows);
@@ -787,8 +812,8 @@ fn main(run: &mut Run, root: &Path, p: &Parsed) -> Result<i32, Fail> {
             }
         ),
     );
-    let batches = if wanted.is_empty() && for_ == "quote-check" {
-        note_batches(root, q)?
+    let batches = if for_ == "quote-check" {
+        note_batches(root, q, &wanted)?
     } else {
         Vec::new()
     };

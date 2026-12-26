@@ -16,12 +16,13 @@ use l7r_text::env::Rooted;
 use l7r_text::py_text::{split, strip};
 use serde_json::Value;
 
+use super::check::is_bundle;
 use super::earlier::{self, dispatches};
 use super::{
     default_root, findall, head, py_path, py_repr, pyre, remove_tree, rstrip, shown, today, write,
     Run,
 };
-use crate::arbiter::bundle::marks::{Transcripts, MACHINE};
+use crate::arbiter::bundle::marks::{reply_in, Transcripts, MACHINE};
 use crate::record::args::{parse_with, Parsed, Spec};
 use crate::record::modals::{
     self, Modal, DEPICTION_CHECK, FORM_CHECK, MODAL_DIRS, ORDER, RESEARCH_AGENT, RESEARCH_CHECKS,
@@ -402,20 +403,7 @@ fn research_held_in(root: &Path, uid: &str, text: &str, at: &Transcripts) -> Vec
         if !mine {
             continue;
         }
-        let kept = v
-            .get("reply")
-            .and_then(Value::as_str)
-            .filter(|r| !r.is_empty())
-            .map(Path::new);
-        let mut text_of = kept
-            .filter(|p| p.is_file())
-            .map_or_else(String::new, |p| read_text(p).unwrap_or_default());
-        if text_of.is_empty() {
-            text_of = at
-                .of(v)
-                .map_or_else(String::new, |t| reply::reply_of(&t.to_string_lossy(), ""));
-        }
-        for (_, _, new) in reply::blocks(&text_of) {
+        for (_, _, new) in reply::blocks(&reply_in(v, at)) {
             if !strip(&new).is_empty() && text.contains(&new) && !out.contains(&new) {
                 out.push(new);
             }
@@ -707,10 +695,10 @@ fn drawing_items(root: &Path, m: &Modal, put: &mut Put) -> Result<(), Fail> {
     )
 }
 
-// `out` made and empty for a bundle; false, with its refusal said, where it exists and holds no MANIFEST, an empty directory included.
+// `out` made and empty for a bundle or a batch of them; false, with its refusal said, where it exists and is no bundle.
 fn emptied(run: &mut Run, out: &Path) -> Result<bool, Fail> {
     if out.exists() {
-        if !out.join("MANIFEST.md").is_file() {
+        if !is_bundle(out) {
             run.warn(&format!(
                 "modal-bundle: {} exists and is not a bundle - choose another OUT",
                 shown(out)
@@ -852,10 +840,9 @@ fn bundles(run: &mut Run, root: &Rooted, kinds: &[&str], ask: &Ask<'_>) -> Resul
     } else {
         py_path(out_arg)
     };
-    if out.exists() {
-        remove_tree(&out)?;
+    if !emptied(run, &out)? {
+        return Ok(2);
     }
-    std::fs::create_dir_all(&out).map_err(fail)?;
     let mut subs: Vec<PathBuf> = Vec::new();
     for (n, kind) in kinds.iter().enumerate() {
         let sub = out.join(format!(

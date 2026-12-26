@@ -35,7 +35,7 @@ check-bundle: ## [project] the files ONE check agent reads, copied out of the re
 ##  Q=<NNNN>         one question (both pages; a page's file name for one): pages, notes, prepass, quote-verbatim, cited registry entries, the variant index
 ##  KEY=<key>        one source: its registry entry and its saved page
 ##  OUT=<dir>        default /tmp/l7r-check/q-<question> or /tmp/l7r-check/key-<key>   EXTRA="<path> ..."   NO_QUOTES=1 skips the fetches   NOTES=<key,key> a RE-check of those notes only   FOR=quote-check|record-format only that check's parts   WHOLE=1 with KEY= the whole page in parts, for source-reader (D19)
-##  QUESTION=<q>     with KEY= WHOLE=1: the research question the page is read for, on the sources-consulted ledger (feature 288)
+##  QUESTION=<q>     with KEY= WHOLE=1: the research question the page is read for, on the sources-consulted ledger (feature 288); REREAD="<why>" where the page was already judged for it
 ##  FEATURE 311 - a bundle for a check nothing owes is REFUSED (`make record-owed` lists what is owed); FOR=quote-check with no NOTES= holds only the owed notes
 ##  NOT_OWED_OK="<why>"  build it anyway (a backfill, an audit the GM asked for), recorded in the MANIFEST
 ##  NEW="<the claim>"    with KEY= WHOLE=1: a source-reader read for a claim not yet in the record
@@ -44,7 +44,7 @@ check-bundle: ## [project] the files ONE check agent reads, copied out of the re
 ##  KEYS="<k> <k> ..."  several sources in one source-applicability bundle (the uncited write-ups, feature 312)
 	@if [ -z "$$KEY" ] && [ -z "$$KEYS" ] && [ -z "$$Q" ] && [ -z "$(QS)" ]; then printf 'make check-bundle: Q=<question number> (or KEY=<registry key>, KEYS="<k> <k>", or QS= with FOR=intro-check) is required\n' >&2; exit 2; fi
 	$(if $(NOT_OWED_OK),$(LOGESCAPE) NOT_OWED_OK "$$NOT_OWED_OK",@:)
-	@set -f; $(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record check-bundle --root "$$(git rev-parse --show-toplevel)" $(if $(KEYS),--keys "$$KEYS",) $(if $(KEY),--key "$$KEY",$(if $(Q),"$$Q",)) $(if $(OUT),--out "$(abspath $(OUT))",) $(if $(EXTRA),--extra $$EXTRA,) $(if $(NO_QUOTES),--no-quotes,) $(if $(NOTES),--notes "$(NOTES)",) $(if $(FOR),--for "$(FOR)",) $(if $(WHOLE),--whole,) $(if $(QUESTION),--question "$$QUESTION",) $(if $(QS),--qs "$(QS)",) $(if $(NOT_OWED_OK),--not-owed-ok "$$NOT_OWED_OK",) $(if $(NEW),--new "$$NEW",) $(if $(IMAGES),--images $$IMAGES,)
+	@set -f; $(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record check-bundle --root "$$(git rev-parse --show-toplevel)" $(if $(KEYS),--keys "$$KEYS",) $(if $(KEY),--key "$$KEY",$(if $(Q),"$$Q",)) $(if $(OUT),--out "$(abspath $(OUT))",) $(if $(EXTRA),--extra $$EXTRA,) $(if $(NO_QUOTES),--no-quotes,) $(if $(NOTES),--notes "$(NOTES)",) $(if $(FOR),--for "$(FOR)",) $(if $(WHOLE),--whole,) $(if $(QUESTION),--question "$$QUESTION",) $(if $(REREAD),--reread "$$REREAD",) $(if $(QS),--qs "$(QS)",) $(if $(NOT_OWED_OK),--not-owed-ok "$$NOT_OWED_OK",) $(if $(NEW),--new "$$NEW",) $(if $(IMAGES),--images $$IMAGES,)
 
 review-accept:  ## [project] record a review finding as deliberately LEFT, with a reason - logged like an escape   MAP=<map> FINDING=<id> REASON="..."
 ##  MAP=<map>        the pool map whose last settlement-review verdict raised the finding

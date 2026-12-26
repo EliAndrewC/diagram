@@ -308,6 +308,36 @@ fn a_batch_naming_a_pop_up_that_is_not_there_is_refused() {
         2
     );
     assert!(!root.join("out/b/MANIFEST.md").exists());
+    // what a batch stopped part way leaves is no stranger's: the next takes its place
+    let again = bundles(
+        &mut run_on(&root),
+        &root,
+        &["hamlet/well", "sheet/well"],
+        &ask("modal-form", &format!("{o}/b"), "", ""),
+    );
+    assert_eq!(again.unwrap(), 0);
+}
+
+// A batch whose OUT names a directory that is no bundle is refused, and the directory keeps its files; a directory of whole bundles, as
+// the default root is, is no bundle either.
+#[test]
+fn a_batch_never_empties_a_directory_that_is_no_bundle() {
+    let root = wells("modal-bundle-several-busy");
+    put(&root, "busy/x", "x");
+    put(&root, "root/q-0094/MANIFEST.md", "x");
+    for (dir, file) in [("busy", "x"), ("root", "q-0094/MANIFEST.md")] {
+        let out = root.join(dir).to_string_lossy().into_owned();
+        let mut run = run_on(&root);
+        let code = bundles(
+            &mut run,
+            &root,
+            &["hamlet/well", "sheet/well"],
+            &ask("modal-form", &out, "", ""),
+        );
+        assert_eq!(code.unwrap(), 2);
+        assert!(run.err.contains("exists and is not a bundle"));
+        assert!(root.join(dir).join(file).is_file());
+    }
 }
 
 #[test]
@@ -542,6 +572,18 @@ fn a_particular_pop_up_and_the_wording_held_from_a_transcript() {
             "A well.",
             &Transcripts::new(&root.join("home"))
         ),
+        vec!["A well."]
+    );
+    // a kept reply that holds the request sent to the agent, as a workflow's can, does not hide the agent's own words
+    let kept = root.join("request.md").to_string_lossy().into_owned();
+    put(&root, "request.md", "Judge the pop-up in this bundle.\n");
+    state(
+        &root,
+        &json!({"dispatches": {"a": {"check": "modal-research", "subjects": ["modal:hamlet/well"], "t": 1, "aid": "a1", "reply": kept}}}),
+    );
+    let at = Transcripts::new(&root.join("home"));
+    assert_eq!(
+        research_held_in(&root, "hamlet/well", "A well.", &at),
         vec!["A well."]
     );
 }

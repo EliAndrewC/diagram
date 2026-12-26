@@ -17,7 +17,8 @@ pub(crate) fn stub_run(name: &str, args: &[String], root: &Path) -> Result<(i32,
         if let Some(e) = said["error"].as_str() {
             return Err(e.to_owned());
         }
-        let only = said["only"].as_str().is_none_or(|o| o == name);
+        let only = said["only"].as_str().is_none_or(|o| o == name)
+            && !args.iter().any(|a| said["unless"] == a.as_str());
         let code = i32::try_from(said["code"].as_i64().unwrap_or(0)).unwrap_or(0);
         return Ok((
             if only { code } else { 0 },
@@ -447,7 +448,7 @@ fn a_large_question_is_batched() {
         [0xff],
     )
     .unwrap();
-    assert!(note_batches(&root, "0094").is_err());
+    assert!(note_batches(&root, "0094", &HashSet::new()).is_err());
     assert!(changed_section(
         &root,
         &["research/questions/0094-trade.notes.html".to_owned()]
@@ -520,6 +521,42 @@ fn notes_citing_key_a(root: &Path) {
         "<li data-note=\"k\"><a href=\"x\"><code>key-a</code></a></li>",
     );
     put(root, "research/questions/0094-trade.notes.html", "<li data-note=\"k\"><a href=\"x\"><code>key-a</code></a> again <a href=\"y\"><code>key-a</code></a></li><li data-note=\"j\"><a href=\"z\"><code>key-a</code></a></li>");
+}
+
+// Owed notes over the budget are split as a whole question's are, notes named by hand too; without it one agent is handed them all. Once
+// the split leaves nothing but its batches, the same OUT still takes the next bundle.
+#[test]
+fn owed_notes_over_the_budget_are_batched() {
+    let root = scratch("bundle-check-owed-batches");
+    let page = |word: &str| {
+        let notes: String = (0..4)
+            .map(|k| format!("<li data-note=\"n{k}\">\"{}\"</li>\n", word.repeat(5000)))
+            .collect();
+        format!("<ol>\n{notes}<li data-note=\"same\">x</li></ol>\n")
+    };
+    let notes = "research/questions/0094-trade.notes.html";
+    put(&root, notes, &page("w"));
+    let base = crate::record::testkit::commit(&root, "big notes");
+    crate::record::testkit::git(&root, &["update-ref", "refs/remotes/origin/main", &base]);
+    put(&root, notes, &page("v"));
+    let o = root.join("out").to_string_lossy().into_owned();
+    let r = bundle(&root, &["0094", "--for", "quote-check", "--out", &o]);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert!(r.stdout.contains("2 quote-check bundles"), "{}", r.stdout);
+    let first = std::fs::read_to_string(root.join("out/batch-1/MANIFEST.md")).unwrap();
+    assert!(first.contains("#n0 ") && first.contains("#n1 "), "{first}");
+    assert!(!first.contains("#n2 ") && !first.contains("#same "));
+    let named = |keys: &str| {
+        let ask = ["0094", "--for", "quote-check", "--notes", keys, "--out", &o];
+        bundle(&root, &ask)
+    };
+    let one = named("n0,n1");
+    assert_eq!(one.code, 0, "{}", one.stderr);
+    assert!(root.join("out/MANIFEST.md").is_file() && !root.join("out/batch-1").exists());
+    let held = std::fs::read_to_string(root.join("out/MANIFEST.md")).unwrap();
+    assert!(held.contains("unit: quote-check:0094") && !held.contains("#n2 "));
+    assert!(named("n0,n1,n2").stdout.contains("2 quote-check bundles"));
+    assert_eq!(named("n0").code, 0);
 }
 
 // A question that is not there and a batch of notes.
@@ -602,6 +639,7 @@ fn a_quote_check_bundle_whose_quote_helper_fails() {
         .code,
         6
     );
+    assert!(!root.join("out2").exists());
 }
 
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.stale_tree_bundle_refused.

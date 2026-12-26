@@ -294,6 +294,12 @@ pub(crate) fn batch_units(rows: &[Unit], batch: &HashSet<String>, first: bool) -
         .collect()
 }
 
+// Does a bundle of `notes` answer for the unit? For any but a quote-check of a note it does not hold.
+#[must_use]
+pub(crate) fn answered_by(u: &Unit, notes: &HashSet<String>) -> bool {
+    u.check() != "quote-check" || note_of(u) == "unfootnoted" || notes.contains(note_of(u))
+}
+
 // Is a quote-check of the page's unfootnoted blocks among the owed units?
 #[must_use]
 pub fn unfootnoted_owed(rows: &[Unit]) -> bool {
