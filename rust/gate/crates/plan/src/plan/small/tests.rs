@@ -50,6 +50,7 @@ fn the_code_lines_alone_are_counted_the_added_or_the_removed() {
             &format!("diff --git a/{path} b/{path}\n--- a/{path}\n+++ b/{path}\n{hunk}"),
             &read,
         )
+        .0
     };
     let hunk = "@@ -1,3 +1,2 @@\n--- a/x\n-b();\n-// gone\n+a();\n+\n";
     assert_eq!(of("rust/a.rs", hunk), 2);
@@ -74,7 +75,7 @@ fn the_code_lines_alone_are_counted_the_added_or_the_removed() {
     let whole: String = text.lines().map(|l| format!("+{l}\n")).collect();
     assert_eq!(of("rust/a.rs", &format!("@@ -0,0 +1,8 @@\n{whole}")), 4);
     let gone = "--- a/rust/b.rs\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-a();\n-b();\n";
-    assert_eq!(counted(gone, &|_| String::new()), 2);
+    assert_eq!(counted(gone, &|_| String::new()), (2, false));
 }
 
 // Would catch: the bound off by one, an untracked file left out, a tree with nothing changed called small, and a plan's own text in its diff.
@@ -167,6 +168,30 @@ fn a_change_its_section_calls_small_is_asked_its_aims_alone_up_to_the_setting() 
     limit(&root, "0");
     put(&root, "rust/a.rs", &code(20 + 50 + UNDER));
     assert!(work(&root, &plan).is_none());
+}
+
+// Would catch: a tree with code changed in tests alone read as not begun, so that its section's word let nothing go (S1963); and the word
+// taken for a tree with nothing changed, or with a comment or a document alone, or a change in tests called small without the word.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled.
+// Asserts TASK_APPROACH_ANSWERED.small_change_not_asked.
+#[test]
+fn a_change_in_tests_alone_is_small_by_its_section_s_word() {
+    let (root, _dir) = held("## T05 the bath\n");
+    let block = |n: usize| format!("a();\n#[cfg(test)]\nmod tests {{\n    b({n});\n}}\n");
+    put(&root, "rust/b.rs", &block(1));
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "a test"]);
+    let small = |section: &str| work(&root, section).map(|s| s.lines);
+    assert_eq!(small(SAID), None);
+    put(&root, "docs/a.md", "words\n");
+    put(&root, "rust/a/tests.rs", "// why\n");
+    assert_eq!(small(SAID), None);
+    put(&root, "rust/a/tests.rs", &code(UNDER * 10));
+    assert_eq!((small(SAID), small("")), (Some(0), None));
+    std::fs::remove_file(root.join("rust/a/tests.rs")).unwrap();
+    put(&root, "rust/b.rs", &block(2));
+    assert_eq!((small(SAID), small("")), (Some(0), None));
 }
 
 // Would catch: a commit counted with the ones beside it, and a tree or a commit git gives no diff of read as a change of no lines.

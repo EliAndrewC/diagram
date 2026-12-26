@@ -138,3 +138,12 @@
   the tool asks for each of the three by its number.
 - **Rejected**: a paragraph with no numbers: a part left out would not be seen.
 - **Reopens**: the look of 2027-01-02 in `PLAN_REVIEWED_BEFORE_TICK`: a change under the setting found wrong in what a dropped answer asks.
+
+## A change in tests alone is small by its section's word (2026-12-26, S1966)
+
+- **Weighed**: a tree whose code lines changed are all in tests still read as not begun, or small where its section says so.
+- **Taken**: `small_change_asked_none` lets it pass by the word `**Small change.**`. S1963 changed one number in one test file and was
+  asked the whole approach, every list and a plan review, since no line of a test is counted and none counted meant no work yet.
+- **Rejected**: small without the word: a builder who writes its tests first would be let off before its code shows how large it is.
+- **Rejected**: a bound on the lines of tests: they are counted in no other small change either.
+- **Reopens**: a change in tests alone found to have weakened what they catch, which a plan review would have stopped.

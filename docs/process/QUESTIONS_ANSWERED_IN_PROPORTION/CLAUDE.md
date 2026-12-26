@@ -15,7 +15,8 @@ The lists stand in `docs/process/question-lists/`. Each question has a `SETTLED 
   asked question 3 of that list alone. No other list has a lighter way: small work there answers all the list asks of its kind.
 - `small_change_asked_none`: a small change owes no answer to any list, but the aim's where no review runs (next rule). Small is one to nine
   code lines (a GUESS), tests, comments and blank lines apart, or any number under the setting `small-change-lines` where the section says
-  `**Small change.**` (`PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed`). The tree's diff decides, at `make decide` and again at the
+  `**Small change.**` (`PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed`),
+  so too where every code line it changes is in a test. The tree's diff decides, at `make decide` and again at the
   hand-in, which asks for them all where the change grew. Under ten lines without that word a plan review runs, is given the diff, and
   rules on the three aims by name from it and the task's line. A tick by hand has no such diff and asks.
 - `aims_answered_unreviewed`: a small change whose section says `**Small change.**` has no plan review, so its builder answers the aim's
