@@ -4,7 +4,7 @@
 use l7r_gate_task_tree::told;
 use serde_json::json;
 
-use super::{finding, Light, Runner, Standing, Stood, LIGHT_S};
+use super::{finding, offered, Light, Runner, Standing, Stood, FILE, LIGHT_S};
 use crate::watchdog::find::Live;
 
 const FREED: f64 = 1_797_709_560.0;
@@ -29,6 +29,8 @@ fn a_tree_the_runner_fills_is_a_finding_only_past_its_bound_with_no_brief_under_
         } else {
             FREED - 900.0
         })),
+        // a refusal's own time counts, never the check that saw the task offered again after its brief
+        offered: FREED + 600.0,
         light: None,
     };
     let briefing = std::cell::Cell::new(false);
@@ -203,6 +205,21 @@ fn the_live_reading_asks_the_runner_s_process_the_pool_and_the_lane_s_log() {
         "{}",
         f.line
     );
+    // a task just offered, never refused, for a tree free ten minutes and more: the runner has its whole bound from there, over checks a
+    // minute apart
+    let new = ["495 T42".to_owned()];
+    let from = l7r_os::iso::parse("2026-12-19T21:00:00Z").unwrap();
+    let after = |s: f64| live.pick(&new, from + s, 600.0);
+    for m in 0..10 {
+        assert_eq!(after(f64::from(m) * 60.0), None, "{m} minutes on");
+    }
+    let f = after(600.0).unwrap();
+    assert!(
+        f.line
+            .contains("in 10 minutes - it has not started 495 T42: its log holds no refusal"),
+        "{}",
+        f.line
+    );
     // a light task: the clock is the light trees' last change, not the one longest free
     l7r_gate_core::ci::fixtures::tasks(
         &repo,
@@ -211,7 +228,12 @@ fn the_live_reading_asks_the_runner_s_process_the_pool_and_the_lane_s_log() {
     );
     let docs = ["497 T41".to_owned()];
     let light = |utc: &str| live.pick(&docs, l7r_os::iso::parse(utc).unwrap(), 600.0);
-    let said = light("2026-12-19T11:00:00Z").unwrap();
+    // ready only now, the trees unchanged since ten: nothing is said until it has waited the hour itself
+    for m in (0..60).step_by(5) {
+        let utc = format!("2026-12-19T13:{m:02}:00Z");
+        assert_eq!(light(&utc), None, "{utc}");
+    }
+    let said = light("2026-12-19T14:00:00Z").unwrap();
     assert!(
         said.line
             .contains("no light tree has been taken since 2026-12-19T10:00:00Z"),
@@ -219,13 +241,39 @@ fn the_live_reading_asks_the_runner_s_process_the_pool_and_the_lane_s_log() {
         said.line
     );
     let mut more = pool.to_vec();
-    more.push(tree("light2", "", "2026-12-19T10:40:00Z"));
+    more.push(tree("light2", "", "2026-12-19T13:40:00Z"));
     write(&common, &more).unwrap();
-    assert_eq!(light("2026-12-19T11:00:00Z"), None);
+    assert_eq!(light("2026-12-19T14:01:00Z"), None);
     // the runner stopped: the session's pick, at once
     assert!(l7r_os::tool::flock(&held, "-u"));
     assert!(at("2026-12-19T19:47:30Z")
         .unwrap()
         .line
         .ends_with("- brief it"));
+}
+
+// Would catch: a pick's time lost between two checks or while its brief is under way, kept over a time nothing watched, or carried to
+// another pick.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn a_pick_is_offered_since_the_first_check_that_saw_it() {
+    let t = told::dir("lane-watchdog-pick-offered");
+    let lane = l7r_text::names::lane_dir(t.path());
+    std::fs::create_dir_all(&lane).unwrap();
+    let at = |picks: &[&str], now: f64| {
+        let picks: Vec<String> = picks.iter().map(|p| (*p).to_owned()).collect();
+        let since = offered(t.path(), &picks, now, 600.0);
+        picks.iter().map(|p| since[p]).collect::<Vec<f64>>()
+    };
+    assert_eq!(at(&["a"], 1000.0), [1000.0]);
+    assert_eq!(at(&["b", "a"], 1060.0), [1060.0, 1000.0]);
+    // out of the offer while briefed, and back
+    assert_eq!(at(&["b"], 1120.0), [1060.0]);
+    assert_eq!(at(&["a", "b"], 1659.0), [1000.0, 1060.0]);
+    // unseen for the bound: nothing is known of the time between
+    assert_eq!(at(&["b"], 2258.0), [1060.0]);
+    assert_eq!(at(&["a", "b"], 2259.0), [2259.0, 1060.0]);
+    // a torn record
+    std::fs::write(lane.join(FILE), "{").unwrap();
+    assert_eq!(at(&["b"], 2400.0), [2400.0]);
 }

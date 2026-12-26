@@ -1,3 +1,10 @@
+## A free tree's bound: from its release, or from the task's first offer too (2026-12-26, S1250)
+
+- **Weighed**: a further attempt after 497 T16 and the light trees' change of 2026-12-24 (below), not enough because a plain bug: with no
+  refusal on the log each clock ran from the trees' times alone ("not filled it in 509 minutes", 2026-12-25T21:45:52Z, of S1464, which a builder had held until 41 minutes before).
+- **Taken**: `watchdog_idle_wake` as it stands, its bound and the light trees' hour run from the first offer where that is later.
+- **Reopens**: a pick never said because its offers came and went.
+
 ## A repair whose builder's start hangs beside promotion's step (2026-12-26, 525 T09)
 
 - **Weighed**: a repair promotion leaves to its thread counted the runner's until a builder starts, or counted open once none has in 15

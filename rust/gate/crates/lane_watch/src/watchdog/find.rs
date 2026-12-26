@@ -241,11 +241,12 @@ impl Live<'_> {
     // (`offer::named`), so the refusals that count are those of the task and of any repair of it.
     #[must_use]
     pub fn pick(&self, picks: &[String], now: f64, bound: f64) -> Option<Finding> {
-        use super::pick::{finding, Light, Runner, Stood};
+        use super::pick::{finding, offered, Light, Runner, Stood};
         use crate::dispatch::run::refused;
         let Some(run) = refused::hands_out(self.common).filter(|_| !picks.is_empty()) else {
             return finding(picks, None);
         };
+        let first = offered(self.common, picks, now, bound);
         // the moves of this run, each naming it by its `utc`
         let of = format!("\"{}\"", run.utc);
         let lines = crate::log::holding(&crate::log::path(self.common), &[&of]);
@@ -254,6 +255,7 @@ impl Live<'_> {
         let count = l7r_lane::tiers::lights(self.common);
         let lights = l7r_queue::builder_queue::light::Lights::at(&tree, self.common, count);
         let stood = |p: &str| {
+            let offered = first[p];
             let (key, ids) = p.split_once(' ').unwrap_or((p, ""));
             let ids: Vec<String> = ids.split(',').map(str::to_owned).collect();
             if lights.takes(key, &ids) {
@@ -272,6 +274,7 @@ impl Live<'_> {
                             .filter_map(|t| l7r_os::iso::parse(&t.since))
                             .fold(0.0, f64::max),
                     }),
+                    offered,
                     ..Stood::default()
                 };
             }
@@ -286,6 +289,7 @@ impl Live<'_> {
                     })
                     .min_by(|a, b| a.1.total_cmp(&b.1)),
                 refused: refused::standing(&lines, &run.utc, &ours),
+                offered,
                 light: None,
             }
         };
