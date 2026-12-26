@@ -48,6 +48,12 @@ fn chmod(path: &Path) {
     std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
 }
 
+// The refusal ends with both ways on: a filing stopped here with neither leaves its reader to look them up in the decision's card.
+fn ways_on(err: &str) {
+    let ways = " - where another writer was in the scratch tree, file again: make file-staged COMMITTED=1; for a dropped change, merge staging in the clone by hand (git merge --no-edit refs/heads/staging), then make file-staged COMMITTED=1\n";
+    assert!(err.ends_with(ways), "{err}");
+}
+
 // The ledger's rows written while the replay runs: NOT VERIFIED, `staging` unmoved, the clone untouched at its commits and its ledger as it
 // stands.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
@@ -60,6 +66,7 @@ fn an_unverified_replay_s_end_files_nothing_and_leaves_the_clone_as_it_stands() 
     );
     let said = file_committed(&w.root, None);
     assert_eq!(said.code, 1, "{}", said.stdout);
+    ways_on(&said.stderr);
     assert!(said.stderr.contains("NOT VERIFIED"), "{}", said.stderr);
     assert!(
         said.stderr
@@ -83,6 +90,7 @@ fn a_commit_made_on_the_replay_under_the_filing_files_nothing() {
     let (w, head, handed) = raced("file-staged-unverified-commit", &hook);
     let said = file_committed(&w.root, None);
     assert_eq!(said.code, 1, "{}", said.stdout);
+    ways_on(&said.stderr);
     assert!(
         said.stderr.contains("NOT VERIFIED")
             && said.stderr.contains("is not the replay's own line"),
@@ -105,6 +113,7 @@ fn a_replay_that_lost_a_file_is_never_filed_and_the_next_filing_files_it() {
     );
     let said = file_committed(&w.root, None);
     assert_eq!(said.code, 1, "{}", said.stdout);
+    ways_on(&said.stderr);
     assert!(
         said.stderr
             .contains("HEAD does not hold the clone's rust/filed.rs"),

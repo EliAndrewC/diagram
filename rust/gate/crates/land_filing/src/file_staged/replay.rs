@@ -58,6 +58,12 @@ pub fn own(tree: &Path, head: &str, tip: &str) -> Result<Vec<String>, String> {
     Ok(out)
 }
 
+// The two ways on from an end that does not verify, as the decision's card gives them. The filing's commit is made by then, so it is the
+// clone's HEAD that is filed again.
+// PROCESS: FILING_REPLAYED_NEVER_MERGED.end_verified
+const WAY_ON: &str = "where another writer was in the scratch tree, file again: make file-staged COMMITTED=1; for a dropped change, \
+                      merge staging in the clone by hand (git merge --no-edit refs/heads/staging), then make file-staged COMMITTED=1";
+
 // `head`'s own commits replayed onto `tip` in the scratch tree `tree` (the file's opening comment): the new end, how many were made and
 // the paths a rule resolved; or the stop. An end that does not verify is the error.
 // PROCESS: FILING_REPLAYED_NEVER_MERGED.own_commits_replayed
@@ -80,7 +86,7 @@ pub(super) fn replayed(tree: &Path, head: &str, tip: &str) -> Result<Replayed, S
     if !every.is_empty() {
         must(tree, &["reset", "-q", "--hard", tip])?;
         return Err(format!(
-            "NOT VERIFIED - the clone's HEAD {} replayed onto staging {}, staging not moved: {}",
+            "NOT VERIFIED - the clone's HEAD {} replayed onto staging {}, staging not moved: {} - {WAY_ON}",
             short(head),
             short(tip),
             every.join("; ")
