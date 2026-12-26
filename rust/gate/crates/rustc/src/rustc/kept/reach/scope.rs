@@ -9,7 +9,7 @@
 // (`.x(`) names every `x` taking `self`, as the receiver's type is not read; a path through a type (`T::x(`) the `x` of the blocks
 // naming `T` as their type or trait or sharing a block with it (a trait `T` implements, so its default `x` is reached), `Self::x(`
 // those of the caller's own block's names the same way, and where no block of the crate names `T`
-// (an alias, a generic, a segment no word as `<T as U>::x(`) every `x` of a block. A path the crate's modules do not hold (another
+// (an alias, a generic, a segment no word as `<T as U>::x(`) every `x` of a block, but for the `new` of [`OTHERS_NEW`]'s types. A path the crate's modules do not hold (another
 // crate's, `std::`) names none of its functions: another crate's names cross by `Said::reaches`. Label: the algorithmically easier
 // route - modules, imports and blocks read by lines, no type read; what it can miss is a call through a macro's own path
 // (`$crate::x`), a free function called as a value (`map(x)`), or a block's function reached through a type alias a block also
@@ -35,6 +35,14 @@ static TRAIT: LazyLock<Regex> =
 // A signature's `self` receiver: `self`, `&self`, `&'a mut self`, `mut self` first among its parameters.
 static RECEIVER: LazyLock<Regex> =
     LazyLock::new(|| super::re(r"\(\s*(?:&\s*(?:'\w+\s+)?)?(?:mut\s+)?self\b"));
+
+// The types of std and the regex crates whose `new` runs no code of the crate's but the text handed to it, which is read for itself.
+// Where no block of the crate bears the name, `LazyLock::new(` is none of its functions; met as every block's, one changed `new` would
+// reach every lazy static and every pattern's helper.
+const OTHERS_NEW: [&str; 18] = [
+    "Arc", "BTreeMap", "BTreeSet", "Box", "Cell", "Command", "HashMap", "HashSet", "LazyLock",
+    "Mutex", "OnceLock", "PathBuf", "Rc", "RefCell", "Regex", "RwLock", "String", "Vec",
+];
 
 // An `impl` or `trait` block of a file: its first and last lines, and the names a path calls its functions through - its type's
 // and its trait's.
@@ -509,6 +517,9 @@ impl Scope {
             Call::Method(name) => self.members(name, |_, receiver| receiver),
             Call::Path(segs, name) => {
                 let last = segs.last().map_or("", String::as_str);
+                if name == "new" && OTHERS_NEW.contains(&last) && !self.typed.contains_key(last) {
+                    return seen;
+                }
                 // the names a type path reaches through: its own and those sharing a block with it (its traits); none known, every block
                 let through = |words: &mut dyn Iterator<Item = &str>| {
                     let mut all = BTreeSet::new();

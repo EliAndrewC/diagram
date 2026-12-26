@@ -72,6 +72,13 @@ fn reaching(root: &Path) -> Result<Vec<(String, Vec<String>)>, String> {
         .collect())
 }
 
+// The tests of `plan` alone that a change against HEAD reaches.
+fn hit_in_plan(root: &Path) -> Vec<String> {
+    let (_, each) = own_reached(root, &manifests(root, &["gate/crates/plan"]), "HEAD").unwrap();
+    let tests = each.into_iter().flat_map(|(_, tests)| tests);
+    tests.filter(|t| t.1).map(|t| t.0).collect()
+}
+
 // The names a change of `plan` against HEAD changes.
 fn changed(root: &Path) -> Result<Vec<String>, String> {
     let named = manifests(root, &["gate/crates/plan"]);
@@ -231,6 +238,55 @@ fn a_changed_item_reaches_by_its_name_a_changed_test_no_other_and_a_use_line_not
         ["tests::wide_is_wide".to_owned()]
     );
     assert_eq!(changed(&root).unwrap(), ["WIDE", "holds"]);
+}
+
+// `land`'s public `WIDER` holds `plan`'s changed `WIDE`, and the gate's binary names `WIDER`: the change is met two crates on, while
+// `land`'s private `NARROW` stays its own and the binary's like-named one is not it.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
+#[test]
+fn an_item_of_another_crate_naming_a_changed_one_passes_it_on_where_it_is_public() {
+    let root = shape();
+    let add = |dir: &str, text: &str| {
+        let lib = root.join(format!("rust/{dir}/src/lib.rs"));
+        let was = std::fs::read_to_string(&lib).unwrap();
+        std::fs::write(lib, was + text).unwrap();
+    };
+    add("gate/crates/land", "\npub static WIDER: bool = plan::WIDE;\nstatic NARROW: bool = plan::WIDE;\n\n#[test]\nfn narrow_is_met() {\n    assert!(NARROW);\n}\n");
+    add("gate", "\nstatic NARROW: bool = true;\n\n#[test]\nfn wider_is_met() {\n    assert!(land::WIDER);\n}\n\n#[test]\nfn its_own_narrow() {\n    assert!(NARROW);\n}\n");
+    commit(&root);
+    edit(&root, "WIDE: bool = true;", "WIDE: bool = false;");
+    let got = reaching(&root).unwrap();
+    assert_eq!(got[0].1, ["narrow_is_met", "tests::wide_is_wide"]);
+    assert_eq!(got[1].1, ["wider_is_met"]);
+}
+
+// A `new` of a std type no block of the crate bears is none of the crate's: a changed `Held::new` reaches the static calling it and not
+// the like static beside it, while a type of the crate's own named as std's (`Cell`) is followed as any other.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
+#[test]
+fn a_std_type_s_new_is_no_function_of_the_crate() {
+    let root = shape();
+    let lib = root.join("rust/gate/crates/plan/src/lib.rs");
+    std::fs::write(&lib, "pub struct Held(u8);\n\nimpl Held {\n    fn new(x: u8) -> Self {\n        Held(x)\n    }\n}\n\nmod own {\n    pub struct Cell(pub u8);\n\n    impl Cell {\n        pub fn new(x: u8) -> Self {\n            Cell(x + 1)\n        }\n    }\n}\nuse own::Cell;\n\nstatic HOLDS: LazyLock<Held> = LazyLock::new(|| Held::new(1));\nstatic PLAIN: LazyLock<u8> = LazyLock::new(|| 1);\nstatic CELL: LazyLock<Cell> = LazyLock::new(|| Cell::new(1));\n\n#[test]\nfn holds() {\n    assert_eq!(HOLDS.0, 1);\n}\n\n#[test]\nfn plain() {\n    assert_eq!(*PLAIN, 1);\n}\n\n#[test]\nfn cell() {\n    assert_eq!(CELL.0, 2);\n}\n").unwrap();
+    commit(&root);
+    edit(&root, "        Held(x)\n", "        Held(x + 0)\n");
+    assert_eq!(hit_in_plan(&root), ["holds"]);
+    edit(&root, "        Held(x + 0)\n", "        Held(x)\n");
+    edit(&root, "Cell(x + 1)", "Cell(1 + x)");
+    assert_eq!(hit_in_plan(&root), ["cell"]);
+}
+
+// A `const fn` is a function of the scan: a test calling a changed one is reached, and one calling neither is not. Catches it read as an
+// item named `fn`, whose name every function's text holds.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
+#[test]
+fn a_const_fn_is_followed_as_any_function() {
+    let root = shape();
+    let lib = root.join("rust/gate/crates/plan/src/lib.rs");
+    std::fs::write(&lib, "const fn low() -> u8 {\n    1\n}\n\npub(crate) const fn high() -> u8 {\n    low()\n}\n\nfn apart() -> u8 {\n    3\n}\n\n#[test]\nfn highs() {\n    assert_eq!(high(), 1);\n}\n\n#[test]\nfn aparts() {\n    assert_eq!(apart(), 3);\n}\n").unwrap();
+    commit(&root);
+    edit(&root, "    1\n", "    2 - 1\n");
+    assert_eq!(hit_in_plan(&root), ["highs"]);
 }
 
 // Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.

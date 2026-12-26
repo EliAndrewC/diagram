@@ -123,6 +123,37 @@ fn a_changed_test_runs_and_a_changed_helper_runs_the_tests_that_call_it() {
     assert_eq!(on_a(&root, &world), ["a-lib tests::helped tests::others"]);
 }
 
+// Two sets of a crate, one naming a static of the module `sets` and one calling `other`, each met by its test through a function
+// alone. Catches a changed item, or a changed function, no test of the crate is run for because only another item names it (repair
+// r713: a pattern left `WARM`, `REST` names `WARM`, and the test of the function naming `REST` was not picked).
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
+#[test]
+fn a_changed_item_runs_the_tests_that_meet_it_through_another_item() {
+    let (root, world) = shape();
+    write(
+        &root,
+        "rust/a/src/sets.rs",
+        "pub(super) static WARM: [u8; 2] = [\n    1,\n    2,\n];\n",
+    );
+    let items = "mod sets;\n\nstatic REST: [&[u8]; 1] = [\n    &sets::WARM,\n];\nstatic ALL: &[&[u8]] = &REST;\nstatic ONCE: LazyLock<u8> = LazyLock::new(|| {\n    other()\n});\nconst _: () = assert!(sets::WARM.len() == 2);\n\nfn all() -> usize {\n    ALL.len()\n}\n\nfn once() -> u8 {\n    let _ = 0;\n    *ONCE\n}\n\npub fn held(";
+    edit(&root, "rust/a/src/lib.rs", "pub fn held(", items);
+    edit(&root, "rust/a/src/lib.rs", "    #[test]\n    fn others", "    #[test]\n    fn meets_all() {\n        assert_eq!(super::all(), 1);\n    }\n\n    #[test]\n    fn meets_once() {\n        assert_eq!(super::once(), 1);\n    }\n\n    #[test]\n    fn others");
+    fakes::commit(&root, "sets");
+    edit(&root, "rust/a/src/sets.rs", "    2,", "    3,");
+    assert_eq!(on_a(&root, &world), ["a-lib tests::meets_all"]);
+    edit(&root, "rust/a/src/sets.rs", "    3,", "    2,");
+    edit(
+        &root,
+        "rust/a/src/lib.rs",
+        "u8 {\n    1\n}",
+        "u8 {\n    2 - 1\n}",
+    );
+    assert_eq!(
+        on_a(&root, &world),
+        ["a-lib tests::meets_once tests::others"]
+    );
+}
+
 // Tests kept in a file that a `#[path]` names: libtest knows them by their module, never by the file.
 // Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]

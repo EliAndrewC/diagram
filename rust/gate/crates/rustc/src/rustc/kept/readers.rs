@@ -22,8 +22,9 @@ use fancy_regex::Regex;
 use super::{blanked, metadata_list, re, TREE_READER};
 use crate::Reply;
 
-// A function's opening line, its visibility and its name captured.
-static FN_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*(pub(?:\([^)]*\))?\s+)?fn\s+(\w+)"));
+// A function's opening line, a `const fn`'s and an `unsafe fn`'s too, its visibility and its name captured.
+static FN_LINE: LazyLock<Regex> =
+    LazyLock::new(|| re(r"^\s*(pub(?:\([^)]*\))?\s+)?(?:(?:const|async|unsafe)\s+)*fn\s+(\w+)"));
 
 // An inline module's opening line (`mod tests {`), its name captured; a `mod x;` is a file of its own, read by [`module_of`].
 static MOD_LINE: LazyLock<Regex> =

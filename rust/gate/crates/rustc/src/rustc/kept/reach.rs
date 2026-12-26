@@ -3,21 +3,21 @@
 // crate would find what a change breaks at a high cost; this picks the tests that can see the change ([`own`]).
 //
 // What a change reaches, read by the readers scan's lines (`readers.rs`'s [`Source`]: strings, characters and comments blanked, a
-// function ended at its closing brace): the functions of the named crates, tests among them, holding a line the delta changed - `git diff` against
-// the merge base, the work tree included, and the untracked files - the start. Each crate is closed over its own functions - one
-// is reached where a call of its body resolves to a reached function (`scope.rs`: by its module, its `use` declarations and its `impl`
-// blocks, never by a bare name) or it names a changed item - and passes on to the crates built on it only the names they can call: its
-// reached `pub` functions and the changed `pub` items, met there through a method (`.x`, only for a function taking `self`), or for a
-// function a path or its module's `use` naming where it is - a segment of its module path or its crate's name - and for an item a path
-// or any `use` naming the crate. The tests among the reached are what runs.
+// function ended at its closing brace): the functions of the named crates, tests among them, holding a line the delta changed - `git
+// diff` against the merge base, the work tree included, and the untracked files - the start. Each crate is closed over its own functions
+// - one is reached where a call of its body resolves to a reached function (`scope.rs`: by its module, its `use` declarations and its
+// `impl` blocks, never by a bare name) or it names a changed or reached item, and an item (a `static`, a `const`, a type, a macro) is
+// reached where its own text does either - and passes on to the crates built on it only the names they can call: its reached `pub`
+// functions and the changed or reached `pub` items, met there through a method (`.x`, only for a function taking `self`), or for a
+// function a path or its module's `use` naming where it is - a segment of its module path or its crate's name - and for an item a path or
+// any `use` naming the crate. The tests among the reached are what runs.
 //
 // Label: the algorithmically easier route - modules, imports and blocks read by lines, not a type-checked call graph: a method call
-// reaches every like-named function taking `self`, and a path's word is matched, not resolved, so it errs toward running more; a
-// test is reached by any static call path, whether or not its run takes that branch. What it can miss is a test reaching the change
-// only through a function passed by name uncalled, a trait's function the language calls (`Display::fmt`, `Drop::drop`), a non-function
-// item of a crate built on the changed one (a `static` calling it), a re-export under another name or into a module outside its own path (an `x` of
-// `tick::refusal` called as `other::x(`; as `tick::x(` or `<crate>::x(` it is met), a call `scope.rs` names as missed, or a test
-// outside `src/`. The landing's gate still runs every crate whole.
+// reaches every like-named function taking `self`, and a path's word is matched, not resolved, so it errs toward running more; a test is
+// reached by any static call path, whether or not its run takes that branch. What it can miss is a test reaching the change only through
+// a function passed by name uncalled, a trait's function the language calls (`Display::fmt`, `Drop::drop`), a re-export under another
+// name or into a module outside its own path (an `x` of `tick::refusal` called as `other::x(`; as `tick::x(` or `<crate>::x(` it is met),
+// a call `scope.rs` names as missed, or a test outside `src/`. The landing's gate still runs every crate whole.
 //
 // A changed line in no function: an item's (a `struct`'s field, a `const`'s value) is that item's name, found on the line or the
 // nearest above; an attribute's is the item below it, the type holding the field or variant below it, or the one item in the
@@ -77,6 +77,14 @@ static PUB_ROOT: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*pub\s+(?:mod|use)\s
 // attribute or a lone brace.
 static INERT: LazyLock<Regex> = LazyLock::new(|| {
     re(r"^\s*(?:(?:pub(?:\([^)]*\))?\s+)?(?:use\s|mod\s+\w+\s*;)|impl\b|#!\[|[{}()\];,]*\s*$)")
+});
+
+// An item another item or a function names - a constant, a static, a type or a macro - up to the end of its name, captured; never a
+// trait or a module, whose block holds functions followed by their own names.
+static NAMED: LazyLock<Regex> = LazyLock::new(|| {
+    re(
+        r"^\s*(?:pub(?:\([^)]*\))?\s+)?(?:(?:const|static|type|struct|enum|union)\s+|macro_rules!\s*)(\w+)",
+    )
 });
 
 // The source files of a crate's `src/`, each read with its module path.
@@ -457,9 +465,9 @@ fn changed_in(root: &Path, named: &[PathBuf], base: &str) -> Result<Changed, Str
     Ok((changed, fns))
 }
 
-// One function as the closure reads it: its identity, what its body says, the functions of its crate its calls reach
-// (`scope.rs`), the names in the crates it builds on its calls reach through its module's `use` declarations, whether another crate can
-// name it, and whether it takes `self` (a method call names it).
+// One function, or one item outside every function (`item`), as the closure reads it: its identity, what its body says, the
+// functions of its crate its calls reach (`scope.rs`), the names in the crates it builds on its calls reach through its module's `use`
+// declarations, whether another crate can name it, and whether it takes `self` (a method call names it).
 struct Fn {
     id: Id,
     said: Said,
@@ -467,10 +475,58 @@ struct Fn {
     outside: BTreeMap<String, BTreeSet<String>>,
     public: bool,
     receiver: bool,
+    item: bool,
 }
 
-// One crate as the closure reads it: its functions, the words of each of its `use` declarations, the words another crate names it
-// through, its tests' identities and paths, and the crates of the run it builds on.
+impl Fn {
+    // The function or item `id` whose text says `said`, its calls resolved in `scope`; `member` its block, where it is a function of one.
+    fn of(id: Id, said: Said, member: &Member, scope: &Scope, upstream: &BTreeSet<String>) -> Self {
+        let own = member.as_ref().map(|(names, _)| names.as_slice());
+        let callees = said
+            .called
+            .iter()
+            .flat_map(|call| scope.callees(&id.0, own, call))
+            .collect();
+        let mut outside: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+        for call in &said.called {
+            for (name, words) in scope.called_outside(&id.0, call, upstream) {
+                outside.entry(name).or_default().extend(words);
+            }
+        }
+        Fn {
+            id,
+            said,
+            callees,
+            outside,
+            public: false,
+            receiver: member.as_ref().is_some_and(|(_, receiver)| *receiver),
+            item: false,
+        }
+    }
+}
+
+// The items of `source` outside every function: each one's identity, whether another crate can name it, and what its text past its
+// own name says; never one named `_`, which nothing names.
+fn items_in(source: &Source) -> Vec<(Id, bool, Said)> {
+    let mut items = Vec::new();
+    for (i, line) in source.code.iter().enumerate() {
+        let Some(caps) = NAMED.captures(line).ok().flatten() else {
+            continue;
+        };
+        if &caps[1] == "_" || source.owner(i).is_some() {
+            continue;
+        }
+        let end = fn_end(&source.code, i, caps[0].len());
+        let mut text = source.code[i..=end].to_vec();
+        text[0].drain(..caps[0].len());
+        let id = (source.modules[i].clone(), caps[1].to_owned());
+        items.push((id, public(source, i), Said::of(&text)));
+    }
+    items
+}
+
+// One crate as the closure reads it: its functions and items, the words of each of its `use` declarations, the words another
+// crate names it through, its tests' identities and paths, and the crates of the run it builds on.
 struct Unit {
     fns: Vec<Fn>,
     uses: Vec<BTreeSet<String>>,
@@ -560,31 +616,20 @@ impl Unit {
         for (s, members) in sources.iter().zip(&members) {
             for (f, member) in s.fns.iter().zip(members) {
                 let said = Said::of(&s.code[f.start..=f.end]);
-                let own = member.as_ref().map(|(names, _)| names.as_slice());
-                let callees = said
-                    .called
-                    .iter()
-                    .flat_map(|call| scope.callees(&f.module, own, call))
-                    .collect();
-                let mut outside: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-                for call in &said.called {
-                    for (name, words) in scope.called_outside(&f.module, call, upstream) {
-                        outside.entry(name).or_default().extend(words);
-                    }
-                }
                 let id = (f.module.clone(), f.name.clone());
                 if s.is_test(f.start) {
                     tests.push((id.clone(), joined(&f.module, &f.name)));
                 }
                 fns.push(Fn {
-                    id,
-                    said,
-                    callees,
-                    outside,
                     public: public(s, f.start),
-                    receiver: member.as_ref().is_some_and(|(_, receiver)| *receiver),
+                    ..Fn::of(id, said, member, &scope, upstream)
                 });
             }
+            fns.extend(items_in(s).into_iter().map(|(id, public, said)| Fn {
+                public,
+                item: true,
+                ..Fn::of(id, said, &None, &scope, upstream)
+            }));
         }
         Unit {
             fns,
@@ -596,9 +641,9 @@ impl Unit {
         }
     }
 
-    // The functions reached in this crate: from its own changed functions `seed` and items `items`, closed over its own functions
-    // by the calls each resolves to (`scope.rs`), and from the names `passed` to it by the crates it builds on, met only through a
-    // path naming one of them (`quals`), a method or an import from one of them.
+    // The functions and items reached in this crate: from its own changed functions `seed` and items `items`, closed over its own
+    // functions and items by the calls each resolves to (`scope.rs`) and by the reached items each names, and from the names `passed` to
+    // it by the crates it builds on, met only through a path naming one of them (`quals`), a method or an import from one of them.
     fn close(
         &self,
         (seed, items): (&BTreeSet<Id>, &BTreeMap<String, Kind>),
@@ -612,14 +657,16 @@ impl Unit {
             .cloned()
             .collect();
         let mut own = seed.clone();
+        // the names each round asks of a function are those the round before added: an older one it does not name already
+        let (mut items, mut passed, none) = (items.clone(), passed, BTreeMap::new());
         loop {
-            let grew: Vec<Id> = self
+            let grew: Vec<&Fn> = self
                 .fns
                 .iter()
                 .filter(|f| {
                     !own.contains(&f.id)
                         && (!f.callees.is_disjoint(&own)
-                            || f.said.reaches(items, None)
+                            || f.said.reaches(&items, None)
                             || f.said.reaches(
                                 passed,
                                 Some(Outside {
@@ -630,12 +677,14 @@ impl Unit {
                                 }),
                             ))
                 })
-                .map(|f| f.id.clone())
                 .collect();
             if grew.is_empty() {
                 return own;
             }
-            own.extend(grew);
+            let named = grew.iter().filter(|f| f.item);
+            items = named.map(|f| (f.id.1.clone(), Kind::default())).collect();
+            passed = &none;
+            own.extend(grew.into_iter().map(|f| f.id.clone()));
         }
     }
 }
@@ -711,7 +760,7 @@ pub(in super::super) fn own(root: &Path, named: &[PathBuf], base: &str) -> Resul
             let mut on: BTreeMap<String, Kind> = BTreeMap::new();
             let mut by: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
             let passes = |f: &&Fn| f.public && got.contains(&f.id) && !in_tests(&f.id.0);
-            for f in unit.fns.iter().filter(passes) {
+            for f in unit.fns.iter().filter(passes).filter(|f| !f.item) {
                 let words = by.entry(f.id.1.clone()).or_default();
                 words.extend(
                     f.id.0
@@ -727,6 +776,8 @@ pub(in super::super) fn own(root: &Path, named: &[PathBuf], base: &str) -> Resul
                 });
                 was.selfless &= !f.receiver;
             }
+            let items_on = unit.fns.iter().filter(passes).filter(|f| f.item);
+            on.extend(items_on.map(|f| (f.id.1.clone(), Kind::default())));
             on.extend(
                 changed
                     .iter()
