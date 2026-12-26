@@ -147,3 +147,14 @@
 - **Rejected**: small without the word: a builder who writes its tests first would be let off before its code shows how large it is.
 - **Rejected**: a bound on the lines of tests: they are counted in no other small change either.
 - **Reopens**: a change in tests alone found to have weakened what they catch, which a plan review would have stopped.
+
+## A change in documents or comments alone is small by its section's word (2026-12-26, S2009)
+
+- **Weighed**: such a tree still read as not begun, or small where its section says so.
+- **Taken**: `small_change_asked_none` lets it pass by the word, as S1966 did for tests: any file changed outside `specs/` shows the work begun.
+  S1839 had left such a tree out as not begun and S1912 kept that; S1966 mended the one case it had met.
+  `make decide` had asked S1979, S1965, S1938 and 503 T64 for the whole approach and every list, though the hand-in's own count let the
+  same tree pass without a review.
+- **Rejected**: the refusal naming the filing checklist as the way: a second form to write for work that `fix.md` says owes two lines.
+- **Rejected**: small without the word: a builder who writes its documents first would be let off before its code shows how large it is.
+- **Reopens**: a change to documents alone, passed by the word, found wrong in what a dropped answer asks.

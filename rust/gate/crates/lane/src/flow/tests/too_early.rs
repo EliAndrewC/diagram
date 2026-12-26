@@ -30,7 +30,7 @@ fn a_task_held_off_is_offered_again_once_it_is_changed_or_lifted() {
     stops("one");
     let text = std::fs::read_to_string(w.common.join("l7r-lane").join(LANE_LOG)).unwrap();
     assert_eq!(held(), 1, "{text}");
-    w.file_tasks(&|t| t.replace("T02 ", "T02 its kind mended, "));
+    w.file_tasks(&|tree| super::retitled(tree, "its kind mended"));
     assert_eq!(held(), 0);
     stops("two");
     assert_eq!(held(), 1);

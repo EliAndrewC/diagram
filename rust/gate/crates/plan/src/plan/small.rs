@@ -7,8 +7,9 @@
 //
 // WHEN IT IS READ. `make decide` and `make plan-delta` read the tree as it stands, and the hand-in reads it again as it is handed in: a
 // change that grew past the bound since is asked all of it there. A tree with no code line changed yet is not small, since nothing shows how
-// large the work will be; nor is work on documents alone, which has the filing checklist (`checklist.rs`). A tree whose code lines changed are
-// all in tests has begun and counts none, so it is small where its section holds the line (S1966); without the line it is asked everything.
+// large the work will be. A tree that changed tests (S1966), documents or comments alone (S2009) has begun and counts none, so it is small
+// where its section holds the line, as its hand-in reads it; without the line it is asked everything, or its filing checklist
+// (`checklist.rs`). `specs/` shows no work begun: the section itself is written there.
 //
 // WHAT IS COUNTED: the lines added or those removed, whichever are more, in every file that lands code ([`lands_code`]) but tests, blank
 // lines and comments, as the measurement behind the bound counted them. A file moved counts whole, on the careful side.
@@ -39,8 +40,6 @@ static HUNK: LazyLock<Regex> = LazyLock::new(|| re(r"^@@ -\d+(?:,(\d+))? \+(\d+)
 // A small change: how many code lines, and its whole diff, documents and tests with it, `specs/` apart.
 pub(super) struct Small {
     pub(super) lines: usize,
-    // whether a code line of a test changed
-    tested: bool,
     pub(super) diff: String,
 }
 
@@ -71,9 +70,9 @@ fn test_blocks(text: &str) -> Vec<(usize, usize)> {
         .collect()
 }
 
-// The code lines `diff` changes, made with no context lines, and whether it changes any in a test; `read` gives a file of the changed tree.
-fn counted(diff: &str, read: &dyn Fn(&str) -> String) -> (usize, bool) {
-    let (mut added, mut removed, mut in_tests) = (0, 0, false);
+// The code lines `diff` changes, made with no context lines; `read` gives a file of the changed tree.
+fn counted(diff: &str, read: &dyn Fn(&str) -> String) -> usize {
+    let (mut added, mut removed) = (0, 0);
     let (mut path, mut lands, mut test, mut blocks) = (String::new(), false, false, Vec::new());
     // what the open hunk still holds of the old side and the new, and the new file's line it stands at
     let (mut old, mut new, mut at) = (0_usize, 0_usize, 0_usize);
@@ -90,7 +89,6 @@ fn counted(diff: &str, read: &dyn Fn(&str) -> String) -> (usize, bool) {
             let tested = test || blocks.iter().any(|(a, b)| (*a..=*b).contains(&at));
             let code = lands && is_code(&path, &line[1..]);
             *side.1 += usize::from(code && !tested);
-            in_tests |= code && tested;
             at += usize::from(line.starts_with('+'));
         } else if let Some(hunk) = HUNK.captures(line).ok().flatten() {
             let of = |n: usize| hunk.get(n).map_or(1, |m| m.as_str().parse().unwrap_or(1));
@@ -110,7 +108,7 @@ fn counted(diff: &str, read: &dyn Fn(&str) -> String) -> (usize, bool) {
             };
         }
     }
-    (added.max(removed), in_tests)
+    added.max(removed)
 }
 
 // The numbers of the lines of `text`, the file `path`, that are code as [`counted`] counts it: in a file that lands code, no test, blank line
@@ -165,12 +163,8 @@ fn whole(root: &Path) -> Option<Small> {
         let n = text.lines().count();
         diff += &format!("--- /dev/null\n+++ b/{path}\n@@ -0,0 +1,{n} @@\n{body}");
     }
-    let (lines, tested) = counted(&diff, &read);
-    Some(Small {
-        lines,
-        tested,
-        diff,
-    })
+    let lines = counted(&diff, &read);
+    Some(Small { lines, diff })
 }
 
 // The code lines of the tree `root`'s work, None where git gives no diff.
@@ -184,7 +178,7 @@ pub fn tree_lines(root: &Path) -> Option<usize> {
 pub fn commit_lines(root: &Path, sha: &str) -> Option<usize> {
     let read = |path: &str| git_text(root, &["show", &format!("{sha}:{path}")]);
     let diff = diff_of(root, &[&format!("{sha}^"), sha])?;
-    Some(counted(&diff, &read).0)
+    Some(counted(&diff, &read))
 }
 
 // The code lines from which a change owes its plan review whatever its section says: the setting `small-change-lines`, 0 where its record
@@ -204,7 +198,8 @@ pub(super) fn work(root: &Path, section: &str) -> Option<Small> {
     } else {
         UNDER
     };
-    whole(root).filter(|w| (1..under).contains(&w.lines) || (said && w.lines == 0 && w.tested))
+    whole(root)
+        .filter(|w| (1..under).contains(&w.lines) || (said && w.lines == 0 && !w.diff.is_empty()))
 }
 
 // Whether the work of the tree `root`, planned in `section`, is a small change, as its hand-in's own tick asks, that tree holding the

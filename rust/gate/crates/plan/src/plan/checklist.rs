@@ -245,7 +245,8 @@ pub(super) fn builders(root: &Path) -> bool {
 
 // Why `make decide` refuses `section`, the plan of the tasks `shown` of `spec_dir` in the tree `root`, on its filing checklist, or None:
 // one beside code, one with an item unanswered, one naming no open task for what is left; or none written, in a builder's tree that has
-// changed something outside `specs/` and no code, where the review would be dispatched in its place.
+// changed something outside `specs/` and no code, where the review would be dispatched in its place, unless the section says small change
+// (S2009).
 pub(super) fn refusal(root: &Path, spec_dir: &Path, section: &str, shown: &str) -> Option<String> {
     if wording_only(section) {
         return None;
@@ -254,7 +255,8 @@ pub(super) fn refusal(root: &Path, spec_dir: &Path, section: &str, shown: &str) 
     let code = paths.iter().find(|p| lands_code(p));
     let Some(body) = body(section) else {
         let work = paths.iter().any(|p| p != LOG && !p.starts_with("specs/"));
-        return (work && code.is_none() && builders(root)).then(|| {
+        let owed = work && code.is_none() && !says_small_change(section);
+        return (owed && builders(root)).then(|| {
             format!(
                 "{shown}'s work lands no code, so a filing checklist takes the place of its plan review (code still to come: build it first). Add it to the section, each item answered, then make decide again:\n\n{}\n",
                 template(shown, section)

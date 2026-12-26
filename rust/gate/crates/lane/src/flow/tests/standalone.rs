@@ -218,6 +218,21 @@ fn a_small_change_is_handed_in_unreviewed_with_its_aims_answered() {
     assert_eq!(files(&w, &w.tip(STAGING)), [CLOSED]);
 }
 
+// Would catch: a change to documents alone whose section says small change held at its hand-in for the lists it does not owe (S2009).
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none.
+#[test]
+fn a_change_to_documents_alone_is_handed_in_by_its_section_s_word() {
+    let w = World::new("flow-standalone-documents");
+    filed(&w);
+    let list = "### S2 Questions: Review, told (docs/process/question-lists/reviews.md)\n\n2. **Tried before?**\n   - **Answer**: <what>\n";
+    let aims = "**Aims.** (1) No complaint. (2) No amount. (3) `docs/a.md` shows the cause gone.";
+    let section = format!("{OWN}\n**Small change.** One rule is said.\n\n{aims}\n\n{list}");
+    put(&w.tree, OPEN, &section);
+    put(&w.tree, "docs/a.md", "the rule\n");
+    handed(&hand_in_as(&w, "S2: the flow's work\n\nDecisions: none"));
+    assert_eq!(files(&w, &w.tip(STAGING)), [CLOSED]);
+}
+
 // Would catch: a ruling recorded on S2 while its builder writes its plan section stopping the hand-in, or either one lost.
 #[test]
 fn a_ruling_filed_on_a_task_being_worked_is_handed_in_with_its_plan() {

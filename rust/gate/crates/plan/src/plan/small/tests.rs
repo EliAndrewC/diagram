@@ -51,7 +51,6 @@ fn the_code_lines_alone_are_counted_the_added_or_the_removed() {
             &format!("diff --git a/{path} b/{path}\n--- a/{path}\n+++ b/{path}\n{hunk}"),
             &read,
         )
-        .0
     };
     let hunk = "@@ -1,3 +1,2 @@\n--- a/x\n-b();\n-// gone\n+a();\n+\n";
     assert_eq!(of("rust/a.rs", hunk), 2);
@@ -76,7 +75,7 @@ fn the_code_lines_alone_are_counted_the_added_or_the_removed() {
     let whole: String = text.lines().map(|l| format!("+{l}\n")).collect();
     assert_eq!(of("rust/a.rs", &format!("@@ -0,0 +1,8 @@\n{whole}")), 4);
     let gone = "--- a/rust/b.rs\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-a();\n-b();\n";
-    assert_eq!(counted(gone, &|_| String::new()), (2, false));
+    assert_eq!(counted(gone, &|_| String::new()), 2);
 }
 
 // Would catch: the bound off by one, an untracked file left out, a tree with nothing changed called small, and a plan's own text in its diff.
@@ -172,7 +171,7 @@ fn a_change_its_section_calls_small_is_asked_its_aims_alone_up_to_the_setting() 
 }
 
 // Would catch: a tree with code changed in tests alone read as not begun, so that its section's word let nothing go (S1963); and the word
-// taken for a tree with nothing changed, or with a comment or a document alone, or a change in tests called small without the word.
+// taken for a tree with nothing changed, or a change in tests called small without the word.
 // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none.
 // Asserts PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled.
 // Asserts TASK_APPROACH_ANSWERED.small_change_not_asked.
@@ -185,14 +184,40 @@ fn a_change_in_tests_alone_is_small_by_its_section_s_word() {
     git(&root, &["commit", "-qm", "a test"]);
     let small = |section: &str| work(&root, section).map(|s| s.lines);
     assert_eq!(small(SAID), None);
-    put(&root, "docs/a.md", "words\n");
-    put(&root, "rust/a/tests.rs", "// why\n");
-    assert_eq!(small(SAID), None);
     put(&root, "rust/a/tests.rs", &code(UNDER * 10));
     assert_eq!((small(SAID), small("")), (Some(0), None));
     std::fs::remove_file(root.join("rust/a/tests.rs")).unwrap();
     put(&root, "rust/b.rs", &block(2));
     assert_eq!((small(SAID), small("")), (Some(0), None));
+}
+
+// Would catch: documents or comments changed alone read as work not begun, so that make decide asks the whole section and every list of a
+// change whose section says small (S1979, S1965); and the word taken for a tree where the plan section alone was written, or a change in
+// documents called small without the word.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled.
+// Asserts TASK_APPROACH_ANSWERED.small_change_not_asked.
+#[test]
+fn a_change_in_documents_or_comments_alone_is_small_by_its_section_s_word() {
+    let aims = "**Aims.** (1) No complaint. (2) No amount. (3) `docs/a.md` says the rule.\n";
+    let body = format!("## T05 the bath\n\n{SAID}\n{aims}\nit takes 48 s.\n\n{LIST}");
+    let (root, dir) = held("## T05 the bath\n");
+    std::fs::write(dir.join("plan.md"), &body).unwrap();
+    let small = |section: &str| work(&root, section).map(|s| s.lines);
+    assert_eq!(small(SAID), None);
+    let said = run(&root, &["decide", "375", "T05"]).stderr;
+    for why in ["48 s", "Measurement:"] {
+        assert!(said.contains(why), "{why}: {said}");
+    }
+    let commented = format!("// why\n{}", code(20));
+    for (rel, text) in [("docs/a.md", "words\n"), ("rust/a.rs", &commented)] {
+        put(&root, rel, text);
+        assert_eq!((small(SAID), small("")), (Some(0), None), "{rel}");
+        let said = run(&root, &["decide", "375", "T05"]);
+        assert_eq!(said.code, 0, "{rel}: {}", said.stderr);
+        put(&root, "rust/a.rs", &code(20));
+        let _ = std::fs::remove_file(root.join("docs/a.md"));
+    }
 }
 
 // Would catch: a commit counted with the ones beside it, and a tree or a commit git gives no diff of read as a change of no lines.
