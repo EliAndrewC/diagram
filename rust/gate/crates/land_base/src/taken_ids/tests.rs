@@ -7,16 +7,21 @@ use crate::testkit::{held::repo, TASKS};
 
 const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
 
+// The testkit's lines, ticked: no reader takes an open line, so an id on one is never on a second.
+fn ticked() -> String {
+    TASKS.replace("- [ ]", "- [x]")
+}
+
 // Asserts SPEC_WORKING_FILES_WHOLE.new_double_id_stops_a_move.
 #[test]
 fn an_id_put_on_a_second_line_is_named_and_one_already_standing_is_not() {
     let (_dir, root) = repo("taken-ids");
     let base = git(&root, &["rev-parse", "HEAD"]);
-    // the line filed again after the last task, the first copy left where it stood
+    // the line put again after the last task, the first copy left where it stood; ticked ones, since no reader takes an open line
     put(
         &root,
         TASKS_MD,
-        &format!("{TASKS}- [ ] T10 ten\n- [ ] T9 nine\n"),
+        &format!("{}- [x] T10 ten\n- [x] T9 nine\n", ticked()),
     );
     put(&root, "rust/lib.rs", "fn b() {}\n");
     git(&root, &["commit", "-qam", "the box again"]);
@@ -57,14 +62,14 @@ fn a_pair_of_two_widths_already_standing_is_not_named_when_its_lines_swap() {
     put(
         &root,
         TASKS_MD,
-        &format!("{TASKS}- [ ] T076 a unit\n- [x] T76 withdrawn\n"),
+        &format!("{}- [x] T076 a unit\n- [x] T76 withdrawn\n", ticked()),
     );
     git(&root, &["commit", "-qam", "the pair"]);
     let pair = git(&root, &["rev-parse", "HEAD"]);
     put(
         &root,
         TASKS_MD,
-        &format!("{TASKS}- [x] T76 withdrawn\n- [ ] T076 a unit\n"),
+        &format!("{}- [x] T76 withdrawn\n- [x] T076 a unit\n", ticked()),
     );
     git(&root, &["commit", "-qam", "swapped"]);
     let swapped = git(&root, &["rev-parse", "HEAD"]);
@@ -76,6 +81,8 @@ fn a_pair_of_two_widths_already_standing_is_not_named_when_its_lines_swap() {
 fn a_task_s_own_file_under_the_id_of_a_line_is_named() {
     // 528's T92, 2026-12-25: a line written by hand on `staging`, and a file that another tree's filing had taken the id for
     let (_dir, root) = repo("taken-ids-file");
+    put(&root, TASKS_MD, &ticked());
+    git(&root, &["commit", "-qam", "ticked"]);
     let base = git(&root, &["rev-parse", "HEAD"]);
     let file = "---\nid: F451.T9\ntitle: another task\ntype: Lane\n---\n\nWhy.\n";
     put(&root, "specs/open/features/451-x/tasks/F451.T9.md", file);

@@ -222,3 +222,19 @@ fn a_repair_is_sent_from_its_last_dispatch_to_its_end() {
     lines.push(mv("run-ended", r655, "/a/1"));
     assert_eq!(repairs_sent(&lines), ["r521", "r655"]);
 }
+
+// Would catch the whole log searched again for each dispatch: its runner's sweep, and the restart behind it, then stood two minutes at 2,068
+// dispatches in 50,842 rows.
+#[test]
+fn the_ended_dispatches_of_a_long_log_are_told_in_one_pass() {
+    let row = |m: &str, n: usize| json!({"utc": "2026-12-14T04:00:00Z", "event": "move", "move": m, "task": "477 T1", "pid": 11, "agent_log": format!("/a/{n}.log")});
+    let mut lines: Vec<Value> = (0..4_000).map(|n| row("run-dispatch", n)).collect();
+    lines.extend((0..40_000).map(|_| json!({"event": "run"})));
+    lines.extend((1..4_000).map(|n| row("run-ended", n)));
+    let began = std::time::Instant::now();
+    let left = builders(&lines, &[]);
+    assert_eq!(left.len(), 1);
+    assert_eq!(left[0].agent_log, "/a/0.log");
+    // a pass takes well under a second; a search for each takes minutes
+    assert!(began.elapsed() < Duration::from_secs(15));
+}

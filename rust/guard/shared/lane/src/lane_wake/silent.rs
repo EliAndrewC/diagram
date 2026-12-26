@@ -100,14 +100,16 @@ pub fn builders(lines: &[Value], batches: &[Batch]) -> Vec<Builder> {
     let moved = |l: &Value, m: &str| l["event"] == "move" && l["move"] == m;
     let text = |v: &Value| v.as_str().unwrap_or_default().to_owned();
     let pid = |v: &Value| v.as_u64().and_then(|p| u32::try_from(p).ok());
+    // the ends gathered in one pass: a search of the whole log for each of 2,068 dispatches held a runner's sweep, and its restart
+    // behind it, for two minutes (2026-12-26)
+    let ended: std::collections::HashSet<Option<&str>> = lines
+        .iter()
+        .filter(|e| moved(e, RUN_ENDED))
+        .map(|e| e[LOG].as_str())
+        .collect();
     let mut out: Vec<Builder> = lines
         .iter()
-        .filter(|d| moved(d, RUN_DISPATCHED))
-        .filter(|d| {
-            !lines
-                .iter()
-                .any(|e| moved(e, RUN_ENDED) && e[LOG] == d[LOG])
-        })
+        .filter(|d| moved(d, RUN_DISPATCHED) && !ended.contains(&d[LOG].as_str()))
         .filter_map(|d| {
             Some(Builder {
                 work: text(&d["task"]),

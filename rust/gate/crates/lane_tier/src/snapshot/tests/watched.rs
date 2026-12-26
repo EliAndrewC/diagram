@@ -89,7 +89,8 @@ fn a_task_filed_by_hand_that_names_the_hook_takes_its_figures() {
     assert_eq!(filer.count(), 2);
 }
 
-// Would catch a filing that fails in silence, one said at every batch, one lost, and one that stops the filing after it or the batch.
+// Would catch a filing that fails in silence, one said at every try, one tried again after every batch (promotion's step waits for each: 83 to
+// 173 s a batch on 2026-12-26), one lost, and one that stops the filing after it or the batch.
 // Asserts COORDINATOR_KEPT_AWAKE.filing_wakes_nobody.
 #[test]
 fn a_filing_that_is_refused_is_said_once_and_the_others_are_made() {
@@ -102,13 +103,18 @@ fn a_filing_that_is_refused_is_said_once_and_the_others_are_made() {
     batch(&w, 100.0, "rust/c/a.rs", "");
     let second = slow(&w, "b-hooks", "4 of 9");
     batch(&w, 200.0, "rust/c/b.rs", "");
-    // both asked for in the second batch, the first said once in the two
-    assert_eq!((filer.count(), of(&w, "owed").len()), (3, 2));
+    // the second batch, within the hour, asks for the second alone
+    assert_eq!((filer.count(), of(&w, "owed").len()), (2, 2));
     let line = of(&w, "owed")[0]["line"].to_string();
     let good = line.contains("a-hooks ends in under 3 s is due") && line.contains("make task-add");
     assert!(good, "{line}");
     assert_eq!(waiting(&w.common), [first, second]);
+    // an hour on both are tried and fail again, unsaid, and that try too holds them an hour
+    batch(&w, 4000.0, "rust/c/c.rs", "");
+    batch(&w, 4100.0, "rust/c/d.rs", "");
+    let tried = (filer.count(), of(&w, "owed").len(), of(&w, "unfiled").len());
+    assert_eq!(tried, (4, 2, 2));
     *filer.refuses.borrow_mut() = None;
-    batch(&w, 300.0, "rust/c/c.rs", "");
-    assert_eq!((filer.count(), waiting(&w.common)), (5, Vec::new()));
+    batch(&w, 8000.0, "rust/c/e.rs", "");
+    assert_eq!((filer.count(), waiting(&w.common)), (6, Vec::new()));
 }

@@ -4,8 +4,13 @@
 use super::*;
 use crate::tier::TAKEN;
 
-const TASKS_MD: &str = "specs/open/features/464-x/tasks.md";
-const TASKS: &str = "# Tasks\n\n- [ ] T124 a\n- [ ] T126 b\n- [ ] T128 c\n";
+// A task in its own file, and the archive whose line puts its id on a second one: an open line of `tasks.md` is read by nothing.
+const TASK: (&str, &str) = (
+    "specs/open/features/464-x/tasks/F464.T126.md",
+    "---\nid: F464.T126\ntitle: b\ntype: Lane\n---\n\nWhy.\n",
+);
+const DONE: &str = "specs/open/features/464-x/tasks-done.md";
+const TWICE: &str = "- [x] T126 b\n";
 
 impl World {
     // A hand-in's stand-in: `files` written in one commit on `staging`'s tip, `staging` moved to it.
@@ -37,12 +42,11 @@ fn a_snapshot_putting_a_task_id_on_a_second_line_is_held_red_and_owed_once() {
         calls: RefCell::new(Vec::new()),
     };
     let mut seen = None;
-    let filed = w.hand_in_files(&[(TASKS_MD, TASKS)]);
+    let filed = w.hand_in_files(&[TASK]);
     assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
     assert_eq!(w.tip(DEVELOP), filed);
-    // the box filed again at the file's end, its first line standing
-    let twice = format!("{TASKS}- [ ] T126 b\n");
-    let dup = w.hand_in_files(&[(TASKS_MD, &twice)]);
+    // the id on a line of the archive too, its own file standing
+    let dup = w.hand_in_files(&[(DONE, TWICE)]);
     assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
     assert_eq!(w.tip(DEVELOP), filed, "develop moved over the duplicate");
     assert_eq!(w.tip(STAGING), dup, "something was ejected");
@@ -69,7 +73,7 @@ fn a_snapshot_putting_a_task_id_on_a_second_line_is_held_red_and_owed_once() {
     assert!(!one_step(&w, &m, 0.0, 100.0, &mut seen));
     assert_eq!(lines(&w.common).len(), own.len());
     // the second line removed and filed: develop moves
-    let mended = w.hand_in_files(&[(TASKS_MD, TASKS)]);
+    let mended = w.hand_in_files(&[(DONE, "")]);
     assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
     assert_eq!(w.tip(DEVELOP), mended);
 }
@@ -84,8 +88,7 @@ fn a_taken_id_ends_the_run_before_any_check() {
         calls: RefCell::new(Vec::new()),
     };
     let mut seen = None;
-    let twice = format!("{TASKS}- [ ] T126 b\n");
-    w.hand_in_files(&[(TASKS_MD, &twice), ("rust/red.rs", "fn r() {}\n")]);
+    w.hand_in_files(&[TASK, (DONE, TWICE), ("rust/red.rs", "fn r() {}\n")]);
     one_step(&w, &m, 0.0, 100.0, &mut seen);
     let own = lines(&w.common);
     let first_run = own.iter().find(|l| l["event"] == "run").unwrap();

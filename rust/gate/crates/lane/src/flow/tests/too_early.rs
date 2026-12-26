@@ -42,3 +42,35 @@ fn a_task_held_off_is_offered_again_once_it_is_changed_or_lifted() {
     assert!(said.contains("lifted 900 T02 (held off"), "{said}");
     assert_eq!(held(), 0);
 }
+
+// A runner that a landing moved restarts once its sweeps end. Would catch the ends' sweep going on to its last builder first, promotion standing
+// still meanwhile, and an end left unread being lost.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_stopping_runner_leaves_the_ends_it_has_not_read_to_the_next_one() {
+    use crate::dispatch::run::{ends, ends_until, ENDED};
+    let w = World::new("flow-ends-stopping");
+    let by = l7r_lane::tiers::By {
+        why: "S1419",
+        who: "test",
+        utc: "2026-12-25T12:00:00Z",
+    };
+    l7r_lane::tiers::set(&w.coordinator, l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    for n in 1..=3 {
+        let mv = json!({"move": DISPATCHED, "task": format!("900 T0{n}"), "run": "u", "pid": 4242, "agent_log": format!("/a/{n}.log"), "marker": "u"});
+        log::append(&w.common, "2026-12-25T15:00:00Z", moves::MOVE, &mv).unwrap();
+    }
+    let read = || {
+        let lines = log::read(&w.common);
+        lines.iter().filter(|l| l["move"] == ENDED).count()
+    };
+    let now = l7r_gate_core::record::repo::utc_now();
+    let proc = Path::new("/no-proc");
+    let _ = ends_until((&w.common, &|_| None), &now, proc, &|| true);
+    assert_eq!(read(), 0);
+    // stopped as it reads the first
+    let _ = ends_until((&w.common, &|_| None), &now, proc, &|| read() == 1);
+    assert_eq!(read(), 1);
+    let _ = ends(&w.common, &|_| None, &now, proc);
+    assert_eq!(read(), 3);
+}

@@ -2,7 +2,7 @@
 // tool built though its task had not changed it. Each waits in the lane's directory (`l7r_lane_facts::watch_filing`) until the next batch,
 // and is then put as a note into the open task that holds it, or filed as a standalone task by the program behind `make task-add`. The open
 // task is the one whose header this wrote, or for a hook an open speed task whose title names its slow step, as one filed by hand does. A
-// filing that fails is said once a day and tried again after the next batch; the others go on.
+// filing that fails is said once a day and tried again after the first batch an hour on; the others go on.
 // PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody
 
 use l7r_gate_land_base::branches::STAGING;
@@ -13,7 +13,7 @@ use l7r_text::layout::Layout;
 use std::path::Path;
 
 use super::again::{id_of, open_with, Filing};
-use super::look::unfiled;
+use super::look::{put_off, unfiled};
 use super::Tier;
 use crate::git::git;
 use crate::tier::at;
@@ -25,6 +25,9 @@ use crate::tier::at;
 pub(super) fn filed(t: &Tier) -> Result<(), String> {
     let tree = Layout::from_common(t.common).coordinator();
     for found in watch_filing::waiting(t.common) {
+        if put_off(t, &found.key) {
+            continue;
+        }
         let open = open_with(&tree, &found.header()).or_else(|| named(&tree, &found.hook));
         let filing = match open {
             Some(id) => noted(&found, id),

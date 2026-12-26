@@ -169,3 +169,11 @@
 - **Taken**: `wait_for_conditions` as it stands: a task has since become a file of its own. The command it gives names each new
   file in `FILES=`, since a filing leaves a new one under `specs/` out unless it is named.
 - **Reopens**: a new file of the session's left lying past a Stop, or an agent's draft held as the session's.
+
+## A refused filing waits an hour (2026-12-26, S1419)
+
+- **Measurements**: 83 to 173 s after each promotion, 6 to 12 before (`lane.jsonl`).
+- **Weighed**: a further attempt after 502 T38, e5924cd394 (2026-12-24) and 525 T09, not enough because other causes: a thread, or an hour between tries.
+- **Rejected**: a thread: the runner's restart would wait for it.
+- **Taken**: `filing_wakes_nobody`, as it now stands.
+- **Reopens**: a finding still unfiled a day on.

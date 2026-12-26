@@ -2,7 +2,7 @@
 // added on `staging` since the last look's base are counted, and at the setting `filing-look-every` the look is filed as a standalone
 // task, by the program behind `make task-add`, unless one is open (its header says [`HEADER`]). A builder makes the look with
 // `make filing-labels`, and its hand-in moves the base. With no look on record nothing is due. A filing that fails writes an `owed` line
-// with its command, one a [`SAID_S`], and is tried again after the next batch.
+// with its command, one a [`SAID_S`], and is tried again after the first batch past [`AGAIN_S`].
 // PROCESS: TASK_IS_ITS_OWN_FILE.labels_looked_at
 
 use l7r_gate_land_base::branches::STAGING;
@@ -25,6 +25,24 @@ const EVENT: &str = "filing-look";
 // PROCESS: GUESS - a day
 const SAID_S: f64 = 86_400.0;
 
+// The event of a try that failed again and was not said.
+const UNFILED: &str = "unfiled";
+
+// How long a failed filing is not tried again, in seconds. It is made in promotion's own step, 8 to 47 s each with every change behind it
+// waiting: the few that failed on 2026-12-26 were tried after every batch, and each then stood 83 to 173 s where it had stood 6 to 12.
+// PROCESS: GUESS - an hour
+const AGAIN_S: f64 = 3600.0;
+
+// Whether a filing under `event` failed less than [`AGAIN_S`] ago, so that this batch does not try it.
+pub(super) fn put_off(t: &Tier, event: &str) -> bool {
+    let now = (t.now)();
+    lines(t.common).iter().any(|r| {
+        (r["event"] == "owed" || r["event"] == UNFILED)
+            && r["why"] == event
+            && r["at"].as_f64().is_some_and(|at| now - at < AGAIN_S)
+    })
+}
+
 // Files the look where it is due.
 //
 // # Errors
@@ -36,7 +54,7 @@ pub(super) fn filed(t: &Tier) -> Result<(), String> {
         return Ok(());
     };
     let new = added(&|args| git(&tree, args), &since, STAGING).len();
-    if new < setting(&tree, EVERY) || open_with(&tree, HEADER).is_some() {
+    if new < setting(&tree, EVERY) || open_with(&tree, HEADER).is_some() || put_off(t, EVENT) {
         return Ok(());
     }
     let section = t.common.join(log::DIR).join("filing-look.md");
@@ -53,7 +71,8 @@ pub(super) fn filed(t: &Tier) -> Result<(), String> {
     )
 }
 
-// The `owed` line of a `filing` that is due and failed for `why`: `what` it files, under `event`, one a [`SAID_S`].
+// The `owed` line of a `filing` that is due and failed for `why`: `what` it files, under `event`, one a [`SAID_S`]; between two, a
+// line that wakes no one, which [`put_off`] reads.
 //
 // # Errors
 // A line of the log that could not be written.
@@ -68,7 +87,7 @@ pub(super) fn unfiled(
         r["event"] == "owed" && r["why"] == event && now - r["at"].as_f64().unwrap_or(0.0) < SAID_S
     };
     if lines(t.common).iter().any(said) {
-        return Ok(());
+        return line(t.common, UNFILED, &json!({"why": event, "at": now}));
     }
     let said = format!(
         "lane: {what} is due and could not be filed ({why}) - file it from the coordinator's tree, {}: {}",

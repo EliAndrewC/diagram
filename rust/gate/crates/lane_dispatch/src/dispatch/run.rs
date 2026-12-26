@@ -492,10 +492,24 @@ pub fn ended(
     now: &str,
     proc: &Path,
 ) -> Vec<Value> {
+    ended_until((common, env), now, proc, &|| false)
+}
+
+// [`ended`] until `stopping`, asked before each builder read: one left unread is read by the next runner's first sweep.
+fn ended_until(
+    (common, env): (&Path, &dyn Fn(&str) -> Option<String>),
+    now: &str,
+    proc: &Path,
+    stopping: &dyn Fn() -> bool,
+) -> Vec<Value> {
     let lines = log::read(common);
     let mut made = Vec::new();
     let mut entries: Option<Vec<String>> = None;
     for d in open(&lines).into_iter().filter(|d| !lives(proc, d)) {
+        // reading one may brief it again, a minute the runner's restart would wait
+        if stopping() {
+            break;
+        }
         let name = d["task"].as_str().unwrap_or_default();
         let out = d["agent_log"].as_str().unwrap_or_default();
         // one the session stopped owes nothing, and is neither briefed again nor reviewed
@@ -738,29 +752,59 @@ pub fn ends(
     now: &str,
     proc: &Path,
 ) -> Vec<Value> {
+    ends_until((common, env), now, proc, &|| false)
+}
+
+// [`ends`] until `stopping`, asked between its steps, as [`handouts_until`]'s are: a runner that a landing moved waits for no whole sweep.
+// Every step reads the logs anew, so the next runner's first sweep takes up what was left.
+#[must_use]
+pub fn ends_until(
+    (common, env): (&Path, &dyn Fn(&str) -> Option<String>),
+    now: &str,
+    proc: &Path,
+    stopping: &dyn Fn() -> bool,
+) -> Vec<Value> {
     use super::finished;
     let home = PathBuf::from(env("HOME").unwrap_or_default());
     let stood = crate::locks::knob(env, finished::KNOB, finished::FINAL_S);
     let stood = stood.unwrap_or(finished::FINAL_S);
-    let mut made = finished::reap(common, now, proc, &home, stood);
-    made.extend(moves::ended(common, env, now, proc));
-    // the GM's corrections, whose two days run whatever the knob says
-    made.extend(misses::sweep(restart::At { common, env, now }, proc));
-    // and what they complained of, whose number is taken again whatever the knob says
-    made.extend(complaints::sweep(restart::At { common, env, now }, proc));
-    // and the look at finished tasks, which shows what slows the builders
-    made.extend(pace::sweep(restart::At { common, env, now }, proc));
-    // and the settings' trials whose hours have passed
-    made.extend(trials::sweep(restart::At { common, env, now }));
-    if !l7r_lane::tiers::run_dispatches(common) {
-        return made;
+    let at = || restart::At { common, env, now };
+    let run = || l7r_lane::tiers::run_dispatches(common);
+    let steps: [&dyn Fn() -> Vec<Value>; 9] = [
+        &|| finished::reap(common, now, proc, &home, stood),
+        &|| moves::ended(common, env, now, proc),
+        // the GM's corrections, whose two days run whatever the knob says
+        &|| misses::sweep(at(), proc),
+        // and what they complained of, whose number is taken again whatever the knob says
+        &|| complaints::sweep(at(), proc),
+        // and the look at finished tasks, which shows what slows the builders
+        &|| pace::sweep(at(), proc),
+        // and the settings' trials whose hours have passed
+        &|| trials::sweep(at()).into_iter().collect(),
+        &|| {
+            run()
+                .then(|| outlived(common, now, proc, super::reap::grace(env)))
+                .unwrap_or_default()
+        },
+        // the restart reviews asked before this sweep are read first, then the ends that ask new ones
+        &|| {
+            (run() && room(common, env))
+                .then(|| restart::sweep(at(), proc))
+                .unwrap_or_default()
+        },
+        &|| {
+            run()
+                .then(|| ended_until((common, env), now, proc, stopping))
+                .unwrap_or_default()
+        },
+    ];
+    let mut made = Vec::new();
+    for step in steps {
+        if stopping() {
+            break;
+        }
+        made.extend(step());
     }
-    made.extend(outlived(common, now, proc, super::reap::grace(env)));
-    // the restart reviews asked before this sweep are read first, then the ends that ask new ones
-    if room(common, env) {
-        made.extend(restart::sweep(restart::At { common, env, now }, proc));
-    }
-    made.extend(ended(common, env, now, proc));
     made
 }
 
@@ -815,6 +859,8 @@ pub fn handouts_until(
             let secs = began + swept.elapsed().as_secs_f64();
             stopped::pick(common, back, (secs, retry_s), keyed)
                 .or_else(|| pick(common, &[back, &unread(common)].concat(), keyed))
+                // a pick takes up to half a minute, and its brief as long again
+                .filter(|_| !stopping())
         },
         most,
     );

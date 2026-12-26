@@ -64,9 +64,9 @@ fn a_look_that_cannot_be_filed_is_said_once_a_day_and_tried_again() {
     *filer.refuses.borrow_mut() = Some(no);
     batch(&w, 100.0, "rust/c/a.rs", "");
     batch(&w, 200.0, "rust/c/b.rs", "");
-    assert_eq!((filer.count(), of(&w, "owed").len()), (2, 1));
+    assert_eq!((filer.count(), of(&w, "owed").len()), (1, 1));
     let line = of(&w, "owed")[0]["line"].to_string();
     assert!(line.contains("exit 2: task-add: refused") && line.contains("make task-add"));
     batch(&w, 100_000.0, "rust/c/c.rs", "");
-    assert_eq!(of(&w, "owed").len(), 2);
+    assert_eq!((filer.count(), of(&w, "owed").len()), (2, 2));
 }

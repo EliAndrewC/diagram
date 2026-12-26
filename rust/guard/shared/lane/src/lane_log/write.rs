@@ -192,6 +192,8 @@ pub const EVENTS: &[&str] = &[
     // `test`, `passed`, `cases` (its reruns in the batch), `at` (the tier's clock), and where it passed `task`, the one it was filed as or
     // into, null where the filing failed, and `first`, whether that task went to the front of the queue
     "test-again",
+    // a filing of the correctness tier's that failed again, its `owed` line said within the day (`lane_tier/src/snapshot/look.rs`): `why`, `at`
+    "unfiled",
     // a check of seconds that failed on a snapshot of the correctness tier, told before anything compiles
     // (`lane_tier/src/snapshot/early.rs`): `id`, `snapshot`, `check`, `code`, `minutes` (since the snapshot was taken up), `attempt`
     "failed",

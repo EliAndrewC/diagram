@@ -8,7 +8,7 @@ use l7r_lane_facts::busy_day;
 use l7r_text::layout::Layout;
 
 use super::again::{open_with, Filing};
-use super::look::unfiled;
+use super::look::{put_off, unfiled};
 use super::Tier;
 use crate::log;
 use crate::tier::at;
@@ -27,6 +27,9 @@ pub(super) fn filed(t: &Tier) -> Result<(), String> {
     let tree = Layout::from_common(t.common).coordinator();
     if open_with(&tree, HEADER).is_some() {
         busy_day::done(t.common);
+        return Ok(());
+    }
+    if put_off(t, EVENT) {
         return Ok(());
     }
     let section = t.common.join(log::DIR).join("busy-day.md");

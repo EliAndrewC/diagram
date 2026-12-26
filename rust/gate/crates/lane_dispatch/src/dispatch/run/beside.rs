@@ -5,7 +5,7 @@ use std::path::Path;
 
 use serde_json::json;
 
-use super::{ends, handouts_until, WHY};
+use super::{ends_until, handouts_until, WHY};
 use crate::dispatch::builder::tier;
 use crate::supervised::Which;
 use crate::{log, moves};
@@ -60,13 +60,14 @@ pub fn with_beside_as<T>(
     let stop = std::sync::atomic::AtomicBool::new(false);
     let starts = || l7r_lane::lane_wake::in_promotion(common) == (which == Which::Check);
     let poll_s = poll_s.max(POLL_MIN_S);
+    let stopping = || stop.load(std::sync::atomic::Ordering::Relaxed);
     std::thread::scope(|s| {
         let mut sweeps = Vec::new();
         let ends = s.spawn(|| {
             beside((common, "ends"), poll_s, &stop, &|now| {
                 let proc = &crate::dispatch::proc();
                 if starts() {
-                    let _ = ends(common, env, now, proc);
+                    let _ = ends_until((common, env), now, proc, &stopping);
                 }
                 if which == Which::Lane {
                     let _ = moves::fixups(common, env, now, proc);
@@ -77,7 +78,6 @@ pub fn with_beside_as<T>(
         let handouts = s.spawn(|| {
             beside((common, "handouts"), poll_s, &stop, &|now| {
                 if starts() {
-                    let stopping = || stop.load(std::sync::atomic::Ordering::Relaxed);
                     let _ = handouts_until(common, env, now, &stopping);
                 }
             });

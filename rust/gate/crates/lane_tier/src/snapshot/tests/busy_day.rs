@@ -47,6 +47,8 @@ fn a_day_that_cannot_be_filed_is_said_once_and_tried_again() {
     *filer.refuses.borrow_mut() = Some(no);
     batch(&w, 100.0, "rust/c/a.rs", "");
     batch(&w, 200.0, "rust/c/b.rs", "");
+    assert_eq!(filer.count(), 1);
+    batch(&w, 4000.0, "rust/c/c.rs", "");
     assert_eq!((filer.count(), of(&w, "owed").len()), (2, 1));
     let line = of(&w, "owed")[0]["line"].to_string();
     assert!(line.contains("past its line (2026-12-24) is due") && line.contains("make task-add"));
